@@ -1,49 +1,66 @@
 ---
-title: Cuentas por carpeta
-description: ccam folder hace que una carpeta y todo su contenido usen una cuenta al iniciar Claude Code sin nombre de cuenta, como work para el código de tu empresa.
-updated: 2026-10-26
-order: 11
+title: "Cuentas por carpeta"
+description: "ccam folder hace que una carpeta y todo lo que contiene usen una cuenta, como work para el código de tu empresa, al iniciar Claude Code sin nombre de cuenta."
+updated: 2026-11-29
+order: 9
 translation: machine
-sourceHash: "25f82da64580"
+sourceHash: "c3c62f05b28d"
 ---
 
-Después de `ccam folder work ~/code/company`, cualquier inicio sin nombre de cuenta en `~/code/company` o sus subcarpetas inicia Claude Code como `work`. Fuera de ella, se inicia la cuenta predeterminada como antes. Si nombras una cuenta, con `ccam personal` o un atajo como `ccpersonal`, siempre se inicia esa cuenta.
+`ccam folder` asigna una cuenta a una carpeta, como `work` para el código de tu empresa: después de `ccam folder work ~/code/company`, cualquier inicio sin nombre de cuenta en `~/code/company` o en sus subcarpetas inicia Claude Code con `work`. Fuera de ella, se sigue iniciando la cuenta predeterminada. Si nombras una cuenta, con `ccam personal` o con un atajo como `ccpersonal`, siempre se inicia esa cuenta.
 
 ## Uso
 
+### Asignar una cuenta a una carpeta
+
 ```sh
-ccam folder work ~/code/company     # use work in ~/code/company and below
-ccam folder personal                # use personal in the current folder
-ccam folder                         # list the folders and the account used here
-ccam folder --remove ~/code/company # stop using an account there
-cd ~/code/company/api && ccam -p "summarise the open issues"   # runs as work
+ccam folder work ~/code/company
+ccam folder personal
 ```
+
+`ccam folder work ~/code/company` asigna `work` a `~/code/company` y a todas las carpetas que hay debajo. Indica la cuenta por nombre o por número, y la carpeta con una ruta relativa o absoluta; sin carpeta, como en la segunda línea, ccam usa la actual. ccam guarda la carpeta con los enlaces simbólicos resueltos, y si vuelves a asignar una carpeta, su cuenta se reemplaza. Con `--dry-run`, ccam imprime el cambio sin guardarlo.
 
 ```console
 $ ccam folder work ~/code/company
 ✓ /home/me/code/company → work
   ccam without an account name starts work here and in every folder below.
+```
+
+### Ver las carpetas
+
+```sh
+ccam folder
+```
+
+`ccam folder` sin argumentos lista las carpetas que tienen una cuenta asignada y, después, la cuenta que usaría un inicio en la carpeta actual y el motivo:
+
+```console
 $ cd ~/code/company/api && ccam folder
 /home/me/code/company → work
 
 Here (/home/me/code/company/api): work, set for /home/me/code/company
 ```
 
-Estos inicios usan la cuenta de la carpeta:
+### Quitar la cuenta de una carpeta
 
-- `ccam -p "…"` y cualquier otro inicio cuyo primer argumento sea una opción para Claude Code
+```sh
+ccam folder --remove ~/code/company
+```
+
+`--remove` elimina la entrada de exactamente esa carpeta, o de la carpeta actual si no indicas ninguna. En una subcarpeta que solo hereda la cuenta de una carpeta superior, ccam nombra esa carpeta superior y no quita nada.
+
+### Iniciar Claude Code en la carpeta
+
+```sh
+cd ~/code/company/api && ccam -p "summarise the open issues"
+```
+
+Dentro de `~/code/company`, esto se ejecuta con `work`. Estos inicios usan la cuenta de la carpeta:
+
+- `ccam -p "…"` y cualquier otro inicio cuyo primer argumento sea una opción de Claude Code
 - `ccam run` sin nombre, y `ccam --dry-run`
 - `ccam --fallback -p "…"` en su primer intento
-- el panel, `ccam` a secas, que empieza con el cursor en la cuenta de la carpeta, incluso cuando llegaste a la carpeta mediante un enlace simbólico
-
-## Opciones
-
-| Opción | Qué hace | Valor predeterminado |
-| --- | --- | --- |
-| `<account>` | Nombre o número de la cuenta que se usará | |
-| `[folder]` | La carpeta, relativa o absoluta | la carpeta actual |
-| `--remove` | Quita la entrada de exactamente esa carpeta | desactivada |
-| `--dry-run` | Se admite: imprime el cambio sin guardarlo | desactivada |
+- el panel (`ccam` sin argumentos), que se abre con el cursor sobre la cuenta de la carpeta, aunque hayas llegado a la carpeta por un enlace simbólico
 
 ## Cómo funciona
 
@@ -55,24 +72,23 @@ path = '/home/me/code/company'
 account = 'work'
 ```
 
-1. `ccam folder` convierte la carpeta en una ruta absoluta con los enlaces simbólicos resueltos y la guarda. Volver a asignar una carpeta reemplaza su cuenta.
-2. Un inicio sin nombre llama a `launcher.HereProfile`. Sin entradas, toma la cuenta predeterminada de inmediato.
-3. Si no, compara el directorio de trabajo con cada `path` como cadenas: la propia carpeta o una debajo de ella, nunca una carpeta que solo empieza con las mismas letras (`/code/company` no abarca `/code/companyx`). Gana la entrada más profunda, así que `~/code` puede ser `personal` mientras `~/code/company` es `work`.
-4. Solo si el directorio de trabajo, tal como se indica, no coincide con nada, ccam resuelve sus enlaces simbólicos y vuelve a comparar.
-5. En Windows y macOS, la comparación no distingue mayúsculas de minúsculas, como suelen hacer sus sistemas de archivos.
+1. `ccam folder` convierte la carpeta en una ruta absoluta, con los enlaces simbólicos resueltos, y la guarda. Si vuelves a asignar una carpeta, su cuenta se reemplaza.
+2. Un inicio sin nombre mira las entradas de carpeta. Si no hay ninguna, toma directamente la cuenta predeterminada.
+3. Si las hay, compara el directorio de trabajo con cada `path` como cadenas de texto: la propia carpeta o una que esté debajo, nunca una carpeta que solo empieza por las mismas letras (`/code/company` no abarca `/code/companyx`). Gana la entrada más profunda, así que `~/code` puede ser `personal` mientras `~/code/company` es `work`.
+4. Solo si el directorio de trabajo, tal cual, no coincide con ninguna entrada, ccam resuelve sus enlaces simbólicos y vuelve a comparar.
+5. En Windows y macOS, la comparación no distingue mayúsculas de minúsculas, porque sus sistemas de archivos no suelen distinguirlas.
 
-No se lee ningún archivo aparte de `config.toml`, así que un inicio dentro de una carpeta no añade un tiempo medible (4,0 ms con o sin entradas, `hyperfine`, 300 ejecuciones).
+No se lee ningún archivo aparte de `config.toml`, así que iniciar dentro de una carpeta no agrega un tiempo medible (4.0 ms con entradas o sin ellas, según `hyperfine` en 300 ejecuciones).
 
 ## Seguridad y casos límite
 
-- `ccam rename` traslada las entradas de carpeta al nuevo nombre, y `ccam remove` elimina las entradas de la cuenta quitada.
-- Una entrada cuya cuenta ya no existe detiene un inicio sin nombre en esa carpeta: `<folder> is set to account "<name>", which does not exist. Change it with ccam folder`. `ccam doctor` informa de esas entradas y de las entradas cuya carpeta ya no está.
-- Si ejecutas `ccam folder --remove` en una subcarpeta que hereda su cuenta de una carpeta superior, ccam indica la carpeta superior y no quita nada.
-- `ccam next` elige por rotación o por uso y no tiene en cuenta las carpetas.
+- `ccam rename` pasa las entradas de carpeta al nombre nuevo, y `ccam remove` elimina las entradas de la cuenta que quitas.
+- Una entrada cuya cuenta ya no existe detiene los inicios sin nombre en esa carpeta: `<folder> is set to account "<name>", which does not exist. Change it with ccam folder`. `ccam doctor` señala esas entradas, y también las entradas cuya carpeta ya no existe.
+- `ccam next` elige por turnos o por uso y no tiene en cuenta las carpetas.
 
-## Relacionado
+## Páginas relacionadas
 
-- [Iniciar Claude Code](/features/launch)
+- [Cambiar de cuenta](/features/launch)
 - [Atajos](/features/shortcuts)
-- [Administrar cuentas](/features/accounts)
+- [Agregar cuentas](/features/accounts)
 - [Referencia de comandos](/docs/commands)

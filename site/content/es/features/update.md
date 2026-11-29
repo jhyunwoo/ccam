@@ -1,82 +1,103 @@
 ---
-title: Actualizar ccam
-description: ccam update reemplaza ccam por la última versión de GitHub tras comprobar su SHA-256; --check solo informa y --version instala una versión concreta.
-updated: 2026-10-26
-order: 10
+title: "Actualizar ccam"
+description: "ccam update reemplaza ccam por la última versión de GitHub tras comprobar su SHA-256; --check solo informa y --version instala la versión que indiques."
+updated: 2026-11-29
+order: 18
 translation: machine
-sourceHash: "598931e4801f"
+sourceHash: "528c176166d9"
 ---
 
-`ccam update` descarga una versión de ccam desde GitHub, la comprueba con el `checksums.txt` de la versión y reemplaza el binario en ejecución con un solo cambio de nombre. Úsalo si instalaste ccam con el script de instalación o desde un archivo comprimido. El [panel](/features/dashboard) también pregunta a GitHub por la última versión cada vez que se abre y la ofrece con `U`, que ejecuta los mismos pasos después de preguntar. Los demás comandos nunca se conectan a GitHub, así que funcionan igual sin conexión.
+`ccam update` descarga una versión de ccam desde GitHub, la comprueba con el `checksums.txt` de esa versión y reemplaza el binario en ejecución con un solo cambio de nombre. Úsalo si instalaste ccam con el script de instalación o desde un archivo comprimido. El [panel](/features/dashboard) también consulta en GitHub la última versión cada vez que se abre y te la ofrece con `U`, que sigue los mismos pasos después de preguntarte. Los demás comandos nunca contactan con GitHub, así que funcionan igual sin conexión.
 
 ## Uso
 
+### Instalar la última versión
+
 ```sh
-ccam update                    # install the latest release
-ccam update --check            # only say whether a newer release exists
-ccam update --version v0.3.0   # install that release, even an older one
-ccam --dry-run update          # show what would be downloaded and replaced
+ccam update
 ```
 
+`ccam update` pregunta a GitHub cuál es la última versión, la descarga, la comprueba y reemplaza ccam:
+
 ```console
-$ ccam update --check
-ccam 0.5.0 is available (you have 0.4.0). Run `ccam update`.
-$ ccam --dry-run update
-Would update ccam 0.4.0 → 0.5.0:
-  download  https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
-  verify    with https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/checksums.txt
-  replace   /home/you/.local/bin/ccam
 $ ccam update
 → downloading https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
 ✓ Updated ccam 0.4.0 → 0.5.0 (/home/you/.local/bin/ccam)
 ```
 
-Cuando no hay una versión más reciente, ccam imprime `ccam 0.4.0 is up to date.` y no cambia nada. Si `--version` indica la versión que ya tienes, imprime `ccam 0.4.0 is already installed.`
+Si no hay ninguna versión más reciente, ccam imprime `ccam 0.4.0 is up to date.` y no cambia nada.
 
-## Opciones
+### Comprobar si hay una versión más reciente
 
-| Opción | Qué hace | Valor predeterminado |
-| --- | --- | --- |
-| `--check` | Solo informa si hay una versión más reciente | desactivada |
-| `--version <tag>` | Instala esta etiqueta de versión, como `v0.3.0`, más reciente o más antigua que la actual | la más reciente |
-| `--dry-run` | Se admite: busca la etiqueta más reciente (salvo que `--version` indique una), ejecuta las mismas comprobaciones sobre el binario e imprime las rutas de descarga, suma de verificación y reemplazo sin descargar | desactivada |
+```sh
+ccam update --check
+```
 
-`--check` y `--version` no se pueden usar a la vez. La etiqueta debe tener la forma `vMAJOR.MINOR.PATCH`, con un sufijo opcional de versión preliminar o de compilación; la `v` inicial se puede omitir. Cualquier otra cosa falla, por ejemplo `--version takes a release tag such as v0.3.0, not "1.2"`.
+`--check` solo indica si hay una versión más reciente, y no descarga nada:
 
-La variable de entorno `CCAM_RELEASES_URL` reemplaza `https://github.com/jhyunwoo/ccam/releases`, para un servidor espejo o para pruebas. Debe tener la misma estructura: `<url>/latest` redirige a `<url>/tag/<tag>`, y los archivos están en `<url>/download/<tag>/<asset>`.
+```console
+$ ccam update --check
+ccam 0.5.0 is available (you have 0.4.0). Run `ccam update`.
+```
+
+### Instalar una versión concreta
+
+```sh
+ccam update --version v0.3.0
+```
+
+`--version` instala la versión que indicas, más reciente o más antigua que la que tienes, así que también sirve para volver a una versión anterior. La etiqueta debe tener la forma `vMAJOR.MINOR.PATCH`, con un sufijo opcional de versión preliminar o de compilación; la `v` inicial se puede omitir. Cualquier otra cosa falla, por ejemplo con `--version takes a release tag such as v0.3.0, not "1.2"`. Si indicas la versión que ya tienes, ccam imprime `ccam 0.4.0 is already installed.` `--check` y `--version` no se pueden usar juntas.
+
+### Vista previa de una actualización
+
+```sh
+ccam --dry-run update
+```
+
+Con `--dry-run`, ccam busca la última etiqueta (salvo que `--version` indique una) y hace las mismas comprobaciones sobre el binario; después imprime lo que descargaría, verificaría y reemplazaría, sin descargar nada:
+
+```console
+$ ccam --dry-run update
+Would update ccam 0.4.0 → 0.5.0:
+  download  https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
+  verify    with https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/checksums.txt
+  replace   /home/you/.local/bin/ccam
+```
 
 ## Cómo funciona
 
-ccam comprueba la descarga antes de tocar el binario instalado, y reemplaza el binario con un solo cambio de nombre. El código está en `internal/update`, que solo importa `ccam update`. La ruta de inicio nunca lo llama.
+ccam comprueba la descarga antes de tocar el binario instalado, y reemplaza el binario con un solo cambio de nombre. Nada de este código se ejecuta cuando inicias Claude Code.
 
-1. ccam encuentra el binario en ejecución con `os.Executable` y resuelve los enlaces simbólicos con `filepath.EvalSymlinks` (`cli.updateCmd`). Esa ruta real es la que se reemplaza.
-2. Sin `--version`, ccam solicita `<releases>/latest` sin seguir la redirección (`Updater.Latest`) y lee la etiqueta del encabezado `Location` (`…/tag/v0.5.0`). Esto usa la página de versiones en lugar de la API de GitHub, así que no se aplica el límite de 60 solicitudes por hora de la API. La consulta tiene un tiempo de espera de 10 segundos.
-3. ccam comprueba la etiqueta con un patrón estricto (`parseVersion`). Una etiqueta acaba en las URL de descarga y en un comando de shell impreso, así que no pasa nada que tenga `/`, `%`, espacios o caracteres de shell. Después, ccam la compara con la versión en ejecución (`compareVersions`); una versión preliminar se ordena antes que su versión final.
-4. ccam decide si puede reemplazar el binario (`managed()`, `writable()`; consulta más abajo).
-5. ccam descarga `ccam_<os>_<arch>.tar.gz` (en Windows, `ccam_windows_<arch>.zip`) y `checksums.txt` a la vez, con 2 minutos para ambos (`Updater.Fetch`). Cada descarga tiene un límite de 256 MB.
-6. El SHA-256 del archivo comprimido debe coincidir con su línea en `checksums.txt` antes de que ocurra cualquier otra cosa. Una línea que falta o una suma de verificación distinta detiene la actualización con `nothing was changed`.
-7. ccam lee el tar y toma el primer archivo normal llamado `ccam` (`extract()`; `extractZip` toma `ccam.exe` del zip). Las carpetas, los enlaces y las demás entradas se ignoran, y el binario también tiene un límite de 256 MB.
-8. ccam escribe el binario nuevo con `fsutil.AtomicWrite` (`Updater.Install`): un archivo temporal `.ccam.tmp*` junto al binario, con los bits de permiso del archivo anterior, volcado al disco y renombrado sobre el anterior.
+1. ccam localiza el binario en ejecución y resuelve los enlaces simbólicos hasta su ruta real. Lo que se reemplaza es esa ruta real.
+2. Sin `--version`, ccam solicita `<releases>/latest` sin seguir la redirección y lee la etiqueta del encabezado `Location` (`…/tag/v0.5.0`). Así usa la página de versiones en lugar de la API de GitHub, de modo que no le afecta el límite de 60 solicitudes por hora de la API. Si la consulta no termina en 10 segundos, se abandona.
+3. ccam comprueba la etiqueta con un patrón estricto. Una etiqueta acaba en las URL de descarga y en un comando de shell que se imprime, así que no pasa nada que contenga `/`, `%`, espacios o caracteres especiales del shell. Después, ccam la compara con la versión en ejecución; una versión preliminar va antes que su versión final.
+4. ccam decide si puede reemplazar el binario (consulta más abajo).
+5. ccam descarga a la vez `ccam_<os>_<arch>.tar.gz` (en Windows, `ccam_windows_<arch>.zip`) y `checksums.txt`, con 2 minutos para las dos descargas. Cada descarga tiene un tope de 256 MB.
+6. El SHA-256 del archivo comprimido tiene que coincidir con su línea de `checksums.txt` antes de que pase nada más. Si falta la línea o la suma de verificación es distinta, la actualización se detiene con `nothing was changed`.
+7. ccam lee el archivo comprimido y toma el primer archivo normal llamado `ccam` (`ccam.exe` en el zip de Windows). Se ignoran los directorios, los enlaces y las demás entradas, y el binario también tiene un tope de 256 MB.
+8. ccam escribe el binario nuevo en un archivo temporal `.ccam.tmp*` junto al binario, con los bits de permisos del archivo anterior, lo vuelca al disco y le cambia el nombre para que ocupe el lugar del anterior.
 
-El proceso completo, desde la búsqueda de la etiqueta hasta el cambio de nombre:
+La variable de entorno `CCAM_RELEASES_URL` sustituye a `https://github.com/jhyunwoo/ccam/releases`, para usar un espejo o para hacer pruebas. Tiene que seguir la misma estructura: `<url>/latest` redirige a `<url>/tag/<tag>`, y los archivos de cada versión están en `<url>/download/<tag>/<asset>`.
+
+Todo el proceso, desde la búsqueda de la etiqueta hasta el cambio de nombre:
 
 <!-- motion:update-pipeline -->
 
-El archivo comprimido y `checksums.txt` se descargan en paralelo, y no se escribe nada hasta que la suma de verificación coincide. El cambio de nombre es atómico, así que un fallo o un disco lleno deja el binario anterior o el nuevo, nunca la mitad de uno. Los atajos como `~/.local/bin/ccwork` son enlaces simbólicos al binario de ccam, así que ejecutan la versión nueva sin ningún cambio.
+El archivo comprimido y `checksums.txt` se descargan en paralelo, y no se escribe nada hasta que coincide la suma de verificación. Como el cambio de nombre es atómico, un fallo o un disco lleno dejan el binario anterior o el nuevo, nunca la mitad de uno. Los comandos de atajo como `~/.local/bin/ccwork` son enlaces simbólicos al binario de ccam, así que ejecutan la versión nueva sin ningún cambio.
 
-En Windows, el archivo de un programa en ejecución no se puede reemplazar ni eliminar, solo renombrar. ccam escribe el binario nuevo en `ccam.exe.new`, renombra el `ccam.exe` en ejecución a `ccam.exe.old` y renombra el archivo nuevo a `ccam.exe` (`Updater.Install`). Si el último paso falla, el binario anterior recupera su nombre. La siguiente actualización elimina los archivos `ccam.exe.old` que puede; mientras una sesión sigue ejecutándose desde un `ccam.exe.old` anterior, el binario en ejecución pasa a ser `ccam.exe.old-<time>`. Los atajos que son enlaces duros en lugar de enlaces simbólicos ([Atajos](/features/shortcuts)) se renuevan justo después, así que también ejecutan la versión nueva; eso abarca los enlaces duros de cualquier versión anterior de ccam que creó ccam, no solo los del binario recién reemplazado.
+En Windows, el archivo de un programa en ejecución no se puede reemplazar ni eliminar, solo cambiar de nombre. ccam escribe el binario nuevo en `ccam.exe.new`, cambia el nombre del `ccam.exe` en ejecución a `ccam.exe.old` y el del archivo nuevo a `ccam.exe`. Si falla el último paso, el binario anterior recupera su nombre. La siguiente actualización elimina los archivos `ccam.exe.old` que puede; si todavía hay una sesión ejecutándose desde un `ccam.exe.old` anterior, el binario en ejecución pasa a llamarse `ccam.exe.old-<time>`. Los atajos que son enlaces duros en lugar de enlaces simbólicos ([Atajos](/features/shortcuts)) se renuevan justo después, para que también ejecuten la versión nueva; esto abarca los enlaces duros que creó ccam a cualquier versión anterior de ccam, no solo al binario que se acaba de reemplazar.
 
-### Instalaciones administradas por paquetes
+### Instalaciones gestionadas por paquetes
 
 Una copia de ccam instalada desde el `.deb` pertenece a apt, y reemplazarla a espaldas de apt dejaría la base de datos de paquetes desincronizada con el archivo. Antes de descargar, ccam comprueba a quién pertenece el binario:
 
 <!-- motion:update-managed -->
 
-1. Un binario en `/usr/bin`, `/bin`, `/usr/sbin` o `/sbin` se considera administrado por paquetes.
-2. En otro lugar, si `dpkg` está instalado y `dpkg -S <path>` tiene éxito, también se considera administrado por paquetes.
-3. En caso contrario, ccam crea y elimina un archivo temporal `.ccam-update-*` junto al binario para asegurarse de que puede escribir ahí.
+1. Un binario en `/usr/bin`, `/bin`, `/usr/sbin` o `/sbin` se considera gestionado por un paquete.
+2. En cualquier otro sitio, si `dpkg` está instalado y `dpkg -S <path>` funciona, también se considera gestionado por un paquete.
+3. Si no, ccam crea y elimina un archivo temporal `.ccam-update-*` junto al binario para asegurarse de que puede escribir ahí.
 
-Con un binario administrado por paquetes, ccam se detiene e imprime los pasos de apt:
+Con un binario gestionado por un paquete, ccam se detiene e imprime los pasos para apt:
 
 ```console
 $ ccam update
@@ -87,17 +108,17 @@ Or install a copy in ~/.local/bin with the install script:
   curl -fsSL https://ccam.dev/install.sh | sh
 ```
 
-En sistemas que no son Linux, solo se imprime la línea del script de instalación: `irm https://ccam.dev/install.ps1 | iex` en Windows. Cuando no se puede escribir en la carpeta, ccam sugiere volver a ejecutar el script de instalación, que instala ccam en `~/.local/bin`.
+En sistemas que no son Linux, solo se imprime la línea del script de instalación: en Windows, `irm https://ccam.dev/install.ps1 | iex`. Si no se puede escribir en la carpeta, ccam sugiere volver a ejecutar el script de instalación, que instala ccam en `~/.local/bin`.
 
 ## Seguridad y casos límite
 
-- Una compilación de desarrollo informa su versión como `dev` y no tiene una versión publicada con la cual compararse, así que `ccam update` y `ccam update --check` la rechazan. `ccam update --version vX.Y.Z` instala una versión publicada encima. Para las compilaciones hechas con `go install`, consulta [Instalar ccam](/docs/install#other-ways-to-install).
-- Una descarga fallida, un archivo que falta para tu plataforma o una suma de verificación que no coincide dejan el binario instalado como estaba.
-- Una versión que no existe falla con `there is no release <tag>`. Cuando GitHub rechaza la solicitud con HTTP 403 o 429, ccam indica que probablemente sea un límite de solicitudes y te pide que lo intentes de nuevo más tarde.
-- `--check` solo lee. No comprueba si el binario está administrado por paquetes ni si se puede escribir en él.
-- `--version` con una etiqueta más antigua es la forma de volver a una versión anterior.
+- Una compilación de desarrollo indica `dev` como versión y no tiene ninguna versión publicada con la que compararse, así que `ccam update` y `ccam update --check` la rechazan. `ccam update --version vX.Y.Z` instala encima una versión publicada. Para las compilaciones hechas con `go install`, consulta [Instalar ccam](/docs/install#other-ways-to-install).
+- Una descarga fallida, la falta de un archivo para tu plataforma o una suma de verificación que no coincide dejan el binario instalado como estaba.
+- Una versión que no existe falla con `there is no release <tag>`. Cuando GitHub responde con un HTTP 403 o 429, ccam indica que probablemente se trata de un límite de solicitudes y te pide que vuelvas a intentarlo más tarde.
+- `--check` solo lee. No comprueba si el binario está gestionado por un paquete ni si se puede escribir en él.
+- `--version` con una etiqueta más antigua sirve para volver a una versión anterior.
 
-## Relacionado
+## Páginas relacionadas
 
 - [Instalar ccam](/docs/install)
 - [Referencia de comandos](/docs/commands)

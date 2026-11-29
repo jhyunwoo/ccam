@@ -1,191 +1,161 @@
 ---
-title: Referencia de comandos
-metaTitle: Referencia de comandos de ccam
-description: Todos los comandos y opciones de ccam, desde ccam add y ccam <name> hasta ccam usage, ccam next y ccam doctor.
-updated: 2026-11-19
-order: 3
+title: "Referencia de comandos"
+metaTitle: "Referencia de comandos de ccam"
+description: "Todos los comandos y opciones de ccam, desde ccam add y ccam <name> hasta ccam usage, ccam next y ccam doctor."
+updated: 2026-11-29
+order: 5
 translation: machine
-sourceHash: "28e1ad1dcbad"
+sourceHash: "349bc537b919"
 ---
 
-Pon `--dry-run` antes de un comando para ver lo que haría sin hacerlo, por ejemplo `ccam --dry-run work`. Funciona al iniciar Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`) y con `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` y `doctor --fix`. Los comandos que solo leen, como `list`, `usage`, `share` y `ext`, la aceptan y de todos modos no cambian nada. Los demás la rechazan en lugar de ejecutarse, incluido `group rename`.
+Pon `--dry-run` delante de un comando para ver lo que haría sin hacerlo, por ejemplo `ccam --dry-run work`. Funciona al iniciar Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`) y con `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` y `doctor --fix`. Los comandos que solo leen, como `list`, `usage`, `share` y `ext`, lo aceptan, aunque de todos modos no cambian nada. Los demás lo rechazan en lugar de ejecutarse, `group rename` incluido.
 
 <!-- commands -->
 
-## Iniciar Claude Code
-
-`ccam <name|number> [arguments]` inicia Claude Code con esa cuenta. ccam no lee los argumentos que van después del nombre; los pasa a `claude` en el mismo orden, y la entrada estándar, el código de salida y las señales se comportan exactamente igual que con `claude`. Un `--` después del nombre es opcional.
-
-`ccam` con argumentos pero sin nombre de cuenta, como `ccam -p "summarise"`, usa la cuenta asignada a la carpeta actual o, si no hay ninguna, la cuenta predeterminada. Establécelas con `ccam folder <name> [folder]` y `ccam use <name>`.
-
-```sh
-ccam folder work ~/code/company   # work inside ~/code/company and below
-ccam folder                       # list folders and the account used here
-ccam folder --remove ~/code/company
-ccam --fallback work -p "fix the tests"   # run again as another account at the limit
-```
-
-`--fallback` antes del nombre de la cuenta es para ejecuciones `-p`/`--print`. Cuando la cuenta llega a su límite de uso, ccam vuelve a ejecutar el mismo comando con la cuenta con sesión iniciada que tenga más margen e imprime solo la salida de la ejecución que terminó. Consulta [Cuentas por carpeta](/features/folder) y [Volver a ejecutar al llegar al límite](/features/next#run-again-at-the-limit).
-
-**Asientos de Team y Enterprise.** La selección automática de cuenta (`ccam next`, `--fallback`, `ccam pick`, la tecla `n` del panel y, una vez que lo activas, [`auto_switch`](/features/next#auto-switch)) también pasa de un asiento a otro dentro de una misma organización de Claude Team o Enterprise, lo que puede infringir los términos de Anthropic. Lee las [preguntas frecuentes](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) y consulta con tu organización y con Anthropic antes de depender de ella.
-
-Un atajo como `ccwork` inicia su cuenta de la misma forma: `ccwork --resume` hace lo mismo que `ccam work --resume`. Consulta [Atajos](/docs/commands#shortcuts) más abajo.
-
 ## Agregar y quitar cuentas
 
-```sh
-ccam add                      # wizard
-ccam add work --group default --group team
-ccam add side --shortcut ccside
-ccam add ci --no-login        # log in later with: ccam login ci
-ccam login --expired          # log in every account whose login no longer works
-ccam logout side              # asks first when MCP sign-ins go with the login
-ccam rename work job
-ccam remove side              # logs out, then the folder moves to ~/.local/share/ccam/trash
-ccam import ~/.claude-old --name old
-ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY
-```
+- `ccam add` abre el asistente: nombre, inicio de sesión, grupos y atajo.
+- `ccam add work --group default --group team` agrega `work` sin el asistente y la pone en los dos grupos.
+- `ccam add side --shortcut ccside` crea además el comando `ccside`, que inicia `side`.
+- `ccam add ci --no-login` crea `ci` sin iniciar sesión; inicia sesión más tarde con `ccam login ci`.
+- `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` agrega una cuenta que usa una clave de API en lugar de un inicio de sesión de Claude. ccam lee la clave en cada inicio y nunca la guarda ([Cuentas con clave de API](/features/api)).
+- `ccam login --expired` inicia sesión, una tras otra, en todas las cuentas cuyo inicio de sesión ya no funciona, incluidos los que borró Claude Code.
+- `ccam logout side` cierra la sesión de `side`, y pregunta antes si con ella se van a perder también inicios de sesión de servidores MCP.
+- `ccam rename work job` cambia el nombre de `work` a `job`. En macOS, la carpeta conserva su nombre, porque el Llavero guarda el inicio de sesión bajo la ruta de la carpeta.
+- `ccam remove side` pregunta antes. Si es una cuenta gestionada (una cuya carpeta creó ccam, a diferencia de una registrada con `ccam import`), cierra su sesión, salvo que otra cuenta tenga el mismo inicio de sesión, y mueve su carpeta a `~/.local/share/ccam/trash`. Al quitar una cuenta importada, ccam la saca de sus grupos y deja en su carpeta una copia de cada elemento compartido.
+- `ccam import ~/.claude-old --name old` registra como `old` una carpeta que ya tienes, sin moverla; ccam nunca mueve ni copia un inicio de sesión.
 
-`ccam import` sin una carpeta busca `~/.claude` y `~/.claude-*` y pregunta por cada una; una carpeta que falla se informa como `Skipped <path>: <reason>` y las demás se registran. Si el nombre de una carpeta ya está en uso, importa esa carpeta por separado con `ccam import <folder> --name <name>`. Las carpetas importadas se registran donde están; ccam nunca mueve ni copia un inicio de sesión.
+`ccam import` sin carpeta busca `~/.claude` y `~/.claude-*` y pregunta por cada una; si una carpeta falla, aparece como `Skipped <path>: <reason>` y las demás se registran. Si el nombre de una carpeta ya está ocupado, impórtala por separado con `ccam import <folder> --name <name>`.
 
-`ccam login --expired` también inicia sesión en las cuentas cuyo inicio de sesión borró Claude Code. `ccam remove` cierra la sesión de una cuenta gestionada (una cuya carpeta creó ccam, a diferencia de una registrada con `ccam import`) antes de que su carpeta vaya a la papelera, salvo que otra cuenta tenga el mismo inicio de sesión. Quitar una cuenta importada la saca de sus grupos y deja en su carpeta una copia de cada elemento compartido. En macOS, `ccam rename` conserva el nombre de la carpeta, ya que el Llavero guarda el inicio de sesión con la ruta de la carpeta.
+`ccam rename`, `ccam remove` y los comandos `ccam group` se niegan a cambiar una cuenta mientras Claude Code se está ejecutando con ella, sin importar cómo se haya iniciado (incluidas las sesiones en segundo plano). Cierra antes la sesión. También se niegan mientras haya un cambio de grupo sin terminar: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
 
-`ccam add --api` agrega una cuenta que usa una clave de API en lugar de un inicio de sesión de Claude; ccam lee la clave en cada inicio y nunca la guarda. Consulta [Cuentas con clave de API](/features/api).
+`ccam list --json` imprime todas las cuentas con su número, su atajo, su correo y su carpeta. Su arreglo `groups` enumera los grupos de la cuenta, y su objeto `share` indica para cada elemento (`mcp`, `settings`, `memory`, `extensions`, `history`) el grupo del que viene, o `local`.
 
-`ccam rename`, `ccam remove` y los comandos `ccam group` se niegan a cambiar una cuenta mientras Claude Code se está ejecutando con esa cuenta, sin importar cómo se haya iniciado (incluidas las sesiones en segundo plano). Cierra primero la sesión. También se niegan mientras un cambio de grupo esté sin terminar: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
+## Iniciar Claude Code
 
-`ccam list --json` muestra cada cuenta con su número de posición, atajo, correo electrónico y carpeta. Su arreglo `groups` lista los grupos de la cuenta, y su objeto `share` asigna a cada elemento (`mcp`, `settings`, `memory`, `extensions`, `history`) el grupo del que proviene, o `local`.
+`ccam <name|number> [arguments]` inicia Claude Code con esa cuenta. ccam no lee los argumentos que van después del nombre: se los pasa a `claude` en el mismo orden, y la entrada estándar, el código de salida y las señales se comportan exactamente igual que con el propio `claude`. Un `--` después del nombre es opcional.
+
+`ccam` con argumentos pero sin nombre de cuenta, como `ccam -p "summarise"`, usa la cuenta asignada a la carpeta actual o, si no hay ninguna, la cuenta predeterminada:
+
+- `ccam folder work ~/code/company` hace que `work` sea la cuenta de `~/code/company` y de todas las carpetas que contiene.
+- `ccam folder` lista esas carpetas y la cuenta que se usa en la actual.
+- `ccam folder --remove ~/code/company` quita la entrada de esa carpeta.
+- `ccam use work` convierte `work` en la cuenta predeterminada.
+
+`--fallback` antes del nombre de la cuenta, como en `ccam --fallback work -p "fix the tests"`, es para las ejecuciones con `-p`/`--print`. Cuando la cuenta llega a su límite de uso, ccam vuelve a ejecutar el mismo comando con la cuenta que tiene más margen entre las que tienen la sesión iniciada, y solo imprime la salida de la ejecución que terminó. Consulta [Cuentas por carpeta](/features/folder) y [Volver a ejecutar al llegar al límite](/features/next#run-again-at-the-limit).
+
+Un atajo como `ccwork` inicia su cuenta de la misma forma: `ccwork --resume` hace lo mismo que `ccam work --resume`. Consulta [Atajos](/docs/commands#shortcuts), más abajo.
 
 ## Atajos
 
-```sh
-ccam shortcut work ccwork     # create it, or rename the existing one
-ccam shortcut work            # show it
-ccam shortcut work --remove
-```
+- `ccam shortcut work ccwork` crea el atajo `ccwork` para `work`, o le cambia el nombre al que ya tiene.
+- `ccam shortcut work` lo muestra.
+- `ccam shortcut work --remove` lo elimina.
 
-Un atajo es un comando al que tú le pones nombre y que inicia Claude Code con una cuenta concreta. Igual que `ccam work`, pasa todos los argumentos a Claude Code sin cambios, así que `ccwork --resume` y `ccwork -p "hi"` funcionan como esperas. Es un enlace a ccam en `~/.local/bin`.
+Un atajo es un comando, con el nombre que tú elijas, que inicia Claude Code con una cuenta. Igual que `ccam work`, le pasa a Claude Code todos los argumentos sin cambios, así que `ccwork --resume` y `ccwork -p "hi"` funcionan como esperas. Es un enlace a ccam en `~/.local/bin`.
 
-Los atajos son opcionales. El asistente de `ccam add` pregunta si quieres crear uno, `ccam add <name> --shortcut <command>` crea uno sin preguntar y `ccam list` muestra el atajo de cada cuenta, o `-` si no tiene.
+Los atajos son opcionales. El asistente de `ccam add` pregunta si quieres crear uno, `ccam add <name> --shortcut <command>` lo crea sin preguntar, y `ccam list` muestra el atajo de cada cuenta, o `-` si no tiene.
 
-Los nombres usan los caracteres a-z, 0-9, `.`, `-` y `_`. Un nombre no puede ser un comando de ccam, el atajo de otra cuenta ni el nombre de otro programa que esté en tu `PATH`, ni un archivo de `~/.local/bin` que ccam no haya creado, como tu propia copia o enlace de ccam. Un atajo editado a mano en `config.toml` que incumple estas reglas, que es `claude` o `ccam`, o que se da a dos cuentas hace que `config.toml` no se pueda cargar, y se nombra la cuenta.
+Los nombres usan los caracteres a-z, 0-9, `.`, `-` y `_`. Un nombre no puede ser un comando de ccam, el atajo de otra cuenta ni el nombre de otro programa de tu `PATH`, ni tampoco un archivo de `~/.local/bin` que no haya creado ccam, como una copia o un enlace tuyo de ccam. Si en `config.toml` editas a mano un atajo que incumple estas reglas, que se llama `claude` o `ccam` o que está asignado a dos cuentas, `config.toml` no se carga y el error nombra la cuenta.
 
-`ccam rename` conserva el nombre del atajo, y `ccam remove` elimina el atajo junto con la cuenta. `ccam shims install` vuelve a crear los enlaces de todas las cuentas, por ejemplo después de mover ccam; un archivo que estorba a un atajo no detiene los demás.
-
-## Compartir
-
-```sh
-ccam group                                  # the groups, what they share, their accounts
-ccam group add team --items history --members work,side
-ccam group set default --add history        # every account in default starts sharing history
-ccam group join team personal
-ccam group leave team side --fresh
-ccam share work                             # what work shares, and through which group
-```
-
-Un grupo comparte elementos entre sus cuentas; una cuenta puede estar en varios grupos, pero cada elemento proviene de un solo grupo. Consulta [compartir con grupos](/features/share).
-
-## Copiar una configuración existente
-
-```sh
-ccam migrate                    # ~/.claude into the default group
-ccam --dry-run migrate          # show the plan, copy nothing
-ccam migrate ~/.claude-work --group work --settings --mcp
-ccam migrate --history --yes    # conversation history only
-```
-
-`ccam migrate` copia `settings.json`, `CLAUDE.md`, las extensiones y los servidores MCP de usuario de una carpeta de Claude Code a un grupo, para que todas las cuentas que comparten esos elementos los tengan. La carpeta solo se lee.
-
-- `--settings`, `--memory`, `--extensions`, `--mcp` y `--history` copian solo los elementos que indicas. Sin ellas, en una terminal una lista de selección te permite elegir, con todo marcado excepto el historial de conversaciones; en otros casos se copia todo excepto el historial de conversaciones.
-- `--mcp` también funciona cuando `~/.claude` está vacío o no existe pero `~/.claude.json` tiene servidores.
-- `-g` o `--group` elige el grupo.
-- `-y` o `--yes` copia sin preguntar y conserva la copia del grupo cuando un archivo es distinto.
-
-Los inicios de sesión MCP no se copian, ya que un inicio de sesión copiado cierra la sesión de los demás que lo tienen; el plan nombra las cuentas que inician sesión con `/mcp`. Consulta [copiar una configuración existente](/docs/sharing#copy-an-existing-setup).
-
-## Servidores MCP
-
-```sh
-ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
-ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"
-ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'
-ccam mcp list
-ccam mcp import work gh
-ccam mcp remove fs
-```
-
-`ccam mcp import <account>` mueve a su grupo los servidores que solo tiene esa cuenta, incluidos los que tiene solo para una carpeta (`claude mcp add` a secas), que entonces se cargan en todas las carpetas. Si el grupo ya usa el nombre de un servidor para una definición distinta, ese servidor se omite; agrega `--force` para reemplazar la copia del grupo, de la que ccam hace antes una copia de seguridad.
+`ccam rename` conserva el nombre del atajo, y `ccam remove` elimina el atajo junto con la cuenta. `ccam shims install` vuelve a crear los enlaces de todas las cuentas, por ejemplo después de mover ccam; si un archivo bloquea un atajo, los demás se crean igualmente.
 
 ## Uso y cambio de cuenta
 
-```sh
-ccam usage           # also: ccam u
-ccam usage --watch   # refresh every 60 seconds
-ccam usage --json
-ccam usage --source claude      # Claude Code looks it up; ccam sends no token
-ccam next --continue            # this folder's last conversation, as the next account
-ccam next --continue --brief    # a new conversation from a summary of the last one
-ccam next --auto
-ccam next --auto --max-usage 80 --wait
-ccam next -c --auto -- --dangerously-skip-permissions   # claude's own options after --
-ccam pick                       # the account with the most room, for a script
-ccam "$(ccam pick)" -p "…"      # start a worker on it
-ccam agent "…"                  # from Claude Code: a subagent that runs as another account
-ccam agent --resume <id> "…"    # follow that agent up
-ccam agents                     # background sessions of every account
-ccam attach 49ec0028            # open one, as the account that started it (or by its name)
-ccam ccusage claude daily       # Claude Code's tokens and costs, every account (ccusage)
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-```
+- `ccam usage` (o `ccam u`) muestra el uso de 5 horas y semanal de todas las cuentas. `--watch` lo vuelve a dibujar cada 60 segundos, `--json` lo imprime para scripts y `--source claude` deja que lo consulte Claude Code, así que ccam no envía ningún token.
+- `ccam next --continue` continúa la última conversación de esta carpeta con la siguiente cuenta; con `--brief`, como una conversación nueva a partir de un resumen de la anterior.
+- `ccam next --auto` inicia la cuenta con más margen. `--max-usage 80` da preferencia a las cuentas por debajo del 80 %, y `--wait` espera a un restablecimiento si ninguna cuenta tiene margen.
+- `ccam next -c --auto -- --dangerously-skip-permissions` hace las dos cosas y pasa después de `--` una opción propia de Claude Code.
+- `ccam pick` imprime para un script la cuenta con más margen, y `ccam "$(ccam pick)" -p "…"` inicia un worker con ella.
+- `ccam agent "…"` ejecuta una tarea con otra cuenta, como un subagente, y `ccam agent --resume <id> "…"` le encarga a ese agente una tarea de seguimiento.
+- `ccam agents` lista las sesiones en segundo plano de todas las cuentas, y `ccam attach 49ec0028` abre una, por su ID o su nombre, con la cuenta que la inició.
+- `ccam ccusage claude daily` informa con ccusage de los tokens y los costes de Claude Code en todas las cuentas, y `ccam ccusage -a work blocks --active` muestra el bloque de 5 horas actual de una cuenta.
 
-- `next --auto`, `--fallback` y `ccam pick` eligen de la misma forma: primero por debajo de `auto_max_usage` (`config.toml`, 100 por defecto), según `auto_strategy` (`headroom`, `expiring` o `balance`), contando la ventana semanal de `--model`. Nunca eligen una cuenta al 100 % (una ventana que Claude Code informó llena cuenta como 100 % hasta su restablecimiento) ni un inicio de sesión con clave de API, y se quedan dentro de la organización de la cuenta desde la que parten (`--cross-org` o `cross_org = true` para buscar más allá).
-- `--wait` toma su valor después de `=` (`--wait=2h`); escrito con un espacio se rechaza con una sugerencia. Cuando no se puede elegir ninguna, salen con el código 75 o, con `--wait`, esperan a que se restablezca la primera cuenta.
-- `ccam next --continue` lleva una conversación a otra cuenta incluso entre cuentas que no comparten el historial: Claude Code la copia entonces en la nueva cuenta. Con `--brief`, la nueva cuenta empieza en cambio una conversación nueva, a partir de un resumen de la anterior que ccam escribe sin un modelo ([`--brief`](/features/next#brief)).
-- A diferencia de `ccam <name>`, `ccam next` lee sus propias opciones, así que las opciones de Claude Code van después de `--`; sin él, ccam se detiene con `unknown flag`.
-- `ccam agent` ejecuta una tarea con `claude -p` en esta carpeta con una cuenta distinta de aquella desde la que se llama, en el modo de permisos y con el nivel de esfuerzo de la sesión que lo llama, e imprime la última respuesta de Claude. Al llegar al límite de esa cuenta, la conversación sigue con otra ([Subagentes en otras cuentas](/features/agent)).
-- Dentro de Claude Code, `/ccam:switch [account]` del plugin pasa una conversación a otra cuenta, y `ccam hook` es lo que ejecutan sus hooks.
-- Con `auto_switch = true` en `config.toml` (Linux y macOS; desactivado por defecto), el hook de límite también termina una sesión interactiva que inició ccam y la continúa en otra cuenta con margen, pero solo en una del mismo tipo: otro asiento de la misma organización u otro plan personal ([`auto_switch`](/features/next#auto-switch)).
+**Asientos de Team y Enterprise.** La selección automática de cuenta (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, la tecla `n` del panel y, si lo activas, [`auto_switch`](/features/auto-switch)) también cambia entre asientos de una misma organización de Claude Team o Enterprise, lo que puede infringir los términos de Anthropic. Lee las [preguntas frecuentes](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) y consúltalo con tu organización y con Anthropic antes de confiar en ella.
 
-Consulta [Cambiar a la siguiente cuenta](/features/next), [Elegir una cuenta para scripts](/features/pick), [Subagentes en otras cuentas](/features/agent) y [Sesiones en segundo plano de todas las cuentas](/features/agents).
+- `next --auto`, `--fallback`, `ccam pick` y `ccam agent` eligen de la misma forma ([Cómo elige ccam una cuenta](/docs/account-selection)): primero las cuentas por debajo de `auto_max_usage` (`config.toml`; valor predeterminado: 100), según `auto_strategy` (`headroom`, `expiring` o `balance`) y teniendo en cuenta la ventana semanal de `--model`. Nunca eligen una cuenta al 100 % (una ventana que Claude Code informó como llena cuenta como 100 % hasta su restablecimiento) ni un inicio de sesión con clave de API, y no salen de la organización de la cuenta de la que parten (`--cross-org` o `cross_org = true` para buscar más allá).
+- `--wait` lleva su valor después de `=` (`--wait=2h`); si lo escribes con un espacio, se rechaza con una sugerencia. Cuando no pueden elegir ninguna cuenta, salen con el código 75 o, con `--wait`, esperan a que se restablezca la primera.
+- `ccam next --continue` lleva una conversación a otra cuenta aunque las dos no compartan el historial: en ese caso, Claude Code la copia en la cuenta nueva. Con `--brief`, la cuenta nueva empieza, en cambio, una conversación nueva a partir de un resumen de la anterior que ccam escribe sin usar ningún modelo ([`--brief`](/features/next#brief)).
+- A diferencia de `ccam <name>`, `ccam next` lee sus propias opciones, así que las de Claude Code van después de `--`; sin él, ccam se detiene con `unknown flag`.
+- `ccam agent` ejecuta una tarea con `claude -p` en esta carpeta. Lo hace con una cuenta distinta de la que usa la sesión que lo invoca, pero con el modo de permisos y el nivel de esfuerzo de esa sesión, y después imprime la última respuesta de Claude. Si esa cuenta llega a su límite, la conversación continúa con otra ([Subagentes en otras cuentas](/features/agent)).
+- Dentro de Claude Code, `/ccam:switch [account]`, del plugin, pasa una conversación a otra cuenta, y `ccam hook` es lo que ejecutan sus hooks.
+- Con `auto_switch = true` en `config.toml` (Linux y macOS; desactivado de forma predeterminada), el hook de límite también termina una sesión interactiva que inició ccam y la continúa en otra cuenta con margen, pero solo si es del mismo tipo: otro asiento de la misma organización u otro plan personal ([`auto_switch`](/features/auto-switch)).
+
+Consulta [Continuar al llegar al límite](/features/next), [Elegir una cuenta para scripts](/features/pick), [Subagentes en otras cuentas](/features/agent) y [Sesiones en segundo plano de todas las cuentas](/features/agents).
+
+## Compartir
+
+- `ccam group` lista los grupos, lo que comparte cada uno y sus cuentas.
+- `ccam group add team --items history --members work,side` crea el grupo `team`, que comparte el historial de conversaciones entre `work` y `side`.
+- `ccam group set default --add history` hace que todas las cuentas de `default` empiecen a compartir el historial.
+- `ccam group join team personal` agrega `personal` a `team`.
+- `ccam group leave team side --fresh` saca `side` de `team`; con `--fresh`, la cuenta empieza sin los elementos del grupo en lugar de con una copia.
+- `ccam share work` muestra qué comparte `work` y a través de qué grupo.
+
+Un grupo comparte elementos entre sus cuentas; una cuenta puede estar en varios grupos, pero cada elemento viene de un solo grupo. Consulta [Compartir entre cuentas](/features/share).
+
+## Copiar una configuración existente
+
+- `ccam migrate` copia `~/.claude` al grupo `default`.
+- `ccam --dry-run migrate` muestra el plan y no copia nada.
+- `ccam migrate ~/.claude-work --group work --settings --mcp` copia al grupo `work` solo el `settings.json` y los servidores MCP de `~/.claude-work`.
+- `ccam migrate --history --yes` copia solo el historial de conversaciones, sin preguntar.
+
+`ccam migrate` copia `settings.json`, `CLAUDE.md`, las extensiones y los servidores MCP de usuario de una carpeta de Claude Code a un grupo, para que los reciban todas las cuentas que comparten esos elementos. La carpeta de origen solo se lee.
+
+- `--settings`, `--memory`, `--extensions`, `--mcp` y `--history` copian solo los elementos que indiques. Sin ellas, en una terminal eliges en una lista de casillas, con todo marcado salvo el historial de conversaciones; fuera de una terminal, se copia todo salvo el historial de conversaciones.
+- `--mcp` también funciona si `~/.claude` está vacío o no existe, pero `~/.claude.json` tiene servidores.
+- `-g` o `--group` elige el grupo.
+- `-y` o `--yes` copia sin preguntar y, si un archivo es distinto, conserva la copia del grupo.
+
+Los inicios de sesión de servidores MCP no se copian, porque un inicio de sesión copiado cierra la sesión de los demás que lo tienen; el plan nombra las cuentas que deben iniciar sesión con `/mcp`. Consulta [Copiar una configuración existente](/features/migrate).
+
+## Servidores MCP
+
+- `ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code` agrega, para todas las cuentas del grupo, un servidor que ejecuta un comando.
+- `ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"` agrega un servidor remoto, con un encabezado que se envía en cada solicitud.
+- `ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'` agrega un servidor a partir del JSON que admite `claude mcp add-json`.
+- `ccam mcp list` lista los servidores de todos los grupos y los que solo tiene una cuenta.
+- `ccam mcp import work gh` mueve a su grupo el servidor `gh`, que solo tiene `work`.
+- `ccam mcp remove fs` quita un servidor del grupo.
+
+`ccam mcp import <account>` mueve a su grupo los servidores que solo tiene esa cuenta, incluidos los que tiene para una sola carpeta (los de `claude mcp add` a secas), que a partir de entonces se cargan en todas las carpetas. Si el grupo ya usa el nombre de un servidor para una definición distinta, ese servidor se omite; agrega `--force` para reemplazar la copia del grupo, de la que ccam guarda antes una copia de seguridad.
 
 ## Mantenimiento
 
-```sh
-ccam doctor          # check
-ccam doctor --fix    # repair what is safe to repair, with backups
-ccam statusline install
-ccam ext             # skills, commands, MCP servers and hooks of every account, and problems
-ccam shims install   # recreate the shortcut links
-ccam update          # install the latest ccam release
-ccam update --check  # only check for a newer release
-ccam uninstall       # remove every account, ccam's folders and ccam itself
-ccam version         # also: ccam -v, ccam --version
-ccam completion bash # or zsh, powershell
-```
+- `ccam doctor` revisa la configuración de ccam sin cambiar nada; `ccam doctor --fix` repara lo que es seguro reparar, con copias de seguridad ([Comprobar y reparar](/features/doctor)).
+- `ccam statusline install` pone el nombre de la cuenta y su uso en la línea de estado de Claude Code.
+- `ccam ext` muestra los skills, comandos, servidores MCP y hooks de cada cuenta, y los problemas que impiden cargarlos.
+- `ccam shims install` vuelve a crear los enlaces de los atajos.
+- `ccam update` instala la versión más reciente de ccam, y `ccam update --check` solo te dice si hay una más nueva.
+- `ccam uninstall` quita todas las cuentas, las carpetas de ccam y el propio ccam.
+- `ccam version`, `ccam -v` y `ccam --version` imprimen la versión.
+- `ccam completion bash` imprime un script de autocompletado para bash; `zsh` y `powershell` funcionan igual.
 
-`ccam update` comprueba la suma de verificación SHA-256 de la versión antes de reemplazar ccam, y `--version v0.2.0` instala una versión concreta. Si instalaste ccam desde el paquete `.deb`, actualízalo con apt. Consulta [actualizar](/docs/install#update).
+`ccam update` comprueba la suma de verificación SHA-256 de la versión antes de reemplazar ccam, y `--version v0.2.0` instala una versión concreta. Si instalaste ccam con el paquete `.deb`, actualízalo con apt. Consulta [Actualizar](/docs/install#update).
 
-`ccam uninstall` lista lo que quita y pregunta primero: todas las cuentas, como hace `ccam remove`, los atajos, las carpetas de ccam y el comando `ccam`. Una carpeta importada se queda donde está. Consulta [desinstalar](/docs/install#uninstall).
+`ccam uninstall` lista lo que va a quitar y pregunta antes: todas las cuentas (igual que `ccam remove`), los comandos de atajo, las carpetas de ccam y el comando `ccam`. Una carpeta importada se queda donde está. Consulta [Desinstalar](/docs/install#uninstall).
 
 ## Archivos
 
 | Ruta | Contenido |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Cuentas, grupos y ajustes (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Los ajustes van al principio, antes del primer `[[group]]`, `[[profile]]` o `[[folder]]`: uno que está debajo de una tabla pertenece a esa tabla, así que ccam avisa de ello en cada inicio y en `ccam doctor`, y los comandos que guardan la configuración se niegan hasta que se mueva. Los comentarios no se conservan cuando ccam guarda el archivo |
+| `~/.config/ccam/config.toml` | Cuentas, grupos y ajustes (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Los ajustes van al principio, antes del primer `[[group]]`, `[[profile]]` o `[[folder]]`: uno que esté debajo de una tabla forma parte de esa tabla, así que ccam avisa de ello en cada inicio y en `ccam doctor`, y los comandos que guardan la configuración se niegan a hacerlo hasta que lo muevas. Cuando ccam guarda el archivo, no conserva los comentarios |
 | `~/.local/share/ccam/profiles/<name>/` | El `CLAUDE_CONFIG_DIR` de cada cuenta |
 | `~/.local/share/ccam/groups/<group>/` | Configuración, servidores MCP, extensiones e historial compartidos |
-| `~/.local/state/ccam/` | Caché de uso, registros de límite, bloqueos, notas y otro estado (consulta la lista debajo de la tabla) |
-| `~/.local/bin/<shortcut>` | Atajos como `ccwork`, enlaces a ccam |
+| `~/.local/state/ccam/` | Caché de uso, registros de límite, bloqueos, notas y otros datos de estado (consulta la lista que sigue a la tabla) |
+| `~/.local/bin/<shortcut>` | Comandos de atajo como `ccwork`, que son enlaces a ccam |
 
 La carpeta de estado contiene:
 
 - la caché de uso y los registros de límite (`usage/<name>.json`, `usage/<name>.limit.json`);
-- las horas del último uso;
+- la hora del último uso de cada cuenta;
 - los marcadores de sesión y los bloqueos (`locks/`);
 - los atajos que creó ccam (`shortcuts.json`);
-- un cambio de grupo sin terminar (`group-change.json`);
+- un cambio de grupo que no ha terminado (`group-change.json`);
 - las notas que dejan `/ccam:switch` y el hook de límite (`handoff/<account>/<session>.json`);
-- cuándo `ccam pick` o `auto_switch` eligió por última vez cada cuenta (`picks/<name>`; una elección cuenta durante 2 minutos);
-- los resúmenes de `--brief`, que se guardan 7 días (`brief/<session>.md`).
+- cuándo `ccam pick`, `ccam agent` o `auto_switch` eligieron cada cuenta por última vez (`picks/<name>`; una elección cuenta durante 2 minutos);
+- los resúmenes de `--brief`, que se guardan 7 días (`brief/<session>.md`);
+- las conversaciones que ejecutó `ccam agent`, que se guardan 30 días (`agent/<session id>.json`).
 
-Definir `XDG_CONFIG_HOME`, `XDG_DATA_HOME` o `XDG_STATE_HOME` cambia la ubicación de estas carpetas. En Windows, `~` es `%USERPROFILE%` y los atajos son `<shortcut>.exe`.
+Si defines `XDG_CONFIG_HOME`, `XDG_DATA_HOME` o `XDG_STATE_HOME`, estas carpetas cambian de sitio. En Windows, `~` es `%USERPROFILE%` y los atajos son `<shortcut>.exe`.
