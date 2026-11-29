@@ -2,7 +2,7 @@
 title: Frequently asked questions
 metaTitle: "ccam FAQ: multiple Claude Code accounts"
 description: Answers about ccam, Claude Code accounts, usage limits, sharing, privacy and supported systems.
-updated: 2026-11-19
+updated: 2026-11-29
 published: 2026-10-19
 order: 6
 translation: source
@@ -32,15 +32,15 @@ On seats it moves your work from one seat to another, which may violate Anthropi
 
 ## How do I use two Claude Code accounts on one computer?
 
-Give each account its own configuration folder with `CLAUDE_CONFIG_DIR`. ccam does this for you: run `ccam add` for each account, then start them with `ccam personal` and `ccam work`, or with shortcuts you name yourself, such as `ccwork`. The [guide](/guides/multiple-claude-code-accounts) also shows how to do it by hand.
+Give each account its own configuration folder with `CLAUDE_CONFIG_DIR`. ccam does this for you: run `ccam add` for each account, then start them with `ccam personal` and `ccam work`, or with shortcuts you name yourself, such as `ccwork`. [First setup](/docs/quick-start) walks through it, and the [guide](/guides/multiple-claude-code-accounts) also shows how to do it by hand.
 
 ## How do I continue a conversation on another account?
 
-Run `ccam next --continue` in the folder: it carries the folder's last conversation over to the next account (`--auto` for the one with the most room). Inside Claude Code, `/ccam:switch` from the [ccam plugin](/docs/install#claude-code-plugin) does the same for the session you are in. When the two accounts share conversation history (`ccam group set default --add history`, or a group of their own: `ccam group add pair --items history --members work,side`), the new account opens that very conversation; otherwise Claude Code copies it into the new account's history. Add `--brief` to start the new account on a short summary instead of the whole conversation.
+Run `ccam next --continue` in the folder: it carries the folder's last conversation over to the next account (`--auto` for the one with the most room). Inside Claude Code, `/ccam:switch` from the [ccam plugin](/docs/install#claude-code-plugin) does the same for the session you are in. When the two accounts share conversation history (`ccam group set default --add history`, or a group of their own: `ccam group add pair --items history --members work,side`), the new account opens that very conversation; otherwise Claude Code copies it into the new account's history. Add `--brief` to start the new account on a short summary instead of the whole conversation. [Continuing at the limit](/features/next) has every option.
 
 ## Does ccam see or send my login?
 
-ccam never shares or copies your Claude login between accounts, and never copies the sign-ins of MCP servers. It reads an account's access token only to ask Anthropic's usage endpoint for that account's usage: for `ccam usage`, the dashboard, `ccam doctor` and automatic choice (`ccam next --auto`, `ccam pick`, `--fallback`, and `auto_switch` when a session hits its limit). It renews an expired one only with `ccam usage --refresh`; with `usage_source = "claude"` it sends no token anywhere and reads the stored login (the file, or the macOS Keychain entry) only to tell whether it still works. `ccam ext` and `ccam doctor` read the names of an account's MCP sign-ins, never their tokens. ccam has no telemetry. Apart from those lookups, the only request it makes on its own is the dashboard's check on GitHub for a newer ccam release, which carries nothing about you or your accounts.
+ccam never shares or copies your Claude login between accounts, and never copies the sign-ins of MCP servers. It reads an account's access token only to ask Anthropic's usage endpoint for that account's usage: for `ccam usage`, the dashboard, `ccam doctor` and automatic choice (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, and `auto_switch` when a session hits its limit). It renews an expired one only with `ccam usage --refresh`; with `usage_source = "claude"` it sends no token anywhere and reads the stored login (the file, or the macOS Keychain entry) only to tell whether it still works. `ccam ext` and `ccam doctor` read the names of an account's MCP sign-ins, never their tokens. ccam has no telemetry. Apart from those lookups, the only request it makes on its own is the dashboard's check on GitHub for a newer ccam release, which carries nothing about you or your accounts.
 
 ## How do I sign in on a remote server?
 
