@@ -1,31 +1,43 @@
 ---
-title: Memilih akun untuk skrip
-description: ccam pick mencetak akun dengan ruang terbanyak untuk skrip, memberi akun berbeda ke worker yang dimulai bersamaan, dan keluar 75 jika tak ada ruang.
-updated: 2026-11-05
-order: 12
+title: "Memilih akun untuk skrip"
+description: "ccam pick mencetak akun dengan sisa kuota terbanyak bagi skrip, memberi worker yang dimulai bersamaan akun berbeda, dan keluar dengan kode 75 jika semua penuh."
+updated: 2026-11-29
+order: 13
 translation: machine
-sourceHash: "0ec25752ace9"
+sourceHash: "a0cc4657fab3"
 ---
 
-`ccam pick` mencetak nama akun yang sudah login dengan ruang terbanyak, sehingga skrip bisa menjalankan Claude Code dengannya. Worker yang dimulai pada waktu yang sama masing-masing mendapat akun berbeda selama masih cukup akun yang punya ruang, sehingga sekumpulan tugas `claude -p` tersebar ke akun-akun Anda alih-alih menghabiskan satu akun.
-
-**Kursi Team dan Enterprise.** Pemilihan akun otomatis (`ccam next`, `--fallback`, `ccam pick`, tombol `n` di dasbor, dan, setelah Anda mengaktifkannya, [`auto_switch`](/features/next#auto-switch)) juga berganti di antara kursi dalam organisasi Claude Team atau Enterprise yang sama, yang dapat melanggar ketentuan Anthropic. Baca [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) dan tanyakan kepada organisasi Anda dan Anthropic sebelum Anda mengandalkannya.
+`ccam pick` mencetak nama akun dengan sisa kuota terbanyak di antara akun yang sudah login, agar skrip bisa menjalankan Claude Code dengan akun itu. Worker yang dimulai bersamaan masing-masing mendapat akun berbeda selama masih cukup akun yang punya sisa kuota, sehingga sekumpulan pekerjaan `claude -p` tersebar ke akun-akun Anda alih-alih menghabiskan satu akun saja.
 
 ## Penggunaan
 
+### Menjalankan pekerjaan di akun yang dipilih
+
 ```sh
 ccam "$(ccam pick)" -p "fix the failing tests"
+```
+
+`ccam pick` hanya mencetak nama akun, jadi `ccam "$(ccam pick)"` menjalankan Claude Code sebagai akun itu. Kode keluarnya: `0` dengan nama akun di output standar, `75` (`EX_TEMPFAIL`) jika tidak ada akun yang punya sisa kuota atau belum ada akun yang login, dan `1` untuk galat lain, misalnya flag yang salah. Periksa kode `75` di skrip, atau biarkan pekerjaan menunggu dengan `--wait` (lihat di bawah).
+
+**Kursi Team dan Enterprise.** Pemilihan akun otomatis (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, tombol `n` di dasbor, dan [`auto_switch`](/features/auto-switch) jika Anda mengaktifkannya) juga berpindah antarkursi dalam organisasi Claude Team atau Enterprise yang sama, dan hal ini bisa melanggar ketentuan Anthropic. Baca [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) dan tanyakan dulu kepada organisasi Anda dan Anthropic sebelum mengandalkannya.
+
+### Menyebar pekerjaan paralel
+
+```sh
 for task in parse lint docs; do
   ccam "$(ccam pick)" -p "do the $task task" > "$task.json" &
 done; wait
-ccam pick --json                      # the account and its usage
-ccam pick --model opus                # also count the Opus weekly limit
-ccam pick --max-usage 80 --strategy expiring
-ccam pick --strategy balance          # most weekly quota left per day; fewer sessions first
-ccam pick --cross-org                 # also accounts of other organizations
-ccam pick --wait=2h                   # nobody has room: wait for a reset
-ccam --fallback "$(ccam pick)" -p "…" # also switch if this account hits its limit mid-job
 ```
+
+Setiap `ccam pick` mengingat pilihannya selama 2 menit, dan pemilihan berikutnya melewati akun itu selama masih ada akun lain yang punya sisa kuota. Karena itu, tiga pekerjaan di atas dimulai di tiga akun yang berbeda jika ada tiga akun yang punya sisa kuota ([Cara kerjanya](#how-it-works)).
+
+### Melihat alasan sebuah akun dipilih
+
+```sh
+ccam pick --json
+```
+
+`--json` mencetak akun yang dipilih, penggunaan 5 jam dan mingguannya, asal angka-angka itu, dan alasan akun itu dipilih:
 
 ```console
 $ ccam pick --json
@@ -40,41 +52,55 @@ $ ccam pick --json
 }
 ```
 
-Kode keluar: `0` dengan nama di output standar, `75` (`EX_TEMPFAIL`) jika tidak ada akun yang punya ruang atau tidak ada yang sudah login, `1` untuk galat lain seperti flag yang salah.
+### Mengubah cara memilih
 
-## Opsi
+```sh
+ccam pick --model opus
+ccam pick --max-usage 80 --strategy expiring
+ccam pick --strategy balance
+ccam pick --cross-org
+```
 
-| Opsi | Fungsinya | Default |
-| --- | --- | --- |
-| `--json` | Mencetak akun, penggunaan 5 jam dan mingguannya, asal angka-angka itu, dan alasan akun itu dipilih | nonaktif |
-| `--model <model>` | Juga menghitung jendela mingguan model itu, seperti `opus` | tidak ada |
-| `--max-usage <1-100>` | Utamakan akun di bawah penggunaan ini | `auto_max_usage`, jika tidak, 100 |
-| `--strategy headroom\|expiring\|balance` | Penggunaan mingguan paling sedikit di antara akun yang penggunaan 5 jamnya paling banyak 3 poin di atas penggunaan 5 jam terendah, reset 5 jam yang paling cepat, atau sisa kuota mingguan terbanyak per hari | `auto_strategy`, jika tidak, `headroom` |
-| `--cross-org` | Juga memilih akun dari organisasi lain | `cross_org`, jika tidak, nonaktif |
-| `--wait[=<duration>]` | Jika tidak ada akun yang punya ruang, tunggu akun pertama di-reset, paling lama selama ini. Nilainya ditaruh setelah `=`: `--wait 30m` ditolak dengan petunjuk `--wait takes its value after '=': --wait=30m` | nonaktif; `5h` jika diberikan tanpa nilai |
-| `--dry-run` | Memilih tanpa mencatat pilihan itu | nonaktif |
+- `--model <model>`: ikut menghitung jendela mingguan model itu, misalnya `opus`, supaya akun yang jatah Opus-nya sudah habis tidak dipilih untuk pekerjaan Opus.
+- `--max-usage <1-100>`: akun yang penggunaannya di bawah angka ini didahulukan. Tanpa opsi ini, yang berlaku adalah `auto_max_usage`, atau 100 jika pengaturan itu pun tidak ada.
+- `--strategy headroom|expiring|balance`: `headroom` mengambil akun dengan penggunaan mingguan paling sedikit di antara akun yang penggunaan 5 jamnya paling banyak 3 poin di atas yang terendah, `expiring` mengambil akun yang jendela 5 jamnya paling cepat di-reset, dan `balance` mengambil akun dengan sisa kuota mingguan per hari terbanyak, dengan akun yang sesi berjalannya lebih sedikit didahulukan. Tanpa opsi ini, yang berlaku adalah `auto_strategy`, atau `headroom` jika pengaturan itu pun tidak ada.
+- `--cross-org`: ikut memilih akun dari organisasi lain. Tanpa opsi ini, `cross_org` yang menentukan, dan pengaturan itu nonaktif kecuali Anda mengaktifkannya.
+
+`ccam --dry-run pick` memilih dengan cara yang sama, tetapi tidak mencatat pilihannya, jadi pemilihan berikutnya bisa saja jatuh ke akun yang sama.
+
+### Saat tidak ada akun yang punya sisa kuota
+
+```sh
+ccam pick --wait=2h
+ccam --fallback "$(ccam pick)" -p "…"
+```
+
+Alih-alih keluar dengan kode 75, `--wait` menunggu sampai ada akun yang di-reset, paling lama 5 jam atau selama waktu yang Anda tentukan. Nilainya ditulis setelah `=`: `--wait 30m` ditolak dengan petunjuk `--wait takes its value after '=': --wait=30m`.
+
+Jika akun itu mencapai batasnya di tengah pekerjaan, `--fallback` yang ditulis sebelum nama akun menjalankan ulang pekerjaan itu sebagai akun lain ([Jalankan ulang saat batas tercapai](/features/next#run-again-at-the-limit)).
 
 ## Cara kerjanya
 
-1. ccam membuat daftar akun yang sudah login (akun kunci API dan login Console tidak punya batas dan tidak diikutkan) di organisasi akun yang akan dijalankan folder ini (lihat [organisasi](/features/next#auto)); folder yang login ke akun Claude yang sama dengan akun itu juga tidak diikutkan.
-2. ccam mengambil kunci (`~/.local/state/ccam/picks.lock`), sehingga pemilihan yang berjalan bersamaan dilakukan satu per satu.
-3. ccam menanyakan penggunaan semua akun sekaligus, dengan cara yang sama seperti `ccam usage`, memakai cache 60 detik. Jendela yang dilaporkan penuh oleh Claude Code dihitung 100% sampai di-reset ([catatan batas](/features/usage#the-limit-record)), sehingga akun yang baru saja mencapai batasnya dikecualikan meskipun angka tersimpannya masih menunjukkan ada ruang.
-4. Akun yang dipilih dalam 2 menit terakhir, oleh `ccam pick` atau oleh [`auto_switch`](/features/next#auto-switch) yang memindahkan sesi ke sana (`~/.local/state/ccam/picks/<name>`; pilihan dengan stempel waktu di masa depan tidak dihitung) dikeluarkan lebih dulu, lalu [aturan pemilihan](/features/next#auto) `ccam next --auto` memilih di antara sisanya: akun di bawah `auto_max_usage` lebih dulu, menurut strategi, dan tidak pernah akun yang sudah 100%. Jika hal ini melewati akun yang seharusnya dipilih oleh aturan tersebut, `reason` dari `--json` menyebutkannya: `30% of its 5 hours used; work was picked a moment ago`.
-5. Jika setiap akun yang punya ruang baru saja dipilih, aturan itu memilih lagi di antara semuanya, sehingga dengan tiga akun, worker keempat berbagi salah satunya.
-6. Pilihan dicatat dan kunci dilepas, lalu nama akun dicetak.
+1. ccam menyusun daftar akun yang sudah login (akun kunci API dan login Console tidak punya batas, jadi tidak disertakan) di organisasi akun yang akan dijalankan di folder ini (lihat [organisasi](/docs/account-selection#staying-in-one-organization)); folder yang login ke akun Claude yang sama dengan akun itu juga tidak disertakan.
+2. ccam mengambil lock (`~/.local/state/ccam/picks.lock`), sehingga pemilihan yang berjalan bersamaan dikerjakan bergantian.
+3. ccam mengecek penggunaan semua akun sekaligus, dengan cara yang sama seperti `ccam usage`, memakai cache 60 detik. Jendela yang dilaporkan penuh oleh Claude Code dihitung 100% sampai di-reset ([catatan batas](/features/usage#the-limit-record)), jadi akun yang baru saja mencapai batasnya tidak diikutkan meskipun angka tersimpannya masih menunjukkan sisa kuota.
+4. Akun yang dipilih dalam 2 menit terakhir, entah oleh `ccam pick`, oleh `ccam agent`, atau oleh [`auto_switch`](/features/auto-switch) yang memindahkan sesi ke sana (`~/.local/state/ccam/picks/<name>`; pilihan dengan stempel waktu di masa depan tidak dihitung), disisihkan lebih dulu, lalu [aturan pemilihan](/docs/account-selection#choosing-by-usage) `ccam next --auto` memilih di antara sisanya: akun di bawah `auto_max_usage` didahulukan, pilihan mengikuti strategi, dan akun di 100% tidak pernah dipilih. Jika langkah ini melewati akun yang sebenarnya akan dipilih aturan itu, `reason` di `--json` menyebutkannya: `30% of its 5 hours used; work was picked a moment ago`.
+5. Jika semua akun yang punya sisa kuota baru saja dipilih, aturan itu memilih lagi di antara semuanya, jadi dengan tiga akun, worker keempat berbagi salah satunya.
+6. Pilihan dicatat dan lock dilepas, lalu nama akun dicetak.
 
-Jendela 2 menit itu penting karena penggunaan tugas baru butuh waktu untuk muncul di angka: tanpa jendela itu, lima worker yang dimulai bersamaan akan melihat akun yang sama sebagai akun dengan ruang terbanyak.
+Rentang 2 menit ini penting karena penggunaan dari pekerjaan baru butuh waktu untuk muncul di angka: tanpa rentang itu, lima worker yang dimulai bersamaan akan sama-sama melihat akun yang sama sebagai akun dengan sisa kuota terbanyak.
 
 ## Keamanan dan kasus khusus
 
-- `ccam pick` hanya membaca penggunaan dan menulis waktu pemilihan; ia tidak pernah memperbarui atau membaca token lebih dari yang dilakukan `ccam usage`.
-- Pemilihan tidak memesan akun. Dua skrip tetap bisa dimulai di akun yang sama setelah 2 menit; gunakan `--fallback` untuk pulih saat akun itu mencapai batasnya.
-- Menunggu dengan `--wait` tidak memegang kunci, sehingga pemilihan lain tetap berjalan sementara itu.
-- `ccam pick` mengabaikan [`ccam folder`](/features/folder): ia memilih hanya berdasarkan penggunaan.
+- `ccam pick` hanya membaca penggunaan dan menulis waktu pemilihan; perintah ini tidak pernah memperbarui atau membaca token melebihi apa yang dilakukan `ccam usage`.
+- Pemilihan tidak memesan akun. Dua skrip tetap bisa dimulai di akun yang sama setelah 2 menit; pakai `--fallback` untuk memulihkan pekerjaan saat akun itu mencapai batasnya.
+- Menunggu dengan `--wait` tidak memegang lock, jadi pemilihan lain tetap berjalan selama itu.
+- `ccam pick` tidak sekadar mengembalikan akun folder yang ditetapkan dengan [`ccam folder`](/features/folder): perintah ini memilih menurut penggunaan, dan memakai akun folder hanya untuk mengetahui organisasi mana yang harus dipertahankan.
 
 ## Terkait
 
-- [Beralih ke akun berikutnya](/features/next)
+- [Cara ccam memilih akun](/docs/account-selection)
 - [Jalankan ulang saat batas tercapai](/features/next#run-again-at-the-limit)
-- [Batas penggunaan](/features/usage)
+- [Subagen di akun lain](/features/agent)
+- [Penggunaan semua akun](/features/usage)
 - [Akun kunci API](/features/api)

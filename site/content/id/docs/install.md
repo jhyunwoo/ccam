@@ -1,50 +1,50 @@
 ---
-title: Instal ccam
-metaTitle: Instal ccam di Linux, macOS, dan Windows
-description: Instal ccam di Linux, macOS, atau Windows dengan satu perintah, paket .deb, atau go install, lalu perbarui dengan ccam update. Instal Claude Code dulu.
-updated: 2026-10-28
+title: "Instal ccam"
+metaTitle: "Instal ccam di Linux, macOS, dan Windows"
+description: "Instal ccam di Linux, macOS, atau Windows dengan satu perintah, paket .deb, atau go install, lalu perbarui dengan ccam update. Claude Code harus terpasang dulu."
+updated: 2026-11-29
 order: 1
 translation: machine
-sourceHash: "193df30c9d9a"
+sourceHash: "6bf05e468171"
 ---
 
-ccam menjalankan Claude Code untuk Anda, jadi instal [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) terlebih dahulu dan pastikan `claude --version` berfungsi.
+ccam menjalankan Claude Code untuk Anda, jadi instal [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) lebih dulu dan pastikan `claude --version` bisa dijalankan.
 
-Jalankan ini di terminal pada Linux atau macOS:
+Di Linux atau macOS, jalankan perintah ini di terminal:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | sh
 ```
 
-Skrip ini mengunduh rilis untuk sistem Anda, memeriksa checksum SHA-256-nya, dan menaruh `ccam` di `~/.local/bin`, tempat ccam nanti juga membuat perintah pintasan yang Anda pilih, seperti `ccwork`. Jika folder tersebut tidak ada di `PATH` Anda, skrip akan menampilkan baris yang perlu ditambahkan ke `~/.bashrc` atau `~/.zshrc`.
+Skrip ini mengunduh rilis yang sesuai dengan sistem Anda, memeriksa checksum SHA-256-nya, lalu menaruh `ccam` di `~/.local/bin`. Di folder itu pula ccam nanti membuat perintah pintasan yang Anda pilih, seperti `ccwork`. Kalau folder itu belum ada di `PATH`, skrip menampilkan baris yang perlu ditambahkan ke `~/.bashrc` atau `~/.zshrc`.
 
-Di Windows, jalankan ini di PowerShell:
+Di Windows, jalankan perintah ini di PowerShell:
 
 ```powershell
 irm https://ccam.dev/install.ps1 | iex
 ```
 
-Skrip ini mengunduh `ccam_windows_<arch>.zip`, memeriksa checksum SHA-256-nya, lalu menaruh `ccam.exe` di `%USERPROFILE%\.local\bin`, folder tempat installer Claude Code menaruh `claude.exe`. Jika folder itu belum ada di `PATH` pengguna Anda, skrip akan menambahkannya dan membiarkan entri seperti `%USERPROFILE%\bin` apa adanya. Setelah itu, buka terminal baru.
+Skrip ini mengunduh `ccam_windows_<arch>.zip`, memeriksa checksum SHA-256-nya, lalu menaruh `ccam.exe` di `%USERPROFILE%\.local\bin`, folder yang juga dipakai installer Claude Code untuk `claude.exe`. Jika folder itu belum ada di `PATH` pengguna Anda, skrip menambahkannya tanpa mengubah entri lain seperti `%USERPROFILE%\bin`. Setelah itu, buka terminal baru.
 
 ## Sistem yang didukung
 
-- Linux di x86-64 dan ARM64: Ubuntu, Debian, Fedora, Arch, Alpine, dan distribusi lainnya. Binary-nya statis dan tidak memiliki dependensi.
+- Linux di x86-64 dan ARM64: Ubuntu, Debian, Fedora, Arch, Alpine, dan distribusi lain. Binernya statis, tanpa dependensi apa pun.
 - macOS di Apple silicon dan Intel.
-- Windows 10 dan 11 di x86-64 dan ARM64, di PowerShell, Windows Terminal, atau Git Bash:
-  - Folder bersama berfungsi tanpa Mode Pengembang.
-  - File bersama (`settings.json`, `CLAUDE.md`, `history.jsonl`) memerlukan Mode Pengembang (Settings > System > For developers), karena Windows hanya mengizinkan mode itu, atau administrator, untuk membuat tautan ke file; lihat [berbagi di Windows](/features/share#on-windows).
-  - Tanpa Mode Pengembang, `ccam add` pertama membuat grup `default` yang hanya berisi server MCP dan ekstensi, dan memberi tahu cara menambahkan sisanya setelah Mode Pengembang aktif.
-- Di dalam WSL, ccam berfungsi sama seperti di sistem Linux lainnya.
+- Windows 10 dan 11 di x86-64 dan ARM64, lewat PowerShell, Windows Terminal, atau Git Bash:
+  - Folder bersama bisa dipakai tanpa Mode Pengembang (Developer Mode).
+  - File bersama (`settings.json`, `CLAUDE.md`, `history.jsonl`) memerlukan Mode Pengembang (Pengaturan > Sistem > Untuk pengembang), karena di Windows hanya mode itu, atau administrator, yang boleh membuat tautan ke file; lihat [berbagi di Windows](/features/share#on-windows).
+  - Tanpa Mode Pengembang, `ccam add` yang pertama membuat grup `default` khusus untuk server MCP dan ekstensi, lalu menjelaskan cara menambahkan sisanya setelah Mode Pengembang aktif.
+- Di dalam WSL, ccam bekerja seperti di sistem Linux lainnya.
 
-## Cara instalasi lainnya
+## Cara instal lainnya
 
-**Paket Debian dan Ubuntu.** Unduh `ccam_<version>_linux_amd64.deb` dari [halaman rilis](https://github.com/jhyunwoo/ccam/releases) lalu instal:
+**Paket Debian dan Ubuntu.** Unduh `ccam_<version>_linux_amd64.deb` dari [halaman rilis](https://github.com/jhyunwoo/ccam/releases), lalu instal:
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
 ```
 
-Paket ini menginstal `/usr/bin/ccam`.
+Paket ini memasang `/usr/bin/ccam`.
 
 **Dari kode sumber.** Dengan Go 1.26 atau yang lebih baru:
 
@@ -52,9 +52,9 @@ Paket ini menginstal `/usr/bin/ccam`.
 go install github.com/jhyunwoo/ccam/cmd/ccam@latest
 ```
 
-Jika Anda menginstal tag rilis (`@latest` atau `@vX.Y.Z`), ccam melaporkan versi itu, dan `ccam update` serta tawaran pembaruan di dasbor berfungsi. Build dari `@main`, atau dari checkout lokal yang memiliki commit setelah sebuah tag, melaporkan `dev`, dan `ccam update` menolaknya kecuali Anda memberikan `--version`.
+Jika Anda menginstal tag rilis (`@latest` atau `@vX.Y.Z`), ccam melaporkan versi itu, sehingga `ccam update` dan tawaran pembaruan di dasbor bisa dipakai. Build dari `@main`, atau dari checkout lokal yang punya commit setelah sebuah tag, melaporkan `dev`, dan `ccam update` menolak build seperti itu kecuali Anda menambahkan `--version`.
 
-**Versi tertentu.** Tetapkan `CCAM_VERSION`:
+**Versi tertentu.** Atur `CCAM_VERSION`:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | CCAM_VERSION=v0.1.0 sh
@@ -79,7 +79,7 @@ Pelengkapan otomatis mencakup semua perintah dan opsi `ccam`, termasuk nama akun
 
 ## Plugin Claude Code
 
-Plugin ccam mengajari Claude Code sendiri cara memakai ccam: memeriksa akun mana yang masih punya kuota, menjalankan worker `claude -p` paralel di akun yang berbeda dengan `ccam pick`, dan menjelaskan skill atau server MCP yang hilang dengan `ccam ext`. Pasang plugin ini di dalam Claude Code:
+Pasang plugin ccam agar ccam bisa dimanfaatkan sepenuhnya. Notifikasi dan catatan batas saat batas penggunaan tercapai, `/ccam:switch`, [perpindahan akun otomatis](/features/auto-switch), serta pemakaian [`ccam agent`](/features/agent) oleh Claude semuanya bergantung pada plugin ini. Plugin ini juga mengajari Claude Code cara memakai ccam: mengecek akun mana yang masih punya sisa kuota, menjalankan worker `claude -p` paralel di akun yang berbeda dengan `ccam pick`, dan menjelaskan skill atau server MCP yang hilang dengan `ccam ext`. Pasang dari dalam Claude Code:
 
 ```text
 /plugin install ccam --marketplace jhyunwoo/ccam
@@ -87,11 +87,11 @@ Plugin ccam mengajari Claude Code sendiri cara memakai ccam: memeriksa akun mana
 
 Plugin ini menambahkan:
 
-- satu skill yang menyarankan perintah yang melakukan login atau memindahkan file, tetapi tidak pernah menjalankannya;
+- skill yang menyarankan perintah untuk login atau memindahkan file, tetapi tidak pernah menjalankannya sendiri;
 - perintah `/ccam:usage`, `/ccam:ext`, dan `/ccam:switch`;
-- dua hook ([detail](/features/next#inside-claude-code)). Yang satu menampilkan notifikasi di terminal saat sebuah sesi berhenti karena batas penggunaan; di Linux dan macOS, dengan [`auto_switch`](/features/next#auto-switch) aktif, ccam lalu memindahkan sesi itu ke akun lain yang punya ruang. Yang lain memungkinkan `/ccam:switch [account]` meneruskan percakapan ke akun lain.
+- dua hook ([detail](/features/next#inside-claude-code)). Hook pertama menampilkan notifikasi di terminal saat sesi berhenti karena batas penggunaan; di Linux dan macOS, jika [`auto_switch`](/features/auto-switch) aktif, ccam lalu memindahkan sesi itu ke akun lain yang masih punya sisa kuota. Hook kedua memungkinkan `/ccam:switch [account]` menyerahkan percakapan ke akun lain.
 
-Hook tersebut menjalankan `ccam`, jadi ccam harus ada di `PATH` yang dilihat Claude Code.
+Kedua hook menjalankan `ccam`, jadi perintah itu harus ada di `PATH` yang dilihat Claude Code. Plugin cukup dipasang sekali: semua akun yang berbagi ekstensi dan `settings.json` lewat grup, seperti grup `default`, ikut memuatnya. `ccam ext` menunjukkan akun mana saja yang memuatnya.
 
 ## Periksa instalasi
 
@@ -100,16 +100,16 @@ ccam version
 ccam doctor
 ```
 
-`ccam doctor` memeriksa bahwa Claude Code ditemukan dan bahwa setiap folder akun, tautan, dan login dalam kondisi baik. Lanjutkan ke [panduan memulai cepat](/docs/quick-start).
+`ccam doctor` memastikan Claude Code ditemukan dan semua folder akun, tautan, serta login dalam kondisi baik. Lanjutkan ke [penyiapan pertama](/docs/quick-start).
 
-## Pembaruan
+## Perbarui ccam
 
 ```sh
 ccam update --check
 ccam update
 ```
 
-`ccam update --check` hanya memberi tahu apakah ada rilis yang lebih baru. `ccam update` mengunduh rilis untuk sistem Anda, mencocokkan checksum SHA-256-nya dengan `checksums.txt` dari rilis tersebut, lalu mengganti file `ccam` dalam satu langkah. Jika checksum tidak cocok, tidak ada yang diubah. Pintasan seperti `ccwork` adalah tautan ke ccam, jadi pintasan itu langsung menjalankan versi baru.
+`ccam update --check` hanya memberi tahu apakah ada rilis yang lebih baru. `ccam update` mengunduh rilis untuk sistem Anda, mencocokkan checksum SHA-256-nya dengan `checksums.txt` dari rilis itu, lalu mengganti file `ccam` dalam satu langkah. Jika checksum tidak cocok, tidak ada yang diubah. Pintasan seperti `ccwork` hanyalah tautan ke ccam, jadi pintasan itu langsung menjalankan versi baru.
 
 ```console
 $ ccam update --check
@@ -121,34 +121,36 @@ $ ccam update
 ccam 0.3.0 is up to date.
 ```
 
-Dasbor (`ccam` tanpa argumen, di terminal) juga memeriksa rilis baru setiap kali dibuka dan, jika ada, menawarkannya: tekan `U` lalu konfirmasi. Tidak ada perintah lain yang memeriksa pembaruan, dan ccam tidak pernah memperbarui diri tanpa bertanya. Untuk menginstal rilis tertentu, termasuk rilis yang lebih lama, berikan `--version`. `ccam --dry-run update` menampilkan apa yang akan diunduh dan diganti tanpa mengubah apa pun.
+Dasbor (`ccam` tanpa argumen, di terminal) juga mengecek rilis baru setiap kali dibuka, lalu menawarkannya jika ada: tekan `U` dan konfirmasi. Selain dasbor, tidak ada perintah yang mengecek pembaruan, dan ccam tidak pernah memperbarui diri tanpa bertanya. Untuk memasang rilis tertentu, termasuk rilis yang lebih lama, tambahkan `--version`. `ccam --dry-run update` menampilkan apa yang akan diunduh dan diganti tanpa mengubah apa pun.
 
 ```sh
 ccam update --version v0.2.0
 ccam --dry-run update
 ```
 
-Menjalankan skrip instalasi lagi juga memperbarui salinan di `~/.local/bin`. Jika Anda membangun ccam dengan `go install` dari tag rilis, Anda dapat menjalankan `ccam update` atau menjalankan lagi perintah `go install` yang sama.
+Menjalankan skrip instalasi sekali lagi juga memperbarui salinan di `~/.local/bin`. Jika Anda membangun ccam dengan `go install` dari tag rilis, Anda bisa menjalankan `ccam update` atau mengulang perintah `go install` yang sama.
 
-**Windows.** `ccam update` mengunduh `.zip` untuk Windows. Program yang sedang berjalan tidak bisa diganti di Windows, jadi binary lama diganti namanya menjadi `ccam.exe.old`, yang akan dihapus oleh pembaruan berikutnya; selama sebuah sesi masih berjalan dari `ccam.exe.old` sebelumnya, namanya menjadi `ccam.exe.old-<time>`. Pintasan yang berupa hard link langsung diperbarui setelahnya. Menjalankan `install.ps1` lagi bekerja dengan cara yang sama, bahkan saat sesi Claude Code masih berjalan dari binary lama, dan menampilkan `OK 2 shortcuts now run the new ccam` saat memperbarui pintasan yang berupa hard link.
+**Windows.** `ccam update` mengunduh `.zip` untuk Windows. Di Windows, program yang sedang berjalan tidak bisa diganti, jadi biner lama diganti namanya menjadi `ccam.exe.old` dan baru dihapus pada pembaruan berikutnya. Jika masih ada sesi yang berjalan dari `ccam.exe.old` sebelumnya, namanya menjadi `ccam.exe.old-<time>`. Pintasan yang berupa hard link langsung diperbarui sesudahnya. Menjalankan `install.ps1` lagi bekerja dengan cara yang sama, bahkan saat sesi Claude Code masih berjalan dari biner lama, dan menampilkan `OK 2 shortcuts now run the new ccam` setelah memperbarui pintasan hard link.
 
-**Paket Debian dan Ubuntu.** `ccam update` tidak mengganti `/usr/bin/ccam` yang diinstal oleh apt, dan sebagai gantinya menampilkan langkah-langkah berikut. Unduh `ccam_<version>_linux_amd64.deb` yang baru dari [halaman rilis](https://github.com/jhyunwoo/ccam/releases) lalu instal di atas versi yang lama:
+**Paket Debian dan Ubuntu.** `ccam update` tidak mengganti `/usr/bin/ccam` yang dipasang apt, tetapi menampilkan langkah berikut. Unduh `ccam_<version>_linux_amd64.deb` yang baru dari [halaman rilis](https://github.com/jhyunwoo/ccam/releases), lalu instal di atas versi lama:
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
 ```
 
-## Menghapus instalasi
+## Hapus instalasi
 
-`ccam uninstall` menghapus ccam dan semua yang dibuatnya. Perintah ini lebih dulu menampilkan apa saja yang akan dihapus, lalu bertanya:
+`ccam uninstall` menghapus ccam beserta semua yang dibuatnya. Sebelum itu, perintah ini menampilkan daftar apa saja yang akan dihapus, lalu meminta konfirmasi:
 
 ```sh
-ccam --dry-run uninstall   # only show what would be removed
+ccam --dry-run uninstall
 ccam uninstall
 ```
 
-- Setiap akun dihapus seperti yang dilakukan `ccam remove`. Akun di folder ccam di-logout terlebih dahulu lalu dihapus bersama foldernya, termasuk riwayat percakapan dan pengaturannya.
-- Folder `~/.claude` yang Anda [impor](/docs/commands) tetap berada di tempatnya untuk `claude` biasa. Jika folder itu ada di sebuah grup, folder itu mendapatkan kembali salinan dari semua yang dibagikannya. Status line ccam di `settings.json` miliknya digantikan oleh status line yang dibungkus ccam, jika ada. Jika folder itu memiliki plugin ccam, ccam mencetak perintah `/plugin uninstall` untuk dijalankan di Claude Code.
-- Perintah pintasan, `~/.config/ccam`, `~/.local/share/ccam` (beserta sampah ccam), dan `~/.local/state/ccam` dihapus, lalu perintah `ccam` itu sendiri.
+`ccam --dry-run uninstall` hanya menampilkan daftar itu tanpa menghapus apa pun. Jika dijalankan tanpa opsi itu, `ccam uninstall` melakukan hal berikut:
 
-ccam menolak selama ada akun yang sedang berjalan; keluar dulu dari sesi Claude Code akun itu. `/usr/bin/ccam` yang diinstal oleh apt tetap ada; hapus setelahnya dengan `sudo apt remove ccam`. Di Windows, program yang sedang berjalan tidak dapat menghapus dirinya sendiri, jadi `ccam uninstall` diakhiri dengan mencetak perintah `Remove-Item` untuk `ccam.exe`.
+- Setiap akun dihapus seperti yang dilakukan `ccam remove`. Akun yang foldernya ada di folder ccam di-logout lebih dulu, lalu dihapus bersama foldernya, termasuk riwayat percakapan dan pengaturannya.
+- Folder `~/.claude` yang Anda [impor](/docs/commands) tetap di tempatnya agar `claude` biasa masih bisa memakainya. Jika folder itu ada di sebuah grup, folder itu mendapat kembali salinan semua yang dibagikannya. Status line ccam di `settings.json`-nya diganti dengan status line yang sebelumnya dibungkus ccam, jika ada. Jika folder itu memasang plugin ccam, ccam menampilkan perintah `/plugin uninstall` yang perlu dijalankan di Claude Code.
+- Perintah pintasan, `~/.config/ccam`, `~/.local/share/ccam` (beserta folder sampah ccam), dan `~/.local/state/ccam` dihapus, disusul perintah `ccam` itu sendiri.
+
+ccam menolak menghapus selama masih ada akun yang berjalan; tutup dulu sesi Claude Code akun itu. `/usr/bin/ccam` yang dipasang apt tidak ikut terhapus; hapus sesudahnya dengan `sudo apt remove ccam`. Di Windows, program yang sedang berjalan tidak bisa menghapus dirinya sendiri, jadi `ccam uninstall` diakhiri dengan menampilkan perintah `Remove-Item` untuk `ccam.exe`.

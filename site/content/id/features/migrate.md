@@ -1,25 +1,23 @@
 ---
-title: Menyalin penyiapan yang sudah ada
-description: Salin pengaturan, CLAUDE.md, ekstensi, dan server MCP dari ~/.claude yang sudah ada ke grup ccam dengan ccam migrate.
-updated: 2026-10-26
-order: 6
+title: "Menyalin penyiapan yang sudah ada"
+description: "Salin pengaturan, CLAUDE.md, ekstensi, dan server MCP dari ~/.claude yang sudah ada ke grup ccam dengan ccam migrate."
+updated: 2026-11-29
+order: 12
 translation: machine
-sourceHash: "f835fbe84ade"
+sourceHash: "3b3b25c50335"
 ---
 
-Jika Anda sudah memakai Claude Code sebelum ccam, penyiapan Anda ada di `~/.claude` dan `~/.claude.json`. `ccam migrate` menyalinnya ke sebuah grup pembagian, sehingga setiap akun yang membagikan item tersebut melalui grup itu dimulai dengan penyiapan yang sudah Anda miliki. Folder sumber hanya dibaca, dan `claude` biasa tetap berfungsi seperti sebelumnya. Jalankan sekali setelah `ccam add` pertama Anda; jika `~/.claude.json` memiliki server MCP, `ccam add` pertama menyebutkannya di tipnya.
+Jika Anda sudah memakai Claude Code sebelum ada ccam, penyiapan Anda tersimpan di `~/.claude` dan `~/.claude.json`. `ccam migrate` menyalinnya ke grup berbagi, sehingga setiap akun yang membagikan item itu lewat grup tersebut langsung memakai penyiapan yang sudah Anda punya. Folder sumber hanya dibaca, dan `claude` biasa tetap berjalan seperti sebelumnya. Jalankan perintah ini sekali setelah `ccam add` pertama; jika `~/.claude.json` berisi server MCP, `ccam add` pertama menyebutkan server itu dalam tip yang ditampilkannya.
 
 ## Penggunaan
 
+### Menyalin dengan daftar periksa
+
 ```sh
-ccam migrate                         # ~/.claude into group default, checklist on a terminal
-ccam --dry-run migrate               # show the plan, copy nothing
-ccam migrate --settings --mcp        # only these items, no checklist
-ccam migrate --history --yes         # conversation history only, no questions
-ccam migrate ~/.claude-work --group work
+ccam migrate
 ```
 
-Di terminal, tanpa opsi item dan tanpa `--yes`, ccam terlebih dahulu menampilkan daftar centang:
+`ccam migrate` menyalin dari `~/.claude` ke grup `default`. Jika dijalankan di terminal tanpa opsi item dan tanpa `--yes`, ccam lebih dulu menampilkan daftar periksa:
 
 ```console
  Copy into group default
@@ -35,9 +33,9 @@ Di terminal, tanpa opsi item dan tanpa `--yes`, ccam terlebih dahulu menampilkan
  space to toggle · enter to show the plan · esc to cancel
 ```
 
-Space (atau `x`) mengubah centang item di bawah kursor, tombol panah atau `j`/`k` memindahkan kursor, Enter menampilkan rencana, dan Esc, `q`, atau Ctrl+C menampilkan `Cancelled.`. Item yang tidak ada isinya di sumber ditandai `not found`. Jika Anda menghapus semua centang, ccam menampilkan `Nothing selected.` dan berhenti.
+Spasi (atau `x`) mencentang atau menghapus centang item di bawah kursor, tombol panah atau `j`/`k` memindahkan kursor, Enter menampilkan rencana, dan Esc, `q`, atau Ctrl+C menampilkan `Cancelled.`. Item yang tidak ada isinya di sumber ditandai `not found`. Jika Anda menghapus semua centang, ccam menampilkan `Nothing selected.` lalu berhenti.
 
-Lalu ccam menampilkan rencana dan bertanya sebelum menyalin:
+Setelah itu, ccam menampilkan rencana dan bertanya sebelum menyalin:
 
 ```console
 $ ccam migrate --yes
@@ -56,70 +54,85 @@ MCP sign-ins are not copied (a sign-in works for one account only). Sign in with
 Group default: personal, work
 ```
 
-Grup hanya memengaruhi akun-akunnya sendiri, dan hanya item yang dibagikannya, sehingga ringkasan mendaftar akun-akun dalam grup itu. Jika grup tidak membagikan salah satu item yang disalin, atau ada akun yang tidak berada di dalamnya, ccam menampilkan perintah `ccam group set <group> --add <items>` dan `ccam group join <group> <accounts>` untuk mengubahnya.
+Grup hanya memengaruhi akun anggotanya, dan hanya untuk item yang dibagikannya, jadi ringkasan mencantumkan akun-akun di grup itu. Jika grup tidak membagikan salah satu item yang disalin, atau ada akun yang belum menjadi anggotanya, ccam menampilkan perintah `ccam group set <group> --add <items>` dan `ccam group join <group> <accounts>` untuk mengubahnya.
 
-## Opsi
+### Melihat pratinjau rencana
 
-| Opsi | Fungsinya | Default |
-| --- | --- | --- |
-| `[folder]` | Folder Claude Code yang menjadi sumber salinan | `~/.claude` |
-| `--settings` | Menyalin `settings.json` | nonaktif |
-| `--memory` | Menyalin `CLAUDE.md` global | nonaktif |
-| `--extensions` | Menyalin `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/`, `rules/` | nonaktif |
-| `--mcp` | Menyalin server MCP pengguna (`mcpServers` di `.claude.json`) | nonaktif |
-| `--history` | Menyalin riwayat percakapan (`projects/`, `history.jsonl`) | nonaktif |
-| `-g`, `--group <group>` | Grup pembagian tujuan salinan | `default` |
-| `-y`, `--yes` | Menyalin tanpa bertanya; jika ada konflik, salinan milik grup dipertahankan | nonaktif |
-| `--dry-run` (global) | Menampilkan rencana dan berhenti sebelum pertanyaan atau penyalinan apa pun | nonaktif |
+```sh
+ccam --dry-run migrate
+```
 
-Di terminal, jika Anda tidak memberikan opsi item, Anda memilih item di daftar centang. Di luar terminal, atau dengan `--yes`, ccam menyalin semuanya kecuali riwayat percakapan. Riwayat tidak disertakan secara default karena `projects/` bisa berukuran besar.
+`--dry-run` menampilkan rencana dan berhenti sebelum ada pertanyaan atau penyalinan. Daftar periksa tetap muncul, jadi Anda bisa melihat pratinjau pilihan tertentu.
 
-`--group on` berarti `default`. `--group off` dan `--group local` ditolak dengan `--group takes a group name, not "off"`. `ccam migrate` mendukung `--dry-run`, dan daftar centang tetap muncul saat dry run sehingga Anda dapat meninjau pilihan terlebih dahulu.
+### Memilih item tanpa daftar periksa
+
+```sh
+ccam migrate --settings --mcp
+ccam migrate --history --yes
+```
+
+Opsi item hanya menyalin item yang Anda sebutkan, dan ccam tidak menampilkan daftar periksa:
+
+- `--settings`: `settings.json`;
+- `--memory`: `CLAUDE.md` global;
+- `--extensions`: `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/`, dan `rules/`;
+- `--mcp`: server MCP pengguna (`mcpServers` di `.claude.json`);
+- `--history`: riwayat percakapan (`projects/` dan `history.jsonl`).
+
+`-y` atau `--yes` menyalin tanpa bertanya, dan jika ada konflik, salinan grup yang dipertahankan. Jika Anda tidak memakai opsi item dan ccam tidak menampilkan daftar periksa, karena tidak ada terminal atau karena Anda memakai `--yes`, ccam menyalin semuanya kecuali riwayat percakapan. Riwayat tidak disertakan secara default karena `projects/` bisa berukuran besar.
+
+### Menyalin dari folder lain atau ke grup lain
+
+```sh
+ccam migrate ~/.claude-work --group work
+```
+
+Argumen folder menentukan folder Claude Code yang menjadi sumber salinan; tanpa argumen ini, ccam memakai `~/.claude`. `-g` atau `--group` menentukan grup tujuan; tanpa opsi ini, tujuannya `default`. `--group on` juga berarti `default`, sedangkan `--group off` dan `--group local` ditolak dengan `--group takes a group name, not "off"`.
 
 ## Cara kerjanya
 
-ccam menyusun rencana lengkap sebelum menyalin apa pun. ccam memilih item (`internal/cli/migrate.go`), lalu membaca sumber dan grup serta menyusun rencana (`migrate.Build`). Tidak ada yang ditulis sampai `Plan.Apply`, setelah Anda mengonfirmasi.
+ccam menyusun rencana lengkap sebelum menyalin apa pun: memilih item, membaca sumber dan grup, lalu merencanakan setiap path. Tidak ada yang ditulis sampai Anda mengonfirmasi.
 
-1. **Menemukan sumber.** ccam menolak path yang tidak ada, bukan folder, atau tidak berisi entri Claude Code yang dikenal (`checkSource`). Untuk server MCP saja, `~/.claude` yang kosong atau tidak ada tidak masalah selama `~/.claude.json` memiliki server. ccam menemukan `.claude.json` milik folder tersebut (`migrate.ClaudeJSON`): di dalamnya, atau untuk `~/.claude` yang tidak memilikinya di dalam, `~/.claude.json` di sampingnya. Di situlah Claude Code menyimpannya jika `CLAUDE_CONFIG_DIR` tidak diatur.
-2. **Memetakan item ke path.** Setiap path berasal dari `share.Layout`, daftar izin yang sama dengan yang dipakai grup. Server MCP dibaca dari `.claude.json` dengan `mcp.LocalServers`, yang memakai pemindai `profile.TopLevelValue` alih-alih mem-parse seluruh file.
-3. **Menyalin, tidak pernah memindahkan.** File masuk ke `~/.local/share/ccam/groups/<group>/` dengan `fsutil.AtomicWrite` atau `fsutil.CopyFile`, yang menulis file sementara di samping target lalu mengganti namanya, sehingga salinan yang terputus tidak pernah meninggalkan file yang tidak lengkap. Server MCP masuk ke `mcp.json` milik grup di bawah lock-nya: server yang ditambahkan proses ccam lain pada saat itu tetap dipertahankan, dan salinan yang dibuat untuk [Remote Control](/guides/remote-control) diperbarui setelahnya.
+1. **Mencari sumber.** ccam menolak path yang tidak ada, bukan folder, atau tidak berisi entri Claude Code yang dikenal. Jika hanya menyalin server MCP, `~/.claude` yang kosong atau tidak ada pun tidak masalah, asalkan `~/.claude.json` berisi server. ccam mencari `.claude.json` milik folder itu: di dalam folder tersebut, atau, untuk `~/.claude` yang tidak berisi file itu, `~/.claude.json` di sampingnya. Di situlah Claude Code menyimpannya jika `CLAUDE_CONFIG_DIR` tidak diatur.
+2. **Memetakan item ke path.** Setiap path berasal dari daftar izin yang sama dengan yang dipakai grup. Server MCP dibaca dari `.claude.json` dengan memindai satu kunci itu saja, bukan dengan mem-parse seluruh file.
+3. **Menyalin, tidak pernah memindahkan.** File masuk ke `~/.local/share/ccam/groups/<group>/` lewat file sementara di samping target yang kemudian diganti namanya, jadi penyalinan yang terputus tidak pernah meninggalkan file setengah jadi. Server MCP masuk ke `mcp.json` grup sambil memegang lock-nya: server yang ditambahkan proses ccam lain di sela waktu itu tetap dipertahankan, dan salinan yang dibuat untuk [Remote Control](/guides/remote-control) diperbarui sesudahnya.
 
 Setiap item memetakan satu path sumber ke satu path grup:
 
 <!-- motion:migrate-items -->
 
-Dua baris riwayat digambar putus-putus karena hanya disalin dengan `--history`. `.credentials.json` dan `.claude.json` tercantum di `share.Never` dan tidak pernah sampai ke grup: ccam berhenti dengan galat internal jika salah satunya muncul di tata letak (`Build`), dan penelusuran folder melewatinya berdasarkan nama.
+Dua baris riwayat digambar putus-putus karena hanya disalin dengan `--history`. `.credentials.json` dan `.claude.json` ada di daftar ccam untuk file yang tidak pernah dibagikan, jadi keduanya tidak pernah sampai ke grup: ccam berhenti dengan galat internal jika salah satunya sampai muncul di antara path, dan penelusuran folder melewati keduanya berdasarkan nama.
 
-ccam memberi setiap path sebuah keadaan, yang dijelaskan oleh setiap baris rencana (`buildEntry`):
+ccam memberi setiap path sebuah status, dan status itulah yang dijelaskan setiap baris rencana:
 
 <!-- motion:migrate-states -->
 
-- **Missing**: tidak ada di sumber, atau berupa file padahal yang diharapkan folder. Dicantumkan sekali per item sebagai `not found, skipped`.
-- **Linked**: path sumber sudah mengarah ke salinan milik grup, misalnya jika sumbernya adalah folder profil ccam.
-- **Same**: grup sudah memiliki isi yang identik.
-- **New**: grup belum memilikinya, sehingga disalin utuh.
-- **Merge**: folder di kedua sisi. ccam hanya menambahkan file yang belum dimiliki grup (`copyMissing`); file yang berbeda tetap seperti milik grup dan rencana menyebut `group copies kept`. Untuk `plugins/`, registri `installed_plugins.json` dan `known_marketplaces.json` digabungkan, dan path plugin absolut ditulis ulang agar mengarah ke folder grup.
-- **Conflict**: file di kedua sisi dengan isi berbeda. Anda memilih per file: `keep group`, `use mine`, ditambah `merge JSON` untuk file `.json` (penggabungan mendalam yang memenangkan grup jika nilainya bentrok) atau `merge by line` untuk `history.jsonl`. Server MCP yang definisinya berbeda juga merupakan konflik, dengan pilihan `keep group` atau `use mine`. Pilihan pertama yang tercantum adalah default saat Anda menekan Enter; `--yes` selalu mempertahankan salinan milik grup.
+- **Tidak ada**: tidak ada di sumber, atau berupa file padahal yang diharapkan folder. Dicantumkan sekali per item sebagai `not found, skipped`.
+- **Tertaut**: path sumber sudah mengarah ke salinan grup, misalnya jika sumbernya folder profil ccam.
+- **Sama**: grup sudah punya isi yang identik.
+- **Baru**: grup belum punya, jadi disalin utuh.
+- **Gabung**: folder ada di kedua sisi. ccam hanya menambahkan file yang belum dimiliki grup; file yang berbeda dibiarkan seperti yang ada di grup, dan rencana menyebutkan `group copies kept`. Untuk `plugins/`, registri `installed_plugins.json` dan `known_marketplaces.json` digabungkan, dan path plugin absolut ditulis ulang agar mengarah ke folder grup.
+- **Konflik**: file ada di kedua sisi dengan isi berbeda. Anda memilih per file: `keep group`, `use mine`, ditambah `merge JSON` untuk file `.json` (penggabungan mendalam yang memenangkan nilai grup jika ada nilai yang bentrok) atau `merge by line` untuk `history.jsonl`. Server MCP yang definisinya berbeda juga dianggap konflik, dengan pilihan `keep group` atau `use mine`. Pilihan pertama dalam daftar menjadi default saat Anda menekan Enter; `--yes` selalu mempertahankan salinan grup.
 
-Daftar centang itu sendiri adalah `tui.MigratePicker` yang dibangun di atas komponen `checklist` yang juga dipakai `ccam add`; ccam menandai item yang tidak ada dengan panggilan lstat dan daftar server MCP (`migrate.Found`).
+Daftar periksa ini sejenis dengan yang dipakai `ccam add`; ccam menandai item yang tidak ada dengan memeriksa path dan daftar server MCP.
 
 ### Info masuk MCP
 
-Server MCP yang masuk dengan OAuth menyimpan tokennya di file login, `.credentials.json` di bawah `mcpOAuth`, bukan di daftar server. ccam tidak menyalinnya. Info masuk yang disalin memegang refresh token yang sama dengan aslinya, dan server merotasi token itu pada pembaruan pertama: semua pemegang lainnya, termasuk `~/.claude` sumber, lalu ter-logout dari server itu. Karena itu, untuk setiap server yang disalin dan sudah dimasuki sumber, baris `sign-ins` pada rencana mencantumkan akun-akun dalam grup yang harus masuk sendiri dengan `/mcp`, dan ringkasan mengulanginya. Entri tanpa token bukanlah info masuk dan tidak dicantumkan, begitu juga akun yang sudah memiliki info masuknya sendiri, atau server yang definisinya dipertahankan grup. Tidak ada file login yang ditulis.
+Server MCP yang masuk dengan OAuth menyimpan tokennya di file login, yaitu `.credentials.json` di bawah `mcpOAuth`, bukan di daftar server. ccam tidak menyalinnya. Info masuk yang disalin memegang refresh token yang sama dengan aslinya, dan server merotasi token itu saat pembaruan pertama: semua pemegang lainnya, termasuk `~/.claude` sumber, lalu ter-logout dari server tersebut. Karena itu, untuk setiap server yang disalin dan punya info masuk di sumber, baris `sign-ins` di rencana mencantumkan akun grup yang harus masuk sendiri dengan `/mcp`, dan ringkasan mengulanginya. Entri tanpa token bukan info masuk dan tidak dicantumkan, begitu pula akun yang sudah punya info masuk sendiri, atau server yang definisinya dipertahankan grup. Tidak ada file login yang ditulis.
 
 ## Keamanan dan kasus khusus
 
 - Sumber hanya dibaca. Tidak ada file di dalamnya yang dipindahkan, ditautkan, atau diubah, dan login sumber tidak pernah ditulis, termasuk di macOS, tempat login itu mungkin dibaca dari Rantai Kunci (Keychain).
-- Sebelum file grup diganti, oleh `use mine`, penggabungan, atau server MCP baru di `mcp.json` yang sudah ada, salinan milik grup disimpan di `<group>/.ccam-backup/<time>/`. Nama folder itu unik per proses, sehingga dua proses dalam detik yang sama tidak saling menimpa cadangan. Ringkasan menampilkan path-nya.
-- Dengan `--yes`, setiap konflik mempertahankan salinan milik grup, dan ccam memberi tahu cara memilih sendiri: jalankan perintah yang sama tanpa `--yes`.
-- Jika tidak ada yang berubah, ccam menampilkan `Nothing to copy.`; jika setiap konflik mempertahankan salinan milik grup, `Nothing to copy: the group keeps its own copies.`
-- Jika penyalinan gagal di tengah jalan, ccam berhenti dengan `The source folder was not changed. Group files replaced so far are saved in` diikuti folder cadangannya. Menjalankannya lagi akan menyalin file yang belum tersalin dengan lengkap.
+- Sebelum file grup diganti, baik karena `use mine`, penggabungan, maupun server MCP baru di `mcp.json` yang sudah ada, salinan grup disimpan di `<group>/.ccam-backup/<time>/`. Nama folder ini unik untuk setiap proses, jadi dua proses dalam detik yang sama tidak saling menimpa cadangan. Ringkasan menampilkan path-nya.
+- Dengan `--yes`, setiap konflik mempertahankan salinan grup, dan ccam memberi tahu cara memilih sendiri: jalankan perintah yang sama tanpa `--yes`.
+- Jika tidak ada yang akan berubah, ccam menampilkan `Nothing to copy.`; jika setiap konflik mempertahankan salinan grup, `Nothing to copy: the group keeps its own copies.`
+- Jika penyalinan gagal di tengah jalan, ccam berhenti dengan `The source folder was not changed. Group files replaced so far are saved in`, diikuti folder cadangan. Jika dijalankan lagi, ccam menyalin file yang belum tersalin sepenuhnya.
 - Jika beberapa grup membagikan MCP, perintah yang disarankan `ccam doctor`, `ccam ext`, dan `ccam mcp list` berbunyi `ccam migrate --mcp --group <a|b>`.
-- Sumber yang tidak ada berakhir dengan `no Claude Code folder at <path>. Give the folder to copy from: ccam migrate <folder>`.
+- Jika sumbernya tidak ada, perintah berakhir dengan `no Claude Code folder at <path>. Give the folder to copy from: ccam migrate <folder>`.
 
 ## Terkait
 
-- [Berbagi server MCP, pengaturan, dan riwayat](/docs/sharing)
+- [Berbagi antarakun](/features/share)
 - [Memeriksa dan memperbaiki](/features/doctor)
-- [Gunakan beberapa akun Claude Code di satu komputer](/guides/multiple-claude-code-accounts)
-- [Penjelasan CLAUDE_CONFIG_DIR](/guides/claude-config-dir)
+- [Memakai beberapa akun Claude Code di satu komputer](/guides/multiple-claude-code-accounts)
+- [Memahami CLAUDE_CONFIG_DIR](/guides/claude-config-dir)
