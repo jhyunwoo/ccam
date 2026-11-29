@@ -48,4 +48,4 @@ By default it is `%USERPROFILE%\.claude`. The login is in `.credentials.json` in
 
 Symbolic links work: Claude Code reads and writes through a linked `settings.json` or `projects/` folder and keeps the link. MCP servers are the exception, because they share `.claude.json` with the login; pass them with `--mcp-config` instead.
 
-ccam builds on exactly these rules. See [sharing](/docs/sharing) for how it links folders, and [the guide to multiple accounts](/guides/multiple-claude-code-accounts) for the bigger picture.
+ccam builds on exactly these rules. See [sharing](/features/share) for how it links folders, and [the guide to multiple accounts](/guides/multiple-claude-code-accounts) for the bigger picture.

@@ -33,7 +33,7 @@ If you have used Claude Code before, your settings, `CLAUDE.md` and extensions a
 ccam migrate
 ```
 
-ccam shows what it will copy and asks first. It only reads `~/.claude`, never copies a login, and leaves conversation history out unless you add `--history`. See [copying an existing setup](/docs/sharing#copy-an-existing-setup) for details.
+ccam shows what it will copy and asks first. It only reads `~/.claude`, never copies a login, and leaves conversation history out unless you add `--history`. See [copying an existing setup](/features/share#copy-an-existing-setup) for details.
 
 ## 3. Add the second account
 
@@ -97,7 +97,7 @@ By default, MCP servers, `settings.json`, the global `CLAUDE.md` and extensions 
 ccam group set default --add history
 ```
 
-ccam shows what it will move for each account before it changes anything. See [sharing with groups](/features/share) for details.
+ccam shows what it will move for each account before it changes anything. See [sharing between accounts](/features/share) for details.
 
 ## 6. When an account reaches its limit
 

@@ -1,14 +1,36 @@
 ---
-title: Sharing with groups
-description: A ccam group shares chosen items between its accounts through one folder; ccam group moves the data with a plan, backups and conflict choices.
-updated: 2026-10-26
-order: 4
+title: Sharing between accounts
+description: "ccam groups share MCP servers, settings.json, CLAUDE.md, extensions and conversation history between Claude Code accounts, while every login stays separate."
+updated: 2026-11-29
+order: 7
 translation: source
 ---
 
-Every account has its own folder, but most of what is in it does not need to be separate. A **group** says what is shared and by whom: every account in the group links those items to one folder, `~/.local/share/ccam/groups/<group>/`, so they all read and write the same copy. Login tokens are never shared.
+Each account keeps its own login. Everything else can be shared through **groups**: a group names the items it shares and the accounts in it, and ccam links each of those accounts' files to one folder, `~/.local/share/ccam/groups/<group>/`, so a change made in one account appears in all of them.
 
-An account can be in several groups, but each item comes from one group only. A typical setup is one group for settings and extensions, and a second one for conversation history between two accounts:
+## What can be shared
+
+| Item | What is shared |
+| --- | --- |
+| `mcp` | MCP servers: the group's `mcp.json`, passed to Claude Code at start ([Shared MCP servers](/features/mcp)) |
+| `settings` | `settings.json`: permissions, hooks, model, status line |
+| `memory` | the global `CLAUDE.md` |
+| `extensions` | `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/`, `rules/` |
+| `history` | conversation history: `projects/` and `history.jsonl`, so another account can continue a conversation |
+
+Your first account creates the `default` group, which shares everything except conversation history, and later accounts join it unless you say otherwise. If none of an account's groups shares an item, that item stays in the account's own folder.
+
+The login files `.credentials.json` and `.claude.json` are never shared. ccam links only paths from a fixed list, and these two are not on it.
+
+## Groups
+
+To continue conversations from one account in another, the most common change, add history to the group:
+
+```sh
+ccam group set default --add history         # every account in default shares history
+```
+
+An account can be in several groups, but each item comes from one group only. To share history between `work` and `side` but not your other accounts, keep history out of `default` and give the two a group of their own. In `config.toml` that setup reads:
 
 ```toml
 [[group]]
@@ -22,7 +44,7 @@ items = ['history']
 members = ['work', 'side']
 ```
 
-The first account you add creates `default`, and later accounts join it unless you say otherwise.
+`ccam share work` shows what an account shares and through which group. The **Groups** tab of the [dashboard](/features/dashboard) makes the same changes; press `s` on an account to choose its groups.
 
 ## Usage
 
@@ -75,19 +97,53 @@ work: +history (group default)
 Proceed? [y/N]
 ```
 
-You can make the same changes on the **Groups** tab of the [dashboard](/features/dashboard); press `s` on an account to choose its groups.
+## When an account starts sharing
 
-## Items
+When an account starts sharing an item (it joins a group, or its group adds the item), ccam:
 
-| Item | What it covers |
-| --- | --- |
-| `mcp` | MCP servers, through the group's `mcp.json` ([Shared MCP servers](/features/mcp)) |
-| `settings` | `settings.json` |
-| `memory` | the global `CLAUDE.md` |
-| `extensions` | `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/`, `rules/` |
-| `history` | `projects/` and `history.jsonl`, so another account can `--continue` |
+1. prints a plan of every file it will move, copy or link for each account, and asks before it starts;
+2. moves the account's files into the group folder if the group is still empty, or adds the files the group does not have yet;
+3. when the same file differs, asks whether to keep the group's version, use yours, or merge the JSON;
+4. keeps your original in `.ccam-backup/<time>/` inside the account folder;
+5. replaces the original with a link to the group.
 
-If none of an account's groups shares an item, that item stays in the account's own folder.
+Conversation files are named after their session ID, so histories from several accounts combine without conflicts.
+
+ccam does not change an account while Claude Code is running as that account, however it was started (background sessions included), because the session keeps writing into the files being moved. Quit it first. ccam checks again right before it saves, so it also catches a session that started while ccam was waiting for your answer.
+
+## When an account stops sharing
+
+```sh
+ccam group leave team work                   # work leaves the group
+ccam group set default --remove history      # nobody in default shares history any more
+```
+
+The link is removed and the account gets its own copy of the group's current content; the group's MCP servers go into its own `.claude.json`, next to servers of its own. Add `--fresh` to start empty instead; the plan then lists the MCP servers that stop loading. An imported folder such as `~/.claude` always keeps a copy. The group keeps its content for the other accounts.
+
+## Copy an existing setup
+
+If you used Claude Code before ccam, your settings are in `~/.claude` and your MCP servers in `~/.claude.json`. `ccam migrate` copies them into a group, so every account that shares those items gets them:
+
+```sh
+ccam migrate
+```
+
+ccam shows what it will copy and asks first. It only reads `~/.claude`, never copies a login, and copies conversation history only with `--history`. [Copying an existing setup](/features/migrate) covers the checklist, the options and the MCP sign-ins.
+
+## MCP servers
+
+Claude Code stores MCP servers in `.claude.json`, together with the login, so that file cannot be shared. ccam keeps a group's servers in its `mcp.json` instead and starts Claude Code with `--mcp-config=<group>/mcp.json`:
+
+```sh
+ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
+ccam mcp list
+```
+
+A server you add inside a session with `claude mcp add` stays in that account; at its next start, ccam names it with the command that moves it to the group (`ccam mcp import work gh`). Servers that sign in with OAuth keep their sign-in in each account's login, so sign in once per account with `/mcp`. [Shared MCP servers](/features/mcp) covers the commands, the `sync` strategy and Remote Control.
+
+## Two accounts in the same folder
+
+Accounts that share conversation history write to the same files. If you start a second Claude Code session in a folder where another account of the same group is already running, ccam warns you and asks whether to continue.
 
 ## Commands and options
 
@@ -126,14 +182,14 @@ When `config.toml` is read, each account's groups are resolved into one folder p
 
 A change works on a copy of the config:
 
-1. The command edits the copy (`AddGroup`, `SetGroupItems`, `JoinGroup` …), which checks the rules.
-2. ccam compares old and new and, for each account whose items change, builds a plan (`internal/group`, `share.Build`). The plans are built one after another, and each sees what the earlier ones will put into the group folders, so only the first account moves its copy in. The group's first copy comes from, in this order: the group folder (if it already has one), the `--from` account, the default account, then the other accounts by number.
+1. The command edits the copy, which checks the rules.
+2. ccam compares old and new and, for each account whose items change, builds a plan. The plans are built one after another, and each sees what the earlier ones will put into the group folders, so only the first account moves its copy in. The group's first copy comes from, in this order: the group folder (if it already has one), the `--from` account, the default account, then the other accounts by number.
 3. ccam refuses if one of those accounts is running, however Claude Code was started (``work is running; quit Claude Code there first, then change the groups (`ccam agents` lists the sessions)``), and on Windows without Developer Mode if a file would need a link.
 4. ccam resolves conflicts (by asking, or with `--prefer`), prints the plan and asks for confirmation.
 5. Right before saving, ccam checks again. If an account started while ccam waited for your answers, the change stops; it also stops if another ccam process changed the same groups in the meantime (`the groups changed while this plan waited; nothing was moved, make the change again`). The new config is saved before anything moves, and the change is noted in `~/.local/state/ccam/group-change.json`. If a step stops halfway, the note stays: `ccam doctor --fix` finishes the change in its order, with the answers you gave, MCP steps included, and until then no other group change starts (``the last group change stopped halfway; finish it with `ccam doctor --fix` first``).
 6. The MCP steps run first. When accounts take extensions out of a group, the group's plugin lists are pointed at the group folder wherever their paths run through an account's folder (`group plugin lists:` in the plan). Then the plans run in order. Every step moves data into the group or into the backup folder; only files identical to the group's copy are deleted instead of backed up.
 
-ccam keeps an allow list of the paths each item covers (`share.Layout`). Anything not on it can never reach a group. ccam also names `.credentials.json` and `.claude.json` as never shared (`share.Never`), and stops with an internal error if either ever appears in the layout (`Build`). The `mcp` item has no paths: the server list lives inside `.claude.json`, so [MCP sharing](/features/mcp) works through the group's `mcp.json`.
+ccam keeps an allow list of the paths each item covers. Anything not on it can never reach a group. ccam also names `.credentials.json` and `.claude.json` as never shared, and stops with an internal error if either ever appears in the list. The `mcp` item has no paths: the server list lives inside `.claude.json`, so [MCP sharing](/features/mcp) works through the group's `mcp.json`.
 
 This is what happens to one folder, `projects/`, when `side` starts sharing history and the group already has content:
 
@@ -169,7 +225,7 @@ You choose for single files such as `settings.json`; inside folders the group's 
 
 `merge JSON` merges objects recursively, joins arrays without duplicates, and keeps the group's value when both sides set the same key differently, so the other accounts see no change. Every choice except `keep group` first saves the group's copy in the account's `.ccam-backup/<time>/group/`. Your own file always goes to the backup.
 
-At every launch, ccam compares each path in the layout with the account's groups using `lstat` and `readlink` only (`share.Check`). A missing link is created on the spot. A real file where a link belongs, a link to the wrong place, or a stale link stops the launch and points to `ccam doctor --fix`.
+At every launch, ccam compares each path on the list with the account's groups using `lstat` and `readlink` only. A missing link is created on the spot. A real file where a link belongs, a link to the wrong place, or a stale link stops the launch and points to `ccam doctor --fix`.
 
 ### Renaming, removing and the old format
 
@@ -180,6 +236,15 @@ At every launch, ccam compares each path in the layout with the account's groups
 ### On Windows
 
 Windows creates symbolic links only in Developer Mode (Settings > System > For developers) or for an administrator. Without that right, a shared folder becomes a directory junction, which works the same for Claude Code. A shared file (`settings.json`, `CLAUDE.md`, `history.jsonl`) can only be a symbolic link, so a group change that needs one is refused before anything moves. For the same reason the first `ccam add` there creates the `default` group with only `mcp` and `extensions` and says so, and `ccam add --group` into a group that shares settings, memory or history is refused.
+
+## When something breaks
+
+```sh
+ccam doctor
+ccam doctor --fix
+```
+
+If a shared path became an ordinary file, for example after you restored a backup by hand, ccam stops before starting Claude Code and points to `ccam doctor --fix`. The fix links the path to the group again: the file becomes the group's copy when the group has none; otherwise the group keeps its own copy, and yours goes to a backup that `--fix` names. A group change that stopped halfway is finished by `ccam doctor --fix` too ([Checking and repairing](/features/doctor)).
 
 ## Safety and edge cases
 
@@ -192,8 +257,8 @@ Windows creates symbolic links only in Developer Mode (Settings > System > For d
 
 ## Related
 
-- [The dashboard](/features/dashboard)
-- [Share MCP servers, settings and history](/docs/sharing)
 - [Shared MCP servers](/features/mcp)
 - [Copying an existing setup](/features/migrate)
+- [The dashboard](/features/dashboard)
+- [How ccam works](/docs/how-it-works)
 - [Command reference](/docs/commands)

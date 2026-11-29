@@ -155,8 +155,7 @@ With `--force` the group's server is replaced, and the previous `mcp.json` is fi
 
 ## Related
 
-- [Sharing with groups](/features/share)
-- [Using Remote Control with ccam](/guides/remote-control)
-- [Share MCP servers, settings and history](/docs/sharing)
+- [Sharing between accounts](/features/share)
 - [Copying an existing setup](/features/migrate)
+- [Using Remote Control with ccam](/guides/remote-control)
 - [Command reference](/docs/commands)

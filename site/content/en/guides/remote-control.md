@@ -164,5 +164,5 @@ Another account in the same history group is running in the same folder. Session
 
 - [Switching accounts](/features/launch)
 - [Shared MCP servers](/features/mcp)
-- [Sharing with groups](/features/share)
+- [Sharing between accounts](/features/share)
 - [Managing accounts](/features/accounts)

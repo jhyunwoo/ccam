@@ -118,7 +118,7 @@ MCP servers that sign in with OAuth keep their tokens in the login file, `.crede
 
 ## Related
 
-- [Share MCP servers, settings and history](/docs/sharing)
+- [Sharing between accounts](/features/share)
 - [Checking and repairing](/features/doctor)
 - [Use multiple Claude Code accounts on one computer](/guides/multiple-claude-code-accounts)
 - [CLAUDE_CONFIG_DIR explained](/guides/claude-config-dir)

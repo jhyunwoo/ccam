@@ -75,6 +75,6 @@ A cell names the source of that item in that account: the share group (`default`
 
 ## Related
 
-- [Sharing with groups](/features/share)
+- [Sharing between accounts](/features/share)
 - [Shared MCP servers](/features/mcp)
 - [Checking and repairing](/features/doctor)

@@ -166,6 +166,6 @@ Apart from removing links and deleting files identical to the group's copy, ever
 
 ## Related
 
-- [Share MCP servers, settings and history](/docs/sharing)
+- [Sharing between accounts](/features/share)
 - [Copying an existing setup](/features/migrate)
 - [Command reference](/docs/commands)

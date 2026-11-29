@@ -83,7 +83,7 @@ ccam group leave team side --fresh
 ccam share work                             # what work shares, and through which group
 ```
 
-A group shares items between its accounts; an account can be in several groups, but each item comes from one group only. See [sharing with groups](/features/share).
+A group shares items between its accounts; an account can be in several groups, but each item comes from one group only. See [sharing between accounts](/features/share).
 
 ## Copying an existing setup
 
@@ -101,7 +101,7 @@ ccam migrate --history --yes    # conversation history only
 - `-g` or `--group` picks the group.
 - `-y` or `--yes` copies without asking and keeps the group's copy when a file differs.
 
-MCP sign-ins are not copied, since a copied sign-in logs the other holders out; the plan names the accounts that sign in with `/mcp`. See [copying an existing setup](/docs/sharing#copy-an-existing-setup).
+MCP sign-ins are not copied, since a copied sign-in logs the other holders out; the plan names the accounts that sign in with `/mcp`. See [copying an existing setup](/features/share#copy-an-existing-setup).
 
 ## MCP servers
 

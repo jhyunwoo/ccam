@@ -41,7 +41,7 @@ Wherever a command takes `<name|number>`, you can give the account name or its s
 
 `Esc` goes back a step. Any of `--group`, `--no-group`, `--shortcut` or `--no-login`, or running without a terminal (for example, from a pipe), skips the wizard. A name is then required, and no shortcut is created unless `--shortcut` names one.
 
-Without `--group`, a new account joins the `default` group. The first account creates it, sharing MCP servers, settings, `CLAUDE.md` and extensions; see [sharing with groups](/features/share). On Windows, files can be linked only in Developer Mode. Without it, the first account creates `default` with only `mcp` and `extensions` and says so (`Note: files can be linked on Windows only in Developer Mode (Settings > System > For developers), so group default shares only mcp, extensions. …`), and ccam refuses `--group` with a group that shares settings, memory or history.
+Without `--group`, a new account joins the `default` group. The first account creates it, sharing MCP servers, settings, `CLAUDE.md` and extensions; see [sharing between accounts](/features/share). On Windows, files can be linked only in Developer Mode. Without it, the first account creates `default` with only `mcp` and `extensions` and says so (`Note: files can be linked on Windows only in Developer Mode (Settings > System > For developers), so group default shares only mcp, extensions. …`), and ccam refuses `--group` with a group that shares settings, memory or history.
 
 `ccam list` shows the slot, name, shortcut, email, groups and last use, with `*` before the default account. The email is the one the folder is logged in as now (from its `.claude.json`); when that differs from the one ccam recorded, the recorded one follows as `(was …)`:
 
@@ -196,5 +196,5 @@ Imported accounts are in no group until you add them to one (`ccam group join <g
 
 - [Switching accounts](/features/launch)
 - [Shortcut commands](/features/shortcuts)
-- [Share MCP servers, settings and history](/docs/sharing)
+- [Sharing between accounts](/features/share)
 - [Use multiple Claude Code accounts on one computer](/guides/multiple-claude-code-accounts)

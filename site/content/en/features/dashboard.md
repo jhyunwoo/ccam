@@ -176,7 +176,7 @@ The `-daltonized` themes are for red-green color blindness and the `-ansi` theme
 
 ## Related
 
-- [Sharing with groups](/features/share)
+- [Sharing between accounts](/features/share)
 - [Switching accounts](/features/launch)
 - [Managing accounts](/features/accounts)
 - [Usage limits](/features/usage)
