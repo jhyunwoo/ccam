@@ -98,7 +98,8 @@ export async function walk(dir: string): Promise<string[]> {
 export function fail(errors: string[], what: string): void {
   if (errors.length) {
     console.error(`${what}: ${errors.length} problem(s)`);
-    for (const e of errors.slice(0, 50)) console.error("  " + e);
+    // CHECK_ALL=1 prints every problem, to filter by language mid-rewrite.
+    for (const e of process.env.CHECK_ALL ? errors : errors.slice(0, 50)) console.error("  " + e);
     process.exitCode = 1;
   } else {
     console.log(`${what}: ok`);

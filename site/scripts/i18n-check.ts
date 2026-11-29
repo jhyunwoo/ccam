@@ -15,6 +15,7 @@ import { parse as parseYaml } from "yaml";
 import { parse, type MessageFormatElement } from "@formatjs/icu-messageformat-parser";
 import { locales } from "../i18n/locales.ts";
 import { splitFrontMatter } from "../lib/frontmatter.ts";
+import { TITLE_MAX, width } from "../lib/width.ts";
 import { fail } from "./lib.ts";
 
 export const sourceHash = (file: string) => createHash("sha256").update(readFileSync(file, "utf8")).digest("hex").slice(0, 12);
@@ -114,5 +115,29 @@ for (const l of locales.filter((l) => l.code !== "en" && (!only || l.code === on
     }
   }
 }
+// The widths check-html enforces on built pages, checked on the source so a
+// page can be checked in every language, English included, without a build.
+// The shortest title a page can get is "<title> | ccam" (lib/seo.ts).
+const DESCRIPTION = [70, 160];
+const outside = (w: number) => w < DESCRIPTION[0] || w > DESCRIPTION[1];
+for (const l of locales.filter((l) => !only || l.code === only)) {
+  const dir = join("content", l.code);
+  for (const section of existsSync(dir) ? readdirSync(dir) : []) {
+    for (const f of readdirSync(join(dir, section))) {
+      const file = join(dir, section, f);
+      const { data } = splitFrontMatter<any>(readFileSync(file, "utf8"));
+      const title = width(`${data.metaTitle ?? data.title} | ccam`);
+      if (title > TITLE_MAX) errors.push(`${file}: title is ${title} wide with " | ccam" (max ${TITLE_MAX})`);
+      const description = width(String(data.description ?? ""));
+      if (outside(description)) errors.push(`${file}: description is ${description} wide (${DESCRIPTION.join("-")})`);
+    }
+  }
+  const mfile = `messages/${l.code}.json`;
+  const hubs: Record<string, string> = existsSync(mfile) ? (JSON.parse(readFileSync(mfile, "utf8")).docs?.hubs ?? {}) : {};
+  for (const [key, text] of Object.entries(hubs)) {
+    if (outside(width(text))) errors.push(`${mfile}: docs.hubs.${key} is ${width(text)} wide (${DESCRIPTION.join("-")})`);
+  }
+}
+
 for (const w of warnings) console.warn("warning: " + w);
 fail(errors, "i18n");
