@@ -5,6 +5,7 @@ import { readdir, readFile, rm, writeFile, mkdir, stat } from "node:fs/promises"
 import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
 import { locales, localeAliases } from "../i18n/locales.ts";
+import { moved } from "../lib/moved.ts";
 
 export const OUT = "dist/client";
 const INLINE_CSS_LIMIT = 15 * 1024; // gzip bytes (docs/WEBSITE_PLAN.md 6.2)
@@ -139,6 +140,13 @@ async function main() {
   // Locale aliases and the duplicate English landing page.
   const codes = new Set(locales.map((l) => l.code));
   const lines = ["/en/ / 301", "/en / 301", "/index.html / 301", "/sitemap.xml /sitemap-index.xml 301"];
+  // Merged pages (lib/moved.ts) send their old address, and its Markdown
+  // copy, to the page they became.
+  for (const { from, to } of moved) {
+    for (const { code } of locales) {
+      lines.push(`/${code}/${from}/ /${code}/${to}/ 301`, `/${code}/${from} /${code}/${to}/ 301`, `/${code}/${from}.md /${code}/${to}.md 301`);
+    }
+  }
   // html_handling adds a missing trailing slash with a 307; search engines
   // should see a permanent redirect instead. Static rules go before the
   // splats: any rule after a splat counts against the 100 dynamic rules.

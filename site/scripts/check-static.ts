@@ -1,10 +1,11 @@
 // Every expected page exists as a static file and nothing needs a server:
 // no route templates in the output, no client runtime left behind
 // (stands in for Next.js's ensureStatic until vinext supports it).
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { relative } from "node:path";
+import { moved } from "../lib/moved.ts";
 import { REPO } from "../lib/paths.ts";
-import { fail, htmlFile, OUT, routes, walk } from "./lib.ts";
+import { builtLocales, fail, htmlFile, OUT, routes, walk } from "./lib.ts";
 
 const errors: string[] = [];
 for (const r of routes()) if (!existsSync(htmlFile(r.path))) errors.push(`missing ${r.path}`);
@@ -56,5 +57,21 @@ if (existsSync(`${OUT}/_redirects`)) {
   }
   if (statics > 2000) errors.push(`_redirects has ${statics} static rules (Cloudflare allows 2000)`);
   if (dynamics > 100) errors.push(`_redirects has ${dynamics} rules after the first splat (Cloudflare allows 100); put static rules first`);
+}
+// A merged page keeps its old address, with and without the slash, and its
+// Markdown copy as static 301s in every built language, and no language may
+// still have the old page (lib/moved.ts).
+const lines = existsSync(`${OUT}/_redirects`) ? readFileSync(`${OUT}/_redirects`, "utf8").split("\n") : [];
+const splat = lines.findIndex((line) => /[*:]/.test(line.split(" ")[0]));
+const staticRules = new Set(splat < 0 ? lines : lines.slice(0, splat));
+for (const { from, to } of moved) {
+  for (const { code } of builtLocales()) {
+    for (const rule of [`/${code}/${from}/ /${code}/${to}/ 301`, `/${code}/${from} /${code}/${to}/ 301`, `/${code}/${from}.md /${code}/${to}.md 301`]) {
+      if (!staticRules.has(rule)) errors.push(`_redirects lacks ${rule}`);
+    }
+  }
+  for (const code of readdirSync("content")) {
+    if (existsSync(`content/${code}/${from}.md`)) errors.push(`content/${code}/${from}.md still exists; ${from} moved to ${to}`);
+  }
 }
 fail(errors, "static");
