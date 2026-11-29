@@ -2,7 +2,7 @@
 title: Install ccam
 metaTitle: Install ccam on Linux, macOS and Windows
 description: Install ccam on Linux, macOS or Windows with one command, a .deb package or go install, and update it with ccam update. Claude Code must be installed first.
-updated: 2026-10-28
+updated: 2026-11-29
 published: 2026-10-19
 order: 1
 translation: source
@@ -79,7 +79,7 @@ Completion covers every `ccam` command and option, including account names.
 
 ## Claude Code plugin
 
-The ccam plugin teaches Claude Code itself to use ccam: to check which account has room, to start parallel `claude -p` workers on different accounts with `ccam pick`, and to explain a missing skill or MCP server with `ccam ext`. Install it inside Claude Code:
+Install the ccam plugin to get the most out of ccam: the notification and the limit record at a usage limit, `/ccam:switch`, [automatic switching](/features/auto-switch) and Claude's use of [`ccam agent`](/features/agent) all depend on it. It also teaches Claude Code itself to use ccam: to check which account has room, to start parallel `claude -p` workers on different accounts with `ccam pick`, and to explain a missing skill or MCP server with `ccam ext`. Install it inside Claude Code:
 
 ```text
 /plugin install ccam --marketplace jhyunwoo/ccam
@@ -91,7 +91,7 @@ It adds:
 - the commands `/ccam:usage`, `/ccam:ext` and `/ccam:switch`;
 - two hooks ([details](/features/next#inside-claude-code)). One shows a terminal notification when a session stops at a usage limit; on Linux and macOS, with [`auto_switch`](/features/auto-switch) on, ccam then moves the session to another account with room. The other lets `/ccam:switch [account]` hand the conversation to another account.
 
-The hooks run `ccam`, so it must be on the `PATH` Claude Code sees.
+The hooks run `ccam`, so it must be on the `PATH` Claude Code sees. Install the plugin once: accounts that share extensions and `settings.json` through a group, as the `default` group does, all load it. `ccam ext` shows which accounts load it.
 
 ## Check the installation
 

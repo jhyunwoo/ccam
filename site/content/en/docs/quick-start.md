@@ -1,16 +1,13 @@
 ---
-title: Quick start
-metaTitle: "Quick start: add and switch Claude Code accounts"
-description: Add two Claude Code accounts with ccam add, give them shortcuts such as ccwork, switch between them, and pick what they share.
-updated: 2026-10-26
-published: 2026-10-19
+title: First setup
+metaTitle: "First setup: add and switch Claude Code accounts"
+description: "Set up ccam from the start: add your Claude Code accounts, bring over your settings, give each a shortcut such as ccwork, turn on the plugin and check usage."
+updated: 2026-11-29
 order: 2
 translation: source
 ---
 
-Add each account with `ccam add`, then start Claude Code with `ccam <name>` or with a shortcut you name yourself, such as `ccwork`. That is all most people need.
-
-Already use Claude Code? Read [Already using ~/.claude?](#already-using-claude) at the end of this page before you start.
+This page takes you from a fresh install to accounts you can switch between in one word. [Install ccam](/docs/install) first; it needs Claude Code. If you already use Claude Code, read [Already using ~/.claude?](#already-using-claude) at the end of this page before you start.
 
 ## 1. Add your first account
 
@@ -79,7 +76,7 @@ ccam work
 ccam 2
 ```
 
-Running `ccam` alone opens the [dashboard](/features/dashboard): move to an account with the arrow keys or its number, then press Enter.
+Running `ccam` alone opens the [dashboard](/features/dashboard): move to an account with the arrow keys or its number, then press Enter. [Switching accounts](/features/launch) shows every way to start an account.
 
 Everything after the shortcut or the account name goes to Claude Code unchanged, so you keep using the options you know:
 
@@ -89,7 +86,25 @@ ccam work -p "fix the failing test" --output-format json
 cat error.log | ccwork -p "what caused this?"
 ```
 
-## 5. Choose what to share
+## 5. Turn on the plugin and the status line
+
+Two more steps make usage limits easier to handle. First, install the ccam plugin inside Claude Code:
+
+```text
+/plugin install ccam --marketplace jhyunwoo/ccam
+```
+
+The plugin tells you when a session stops at a usage limit, records the limit so ccam does not choose that account again too early, adds `/ccam:switch` and lets Claude hand parts of a task to your other accounts with `ccam agent`. Install it once: the `default` group shares extensions and `settings.json`, so every account in it gets the plugin. `ccam ext` shows which accounts load it ([Claude Code plugin](/docs/install#claude-code-plugin)).
+
+Then put the account name and its usage in Claude Code's status line:
+
+```sh
+ccam statusline install
+```
+
+The status line now reads, for example, `[work] · Opus · 5h 24% · 7d 41%`, so a limit does not come as a surprise.
+
+## 6. Choose what to share
 
 By default, MCP servers, `settings.json`, the global `CLAUDE.md` and extensions (agents, commands, skills and plugins) are shared between accounts through the `default` group. Conversation history is not. Add it to the group if you want to continue conversations across accounts:
 
@@ -99,16 +114,14 @@ ccam group set default --add history
 
 ccam shows what it will move for each account before it changes anything. See [sharing between accounts](/features/share) for details.
 
-## 6. When an account reaches its limit
+## 7. Check usage and keep going at the limit
 
 ```sh
 ccam usage
 ccam next --continue
 ```
 
-`ccam usage` shows the 5-hour and weekly usage of every account. `ccam next --continue` opens the same conversation in the next account. In scripts, `ccam --fallback work -p "…"` switches by itself. See [usage limits](/features/usage).
-
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
+`ccam usage` shows the 5-hour and weekly usage of every account ([Usage of every account](/features/usage)). When an account reaches its limit, `ccam next --continue` opens the same conversation as the next account, and `/ccam:switch` does it from inside Claude Code ([Continuing at the limit](/features/next)). On Linux and macOS, [automatic switching](/features/auto-switch) can make the move for you. For a long task, Claude can also hand parts of it to your other accounts with [`ccam agent`](/features/agent).
 
 ## Already using ~/.claude?
 
