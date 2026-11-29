@@ -1,25 +1,23 @@
 ---
-title: Copiar uma configuração existente
-description: Copie configurações, CLAUDE.md, extensões e servidores MCP de um ~/.claude existente para um grupo do ccam com ccam migrate.
-updated: 2026-10-26
-order: 6
+title: "Copiar uma configuração existente"
+description: "Copie as configurações, o CLAUDE.md, as extensões e os servidores MCP de um ~/.claude existente para um grupo do ccam com o ccam migrate."
+updated: 2026-11-29
+order: 12
 translation: machine
-sourceHash: "f835fbe84ade"
+sourceHash: "3b3b25c50335"
 ---
 
-Se você usava o Claude Code antes do ccam, sua configuração está em `~/.claude` e `~/.claude.json`. O `ccam migrate` a copia para um grupo de compartilhamento, para que todas as contas que compartilham esses itens pelo grupo comecem com a configuração que você já tem. A pasta de origem é apenas lida, e o `claude` simples continua funcionando como antes. Execute-o uma vez depois do seu primeiro `ccam add`; quando o `~/.claude.json` tem servidores MCP, o primeiro `ccam add` os indica na dica dele.
+Se você já usava o Claude Code antes do ccam, a sua configuração está em `~/.claude` e em `~/.claude.json`. O `ccam migrate` copia essa configuração para um grupo de compartilhamento, e assim todas as contas que compartilham esses itens pelo grupo começam com a configuração que você já tem. A pasta de origem é só lida, e o `claude` simples continua funcionando como antes. Execute o comando uma vez, depois do seu primeiro `ccam add`; quando o `~/.claude.json` tem servidores MCP, o primeiro `ccam add` cita esses servidores na dica que mostra.
 
 ## Uso
 
+### Copiar com a lista de seleção
+
 ```sh
-ccam migrate                         # ~/.claude into group default, checklist on a terminal
-ccam --dry-run migrate               # show the plan, copy nothing
-ccam migrate --settings --mcp        # only these items, no checklist
-ccam migrate --history --yes         # conversation history only, no questions
-ccam migrate ~/.claude-work --group work
+ccam migrate
 ```
 
-Em um terminal, sem opções de itens e sem `--yes`, o ccam mostra primeiro uma lista de seleção:
+O `ccam migrate` copia de `~/.claude` para o grupo `default`. Em um terminal, sem opções de item e sem `--yes`, o ccam mostra primeiro uma lista de seleção:
 
 ```console
  Copy into group default
@@ -35,9 +33,9 @@ Em um terminal, sem opções de itens e sem `--yes`, o ccam mostra primeiro uma 
  space to toggle · enter to show the plan · esc to cancel
 ```
 
-Espaço (ou `x`) alterna o item sob o cursor, as setas ou `j`/`k` movem a seleção, Enter mostra o plano, e Esc, `q` ou Ctrl+C imprime `Cancelled.`. Itens para os quais a origem não tem nada aparecem como `not found`. Se você desmarcar tudo, o ccam imprime `Nothing selected.` e para.
+Espaço (ou `x`) marca ou desmarca o item sob o cursor, as setas ou `j`/`k` movem o cursor, Enter mostra o plano, e Esc, `q` ou Ctrl+C imprimem `Cancelled.`. Os itens para os quais a origem não tem nada aparecem como `not found`. Se você desmarcar tudo, o ccam imprime `Nothing selected.` e para.
 
-Em seguida, o ccam imprime o plano e pergunta antes de copiar:
+Depois, o ccam imprime o plano e pergunta antes de copiar:
 
 ```console
 $ ccam migrate --yes
@@ -56,70 +54,85 @@ MCP sign-ins are not copied (a sign-in works for one account only). Sign in with
 Group default: personal, work
 ```
 
-Um grupo só afeta as próprias contas, e só nos itens que compartilha, então o resumo lista as contas do grupo. Quando o grupo não compartilha um dos itens copiados, ou algumas contas não estão nele, o ccam imprime os comandos `ccam group set <group> --add <items>` e `ccam group join <group> <accounts>` que mudam isso.
+Um grupo só afeta as contas que fazem parte dele, e só nos itens que ele compartilha; por isso o resumo lista as contas do grupo. Quando o grupo não compartilha um dos itens copiados, ou quando algumas contas não estão nele, o ccam imprime os comandos `ccam group set <group> --add <items>` e `ccam group join <group> <accounts>`, que resolvem isso.
 
-## Opções
+### Ver o plano antes
 
-| Opção | O que faz | Padrão |
-| --- | --- | --- |
-| `[folder]` | A pasta do Claude Code de onde copiar | `~/.claude` |
-| `--settings` | Copia o `settings.json` | desativado |
-| `--memory` | Copia o `CLAUDE.md` global | desativado |
-| `--extensions` | Copia `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/`, `rules/` | desativado |
-| `--mcp` | Copia os servidores MCP de usuário (`mcpServers` no `.claude.json`) | desativado |
-| `--history` | Copia o histórico de conversas (`projects/`, `history.jsonl`) | desativado |
-| `-g`, `--group <group>` | O grupo de compartilhamento para onde copiar | `default` |
-| `-y`, `--yes` | Copia sem perguntar; em um conflito, a cópia do grupo é mantida | desativado |
-| `--dry-run` (global) | Imprime o plano e para antes de qualquer pergunta ou cópia | desativado |
+```sh
+ccam --dry-run migrate
+```
 
-Em um terminal, se você não informar opções de itens, você escolhe os itens na lista de seleção. Fora de um terminal, ou com `--yes`, o ccam copia tudo, exceto o histórico de conversas. O histórico fica de fora por padrão porque `projects/` pode ser grande.
+O `--dry-run` imprime o plano e para antes de qualquer pergunta ou cópia. A lista de seleção continua aparecendo, para que você possa conferir o resultado de uma seleção.
 
-`--group on` significa `default`. `--group off` e `--group local` são recusados com `--group takes a group name, not "off"`. O `ccam migrate` aceita `--dry-run`, e a lista de seleção continua aparecendo em uma simulação, para que você possa ver uma seleção antes.
+### Escolher os itens sem a lista de seleção
+
+```sh
+ccam migrate --settings --mcp
+ccam migrate --history --yes
+```
+
+As opções de item copiam só os itens que você informar, e o ccam não mostra a lista de seleção:
+
+- `--settings`: `settings.json`;
+- `--memory`: o `CLAUDE.md` global;
+- `--extensions`: `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/` e `rules/`;
+- `--mcp`: os servidores MCP de usuário (`mcpServers` no `.claude.json`);
+- `--history`: o histórico de conversas (`projects/` e `history.jsonl`).
+
+`-y` ou `--yes` copia sem perguntar e, em caso de conflito, mantém a cópia do grupo. Quando você não informa opções de item e o ccam não mostra a lista de seleção, seja porque não há terminal, seja porque você usou `--yes`, ele copia tudo menos o histórico de conversas. O histórico fica de fora por padrão porque `projects/` pode ser grande.
+
+### Copiar de outra pasta ou para outro grupo
+
+```sh
+ccam migrate ~/.claude-work --group work
+```
+
+O argumento de pasta indica a pasta do Claude Code de onde copiar; sem ele, o ccam usa `~/.claude`. `-g` ou `--group` indica o grupo de destino; sem essa opção, o destino é o `default`. `--group on` também significa `default`, e `--group off` e `--group local` são recusados com `--group takes a group name, not "off"`.
 
 ## Como funciona
 
-O ccam monta um plano completo antes de copiar qualquer coisa. Ele escolhe os itens (`internal/cli/migrate.go`), depois lê a origem e o grupo e monta o plano (`migrate.Build`). Nada é gravado até `Plan.Apply`, depois que você confirma.
+O ccam monta um plano completo antes de copiar qualquer coisa: escolhe os itens, lê a origem e o grupo e planeja cada caminho. Nada é gravado até você confirmar.
 
-1. **Encontrar a origem.** O ccam recusa um caminho que não existe, que não é uma pasta ou que não contém nenhuma entrada conhecida do Claude Code (`checkSource`). Só para servidores MCP, um `~/.claude` vazio ou ausente não é problema, desde que o `~/.claude.json` tenha servidores. O ccam encontra o `.claude.json` que pertence à pasta (`migrate.ClaudeJSON`): dentro dela ou, para um `~/.claude` sem um interno, o `~/.claude.json` ao lado dele. É ali que o Claude Code o mantém quando `CLAUDE_CONFIG_DIR` não está definida.
-2. **Associar itens a caminhos.** Todos os caminhos vêm de `share.Layout`, a mesma lista de permissões que os grupos usam. Os servidores MCP são lidos do `.claude.json` com `mcp.LocalServers`, que usa o scanner `profile.TopLevelValue` em vez de analisar o arquivo inteiro.
-3. **Copiar, nunca mover.** Os arquivos vão para `~/.local/share/ccam/groups/<group>/` com `fsutil.AtomicWrite` ou `fsutil.CopyFile`, que grava um arquivo temporário ao lado do destino e o renomeia, para que uma cópia interrompida nunca deixe um arquivo parcial. Os servidores MCP vão para o `mcp.json` do grupo com o bloqueio dele: um servidor que outro processo do ccam adicione nesse meio-tempo é mantido, e as cópias feitas para o [Remote Control](/guides/remote-control) são atualizadas depois.
+1. **Encontrar a origem.** O ccam recusa um caminho que não existe, que não é uma pasta ou que não tem nenhuma entrada conhecida do Claude Code. Quando só os servidores MCP vão ser copiados, um `~/.claude` vazio ou inexistente não é problema, desde que o `~/.claude.json` tenha servidores. O ccam localiza o `.claude.json` que pertence à pasta: dentro dela ou, no caso de um `~/.claude` que não tem esse arquivo dentro, o `~/.claude.json` ao lado. É ali que o Claude Code guarda o arquivo quando `CLAUDE_CONFIG_DIR` não está definida.
+2. **Associar itens a caminhos.** Todos os caminhos vêm da mesma lista de permissões que os grupos usam. Os servidores MCP são lidos do `.claude.json` com uma busca só por essa chave, sem analisar o arquivo inteiro.
+3. **Copiar, nunca mover.** Os arquivos vão para `~/.local/share/ccam/groups/<group>/` por meio de um arquivo temporário, criado ao lado do destino e depois renomeado, então uma cópia interrompida nunca deixa um arquivo pela metade. Os servidores MCP vão para o `mcp.json` do grupo sob o bloqueio dele: um servidor que outro processo do ccam adicionar nesse meio-tempo é mantido, e as cópias feitas para o [Remote Control](/guides/remote-control) são atualizadas em seguida.
 
-Cada item associa um caminho de origem a um caminho do grupo:
+Cada item associa um caminho da origem a um caminho do grupo:
 
 <!-- motion:migrate-items -->
 
-As duas linhas do histórico são tracejadas porque só são copiadas com `--history`. `.credentials.json` e `.claude.json` estão em `share.Never` e nunca chegam ao grupo: o ccam para com um erro interno se algum deles aparecer no layout (`Build`), e a varredura de pastas os ignora pelo nome.
+As duas linhas do histórico aparecem tracejadas porque só são copiadas com `--history`. O `.credentials.json` e o `.claude.json` estão na lista do ccam de arquivos que nunca são compartilhados e nunca chegam ao grupo: o ccam para com um erro interno se um deles aparecer entre os caminhos, e a varredura das pastas pula os dois pelo nome.
 
-O ccam atribui um estado a cada caminho, e é isso que cada linha do plano descreve (`buildEntry`):
+O ccam atribui um estado a cada caminho, e é esse estado que cada linha do plano descreve:
 
 <!-- motion:migrate-states -->
 
-- **Ausente**: não está na origem, ou é um arquivo onde se espera uma pasta. Listado uma vez por item como `not found, skipped`.
-- **Vinculado**: o caminho de origem já aponta para a cópia do grupo, por exemplo quando a origem é uma pasta de perfil do ccam.
-- **Igual**: o grupo já tem conteúdo idêntico.
-- **Novo**: o grupo não o tem, então ele é copiado inteiro.
-- **Mesclar**: uma pasta dos dois lados. O ccam adiciona só os arquivos que o grupo não tem (`copyMissing`); arquivos diferentes ficam como estão no grupo, e o plano diz `group copies kept`. Em `plugins/`, os registros `installed_plugins.json` e `known_marketplaces.json` são mesclados, e os caminhos absolutos de plugins são reescritos para apontar para a pasta do grupo.
-- **Conflito**: um arquivo dos dois lados com conteúdo diferente. Você escolhe por arquivo: `keep group`, `use mine` e também `merge JSON` para arquivos `.json` (uma mesclagem profunda em que o grupo prevalece nos valores conflitantes) ou `merge by line` para `history.jsonl`. Um servidor MCP com definição diferente também é um conflito, com `keep group` ou `use mine`. A primeira opção listada é a padrão quando você pressiona Enter; `--yes` sempre mantém a cópia do grupo.
+- **Missing** (ausente): o caminho não existe na origem, ou é um arquivo onde se esperava uma pasta. Aparece uma vez por item como `not found, skipped`.
+- **Linked** (vinculado): o caminho de origem já aponta para a cópia do grupo, por exemplo quando a origem é a pasta de uma conta do ccam.
+- **Same** (igual): o grupo já tem um conteúdo idêntico.
+- **New** (novo): o grupo não tem esse caminho, então ele é copiado inteiro.
+- **Merge** (mesclar): uma pasta que existe dos dois lados. O ccam só acrescenta os arquivos que faltam no grupo; os arquivos diferentes ficam como estão no grupo, e o plano diz `group copies kept`. Em `plugins/`, os registros `installed_plugins.json` e `known_marketplaces.json` são mesclados, e os caminhos absolutos dos plugins são reescritos para apontar para a pasta do grupo.
+- **Conflict** (conflito): um arquivo que existe dos dois lados com conteúdo diferente. Você escolhe arquivo por arquivo entre `keep group` e `use mine`, além de `merge JSON` para arquivos `.json` (uma mesclagem profunda em que o grupo vence quando os valores divergem) ou `merge by line` para o `history.jsonl`. Um servidor MCP com definição diferente também é um conflito, com `keep group` ou `use mine`. A primeira opção da lista é a padrão quando você pressiona Enter; com `--yes`, a cópia do grupo é sempre mantida.
 
-A lista de seleção em si é `tui.MigratePicker`, construída sobre o componente `checklist` que o `ccam add` usa; o ccam marca os itens ausentes com chamadas lstat e com a lista de servidores MCP (`migrate.Found`).
+A lista de seleção é do mesmo tipo que o `ccam add` usa; o ccam marca os itens ausentes verificando os caminhos e a lista de servidores MCP.
 
 ### Logins de MCP
 
-Servidores MCP que fazem login com OAuth guardam os tokens no arquivo de login, `.credentials.json` em `mcpOAuth`, e não na lista de servidores. O ccam não os copia. Um login copiado tem o mesmo refresh token que o original, e o servidor troca esse token na primeira renovação: todos os outros que o têm, inclusive o `~/.claude` de origem, são então desconectados daquele servidor. Por isso, para cada servidor copiado em que a origem tem login, a linha `sign-ins` do plano lista as contas do grupo que precisam entrar nele por conta própria com `/mcp`, e o resumo repete isso. Uma entrada sem token não é um login e não é listada, assim como uma conta que já tem o próprio login ou um servidor cuja definição o grupo mantém. Nenhum arquivo de login é gravado.
+Os servidores MCP que fazem login com OAuth guardam os tokens no arquivo de login, o `.credentials.json`, em `mcpOAuth`, e não na lista de servidores. O ccam não copia esses tokens. Um login copiado tem o mesmo token de renovação que o original, e o servidor troca esse token na primeira renovação: todos os outros que tinham o token, inclusive o `~/.claude` de origem, ficam desconectados daquele servidor. Por isso, para cada servidor copiado em que a origem tem login, a linha `sign-ins` do plano lista as contas do grupo que precisam fazer login por conta própria com `/mcp`, e o resumo repete essa lista. Uma entrada sem token não é um login e não aparece na lista, assim como uma conta que já tem o próprio login ou um servidor cuja definição o grupo mantém. Nenhum arquivo de login é gravado.
 
 ## Segurança e casos especiais
 
-- A origem é apenas lida. Nenhum arquivo nela é movido, vinculado ou alterado, e o login da origem nunca é gravado, inclusive no macOS, onde ele pode ser lido do Acesso às Chaves.
-- Antes que um arquivo do grupo seja substituído, por `use mine`, por uma mesclagem ou por novos servidores MCP em um `mcp.json` existente, a cópia do grupo é salva em `<group>/.ccam-backup/<time>/`. O nome da pasta é único por execução, então duas execuções no mesmo segundo não sobrescrevem os backups uma da outra. O resumo imprime o caminho.
+- A origem é só lida. Nenhum arquivo dela é movido, transformado em link ou alterado, e o login da origem nunca é gravado, nem mesmo no macOS, onde ele pode ser lido do Acesso às Chaves.
+- Antes de substituir um arquivo do grupo, seja por `use mine`, por uma mesclagem ou por novos servidores MCP em um `mcp.json` que já existe, o ccam salva a cópia do grupo em `<group>/.ccam-backup/<time>/`. O nome da pasta é único em cada execução, então duas execuções no mesmo segundo não sobrescrevem os backups uma da outra. O resumo mostra o caminho.
 - Com `--yes`, todo conflito mantém a cópia do grupo, e o ccam explica como escolher: execute o mesmo comando sem `--yes`.
-- Se nada mudaria, o ccam imprime `Nothing to copy.`; se todos os conflitos mantêm a cópia do grupo, `Nothing to copy: the group keeps its own copies.`
-- Se uma cópia falhar no meio, o ccam para com `The source folder was not changed. Group files replaced so far are saved in` seguido da pasta de backup. Executá-lo de novo copia os arquivos que não foram copiados por completo.
-- Quando vários grupos compartilham MCP, os comandos que `ccam doctor`, `ccam ext` e `ccam mcp list` sugerem são `ccam migrate --mcp --group <a|b>`.
-- Uma origem ausente termina com `no Claude Code folder at <path>. Give the folder to copy from: ccam migrate <folder>`.
+- Se nada for mudar, o ccam imprime `Nothing to copy.`; se todos os conflitos mantiverem a cópia do grupo, imprime `Nothing to copy: the group keeps its own copies.`
+- Se uma cópia falhar no meio do caminho, o ccam para com `The source folder was not changed. Group files replaced so far are saved in`, seguido da pasta de backup. Executar o comando de novo copia os arquivos que não foram copiados por completo.
+- Quando vários grupos compartilham MCP, os comandos sugeridos pelo `ccam doctor`, pelo `ccam ext` e pelo `ccam mcp list` ficam no formato `ccam migrate --mcp --group <a|b>`.
+- Uma origem que não existe termina com `no Claude Code folder at <path>. Give the folder to copy from: ccam migrate <folder>`.
 
 ## Relacionados
 
-- [Compartilhar servidores MCP, configurações e histórico](/docs/sharing)
+- [Compartilhamento entre contas](/features/share)
 - [Verificar e reparar](/features/doctor)
 - [Usar várias contas do Claude Code no mesmo computador](/guides/multiple-claude-code-accounts)
 - [CLAUDE_CONFIG_DIR explicado](/guides/claude-config-dir)

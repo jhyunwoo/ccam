@@ -1,21 +1,22 @@
 ---
-title: Inspecionar extensões
-description: ccam ext mostra as skills, comandos, plugins, servidores MCP e hooks que cada conta carrega, de onde vem cada um e o que está quebrado.
-updated: 2026-10-26
-order: 14
+title: "Inspecionar extensões"
+description: "O ccam ext mostra quais skills, comandos, plugins, servidores MCP e hooks cada conta carrega, de onde vem cada um e o que está com problema."
+updated: 2026-11-29
+order: 16
 translation: machine
-sourceHash: "7ca357a7f38a"
+sourceHash: "9f5705204b5f"
 ---
 
-`ccam ext` responde à pergunta "Por que esta skill (ou este servidor MCP) funciona em uma conta, mas não na outra?" Ele lista, para cada conta, as extensões que o Claude Code carrega e de onde vem cada uma: um grupo de compartilhamento, a pasta da própria conta ou o projeto em que você está. Abaixo da tabela, lista o que impede uma extensão de carregar como você espera. Ele não altera nada.
+O `ccam ext` responde à pergunta: "Por que esta skill (ou este servidor MCP) funciona em uma conta e não na outra?" Para cada conta, ele lista as extensões que o Claude Code carrega e de onde vem cada uma: de um grupo de compartilhamento, da pasta da própria conta ou do projeto em que você está. Abaixo da tabela aparece o que impede uma extensão de carregar como você espera. O comando não altera nada.
 
 ## Uso
 
 ```sh
-ccam ext              # every account
-ccam ext work         # one account
-ccam ext --json       # for scripts
+ccam ext
+ccam ext work
 ```
+
+O `ccam ext` mostra todas as contas lado a lado, e o `ccam ext work` mostra só `work` (pelo nome ou pelo número):
 
 ```console
 $ ccam ext
@@ -45,37 +46,43 @@ Sources: a group name (shared), account (its own folder), local (its own, for th
 ! personal: half: no SKILL.md, so Claude Code does not load it
 ```
 
-Cada célula indica a origem daquele item naquela conta: o grupo de compartilhamento (`default`), `account` quando ele fica na pasta da própria conta, `local` para um servidor MCP que a conta tem só para esta pasta, ou `-` quando a conta não o tem. Um plugin instalado mas não ativado mostra `(off)` depois da origem. `!` marca um item com problema, explicado abaixo da tabela; problemas que não pertencem a nenhuma conta, como servidores que só o `claude` simples tem, vêm por último, sem nome. `ccam ext --json` imprime o mesmo relatório (`accounts`, o projeto, `problems`), com `remote` nos servidores MCP que o Claude Code acessa pela rede; sem contas, ele imprime o relatório com `accounts: []`.
+Cada célula indica a origem do item naquela conta: o grupo de compartilhamento (`default`), `account` quando o item fica na pasta da própria conta, `local` para um servidor MCP que a conta tem só para esta pasta, ou `-` quando a conta não tem o item. Um plugin instalado, mas não ativado, mostra `(off)` depois da origem. O `!` marca um item com problema, explicado abaixo da tabela; os problemas que não pertencem a nenhuma conta, como servidores que só o `claude` simples tem, vêm por último, sem nome de conta.
+
+```sh
+ccam ext --json
+```
+
+O `--json` imprime o mesmo relatório para scripts (`accounts`, o projeto, `problems`), com `remote` nos servidores MCP que o Claude Code acessa pela rede. Sem nenhuma conta, ele imprime o relatório com `accounts: []`.
 
 ## O que ele lê
 
 | Tipo | Onde | Origem mostrada |
 | --- | --- | --- |
-| Skills | cada pasta em `skills/` com um `SKILL.md` | o grupo para o qual `skills/` aponta, ou `account` |
-| Comandos, agentes | arquivos `.md` em `commands/` e `agents/`, subpastas como `folder/name` | o grupo, ou `account` |
-| Plugins | `plugins/installed_plugins.json`, ativados ou desativados por `enabledPlugins` nas configurações da conta e do projeto; um plugin instalado só para um projeto aparece só nesse projeto | o grupo, ou `account`; `(off)` quando não está ativado |
+| Skills | cada pasta em `skills/` que tenha um `SKILL.md` | o grupo para o qual `skills/` aponta, ou `account` |
+| Comandos, agentes | arquivos `.md` em `commands/` e `agents/`, com as subpastas como `folder/name` | o grupo, ou `account` |
+| Plugins | `plugins/installed_plugins.json`, ativados ou desativados pelo `enabledPlugins` nas configurações da conta e do projeto; um plugin instalado para um único projeto só aparece nesse projeto | o grupo, ou `account`; `(off)` quando não está ativado |
 | Servidores MCP | o `mcp.json` do grupo (quando o MCP é compartilhado), o `.claude.json` da conta (os servidores próprios dela e os que ela tem só para esta pasta) e os servidores dos plugins dela, como `plugin:<plugin>:<server>` | o grupo, `account` ou `local` |
-| Hooks | `hooks` em `settings.json`, contados por evento | o grupo, ou `account` |
-| Este projeto | `.claude/skills`, `.claude/commands`, `.claude/agents`, `.claude/settings.json`, `.claude/settings.local.json` e `.mcp.json` na pasta atual | listados uma vez; uma conta que não confiou na pasta recebe um problema pelos servidores do `.mcp.json` |
+| Hooks | `hooks` no `settings.json`, contados por evento | o grupo, ou `account` |
+| Este projeto | `.claude/skills`, `.claude/commands`, `.claude/agents`, `.claude/settings.json`, `.claude/settings.local.json` e `.mcp.json` na pasta atual | listados uma vez; para uma conta que não marcou a pasta como confiável, os servidores do `.mcp.json` aparecem como problema |
 
 ## Problemas que ele aponta
 
-- **Links quebrados**: um link em `skills/`, `commands/` ou `agents/` cujo destino sumiu, ou uma pasta compartilhada (`skills`, `commands`, `agents`, `plugins`) que aponta para um lugar que não existe (repare com `ccam doctor --fix`, que recria uma pasta de grupo ausente).
+- **Links quebrados**: um link em `skills/`, `commands/` ou `agents/` cujo destino não existe mais, ou uma pasta compartilhada (`skills`, `commands`, `agents`, `plugins`) que aponta para um lugar inexistente (repare com `ccam doctor --fix`, que recria uma pasta de grupo que esteja faltando).
 - **Uma pasta de skill sem `SKILL.md`**: o Claude Code a ignora.
-- **Um servidor MCP definido de forma diferente em dois lugares**: o `mcp.json` do grupo e o `.claude.json` da conta, ou um deles e o `.mcp.json` do projeto. Definições idênticas nos dois lugares (o que `mcp_strategy = "sync"` grava) não são um problema. Mova um servidor próprio da conta para o grupo com `ccam mcp import <account> <server>`.
-- **Um `installed_plugins.json` que não é JSON válido**, um plugin que `enabledPlugins` não menciona e um plugin cuja pasta está ausente.
-- **Servidores que só uma conta carrega**: um servidor só no `.claude.json` desta conta, que as outras contas do grupo dela não carregam, e um no escopo local da conta para esta pasta (o que `claude mcp add` faz, a menos que receba `-s user`). Cada um vem com o comando `ccam mcp import` que o compartilha. Servidores no `~/.claude.json` do `claude` simples que nenhuma conta carrega vêm com o comando `ccam migrate --mcp`.
-- **Um servidor de projeto esperando aprovação**: a conta ainda não confiou na pasta, então o Claude Code pergunta uma vez e, até lá, os servidores do `.mcp.json` do projeto ficam esperando. O problema diz onde aprová-los: `"enabledMcpjsonServers"` no `settings.json` das contas do grupo de configurações, ou desta conta. A confiança dada à worktree principal de um repositório git também vale para as outras worktrees dele.
-- **Logins e conectores**: um servidor MCP que precisa de login nesta conta enquanto outra conta tem login nele (um login vale só para uma conta; entre com `/mcp`), e conectores do claude.ai que outra conta usou e esta não.
+- **Um servidor MCP definido de formas diferentes em dois lugares**: no `mcp.json` do grupo e no `.claude.json` da conta, ou em um deles e no `.mcp.json` do projeto. Definições idênticas nos dois lugares (como as que o `mcp_strategy = "sync"` grava) não são problema. Para mover o servidor próprio de uma conta para o grupo, use `ccam mcp import <account> <server>`.
+- **Um `installed_plugins.json` que não é JSON válido**, um plugin que o `enabledPlugins` não cita e um plugin cuja pasta não existe.
+- **Servidores que só uma conta carrega**: um servidor que está só no `.claude.json` desta conta, e que as outras contas do grupo dela não carregam, e um servidor no escopo local da conta para esta pasta (o que o `claude mcp add` faz quando não recebe `-s user`). Cada um vem acompanhado do comando `ccam mcp import` que o compartilha. Os servidores do `~/.claude.json` do `claude` simples que nenhuma conta carrega vêm com o comando `ccam migrate --mcp`.
+- **Um servidor de projeto aguardando aprovação**: a conta ainda não marcou a pasta como confiável, então o Claude Code pergunta uma vez e, até lá, os servidores do `.mcp.json` do projeto ficam esperando. O problema diz onde aprová-los: em `"enabledMcpjsonServers"`, no `settings.json` das contas do grupo de configurações ou no desta conta. A confiança dada ao worktree principal de um repositório git também vale para os outros worktrees dele.
+- **Logins e conectores**: um servidor MCP que precisa de login nesta conta enquanto outra conta já fez login nele (um login vale para uma única conta; faça login com `/mcp`), e conectores do claude.ai que outra conta já usou e esta ainda não.
 
 ## Segurança e casos especiais
 
-- `ccam ext` não altera nada e não faz solicitações de rede. Ele lê nomes de servidores e contagens de hooks, nunca os valores de `env` ou de cabeçalhos nas definições de MCP. Para a verificação de login, ele lê os nomes dos logins de MCP no login de cada conta (no macOS, do Acesso às Chaves), nunca os tokens, e só para contas que carregam um servidor que outra conta também carrega.
+- O `ccam ext` não altera nada e não faz nenhuma solicitação de rede. Ele lê os nomes dos servidores e a contagem de hooks, nunca os valores de `env` nem os cabeçalhos das definições de MCP. Para verificar os logins, lê os nomes dos logins de MCP guardados no login de cada conta (no macOS, no Acesso às Chaves), nunca os tokens, e só nas contas que carregam um servidor que outra conta também carrega.
 - Ele mostra o que está no disco. Um servidor bloqueado por configurações gerenciadas continua aparecendo; um plugin desativado nas configurações mostra `(off)`.
-- Execute-o na pasta do projeto para incluir a pasta `.claude` e o `.mcp.json` desse projeto.
+- Execute o comando na pasta do projeto para incluir a pasta `.claude` e o `.mcp.json` dele.
 
 ## Relacionados
 
-- [Compartilhamento com grupos](/features/share)
+- [Compartilhamento entre contas](/features/share)
 - [Servidores MCP compartilhados](/features/mcp)
 - [Verificar e reparar](/features/doctor)
