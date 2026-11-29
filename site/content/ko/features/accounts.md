@@ -4,33 +4,20 @@ description: "ccam add로 Claude Code 계정을 추가하고, 원격 컴퓨터�
 updated: 2026-11-29
 order: 1
 translation: machine
-sourceHash: "6c452ff88485"
+sourceHash: "bc1d19844cfa"
 ---
 
 ccam 계정은 저마다 로그인 정보를 가진 별도의 Claude Code 설정 폴더입니다. `ccam add`는 계정을 만들고 로그인까지 마치며, `ccam import`는 `~/.claude`처럼 이미 있는 폴더를 등록합니다. 계정 목록 확인, 이름 변경, 삭제도 이 페이지에서 다룹니다.
 
 ## 사용법
 
-```sh
-ccam add                                   # wizard on a terminal: name, sign-in, groups, shortcut
-ccam add work --shortcut ccwork            # no wizard: log in, then create the ccwork command
-ccam add side --no-login --group default --group team
-ccam login side                            # run claude auth login inside the account
-ccam login --expired                       # every account that was never logged in or whose login expired
-ccam logout side                           # log out: the login and its MCP sign-ins
-ccam list                                  # table of accounts; ccam ls is the same
-ccam list --json                           # machine-readable
-ccam use 2                                 # make slot 2 the default account
-ccam rename side personal
-ccam remove personal                       # asks, logs out, then moves the folder to the trash
-ccam import                                # find ~/.claude and ~/.claude-* and ask about each
-ccam import ~/.claude-ops --name ops
-ccam completion zsh > "${fpath[1]}/_ccam"
-```
-
-명령이 `<name|number>`를 받는 곳에는 계정 이름이나 번호(`ccam list`의 `#` 열)를 쓰면 됩니다.
+명령이 `<name|number>`를 받는 곳에는 계정 이름이나 번호(`ccam list`의 `#` 열)를 쓰면 됩니다. `ccam list`와 `ccam completion`은 아무것도 바꾸지 않으므로 `--dry-run`을 받아들입니다. 계정을 바꾸는 명령(`add`, `login`, `logout`, `use`, `rename`, `remove`, `import`)은 `` --dry-run is not supported by `ccam add`; nothing was changed ``(해당 명령 이름 포함)와 함께 거부합니다.
 
 ### 계정 추가하기
+
+```sh
+ccam add
+```
 
 터미널에서 옵션 없이 `ccam add`를 실행하면 마법사가 열리고, 다음 순서로 진행합니다.
 
@@ -40,7 +27,22 @@ ccam completion zsh > "${fpath[1]}/_ccam"
 4. `Create a shortcut command for work? [y/N]`
 5. 확인용 요약
 
-`Esc`를 누르면 이전 단계로 돌아갑니다. `--group`, `--no-group`, `--shortcut`, `--no-login` 중 하나를 주거나 터미널 없이(예: 파이프로) 실행하면 마법사를 건너뜁니다. 이때는 이름을 꼭 줘야 하고, `--shortcut`으로 이름을 정하지 않으면 단축 명령은 만들지 않습니다.
+`Esc`를 누르면 이전 단계로 돌아갑니다. 요약을 확인하면 ccam이 계정을 만들고, 지금 Claude 로그인을 골랐다면 `claude auth login`을 시작합니다. 그러면 브라우저에 로그인 페이지가 열립니다.
+
+```sh
+ccam add work --shortcut ccwork
+ccam add side --no-login --group default --group team
+```
+
+`--group`, `--no-group`, `--shortcut`, `--no-login` 중 하나를 주거나 터미널 없이(예: 파이프로) 실행하면 마법사를 건너뛰며, 이때는 이름을 꼭 줘야 합니다. 옵션은 다음처럼 처리합니다.
+
+- `--shortcut <command>`: 무엇을 만들기 전에 명령 이름이 [단축 명령 규칙](/features/shortcuts)에 맞는지 확인하고, 마지막 단계에서 `~/.local/bin`에 그 명령을 만듭니다. 이 옵션이 없으면 단축 명령을 만들지 않습니다.
+- `--group <group>`: `default` 대신 이 그룹에 들어갑니다. 여러 그룹에 넣으려면 여러 번 씁니다. `default`는 없으면 새로 만들지만, 다른 그룹은 아직 없으면 거부하고 `ccam group add`를 안내합니다.
+- `--no-group`: 어떤 그룹에도 들어가지 않으므로 아무것도 공유하지 않습니다.
+- `--no-login`: 로그인하지 않고 계정만 만듭니다. 나중에 `ccam login <name>`으로 로그인합니다.
+- `--api --key-from <source>`: Claude 로그인 대신 API 키를 쓰는 계정을 만듭니다([API 키 계정](/features/api)).
+
+계정 이름은 `a-z`, `0-9`, `-`, `_`로 된 1~32자이고, 영문자나 숫자로 시작해야 합니다. `ccam 2`가 2번 계정을 뜻하므로 숫자로만 된 이름은 쓸 수 없습니다. ccam 명령 이름(`add`, `list`, `ls`, `run`, `use`, `next`, `usage`, `u`, `share`, `mcp`, `login`, `logout`, `rename`, `remove`, `rm`, `import`, `migrate`, `doctor`, `shims`, `shortcut`, `completion`, `help`, `version`, `statusline`, `update`, `uninstall`, `folder`, `pick`, `ext`, `group`, `groups`, `hook`, `agent`, `agents`, `attach`, `ccusage`)도 쓸 수 없으므로 `ccam <name>`이 헷갈릴 일은 없습니다.
 
 처음 추가한 계정이 기본 계정이 됩니다. `--group`을 주지 않으면 새 계정은 `default` 그룹에 들어갑니다. 첫 계정이 이 그룹을 만들며, 그룹은 MCP 서버, 설정, `CLAUDE.md`, 확장 기능을 공유합니다. [계정 간 공유](/features/share)를 참고하세요. Windows에서는 개발자 모드에서만 파일 링크를 만들 수 있습니다. 개발자 모드가 꺼져 있으면 첫 계정이 `mcp`와 `extensions`만 공유하는 `default`를 만들고 그 사실을 알려 줍니다(`Note: files can be linked on Windows only in Developer Mode (Settings > System > For developers), so group default shares only mcp, extensions. …`). 설정, 메모리, 대화 기록을 공유하는 그룹을 `--group`으로 지정하면 거부합니다.
 
@@ -64,9 +66,16 @@ On a remote machine? If your browser ends up on an http://localhost:…/callback
 
 ### 기존 폴더 등록하기
 
+```sh
+ccam import
+ccam import ~/.claude-ops --name ops
+```
+
 `ccam import`는 새 폴더를 만들지 않고 기존 폴더를 제자리에 둔 채 `config.toml`에 `dir`로 등록합니다. 폴더를 옮기거나 복사하지 않습니다. 리프레시 토큰이 복사되면 복사본끼리 서로를 로그아웃시키기 때문입니다.
 
-폴더를 지정하지 않으면 등록되지 않은 `~/.claude`와 `~/.claude-*` 폴더를 찾아 하나씩 물어봅니다. 계정 이름은 폴더 이름에서 정합니다(`~/.claude`는 `main`, `~/.claude-work`는 `work`, `~/.claude-2`는 `acct2`). 이름을 정할 수 없거나 이미 쓰는 이름이면 그 폴더와 함께 실행할 `--name` 명령을 보여 줍니다. 찾은 폴더 중 실패한 것은 `Skipped <path>: <reason>`으로 알리고 나머지는 그대로 가져옵니다.
+폴더를 지정하지 않으면 등록되지 않은 `~/.claude`와 `~/.claude-*` 폴더를 찾아 하나씩 물어보고, `-y`나 `--yes`를 주면 찾은 폴더를 묻지 않고 모두 가져옵니다. 계정 이름은 폴더 이름에서 정합니다(`~/.claude`는 `main`, `~/.claude-work`는 `work`, `~/.claude-2`는 `acct2`). 이름을 정할 수 없거나 이미 쓰는 이름이면 그 폴더와 함께 실행할 `--name` 명령을 보여 줍니다. 찾은 폴더 중 실패한 것은 `Skipped <path>: <reason>`으로 알리고 나머지는 그대로 가져옵니다.
+
+`ccam import ~/.claude-ops --name ops`는 그 폴더 하나를 `ops`라는 이름으로 등록합니다. `--name`이 없으면 위처럼 폴더 이름에서 이름을 정합니다. `--name`은 폴더와 함께 써야 하므로, `ccam import --name ops`는 `--name needs a folder: ccam import <folder> --name ops`와 함께 거부합니다.
 
 ccam은 질문을 모두 마친 뒤 `config.toml`을 다시 읽고 폴더를 등록합니다. 그래서 그사이 다른 ccam 명령이 저장한 변경도 사라지지 않습니다. `✓` 줄은 저장한 뒤에 출력됩니다.
 
@@ -78,11 +87,15 @@ ccam은 질문을 모두 마친 뒤 `config.toml`을 다시 읽고 폴더를 등
 
 가져온 계정은 직접 그룹에 넣기 전까지(`ccam group join <group> <name>`) 어느 그룹에도 속하지 않으며, 단축 명령도 만들지 않습니다.
 
-### 계정 확인과 관리
+### 계정 목록과 기본 계정
 
-`ccam use`는 어느 계정을 기본 계정으로 쓸지만 바꿉니다(`config.toml`의 `default`).
+```sh
+ccam list
+ccam list --json
+ccam use 2
+```
 
-`ccam list`는 번호, 이름, 단축 명령, 이메일, 그룹, 마지막 사용 시각을 보여 주고, 기본 계정 앞에 `*`를 붙입니다. 이메일은 폴더가 지금 로그인된 계정의 것입니다(`.claude.json`에서 읽음). ccam이 기록해 둔 이메일과 다르면 기록된 이메일을 `(was …)`로 덧붙입니다.
+`ccam list`(줄여서 `ccam ls`)는 번호, 이름, 단축 명령, 이메일, 그룹, 마지막 사용 시각을 보여 주고, 기본 계정 앞에 `*`를 붙입니다. 이메일은 폴더가 지금 로그인된 계정의 것입니다(`.claude.json`에서 읽음). ccam이 기록해 둔 이메일과 다르면 기록된 이메일을 `(was …)`로 덧붙입니다.
 
 ```console
 $ ccam list
@@ -97,17 +110,30 @@ $ ccam list
 *  1  work      ccwork    other@company.com (was work@example.com)  default  2m ago
 ```
 
-`--json`을 주면 계정마다 `slot`, `shortcut`, `name`, `email`(표와 같은 현재 로그인 이메일), `default`, `dir`, `last_used`(한 번도 시작하지 않은 계정은 빠짐), `groups`, `share`가 담긴 객체를 출력합니다. `share`는 각 항목(`mcp`, `settings`, `memory`, `extensions`, `history`)이 어느 그룹에서 오는지, 또는 `"local"`인지를 알려 줍니다.
+계정들이 여러 조직에 걸쳐 있으면 `ccam list`에 `Organization` 열이 생깁니다(개인 요금제는 `personal`).
 
-계정들이 여러 조직에 걸쳐 있으면 `ccam list`에 `Organization` 열이 생기고(개인 요금제는 `personal`), `ccam list --json`에는 계정마다 `plan`과 `org`가 들어갑니다.
+`ccam list --json`은 스크립트에서 쓸 수 있도록 계정 목록을 JSON으로 출력합니다. 계정마다 `slot`, `shortcut`, `name`, `email`(표와 같은 현재 로그인 이메일), `default`, `dir`, `last_used`(한 번도 시작하지 않은 계정은 빠짐), `groups`, `share`, `plan`, `org`가 담긴 객체입니다. `share`는 각 항목(`mcp`, `settings`, `memory`, `extensions`, `history`)이 어느 그룹에서 오는지, 또는 `"local"`인지를 알려 줍니다.
 
-`ccam login`은 기존 계정에 다시 로그인합니다. `ccam add`와 같은 방식입니다([동작 방식](#how-it-works)의 5, 6단계). Claude Code는 이메일을 로그인 페이지의 힌트로만 쓰므로, 전과 다른 Claude 계정으로 로그인될 수도 있습니다. ccam은 새 로그인을 `[profile.login]`과 비교해 알려 줍니다(`ccam: this login is other@company.com, but work was dev@company.com before.`). 새 로그인은 그대로 두고 되돌리는 방법을 안내합니다. ``To undo it, run `ccam login work` again and sign in as dev@company.com.``
+`ccam use 2`는 2번 계정을 기본 계정으로 정합니다. 기본 계정은 계정 이름 없이 시작했는데 [폴더](/features/folder)에 정해 둔 계정도 없을 때 시작하는 계정입니다. `config.toml`의 `default`만 바꾸며 옵션은 없습니다.
+
+### 다시 로그인하기와 로그아웃
+
+```sh
+ccam login work
+ccam login --expired
+```
+
+`ccam login work`는 기존 계정 `work`에 다시 로그인합니다. `ccam add`와 같은 방식입니다([동작 방식](#how-it-works)의 5, 6단계). Claude Code는 이메일을 로그인 페이지의 힌트로만 쓰므로, 전과 다른 Claude 계정으로 로그인될 수도 있습니다. ccam은 새 로그인을 `[profile.login]`과 비교해 알려 줍니다(`ccam: this login is other@company.com, but work was dev@company.com before.`). 새 로그인은 그대로 두고 되돌리는 방법을 안내합니다. ``To undo it, run `ccam login work` again and sign in as dev@company.com.``
 
 다른 Claude 계정으로 로그인하면 그 계정의 [한도 기록](/features/usage#the-limit-record)도 지웁니다. 그 한도는 이전 계정의 것이기 때문입니다. 다른 ccam 계정이 같은 Claude 계정에 로그인되어 있으면 두 계정이 사용량 한도를 함께 쓴다고 경고합니다.
 
-`ccam login --expired`는 한 번도 로그인하지 않았거나 로그인이 만료된 계정에 차례로 로그인합니다. 리프레시 토큰이 만료됐거나, 서버가 거부해서 Claude Code가 로그인 정보를 지운 경우가 만료에 해당합니다. 첫 브라우저를 열기 전에 `config.toml`을 저장할 수 있는지 먼저 확인합니다.
+`ccam login --expired`는 한 번도 로그인하지 않았거나 로그인이 만료된 계정에 차례로 로그인합니다. 리프레시 토큰이 만료됐거나, 서버가 거부해서 Claude Code가 로그인 정보를 지운 경우가 만료에 해당합니다. 첫 브라우저를 열기 전에 `config.toml`을 저장할 수 있는지 먼저 확인합니다. `ccam login`의 옵션은 `--expired` 하나뿐입니다.
 
-`ccam logout`은 계정에서 `claude auth logout`을 실행하고 저장된 이메일을 지웁니다. 로그인 기록은 남겨 두었다가 다음 로그인 때 비교합니다. Claude Code는 로그인을 폐기하면서 그 계정에 저장한 정보를 지우는데, 여기에는 MCP 서버 로그인도 포함됩니다. 그래서 다음 경우에는 미리 경고하고 확인을 받습니다(`--yes`로 건너뛸 수 있음).
+```sh
+ccam logout side
+```
+
+`ccam logout side`는 계정에서 `claude auth logout`을 실행하고 저장된 이메일을 지웁니다. 로그인 기록은 남겨 두었다가 다음 로그인 때 비교합니다. Claude Code는 로그인을 폐기하면서 그 계정에 저장한 정보를 지우는데, 여기에는 MCP 서버 로그인도 포함됩니다. 그래서 다음 경우에는 미리 경고하고 확인을 받습니다.
 
 - 로그인에 MCP 서버 로그인이 들어 있을 때
 - 계정이 실행 중일 때(실행 중인 세션도 로그아웃됩니다)
@@ -121,29 +147,28 @@ Logging out also removes side's MCP server sign-ins (linear); sign in to them ag
 Log out side? [y/N]
 ```
 
-다른 Claude 계정으로 로그인하려면 `ccam login <name>`만으로 충분하며, 이때는 MCP 로그인이 유지됩니다.
+`-y`나 `--yes`를 주면 묻지 않고 로그아웃합니다. 다른 Claude 계정으로 로그인하려면 `ccam login <name>`만으로 충분하며, 이때는 MCP 로그인이 유지됩니다.
 
-`ccam completion bash|zsh`는 계정 이름까지 자동 완성하는 스크립트를 출력합니다.
+### 계정 이름 바꾸기와 삭제
 
-## 옵션
+```sh
+ccam rename side personal
+ccam remove personal
+```
 
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `ccam add --no-login` | 로그인하지 않고 계정만 만듭니다. 나중에 `ccam login <name>`으로 로그인합니다 | 꺼짐 |
-| `ccam add --group <group>` | `default` 대신 이 그룹에 들어갑니다. 여러 번 쓸 수 있고, `default`가 없으면 만듭니다 | `default` |
-| `ccam add --no-group` | 어떤 그룹에도 들어가지 않습니다. 계정은 아무것도 공유하지 않습니다 | 꺼짐 |
-| `ccam add --shortcut <command>` | `~/.local/bin`에 이 단축 명령도 만듭니다 | 없음 |
-| `ccam add --api --key-from <source>` | 로그인 대신 API 키를 쓰는 계정입니다. [API 키 계정](/features/api) 참고 | 꺼짐 |
-| `ccam list --json` | 계정 목록을 JSON으로 출력합니다 | 꺼짐 |
-| `ccam remove -y`, `--yes` | 묻지 않고 삭제합니다 | 꺼짐 |
-| `ccam logout -y`, `--yes` | 묻지 않고 로그아웃합니다 | 꺼짐 |
-| `ccam import --name <name>` | 지정한 폴더의 계정 이름입니다. 폴더 없이 쓰면 거부합니다(`--name needs a folder: ccam import <folder> --name ops`) | 폴더 이름에서 정함 |
-| `ccam import -y`, `--yes` | 찾은 폴더를 묻지 않고 모두 가져옵니다 | 꺼짐 |
-| `--dry-run` | 아무것도 바꾸지 않는 `ccam list`와 `ccam completion`은 받아들입니다. `add`, `login`, `logout`, `use`, `rename`, `remove`, `import`는 `` --dry-run is not supported by `ccam add`; nothing was changed ``(해당 명령 이름 포함)와 함께 거부합니다 | 꺼짐 |
+`ccam rename side personal`은 계정 `side`의 이름을 `personal`로 바꿉니다. 폴더, ccam이 계정 이름으로 보관하는 상태, 세션 메모가 새 이름을 따라가고, 기본 계정이었다면 그대로 기본 계정으로 남습니다. 단축 명령은 이름이 그대로이고 계속 동작합니다. 옵션은 없습니다.
 
-`ccam login`(`--expired` 제외), `ccam use`, `ccam rename`에는 자체 옵션이 없습니다. `ccam completion`은 `bash`, `zsh`, `powershell`만 받으며, 그 밖의 값은 `only bash, zsh and powershell are supported` 오류를 냅니다.
+`ccam remove personal`은 먼저 확인을 받습니다. 그다음 ccam이 만든 폴더라면 계정을 로그아웃하고, 폴더를 `~/.local/share/ccam/trash/` 휴지통으로 옮기고, 계정의 단축 명령을 지웁니다. `-y`나 `--yes`를 주면 묻지 않고 삭제합니다. `ccam import`로 등록한 계정은 폴더와 로그인을 그대로 남깁니다([안전장치와 예외 상황](#safety-and-edge-cases)).
 
-계정 이름은 `a-z`, `0-9`, `-`, `_`로 된 1~32자이고, 영문자나 숫자로 시작해야 합니다. `ccam 2`가 2번 계정을 뜻하므로 숫자로만 된 이름은 쓸 수 없습니다. ccam 명령 이름(`add`, `list`, `ls`, `run`, `use`, `next`, `usage`, `u`, `share`, `mcp`, `login`, `logout`, `rename`, `remove`, `rm`, `import`, `migrate`, `doctor`, `shims`, `shortcut`, `completion`, `help`, `version`, `statusline`, `update`, `uninstall`, `folder`, `pick`, `ext`, `group`, `groups`, `hook`, `agent`, `agents`, `attach`, `ccusage`)도 쓸 수 없으므로 `ccam <name>`이 헷갈릴 일은 없습니다.
+두 명령 모두 Claude Code가 그 계정으로 실행 중이면 거부합니다. 무엇을 어떤 순서로 옮기는지, 폴더 이름이 그대로 남는 경우는 언제인지는 [이름 변경과 삭제](#rename-and-remove)에서 설명합니다.
+
+### 셸 자동 완성
+
+```sh
+ccam completion zsh > "${fpath[1]}/_ccam"
+```
+
+`ccam completion zsh`는 계정 이름까지 자동 완성하는 zsh 스크립트를 출력합니다. 위 예시는 이 스크립트를 zsh `fpath`의 첫 번째 폴더에 저장합니다. `bash`와 `powershell`도 같은 방식으로 쓰고, 그 밖의 셸을 주면 `only bash, zsh and powershell are supported` 오류를 냅니다.
 
 ## 동작 방식
 

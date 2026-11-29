@@ -4,46 +4,65 @@ description: "ccam update는 SHA-256을 확인한 뒤 ccam을 GitHub의 최신 �
 updated: 2026-11-29
 order: 18
 translation: machine
-sourceHash: "1324c921768b"
+sourceHash: "528c176166d9"
 ---
 
 `ccam update`는 GitHub에서 ccam 릴리스를 내려받아 릴리스의 `checksums.txt`로 확인한 뒤, 실행 중인 바이너리를 이름 바꾸기 한 번으로 교체합니다. 설치 스크립트나 압축 파일로 ccam을 설치했을 때 쓰세요. [대시보드](/features/dashboard)도 열릴 때마다 GitHub에 최신 릴리스를 물어보고 `U`로 업데이트를 제안하며, 확인을 받은 뒤 같은 단계를 실행합니다. 다른 명령은 GitHub에 접속하지 않으므로 오프라인에서도 똑같이 동작합니다.
 
 ## 사용법
 
+### 최신 릴리스 설치하기
+
 ```sh
-ccam update                    # install the latest release
-ccam update --check            # only say whether a newer release exists
-ccam update --version v0.3.0   # install that release, even an older one
-ccam --dry-run update          # show what would be downloaded and replaced
+ccam update
 ```
 
+`ccam update`는 GitHub에서 최신 릴리스를 찾아 내려받고, 확인한 뒤 ccam을 바꿉니다.
+
 ```console
-$ ccam update --check
-ccam 0.5.0 is available (you have 0.4.0). Run `ccam update`.
-$ ccam --dry-run update
-Would update ccam 0.4.0 → 0.5.0:
-  download  https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
-  verify    with https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/checksums.txt
-  replace   /home/you/.local/bin/ccam
 $ ccam update
 → downloading https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
 ✓ Updated ccam 0.4.0 → 0.5.0 (/home/you/.local/bin/ccam)
 ```
 
-더 새 릴리스가 없으면 `ccam 0.4.0 is up to date.`를 출력하고 아무것도 바꾸지 않습니다. `--version`으로 지금 버전을 지정하면 `ccam 0.4.0 is already installed.`를 출력합니다.
+더 새 릴리스가 없으면 `ccam 0.4.0 is up to date.`를 출력하고 아무것도 바꾸지 않습니다.
 
-## 옵션
+### 새 릴리스 확인하기
 
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `--check` | 더 새 릴리스가 있는지만 알려 줍니다 | 꺼짐 |
-| `--version <tag>` | `v0.3.0` 같은 릴리스 태그를 설치합니다. 지금보다 새 버전이든 이전 버전이든 됩니다 | 최신 |
-| `--dry-run` | 지원합니다. 최신 태그를 찾고(`--version`을 주지 않았다면), 바이너리에 같은 확인을 거친 뒤, 내려받지 않고 다운로드, 체크섬, 교체 경로만 출력합니다 | 꺼짐 |
+```sh
+ccam update --check
+```
 
-`--check`와 `--version`은 함께 쓸 수 없습니다. 태그는 `vMAJOR.MINOR.PATCH` 형식이어야 하며, 사전 릴리스나 빌드 접미사를 붙일 수 있고 앞의 `v`는 생략해도 됩니다. 그 밖의 값은 `--version takes a release tag such as v0.3.0, not "1.2"`처럼 실패합니다.
+`--check`는 더 새 릴리스가 있는지만 알려 주고 아무것도 내려받지 않습니다.
 
-환경 변수 `CCAM_RELEASES_URL`로 `https://github.com/jhyunwoo/ccam/releases`를 미러나 테스트용 주소로 바꿀 수 있습니다. 구조는 같아야 합니다. `<url>/latest`는 `<url>/tag/<tag>`로 리디렉션되고, 파일은 `<url>/download/<tag>/<asset>`에 있어야 합니다.
+```console
+$ ccam update --check
+ccam 0.5.0 is available (you have 0.4.0). Run `ccam update`.
+```
+
+### 특정 릴리스 설치하기
+
+```sh
+ccam update --version v0.3.0
+```
+
+`--version`은 지정한 릴리스를 설치합니다. 지금보다 새 버전이든 이전 버전이든 되므로, 이전 버전으로 되돌릴 때도 씁니다. 태그는 `vMAJOR.MINOR.PATCH` 형식이어야 하며, 사전 릴리스나 빌드 접미사를 붙일 수 있고 앞의 `v`는 생략해도 됩니다. 그 밖의 값은 `--version takes a release tag such as v0.3.0, not "1.2"`처럼 실패합니다. 지금 버전을 지정하면 `ccam 0.4.0 is already installed.`를 출력합니다. `--check`와 `--version`은 함께 쓸 수 없습니다.
+
+### 업데이트 미리 보기
+
+```sh
+ccam --dry-run update
+```
+
+`--dry-run`을 주면 최신 태그를 찾고(`--version`을 주지 않았다면) 바이너리에 같은 확인을 거칩니다. 그다음 실제로 내려받지는 않고, 내려받을 파일과 확인에 쓸 체크섬, 바꿀 경로만 출력합니다.
+
+```console
+$ ccam --dry-run update
+Would update ccam 0.4.0 → 0.5.0:
+  download  https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
+  verify    with https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/checksums.txt
+  replace   /home/you/.local/bin/ccam
+```
 
 ## 동작 방식
 
@@ -57,6 +76,8 @@ ccam은 설치된 바이너리를 건드리기 전에 내려받은 파일부터 
 6. 다른 무엇보다 먼저 압축 파일의 SHA-256이 `checksums.txt`의 해당 줄과 맞아야 합니다. 그 줄이 없거나 체크섬이 다르면 `nothing was changed`와 함께 업데이트를 멈춥니다.
 7. 압축 파일을 읽어 `ccam`이라는 이름의 첫 일반 파일(Windows zip에서는 `ccam.exe`)을 꺼냅니다. 디렉터리, 링크 등 다른 항목은 무시하며, 바이너리도 256 MB까지만 받습니다.
 8. 새 바이너리를 기존 파일과 같은 권한으로 바이너리 옆의 임시 파일 `.ccam.tmp*`에 쓰고, 디스크에 기록한 뒤 기존 파일 위로 이름을 바꿉니다.
+
+환경 변수 `CCAM_RELEASES_URL`로 `https://github.com/jhyunwoo/ccam/releases`를 미러나 테스트용 주소로 바꿀 수 있습니다. 구조는 같아야 합니다. `<url>/latest`는 `<url>/tag/<tag>`로 리디렉션되고, 파일은 `<url>/download/<tag>/<asset>`에 있어야 합니다.
 
 태그 조회부터 이름 바꾸기까지 전체 흐름은 다음과 같습니다.
 

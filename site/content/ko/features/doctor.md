@@ -4,20 +4,20 @@ description: "ccam doctor로 공유 링크, 파일 권한, 로그인, Claude Cod
 updated: 2026-11-29
 order: 17
 translation: machine
-sourceHash: "1e240f8a7f3e"
+sourceHash: "15b1b632c81d"
 ---
 
 `ccam doctor`는 ccam 설치 상태를 점검합니다. Claude Code 바이너리, 계정마다 폴더와 로그인과 공유 링크, 공유 MCP 서버, 사용량 엔드포인트, 단축 명령을 확인합니다. `ccam doctor --fix`는 데이터를 잃지 않고 고칠 수 있는 것을 복구하며, 바꾸는 파일은 먼저 백업 폴더로 옮겨 둡니다. `ccam <name>`이 공유 링크 문제로 멈췄을 때, 파일을 손으로 되돌린 뒤, Claude Code를 업데이트한 뒤에 실행하세요.
 
 ## 사용법
 
+### 전체 점검하기
+
 ```sh
-ccam doctor                  # check everything, change nothing
-ccam doctor --fix            # check, then repair what is safe to repair
-ccam --dry-run doctor --fix  # report only: what --fix would repair and set aside
+ccam doctor
 ```
 
-첫 줄에 모든 계정의 상태를 한꺼번에 표시하므로, 다른 것을 읽기 전에 어디에 문제가 있는지 먼저 보입니다. 그 아래에는 계정마다 상자가 하나씩 있고, 어느 계정에도 속하지 않는 결과(Claude Code, 환경 변수, 플러그인, MCP 서버, 단축 명령, 폴더 규칙, 그룹과 설정, `auto_switch`)는 `General` 상자에 들어갑니다. 상자 제목에는 그 계정에서 가장 심각한 표시와 문제 개수가 나옵니다. 상자 안의 각 줄은 점검한 영역 하나이며, 항상 `Folder`, `Login`, `Share links` 순서로 나온 뒤 나머지가 이어집니다. 표시는 `✔` 정상, `ℹ` 정보, `⚠` 경고, `✘` 오류입니다. 문제가 없는 폴더는 `✔ Folder  OK`로 표시됩니다.
+`ccam doctor`는 모든 점검을 실행하고 아무것도 바꾸지 않습니다. 인자는 받지 않습니다. 첫 줄에 모든 계정의 상태를 한꺼번에 표시하므로, 다른 것을 읽기 전에 어디에 문제가 있는지 먼저 보입니다. 그 아래에는 계정마다 상자가 하나씩 있고, 어느 계정에도 속하지 않는 결과(Claude Code, 환경 변수, 플러그인, MCP 서버, 단축 명령, 폴더 규칙, 그룹과 설정, `auto_switch`)는 `General` 상자에 들어갑니다. 상자 제목에는 그 계정에서 가장 심각한 표시와 문제 개수가 나옵니다. 상자 안의 각 줄은 점검한 영역 하나이며, 항상 `Folder`, `Login`, `Share links` 순서로 나온 뒤 나머지가 이어집니다. 표시는 `✔` 정상, `ℹ` 정보, `⚠` 경고, `✘` 오류입니다. 문제가 없는 폴더는 `✔ Folder  OK`로 표시됩니다.
 
 ```console
 $ ccam doctor
@@ -47,7 +47,17 @@ $ ccam doctor
 `ccam doctor --fix` repairs what it can.
 ```
 
-`--fix`를 주면 복구한 결과마다 끝에 `→ fixed`가 붙고, 더는 문제로 세지 않습니다.
+터미널에서는 상자를 터미널 너비에 맞추고, 긴 메시지는 줄을 바꾸며, 터미널 자체의 색을 씁니다(`NO_COLOR`로 끌 수 있음). 상자 너비는 29열보다 좁아지지 않으므로 좁은 터미널에서도 단어가 잘리지 않습니다. 파이프나 파일로 보내면 색을 넣지 않고 메시지도 줄을 바꾸거나 자르지 않으므로, `ccam doctor | grep settings.json`으로 줄 전체를 찾을 수 있습니다. 이때 모든 상자는 가장 긴 줄만큼 넓어집니다. 대시보드의 Health 탭도 같은 상자를 보여 줍니다.
+
+고치지 못한 `✘` 결과가 하나라도 남으면 종료 코드는 `1`, 아니면 `0`입니다. 경고와 정보만으로는 실패하지 않습니다. `--fix` 없이 실패하면 빈 줄 하나와 `` `ccam doctor --fix` repairs what it can. ``로 끝납니다. 설정을 불러오지 못해도 `1`과 `ccam:` 오류로 끝납니다.
+
+### 안전하게 고칠 수 있는 것 복구하기
+
+```sh
+ccam doctor --fix
+```
+
+`--fix`는 같은 점검을 실행한 뒤, 데이터를 잃지 않고 고칠 수 있는 것을 복구합니다. 바꾸는 파일은 먼저 백업 폴더로 옮기며, 무엇을 어떻게 복구하는지는 [동작 방식](#how-it-works)에서 설명합니다. 복구한 결과는 끝에 `→ fixed`가 붙고 더는 문제로 세지 않습니다.
 
 ```console
 $ ccam doctor --fix
@@ -80,22 +90,17 @@ $ ccam doctor --fix
  ╰───────────────────────────────────────────────────────────────────────────╯
 ```
 
-터미널에서는 상자를 터미널 너비에 맞추고, 긴 메시지는 줄을 바꾸며, 터미널 자체의 색을 씁니다(`NO_COLOR`로 끌 수 있음). 상자 너비는 29열보다 좁아지지 않으므로 좁은 터미널에서도 단어가 잘리지 않습니다. 파이프나 파일로 보내면 색을 넣지 않고 메시지도 줄을 바꾸거나 자르지 않으므로, `ccam doctor | grep settings.json`으로 줄 전체를 찾을 수 있습니다. 이때 모든 상자는 가장 긴 줄만큼 넓어집니다. 대시보드의 Health 탭도 같은 상자를 보여 줍니다.
+### 복구 미리 보기
 
-## 옵션
+```sh
+ccam --dry-run doctor --fix
+```
 
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `--fix` | 안전하게 고칠 수 있는 것을 복구합니다(바꾼 파일은 백업) | 꺼짐 |
-| `--dry-run` (전역) | 모든 점검을 실행하되, `--fix`가 있어도 아무것도 복구하지 않습니다 | 꺼짐 |
-
-`ccam doctor`는 인자를 받지 않습니다. `--dry-run`을 지원하며, `ccam --dry-run doctor --fix`는 `ccam doctor`의 결과에 `--fix`가 따로 치워 둘 것을 덧붙여 출력할 뿐 아무것도 바꾸지 않습니다.
+`--dry-run`을 주면 모든 점검을 실행하되, `--fix`가 있어도 아무것도 복구하지 않습니다. `ccam doctor`의 결과에 `--fix`가 따로 치워 둘 것을 덧붙여 출력합니다.
 
 ```text
 ℹ settings.json differs from the group's copy: --fix would use the group's, and move this account's copy to /home/me/.local/share/ccam/profiles/personal/.ccam-backup/20261023-212543/settings.json
 ```
-
-고치지 못한 `✘` 결과가 하나라도 남으면 종료 코드는 `1`, 아니면 `0`입니다. 경고와 정보만으로는 실패하지 않습니다. `--fix` 없이 실패하면 빈 줄 하나와 `` `ccam doctor --fix` repairs what it can. ``로 끝납니다. 설정을 불러오지 못해도 `1`과 `ccam:` 오류로 끝납니다.
 
 ## 동작 방식
 

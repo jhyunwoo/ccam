@@ -4,29 +4,34 @@ description: "ccam <name>, 계정 번호, ccwork 같은 단축 명령, 대시보
 updated: 2026-11-29
 order: 2
 translation: machine
-sourceHash: "a53e3c243ace"
+sourceHash: "70384e6bf441"
 ---
 
 계정을 바꾸려면 원하는 계정으로 Claude Code를 시작하면 됩니다. `ccam work`, `ccam 2`, `ccwork` 같은 단축 명령, 또는 대시보드를 쓰세요. 이름 뒤에 쓴 내용은 모두 그대로 `claude`에 전달되므로, `claude`를 입력하던 곳이면 어디서든 쓸 수 있습니다. 터미널에서도, 스크립트에서도, 입력을 파이프로 넘길 때도 마찬가지입니다. 세션은 끝날 때까지 처음 계정을 그대로 씁니다. 대화를 다른 계정으로 옮기려면 [한도에 걸렸을 때 이어 가기](/features/next)를 참고하세요.
 
 ## 사용법
 
+### 계정으로 시작하기
+
 ```sh
-ccam work                        # Claude Code as the account work
-ccam 2                           # the account with number 2 (see ccam list)
-ccam work --resume               # claude --resume, as work
-ccam work -p "fix the tests" --output-format json
-cat log.txt | ccam work -p "find the cause"
-ccam -p "summarise"              # no name: the folder's account, else the default
-ccam use work                    # make work the default account
-ccam folder work ~/code/company  # use work in that folder when no name is given
-ccam run work --continue         # same as ccam work --continue
-ccam                             # the dashboard on a terminal, the list otherwise
-ccam --dry-run work -p hi        # print the command instead of running it
-ccam --fallback work -p "fix the tests"   # run again as another account at the limit
+ccam work
+ccam 2
+ccam run work
 ```
 
-계정 이름이나 `ccam list`의 번호를 쓰면 됩니다. ccam은 이름 뒤의 인자를 읽지 않으므로 `ccam work --help`는 Claude Code의 도움말을 보여 줍니다. 이름 뒤의 `--`는 써도 되고 안 써도 됩니다. 표준 입력, 종료 코드, 시그널은 `claude`를 직접 실행할 때와 똑같이 동작합니다.
+`ccam work`는 `work` 계정으로 Claude Code를 시작하고, `ccam 2`는 `ccam list`에서 2번인 계정으로 시작합니다. `ccam run work`는 `ccam work`를 길게 쓴 형태이고, 이름 없이 `ccam run`만 쓰면 폴더 계정이나 기본 계정으로 시작합니다([아래](#without-an-account-name)). 계정 이름으로 `add`, `list`, `run`, `usage` 같은 ccam 명령 이름을 쓸 수 없으므로 `ccam <word>`가 헷갈릴 일은 없습니다.
+
+### Claude Code에 인자 넘기기
+
+```sh
+ccam work --resume
+ccam work -p "fix the tests" --output-format json
+cat log.txt | ccam work -p "find the cause"
+```
+
+ccam은 계정 이름 뒤의 인자를 읽지 않고 같은 순서로 `claude`에 넘깁니다. 그래서 `ccam work --resume`은 `work` 계정으로 `claude --resume`을 실행하고, `ccam work --help`는 Claude Code의 도움말을 보여 줍니다. 이름 뒤의 `--`는 써도 되고 안 써도 됩니다. 표준 입력, 종료 코드, 시그널은 `claude`와 똑같이 동작하므로 입력을 파이프로 넘기거나 스크립트에서 실행해도 됩니다.
+
+ccam은 계정 이름 앞에 있는 자체 옵션만 읽습니다. `--dry-run`과 `--fallback`(아래), 첫 인자로 쓰면 `ccam <version>`을 출력하는 `-v`나 `--version`, `ccam --help`나 `ccam run --help`로 ccam 도움말을 보여 주는 `-h`나 `--help`가 그렇습니다. 이름 뒤의 인자는 `--dry-run`과 `--help`를 포함해 모두 Claude Code의 것입니다.
 
 ### 단축 명령
 
@@ -45,23 +50,23 @@ $ ccam shortcut work ccwork
 
 ### 계정 이름 없이 실행하기
 
+```sh
+ccam -p "summarise"
+ccam use work
+ccam folder work ~/code/company
+```
+
 첫 인자가 `-`로 시작하고 ccam 자체 옵션이 아니면, ccam이 계정을 대신 고르고 모든 인자를 Claude Code에 넘깁니다. 현재 폴더에 [`ccam folder`](/features/folder)로 정한 계정이 있으면 그 계정을, 없으면 기본 계정을 씁니다. 기본 계정은 `ccam use`로 정한 계정이고, 정하지 않았다면 번호가 가장 작은 계정입니다([자세히](/docs/account-selection#starting-without-an-account-name)).
 
-## 옵션
+`ccam use work`는 `work`를 기본 계정으로 정합니다. `ccam folder work ~/code/company`는 기본 계정과 상관없이 그 폴더와 그 아래 모든 폴더에서 `work`를 쓰게 합니다.
 
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `--dry-run` | ccam이 실행할 환경 변수와 명령을 출력하고 끝냅니다 | 꺼짐 |
-| `--fallback` | `-p`/`--print` 실행 전용: 계정이 사용량 한도에 걸리면 여유가 가장 많은 로그인된 계정으로 같은 명령을 다시 실행합니다([자세히](/features/next#run-again-at-the-limit)) | 꺼짐 |
-| `-v`, `--version` | `ccam <version>`을 출력합니다(첫 인자로 쓸 때만) | |
-| `-h`, `--help` | `ccam --help`나 `ccam run --help`로 ccam 도움말을 봅니다 | |
+### 실행 미리 보기
 
-인자 규칙은 다음과 같습니다.
+```sh
+ccam --dry-run work -p "fix the tests"
+```
 
-- ccam은 계정 이름 앞에 있는 자체 옵션만 읽습니다. 이름 뒤의 인자는 `--dry-run`과 `--help`를 포함해 모두 Claude Code의 것입니다.
-- `--dry-run`은 `ccam --dry-run work`, `ccam run --dry-run work`, `ccam --dry-run`(폴더 계정이나 기본 계정)처럼 씁니다. `--dry-run`과 `--fallback`은 순서를 바꿔 써도 됩니다.
-- `ccam run <name|number> [claude args]`는 `ccam <name>`을 길게 쓴 형태입니다. 이름 없이 `ccam run`만 쓰면 폴더 계정이나 기본 계정을 씁니다.
-- 계정 이름으로 `add`, `list`, `run`, `usage` 같은 ccam 명령 이름을 쓸 수 없으므로 `ccam <word>`가 헷갈릴 일은 없습니다.
+`--dry-run`은 ccam이 실행할 명령을 출력하고, Claude Code는 시작하지 않은 채 끝냅니다. `ccam --dry-run work`, `ccam run --dry-run work`, `ccam --dry-run`(폴더 계정이나 기본 계정)처럼 쓰며, `--dry-run`과 `--fallback`은 순서를 바꿔 써도 됩니다.
 
 미리 보기는 셸에, Windows라면 PowerShell에 그대로 붙여 넣을 수 있는 한 줄을 출력합니다. 줄 앞부분에는 실행이 바꾸는 환경 변수가 나옵니다. `CLAUDE_CONFIG_DIR`과 `CCAM_PROFILE`은 항상 나오고, 지우는 변수(물려받은 `CCAM_RELAY` 등)는 `env -u <name>`으로 나옵니다. [API 키 계정](/features/api)이면 엔드포인트, 모델, 키를 어디서 읽는지(`ANTHROPIC_API_KEY="$WORK_KEY"`)가 나오며, 키 자체는 절대 출력하지 않습니다.
 
@@ -76,6 +81,14 @@ PS> ccam --dry-run work -p "fix the tests"
 ```
 
 PowerShell용 줄은 셸의 `VAR=x cmd`처럼 실행이 끝나면 변수를 원래대로 돌려놓고, `Start-Process`로 Claude Code에 명령줄을 넘깁니다. 그래서 Windows PowerShell 5.1과 PowerShell 7에서 똑같이 실행됩니다. 실행이 변수를 빈 값으로 정하면, PowerShell 7.5 이전 버전은 그런 변수를 아예 지운다는 `#` 줄이 아래에 붙습니다. npm으로 설치한 `claude.cmd`라면 실제 실행이 쓸 `cmd.exe` 명령을 그대로 출력하고([아래](#safety-and-edge-cases) 참고), 실제 실행에서 거부될 인자는 미리 보기에서도 실패합니다.
+
+### 한도에서 다시 실행하기
+
+```sh
+ccam --fallback work -p "fix the tests"
+```
+
+`--fallback`은 `-p`와 `--print` 실행에 씁니다. 계정이 사용량 한도에 걸리면 ccam이 여유가 가장 많은 로그인된 계정으로 같은 명령을 다시 실행하고, 끝까지 마친 실행의 출력만 넘깁니다([판단 방식](/features/next#run-again-at-the-limit)). `-p` 없이 쓰면 멈추고 `ccam next --auto --continue`를 안내합니다.
 
 ## 동작 방식
 

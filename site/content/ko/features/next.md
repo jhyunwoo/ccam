@@ -4,7 +4,7 @@ description: "계정이 사용량 한도에 걸리면 ccam next --continue로 �
 updated: 2026-11-29
 order: 4
 translation: machine
-sourceHash: "b2bcf49b4928"
+sourceHash: "55b8678026f1"
 ---
 
 사용량 한도 때문에 Claude Code가 멈추면 초기화를 기다려도 되고, 내 다른 계정으로 바로 이어 가도 됩니다. ccam으로 이어 가는 방법은 네 가지입니다.
@@ -16,19 +16,66 @@ sourceHash: "b2bcf49b4928"
 
 ## 사용법
 
+### 다음 계정으로 바꾸기
+
 ```sh
-ccam next                       # the account after the one you used last
-ccam next --auto                # the account with the most room
-ccam next --continue            # continue this folder's last conversation on the next account
-ccam next -c --auto             # both: the conversation, on the account with the most room
-ccam next -c --brief            # a new conversation that starts from a summary of the last one
-ccam next --auto --max-usage 80 # prefer accounts below 80%
-ccam next --auto --strategy balance   # the most weekly quota left per day
-ccam next --auto --cross-org    # also accounts of other organizations
-ccam next --auto --wait         # nobody has room: wait for the first reset (up to 5 hours)
-ccam next -c --auto -- --dangerously-skip-permissions   # claude's own options go after --
-ccam --dry-run next --auto      # print the choice and the command, start nothing
+ccam next
 ```
+
+`ccam next`는 다음 계정으로 새 Claude Code 세션을 시작합니다. 다음 계정은 마지막으로 쓴 계정 다음 번호의 로그인된 계정입니다. ccam은 전환 내용을 표준 오류에 `→ <from> → <to>`로 출력한 뒤 `ccam <name>`과 같은 방식으로 새 계정의 Claude Code를 시작합니다. `<from>`은 마지막으로 쓴 계정이고, `--continue`를 쓰면 대화가 있는 계정입니다.
+
+**Team·Enterprise 시트.** 자동 계정 선택(`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, 대시보드의 `n`, 그리고 켜 두었을 때의 [`auto_switch`](/features/auto-switch))은 같은 Claude Team이나 Enterprise 조직의 시트 사이에서도 계정을 바꾸며, 이는 Anthropic의 약관 위반일 수 있습니다. 이 기능에 기대기 전에 [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)를 읽고 소속 조직과 Anthropic에 확인하세요.
+
+### 여유가 가장 많은 계정 고르기
+
+```sh
+ccam next --auto
+ccam next --auto --max-usage 80
+ccam next --auto --strategy balance
+```
+
+`--auto`는 `ccam usage`처럼 모든 계정의 사용량을 한꺼번에 조회하고, 로그인된 계정 중 여유가 가장 많은 계정을 고릅니다. 100%인 계정은 건너뜁니다([고르는 방식](/docs/account-selection#choosing-by-usage)). 이때 `→` 줄에 고른 이유가 함께 나옵니다. 계정의 순위를 정하는 방식은 두 옵션으로 바꿀 수 있습니다.
+
+- `--max-usage <1-100>`: 사용량이 이 값보다 낮은 계정을 먼저 고르고, 그런 계정이 하나도 없을 때만 나머지에서 고릅니다. 옵션이 없으면 `config.toml`의 `auto_max_usage` 설정값을, 설정도 없으면 100을 씁니다.
+- `--strategy headroom|expiring|balance`: `headroom`은 5시간 사용량이 가장 낮은 계정과 3%p 안쪽인 계정 중 주간 사용량이 가장 적은 계정을, `expiring`은 5시간 한도가 가장 먼저 초기화되는 계정을, `balance`는 하루당 남은 주간 사용량이 가장 많은 계정을 고릅니다([전략](/docs/account-selection#choosing-by-usage)). 옵션이 없으면 `auto_strategy` 설정값을, 설정도 없으면 `headroom`을 씁니다.
+
+```sh
+ccam next --auto --cross-org
+ccam next --auto --wait
+```
+
+- `--cross-org`: 다른 조직의 계정도 고릅니다. 이 옵션이 없으면 `cross_org = true`가 아닌 한, 전환하기 전 계정의 조직 안에서만 고릅니다([조직](/docs/account-selection#staying-in-one-organization)).
+- `--wait[=<duration>]`: 여유 있는 계정이 없으면 종료 코드 75로 끝내지 않고, 첫 계정이 초기화될 때까지 기다립니다. 최대 5시간, 또는 지정한 시간(`--wait=2h`)만큼 기다립니다. 값은 `=` 뒤에 써야 하며, `--wait 2h`는 `--wait takes its value after '=': --wait=2h`라는 안내와 함께 거부합니다([자세히](/docs/account-selection#when-no-account-has-room)).
+
+이 네 옵션은 `--auto`와 함께 쓸 때만 동작합니다.
+
+### 대화 이어 가기
+
+```sh
+ccam next --continue
+ccam next -c --auto
+ccam next -c --brief
+```
+
+`--continue`(`-c`)는 새 세션 대신 이 폴더의 마지막 대화를 새 계정에서 엽니다. 두 계정이 대화 기록을 공유하는지와 상관없습니다. `--auto`와 함께 쓰면 여유가 가장 많은 계정으로 대화가 넘어갑니다. ccam이 대화를 찾아 넘기는 방식은 아래 [`--continue`](#continue)에서 설명합니다.
+
+`--brief`는 `--continue`와 함께 쓸 때만 동작합니다. 대화 전체를 다시 여는 대신, ccam이 이전 대화를 정리한 요약으로 새 계정에서 새 대화를 시작하므로 새 계정이 대화 전체를 다시 읽지 않습니다([`--brief`](#brief)).
+
+### Claude Code에 옵션 넘기기
+
+```sh
+ccam next -c --auto -- --dangerously-skip-permissions
+```
+
+이름 뒤의 모든 것을 넘기는 `ccam <name>`과 달리 `ccam next`는 인자를 직접 읽습니다. 그래서 `--dangerously-skip-permissions`나 `--model` 같은 Claude Code 자체 옵션은 `--` 뒤에 쓰며, ccam은 그 인자를 그대로 `claude`에 넘깁니다. `--continue`를 쓰면 `--resume` 인자가 그 앞에 놓입니다. `--`가 없으면 `ccam: unknown flag: --dangerously-skip-permissions`로 멈춥니다.
+
+### 선택 미리 보기
+
+```sh
+ccam --dry-run next --auto
+```
+
+`--dry-run`은 Claude Code를 시작하거나 실행을 기록하지 않고 `→ <from> → <to>`와 실행할 명령줄만 출력하므로, 차례도 넘어가지 않습니다. `--continue`도 함께 쓰면 어떤 대화를 이어 갈지도 알려 줍니다.
 
 ```console
 $ ccam --dry-run next --auto --continue
@@ -36,28 +83,6 @@ $ ccam --dry-run next --auto --continue
   continuing "Fix the flaky tests" (about 182k tokens); work does not share personal's history, so Claude Code copies it into work
 CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /usr/local/bin/claude --resume /home/you/.local/share/ccam/profiles/personal/projects/-home-you-code-app/4f1c….jsonl --fork-session
 ```
-
-ccam은 전환 내용을 표준 오류에 `→ <from> → <to>`로 출력하고(`--auto`로 골랐다면 이유도 함께), `ccam <name>`과 같은 방식으로 새 계정의 Claude Code를 시작합니다. `<from>`은 마지막으로 쓴 계정이고, `--continue`를 쓰면 대화가 있는 계정입니다. `--` 뒤의 인자는 그대로 `claude`에 넘어갑니다.
-
-**Team·Enterprise 시트.** 자동 계정 선택(`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, 대시보드의 `n`, 그리고 켜 두었을 때의 [`auto_switch`](/features/auto-switch))은 같은 Claude Team이나 Enterprise 조직의 시트 사이에서도 계정을 바꾸며, 이는 Anthropic의 약관 위반일 수 있습니다. 이 기능에 기대기 전에 [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)를 읽고 소속 조직과 Anthropic에 확인하세요.
-
-## 옵션
-
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `--auto` | 로그인된 계정 중 여유가 가장 많은 계정을 고르며, 100%인 계정은 건너뜁니다([고르는 방식](/docs/account-selection#choosing-by-usage)) | 꺼짐 |
-| `--max-usage <1-100>` | `--auto`와 함께: 사용량이 이 값보다 낮은 계정을 먼저 고릅니다 | `auto_max_usage`, 없으면 100 |
-| `--strategy headroom\|expiring\|balance` | `--auto`와 함께: 5시간 사용량이 가장 낮은 계정과 3%p 안쪽인 계정 중 주간 사용량이 가장 적은 계정, 5시간 한도가 가장 먼저 초기화되는 계정, 하루당 남은 주간 사용량이 가장 많은 계정 중에서 정합니다([전략](/docs/account-selection#choosing-by-usage)) | `auto_strategy`, 없으면 `headroom` |
-| `--cross-org` | `--auto`와 함께: 다른 조직의 계정도 고릅니다([조직](/docs/account-selection#staying-in-one-organization)) | `cross_org`, 없으면 꺼짐 |
-| `--wait[=<duration>]` | `--auto`와 함께: 여유 있는 계정이 없으면 첫 계정이 초기화될 때까지 최대 이 시간만큼 기다립니다([자세히](/docs/account-selection#when-no-account-has-room)). 값은 `=` 뒤에 씁니다. `--wait 2h`는 `--wait takes its value after '=': --wait=2h`라는 안내와 함께 거부합니다 | 꺼짐, 값 없이 쓰면 `5h` |
-| `-c`, `--continue` | 이 폴더의 마지막 대화를 새 계정에서 이어 갑니다(아래 참고) | 꺼짐 |
-| `--brief` | `--continue`와 함께: 대화 전체를 다시 여는 대신, ccam이 이전 대화를 정리한 요약으로 새 계정에서 새 대화를 시작합니다([아래 참고](#brief)) | 꺼짐 |
-| `-- <claude args>` | ccam 자체 인자 뒤에 `claude`로 넘길 인자 | 없음 |
-| `--dry-run` | 지원합니다. Claude Code를 시작하거나 실행을 기록하지 않고 `→ <from> → <to>`와 실행할 명령줄을 출력합니다 | 꺼짐 |
-
-`--auto`와 `--continue`는 함께 쓸 수 있습니다. `--continue`를 쓰면 `--resume` 인자가 내 인자보다 앞에 놓입니다.
-
-`--dangerously-skip-permissions`나 `--model` 같은 Claude Code 자체 옵션은 `--` 뒤에 씁니다. 이름 뒤의 모든 것을 넘기는 `ccam <name>`과 달리 `ccam next`는 인자를 직접 읽으므로, `--`가 없으면 `ccam: unknown flag: --dangerously-skip-permissions`로 멈춥니다.
 
 ## 동작 방식
 
@@ -146,9 +171,11 @@ Claude Code는 파일 언급을 `"`에서 끝내고 `#`에서 자르므로, 요�
 
 ```sh
 ccam --fallback work -p "fix the failing tests" --output-format json
-ccam --fallback -p "summarise" < notes.txt      # the folder's account or the default
+ccam --fallback -p "summarise" < notes.txt
 ccam run --fallback work -p "review the diff"
 ```
+
+두 번째 줄처럼 계정 이름 없이 쓰면 첫 시도는 폴더 계정이나 기본 계정으로 실행합니다. `ccam run --fallback work`는 `ccam --fallback work`를 길게 쓴 형태입니다.
 
 ```console
 $ ccam --fallback personal -p "summarise" < notes.txt

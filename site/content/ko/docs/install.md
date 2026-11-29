@@ -5,7 +5,7 @@ description: "Linux, macOS, Windows에서 명령 한 줄이나 .deb 패키지, g
 updated: 2026-11-29
 order: 1
 translation: machine
-sourceHash: "ba585d9581a8"
+sourceHash: "6bf05e468171"
 ---
 
 ccam은 Claude Code를 대신 실행해 주는 도구이므로 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)를 먼저 설치하고 `claude --version`이 동작하는지 확인하세요.
@@ -143,9 +143,11 @@ sudo apt install ./ccam_*_linux_amd64.deb
 `ccam uninstall`은 ccam과 ccam이 만든 모든 것을 지웁니다. 먼저 지울 항목을 보여 주고 확인을 받습니다.
 
 ```sh
-ccam --dry-run uninstall   # only show what would be removed
+ccam --dry-run uninstall
 ccam uninstall
 ```
+
+`ccam --dry-run uninstall`은 그 목록만 보여 주고 아무것도 지우지 않습니다. 미리 보기 없이 실행한 `ccam uninstall`은 다음 일을 합니다.
 
 - 모든 계정을 `ccam remove`처럼 삭제합니다. ccam 폴더 안의 계정은 먼저 로그아웃한 뒤 폴더째 지우므로 대화 기록과 설정도 함께 사라집니다.
 - [가져온](/docs/commands) `~/.claude` 폴더는 일반 `claude`가 계속 쓸 수 있도록 제자리에 둡니다. 그룹에 속해 있었다면 공유하던 항목을 모두 복사해 돌려줍니다. `settings.json`에 들어 있던 ccam 상태 표시줄은 ccam이 감싸고 있던 원래 상태 표시줄이 있으면 그 상태 표시줄로 되돌립니다. ccam 플러그인이 설치되어 있으면 Claude Code에서 실행할 `/plugin uninstall` 명령을 알려 줍니다.

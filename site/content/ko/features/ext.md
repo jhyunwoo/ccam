@@ -4,7 +4,7 @@ description: "ccam ext는 계정마다 불러오는 스킬, 명령, 플러그인
 updated: 2026-11-29
 order: 16
 translation: machine
-sourceHash: "f4a6b1d81ead"
+sourceHash: "9f5705204b5f"
 ---
 
 `ccam ext`는 "이 스킬(또는 MCP 서버)이 왜 한 계정에서는 되고 다른 계정에서는 안 될까?"라는 질문에 답합니다. 계정마다 Claude Code가 불러오는 확장 기능과 각각의 출처, 즉 공유 그룹인지 계정 자신의 폴더인지 지금 있는 프로젝트인지를 보여 줍니다. 표 아래에는 확장 기능이 기대대로 불러와지지 않는 원인을 나열합니다. 아무것도 바꾸지 않습니다.
@@ -12,10 +12,11 @@ sourceHash: "f4a6b1d81ead"
 ## 사용법
 
 ```sh
-ccam ext              # every account
-ccam ext work         # one account
-ccam ext --json       # for scripts
+ccam ext
+ccam ext work
 ```
+
+`ccam ext`는 모든 계정을 나란히 보여 주고, `ccam ext work`는 `work` 계정만 보여 줍니다(이름이나 번호).
 
 ```console
 $ ccam ext
@@ -45,7 +46,13 @@ Sources: a group name (shared), account (its own folder), local (its own, for th
 ! personal: half: no SKILL.md, so Claude Code does not load it
 ```
 
-각 칸에는 그 계정에서 그 항목이 어디서 오는지가 나옵니다. 공유 그룹이면 그룹 이름(`default`), 계정 자신의 폴더에 있으면 `account`, 이 폴더에서만 쓰는 계정의 MCP 서버면 `local`, 계정에 없으면 `-`입니다. 설치했지만 켜지 않은 플러그인은 출처 뒤에 `(off)`가 붙습니다. `!`는 문제가 있는 항목이며 표 아래에서 설명합니다. 일반 `claude`에만 있는 서버처럼 어느 계정에도 속하지 않는 문제는 계정 이름 없이 맨 끝에 나옵니다. `ccam ext --json`은 같은 보고서(`accounts`, 프로젝트, `problems`)를 출력하며, Claude Code가 네트워크로 연결하는 MCP 서버에는 `remote`가 붙습니다. 계정이 하나도 없으면 `accounts: []`인 보고서를 출력합니다.
+각 칸에는 그 계정에서 그 항목이 어디서 오는지가 나옵니다. 공유 그룹이면 그룹 이름(`default`), 계정 자신의 폴더에 있으면 `account`, 이 폴더에서만 쓰는 계정의 MCP 서버면 `local`, 계정에 없으면 `-`입니다. 설치했지만 켜지 않은 플러그인은 출처 뒤에 `(off)`가 붙습니다. `!`는 문제가 있는 항목이며 표 아래에서 설명합니다. 일반 `claude`에만 있는 서버처럼 어느 계정에도 속하지 않는 문제는 계정 이름 없이 맨 끝에 나옵니다.
+
+```sh
+ccam ext --json
+```
+
+`--json`은 스크립트에서 쓸 수 있도록 같은 보고서(`accounts`, 프로젝트, `problems`)를 출력하며, Claude Code가 네트워크로 연결하는 MCP 서버에는 `remote`가 붙습니다. 계정이 하나도 없으면 `accounts: []`인 보고서를 출력합니다.
 
 ## 읽는 곳
 

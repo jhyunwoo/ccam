@@ -4,31 +4,66 @@ description: "ccam mcp add, add-json, list, remove, import로 그룹마다 MCP �
 updated: 2026-11-29
 order: 11
 translation: machine
-sourceHash: "6fbac5f2ff78"
+sourceHash: "09361c508190"
 ---
 
 `ccam mcp`로 MCP 서버를 한 번만 추가하면 모든 계정에서 씁니다. 한 세션 안에서 추가한 서버는 `ccam mcp import`로 다른 계정과 나눠 쓸 수 있습니다. Claude Code는 사용자 MCP 서버를 계정의 로그인 정보와 같은 파일인 `.claude.json`에 저장하므로 이 파일은 계정끼리 공유할 수 없습니다. 그래서 ccam은 공유 서버를 그룹 파일인 `mcp.json`에 따로 두고, 실행할 때마다 그룹의 모든 계정에 넘깁니다.
 
 ## 사용법
 
+`ccam mcp list`는 아무것도 바꾸지 않으므로 `--dry-run`을 받아들이고, `add`, `add-json`, `remove`, `import`는 이 옵션을 거부하며 아무것도 바꾸지 않습니다. 어느 명령이든 뒤에 `-h`나 `--help`를 붙이면 도움말을 보여 줍니다.
+
+### 서버 추가하기
+
 ```sh
-ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code   # a local (stdio) server
+ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
+ccam mcp add db -e PGHOST=localhost -- pg-mcp
+```
+
+`ccam mcp add <name> -- <command>`는 로컬(stdio) 서버를 추가합니다. Claude Code가 `--` 뒤의 명령을 인자와 함께 실행합니다. `-e`나 `--env KEY=VALUE`는 그 명령에 환경 변수를 주며, 여러 번 쓸 수 있습니다.
+
+```sh
 ccam mcp add ctx --url https://mcp.context7.com/mcp --header 'Authorization: Bearer …'
 ccam mcp add docs --url https://example.com/sse --transport sse
-ccam mcp add db -e PGHOST=localhost -- pg-mcp                    # with an environment variable
-ccam mcp add-json gh '{"type":"http","url":"https://api.githubcopilot.com/mcp/"}'
-ccam mcp add tools -g team -- tools-mcp                           # into the group team
-ccam mcp list                                                     # every group, and servers only one account or folder has
-ccam mcp remove ctx
-ccam mcp import work                                              # move work's own servers into its group
-ccam mcp import work gh --force                                   # replace the group's gh if it differs
 ```
+
+`--url`은 Claude Code가 네트워크로 접속하는 원격 서버를 추가합니다. 접속 방식은 `--transport`로 정하며, 기본값인 `http`나 `sse`를 씁니다. `--header 'Name: value'`는 토큰 같은 HTTP 헤더를 요청마다 보내며, 여러 번 쓸 수 있습니다. `add`에는 `--` 뒤의 명령이나 `--url` 중 하나가 필요하며, 둘 다 없으면 `a command to run (after --) or --url is required`로 실패합니다. `--header`는 `--url` 서버에만, `--env`는 명령 서버에만 적용됩니다.
 
 변경은 각 계정을 다음에 실행할 때부터 적용되며, 실행 중인 세션은 시작할 때의 서버를 그대로 씁니다.
 
 ```console
 $ ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
 ✓ fs added in group default — applies from the next launch
+```
+
+그룹에 이미 있는 이름으로 추가하면 정의를 바꾸고 `added` 대신 `updated`를 출력합니다. 서버는 계정이 그 그룹에 속하고 그룹이 MCP를 공유할 때만(`ccam group set <group> --add mcp`) 계정에 닿으며, 그룹이 MCP를 공유하지 않으면 `add`가 그 사실을 알려 줍니다.
+
+### JSON으로 서버 추가하기
+
+```sh
+ccam mcp add-json gh '{"type":"http","url":"https://api.githubcopilot.com/mcp/"}'
+```
+
+`ccam mcp add-json`은 `claude mcp add-json`과 같은 JSON을 받습니다. 정의는 `command`나 `url`이 있는 객체여야 합니다.
+
+### 그룹 고르기
+
+```sh
+ccam mcp add tools -g team -- tools-mcp
+```
+
+`-g`나 `--group`은 서버를 다른 그룹에 넣습니다. 이 옵션이 없으면 `add`, `add-json`, `remove`는 계정들이 MCP를 공유하는 그룹이 하나뿐일 때 그 그룹을, 아니면 `default`를 씁니다. `import`는 항상 계정이 MCP를 공유하는 그룹을 쓰고 `list`는 모든 그룹을 보여 주므로, 둘에는 `-g`가 아무 영향이 없습니다.
+
+### 서버 목록 보기와 삭제
+
+```sh
+ccam mcp list
+ccam mcp remove ctx
+```
+
+`ccam mcp list`는 모든 그룹의 서버를 보여 줍니다.
+
+```console
 $ ccam mcp list
 group default (work, side)
   ctx                  http https://mcp.context7.com/mcp
@@ -37,7 +72,7 @@ only in account work: pg
 only in account side, for /home/me/code/app only: notes
 ```
 
-`ccam mcp list`는 그룹 목록 아래에 다른 계정에 닿지 않는 서버를 모두 알려 줍니다.
+그룹 목록 아래에는 다른 계정에 닿지 않는 서버를 모두 알려 줍니다.
 
 - `only in account work: pg`: 계정이 자기만 쓰려고 추가한 서버
 - `only in account side, for /home/me/code/app only: notes`: 폴더 하나용으로 추가한 서버(일반 `claude mcp add`, 아래 참고)
@@ -45,24 +80,16 @@ only in account side, for /home/me/code/app only: notes
 - 이 폴더의 `.mcp.json`과, 아직 승인하지 않은 계정을 보여 주는 `waiting for approval in`
 - `in no account, only in ~/.claude.json (plain claude's)`인 서버와, 이를 복사하는 [`ccam migrate --mcp`](/features/migrate) 명령
 
-그룹에 이미 있는 이름으로 추가하면 정의를 바꾸고 `added` 대신 `updated`를 출력합니다. 서버는 계정이 그 그룹에 속하고 그룹이 MCP를 공유할 때만(`ccam group set <group> --add mcp`) 계정에 닿으며, 그룹이 MCP를 공유하지 않으면 `add`가 그 사실을 알려 줍니다.
+`ccam mcp remove ctx`는 그룹에서 서버를 지우고, Remote Control을 실행하면서 계정의 `.claude.json`에 만들어 둔 복사본에서도 지웁니다.
 
-## 옵션
+### 계정 자신의 서버 공유하기
 
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `-g`, `--group <group>` | `add`, `add-json`, `remove`의 대상 그룹 | 어떤 계정이 MCP를 공유하는 유일한 그룹, 없으면 `default` |
-| `-- <command> [args…]` (`add`) | 이 명령을 stdio 서버로 실행합니다 | |
-| `--url <url>` (`add`) | 원격 서버 주소(http/sse) | |
-| `--transport <stdio\|http\|sse>` (`add`) | `--url` 서버의 전송 방식 | `http` |
-| `--header <'Name: value'>` (`add`) | HTTP 헤더. 여러 번 쓸 수 있습니다 | 없음 |
-| `-e`, `--env <KEY=VALUE>` (`add`) | stdio 서버의 환경 변수. 여러 번 쓸 수 있습니다 | 없음 |
-| `--force` (`import`) | 같은 이름의 그룹 서버가 다르면 바꿉니다. 이전 `mcp.json`은 백업합니다 | 꺼짐 |
-| `--keep-local` (`import`) | 계정의 `.claude.json`에 있는 항목을 그대로 둡니다 | 꺼짐 |
-| `-h`, `--help` | 각 명령의 도움말 | |
-| `--dry-run` (전역) | `mcp list`만 받아들입니다. `add`, `add-json`, `remove`, `import`는 거부하고 아무것도 바꾸지 않습니다 | 꺼짐 |
+```sh
+ccam mcp import work
+ccam mcp import work gh --force
+```
 
-`add`에는 `--` 뒤의 명령이나 `--url` 중 하나가 필요하며, 둘 다 없으면 `a command to run (after --) or --url is required`로 실패합니다. `--header`는 `--url` 서버에, `--env`는 명령 서버에 적용됩니다. `add-json`은 `claude mcp add-json`과 같은 JSON을 받으며, 정의는 `command`나 `url`이 있는 객체여야 합니다. `import`는 항상 계정이 MCP를 공유하는 그룹을 쓰고 `list`는 모든 그룹을 보여 주므로 둘에는 `-g`가 아무 영향이 없습니다.
+`ccam mcp import work`는 `work`만 가진 서버를 그 계정이 MCP를 공유하는 그룹으로 옮깁니다. 폴더 하나에서만 쓰는 서버도 포함하며, 옮긴 서버는 백업한 뒤 계정의 `.claude.json`에서 지웁니다. 그룹이 같은 이름을 다른 정의로 쓰고 있는 서버는 건너뜁니다. `--force`를 주면 이전 `mcp.json`을 저장해 둔 뒤 그룹의 정의를 바꾸고, `--keep-local`을 주면 계정의 `.claude.json`에 있는 항목을 그대로 둡니다([방식](#leaving-and-joining)).
 
 ## 동작 방식
 

@@ -4,25 +4,21 @@ description: "ccam usage는 모든 Claude Code 계정의 5시간 한도, 주간 
 updated: 2026-11-29
 order: 3
 translation: machine
-sourceHash: "be4e46dc1a76"
+sourceHash: "831ad44a1ca7"
 ---
 
 `ccam usage`는 모든 계정이 각 한도를 얼마나 썼는지 한 번에 보여 줍니다. 5시간 한도, 주간 한도, 그리고 Fable 같은 모델별 주간 한도입니다. 긴 작업을 시작하기 전이나 Claude Code가 한도가 가깝다고 알려 줄 때, 어느 계정에 여유가 남았는지 확인하세요. `ccam statusline`은 작업하는 동안 Claude Code의 상태 표시줄에 계정 이름과 사용량을 띄웁니다. 사용량 뒤에 있는 토큰 수와 예상 비용은 `ccam ccusage`가 모든 계정의 대화에 [ccusage](https://ccusage.com)를 돌려 보여 줍니다([아래](#tokens-and-costs-ccam-ccusage)).
 
 ## 사용법
 
+### 모든 계정 한 번에 보기
+
 ```sh
-ccam usage                  # every account, once
-ccam u                      # the same, shorter
-ccam usage --watch          # redraw every 60 seconds until Ctrl+C
-ccam usage --watch=10       # redraw every 10 seconds
-ccam usage -v               # add where the numbers came from
-ccam usage --json           # machine-readable, one object per account
-ccam usage --source cache   # saved numbers only, no network
-ccam usage --refresh        # also renew expired logins of accounts that are not running
-ccam usage --source claude  # let Claude Code look it up: ccam sends no token
-ccam statusline install     # set the status line in every account's settings.json
+ccam usage
+ccam u
 ```
+
+`ccam usage`(줄여서 `ccam u`)는 모든 계정을 조회해 한도마다 얼마나 썼는지 보여 줍니다. 인자는 받지 않으며, 자기 캐시 말고는 아무것도 바꾸지 않으므로 `--dry-run`을 받아들입니다.
 
 ```console
 $ ccam usage
@@ -46,33 +42,41 @@ Claude Code가 한도가 가득 차 요청을 거부했다면, 그 한도는 초
 
 마지막 줄은 계정이 둘 이상일 때만 나오며, [`ccam next --auto`](/features/next)가 열 계정을 거의 같은 규칙으로 알려 줍니다. `auto_max_usage`, `auto_strategy`, 실행 중인 세션, 마지막으로 쓴 계정의 조직을 따지며, 한도 중 하나라도 100%인 계정은 알려 주지 않습니다([계정 선택 방식](/docs/account-selection#choosing-by-usage)). 다만 `ccam next --auto`와 달리 로그인은 확인하지 않으므로 로그인이 만료된 계정을 알려 줄 수도 있습니다. 기본 전략인 `headroom`에서는 `→ Most headroom: <name>`으로 나오고, `expiring`이나 `balance`에서는 `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`처럼 이유를 함께 보여 줍니다. 한도에 걸렸을 때 그 계정으로 이어 가는 방법은 [한도에 걸렸을 때 이어 가기](/features/next)와 [한도 도달 시 계정 자동 전환](/features/auto-switch)을 참고하세요.
 
-## 만료된 로그인
-
-액세스 토큰은 몇 시간 동안 유효하고, Claude Code가 시작할 때 갱신합니다. Claude Code 세션이 쓰고 있는 로그인을 갱신하면 그 세션이 로그아웃될 수 있으므로 ccam은 대신 갱신하지 않습니다. 액세스 토큰이 만료된 계정은 저장된 숫자가 있으면 그 위에 ``access token expired; `ccam <name>` renews it when it starts``를 보여 줍니다. `ccam <name>`으로 한 번 시작하면 Claude Code가 토큰을 갱신합니다. 리프레시 토큰이 만료됐거나 서버가 거부해서 Claude Code가 로그인을 지운 경우처럼 로그인이 완전히 만료되면 `` login expired → `ccam login <name>` ``이 나오며, 새로 로그인해야 합니다.
-
-`ccam usage --refresh`는 만료된 액세스 토큰을 직접 갱신하지만, 어떤 방식으로 시작했든 Claude Code 세션이 실행 중이지 않은 계정에만 합니다. macOS 키체인에 저장된 로그인과 가져온 `~/.claude`의 로그인은 갱신하지 않으며, 갱신에 최대 30초가 걸릴 수 있습니다([토큰 갱신](#renewing-tokens)).
-
-## 상태 표시줄에 사용량 표시하기
+### 계속 지켜보기
 
 ```sh
-ccam statusline install
+ccam usage --watch
+ccam usage --watch=10
 ```
 
-이제 Claude Code의 상태 표시줄에 `[work] · Opus · 5h 24% · 7d 41%`처럼 계정 이름과 사용량이 나옵니다. 90%부터는 `→ ccam next --auto --continue`도 함께 권하는데, 직접 쓰던 상태 표시줄 명령을 감싸고 있다면 붙지 않습니다. 계정에 이미 상태 표시줄 명령이 있으면 ccam은 그 명령을 그대로 두고 앞에 계정 이름만 붙입니다. 상태 표시줄은 숫자를 저장해 두기도 하며, `ccam usage`는 엔드포인트가 답하지 않을 때 이 숫자를 씁니다([상태 표시줄 수집기](#the-status-line-collector)).
+`--watch`는 Ctrl+C를 누를 때까지 60초마다, `--watch=10`은 10초마다 결과를 다시 그립니다. 0 이하의 값도 60을 뜻합니다. 값은 `=` 뒤에 써야 하며, `--watch 10`은 안내와 함께 거부합니다.
 
-## 옵션
+### 자세한 정보와 JSON
 
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `--json` | 결과를 JSON으로 출력합니다. `name`, `slot`, `status`, `limits`(사용량 크레딧이 켜진 계정은 `credits` 포함), `source`, `at`, `error`, 그리고 한도 기록이 한도를 100%로 만들었다면 `limited`와 `limited_windows`가 들어갑니다. 계정이 없으면 `[]`를 출력합니다 | 꺼짐 |
-| `--watch[=N]` | Ctrl+C를 누를 때까지 `N`초마다 다시 그립니다. 값 없는 `--watch`나 0 이하의 값은 60을 뜻합니다. 값은 `=` 뒤에 씁니다. `--watch 10`은 안내와 함께 거부합니다 | 꺼짐 |
-| `-v`, `--verbose` | 계정마다 숫자의 출처(사용량 엔드포인트, Claude Code, 상태 표시줄, 저장된 파일, Claude Code가 알린 사용량 한도)를 `source:` 줄로 덧붙입니다. 한도 기록이 숫자를 덮으면 `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` 같은 줄이 이어집니다 | 꺼짐 |
-| `--no-cache` | 60초 캐시를 무시하고 엔드포인트에 다시 묻습니다 | 꺼짐 |
-| `--source live\|claude\|cache` | `live`는 계정의 토큰으로 엔드포인트에 묻고, `claude`는 Claude Code가 조회하게 하며(아래 참고), `cache`는 저장된 숫자만 보여 줍니다 | `usage_source`, 없으면 `live` |
-| `--refresh` | 실행 중이지 않은 계정에 한해 만료된 액세스 토큰을 갱신합니다. 갱신에 최대 30초가 걸릴 수 있습니다 | 꺼짐 |
-| `--dry-run` | 받아들입니다. `ccam usage`는 자기 캐시 말고는 아무것도 바꾸지 않습니다. `--refresh`와 함께 쓰면 `--dry-run cannot be combined with --refresh, which rewrites login tokens`로 거부합니다 | 꺼짐 |
+```sh
+ccam usage -v
+ccam usage --json
+```
 
-그 밖의 `--source` 값은 `--source must be live, claude or cache`로 실패합니다. `ccam usage`는 인자를 받지 않습니다.
+`-v`(`--verbose`)는 계정마다 숫자의 출처(사용량 엔드포인트, Claude Code, 상태 표시줄, 저장된 파일, Claude Code가 알린 사용량 한도)를 `source:` 줄로 덧붙입니다. 한도 기록이 숫자를 덮으면 `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` 같은 줄이 이어집니다.
+
+`--json`은 스크립트에서 쓸 수 있도록 결과를 JSON으로 출력합니다. `name`, `slot`, `status`, `limits`(사용량 크레딧이 켜진 계정은 `credits` 포함), `source`, `at`, `error`, 그리고 한도 기록이 한도를 100%로 만들었다면 `limited`와 `limited_windows`가 들어갑니다. 계정이 없으면 `[]`를 출력합니다.
+
+### 숫자를 가져올 곳 정하기
+
+```sh
+ccam usage --source cache
+ccam usage --source claude
+ccam usage --no-cache
+```
+
+`--source`는 ccam이 숫자를 가져오는 방법을 정합니다.
+
+- `live`는 계정마다 그 로그인으로 사용량 엔드포인트에 묻습니다. `config.toml`의 `usage_source`가 따로 정하지 않았다면 기본으로 쓰는 방식입니다.
+- `claude`는 Claude Code가 사용량을 조회하게 하므로 ccam은 토큰을 보내지 않습니다([아래](#usage-from-claude-code-itself)).
+- `cache`는 저장된 숫자만 보여 주며 네트워크 요청을 하지 않습니다.
+
+그 밖의 값은 `--source must be live, claude or cache`로 실패합니다. 조회한 지 60초가 지나지 않은 결과는 다시 묻지 않고 그대로 씁니다. `--no-cache`를 주면 그래도 다시 묻지만, 요청이 너무 많아 엔드포인트가 기다리라고 한 계정은 예외입니다([숫자의 출처](#where-the-numbers-come-from)).
 
 ### Claude Code에서 직접 사용량 받기
 
@@ -86,25 +90,49 @@ ccam statusline install
 
 `--dry-run`이면 Claude Code가 계정 폴더에 쓰기 때문에 Claude Code를 시작하지 않고 저장된 숫자를 보여 줍니다. `usage_source`에는 `live`나 `claude`를 쓰며, `cache`는 `--source`에서만 고를 수 있습니다.
 
-`ccam statusline`은 표준 입력으로 Claude Code의 상태 표시줄 JSON을 읽습니다. 옵션은 `--wrap <command>` 하나로, 기존 상태 표시줄 명령을 감싸 그 첫 출력 줄 앞에 계정 이름을 붙입니다. `ccam statusline install`은 옵션이 없습니다. 둘 다 `--dry-run`은 `` --dry-run is not supported by `ccam statusline`; nothing was changed ``와 함께 거부합니다.
+## 만료된 로그인
+
+액세스 토큰은 몇 시간 동안 유효하고, Claude Code가 시작할 때 갱신합니다. Claude Code 세션이 쓰고 있는 로그인을 갱신하면 그 세션이 로그아웃될 수 있으므로 ccam은 대신 갱신하지 않습니다. 액세스 토큰이 만료된 계정은 저장된 숫자가 있으면 그 위에 ``access token expired; `ccam <name>` renews it when it starts``를 보여 줍니다. `ccam <name>`으로 한 번 시작하면 Claude Code가 토큰을 갱신합니다. 리프레시 토큰이 만료됐거나 서버가 거부해서 Claude Code가 로그인을 지운 경우처럼 로그인이 완전히 만료되면 `` login expired → `ccam login <name>` ``이 나오며, 새로 로그인해야 합니다.
+
+```sh
+ccam usage --refresh
+```
+
+`--refresh`는 만료된 액세스 토큰을 직접 갱신하지만, 어떤 방식으로 시작했든 Claude Code 세션이 실행 중이지 않은 계정에만 합니다. macOS 키체인에 저장된 로그인과 가져온 `~/.claude`의 로그인은 갱신하지 않으며, 갱신에 최대 30초가 걸릴 수 있습니다([토큰 갱신](#renewing-tokens)). 로그인 토큰을 다시 쓰는 옵션이므로 `--dry-run`과 함께 쓰면 `--dry-run cannot be combined with --refresh, which rewrites login tokens`로 거부합니다.
+
+## 상태 표시줄에 사용량 표시하기
+
+```sh
+ccam statusline install
+```
+
+이제 Claude Code의 상태 표시줄에 `[work] · Opus · 5h 24% · 7d 41%`처럼 계정 이름과 사용량이 나옵니다. 90%부터는 `→ ccam next --auto --continue`도 함께 권하는데, 직접 쓰던 상태 표시줄 명령을 감싸고 있다면 붙지 않습니다. 계정에 이미 상태 표시줄 명령이 있으면 ccam은 그 명령을 그대로 두고 앞에 계정 이름만 붙입니다. 상태 표시줄은 숫자를 저장해 두기도 하며, `ccam usage`는 엔드포인트가 답하지 않을 때 이 숫자를 씁니다([상태 표시줄 수집기](#the-status-line-collector)).
+
+`ccam statusline install`은 옵션이 없고, 모든 계정의 `settings.json`에 `ccam statusline` 명령을 써넣습니다. 이 명령은 표준 입력으로 Claude Code의 상태 표시줄 JSON을 읽으며, 옵션은 `--wrap <command>` 하나입니다. 기존 상태 표시줄 명령을 감싸 그 첫 출력 줄 앞에 계정 이름을 붙입니다. 둘 다 `--dry-run`은 `` --dry-run is not supported by `ccam statusline`; nothing was changed ``와 함께 거부합니다.
 
 ## 토큰과 비용: `ccam ccusage`
 
 `ccam usage`는 계정이 각 한도를 얼마나 썼는지 보여 주고, [ccusage](https://ccusage.com)는 Claude Code의 대화 기록에서 토큰 수와 예상 비용을 셉니다. ccusage는 혼자서는 `~/.claude`와 `~/.config/claude`(또는 `CLAUDE_CONFIG_DIR`이 가리키는 폴더)에서만 Claude Code 기록을 찾으므로, 볼 수 있는 ccam 계정은 `~/.claude`에 제자리로 가져온 계정뿐입니다. `ccam ccusage`는 대화가 있는 모든 계정 폴더를 `CLAUDE_CONFIG_DIR`로 넘겨 ccusage를 실행하므로, 보고서 하나에 모든 계정이 들어갑니다.
 
 ```sh
-ccam ccusage                           # every account, ccusage's daily report
-ccam ccusage daily --breakdown         # cost per model
-ccam ccusage claude monthly --json     # Claude Code alone, as JSON
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-ccam ccusage -a work,side weekly       # these accounts, and any that share their history
+ccam ccusage
+ccam ccusage daily --breakdown
+ccam ccusage claude monthly --json
 ```
 
-ccam은 자기 옵션부터 읽습니다. `-a`(`--account`)는 계정 이름이나 번호를 쉼표로 구분하거나 여러 번 받고, `--dry-run`은 실행하지 않고 명령만 출력합니다. 그 밖의 첫 인자부터는 `bun x`와 `npx`에서의 `--config`(아래 참고)를 빼고 모두 입력한 그대로 ccusage에 넘깁니다. `ccam ccusage -- --help`는 ccusage 자체의 도움말을 보여 줍니다. ccam은 `ccusage`가 설치되어 있으면 바로 실행하고, 없으면 `bun x ccusage`를, 그것도 안 되면 `npx ccusage@latest`를 실행합니다. 뒤의 두 방식은 npm에서 ccusage를 내려받습니다. 이 둘은 지금 폴더가 아니라 ccam 자신의 폴더(`~/.local/state/ccam/ccusage`)에서 시작하므로, 지금 폴더의 프로젝트가 `node_modules/.bin`, `package.json`의 `bin`, `.npmrc`의 레지스트리로 실행할 것을 바꿀 수 없습니다. `ccam --dry-run ccusage`를 실행하면 그 폴더로 가는 `cd`가 보입니다. 셋 다 없으면 Node.js, Bun, ccusage 중 하나를 설치하라고 안내합니다. Linux와 macOS에서는 ccusage가 ccam을 대신하고, Windows에서는 ccam이 ccusage를 기다렸다가 그 종료 코드로 끝납니다. WSL에서는 Windows 드라이브에 있는 `ccusage`, `bun`, `npx`를 건너뜁니다. 그런 것은 계정 폴더 없이 Windows 프로그램으로 실행되기 때문입니다.
+`ccam ccusage`만 실행하면 모든 계정을 합친 ccusage의 일별 보고서를 출력합니다. ccam은 자기 옵션부터 읽고, 그 밖의 첫 인자부터는 입력한 그대로 ccusage에 넘깁니다. `daily --breakdown`은 모델별 비용을 덧붙이고, `claude monthly --json`은 Claude Code만 월별로 JSON으로 보여 줍니다. `ccam ccusage -- --help`는 ccusage 자체의 도움말을 보여 줍니다. ccam이 바꿀 수 있는 인자는 `bun x`와 `npx`에 넘기는 `--config` 하나뿐입니다(아래 참고).
+
+```sh
+ccam ccusage -a work blocks --active
+ccam ccusage -a work,side weekly
+```
+
+`-a`(`--account`)는 지정한 계정만 보고서에 넣습니다. 계정 이름이나 번호를 쉼표로 구분해 쓰거나 여러 번 씁니다. `blocks --active`는 지금의 5시간 구간을 보여 주는데, 구간은 계정마다 따로 있으므로 계정 하나를 지정하세요.
+
+ccam은 `ccusage`가 설치되어 있으면 바로 실행하고, 없으면 `bun x ccusage`를, Bun도 없으면 `npx ccusage@latest`를 실행합니다. 뒤의 두 방식은 npm에서 ccusage를 내려받습니다. 이 둘은 지금 폴더가 아니라 ccam 자신의 폴더(`~/.local/state/ccam/ccusage`)에서 시작하므로, 지금 폴더의 프로젝트가 `node_modules/.bin`, `package.json`의 `bin`, `.npmrc`의 레지스트리로 실행할 것을 바꿀 수 없습니다. `ccam --dry-run ccusage`는 실행하지 않고, 그 폴더로 가는 `cd`까지 넣은 명령을 출력합니다. 셋 다 없으면 Node.js, Bun, ccusage 중 하나를 설치하라고 안내합니다. Linux와 macOS에서는 ccusage가 ccam을 대신하고, Windows에서는 ccam이 ccusage를 기다렸다가 그 종료 코드로 끝납니다. WSL에서는 Windows 드라이브에 있는 `ccusage`, `bun`, `npx`를 건너뜁니다. 그런 것은 계정 폴더 없이 Windows 프로그램으로 실행되기 때문입니다.
 
 - 보고서에는 폴더에 대화가 있는(`projects` 폴더가 있는) 계정이 들어갑니다. 그룹으로 공유하는 대화는 한 번만 셉니다.
 - `-a`로 지정한 계정이 그룹으로 대화 기록을 공유하면 그룹 전체의 대화가 함께 들어오며, ccam이 누구의 대화인지 알려 줍니다. `ccam: work shares its conversation history with personal, so the report counts their conversations too`
-- `blocks`는 5시간 구간을 보여 주는데 계정마다 구간이 따로 있으므로, 위의 예처럼 계정 하나를 지정하세요.
 - 도구를 지정하지 않으면 ccusage는 Codex처럼 찾을 수 있는 다른 코딩 도구도 함께 보고합니다. `ccam ccusage claude daily`는 Claude Code만 보여 줍니다.
 - ccam이 실행하는 동안 ccusage는 설정(`ccusage.json`)을 `./.ccusage`와 계정 폴더에서만 읽습니다. 다른 파일은 `--config`로 지정합니다. `ccam ccusage daily --config ~/.config/claude/ccusage.json` `bun x`와 `npx`는 ccam 자신의 폴더에서 시작하므로, 그 파일이 있고 따로 지정하지 않았다면 ccam이 `./.ccusage/ccusage.json`을 `--config`로 넘기고, 상대 경로로 준 `--config`는 전체 경로로 바꿔 넘깁니다. 이때 ccusage는 `--pi-path` 같은 다른 상대 경로를 ccam의 폴더 기준으로 읽으므로, 그런 경로는 전체 경로로 주세요.
 - ccusage는 경로에 쉼표가 있는 폴더를 두 폴더로 읽으므로 ccam이 거부하고 그 계정을 알려 줍니다. `-a`로 그 계정을 빼세요.

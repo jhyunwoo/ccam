@@ -4,50 +4,29 @@ description: "ccam shortcut으로 계정에 ccwork 같은 전용 명령을 붙�
 updated: 2026-11-29
 order: 8
 translation: machine
-sourceHash: "22661715a05c"
+sourceHash: "c0028a6ba8c7"
 ---
 
 단축 명령은 한 계정으로 Claude Code를 시작하는, 이름을 직접 정한 명령입니다. `ccwork --resume`은 `ccam work --resume`과 똑같이 동작합니다. 단축 명령은 `~/.local/bin`에 있는 ccam 링크라서 bash, zsh, 스크립트를 비롯해 `PATH`에서 프로그램을 실행하는 곳이면 어디서든 동작합니다. 꼭 만들 필요는 없으니 자주 쓰는 계정에만 만드세요.
 
 ## 사용법
 
+### 단축 명령 만들기
+
 ```sh
-ccam shortcut work ccwork     # create the shortcut ccwork for work
-ccam shortcut 2 ccside        # the account with number 2
-ccam shortcut work            # show it
-ccam shortcut work ccw        # rename it; the old link is removed
-ccam shortcut work --remove   # delete it
+ccam shortcut work ccwork
+ccam shortcut 2 ccside
 ccam add side --shortcut ccside
-ccam shims install            # recreate missing or outdated links of all accounts
-ccwork -p "summarise" --output-format json
 ```
 
-ccam은 바뀐 내용을 하나하나 알려 줍니다.
+`ccam shortcut work ccwork`는 `work` 계정으로 Claude Code를 시작하는 `ccwork` 명령을 만들고, `ccam shortcut 2 ccside`는 2번 계정에 같은 일을 합니다. 계정을 추가할 때 `--shortcut`을 주면 같은 단계에서 단축 명령도 만듭니다.
 
 ```console
 $ ccam shortcut work ccwork
 ✓ shortcut for work: ccwork
-$ ccam shortcut work ccw
-✓ shortcut for work: ccw (was ccwork)
-$ ccam shortcut work --remove
-✓ ccw removed; work has no shortcut now
-$ ccam shortcut work
-work: none (add one with `ccam shortcut work ccwork`)
 ```
 
 계정마다 단축 명령은 하나뿐이며, `~/.config/ccam/config.toml`에 `shortcut`으로 저장됩니다. `ccam add` 마법사는 `Create a shortcut command for <name>? [y/N]`를 물은 뒤 `Shortcut name [cc<name>]:`을 묻습니다. 마법사 없이 쓰는 `ccam add`는 `--shortcut`을 줄 때만 단축 명령을 만듭니다. `ccam list`는 계정마다 단축 명령을 보여 주고, 없으면 `-`로 표시합니다.
-
-단축 명령은 `ccam <name>`이 이름 뒤의 인자를 넘기듯 모든 인자를 Claude Code에 넘깁니다. `--dry-run`과 `--help`도 마찬가지이므로, 실행을 미리 보려면 `ccam --dry-run work`를 쓰세요.
-
-## 옵션
-
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `--remove` | 계정의 단축 명령과 그 링크를 지웁니다 | 꺼짐 |
-| `-h`, `--help` | 명령의 도움말 | |
-| `--dry-run` | `ccam shortcut`에서 쓸 수 있습니다. 이름을 확인하고 저장이나 링크 없이 `Would set the shortcut of work to ccwork.`나 `Would remove ccwork, the shortcut of work.`를 출력합니다 | 꺼짐 |
-
-`ccam shims install`은 인자를 받지 않으며, `--dry-run`은 `` ccam: --dry-run is not supported by `ccam shims install`; nothing was changed ``와 함께 거부합니다.
 
 이름 규칙은 다음 순서로 확인합니다.
 
@@ -59,7 +38,44 @@ work: none (add one with `ccam shortcut work ccwork`)
 
 `config.toml`을 불러올 때도 같은 규칙으로 확인합니다. 단축 명령을 손으로 고쳐 형식에 맞지 않거나, `claude`나 `ccam`이거나, 두 계정이 같이 쓰게 되면 고칠 때까지 모든 명령이 그 계정을 짚는 메시지와 함께 실패합니다.
 
+`--dry-run`을 주면 `ccam shortcut`은 이름을 확인하고, 저장하거나 링크를 만들지 않은 채 `Would set the shortcut of work to ccwork.`를 출력합니다.
+
+### 단축 명령 확인, 이름 바꾸기, 삭제
+
+```sh
+ccam shortcut work
+ccam shortcut work ccw
+ccam shortcut work --remove
+```
+
+명령 이름 없이 쓴 `ccam shortcut work`는 계정의 단축 명령을 보여 줍니다. 새 명령 이름을 주면 단축 명령의 이름이 바뀌며, ccam이 이전 링크를 지우고 새 링크를 만듭니다. `--remove`는 단축 명령과 그 링크를 지웁니다. `--dry-run`과 함께 지우면 `Would remove ccwork, the shortcut of work.`만 출력하고 아무것도 바꾸지 않습니다.
+
+```console
+$ ccam shortcut work ccw
+✓ shortcut for work: ccw (was ccwork)
+$ ccam shortcut work --remove
+✓ ccw removed; work has no shortcut now
+$ ccam shortcut work
+work: none (add one with `ccam shortcut work ccwork`)
+```
+
 명령 이름과 `--remove`를 함께 주면 `give a command or --remove, not both`로 멈춥니다. 계정의 현재 이름을 다시 정하면 `work: ccwork (unchanged)`를 출력하고, 링크가 없으면 다시 만듭니다.
+
+### 단축 명령 쓰기
+
+```sh
+ccwork -p "summarise" --output-format json
+```
+
+단축 명령은 `ccam <name>`이 이름 뒤의 인자를 넘기듯 모든 인자를 Claude Code에 넘깁니다. `--dry-run`과 `--help`도 마찬가지이므로, 실행을 미리 보려면 `ccam --dry-run work`를 쓰세요.
+
+### 링크 다시 만들기
+
+```sh
+ccam shims install
+```
+
+`ccam shims install`은 없는 단축 명령 링크를 모두 만들고, 오래된 링크는 지금 실행한 ccam 바이너리를 가리키게 고칩니다. ccam을 다른 곳으로 옮긴 뒤에 쓰면 됩니다. 한 단축 명령 자리에 다른 파일이 있어도 나머지 링크는 계속 만듭니다. 인자는 받지 않으며, `--dry-run`은 `` ccam: --dry-run is not supported by `ccam shims install`; nothing was changed ``와 함께 거부합니다.
 
 ## 동작 방식
 

@@ -4,22 +4,30 @@ description: "ccam agents는 모든 계정의 Claude Code 백그라운드 에이
 updated: 2026-11-29
 order: 14
 translation: machine
-sourceHash: "804c10481902"
+sourceHash: "39ba698776aa"
 ---
 
 Claude Code는 백그라운드 세션(`claude --bg`, 에이전트 보기)을 계정별로 관리하므로, `claude agents`는 자신이 실행된 계정의 세션만 보여 줍니다. `ccam agents`는 모든 계정에 한꺼번에 물어 세션을 한데 모아 보여 주고, `ccam attach <id|name>`은 백그라운드 세션을 시작한 계정이 어디든 그 계정으로 세션을 엽니다.
 
 ## 사용법
 
+### 백그라운드 세션 시작하기
+
 ```sh
-ccam work --bg "fix the flaky test"   # start one in the background, as work
-ccam agents                           # every account's sessions
-ccam agents --all                     # also finished background sessions
-ccam agents --json                    # for scripts
-ccam attach 49ec0028                  # open it, as the account that started it
-ccam attach 49ec                      # a unique prefix of the ID is enough
-ccam attach probe                     # or part of the session's name
+ccam work --bg "fix the flaky test"
 ```
+
+`--bg`는 Claude Code 자체 옵션입니다. ccam은 계정 이름 뒤의 다른 인자처럼 이 옵션을 그대로 넘기므로, 세션이 `work` 계정으로 백그라운드에서 실행됩니다.
+
+### 모든 계정의 세션 보기
+
+```sh
+ccam agents
+ccam agents --all
+ccam agents --json
+```
+
+`ccam agents`는 모든 계정에 한꺼번에 물어 세션을 최신순으로 한 표에 보여 줍니다.
 
 ```console
 $ ccam agents
@@ -31,14 +39,19 @@ Open a background session with `ccam attach <id>`.
 
 `State`에는 백그라운드 세션의 상태(`working`, `blocked`, `done`, `failed`, `stopped`)와 프로세스가 하는 일(`busy`, `waiting`, `idle`)이 나오며, 열려 있는 대화형 세션은 `open`으로 표시됩니다.
 
-## 옵션
+`--all`은 끝났거나 실패했거나 멈춘 백그라운드 세션도 보여 줍니다. `--json`은 스크립트에서 쓸 수 있도록 세션을 JSON으로 출력하며, 세션마다 속한 계정을 `account`로 넣습니다.
 
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `--all` | 끝났거나 실패했거나 멈춘 백그라운드 세션도 보여 줍니다 | 꺼짐 |
-| `--json` | 세션을 JSON으로 출력하며, 세션마다 속한 계정을 `account`로 넣습니다 | 꺼짐 |
+### 세션 열기
 
-`ccam attach <id|name> [claude args]`는 ID 뒤의 모든 것을 옵션까지 그대로 `claude attach`에 넘깁니다. 그래서 `ccam attach 49ec --dry-run`은 `--dry-run`을 Claude Code에 넘깁니다. 명령을 출력만 하려면 `--dry-run`을 ID 앞에 두세요(`ccam --dry-run attach 49ec`나 `ccam attach --dry-run 49ec`).
+```sh
+ccam attach 49ec0028
+ccam attach 49ec
+ccam attach probe
+```
+
+`ccam attach <id|name>`은 백그라운드 세션을 그 세션을 시작한 계정으로 엽니다. 두 번째 줄처럼 ID 앞부분만 써도 하나로 정해지면 충분하고, 세 번째 줄처럼 ID 앞부분이 아닌 단어는 대소문자를 가리지 않고 세션 이름과 맞춰 봅니다.
+
+ID 뒤의 모든 것은 옵션까지 그대로 `claude attach`에 넘어갑니다. 그래서 `ccam attach 49ec --dry-run`은 `--dry-run`을 Claude Code에 넘깁니다. 명령을 출력만 하려면 `--dry-run`을 ID 앞에 두세요(`ccam --dry-run attach 49ec`나 `ccam attach --dry-run 49ec`).
 
 ## 동작 방식
 

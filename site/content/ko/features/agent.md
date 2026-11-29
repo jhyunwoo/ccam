@@ -4,7 +4,7 @@ description: "ccam agent는 Claude Code 작업의 일부를 내 다른 계정으
 updated: 2026-11-29
 order: 6
 translation: machine
-sourceHash: "a75628567778"
+sourceHash: "0c4df09a677b"
 ---
 
 Claude Code의 서브에이전트는 자신을 시작한 세션의 계정으로 실행되므로 그 계정의 사용량을 씁니다. `ccam agent "<task>"`는 같은 폴더에서 내 다른 계정으로 `claude -p`를 실행해 작업을 처리하고, Claude의 마지막 답을 출력합니다. Claude Code 세션에서 부르면 다른 계정의 사용량을 쓰는 서브에이전트처럼 동작하므로, 세션 계정의 사용량이 바닥날 시점이 지나도 긴 작업을 계속할 수 있습니다.
@@ -13,14 +13,14 @@ Claude Code의 서브에이전트는 자신을 시작한 세션의 계정으로 
 
 Claude Code는 이 명령을 Bash 도구로 실행합니다. [ccam 플러그인](/docs/install#claude-code-plugin)을 설치했다면 "이 작업의 일부는 내 다른 계정으로 처리해 줘"처럼 평소 말로 요청하거나, 같은 내용을 CLAUDE.md에 적어 두면 됩니다. 플러그인의 스킬이 Claude Code에게 에이전트를 백그라운드에서 시작하고, 따로 읽어도 이해되는 작업을 주고, 파일을 고치는 에이전트에게는 각자 맡을 부분이나 git worktree를 따로 주라고 알려 줍니다.
 
+### 에이전트에게 작업 맡기기
+
 ```sh
 ccam agent "find why TestParse fails and fix it; reply with what you changed"
-ccam agent --model opus -- "-v breaks the parser: find out why"
-ccam agent --json < task.md            # the task from standard input
-ccam agent --resume 7f3c9a2e-… "now add a test for it"
-ccam agent --wait=1h "…"               # nobody has room: wait for a reset
-ccam --dry-run agent "…"               # the account and command it would run
+ccam agent --json < task.md
 ```
+
+`ccam agent "<task>"`는 이 폴더에서 다른 계정으로 `claude -p`를 실행해 작업을 맡기고, 끝날 때까지 기다립니다. 옵션 뒤의 단어들은 하나의 작업으로 합쳐지고, 단어가 없으면 두 번째 줄처럼 표준 입력에서 작업을 읽습니다. Claude의 마지막 답은 표준 출력으로 나오고, `ccam:`으로 시작하는 줄은 표준 오류로 나와 계정과 세션을 알려 줍니다.
 
 ```console
 $ ccam agent "summarize what internal/usage does"
@@ -29,24 +29,49 @@ internal/usage looks up the 5-hour and weekly usage of every account …
 ccam: agent finished as work; follow up with: ccam agent --resume 7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
-Claude의 마지막 답은 표준 출력으로, `ccam:`으로 시작하는 줄은 표준 오류로 나옵니다. `--json`을 주면 대신 `{account, session_id, result, is_error, accounts}`를 출력하며, `accounts`에는 작업을 실행한 계정이 모두 들어 있습니다.
+`--json`을 주면 대신 `{account, session_id, result, is_error, accounts}`를 출력하며, `accounts`에는 작업을 실행한 계정이 모두 들어 있습니다.
 
 종료 코드는 claude의 종료 코드(에이전트가 끝나면 `0`), 부른 계정 말고는 여유 있는 계정이 없을 때 `75`(`EX_TEMPFAIL`), 에이전트가 다른 에이전트를 시작하려 할 때 같은 그 밖의 오류에 `1`입니다.
 
 **Team·Enterprise 시트.** `ccam agent`는 계정을 스스로 고릅니다. 같은 Claude Team이나 Enterprise 조직 안에서는 다른 사람의 시트로 작업을 실행하게 되며, 이는 Anthropic의 약관 위반일 수 있습니다. 이 기능에 기대기 전에 [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)를 읽고 소속 조직과 Anthropic에 확인하세요.
 
-## 옵션
+### 모델 고르기
 
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `--model <model>` | 에이전트가 쓸 모델입니다. 계정을 고를 때 그 모델의 주간 한도도 따집니다 | 계정의 기본 모델 |
-| `--resume <id>` | 이전 에이전트의 대화에 후속 작업을 이어서 줍니다(세션 ID는 첫 줄과 마지막 줄에 나옵니다) | 꺼짐 |
-| `--json` | 계정, 세션, 답, 실행한 계정 목록을 출력합니다 | 꺼짐 |
-| `--max-usage <1-100>` | 사용량이 이 값보다 낮은 계정을 먼저 고릅니다 | `auto_max_usage`, 없으면 100 |
-| `--strategy headroom\|expiring\|balance` | [고르는 기준](/docs/account-selection#choosing-by-usage)입니다 | `auto_strategy`, 없으면 `headroom` |
-| `--cross-org` | 다른 조직의 계정으로도 실행합니다 | `cross_org`, 없으면 꺼짐 |
-| `--wait[=<duration>]` | 여유 있는 계정이 없으면 첫 계정이 초기화될 때까지 최대 이 시간만큼 기다립니다 | 꺼짐, 값 없이 쓰면 `5h` |
-| `--dry-run` | 고를 계정과 실행할 명령을 출력만 하고 실행하지 않습니다 | 꺼짐 |
+```sh
+ccam agent --model opus -- "-v breaks the parser: find out why"
+```
+
+`--model`은 에이전트가 쓸 모델을 정하며, 계정을 고를 때 그 모델의 주간 한도도 함께 따집니다. 이 옵션이 없으면 계정의 기본 모델을 씁니다. 작업이 `-`로 시작하면 ccam이 옵션으로 읽지 않도록 `--` 뒤에 쓰세요.
+
+### 후속 작업 맡기기
+
+```sh
+ccam agent --resume 7f3c9a2e-… "now add a test for it"
+```
+
+`--resume <id>`는 이전 에이전트의 대화에 후속 작업을 이어서 줍니다. ID는 에이전트가 출력한 처음과 마지막 `ccam:` 줄에 나오는 세션입니다. ccam은 후속 작업을 에이전트가 실행됐던 폴더에서 실행하며, 그 계정에 아직 여유가 있으면 그 계정으로, 없으면 다른 계정으로 실행합니다([동작 방식](#how-it-works)의 5단계).
+
+### 실행할 계정 고르는 방식 바꾸기
+
+```sh
+ccam agent --strategy expiring "…"
+ccam agent --wait=1h "…"
+```
+
+`ccam agent`는 [`ccam pick`](/features/pick)과 같은 방식으로 계정을 고르고, 같은 옵션을 받습니다.
+
+- `--max-usage <1-100>`: 사용량이 이 값보다 낮은 계정을 먼저 고릅니다. 옵션이 없으면 `auto_max_usage` 설정값을, 설정도 없으면 100을 씁니다.
+- `--strategy headroom|expiring|balance`: [고르는 기준](/docs/account-selection#choosing-by-usage)입니다. 옵션이 없으면 `auto_strategy` 설정값을, 설정도 없으면 `headroom`을 씁니다.
+- `--cross-org`: 다른 조직의 계정으로도 실행합니다. 옵션이 없으면 `cross_org`를 따르며, 따로 켜지 않았다면 꺼져 있습니다.
+- `--wait[=<duration>]`: 여유 있는 계정이 없으면 종료 코드 75로 끝내지 않고 첫 계정이 초기화될 때까지 기다립니다. 최대 5시간, 또는 두 번째 줄처럼 `=` 뒤에 쓴 시간만큼 기다립니다.
+
+### 선택 미리 보기
+
+```sh
+ccam --dry-run agent "…"
+```
+
+`--dry-run`은 고를 계정과 실행할 명령을 출력만 하고 실행하지는 않습니다.
 
 ## 동작 방식
 

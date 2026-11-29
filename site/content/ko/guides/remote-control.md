@@ -4,7 +4,7 @@ description: "ccam <name> rc로 원하는 계정의 Claude Code Remote Control�
 updated: 2026-11-29
 order: 3
 translation: machine
-sourceHash: "bb55dbcc8f50"
+sourceHash: "e00b1dda83c0"
 ---
 
 `ccam work rc`는 `work` 계정으로 Claude Code의 Remote Control을 시작하므로, 이 컴퓨터의 세션을 claude.ai/code나 Claude 모바일 앱에서 조작할 수 있습니다. 동작은 `claude rc`와 같고 한 가지만 다릅니다. 계정이 MCP 서버를 공유하고 있으면, Remote Control 세션이 서버를 읽는 곳은 계정의 `.claude.json`뿐이므로 ccam이 그 파일에 서버를 복사할지 한 번 묻습니다.
@@ -12,15 +12,25 @@ sourceHash: "bb55dbcc8f50"
 ## 시작하기
 
 ```sh
-ccam work rc                          # Remote Control as the account work
-ccam 2 rc                             # the account with number 2 (see ccam list)
-ccam work remote-control              # the long name of the same command
-ccam work rc --name laptop            # options after rc go to Remote Control
-ccam work rc --spawn worktree         # each new session in its own git worktree
-ccam --dry-run work rc                # print the command instead of running it
+ccam work rc
+ccam 2 rc
+ccam work remote-control
 ```
 
-[단축 명령](/features/shortcuts)도 똑같이 동작합니다. `ccwork rc`는 `ccam work rc`와 같습니다. 작업할 폴더에서 명령을 실행한 뒤, `work`와 같은 Claude 계정으로 로그인한 claude.ai/code나 Claude 앱을 여세요.
+`ccam work rc`는 `work` 계정으로 Remote Control을 시작하고, `ccam 2 rc`는 `ccam list`에서 2번인 계정으로 시작합니다. `remote-control`은 `rc`의 긴 이름입니다. [단축 명령](/features/shortcuts)도 똑같이 동작해서 `ccwork rc`는 `ccam work rc`와 같습니다. 작업할 폴더에서 명령을 실행한 뒤, `work`와 같은 Claude 계정으로 로그인한 claude.ai/code나 Claude 앱을 여세요.
+
+```sh
+ccam work rc --name laptop
+ccam work rc --spawn worktree
+```
+
+`rc` 뒤의 옵션은 그대로 Remote Control에 넘어갑니다. `--name laptop`은 claude.ai/code에 보일 세션 이름을 정하고, `--spawn worktree`는 새 세션마다 git worktree를 따로 만들어 시작합니다([Remote Control 옵션](#remote-control-options)).
+
+```sh
+ccam --dry-run work rc
+```
+
+계정 이름 앞에 `--dry-run`을 쓰면 실행하지 않고 명령만 출력합니다([ccam 옵션](#ccam-options-and-settings)).
 
 ## 옵션
 

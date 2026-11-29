@@ -4,7 +4,7 @@ description: "ccam 그룹은 MCP 서버, settings.json, CLAUDE.md, 확장 기능
 updated: 2026-11-29
 order: 7
 translation: machine
-sourceHash: "99f9b86d6b13"
+sourceHash: "737df85c56b7"
 ---
 
 로그인 정보는 계정마다 따로 둡니다. 그 밖의 것은 **그룹**으로 공유할 수 있습니다. 그룹은 공유할 항목과 참여할 계정을 정하고, ccam은 그 계정들의 해당 파일을 `~/.local/share/ccam/groups/<group>/` 폴더 하나로 링크합니다. 그래서 한 계정에서 바꾼 내용이 모든 계정에 그대로 반영됩니다.
@@ -28,10 +28,10 @@ sourceHash: "99f9b86d6b13"
 가장 흔한 변경은 한 계정에서 하던 대화를 다른 계정에서 이어 갈 수 있게 하는 것입니다. 그룹에 대화 기록을 추가하면 됩니다.
 
 ```sh
-ccam group set default --add history         # every account in default shares history
+ccam group set default --add history
 ```
 
-한 계정이 여러 그룹에 속할 수 있지만, 항목 하나는 한 그룹에서만 가져옵니다. 예를 들어 `work`와 `side`만 대화 기록을 공유하고 다른 계정은 빼려면, `default`에는 대화 기록을 넣지 않고 두 계정만의 그룹을 따로 만드세요. 이 구성을 `config.toml`로 쓰면 다음과 같습니다.
+이제 `default`의 모든 계정이 대화 기록 하나를 함께 씁니다. 한 계정이 여러 그룹에 속할 수 있지만, 항목 하나는 한 그룹에서만 가져옵니다. 예를 들어 `work`와 `side`만 대화 기록을 공유하고 다른 계정은 빼려면, `default`에는 대화 기록을 넣지 않고 두 계정만의 그룹을 따로 만드세요. 이 구성을 `config.toml`로 쓰면 다음과 같습니다.
 
 ```toml
 [[group]]
@@ -49,21 +49,17 @@ members = ['work', 'side']
 
 ## 사용법
 
+계정은 이름이나 번호로, 항목은 `mcp`, `settings`, `memory`, `extensions`, `history`를 쉼표로 구분한 목록으로 줍니다. 계정을 추가할 때는 `ccam add --group <group>`(여러 번 가능)이나 `--no-group`으로 그룹을 정합니다([계정 추가](/features/accounts)).
+
+### 그룹 확인하기
+
 ```sh
-ccam group                                        # the groups, what they share, their accounts
-ccam group show default                           # items, accounts, folder and MCP servers
-ccam group add team --items history --members work,side
-ccam group set default --add history              # all accounts in default start sharing history
-ccam group set default --remove history --fresh   # stop sharing; accounts start without it
-ccam group set team --items history,memory --from work   # the group starts from work's copies
-ccam group join team personal                     # personal starts sharing team's items
-ccam group join team personal --replace           # first leave the group that shares those items now
-ccam group leave team side                        # side keeps a copy of team's items
-ccam group rename team pair                       # the folder keeps its name
-ccam group remove pair --leave                    # its accounts keep a copy; folder to the trash
-ccam share work                                   # what work shares, and through which group
-ccam --dry-run group set default --add history    # print the plan, change nothing
+ccam group
+ccam group show default
+ccam share work
 ```
+
+`ccam group`(또는 `ccam group list`)은 그룹 목록과 각 그룹이 공유하는 항목, 속한 계정을 보여 줍니다. `ccam group show default`는 여기에 그룹의 폴더와 MCP 서버를 더해 보여 줍니다. `ccam share work`는 반대쪽에서 봅니다. 계정 하나가 무엇을 어느 그룹으로 공유하는지 보여 줍니다.
 
 ```console
 $ ccam group
@@ -79,6 +75,49 @@ Sharing for work
   extensions  agents, commands, skills, plugins  group default
   history     conversation history               group team
 Groups: default, team. Change them with `ccam group`.
+```
+
+### 그룹 만들기
+
+```sh
+ccam group add team --items history --members work,side
+```
+
+`ccam group add`는 `--items`로 준 항목을 `--members`로 준 계정끼리 공유하는 그룹을 만듭니다. `--members`는 빼고 나중에 `ccam group join`으로 계정을 넣어도 됩니다. ccam은 계정들이 가진 그 항목의 복사본을 그룹 폴더로 옮깁니다. 첫 복사본이 폴더를 채우고 나머지는 그 안에 합치며, 내용이 다른 파일은 계정의 백업에 남깁니다([계정이 공유를 시작할 때](#when-an-account-starts-sharing)). `--from <account>`로 누구의 복사본을 먼저 넣을지 정합니다. 없으면 기본 계정이 먼저이고, 그다음은 번호순입니다.
+
+### 그룹이 공유하는 항목 바꾸기
+
+```sh
+ccam group set default --add history
+ccam group set default --remove history --fresh
+ccam group set team --items history,memory --from work
+```
+
+`--add`는 그룹의 모든 계정이 그 항목을 공유하기 시작하게 하고, `--remove`는 공유를 멈추게 하며, 둘을 함께 써도 됩니다. `--items`는 그 대신 목록 전체를 정하므로 앞의 두 옵션과 함께 쓸 수 없습니다. 항목 공유를 멈추는 계정은 그룹 내용의 복사본을 받고, `--fresh`를 주면 복사본 없이 시작합니다(가져온 폴더는 그래도 복사본을 받습니다). `--from`은 `ccam group add`에서와 같습니다.
+
+### 계정 넣고 빼기
+
+```sh
+ccam group join team personal
+ccam group join team personal --replace
+ccam group leave team side
+```
+
+`ccam group join team personal`은 `personal`을 `team`에 넣어 그룹의 항목을 공유하게 합니다. 그 항목 중 하나를 이미 다른 그룹에서 가져오는 계정은 거부하며, `--replace`를 주면 먼저 그 그룹에서 뺍니다. `ccam group leave team side`는 `side`를 그룹에서 빼며, 이 계정은 MCP 서버를 포함해 그룹 항목의 복사본을 받습니다. `--fresh`를 주면 복사본 없이 시작합니다([계정이 공유를 멈출 때](#when-an-account-stops-sharing)). 두 명령 모두 계정을 여러 개 한꺼번에 받습니다.
+
+### 그룹 이름 바꾸기와 삭제
+
+```sh
+ccam group rename team pair
+ccam group remove pair --leave
+```
+
+`ccam group rename team pair`는 설정에서만 그룹 이름을 바꾸므로 아무것도 옮기지 않습니다. `ccam group remove pair --leave`는 그룹의 계정을 빼면서 각 계정에 항목의 복사본을 주고, 그다음 그룹을 지웁니다. `--leave`가 없으면 아직 계정이 있는 그룹은 거부합니다([자세히](#renaming-removing-and-the-old-format)).
+
+### 계획, 확인, 미리 보기
+
+```sh
+ccam --dry-run group set default --add history
 ```
 
 데이터를 옮기는 명령은 모두 계획을 먼저 출력하고, 그룹의 것과 내용이 다른 파일마다 어떻게 할지 묻고, 무엇이든 바꾸기 전에 `Proceed? [y/N]`으로 확인을 받습니다.
@@ -98,6 +137,8 @@ work: +history (group default)
 Proceed? [y/N]
 ```
 
+`--dry-run`은 계획만 출력하고 아무것도 바꾸지 않습니다. 아무것도 옮기지 않는 `ccam group rename`은 이 옵션을 거부합니다. `--prefer group|mine|merge`는 묻지 않고 모든 충돌을 같은 방식으로 정합니다. `-y`나 `--yes`는 묻지 않고 실행하며, 이때 충돌은 `--prefer`를 따르고, 없으면 파일마다 정해진 기본값을 따릅니다([충돌](#how-it-works)).
+
 ## 계정이 공유를 시작할 때
 
 계정이 어떤 항목을 공유하기 시작하면(그룹에 들어가거나, 그룹이 항목을 추가하면) ccam은 다음 순서로 진행합니다.
@@ -115,11 +156,11 @@ Proceed? [y/N]
 ## 계정이 공유를 멈출 때
 
 ```sh
-ccam group leave team work                   # work leaves the group
-ccam group set default --remove history      # nobody in default shares history any more
+ccam group leave team work
+ccam group set default --remove history
 ```
 
-링크를 지우고 그룹의 현재 내용을 계정에 복사해 줍니다. 그룹의 MCP 서버는 계정 자신의 `.claude.json`에 계정이 원래 가진 서버와 나란히 들어갑니다. 빈 상태로 시작하려면 `--fresh`를 붙이세요. 이때 계획에 더는 불러오지 않을 MCP 서버가 나옵니다. `~/.claude`처럼 가져온 폴더는 항상 복사본을 받습니다. 그룹은 다른 계정을 위해 내용을 그대로 둡니다.
+`ccam group leave team work`는 계정 하나를 그룹에서 빼고, `ccam group set default --remove history`는 그룹 전체가 항목 공유를 멈추게 합니다. 어느 쪽이든 링크를 지우고 그룹의 현재 내용을 계정에 복사해 줍니다. 그룹의 MCP 서버는 계정 자신의 `.claude.json`에 계정이 원래 가진 서버와 나란히 들어갑니다. 빈 상태로 시작하려면 `--fresh`를 붙이세요. 이때 계획에 더는 불러오지 않을 MCP 서버가 나옵니다. `~/.claude`처럼 가져온 폴더는 항상 복사본을 받습니다. 그룹은 다른 계정을 위해 내용을 그대로 둡니다.
 
 ## 기존 설정 복사하기
 
@@ -145,31 +186,6 @@ ccam mcp list
 ## 같은 폴더에서 두 계정 쓰기
 
 대화 기록을 공유하는 계정들은 같은 파일에 씁니다. 같은 그룹의 다른 계정이 이미 실행 중인 폴더에서 두 번째 Claude Code 세션을 시작하면 ccam이 경고하고 계속할지 묻습니다.
-
-## 명령과 옵션
-
-| 명령 | 동작 |
-| --- | --- |
-| `ccam group` 또는 `ccam group list` | 그룹 목록을 보여 줍니다 |
-| `ccam group show <group>` | 그룹이 공유하는 항목, 계정, 폴더, MCP 서버를 보여 줍니다 |
-| `ccam group add <group> --items <items> [--members <accounts>]` | 그룹을 만들고, 참여 계정의 항목을 그룹으로 옮깁니다 |
-| `ccam group set <group> --add <items> \| --remove <items> \| --items <items>` | 그룹이 공유하는 항목을 그룹의 모든 계정에 대해 바꿉니다 |
-| `ccam group join <group> <account>...` | 계정을 그룹에 넣습니다 |
-| `ccam group leave <group> <account>...` | 계정을 그룹에서 뺍니다. 각 계정은 MCP 서버를 포함해 복사본을 받습니다 |
-| `ccam group rename <group> <new-name>` | 설정에서만 이름을 바꿉니다 |
-| `ccam group remove <group> [--leave]` | 그룹을 지웁니다 |
-
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `--from <account>` | `add`, `set`: 그룹에 먼저 들어갈 복사본의 계정 | 기본 계정, 그다음 번호순 |
-| `--replace` | `join`: 같은 항목을 공유하는 그룹에서 먼저 빠집니다 | 꺼짐 |
-| `--fresh` | 공유를 멈추는 계정이 복사본 없이 빈 상태로 시작합니다(가져온 폴더는 그래도 복사본을 받음) | 꺼짐 |
-| `--leave` | `remove`: 그룹의 계정을 먼저 뺍니다 | 계정이 있는 그룹이면 필수 |
-| `--prefer <group\|mine\|merge>` | 충돌을 정하는 방식 | 물어봄, `--yes`면 파일마다 기본값 |
-| `-y`, `--yes` | 묻지 않고 실행합니다. 충돌은 `--prefer`를 따릅니다 | 꺼짐 |
-| `--dry-run` (전역) | 계획만 출력하고 아무것도 바꾸지 않습니다 | 꺼짐 |
-
-계정은 이름이나 번호로, 항목은 쉼표로 구분한 목록으로 줍니다. `ccam add`는 `--group <group>`(여러 번 가능)이나 `--no-group`을 받습니다.
 
 ## 동작 방식
 

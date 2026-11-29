@@ -4,22 +4,20 @@ description: "ccam migrate로 기존 ~/.claude의 설정, CLAUDE.md, 확장 기�
 updated: 2026-11-29
 order: 12
 translation: machine
-sourceHash: "6814f4502983"
+sourceHash: "3b3b25c50335"
 ---
 
 ccam을 쓰기 전부터 Claude Code를 써 왔다면 설정이 `~/.claude`와 `~/.claude.json`에 있습니다. `ccam migrate`는 이 설정을 공유 그룹에 복사하므로, 그룹으로 해당 항목을 공유하는 모든 계정이 지금까지 쓰던 설정으로 시작합니다. 원본 폴더는 읽기만 하므로 일반 `claude`도 전처럼 동작합니다. 첫 `ccam add` 뒤에 한 번 실행하세요. `~/.claude.json`에 MCP 서버가 있으면 첫 `ccam add`가 안내 문구에서 그 서버들을 알려 줍니다.
 
 ## 사용법
 
+### 체크리스트로 복사하기
+
 ```sh
-ccam migrate                         # ~/.claude into group default, checklist on a terminal
-ccam --dry-run migrate               # show the plan, copy nothing
-ccam migrate --settings --mcp        # only these items, no checklist
-ccam migrate --history --yes         # conversation history only, no questions
-ccam migrate ~/.claude-work --group work
+ccam migrate
 ```
 
-터미널에서 항목 옵션과 `--yes` 없이 실행하면 먼저 체크리스트가 나옵니다.
+`ccam migrate`는 `~/.claude`를 `default` 그룹으로 복사합니다. 터미널에서 항목 옵션과 `--yes` 없이 실행하면 먼저 체크리스트가 나옵니다.
 
 ```console
  Copy into group default
@@ -58,23 +56,38 @@ Group default: personal, work
 
 그룹은 자기 계정과 자기가 공유하는 항목에만 영향을 주므로, 요약에 그룹의 계정 목록이 나옵니다. 그룹이 복사한 항목 중 일부를 공유하지 않거나 일부 계정이 그룹에 없으면, 이를 바꾸는 `ccam group set <group> --add <items>`와 `ccam group join <group> <accounts>` 명령을 알려 줍니다.
 
-## 옵션
+### 계획 미리 보기
 
-| 옵션 | 동작 | 기본값 |
-| --- | --- | --- |
-| `[folder]` | 복사할 Claude Code 폴더 | `~/.claude` |
-| `--settings` | `settings.json`을 복사합니다 | 꺼짐 |
-| `--memory` | 전역 `CLAUDE.md`를 복사합니다 | 꺼짐 |
-| `--extensions` | `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/`, `rules/`를 복사합니다 | 꺼짐 |
-| `--mcp` | 사용자 MCP 서버(`.claude.json`의 `mcpServers`)를 복사합니다 | 꺼짐 |
-| `--history` | 대화 기록(`projects/`, `history.jsonl`)을 복사합니다 | 꺼짐 |
-| `-g`, `--group <group>` | 복사해 넣을 공유 그룹 | `default` |
-| `-y`, `--yes` | 묻지 않고 복사합니다. 충돌하면 그룹의 사본을 유지합니다 | 꺼짐 |
-| `--dry-run` (전역) | 계획을 출력하고, 질문이나 복사 전에 멈춥니다 | 꺼짐 |
+```sh
+ccam --dry-run migrate
+```
 
-터미널에서 항목 옵션을 하나도 주지 않으면 체크리스트에서 항목을 고릅니다. 터미널이 아니거나 `--yes`를 주면 대화 기록을 뺀 모든 항목을 복사합니다. `projects/`가 클 수 있어서 대화 기록은 기본적으로 뺍니다.
+`--dry-run`은 계획을 출력하고, 질문이나 복사 전에 멈춥니다. 체크리스트는 그래도 나오므로 고른 결과를 미리 볼 수 있습니다.
 
-`--group on`은 `default`를 뜻합니다. `--group off`와 `--group local`은 `--group takes a group name, not "off"`와 함께 거부합니다. `ccam migrate`는 `--dry-run`을 지원하며, 미리 보기에서도 체크리스트가 나오므로 고른 결과를 미리 볼 수 있습니다.
+### 체크리스트 없이 항목 고르기
+
+```sh
+ccam migrate --settings --mcp
+ccam migrate --history --yes
+```
+
+항목 옵션을 주면 체크리스트 없이 지정한 항목만 복사합니다.
+
+- `--settings`: `settings.json`
+- `--memory`: 전역 `CLAUDE.md`
+- `--extensions`: `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/`, `rules/`
+- `--mcp`: 사용자 MCP 서버(`.claude.json`의 `mcpServers`)
+- `--history`: 대화 기록(`projects/`, `history.jsonl`)
+
+`-y`나 `--yes`는 묻지 않고 복사하며, 충돌하면 그룹의 사본을 유지합니다. 항목 옵션을 주지 않았는데 터미널이 없거나 `--yes`를 줘서 체크리스트가 나오지 않으면, 대화 기록을 뺀 모든 항목을 복사합니다. `projects/`가 클 수 있어서 대화 기록은 기본적으로 뺍니다.
+
+### 다른 폴더에서, 다른 그룹으로 복사하기
+
+```sh
+ccam migrate ~/.claude-work --group work
+```
+
+폴더 인자로 복사할 Claude Code 폴더를 정하며, 없으면 `~/.claude`를 씁니다. `-g`나 `--group`으로 복사해 넣을 그룹을 정하며, 없으면 `default`입니다. `--group on`도 `default`를 뜻하고, `--group off`와 `--group local`은 `--group takes a group name, not "off"`와 함께 거부합니다.
 
 ## 동작 방식
 
