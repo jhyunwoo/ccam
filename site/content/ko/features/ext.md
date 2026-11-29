@@ -3,7 +3,7 @@ title: 확장 살펴보기
 description: "ccam ext는 계정마다 불러오는 스킬, 명령, 플러그인, MCP 서버, 훅과 각각의 출처를 보여 주고, 제대로 불러오지 못하는 것도 알려 줍니다."
 updated: 2026-11-29
 order: 16
-translation: machine
+translation: reviewed
 sourceHash: "9f5705204b5f"
 ---
 

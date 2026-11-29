@@ -3,7 +3,7 @@ title: ccam으로 Remote Control 쓰기
 description: "ccam <name> rc로 원하는 계정의 Claude Code Remote Control을 시작하는 법, 적용되는 옵션, 공유 MCP 서버 복사를 묻는 이유, 문제 해결 방법을 다룹니다."
 updated: 2026-11-29
 order: 3
-translation: machine
+translation: reviewed
 sourceHash: "e00b1dda83c0"
 ---
 

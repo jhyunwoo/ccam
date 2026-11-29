@@ -3,7 +3,7 @@ title: 공유 MCP 서버
 description: "ccam mcp add, add-json, list, remove, import로 그룹마다 MCP 서버 목록을 하나로 관리하고, --mcp-config로 넘기거나 각 계정에 동기화합니다."
 updated: 2026-11-29
 order: 11
-translation: machine
+translation: reviewed
 sourceHash: "09361c508190"
 ---
 

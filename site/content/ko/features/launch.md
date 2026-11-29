@@ -3,7 +3,7 @@ title: 계정 전환
 description: "ccam <name>, 계정 번호, ccwork 같은 단축 명령, 대시보드로 원하는 계정의 Claude Code를 시작합니다. 뒤에 쓴 인자는 그대로 claude에 전달됩니다."
 updated: 2026-11-29
 order: 2
-translation: machine
+translation: reviewed
 sourceHash: "70384e6bf441"
 ---
 

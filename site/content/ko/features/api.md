@@ -3,7 +3,7 @@ title: API 키 계정
 description: "ccam add --api로 Anthropic API나 게이트웨이용 API 키 계정을 추가합니다. 키는 실행할 때마다 환경 변수나 명령에서 읽고, 어디에도 저장하지 않습니다."
 updated: 2026-11-29
 order: 15
-translation: machine
+translation: reviewed
 sourceHash: "66353fd72fa6"
 ---
 

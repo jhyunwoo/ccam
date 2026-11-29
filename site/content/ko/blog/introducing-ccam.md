@@ -3,7 +3,7 @@ title: ccam을 소개합니다
 description: "ccam을 만든 이유, Claude Code 계정을 여러 개 쓰는 사람에게 ccam이 해 주는 일, 그리고 작업을 방해하지 않도록 만든 방식을 소개합니다."
 updated: 2026-11-29
 order: 1
-translation: machine
+translation: reviewed
 sourceHash: "1c216080e7ca"
 ---
 

@@ -3,7 +3,7 @@ title: ccam 업데이트
 description: "ccam update는 SHA-256을 확인한 뒤 ccam을 GitHub의 최신 릴리스로 바꿉니다. --check는 확인만 하고, --version은 지정한 릴리스 태그를 설치합니다."
 updated: 2026-11-29
 order: 18
-translation: machine
+translation: reviewed
 sourceHash: "528c176166d9"
 ---
 

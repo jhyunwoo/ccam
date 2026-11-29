@@ -3,7 +3,7 @@ title: 단축 명령
 description: "ccam shortcut으로 계정에 ccwork 같은 전용 명령을 붙이고, ccam shims install로 ~/.local/bin의 링크를 다시 만듭니다."
 updated: 2026-11-29
 order: 8
-translation: machine
+translation: reviewed
 sourceHash: "c0028a6ba8c7"
 ---
 

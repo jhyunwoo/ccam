@@ -3,7 +3,7 @@ title: ccam과 셸 별칭 비교
 description: "여러 Claude Code 계정을 쓸 때, CLAUDE_CONFIG_DIR을 쓰는 셸 별칭과 ccam을 기능별로 비교합니다."
 updated: 2026-11-29
 order: 1
-translation: machine
+translation: reviewed
 sourceHash: "c30d84bceba0"
 ---
 

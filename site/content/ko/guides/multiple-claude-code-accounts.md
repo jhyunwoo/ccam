@@ -3,7 +3,7 @@ title: 컴퓨터 한 대에서 Claude Code 여러 계정 쓰기
 description: "CLAUDE_CONFIG_DIR로 Claude Code 계정 여러 개를 나란히 실행하고 전환하는 방법입니다. 셸 별칭으로 직접 설정하거나 ccam으로 자동화할 수 있습니다."
 updated: 2026-11-29
 order: 1
-translation: machine
+translation: reviewed
 sourceHash: "b56767ba44d6"
 ---
 

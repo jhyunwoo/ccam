@@ -3,7 +3,7 @@ title: 스크립트용 계정 고르기
 description: "ccam pick은 스크립트에 여유가 가장 많은 계정을 알려 주고, 함께 시작한 작업에는 서로 다른 계정을 주며, 여유 있는 계정이 없으면 75로 끝납니다."
 updated: 2026-11-29
 order: 13
-translation: machine
+translation: reviewed
 sourceHash: "a0cc4657fab3"
 ---
 

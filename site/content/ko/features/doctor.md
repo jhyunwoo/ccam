@@ -3,7 +3,7 @@ title: 점검과 복구
 description: "ccam doctor로 공유 링크, 파일 권한, 로그인, Claude Code 버전을 점검하고, ccam doctor --fix로 안전하게 고칠 수 있는 문제를 복구합니다."
 updated: 2026-11-29
 order: 17
-translation: machine
+translation: reviewed
 sourceHash: "15b1b632c81d"
 ---
 

@@ -3,7 +3,7 @@ title: 계정 선택 방식
 description: "계정 이름을 주지 않으면 ccam이 폴더, 순서, 사용량 중 하나로 계정을 고릅니다. ccam next, --fallback, ccam pick, ccam agent, auto_switch의 선택 규칙을 설명합니다."
 updated: 2026-11-29
 order: 4
-translation: machine
+translation: reviewed
 sourceHash: "5d7b53a4045f"
 ---
 

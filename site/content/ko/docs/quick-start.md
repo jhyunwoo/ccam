@@ -4,7 +4,7 @@ metaTitle: "처음 설정하기: Claude Code 계정 추가와 전환"
 description: "ccam을 처음부터 설정합니다. Claude Code 계정을 추가하고, 기존 설정을 가져오고, ccwork 같은 단축 명령을 만들고, 플러그인을 켜고, 사용량을 확인합니다."
 updated: 2026-11-29
 order: 2
-translation: machine
+translation: reviewed
 sourceHash: "d0fc1a227f98"
 ---
 

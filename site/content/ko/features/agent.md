@@ -3,7 +3,7 @@ title: 다른 계정에 작업 맡기기 (ccam agent)
 description: "ccam agent는 Claude Code 작업의 일부를 내 다른 계정으로 실행하고 Claude의 답을 돌려줍니다. 긴 작업 하나가 여러 계정의 사용량을 나눠 쓸 수 있습니다."
 updated: 2026-11-29
 order: 6
-translation: machine
+translation: reviewed
 sourceHash: "0c4df09a677b"
 ---
 

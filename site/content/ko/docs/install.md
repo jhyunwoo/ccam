@@ -4,7 +4,7 @@ metaTitle: Linux, macOS, Windows에 ccam 설치
 description: "Linux, macOS, Windows에서 명령 한 줄이나 .deb 패키지, go install로 ccam을 설치하고 ccam update로 업데이트합니다. Claude Code가 먼저 설치되어 있어야 합니다."
 updated: 2026-11-29
 order: 1
-translation: machine
+translation: reviewed
 sourceHash: "6bf05e468171"
 ---
 

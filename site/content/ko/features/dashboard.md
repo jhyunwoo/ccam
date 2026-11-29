@@ -3,7 +3,7 @@ title: 대시보드
 description: "터미널에서 ccam을 실행하면 계정, 그룹, 폴더 규칙, 확장 기능, 점검 결과를 보여 주는 전체 화면 대시보드가 열립니다. 모든 변경은 계획을 먼저 보여 줍니다."
 updated: 2026-11-29
 order: 10
-translation: machine
+translation: reviewed
 sourceHash: "6892c905c43c"
 ---
 

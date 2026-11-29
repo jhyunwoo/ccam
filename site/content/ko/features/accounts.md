@@ -3,7 +3,7 @@ title: 계정 추가
 description: "ccam add로 Claude Code 계정을 추가하고, 원격 컴퓨터에서 로그인하고, ccam import로 기존 폴더를 등록하고, 계정을 확인하거나 이름을 바꾸거나 삭제합니다."
 updated: 2026-11-29
 order: 1
-translation: machine
+translation: reviewed
 sourceHash: "bc1d19844cfa"
 ---
 

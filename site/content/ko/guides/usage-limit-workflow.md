@@ -3,7 +3,7 @@ title: Claude Code 사용량 한도에 걸렸을 때 할 일
 description: "한도가 초기화될 때까지 기다리거나, 다른 Claude Code 계정에서 같은 대화를 바로 이어 가는 방법을 단계별로 안내합니다. 5시간 한도와 주간 한도도 설명합니다."
 updated: 2026-11-29
 order: 2
-translation: machine
+translation: reviewed
 sourceHash: "3c9d6f6f4f66"
 ---
 

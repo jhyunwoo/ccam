@@ -3,7 +3,7 @@ title: CLAUDE_CONFIG_DIR 이해하기
 description: "Claude Code에서 CLAUDE_CONFIG_DIR이 하는 일, 폴더에 저장되는 내용, macOS가 로그인 정보를 두는 곳, 계정끼리 공유할 수 있는 파일을 설명합니다."
 updated: 2026-11-29
 order: 4
-translation: machine
+translation: reviewed
 sourceHash: "e6982b4bbd14"
 ---
 

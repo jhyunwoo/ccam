@@ -3,7 +3,7 @@ title: 계정 간 공유
 description: "ccam 그룹은 MCP 서버, settings.json, CLAUDE.md, 확장 기능, 대화 기록을 Claude Code 계정끼리 공유합니다. 로그인 정보는 계정마다 따로 둡니다."
 updated: 2026-11-29
 order: 7
-translation: machine
+translation: reviewed
 sourceHash: "737df85c56b7"
 ---
 

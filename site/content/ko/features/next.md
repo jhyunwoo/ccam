@@ -3,7 +3,7 @@ title: 한도에 걸렸을 때 이어 가기
 description: "계정이 사용량 한도에 걸리면 ccam next --continue로 대화를 다른 계정에서 이어 가고, /ccam:switch로 대화를 넘기고, --fallback으로 -p 작업을 다시 실행합니다."
 updated: 2026-11-29
 order: 4
-translation: machine
+translation: reviewed
 sourceHash: "55b8678026f1"
 ---
 

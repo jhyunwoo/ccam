@@ -3,7 +3,7 @@ title: 모든 계정 사용량 보기
 description: "ccam usage는 모든 Claude Code 계정의 5시간 한도, 주간 한도, 모델별 한도를 한 번에 보여 주고, ccam statusline은 Claude Code에 계정과 사용량을 표시합니다."
 updated: 2026-11-29
 order: 3
-translation: machine
+translation: reviewed
 sourceHash: "831ad44a1ca7"
 ---
 

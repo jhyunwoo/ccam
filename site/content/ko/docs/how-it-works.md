@@ -3,7 +3,7 @@ title: ccam 작동 원리
 description: "ccam이 Claude Code 계정마다 폴더를 따로 두고, 약 4 ms 만에 Claude Code를 시작하고, 링크로 파일을 공유하고, 계정별 사용량을 알아내는 방식을 설명합니다."
 updated: 2026-11-29
 order: 3
-translation: machine
+translation: reviewed
 sourceHash: "4a225d3d55e7"
 ---
 

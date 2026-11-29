@@ -3,7 +3,7 @@ title: 한도 도달 시 계정 자동 전환
 description: "auto_switch를 켜면 Claude Code 세션이 사용량 한도에 걸렸을 때 ccam이 여유 있는 다른 계정으로 세션을 옮겨 대화를 이어 갑니다."
 updated: 2026-11-29
 order: 5
-translation: machine
+translation: reviewed
 sourceHash: "7d4963767c95"
 ---
 

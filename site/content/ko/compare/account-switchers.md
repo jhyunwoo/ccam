@@ -3,7 +3,7 @@ title: ccam과 다른 Claude Code 계정 전환 도구 비교
 description: "claude-swap, CCS, clausona, clauth, CAAM, cux 등 Claude Code 계정 전환 도구와 ccam을 비교하고, 어떤 방식이 어떤 쓰임에 맞는지 설명합니다."
 updated: 2026-11-29
 order: 2
-translation: machine
+translation: reviewed
 sourceHash: "e94105aa2a58"
 ---
 

@@ -3,7 +3,7 @@ title: 모든 계정의 백그라운드 세션
 description: "ccam agents는 모든 계정의 Claude Code 백그라운드 에이전트와 열린 세션을 표 하나로 보여 주고, ccam attach는 ID로 세션 하나를 엽니다."
 updated: 2026-11-29
 order: 14
-translation: machine
+translation: reviewed
 sourceHash: "39ba698776aa"
 ---
 

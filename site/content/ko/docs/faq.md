@@ -4,7 +4,7 @@ metaTitle: "ccam FAQ: Claude Code 여러 계정 쓰기"
 description: "ccam, Claude Code 계정, 사용량 한도, 공유, 개인정보, 지원하는 시스템에 관해 자주 묻는 질문과 답입니다."
 updated: 2026-11-29
 order: 6
-translation: machine
+translation: reviewed
 sourceHash: "63d2a5791279"
 ---
 

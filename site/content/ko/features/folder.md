@@ -3,7 +3,7 @@ title: 폴더별 계정
 description: "ccam folder로 폴더마다 쓸 계정을 정합니다. 계정 이름 없이 Claude Code를 시작하면 그 폴더와 하위 폴더에서는 정한 계정(예: 회사 코드에는 work)이 열립니다."
 updated: 2026-11-29
 order: 9
-translation: machine
+translation: reviewed
 sourceHash: "c3c62f05b28d"
 ---
 

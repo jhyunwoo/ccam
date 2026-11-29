@@ -4,7 +4,7 @@ metaTitle: ccam 명령어 레퍼런스
 description: "ccam add와 ccam <name>부터 ccam usage, ccam next, ccam doctor까지 ccam의 모든 명령과 옵션을 정리했습니다."
 updated: 2026-11-29
 order: 5
-translation: machine
+translation: reviewed
 sourceHash: "349bc537b919"
 ---
 

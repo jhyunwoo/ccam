@@ -3,7 +3,7 @@ title: 기존 설정 복사하기
 description: "ccam migrate로 기존 ~/.claude의 설정, CLAUDE.md, 확장 기능, MCP 서버를 ccam 그룹에 복사합니다. 원본 폴더는 읽기만 합니다."
 updated: 2026-11-29
 order: 12
-translation: machine
+translation: reviewed
 sourceHash: "3b3b25c50335"
 ---
 
