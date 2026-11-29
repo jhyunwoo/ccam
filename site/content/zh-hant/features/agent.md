@@ -1,28 +1,26 @@
 ---
-title: 其他帳號上的子代理
-description: ccam agent 以你的另一個帳號執行 Claude Code 任務的一部分並傳回 Claude 的回覆，讓一個長任務能用上多個帳號的用量。
-updated: 2026-11-19
-order: 17
+title: "其他帳號上的子代理"
+description: "ccam agent 會以你的另一個帳號執行 Claude Code 任務的一部分，並傳回 Claude 的回覆，讓一項長時間的任務能分用多個帳號的用量。"
+updated: 2026-11-29
+order: 6
 translation: machine
-sourceHash: "c08d3cce6103"
+sourceHash: "0c4df09a677b"
 ---
 
-Claude Code 本身的子代理會以啟動它們的工作階段所用的帳號執行，因此花的是該帳號的用量。`ccam agent "<task>"` 會在同一個資料夾中用 `claude -p`，以你的另一個帳號執行任務，並印出 Claude 的最後一則回覆。從 Claude Code 工作階段呼叫時，它就像一個花用另一個帳號用量的子代理，所以即使工作階段本身的帳號早該用完，一個長任務也能繼續下去。
-
-**Team 和 Enterprise 席位。** `ccam agent` 會自行選擇帳號。在同一個 Claude Team 或 Enterprise 組織內，它會在另一個席位上執行任務，這可能會違反 Anthropic 的條款。在依賴這項功能之前，請先閱讀[常見問題](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)，並向你所屬的組織和 Anthropic 確認。
+Claude Code 內建的子代理會沿用啟動它們的工作階段所用的帳號，所以花的是那個帳號的用量。`ccam agent "<task>"` 則會在同一個資料夾中，以你的另一個帳號用 `claude -p` 執行任務，並印出 Claude 的最後一則回覆。從 Claude Code 工作階段呼叫時，它就像一個花用另一個帳號用量的子代理，所以即使單靠工作階段本身的帳號早就會用完額度，長時間的任務仍能繼續下去。
 
 ## 用法
 
-Claude Code 會透過它的 Bash 工具執行它。安裝[ccam 外掛](/docs/install#claude-code-plugin)後，用一般的話提出要求即可，例如「用我的其他帳號來處理這個任務的各個部分」，或把這句話寫進你的 CLAUDE.md。外掛的技能會告訴 Claude Code 在背景啟動每個代理、寫出能獨立理解的任務，並給修改檔案的代理各自的部分或各自的 git worktree。
+Claude Code 會透過它的 Bash 工具執行這個指令。安裝 [ccam 外掛](/docs/install#claude-code-plugin)後，直接用一般的話提出要求即可，例如「用我的其他帳號來處理這個任務的各個部分」，或把這句話寫進你的 CLAUDE.md。外掛的技能會告訴 Claude Code：在背景啟動每個代理、寫出能獨立理解的任務，並讓修改檔案的代理各自負責自己的部分，或使用各自的 git worktree。
+
+### 把任務交給代理
 
 ```sh
 ccam agent "find why TestParse fails and fix it; reply with what you changed"
-ccam agent --model opus -- "-v breaks the parser: find out why"
-ccam agent --json < task.md            # the task from standard input
-ccam agent --resume 7f3c9a2e-… "now add a test for it"
-ccam agent --wait=1h "…"               # nobody has room: wait for a reset
-ccam --dry-run agent "…"               # the account and command it would run
+ccam agent --json < task.md
 ```
+
+`ccam agent "<task>"` 會在這個資料夾中，以另一個帳號用 `claude -p` 執行任務，並等到任務完成。選項後面的文字會合併成一項任務；沒有任何文字時，ccam 會像第二行那樣，從標準輸入讀取任務。Claude 的最後一則回覆會寫到標準輸出，以 `ccam:` 開頭的行則寫到標準錯誤，列出所用的帳號和工作階段：
 
 ```console
 $ ccam agent "summarize what internal/usage does"
@@ -31,43 +29,70 @@ internal/usage looks up the 5-hour and weekly usage of every account …
 ccam: agent finished as work; follow up with: ccam agent --resume 7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
-Claude 的最後一則回覆會寫到標準輸出；以 `ccam:` 開頭的行會寫到標準錯誤。`--json` 則改為印出 `{account, session_id, result, is_error, accounts}`，其中 `accounts` 列出任務執行時用過的每個帳號。
+`--json` 則改為印出 `{account, session_id, result, is_error, accounts}`，其中 `accounts` 列出這項任務用過的每個帳號。
 
-結束代碼：claude 本身的代碼（代理完成時為 `0`），`75`（`EX_TEMPFAIL`）表示除了呼叫端之外沒有帳號還有額度，`1` 表示其他錯誤，例如代理嘗試啟動另一個代理。
+結束代碼：claude 本身的結束代碼（代理完成時為 `0`）；除了呼叫端之外沒有任何帳號還有額度時為 `75`（`EX_TEMPFAIL`）；其他錯誤（例如代理嘗試啟動另一個代理）為 `1`。
 
-## 選項
+**Team 和 Enterprise 席位。** `ccam agent` 會自行選擇帳號。在同一個 Claude Team 或 Enterprise 組織內，它會在另一個席位上執行任務，這可能違反 Anthropic 的條款。依賴這項功能之前，請先閱讀[常見問題](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)，並向你所屬的組織和 Anthropic 確認。
 
-| 選項 | 作用 | 預設值 |
-| --- | --- | --- |
-| `--model <model>` | 代理使用的模型；選擇時也會計入該模型的每週區間 | 帳號的預設模型 |
-| `--resume <id>` | 以後續任務繼續先前某個代理的對話（即它第一行和最後一行中的工作階段 ID） | 關閉 |
-| `--json` | 印出帳號、工作階段、回覆，以及任務執行時用過的帳號 | 關閉 |
-| `--max-usage <1-100>` | 優先選擇用量低於此值的帳號 | `auto_max_usage`，否則為 100 |
-| `--strategy headroom\|expiring\|balance` | [選擇規則](/features/next#auto) | `auto_strategy`，否則為 `headroom` |
-| `--cross-org` | 也以其他組織的帳號執行 | `cross_org`，否則為關閉 |
-| `--wait[=<duration>]` | 沒有帳號還有額度時，等待第一個帳號重設，最多等這麼久 | 關閉；單獨指定時為 `5h` |
-| `--dry-run` | 印出它會選擇的帳號所對應的指令，但不執行 | 關閉 |
+### 選擇模型
+
+```sh
+ccam agent --model opus -- "-v breaks the parser: find out why"
+```
+
+`--model` 設定代理使用的模型，這時選擇帳號也會把該模型的每週區間考慮進去。沒有這個選項時，代理會使用帳號的預設模型。如果任務以 `-` 開頭，請把它放在 `--` 後面，免得 ccam 把它當成選項。
+
+### 交辦後續任務
+
+```sh
+ccam agent --resume 7f3c9a2e-… "now add a test for it"
+```
+
+`--resume <id>` 會以後續任務接續先前某個代理的對話。id 就是代理第一行和最後一行 `ccam:` 訊息中列出的工作階段。ccam 會在代理原本執行的資料夾中執行後續任務；原本執行的帳號還有額度時就用它，否則改用另一個帳號（[運作方式](#how-it-works)第 5 步）。
+
+### 改變執行任務的帳號
+
+```sh
+ccam agent --strategy expiring "…"
+ccam agent --wait=1h "…"
+```
+
+`ccam agent` 選擇帳號的方式和 [`ccam pick`](/features/pick) 相同，也接受相同的選項：
+
+- `--max-usage <1-100>`：用量低於這個值的帳號優先。沒有這個選項時，使用 `auto_max_usage`；連它也沒有設定時為 100。
+- `--strategy headroom|expiring|balance`：[選擇規則](/docs/account-selection#choosing-by-usage)。沒有這個選項時，使用 `auto_strategy`；連它也沒有設定時為 `headroom`。
+- `--cross-org`：也可以用其他組織的帳號執行。沒有這個選項時由 `cross_org` 決定；你沒有設定的話，它就是關閉的。
+- `--wait[=<duration>]`：沒有任何帳號還有額度時，等到第一個帳號重設，而不是以代碼 75 結束；最多等待 5 小時，或像第二行那樣，在 `=` 之後指定等待時間。
+
+### 預覽選擇結果
+
+```sh
+ccam --dry-run agent "…"
+```
+
+`--dry-run` 會印出 ccam 會選的帳號和要執行的指令，但不會實際執行。
 
 ## 運作方式
 
-1. **呼叫端會被排除。** 呼叫 `ccam agent` 的帳號（ccam 啟動的工作階段所用的帳號，否則為這個資料夾會啟動的帳號）絕不會執行代理，登入同一個 Claude 帳號、與它共用上限的其他資料夾也不會。除非 `--cross-org` 另有指定，代理會留在呼叫端所屬的[組織](/features/next#auto)內。
-2. **它像 `ccam pick` 一樣選擇。** 用量的查詢方式與 [`ccam pick`](/features/pick) 相同；只要有足夠多還有額度的帳號，彼此相隔 2 分鐘內啟動的代理就會拿到不同的帳號。
-3. **它以工作階段的權限執行，絕不更多。** 在 `claude -p` 中沒有人可以允許工具，所以代理會沿用呼叫它的工作階段的權限模式和推理強度。從終端機執行時，適用 Claude Code 的預設模式和你設定中的權限規則。`ccam agent` 沒有任何給予更多權限的選項。
-4. **達到用量上限時，對話會繼續下去。** 代理的帳號達到上限時，ccam 會像[外掛的 hook](/features/usage#the-limit-record) 那樣記錄這次上限，並以剩餘額度最多的帳號繼續同一段對話：Claude Code 會把對話複製過去（`--resume <file> --fork-session`），第一則訊息是「Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.」每個帳號只會嘗試一次。
-5. **每段代理對話都會被記錄**在 `~/.local/state/ccam/agent/<session id>.json` 中（保留 30 天）。`--resume <id>` 會在它的資料夾中繼續該對話：執行它的帳號仍有額度時以該帳號繼續，否則以另一個帳號繼續。[`ccam next --continue`](/features/next) 不會納入代理對話，所以它繼續的仍是你的對話。
+1. **不使用呼叫端的帳號。** 呼叫 `ccam agent` 的帳號（ccam 啟動的工作階段所用的帳號，否則就是這個資料夾會啟動的帳號）絕不會執行代理；登入同一個 Claude 帳號、與它共用限制的其他資料夾也不會。除非 `--cross-org` 另有指定，代理會留在呼叫端所屬的[組織](/docs/account-selection#staying-in-one-organization)內。
+2. **選擇方式和 `ccam pick` 相同。** 查詢用量的方式和 [`ccam pick`](/features/pick) 一樣；只要還有足夠多的帳號有額度，彼此相隔 2 分鐘內啟動的代理就會分到不同的帳號。
+3. **只沿用工作階段的權限，不會更多。** `claude -p` 執行時沒有人可以即時允許工具，所以代理會沿用呼叫它的工作階段的權限模式和推理強度。從終端機執行時，適用 Claude Code 的預設模式和你設定中的權限規則。`ccam agent` 沒有任何能給予更多權限的選項。
+4. **達到用量限制時，對話會換個帳號繼續。** 代理的帳號達到限制時，ccam 會像[外掛的 hook](/features/usage#the-limit-record) 那樣記錄這次限制，再以剩餘額度最多的帳號繼續同一段對話：Claude Code 會把對話複製過去（`--resume <file> --fork-session`），第一則訊息是「Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.」每個帳號只會嘗試一次。
+5. **每段代理對話都會記錄下來**，存放在 `~/.local/state/ccam/agent/<session id>.json`（保留 30 天）。`--resume <id>` 會在原本的資料夾中接續對話；原本執行的帳號還有額度時就用它，否則改用另一個帳號。[`ccam next --continue`](/features/next) 會略過代理的對話，所以接續的始終是你自己的對話。
 
 ## 安全性和特殊情況
 
-- 代理無法啟動自己的代理：ccam 會以 `CCAM_AGENT=1` 標記它，而 `ccam agent` 在那裡會拒絕執行。
-- 停止 `ccam agent`（Ctrl+C、訊號，或 Claude Code 中斷該指令）也會停止代理。
+- 代理無法再啟動自己的代理：ccam 會以 `CCAM_AGENT=1` 標記它，而 `ccam agent` 在代理裡會拒絕執行。
+- 停止 `ccam agent`（按 Ctrl+C、收到訊號，或 Claude Code 中斷這個指令）也會一併停止代理。
 - 代理看不到呼叫它的對話，只看得到自己的任務。
-- 同時編輯相同檔案的代理會覆寫彼此的工作。請給每個代理任務中各自的部分，或各自的 git worktree。
-- 呼叫端工作階段移到另一個帳號時（[`auto_switch`](/features/next#auto-switch)），它啟動的代理也會跟著停止。它們的對話仍會保留：`--resume <id>` 可以繼續它們。
-- `agent` 是指令名稱，所以新帳號不能命名為 `agent`；已有的同名帳號仍可用 `ccam run agent` 啟動。
+- 同時編輯相同檔案的代理會覆寫彼此的成果。請讓每個代理負責任務中各自的部分，或使用各自的 git worktree。
+- 呼叫端的工作階段移到另一個帳號時（[`auto_switch`](/features/auto-switch)），它啟動的代理也會跟著停止。不過它們的對話仍會保留：`--resume <id>` 可以接續。
+- `agent` 是指令名稱，所以新帳號不能命名為 `agent`；已經存在的同名帳號仍可用 `ccam run agent` 啟動。
 
 ## 相關內容
 
-- [為指令碼選擇帳號](/features/pick)
-- [切換到下一個帳號](/features/next)
-- [用量限制](/features/usage)
+- [ccam 如何選擇帳號](/docs/account-selection)
+- [為腳本選擇帳號](/features/pick)
+- [達到限制時繼續工作](/features/next)
 - [所有帳號的背景工作階段](/features/agents)
