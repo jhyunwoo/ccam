@@ -1,9 +1,9 @@
 ---
 title: CLAUDE_CONFIG_DIR explained
 description: What CLAUDE_CONFIG_DIR does in Claude Code, what is stored in the folder, where macOS keeps the login, and which files can be shared between accounts.
-updated: 2026-10-26
+updated: 2026-11-29
 published: 2026-10-19
-order: 2
+order: 4
 translation: source
 ---
 

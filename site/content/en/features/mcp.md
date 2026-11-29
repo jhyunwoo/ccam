@@ -1,8 +1,8 @@
 ---
 title: Shared MCP servers
 description: Keep one list of MCP servers per group with ccam mcp add, add-json, list, remove and import, passed with --mcp-config or synced into each account.
-updated: 2026-10-26
-order: 5
+updated: 2026-11-29
+order: 11
 translation: source
 ---
 

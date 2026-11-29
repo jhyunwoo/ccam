@@ -1,8 +1,8 @@
 ---
 title: API key accounts
 description: ccam add --api adds an API key account for Anthropic's API or a gateway; the key is read at launch from a variable or a command, never stored.
-updated: 2026-10-26
-order: 13
+updated: 2026-11-29
+order: 15
 translation: source
 ---
 

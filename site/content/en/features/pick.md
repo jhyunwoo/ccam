@@ -1,8 +1,8 @@
 ---
 title: Picking an account for scripts
 description: ccam pick prints the account with the most room for a script, gives workers started together different accounts, and exits 75 when none has room.
-updated: 2026-11-05
-order: 12
+updated: 2026-11-29
+order: 13
 translation: source
 ---
 
@@ -58,7 +58,7 @@ Exit codes: `0` with a name on standard output, `75` (`EX_TEMPFAIL`) when no acc
 1. ccam lists the logged-in accounts (API key accounts and Console logins have no limits and are left out) in the organization of the account this folder would start (see [organizations](/docs/account-selection#staying-in-one-organization)); a folder logged in to the same Claude account as that one is left out too.
 2. It takes a lock (`~/.local/state/ccam/picks.lock`), so picks running at the same time happen one after another.
 3. It looks up every account's usage at once, the same way `ccam usage` does, with the 60-second cache. A window Claude Code reported full counts as 100% until its reset ([the limit record](/features/usage#the-limit-record)), so an account that has just hit its limit is excluded even if its saved numbers still show room.
-4. Accounts picked within the last 2 minutes, by `ccam pick` or by [`auto_switch`](/features/auto-switch) moving a session there (`~/.local/state/ccam/picks/<name>`; a pick with a future timestamp does not count), are left out first, and the [choice rules](/docs/account-selection#choosing-by-usage) of `ccam next --auto` pick among the rest: below `auto_max_usage` first, by the strategy, never an account at 100%. If this skips the account the rules would otherwise choose, the `reason` of `--json` says so: `30% of its 5 hours used; work was picked a moment ago`.
+4. Accounts picked within the last 2 minutes, by `ccam pick`, by `ccam agent` or by [`auto_switch`](/features/auto-switch) moving a session there (`~/.local/state/ccam/picks/<name>`; a pick with a future timestamp does not count), are left out first, and the [choice rules](/docs/account-selection#choosing-by-usage) of `ccam next --auto` pick among the rest: below `auto_max_usage` first, by the strategy, never an account at 100%. If this skips the account the rules would otherwise choose, the `reason` of `--json` says so: `30% of its 5 hours used; work was picked a moment ago`.
 5. If every account with room was picked recently, the rules choose among all of them again, so with three accounts, a fourth worker shares one of them.
 6. The pick is recorded and the lock released, then the name is printed.
 
@@ -69,7 +69,7 @@ The 2-minute window matters because a new job's usage takes a while to show in t
 - `ccam pick` only reads usage and writes the pick time; it never renews or reads tokens beyond what `ccam usage` does.
 - A pick does not reserve the account. Two scripts may still start on the same account after 2 minutes; use `--fallback` to recover when that account hits its limit.
 - Waiting with `--wait` holds no lock, so other picks go on meanwhile.
-- `ccam pick` ignores [`ccam folder`](/features/folder): it chooses by usage only.
+- `ccam pick` does not simply return the folder's account set with [`ccam folder`](/features/folder): it chooses by usage, and uses the folder's account only to know which organization to stay in.
 
 ## Related
 

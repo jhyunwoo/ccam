@@ -1,8 +1,8 @@
 ---
 title: Accounts by folder
 description: ccam folder makes a folder and everything below it use one account when you start Claude Code without an account name, such as work for your company code.
-updated: 2026-10-26
-order: 11
+updated: 2026-11-29
+order: 9
 translation: source
 ---
 

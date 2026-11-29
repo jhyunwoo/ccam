@@ -37,7 +37,7 @@ On Windows the setting is ignored, and `ccam doctor` says so. There, with `relay
 1. Claude Code stops a turn at a usage limit. The plugin's hook picks another account with room and ends Claude Code.
 2. ccam, running alongside the session, shows a desktop notification in terminals that support one, such as `ccam: personal hit its 5-hour limit (resets 3:29am). Moving this conversation to side (12% of its 5 hours used, the least).`
 3. ccam prints the first line of the example above and runs `ccam next --continue` for that session as the chosen account. That prints the other two lines and starts Claude Code with the session's options, permission mode, effort level and agent, as the relay does.
-4. The new session starts with a fixed message, the only thing ccam ever sends on your behalf (a move after `/ccam:switch` sends nothing):
+4. The new session starts with a fixed message, the only message a move sends on your behalf (a move after `/ccam:switch` sends nothing):
 
 ```text
 Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.
@@ -85,7 +85,7 @@ When the last account conditions leave out every account with room, the notifica
 - `side has room but its usage credits are on, so auto_switch did not move the conversation there; /ccam:switch side moves it.`
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
-The hook learns that a conversation runs as an agent from the `agent` setting, or from the row naming the agent that Claude Code writes into the conversation from time to time and when the session ends. If so far only the session's `--agent` names it, and the chosen account does not share the agents, `ccam next --continue` starts nothing and keeps the note, and a second desktop notification says so: ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there. Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+The hook learns that a conversation runs as an agent from the `agent` setting, or from the row naming the agent that Claude Code writes into the conversation from time to time and when the session ends. If so far only the session's `--agent` names it, and the chosen account does not share the agents, `ccam next --continue` starts nothing and keeps the note, and a second desktop notification says ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` The error on standard error adds: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
 
 ## What a move costs
 

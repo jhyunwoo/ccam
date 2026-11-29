@@ -108,6 +108,7 @@
     "groups": {
       "start": "시작하기",
       "core": "핵심 기능",
+      "how": "작동 원리",
       "more": "부가 기능",
       "guides": "가이드",
       "reference": "레퍼런스",

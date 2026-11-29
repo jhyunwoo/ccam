@@ -13,7 +13,7 @@ ccam is a launcher. It gives each account its own Claude Code config folder, sta
 
 Claude Code keeps its login, settings and conversation history in one folder, `~/.claude` by default, and uses another folder when `CLAUDE_CONFIG_DIR` names one. A ccam account is such a folder: `~/.local/share/ccam/profiles/<name>/` for an account ccam created, or a folder you registered in place with `ccam import`, such as `~/.claude`. [CLAUDE_CONFIG_DIR explained](/guides/claude-config-dir) lists what the folder holds.
 
-The login stays where Claude Code put it: in `.credentials.json` inside the folder, or on macOS in the Keychain under the folder's path. ccam never copies or moves a login. `~/.config/ccam/config.toml` lists the accounts, the groups and the folder rules, and it is the only file a launch reads.
+The login stays where Claude Code put it: in `.credentials.json` inside the folder, or on macOS in the Keychain under the folder's path. ccam never copies or moves a login. `~/.config/ccam/config.toml` lists the accounts, the groups and the folder rules, and it is the only configuration file a launch reads.
 
 ## Starting Claude Code
 
@@ -22,15 +22,15 @@ A launch takes the same steps every time, from the command line to Claude Code:
 <!-- motion:launch -->
 
 1. ccam reads `config.toml` and finds the account by name or number. Without a name, it takes the folder's account or the default one ([How ccam picks an account](/docs/account-selection#starting-without-an-account-name)).
-2. It finds the `claude` executable. The path is cached in `~/.local/state/ccam/claude-path` with the file's modification time and a hash of `PATH`, so ccam searches `PATH` again only when one of them changes. `claude_bin` in `config.toml` names a path of your own; a `claude` that is ccam itself is refused, because it would loop.
+2. It finds the `claude` executable. The path is cached in `~/.local/state/ccam/claude-path` with the file's modification time and a hash of `PATH`, so ccam searches `PATH` again only when one of them changes. `claude_bin` in `config.toml` names a path of your own (`~/` is expanded); one that is not an executable file stops the launch with `claude_bin X is not an executable file. Check claude_bin in config.toml` before anything is written. A `claude` that is ccam itself is refused, because it would loop.
 3. It checks the links between the account folder and its groups, with one or two system calls per item. A missing link is created on the spot. Anything that could lose data stops the launch and points to `ccam doctor --fix`.
 4. It adds the group's MCP servers as one `--mcp-config=<path>` argument before your own ([Shared MCP servers](/features/mcp)).
-5. It records the session in `~/.local/state/ccam/locks/profile-<name>/`, so other ccam commands know the account is running, and warns when another session that shares this account's conversation history is running in the same folder.
+5. It records the session in `~/.local/state/ccam/locks/profile-<name>/`, so other ccam commands know the account is running, and warns when another session that shares this account's conversation history is running in the same folder. A record that cannot be written does not stop the launch: `ccam: could not mark the session as running (…); starting Claude Code anyway`. Checks of whether an account is running also read Claude Code's own records in the account folder, so they see Claude Code started without ccam too: plain `claude`, an IDE, background sessions.
 6. It sets the terminal title to `claude · <name>`, writes the launch time to `~/.local/state/ccam/last-used/<name>` and replaces itself with `claude` through `exec`.
 
-Claude Code starts with `CLAUDE_CONFIG_DIR` set to the account folder and `CCAM_PROFILE` set to the account name. ccam clears any inherited values of these variables, and an inherited `CCAM_RELAY`. For a `~/.claude` registered with `ccam import`, it also sets `CLAUDE_SECURESTORAGE_CONFIG_DIR` to an empty value on macOS, so that the account and plain `claude` use the same Keychain login; on Windows it does the same when Claude Code keeps the login in Credential Manager.
+Claude Code starts with `CLAUDE_CONFIG_DIR` set to the account folder and `CCAM_PROFILE` set to the account name. ccam clears any inherited values of these variables, and an inherited `CCAM_RELAY`. For a `~/.claude` registered with `ccam import`, it also sets `CLAUDE_SECURESTORAGE_CONFIG_DIR` to an empty value on macOS and Windows, so that the account and plain `claude` use the same stored login (the Keychain, or Credential Manager).
 
-Replacing itself with `claude` means ccam does not stay in memory, your keystrokes, signals and exit code are Claude Code's own, and the arguments reach Claude Code as you typed them, never through a shell string. Windows has no `exec`, so there ccam starts `claude.exe` as a child process with the same environment, arguments and console, waits for it and exits with its exit code.
+Replacing itself with `claude` means ccam does not stay in memory, your keystrokes, signals and exit code are Claude Code's own, and the arguments reach Claude Code as you typed them, never through a shell string. Windows has no `exec`, so there ccam starts `claude.exe` as a child process with the same environment, arguments and console, waits for it and exits with its exit code. Ctrl+C reaches Claude Code from the console directly, so ccam ignores it while it waits.
 
 Work after a session, such as noticing an MCP server you added with `claude mcp add`, happens at the next launch.
 
@@ -59,7 +59,7 @@ The login files `.credentials.json` and `.claude.json` are never shared: ccam li
 
 `ccam usage` asks Anthropic's usage endpoint about every account at once, each with that account's own login, and waits at most 3 seconds per account. Numbers less than 60 seconds old are reused. When an account does not answer, ccam shows the last numbers it saved, including those the status line saved while you worked. With `usage_source = "claude"`, Claude Code looks the numbers up itself and ccam sends no token.
 
-When Claude Code stops a session at a usage limit, the ccam plugin records which window was full and when it resets. Until then that window counts as 100%, whatever the other numbers say, so ccam does not choose the account again too early. [Usage of every account](/features/usage) covers the sources, the cache and the limit record.
+When Claude Code stops a session at a usage limit, the ccam plugin records which window was full and when it resets. Until then that window counts as 100%, whatever the other numbers say, unless a usage lookup made 5 minutes or more after the limit shows room in it again, so ccam does not choose the account again too early. [Usage of every account](/features/usage) covers the sources, the cache and the limit record.
 
 ## The Claude Code plugin
 
@@ -70,7 +70,7 @@ The [ccam plugin](/docs/install#claude-code-plugin) connects Claude Code to ccam
 - `/ccam:usage` and `/ccam:ext` show the usage and the extensions of every account inside Claude Code.
 - A skill tells Claude how to use ccam: which account has room, how to run work as another account with [`ccam agent`](/features/agent) and when not to change ccam's settings.
 
-Without the plugin, everything else works, but ccam learns of a limit only from the usage numbers.
+Without the plugin, everything else works, but ccam learns of a limit in an interactive session only from the usage numbers; `--fallback` and `ccam agent` still read the limit from Claude Code's own output.
 
 ## When ccam keeps running
 
@@ -84,8 +84,8 @@ By default nothing of ccam runs while you work: it replaces itself with Claude C
 ## What ccam never does
 
 - It never runs in the background or watches your usage. `auto_switch` acts only after Claude Code has stopped a session at its limit.
-- It never copies, shares or passes on a login, and never copies the sign-ins of MCP servers. It renews an expired access token only when you run `ccam usage --refresh`, and then only for accounts that are not running.
-- It never changes an account's files while Claude Code is running as that account; group changes wait until you quit the session.
+- It never copies, shares or passes on a login, and never copies the sign-ins of MCP servers. It renews an expired access token only when you ask, with `ccam usage --refresh` or `r` in the dashboard, and then only for accounts that are not running.
+- It does not move an account's files while Claude Code is running as that account: group changes, renames and removals refuse until you quit the session.
 - It has no telemetry. Its only requests on its own are usage lookups with each account's own login and the dashboard's check on GitHub for a newer ccam release.
 
 ## Files ccam keeps

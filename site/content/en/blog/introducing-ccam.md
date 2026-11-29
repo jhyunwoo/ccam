@@ -1,7 +1,7 @@
 ---
 title: Introducing ccam
 description: Why ccam exists, what it does for people with several Claude Code accounts, and how it stays out of the way.
-updated: 2026-10-26
+updated: 2026-11-29
 published: 2026-10-19
 order: 1
 translation: source

@@ -1,8 +1,8 @@
 ---
 title: Background sessions of every account
 description: ccam agents lists the Claude Code background agents and open sessions of all your accounts in one table, and ccam attach opens one by its ID.
-updated: 2026-10-26
-order: 16
+updated: 2026-11-29
+order: 14
 translation: source
 ---
 

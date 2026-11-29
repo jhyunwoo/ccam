@@ -1,8 +1,8 @@
 ---
 title: Updating ccam
 description: ccam update replaces ccam with the latest GitHub release after a SHA-256 check; --check only reports and --version installs a given release tag.
-updated: 2026-10-26
-order: 10
+updated: 2026-11-29
+order: 18
 translation: source
 ---
 

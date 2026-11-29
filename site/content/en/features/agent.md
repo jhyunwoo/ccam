@@ -1,8 +1,8 @@
 ---
 title: Subagents on other accounts
 description: ccam agent runs part of a Claude Code task as another of your accounts and returns Claude's reply, so one long task uses the usage of several accounts.
-updated: 2026-11-19
-order: 17
+updated: 2026-11-29
+order: 6
 translation: source
 ---
 

@@ -1,8 +1,8 @@
 ---
 title: Inspecting extensions
 description: ccam ext shows the skills, commands, plugins, MCP servers and hooks each account loads, where each comes from, and what is broken.
-updated: 2026-10-26
-order: 14
+updated: 2026-11-29
+order: 16
 translation: source
 ---
 

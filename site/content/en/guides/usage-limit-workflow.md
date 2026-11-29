@@ -3,7 +3,7 @@ title: What to do when Claude Code hits its usage limit
 description: Wait for the reset or continue the same conversation on another Claude Code account right away. How the 5-hour and weekly limits work, step by step.
 updated: 2026-11-29
 published: 2026-10-19
-order: 3
+order: 2
 translation: source
 ---
 

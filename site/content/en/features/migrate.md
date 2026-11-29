@@ -1,8 +1,8 @@
 ---
 title: Copying an existing setup
 description: Copy the settings, CLAUDE.md, extensions and MCP servers of an existing ~/.claude into a ccam group with ccam migrate.
-updated: 2026-10-26
-order: 6
+updated: 2026-11-29
+order: 12
 translation: source
 ---
 

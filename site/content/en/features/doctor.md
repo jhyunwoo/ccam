@@ -1,8 +1,8 @@
 ---
 title: Checking and repairing
 description: Check share links, file permissions, logins and the Claude Code version with ccam doctor, and repair what is safe to repair with ccam doctor --fix.
-updated: 2026-10-26
-order: 9
+updated: 2026-11-29
+order: 17
 translation: source
 ---
 

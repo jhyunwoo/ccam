@@ -2,7 +2,7 @@
 title: Shortcut commands
 description: Give an account its own command such as ccwork with ccam shortcut, and recreate the links in ~/.local/bin with ccam shims install.
 updated: 2026-11-29
-order: 3
+order: 8
 translation: source
 ---
 

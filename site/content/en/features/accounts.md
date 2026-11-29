@@ -176,9 +176,9 @@ A login can take minutes, and another ccam process may save the config meanwhile
 
 1. `ccam remove` first refuses if the account is running, then asks, and checks again after you answer (this catches a session started while the prompt was open).
 2. It checks that `config.toml` can be saved before it changes anything.
-3. If the account shares extensions, ccam rewrites the group's `installed_plugins.json` and `known_marketplaces.json` , because Claude Code stores absolute plugin paths that may run through this account's folder.
+3. If the account shares extensions, ccam rewrites the group's `installed_plugins.json` and `known_marketplaces.json`, because Claude Code stores absolute plugin paths that may run through this account's folder.
 4. A managed account (one whose folder ccam created, as opposed to one registered with `ccam import`) is logged out next: `claude auth logout` runs in its folder, so no working login waits in the trash (or, on macOS, in a Keychain item named after the folder, which a later account of that name would inherit). That is skipped for an API key account and when another account's folder holds the same login, which the logout would revoke too. A logout that fails is reported, and the removal goes on.
-5. ccam moves the folder to `~/.local/share/ccam/trash/<name>-<time>/` , the account leaves `config.toml`, these paths are deleted so a later account with the same name does not inherit them, and the shortcut link is removed: `✓ side removed (folder moved to /home/you/.local/share/ccam/trash/side-20261023-212306; logged out first)`.
+5. ccam moves the folder to `~/.local/share/ccam/trash/<name>-<time>/`, the account leaves `config.toml`, these paths are deleted so a later account with the same name does not inherit them, and the shortcut link is removed: `✓ side removed (folder moved to /home/you/.local/share/ccam/trash/side-20261023-212306; logged out first)`.
 
 If `config.toml` cannot be saved after all, the folder comes back from the trash. To recover a removed account, move the folder back from the trash and log in again.
 

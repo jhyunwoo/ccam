@@ -1,7 +1,7 @@
 ---
 title: ccam and other Claude Code account switchers
 description: How ccam compares with claude-swap, CCS, clausona, clauth, CAAM, cux and other tools for switching Claude Code accounts, and which approach fits which use.
-updated: 2026-10-26
+updated: 2026-11-29
 published: 2026-10-19
 order: 2
 translation: source

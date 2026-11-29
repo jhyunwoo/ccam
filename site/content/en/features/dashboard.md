@@ -1,8 +1,8 @@
 ---
 title: The dashboard
 description: ccam on a terminal opens a full-screen dashboard of accounts, groups, folder rules, extensions and checks; every change shows its plan first.
-updated: 2026-11-11
-order: 15
+updated: 2026-11-29
+order: 10
 translation: source
 ---
 

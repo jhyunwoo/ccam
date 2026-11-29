@@ -43,7 +43,7 @@ If Claude Code refused a request because a window was full, that window shows 10
 
 An account that is not logged in shows `not logged in → ccam login <name>`, and an API key account shows `no limits (API)`. Expired logins are [below](#expired-logins).
 
-The last line, shown only when you have more than one account, names the account [`ccam next --auto`](/features/next) would open, by the same rules: `auto_max_usage`, `auto_strategy`, the running sessions and the organization of the account you used last, and never an account with a window at 100% ([How ccam picks an account](/docs/account-selection#choosing-by-usage)). With the default `headroom` strategy it reads `→ Most headroom: <name>`; with `expiring` or `balance` it gives the reason, such as `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. To go on as that account at a limit, see [Continuing at the limit](/features/next) and [Automatic switching](/features/auto-switch).
+The last line, shown only when you have more than one account, names the account [`ccam next --auto`](/features/next) would open, by nearly the same rules: `auto_max_usage`, `auto_strategy`, the running sessions and the organization of the account you used last, and never an account with a window at 100% ([How ccam picks an account](/docs/account-selection#choosing-by-usage)). Unlike `ccam next --auto`, it does not check the login, so it can name an account whose login has expired. With the default `headroom` strategy it reads `→ Most headroom: <name>`; with `expiring` or `balance` it gives the reason, such as `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. To go on as that account at a limit, see [Continuing at the limit](/features/next) and [Automatic switching](/features/auto-switch).
 
 ## Expired logins
 
@@ -57,7 +57,7 @@ An access token lasts a few hours, and Claude Code renews it when it starts. cca
 ccam statusline install
 ```
 
-Claude Code then shows the account name and its usage in the status line, for example `[work] · Opus · 5h 24% · 7d 41%`. From 90% on, the line also suggests `→ ccam next --auto --continue`. If an account already has a status line command, ccam keeps it and puts the account name in front. The status line also saves its numbers, which `ccam usage` uses when the endpoint does not answer ([the status line collector](#the-status-line-collector)).
+Claude Code then shows the account name and its usage in the status line, for example `[work] · Opus · 5h 24% · 7d 41%`. From 90% on, the line also suggests `→ ccam next --auto --continue`, unless it wraps a status line command of your own. If an account already has a status line command, ccam keeps it and puts the account name in front. The status line also saves its numbers, which `ccam usage` uses when the endpoint does not answer ([the status line collector](#the-status-line-collector)).
 
 ## Options
 
@@ -146,7 +146,7 @@ When Claude Code stops a turn at a usage limit, the [ccam plugin](/docs/install#
 
 A limit can end before its reset time, for example when you use a limit reset (`/limit-reset` in Claude Code). So a lookup of the usage endpoint, ccam's or Claude Code's, made 5 minutes or more after the limit and showing that window below 100% wins over the record for that window. The status line does not count. The 5 minutes keep an account that was just refused from being chosen again on numbers that do not show the limit yet.
 
-With nothing else known, the record alone is what the account shows (`source: the usage limit Claude Code reported` with `-v`). Unattended sessions (`-p` runs and background sessions) write no record, nor does a stop set by an organization (for example, when it is out of usage or a group's limit is $0), which its admins can lift at any time. `ccam login` into another Claude account drops the record; deleting the file clears it too.
+With nothing else known, the record alone is what the account shows (`source: the usage limit Claude Code reported` with `-v`). The hook writes no record for unattended sessions (`-p` runs and background sessions), though `ccam agent` records the limits its own runs hit, nor does a stop set by an organization (for example, when it is out of usage or a group's limit is $0), which its admins can lift at any time. `ccam login` into another Claude account drops the record; deleting the file clears it too.
 
 ### Renewing tokens
 
@@ -172,7 +172,7 @@ Claude Code runs the status line command and pipes it a JSON document. ccam read
 2. ccam reads `rate_limits.five_hour` and `rate_limits.seven_day`. The JSON has no rate limits for API key accounts, or before the session's first response; then nothing is saved.
 3. ccam writes `~/.local/state/ccam/usage/<name>.statusline.json`. `ccam usage` uses it when the endpoint does not answer.
 4. ccam prints `[name] · model · 5h N% · 7d N%`. With `--wrap`, it runs your command through `sh -c` with the same input and prints its output the way Claude Code shows a status line: every line that is not blank, with `[name]` in front of the first. A command that fails shows the account name alone. On Windows it runs the command the way Claude Code does: with Git Bash when it is installed, otherwise with PowerShell.
-5. When the 5-hour or weekly usage is at 90% or more and there is another account, the line ends with `→ ccam next --auto --continue`, for example `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`.
+5. When the 5-hour or weekly usage is at 90% or more and there is another account, the line ends with `→ ccam next --auto --continue`, for example `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. A wrapped command's output gets no such hint.
 
 The wrapped command has no time limit of its own: Claude Code gives a status line command 10 minutes and stops a run when a newer update starts, so a slow command shows as it would without ccam. When Claude Code ends ccam, the command ends too (on Linux and macOS with every process it started).
 

@@ -14,7 +14,7 @@ When you name an account, as in `ccam work` or with a shortcut such as `ccwork`,
 | Command | How it chooses | Other organizations |
 | --- | --- | --- |
 | `ccam -p "…"`, `ccam run`, `ccam --dry-run` | The folder's account, else the default account ([below](#starting-without-an-account-name)) | Not a choice: the account is set |
-| `ccam next` | The account after the one you used last ([taking turns](#taking-turns)) | Yes, unless you add `--continue` |
+| `ccam next` | The account after the one you used last ([taking turns](#taking-turns)) | Yes; with `--continue`, only with `cross_org = true` |
 | `ccam next --auto`, the dashboard's `n` | The account with the most room ([by usage](#choosing-by-usage)) | Only with `--cross-org` or `cross_org = true` |
 | `ccam --fallback` | The account you name, or the folder's; at its limit, the next one by usage ([details](/features/next#run-again-at-the-limit)) | Only with `cross_org = true` |
 | `ccam pick` | By usage, and workers started together get different accounts ([details](#spreading-parallel-work)) | Only with `--cross-org` or `cross_org = true` |
@@ -46,20 +46,20 @@ Plain `ccam next` takes turns in number order. Every launch through ccam writes 
 
 - Taking turns never returns the account you started from. With no other logged-in account, it stops with `no logged-in account other than <name>`.
 - It does not look at usage, so it can land on an account that has reached its limit. `--auto` avoids that.
-- With `--continue`, the walk starts at the account that holds the conversation and skips accounts of another organization ([below](#staying-in-one-organization)).
+- With `--continue`, the walk starts at the account that holds the conversation and skips accounts of another organization, unless `cross_org = true` ([below](#staying-in-one-organization)).
 - A dry run (`ccam --dry-run next`) records no launch, so it does not move the turn forward.
 
 ## Choosing by usage
 
-`ccam next --auto`, the dashboard's `n`, `--fallback`, `ccam pick`, `ccam agent`, `auto_switch` and the relay choose the account with the most room: the most of its limits left. ccam looks up every candidate's usage at once, as [`ccam usage`](/features/usage) does, and judges each account by its 5-hour window and its weekly window. When a model is named (`--model` for Claude Code, `ccam pick` or `ccam agent`), or the conversation being moved runs on one, that model's own weekly window counts too (`opus`, `sonnet`, `haiku` or `fable` in the name).
+`ccam next --auto`, the dashboard's `n`, `--fallback`, `ccam pick`, `ccam agent`, `auto_switch` and the relay choose the account with the most room: the most of its limits left. ccam looks up every candidate's usage at once, as [`ccam usage`](/features/usage) does, and judges each account by its 5-hour window and its weekly window. When a model is named (`--model` for Claude Code, `ccam pick` or `ccam agent`), that model's own weekly window counts too (`opus`, `sonnet`, `haiku` or `fable` in the name). The relay and `auto_switch` count the model the conversation runs on; for a `ccam next --continue --auto` you type yourself, add the model after `--` (`-- --model opus`) to count it.
 
 ccam sorts the accounts into three tiers:
 
 <!-- motion:next-auto -->
 
 1. **Room**: every window is below `auto_max_usage` (default 100). The strategy chooses among these accounts.
-2. **Over**: below 100% but at or over `auto_max_usage`. Used only when no account has room, and then the `headroom` strategy chooses.
-3. **Full**: a window at 100%, or 5-hour usage that ccam does not know. Never chosen.
+2. **Over**: below 100% but at or over `auto_max_usage`. Used only when no account has room, and then the `headroom` strategy chooses. When work is spread over the accounts, an account picked a moment ago goes last even if that means taking one over `auto_max_usage` ([below](#spreading-parallel-work)).
+3. **Full**: a window at 100%, or 5-hour usage that ccam does not know. Never chosen, except that `--fallback`, and `ccam agent` going on after a limit, try accounts with unknown usage last.
 
 The strategy is `auto_strategy` in `config.toml`, or `--strategy` for one command:
 
@@ -69,7 +69,7 @@ The strategy is `auto_strategy` in `config.toml`, or `--strategy` for one comman
 | `expiring` | The account whose 5-hour window resets soonest | Using 5-hour quota before it resets unused |
 | `balance` | The account with the most weekly quota left per day until its week resets, counting each running ccam session against it | Spending the weekly quotas evenly over several sessions |
 
-The numbers follow the rules of `ccam usage`: numbers less than 60 seconds old are reused, each account's lookup gets 3 seconds, and an account that does not answer, or whose access token has expired, is judged by its saved numbers. A saved window whose reset time has passed counts as 0%. Choosing never renews a login.
+The numbers follow the rules of `ccam usage`: numbers less than 60 seconds old are reused, and an account that does not answer, or whose access token has expired, is judged by its saved numbers. A saved window whose reset time has passed counts as 0%. With the default `live` source each account's lookup gets 3 seconds and choosing never renews a login; with `usage_source = "claude"`, Claude Code looks the numbers up itself (up to 20 seconds, or 50 when the token is about to expire) and renews the token as it starts.
 
 A window where Claude Code refused a request counts as 100% until its reset, whatever the numbers say: the [ccam plugin](/docs/install#claude-code-plugin) records the limit ([the limit record](/features/usage#the-limit-record)). So an account that has just hit its limit is not chosen again before its reset, even when its saved numbers are old. Only a usage lookup made 5 minutes or more after the limit that shows room in that window ends it sooner, as after a limit reset (`/limit-reset` in Claude Code).
 
@@ -77,24 +77,26 @@ Unlike taking turns, `--auto` can choose the account you used last if it still h
 
 ## Accounts that are never chosen
 
-Whatever the rule, ccam leaves out:
+`ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` and `auto_switch` leave out:
 
 - accounts without a working login: never logged in, logged out, or with a login that has fully expired (`ccam login <name>` fixes that);
 - accounts that use an API key, including Console logins, since they have no plan limits ([API key accounts](/features/api));
-- for choices by usage, accounts at 100% and accounts whose 5-hour usage is unknown;
+- for choices by usage, accounts at 100% and accounts whose 5-hour usage is unknown (but see the Full tier above);
 - for `ccam agent`, the account that calls it.
+
+The dashboard's `n` and the last line of `ccam usage` judge by the saved numbers alone and do not check the login, so they can name an account whose login has expired. `ccam next --auto` skips it.
 
 ## Staying in one organization
 
 Choices by usage, and `ccam next --continue`, stay among accounts of the same kind as the one you leave: seats of the same Claude Team or Enterprise organization, or personal plans (Pro and Max). So work from a company account does not continue on a private one, or the other way around. The account you leave is the conversation's account with `--continue`, the account you used last for `ccam next --auto`, the folder's account for `ccam pick`, the calling account for `ccam agent` and the account under the cursor in the dashboard.
 
-- ccam knows each account's organization from its login: `ccam login` records it, and older logins are read from `.claude.json`. An account whose organization ccam cannot tell can be matched with any account.
+- ccam knows each account's organization from its `.claude.json`, or from what `ccam login` recorded when that file does not say. An account whose organization ccam cannot tell can be matched with any account.
 - Two folders logged in to the same Claude account share its limits, so one never takes over from the other, even with `cross_org`.
 - `--cross-org`, or `cross_org = true` in `config.toml`, lets ccam choose in other organizations too. `--fallback` and the dashboard's `n` follow `cross_org = true` only.
 - `auto_switch` never leaves the organization, whatever `cross_org` says.
 - After `/ccam:switch`, a move to another organization always waits for your yes ([details](/features/next#inside-claude-code)).
 
-When this rule leaves no account, ccam says so: `` no logged-in account to pick among <name>'s (<organization>); --cross-org also looks at the others ``.
+When this rule leaves no account for a choice by usage, ccam says so: `` no logged-in account to pick among <name>'s (<organization>); --cross-org also looks at the others ``.
 
 ## Spreading parallel work
 
@@ -118,7 +120,7 @@ An account another session moved to in the last 2 minutes comes after the others
 
 ## When no account has room
 
-When nothing can be chosen, ccam exits with code 75 (`EX_TEMPFAIL`), so a script can tell "try later" from a failure. It says `no logged-in account to pick` when no account is logged in, and `` no account with known usage and headroom (see `ccam usage`) `` when every account is full or its usage is unknown.
+When a choice by usage finds nothing, ccam exits with code 75 (`EX_TEMPFAIL`), so a script can tell "try later" from a failure; taking turns instead stops with `no logged-in account other than <name>` and code 1. It says `no logged-in account to pick` when no account is logged in, and `` no account with known usage and headroom (see `ccam usage`) `` when every account is full or its usage is unknown.
 
 With `--wait`, `ccam next --auto`, `ccam pick` and `ccam agent` wait instead. ccam sleeps until the first full account's window resets (30 seconds after the reset time, when the usage lookup shows the new window), prints `ccam: no account has room; waiting until 15:10`, and chooses again. When no account says when it resets, it looks again after 10 minutes. `--wait` alone waits up to 5 hours, and `--wait=2h` sets the limit; the value goes after `=`. If nothing frees up in time, ccam exits with 75. `--fallback` waits the same way with `--wait` before the account name ([details](/features/next#run-again-at-the-limit)).
 

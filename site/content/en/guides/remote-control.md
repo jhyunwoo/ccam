@@ -1,8 +1,8 @@
 ---
 title: Using Remote Control with ccam
 description: Start Claude Code Remote Control as any account with ccam <name> rc, see which options apply, why ccam offers to copy shared MCP servers, and fix problems.
-updated: 2026-10-26
-order: 4
+updated: 2026-11-29
+order: 3
 translation: source
 ---
 

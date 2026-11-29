@@ -74,7 +74,7 @@ PS> ccam --dry-run work -p "fix the tests"
 & { $saved = @{}; foreach ($k in 'CLAUDE_CONFIG_DIR','CCAM_PROFILE') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }; $env:CLAUDE_CONFIG_DIR='C:\Users\me\.local\share\ccam\profiles\work'; $env:CCAM_PROFILE='work'; try { $p = Start-Process -FilePath 'C:\Users\me\.local\bin\claude.exe' -ArgumentList '--mcp-config=C:\Users\me\.local\share\ccam\groups\default\mcp.json -p "fix the tests"' -NoNewWindow -Wait -PassThru; $global:LASTEXITCODE = $p.ExitCode } finally { foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) } } }
 ```
 
-The PowerShell line puts the variables back afterwards, as `VAR=x cmd` does in a shell, and hands Claude Code its command line through `Start-Process`, so Windows PowerShell 5.1 and PowerShell 7 run it the same way. When a launch sets a variable to an empty value, a `#` line below it says that PowerShell before 7.5 removes such a variable instead. For a `claude.cmd` installed by npm, the line runs the `cmd.exe` command the launch would use (see below), and an argument the launch would refuse there fails the dry run too.
+The PowerShell line puts the variables back afterwards, as `VAR=x cmd` does in a shell, and hands Claude Code its command line through `Start-Process`, so Windows PowerShell 5.1 and PowerShell 7 run it the same way. When a launch sets a variable to an empty value, a `#` line below it says that PowerShell before 7.5 removes such a variable instead. For a `claude.cmd` installed by npm, the line runs the `cmd.exe` command the launch would use ([below](#safety-and-edge-cases)), and an argument the launch would refuse there fails the dry run too.
 
 ## How it works
 
@@ -93,6 +93,7 @@ A launch adds about 4 ms before Claude Code starts. ccam reads `~/.config/ccam/c
 - `--dry-run` skips the MCP sync, the new-server notice, the `mcp list` note, the history check, the session marker, the title and the last-use time, and does not exec. It still checks share links, and creates a missing link as a normal launch would.
 - `ccam work rc` while `work` is already running leaves `.claude.json` alone, says so, and starts Remote Control without the group's servers; run it again after the session exits to copy them. With `--dry-run` it prints the message but neither asks nor copies.
 - With `mcp_strategy = "sync"`, a failed sync prints `ccam: MCP sync failed (launching anyway): …` and Claude Code starts with the servers it already had.
+- On Windows, a `claude.cmd` that npm installed runs in `cmd.exe` with its full path and every argument quoted, so that `cmd.exe` reads none of them as its own syntax (`&`, `%PATH%`). An argument with a line break cannot be passed that way and is refused, with the advice to install the native Claude Code.
 
 ## Related
 
