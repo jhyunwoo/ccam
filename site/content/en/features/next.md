@@ -67,17 +67,13 @@ Every launch through ccam writes the time to `~/.local/state/ccam/last-used/<nam
 3. From there it walks forward in slot order, wrapping from the last slot back to the first, and returns the first account that is logged in.
 4. ccam prepares and starts the chosen account exactly as `ccam <name>` would (`launcher.LaunchWith`): it checks the account's links, applies MCP sharing, registers the session and replaces ccam with `claude` through `syscall.Exec`.
 
-The walk starts at the account used last and stops at the first logged-in account after it:
-
-<!-- motion:next-rotate -->
-
-`work` was launched most recently, so the walk starts after it. `side` has no login and is skipped, and `lab` is chosen. Had `lab` been logged out too, the walk would wrap around to `personal` (`% len` in the diagram). Rotation never returns the account you started from: with no other logged-in account, it stops with an error.
+[How ccam picks an account](/docs/account-selection#taking-turns) shows the walk step by step.
 
 ### --auto
 
 `--auto` decides by usage instead of slot order. ccam keeps the logged-in accounts, asks for all their usage at once the same way `ccam usage` does (`Fetcher.FetchAll`), and chooses by the rules below (`cli.pickAuto`, `usage.Policy.Choose()`):
 
-<!-- motion:next-auto -->
+[How ccam picks an account](/docs/account-selection#choosing-by-usage) shows the tiers step by step.
 
 An account is judged by its 5-hour and weekly windows, and, when `--model` is among the arguments for Claude Code (after `--`), by that model's weekly window too (`opus`, `sonnet`, `haiku` or `fable` in the name). ccam sorts the accounts into three tiers (`Policy.Choose()`):
 
