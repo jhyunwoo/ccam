@@ -1,31 +1,43 @@
 ---
-title: Chọn tài khoản cho script
-description: ccam pick in tài khoản còn nhiều hạn mức nhất cho script, giao tài khoản khác nhau cho các worker khởi động cùng lúc, và thoát 75 khi hết hạn mức.
-updated: 2026-11-05
-order: 12
+title: "Chọn tài khoản cho script"
+description: "ccam pick in tài khoản còn nhiều hạn mức nhất cho script, cho worker chạy cùng lúc nhận tài khoản khác nhau, và thoát với mã 75 khi tất cả đã hết hạn mức."
+updated: 2026-11-29
+order: 13
 translation: machine
-sourceHash: "0ec25752ace9"
+sourceHash: "a0cc4657fab3"
 ---
 
-`ccam pick` in tên của tài khoản đã đăng nhập còn nhiều hạn mức nhất, để một script có thể dùng nó khởi động Claude Code. Các worker khởi động cùng lúc sẽ mỗi worker nhận một tài khoản khác nhau, miễn là có đủ tài khoản còn hạn mức, nên một loạt tác vụ `claude -p` được trải ra trên các tài khoản của bạn thay vì dùng cạn một tài khoản.
-
-**Seat của gói Team và Enterprise.** Việc tự động chọn tài khoản (`ccam next`, `--fallback`, `ccam pick`, phím `n` trên bảng điều khiển và, khi bạn bật nó, [`auto_switch`](/features/next#auto-switch)) cũng chuyển đổi giữa các seat của cùng một tổ chức Claude Team hoặc Enterprise, điều này có thể vi phạm điều khoản của Anthropic. Hãy đọc [Câu hỏi thường gặp](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) và xác nhận với tổ chức của bạn và Anthropic trước khi dựa vào nó.
+`ccam pick` in tên tài khoản đã đăng nhập còn nhiều hạn mức nhất, để script khởi động Claude Code bằng tài khoản đó. Khi nhiều worker khởi động cùng lúc, mỗi worker nhận một tài khoản khác nhau, miễn là còn đủ tài khoản còn hạn mức; nhờ vậy một loạt tác vụ `claude -p` được trải ra trên các tài khoản của bạn thay vì vắt kiệt một tài khoản.
 
 ## Cách dùng
 
+### Chạy tác vụ trên tài khoản được chọn
+
 ```sh
 ccam "$(ccam pick)" -p "fix the failing tests"
+```
+
+`ccam pick` chỉ in tên tài khoản, nên `ccam "$(ccam pick)"` khởi động Claude Code bằng tài khoản đó. Mã thoát: `0` kèm một tên trên đầu ra chuẩn, `75` (`EX_TEMPFAIL`) khi không tài khoản nào còn hạn mức hoặc không tài khoản nào đã đăng nhập, `1` cho các lỗi khác như cờ sai. Trong script, hãy kiểm tra mã `75`, hoặc để tác vụ chờ bằng `--wait` (xem bên dưới).
+
+**Seat của gói Team và Enterprise.** Tính năng tự động chọn tài khoản (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, phím `n` trên bảng điều khiển, và cả [`auto_switch`](/features/auto-switch) khi bạn bật) cũng chuyển qua lại giữa các seat của cùng một tổ chức Claude Team hoặc Enterprise. Việc này có thể vi phạm điều khoản của Anthropic. Hãy đọc [Câu hỏi thường gặp](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) và xác nhận lại với tổ chức của bạn cũng như với Anthropic trước khi dựa vào tính năng này.
+
+### Chia các tác vụ chạy song song
+
+```sh
 for task in parse lint docs; do
   ccam "$(ccam pick)" -p "do the $task task" > "$task.json" &
 done; wait
-ccam pick --json                      # the account and its usage
-ccam pick --model opus                # also count the Opus weekly limit
-ccam pick --max-usage 80 --strategy expiring
-ccam pick --strategy balance          # most weekly quota left per day; fewer sessions first
-ccam pick --cross-org                 # also accounts of other organizations
-ccam pick --wait=2h                   # nobody has room: wait for a reset
-ccam --fallback "$(ccam pick)" -p "…" # also switch if this account hits its limit mid-job
 ```
+
+Mỗi lần `ccam pick` ghi nhớ lựa chọn của mình trong 2 phút, và lần chọn kế tiếp bỏ qua tài khoản đó khi các tài khoản khác vẫn còn hạn mức. Vì vậy, ba tác vụ ở trên khởi động trên ba tài khoản khác nhau nếu có ba tài khoản còn hạn mức ([Cách hoạt động](#how-it-works)).
+
+### Xem vì sao một tài khoản được chọn
+
+```sh
+ccam pick --json
+```
+
+`--json` in tài khoản, mức sử dụng 5 giờ và hàng tuần của tài khoản, nguồn của các con số và lý do tài khoản được chọn:
 
 ```console
 $ ccam pick --json
@@ -40,41 +52,55 @@ $ ccam pick --json
 }
 ```
 
-Mã thoát: `0` kèm một tên trên đầu ra chuẩn, `75` (`EX_TEMPFAIL`) khi không tài khoản nào còn hạn mức hoặc không có tài khoản nào đăng nhập, `1` cho các lỗi khác như một cờ sai.
+### Thay đổi cách chọn
 
-## Tùy chọn
+```sh
+ccam pick --model opus
+ccam pick --max-usage 80 --strategy expiring
+ccam pick --strategy balance
+ccam pick --cross-org
+```
 
-| Tùy chọn | Tác dụng | Mặc định |
-| --- | --- | --- |
-| `--json` | In tài khoản, mức sử dụng 5 giờ và hàng tuần của nó, nguồn của các con số và lý do nó được chọn | tắt |
-| `--model <model>` | Tính cả khoảng hàng tuần của mô hình đó, chẳng hạn `opus` | không có |
-| `--max-usage <1-100>` | Ưu tiên các tài khoản có mức sử dụng dưới giá trị này | `auto_max_usage`, nếu không thì 100 |
-| `--strategy headroom\|expiring\|balance` | Mức sử dụng hàng tuần thấp nhất trong số các tài khoản có mức sử dụng 5 giờ cao hơn mức thấp nhất không quá 3 điểm phần trăm, khoảng 5 giờ được đặt lại sớm nhất, hoặc nhiều hạn mức hàng tuần còn lại nhất cho mỗi ngày | `auto_strategy`, nếu không thì `headroom` |
-| `--cross-org` | Chọn cả các tài khoản thuộc tổ chức khác | `cross_org`, nếu không thì tắt |
-| `--wait[=<duration>]` | Khi không tài khoản nào còn hạn mức, chờ tài khoản đầu tiên được đặt lại, tối đa chừng này thời gian. Giá trị đặt sau `=`: `--wait 30m` bị từ chối kèm gợi ý `--wait takes its value after '=': --wait=30m` | tắt; `5h` khi chỉ ghi cờ |
-| `--dry-run` | Chọn mà không ghi lại lần chọn | tắt |
+- `--model <model>`: tính thêm giới hạn hàng tuần của mô hình đó, chẳng hạn `opus`, để tài khoản đã dùng hết hạn mức Opus không bị chọn cho một tác vụ Opus.
+- `--max-usage <1-100>`: các tài khoản có mức sử dụng dưới ngưỡng này được ưu tiên. Nếu không có tùy chọn này, ccam dùng `auto_max_usage`, hoặc 100 nếu chưa đặt.
+- `--strategy headroom|expiring|balance`: `headroom` lấy tài khoản có mức sử dụng hàng tuần thấp nhất trong số các tài khoản có mức sử dụng 5 giờ cách mức thấp nhất không quá 3 điểm, `expiring` lấy tài khoản có giới hạn 5 giờ đặt lại sớm nhất, còn `balance` lấy tài khoản còn nhiều hạn mức hàng tuần nhất tính trên mỗi ngày, ưu tiên tài khoản có ít phiên đang chạy hơn. Nếu không có tùy chọn này, ccam dùng `auto_strategy`, hoặc `headroom` nếu chưa đặt.
+- `--cross-org`: chọn cả tài khoản thuộc tổ chức khác. Nếu không có tùy chọn này, `cross_org` quyết định, và thiết lập này mặc định tắt.
+
+`ccam --dry-run pick` chọn theo cùng cách nhưng không ghi lại lựa chọn, nên lần chọn kế tiếp có thể chọn lại đúng tài khoản đó.
+
+### Khi không tài khoản nào còn hạn mức
+
+```sh
+ccam pick --wait=2h
+ccam --fallback "$(ccam pick)" -p "…"
+```
+
+`--wait` chờ đến khi tài khoản đầu tiên được đặt lại thay vì thoát với mã 75, tối đa 5 giờ hoặc theo thời gian bạn chỉ định. Giá trị phải viết sau dấu `=`: `--wait 30m` bị từ chối kèm gợi ý `--wait takes its value after '=': --wait=30m`.
+
+Nếu tài khoản chạm giới hạn giữa chừng, `--fallback` đặt trước tên tài khoản sẽ chạy lại tác vụ bằng một tài khoản khác ([Chạy lại khi chạm giới hạn](/features/next#run-again-at-the-limit)).
 
 ## Cách hoạt động
 
-1. ccam liệt kê các tài khoản đã đăng nhập (tài khoản API key và đăng nhập Console không có giới hạn nên bị loại ra) trong tổ chức của tài khoản mà thư mục này sẽ khởi động (xem [tổ chức](/features/next#auto)); một thư mục đăng nhập vào cùng tài khoản Claude với tài khoản đó cũng bị loại ra.
-2. Nó lấy một khóa (`~/.local/state/ccam/picks.lock`), nên các lần chọn chạy cùng lúc sẽ diễn ra lần lượt.
-3. Nó tra cứu mức sử dụng của mọi tài khoản cùng lúc, theo cùng cách với `ccam usage`, với bộ nhớ đệm 60 giây. Một khoảng mà Claude Code báo là đã đầy được tính là 100% cho đến khi được đặt lại ([bản ghi giới hạn](/features/usage#the-limit-record)), nên một tài khoản vừa chạm giới hạn bị loại ra kể cả khi các con số đã lưu của nó vẫn cho thấy còn hạn mức.
-4. Các tài khoản được chọn trong 2 phút gần nhất, bởi `ccam pick` hoặc bởi [`auto_switch`](/features/next#auto-switch) khi nó chuyển một phiên sang đó (`~/.local/state/ccam/picks/<name>`; một lượt chọn có dấu thời gian ở tương lai không được tính) bị loại ra trước, và [quy tắc chọn](/features/next#auto) của `ccam next --auto` chọn trong số còn lại: ưu tiên dưới `auto_max_usage`, theo chiến lược, không bao giờ chọn tài khoản ở mức 100%. Nếu việc này bỏ qua tài khoản mà quy tắc lẽ ra sẽ chọn, `reason` của `--json` sẽ nói rõ: `30% of its 5 hours used; work was picked a moment ago`.
-5. Nếu mọi tài khoản còn hạn mức đều vừa được chọn gần đây, các quy tắc sẽ chọn lại trong tất cả, nên với ba tài khoản, worker thứ tư sẽ dùng chung một trong số đó.
-6. Lần chọn được ghi lại và khóa được nhả ra, rồi tên được in ra.
+1. ccam liệt kê các tài khoản đã đăng nhập (tài khoản API key và tài khoản đăng nhập bằng Console không có giới hạn nên bị loại) thuộc tổ chức của tài khoản mà thư mục này sẽ khởi động (xem [tổ chức](/docs/account-selection#staying-in-one-organization)); thư mục nào đăng nhập vào cùng tài khoản Claude với tài khoản đó cũng bị loại.
+2. ccam lấy một khóa (`~/.local/state/ccam/picks.lock`), để các lần chọn chạy cùng lúc diễn ra lần lượt.
+3. ccam tra cứu mức sử dụng của mọi tài khoản cùng lúc, giống như `ccam usage`, với bộ nhớ đệm 60 giây. Giới hạn nào Claude Code đã báo là đầy thì được tính là 100% cho đến khi đặt lại ([bản ghi giới hạn](/features/usage#the-limit-record)), nên tài khoản vừa chạm giới hạn bị loại ra dù số liệu đã lưu vẫn cho thấy còn hạn mức.
+4. Các tài khoản vừa được chọn trong 2 phút gần nhất, qua `ccam pick`, `ccam agent` hoặc do [`auto_switch`](/features/auto-switch) chuyển một phiên sang (`~/.local/state/ccam/picks/<name>`; lần chọn có dấu thời gian ở tương lai không được tính), bị loại ra trước, rồi [quy tắc chọn](/docs/account-selection#choosing-by-usage) của `ccam next --auto` chọn trong số còn lại: ưu tiên tài khoản dưới `auto_max_usage`, theo chiến lược, và không bao giờ chọn tài khoản ở 100%. Nếu bước này bỏ qua tài khoản mà các quy tắc lẽ ra đã chọn, trường `reason` của `--json` cho biết: `30% of its 5 hours used; work was picked a moment ago`.
+5. Nếu mọi tài khoản còn hạn mức đều vừa được chọn, các quy tắc lại chọn trong tất cả các tài khoản đó, nên với ba tài khoản, worker thứ tư dùng chung một trong số đó.
+6. ccam ghi lại lựa chọn và nhả khóa, rồi in tên tài khoản.
 
-Khoảng 2 phút này quan trọng vì mức sử dụng của một tác vụ mới cần một lúc mới hiện ra trong các con số: nếu không có nó, năm worker khởi động cùng lúc đều sẽ thấy cùng một tài khoản là tài khoản còn nhiều hạn mức nhất.
+Thời hạn 2 phút này quan trọng vì mức sử dụng của một tác vụ mới phải một lúc sau mới hiện trong các con số: nếu không có thời hạn này, năm worker khởi động cùng lúc đều sẽ thấy cùng một tài khoản là tài khoản còn nhiều hạn mức nhất.
 
 ## An toàn và các trường hợp đặc biệt
 
-- `ccam pick` chỉ đọc mức sử dụng và ghi thời điểm chọn; nó không bao giờ gia hạn hay đọc token ngoài những gì `ccam usage` làm.
-- Một lần chọn không giữ chỗ tài khoản. Sau 2 phút, hai script vẫn có thể khởi động trên cùng một tài khoản; hãy dùng `--fallback` để phục hồi khi tài khoản đó chạm giới hạn.
-- Việc chờ với `--wait` không giữ khóa, nên các lần chọn khác vẫn diễn ra trong lúc đó.
-- `ccam pick` bỏ qua [`ccam folder`](/features/folder): nó chỉ chọn theo mức sử dụng.
+- `ccam pick` chỉ đọc mức sử dụng và ghi thời điểm chọn; lệnh này không bao giờ gia hạn hay đọc token ngoài những gì `ccam usage` vẫn làm.
+- ccam không giữ chỗ tài khoản đã chọn. Sau 2 phút, hai script vẫn có thể khởi động trên cùng một tài khoản; hãy dùng `--fallback` để chạy tiếp khi tài khoản đó chạm giới hạn.
+- Chờ bằng `--wait` không giữ khóa, nên trong lúc đó các lần chọn khác vẫn diễn ra.
+- `ccam pick` không đơn giản trả về tài khoản đã gán cho thư mục bằng [`ccam folder`](/features/folder): lệnh này chọn theo mức sử dụng, và chỉ dùng tài khoản của thư mục để biết cần ở lại trong tổ chức nào.
 
 ## Liên quan
 
-- [Chuyển sang tài khoản tiếp theo](/features/next)
+- [Cách ccam chọn tài khoản](/docs/account-selection)
 - [Chạy lại khi chạm giới hạn](/features/next#run-again-at-the-limit)
-- [Giới hạn sử dụng](/features/usage)
+- [Subagent trên các tài khoản khác](/features/agent)
+- [Mức sử dụng của mọi tài khoản](/features/usage)
 - [Tài khoản API key](/features/api)

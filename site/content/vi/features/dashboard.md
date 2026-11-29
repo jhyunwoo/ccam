@@ -1,13 +1,13 @@
 ---
-title: Bảng điều khiển
+title: "Bảng điều khiển"
 description: "ccam trên terminal mở bảng điều khiển toàn màn hình gồm tài khoản, nhóm, quy tắc thư mục, tiện ích mở rộng và kiểm tra; mọi thay đổi đều hiện kế hoạch trước."
-updated: 2026-11-11
-order: 15
+updated: 2026-11-29
+order: 10
 translation: machine
-sourceHash: "96e86408a237"
+sourceHash: "6892c905c43c"
 ---
 
-`ccam` không kèm đối số sẽ mở một bảng điều khiển toàn màn hình khi đầu vào và đầu ra chuẩn là terminal; nếu không, nó in ra `ccam list`. Bảng điều khiển hiển thị mọi tài khoản cùng mức sử dụng và các nhóm của chúng, và làm được những gì các lệnh làm: khởi động, thêm, đăng nhập, thay đổi nhóm, đặt quy tắc thư mục, liệt kê các phiên nền, kiểm tra và sửa chữa. Khởi động một tài khoản, hoặc gắn vào một phiên nền, sẽ đóng bảng điều khiển; thêm tài khoản hoặc đăng nhập thì tạm nhường terminal trong chốc lát, rồi quay lại bảng điều khiển.
+Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối số sẽ mở bảng điều khiển toàn màn hình; nếu không, lệnh in ra kết quả của `ccam list`. Bảng điều khiển hiển thị mọi tài khoản cùng mức sử dụng và nhóm của từng tài khoản, và làm được những việc các lệnh làm: khởi động, thêm tài khoản, đăng nhập, thay đổi nhóm, đặt quy tắc thư mục, liệt kê phiên chạy nền, kiểm tra và sửa lỗi. Khi bạn khởi động một tài khoản hoặc gắn vào một phiên chạy nền, bảng điều khiển đóng lại; khi bạn thêm tài khoản hoặc đăng nhập, bảng điều khiển tạm nhường terminal trong chốc lát rồi quay lại.
 
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
@@ -23,55 +23,53 @@ sourceHash: "96e86408a237"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Dòng dưới tên các thẻ cho biết trong một câu thẻ hiện tại dùng để làm gì. Trên terminal rộng hơn, thẻ Accounts còn hiển thị email của từng tài khoản. Trên mọi thẻ, cuối dòng chứa các thẻ cho biết [`auto_switch`](/features/next#auto-switch) có đang bật hay không (Linux và macOS; trên Windows nó bị bỏ qua). Khi nó bật, thẻ Health liệt kê những gì tính năng này còn cần: Claude Code 2.1.214 trở lên, và plugin ccam được bật trong mọi tài khoản đăng nhập bằng gói đăng ký Claude.
+Dòng dưới tên các thẻ tóm tắt trong một câu công dụng của thẻ hiện tại. Trên terminal rộng hơn, thẻ Accounts hiển thị thêm email của từng tài khoản. Ở mọi thẻ, cuối dòng tên thẻ cho biết [`auto_switch`](/features/auto-switch) đang bật hay tắt (Linux và macOS; Windows bỏ qua cài đặt này). Khi tính năng này bật, thẻ Health liệt kê những điều kiện còn thiếu: Claude Code 2.1.214 trở lên, và plugin ccam được bật trong mọi tài khoản đăng nhập bằng gói đăng ký Claude.
 
-Mỗi lần mở, bảng điều khiển hỏi GitHub ở chế độ nền xem có bản phát hành ccam mới hơn không; khung hình đầu tiên không bao giờ chờ việc này, và khi không có mạng thì không hiển thị gì. Khi có bản mới, một dòng dưới tiêu đề sẽ đề xuất nó:
+Mỗi lần mở, bảng điều khiển hỏi GitHub trong nền xem đã có bản phát hành ccam mới hơn chưa; khung hình đầu tiên không bao giờ phải chờ việc này, và khi bạn không có mạng thì không hiện gì cả. Nếu có bản mới, một dòng dưới tiêu đề sẽ gợi ý cập nhật:
 
 ```console
  ● ccam 0.10.2 is available (you have 0.10.1) · press U to update
 ```
 
-`U` hỏi trước, rồi cập nhật theo cách của [`ccam update`](/features/update): bản phát hành được kiểm tra với checksum SHA-256 của nó và thay thế ccam trong một bước. Bảng điều khiển bạn đang dùng vẫn là phiên bản cũ, nên hãy thoát rồi chạy lại `ccam`. Khi không thể cập nhật tại đây, ví dụ với một bản ccam được cài từ gói `.deb`, bảng điều khiển hiển thị cùng lời khuyên như `ccam update` và vẫn giữ lời đề nghị.
+Phím `U` hỏi trước, rồi cập nhật giống như [`ccam update`](/features/update): bản phát hành được kiểm tra với mã băm SHA-256 rồi thay ccam trong một bước. Bảng điều khiển bạn đang dùng vẫn là phiên bản cũ, nên hãy thoát rồi chạy lại `ccam`. Khi không cập nhật được tại đây, chẳng hạn với ccam cài từ gói `.deb`, bảng điều khiển hiện lời khuyên giống `ccam update` và vẫn giữ lời mời cập nhật.
 
-Khung hình đầu tiên được vẽ chỉ từ `config.toml`, trong chưa đến 100 ms; mức sử dụng được điền vào khi từng tài khoản phản hồi. Mỗi giới hạn có cột riêng: khoảng 5 giờ, khoảng hàng tuần cho mọi mô hình, và khoảng hàng tuần riêng của Fable; `-` nghĩa là tài khoản không có khoảng đó. Mỗi cột hiển thị tỷ lệ phần trăm đã dùng và thời gian còn lại đến khi khoảng đó được đặt lại (`1h 40m`, `3d 6h`), đếm ngược trong lúc bảng điều khiển còn mở; terminal rộng khoảng 94 cột trở lên còn vẽ thêm một thanh trước tỷ lệ phần trăm. Một tỷ lệ phần trăm chuyển sang màu vàng ở 80% và màu đỏ ở 100%. `↻` đánh dấu tài khoản còn một lượt đặt lại giới hạn chưa dùng, có thể dùng bằng `/limit-reset` của Claude Code. ccam chỉ biết điều này từ những gì Claude Code đã lưu trong thư mục của tài khoản vào lần cuối nó chạy ở đó trong vòng ba ngày, nên một tài khoản không có dấu này vẫn có thể còn lượt đặt lại, và bảng điều khiển không biết được còn bao nhiêu lượt. Nếu một lần tra cứu thất bại, các giá trị từ bộ nhớ đệm được hiển thị mờ. Một khoảng mà Claude Code báo là đã đầy hiển thị 100% cho đến khi được đặt lại. Một access token đã hết hạn hiển thị `⚠ token expired` mờ (Claude Code gia hạn nó ở lần khởi động tiếp theo, và `r` gia hạn nó ngay cho một tài khoản không đang chạy, như `ccam usage --refresh`), còn `⚠ login expired` nghĩa là tài khoản cần `ccam login`.
+Khung hình đầu tiên chỉ vẽ từ `config.toml`, mất chưa tới 100 ms; mức sử dụng được điền dần khi từng tài khoản phản hồi. Mỗi giới hạn có một cột riêng: giới hạn 5 giờ, giới hạn hàng tuần cho mọi mô hình, và giới hạn hàng tuần riêng của Fable; `-` nghĩa là tài khoản không có giới hạn đó. Mỗi cột hiện phần trăm đã dùng và thời gian còn lại đến lần đặt lại (`1h 40m`, `3d 6h`), đếm ngược trong lúc bảng điều khiển còn mở; terminal rộng khoảng 94 cột trở lên còn vẽ thêm một thanh trước con số phần trăm. Con số phần trăm chuyển sang màu vàng ở 80% và màu đỏ ở 100%. `↻` đánh dấu tài khoản đang giữ một lượt đặt lại giới hạn chưa dùng, có thể dùng bằng lệnh `/limit-reset` của Claude Code. ccam chỉ biết tài khoản còn lượt đặt lại hay không qua những gì Claude Code đã lưu trong thư mục của tài khoản ở lần chạy gần nhất trong vòng ba ngày, nên tài khoản không có dấu này vẫn có thể còn lượt đặt lại, và bảng điều khiển không biết được còn bao nhiêu lượt. Nếu một lượt tra cứu thất bại, các giá trị trong bộ nhớ đệm được hiện mờ. Giới hạn nào Claude Code báo đã đầy thì hiện 100% cho đến khi đặt lại. Access token hết hạn hiện dòng `⚠ token expired` mờ (Claude Code gia hạn token ở lần khởi động tiếp theo; với tài khoản không đang chạy, `r` gia hạn ngay, giống `ccam usage --refresh`). Còn `⚠ login expired` nghĩa là tài khoản cần chạy `ccam login`.
 
 ## Các thẻ
 
-| Thẻ | Nội dung hiển thị | Phím |
+| Thẻ | Nội dung | Phím |
 | --- | --- | --- |
-| Accounts | số, tên, email, mức sử dụng 5 giờ, hàng tuần và Fable cùng thời gian đến mỗi lần đặt lại, lần dùng gần nhất, nhóm; `✔` tài khoản mặc định, `▸` tài khoản của thư mục này, `•` đang chạy (kể cả Claude Code được khởi động không qua ccam: `claude` thông thường, một IDE, các phiên nền và daemon của chúng), `↻` còn một lượt đặt lại giới hạn chưa dùng | bên dưới |
-| Agents | những gì [`ccam agents`](/features/agents) liệt kê: các phiên nền và các phiên đang mở của mọi tài khoản, cùng trạng thái, thư mục và thời điểm bắt đầu của chúng (bên dưới) | `enter` gắn vào (như `ccam attach`), `x` dừng, `r` tải lại |
-| Groups | từng nhóm, những gì nhóm dùng chung và các tài khoản của nhóm, cùng các tài khoản không thuộc nhóm nào | `enter` sửa, `n` tạo mới, `e` đổi tên, `x` xóa |
-| Folders | các quy tắc [`ccam folder`](/features/folder) và quy tắc áp dụng ở đây, kể cả khi bạn đến thư mục qua một liên kết tượng trưng (quy tắc mới được lưu với các liên kết đã được phân giải) | `n` dùng một tài khoản ở đây, `enter` thay đổi, `x` xóa |
-| Extensions | những gì [`ccam ext`](/features/ext) hiển thị, mỗi tiện ích mở rộng một lần cùng các nhóm mà nó đến từ, `off:` các tài khoản mà một plugin chưa được bật, các máy chủ riêng của tài khoản chỉ áp dụng cho thư mục này, `This folder's project`, và các vấn đề không thuộc tài khoản nào | `r` tải lại |
-| Health | những gì [`ccam doctor`](/features/doctor) báo cáo, dưới dạng một hộp cho mỗi tài khoản (bên dưới) | `f` sửa chữa hộp đang chọn, `F` sửa chữa tất cả (`doctor --fix`), `↑`/`↓` di chuyển giữa các hộp |
+| Accounts | số thứ tự, tên, email, mức sử dụng 5 giờ, hàng tuần và Fable kèm thời gian đến mỗi lần đặt lại, lần dùng gần nhất, nhóm; `✔` tài khoản mặc định, `▸` tài khoản của thư mục này, `•` đang chạy (kể cả Claude Code khởi động không qua ccam: `claude` thông thường, IDE, phiên chạy nền và daemon của chúng), `↻` còn một lượt đặt lại giới hạn chưa dùng | xem bên dưới |
+| Agents | những gì [`ccam agents`](/features/agents) liệt kê: phiên chạy nền và phiên đang mở của mọi tài khoản, kèm trạng thái, thư mục và thời điểm bắt đầu (xem bên dưới) | `enter` gắn vào (như `ccam attach`), `x` dừng, `r` tải lại |
+| Groups | từng nhóm, những gì nhóm dùng chung và các tài khoản trong nhóm, cùng các tài khoản không thuộc nhóm nào | `enter` sửa, `n` tạo mới, `e` đổi tên, `x` xóa |
+| Folders | các quy tắc [`ccam folder`](/features/folder) và quy tắc đang áp dụng ở đây, kể cả khi bạn vào thư mục qua liên kết tượng trưng (quy tắc mới được lưu với đường dẫn đã phân giải liên kết) | `n` dùng một tài khoản ở đây, `enter` thay đổi, `x` xóa |
+| Extensions | những gì [`ccam ext`](/features/ext) hiển thị: mỗi tiện ích mở rộng hiện một lần, kèm các nhóm cung cấp tiện ích đó, `off:` các tài khoản chưa bật một plugin, các máy chủ riêng của tài khoản chỉ áp dụng cho thư mục này, `This folder's project`, và các vấn đề không thuộc tài khoản nào | `r` tải lại |
+| Health | những gì [`ccam doctor`](/features/doctor) báo cáo, mỗi tài khoản một hộp (xem bên dưới) | `f` sửa hộp đang chọn, `F` sửa tất cả (`doctor --fix`), `↑`/`↓` di chuyển giữa các hộp |
 
-`←`/`→` hoặc `Tab` chuyển thẻ, `?` liệt kê các phím của thẻ hiện tại, `r` làm mới mức sử dụng, bỏ qua bộ nhớ đệm ngắn hạn và gia hạn các access token đã hết hạn, và tải lại các thẻ Agents, Extensions và Health, và `q` hoặc `Esc` để thoát. Việc thoát sẽ chờ một lần gia hạn đã được gửi đi: máy chủ có thể đã thay refresh token, và chỉ phản hồi của nó mới giữ thông tin đăng nhập.
+`←`/`→` hoặc `Tab` để chuyển thẻ, `?` liệt kê các phím của thẻ hiện tại, `r` làm mới mức sử dụng (bỏ qua bộ nhớ đệm ngắn hạn và gia hạn các access token đã hết hạn) đồng thời tải lại các thẻ Agents, Extensions và Health, còn `q` hoặc `Esc` để thoát. Khi thoát, bảng điều khiển chờ lượt gia hạn đã gửi đi hoàn tất: máy chủ có thể đã thay refresh token, và chỉ phản hồi của máy chủ mới mang thông tin đăng nhập mới.
 
 ## Phím trên thẻ Accounts
 
 | Phím | Tác dụng |
 | --- | --- |
 | `Enter` | Khởi động Claude Code bằng tài khoản đang chọn |
-| `1`–`9` | Di chuyển tới tài khoản có số đó; gõ nhanh `1` `2` để tới 12. Chỉ `Enter` mới khởi động |
+| `1`–`9` | Di chuyển tới tài khoản mang số đó; gõ nhanh `1` `2` để tới số 12. Chỉ `Enter` mới khởi động |
 | `↑`/`↓`, `k`/`j` | Di chuyển |
-| `n` | Khởi động tài khoản mà [`ccam next --auto`](/features/next) sẽ chọn |
-| `o` | Khởi động với tùy chọn: `--continue`, `--resume`, các đối số khác, hoặc chạy thử |
-| `u` | Chi tiết mức sử dụng: khoảng 5 giờ, hàng tuần và theo mô hình, cùng thời điểm đặt lại, tài khoản có còn lượt đặt lại giới hạn chưa dùng hay không, và nguồn của các con số |
-| `a` | Thêm một tài khoản (trình hướng dẫn bên dưới) |
+| `n` | Khởi động tài khoản mà [`ccam next --auto`](/features/next) sẽ chọn ([cách chọn](/docs/account-selection#choosing-by-usage)) |
+| `o` | Khởi động kèm tùy chọn: `--continue`, `--resume`, đối số khác, hoặc chạy thử |
+| `u` | Chi tiết mức sử dụng: giới hạn 5 giờ, hàng tuần và theo mô hình cùng thời điểm đặt lại, tài khoản có còn lượt đặt lại giới hạn chưa dùng hay không, và các con số lấy từ đâu |
+| `a` | Thêm tài khoản (trình hướng dẫn ở bên dưới) |
 | `l` | Đăng nhập lại |
-| `s` | Chọn các nhóm của tài khoản |
-| `d` | Đặt nó làm tài khoản mặc định |
-| `f` | Dùng nó trong thư mục hiện tại |
-| `e` | Đổi tên nó |
-| `c` | Đặt hoặc xóa lệnh tắt của nó |
-| `x` | Xóa nó (hỏi trước, với No được chọn sẵn) |
-
-**Seat của gói Team và Enterprise.** Việc tự động chọn tài khoản (`ccam next`, `--fallback`, `ccam pick`, phím `n` trên bảng điều khiển và, khi bạn bật nó, [`auto_switch`](/features/next#auto-switch)) cũng chuyển đổi giữa các seat của cùng một tổ chức Claude Team hoặc Enterprise, điều này có thể vi phạm điều khoản của Anthropic. Hãy đọc [Câu hỏi thường gặp](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) và xác nhận với tổ chức của bạn và Anthropic trước khi dựa vào nó.
+| `s` | Chọn nhóm cho tài khoản |
+| `d` | Đặt làm tài khoản mặc định |
+| `f` | Dùng tài khoản này trong thư mục hiện tại |
+| `e` | Đổi tên tài khoản |
+| `c` | Đặt hoặc xóa lệnh tắt của tài khoản |
+| `x` | Xóa tài khoản (hỏi trước, chọn sẵn No) |
 
 ## Thẻ Health
 
-Thẻ Health chạy các kiểm tra của [`ccam doctor`](/features/doctor) khi bạn mở nó và vẽ cùng một giao diện: dòng đầu có một ký hiệu cho mỗi tài khoản, rồi đến một hộp cho mỗi tài khoản. Mỗi hàng trong hộp là một mục đã được kiểm tra, `Folder`, `Login` và `Share links` đứng đầu, được đánh dấu `✔` ổn, `ℹ` thông tin, `⚠` cảnh báo hoặc `✘` lỗi, nên bạn thấy ngay tài khoản nào có vấn đề và ở đâu. Các kết quả không thuộc tài khoản nào nằm trong hộp `General`.
+Khi bạn mở, thẻ Health chạy các mục kiểm tra của [`ccam doctor`](/features/doctor) và vẽ cùng một giao diện: dòng đầu có một ký hiệu cho mỗi tài khoản, tiếp theo là mỗi tài khoản một hộp. Mỗi hàng trong hộp là một mục đã kiểm tra, đứng đầu là `Folder`, `Login` và `Share links`, đánh dấu `✔` ổn, `ℹ` thông tin, `⚠` cảnh báo hoặc `✘` lỗi, nên bạn thấy ngay tài khoản nào gặp vấn đề và ở chỗ nào. Các kết quả không thuộc tài khoản nào nằm trong hộp `General`.
 
 ```console
  ✘ personal   ⚠ work
@@ -95,11 +93,11 @@ Thẻ Health chạy các kiểm tra của [`ccam doctor`](/features/doctor) khi 
  4 problems; f repairs the selected box, F all of them (ccam doctor --fix).
 ```
 
-`↑`/`↓` di chuyển từ hộp này sang hộp khác, và hộp đang chọn có viền màu nhấn. `f` chỉ sửa chữa hộp đang chọn, theo cách `ccam doctor --fix` sẽ làm: trên hộp của một tài khoản, nó chỉ sửa chữa tài khoản đó, còn trên hộp `General` là các kết quả không thuộc tài khoản nào (đường dẫn plugin và lệnh tắt); mọi tài khoản khác chỉ được kiểm tra lại. Nó hỏi trước (``Like `ccam doctor --fix`: missing links and group folders are made, and a real file where a link belongs is backed up first; where the group has its own copy, the account then sees the group's. Nothing is lost.``), và một hộp không có gì để sửa chữa chỉ hiển thị `nothing to repair in <name>`. `F` sửa chữa mọi thứ cùng lúc, như `ccam doctor --fix`, và `r` kiểm tra lại.
+`↑`/`↓` di chuyển từ hộp này sang hộp khác, và hộp đang chọn có viền màu nhấn. `f` chỉ sửa hộp đang chọn, giống như `ccam doctor --fix`: ở hộp của một tài khoản, phím này chỉ sửa riêng tài khoản đó, còn ở hộp `General` thì sửa các kết quả không thuộc tài khoản nào (đường dẫn plugin và lệnh tắt); mọi tài khoản khác chỉ được kiểm tra lại. Phím này hỏi trước (``Like `ccam doctor --fix`: missing links and group folders are made, and a real file where a link belongs is backed up first; where the group has its own copy, the account then sees the group's. Nothing is lost.``), và hộp nào không có gì để sửa thì chỉ báo `nothing to repair in <name>`. `F` sửa mọi thứ cùng lúc, như `ccam doctor --fix`, còn `r` kiểm tra lại.
 
 ## Thẻ Agents
 
-Thẻ Agents hiển thị những gì [`ccam agents`](/features/agents) in ra: các phiên nền và các phiên đang mở của mọi tài khoản, cùng tài khoản mà mỗi phiên thuộc về. Nó hỏi Claude Code của mọi tài khoản cùng lúc (`claude agents --json`, mỗi tài khoản với thời gian chờ tối đa 15 giây) khi bạn mở thẻ lần đầu, khi nhấn `r`, sau khi dừng một phiên và sau khi cấu hình thay đổi, và hiển thị `Asking every account's Claude Code for its sessions…` cho đến khi tất cả đã trả lời.
+Thẻ Agents hiển thị những gì [`ccam agents`](/features/agents) in ra: phiên chạy nền và phiên đang mở của mọi tài khoản, kèm tài khoản sở hữu từng phiên. Thẻ hỏi Claude Code của mọi tài khoản cùng lúc (`claude agents --json`, mỗi tài khoản chờ tối đa 15 giây) khi bạn mở thẻ lần đầu, khi nhấn `r`, sau khi dừng một phiên và sau khi cấu hình thay đổi. Trong lúc chờ, thẻ hiện `Asking every account's Claude Code for its sessions…` cho đến khi mọi tài khoản đã trả lời.
 
 ```console
   Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
@@ -115,13 +113,13 @@ Thẻ Agents hiển thị những gì [`ccam agents`](/features/agents) in ra: c
  enter to attach · x to stop · r to reload · ? for shortcuts
 ```
 
-`State` là trạng thái của một phiên nền và việc tiến trình của nó đang làm, hoặc `open` đối với một phiên tương tác, như trong `ccam agents`. Nếu không truy vấn được một tài khoản, một dòng `✘` dưới danh sách sẽ hiển thị những gì Claude Code đã nói, như `lab` ở trên, tài khoản đã tắt chế độ xem agent. Các phiên nền đã kết thúc bị bỏ ra (`ccam agents --all` liệt kê chúng), và khi mọi tài khoản đã trả lời mà không có phiên nào, thẻ hiển thị ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` Trên terminal hẹp, thẻ bỏ `Started`, rồi `Name`, rồi `Folder`, và cắt bớt các đường dẫn thư mục dài từ bên trái.
+`State` cho biết trạng thái của phiên chạy nền và tiến trình của phiên đang làm gì, hoặc là `open` với phiên tương tác, giống trong `ccam agents`. Nếu không hỏi được một tài khoản, một dòng `✘` dưới danh sách sẽ hiện những gì Claude Code trả về, như `lab` ở trên, tài khoản đã tắt chế độ xem agent. Các phiên chạy nền đã kết thúc không được liệt kê (`ccam agents --all` thì có), và khi mọi tài khoản đã trả lời mà không có phiên nào, thẻ báo ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` Trên terminal hẹp, thẻ bỏ bớt cột `Started`, rồi `Name`, rồi `Folder`, và cắt bớt phần bên trái của các đường dẫn thư mục dài.
 
-`Enter` trên một phiên nền sẽ đóng bảng điều khiển và mở phiên đó trong terminal này dưới tài khoản của nó, như `ccam attach <id>`; bảng điều khiển không quay lại (trong Claude Code, `←` đi tới chế độ xem agent của nó và `Ctrl+Z` về shell). Một phiên đang mở không có ID, nên `Enter` và `x` chỉ báo rằng cần một phiên nền. `x` hỏi trước, với `No, keep it` được chọn sẵn: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Nếu chọn có, ccam chạy `claude stop <id>` dưới tài khoản đó, hiển thị ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` hoặc lý do không dừng được, rồi đọc lại danh sách.
+Nhấn `Enter` trên một phiên chạy nền sẽ đóng bảng điều khiển và mở phiên đó ngay trong terminal này bằng tài khoản của phiên, giống `ccam attach <id>`; bảng điều khiển không quay lại nữa (trong Claude Code, `←` đưa bạn tới chế độ xem agent, còn `Ctrl+Z` về shell). Phiên đang mở không có ID, nên với phiên này, `Enter` và `x` chỉ báo rằng cần chọn một phiên chạy nền. `x` hỏi trước, chọn sẵn `No, keep it`: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Nếu bạn đồng ý, ccam chạy `claude stop <id>` bằng tài khoản đó, báo ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` hoặc lý do không dừng được, rồi đọc lại danh sách.
 
 ## Thay đổi nhóm
 
-Trên thẻ Groups, `Enter` mở trình chỉnh sửa: các mục ở bên trái, các tài khoản ở bên phải, `Tab` để chuyển qua lại, `Space` để bật/tắt. Một mục mà một trong các tài khoản đã nhận từ một nhóm khác sẽ bị làm mờ kèm lý do, và một tài khoản sẽ nhận một mục hai lần cũng vậy; một mục chỉ có thể đến từ một nhóm. `Enter` hiển thị kế hoạch:
+Trên thẻ Groups, `Enter` mở trình chỉnh sửa: các mục ở bên trái, các tài khoản ở bên phải, `Tab` để chuyển qua lại, `Space` để bật hoặc tắt. Mục nào mà một trong các tài khoản đã nhận từ nhóm khác sẽ hiện mờ kèm lý do; tài khoản nào sẽ nhận một mục hai lần cũng vậy. Mỗi mục chỉ có thể đến từ một nhóm. `Enter` hiển thị kế hoạch:
 
 ```console
  ──────────────────────────────────────────────────────────────────────────────
@@ -135,49 +133,49 @@ Trên thẻ Groups, `Enter` mở trình chỉnh sửa: các mục ở bên trái
     2. No
 ```
 
-Nếu một tệp khác với bản của nhóm, ccam hỏi trước cách xử lý (giữ bản của nhóm, dùng bản của tôi hoặc gộp). Sau đó thay đổi chạy ở chế độ nền với cùng mã như [`ccam group`](/features/share): cấu hình được lưu trước, dữ liệu của từng tài khoản được di chuyển theo thứ tự, và bản gốc được đưa vào `.ccam-backup/`; một tài khoản rời việc dùng chung MCP vẫn giữ các máy chủ của nhóm trong `.claude.json` của nó.
+Nếu một tệp khác với bản của nhóm, ccam hỏi trước cách xử lý (giữ bản của nhóm, dùng bản của tôi hoặc gộp lại). Sau đó thay đổi chạy trong nền bằng cùng mã nguồn với [`ccam group`](/features/share): cấu hình được lưu trước, dữ liệu của từng tài khoản được chuyển lần lượt, và bản gốc được đưa vào `.ccam-backup/`; tài khoản nào ngừng dùng chung MCP vẫn giữ các máy chủ của nhóm trong `.claude.json` của mình.
 
-Một thay đổi sẽ di chuyển dữ liệu của một tài khoản đang chạy bị từ chối kèm tên tài khoản đó, kể cả khi tài khoản được khởi động trong lúc kế hoạch đang mở, và một kế hoạch đã lỗi thời vì một tiến trình ccam khác đã thay đổi các nhóm sẽ bị từ chối với `the groups changed while this plan waited; nothing was moved, make the change again`. Khi một tiến trình ccam khác đang thay đổi các nhóm, một lần thay đổi, đổi tên hoặc xóa mới sẽ báo `another ccam process is changing the groups right now`; sau một lần thay đổi bị dừng giữa chừng, chúng chờ cho đến khi `F` trên thẻ Health (hoặc `ccam doctor --fix`) hoàn tất nó.
+Thay đổi nào phải di chuyển dữ liệu của một tài khoản đang chạy sẽ bị từ chối kèm tên tài khoản đó, kể cả khi tài khoản khởi động lúc kế hoạch đang mở. Kế hoạch đã lỗi thời vì một tiến trình ccam khác vừa thay đổi các nhóm cũng bị từ chối với thông báo `the groups changed while this plan waited; nothing was moved, make the change again`. Trong lúc một tiến trình ccam khác đang thay đổi các nhóm, mọi thao tác thay đổi, đổi tên hay xóa mới đều báo `another ccam process is changing the groups right now`; sau một lần thay đổi dừng giữa chừng, các thao tác này phải chờ đến khi `F` trên thẻ Health (hoặc `ccam doctor --fix`) hoàn tất lần thay đổi đó.
 
 ## Thêm tài khoản
 
 `a` mở trình hướng dẫn mà `ccam add` cũng dùng trên terminal:
 
 1. Tên tài khoản.
-2. Cách nó đăng nhập: một gói đăng ký Claude ngay bây giờ (trong trình duyệt), một [API key](/features/api), hoặc một gói đăng ký Claude sau.
-3. Với API key: nơi ccam đọc khóa mỗi lần khởi động (`env:NAME` hoặc `command:COMMAND`), endpoint, cách gửi khóa và mô hình.
-4. Các nhóm để tham gia, với `default` đã được đánh dấu (nếu chưa có nhóm nào, đó là những gì nhóm `default` sẽ dùng chung).
-5. Một lệnh tắt, nếu bạn muốn.
-6. Một bản tóm tắt để xác nhận.
+2. Cách đăng nhập: gói đăng ký Claude ngay bây giờ (trong trình duyệt), [API key](/features/api), hoặc gói đăng ký Claude để sau.
+3. Với API key: nơi ccam đọc key ở mỗi lần khởi động (`env:NAME` hoặc `command:COMMAND`), endpoint, cách gửi key và mô hình.
+4. Các nhóm mà tài khoản tham gia, `default` được chọn sẵn (nếu chưa có nhóm nào: những gì nhóm `default` sẽ dùng chung).
+5. Lệnh tắt, nếu bạn muốn.
+6. Bản tóm tắt để xác nhận.
 
-`Esc` quay lại một bước, và ở bước đầu tiên thì đóng trình hướng dẫn.
+`Esc` quay lại một bước, còn ở bước đầu tiên thì đóng trình hướng dẫn.
 
 ## Xóa tài khoản
 
-`x` hỏi trước khi có bất cứ điều gì xảy ra, với No được chọn sẵn, và cho biết việc xóa sẽ làm gì: `It is logged out first (its login is revoked), then its folder goes to ccam's trash; the groups' shared files stay.` Với tài khoản API key thì không có thông tin đăng nhập nào để thu hồi, và khi một tài khoản khác giữ cùng thông tin đăng nhập thì nó không bị đăng xuất. Một tài khoản được nhập giữ lại thư mục của nó: `It was imported, so its folder /home/me/.claude stays where it is: it leaves its groups first and keeps a copy of what they share, then ccam forgets it.`
+`x` hỏi trước khi làm bất cứ điều gì, chọn sẵn No, và cho biết việc xóa sẽ làm gì: `It is logged out first (its login is revoked), then its folder goes to ccam's trash; the groups' shared files stay.` Tài khoản API key thì không có thông tin đăng nhập nào để thu hồi, và khi một tài khoản khác giữ cùng thông tin đăng nhập, ccam không đăng xuất. Tài khoản đã nhập thì giữ lại thư mục: `It was imported, so its folder /home/me/.claude stays where it is: it leaves its groups first and keeps a copy of what they share, then ccam forgets it.`
 
 ## Màu sắc
 
-Màu sắc theo các vai trò trong giao diện terminal của Claude Code, nên ccam trông hài hòa khi đặt cạnh nó; tên nhóm nhận một màu dựa trên chính tên đó. ccam hỏi terminal về màu nền và chọn chủ đề sáng hoặc tối. Bạn có thể tự đặt một chủ đề ở đầu `config.toml`, phía trên `[[group]]`, `[[profile]]` hoặc `[[folder]]` đầu tiên:
+Màu sắc đi theo vai trò màu trong giao diện terminal của Claude Code, nên ccam trông hài hòa khi đặt cạnh Claude Code; mỗi tên nhóm nhận một màu tính từ chính cái tên đó. ccam hỏi terminal màu nền để chọn chủ đề sáng hoặc tối. Bạn có thể tự đặt chủ đề ở đầu `config.toml`, phía trên `[[group]]`, `[[profile]]` hoặc `[[folder]]` đầu tiên:
 
 ```toml
 theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonized, dark-ansi, light-ansi
 ```
 
-Các chủ đề `-daltonized` dành cho người mù màu đỏ-lục, còn các chủ đề `-ansi` dùng 16 màu của chính terminal. `NO_COLOR` tắt màu.
+Các chủ đề `-daltonized` dành cho người mù màu đỏ - lục, còn các chủ đề `-ansi` dùng 16 màu của chính terminal. `NO_COLOR` tắt màu.
 
 ## An toàn và các trường hợp đặc biệt
 
-- Bảng điều khiển gọi cùng các hàm như các lệnh, nên mọi quy tắc đều được giữ: kế hoạch trước khi dữ liệu được di chuyển, từ chối với tài khoản đang chạy, bản sao lưu, và token đăng nhập không bao giờ rời khỏi tài khoản.
-- Bảng điều khiển không có chế độ chạy thử: `ccam --dry-run` không kèm tên sẽ in ra cách tài khoản của thư mục này sẽ khởi động, và `o` trên một tài khoản cho phép chạy thử riêng lần khởi động đó.
-- Terminal được khôi phục trước khi Claude Code khởi động hoặc việc đăng nhập mở ra.
-- Một màn hình quá nhỏ cho hộp thoại sẽ bỏ bớt các hàng của thẻ trước; các dòng bị cắt bằng `…` thay vì xuống dòng. Trên màn hình thấp, các dòng trống và phần mô tả thẻ bị bỏ tiếp theo, để dòng gợi ý phím vẫn hiển thị. Dưới 40 cột hoặc 8 hàng, bảng điều khiển chỉ hiển thị `Too small: ccam needs 40x8 (now 36x7)`.
-- `Ctrl+C` trong lúc một thay đổi, một lần xóa, một lần cập nhật hoặc một lần sửa chữa đang được áp dụng sẽ chờ nó xong: dòng trạng thái báo `ccam quits when it is done.`
-- Sau khi `U` đã cập nhật ccam, lời đề nghị không xuất hiện lại khi bảng điều khiển quay về sau khi thêm tài khoản hoặc đăng nhập.
+- Bảng điều khiển gọi cùng các hàm với các lệnh, nên mọi quy tắc vẫn giữ nguyên: hiện kế hoạch trước khi di chuyển dữ liệu, từ chối thao tác trên tài khoản đang chạy, có bản sao lưu, và token đăng nhập không bao giờ rời khỏi tài khoản.
+- Bảng điều khiển không có chế độ chạy thử: `ccam --dry-run` không kèm tên tài khoản in ra cách tài khoản của thư mục này sẽ khởi động, còn `o` trên một tài khoản cho phép chạy thử riêng lần khởi động đó.
+- Terminal được khôi phục trước khi Claude Code khởi động hoặc trước khi trang đăng nhập mở ra.
+- Khi màn hình quá nhỏ cho một hộp thoại, bảng điều khiển bỏ bớt các hàng của thẻ trước; dòng dài được cắt bằng `…` thay vì xuống dòng. Trên màn hình thấp, bảng điều khiển bỏ tiếp các dòng trống và phần mô tả thẻ để dòng gợi ý phím luôn hiện. Dưới 40 cột hoặc 8 hàng, bảng điều khiển chỉ hiện `Too small: ccam needs 40x8 (now 36x7)`.
+- Nhấn `Ctrl+C` trong lúc đang áp dụng một thay đổi, một lần xóa, cập nhật hay sửa chữa thì ccam chờ thao tác đó xong: dòng trạng thái báo `ccam quits when it is done.`
+- Sau khi `U` đã cập nhật ccam, lời mời cập nhật không hiện lại khi bảng điều khiển quay về từ bước thêm tài khoản hoặc đăng nhập.
 
 ## Liên quan
 
-- [Dùng chung bằng nhóm](/features/share)
-- [Khởi động Claude Code](/features/launch)
-- [Quản lý tài khoản](/features/accounts)
-- [Giới hạn sử dụng](/features/usage)
+- [Dùng chung giữa các tài khoản](/features/share)
+- [Đổi tài khoản](/features/launch)
+- [Thêm tài khoản](/features/accounts)
+- [Mức sử dụng của mọi tài khoản](/features/usage)

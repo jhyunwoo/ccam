@@ -1,60 +1,60 @@
 ---
-title: Cài đặt ccam
+title: "Cài đặt ccam"
 metaTitle: "Cài đặt ccam trên Linux, macOS và Windows"
-description: "Cài đặt ccam trên Linux, macOS hoặc Windows bằng một lệnh, gói .deb hoặc go install, và cập nhật bằng ccam update. Cần cài Claude Code trước."
-updated: 2026-10-28
+description: "Cài ccam trên Linux, macOS hoặc Windows bằng một lệnh, gói .deb hoặc go install, rồi cập nhật bằng ccam update. Bạn cần cài Claude Code trước."
+updated: 2026-11-29
 order: 1
 translation: machine
-sourceHash: 193df30c9d9a
+sourceHash: "6bf05e468171"
 ---
 
-ccam khởi động Claude Code cho bạn, vì vậy hãy cài [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) trước và đảm bảo `claude --version` chạy được.
+ccam khởi động Claude Code cho bạn, vì vậy hãy cài [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) trước và kiểm tra xem lệnh `claude --version` đã chạy được chưa.
 
-Chạy lệnh này trong terminal trên Linux hoặc macOS:
+Trên Linux hoặc macOS, chạy lệnh sau trong terminal:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | sh
 ```
 
-Script tải về bản phát hành cho hệ thống của bạn, kiểm tra mã băm SHA-256 và đặt `ccam` vào `~/.local/bin`, nơi ccam cũng tạo các lệnh tắt mà bạn chọn sau này, chẳng hạn `ccwork`. Nếu thư mục đó chưa nằm trong `PATH`, script sẽ in ra dòng cần thêm vào `~/.bashrc` hoặc `~/.zshrc`.
+Script tải bản phát hành dành cho hệ thống của bạn, kiểm tra mã băm SHA-256 rồi đặt `ccam` vào `~/.local/bin`. Đây cũng là nơi ccam tạo các lệnh tắt bạn chọn về sau, chẳng hạn `ccwork`. Nếu thư mục này chưa có trong `PATH`, script in ra dòng cần thêm vào `~/.bashrc` hoặc `~/.zshrc`.
 
-Trên Windows, hãy chạy lệnh này trong PowerShell:
+Trên Windows, chạy lệnh sau trong PowerShell:
 
 ```powershell
 irm https://ccam.dev/install.ps1 | iex
 ```
 
-Script tải về `ccam_windows_<arch>.zip`, kiểm tra mã băm SHA-256 và đặt `ccam.exe` vào `%USERPROFILE%\.local\bin`, thư mục mà trình cài đặt của Claude Code đặt `claude.exe`. Nếu thư mục đó chưa nằm trong `PATH` của người dùng, script sẽ thêm nó vào và giữ nguyên các mục như `%USERPROFILE%\bin`. Sau đó hãy mở một terminal mới.
+Script tải `ccam_windows_<arch>.zip`, kiểm tra mã băm SHA-256 và đặt `ccam.exe` vào `%USERPROFILE%\.local\bin`, cũng là thư mục trình cài đặt Claude Code đặt `claude.exe` vào. Nếu thư mục này chưa có trong `PATH` của người dùng, script tự thêm vào và giữ nguyên các mục sẵn có như `%USERPROFILE%\bin`. Cài xong, hãy mở một terminal mới.
 
 ## Hệ điều hành được hỗ trợ
 
-- Linux trên x86-64 và ARM64: Ubuntu, Debian, Fedora, Arch, Alpine và các bản phân phối khác. Tệp thực thi là tệp tĩnh và không có phụ thuộc.
-- macOS trên Apple silicon và Intel.
+- Linux trên x86-64 và ARM64: Ubuntu, Debian, Fedora, Arch, Alpine và các bản phân phối khác. Tệp thực thi được biên dịch tĩnh, không cần thư viện phụ thuộc nào.
+- macOS trên máy dùng chip Apple silicon và Intel.
 - Windows 10 và 11 trên x86-64 và ARM64, trong PowerShell, Windows Terminal hoặc Git Bash:
   - Thư mục dùng chung hoạt động mà không cần Developer Mode.
-  - Tệp dùng chung (`settings.json`, `CLAUDE.md`, `history.jsonl`) cần bật Developer Mode (Settings > System > For developers), vì Windows chỉ cho phép chế độ này, hoặc quản trị viên, tạo liên kết tới tệp; xem [dùng chung trên Windows](/features/share#on-windows).
-  - Khi không có Developer Mode, lần `ccam add` đầu tiên tạo nhóm `default` chỉ với máy chủ MCP và tiện ích mở rộng, và cho biết cách thêm phần còn lại sau khi bật Developer Mode.
-- Bên trong WSL, ccam hoạt động giống như trên bất kỳ hệ thống Linux nào khác.
+  - Tệp dùng chung (`settings.json`, `CLAUDE.md`, `history.jsonl`) cần Developer Mode (Settings > System > For developers), vì Windows chỉ cho tạo liên kết tới tệp khi bật chế độ này hoặc khi có quyền quản trị viên; xem [dùng chung trên Windows](/features/share#on-windows).
+  - Khi chưa bật Developer Mode, lần `ccam add` đầu tiên tạo nhóm `default` chỉ gồm máy chủ MCP và tiện ích mở rộng, kèm hướng dẫn thêm phần còn lại sau khi bạn bật chế độ này.
+- Trong WSL, ccam hoạt động như trên mọi hệ thống Linux khác.
 
 ## Các cách cài đặt khác
 
-**Gói cho Debian và Ubuntu.** Tải `ccam_<version>_linux_amd64.deb` từ [trang phát hành](https://github.com/jhyunwoo/ccam/releases) và cài đặt:
+**Gói Debian và Ubuntu.** Tải `ccam_<version>_linux_amd64.deb` từ [trang phát hành](https://github.com/jhyunwoo/ccam/releases) rồi cài đặt:
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
 ```
 
-Gói này cài `/usr/bin/ccam`.
+Gói này cài ccam vào `/usr/bin/ccam`.
 
-**Từ mã nguồn.** Với Go 1.26 trở lên:
+**Từ mã nguồn.** Cần Go 1.26 trở lên:
 
 ```sh
 go install github.com/jhyunwoo/ccam/cmd/ccam@latest
 ```
 
-Nếu bạn cài từ một thẻ phát hành (`@latest` hoặc `@vX.Y.Z`), ccam báo đúng phiên bản đó, và cả `ccam update` lẫn lời đề nghị cập nhật trên bảng điều khiển đều hoạt động. Bản build từ `@main`, hoặc từ một bản checkout cục bộ có commit sau một thẻ, thì báo `dev`, và `ccam update` sẽ từ chối nó trừ khi bạn truyền `--version`.
+Nếu bạn cài từ một thẻ phát hành (`@latest` hoặc `@vX.Y.Z`), ccam báo đúng phiên bản đó, và cả `ccam update` lẫn lời mời cập nhật trên bảng điều khiển đều dùng được. Bản dựng từ `@main`, hoặc từ một bản checkout cục bộ có commit mới hơn thẻ, báo phiên bản là `dev`, và `ccam update` từ chối cập nhật bản này trừ khi bạn truyền `--version`.
 
-**Một phiên bản cụ thể.** Đặt `CCAM_VERSION`:
+**Một phiên bản cụ thể.** Đặt biến `CCAM_VERSION`:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | CCAM_VERSION=v0.1.0 sh
@@ -64,7 +64,7 @@ curl -fsSL https://ccam.dev/install.sh | CCAM_VERSION=v0.1.0 sh
 $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```
 
-## Tự động hoàn thành trong shell
+## Tự động hoàn thành lệnh trong shell
 
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
@@ -75,23 +75,23 @@ ccam completion zsh > "${fpath[1]}/_ccam"
 ccam completion powershell >> $PROFILE
 ```
 
-Tính năng tự động hoàn thành áp dụng cho mọi lệnh và tùy chọn của `ccam`, bao gồm cả tên tài khoản.
+Tính năng tự động hoàn thành áp dụng cho mọi lệnh và tùy chọn của `ccam`, kể cả tên tài khoản.
 
-## Plugin Claude Code
+## Plugin cho Claude Code
 
-Plugin ccam dạy chính Claude Code cách dùng ccam: kiểm tra tài khoản nào còn hạn mức, khởi động các worker `claude -p` song song trên các tài khoản khác nhau bằng `ccam pick`, và giải thích vì sao thiếu một skill hay máy chủ MCP bằng `ccam ext`. Cài nó ngay trong Claude Code:
+Hãy cài plugin ccam để dùng ccam trọn vẹn nhất: thông báo và bản ghi giới hạn khi chạm giới hạn sử dụng, `/ccam:switch`, [tự động đổi tài khoản](/features/auto-switch) và việc Claude dùng [`ccam agent`](/features/agent) đều cần đến plugin này. Plugin còn dạy chính Claude Code cách dùng ccam: xem tài khoản nào còn hạn mức, dùng `ccam pick` để chạy song song các worker `claude -p` trên nhiều tài khoản, và dùng `ccam ext` để giải thích vì sao thiếu một skill hay máy chủ MCP. Cài plugin ngay trong Claude Code:
 
 ```text
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-Plugin thêm:
+Plugin thêm vào:
 
-- một skill gợi ý các lệnh đăng nhập hoặc di chuyển tệp nhưng không bao giờ tự chạy chúng;
+- một skill gợi ý các lệnh đăng nhập hoặc di chuyển tệp, nhưng không bao giờ tự chạy chúng;
 - các lệnh `/ccam:usage`, `/ccam:ext` và `/ccam:switch`;
-- hai hook ([chi tiết](/features/next#inside-claude-code)). Một hook hiện thông báo trên terminal khi một phiên dừng lại vì giới hạn sử dụng; trên Linux và macOS, khi bật [`auto_switch`](/features/next#auto-switch), ccam sau đó chuyển phiên sang một tài khoản khác còn hạn mức. Hook còn lại cho phép `/ccam:switch [account]` chuyển cuộc hội thoại sang một tài khoản khác.
+- hai hook ([chi tiết](/features/next#inside-claude-code)). Hook thứ nhất hiện thông báo trên terminal khi một phiên dừng lại vì chạm giới hạn sử dụng; trên Linux và macOS, nếu bật [`auto_switch`](/features/auto-switch), sau đó ccam chuyển phiên đó sang một tài khoản khác còn hạn mức. Hook thứ hai cho phép `/ccam:switch [account]` chuyển cuộc hội thoại sang một tài khoản khác.
 
-Các hook chạy `ccam`, nên ccam phải nằm trong `PATH` mà Claude Code thấy.
+Các hook chạy `ccam`, nên lệnh này phải nằm trong `PATH` mà Claude Code thấy được. Bạn chỉ cần cài plugin một lần: mọi tài khoản dùng chung tiện ích mở rộng và `settings.json` qua một nhóm, như nhóm `default`, đều nạp plugin. `ccam ext` cho biết tài khoản nào nạp plugin.
 
 ## Kiểm tra cài đặt
 
@@ -100,7 +100,7 @@ ccam version
 ccam doctor
 ```
 
-`ccam doctor` kiểm tra xem có tìm thấy Claude Code không và mọi thư mục tài khoản, liên kết và thông tin đăng nhập có ổn không. Tiếp tục với phần [bắt đầu nhanh](/docs/quick-start).
+`ccam doctor` kiểm tra xem có tìm thấy Claude Code không, và mọi thư mục tài khoản, liên kết, thông tin đăng nhập có ổn không. Tiếp theo, hãy làm theo phần [thiết lập ban đầu](/docs/quick-start).
 
 ## Cập nhật
 
@@ -109,7 +109,7 @@ ccam update --check
 ccam update
 ```
 
-`ccam update --check` chỉ cho bạn biết có bản phát hành mới hơn hay không. `ccam update` tải về bản phát hành cho hệ thống của bạn, đối chiếu mã băm SHA-256 với tệp `checksums.txt` của bản phát hành đó, rồi thay thế tệp `ccam` trong một bước. Nếu mã băm không khớp, sẽ không có gì bị thay đổi. Các lệnh tắt như `ccwork` là liên kết tới ccam, nên chúng chạy phiên bản mới ngay lập tức.
+`ccam update --check` chỉ cho biết đã có bản phát hành mới hơn hay chưa. `ccam update` tải bản phát hành cho hệ thống của bạn, đối chiếu mã băm SHA-256 với tệp `checksums.txt` của bản phát hành đó, rồi thay tệp `ccam` trong một bước. Nếu mã băm không khớp, ccam không thay đổi gì cả. Các lệnh tắt như `ccwork` là liên kết tới ccam, nên chúng chạy phiên bản mới ngay lập tức.
 
 ```console
 $ ccam update --check
@@ -121,18 +121,18 @@ $ ccam update
 ccam 0.3.0 is up to date.
 ```
 
-Bảng điều khiển (`ccam` không kèm đối số, trong terminal) cũng kiểm tra bản phát hành mới mỗi lần mở và, khi có, sẽ đề nghị cập nhật: nhấn `U` rồi xác nhận. Không lệnh nào khác kiểm tra bản cập nhật, và ccam không bao giờ cập nhật mà không hỏi. Để cài một bản phát hành cụ thể, kể cả bản cũ hơn, hãy truyền `--version`. `ccam --dry-run update` cho biết những gì sẽ được tải về và thay thế mà không thay đổi gì.
+Bảng điều khiển (chạy `ccam` không kèm đối số trong terminal) cũng kiểm tra bản phát hành mới mỗi lần mở, và nếu có thì mời bạn cập nhật: nhấn `U` rồi xác nhận. Ngoài bảng điều khiển, không lệnh nào kiểm tra bản cập nhật, và ccam không bao giờ tự cập nhật khi chưa hỏi bạn. Để cài một bản phát hành cụ thể, kể cả bản cũ hơn, hãy truyền `--version`. `ccam --dry-run update` cho biết ccam sẽ tải gì về và thay tệp nào, nhưng không thay đổi gì cả.
 
 ```sh
 ccam update --version v0.2.0
 ccam --dry-run update
 ```
 
-Chạy lại script cài đặt cũng sẽ cập nhật bản sao trong `~/.local/bin`. Nếu bạn đã build ccam bằng `go install` từ một thẻ phát hành, bạn có thể chạy `ccam update` hoặc chạy lại chính lệnh `go install` đó.
+Chạy lại script cài đặt cũng cập nhật bản ccam trong `~/.local/bin`. Nếu bạn biên dịch ccam bằng `go install` từ một thẻ phát hành, bạn có thể chạy `ccam update` hoặc chạy lại đúng lệnh `go install` đó.
 
-**Windows.** `ccam update` tải về tệp `.zip` cho Windows. Trên Windows không thể thay thế một chương trình đang chạy, nên tệp thực thi cũ được đổi tên thành `ccam.exe.old`, và lần cập nhật tiếp theo sẽ xóa nó; khi một phiên vẫn đang chạy từ một `ccam.exe.old` trước đó, tên sẽ là `ccam.exe.old-<time>`. Các lệnh tắt là liên kết cứng (hard link) được làm mới ngay sau đó. Chạy lại `install.ps1` cũng hoạt động theo cách tương tự, kể cả khi một phiên Claude Code vẫn đang chạy từ tệp thực thi cũ, và in ra `OK 2 shortcuts now run the new ccam` khi nó làm mới các lệnh tắt là liên kết cứng.
+**Windows.** `ccam update` tải tệp `.zip` dành cho Windows. Windows không cho thay một chương trình đang chạy, nên ccam đổi tên tệp thực thi cũ thành `ccam.exe.old` và lần cập nhật sau sẽ xóa tệp này; nếu vẫn còn phiên đang chạy từ một `ccam.exe.old` trước đó, tên mới là `ccam.exe.old-<time>`. Ngay sau đó, ccam làm mới các lệnh tắt là liên kết cứng (hard link). Chạy lại `install.ps1` cũng hoạt động như vậy, kể cả khi một phiên Claude Code vẫn đang chạy từ tệp thực thi cũ, và script in `OK 2 shortcuts now run the new ccam` khi làm mới các lệnh tắt là liên kết cứng.
 
-**Gói cho Debian và Ubuntu.** `ccam update` không thay thế `/usr/bin/ccam` do apt cài đặt mà in ra các bước sau. Tải `ccam_<version>_linux_amd64.deb` mới từ [trang phát hành](https://github.com/jhyunwoo/ccam/releases) rồi cài đè lên bản cũ:
+**Gói Debian và Ubuntu.** `ccam update` không thay tệp `/usr/bin/ccam` do apt cài, mà in ra các bước sau. Tải `ccam_<version>_linux_amd64.deb` mới từ [trang phát hành](https://github.com/jhyunwoo/ccam/releases) rồi cài đè lên bản cũ:
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
@@ -140,15 +140,17 @@ sudo apt install ./ccam_*_linux_amd64.deb
 
 ## Gỡ cài đặt
 
-`ccam uninstall` gỡ bỏ ccam và mọi thứ nó đã tạo. Trước tiên nó liệt kê những gì sẽ bị xóa, rồi hỏi:
+`ccam uninstall` gỡ ccam cùng mọi thứ ccam đã tạo. Trước khi làm, lệnh này liệt kê những gì sẽ bị xóa và hỏi bạn:
 
 ```sh
-ccam --dry-run uninstall   # only show what would be removed
+ccam --dry-run uninstall
 ccam uninstall
 ```
 
-- Mọi tài khoản đều bị xóa theo cách `ccam remove` làm. Một tài khoản nằm trong các thư mục của ccam được đăng xuất trước, rồi bị xóa cùng thư mục của nó, kể cả lịch sử hội thoại và phần cài đặt.
-- Thư mục `~/.claude` mà bạn đã [nhập](/docs/commands) vẫn nằm nguyên tại chỗ để dùng với `claude` thông thường. Nếu nó nằm trong một nhóm, nó nhận lại một bản sao của mọi thứ nó đã dùng chung. Dòng trạng thái của ccam trong `settings.json` của nó nhường chỗ cho dòng trạng thái mà ccam đã bao bọc, nếu có. Nếu nó có plugin ccam, ccam in ra lệnh `/plugin uninstall` để bạn chạy trong Claude Code.
-- Các lệnh tắt, `~/.config/ccam`, `~/.local/share/ccam` (cùng thùng rác của ccam) và `~/.local/state/ccam` bị xóa, sau đó đến chính lệnh `ccam`.
+`ccam --dry-run uninstall` chỉ hiện danh sách đó và không xóa gì. Khi chạy không có tùy chọn này, `ccam uninstall` làm những việc sau:
 
-ccam từ chối chạy khi có tài khoản đang chạy; hãy thoát các phiên Claude Code của tài khoản đó trước. `/usr/bin/ccam` do apt cài vẫn được giữ lại; hãy gỡ nó sau bằng `sudo apt remove ccam`. Trên Windows, một chương trình đang chạy không thể tự xóa chính nó, nên `ccam uninstall` kết thúc bằng việc in ra lệnh `Remove-Item` cho `ccam.exe`.
+- ccam xóa mọi tài khoản giống như `ccam remove`. Với tài khoản nằm trong các thư mục của ccam, ccam đăng xuất trước rồi xóa luôn thư mục, gồm cả lịch sử hội thoại và cài đặt.
+- Thư mục `~/.claude` mà bạn đã [nhập](/docs/commands) vẫn ở nguyên chỗ để lệnh `claude` thông thường tiếp tục dùng. Nếu thư mục này thuộc một nhóm, thư mục nhận lại bản sao của mọi thứ từng dùng chung. Dòng trạng thái của ccam trong `settings.json` của thư mục nhường chỗ lại cho dòng trạng thái mà ccam đã bọc, nếu có. Nếu thư mục có plugin ccam, ccam in ra lệnh `/plugin uninstall` để bạn chạy trong Claude Code.
+- ccam xóa các lệnh tắt, `~/.config/ccam`, `~/.local/share/ccam` (cùng thùng rác của ccam) và `~/.local/state/ccam`, sau cùng là chính lệnh `ccam`.
+
+ccam từ chối gỡ khi còn tài khoản đang chạy; hãy thoát các phiên Claude Code của tài khoản đó trước. ccam để nguyên tệp `/usr/bin/ccam` do apt cài; hãy gỡ tệp này sau bằng `sudo apt remove ccam`. Trên Windows, chương trình đang chạy không thể tự xóa chính mình, nên `ccam uninstall` kết thúc bằng cách in ra lệnh `Remove-Item` cho `ccam.exe`.
