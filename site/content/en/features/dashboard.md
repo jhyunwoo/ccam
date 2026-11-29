@@ -54,7 +54,7 @@ The first frame draws from `config.toml` alone, in well under 100 ms; usage fill
 | `Enter` | Start Claude Code as the selected account |
 | `1`–`9` | Move to the account with that number; type `1` `2` quickly for 12. Only `Enter` launches |
 | `↑`/`↓`, `k`/`j` | Move |
-| `n` | Start the account [`ccam next --auto`](/features/next) would choose |
+| `n` | Start the account [`ccam next --auto`](/features/next) would choose ([how](/docs/account-selection#choosing-by-usage)) |
 | `o` | Start with options: `--continue`, `--resume`, other arguments, or a dry run |
 | `u` | Usage details: 5-hour, weekly and model windows with their resets, whether the account holds an unused limit reset, and where the numbers come from |
 | `a` | Add an account (the wizard below) |
@@ -65,8 +65,6 @@ The first frame draws from `config.toml` alone, in well under 100 ms; usage fill
 | `e` | Rename it |
 | `c` | Set or remove its shortcut command |
 | `x` | Remove it (asks first, with No selected) |
-
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
 
 ## The Health tab
 
@@ -178,5 +176,5 @@ The `-daltonized` themes are for red-green color blindness and the `-ansi` theme
 
 - [Sharing between accounts](/features/share)
 - [Switching accounts](/features/launch)
-- [Managing accounts](/features/accounts)
-- [Usage limits](/features/usage)
+- [Adding accounts](/features/accounts)
+- [Usage of every account](/features/usage)

@@ -6,7 +6,7 @@ order: 11
 translation: source
 ---
 
-After `ccam folder work ~/code/company`, any launch without an account name in `~/code/company` or its subfolders starts Claude Code as `work`. Outside it, the default account starts as before. Naming an account, with `ccam personal` or a shortcut such as `ccpersonal`, always starts that account.
+`ccam folder` picks the account for a folder, such as `work` for your company code: after `ccam folder work ~/code/company`, any launch without an account name in `~/code/company` or its subfolders starts Claude Code as `work`. Outside it, the default account starts as before. Naming an account, with `ccam personal` or a shortcut such as `ccpersonal`, always starts that account.
 
 ## Usage
 
@@ -55,7 +55,7 @@ account = 'work'
 ```
 
 1. `ccam folder` resolves the folder to an absolute path with symbolic links resolved and saves it. Setting a folder again replaces its account.
-2. A launch without a name calls `launcher.HereProfile`. With no entries it takes the default account at once.
+2. A launch without a name looks at the folder entries. With no entries it takes the default account at once.
 3. Otherwise it compares the working directory with each `path` as strings: the folder itself or one below it, never a folder that only starts with the same letters (`/code/company` does not cover `/code/companyx`). The deepest entry wins, so `~/code` can be `personal` while `~/code/company` is `work`.
 4. Only if the working directory matches nothing as given does ccam resolve its symbolic links and compare again.
 5. On Windows and macOS the comparison ignores upper and lower case, as their file systems usually do.
@@ -73,5 +73,5 @@ No file besides `config.toml` is read, so a launch inside a folder adds no measu
 
 - [Switching accounts](/features/launch)
 - [Shortcut commands](/features/shortcuts)
-- [Managing accounts](/features/accounts)
+- [Adding accounts](/features/accounts)
 - [Command reference](/docs/commands)

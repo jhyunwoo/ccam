@@ -8,8 +8,6 @@ translation: source
 
 Claude Code's own subagents run as the account of the session that starts them, so they spend that account's usage. `ccam agent "<task>"` runs a task with `claude -p` in the same folder as another of your accounts and prints Claude's last reply. Called from a Claude Code session, it works like a subagent that spends another account's usage, so one long task can go on after the session's own account would have run out.
 
-**Team and Enterprise seats.** `ccam agent` chooses the account by itself. Within one Claude Team or Enterprise organization it runs the task on another seat, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
-
 ## Usage
 
 Claude Code runs it through its Bash tool. With the [ccam plugin](/docs/install#claude-code-plugin) installed, ask for it in plain words, for example "use my other accounts for the parts of this task", or put that in your CLAUDE.md. The plugin's skill tells Claude Code to start each agent in the background, to write a task that stands alone, and to give agents that edit files their own part or git worktree.
@@ -33,6 +31,8 @@ ccam: agent finished as work; follow up with: ccam agent --resume 7f3c9a2e-5b1d-
 Claude's last reply goes to standard output; the lines that start with `ccam:` go to standard error. `--json` prints `{account, session_id, result, is_error, accounts}` instead, where `accounts` lists every account the task ran as.
 
 Exit codes: claude's own (`0` when the agent finished), `75` (`EX_TEMPFAIL`) when no account other than the caller has room, `1` for other errors such as an agent trying to start another.
+
+**Team and Enterprise seats.** `ccam agent` chooses the account by itself. Within one Claude Team or Enterprise organization it runs the task on another seat, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
 
 ## Options
 
@@ -66,7 +66,7 @@ Exit codes: claude's own (`0` when the agent finished), `75` (`EX_TEMPFAIL`) whe
 
 ## Related
 
+- [How ccam picks an account](/docs/account-selection)
 - [Picking an account for scripts](/features/pick)
-- [Switching to the next account](/features/next)
-- [Usage limits](/features/usage)
+- [Continuing at the limit](/features/next)
 - [Background sessions of every account](/features/agents)

@@ -1,7 +1,7 @@
 ---
 title: Shortcut commands
 description: Give an account its own command such as ccwork with ccam shortcut, and recreate the links in ~/.local/bin with ccam shims install.
-updated: 2026-10-26
+updated: 2026-11-29
 order: 3
 translation: source
 ---
@@ -62,32 +62,32 @@ Giving a command and `--remove` together stops with `give a command or --remove,
 
 ## How it works
 
-Setting a name runs `checkShortcut`, which calls `shim.Check` with the bin folder and the real path of the ccam binary:
+Before ccam saves a shortcut name, it checks it against the bin folder and every other folder on `PATH`:
 
 <!-- motion:shortcuts-check -->
 
 The name moves down the checks in order. Beside each check is a name it refuses: `Work` fails the pattern, `run` is a ccam command, `ccside` belongs to another account, `ccfile` is an existing file in `~/.local/bin`, and `git` would hide `/usr/bin/git`. Only a name that passes every check is saved and linked.
 
-1. ccam matches the name against `^[a-z0-9][a-z0-9._-]{0,63}$`, then `config.Reserved`, then `cfg.FindShortcut` (`shim.Check`). It calls `os.Lstat` on `~/.local/bin/<name>`, and for every other folder on `PATH` it calls `os.Stat` and refuses an executable file that is not a link to ccam.
-2. ccam saves `config.toml` with `fsutil.AtomicWrite` (temporary file, `fsync`, rename).
-3. ccam deletes the old shortcut's link, but only if it is a link to ccam (`shim.Remove`).
-4. ccam goes through every configured shortcut in name order and creates the link of each one that is missing (`shim.Install`), with `os.Symlink` to the ccam binary, resolved with `os.Executable` and `filepath.EvalSymlinks`. A file in the way of one shortcut does not stop the others; the error names each.
+1. ccam matches the name against `^[a-z0-9][a-z0-9._-]{0,63}$`, then against ccam's own command names and the other accounts' shortcuts. It looks at `~/.local/bin/<name>`, and in every other folder on `PATH` it refuses an executable file of that name that is not a link to ccam.
+2. ccam saves `config.toml` through a temporary file, `fsync` and `rename`.
+3. ccam deletes the old shortcut's link, but only if it is a link to ccam.
+4. ccam goes through every configured shortcut in name order and creates each missing link, a symbolic link to the real path of the ccam binary. A file in the way of one shortcut does not stop the others; the error names each.
 
-ccam records every link it creates, and the binary each link runs, in `~/.local/state/ccam/shortcuts.json`. A link counts as ccam's own when `os.Readlink` returns the ccam path, or when the link and the ccam path resolve to the same file. A recorded link whose binary was moved or replaced since (the ccam binary moved to another folder, a reinstall) is outdated, and ccam points it at this ccam binary (`shim.Install`). A recorded link to another installed copy of ccam is left as it is. Every remove and every overwrite check goes through these tests, so ccam does not touch files it did not create, such as your own copy of ccam or a link you made yourself.
+ccam records every link it creates, and the binary each link runs, in `~/.local/state/ccam/shortcuts.json`. A link counts as ccam's own when it points to the ccam path, or when the link and the ccam path resolve to the same file. A recorded link whose binary was moved or replaced since (the ccam binary moved to another folder, a reinstall) is outdated, and ccam points it at this ccam binary. A recorded link to another installed copy of ccam is left as it is. Every remove and every overwrite check goes through these tests, so ccam does not touch files it did not create, such as your own copy of ccam or a link you made yourself.
 
 When you run a shortcut, the name you typed is the only thing ccam needs:
 
 <!-- motion:shortcuts-link -->
 
-The shell finds `ccwork` on `PATH`, the kernel follows the link and starts the ccam binary, and `argv[0]` is still `ccwork`. In `app.Main`, any name other than `ccam` loads `config.toml` once and calls `shim.Lookup`, which finds the account whose `shortcut` equals `filepath.Base(argv[0])`. ccam then takes the same steps as [`ccam <name>`](/features/launch) with the config already loaded, and passes `argv[1:]` to `claude` untouched (`launcher.LaunchWith`).
+The shell finds `ccwork` on `PATH`, the kernel follows the link and starts the ccam binary, and the name it was started under (`argv[0]`) is still `ccwork`. Started under any name other than `ccam`, ccam loads `config.toml` once and finds the account whose `shortcut` is that name. It then takes the same steps as [`ccam <name>`](/features/launch) with the config already loaded, and passes your arguments to `claude` untouched.
 
 Why a symlink and not a shell alias or a wrapper script: a symlink works in every shell and in scripts, it avoids starting an extra shell, which would cost about 1 to 2 ms, and the launch still reads one file. `scripts/perf-check.sh` measures a shortcut with `hyperfine` against the same 10 ms (p95) limit as `ccam <name>`.
 
 ### On Windows
 
-A shortcut is `ccwork.exe` in `%USERPROFILE%\.local\bin`, and ccam drops the `.exe` (case-insensitively) before the lookup (`shim.Name`), so `ccwork`, `ccwork.exe` and `CCWORK.EXE` all start `work`. ccam first creates a symbolic link, which Windows allows in Developer Mode or for an administrator. Without that right it creates a hard link: a second name for the same `ccam.exe` file, which needs no privilege. A hard link counts as ccam's own when it is the same file as `ccam.exe`.
+A shortcut is `ccwork.exe` in `%USERPROFILE%\.local\bin`, and ccam drops the `.exe` (case-insensitively) before the lookup, so `ccwork`, `ccwork.exe` and `CCWORK.EXE` all start `work`. ccam first creates a symbolic link, which Windows allows in Developer Mode or for an administrator. Without that right it creates a hard link: a second name for the same `ccam.exe` file, which needs no privilege. A hard link counts as ccam's own when it is the same file as `ccam.exe`.
 
-A hard link always runs the file it was created from, so when `ccam update` puts a new file in place of `ccam.exe`, it renews every hard-linked shortcut with `shim.Relink` and prints `✓ shortcut ccwork renewed`. Running `install.ps1` again does the same through `ccam shims install` (`OK 2 shortcuts now run the new ccam`), and so do `ccam shims install` and `ccam doctor --fix` for any shortcut that is a copy of an older version of ccam. The name check looks for `<name>` with each extension in `PATHEXT` (`.exe`, `.cmd` and so on) in the other `PATH` folders.
+A hard link always runs the file it was created from, so when `ccam update` puts a new file in place of `ccam.exe`, it renews every hard-linked shortcut and prints `✓ shortcut ccwork renewed`. Running `install.ps1` again does the same through `ccam shims install` (`OK 2 shortcuts now run the new ccam`), and so do `ccam shims install` and `ccam doctor --fix` for any shortcut that is a copy of an older version of ccam. The name check looks for `<name>` with each extension in `PATHEXT` (`.exe`, `.cmd` and so on) in the other `PATH` folders.
 
 Type a shortcut in a shell (PowerShell, cmd.exe, Git Bash). A symbolic link opened from Explorer, the Run dialog or `Start-Process` starts as plain `ccam`, which opens the dashboard instead of the account.
 
@@ -103,6 +103,6 @@ Type a shortcut in a shell (PowerShell, cmd.exe, Git Bash). A symbolic link open
 ## Related
 
 - [Switching accounts](/features/launch)
-- [Managing accounts](/features/accounts)
+- [Adding accounts](/features/accounts)
 - [Command reference](/docs/commands#shortcuts)
 - [Install ccam](/docs/install)

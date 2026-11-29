@@ -6,7 +6,7 @@ order: 5
 translation: source
 ---
 
-Claude Code keeps user MCP servers in `.claude.json`, the same file that holds the account's login, so the file cannot be shared between accounts. ccam keeps shared servers in a group file, `mcp.json`, and hands it to every account of the group at launch. Use `ccam mcp` to add a server once for all your accounts, and `ccam mcp import` to move a server you added inside one session to the others.
+Use `ccam mcp` to add an MCP server once for all your accounts, and `ccam mcp import` to share a server you added inside one session with the others. Claude Code keeps user MCP servers in `.claude.json`, the same file that holds the account's login, so that file cannot be shared between accounts. ccam keeps shared servers in a group file, `mcp.json`, instead and hands it to every account of the group at launch.
 
 ## Usage
 
@@ -67,18 +67,18 @@ Adding a name the group already has replaces its definition and prints `updated`
 
 The files involved:
 
-- `~/.local/share/ccam/groups/<group>/mcp.json`: the shared servers, `{"mcpServers": {…}}`, the format `--mcp-config` reads. It is written with `fsutil.AtomicWrite` and mode `0600`, because server entries often carry API keys, and only under the lock `<group>/.mcp.json.lock`, so two `ccam mcp add` commands run at the same time both keep their servers.
-- `~/.local/share/ccam/profiles/<name>/.claude.json`: Claude Code's own file with the account's servers. ccam reads only its `mcpServers` value with the `profile.TopLevelValue` scanner and never parses the whole file on the launch path.
+- `~/.local/share/ccam/groups/<group>/mcp.json`: the shared servers, `{"mcpServers": {…}}`, the format `--mcp-config` reads. It is written through a temporary file and a rename, with mode `0600`, because server entries often carry API keys, and only under the lock `<group>/.mcp.json.lock`, so two `ccam mcp add` commands run at the same time both keep their servers.
+- `~/.local/share/ccam/profiles/<name>/.claude.json`: Claude Code's own file with the account's servers. ccam reads only its `mcpServers` value, scanning for that one key, and never parses the whole file on the launch path.
 - `~/.local/state/ccam/mcp/<name>/`: the `seen` file, the `sync-stamp` (with a hash of each copy ccam wrote, so it can tell a copy nobody changed from one you edited), `sync-checked` (what the sync strategy saw last), `kept` (the servers the account kept when it left MCP sharing) and `.claude.json` backups.
 
 There are two strategies, set by `mcp_strategy` in `~/.config/ccam/config.toml`. The default is the flag strategy:
 
 <!-- motion:mcp-flag -->
 
-1. ccam finds the account's MCP group (`launcher.applyMCP`) and checks with one `stat` that the group's `mcp.json` exists, without parsing it (`mcp.FlagArgs`).
-2. ccam puts `--mcp-config=<path>` right after `claude`, before your own arguments, so your own `--mcp-config` or `--strict-mcp-config` still apply on top (`Plan.InsertArgs`).
-3. ccam checks whether the account's `.claude.json` changed since the last launch, and only then parses its servers (`mcp.NewLocal`).
-4. ccam replaces itself with Claude Code (`syscall.Exec`).
+1. ccam finds the account's MCP group and checks with one `stat` that the group's `mcp.json` exists, without parsing it.
+2. ccam puts `--mcp-config=<path>` right after `claude`, before your own arguments, so your own `--mcp-config` or `--strict-mcp-config` still apply on top.
+3. ccam checks whether the account's `.claude.json` changed since the last launch, and only then parses its servers.
+4. ccam replaces itself with Claude Code (`exec`).
 
 The argument goes right after `claude`, before yours:
 
@@ -118,7 +118,7 @@ With `mcp_strategy = "sync"`, the servers appear in `claude mcp list` and `/mcp`
 
 <!-- motion:mcp-sync -->
 
-1. ccam compares the modification time of the group's `mcp.json` with `sync-stamp`, and the account's `.claude.json` with what it saw last (`mcp.Sync`). If neither changed, nothing else happens. Otherwise it also checks that every group server is still in `.claude.json`, and puts back a copy that is gone (`put back group default's MCP servers that were gone from account work's .claude.json: ctx`).
+1. ccam compares the modification time of the group's `mcp.json` with `sync-stamp`, and the account's `.claude.json` with what it saw last. If neither changed, nothing else happens. Otherwise it also checks that every group server is still in `.claude.json`, and puts back a copy that is gone (`put back group default's MCP servers that were gone from account work's .claude.json: ctx`).
 2. It takes Claude Code's own lock, the folder `.claude.json.lock` next to the file, created with `mkdir`. It waits up to 2 seconds and treats a lock older than 10 seconds as stale, as Claude Code's lock library does.
 3. It saves the current `.claude.json` to `backups/` in the state folder and keeps the newest 5.
 4. It sets every group server in `mcpServers`, removes servers it wrote before that the group no longer has, and writes the file atomically with its original mode, only when something changed. It changes or removes only the copies it wrote that nobody changed since. If the account has its own server with the same name as a group server, ccam keeps the account's server and says so once: `account work has its own MCP servers fs, so group default's servers with those names are not copied there`.
@@ -134,7 +134,7 @@ An account that stops sharing MCP (`ccam group leave`, `ccam group set --remove 
 
 <!-- motion:mcp-import -->
 
-ccam reads the account's servers, its own and those it has for one folder only, and compares each one with the group's server of the same name using `mcp.SameDef`, which ignores key order and spacing. A folder server becomes a group server for every folder (`notes loaded for one folder of account work only; from the group, every account in it gets them in every folder`); one name with two different folder definitions is refused. Plugin servers are not offered, since the plugin brings them. A server the group lacks or has with the same definition is copied. A different one is skipped, because the group's definition is what every other account uses:
+ccam reads the account's servers, its own and those it has for one folder only, and compares each one with the group's server of the same name, ignoring key order and spacing. A folder server becomes a group server for every folder (`notes loaded for one folder of account work only; from the group, every account in it gets them in every folder`); one name with two different folder definitions is refused. Plugin servers are not offered, since the plugin brings them. A server the group lacks or has with the same definition is copied. A different one is skipped, because the group's definition is what every other account uses:
 
 ```console
 Skipped gh: group default already has a different gh (`ccam mcp import work gh --force` replaces it)
@@ -142,7 +142,7 @@ Skipped gh: group default already has a different gh (`ccam mcp import work gh -
 ✓ Removed account work's own entries (.claude.json backed up)
 ```
 
-With `--force` the group's server is replaced, and the previous `mcp.json` is first saved to `.ccam-backup/<time>/mcp.json` inside the group folder. Then ccam removes the copied entries from the account's `.claude.json`, its own and the folder's in one write, under the same lock and after a backup in the state folder (`mcp.Remove`). ccam keeps the group's `mcp.json` locked from when it reads the file until those entries are removed, so nobody removes the server from the group in between. This is needed because the account's entry would win over the group's on a name clash. With `--keep-local`, the entries stay in the account's `.claude.json`.
+With `--force` the group's server is replaced, and the previous `mcp.json` is first saved to `.ccam-backup/<time>/mcp.json` inside the group folder. Then ccam removes the copied entries from the account's `.claude.json`, its own and the folder's in one write, under the same lock and after a backup in the state folder. ccam keeps the group's `mcp.json` locked from when it reads the file until those entries are removed, so nobody removes the server from the group in between. This is needed because the account's entry would win over the group's on a name clash. With `--keep-local`, the entries stay in the account's `.claude.json`.
 
 ## Safety and edge cases
 

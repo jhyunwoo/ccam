@@ -46,16 +46,16 @@ The environment variable `CCAM_RELEASES_URL` replaces `https://github.com/jhyunw
 
 ## How it works
 
-ccam checks the download before it touches the installed binary, and replaces the binary in one rename. The code is in `internal/update`, which only `ccam update` imports. The launch path never calls it.
+ccam checks the download before it touches the installed binary, and replaces the binary in one rename. None of this code runs when you start Claude Code.
 
-1. ccam finds the running binary with `os.Executable` and resolves symlinks with `filepath.EvalSymlinks` (`cli.updateCmd`). That real path is what gets replaced.
-2. Without `--version`, ccam requests `<releases>/latest` without following the redirect (`Updater.Latest`), and reads the tag from the `Location` header (`…/tag/v0.5.0`). This uses the releases page instead of the GitHub API, so the API's limit of 60 requests an hour does not apply. The lookup times out after 10 seconds.
-3. ccam checks the tag against a strict pattern (`parseVersion`). A tag ends up in download URLs and in a printed shell command, so nothing with `/`, `%`, spaces or shell characters gets through. ccam then compares it with the running version (`compareVersions`); a pre-release sorts before its release.
-4. ccam decides whether it may replace the binary at all (`managed()`, `writable()`; see below).
-5. ccam downloads `ccam_<os>_<arch>.tar.gz` (on Windows `ccam_windows_<arch>.zip`) and `checksums.txt` at the same time, with 2 minutes for both (`Updater.Fetch`). Each download is capped at 256 MB.
+1. ccam finds the running binary and resolves symbolic links to its real path. That real path is what gets replaced.
+2. Without `--version`, ccam requests `<releases>/latest` without following the redirect, and reads the tag from the `Location` header (`…/tag/v0.5.0`). This uses the releases page instead of the GitHub API, so the API's limit of 60 requests an hour does not apply. The lookup times out after 10 seconds.
+3. ccam checks the tag against a strict pattern. A tag ends up in download URLs and in a printed shell command, so nothing with `/`, `%`, spaces or shell characters gets through. ccam then compares it with the running version; a pre-release sorts before its release.
+4. ccam decides whether it may replace the binary at all (see below).
+5. ccam downloads `ccam_<os>_<arch>.tar.gz` (on Windows `ccam_windows_<arch>.zip`) and `checksums.txt` at the same time, with 2 minutes for both. Each download is capped at 256 MB.
 6. The archive's SHA-256 must match its line in `checksums.txt` before anything else happens. A missing line or a different checksum stops the update with `nothing was changed`.
-7. ccam reads the tar and takes the first regular file named `ccam` (`extract()`; `extractZip` takes `ccam.exe` from the zip). Directories, links and other entries are ignored, and the binary is capped at 256 MB too.
-8. ccam writes the new binary with `fsutil.AtomicWrite` (`Updater.Install`): a temporary file `.ccam.tmp*` next to the binary, with the old file's permission bits, flushed to disk and renamed over the old one.
+7. ccam reads the archive and takes the first regular file named `ccam` (`ccam.exe` from the Windows zip). Directories, links and other entries are ignored, and the binary is capped at 256 MB too.
+8. ccam writes the new binary to a temporary file `.ccam.tmp*` next to the binary, with the old file's permission bits, flushed to disk and renamed over the old one.
 
 The whole pipeline, from tag lookup to the rename:
 
@@ -63,7 +63,7 @@ The whole pipeline, from tag lookup to the rename:
 
 The archive and `checksums.txt` are downloaded in parallel, and nothing is written until the checksum matches. The rename is atomic, so a crash or a full disk leaves either the old binary or the new one, never half of one. Shortcut commands such as `~/.local/bin/ccwork` are symlinks to the ccam binary, so they run the new version without any change.
 
-On Windows a running program's file cannot be replaced or deleted, only renamed. ccam writes the new binary to `ccam.exe.new`, renames the running `ccam.exe` to `ccam.exe.old`, and renames the new file to `ccam.exe` (`Updater.Install`). If the last step fails, the old binary is renamed back. The next update deletes the `ccam.exe.old` files it can; while a session is still running from an earlier `ccam.exe.old`, the running binary becomes `ccam.exe.old-<time>` instead. Shortcuts that are hard links instead of symbolic links ([Shortcut commands](/features/shortcuts)) are renewed right after, so they also run the new version; that covers hard links of any older version of ccam that ccam created, not only of the binary just replaced.
+On Windows a running program's file cannot be replaced or deleted, only renamed. ccam writes the new binary to `ccam.exe.new`, renames the running `ccam.exe` to `ccam.exe.old`, and renames the new file to `ccam.exe`. If the last step fails, the old binary is renamed back. The next update deletes the `ccam.exe.old` files it can; while a session is still running from an earlier `ccam.exe.old`, the running binary becomes `ccam.exe.old-<time>` instead. Shortcuts that are hard links instead of symbolic links ([Shortcut commands](/features/shortcuts)) are renewed right after, so they also run the new version; that covers hard links of any older version of ccam that ccam created, not only of the binary just replaced.
 
 ### Package-managed installs
 

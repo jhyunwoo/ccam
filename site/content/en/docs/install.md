@@ -100,7 +100,7 @@ ccam version
 ccam doctor
 ```
 
-`ccam doctor` checks that Claude Code is found and that every account folder, link and login is in order. Continue with the [quick start](/docs/quick-start).
+`ccam doctor` checks that Claude Code is found and that every account folder, link and login is in order. Continue with the [first setup](/docs/quick-start).
 
 ## Update
 

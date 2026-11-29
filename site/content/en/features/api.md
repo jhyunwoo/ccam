@@ -85,6 +85,6 @@ Accounts with a subscription login keep the environment they inherit, as before.
 
 ## Related
 
-- [Managing accounts](/features/accounts)
+- [Adding accounts](/features/accounts)
 - [Switching accounts](/features/launch)
 - [Command reference](/docs/commands)

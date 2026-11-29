@@ -77,4 +77,4 @@ Some other tools swap the login of a running session instead; [ccam and other ac
 - The first message on the new account may use more of its limit than usual, because that account has not cached the conversation yet. `ccam next --continue --brief` starts it on a short summary instead.
 - Whether you may switch between accounts like this depends on the terms that apply to each account.
 
-See [Usage limits](/features/usage) and [Switching to the next account](/features/next) for every option.
+See [Usage of every account](/features/usage) and [Continuing at the limit](/features/next) for every option.

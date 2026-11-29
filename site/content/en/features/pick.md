@@ -8,8 +8,6 @@ translation: source
 
 `ccam pick` prints the name of the logged-in account with the most room, so a script can start Claude Code with it. Workers started at the same time each get a different account as long as enough accounts have room, so a batch of `claude -p` jobs spreads over your accounts instead of draining one.
 
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
-
 ## Usage
 
 ```sh
@@ -40,6 +38,8 @@ $ ccam pick --json
 ```
 
 Exit codes: `0` with a name on standard output, `75` (`EX_TEMPFAIL`) when no account has room or none is logged in, `1` for other errors such as a bad flag.
+
+**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
 
 ## Options
 
@@ -73,7 +73,8 @@ The 2-minute window matters because a new job's usage takes a while to show in t
 
 ## Related
 
-- [Switching to the next account](/features/next)
+- [How ccam picks an account](/docs/account-selection)
 - [Run again at the limit](/features/next#run-again-at-the-limit)
-- [Usage limits](/features/usage)
+- [Subagents on other accounts](/features/agent)
+- [Usage of every account](/features/usage)
 - [API key accounts](/features/api)

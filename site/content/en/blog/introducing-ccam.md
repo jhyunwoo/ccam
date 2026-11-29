@@ -33,6 +33,6 @@ curl -fsSL https://ccam.dev/install.sh | sh
 ccam add
 ```
 
-The [quick start](/docs/quick-start) walks through adding two accounts, and [how to use multiple Claude Code accounts](/guides/multiple-claude-code-accounts) explains the approach with and without ccam.
+The [first setup](/docs/quick-start) walks through adding two accounts, and [how to use multiple Claude Code accounts](/guides/multiple-claude-code-accounts) explains the approach with and without ccam.
 
 ccam is open source and unofficial: it is not affiliated with or endorsed by Anthropic. Whether you may use more than one account depends on the terms that apply to each one. Feedback and translations are welcome on [GitHub](https://github.com/jhyunwoo/ccam).
