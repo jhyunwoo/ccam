@@ -1,44 +1,44 @@
 ---
-title: ccamのインストール
+title: "ccamのインストール"
 metaTitle: "Linux、macOS、Windowsにccamをインストール"
-description: Linux、macOS、Windowsにccamを1つのコマンド、.debパッケージ、go installでインストールし、ccam updateで更新します。Claude Codeを先に入れてください。
-updated: 2026-10-28
+description: "Linux、macOS、Windowsに、コマンド1つ、.debパッケージ、go installのいずれかでccamをインストールし、ccam updateで更新します。先にClaude Codeが必要です。"
+updated: 2026-11-29
 order: 1
 translation: machine
-sourceHash: 193df30c9d9a
+sourceHash: "6bf05e468171"
 ---
 
-ccamがClaude Codeを起動するので、先に[Claude Code](https://docs.claude.com/en/docs/claude-code/overview)をインストールし、`claude --version`が動作することを確認してください。
+ccamはClaude Codeを起動するツールなので、先に[Claude Code](https://docs.claude.com/en/docs/claude-code/overview)をインストールし、`claude --version`が実行できることを確認してください。
 
-LinuxまたはmacOSのターミナルで、次のコマンドを実行します。
+LinuxまたはmacOSでは、ターミナルで次のコマンドを実行します。
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | sh
 ```
 
-このスクリプトは、お使いのシステム用のリリースをダウンロードしてSHA-256チェックサムを検証し、`~/.local/bin`に`ccam`を配置します。後から`ccwork`のようなショートカットコマンドを選ぶと、ccamは同じフォルダーにそれを作成します。そのフォルダーが`PATH`に含まれていない場合は、`~/.bashrc`または`~/.zshrc`に追加する行をスクリプトが表示します。
+スクリプトはお使いのシステム用のリリースをダウンロードし、SHA-256チェックサムを確かめてから、`ccam`を`~/.local/bin`に置きます。あとで選ぶ`ccwork`などのショートカットコマンドも、ccamはこのフォルダーに作成します。このフォルダーが`PATH`に入っていなければ、`~/.bashrc`または`~/.zshrc`に追加する行をスクリプトが表示します。
 
-Windowsでは、PowerShellで次を実行します。
+Windowsでは、PowerShellで次のコマンドを実行します。
 
 ```powershell
 irm https://ccam.dev/install.ps1 | iex
 ```
 
-このスクリプトは`ccam_windows_<arch>.zip`をダウンロードしてSHA-256チェックサムを検証し、`ccam.exe`を`%USERPROFILE%\.local\bin`（Claude Codeのインストーラーが`claude.exe`を置くフォルダー）に配置します。そのフォルダーがまだユーザーの`PATH`になければ、スクリプトが追加し、`%USERPROFILE%\bin`のような項目はそのまま残します。その後、新しいターミナルを開いてください。
+スクリプトは`ccam_windows_<arch>.zip`をダウンロードし、SHA-256チェックサムを確かめてから、`ccam.exe`を`%USERPROFILE%\.local\bin`に置きます。Claude Codeのインストーラーが`claude.exe`を置くのと同じフォルダーです。このフォルダーがまだユーザーの`PATH`になければスクリプトが追加し、`%USERPROFILE%\bin`などの既存の項目はそのまま残します。終わったら、新しいターミナルを開いてください。
 
 ## 対応システム
 
-- x86-64およびARM64のLinux: Ubuntu、Debian、Fedora、Arch、Alpine、その他のディストリビューション。バイナリは静的リンクで、依存関係はありません。
-- Appleシリコン搭載およびIntel搭載のmacOS。
-- x86-64およびARM64のWindows 10と11。PowerShell、Windows Terminal、Git Bashで使えます。
-  - 共有フォルダーは開発者モードなしで動作します。
-  - 共有ファイル（`settings.json`、`CLAUDE.md`、`history.jsonl`）には開発者モード（設定 > システム > 開発者向け）が必要です。Windowsでは、このモードか管理者でなければファイルへのリンクを作成できないためです。[Windowsでの共有](/features/share#on-windows)を参照してください。
-  - 開発者モードがない場合、最初の`ccam add`はMCPサーバーと拡張機能だけを含む`default`グループを作成し、開発者モードを有効にした後で残りを追加する方法を表示します。
-- WSLの中では、ccamはほかのLinuxシステムと同じように動作します。
+- x86-64・ARM64のLinux（Ubuntu、Debian、Fedora、Arch、Alpineなどのディストリビューション）。バイナリは静的リンクで、依存関係はありません。
+- Appleシリコン搭載とIntel搭載のmacOS。
+- x86-64・ARM64のWindows 10と11。PowerShell、Windows Terminal、Git Bashで使えます。
+  - 共有フォルダーは、開発者モードでなくても使えます。
+  - 共有ファイル（`settings.json`、`CLAUDE.md`、`history.jsonl`）には開発者モード（設定 > システム > 開発者向け）が必要です。Windowsでファイルへのリンクを作れるのは、このモードか管理者だけだからです。[Windowsでの共有](/features/share#on-windows)も参照してください。
+  - 開発者モードでなければ、最初の`ccam add`はMCPサーバーと拡張機能だけを共有する`default`グループを作り、開発者モードを有効にしたあとで残りの項目を追加する方法を案内します。
+- WSLの中でも、ccamはほかのLinuxシステムと同じように動きます。
 
 ## そのほかのインストール方法
 
-**DebianおよびUbuntuのパッケージ。** [リリースページ](https://github.com/jhyunwoo/ccam/releases)から`ccam_<version>_linux_amd64.deb`をダウンロードし、インストールします。
+**DebianとUbuntuのパッケージ。** [リリースページ](https://github.com/jhyunwoo/ccam/releases)から`ccam_<version>_linux_amd64.deb`をダウンロードして、インストールします。
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
@@ -46,15 +46,15 @@ sudo apt install ./ccam_*_linux_amd64.deb
 
 このパッケージは`/usr/bin/ccam`をインストールします。
 
-**ソースから。** Go 1.26以降を使います。
+**ソースから。** Go 1.26以降で次のコマンドを実行します。
 
 ```sh
 go install github.com/jhyunwoo/ccam/cmd/ccam@latest
 ```
 
-リリースタグ（`@latest`または`@vX.Y.Z`）をインストールした場合、ccamはそのバージョンを報告し、`ccam update`とダッシュボードのアップデート提案が使えます。`@main`や、タグの後にコミットがあるローカルのチェックアウトからのビルドは`dev`と報告し、`--version`を指定しない限り`ccam update`は拒否します。
+リリースタグ（`@latest`または`@vX.Y.Z`）からインストールすると、ccamはそのリリースのバージョンを表示し、`ccam update`やダッシュボードの更新案内も使えます。`@main`をビルドした場合や、タグより後のコミットがあるローカルのチェックアウトからビルドした場合はバージョンが`dev`になり、`--version`を指定しない限り`ccam update`は更新を受け付けません。
 
-**特定のバージョン。** `CCAM_VERSION`を設定します。
+**特定のバージョン。** `CCAM_VERSION`を指定します。
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | CCAM_VERSION=v0.1.0 sh
@@ -75,23 +75,23 @@ ccam completion zsh > "${fpath[1]}/_ccam"
 ccam completion powershell >> $PROFILE
 ```
 
-補完は`ccam`のすべてのコマンドとオプションに対応し、アカウント名も補完します。
+`ccam`のすべてのコマンドとオプションを補完でき、アカウント名も補完されます。
 
 ## Claude Codeプラグイン
 
-ccamプラグインを使うと、Claude Code自身がccamを使えるようになります。どのアカウントに余裕があるかを確認し、`ccam pick`で別々のアカウントに並列の`claude -p`ワーカーを起動し、スキルやMCPサーバーが見つからない理由を`ccam ext`で説明します。Claude Codeの中でインストールします。
+ccamを十分に活用するには、ccamプラグインをインストールしてください。使用量の上限に達したときの通知と上限の記録、`/ccam:switch`、[アカウントの自動切り替え](/features/auto-switch)、Claudeによる[`ccam agent`](/features/agent)の利用には、どれもこのプラグインが必要です。さらに、Claude Code自身もccamを使えるようになります。どのアカウントに余裕があるかを確かめる、`ccam pick`で別々のアカウントに`claude -p`のワーカーを並列で起動する、スキルやMCPサーバーが見つからない理由を`ccam ext`で説明する、といった使い方です。Claude Codeの中で、次のようにインストールします。
 
 ```text
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-次のものが追加されます。
+追加されるものは次のとおりです。
 
-- ログインやファイルの移動を行うコマンドを提案はするが、実行はしないスキル
-- コマンド`/ccam:usage`、`/ccam:ext`、`/ccam:switch`
-- 2つのフック（[詳細](/features/next#inside-claude-code)）。1つは、セッションが使用量の上限で止まるとターミナルに通知を表示します。LinuxとmacOSでは、[`auto_switch`](/features/next#auto-switch)を有効にしていれば、続いてccamが余裕のある別のアカウントにセッションを移します。もう1つは、`/ccam:switch [account]`で会話を別のアカウントに引き渡せるようにします。
+- ログインやファイルの移動を伴うコマンドを提案するだけで、自分では実行しないスキル
+- `/ccam:usage`、`/ccam:ext`、`/ccam:switch`の各コマンド
+- 2つのフック（[詳細](/features/next#inside-claude-code)）。1つは、セッションが使用量の上限で止まったときにターミナルに通知を表示します。LinuxとmacOSで[`auto_switch`](/features/auto-switch)を有効にしていれば、続いてccamがそのセッションを余裕のある別のアカウントに移します。もう1つは、`/ccam:switch [account]`で会話を別のアカウントに引き渡せるようにします。
 
-フックは`ccam`を実行するので、ccamはClaude Codeから見える`PATH`上にある必要があります。
+フックは`ccam`を実行するので、ccamはClaude Codeから見える`PATH`上に置く必要があります。プラグインのインストールは1回で済みます。`default`グループのように、グループで拡張機能と`settings.json`を共有しているアカウントは、どれもこのプラグインを読み込むからです。どのアカウントが読み込んでいるかは`ccam ext`で確認できます。
 
 ## インストールの確認
 
@@ -100,7 +100,7 @@ ccam version
 ccam doctor
 ```
 
-`ccam doctor`は、Claude Codeが見つかるか、すべてのアカウントのフォルダー、リンク、ログインに問題がないかを確認します。次は[クイックスタート](/docs/quick-start)に進んでください。
+`ccam doctor`は、Claude Codeが見つかるかどうかと、すべてのアカウントのフォルダー、リンク、ログインに問題がないかを確認します。続いて[初期設定](/docs/quick-start)に進んでください。
 
 ## アップデート
 
@@ -109,7 +109,7 @@ ccam update --check
 ccam update
 ```
 
-`ccam update --check`は、新しいリリースがあるかどうかを知らせるだけです。`ccam update`は、お使いのシステム用のリリースをダウンロードし、リリースの`checksums.txt`と照合してSHA-256チェックサムを検証してから、`ccam`ファイルを一度に置き換えます。チェックサムが一致しない場合は何も変更しません。`ccwork`のようなショートカットはccamへのリンクなので、すぐに新しいバージョンで動作します。
+`ccam update --check`は、新しいリリースがあるかどうかを知らせるだけです。`ccam update`はお使いのシステム用のリリースをダウンロードし、そのSHA-256チェックサムをリリースの`checksums.txt`と照合してから、`ccam`ファイルを一度に置き換えます。チェックサムが一致しなければ、何も変更しません。`ccwork`などのショートカットはccamへのリンクなので、すぐに新しいバージョンで動きます。
 
 ```console
 $ ccam update --check
@@ -121,18 +121,18 @@ $ ccam update
 ccam 0.3.0 is up to date.
 ```
 
-ダッシュボード（ターミナルで引数なしで実行した`ccam`）も、開くたびに新しいリリースがないか確認し、見つかればアップデートを提案します。`U`を押して確認すれば更新されます。ほかのコマンドがアップデートを確認することはなく、ccamが確認なしに更新することもありません。古いリリースも含めて特定のリリースをインストールするには、`--version`を指定します。`ccam --dry-run update`は、何も変更せずに、何をダウンロードして何を置き換えるかを表示します。
+ダッシュボード（ターミナルで引数を付けずに`ccam`を実行したときの画面）も、開くたびに新しいリリースを確認し、あれば更新を勧めます。`U`を押して確定すると更新されます。これ以外のコマンドが更新を確認することはなく、ccamが確認なしに更新することもありません。古いものも含めて特定のリリースをインストールするには、`--version`を指定します。`ccam --dry-run update`は、何をダウンロードして何を置き換えるかを、何も変更せずに表示します。
 
 ```sh
 ccam update --version v0.2.0
 ccam --dry-run update
 ```
 
-インストールスクリプトをもう一度実行しても、`~/.local/bin`にあるccamが更新されます。リリースタグから`go install`でccamをビルドした場合は、`ccam update`を実行しても、同じ`go install`コマンドをもう一度実行してもかまいません。
+インストールスクリプトをもう一度実行しても、`~/.local/bin`のccamが更新されます。リリースタグから`go install`でビルドした場合は、`ccam update`を使っても、同じ`go install`コマンドをもう一度実行してもかまいません。
 
-**Windows。** `ccam update`はWindows用の`.zip`をダウンロードします。Windowsでは実行中のプログラムを置き換えられないため、古いバイナリは`ccam.exe.old`に名前を変更され、次のアップデートで削除されます。以前の`ccam.exe.old`からまだセッションが動いている場合、名前は`ccam.exe.old-<time>`になります。ハードリンクのショートカットはその直後に作り直されます。`install.ps1`をもう一度実行した場合も同じように動作し、古いバイナリからClaude Codeのセッションがまだ動いていても置き換えられます。ハードリンクのショートカットを作り直すと、`OK 2 shortcuts now run the new ccam`と表示します。
+**Windows。** `ccam update`はWindows用の`.zip`をダウンロードします。Windowsでは実行中のプログラムを置き換えられないため、古いバイナリは`ccam.exe.old`という名前に変わり、次のアップデートで削除されます。以前の`ccam.exe.old`からまだセッションが動いている間は、名前が`ccam.exe.old-<time>`になります。ハードリンクになっているショートカットは、その直後に作り直されます。`install.ps1`をもう一度実行した場合も同じように動き、古いバイナリでClaude Codeのセッションが動いていても更新できます。ハードリンクのショートカットを作り直したときは、`OK 2 shortcuts now run the new ccam`と表示します。
 
-**DebianおよびUbuntuのパッケージ。** aptでインストールした`/usr/bin/ccam`は`ccam update`では置き換えず、代わりに次の手順を表示します。[リリースページ](https://github.com/jhyunwoo/ccam/releases)から新しい`ccam_<version>_linux_amd64.deb`をダウンロードし、古いパッケージの上からインストールします。
+**DebianとUbuntuのパッケージ。** `ccam update`は、aptでインストールした`/usr/bin/ccam`を置き換えず、代わりに次の手順を表示します。[リリースページ](https://github.com/jhyunwoo/ccam/releases)から新しい`ccam_<version>_linux_amd64.deb`をダウンロードし、古いパッケージに上書きしてインストールします。
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
@@ -140,15 +140,17 @@ sudo apt install ./ccam_*_linux_amd64.deb
 
 ## アンインストール
 
-`ccam uninstall`は、ccamとccamが作ったものをすべて削除します。最初に削除するものを一覧で表示し、確認を求めます。
+`ccam uninstall`は、ccamとccamが作ったものをすべて削除します。最初に削除するものを一覧で示し、確認を求めます。
 
 ```sh
-ccam --dry-run uninstall   # only show what would be removed
+ccam --dry-run uninstall
 ccam uninstall
 ```
 
-- すべてのアカウントが、`ccam remove`と同じように削除されます。ccamのフォルダーにあるアカウントは、先にログアウトしてからフォルダーごと削除され、会話履歴と設定も削除されます。
-- [インポートした](/docs/commands)`~/.claude`フォルダーは、普通の`claude`で使えるように、その場所に残ります。グループに入っている場合は、共有していたものすべてのコピーがフォルダーに戻ります。`settings.json`にあるccamのステータスラインは、ccamがラップしていたステータスラインがあれば、それに戻ります。ccamプラグインが入っている場合は、Claude Codeで実行する`/plugin uninstall`コマンドをccamが表示します。
+`ccam --dry-run uninstall`は一覧を表示するだけで、何も削除しません。ドライランなしの`ccam uninstall`は、次のように削除を進めます。
+
+- すべてのアカウントを`ccam remove`と同じように削除します。ccamのフォルダーにあるアカウントは、先にログアウトしてからフォルダーごと削除するので、会話履歴と設定も消えます。
+- [インポートした](/docs/commands)`~/.claude`フォルダーは、素の`claude`で使えるように、その場所に残します。グループに入っていれば、共有していたものすべてのコピーをフォルダーに戻します。フォルダーの`settings.json`にあるccamのステータスラインは、ccamがラップしていたステータスラインがあればそれに戻します。ccamプラグインが入っている場合は、Claude Codeで実行する`/plugin uninstall`コマンドを表示します。
 - ショートカットコマンド、`~/.config/ccam`、`~/.local/share/ccam`（ccamのごみ箱を含む）、`~/.local/state/ccam`を削除し、最後に`ccam`コマンド自体を削除します。
 
-アカウントが実行中の間、ccamは削除を拒否します。先にそのアカウントのClaude Codeのセッションを終了してください。aptでインストールした`/usr/bin/ccam`は残るので、後で`sudo apt remove ccam`で削除してください。Windowsでは実行中のプログラムが自分自身を削除できないため、`ccam uninstall`は最後に`ccam.exe`を削除する`Remove-Item`コマンドを表示します。
+実行中のアカウントがあると、ccamはアンインストールを拒否します。先にそのアカウントのClaude Codeのセッションを終了してください。aptでインストールした`/usr/bin/ccam`は残るので、あとで`sudo apt remove ccam`で削除してください。Windowsでは実行中のプログラムが自分自身を削除できないため、`ccam uninstall`は最後に`ccam.exe`を削除する`Remove-Item`コマンドを表示して終わります。
