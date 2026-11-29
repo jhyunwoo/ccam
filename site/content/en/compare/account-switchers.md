@@ -54,7 +54,7 @@ ccswap is a fork of claude-swap that also manages Codex logins. [claude-account]
 
 ccam never copies a Claude login from one place to another. Each account's login stays in its own folder, or on macOS in that folder's own Keychain item, and Claude Code is the program that renews it. There is no saved copy that can fall out of sync. An existing `~/.claude` registered with `ccam import` keeps the Keychain item that plain `claude` uses, so it stays signed in either way.
 
-ccam renews an expired token itself only when you run `ccam usage --refresh`. It takes a lock first and refuses while that account is running, however Claude Code was started (including background sessions and their daemon), and while Claude Code itself is renewing that login, so it never rotates a token under a live session.
+ccam renews an expired token itself only when you ask, with `ccam usage --refresh` or `r` in the dashboard. It takes a lock first and refuses while that account is running, however Claude Code was started (including background sessions and their daemon), and while Claude Code itself is renewing that login, so it never rotates a token under a live session.
 
 ### By default, nothing runs between you and Claude Code
 
