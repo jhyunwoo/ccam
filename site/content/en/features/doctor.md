@@ -168,5 +168,4 @@ Apart from removing links and deleting files identical to the group's copy, ever
 
 - [Share MCP servers, settings and history](/docs/sharing)
 - [Copying an existing setup](/features/migrate)
-- [Usage limits and switching accounts](/docs/usage-limits)
 - [Command reference](/docs/commands)
