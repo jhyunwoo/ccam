@@ -44,7 +44,7 @@ Claude Code가 한도가 가득 차 요청을 거부했다면, 그 한도는 초
 
 로그인되지 않은 계정은 `not logged in → ccam login <name>`, API 키 계정은 `no limits (API)`로 표시됩니다. 만료된 로그인은 [아래](#expired-logins)에서 다룹니다.
 
-마지막 줄은 계정이 둘 이상일 때만 나오며, [`ccam next --auto`](/features/next)가 열 계정을 거의 같은 규칙으로 알려 줍니다. `auto_max_usage`, `auto_strategy`, 실행 중인 세션, 마지막으로 쓴 계정의 조직을 따지며, 한도 중 하나라도 100%인 계정은 알려 주지 않습니다([계정 선택 방식](/docs/account-selection#choosing-by-usage)). 다만 `ccam next --auto`와 달리 로그인은 확인하지 않으므로 로그인이 만료된 계정을 알려 줄 수도 있습니다. 기본 전략인 `headroom`에서는 `→ Most headroom: <name>`으로 나오고, `expiring`이나 `balance`에서는 `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`처럼 이유를 함께 보여 줍니다. 한도에 걸렸을 때 그 계정으로 이어 가는 방법은 [한도에 걸렸을 때 이어 가기](/features/next)와 [한도 도달 시 자동 전환](/features/auto-switch)을 참고하세요.
+마지막 줄은 계정이 둘 이상일 때만 나오며, [`ccam next --auto`](/features/next)가 열 계정을 거의 같은 규칙으로 알려 줍니다. `auto_max_usage`, `auto_strategy`, 실행 중인 세션, 마지막으로 쓴 계정의 조직을 따지며, 한도 중 하나라도 100%인 계정은 알려 주지 않습니다([계정 선택 방식](/docs/account-selection#choosing-by-usage)). 다만 `ccam next --auto`와 달리 로그인은 확인하지 않으므로 로그인이 만료된 계정을 알려 줄 수도 있습니다. 기본 전략인 `headroom`에서는 `→ Most headroom: <name>`으로 나오고, `expiring`이나 `balance`에서는 `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`처럼 이유를 함께 보여 줍니다. 한도에 걸렸을 때 그 계정으로 이어 가는 방법은 [한도에 걸렸을 때 이어 가기](/features/next)와 [한도 도달 시 계정 자동 전환](/features/auto-switch)을 참고하세요.
 
 ## 만료된 로그인
 
@@ -193,6 +193,6 @@ Windows에서는 ccam 경로를 슬래시와 홈 폴더를 뜻하는 `~`로 씁�
 
 - [계정 선택 방식](/docs/account-selection)
 - [한도에 걸렸을 때 이어 가기](/features/next)
-- [한도 도달 시 자동 전환](/features/auto-switch)
+- [한도 도달 시 계정 자동 전환](/features/auto-switch)
 - [Claude Code 사용량 한도에 걸렸을 때 할 일](/guides/usage-limit-workflow)
 - [명령어 레퍼런스](/docs/commands)

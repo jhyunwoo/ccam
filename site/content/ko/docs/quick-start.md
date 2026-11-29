@@ -122,7 +122,7 @@ ccam usage
 ccam next --continue
 ```
 
-`ccam usage`는 모든 계정의 5시간 사용량과 주간 사용량을 보여 줍니다([모든 계정 사용량 보기](/features/usage)). 계정이 한도에 걸리면 `ccam next --continue`로 같은 대화를 다음 계정에서 열고, Claude Code 안에서는 `/ccam:switch`로 같은 일을 합니다([한도에 걸렸을 때 이어 가기](/features/next)). Linux와 macOS에서는 [자동 전환](/features/auto-switch)을 켜 두면 ccam이 알아서 옮겨 줍니다. 긴 작업이라면 Claude가 [`ccam agent`](/features/agent)로 작업 일부를 다른 계정에 맡길 수도 있습니다.
+`ccam usage`는 모든 계정의 5시간 사용량과 주간 사용량을 보여 줍니다([모든 계정 사용량 보기](/features/usage)). 계정이 한도에 걸리면 `ccam next --continue`로 같은 대화를 다음 계정에서 열고, Claude Code 안에서는 `/ccam:switch`로 같은 일을 합니다([한도에 걸렸을 때 이어 가기](/features/next)). Linux와 macOS에서는 [계정 자동 전환](/features/auto-switch)을 켜 두면 ccam이 알아서 옮겨 줍니다. 긴 작업이라면 Claude가 [`ccam agent`](/features/agent)로 작업 일부를 다른 계정에 맡길 수도 있습니다.
 
 ## 이미 ~/.claude를 쓰고 있다면
 

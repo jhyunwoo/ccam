@@ -11,7 +11,7 @@ sourceHash: "b2bcf49b4928"
 
 - `ccam next --continue`는 두 계정이 대화 기록을 공유하든 안 하든 이 폴더의 마지막 대화를 다른 계정에서 엽니다([아래](#continue)). 옵션 없는 `ccam next`는 다음 계정으로 새 세션을 엽니다.
 - Claude Code 안에서는 [ccam 플러그인](#inside-claude-code)이 세션이 한도에 걸렸을 때 알려 주고, `/ccam:switch`로 대화를 넘길 수 있습니다.
-- [자동 전환](/features/auto-switch)을 켜 두면(Linux와 macOS) Claude Code가 한도에서 멈춘 대화형 세션을 ccam이 알아서 옮깁니다.
+- [계정 자동 전환](/features/auto-switch)을 켜 두면(Linux와 macOS) Claude Code가 한도에서 멈춘 대화형 세션을 ccam이 알아서 옮깁니다.
 - `claude -p`를 실행하는 스크립트에서는 `ccam --fallback`이 다른 계정으로 명령을 다시 실행합니다([아래](#run-again-at-the-limit)).
 
 ## 사용법
@@ -138,7 +138,7 @@ Claude Code는 파일 언급을 `"`에서 끝내고 `#`에서 자르므로, 요�
 
 ### `auto_switch`
 
-`config.toml` 맨 위에 `auto_switch = true`를 두면(Linux와 macOS), Claude Code가 대화형 세션을 사용량 한도에서 멈추고 같은 종류의 다른 계정에 여유가 있을 때 ccam이 알아서 옮깁니다. 플러그인 훅이 Claude Code를 끝내고, ccam이 `/ccam:switch` 뒤의 [릴레이](#relay)처럼 그 계정에서 대화를 이어 갑니다. 기본값은 꺼짐이고 실험 기능이며, 켜면 요금제 약관을 어길 수 있습니다. 켜는 방법, 세션을 옮기는 조건, 옮길 때 드는 비용, 절대 하지 않는 일은 [한도 도달 시 자동 전환](/features/auto-switch)에서 설명합니다.
+`config.toml` 맨 위에 `auto_switch = true`를 두면(Linux와 macOS), Claude Code가 대화형 세션을 사용량 한도에서 멈추고 같은 종류의 다른 계정에 여유가 있을 때 ccam이 알아서 옮깁니다. 플러그인 훅이 Claude Code를 끝내고, ccam이 `/ccam:switch` 뒤의 [릴레이](#relay)처럼 그 계정에서 대화를 이어 갑니다. 기본값은 꺼짐이고 실험 기능이며, 켜면 요금제 약관을 어길 수 있습니다. 켜는 방법, 세션을 옮기는 조건, 옮길 때 드는 비용, 절대 하지 않는 일은 [한도 도달 시 계정 자동 전환](/features/auto-switch)에서 설명합니다.
 
 ## 한도에서 다시 실행
 
@@ -185,7 +185,7 @@ Summary: …
 ## 관련 문서
 
 - [계정 선택 방식](/docs/account-selection)
-- [한도 도달 시 자동 전환](/features/auto-switch)
+- [한도 도달 시 계정 자동 전환](/features/auto-switch)
 - [모든 계정 사용량 보기](/features/usage)
 - [계정 간 공유](/features/share)
 - [Claude Code 사용량 한도에 걸렸을 때 할 일](/guides/usage-limit-workflow)

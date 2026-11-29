@@ -146,7 +146,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 ## 관련 문서
 
 - [한도에 걸렸을 때 이어 가기](/features/next)
-- [한도 도달 시 자동 전환](/features/auto-switch)
+- [한도 도달 시 계정 자동 전환](/features/auto-switch)
 - [모든 계정 사용량 보기](/features/usage)
 - [스크립트용 계정 고르기](/features/pick)
 - [다른 계정에 작업 맡기기](/features/agent)

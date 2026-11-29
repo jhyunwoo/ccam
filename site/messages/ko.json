@@ -117,7 +117,7 @@
     "hubs": {
       "docs": "ccam 설치와 처음 설정, ccam의 작동 원리와 계정을 고르는 방식, 모든 명령과 자주 묻는 질문을 담았습니다.",
       "guides": "컴퓨터 한 대에서 Claude Code 계정 여러 개를 쓰는 단계별 가이드입니다. CLAUDE_CONFIG_DIR, 사용량 한도, Remote Control을 다룹니다.",
-      "features": "ccam의 모든 기능을 옵션까지 자세히 설명합니다. 계정 추가와 전환, 사용량, 한도에서 이어 가기, 자동 전환, ccam agent, 공유, 복구를 다룹니다.",
+      "features": "ccam의 모든 기능을 옵션까지 자세히 설명합니다. 계정 추가와 전환, 사용량, 한도에서 이어 가기, 계정 자동 전환, ccam agent, 공유, 복구를 다룹니다.",
       "compare": "ccam을 셸 별칭, 다른 Claude Code 계정 전환 도구와 기능별로 비교해 알맞은 도구를 고르도록 돕습니다.",
       "blog": "ccam 프로젝트 소식입니다. ccam을 만든 이유, 동작 방식, Claude Code 계정을 여러 개 쓰는 사람에게 달라지는 점을 전합니다."
     },

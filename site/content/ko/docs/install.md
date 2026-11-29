@@ -79,7 +79,7 @@ ccam completion powershell >> $PROFILE
 
 ## Claude Code 플러그인
 
-ccam을 제대로 쓰려면 ccam 플러그인을 설치하세요. 사용량 한도에 걸렸을 때의 알림과 한도 기록, `/ccam:switch`, [자동 전환](/features/auto-switch), Claude가 [`ccam agent`](/features/agent)를 쓰는 기능이 모두 이 플러그인에 달려 있습니다. 플러그인은 Claude Code가 ccam을 직접 쓰는 법도 알려 줍니다. 여유 있는 계정을 확인하고, `ccam pick`으로 병렬 `claude -p` 작업을 여러 계정에 나눠 실행하고, 스킬이나 MCP 서버가 보이지 않는 이유를 `ccam ext`로 설명합니다. Claude Code 안에서 설치합니다.
+ccam을 제대로 쓰려면 ccam 플러그인을 설치하세요. 사용량 한도에 걸렸을 때의 알림과 한도 기록, `/ccam:switch`, [계정 자동 전환](/features/auto-switch), Claude가 [`ccam agent`](/features/agent)를 쓰는 기능이 모두 이 플러그인에 달려 있습니다. 플러그인은 Claude Code가 ccam을 직접 쓰는 법도 알려 줍니다. 여유 있는 계정을 확인하고, `ccam pick`으로 병렬 `claude -p` 작업을 여러 계정에 나눠 실행하고, 스킬이나 MCP 서버가 보이지 않는 이유를 `ccam ext`로 설명합니다. Claude Code 안에서 설치합니다.
 
 ```text
 /plugin install ccam --marketplace jhyunwoo/ccam
