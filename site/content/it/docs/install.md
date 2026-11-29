@@ -1,42 +1,42 @@
 ---
-title: Installare ccam
-metaTitle: Installare ccam su Linux, macOS e Windows
-description: Installa ccam su Linux, macOS o Windows con un solo comando, un pacchetto .deb o go install, e aggiornalo con ccam update. Serve Claude Code già installato.
-updated: 2026-10-28
+title: "Installare ccam"
+metaTitle: "Installare ccam su Linux, macOS e Windows"
+description: "Installa ccam su Linux, macOS o Windows con un comando, un pacchetto .deb o go install, e aggiornalo con ccam update. Claude Code deve essere già installato."
+updated: 2026-11-29
 order: 1
 translation: machine
-sourceHash: 193df30c9d9a
+sourceHash: "6bf05e468171"
 ---
 
-ccam avvia Claude Code per te, quindi installa prima [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) e verifica che `claude --version` funzioni.
+ccam avvia Claude Code al posto tuo, quindi installa prima [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) e controlla che `claude --version` funzioni.
 
-Esegui questo comando in un terminale su Linux o macOS:
+Su Linux o macOS, esegui in un terminale:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | sh
 ```
 
-Lo script scarica la release per il tuo sistema, ne verifica il checksum SHA-256 e mette `ccam` in `~/.local/bin`, dove ccam crea anche le scorciatoie che scegli in seguito, come `ccwork`. Se quella cartella non è nel tuo `PATH`, lo script stampa la riga da aggiungere a `~/.bashrc` o `~/.zshrc`.
+Lo script scarica la release adatta al tuo sistema, ne verifica il checksum SHA-256 e mette `ccam` in `~/.local/bin`. In quella cartella ccam crea anche i comandi scorciatoia che sceglierai più avanti, come `ccwork`. Se la cartella non è nel tuo `PATH`, lo script stampa la riga da aggiungere a `~/.bashrc` o `~/.zshrc`.
 
-Su Windows, esegui questo in PowerShell:
+Su Windows, esegui in PowerShell:
 
 ```powershell
 irm https://ccam.dev/install.ps1 | iex
 ```
 
-Scarica `ccam_windows_<arch>.zip`, ne verifica il checksum SHA-256 e mette `ccam.exe` in `%USERPROFILE%\.local\bin`, la cartella in cui l'installer di Claude Code mette `claude.exe`. Se quella cartella non è ancora nel `PATH` del tuo utente, lo script la aggiunge e lascia invariate voci come `%USERPROFILE%\bin`. Dopo, apri un nuovo terminale.
+Il comando scarica `ccam_windows_<arch>.zip`, ne verifica il checksum SHA-256 e mette `ccam.exe` in `%USERPROFILE%\.local\bin`, la stessa cartella in cui il programma di installazione di Claude Code mette `claude.exe`. Se la cartella non è ancora nel `PATH` del tuo utente, lo script la aggiunge e lascia come sono le voci già presenti, per esempio `%USERPROFILE%\bin`. Al termine apri un nuovo terminale.
 
 ## Sistemi supportati
 
 - Linux su x86-64 e ARM64: Ubuntu, Debian, Fedora, Arch, Alpine e altre distribuzioni. Il binario è statico e non ha dipendenze.
 - macOS su Apple silicon e Intel.
 - Windows 10 e 11 su x86-64 e ARM64, in PowerShell, Windows Terminal o Git Bash:
-  - Le cartelle condivise funzionano senza la Modalità sviluppatore.
-  - I file condivisi (`settings.json`, `CLAUDE.md`, `history.jsonl`) richiedono la Modalità sviluppatore (Impostazioni > Sistema > Per sviluppatori), perché Windows consente di creare link a file solo in quella modalità o a un amministratore; vedi [condivisione su Windows](/features/share#on-windows).
-  - Senza la Modalità sviluppatore, il primo `ccam add` crea il gruppo `default` con i soli server MCP ed estensioni, e spiega come aggiungere il resto una volta attivata la Modalità sviluppatore.
-- All'interno di WSL, ccam funziona come su qualsiasi altro sistema Linux.
+  - le cartelle condivise funzionano anche senza la Modalità sviluppatore;
+  - i file condivisi (`settings.json`, `CLAUDE.md`, `history.jsonl`) richiedono la Modalità sviluppatore (Impostazioni > Sistema > Per sviluppatori), perché Windows permette di creare link a file solo in questa modalità o a un amministratore; vedi [la condivisione su Windows](/features/share#on-windows);
+  - senza la Modalità sviluppatore, il primo `ccam add` crea il gruppo `default` solo con i server MCP e le estensioni, e spiega come aggiungere il resto dopo che l'hai attivata.
+- In WSL, ccam funziona come su qualsiasi altro sistema Linux.
 
-## Altri modi per installare
+## Altri metodi di installazione
 
 **Pacchetto per Debian e Ubuntu.** Scarica `ccam_<version>_linux_amd64.deb` dalla [pagina delle release](https://github.com/jhyunwoo/ccam/releases) e installalo:
 
@@ -46,15 +46,15 @@ sudo apt install ./ccam_*_linux_amd64.deb
 
 Il pacchetto installa `/usr/bin/ccam`.
 
-**Dai sorgenti.** Con Go 1.26 o successivo:
+**Dal codice sorgente.** Con Go 1.26 o successivo:
 
 ```sh
 go install github.com/jhyunwoo/ccam/cmd/ccam@latest
 ```
 
-Se installi un tag di release (`@latest` o `@vX.Y.Z`), ccam riporta quella versione, e `ccam update` e la proposta di aggiornamento della dashboard funzionano. Una build di `@main`, o di un checkout locale con commit successivi a un tag, riporta `dev`, e `ccam update` la rifiuta a meno che tu non passi `--version`.
+Se installi un tag di release (`@latest` o `@vX.Y.Z`), ccam indica quella versione, e funzionano sia `ccam update` sia l'aggiornamento proposto dalla dashboard. Una build di `@main`, o di un checkout locale con commit successivi a un tag, indica invece `dev`, e `ccam update` non la aggiorna, a meno che tu non passi `--version`.
 
-**Una versione specifica.** Imposta `CCAM_VERSION`:
+**Una versione precisa.** Imposta `CCAM_VERSION`:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | CCAM_VERSION=v0.1.0 sh
@@ -64,7 +64,7 @@ curl -fsSL https://ccam.dev/install.sh | CCAM_VERSION=v0.1.0 sh
 $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```
 
-## Completamento della shell
+## Completamento nella shell
 
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
@@ -77,21 +77,21 @@ ccam completion powershell >> $PROFILE
 
 Il completamento copre tutti i comandi e le opzioni di `ccam`, compresi i nomi degli account.
 
-## Plugin per Claude Code
+## Il plugin per Claude Code
 
-Il plugin di ccam insegna a Claude Code stesso a usare ccam: a controllare quale account ha margine, ad avviare worker `claude -p` in parallelo su account diversi con `ccam pick` e a spiegare una skill o un server MCP mancante con `ccam ext`. Installalo dentro Claude Code:
+Per sfruttare ccam al meglio, installa il suo plugin: ne dipendono la notifica e la registrazione del limite quando un account arriva a un limite di utilizzo, `/ccam:switch`, il [cambio automatico di account](/features/auto-switch) e l'uso di [`ccam agent`](/features/agent) da parte di Claude. Il plugin insegna anche a Claude Code stesso a usare ccam: a controllare quale account ha ancora margine, ad avviare worker `claude -p` in parallelo su account diversi con `ccam pick` e a spiegare con `ccam ext` perché manca una skill o un server MCP. Installalo da dentro Claude Code:
 
 ```text
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-Aggiunge:
+Il plugin aggiunge:
 
 - una skill che suggerisce i comandi che fanno il login o spostano file, ma non li esegue mai;
 - i comandi `/ccam:usage`, `/ccam:ext` e `/ccam:switch`;
-- due hook ([dettagli](/features/next#inside-claude-code)). Uno mostra una notifica nel terminale quando una sessione si ferma a un limite di utilizzo; su Linux e macOS, con [`auto_switch`](/features/next#auto-switch) attivo, ccam sposta poi la sessione su un altro account con margine disponibile. L'altro permette a `/ccam:switch [account]` di passare la conversazione a un altro account.
+- due hook ([dettagli](/features/next#inside-claude-code)). Il primo mostra una notifica nel terminale quando una sessione si ferma per un limite di utilizzo; su Linux e macOS, se [`auto_switch`](/features/auto-switch) è attivo, ccam sposta poi la sessione su un altro account che ha margine. Con il secondo, `/ccam:switch [account]` passa la conversazione a un altro account.
 
-Gli hook eseguono `ccam`, quindi deve trovarsi nel `PATH` che vede Claude Code.
+Gli hook eseguono `ccam`, quindi ccam deve trovarsi nel `PATH` che vede Claude Code. Il plugin va installato una volta sola: lo caricano tutti gli account che condividono le estensioni e `settings.json` tramite un gruppo, come fa il gruppo `default`. `ccam ext` mostra quali account lo caricano.
 
 ## Verificare l'installazione
 
@@ -100,7 +100,7 @@ ccam version
 ccam doctor
 ```
 
-`ccam doctor` controlla che Claude Code venga trovato e che ogni cartella di account, link e login sia in ordine. Prosegui con la [guida rapida](/docs/quick-start).
+`ccam doctor` controlla che Claude Code venga trovato e che cartelle degli account, link e login siano tutti in ordine. Poi prosegui con la [prima configurazione](/docs/quick-start).
 
 ## Aggiornamento
 
@@ -109,7 +109,7 @@ ccam update --check
 ccam update
 ```
 
-`ccam update --check` ti dice solo se esiste una release più recente. `ccam update` scarica la release per il tuo sistema, ne verifica il checksum SHA-256 confrontandolo con il file `checksums.txt` della release e poi sostituisce il file `ccam` in un solo passaggio. Se il checksum non corrisponde, non viene modificato nulla. Le scorciatoie come `ccwork` sono link a ccam, quindi usano subito la nuova versione.
+`ccam update --check` ti dice soltanto se esiste una release più recente. `ccam update` scarica la release per il tuo sistema, ne confronta il checksum SHA-256 con il file `checksums.txt` della release e poi sostituisce il file `ccam` in un solo passaggio. Se il checksum non corrisponde, non cambia nulla. Le scorciatoie come `ccwork` sono link a ccam, quindi usano subito la nuova versione.
 
 ```console
 $ ccam update --check
@@ -121,18 +121,18 @@ $ ccam update
 ccam 0.3.0 is up to date.
 ```
 
-Anche la dashboard (`ccam` senza argomenti, in un terminale) cerca una nuova release ogni volta che si apre e, se ce n'è una, la propone: premi `U` e conferma. Nessun altro comando cerca aggiornamenti, e ccam non si aggiorna mai senza chiedere. Per installare una release specifica, anche una precedente, passa `--version`. `ccam --dry-run update` mostra cosa verrebbe scaricato e sostituito, senza modificare nulla.
+Anche la dashboard (`ccam` senza argomenti, in un terminale) cerca una nuova release ogni volta che si apre e, se ne trova una, te la propone: premi `U` e conferma. Nessun altro comando cerca aggiornamenti, e ccam non si aggiorna mai senza chiedertelo. Per installare una release precisa, anche più vecchia, passa `--version`. `ccam --dry-run update` mostra cosa verrebbe scaricato e sostituito, senza modificare nulla.
 
 ```sh
 ccam update --version v0.2.0
 ccam --dry-run update
 ```
 
-Anche eseguire di nuovo lo script di installazione aggiorna la copia in `~/.local/bin`. Se hai compilato ccam con `go install` da un tag di release, puoi eseguire `ccam update` o di nuovo lo stesso comando `go install`.
+Anche rieseguire lo script di installazione aggiorna la copia in `~/.local/bin`. Se hai compilato ccam con `go install` da un tag di release, puoi usare `ccam update` oppure ripetere lo stesso comando `go install`.
 
-**Windows.** `ccam update` scarica il `.zip` per Windows. Su Windows un programma in esecuzione non può essere sostituito, quindi il vecchio binario viene rinominato in `ccam.exe.old`, che l'aggiornamento successivo elimina; mentre una sessione è ancora in esecuzione da un `ccam.exe.old` precedente, il nome è `ccam.exe.old-<time>`. Subito dopo vengono rinnovate le scorciatoie che sono hard link. Eseguire di nuovo `install.ps1` funziona allo stesso modo, anche mentre una sessione di Claude Code è ancora in esecuzione dal vecchio binario, e stampa `OK 2 shortcuts now run the new ccam` quando rinnova le scorciatoie che sono hard link.
+**Windows.** `ccam update` scarica il `.zip` per Windows. Su Windows un programma in esecuzione non si può sostituire, quindi il vecchio binario viene rinominato `ccam.exe.old` e l'aggiornamento successivo lo elimina; se una sessione sta ancora girando da un `ccam.exe.old` precedente, il nome diventa `ccam.exe.old-<time>`. Subito dopo, ccam rinnova le scorciatoie che sono hard link. Rieseguire `install.ps1` funziona allo stesso modo, anche mentre una sessione di Claude Code gira ancora dal vecchio binario, e quando rinnova le scorciatoie create come hard link stampa `OK 2 shortcuts now run the new ccam`.
 
-**Pacchetto per Debian e Ubuntu.** `ccam update` non sostituisce un `/usr/bin/ccam` installato con apt e al suo posto stampa questi passaggi. Scarica il nuovo `ccam_<version>_linux_amd64.deb` dalla [pagina delle release](https://github.com/jhyunwoo/ccam/releases) e installalo sopra quello vecchio:
+**Pacchetto per Debian e Ubuntu.** `ccam update` non sostituisce un `/usr/bin/ccam` installato con apt: al suo posto stampa questi passaggi. Scarica il nuovo `ccam_<version>_linux_amd64.deb` dalla [pagina delle release](https://github.com/jhyunwoo/ccam/releases) e installalo sopra quello vecchio:
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
@@ -140,15 +140,17 @@ sudo apt install ./ccam_*_linux_amd64.deb
 
 ## Disinstallazione
 
-`ccam uninstall` rimuove ccam e tutto ciò che ha creato. Prima elenca cosa verrà rimosso, e chiede conferma:
+`ccam uninstall` rimuove ccam e tutto quello che ha creato. Prima elenca cosa verrà eliminato e chiede conferma:
 
 ```sh
-ccam --dry-run uninstall   # only show what would be removed
+ccam --dry-run uninstall
 ccam uninstall
 ```
 
-- Ogni account viene rimosso come fa `ccam remove`. Un account nelle cartelle di ccam viene prima disconnesso e poi eliminato insieme alla sua cartella, compresi la cronologia delle conversazioni e le impostazioni.
-- Una cartella `~/.claude` che hai [importato](/docs/commands) resta dove si trova per il semplice `claude`. Se fa parte di un gruppo, riceve una copia di tutto ciò che condivideva. Nel suo `settings.json`, la riga di stato di ccam lascia il posto alla riga di stato che ccam avvolgeva, se ce n'era una. Se ha il plugin ccam, ccam stampa il comando `/plugin uninstall` da eseguire in Claude Code.
-- I comandi scorciatoia, `~/.config/ccam`, `~/.local/share/ccam` (con il cestino di ccam) e `~/.local/state/ccam` vengono eliminati, poi il comando `ccam` stesso.
+`ccam --dry-run uninstall` mostra soltanto l'elenco e non rimuove niente. Senza l'opzione, `ccam uninstall` fa quanto segue:
 
-ccam si rifiuta finché un account è in esecuzione; chiudi prima le sue sessioni di Claude Code. Un `/usr/bin/ccam` installato da apt resta; rimuovilo dopo con `sudo apt remove ccam`. Su Windows un programma in esecuzione non può eliminare se stesso, quindi `ccam uninstall` termina stampando il comando `Remove-Item` per `ccam.exe`.
+- Rimuove ogni account come farebbe `ccam remove`. Un account che si trova nelle cartelle di ccam viene prima disconnesso e poi eliminato insieme alla sua cartella, comprese la cronologia delle conversazioni e le impostazioni.
+- Una cartella `~/.claude` che hai [importato](/docs/commands) resta dov'è, così `claude` da solo continua a usarla. Se fa parte di un gruppo, riceve una copia di tutto ciò che condivideva. Nel suo `settings.json`, la riga di stato di ccam lascia il posto a quella che ccam incorporava, se ce n'era una. Se ha il plugin di ccam, ccam stampa il comando `/plugin uninstall` da eseguire in Claude Code.
+- Elimina i comandi scorciatoia, `~/.config/ccam`, `~/.local/share/ccam` (con il cestino di ccam) e `~/.local/state/ccam`, e per ultimo il comando `ccam` stesso.
+
+Se un account è in esecuzione, ccam si rifiuta di procedere: chiudi prima le sue sessioni di Claude Code. Un `/usr/bin/ccam` installato con apt resta al suo posto; rimuovilo dopo con `sudo apt remove ccam`. Su Windows un programma in esecuzione non può eliminare se stesso, quindi `ccam uninstall` termina stampando il comando `Remove-Item` per `ccam.exe`.

@@ -1,13 +1,13 @@
 ---
-title: La dashboard
-description: ccam in un terminale apre una dashboard a schermo intero con account, gruppi, regole per cartella, estensioni e controlli; ogni modifica mostra prima il piano.
-updated: 2026-11-11
-order: 15
+title: "La dashboard"
+description: "In un terminale, ccam apre una dashboard a schermo intero con account, gruppi, regole per cartella, estensioni e controlli; ogni modifica mostra prima il piano."
+updated: 2026-11-29
+order: 10
 translation: machine
-sourceHash: "96e86408a237"
+sourceHash: "6892c905c43c"
 ---
 
-`ccam` senza argomenti apre una dashboard a schermo intero quando standard input e standard output sono un terminale; altrimenti stampa `ccam list`. La dashboard mostra ogni account con il suo utilizzo e i suoi gruppi, e fa ciò che fanno i comandi: avviare, aggiungere, effettuare il login, cambiare i gruppi, impostare le regole delle cartelle, elencare le sessioni in background, controllare e riparare. Avviare un account, o collegarsi a una sessione in background, la chiude; aggiungere un account o effettuare il login le fa cedere il terminale per un momento, poi si torna alla dashboard.
+`ccam` senza argomenti apre una dashboard a schermo intero quando standard input e standard output sono un terminale; altrimenti stampa l'elenco di `ccam list`. La dashboard mostra tutti gli account, con utilizzo e gruppi, e da lì fai quello che fanno i comandi: avviare, aggiungere, fare il login, cambiare i gruppi, impostare le regole per cartella, elencare le sessioni in background, controllare e riparare. Quando avvii un account o ti colleghi a una sessione in background, la dashboard si chiude; quando aggiungi un account o fai il login, ti lascia il terminale per un momento e poi ricompare.
 
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
@@ -23,55 +23,53 @@ sourceHash: "96e86408a237"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-La riga sotto i nomi delle schede dice in una frase a cosa serve la scheda corrente. In un terminale più largo la scheda Accounts mostra anche l'email di ogni account. In ogni scheda, la fine della riga delle schede mostra se [`auto_switch`](/features/next#auto-switch) è attivo (Linux e macOS; su Windows viene ignorato). Quando è attivo, la scheda Health elenca cosa gli serve ancora: Claude Code 2.1.214 o successivo, e il plugin di ccam attivato in ogni account che accede con un abbonamento Claude.
+Sotto i nomi delle schede, una riga spiega in una frase a cosa serve la scheda corrente. In un terminale più largo, la scheda Accounts mostra anche l'email di ogni account. In ogni scheda, in fondo alla riga delle schede vedi se [`auto_switch`](/features/auto-switch) è attivo (Linux e macOS; Windows lo ignora). Quando è attivo, la scheda Health elenca cosa manca ancora perché funzioni: Claude Code 2.1.214 o versioni successive e il plugin di ccam attivato in ogni account che accede con un abbonamento Claude.
 
-Ogni volta che si apre, la dashboard chiede a GitHub in background se esiste una release più recente di ccam; il primo fotogramma non la aspetta mai e, quando sei offline, non viene mostrato nulla. Se ce n'è una, una riga sotto il titolo la consiglia:
+Ogni volta che si apre, la dashboard chiede a GitHub, in background, se esiste una release più recente di ccam. La prima schermata non aspetta mai la risposta, e se sei offline non compare nulla. Se la release c'è, una riga sotto il titolo consiglia di installarla:
 
 ```console
  ● ccam 0.10.2 is available (you have 0.10.1) · press U to update
 ```
 
-`U` chiede prima conferma, poi aggiorna come fa [`ccam update`](/features/update): la release viene verificata con i suoi checksum SHA-256 e sostituisce ccam in un solo passaggio. La dashboard in cui ti trovi è ancora la versione vecchia, quindi esci e avvia di nuovo `ccam`. Quando l'aggiornamento non si può fare da qui, per esempio per una copia di ccam installata dal pacchetto `.deb`, la dashboard mostra lo stesso consiglio di `ccam update` e mantiene la proposta.
+`U` chiede conferma e poi aggiorna come [`ccam update`](/features/update): controlla la release con i checksum SHA-256 e sostituisce ccam in un solo passaggio. La dashboard che hai davanti è ancora la versione vecchia, quindi esci e riavvia `ccam`. Se da qui l'aggiornamento non è possibile, per esempio con una copia di ccam installata dal pacchetto `.deb`, la dashboard mostra lo stesso consiglio di `ccam update` e continua a proporre l'aggiornamento.
 
-Il primo fotogramma viene disegnato a partire dal solo `config.toml`, in molto meno di 100 ms; l'utilizzo compare man mano che ogni account risponde. Ogni limite ha la sua colonna: la finestra di 5 ore, la finestra settimanale per tutti i modelli e la finestra settimanale propria di Fable; `-` significa che l'account non ha quella finestra. Una colonna mostra la percentuale usata e quanto manca all'azzeramento della finestra (`1h 40m`, `3d 6h`), con un conto alla rovescia finché la dashboard resta aperta; un terminale largo circa 94 colonne o più disegna anche una barra davanti alla percentuale. Una percentuale diventa gialla all'80% e rossa al 100%. `↻` indica un account che dispone di un azzeramento del limite non ancora usato, che `/limit-reset` di Claude Code può sfruttare. ccam lo sa solo da ciò che Claude Code ha salvato nella cartella dell'account l'ultima volta che vi è stato eseguito, negli ultimi tre giorni, quindi un account senza il segno potrebbe comunque averne uno, e la dashboard non sa dire quanti. Se una consultazione fallisce, i valori in cache vengono mostrati attenuati. Una finestra che Claude Code ha segnalato piena mostra 100% fino al suo reset. Un token di accesso scaduto mostra un `⚠ token expired` attenuato (Claude Code lo rinnova al prossimo avvio, e `r` lo rinnova subito per un account che non è in esecuzione, come fa `ccam usage --refresh`), mentre `⚠ login expired` significa che l'account ha bisogno di `ccam login`.
+Per disegnare la prima schermata basta `config.toml`, quindi compare in molto meno di 100 ms; l'utilizzo arriva man mano che i singoli account rispondono. Ogni limite ha la sua colonna: la finestra di 5 ore, la finestra settimanale per tutti i modelli e la finestra settimanale riservata a Fable; `-` indica che l'account non ha quella finestra. Ogni colonna mostra la percentuale usata e quanto manca all'azzeramento della finestra (`1h 40m`, `3d 6h`), con un conto alla rovescia finché la dashboard resta aperta; in un terminale largo circa 94 colonne o più compare anche una barra davanti alla percentuale. La percentuale diventa gialla all'80% e rossa al 100%. `↻` segna un account con un azzeramento del limite ancora da usare, che puoi sfruttare con `/limit-reset` di Claude Code. ccam lo ricava solo da quello che Claude Code ha salvato nella cartella dell'account durante l'ultima esecuzione, se risale agli ultimi tre giorni: un account senza il simbolo potrebbe quindi averne comunque uno, e la dashboard non sa dire quanti. Se una consultazione fallisce, i valori presi dalla cache compaiono attenuati. Una finestra che Claude Code ha segnalato come piena resta al 100% fino all'azzeramento. Un token di accesso scaduto mostra un `⚠ token expired` attenuato (Claude Code lo rinnova al prossimo avvio, e per un account che non è in esecuzione `r` lo rinnova subito, come fa `ccam usage --refresh`), mentre `⚠ login expired` significa che per quell'account serve `ccam login`.
 
 ## Schede
 
 | Scheda | Cosa mostra | Tasti |
 | --- | --- | --- |
-| Accounts | numero, nome, email, utilizzo delle 5 ore, settimanale e di Fable con il tempo che manca a ciascun azzeramento, ultimo uso, gruppi; `✔` l'account predefinito, `▸` l'account di questa cartella, `•` in esecuzione (anche Claude Code avviato senza ccam: `claude` da solo, un IDE, le sessioni in background e il loro daemon), `↻` dispone di un azzeramento del limite non ancora usato | vedi sotto |
-| Agents | ciò che elenca [`ccam agents`](/features/agents): le sessioni in background e le sessioni aperte di ogni account, con il loro stato, la cartella e l'ora di avvio (vedi sotto) | `enter` collegati (come `ccam attach`), `x` ferma, `r` ricarica |
-| Groups | ogni gruppo, cosa condivide e i suoi account, e gli account che non fanno parte di alcun gruppo | `enter` modifica, `n` nuovo, `e` rinomina, `x` rimuovi |
-| Folders | le regole di [`ccam folder`](/features/folder) e quella che vale qui, anche quando sei arrivato nella cartella tramite un link simbolico (le nuove regole vengono salvate con i link risolti) | `n` usa un account qui, `enter` cambia, `x` rimuovi |
-| Extensions | ciò che mostra [`ccam ext`](/features/ext), ogni estensione una sola volta con i gruppi da cui proviene, `off:` gli account in cui un plugin non è attivato, i server propri dell'account che valgono solo per questa cartella, `This folder's project`, e i problemi che non appartengono a nessun account | `r` ricarica |
-| Health | ciò che segnala [`ccam doctor`](/features/doctor), con un riquadro per account (vedi sotto) | `f` ripara il riquadro selezionato, `F` ripara tutto (`doctor --fix`), `↑`/`↓` passa da un riquadro all'altro |
+| Accounts | numero, nome, email, utilizzo su 5 ore, settimanale e di Fable con il tempo che manca a ogni azzeramento, ultimo uso, gruppi; `✔` l'account predefinito, `▸` l'account di questa cartella, `•` in esecuzione (anche Claude Code avviato senza ccam: `claude` da solo, un IDE, le sessioni in background e il loro daemon), `↻` ha un azzeramento del limite non usato | vedi sotto |
+| Agents | quello che elenca [`ccam agents`](/features/agents): le sessioni in background e le sessioni aperte di tutti gli account, con stato, cartella e ora di avvio (vedi sotto) | `enter` si collega (come `ccam attach`), `x` ferma, `r` ricarica |
+| Groups | ogni gruppo, cosa condivide e i suoi account, più gli account che non sono in nessun gruppo | `enter` modifica, `n` nuovo, `e` rinomina, `x` rimuove |
+| Folders | le regole di [`ccam folder`](/features/folder) e quella che vale qui, anche se sei arrivato nella cartella tramite un link simbolico (ccam salva le nuove regole con i link già risolti) | `n` usa un account qui, `enter` cambia, `x` rimuove |
+| Extensions | quello che mostra [`ccam ext`](/features/ext): ogni estensione una sola volta, con i gruppi da cui arriva, `off:` seguito dagli account in cui un plugin non è attivo, i server propri dell'account che valgono solo per questa cartella, `This folder's project` e i problemi che non riguardano nessun account | `r` ricarica |
+| Health | quello che segnala [`ccam doctor`](/features/doctor), con un riquadro per account (vedi sotto) | `f` ripara il riquadro selezionato, `F` ripara tutto (`doctor --fix`), `↑`/`↓` passano da un riquadro all'altro |
 
-`←`/`→` o `Tab` cambiano scheda, `?` elenca i tasti della scheda corrente, `r` aggiorna l'utilizzo ignorando la cache breve e rinnovando i token di accesso scaduti, e ricarica le schede Agents, Extensions e Health, e `q` o `Esc` escono. L'uscita attende un rinnovo già inviato: il server potrebbe aver sostituito il refresh token, e solo la sua risposta contiene il login.
+Con `←`/`→` o `Tab` cambi scheda, e con `?` vedi i tasti della scheda corrente. `r` aggiorna l'utilizzo saltando la cache breve e rinnovando i token di accesso scaduti, e ricarica le schede Agents, Extensions e Health. `q` o `Esc` chiudono la dashboard. Se un rinnovo è già partito, la dashboard ne aspetta la risposta prima di chiudersi: il server potrebbe aver sostituito il refresh token, e solo quella risposta contiene il login.
 
 ## Tasti della scheda Accounts
 
 | Tasto | Cosa fa |
 | --- | --- |
 | `Enter` | Avvia Claude Code con l'account selezionato |
-| `1`–`9` | Si sposta sull'account con quel numero; digita `1` `2` in rapida successione per il 12. Solo `Enter` avvia |
+| `1`–`9` | Va all'account con quel numero; per il 12 digita `1` `2` in rapida successione. Solo `Enter` avvia l'account |
 | `↑`/`↓`, `k`/`j` | Sposta la selezione |
-| `n` | Avvia l'account che sceglierebbe [`ccam next --auto`](/features/next) |
-| `o` | Avvia con opzioni: `--continue`, `--resume`, altri argomenti, oppure un dry run |
-| `u` | Dettagli dell'utilizzo: le finestre su 5 ore, settimanali e per modello, con i loro azzeramenti, se l'account dispone di un azzeramento del limite non ancora usato e la provenienza dei numeri |
-| `a` | Aggiunge un account (la procedura guidata qui sotto) |
-| `l` | Esegue di nuovo il login |
+| `n` | Avvia l'account che sceglierebbe [`ccam next --auto`](/features/next) ([come sceglie](/docs/account-selection#choosing-by-usage)) |
+| `o` | Avvia con opzioni: `--continue`, `--resume`, altri argomenti oppure un dry run |
+| `u` | Dettagli sull'utilizzo: le finestre di 5 ore, settimanali e per modello con i rispettivi azzeramenti, se l'account ha un azzeramento del limite non usato e da dove vengono i numeri |
+| `a` | Aggiunge un account (con la procedura guidata descritta più avanti) |
+| `l` | Rifà il login |
 | `s` | Sceglie i gruppi dell'account |
 | `d` | Lo rende l'account predefinito |
 | `f` | Lo usa nella cartella corrente |
 | `e` | Lo rinomina |
 | `c` | Imposta o rimuove il suo comando scorciatoia |
-| `x` | Lo rimuove (chiede prima, con No selezionato) |
-
-**Posti nei piani Team ed Enterprise.** La scelta automatica dell'account (`ccam next`, `--fallback`, `ccam pick`, il tasto `n` della dashboard e, una volta attivato, [`auto_switch`](/features/next#auto-switch)) passa anche da un posto all'altro della stessa organizzazione Claude Team o Enterprise, e questo può violare i termini di Anthropic. Leggi le [domande frequenti](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) e verifica con la tua organizzazione e con Anthropic prima di farci affidamento.
+| `x` | Lo rimuove (prima chiede conferma, con No già selezionato) |
 
 ## La scheda Health
 
-La scheda Health esegue i controlli di [`ccam doctor`](/features/doctor) quando la apri e disegna la stessa vista: una prima riga con un simbolo per account, poi un riquadro per account. Ogni riga di un riquadro è un'area controllata, prima `Folder`, `Login` e `Share links`, segnata con `✔` OK, `ℹ` informazione, `⚠` un avviso o `✘` un errore, così vedi subito quale account ha un problema e dove. I risultati che non appartengono a nessun account finiscono in un riquadro `General`.
+Quando la apri, la scheda Health esegue i controlli di [`ccam doctor`](/features/doctor) e ne mostra la stessa vista: una prima riga con un simbolo per ogni account, poi un riquadro per account. Ogni riga di un riquadro corrisponde a un'area controllata, a cominciare da `Folder`, `Login` e `Share links`, ed è segnata con `✔` (OK), `ℹ` (informazione), `⚠` (avviso) o `✘` (errore): così vedi subito quale account ha un problema e dove. Le segnalazioni che non riguardano nessun account finiscono in un riquadro `General`.
 
 ```console
  ✘ personal   ⚠ work
@@ -95,11 +93,11 @@ La scheda Health esegue i controlli di [`ccam doctor`](/features/doctor) quando 
  4 problems; f repairs the selected box, F all of them (ccam doctor --fix).
 ```
 
-`↑`/`↓` passano da un riquadro all'altro, e il riquadro selezionato ha il bordo nel colore di accento. `f` ripara solo il riquadro selezionato, come farebbe `ccam doctor --fix`: sul riquadro di un account ripara solo quell'account, e sul riquadro `General` i risultati che non appartengono a nessun account (percorsi dei plugin e scorciatoie); tutti gli altri account vengono solo controllati di nuovo. Chiede prima (``Like `ccam doctor --fix`: missing links and group folders are made, and a real file where a link belongs is backed up first; where the group has its own copy, the account then sees the group's. Nothing is lost.``), e un riquadro senza nulla da riparare dice solo `nothing to repair in <name>`. `F` ripara tutto in una volta, come `ccam doctor --fix`, e `r` controlla di nuovo.
+`↑`/`↓` passano da un riquadro all'altro, e il riquadro selezionato ha il bordo nel colore di evidenziazione. `f` ripara solo il riquadro selezionato, come farebbe `ccam doctor --fix`: sul riquadro di un account ripara soltanto quell'account, sul riquadro `General` le segnalazioni che non riguardano nessun account (percorsi dei plugin e scorciatoie); tutti gli altri account vengono solo ricontrollati. Prima chiede conferma (``Like `ccam doctor --fix`: missing links and group folders are made, and a real file where a link belongs is backed up first; where the group has its own copy, the account then sees the group's. Nothing is lost.``), e su un riquadro senza niente da riparare dice soltanto `nothing to repair in <name>`. `F` ripara tutto in una volta, come `ccam doctor --fix`, e `r` ripete i controlli.
 
 ## La scheda Agents
 
-La scheda Agents mostra ciò che stampa [`ccam agents`](/features/agents): le sessioni in background e le sessioni aperte di ogni account, con l'account a cui appartiene ciascuna. Interroga contemporaneamente il Claude Code di ogni account (`claude agents --json`, ciascuno con un timeout di 15 secondi) quando apri la scheda per la prima volta, con `r`, dopo un arresto e dopo una modifica alla configurazione, e mostra `Asking every account's Claude Code for its sessions…` finché tutti non hanno risposto.
+La scheda Agents mostra quello che stampa [`ccam agents`](/features/agents): le sessioni in background e quelle aperte di tutti gli account, ciascuna con l'account a cui appartiene. Interroga in parallelo il Claude Code di ogni account (`claude agents --json`, con un timeout di 15 secondi ciascuno) la prima volta che apri la scheda, quando premi `r`, dopo che hai fermato una sessione e dopo una modifica alla configurazione; finché non hanno risposto tutti, mostra `Asking every account's Claude Code for its sessions…`.
 
 ```console
   Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
@@ -115,13 +113,13 @@ La scheda Agents mostra ciò che stampa [`ccam agents`](/features/agents): le se
  enter to attach · x to stop · r to reload · ? for shortcuts
 ```
 
-`State` è lo stato di una sessione in background e ciò che sta facendo il suo processo, oppure `open` per una sessione interattiva, come in `ccam agents`. Se non è possibile interrogare un account, una riga `✘` sotto l'elenco mostra ciò che ha detto Claude Code, come `lab` qui sopra, che ha la vista degli agenti disattivata. Le sessioni in background terminate vengono escluse (`ccam agents --all` le elenca), e quando tutti gli account hanno risposto e nessuno ha una sessione, la scheda dice ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` In un terminale stretto la scheda toglie `Started`, poi `Name`, poi `Folder`, e accorcia da sinistra i percorsi delle cartelle lunghi.
+`State` indica lo stato di una sessione in background e cosa sta facendo il suo processo, oppure `open` per una sessione interattiva, come in `ccam agents`. Se non si riesce a interrogare un account, una riga `✘` sotto l'elenco riporta quello che ha detto Claude Code: è il caso di `lab` qui sopra, che ha la vista degli agenti disattivata. Le sessioni in background terminate non compaiono (le elenca `ccam agents --all`); se tutti gli account hanno risposto e nessuno ha sessioni, la scheda dice ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` In un terminale stretto la scheda toglie prima `Started`, poi `Name`, poi `Folder`, e accorcia da sinistra i percorsi lunghi delle cartelle.
 
-`Enter` su una sessione in background chiude la dashboard e apre la sessione in questo terminale come il suo account, come fa `ccam attach <id>`; la dashboard non ritorna (in Claude Code, `←` porta alla sua vista degli agenti e `Ctrl+Z` alla shell). Una sessione aperta non ha un ID, quindi `Enter` e `x` dicono solo che serve una sessione in background. `x` chiede prima conferma, con `No, keep it` selezionato: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Se rispondi sì, ccam esegue `claude stop <id>` come quell'account, dice ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` oppure perché non ha potuto, e rilegge l'elenco.
+`Enter` su una sessione in background chiude la dashboard e apre la sessione in questo terminale con il suo account, come fa `ccam attach <id>`; la dashboard poi non ricompare (in Claude Code, `←` porta alla vista degli agenti e `Ctrl+Z` alla shell). Una sessione aperta non ha un ID, quindi lì `Enter` e `x` si limitano a dire che serve una sessione in background. `x` chiede conferma, con `No, keep it` già selezionato: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Se rispondi sì, ccam esegue `claude stop <id>` con quell'account, conferma con ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` oppure spiega perché non ci è riuscito, e rilegge l'elenco.
 
 ## Cambiare i gruppi
 
-Nella scheda Groups, `Enter` apre l'editor: gli elementi a sinistra, gli account a destra, `Tab` per passare dall'uno all'altro, `Space` per attivare o disattivare. Un elemento che uno degli account riceve già da un altro gruppo viene mostrato disattivato con il motivo, così come un account che riceverebbe un elemento due volte; un elemento può provenire da un solo gruppo. `Enter` mostra il piano:
+Nella scheda Groups, `Enter` apre l'editor: gli elementi a sinistra, gli account a destra; `Tab` passa da una colonna all'altra e `Space` attiva o disattiva la voce. Un elemento che uno degli account riceve già da un altro gruppo appare in grigio con il motivo, e lo stesso vale per un account che riceverebbe un elemento due volte: ogni elemento può arrivare da un solo gruppo. `Enter` mostra il piano:
 
 ```console
  ──────────────────────────────────────────────────────────────────────────────
@@ -135,49 +133,49 @@ Nella scheda Groups, `Enter` apre l'editor: gli elementi a sinistra, gli account
     2. No
 ```
 
-Se un file è diverso dalla copia del gruppo, ccam chiede prima cosa fare (tenere quella del gruppo, usare la mia o unire). Poi la modifica viene eseguita in background con lo stesso codice di [`ccam group`](/features/share): prima viene salvata la configurazione, poi i dati di ogni account vengono spostati in ordine, e gli originali vanno in `.ccam-backup/`; un account che lascia la condivisione MCP mantiene i server del gruppo nel suo `.claude.json`.
+Se un file è diverso dalla copia del gruppo, ccam chiede prima cosa fare (tenere quella del gruppo, usare la tua o unirle). Poi la modifica parte in background con lo stesso codice di [`ccam group`](/features/share): prima ccam salva la configurazione, poi sposta in ordine i dati di ogni account e mette gli originali in `.ccam-backup/`; un account che smette di condividere i server MCP conserva quelli del gruppo nel suo `.claude.json`.
 
-Una modifica che sposterebbe i dati di un account in esecuzione viene rifiutata indicando il nome dell'account, anche quando l'account è stato avviato mentre il piano era aperto, e un piano diventato superato perché un altro processo ccam ha cambiato i gruppi viene rifiutato con `the groups changed while this plan waited; nothing was moved, make the change again`. Mentre un altro processo ccam cambia i gruppi, una nuova modifica, rinomina o rimozione dice `another ccam process is changing the groups right now`; dopo un cambio rimasto a metà, attendono finché `F` nella scheda Health (o `ccam doctor --fix`) non lo ha completato.
+ccam rifiuta una modifica che sposterebbe i dati di un account in esecuzione e indica il nome dell'account, anche se l'account è partito mentre il piano era aperto. Rifiuta anche un piano ormai superato perché nel frattempo un altro processo ccam ha cambiato i gruppi, con il messaggio `the groups changed while this plan waited; nothing was moved, make the change again`. Mentre un altro processo ccam sta cambiando i gruppi, una nuova modifica, una rinomina o una rimozione rispondono `another ccam process is changing the groups right now`; dopo una modifica rimasta a metà, restano bloccate finché `F` nella scheda Health (o `ccam doctor --fix`) non l'ha completata.
 
 ## Aggiungere un account
 
-`a` apre la procedura guidata che `ccam add` usa anche in un terminale:
+`a` apre la stessa procedura guidata che `ccam add` usa in un terminale:
 
 1. Il nome dell'account.
-2. Come accede: un abbonamento Claude subito (nel browser), una [chiave API](/features/api), oppure un abbonamento Claude più tardi.
-3. Per una chiave API: da dove ccam legge la chiave a ogni avvio (`env:NAME` o `command:COMMAND`), l'endpoint, come viene inviata la chiave e il modello.
-4. I gruppi a cui unirsi, con `default` selezionato (se non esiste ancora nessun gruppo, cosa condividerà il gruppo `default`).
+2. Come accede: con un abbonamento Claude subito (nel browser), con una [chiave API](/features/api) oppure con un abbonamento Claude più tardi.
+3. Per una chiave API: da dove ccam legge la chiave a ogni avvio (`env:NAME` o `command:COMMAND`), l'endpoint, come inviare la chiave e il modello.
+4. I gruppi in cui entrare, con `default` già spuntato (se non esiste ancora nessun gruppo, cosa condividerà il gruppo `default`).
 5. Un comando scorciatoia, se ne vuoi uno.
 6. Un riepilogo da confermare.
 
-`Esc` torna indietro di un passo e, al primo passo, chiude la procedura guidata.
+`Esc` torna al passo precedente; al primo passo chiude la procedura guidata.
 
 ## Rimuovere un account
 
-`x` chiede conferma prima che succeda qualsiasi cosa, con No selezionato, e dice cosa fa la rimozione: `It is logged out first (its login is revoked), then its folder goes to ccam's trash; the groups' shared files stay.` Per un account con chiave API non c'è un login da revocare, e quando un altro account ha lo stesso login, l'account non viene disconnesso. Un account importato mantiene la sua cartella: `It was imported, so its folder /home/me/.claude stays where it is: it leaves its groups first and keeps a copy of what they share, then ccam forgets it.`
+`x` chiede conferma prima di fare qualsiasi cosa, con No già selezionato, e spiega cosa succede: l'account viene prima disconnesso, con il login revocato, poi la sua cartella finisce nel cestino di ccam, mentre i file condivisi dei gruppi restano (`It is logged out first (its login is revoked), then its folder goes to ccam's trash; the groups' shared files stay.`). Un account con chiave API non ha un login da revocare, e se un altro account ha lo stesso login l'account non viene disconnesso. Un account importato conserva la sua cartella dov'è: prima esce dai suoi gruppi tenendo una copia di quello che condividono, poi ccam lo dimentica (`It was imported, so its folder /home/me/.claude stays where it is: it leaves its groups first and keeps a copy of what they share, then ccam forgets it.`).
 
 ## Colori
 
-I colori seguono i ruoli dell'interfaccia da terminale di Claude Code, così ccam si integra bene accanto a esso; i nomi dei gruppi ricevono un colore ricavato dal loro nome. ccam chiede al terminale il suo colore di sfondo e sceglie un tema chiaro o scuro. Puoi impostarne uno tu in cima a `config.toml`, sopra il primo `[[group]]`, `[[profile]]` o `[[folder]]`:
+I colori seguono i ruoli dell'interfaccia da terminale di Claude Code, così ccam non stona accanto a Claude Code; ogni gruppo riceve un colore ricavato dal suo nome. ccam chiede al terminale il colore di sfondo e sceglie di conseguenza un tema chiaro o scuro. Per sceglierlo tu, imposta il tema in cima a `config.toml`, sopra il primo `[[group]]`, `[[profile]]` o `[[folder]]`:
 
 ```toml
 theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonized, dark-ansi, light-ansi
 ```
 
-I temi `-daltonized` sono pensati per il daltonismo rosso-verde e i temi `-ansi` usano i 16 colori del terminale stesso. `NO_COLOR` disattiva i colori.
+I temi `-daltonized` sono pensati per il daltonismo rosso-verde, mentre i temi `-ansi` usano i 16 colori del terminale. `NO_COLOR` disattiva i colori.
 
 ## Sicurezza e casi limite
 
-- La dashboard chiama le stesse funzioni dei comandi, quindi valgono tutte le regole: piani prima di spostare i dati, rifiuti per gli account in esecuzione, backup, e token di login che non lasciano mai un account.
-- La dashboard non ha un dry run: `ccam --dry-run` senza un nome stampa come partirebbe l'account di questa cartella, e `o` su un account offre un dry run di quel solo avvio.
-- Il terminale viene ripristinato prima che Claude Code si avvii o che si apra il login.
-- Uno schermo troppo piccolo per una finestra di dialogo toglie prima le righe della scheda; le righe vengono tagliate con `…` invece di andare a capo. Su uno schermo basso spariscono poi le righe vuote e la descrizione della scheda, così la riga dei tasti resta visibile. Sotto le 40 colonne o le 8 righe la dashboard mostra solo `Too small: ccam needs 40x8 (now 36x7)`.
-- `Ctrl+C` mentre si sta applicando una modifica, una rimozione, un aggiornamento o una riparazione ne attende la fine: la riga di stato dice `ccam quits when it is done.`
-- Dopo che `U` ha aggiornato ccam, la proposta non ricompare quando la dashboard ritorna dall'aggiunta di un account o da un login.
+- La dashboard usa le stesse funzioni dei comandi, quindi valgono tutte le stesse regole: un piano prima di spostare dati, nessuna modifica agli account in esecuzione, i backup e i token di login che non escono mai da un account.
+- La dashboard non ha un dry run: `ccam --dry-run` senza nome stampa come partirebbe l'account di questa cartella, e `o` su un account propone un dry run di quel singolo avvio.
+- Prima che Claude Code parta o che si apra il login, il terminale torna allo stato normale.
+- Se lo schermo è troppo piccolo per una finestra di dialogo, spariscono prima le righe della scheda; le righe troppo lunghe vengono troncate con `…` invece di andare a capo. Su uno schermo basso spariscono poi le righe vuote e la descrizione della scheda, così la riga con i tasti resta visibile. Sotto le 40 colonne o le 8 righe, la dashboard mostra solo `Too small: ccam needs 40x8 (now 36x7)`.
+- Se premi `Ctrl+C` mentre è in corso una modifica, una rimozione, un aggiornamento o una riparazione, ccam aspetta che finisca: la riga di stato dice `ccam quits when it is done.`
+- Dopo che `U` ha aggiornato ccam, la proposta di aggiornamento non ricompare quando la dashboard torna da un'aggiunta di account o da un login.
 
 ## Pagine correlate
 
-- [Condivisione con i gruppi](/features/share)
-- [Avviare Claude Code](/features/launch)
-- [Gestire gli account](/features/accounts)
-- [Limiti di utilizzo](/features/usage)
+- [Condivisione tra account](/features/share)
+- [Cambiare account](/features/launch)
+- [Aggiungere account](/features/accounts)
+- [L'utilizzo di ogni account](/features/usage)
