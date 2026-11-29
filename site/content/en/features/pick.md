@@ -8,7 +8,7 @@ translation: source
 
 `ccam pick` prints the name of the logged-in account with the most room, so a script can start Claude Code with it. Workers started at the same time each get a different account as long as enough accounts have room, so a batch of `claude -p` jobs spreads over your accounts instead of draining one.
 
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/next#auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
+**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
 
 ## Usage
 
@@ -55,10 +55,10 @@ Exit codes: `0` with a name on standard output, `75` (`EX_TEMPFAIL`) when no acc
 
 ## How it works
 
-1. ccam lists the logged-in accounts (API key accounts and Console logins have no limits and are left out) in the organization of the account this folder would start (see [organizations](/features/next#auto)); a folder logged in to the same Claude account as that one is left out too.
+1. ccam lists the logged-in accounts (API key accounts and Console logins have no limits and are left out) in the organization of the account this folder would start (see [organizations](/docs/account-selection#staying-in-one-organization)); a folder logged in to the same Claude account as that one is left out too.
 2. It takes a lock (`~/.local/state/ccam/picks.lock`), so picks running at the same time happen one after another.
 3. It looks up every account's usage at once, the same way `ccam usage` does, with the 60-second cache. A window Claude Code reported full counts as 100% until its reset ([the limit record](/features/usage#the-limit-record)), so an account that has just hit its limit is excluded even if its saved numbers still show room.
-4. Accounts picked within the last 2 minutes, by `ccam pick` or by [`auto_switch`](/features/next#auto-switch) moving a session there (`~/.local/state/ccam/picks/<name>`; a pick with a future timestamp does not count), are left out first, and the [choice rules](/features/next#auto) of `ccam next --auto` pick among the rest: below `auto_max_usage` first, by the strategy, never an account at 100%. If this skips the account the rules would otherwise choose, the `reason` of `--json` says so: `30% of its 5 hours used; work was picked a moment ago`.
+4. Accounts picked within the last 2 minutes, by `ccam pick` or by [`auto_switch`](/features/auto-switch) moving a session there (`~/.local/state/ccam/picks/<name>`; a pick with a future timestamp does not count), are left out first, and the [choice rules](/docs/account-selection#choosing-by-usage) of `ccam next --auto` pick among the rest: below `auto_max_usage` first, by the strategy, never an account at 100%. If this skips the account the rules would otherwise choose, the `reason` of `--json` says so: `30% of its 5 hours used; work was picked a moment ago`.
 5. If every account with room was picked recently, the rules choose among all of them again, so with three accounts, a fourth worker shares one of them.
 6. The pick is recorded and the lock released, then the name is printed.
 

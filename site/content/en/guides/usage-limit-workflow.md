@@ -57,7 +57,7 @@ Claude Code starts as `work` with the most recent conversation of the current fo
 
 With the [ccam plugin](/docs/install#claude-code-plugin) in Claude Code, a session that stops at its limit shows a notification and records the full window, so `ccam next --auto` does not pick that account again before its reset. `/ccam:switch` (or `/ccam:switch work`) notes the conversation for `ccam next --continue`, so it continues exactly that conversation.
 
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/next#auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
+**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
 
 ## Does ccam switch accounts automatically?
 
@@ -65,7 +65,7 @@ Only if you turn it on.
 
 - By default, ccam is not running while you work: it starts Claude Code and replaces itself with it, so you decide when to switch. `ccam next --auto` picks by usage, taking the least weekly usage among the accounts within 3 points of the lowest 5-hour usage; it skips accounts that are at 100% or not logged in, and stays within one Team or Enterprise organization, or among personal plans.
 - With `relay = true` in `config.toml`, ccam keeps running alongside the session instead, so `/ccam:switch` continues the conversation by itself, keeping the session's options, permission mode, effort level and agent; before it moves the conversation to an account of another organization, ccam asks you.
-- With `auto_switch = true` (Linux and macOS; experimental), ccam also makes the switch itself: when Claude Code stops the session at its limit and another account of the same kind has room, ccam ends the session and continues the conversation there ([conditions and costs](/features/next#auto-switch)).
+- With `auto_switch = true` (Linux and macOS; experimental), ccam also makes the switch itself: when Claude Code stops the session at its limit and another account of the same kind has room, ccam ends the session and continues the conversation there ([conditions and costs](/features/auto-switch)).
 
 Some other tools swap the login of a running session instead; [ccam and other account switchers](/compare/account-switchers) explains the difference.
 

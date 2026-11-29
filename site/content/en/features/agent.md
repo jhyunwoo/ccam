@@ -42,14 +42,14 @@ Exit codes: claude's own (`0` when the agent finished), `75` (`EX_TEMPFAIL`) whe
 | `--resume <id>` | Continue the conversation of an earlier agent with a follow-up task (the session id on its first and last line) | off |
 | `--json` | Print the account, session, reply and the accounts it ran as | off |
 | `--max-usage <1-100>` | Prefer accounts below this usage | `auto_max_usage`, otherwise 100 |
-| `--strategy headroom\|expiring\|balance` | The [choice rule](/features/next#auto) | `auto_strategy`, otherwise `headroom` |
+| `--strategy headroom\|expiring\|balance` | The [choice rule](/docs/account-selection#choosing-by-usage) | `auto_strategy`, otherwise `headroom` |
 | `--cross-org` | Also run as accounts of other organizations | `cross_org`, otherwise off |
 | `--wait[=<duration>]` | When no account has room, wait for the first one to reset, at most this long | off; `5h` when given alone |
 | `--dry-run` | Print the command for the account it would choose, without running it | off |
 
 ## How it works
 
-1. **The caller is left out.** The account `ccam agent` is called from (the one of the session ccam started, else the one this folder starts) never runs the agent, nor does another folder logged in to the same Claude account, which shares its limits. The agent stays in the caller's [organization](/features/next#auto) unless `--cross-org` says otherwise.
+1. **The caller is left out.** The account `ccam agent` is called from (the one of the session ccam started, else the one this folder starts) never runs the agent, nor does another folder logged in to the same Claude account, which shares its limits. The agent stays in the caller's [organization](/docs/account-selection#staying-in-one-organization) unless `--cross-org` says otherwise.
 2. **It picks like `ccam pick`.** Usage is looked up the way [`ccam pick`](/features/pick) does, and agents started within 2 minutes of each other get different accounts while enough have room.
 3. **It runs with the session's permissions, never more.** Nobody is there to allow a tool in `claude -p`, so the agent gets the permission mode and effort of the session that called it. Run from a terminal, Claude Code's default mode and your settings' permission rules apply. `ccam agent` has no option that grants more.
 4. **At a usage limit, the conversation moves on.** When the agent's account reaches its limit, ccam records the limit as the [plugin hook](/features/usage#the-limit-record) would and continues the same conversation as the account with the most room: Claude Code copies it there (`--resume <file> --fork-session`), with the first message "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Each account is tried once.
@@ -61,7 +61,7 @@ Exit codes: claude's own (`0` when the agent finished), `75` (`EX_TEMPFAIL`) whe
 - Stopping `ccam agent` (Ctrl+C, a signal, or Claude Code interrupting the command) stops the agent too.
 - The agent does not see the conversation that called it, only its task.
 - Agents that edit the same files at once overwrite each other's work. Give each its own part of the task, or its own git worktree.
-- When the calling session moves to another account ([`auto_switch`](/features/next#auto-switch)), the agents it started stop with it. Their conversations remain: `--resume <id>` continues them.
+- When the calling session moves to another account ([`auto_switch`](/features/auto-switch)), the agents it started stop with it. Their conversations remain: `--resume <id>` continues them.
 - `agent` is a command name, so no new account can be called `agent`; an existing one still starts with `ccam run agent`.
 
 ## Related

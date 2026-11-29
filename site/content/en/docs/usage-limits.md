@@ -28,7 +28,7 @@ $ ccam usage
 
 Each account gets a line with how old its numbers are, then one bar per limit with the time until it resets: the 5-hour window, the weekly window for all models, and each model's own weekly window, such as Fable. A bar turns yellow at 80% and red at 100%. The last line names the account `ccam next --auto` would open; with `auto_strategy = "expiring"` or `"balance"` it reads `→ next --auto picks <name>: <reason>` instead.
 
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/next#auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
+**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
 
 ## Where the numbers come from
 
@@ -72,7 +72,7 @@ ccam next --continue  # continue this folder's conversation on the next account
 
 `ccam next` skips accounts that are not logged in, and `--auto` skips accounts at 100% (including a window Claude Code reported full, until its reset) and accounts of another organization. When the two accounts share conversation history, `--continue` opens the same conversation; otherwise Claude Code copies it into the new account. See [sharing](/docs/sharing) and [switching to the next account](/features/next#continue).
 
-With `auto_switch = true` at the top of `config.toml` (Linux and macOS; off by default), ccam makes this switch itself when Claude Code stops an interactive session at its limit and another account of the same kind (a seat in the same organization, or another personal plan) has room. See [`auto_switch`](/features/next#auto-switch) for when it acts and what it never does.
+With `auto_switch = true` at the top of `config.toml` (Linux and macOS; off by default), ccam makes this switch itself when Claude Code stops an interactive session at its limit and another account of the same kind (a seat in the same organization, or another personal plan) has room. See [`auto_switch`](/features/auto-switch) for when it acts and what it never does.
 
 For scripts and scheduled jobs that run `claude -p`, put `--fallback` before the account name. When that account reaches its limit, ccam runs the same command again as the account with the most room, and only the output of the run that finished is printed:
 

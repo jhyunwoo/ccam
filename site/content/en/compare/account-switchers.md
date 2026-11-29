@@ -78,7 +78,7 @@ MCP servers, `settings.json`, `CLAUDE.md`, extensions (agents, commands, skills,
 
 `ccam next --auto --continue` asks every account for its usage at once, opens the one with the most room and continues the conversation. With shared history it is the same conversation; without, Claude Code copies it into the new account (`--resume <file> --fork-session`), and ccam says how many tokens the first reply reads again.
 
-When a limit stops a session, the ccam plugin's hook shows a notification, and `/ccam:switch` hands the conversation on. By default you decide when to switch. With `auto_switch` on (Linux, macOS), ccam moves the session itself, but only after Claude Code has stopped it at a limit, and only to an account of the same kind as the one it leaves: another seat of the same organization, or another personal plan ([details](/features/next#auto-switch)).
+When a limit stops a session, the ccam plugin's hook shows a notification, and `/ccam:switch` hands the conversation on. By default you decide when to switch. With `auto_switch` on (Linux, macOS), ccam moves the session itself, but only after Claude Code has stopped it at a limit, and only to an account of the same kind as the one it leaves: another seat of the same organization, or another personal plan ([details](/features/auto-switch)).
 
 Nothing watches your usage in the background, and by default automatic choices never move work out of a Team or Enterprise organization or into one, so a company conversation never lands on a private account by accident. The status line suggests the command once an account reaches 90%.
 
@@ -107,4 +107,4 @@ Choose a login-swapping tool if you use one account at a time, or if you want a 
 
 Whether you may use more than one account depends on the terms that apply to each one. Read those terms before you start.
 
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/next#auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
+**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.

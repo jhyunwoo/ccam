@@ -50,7 +50,7 @@ The last line, shown only when you have more than one account, names the account
 
 With the default `headroom` strategy it reads `→ Most headroom: <name>`; with `expiring` or `balance` it gives the reason, such as `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`.
 
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/next#auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
+**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
 
 An account that is not logged in shows `not logged in → ccam login <name>`, and an API key account shows `no limits (API)`. An expired access token shows ``access token expired; `ccam <name>` renews it when it starts``, above the saved numbers, if any: Claude Code renews it at the next start. A login that has fully expired, because its refresh token expired or Claude Code cleared it after the server refused it, shows `` login expired → `ccam login <name>` ``.
 
@@ -137,7 +137,7 @@ The endpoint has two response formats. The newer one has a `limits` array with `
 
 ### The limit record
 
-When Claude Code stops a turn at a usage limit, the [ccam plugin](/docs/install#claude-code-plugin)'s hook reads the refused request from the conversation: which window was full (5-hour, weekly, Opus, Sonnet or Fable) and when it resets. It writes that to `~/.local/state/ccam/usage/<name>.limit.json`. ccam applies the record on top of whatever else it knows, from every source (`Fetch`): each window in it counts as 100% until its reset, however old or low the saved numbers are, so `ccam next --auto`, `ccam pick`, `--fallback` and [`auto_switch`](/features/next#auto-switch) do not choose the account again before then.
+When Claude Code stops a turn at a usage limit, the [ccam plugin](/docs/install#claude-code-plugin)'s hook reads the refused request from the conversation: which window was full (5-hour, weekly, Opus, Sonnet or Fable) and when it resets. It writes that to `~/.local/state/ccam/usage/<name>.limit.json`. ccam applies the record on top of whatever else it knows, from every source (`Fetch`): each window in it counts as 100% until its reset, however old or low the saved numbers are, so `ccam next --auto`, `ccam pick`, `--fallback` and [`auto_switch`](/features/auto-switch) do not choose the account again before then.
 
 A limit can end before its reset time, for example when you use a limit reset (`/limit-reset` in Claude Code). So a lookup of the usage endpoint, ccam's or Claude Code's, made 5 minutes or more after the limit and showing that window below 100% wins over the record for that window. The status line does not count. The 5 minutes keep an account that was just refused from being chosen again on numbers that do not show the limit yet.
 

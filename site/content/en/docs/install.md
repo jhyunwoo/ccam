@@ -89,7 +89,7 @@ It adds:
 
 - a skill that suggests commands that log in or move files but never runs them;
 - the commands `/ccam:usage`, `/ccam:ext` and `/ccam:switch`;
-- two hooks ([details](/features/next#inside-claude-code)). One shows a terminal notification when a session stops at a usage limit; on Linux and macOS, with [`auto_switch`](/features/next#auto-switch) on, ccam then moves the session to another account with room. The other lets `/ccam:switch [account]` hand the conversation to another account.
+- two hooks ([details](/features/next#inside-claude-code)). One shows a terminal notification when a session stops at a usage limit; on Linux and macOS, with [`auto_switch`](/features/auto-switch) on, ccam then moves the session to another account with room. The other lets `/ccam:switch [account]` hand the conversation to another account.
 
 The hooks run `ccam`, so it must be on the `PATH` Claude Code sees.
 
