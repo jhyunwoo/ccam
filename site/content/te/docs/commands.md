@@ -1,191 +1,161 @@
 ---
-title: కమాండ్ రిఫరెన్స్
-metaTitle: ccam కమాండ్ రిఫరెన్స్
-description: ccam add, ccam <name> నుంచి ccam usage, ccam next, ccam doctor వరకు ccam యొక్క ప్రతి కమాండ్, ఆప్షన్.
-updated: 2026-11-19
-order: 3
+title: "కమాండ్ రిఫరెన్స్"
+metaTitle: "ccam కమాండ్ రిఫరెన్స్"
+description: "ccam add, ccam <name> నుంచి ccam usage, ccam next, ccam doctor దాకా ప్రతి ccam కమాండ్, ప్రతి ఆప్షన్."
+updated: 2026-11-29
+order: 5
 translation: machine
-sourceHash: "28e1ad1dcbad"
+sourceHash: "349bc537b919"
 ---
 
-ఒక కమాండ్ అసలు చేయకుండా అది ఏమి చేస్తుందో చూడటానికి, దాని ముందు `--dry-run` పెట్టండి, ఉదాహరణకు `ccam --dry-run work`. ఇది Claude Code ను ప్రారంభించేటప్పుడు (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`), అలాగే `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix` తో పనిచేస్తుంది. `list`, `usage`, `share`, `ext` వంటి చదవడం మాత్రమే చేసే కమాండ్‌లు దాన్ని అంగీకరిస్తాయి, ఎలాగూ ఏమీ మార్చవు. మిగతావి, `group rename` తో సహా, రన్ అవ్వకుండా దాన్ని తిరస్కరిస్తాయి.
+ఒక కమాండ్ ఏం చేస్తుందో, నిజంగా చేయకుండానే చూడాలంటే దాని ముందు `--dry-run` పెట్టండి, ఉదాహరణకు `ccam --dry-run work`. Claude Code ను ప్రారంభించే కమాండ్‌లతో (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`), అలాగే `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix` లతో ఇది పనిచేస్తుంది. `list`, `usage`, `share`, `ext` లాంటి చదవడం మాత్రమే చేసే కమాండ్‌లు దీన్ని ఒప్పుకుంటాయి; ఎలాగూ అవి ఏమీ మార్చవు. మిగతా కమాండ్‌లు (`group rename` తో సహా) దీన్ని ఇస్తే రన్ అవ్వకుండా తిరస్కరిస్తాయి.
 
 <!-- commands -->
 
-## Claude Code ను ప్రారంభించడం
-
-`ccam <name|number> [arguments]` ఆ ఖాతాగా Claude Code ను ప్రారంభిస్తుంది. పేరు తర్వాత ఉన్న ఆర్గ్యుమెంట్‌లను ccam చదవదు; వాటిని అదే క్రమంలో `claude` కు పంపుతుంది. స్టాండర్డ్ ఇన్‌పుట్, ఎగ్జిట్ కోడ్, సిగ్నల్స్ అన్నీ `claude` తో నేరుగా ఉన్నట్లే పనిచేస్తాయి. పేరు తర్వాత `--` ఐచ్ఛికం.
-
-ఖాతా పేరు లేకుండా ఆర్గ్యుమెంట్‌లతో `ccam`, ఉదాహరణకు `ccam -p "summarise"`, ప్రస్తుత ఫోల్డర్‌కు సెట్ చేసిన ఖాతాను, లేకపోతే డిఫాల్ట్ ఖాతాను ఉపయోగిస్తుంది. వాటిని `ccam folder <name> [folder]`, `ccam use <name>` తో సెట్ చేయండి.
-
-```sh
-ccam folder work ~/code/company   # work inside ~/code/company and below
-ccam folder                       # list folders and the account used here
-ccam folder --remove ~/code/company
-ccam --fallback work -p "fix the tests"   # run again as another account at the limit
-```
-
-ఖాతా పేరుకు ముందు `--fallback` అనేది `-p`/`--print` రన్‌ల కోసం. ఖాతా తన వినియోగ పరిమితిని చేరినప్పుడు, ccam అదే కమాండ్‌ను ఎక్కువ అవకాశం ఉన్న లాగిన్ అయిన ఖాతాగా మళ్లీ రన్ చేసి, పూర్తయిన రన్ output ను మాత్రమే ప్రింట్ చేస్తుంది. చూడండి [ఫోల్డర్ వారీగా ఖాతాలు](/features/folder), [పరిమితి వద్ద మళ్లీ రన్ చేయడం](/features/next#run-again-at-the-limit).
-
-**Team, Enterprise సీట్లు.** ఆటోమేటిక్ ఖాతా ఎంపిక (`ccam next`, `--fallback`, `ccam pick`, డాష్‌బోర్డ్‌లోని `n`, మీరు ఆన్ చేసిన తర్వాత [`auto_switch`](/features/next#auto-switch)) ఒకే Claude Team లేదా Enterprise సంస్థలోని సీట్ల మధ్య కూడా మారుస్తుంది, ఇది Anthropic నిబంధనల ఉల్లంఘన కావచ్చు. దానిపై ఆధారపడే ముందు [తరచుగా అడిగే ప్రశ్నలు](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) చదివి, మీ సంస్థను, Anthropic ను సంప్రదించి నిర్ధారించుకోండి.
-
-`ccwork` వంటి షార్ట్‌కట్ కూడా తన ఖాతాను ఇదే విధంగా ప్రారంభిస్తుంది: `ccam work --resume` చేసేదే `ccwork --resume` చేస్తుంది. కింద ఉన్న [షార్ట్‌కట్‌లు](/docs/commands#shortcuts) చూడండి.
-
 ## ఖాతాలను జోడించడం, తీసివేయడం
 
-```sh
-ccam add                      # wizard
-ccam add work --group default --group team
-ccam add side --shortcut ccside
-ccam add ci --no-login        # log in later with: ccam login ci
-ccam login --expired          # log in every account whose login no longer works
-ccam logout side              # asks first when MCP sign-ins go with the login
-ccam rename work job
-ccam remove side              # logs out, then the folder moves to ~/.local/share/ccam/trash
-ccam import ~/.claude-old --name old
-ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY
-```
+- `ccam add` విజార్డ్‌ను తెరుస్తుంది: పేరు, సైన్-ఇన్, గ్రూప్‌లు, షార్ట్‌కట్.
+- `ccam add work --group default --group team` విజార్డ్ లేకుండా `work` ను జోడించి, రెండు గ్రూప్‌లలోనూ చేరుస్తుంది.
+- `ccam add side --shortcut ccside` దానితో పాటు `side` ను ప్రారంభించే `ccside` కమాండ్‌ను కూడా సృష్టిస్తుంది.
+- `ccam add ci --no-login` సైన్ ఇన్ చేయకుండానే `ci` ని సృష్టిస్తుంది; తర్వాత `ccam login ci` తో సైన్ ఇన్ చేయవచ్చు.
+- `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` Claude లాగిన్‌కు బదులు API కీ వాడే ఖాతాను జోడిస్తుంది. ప్రతి ప్రారంభంలో ccam ఆ కీని చదువుతుంది, ఎక్కడా నిల్వ చేయదు ([API కీ ఖాతాలు](/features/api)).
+- `ccam login --expired` లాగిన్ పనిచేయని ప్రతి ఖాతాలోనూ ఒకదాని తర్వాత ఒకటిగా సైన్ ఇన్ చేస్తుంది; Claude Code తుడిచేసిన లాగిన్‌లు కూడా ఇందులోకి వస్తాయి.
+- `ccam logout side` కమాండ్ `side` ను లాగ్ అవుట్ చేస్తుంది. లాగిన్‌తో పాటు MCP సైన్-ఇన్‌లు కూడా పోయేట్టయితే ముందుగా అడుగుతుంది.
+- `ccam rename work job` కమాండ్ `work` పేరును `job` గా మారుస్తుంది. macOS లో Keychain లాగిన్‌ను ఫోల్డర్ పాత్ పేరుతో ఉంచుతుంది కాబట్టి, అక్కడ ఫోల్డర్ పేరు మారదు.
+- `ccam remove side` ముందుగా అడుగుతుంది. ccam నిర్వహించే ఖాతా అయితే (ఫోల్డర్‌ను ccam సృష్టించిన ఖాతా; `ccam import` తో నమోదు చేసినది కాదు), అదే లాగిన్ మరో ఖాతాలో లేకపోతే దాన్ని లాగ్ అవుట్ చేస్తుంది. తర్వాత దాని ఫోల్డర్‌ను `~/.local/share/ccam/trash` కు తరలిస్తుంది. ఇంపోర్ట్ చేసిన ఖాతాను తీసివేస్తే అది తన గ్రూప్‌ల నుంచి బయటకు వస్తుంది; షేర్ అయిన ప్రతి అంశం కాపీ దాని ఫోల్డర్‌లో మిగులుతుంది.
+- `ccam import ~/.claude-old --name old` మీ దగ్గర ఇప్పటికే ఉన్న ఫోల్డర్‌ను అది ఉన్నచోటే `old` గా నమోదు చేస్తుంది; ccam లాగిన్‌ను ఎప్పుడూ తరలించదు, కాపీ చేయదు.
 
-ఫోల్డర్ ఇవ్వకుండా `ccam import` రన్ చేస్తే, అది `~/.claude`, `~/.claude-*` కోసం వెతికి ప్రతిదాని గురించి అడుగుతుంది; విఫలమైన ఫోల్డర్ `Skipped <path>: <reason>` గా చూపబడుతుంది, మిగతావి నమోదు అవుతాయి. ఒక ఫోల్డర్ పేరు ఇప్పటికే వాడుకలో ఉంటే, ఆ ఫోల్డర్‌ను `ccam import <folder> --name <name>` తో విడిగా ఇంపోర్ట్ చేయండి. ఇంపోర్ట్ చేసిన ఫోల్డర్‌లు ఉన్న చోటే నమోదు అవుతాయి; ccam ఎప్పుడూ లాగిన్‌ను తరలించదు, కాపీ చేయదు.
+ఫోల్డర్ ఇవ్వకుండా `ccam import` రన్ చేస్తే అది `~/.claude`, `~/.claude-*` ల కోసం వెతికి, ఒక్కోదాని గురించి అడుగుతుంది. విఫలమైన ఫోల్డర్‌ను `Skipped <path>: <reason>` అని చూపించి, మిగతావాటిని నమోదు చేస్తుంది. ఒక ఫోల్డర్ పేరు ఇప్పటికే వాడుకలో ఉంటే, ఆ ఫోల్డర్‌ను `ccam import <folder> --name <name>` తో విడిగా ఇంపోర్ట్ చేయండి.
 
-Claude Code క్లియర్ చేసిన లాగిన్ ఉన్న ఖాతాలను కూడా `ccam login --expired` లాగిన్ చేస్తుంది. ccam నిర్వహించే ఖాతా (`ccam import` తో నమోదు చేసిన ఖాతా కాకుండా, ccam ఫోల్డర్ సృష్టించిన ఖాతా) ఫోల్డర్ ట్రాష్‌కు వెళ్లే ముందు `ccam remove` ఆ ఖాతాను లాగ్ అవుట్ చేస్తుంది, మరో ఖాతా అదే లాగిన్‌ను కలిగి ఉంటే తప్ప. ఇంపోర్ట్ చేసిన ఖాతాను తొలగిస్తే, అది తన గ్రూప్‌ల నుంచి బయటకు వెళ్తుంది, షేర్ చేసిన ప్రతి అంశం కాపీ దాని ఫోల్డర్‌లో ఉంటుంది. macOS లో `ccam rename` ఫోల్డర్ పేరును మార్చదు, ఎందుకంటే Keychain లాగిన్‌ను ఫోల్డర్ పాత్ కింద ఉంచుతుంది.
+ఒక ఖాతాగా Claude Code రన్ అవుతున్నంత సేపు, అది ఎలా ప్రారంభమైనా సరే (బ్యాక్‌గ్రౌండ్ సెషన్‌లతో సహా), `ccam rename`, `ccam remove`, `ccam group` కమాండ్‌లు ఆ ఖాతాను మార్చవు. ముందుగా ఆ సెషన్‌ను మూసేయండి. ఒక గ్రూప్ మార్పు సగంలో ఆగిపోయి ఉన్నా ఇవి తిరస్కరిస్తాయి: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
 
-`ccam add --api` Claude లాగిన్ బదులు API కీ ఉపయోగించే ఖాతాను జోడిస్తుంది; ccam ప్రతి ప్రారంభంలో కీని చదువుతుంది, దాన్ని ఎప్పుడూ సేవ్ చేయదు. [API కీ ఖాతాలు](/features/api) చూడండి.
+`ccam list --json` ప్రతి ఖాతాను దాని స్లాట్, షార్ట్‌కట్, ఈమెయిల్, ఫోల్డర్‌తో ప్రింట్ చేస్తుంది. అందులోని `groups` అరే ఖాతా గ్రూప్‌లను చూపిస్తుంది. `share` ఆబ్జెక్ట్ ప్రతి అంశానికీ (`mcp`, `settings`, `memory`, `extensions`, `history`) అది ఏ గ్రూప్ నుంచి వస్తుందో, లేదా `local` అని చెబుతుంది.
 
-Claude Code ఒక ఖాతాగా రన్ అవుతున్నప్పుడు, అది ఎలా ప్రారంభమైనా సరే (బ్యాక్‌గ్రౌండ్ సెషన్‌లతో సహా), `ccam rename`, `ccam remove`, `ccam group` కమాండ్‌లు ఆ ఖాతాను మార్చడానికి నిరాకరిస్తాయి. ముందుగా ఆ సెషన్ నుంచి నిష్క్రమించండి. గ్రూప్ మార్పు ఒకటి అసంపూర్తిగా ఉన్నప్పుడు కూడా అవి నిరాకరిస్తాయి: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
+## Claude Code ను ప్రారంభించడం
 
-`ccam list --json` ప్రతి ఖాతాను దాని స్లాట్, షార్ట్‌కట్, ఇమెయిల్, ఫోల్డర్‌తో ప్రింట్ చేస్తుంది. దానిలోని `groups` అర్రే ఖాతా గ్రూప్‌లను జాబితా చేస్తుంది, `share` ఆబ్జెక్ట్ ప్రతి అంశాన్ని (`mcp`, `settings`, `memory`, `extensions`, `history`) అది వచ్చే గ్రూప్‌కు, లేదా `local` కు మ్యాప్ చేస్తుంది.
+`ccam <name|number> [arguments]` Claude Code ను ఆ ఖాతాగా ప్రారంభిస్తుంది. పేరు తర్వాత వచ్చే ఆర్గ్యుమెంట్‌లను ccam చదవదు; అదే క్రమంలో `claude` కు అందిస్తుంది. స్టాండర్డ్ ఇన్‌పుట్, ఎగ్జిట్ కోడ్, సిగ్నల్‌లు అన్నీ నేరుగా `claude` రన్ చేసినట్టే పనిచేస్తాయి. పేరు తర్వాత `--` పెట్టడం ఐచ్ఛికం.
+
+`ccam` కు ఖాతా పేరు లేకుండా ఆర్గ్యుమెంట్‌లు మాత్రమే ఇస్తే (ఉదాహరణకు `ccam -p "summarise"`), అది ప్రస్తుత ఫోల్డర్‌కు సెట్ చేసిన ఖాతాను వాడుతుంది; అలాంటిది లేకపోతే డిఫాల్ట్ ఖాతాను:
+
+- `ccam folder work ~/code/company` కమాండ్ `~/code/company` లోనూ దాని కింద ఉన్న ప్రతి ఫోల్డర్‌లోనూ `work` ను ఖాతాగా పెడుతుంది.
+- `ccam folder` ఆ ఫోల్డర్ల జాబితాను, ప్రస్తుత ఫోల్డర్‌లో వాడే ఖాతాను చూపిస్తుంది.
+- `ccam folder --remove ~/code/company` ఆ ఫోల్డర్ ఎంట్రీని తీసేస్తుంది.
+- `ccam use work` కమాండ్ `work` ను డిఫాల్ట్ ఖాతాగా పెడుతుంది.
+
+ఖాతా పేరుకు ముందు పెట్టే `--fallback` (ఉదాహరణకు `ccam --fallback work -p "fix the tests"`) `-p`/`--print` రన్‌ల కోసం. ఆ ఖాతా వినియోగ పరిమితిని చేరితే, లాగిన్ అయి ఉన్న ఖాతాల్లో ఎక్కువ అవకాశం ఉన్నదానిగా ccam అదే కమాండ్‌ను మళ్లీ రన్ చేస్తుంది; పూర్తయిన రన్ అవుట్‌పుట్‌ను మాత్రమే ప్రింట్ చేస్తుంది. [ఫోల్డర్ వారీగా ఖాతాలు](/features/folder), [పరిమితి వద్ద మళ్లీ రన్ చేయడం](/features/next#run-again-at-the-limit) చూడండి.
+
+`ccwork` లాంటి షార్ట్‌కట్ కూడా తన ఖాతాను ఇలాగే ప్రారంభిస్తుంది: `ccam work --resume` చేసే పనినే `ccwork --resume` చేస్తుంది. కింద ఉన్న [షార్ట్‌కట్‌లు](/docs/commands#shortcuts) చూడండి.
 
 ## షార్ట్‌కట్‌లు
 
-```sh
-ccam shortcut work ccwork     # create it, or rename the existing one
-ccam shortcut work            # show it
-ccam shortcut work --remove
-```
+- `ccam shortcut work ccwork` కమాండ్ `work` కు `ccwork` షార్ట్‌కట్‌ను సృష్టిస్తుంది; ఇప్పటికే షార్ట్‌కట్ ఉంటే దాని పేరు మారుస్తుంది.
+- `ccam shortcut work` దాన్ని చూపిస్తుంది.
+- `ccam shortcut work --remove` దాన్ని తొలగిస్తుంది.
 
-షార్ట్‌కట్ అంటే ఒక ఖాతాగా Claude Code ను ప్రారంభించే, మీరే పేరు పెట్టిన కమాండ్. `ccam work` లాగే, ఇది ప్రతి ఆర్గ్యుమెంట్‌ను మార్పు లేకుండా Claude Code కు పంపుతుంది, కాబట్టి `ccwork --resume`, `ccwork -p "hi"` మీరు ఆశించినట్లే పనిచేస్తాయి. ఇది `~/.local/bin` లో ccam కు ఉన్న లింక్.
+షార్ట్‌కట్ అంటే Claude Code ను ఒక ఖాతాగా ప్రారంభించే, మీరే పేరు పెట్టుకునే కమాండ్. `ccam work` లాగానే ఇది కూడా ప్రతి ఆర్గ్యుమెంట్‌నూ మార్చకుండా Claude Code కు అందిస్తుంది. కాబట్టి `ccwork --resume`, `ccwork -p "hi"` మీరు అనుకున్నట్టే పనిచేస్తాయి. ఇది `~/.local/bin` లో ccam కు ఉండే లింక్.
 
-షార్ట్‌కట్‌లు ఐచ్ఛికం. `ccam add` విజార్డ్ ఒకటి సృష్టించాలా అని అడుగుతుంది, `ccam add <name> --shortcut <command>` అడగకుండానే ఒకటి సృష్టిస్తుంది, `ccam list` ప్రతి ఖాతా షార్ట్‌కట్‌ను చూపిస్తుంది, లేకపోతే `-` చూపిస్తుంది.
+షార్ట్‌కట్‌లు ఐచ్ఛికం. `ccam add` విజార్డ్ షార్ట్‌కట్ సృష్టించాలా అని అడుగుతుంది; `ccam add <name> --shortcut <command>` అడగకుండానే సృష్టిస్తుంది. `ccam list` ప్రతి ఖాతా షార్ట్‌కట్‌ను చూపిస్తుంది; షార్ట్‌కట్ లేకపోతే `-` చూపిస్తుంది.
 
-పేర్లలో a-z, 0-9, `.`, `-`, `_` అక్షరాలు ఉపయోగించవచ్చు. పేరు ccam కమాండ్ కాకూడదు, మరో ఖాతా షార్ట్‌కట్ కాకూడదు, మీ `PATH` లోని మరో ప్రోగ్రామ్ పేరు కాకూడదు, ccam సృష్టించని `~/.local/bin` లోని ఫైల్ (ఉదాహరణకు ccam యొక్క మీ సొంత కాపీ లేదా లింక్) పేరు కూడా కాకూడదు. `config.toml` లో చేతితో ఎడిట్ చేసిన షార్ట్‌కట్ ఈ నియమాలను ఉల్లంఘిస్తే, `claude` లేదా `ccam` అయితే, లేదా రెండు ఖాతాలకు ఇచ్చి ఉంటే, `config.toml` లోడ్ అవ్వడం విఫలమవుతుంది, ఎర్రర్ ఆ ఖాతా పేరును చెబుతుంది.
+పేర్లలో a-z, 0-9, `.`, `-`, `_` అక్షరాలు మాత్రమే వాడాలి. ccam కమాండ్ పేరు, మరో ఖాతా షార్ట్‌కట్ పేరు, మీ `PATH` లోని మరో ప్రోగ్రామ్ పేరు పెట్టకూడదు. ccam సృష్టించని `~/.local/bin` ఫైల్ పేరు (ఉదాహరణకు ccam కు మీరే చేసుకున్న కాపీ లేదా లింక్) కూడా పెట్టకూడదు. `config.toml` లో చేత్తో మార్చిన షార్ట్‌కట్ ఈ నియమాలను ఉల్లంఘిస్తే, అది `claude` గానీ `ccam` గానీ అయితే, లేదా ఒకే షార్ట్‌కట్ రెండు ఖాతాలకు ఉంటే, `config.toml` లోడ్ అవ్వదు; సమస్య ఏ ఖాతాది అనేది ఎర్రర్‌లో ఉంటుంది.
 
-`ccam rename` షార్ట్‌కట్ పేరును అలాగే ఉంచుతుంది, `ccam remove` ఖాతాతో పాటు షార్ట్‌కట్‌ను తొలగిస్తుంది. `ccam shims install` అన్ని ఖాతాల లింక్‌లను మళ్లీ సృష్టిస్తుంది, ఉదాహరణకు మీరు ccam ను వేరే చోటికి తరలించిన తర్వాత; ఒక షార్ట్‌కట్‌కు అడ్డుగా ఉన్న ఫైల్ మిగతా వాటిని ఆపదు.
+`ccam rename` షార్ట్‌కట్ పేరును మార్చదు; `ccam remove` ఖాతాతో పాటు షార్ట్‌కట్‌ను కూడా తొలగిస్తుంది. `ccam shims install` అన్ని ఖాతాల లింక్‌లను మళ్లీ సృష్టిస్తుంది, ఉదాహరణకు ccam ను వేరే చోటికి తరలించిన తర్వాత. ఒక షార్ట్‌కట్ స్థానంలో వేరే ఫైల్ అడ్డుగా ఉన్నా మిగతావి ఆగవు.
+
+## వినియోగం, ఖాతా మార్పు
+
+- `ccam usage` (లేదా `ccam u`) ప్రతి ఖాతా 5 గంటల, వారపు వినియోగాన్ని చూపిస్తుంది. `--watch` దాన్ని ప్రతి 60 సెకన్లకు మళ్లీ గీస్తుంది, `--json` స్క్రిప్ట్‌ల కోసం ప్రింట్ చేస్తుంది. `--source claude` ఇస్తే వినియోగాన్ని Claude Code యే తెలుసుకుంటుంది, కాబట్టి ccam ఏ టోకెన్‌నూ పంపదు.
+- `ccam next --continue` ఈ ఫోల్డర్‌లోని చివరి సంభాషణను తర్వాతి ఖాతాగా కొనసాగిస్తుంది; `--brief` తో అయితే, చివరి సంభాషణ సారాంశంతో కొత్త సంభాషణగా.
+- `ccam next --auto` ఎక్కువ అవకాశం ఉన్న ఖాతాను ప్రారంభిస్తుంది. `--max-usage 80` ఇస్తే 80% కంటే తక్కువ వాడిన ఖాతాలకు ప్రాధాన్యం ఇస్తుంది. ఏ ఖాతాలోనూ అవకాశం లేనప్పుడు `--wait` రీసెట్ కోసం ఎదురుచూస్తుంది.
+- `ccam next -c --auto -- --dangerously-skip-permissions` ఈ రెండూ చేసి, `--` తర్వాత ఉన్న Claude Code సొంత ఆప్షన్‌ను దానికి అందిస్తుంది.
+- `ccam pick` స్క్రిప్ట్ కోసం ఎక్కువ అవకాశం ఉన్న ఖాతాను ప్రింట్ చేస్తుంది; `ccam "$(ccam pick)" -p "…"` ఆ ఖాతాలో ఒక వర్కర్‌ను ప్రారంభిస్తుంది.
+- `ccam agent "…"` ఒక పనిని సబ్‌ఏజెంట్ లాగా మరో ఖాతాగా రన్ చేస్తుంది; `ccam agent --resume <id> "…"` ఆ ఏజెంట్‌కు తదుపరి పని ఇస్తుంది.
+- `ccam agents` అన్ని ఖాతాల బ్యాక్‌గ్రౌండ్ సెషన్‌ల జాబితా చూపిస్తుంది. `ccam attach 49ec0028` ఒక సెషన్‌ను దాని ID లేదా పేరుతో, దాన్ని ప్రారంభించిన ఖాతాగా తెరుస్తుంది.
+- `ccam ccusage claude daily` ccusage తో అన్ని ఖాతాల్లో Claude Code వాడిన టోకెన్‌లు, ఖర్చుల నివేదిక ఇస్తుంది. `ccam ccusage -a work blocks --active` ఒక ఖాతా ప్రస్తుత 5 గంటల బ్లాక్‌ను చూపిస్తుంది.
+
+**Team, Enterprise సీట్లు.** ఖాతాను ఆటోమేటిక్‌గా ఎంచుకునే ఫీచర్లు (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, డాష్‌బోర్డ్‌లోని `n`, మీరు ఆన్ చేసిన తర్వాత [`auto_switch`](/features/auto-switch)) ఒకే Claude Team లేదా Enterprise సంస్థలోని సీట్ల మధ్య కూడా మారుస్తాయి. ఇది Anthropic నిబంధనలకు విరుద్ధం కావచ్చు. వీటి మీద ఆధారపడే ముందు [తరచుగా అడిగే ప్రశ్నలు](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) చదవండి, మీ సంస్థను, Anthropic ను అడిగి నిర్ధారించుకోండి.
+
+- `next --auto`, `--fallback`, `ccam pick`, `ccam agent` నాలుగూ ఒకే విధంగా ఎంచుకుంటాయి ([ccam ఖాతాను ఎలా ఎంచుకుంటుంది](/docs/account-selection)): ముందుగా `auto_max_usage` (`config.toml`, డిఫాల్ట్ 100) కంటే తక్కువ వాడిన ఖాతాల నుంచి, `auto_strategy` (`headroom`, `expiring` లేదా `balance`) ప్రకారం, `--model` వారపు విండోను కూడా లెక్కలోకి తీసుకుని. 100% దగ్గర ఉన్న ఖాతాను (Claude Code నిండిపోయిందని చెప్పిన విండో రీసెట్ అయ్యేదాకా 100% గానే లెక్క) గానీ, API కీ లాగిన్‌ను గానీ ఎప్పుడూ ఎంచుకోవు. మొదలుపెట్టిన ఖాతా ఏ సంస్థదో ఆ సంస్థ లోపలే ఎంచుకుంటాయి (బయట కూడా చూడాలంటే `--cross-org` లేదా `cross_org = true`).
+- `--wait` విలువను `=` తర్వాత ఇవ్వాలి (`--wait=2h`); ఖాళీ పెట్టి రాస్తే ఒక సూచనతో తిరస్కరిస్తుంది. ఏ ఖాతానూ ఎంచుకోలేనప్పుడు ఇవి కోడ్ 75 తో నిష్క్రమిస్తాయి; `--wait` ఇస్తే మాత్రం ఏ ఖాతా ముందు రీసెట్ అవుతుందో దాని కోసం ఎదురుచూస్తాయి.
+- చరిత్రను షేర్ చేసుకోని ఖాతాల మధ్య కూడా `ccam next --continue` సంభాషణను తీసుకెళ్తుంది: అప్పుడు Claude Code దాన్ని కొత్త ఖాతాలోకి కాపీ చేస్తుంది. `--brief` తో అయితే కొత్త ఖాతా బదులుగా కొత్త సంభాషణను మొదలుపెడుతుంది; ccam ఏ మోడల్‌నూ వాడకుండా చివరి సంభాషణ నుంచి రాసే సారాంశంతో ([`--brief`](/features/next#brief)).
+- `ccam <name>` లా కాకుండా, `ccam next` తన సొంత ఆప్షన్‌లను చదువుతుంది. కాబట్టి Claude Code ఆప్షన్‌లను `--` తర్వాత పెట్టాలి; లేకపోతే ccam `unknown flag` అని ఆగిపోతుంది.
+- `ccam agent` ఈ ఫోల్డర్‌లో, తనను పిలిచిన ఖాతా కాకుండా మరో ఖాతాగా, `claude -p` తో ఒక పనిని రన్ చేస్తుంది; పిలిచిన సెషన్ అనుమతి మోడ్, effort లతోనే. Claude ఇచ్చిన చివరి జవాబును ప్రింట్ చేస్తుంది. ఆ ఖాతా పరిమితిని చేరితే సంభాషణ మరో ఖాతాగా కొనసాగుతుంది ([ఇతర ఖాతాల్లో సబ్‌ఏజెంట్లు](/features/agent)).
+- Claude Code లోపల, ప్లగిన్‌లోని `/ccam:switch [account]` సంభాషణను మరో ఖాతాకు అప్పగిస్తుంది; ప్లగిన్ హుక్‌లు రన్ చేసేది `ccam hook`.
+- `config.toml` లో `auto_switch = true` పెడితే (Linux, macOS; డిఫాల్ట్‌గా ఆఫ్), పరిమితి హుక్ ccam ప్రారంభించిన ఇంటరాక్టివ్ సెషన్‌ను ముగించి, అవకాశం ఉన్న మరో ఖాతాలో దాన్ని కొనసాగిస్తుంది. అయితే అదే రకం ఖాతాలోనే: అదే సంస్థలోని మరో సీటు, లేదా మరో వ్యక్తిగత ప్లాన్ ([`auto_switch`](/features/auto-switch)).
+
+[పరిమితి వచ్చినప్పుడు కొనసాగించడం](/features/next), [స్క్రిప్ట్‌ల కోసం ఖాతాను ఎంచుకోవడం](/features/pick), [ఇతర ఖాతాల్లో సబ్‌ఏజెంట్లు](/features/agent), [అన్ని ఖాతాల బ్యాక్‌గ్రౌండ్ సెషన్‌లు](/features/agents) చూడండి.
 
 ## షేరింగ్
 
-```sh
-ccam group                                  # the groups, what they share, their accounts
-ccam group add team --items history --members work,side
-ccam group set default --add history        # every account in default starts sharing history
-ccam group join team personal
-ccam group leave team side --fresh
-ccam share work                             # what work shares, and through which group
-```
+- `ccam group` గ్రూప్‌లను, ఒక్కొక్కటి ఏం షేర్ చేస్తుందో, అందులోని ఖాతాలను చూపిస్తుంది.
+- `ccam group add team --items history --members work,side` కమాండ్ `work`, `side` ల మధ్య సంభాషణ చరిత్రను షేర్ చేసే `team` గ్రూప్‌ను సృష్టిస్తుంది.
+- `ccam group set default --add history` తో `default` లోని ప్రతి ఖాతా చరిత్రను షేర్ చేయడం మొదలుపెడుతుంది.
+- `ccam group join team personal` కమాండ్ `personal` ను `team` లో చేరుస్తుంది.
+- `ccam group leave team side --fresh` కమాండ్ `side` ను `team` నుంచి బయటకు తీస్తుంది; `--fresh` వల్ల గ్రూప్ అంశాల కాపీ లేకుండా ఖాళీగా మొదలవుతుంది.
+- `ccam share work` కమాండ్ `work` ఏం షేర్ చేస్తుందో, ఏ గ్రూప్ నుంచి షేర్ చేస్తుందో చూపిస్తుంది.
 
-ఒక గ్రూప్ తన ఖాతాల మధ్య అంశాలను షేర్ చేస్తుంది; ఒక ఖాతా అనేక గ్రూప్‌లలో ఉండవచ్చు, కానీ ప్రతి అంశం ఒకే గ్రూప్ నుంచి వస్తుంది. [గ్రూప్‌లతో షేరింగ్](/features/share) చూడండి.
+గ్రూప్ తన ఖాతాల మధ్య అంశాలను షేర్ చేస్తుంది. ఒక ఖాతా అనేక గ్రూప్‌లలో ఉండవచ్చు, కానీ ప్రతి అంశం ఒకే గ్రూప్ నుంచి వస్తుంది. [ఖాతాల మధ్య షేరింగ్](/features/share) చూడండి.
 
-## ఇప్పటికే ఉన్న సెటప్‌ను కాపీ చేయడం
+## ఉన్న సెటప్‌ను కాపీ చేయడం
 
-```sh
-ccam migrate                    # ~/.claude into the default group
-ccam --dry-run migrate          # show the plan, copy nothing
-ccam migrate ~/.claude-work --group work --settings --mcp
-ccam migrate --history --yes    # conversation history only
-```
+- `ccam migrate` కమాండ్ `~/.claude` ను `default` గ్రూప్‌లోకి కాపీ చేస్తుంది.
+- `ccam --dry-run migrate` ప్రణాళికను మాత్రమే చూపిస్తుంది, ఏదీ కాపీ చేయదు.
+- `ccam migrate ~/.claude-work --group work --settings --mcp` కమాండ్ `~/.claude-work` లోని `settings.json` ను, MCP సర్వర్లను మాత్రమే `work` గ్రూప్‌లోకి కాపీ చేస్తుంది.
+- `ccam migrate --history --yes` అడగకుండా సంభాషణ చరిత్రను మాత్రమే కాపీ చేస్తుంది.
 
-`ccam migrate` ఒక Claude Code ఫోల్డర్ నుంచి `settings.json`, `CLAUDE.md`, ఎక్స్‌టెన్షన్లు, యూజర్ MCP సర్వర్లను ఒక గ్రూప్‌లోకి కాపీ చేస్తుంది, కాబట్టి ఆ అంశాలను షేర్ చేసే ప్రతి ఖాతాకు అవి అందుతాయి. ఫోల్డర్ చదవబడుతుంది మాత్రమే.
+`ccam migrate` ఒక Claude Code ఫోల్డర్ నుంచి `settings.json`, `CLAUDE.md`, ఎక్స్‌టెన్షన్లు, యూజర్ MCP సర్వర్లను ఒక గ్రూప్‌లోకి కాపీ చేస్తుంది. దాంతో ఆ అంశాలను షేర్ చేసే ప్రతి ఖాతాకూ అవి అందుతాయి. ఆ ఫోల్డర్‌ను ccam చదువుతుంది తప్ప మార్చదు.
 
-- `--settings`, `--memory`, `--extensions`, `--mcp`, `--history` మీరు పేర్కొన్న అంశాలను మాత్రమే కాపీ చేస్తాయి. అవి లేకపోతే, టెర్మినల్‌లో ఒక చెక్‌లిస్ట్ నుంచి మీరు ఎంచుకోవచ్చు, అందులో సంభాషణ చరిత్ర తప్ప అన్నీ టిక్ చేసి ఉంటాయి; ఇతర చోట్ల సంభాషణ చరిత్ర తప్ప అన్నీ కాపీ అవుతాయి.
-- `~/.claude` ఖాళీగా ఉన్నా లేదా అసలు లేకపోయినా, `~/.claude.json` లో సర్వర్లు ఉంటే `--mcp` పనిచేస్తుంది.
+- `--settings`, `--memory`, `--extensions`, `--mcp`, `--history` ఇస్తే మీరు చెప్పిన అంశాలనే కాపీ చేస్తుంది. ఇవేవీ ఇవ్వకపోతే, టెర్మినల్‌లో ఒక చెక్‌లిస్ట్ వస్తుంది; సంభాషణ చరిత్ర తప్ప అన్నీ టిక్ చేసి ఉంటాయి, మీకు కావాల్సినవి ఎంచుకోవచ్చు. టెర్మినల్ కాని చోట సంభాషణ చరిత్ర తప్ప అన్నీ కాపీ అవుతాయి.
+- `~/.claude` ఖాళీగా ఉన్నా, అసలు లేకపోయినా `~/.claude.json` లో సర్వర్లు ఉంటే `--mcp` పనిచేస్తుంది.
 - `-g` లేదా `--group` గ్రూప్‌ను ఎంచుకుంటుంది.
-- `-y` లేదా `--yes` అడగకుండా కాపీ చేసి, ఫైల్ వేరుగా ఉన్నప్పుడు గ్రూప్ కాపీని ఉంచుతుంది.
+- `-y` లేదా `--yes` అడగకుండా కాపీ చేస్తుంది; ఒక ఫైల్ వేరుగా ఉంటే గ్రూప్‌లోని కాపీనే ఉంచుతుంది.
 
-MCP సైన్-ఇన్‌లు కాపీ అవ్వవు, ఎందుకంటే కాపీ చేసిన సైన్-ఇన్ దాన్ని కలిగి ఉన్న మిగతావాటిని లాగ్ అవుట్ చేస్తుంది; `/mcp` తో సైన్ ఇన్ చేయాల్సిన ఖాతాలను ప్లాన్ పేర్కొంటుంది. [ఇప్పటికే ఉన్న సెటప్‌ను కాపీ చేయడం](/docs/sharing#copy-an-existing-setup) చూడండి.
+కాపీ చేసిన సైన్-ఇన్ అదే సైన్-ఇన్ ఉన్న మిగతావాటిని లాగ్ అవుట్ చేస్తుంది. అందుకే MCP సైన్-ఇన్‌లు కాపీ కావు; `/mcp` తో సైన్ ఇన్ చేయాల్సిన ఖాతాలను ప్రణాళిక పేర్కొంటుంది. [ఉన్న సెటప్‌ను కాపీ చేయడం](/features/migrate) చూడండి.
 
 ## MCP సర్వర్లు
 
-```sh
-ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
-ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"
-ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'
-ccam mcp list
-ccam mcp import work gh
-ccam mcp remove fs
-```
+- `ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code` ఒక కమాండ్ రన్ చేసే సర్వర్‌ను గ్రూప్‌లోని ప్రతి ఖాతాకూ జోడిస్తుంది.
+- `ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"` ఒక రిమోట్ సర్వర్‌ను జోడిస్తుంది; ప్రతి రిక్వెస్ట్‌తో ఆ హెడర్ వెళ్తుంది.
+- `ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'` కమాండ్ `claude mcp add-json` తీసుకునే JSON నుంచే సర్వర్‌ను జోడిస్తుంది.
+- `ccam mcp list` ప్రతి గ్రూప్ సర్వర్లనూ, ఒకే ఖాతాలో మాత్రమే ఉన్న సర్వర్లనూ చూపిస్తుంది.
+- `ccam mcp import work gh` కమాండ్ `work` లో మాత్రమే ఉన్న `gh` సర్వర్‌ను దాని గ్రూప్‌లోకి తరలిస్తుంది.
+- `ccam mcp remove fs` గ్రూప్ నుంచి ఒక సర్వర్‌ను తీసేస్తుంది.
 
-`ccam mcp import <account>` ఆ ఖాతాకు మాత్రమే ఉన్న సర్వర్‌లను దాని గ్రూప్‌లోకి తరలిస్తుంది, ఒకే ఫోల్డర్ కోసం మాత్రమే ఉన్న సర్వర్‌లతో సహా (సాధారణ `claude mcp add`); అవి ఆ తర్వాత ప్రతి ఫోల్డర్‌లో లోడ్ అవుతాయి. గ్రూప్ ఇప్పటికే వేరే నిర్వచనం కోసం వాడుతున్న పేరు ఉన్న సర్వర్‌ను వదిలేస్తుంది; గ్రూప్ కాపీని భర్తీ చేయడానికి `--force` జోడించండి, ccam ముందుగా దాన్ని బ్యాకప్ చేస్తుంది.
-
-## వినియోగం, ఖాతా మార్చడం
-
-```sh
-ccam usage           # also: ccam u
-ccam usage --watch   # refresh every 60 seconds
-ccam usage --json
-ccam usage --source claude      # Claude Code looks it up; ccam sends no token
-ccam next --continue            # this folder's last conversation, as the next account
-ccam next --continue --brief    # a new conversation from a summary of the last one
-ccam next --auto
-ccam next --auto --max-usage 80 --wait
-ccam next -c --auto -- --dangerously-skip-permissions   # claude's own options after --
-ccam pick                       # the account with the most room, for a script
-ccam "$(ccam pick)" -p "…"      # start a worker on it
-ccam agent "…"                  # from Claude Code: a subagent that runs as another account
-ccam agent --resume <id> "…"    # follow that agent up
-ccam agents                     # background sessions of every account
-ccam attach 49ec0028            # open one, as the account that started it (or by its name)
-ccam ccusage claude daily       # Claude Code's tokens and costs, every account (ccusage)
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-```
-
-- `next --auto`, `--fallback`, `ccam pick` ఒకే విధంగా ఎంచుకుంటాయి: ముందుగా `auto_max_usage` (`config.toml`, డిఫాల్ట్ 100) కంటే తక్కువ ఉన్నవి, `auto_strategy` (`headroom`, `expiring` లేదా `balance`) ప్రకారం, `--model` వారపు విండోను కూడా లెక్కించి. అవి 100% వద్ద ఉన్న ఖాతాను (Claude Code నిండిందని నివేదించిన విండో దాని రీసెట్ వరకు 100% గా లెక్కించబడుతుంది) గానీ API కీ లాగిన్‌ను గానీ ఎప్పుడూ ఎంచుకోవు, అవి ప్రారంభించే ఖాతా సంస్థలోనే ఉంటాయి (ఇంకా దూరం చూడటానికి `--cross-org` లేదా `cross_org = true`).
-- `--wait` తన విలువను `=` తర్వాత తీసుకుంటుంది (`--wait=2h`); ఖాళీతో రాస్తే ఒక సూచనతో తిరస్కరించబడుతుంది. ఏదీ ఎంచుకోలేనప్పుడు అవి కోడ్ 75 తో నిష్క్రమిస్తాయి, లేదా `--wait` తో మొదటి ఖాతా రీసెట్ అయ్యే వరకు వేచి ఉంటాయి.
-- చరిత్రను షేర్ చేయని ఖాతాల మధ్య కూడా `ccam next --continue` సంభాషణను తీసుకువెళ్తుంది: అప్పుడు Claude Code దాన్ని కొత్త ఖాతాలోకి కాపీ చేస్తుంది. `--brief` తో, కొత్త ఖాతా బదులుగా కొత్త సంభాషణను ప్రారంభిస్తుంది, ccam మోడల్ లేకుండా రాసే చివరి సంభాషణ సారాంశం నుంచి ([`--brief`](/features/next#brief)).
-- `ccam <name>` లా కాకుండా, `ccam next` తన సొంత ఆప్షన్‌లను చదువుతుంది, కాబట్టి Claude Code ఆప్షన్‌లు `--` తర్వాత వస్తాయి; అది లేకుండా ccam `unknown flag` తో ఆగిపోతుంది.
-- `ccam agent` ఒక పనిని ఈ ఫోల్డర్‌లో `claude -p` తో, దాన్ని పిలిచిన ఖాతా కాకుండా వేరే ఖాతాగా, పిలిచిన సెషన్ permission mode, effort తో రన్ చేసి, Claude చివరి సమాధానాన్ని ప్రింట్ చేస్తుంది. ఆ ఖాతా పరిమితి వద్ద సంభాషణ మరో ఖాతాగా కొనసాగుతుంది ([ఇతర ఖాతాలపై subagents](/features/agent)).
-- Claude Code లోపల, ప్లగిన్ యొక్క `/ccam:switch [account]` సంభాషణను ముందుకు అప్పగిస్తుంది, దాని hooks రన్ చేసేది `ccam hook`.
-- `config.toml` లో `auto_switch = true` తో (Linux, macOS; డిఫాల్ట్‌గా ఆఫ్), పరిమితి hook ccam ప్రారంభించిన ఇంటరాక్టివ్ సెషన్‌ను కూడా ముగించి, అవకాశం ఉన్న మరో ఖాతాలో దాన్ని కొనసాగిస్తుంది, కానీ అదే రకమైన ఖాతాలో మాత్రమే: అదే సంస్థలోని మరో సీటు, లేదా మరో వ్యక్తిగత ప్లాన్ ([`auto_switch`](/features/next#auto-switch)).
-
-[తదుపరి ఖాతాకు మారడం](/features/next), [స్క్రిప్ట్‌ల కోసం ఖాతాను ఎంచుకోవడం](/features/pick), [ఇతర ఖాతాలపై subagents](/features/agent), [ప్రతి ఖాతా బ్యాక్‌గ్రౌండ్ సెషన్‌లు](/features/agents) చూడండి.
+`ccam mcp import <account>` ఆ ఖాతాలో మాత్రమే ఉన్న సర్వర్లను దాని గ్రూప్‌లోకి తరలిస్తుంది. ఒక ఫోల్డర్‌కే పరిమితమైన సర్వర్లు (ఒట్టి `claude mcp add` తో జోడించినవి) కూడా తరలిపోతాయి; ఆ తర్వాత అవి ప్రతి ఫోల్డర్‌లోనూ లోడ్ అవుతాయి. గ్రూప్‌లో అదే పేరుతో వేరే నిర్వచనం ఉన్న సర్వర్ ఉంటే దాన్ని దాటవేస్తుంది. గ్రూప్ కాపీని మార్చేయాలంటే `--force` చేర్చండి; ccam ముందుగా దాన్ని బ్యాకప్ చేస్తుంది.
 
 ## నిర్వహణ
 
-```sh
-ccam doctor          # check
-ccam doctor --fix    # repair what is safe to repair, with backups
-ccam statusline install
-ccam ext             # skills, commands, MCP servers and hooks of every account, and problems
-ccam shims install   # recreate the shortcut links
-ccam update          # install the latest ccam release
-ccam update --check  # only check for a newer release
-ccam uninstall       # remove every account, ccam's folders and ccam itself
-ccam version         # also: ccam -v, ccam --version
-ccam completion bash # or zsh, powershell
-```
+- `ccam doctor` ccam సెటప్‌ను తనిఖీ చేస్తుంది, ఏదీ మార్చదు. `ccam doctor --fix` సురక్షితంగా సరిచేయగలిగినవాటిని బ్యాకప్‌లతో సరిచేస్తుంది ([తనిఖీ చేయడం, సరిచేయడం](/features/doctor)).
+- `ccam statusline install` ఖాతా పేరును, దాని వినియోగాన్ని Claude Code స్టేటస్ లైన్‌లో చూపిస్తుంది.
+- `ccam ext` ప్రతి ఖాతా స్కిల్స్, కమాండ్‌లు, MCP సర్వర్లు, హుక్‌లను చూపిస్తుంది; అవి లోడ్ కాకుండా అడ్డుపడే సమస్యలను కూడా.
+- `ccam shims install` షార్ట్‌కట్ లింక్‌లను మళ్లీ సృష్టిస్తుంది.
+- `ccam update` తాజా ccam రిలీజ్‌ను ఇన్‌స్టాల్ చేస్తుంది; `ccam update --check` కొత్తది ఉందో లేదో మాత్రమే చెబుతుంది.
+- `ccam uninstall` ప్రతి ఖాతాను, ccam ఫోల్డర్లను, ccam ను కూడా తొలగిస్తుంది.
+- `ccam version`, `ccam -v`, `ccam --version` వెర్షన్‌ను ప్రింట్ చేస్తాయి.
+- `ccam completion bash` bash కోసం కంప్లీషన్ స్క్రిప్ట్‌ను ప్రింట్ చేస్తుంది; `zsh`, `powershell` కూడా ఇలాగే పనిచేస్తాయి.
 
-`ccam update` ccam ను మార్చే ముందు రిలీజ్ SHA-256 చెక్‌సమ్‌ను తనిఖీ చేస్తుంది, `--version v0.2.0` ఒక నిర్దిష్ట రిలీజ్‌ను ఇన్‌స్టాల్ చేస్తుంది. `.deb` ప్యాకేజీ నుంచి ఇన్‌స్టాల్ చేసిన ccam కాపీని బదులుగా apt తో అప్‌డేట్ చేయండి. వివరాల కోసం [అప్‌డేట్ చేయడం](/docs/install#update) చూడండి.
+ccam ను మార్చే ముందు `ccam update` రిలీజ్ SHA-256 చెక్‌సమ్‌ను సరిచూస్తుంది. `--version v0.2.0` ఒక నిర్దిష్ట రిలీజ్‌ను ఇన్‌స్టాల్ చేస్తుంది. `.deb` ప్యాకేజీతో ఇన్‌స్టాల్ చేసిన ccam ను మాత్రం apt తో అప్‌డేట్ చేయాలి. [అప్‌డేట్ చేయడం](/docs/install#update) చూడండి.
 
-`ccam uninstall` తాను తొలగించే వాటిని జాబితాగా చూపించి, ముందుగా అడుగుతుంది: `ccam remove` చేసే విధంగా ప్రతి ఖాతా, షార్ట్‌కట్ కమాండ్‌లు, ccam ఫోల్డర్‌లు, `ccam` కమాండ్. ఇంపోర్ట్ చేసిన ఫోల్డర్ ఉన్న చోటే ఉంటుంది. [అన్‌ఇన్‌స్టాల్ చేయడం](/docs/install#uninstall) చూడండి.
+`ccam uninstall` ఏమేం తొలగిస్తుందో జాబితా చూపించి ముందుగా అడుగుతుంది: `ccam remove` లాగా ప్రతి ఖాతాను, షార్ట్‌కట్ కమాండ్‌లను, ccam ఫోల్డర్లను, `ccam` కమాండ్‌ను. ఇంపోర్ట్ చేసిన ఫోల్డర్ మాత్రం ఉన్నచోటే ఉంటుంది. [అన్‌ఇన్‌స్టాల్ చేయడం](/docs/install#uninstall) చూడండి.
 
 ## ఫైళ్లు
 
-| పాత్ | విషయాలు |
+| పాత్ | ఏం ఉంటుంది |
 | --- | --- |
-| `~/.config/ccam/config.toml` | ఖాతాలు, గ్రూప్‌లు, సెట్టింగ్‌లు (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). సెట్టింగ్‌లు పైభాగంలో, మొదటి `[[group]]`, `[[profile]]` లేదా `[[folder]]` కంటే పైన ఉండాలి: ఒక టేబుల్ కింద ఉన్న సెట్టింగ్ ఆ టేబుల్‌కే చెందుతుంది, కాబట్టి ccam ప్రతి లాంచ్‌లోనూ `ccam doctor` లోనూ దాని గురించి హెచ్చరిస్తుంది, దాన్ని పైకి తరలించే వరకు config ను సేవ్ చేసే కమాండ్‌లు నిరాకరిస్తాయి. ccam ఫైల్‌ను సేవ్ చేసినప్పుడు కామెంట్‌లు ఉంచబడవు |
-| `~/.local/share/ccam/profiles/<name>/` | ప్రతి ఖాతా యొక్క `CLAUDE_CONFIG_DIR` |
-| `~/.local/share/ccam/groups/<group>/` | షేర్ చేసిన సెట్టింగ్‌లు, MCP సర్వర్లు, ఎక్స్‌టెన్షన్లు, చరిత్ర |
-| `~/.local/state/ccam/` | వినియోగ కాష్, పరిమితి రికార్డులు, లాక్‌లు, నోట్స్, ఇతర స్థితి (టేబుల్ కింద ఉన్న జాబితా చూడండి) |
-| `~/.local/bin/<shortcut>` | `ccwork` వంటి షార్ట్‌కట్ కమాండ్‌లు, ccam కు లింక్‌లు |
+| `~/.config/ccam/config.toml` | ఖాతాలు, గ్రూప్‌లు, సెట్టింగ్‌లు (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). సెట్టింగ్‌లు ఫైల్ పైభాగంలో, మొదటి `[[group]]`, `[[profile]]` లేదా `[[folder]]` కంటే ముందు ఉండాలి: ఒక టేబుల్ కింద రాసిన సెట్టింగ్ ఆ టేబుల్‌కే చెందుతుంది. అందుకే ప్రతి ప్రారంభంలో, `ccam doctor` లో ccam దాని గురించి హెచ్చరిస్తుంది; దాన్ని పైకి జరిపేదాకా కాన్ఫిగ్‌ను సేవ్ చేసే కమాండ్‌లు తిరస్కరిస్తాయి. ccam ఫైల్‌ను సేవ్ చేసినప్పుడు కామెంట్‌లు పోతాయి |
+| `~/.local/share/ccam/profiles/<name>/` | ప్రతి ఖాతా `CLAUDE_CONFIG_DIR` |
+| `~/.local/share/ccam/groups/<group>/` | షేర్ అయ్యే సెట్టింగ్‌లు, MCP సర్వర్లు, ఎక్స్‌టెన్షన్లు, చరిత్ర |
+| `~/.local/state/ccam/` | వినియోగ కాష్, పరిమితి రికార్డ్‌లు, లాక్‌లు, నోట్‌లు, ఇతర స్థితి (టేబుల్ కింది జాబితా చూడండి) |
+| `~/.local/bin/<shortcut>` | `ccwork` లాంటి షార్ట్‌కట్ కమాండ్‌లు, ccam కు లింక్‌లు |
 
-స్థితి ఫోల్డర్‌లో ఇవి ఉంటాయి:
+స్టేట్ ఫోల్డర్‌లో ఇవి ఉంటాయి:
 
-- వినియోగ కాష్, పరిమితి రికార్డులు (`usage/<name>.json`, `usage/<name>.limit.json`);
-- చివరిగా ఉపయోగించిన సమయాలు;
+- వినియోగ కాష్, పరిమితి రికార్డ్‌లు (`usage/<name>.json`, `usage/<name>.limit.json`);
+- చివరిసారి వాడిన సమయాలు;
 - సెషన్ మార్కర్లు, లాక్‌లు (`locks/`);
 - ccam సృష్టించిన షార్ట్‌కట్‌లు (`shortcuts.json`);
-- పూర్తి కాని గ్రూప్ మార్పు (`group-change.json`);
-- `/ccam:switch`, పరిమితి hook వదిలే నోట్స్ (`handoff/<account>/<session>.json`);
-- `ccam pick` లేదా `auto_switch` ప్రతి ఖాతాను చివరిగా ఎప్పుడు ఎంచుకుందో (`picks/<name>`; ఒక ఎంపిక 2 నిమిషాల పాటు లెక్కలో ఉంటుంది);
-- 7 రోజులు ఉంచే `--brief` సారాంశాలు (`brief/<session>.md`).
+- పూర్తికాని గ్రూప్ మార్పు (`group-change.json`);
+- `/ccam:switch`, పరిమితి హుక్ వదిలే నోట్‌లు (`handoff/<account>/<session>.json`);
+- `ccam pick`, `ccam agent` లేదా `auto_switch` ప్రతి ఖాతాను చివరిసారి ఎప్పుడు ఎంచుకున్నాయో (`picks/<name>`; ఒక ఎంపిక 2 నిమిషాల పాటు లెక్కలో ఉంటుంది);
+- `--brief` సారాంశాలు, 7 రోజుల పాటు (`brief/<session>.md`);
+- `ccam agent` రన్ చేసిన సంభాషణలు, 30 రోజుల పాటు (`agent/<session id>.json`).
 
-`XDG_CONFIG_HOME`, `XDG_DATA_HOME` లేదా `XDG_STATE_HOME` ను సెట్ చేస్తే ఈ ఫోల్డర్‌ల స్థానం మారుతుంది. Windows లో `~` అంటే `%USERPROFILE%`, షార్ట్‌కట్‌లు `<shortcut>.exe` గా ఉంటాయి.
+`XDG_CONFIG_HOME`, `XDG_DATA_HOME` లేదా `XDG_STATE_HOME` సెట్ చేస్తే ఈ ఫోల్డర్లు ఉండే చోటు మారుతుంది. Windows లో `~` అంటే `%USERPROFILE%`, షార్ట్‌కట్‌లు `<shortcut>.exe`.
