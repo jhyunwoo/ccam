@@ -1,32 +1,56 @@
 ---
-title: Kurzbefehle
-description: Mit ccam shortcut einem Konto einen eigenen Befehl wie ccwork geben und mit ccam shims install die Links in ~/.local/bin neu erstellen.
-updated: 2026-10-26
-order: 3
+title: "Kurzbefehle"
+description: "Mit ccam shortcut bekommt ein Konto einen eigenen Befehl wie ccwork, und ccam shims install legt die Links in ~/.local/bin neu an."
+updated: 2026-11-29
+order: 8
 translation: machine
-sourceHash: 066e7e622517
+sourceHash: "c0028a6ba8c7"
 ---
 
-Ein Kurzbefehl ist ein Befehl, den du selbst benennst und der Claude Code mit einem bestimmten Konto startet: `ccwork --resume` macht dasselbe wie `ccam work --resume`. Er ist ein Link auf ccam in `~/.local/bin` und funktioniert daher in bash, zsh, Skripten und überall sonst, wo Programme aus dem `PATH` ausgeführt werden. Kurzbefehle sind optional; lege einen für die Konten an, die du oft startest.
+Ein Kurzbefehl ist ein Befehl mit einem Namen deiner Wahl, der Claude Code mit einem bestimmten Konto startet: `ccwork --resume` macht dasselbe wie `ccam work --resume`. Er ist ein Link auf ccam in `~/.local/bin` und funktioniert deshalb in bash, zsh, Skripten und überall sonst, wo Programme aus dem `PATH` gestartet werden. Kurzbefehle sind optional. Leg einen für die Konten an, die du oft startest.
 
 ## Verwendung
 
+### Einen Kurzbefehl anlegen
+
 ```sh
-ccam shortcut work ccwork     # create the shortcut ccwork for work
-ccam shortcut 2 ccside        # the account with number 2
-ccam shortcut work            # show it
-ccam shortcut work ccw        # rename it; the old link is removed
-ccam shortcut work --remove   # delete it
+ccam shortcut work ccwork
+ccam shortcut 2 ccside
 ccam add side --shortcut ccside
-ccam shims install            # recreate missing or outdated links of all accounts
-ccwork -p "summarise" --output-format json
 ```
 
-ccam bestätigt jede Änderung:
+`ccam shortcut work ccwork` legt den Befehl `ccwork` an, der Claude Code mit dem Konto `work` startet. `ccam shortcut 2 ccside` macht dasselbe für das Konto mit der Nummer 2. Beim Hinzufügen eines Kontos legt `--shortcut` den Kurzbefehl gleich mit an:
 
 ```console
 $ ccam shortcut work ccwork
 ✓ shortcut for work: ccwork
+```
+
+Ein Konto hat höchstens einen Kurzbefehl. Er steht als `shortcut` in `~/.config/ccam/config.toml`. Der Assistent von `ccam add` fragt `Create a shortcut command for <name>? [y/N]` und danach `Shortcut name [cc<name>]:`. Außerhalb des Assistenten legt `ccam add` nur mit `--shortcut` einen an. `ccam list` zeigt den Kurzbefehl jedes Kontos oder `-`.
+
+Für den Namen gelten diese Regeln, die ccam in dieser Reihenfolge prüft:
+
+- 1 bis 64 Zeichen aus `a-z`, `0-9`, `.`, `-` und `_`, beginnend mit einem Buchstaben oder einer Ziffer;
+- nicht `ccam`, `claude` oder ein ccam-Befehl wie `run` oder `usage`;
+- nicht der Kurzbefehl eines anderen Kontos;
+- keine vorhandene Datei in `~/.local/bin`, es sei denn, sie ist ein Link, den ccam angelegt hat (etwa der eigene Kurzbefehl dieses Kontos);
+- nicht der Name eines anderen Programms in deinem `PATH`.
+
+Beim Laden prüft ccam `config.toml` nach denselben Regeln. Änderst du einen Kurzbefehl von Hand so, dass er nicht zum Muster passt, `claude` oder `ccam` heißt oder von zwei Konten verwendet wird, bricht jeder Befehl mit einer Meldung ab, die das Konto nennt, bis du das behebst.
+
+Mit `--dry-run` prüft `ccam shortcut` den Namen und gibt `Would set the shortcut of work to ccwork.` aus, ohne etwas zu speichern oder zu verlinken.
+
+### Einen Kurzbefehl anzeigen, umbenennen und entfernen
+
+```sh
+ccam shortcut work
+ccam shortcut work ccw
+ccam shortcut work --remove
+```
+
+`ccam shortcut work` ohne Befehlsnamen zeigt den Kurzbefehl des Kontos. Gibst du einen neuen Namen an, benennt ccam den Kurzbefehl um: Es löscht den alten Link und legt den neuen an. `--remove` löscht den Kurzbefehl samt Link. Mit `--dry-run` gibt das Entfernen `Would remove ccwork, the shortcut of work.` aus und ändert nichts.
+
+```console
 $ ccam shortcut work ccw
 ✓ shortcut for work: ccw (was ccwork)
 $ ccam shortcut work --remove
@@ -35,75 +59,67 @@ $ ccam shortcut work
 work: none (add one with `ccam shortcut work ccwork`)
 ```
 
-Ein Konto hat höchstens einen Kurzbefehl, gespeichert als `shortcut` in `~/.config/ccam/config.toml`. Der Assistent von `ccam add` fragt `Create a shortcut command for <name>? [y/N]` und dann `Shortcut name [cc<name>]:`. Außerhalb des Assistenten legt `ccam add` nur mit `--shortcut` einen an. `ccam list` zeigt den Kurzbefehl jedes Kontos oder `-`.
+Gibst du einen Befehlsnamen und `--remove` zusammen an, bricht ccam mit `give a command or --remove, not both` ab. Setzt du den Namen, den ein Konto schon hat, erscheint `work: ccwork (unchanged)`, und ccam legt den Link neu an, falls er fehlt.
 
-Ein Kurzbefehl gibt jedes Argument an Claude Code weiter, genauso wie `ccam <name>` nach dem Namen. Das gilt auch für `--dry-run` und `--help`: Für eine Vorschau eines Starts verwende `ccam --dry-run work`.
+### Einen Kurzbefehl verwenden
 
-## Optionen
+```sh
+ccwork -p "summarise" --output-format json
+```
 
-| Option | Wirkung | Standard |
-| --- | --- | --- |
-| `--remove` | Den Kurzbefehl des Kontos und seinen Link löschen | aus |
-| `-h`, `--help` | Hilfe zum Befehl | |
-| `--dry-run` | `ccam shortcut` unterstützt die Option: Es prüft den Namen und gibt `Would set the shortcut of work to ccwork.` oder `Would remove ccwork, the shortcut of work.` aus, ohne zu speichern oder zu verlinken | aus |
+Ein Kurzbefehl gibt jedes Argument an Claude Code weiter, genau wie `ccam <name>` alles nach dem Namen weitergibt. Das gilt auch für `--dry-run` und `--help`: Willst du einen Start vorab ansehen, nimm `ccam --dry-run work`.
 
-`ccam shims install` nimmt keine Argumente und lehnt `--dry-run` mit `` ccam: --dry-run is not supported by `ccam shims install`; nothing was changed `` ab.
+### Die Links neu anlegen
 
-Regeln für Namen, in dieser Reihenfolge geprüft:
+```sh
+ccam shims install
+```
 
-- 1 bis 64 Zeichen aus `a-z`, `0-9`, `.`, `-` und `_`, beginnend mit einem Buchstaben oder einer Ziffer;
-- nicht `ccam`, `claude` oder ein ccam-Befehl wie `run` oder `usage`;
-- nicht der Kurzbefehl eines anderen Kontos;
-- keine vorhandene Datei in `~/.local/bin`, außer sie ist ein Link, den ccam angelegt hat (etwa der eigene Kurzbefehl dieses Kontos);
-- nicht der Name eines anderen Programms in deinem `PATH`.
-
-`config.toml` wird beim Laden gegen dieselben Regeln geprüft. Bearbeitest du einen Kurzbefehl von Hand so, dass er nicht zum Muster passt, `claude` oder `ccam` heißt oder von zwei Konten verwendet wird, schlägt jeder Befehl mit einer Meldung fehl, die das Konto nennt, bis du ihn behebst.
-
-Wer einen Befehl und `--remove` zusammen angibt, erhält `give a command or --remove, not both`. Setzt du den Namen, den ein Konto bereits hat, erscheint `work: ccwork (unchanged)`, und der Link wird neu erstellt, falls er fehlt.
+`ccam shims install` legt jeden fehlenden Kurzbefehl-Link an und richtet veraltete auf die ccam-Binärdatei aus, mit der du den Befehl ausführst, etwa nachdem du ccam verschoben hast. Steht einem Kurzbefehl eine Datei im Weg, hält das die anderen nicht auf. Der Befehl erwartet keine Argumente und lehnt `--dry-run` mit `` ccam: --dry-run is not supported by `ccam shims install`; nothing was changed `` ab.
 
 ## So funktioniert es
 
-Das Setzen eines Namens führt `checkShortcut` aus, das `shim.Check` mit dem bin-Ordner und dem echten Pfad der ccam-Binärdatei aufruft:
+Bevor ccam einen Kurzbefehl speichert, prüft es den Namen gegen den bin-Ordner und jeden anderen Ordner im `PATH`:
 
 <!-- motion:shortcuts-check -->
 
-Der Name durchläuft die Prüfungen der Reihe nach. Neben jeder Prüfung steht ein Name, den sie ablehnt: `Work` passt nicht zum Muster, `run` ist ein ccam-Befehl, `ccside` gehört einem anderen Konto, `ccfile` ist eine vorhandene Datei in `~/.local/bin`, und `git` würde `/usr/bin/git` verdecken. Nur ein Name, der jede Prüfung besteht, wird gespeichert und verlinkt.
+Der Name durchläuft die Prüfungen der Reihe nach. Neben jeder Prüfung steht ein Name, den sie ablehnt: `Work` passt nicht zum Muster, `run` ist ein ccam-Befehl, `ccside` gehört einem anderen Konto, `ccfile` ist eine vorhandene Datei in `~/.local/bin`, und `git` würde `/usr/bin/git` verdecken. Nur einen Namen, der alle Prüfungen besteht, speichert und verlinkt ccam.
 
-1. ccam prüft den Namen gegen `^[a-z0-9][a-z0-9._-]{0,63}$`, dann gegen `config.Reserved`, dann mit `cfg.FindShortcut` (`shim.Check`). Es ruft `os.Lstat` für `~/.local/bin/<name>` auf, ruft für jeden anderen Ordner im `PATH` `os.Stat` auf und lehnt eine ausführbare Datei ab, die kein Link auf ccam ist.
-2. ccam speichert `config.toml` mit `fsutil.AtomicWrite` (temporäre Datei, `fsync`, rename).
-3. ccam löscht den Link des alten Kurzbefehls, aber nur, wenn er ein Link auf ccam ist (`shim.Remove`).
-4. ccam geht jeden konfigurierten Kurzbefehl in der Reihenfolge der Namen durch und legt für jeden, dessen Link fehlt, den Link an (`shim.Install`), mit `os.Symlink` auf die ccam-Binärdatei, ermittelt mit `os.Executable` und `filepath.EvalSymlinks`. Eine Datei, die einem Kurzbefehl im Weg steht, hält die anderen nicht auf; der Fehler nennt jeden.
+1. ccam prüft den Namen gegen `^[a-z0-9][a-z0-9._-]{0,63}$`, dann gegen die eigenen Befehlsnamen von ccam und die Kurzbefehle der anderen Konten. Es sieht sich `~/.local/bin/<name>` an und lehnt in jedem anderen Ordner im `PATH` eine ausführbare Datei dieses Namens ab, die kein Link auf ccam ist.
+2. ccam speichert `config.toml` über eine temporäre Datei, `fsync` und `rename`.
+3. ccam löscht den Link des alten Kurzbefehls, aber nur, wenn er ein Link auf ccam ist.
+4. ccam geht alle konfigurierten Kurzbefehle in der Reihenfolge ihrer Namen durch und legt jeden fehlenden Link an, als symbolischen Link auf den echten Pfad der ccam-Binärdatei. Eine Datei, die einem Kurzbefehl im Weg steht, hält die anderen nicht auf. Die Fehlermeldung nennt jede davon.
 
-ccam vermerkt jeden Link, den es anlegt, und die Binärdatei, die jeder Link ausführt, in `~/.local/state/ccam/shortcuts.json`. Ein Link gilt als ccams eigener, wenn `os.Readlink` den ccam-Pfad zurückgibt oder wenn Link und ccam-Pfad auf dieselbe Datei führen. Ein vermerkter Link, dessen Binärdatei seitdem verschoben oder ersetzt wurde (die ccam-Binärdatei wurde in einen anderen Ordner verschoben, eine Neuinstallation), ist veraltet, und ccam richtet ihn auf diese ccam-Binärdatei aus (`shim.Install`). Ein vermerkter Link auf eine andere installierte Kopie von ccam bleibt, wie er ist. Jedes Entfernen und jede Prüfung vor dem Überschreiben läuft über diese Tests, daher fasst ccam keine Dateien an, die es nicht selbst angelegt hat, etwa deine eigene Kopie von ccam oder einen Link, den du selbst angelegt hast.
+ccam vermerkt jeden Link, den es anlegt, und die Binärdatei, die er ausführt, in `~/.local/state/ccam/shortcuts.json`. ccam betrachtet einen Link als seinen eigenen, wenn er auf den ccam-Pfad zeigt oder wenn Link und ccam-Pfad auf dieselbe Datei führen. Ein vermerkter Link, dessen Binärdatei seitdem verschoben oder ersetzt wurde (etwa weil die ccam-Binärdatei in einen anderen Ordner verschoben oder neu installiert wurde), ist veraltet, und ccam richtet ihn auf diese ccam-Binärdatei aus. Ein vermerkter Link auf eine andere installierte Kopie von ccam bleibt, wie er ist. Jedes Entfernen und jede Prüfung vor dem Überschreiben läuft über diese Tests. So fasst ccam keine Dateien an, die es nicht selbst angelegt hat, etwa deine eigene Kopie von ccam oder einen Link, den du selbst gesetzt hast.
 
-Wenn du einen Kurzbefehl ausführst, ist der eingetippte Name das Einzige, was ccam braucht:
+Wenn du einen Kurzbefehl ausführst, braucht ccam nur den Namen, den du getippt hast:
 
 <!-- motion:shortcuts-link -->
 
-Die Shell findet `ccwork` im `PATH`, der Kernel folgt dem Link und startet die ccam-Binärdatei, und `argv[0]` ist weiterhin `ccwork`. In `app.Main` lädt jeder Name außer `ccam` einmal `config.toml` und ruft `shim.Lookup` auf, das das Konto findet, dessen `shortcut` gleich `filepath.Base(argv[0])` ist. ccam durchläuft dann dieselben Schritte wie [`ccam <name>`](/features/launch) mit der bereits geladenen Konfiguration und gibt `argv[1:]` unverändert an `claude` weiter (`launcher.LaunchWith`).
+Die Shell findet `ccwork` im `PATH`, der Kernel folgt dem Link und startet die ccam-Binärdatei, und der Name, unter dem sie gestartet wurde (`argv[0]`), ist weiterhin `ccwork`. Wird ccam unter einem anderen Namen als `ccam` gestartet, lädt es `config.toml` einmal und sucht das Konto, dessen `shortcut` so heißt. Dann durchläuft es mit der bereits geladenen Konfiguration dieselben Schritte wie [`ccam <name>`](/features/launch) und gibt deine Argumente unverändert an `claude` weiter.
 
-Warum ein symbolischer Link und kein Shell-Alias oder Wrapper-Skript: Ein symbolischer Link funktioniert in jeder Shell und in Skripten, er vermeidet den Start einer zusätzlichen Shell, der etwa 1 bis 2 ms kosten würde, und der Start liest weiterhin nur eine Datei. `scripts/perf-check.sh` misst einen Kurzbefehl mit `hyperfine` gegen dasselbe Limit von 10 ms (p95) wie `ccam <name>`.
+Warum ein symbolischer Link und kein Shell-Alias oder Wrapper-Skript? Ein symbolischer Link funktioniert in jeder Shell und in Skripten. Er erspart den Start einer zusätzlichen Shell, der etwa 1 bis 2 ms kosten würde, und der Start liest weiterhin nur eine Datei. `scripts/perf-check.sh` misst einen Kurzbefehl mit `hyperfine` gegen dieselbe Grenze von 10 ms (p95) wie `ccam <name>`.
 
 ### Unter Windows
 
-Ein Kurzbefehl ist `ccwork.exe` in `%USERPROFILE%\.local\bin`, und ccam entfernt vor der Suche das `.exe` (ohne Beachtung der Groß- und Kleinschreibung) (`shim.Name`), sodass `ccwork`, `ccwork.exe` und `CCWORK.EXE` alle `work` starten. ccam legt zuerst einen symbolischen Link an, den Windows im Entwicklermodus oder für einen Administrator erlaubt. Ohne dieses Recht legt es einen Hardlink an: einen zweiten Namen für dieselbe Datei `ccam.exe`, der keine besonderen Rechte braucht. Ein Hardlink zählt als ccams eigener, wenn er dieselbe Datei wie `ccam.exe` ist.
+Ein Kurzbefehl ist `ccwork.exe` in `%USERPROFILE%\.local\bin`. ccam entfernt vor der Suche das `.exe` (ohne auf Groß- und Kleinschreibung zu achten), sodass `ccwork`, `ccwork.exe` und `CCWORK.EXE` alle `work` starten. Zuerst versucht ccam, einen symbolischen Link anzulegen, was Windows im Entwicklermodus oder Administratoren erlaubt. Ohne dieses Recht legt es einen Hardlink an: einen zweiten Namen für dieselbe Datei `ccam.exe`, der keine besonderen Rechte braucht. Einen Hardlink betrachtet ccam als seinen eigenen, wenn er dieselbe Datei ist wie `ccam.exe`.
 
-Ein Hardlink führt immer die Datei aus, aus der er angelegt wurde; wenn `ccam update` eine neue Datei an die Stelle von `ccam.exe` setzt, erneuert es daher jeden per Hardlink angelegten Kurzbefehl mit `shim.Relink` und gibt `✓ shortcut ccwork renewed` aus. Ein erneuter Lauf von `install.ps1` tut dasselbe über `ccam shims install` (`OK 2 shortcuts now run the new ccam`), ebenso `ccam shims install` und `ccam doctor --fix` für jeden Kurzbefehl, der eine Kopie einer älteren Version von ccam ist. Die Namensprüfung sucht in den anderen `PATH`-Ordnern nach `<name>` mit jeder Endung aus `PATHEXT` (`.exe`, `.cmd` und so weiter).
+Ein Hardlink führt immer die Datei aus, aus der er angelegt wurde. Setzt `ccam update` eine neue Datei an die Stelle von `ccam.exe`, erneuert es deshalb jeden Kurzbefehl, der ein Hardlink ist, und gibt `✓ shortcut ccwork renewed` aus. Ein erneuter Aufruf von `install.ps1` tut dasselbe über `ccam shims install` (`OK 2 shortcuts now run the new ccam`), ebenso `ccam shims install` und `ccam doctor --fix` für jeden Kurzbefehl, der eine Kopie einer älteren ccam-Version ist. Die Namensprüfung sucht in den anderen `PATH`-Ordnern nach `<name>` mit jeder Endung aus `PATHEXT` (`.exe`, `.cmd` und so weiter).
 
-Gib einen Kurzbefehl in einer Shell ein (PowerShell, cmd.exe, Git Bash). Ein symbolischer Link, der aus dem Explorer, dem Dialog Ausführen oder mit `Start-Process` geöffnet wird, startet als einfaches `ccam`, das statt des Kontos das Dashboard öffnet.
+Tippe einen Kurzbefehl in einer Shell ein (PowerShell, cmd.exe, Git Bash). Ein symbolischer Link, den du aus dem Explorer, dem Dialog „Ausführen“ oder mit `Start-Process` öffnest, startet als einfaches `ccam` und öffnet statt des Kontos das Dashboard.
 
 ## Sicherheit und Sonderfälle
 
-- **Ein Link, den kein Konto beansprucht.** Hat ein Link auf ccam in `~/.local/bin` einen Namen, den kein Konto verwendet, etwa nachdem du `shortcut` in `config.toml` von Hand bearbeitet hast, greift ccam nicht auf das Standardkonto zurück. Es hält mit `` ccam: ccold is not the shortcut of any account (see `ccam list`, `ccam shortcut`) `` an. Setze den Namen mit `ccam shortcut` erneut oder lösche den Link.
-- **Vorhandene Dateien.** ccam ersetzt nie eine Datei, die es nicht selbst angelegt hat. `ccam shims install` meldet `<path> already exists and is not a ccam link, so it was left alone` und legt die anderen Links trotzdem an. `ccam add` und `ccam import` geben dann `shortcut: ccwork (not created; see above)` aus.
-- **Eine verschobene ccam-Binärdatei.** Wenn du die ccam-Binärdatei verschiebst, zeigen die Links, die ccam angelegt hat, auf einen Pfad, den es nicht mehr gibt. `ccam shims install` (oder `ccam doctor --fix`) richtet sie auf die ccam-Binärdatei aus, mit der du es ausführst.
-- **Umbenennen und entfernen.** `ccam rename` behält den Namen des Kurzbefehls, und der Link funktioniert weiter, weil er auf ccam zeigt und ccam den Namen in `config.toml` nachschlägt. `ccam remove` löscht den Link des Kontos. `ccam shortcut <account> <new>` löscht den alten Link, bevor es den neuen anlegt.
-- **PATH.** Wenn ccam einen Link anlegt und `~/.local/bin` nicht in deinem `PATH` liegt, gibt es `Note: /home/me/.local/bin is not in PATH. Add it to ~/.bashrc or ~/.zshrc:` aus, gefolgt von der `export PATH=...`-Zeile, die du hinzufügen musst. Unter Windows gibt es stattdessen die PowerShell-Zeile aus, die den Ordner deinem Benutzer-`PATH` hinzufügt.
-- **Später prüfen.** `ccam doctor` meldet `missing shortcuts in /home/me/.local/bin: ccwork` sowie Kurzbefehle, die eine ältere Version von ccam ausführen, und warnt, wenn der Ordner nicht im `PATH` liegt. `ccam doctor --fix` legt die fehlenden Links an, erneuert die veralteten und meldet `→ fixed` nur für die, die es angelegt hat. Ein Kurzbefehl, der ein anderes, noch installiertes ccam ausführt, funktioniert, daher führt `ccam doctor` ihn nur als Information auf; `ccam doctor --fix` richtet ihn auf die ccam-Binärdatei aus, mit der du es ausführst, und `ccam add` und `ccam import` zeigen ihn als ``shortcut: ccwork (runs another ccam, <path>; `ccam doctor --fix` points it at this one)``.
+- **Ein Link, zu dem kein Konto gehört.** Hat ein Link auf ccam in `~/.local/bin` einen Namen, den kein Konto verwendet, etwa nachdem du `shortcut` in `config.toml` von Hand geändert hast, weicht ccam nicht auf das Standardkonto aus. Es bricht mit `` ccam: ccold is not the shortcut of any account (see `ccam list`, `ccam shortcut`) `` ab. Setze den Namen mit `ccam shortcut` neu oder lösche den Link.
+- **Vorhandene Dateien.** ccam ersetzt nie eine Datei, die es nicht selbst angelegt hat. `ccam shims install` meldet `<path> already exists and is not a ccam link, so it was left alone` und legt die anderen Links trotzdem an. `ccam add` und `ccam import` geben in diesem Fall `shortcut: ccwork (not created; see above)` aus.
+- **Eine verschobene ccam-Binärdatei.** Verschiebst du die ccam-Binärdatei, zeigen die Links, die ccam angelegt hat, auf einen Pfad, den es nicht mehr gibt. `ccam shims install` (oder `ccam doctor --fix`) richtet sie auf die ccam-Binärdatei aus, mit der du den Befehl ausführst.
+- **Umbenennen und Entfernen.** `ccam rename` behält den Namen des Kurzbefehls bei, und der Link funktioniert weiter, weil er auf ccam zeigt und ccam den Namen in `config.toml` nachschlägt. `ccam remove` löscht den Link des Kontos. `ccam shortcut <account> <new>` löscht den alten Link, bevor es den neuen anlegt.
+- **PATH.** Legt ccam einen Link an und liegt `~/.local/bin` nicht in deinem `PATH`, gibt es `Note: /home/me/.local/bin is not in PATH. Add it to ~/.bashrc or ~/.zshrc:` aus, gefolgt von der Zeile `export PATH=...`, die du ergänzen musst. Unter Windows gibt es stattdessen die PowerShell-Zeile aus, die den Ordner zu deinem Benutzer-`PATH` hinzufügt.
+- **Später prüfen.** `ccam doctor` meldet `missing shortcuts in /home/me/.local/bin: ccwork` sowie Kurzbefehle, die eine ältere ccam-Version ausführen, und warnt, wenn der Ordner nicht im `PATH` liegt. `ccam doctor --fix` legt die fehlenden Links an, erneuert die veralteten und meldet `→ fixed` nur für die, die es angelegt hat. Ein Kurzbefehl, der ein anderes, noch installiertes ccam ausführt, funktioniert. `ccam doctor` führt ihn daher nur als Information auf. `ccam doctor --fix` richtet ihn auf die ccam-Binärdatei aus, mit der du den Befehl ausführst, und `ccam add` und `ccam import` zeigen ihn als ``shortcut: ccwork (runs another ccam, <path>; `ccam doctor --fix` points it at this one)``.
 
-## Verwandte Themen
+## Siehe auch
 
-- [Claude Code starten](/features/launch)
-- [Konten verwalten](/features/accounts)
+- [Konten wechseln](/features/launch)
+- [Konten hinzufügen](/features/accounts)
 - [Befehlsreferenz](/docs/commands#shortcuts)
 - [ccam installieren](/docs/install)
