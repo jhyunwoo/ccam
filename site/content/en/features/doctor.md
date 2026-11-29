@@ -10,13 +10,13 @@ translation: source
 
 ## Usage
 
+### Checking everything
+
 ```sh
-ccam doctor                  # check everything, change nothing
-ccam doctor --fix            # check, then repair what is safe to repair
-ccam --dry-run doctor --fix  # report only: what --fix would repair and set aside
+ccam doctor
 ```
 
-The first line marks every account at once, so you see where the problems are before you read anything else. Below it, each account gets a box, and findings that belong to no account (Claude Code, environment variables, plugins, MCP servers, shortcuts, folder rules, groups and settings, `auto_switch`) go in a `General` box. The box title shows the account's worst mark and how many problems it has. Each row inside is one area that was checked, always `Folder`, `Login` and `Share links` in that order, then any others, with a mark: `✔` OK, `ℹ` information, `⚠` a warning, `✘` an error. A folder with nothing wrong shows `✔ Folder  OK`.
+`ccam doctor` runs every check and changes nothing. It takes no arguments. The first line marks every account at once, so you see where the problems are before you read anything else. Below it, each account gets a box, and findings that belong to no account (Claude Code, environment variables, plugins, MCP servers, shortcuts, folder rules, groups and settings, `auto_switch`) go in a `General` box. The box title shows the account's worst mark and how many problems it has. Each row inside is one area that was checked, always `Folder`, `Login` and `Share links` in that order, then any others, with a mark: `✔` OK, `ℹ` information, `⚠` a warning, `✘` an error. A folder with nothing wrong shows `✔ Folder  OK`.
 
 ```console
 $ ccam doctor
@@ -46,7 +46,17 @@ $ ccam doctor
 `ccam doctor --fix` repairs what it can.
 ```
 
-With `--fix`, every finding that was repaired ends in `→ fixed`, and it no longer counts as a problem:
+On a terminal, the boxes fit the terminal's width, long messages wrap and the terminal's own colors are used (`NO_COLOR` turns them off). A box is never narrower than 29 columns, so no word is cut off on a narrow terminal. Sent to a pipe or a file, the output has no colors and no message is wrapped or cut, so `ccam doctor | grep settings.json` finds the whole line; every box is then as wide as the longest line. The dashboard's Health tab shows the same boxes.
+
+The exit code is `1` when at least one `✘` finding is left unfixed, and `0` otherwise. Warnings and information never fail the run. When the run fails without `--fix`, ccam ends with a blank line and `` `ccam doctor --fix` repairs what it can. ``. A config that cannot be loaded also ends with `1` and a `ccam:` error.
+
+### Repairing what is safe to repair
+
+```sh
+ccam doctor --fix
+```
+
+`--fix` runs the same checks, then repairs what it can without losing data: files it replaces go to a backup folder first, and each repair is listed under [How it works](#how-it-works). Every finding that was repaired ends in `→ fixed` and no longer counts as a problem:
 
 ```console
 $ ccam doctor --fix
@@ -79,22 +89,17 @@ $ ccam doctor --fix
  ╰───────────────────────────────────────────────────────────────────────────╯
 ```
 
-On a terminal, the boxes fit the terminal's width, long messages wrap and the terminal's own colors are used (`NO_COLOR` turns them off). A box is never narrower than 29 columns, so no word is cut off on a narrow terminal. Sent to a pipe or a file, the output has no colors and no message is wrapped or cut, so `ccam doctor | grep settings.json` finds the whole line; every box is then as wide as the longest line. The dashboard's Health tab shows the same boxes.
+### Previewing a repair
 
-## Options
+```sh
+ccam --dry-run doctor --fix
+```
 
-| Option | What it does | Default |
-| --- | --- | --- |
-| `--fix` | Repair what is safe to repair (changed files are backed up) | off |
-| `--dry-run` (global) | Run every check but repair nothing, even with `--fix` | off |
-
-`ccam doctor` takes no arguments. It supports `--dry-run`: `ccam --dry-run doctor --fix` prints the findings of `ccam doctor`, adds what `--fix` would set aside, and changes nothing:
+With `--dry-run`, ccam runs every check but repairs nothing, even with `--fix`. It prints the findings of `ccam doctor` and adds what `--fix` would set aside:
 
 ```text
 ℹ settings.json differs from the group's copy: --fix would use the group's, and move this account's copy to /home/me/.local/share/ccam/profiles/personal/.ccam-backup/20261023-212543/settings.json
 ```
-
-The exit code is `1` when at least one `✘` finding is left unfixed, and `0` otherwise. Warnings and information never fail the run. When the run fails without `--fix`, ccam ends with a blank line and `` `ccam doctor --fix` repairs what it can. ``. A config that cannot be loaded also ends with `1` and a `ccam:` error.
 
 ## How it works
 

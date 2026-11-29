@@ -10,15 +10,23 @@ Claude Code keeps background sessions (`claude --bg`, agent view) per account: `
 
 ## Usage
 
+### Starting a background session
+
 ```sh
-ccam work --bg "fix the flaky test"   # start one in the background, as work
-ccam agents                           # every account's sessions
-ccam agents --all                     # also finished background sessions
-ccam agents --json                    # for scripts
-ccam attach 49ec0028                  # open it, as the account that started it
-ccam attach 49ec                      # a unique prefix of the ID is enough
-ccam attach probe                     # or part of the session's name
+ccam work --bg "fix the flaky test"
 ```
+
+`--bg` is Claude Code's own option. ccam passes it on like any argument after the account name, so the session runs in the background as `work`.
+
+### Listing every account's sessions
+
+```sh
+ccam agents
+ccam agents --all
+ccam agents --json
+```
+
+`ccam agents` asks every account at once and lists their sessions in one table, newest first:
 
 ```console
 $ ccam agents
@@ -30,14 +38,19 @@ Open a background session with `ccam attach <id>`.
 
 `State` is the background session's state (`working`, `blocked`, `done`, `failed`, `stopped`) and what its process is doing (`busy`, `waiting`, `idle`); an open interactive session shows `open`.
 
-## Options
+`--all` also lists the background sessions that are done, failed or stopped. `--json` prints the sessions as JSON for scripts, each with the `account` it belongs to.
 
-| Option | What it does | Default |
-| --- | --- | --- |
-| `--all` | Also list background sessions that are done, failed or stopped | off |
-| `--json` | Print the sessions as JSON, each with the `account` it belongs to | off |
+### Opening a session
 
-`ccam attach <id|name> [claude args]` passes everything after the ID to `claude attach` unchanged, flags included: `ccam attach 49ec --dry-run` hands `--dry-run` to Claude Code. To print the command instead, put `--dry-run` before the ID (`ccam --dry-run attach 49ec` or `ccam attach --dry-run 49ec`).
+```sh
+ccam attach 49ec0028
+ccam attach 49ec
+ccam attach probe
+```
+
+`ccam attach <id|name>` opens a background session as the account that started it. A unique prefix of the ID is enough, as in the second line, and a word that is not an ID prefix is matched against the session names, ignoring case, as in the third.
+
+Everything after the ID goes to `claude attach` unchanged, flags included: `ccam attach 49ec --dry-run` hands `--dry-run` to Claude Code. To print the command instead, put `--dry-run` before the ID (`ccam --dry-run attach 49ec` or `ccam attach --dry-run 49ec`).
 
 ## How it works
 

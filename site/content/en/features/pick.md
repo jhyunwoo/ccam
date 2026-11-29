@@ -10,19 +10,33 @@ translation: source
 
 ## Usage
 
+### Starting a job on the picked account
+
 ```sh
 ccam "$(ccam pick)" -p "fix the failing tests"
+```
+
+`ccam pick` prints only the account's name, so `ccam "$(ccam pick)"` starts Claude Code as that account. Exit codes: `0` with a name on standard output, `75` (`EX_TEMPFAIL`) when no account has room or none is logged in, `1` for other errors such as a bad flag. Check for `75` in a script, or let the job wait with `--wait` (below).
+
+**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
+
+### Spreading parallel jobs
+
+```sh
 for task in parse lint docs; do
   ccam "$(ccam pick)" -p "do the $task task" > "$task.json" &
 done; wait
-ccam pick --json                      # the account and its usage
-ccam pick --model opus                # also count the Opus weekly limit
-ccam pick --max-usage 80 --strategy expiring
-ccam pick --strategy balance          # most weekly quota left per day; fewer sessions first
-ccam pick --cross-org                 # also accounts of other organizations
-ccam pick --wait=2h                   # nobody has room: wait for a reset
-ccam --fallback "$(ccam pick)" -p "…" # also switch if this account hits its limit mid-job
 ```
+
+Each `ccam pick` remembers its choice for 2 minutes, and the next pick leaves that account out while others have room. The three jobs above therefore start on three different accounts when three have room ([How it works](#how-it-works)).
+
+### Seeing why an account was chosen
+
+```sh
+ccam pick --json
+```
+
+`--json` prints the account, its 5-hour and weekly usage, where the numbers come from and why it was chosen:
 
 ```console
 $ ccam pick --json
@@ -37,21 +51,32 @@ $ ccam pick --json
 }
 ```
 
-Exit codes: `0` with a name on standard output, `75` (`EX_TEMPFAIL`) when no account has room or none is logged in, `1` for other errors such as a bad flag.
+### Changing how it chooses
 
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
+```sh
+ccam pick --model opus
+ccam pick --max-usage 80 --strategy expiring
+ccam pick --strategy balance
+ccam pick --cross-org
+```
 
-## Options
+- `--model <model>`: also count that model's weekly window, such as `opus`, so an account that has used up its Opus allowance is not picked for an Opus job.
+- `--max-usage <1-100>`: accounts below this usage come first. Without it, `auto_max_usage` applies, otherwise 100.
+- `--strategy headroom|expiring|balance`: `headroom` takes the least weekly usage among the accounts within 3 points of the lowest 5-hour usage, `expiring` the soonest 5-hour reset and `balance` the most weekly quota left per day, with fewer running sessions first. Without it, `auto_strategy` applies, otherwise `headroom`.
+- `--cross-org`: also choose accounts of other organizations. Without it, `cross_org` decides, and it is off unless you set it.
 
-| Option | What it does | Default |
-| --- | --- | --- |
-| `--json` | Print the account, its 5-hour and weekly usage, where the numbers come from and why it was chosen | off |
-| `--model <model>` | Count that model's weekly window too, such as `opus` | none |
-| `--max-usage <1-100>` | Prefer accounts below this usage | `auto_max_usage`, otherwise 100 |
-| `--strategy headroom\|expiring\|balance` | The least weekly usage within 3 points of the lowest 5-hour usage, the soonest 5-hour reset or the most weekly quota left per day | `auto_strategy`, otherwise `headroom` |
-| `--cross-org` | Also choose accounts of other organizations | `cross_org`, otherwise off |
-| `--wait[=<duration>]` | When no account has room, wait for the first one to reset, at most this long. The value goes after `=`: `--wait 30m` is refused with the hint `--wait takes its value after '=': --wait=30m` | off; `5h` when given alone |
-| `--dry-run` | Choose without recording the pick | off |
+`ccam --dry-run pick` chooses the same way but does not record the pick, so the next pick may choose the same account.
+
+### When no account has room
+
+```sh
+ccam pick --wait=2h
+ccam --fallback "$(ccam pick)" -p "…"
+```
+
+`--wait` waits for the first account to reset instead of exiting with code 75, at most 5 hours or as long as you give. The value goes after `=`: `--wait 30m` is refused with the hint `--wait takes its value after '=': --wait=30m`.
+
+If the account reaches its limit during the job, `--fallback` before the account name runs the job again as another account ([Run again at the limit](/features/next#run-again-at-the-limit)).
 
 ## How it works
 

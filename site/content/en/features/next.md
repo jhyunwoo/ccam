@@ -15,19 +15,66 @@ When a usage limit stops Claude Code, you can wait for the reset or go on right 
 
 ## Usage
 
+### Switching to the next account
+
 ```sh
-ccam next                       # the account after the one you used last
-ccam next --auto                # the account with the most room
-ccam next --continue            # continue this folder's last conversation on the next account
-ccam next -c --auto             # both: the conversation, on the account with the most room
-ccam next -c --brief            # a new conversation that starts from a summary of the last one
-ccam next --auto --max-usage 80 # prefer accounts below 80%
-ccam next --auto --strategy balance   # the most weekly quota left per day
-ccam next --auto --cross-org    # also accounts of other organizations
-ccam next --auto --wait         # nobody has room: wait for the first reset (up to 5 hours)
-ccam next -c --auto -- --dangerously-skip-permissions   # claude's own options go after --
-ccam --dry-run next --auto      # print the choice and the command, start nothing
+ccam next
 ```
+
+`ccam next` starts a new Claude Code session as the next account: the logged-in account after the one you used last, in number order. ccam prints the switch as `→ <from> → <to>` on standard error, then starts Claude Code as the new account the same way `ccam <name>` does. `<from>` is the account you used last, or with `--continue` the account the conversation belongs to.
+
+**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
+
+### Choosing the account with the most room
+
+```sh
+ccam next --auto
+ccam next --auto --max-usage 80
+ccam next --auto --strategy balance
+```
+
+`--auto` looks up every account's usage at once, as `ccam usage` does, and picks the logged-in account with the most room, skipping accounts at 100% ([how](/docs/account-selection#choosing-by-usage)). The `→` line then gives the reason for the choice. Two options change how it ranks the accounts:
+
+- `--max-usage <1-100>`: accounts below this usage come first, and the others only when none is below it. Without the option, `auto_max_usage` in `config.toml` applies, otherwise 100.
+- `--strategy headroom|expiring|balance`: `headroom` takes the least weekly usage among the accounts within 3 points of the lowest 5-hour usage, `expiring` the account whose 5-hour window resets first, and `balance` the one with the most weekly quota left per day ([strategies](/docs/account-selection#choosing-by-usage)). Without the option, `auto_strategy` applies, otherwise `headroom`.
+
+```sh
+ccam next --auto --cross-org
+ccam next --auto --wait
+```
+
+- `--cross-org`: also choose accounts of another organization. Without it, ccam stays in the organization of the account you switch from, unless `cross_org = true` ([organizations](/docs/account-selection#staying-in-one-organization)).
+- `--wait[=<duration>]`: when no account has room, wait for the first one to reset instead of exiting with code 75. ccam waits at most 5 hours, or as long as you give (`--wait=2h`). The value goes after `=`: `--wait 2h` is refused with the hint `--wait takes its value after '=': --wait=2h` ([details](/docs/account-selection#when-no-account-has-room)).
+
+These four options work only together with `--auto`.
+
+### Continuing the conversation
+
+```sh
+ccam next --continue
+ccam next -c --auto
+ccam next -c --brief
+```
+
+`--continue` (`-c`) opens this folder's last conversation on the new account instead of a new session, whether or not the two accounts share history. Together with `--auto`, the conversation goes to the account with the most room. [`--continue`](#continue) below explains how ccam finds the conversation and carries it over.
+
+`--brief` works only with `--continue`. Instead of resuming the whole conversation, the new account starts a new one from a summary ccam writes of the last one, so it does not read the whole conversation again ([`--brief`](#brief)).
+
+### Passing options to Claude Code
+
+```sh
+ccam next -c --auto -- --dangerously-skip-permissions
+```
+
+Unlike `ccam <name>`, which passes everything after the name on, `ccam next` reads its arguments itself. Claude Code's own options, such as `--dangerously-skip-permissions` or `--model`, therefore go after `--`, and ccam passes them to `claude` unchanged; with `--continue`, the `--resume` arguments come before them. Without the `--`, ccam stops with `ccam: unknown flag: --dangerously-skip-permissions`.
+
+### Previewing the choice
+
+```sh
+ccam --dry-run next --auto
+```
+
+`--dry-run` prints `→ <from> → <to>` and the command line ccam would run, without starting Claude Code or recording a launch, so the rotation does not move on. With `--continue` as well, it also says which conversation it would continue:
 
 ```console
 $ ccam --dry-run next --auto --continue
@@ -35,28 +82,6 @@ $ ccam --dry-run next --auto --continue
   continuing "Fix the flaky tests" (about 182k tokens); work does not share personal's history, so Claude Code copies it into work
 CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /usr/local/bin/claude --resume /home/you/.local/share/ccam/profiles/personal/projects/-home-you-code-app/4f1c….jsonl --fork-session
 ```
-
-ccam prints the switch as `→ <from> → <to>` on standard error, with the reason for an `--auto` choice, then starts Claude Code as the new account the same way `ccam <name>` does. `<from>` is the account you used last, or with `--continue` the account the conversation belongs to. Arguments after `--` go to `claude` unchanged.
-
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
-
-## Options
-
-| Option | What it does | Default |
-| --- | --- | --- |
-| `--auto` | Pick the logged-in account with the most room, skipping accounts at 100% ([how](/docs/account-selection#choosing-by-usage)) | off |
-| `--max-usage <1-100>` | With `--auto`: prefer accounts below this usage | `auto_max_usage`, otherwise 100 |
-| `--strategy headroom\|expiring\|balance` | With `--auto`: the least weekly usage within 3 points of the lowest 5-hour usage, the soonest 5-hour reset or the most weekly quota left per day ([strategies](/docs/account-selection#choosing-by-usage)) | `auto_strategy`, otherwise `headroom` |
-| `--cross-org` | With `--auto`: also choose accounts of another organization ([organizations](/docs/account-selection#staying-in-one-organization)) | `cross_org`, otherwise off |
-| `--wait[=<duration>]` | With `--auto`: when no account has room, wait for the first one to reset, at most this long ([details](/docs/account-selection#when-no-account-has-room)). The value goes after `=`: `--wait 2h` is refused with the hint `--wait takes its value after '=': --wait=2h` | off; `5h` when given alone |
-| `-c`, `--continue` | Continue this folder's last conversation on the new account (see below) | off |
-| `--brief` | With `--continue`: start a new conversation as the new account from ccam's summary of the last one, instead of resuming all of it ([see below](#brief)) | off |
-| `-- <claude args>` | Arguments passed to `claude` after ccam's own | none |
-| `--dry-run` | Supported: prints `→ <from> → <to>` and the command line it would run, without starting Claude Code or recording a launch | off |
-
-`--auto` and `--continue` work together. With `--continue`, the `--resume` arguments are placed before your own.
-
-Claude Code's own options, such as `--dangerously-skip-permissions` or `--model`, go after `--`. Unlike `ccam <name>`, which passes everything after the name on, `ccam next` reads its arguments itself, so without the `--` it stops with `ccam: unknown flag: --dangerously-skip-permissions`.
 
 ## How it works
 
@@ -145,9 +170,11 @@ With `auto_switch = true` at the top of `config.toml` (Linux and macOS), ccam ma
 
 ```sh
 ccam --fallback work -p "fix the failing tests" --output-format json
-ccam --fallback -p "summarise" < notes.txt      # the folder's account or the default
+ccam --fallback -p "summarise" < notes.txt
 ccam run --fallback work -p "review the diff"
 ```
+
+Without an account name, as in the second line, the first attempt runs as the folder's account or the default one. `ccam run --fallback work` is the long form of `ccam --fallback work`.
 
 ```console
 $ ccam --fallback personal -p "summarise" < notes.txt

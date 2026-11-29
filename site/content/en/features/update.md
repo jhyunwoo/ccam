@@ -10,39 +10,58 @@ translation: source
 
 ## Usage
 
+### Installing the latest release
+
 ```sh
-ccam update                    # install the latest release
-ccam update --check            # only say whether a newer release exists
-ccam update --version v0.3.0   # install that release, even an older one
-ccam --dry-run update          # show what would be downloaded and replaced
+ccam update
 ```
 
+`ccam update` asks GitHub for the latest release, downloads it, checks it and replaces ccam:
+
 ```console
-$ ccam update --check
-ccam 0.5.0 is available (you have 0.4.0). Run `ccam update`.
-$ ccam --dry-run update
-Would update ccam 0.4.0 → 0.5.0:
-  download  https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
-  verify    with https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/checksums.txt
-  replace   /home/you/.local/bin/ccam
 $ ccam update
 → downloading https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
 ✓ Updated ccam 0.4.0 → 0.5.0 (/home/you/.local/bin/ccam)
 ```
 
-When no newer release exists, ccam prints `ccam 0.4.0 is up to date.` and changes nothing. If `--version` names the version you already have, it prints `ccam 0.4.0 is already installed.`
+When no newer release exists, ccam prints `ccam 0.4.0 is up to date.` and changes nothing.
 
-## Options
+### Checking for a newer release
 
-| Option | What it does | Default |
-| --- | --- | --- |
-| `--check` | Only report whether a newer release exists | off |
-| `--version <tag>` | Install this release tag, such as `v0.3.0`, newer or older than the current one | latest |
-| `--dry-run` | Supported: looks up the latest tag (unless `--version` names one), runs the same checks on the binary, and prints the download, checksum and replace paths without downloading | off |
+```sh
+ccam update --check
+```
 
-`--check` and `--version` cannot be used together. The tag must look like `vMAJOR.MINOR.PATCH`, with an optional pre-release or build suffix; the leading `v` may be left out. Anything else fails, for example `--version takes a release tag such as v0.3.0, not "1.2"`.
+`--check` only says whether a newer release exists, and downloads nothing:
 
-The environment variable `CCAM_RELEASES_URL` replaces `https://github.com/jhyunwoo/ccam/releases`, for a mirror or for tests. It must be laid out the same way: `<url>/latest` redirects to `<url>/tag/<tag>`, and assets are at `<url>/download/<tag>/<asset>`.
+```console
+$ ccam update --check
+ccam 0.5.0 is available (you have 0.4.0). Run `ccam update`.
+```
+
+### Installing a given release
+
+```sh
+ccam update --version v0.3.0
+```
+
+`--version` installs the release you name, newer or older than the one you have, so it is also how you roll back. The tag must look like `vMAJOR.MINOR.PATCH`, with an optional pre-release or build suffix; the leading `v` may be left out. Anything else fails, for example `--version takes a release tag such as v0.3.0, not "1.2"`. If it names the version you already have, ccam prints `ccam 0.4.0 is already installed.` `--check` and `--version` cannot be used together.
+
+### Previewing an update
+
+```sh
+ccam --dry-run update
+```
+
+With `--dry-run`, ccam looks up the latest tag (unless `--version` names one) and runs the same checks on the binary, then prints what it would download, verify and replace, without downloading:
+
+```console
+$ ccam --dry-run update
+Would update ccam 0.4.0 → 0.5.0:
+  download  https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
+  verify    with https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/checksums.txt
+  replace   /home/you/.local/bin/ccam
+```
 
 ## How it works
 
@@ -56,6 +75,8 @@ ccam checks the download before it touches the installed binary, and replaces th
 6. The archive's SHA-256 must match its line in `checksums.txt` before anything else happens. A missing line or a different checksum stops the update with `nothing was changed`.
 7. ccam reads the archive and takes the first regular file named `ccam` (`ccam.exe` from the Windows zip). Directories, links and other entries are ignored, and the binary is capped at 256 MB too.
 8. ccam writes the new binary to a temporary file `.ccam.tmp*` next to the binary, with the old file's permission bits, flushed to disk and renamed over the old one.
+
+The environment variable `CCAM_RELEASES_URL` replaces `https://github.com/jhyunwoo/ccam/releases`, for a mirror or for tests. It must be laid out the same way: `<url>/latest` redirects to `<url>/tag/<tag>`, and assets are at `<url>/download/<tag>/<asset>`.
 
 The whole pipeline, from tag lookup to the rename:
 

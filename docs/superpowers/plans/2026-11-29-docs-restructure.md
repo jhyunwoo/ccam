@@ -266,6 +266,13 @@ export const nav = [
 - [ ] **Step 2:** 멈추고 기다린다. 고칠 점을 반영한다(영어가 바뀌면 한국어도 맞춘다).
 - [ ] **Step 3:** 승인되면 소유자가 확인한 한국어 페이지의 front matter를 `translation: reviewed`로 바꾸고 커밋 `docs(site): Korean pages reviewed by the owner`.
 
+### Task 15a: 사용법 섹션 재구성 (2026-11-29 소유자 요청)
+
+- [x] **Step 1:** 영어: features의 accounts, launch, usage, next, agent, agents, pick, share, mcp, shortcuts, folder, migrate, doctor, ext, update와 guides/remote-control의 시작 블록, docs/install의 Uninstall 블록, docs/commands에서 주석 달린 명령 블록을 명령별 `###` 소제목과 설명으로 바꾸고 Options 표를 그 안으로 옮긴다. 확인: 주석 달린 `sh` 블록 0개, `goscan.py`, `verify.sh en`(en 링크·HTML 문제 0).
+- [x] **Step 2:** 커밋 `docs(site): explain each command in the usage sections`.
+- [ ] **Step 3:** 한국어를 같은 구조로 다시 쓰고 sourceHash를 갱신한다. 확인: `node scripts/i18n-check.ts --locale ko --strict`, `verify.sh ko`. 커밋 `docs(site): Korean usage sections explain each command`.
+- [ ] **Step 4:** 미리보기를 다시 빌드하고 Task 15 Step 2로 돌아가 소유자 확인을 받는다.
+
 ## 4단계: 나머지 28개 언어 (Workflow)
 
 ### Task 16: 번역 준비

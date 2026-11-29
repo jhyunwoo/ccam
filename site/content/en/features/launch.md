@@ -10,22 +10,27 @@ You switch accounts by starting Claude Code as the account you want: `ccam work`
 
 ## Usage
 
+### Starting an account
+
 ```sh
-ccam work                        # Claude Code as the account work
-ccam 2                           # the account with number 2 (see ccam list)
-ccam work --resume               # claude --resume, as work
-ccam work -p "fix the tests" --output-format json
-cat log.txt | ccam work -p "find the cause"
-ccam -p "summarise"              # no name: the folder's account, else the default
-ccam use work                    # make work the default account
-ccam folder work ~/code/company  # use work in that folder when no name is given
-ccam run work --continue         # same as ccam work --continue
-ccam                             # the dashboard on a terminal, the list otherwise
-ccam --dry-run work -p hi        # print the command instead of running it
-ccam --fallback work -p "fix the tests"   # run again as another account at the limit
+ccam work
+ccam 2
+ccam run work
 ```
 
-Give an account's name or its number from `ccam list`. ccam does not read the arguments after the name, so `ccam work --help` shows Claude Code's help. A `--` after the name is optional. Standard input, the exit code and signals behave as with `claude`.
+`ccam work` starts Claude Code as the account `work`, and `ccam 2` starts the account with number 2 in `ccam list`. `ccam run work` is the long form of `ccam work`; `ccam run` without a name starts the folder's account or the default one ([below](#without-an-account-name)). Account names cannot be ccam command names such as `add`, `list`, `run` or `usage`, so `ccam <word>` is never ambiguous.
+
+### Passing arguments to Claude Code
+
+```sh
+ccam work --resume
+ccam work -p "fix the tests" --output-format json
+cat log.txt | ccam work -p "find the cause"
+```
+
+ccam does not read the arguments after the account name. It passes them to `claude` in the same order, so `ccam work --resume` runs `claude --resume` as `work`, and `ccam work --help` shows Claude Code's help. A `--` after the name is optional. Standard input, the exit code and signals behave as with `claude`, so you can pipe input in and run it from scripts.
+
+ccam reads its own options only before the account name: `--dry-run` and `--fallback` (below), `-v` or `--version` as the first argument, which prints `ccam <version>`, and `-h` or `--help`, which shows ccam's help as `ccam --help` or `ccam run --help`. After the name, every argument belongs to Claude Code, including `--dry-run` and `--help`.
 
 ### Shortcut commands
 
@@ -44,23 +49,23 @@ $ ccam shortcut work ccwork
 
 ### Without an account name
 
+```sh
+ccam -p "summarise"
+ccam use work
+ccam folder work ~/code/company
+```
+
 When the first argument starts with `-` and is not one of ccam's own flags, ccam picks the account for you and passes all arguments to Claude Code. It uses the account set for the current folder with [`ccam folder`](/features/folder), otherwise the default account: the one set with `ccam use`, or the account with the lowest number if you have not set one ([details](/docs/account-selection#starting-without-an-account-name)).
 
-## Options
+`ccam use work` makes `work` the default account. `ccam folder work ~/code/company` makes `work` the account for that folder and every folder below it, whatever the default is.
 
-| Option | What it does | Default |
-| --- | --- | --- |
-| `--dry-run` | Print the environment and command ccam would run, then exit | off |
-| `--fallback` | For `-p`/`--print` runs: when the account reaches its usage limit, run the same command again as the logged-in account with the most room ([details](/features/next#run-again-at-the-limit)) | off |
-| `-v`, `--version` | Print `ccam <version>` (only as the first argument) | |
-| `-h`, `--help` | ccam's help, as `ccam --help` or `ccam run --help` | |
+### Previewing a launch
 
-Argument rules:
+```sh
+ccam --dry-run work -p "fix the tests"
+```
 
-- ccam reads its own flags only before the account name. After the name, every argument belongs to Claude Code, including `--dry-run` and `--help`.
-- `--dry-run` works as `ccam --dry-run work`, `ccam run --dry-run work` and `ccam --dry-run` (for the folder's account or the default). `--dry-run` and `--fallback` can come in either order.
-- `ccam run <name|number> [claude args]` is the long form of `ccam <name>`. `ccam run` without a name uses the folder's account or the default one.
-- Account names cannot be ccam command names such as `add`, `list`, `run` or `usage`, so `ccam <word>` is never ambiguous.
+`--dry-run` prints the command ccam would run and exits without starting Claude Code. It works as `ccam --dry-run work`, `ccam run --dry-run work` and `ccam --dry-run` (for the folder's account or the default), and `--dry-run` and `--fallback` can come in either order.
 
 The dry run prints one line you could paste into a shell, or into PowerShell on Windows. It starts with what the launch changes in the environment: `CLAUDE_CONFIG_DIR` and `CCAM_PROFILE` always, `env -u <name>` for a variable it drops (such as an inherited `CCAM_RELAY`), and, for an [API key account](/features/api), its endpoint, its model and where the key comes from (`ANTHROPIC_API_KEY="$WORK_KEY"`), never the key itself:
 
@@ -75,6 +80,14 @@ PS> ccam --dry-run work -p "fix the tests"
 ```
 
 The PowerShell line puts the variables back afterwards, as `VAR=x cmd` does in a shell, and hands Claude Code its command line through `Start-Process`, so Windows PowerShell 5.1 and PowerShell 7 run it the same way. When a launch sets a variable to an empty value, a `#` line below it says that PowerShell before 7.5 removes such a variable instead. For a `claude.cmd` installed by npm, the line runs the `cmd.exe` command the launch would use ([below](#safety-and-edge-cases)), and an argument the launch would refuse there fails the dry run too.
+
+### Running again at the limit
+
+```sh
+ccam --fallback work -p "fix the tests"
+```
+
+`--fallback` is for `-p` and `--print` runs. When the account reaches its usage limit, ccam runs the same command again as the logged-in account with the most room, and passes on only the output of the run that finished ([how it decides](/features/next#run-again-at-the-limit)). Without `-p`, ccam stops and points to `ccam next --auto --continue`.
 
 ## How it works
 

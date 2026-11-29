@@ -10,24 +10,59 @@ Use `ccam mcp` to add an MCP server once for all your accounts, and `ccam mcp im
 
 ## Usage
 
+`ccam mcp list` changes nothing and accepts `--dry-run`; `add`, `add-json`, `remove` and `import` refuse it and change nothing. `-h` or `--help` after any of them shows its help.
+
+### Adding a server
+
 ```sh
-ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code   # a local (stdio) server
+ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
+ccam mcp add db -e PGHOST=localhost -- pg-mcp
+```
+
+`ccam mcp add <name> -- <command>` adds a local (stdio) server: Claude Code runs the command after `--`, with its arguments. `-e` or `--env KEY=VALUE` gives that command an environment variable and can be repeated.
+
+```sh
 ccam mcp add ctx --url https://mcp.context7.com/mcp --header 'Authorization: Bearer …'
 ccam mcp add docs --url https://example.com/sse --transport sse
-ccam mcp add db -e PGHOST=localhost -- pg-mcp                    # with an environment variable
-ccam mcp add-json gh '{"type":"http","url":"https://api.githubcopilot.com/mcp/"}'
-ccam mcp add tools -g team -- tools-mcp                           # into the group team
-ccam mcp list                                                     # every group, and servers only one account or folder has
-ccam mcp remove ctx
-ccam mcp import work                                              # move work's own servers into its group
-ccam mcp import work gh --force                                   # replace the group's gh if it differs
 ```
+
+`--url` adds a remote server that Claude Code reaches over the network. `--transport` sets how: `http`, the default, or `sse`. `--header 'Name: value'` sends an HTTP header with each request, such as a token, and can be repeated. `add` needs either a command after `--` or `--url`, and fails otherwise with `a command to run (after --) or --url is required`. `--header` applies only to `--url` servers, and `--env` only to command servers.
 
 A change applies from the next launch of each account; running sessions keep the servers they started with:
 
 ```console
 $ ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
 ✓ fs added in group default — applies from the next launch
+```
+
+Adding a name the group already has replaces its definition and prints `updated` instead of `added`. Servers reach an account only if it is in that group and the group shares MCP (`ccam group set <group> --add mcp`); when the group does not, `add` says so.
+
+### Adding a server from JSON
+
+```sh
+ccam mcp add-json gh '{"type":"http","url":"https://api.githubcopilot.com/mcp/"}'
+```
+
+`ccam mcp add-json` takes the same JSON as `claude mcp add-json`. The definition must be an object with a `command` or a `url`.
+
+### Choosing the group
+
+```sh
+ccam mcp add tools -g team -- tools-mcp
+```
+
+`-g` or `--group` puts the server in another group. Without it, `add`, `add-json` and `remove` use the only group that some account shares MCP through, otherwise `default`. `import` always uses the group the account shares MCP through, and `list` shows every group, so `-g` does not change them.
+
+### Listing and removing servers
+
+```sh
+ccam mcp list
+ccam mcp remove ctx
+```
+
+`ccam mcp list` shows the servers of every group:
+
+```console
 $ ccam mcp list
 group default (work, side)
   ctx                  http https://mcp.context7.com/mcp
@@ -36,7 +71,7 @@ only in account work: pg
 only in account side, for /home/me/code/app only: notes
 ```
 
-Below the groups, `ccam mcp list` names every server that does not reach the other accounts:
+Below the groups, it names every server that does not reach the other accounts:
 
 - `only in account work: pg` for a server an account added for itself;
 - `only in account side, for /home/me/code/app only: notes` for one added for one folder (plain `claude mcp add`, see below);
@@ -44,24 +79,16 @@ Below the groups, `ccam mcp list` names every server that does not reach the oth
 - this folder's `.mcp.json`, with the accounts whose approval it is `waiting for approval in`;
 - servers that are `in no account, only in ~/.claude.json (plain claude's)`, with the [`ccam migrate --mcp`](/features/migrate) command that copies them.
 
-Adding a name the group already has replaces its definition and prints `updated` instead of `added`. Servers reach an account only if it is in that group and the group shares MCP (`ccam group set <group> --add mcp`); when the group does not, `add` says so.
+`ccam mcp remove ctx` removes the server from the group, and from the copies that Remote Control launches made in the accounts' `.claude.json`.
 
-## Options
+### Sharing an account's own servers
 
-| Option | What it does | Default |
-| --- | --- | --- |
-| `-g`, `--group <group>` | target group for `add`, `add-json` and `remove` | the only group some account shares MCP through, otherwise `default` |
-| `-- <command> [args…]` (`add`) | run this command as a stdio server | |
-| `--url <url>` (`add`) | remote server URL (http/sse) | |
-| `--transport <stdio\|http\|sse>` (`add`) | transport of a `--url` server | `http` |
-| `--header <'Name: value'>` (`add`) | HTTP header, repeatable | none |
-| `-e`, `--env <KEY=VALUE>` (`add`) | environment variable for a stdio server, repeatable | none |
-| `--force` (`import`) | replace a group server of the same name that differs; the old `mcp.json` is backed up | off |
-| `--keep-local` (`import`) | keep the entries in the account's `.claude.json` | off |
-| `-h`, `--help` | help for each command | |
-| `--dry-run` (global) | supported by `mcp list` only; `add`, `add-json`, `remove` and `import` refuse it and change nothing | off |
+```sh
+ccam mcp import work
+ccam mcp import work gh --force
+```
 
-`add` needs either a command after `--` or `--url`; otherwise it fails with `a command to run (after --) or --url is required`. `--header` applies to `--url` servers and `--env` to command servers. `add-json` takes the same JSON as `claude mcp add-json`, and the definition must be an object with a `command` or a `url`. `import` always uses the group the account shares MCP through, and `list` shows every group, so `-g` does not change them.
+`ccam mcp import work` moves the servers that only `work` has, including those it has for one folder only, into the group it shares MCP through, and removes them from its `.claude.json` after a backup. A server whose name the group already uses for a different definition is skipped. `--force` replaces the group's definition instead, after saving the old `mcp.json`, and `--keep-local` leaves the entries in the account's `.claude.json` ([how](#leaving-and-joining)).
 
 ## How it works
 

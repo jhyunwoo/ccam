@@ -11,15 +11,25 @@ translation: source
 ## Start it
 
 ```sh
-ccam work rc                          # Remote Control as the account work
-ccam 2 rc                             # the account with number 2 (see ccam list)
-ccam work remote-control              # the long name of the same command
-ccam work rc --name laptop            # options after rc go to Remote Control
-ccam work rc --spawn worktree         # each new session in its own git worktree
-ccam --dry-run work rc                # print the command instead of running it
+ccam work rc
+ccam 2 rc
+ccam work remote-control
 ```
 
-A [shortcut](/features/shortcuts) works the same way: `ccwork rc` is `ccam work rc`. Run the command in the folder you want to work in, then open claude.ai/code or the Claude app, signed in with the same Claude account as `work`.
+`ccam work rc` starts Remote Control as the account `work`, and `ccam 2 rc` as the account with number 2 in `ccam list`. `remote-control` is the long name of `rc`. A [shortcut](/features/shortcuts) works the same way: `ccwork rc` is `ccam work rc`. Run the command in the folder you want to work in, then open claude.ai/code or the Claude app, signed in with the same Claude account as `work`.
+
+```sh
+ccam work rc --name laptop
+ccam work rc --spawn worktree
+```
+
+Options after `rc` go to Remote Control unchanged: `--name laptop` names the session shown in claude.ai/code, and `--spawn worktree` starts each new session in its own git worktree ([Remote Control options](#remote-control-options)).
+
+```sh
+ccam --dry-run work rc
+```
+
+`--dry-run` before the account prints the command instead of running it ([ccam options](#ccam-options-and-settings)).
 
 ## Options
 

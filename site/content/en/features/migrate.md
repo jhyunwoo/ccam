@@ -10,15 +10,13 @@ If you used Claude Code before ccam, your setup lives in `~/.claude` and `~/.cla
 
 ## Usage
 
+### Copying with the checklist
+
 ```sh
-ccam migrate                         # ~/.claude into group default, checklist on a terminal
-ccam --dry-run migrate               # show the plan, copy nothing
-ccam migrate --settings --mcp        # only these items, no checklist
-ccam migrate --history --yes         # conversation history only, no questions
-ccam migrate ~/.claude-work --group work
+ccam migrate
 ```
 
-On a terminal, without item flags and without `--yes`, ccam first shows a checklist:
+`ccam migrate` copies from `~/.claude` into the group `default`. On a terminal, without item options and without `--yes`, ccam first shows a checklist:
 
 ```console
  Copy into group default
@@ -57,23 +55,38 @@ Group default: personal, work
 
 A group affects only its own accounts, and only the items it shares, so the summary lists the group's accounts. When the group does not share one of the copied items, or some accounts are not in it, ccam prints the `ccam group set <group> --add <items>` and `ccam group join <group> <accounts>` commands that change that.
 
-## Options
+### Previewing the plan
 
-| Option | What it does | Default |
-| --- | --- | --- |
-| `[folder]` | The Claude Code folder to copy from | `~/.claude` |
-| `--settings` | Copy `settings.json` | off |
-| `--memory` | Copy the global `CLAUDE.md` | off |
-| `--extensions` | Copy `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/`, `rules/` | off |
-| `--mcp` | Copy user MCP servers (`mcpServers` in `.claude.json`) | off |
-| `--history` | Copy conversation history (`projects/`, `history.jsonl`) | off |
-| `-g`, `--group <group>` | The share group to copy into | `default` |
-| `-y`, `--yes` | Copy without asking; on a conflict the group's copy is kept | off |
-| `--dry-run` (global) | Print the plan and stop before any question or copy | off |
+```sh
+ccam --dry-run migrate
+```
 
-On a terminal, if you give no item flags, you choose the items in the checklist. Outside a terminal, or with `--yes`, ccam copies everything except conversation history. History is left out by default because `projects/` can be large.
+`--dry-run` prints the plan and stops before any question or copy. The checklist still appears, so you can preview a selection.
 
-`--group on` means `default`. `--group off` and `--group local` are refused with `--group takes a group name, not "off"`. `ccam migrate` supports `--dry-run`, and the checklist still appears in a dry run so you can preview a selection.
+### Choosing items without the checklist
+
+```sh
+ccam migrate --settings --mcp
+ccam migrate --history --yes
+```
+
+Item options copy only the items you name, and ccam shows no checklist:
+
+- `--settings`: `settings.json`;
+- `--memory`: the global `CLAUDE.md`;
+- `--extensions`: `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/` and `rules/`;
+- `--mcp`: the user MCP servers (`mcpServers` in `.claude.json`);
+- `--history`: the conversation history (`projects/` and `history.jsonl`).
+
+`-y` or `--yes` copies without asking, and on a conflict keeps the group's copy. When you give no item options and ccam shows no checklist, because there is no terminal or you gave `--yes`, it copies everything except conversation history, which is left out by default because `projects/` can be large.
+
+### Copying from another folder or into another group
+
+```sh
+ccam migrate ~/.claude-work --group work
+```
+
+The folder argument names the Claude Code folder to copy from; without it, ccam uses `~/.claude`. `-g` or `--group` names the group to copy into; without it, `default`. `--group on` also means `default`, and `--group off` and `--group local` are refused with `--group takes a group name, not "off"`.
 
 ## How it works
 

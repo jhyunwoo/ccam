@@ -143,9 +143,11 @@ sudo apt install ./ccam_*_linux_amd64.deb
 `ccam uninstall` removes ccam and everything it made. It first lists what goes, and asks:
 
 ```sh
-ccam --dry-run uninstall   # only show what would be removed
+ccam --dry-run uninstall
 ccam uninstall
 ```
+
+`ccam --dry-run uninstall` only shows that list and removes nothing. Run without it, `ccam uninstall` does this:
 
 - Every account is removed as `ccam remove` does. An account in ccam's folders is logged out first and deleted with its folder, its conversation history and settings too.
 - A `~/.claude` folder that you [imported](/docs/commands) stays where it is for plain `claude`. If it is in a group, it gets back a copy of everything it shared. The ccam status line in its `settings.json` gives way to the status line ccam wrapped, if there was one. If it has the ccam plugin, ccam prints the `/plugin uninstall` command to run in Claude Code.

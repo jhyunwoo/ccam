@@ -10,18 +10,14 @@ translation: source
 
 ## Usage
 
+### Every account at once
+
 ```sh
-ccam usage                  # every account, once
-ccam u                      # the same, shorter
-ccam usage --watch          # redraw every 60 seconds until Ctrl+C
-ccam usage --watch=10       # redraw every 10 seconds
-ccam usage -v               # add where the numbers came from
-ccam usage --json           # machine-readable, one object per account
-ccam usage --source cache   # saved numbers only, no network
-ccam usage --refresh        # also renew expired logins of accounts that are not running
-ccam usage --source claude  # let Claude Code look it up: ccam sends no token
-ccam statusline install     # set the status line in every account's settings.json
+ccam usage
+ccam u
 ```
+
+`ccam usage`, or `ccam u` for short, looks up every account and shows how much of each limit it has used. It takes no arguments, and it accepts `--dry-run`, since it changes nothing but its own cache.
 
 ```console
 $ ccam usage
@@ -45,33 +41,41 @@ An account that is not logged in shows `not logged in → ccam login <name>`, an
 
 The last line, shown only when you have more than one account, names the account [`ccam next --auto`](/features/next) would open, by nearly the same rules: `auto_max_usage`, `auto_strategy`, the running sessions and the organization of the account you used last, and never an account with a window at 100% ([How ccam picks an account](/docs/account-selection#choosing-by-usage)). Unlike `ccam next --auto`, it does not check the login, so it can name an account whose login has expired. With the default `headroom` strategy it reads `→ Most headroom: <name>`; with `expiring` or `balance` it gives the reason, such as `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. To go on as that account at a limit, see [Continuing at the limit](/features/next) and [Automatic switching](/features/auto-switch).
 
-## Expired logins
-
-An access token lasts a few hours, and Claude Code renews it when it starts. ccam does not renew it for you, because renewing a login while a Claude Code session uses it could sign that session out. An account whose access token has expired shows ``access token expired; `ccam <name>` renews it when it starts``, above its saved numbers if it has any: start it once with `ccam <name>` and Claude Code renews the token. A login that has fully expired, because its refresh token expired or Claude Code cleared it after the server refused it, shows `` login expired → `ccam login <name>` `` and needs a new login.
-
-`ccam usage --refresh` renews expired access tokens itself, but only for accounts with no running Claude Code session, however that session was started. It never renews logins stored in the macOS Keychain or in an imported `~/.claude`, and a renewal may take up to 30 seconds ([Renewing tokens](#renewing-tokens)).
-
-## Usage in the status line
+### Watching the numbers
 
 ```sh
-ccam statusline install
+ccam usage --watch
+ccam usage --watch=10
 ```
 
-Claude Code then shows the account name and its usage in the status line, for example `[work] · Opus · 5h 24% · 7d 41%`. From 90% on, the line also suggests `→ ccam next --auto --continue`, unless it wraps a status line command of your own. If an account already has a status line command, ccam keeps it and puts the account name in front. The status line also saves its numbers, which `ccam usage` uses when the endpoint does not answer ([the status line collector](#the-status-line-collector)).
+`--watch` draws the report again every 60 seconds until you press Ctrl+C, and `--watch=10` every 10 seconds. A value of 0 or less also means 60. The value goes after `=`: `--watch 10` is refused with a hint.
 
-## Options
+### Details and JSON
 
-| Option | What it does | Default |
-| --- | --- | --- |
-| `--json` | Print the reports as JSON: `name`, `slot`, `status`, `limits` (with `credits` when the account has usage credits on), `source`, `at`, `error`, and `limited` and `limited_windows` when a limit record sets windows to 100%. With no accounts it prints `[]` | off |
-| `--watch[=N]` | Redraw every `N` seconds until you press Ctrl+C. `--watch` alone, or a value of 0 or less, means 60. The value goes after `=`: `--watch 10` is refused with a hint | off |
-| `-v`, `--verbose` | Add a `source:` line under each account: where its numbers came from (the usage endpoint, Claude Code, the status line, a saved file, or the usage limit Claude Code reported). When a limit record overrides the numbers, a line such as `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` follows | off |
-| `--no-cache` | Ignore the 60-second cache and ask the endpoint again | off |
-| `--source live\|claude\|cache` | `live` asks the endpoint with the account's token; `claude` has Claude Code look it up (below); `cache` shows saved numbers only | `usage_source`, otherwise `live` |
-| `--refresh` | Renew expired access tokens, only for accounts that are not running. A renewal may take up to 30 seconds | off |
-| `--dry-run` | Accepted: `ccam usage` changes nothing but its own cache. Refused together with `--refresh`: `--dry-run cannot be combined with --refresh, which rewrites login tokens` | off |
+```sh
+ccam usage -v
+ccam usage --json
+```
 
-Any other `--source` value fails with `--source must be live, claude or cache`. `ccam usage` takes no arguments.
+`-v` (`--verbose`) adds a `source:` line under each account: where its numbers came from (the usage endpoint, Claude Code, the status line, a saved file, or the usage limit Claude Code reported). When a limit record overrides the numbers, a line such as `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` follows.
+
+`--json` prints the reports as JSON for scripts: `name`, `slot`, `status`, `limits` (with `credits` when the account has usage credits on), `source`, `at`, `error`, and `limited` and `limited_windows` when a limit record sets windows to 100%. With no accounts it prints `[]`.
+
+### Choosing where the numbers come from
+
+```sh
+ccam usage --source cache
+ccam usage --source claude
+ccam usage --no-cache
+```
+
+`--source` decides how ccam gets the numbers:
+
+- `live` asks the usage endpoint with each account's login. It is the default unless `usage_source` in `config.toml` says otherwise.
+- `claude` has Claude Code look the usage up, so ccam sends no token ([below](#usage-from-claude-code-itself)).
+- `cache` shows the saved numbers only and makes no network request.
+
+Any other value fails with `--source must be live, claude or cache`. A lookup younger than 60 seconds is used again instead of asking anew; `--no-cache` asks again anyway, except for an account the endpoint has told to wait after too many requests ([Where the numbers come from](#where-the-numbers-come-from)).
 
 ### Usage from Claude Code itself
 
@@ -85,25 +89,49 @@ A login that has fully expired shows `` login expired → `ccam login <name>` ``
 
 With `--dry-run`, ccam does not start Claude Code, because Claude Code writes to the account's folder; it shows the saved numbers instead. `usage_source` takes `live` or `claude`; `cache` is a `--source` choice only.
 
-`ccam statusline` reads Claude Code's status line JSON from standard input. Its one option is `--wrap <command>`: an existing status line command whose first output line gets the account name in front. `ccam statusline install` takes no options. Both refuse `--dry-run` with `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
+## Expired logins
+
+An access token lasts a few hours, and Claude Code renews it when it starts. ccam does not renew it for you, because renewing a login while a Claude Code session uses it could sign that session out. An account whose access token has expired shows ``access token expired; `ccam <name>` renews it when it starts``, above its saved numbers if it has any: start it once with `ccam <name>` and Claude Code renews the token. A login that has fully expired, because its refresh token expired or Claude Code cleared it after the server refused it, shows `` login expired → `ccam login <name>` `` and needs a new login.
+
+```sh
+ccam usage --refresh
+```
+
+`--refresh` renews expired access tokens itself, but only for accounts with no running Claude Code session, however that session was started. It never renews logins stored in the macOS Keychain or in an imported `~/.claude`, and a renewal may take up to 30 seconds ([Renewing tokens](#renewing-tokens)). It cannot be combined with `--dry-run`, because it rewrites login tokens: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+
+## Usage in the status line
+
+```sh
+ccam statusline install
+```
+
+Claude Code then shows the account name and its usage in the status line, for example `[work] · Opus · 5h 24% · 7d 41%`. From 90% on, the line also suggests `→ ccam next --auto --continue`, unless it wraps a status line command of your own. If an account already has a status line command, ccam keeps it and puts the account name in front. The status line also saves its numbers, which `ccam usage` uses when the endpoint does not answer ([the status line collector](#the-status-line-collector)).
+
+`ccam statusline install` takes no options. It writes the command `ccam statusline` into every account's `settings.json`. That command reads Claude Code's status line JSON from standard input, and its one option is `--wrap <command>`: an existing status line command whose first output line gets the account name in front. Both refuse `--dry-run` with `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
 
 ## Tokens and costs: `ccam ccusage`
 
 `ccam usage` shows how much of each limit an account has used. [ccusage](https://ccusage.com) counts the tokens and estimated costs in Claude Code's conversation logs instead. On its own it looks for Claude Code's logs only in `~/.claude` and `~/.config/claude` (or the folders `CLAUDE_CONFIG_DIR` names), so the only ccam account it can see is one imported in place at `~/.claude`. `ccam ccusage` runs it with `CLAUDE_CONFIG_DIR` set to the folders of every account that has conversations, so one report covers them all:
 
 ```sh
-ccam ccusage                           # every account, ccusage's daily report
-ccam ccusage daily --breakdown         # cost per model
-ccam ccusage claude monthly --json     # Claude Code alone, as JSON
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-ccam ccusage -a work,side weekly       # these accounts, and any that share their history
+ccam ccusage
+ccam ccusage daily --breakdown
+ccam ccusage claude monthly --json
 ```
 
-ccam reads its own options first: `-a` (`--account`) takes account names or numbers, comma-separated or repeated, and `--dry-run` prints the command instead of running it. From the first other argument on, everything goes to ccusage as you typed it, except `--config` for `bun x` and `npx` (below); `ccam ccusage -- --help` shows ccusage's own help. ccam runs `ccusage` if it is installed, otherwise `bun x ccusage`, and failing that `npx ccusage@latest`; the last two fetch it from npm. They start in ccam's own folder (`~/.local/state/ccam/ccusage`), not in the folder you are in, so a project there cannot choose what they run with its `node_modules/.bin`, a `bin` in its `package.json` or a registry in its `.npmrc`; `ccam --dry-run ccusage` shows the `cd` into that folder. When none of them is available, it tells you to install Node.js, Bun or ccusage. On Linux and macOS ccusage takes ccam's place; on Windows ccam waits for it and ends with its exit code. Under WSL, ccam skips a `ccusage`, `bun` or `npx` on a Windows drive, which would run as a Windows program without the account folders.
+`ccam ccusage` alone prints ccusage's daily report over every account. ccam reads its own options first, and from the first other argument on, everything goes to ccusage as you typed it: `daily --breakdown` adds the cost per model, and `claude monthly --json` covers Claude Code alone, by month, as JSON. `ccam ccusage -- --help` shows ccusage's own help. The one argument ccam may change is `--config`, for `bun x` and `npx` (below).
+
+```sh
+ccam ccusage -a work blocks --active
+ccam ccusage -a work,side weekly
+```
+
+`-a` (`--account`) limits the report to the accounts you name, by name or number, comma-separated or repeated. `blocks --active` shows the current 5-hour block, and each account has its own, so name one account for it.
+
+ccam runs `ccusage` if it is installed, otherwise `bun x ccusage`, and failing that `npx ccusage@latest`; the last two fetch it from npm. They start in ccam's own folder (`~/.local/state/ccam/ccusage`), not in the folder you are in, so a project there cannot choose what they run with its `node_modules/.bin`, a `bin` in its `package.json` or a registry in its `.npmrc`. `ccam --dry-run ccusage` prints the command it would run, with the `cd` into that folder, instead of running it. When none of them is available, it tells you to install Node.js, Bun or ccusage. On Linux and macOS ccusage takes ccam's place; on Windows ccam waits for it and ends with its exit code. Under WSL, ccam skips a `ccusage`, `bun` or `npx` on a Windows drive, which would run as a Windows program without the account folders.
 
 - The report covers the accounts whose folders have conversations (a `projects` folder). A conversation that accounts share through a group counts once.
 - With `-a`, an account that shares its history through a group brings the whole group's conversations, and ccam says whose: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
-- `blocks` shows 5-hour windows, and each account has its own, so name one account for it, as above.
 - ccusage also reports the other coding tools it finds, such as Codex, unless you name one: `ccam ccusage claude daily` is Claude Code alone.
 - While ccam runs it, ccusage reads its settings (`ccusage.json`) only from `./.ccusage` and the account folders. `--config` names another file: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. As `bun x` and `npx` start in ccam's own folder, ccam passes them `./.ccusage/ccusage.json` with `--config` when that file exists and you name none, and gives a relative `--config` as a full path. ccusage then reads other relative paths, such as `--pi-path`, from ccam's folder, so give those in full.
 - ccusage would read a folder whose path has a comma as two folders, so ccam refuses it and names the account; leave that account out with `-a`.

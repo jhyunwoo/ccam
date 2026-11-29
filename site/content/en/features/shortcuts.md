@@ -10,43 +10,22 @@ A shortcut is a command you name yourself that starts Claude Code as one account
 
 ## Usage
 
+### Creating a shortcut
+
 ```sh
-ccam shortcut work ccwork     # create the shortcut ccwork for work
-ccam shortcut 2 ccside        # the account with number 2
-ccam shortcut work            # show it
-ccam shortcut work ccw        # rename it; the old link is removed
-ccam shortcut work --remove   # delete it
+ccam shortcut work ccwork
+ccam shortcut 2 ccside
 ccam add side --shortcut ccside
-ccam shims install            # recreate missing or outdated links of all accounts
-ccwork -p "summarise" --output-format json
 ```
 
-ccam confirms each change:
+`ccam shortcut work ccwork` creates the command `ccwork`, which starts Claude Code as `work`; `ccam shortcut 2 ccside` does the same for the account with number 2. When you add an account, `--shortcut` creates its shortcut in the same step:
 
 ```console
 $ ccam shortcut work ccwork
 ✓ shortcut for work: ccwork
-$ ccam shortcut work ccw
-✓ shortcut for work: ccw (was ccwork)
-$ ccam shortcut work --remove
-✓ ccw removed; work has no shortcut now
-$ ccam shortcut work
-work: none (add one with `ccam shortcut work ccwork`)
 ```
 
 An account has at most one shortcut, stored as `shortcut` in `~/.config/ccam/config.toml`. The `ccam add` wizard asks `Create a shortcut command for <name>? [y/N]` and then `Shortcut name [cc<name>]:`. Outside the wizard, `ccam add` creates one only with `--shortcut`. `ccam list` shows each account's shortcut, or `-`.
-
-A shortcut passes every argument to Claude Code, the same way `ccam <name>` does after the name. That includes `--dry-run` and `--help`: to preview a launch, use `ccam --dry-run work`.
-
-## Options
-
-| Option | What it does | Default |
-| --- | --- | --- |
-| `--remove` | Delete the account's shortcut and its link | off |
-| `-h`, `--help` | Help for the command | |
-| `--dry-run` | `ccam shortcut` supports it: it checks the name and prints `Would set the shortcut of work to ccwork.` or `Would remove ccwork, the shortcut of work.` without saving or linking | off |
-
-`ccam shims install` takes no arguments and refuses `--dry-run` with `` ccam: --dry-run is not supported by `ccam shims install`; nothing was changed ``.
 
 Name rules, checked in this order:
 
@@ -58,7 +37,44 @@ Name rules, checked in this order:
 
 `config.toml` is checked against the same rules when it loads. If you edit a shortcut by hand so that it breaks the pattern, is `claude` or `ccam`, or is used by two accounts, every command fails with a message naming the account until you fix it.
 
+With `--dry-run`, `ccam shortcut` checks the name and prints `Would set the shortcut of work to ccwork.` without saving or linking anything.
+
+### Showing, renaming and removing a shortcut
+
+```sh
+ccam shortcut work
+ccam shortcut work ccw
+ccam shortcut work --remove
+```
+
+`ccam shortcut work` without a command shows the account's shortcut. Giving a new command renames the shortcut: ccam deletes the old link and creates the new one. `--remove` deletes the shortcut and its link. With `--dry-run`, the removal prints `Would remove ccwork, the shortcut of work.` and changes nothing.
+
+```console
+$ ccam shortcut work ccw
+✓ shortcut for work: ccw (was ccwork)
+$ ccam shortcut work --remove
+✓ ccw removed; work has no shortcut now
+$ ccam shortcut work
+work: none (add one with `ccam shortcut work ccwork`)
+```
+
 Giving a command and `--remove` together stops with `give a command or --remove, not both`. Setting the name an account already has prints `work: ccwork (unchanged)` and recreates its link if it is missing.
+
+### Using a shortcut
+
+```sh
+ccwork -p "summarise" --output-format json
+```
+
+A shortcut passes every argument to Claude Code, the same way `ccam <name>` does after the name. That includes `--dry-run` and `--help`: to preview a launch, use `ccam --dry-run work`.
+
+### Recreating the links
+
+```sh
+ccam shims install
+```
+
+`ccam shims install` creates every missing shortcut link and points outdated ones at the ccam binary you run it with, for example after you moved ccam. A file in the way of one shortcut does not stop the others. It takes no arguments and refuses `--dry-run` with `` ccam: --dry-run is not supported by `ccam shims install`; nothing was changed ``.
 
 ## How it works
 

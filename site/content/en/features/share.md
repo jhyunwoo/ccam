@@ -27,10 +27,10 @@ The login files `.credentials.json` and `.claude.json` are never shared. ccam li
 To continue conversations from one account in another, the most common change, add history to the group:
 
 ```sh
-ccam group set default --add history         # every account in default shares history
+ccam group set default --add history
 ```
 
-An account can be in several groups, but each item comes from one group only. To share history between `work` and `side` but not your other accounts, keep history out of `default` and give the two a group of their own. In `config.toml` that setup reads:
+Every account in `default` then shares one conversation history. An account can be in several groups, but each item comes from one group only. To share history between `work` and `side` but not your other accounts, keep history out of `default` and give the two a group of their own. In `config.toml` that setup reads:
 
 ```toml
 [[group]]
@@ -48,21 +48,17 @@ members = ['work', 'side']
 
 ## Usage
 
+Accounts are given by name or number, and items as a comma-separated list of `mcp`, `settings`, `memory`, `extensions` and `history`. When you add an account, `ccam add --group <group>` (repeatable) or `--no-group` chooses its groups ([Adding accounts](/features/accounts)).
+
+### Seeing the groups
+
 ```sh
-ccam group                                        # the groups, what they share, their accounts
-ccam group show default                           # items, accounts, folder and MCP servers
-ccam group add team --items history --members work,side
-ccam group set default --add history              # all accounts in default start sharing history
-ccam group set default --remove history --fresh   # stop sharing; accounts start without it
-ccam group set team --items history,memory --from work   # the group starts from work's copies
-ccam group join team personal                     # personal starts sharing team's items
-ccam group join team personal --replace           # first leave the group that shares those items now
-ccam group leave team side                        # side keeps a copy of team's items
-ccam group rename team pair                       # the folder keeps its name
-ccam group remove pair --leave                    # its accounts keep a copy; folder to the trash
-ccam share work                                   # what work shares, and through which group
-ccam --dry-run group set default --add history    # print the plan, change nothing
+ccam group
+ccam group show default
+ccam share work
 ```
+
+`ccam group` (or `ccam group list`) lists the groups, what each one shares and its accounts. `ccam group show default` adds the group's folder and its MCP servers. `ccam share work` looks from the other side: what one account shares, and through which group.
 
 ```console
 $ ccam group
@@ -78,6 +74,49 @@ Sharing for work
   extensions  agents, commands, skills, plugins  group default
   history     conversation history               group team
 Groups: default, team. Change them with `ccam group`.
+```
+
+### Creating a group
+
+```sh
+ccam group add team --items history --members work,side
+```
+
+`ccam group add` creates a group that shares the items given with `--items` between the accounts given with `--members`. You can leave `--members` out and add accounts later with `ccam group join`. The accounts' copies of those items move into the group's folder: the first copy fills it, and the others are merged in, with each file that differs kept in the account's backup ([When an account starts sharing](#when-an-account-starts-sharing)). `--from <account>` chooses whose copy goes in first; without it, the default account comes first, then the others by number.
+
+### Changing what a group shares
+
+```sh
+ccam group set default --add history
+ccam group set default --remove history --fresh
+ccam group set team --items history,memory --from work
+```
+
+`--add` makes every account in the group start sharing the items, and `--remove` makes them stop; the two can be given together. `--items` sets the whole list instead and cannot be combined with them. An account that stops sharing an item keeps a copy of the group's content, and with `--fresh` it starts without it (an imported folder still keeps one). `--from` works as for `ccam group add`.
+
+### Adding and taking out accounts
+
+```sh
+ccam group join team personal
+ccam group join team personal --replace
+ccam group leave team side
+```
+
+`ccam group join team personal` puts `personal` in `team`, so it starts sharing the group's items. An account that already gets one of those items from another group is refused; `--replace` takes it out of that group first. `ccam group leave team side` takes `side` out: it keeps a copy of the group's items, MCP servers included, or with `--fresh` starts without them ([When an account stops sharing](#when-an-account-stops-sharing)). Both commands take several accounts at once.
+
+### Renaming and removing a group
+
+```sh
+ccam group rename team pair
+ccam group remove pair --leave
+```
+
+`ccam group rename team pair` renames the group in the config only, so nothing moves. `ccam group remove pair --leave` takes the group's accounts out, each with a copy of its items, and then removes the group; without `--leave`, a group that still has accounts is refused ([details](#renaming-removing-and-the-old-format)).
+
+### Plans, questions and dry runs
+
+```sh
+ccam --dry-run group set default --add history
 ```
 
 Every command that moves data prints a plan, asks about each file that differs from the group's copy, and asks `Proceed? [y/N]` before it changes anything:
@@ -97,6 +136,8 @@ work: +history (group default)
 Proceed? [y/N]
 ```
 
+`--dry-run` prints the plan and changes nothing; `ccam group rename`, which moves nothing, refuses it. `--prefer group|mine|merge` decides every conflict the same way instead of asking. `-y` or `--yes` runs without asking, and conflicts then follow `--prefer`, or each file's default ([conflicts](#how-it-works)).
+
 ## When an account starts sharing
 
 When an account starts sharing an item (it joins a group, or its group adds the item), ccam:
@@ -114,11 +155,11 @@ ccam does not change an account while Claude Code is running as that account, ho
 ## When an account stops sharing
 
 ```sh
-ccam group leave team work                   # work leaves the group
-ccam group set default --remove history      # nobody in default shares history any more
+ccam group leave team work
+ccam group set default --remove history
 ```
 
-The link is removed and the account gets its own copy of the group's current content; the group's MCP servers go into its own `.claude.json`, next to servers of its own. Add `--fresh` to start empty instead; the plan then lists the MCP servers that stop loading. An imported folder such as `~/.claude` always keeps a copy. The group keeps its content for the other accounts.
+`ccam group leave team work` takes one account out of a group, and `ccam group set default --remove history` stops a whole group sharing an item. Either way, the link is removed and the account gets its own copy of the group's current content; the group's MCP servers go into its own `.claude.json`, next to servers of its own. Add `--fresh` to start empty instead; the plan then lists the MCP servers that stop loading. An imported folder such as `~/.claude` always keeps a copy. The group keeps its content for the other accounts.
 
 ## Copy an existing setup
 
@@ -144,31 +185,6 @@ A server you add inside a session with `claude mcp add` stays in that account; a
 ## Two accounts in the same folder
 
 Accounts that share conversation history write to the same files. If you start a second Claude Code session in a folder where another account of the same group is already running, ccam warns you and asks whether to continue.
-
-## Commands and options
-
-| Command | What it does |
-| --- | --- |
-| `ccam group` or `ccam group list` | list the groups |
-| `ccam group show <group>` | what the group shares, its accounts, its folder and MCP servers |
-| `ccam group add <group> --items <items> [--members <accounts>]` | create a group; its accounts' items move into it |
-| `ccam group set <group> --add <items> \| --remove <items> \| --items <items>` | change what the group shares, for every account in it |
-| `ccam group join <group> <account>...` | put accounts in the group |
-| `ccam group leave <group> <account>...` | take accounts out; each keeps a copy, MCP servers included |
-| `ccam group rename <group> <new-name>` | rename in the config only |
-| `ccam group remove <group> [--leave]` | remove a group |
-
-| Option | What it does | Default |
-| --- | --- | --- |
-| `--from <account>` | `add`, `set`: the account whose copy goes into the group first | the default account, then by number |
-| `--replace` | `join`: leave the groups that share the same items first | off |
-| `--fresh` | accounts that stop sharing an item start without it instead of with a copy (an imported folder still keeps one) | off |
-| `--leave` | `remove`: take the group's accounts out first | needed when it has accounts |
-| `--prefer <group\|mine\|merge>` | how to decide conflicts | ask; with `--yes`, each file's default |
-| `-y`, `--yes` | run without asking; conflicts follow `--prefer` | off |
-| `--dry-run` (global) | print the plan, change nothing | off |
-
-Accounts are given by name or number; items as a comma-separated list. `ccam add` takes `--group <group>` (repeatable) or `--no-group`.
 
 ## How it works
 

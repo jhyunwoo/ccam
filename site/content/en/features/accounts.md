@@ -10,26 +10,13 @@ Every ccam account is a separate Claude Code config folder with its own login. `
 
 ## Usage
 
-```sh
-ccam add                                   # wizard on a terminal: name, sign-in, groups, shortcut
-ccam add work --shortcut ccwork            # no wizard: log in, then create the ccwork command
-ccam add side --no-login --group default --group team
-ccam login side                            # run claude auth login inside the account
-ccam login --expired                       # every account that was never logged in or whose login expired
-ccam logout side                           # log out: the login and its MCP sign-ins
-ccam list                                  # table of accounts; ccam ls is the same
-ccam list --json                           # machine-readable
-ccam use 2                                 # make slot 2 the default account
-ccam rename side personal
-ccam remove personal                       # asks, logs out, then moves the folder to the trash
-ccam import                                # find ~/.claude and ~/.claude-* and ask about each
-ccam import ~/.claude-ops --name ops
-ccam completion zsh > "${fpath[1]}/_ccam"
-```
-
-Wherever a command takes `<name|number>`, you can give the account name or its slot number (the `#` column in `ccam list`).
+Wherever a command takes `<name|number>`, you can give the account name or its slot number (the `#` column in `ccam list`). `ccam list` and `ccam completion` change nothing, so they accept `--dry-run`. The commands that change accounts (`add`, `login`, `logout`, `use`, `rename`, `remove` and `import`) refuse it with `` --dry-run is not supported by `ccam add`; nothing was changed `` (naming the command).
 
 ### Adding an account
+
+```sh
+ccam add
+```
 
 `ccam add` on a terminal with no options opens a wizard. It goes through these steps:
 
@@ -39,7 +26,22 @@ Wherever a command takes `<name|number>`, you can give the account name or its s
 4. `Create a shortcut command for work? [y/N]`;
 5. a summary to confirm.
 
-`Esc` goes back a step. Any of `--group`, `--no-group`, `--shortcut` or `--no-login`, or running without a terminal (for example, from a pipe), skips the wizard. A name is then required, and no shortcut is created unless `--shortcut` names one.
+`Esc` goes back a step. After the summary, ccam creates the account and, for a Claude login now, starts `claude auth login`, which opens the sign-in page in your browser.
+
+```sh
+ccam add work --shortcut ccwork
+ccam add side --no-login --group default --group team
+```
+
+Any of `--group`, `--no-group`, `--shortcut` or `--no-login`, or running without a terminal (for example, from a pipe), skips the wizard, and a name is then required. ccam handles each option this way:
+
+- `--shortcut <command>`: ccam checks the command name against the [shortcut rules](/features/shortcuts) before it creates anything, and creates the command in `~/.local/bin` as the last step. Without this option no shortcut is created.
+- `--group <group>`: the account joins this group instead of `default`. Repeat it to join several groups. ccam creates `default` when it does not exist, but refuses any other group that does not exist yet and points to `ccam group add`.
+- `--no-group`: the account joins no group and shares nothing.
+- `--no-login`: ccam creates the account without signing in. Sign in later with `ccam login <name>`.
+- `--api --key-from <source>`: the account uses an API key instead of a Claude login ([API key accounts](/features/api)).
+
+Account names are 1 to 32 characters of `a-z`, `0-9`, `-` and `_`, starting with a letter or digit. A name cannot be all digits, because `ccam 2` means slot 2. A name cannot be a ccam command either (`add`, `list`, `ls`, `run`, `use`, `next`, `usage`, `u`, `share`, `mcp`, `login`, `logout`, `rename`, `remove`, `rm`, `import`, `migrate`, `doctor`, `shims`, `shortcut`, `completion`, `help`, `version`, `statusline`, `update`, `uninstall`, `folder`, `pick`, `ext`, `group`, `groups`, `hook`, `agent`, `agents`, `attach`, `ccusage`), so `ccam <name>` is never ambiguous.
 
 The first account you add becomes the default account. Without `--group`, a new account joins the `default` group. The first account creates it, sharing MCP servers, settings, `CLAUDE.md` and extensions; see [sharing between accounts](/features/share). On Windows, files can be linked only in Developer Mode. Without it, the first account creates `default` with only `mcp` and `extensions` and says so (`Note: files can be linked on Windows only in Developer Mode (Settings > System > For developers), so group default shares only mcp, extensions. …`), and ccam refuses `--group` with a group that shares settings, memory or history.
 
@@ -63,9 +65,16 @@ While the login waits for input on a terminal, ccam turns off the terminal's ech
 
 ### Registering a folder you already have
 
+```sh
+ccam import
+ccam import ~/.claude-ops --name ops
+```
+
 `ccam import` registers a folder where it is, as `dir` in `config.toml`, instead of creating a new one. It never moves or copies it: a copied refresh token would make the copies log each other out.
 
-Without a folder argument, it looks for unregistered `~/.claude` and `~/.claude-*` folders and asks about each. Names come from the folder (`~/.claude` is `main`, `~/.claude-work` is `work`, `~/.claude-2` is `acct2`). If ccam cannot derive a name, or the name is taken, it lists the folder with the `--name` command to run. A found folder that fails is reported as `Skipped <path>: <reason>` and the others are imported.
+Without a folder argument, it looks for unregistered `~/.claude` and `~/.claude-*` folders and asks about each; `-y` or `--yes` imports every folder it finds without asking. Names come from the folder (`~/.claude` is `main`, `~/.claude-work` is `work`, `~/.claude-2` is `acct2`). If ccam cannot derive a name, or the name is taken, it lists the folder with the `--name` command to run. A found folder that fails is reported as `Skipped <path>: <reason>` and the others are imported.
+
+`ccam import ~/.claude-ops --name ops` registers that one folder as `ops`; without `--name`, the name comes from the folder as above. `--name` works only together with a folder, so `ccam import --name ops` is refused with `--name needs a folder: ccam import <folder> --name ops`.
 
 ccam asks all its questions first, then reloads `config.toml` and registers the folders, so changes that other ccam commands saved in the meantime are kept. The `✓` lines come after the save.
 
@@ -77,11 +86,15 @@ When the folder holds the same login as a registered account (a copied folder), 
 
 Imported accounts are in no group until you add them to one (`ccam group join <group> <name>`), and no shortcut is created.
 
-### Listing and managing accounts
+### Listing accounts and choosing the default
 
-`ccam use` only changes which account is the default (`default` in `config.toml`).
+```sh
+ccam list
+ccam list --json
+ccam use 2
+```
 
-`ccam list` shows the slot, name, shortcut, email, groups and last use, with `*` before the default account. The email is the one the folder is logged in as now (from its `.claude.json`); when that differs from the one ccam recorded, the recorded one follows as `(was …)`:
+`ccam list` (or `ccam ls`) shows the slot, name, shortcut, email, groups and last use, with `*` before the default account. The email is the one the folder is logged in as now (from its `.claude.json`); when that differs from the one ccam recorded, the recorded one follows as `(was …)`:
 
 ```console
 $ ccam list
@@ -96,17 +109,30 @@ $ ccam list
 *  1  work      ccwork    other@company.com (was work@example.com)  default  2m ago
 ```
 
-With `--json`, each account is an object with `slot`, `shortcut`, `name`, `email` (the current login's, as in the table), `default`, `dir`, `last_used` (left out when the account was never started), `groups` and `share`. `share` maps every item (`mcp`, `settings`, `memory`, `extensions`, `history`) to the group it comes from, or to `"local"`.
+`ccam list` adds an `Organization` column when the accounts belong to more than one organization (personal plans show `personal`).
 
-`ccam list` adds an `Organization` column when the accounts belong to more than one organization (personal plans show `personal`), and `ccam list --json` has `plan` and `org` for every account.
+`ccam list --json` prints the accounts as JSON for scripts. Each account is an object with `slot`, `shortcut`, `name`, `email` (the current login's, as in the table), `default`, `dir`, `last_used` (left out when the account was never started), `groups`, `share`, `plan` and `org`. `share` maps every item (`mcp`, `settings`, `memory`, `extensions`, `history`) to the group it comes from, or to `"local"`.
 
-`ccam login` signs in an existing account again, the way `ccam add` does ([How it works](#how-it-works), steps 5 and 6). Claude Code takes the email only as a hint for the login page, so you can end up signed in to a different Claude account than before; ccam compares the new login with `[profile.login]` and says so (`ccam: this login is other@company.com, but work was dev@company.com before.`). It keeps the new login and tells you how to undo it: ``To undo it, run `ccam login work` again and sign in as dev@company.com.``
+`ccam use 2` makes the account with slot 2 the default: the account that starts when you give no account name and no [folder](/features/folder) has an account set. It changes only `default` in `config.toml` and takes no options.
+
+### Signing in again and logging out
+
+```sh
+ccam login work
+ccam login --expired
+```
+
+`ccam login work` signs the existing account `work` in again, the way `ccam add` does ([How it works](#how-it-works), steps 5 and 6). Claude Code takes the email only as a hint for the login page, so you can end up signed in to a different Claude account than before; ccam compares the new login with `[profile.login]` and says so (`ccam: this login is other@company.com, but work was dev@company.com before.`). It keeps the new login and tells you how to undo it: ``To undo it, run `ccam login work` again and sign in as dev@company.com.``
 
 A login into another Claude account also drops the account's [limit record](/features/usage#the-limit-record), since those limits were the other account's. When another ccam account is logged in to the same Claude account, ccam warns that the two share their usage limits.
 
-`ccam login --expired` logs in, one after another, every account that was never logged in or whose login has expired: its refresh token expired, or Claude Code cleared the login after the server refused it. Before the first browser opens, it checks that `config.toml` can be saved.
+`ccam login --expired` logs in, one after another, every account that was never logged in or whose login has expired: its refresh token expired, or Claude Code cleared the login after the server refused it. Before the first browser opens, it checks that `config.toml` can be saved. `--expired` is the only option of `ccam login`.
 
-`ccam logout` runs `claude auth logout` in the account and clears the saved email; the login record stays, so the next login is checked against it. Claude Code revokes the login and deletes what it stores for the account, including the MCP server sign-ins. So ccam warns you and asks first (`--yes` skips the question) when:
+```sh
+ccam logout side
+```
+
+`ccam logout side` runs `claude auth logout` in the account and clears the saved email; the login record stays, so the next login is checked against it. Claude Code revokes the login and deletes what it stores for the account, including the MCP server sign-ins. So ccam warns you and asks first when:
 
 - the login holds MCP sign-ins;
 - the account is running (its sessions are signed out too);
@@ -120,29 +146,28 @@ Logging out also removes side's MCP server sign-ins (linear); sign in to them ag
 Log out side? [y/N]
 ```
 
-To log in as another Claude account, `ccam login <name>` alone is enough, and it keeps the MCP sign-ins.
+`-y` or `--yes` logs out without asking. To log in as another Claude account, `ccam login <name>` alone is enough, and it keeps the MCP sign-ins.
 
-`ccam completion bash|zsh` prints a completion script that also completes account names.
+### Renaming and removing accounts
 
-## Options
+```sh
+ccam rename side personal
+ccam remove personal
+```
 
-| Option | What it does | Default |
-| --- | --- | --- |
-| `ccam add --no-login` | Create the account without logging in; log in later with `ccam login <name>` | off |
-| `ccam add --group <group>` | Join this group instead of `default`. Repeatable; `default` is created when it does not exist | `default` |
-| `ccam add --no-group` | Join no group: the account shares nothing | off |
-| `ccam add --shortcut <command>` | Also create this shortcut command in `~/.local/bin` | none |
-| `ccam add --api --key-from <source>` | An account that uses an API key instead of a login; see [API key accounts](/features/api) | off |
-| `ccam list --json` | Print the accounts as JSON | off |
-| `ccam remove -y`, `--yes` | Remove without asking | off |
-| `ccam logout -y`, `--yes` | Log out without asking | off |
-| `ccam import --name <name>` | Account name for the folder you give; refused without a folder (`--name needs a folder: ccam import <folder> --name ops`) | derived from the folder name |
-| `ccam import -y`, `--yes` | Import every folder found without asking | off |
-| `--dry-run` | Supported by `ccam list` and `ccam completion`, which change nothing. Refused by `add`, `login`, `logout`, `use`, `rename`, `remove` and `import`, with `` --dry-run is not supported by `ccam add`; nothing was changed `` (naming the command) | off |
+`ccam rename side personal` gives the account `side` the name `personal`. Its folder, the state ccam keeps under its name and its session notes move to the new name, it stays the default account if it was one, and its shortcut command keeps its own name and keeps working. It takes no options.
 
-`ccam login` (besides `--expired`), `ccam use` and `ccam rename` have no options of their own. `ccam completion` takes `bash`, `zsh` or `powershell`; anything else fails with `only bash, zsh and powershell are supported`.
+`ccam remove personal` asks first. It then logs the account out if ccam created its folder, moves the folder to the trash in `~/.local/share/ccam/trash/` and deletes the account's shortcut. `-y` or `--yes` removes without asking. An account registered with `ccam import` keeps its folder and its login ([Safety and edge cases](#safety-and-edge-cases)).
 
-Account names are 1 to 32 characters of `a-z`, `0-9`, `-` and `_`, starting with a letter or digit. A name cannot be all digits, because `ccam 2` means slot 2. A name cannot be a ccam command either (`add`, `list`, `ls`, `run`, `use`, `next`, `usage`, `u`, `share`, `mcp`, `login`, `logout`, `rename`, `remove`, `rm`, `import`, `migrate`, `doctor`, `shims`, `shortcut`, `completion`, `help`, `version`, `statusline`, `update`, `uninstall`, `folder`, `pick`, `ext`, `group`, `groups`, `hook`, `agent`, `agents`, `attach`, `ccusage`), so `ccam <name>` is never ambiguous.
+Both commands refuse while Claude Code is running as the account. [Rename and remove](#rename-and-remove) lists what moves, in which order, and when the folder keeps its old name.
+
+### Shell completion
+
+```sh
+ccam completion zsh > "${fpath[1]}/_ccam"
+```
+
+`ccam completion zsh` prints a zsh completion script that also completes account names; the example saves it in the first folder of zsh's `fpath`. `bash` and `powershell` work the same way, and any other shell fails with `only bash, zsh and powershell are supported`.
 
 ## How it works
 

@@ -12,14 +12,14 @@ Claude Code's own subagents run as the account of the session that starts them, 
 
 Claude Code runs it through its Bash tool. With the [ccam plugin](/docs/install#claude-code-plugin) installed, ask for it in plain words, for example "use my other accounts for the parts of this task", or put that in your CLAUDE.md. The plugin's skill tells Claude Code to start each agent in the background, to write a task that stands alone, and to give agents that edit files their own part or git worktree.
 
+### Giving an agent a task
+
 ```sh
 ccam agent "find why TestParse fails and fix it; reply with what you changed"
-ccam agent --model opus -- "-v breaks the parser: find out why"
-ccam agent --json < task.md            # the task from standard input
-ccam agent --resume 7f3c9a2e-… "now add a test for it"
-ccam agent --wait=1h "…"               # nobody has room: wait for a reset
-ccam --dry-run agent "…"               # the account and command it would run
+ccam agent --json < task.md
 ```
+
+`ccam agent "<task>"` runs the task with `claude -p` in this folder as another account and waits until it finishes. The words after the options are joined into one task; when there are none, ccam reads the task from standard input, as in the second line. Claude's last reply goes to standard output, and the lines that start with `ccam:` go to standard error and name the account and the session:
 
 ```console
 $ ccam agent "summarize what internal/usage does"
@@ -28,24 +28,49 @@ internal/usage looks up the 5-hour and weekly usage of every account …
 ccam: agent finished as work; follow up with: ccam agent --resume 7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
-Claude's last reply goes to standard output; the lines that start with `ccam:` go to standard error. `--json` prints `{account, session_id, result, is_error, accounts}` instead, where `accounts` lists every account the task ran as.
+`--json` prints `{account, session_id, result, is_error, accounts}` instead, where `accounts` lists every account the task ran as.
 
 Exit codes: claude's own (`0` when the agent finished), `75` (`EX_TEMPFAIL`) when no account other than the caller has room, `1` for other errors such as an agent trying to start another.
 
 **Team and Enterprise seats.** `ccam agent` chooses the account by itself. Within one Claude Team or Enterprise organization it runs the task on another seat, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
 
-## Options
+### Choosing the model
 
-| Option | What it does | Default |
-| --- | --- | --- |
-| `--model <model>` | The agent's model; that model's weekly window counts in the choice too | the account's default model |
-| `--resume <id>` | Continue the conversation of an earlier agent with a follow-up task (the session id on its first and last line) | off |
-| `--json` | Print the account, session, reply and the accounts it ran as | off |
-| `--max-usage <1-100>` | Prefer accounts below this usage | `auto_max_usage`, otherwise 100 |
-| `--strategy headroom\|expiring\|balance` | The [choice rule](/docs/account-selection#choosing-by-usage) | `auto_strategy`, otherwise `headroom` |
-| `--cross-org` | Also run as accounts of other organizations | `cross_org`, otherwise off |
-| `--wait[=<duration>]` | When no account has room, wait for the first one to reset, at most this long | off; `5h` when given alone |
-| `--dry-run` | Print the command for the account it would choose, without running it | off |
+```sh
+ccam agent --model opus -- "-v breaks the parser: find out why"
+```
+
+`--model` sets the model the agent runs with, and that model's weekly window then counts in the choice of account too. Without it, the agent uses the account's default model. Put the task after `--` when it starts with `-`, so ccam does not read it as an option.
+
+### Following up
+
+```sh
+ccam agent --resume 7f3c9a2e-… "now add a test for it"
+```
+
+`--resume <id>` continues an earlier agent's conversation with a follow-up task. The id is the session named on the agent's first and last `ccam:` lines. ccam runs the follow-up in the folder the agent ran in, as the account that ran it when that one still has room, otherwise as another ([How it works](#how-it-works), step 5).
+
+### Changing which account runs it
+
+```sh
+ccam agent --strategy expiring "…"
+ccam agent --wait=1h "…"
+```
+
+`ccam agent` picks the account the way [`ccam pick`](/features/pick) does and takes the same options:
+
+- `--max-usage <1-100>`: accounts below this usage come first. Without it, `auto_max_usage` applies, otherwise 100.
+- `--strategy headroom|expiring|balance`: the [choice rule](/docs/account-selection#choosing-by-usage). Without it, `auto_strategy` applies, otherwise `headroom`.
+- `--cross-org`: also run as accounts of other organizations. Without it, `cross_org` decides, and it is off unless you set it.
+- `--wait[=<duration>]`: when no account has room, wait for the first one to reset instead of exiting with code 75, at most 5 hours or as long as you give after `=`, as in the second line.
+
+### Previewing the choice
+
+```sh
+ccam --dry-run agent "…"
+```
+
+`--dry-run` prints the account ccam would choose and the command it would run, without running it.
 
 ## How it works
 
