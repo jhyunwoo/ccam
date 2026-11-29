@@ -80,9 +80,20 @@ There are two strategies, set by `mcp_strategy` in `~/.config/ccam/config.toml`.
 3. ccam checks whether the account's `.claude.json` changed since the last launch, and only then parses its servers (`mcp.NewLocal`).
 4. ccam replaces itself with Claude Code (`syscall.Exec`).
 
-The path is passed as one argument, `--mcp-config=<path>`, not as two. Claude Code's `--mcp-config` takes several values, so `claude --mcp-config a.json "prompt"` would read the prompt as a second config file and fail with `MCP config file not found`. The one-argument form avoids this, so a prompt or subcommand after it works. `ccam work mcp list`, `get` and `remove` get no flag, since Claude Code refuses it there; ccam names the group's servers on standard error instead ([details](/features/launch#shared-mcp-servers)). Claude Code loads `--mcp-config` servers in addition to the account's own; on a name clash the entry in `.claude.json` wins. The flag strategy writes `.claude.json` only for Remote Control, when an account leaves MCP sharing or joins it again ([below](#leaving-and-joining)), and for `ccam mcp import`.
+The argument goes right after `claude`, before yours:
 
-`claude remote-control` (`rc`) takes no `--mcp-config`, and its sessions read servers only from `.claude.json`. For `ccam work rc`, ccam leaves the flag out and, on a terminal, asks whether to copy the group's servers into `.claude.json`, with a backup, as the `sync` strategy does. It asks until a copy exists, then again only after the group's `mcp.json` changes or a copied server is gone ([Remote Control](/features/launch#remote-control)). Because such a copy wins over `--mcp-config` on a name clash, `ccam mcp add`, `add-json`, `remove` and `import` update the copies that other accounts of the group hold:
+<!-- motion:launch-mcp -->
+
+The path is passed as one argument, `--mcp-config=<path>`, not as two. Claude Code's `--mcp-config` takes several values, so `claude --mcp-config a.json "prompt"` would read the prompt as a second config file and fail with `MCP config file not found`. The one-argument form avoids this, so a prompt or subcommand after it works. ccam reads Claude Code's subcommand from the arguments the way Claude Code does, skipping options together with their values, and leaves the flag out where Claude Code refuses it: for `remote-control` or `rc` (below), for a background-session command given first (`attach`, `logs`, `stop`, `kill`, `respawn`, `rm`) and for `ccam work mcp list`, `get` and `remove`. For those three, ccam names the group's servers on standard error instead:
+
+```console
+ccam: `claude mcp list` sees only account work's own MCP servers; its sessions also load group default's: ctx, fs
+      See all of them with `ccam mcp list`; change the group's with `ccam mcp add|remove`.
+```
+
+Every other subcommand and every session keeps the flag. Claude Code loads `--mcp-config` servers in addition to the account's own; on a name clash the entry in `.claude.json` wins. The flag strategy writes `.claude.json` only for Remote Control, when an account leaves MCP sharing or joins it again ([below](#leaving-and-joining)), and for `ccam mcp import`.
+
+`claude remote-control` (`rc`) takes no `--mcp-config`, and its sessions read servers only from `.claude.json`. For `ccam work rc`, ccam leaves the flag out and, on a terminal, asks whether to copy the group's servers into `.claude.json`, with a backup, as the `sync` strategy does. It asks until a copy exists, then again only after the group's `mcp.json` changes or a copied server is gone ([Remote Control](/guides/remote-control#what-ccam-does)). Because such a copy wins over `--mcp-config` on a name clash, `ccam mcp add`, `add-json`, `remove` and `import` update the copies that other accounts of the group hold:
 
 ```console
 $ ccam mcp add ctx --url https://mcp.context7.com/mcp

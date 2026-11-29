@@ -56,7 +56,9 @@ ccam reads Claude Code's command the way Claude Code does, skipping options toge
 
 ## What ccam does
 
-The launch takes the usual path ([Launching Claude Code](/features/launch)) with one change in the MCP step:
+The launch takes the usual path ([Switching accounts](/features/launch)) with one change in the MCP step:
+
+<!-- motion:launch-rc -->
 
 1. ccam finds the account, checks its share links and resolves `claude`, as for any launch.
 2. It sees that the command is `rc` or `remote-control` and leaves `--mcp-config` out.
@@ -160,7 +162,7 @@ Another account in the same history group is running in the same folder. Session
 
 ## Related
 
-- [Launching Claude Code](/features/launch)
+- [Switching accounts](/features/launch)
 - [Shared MCP servers](/features/mcp)
 - [Sharing with groups](/features/share)
 - [Managing accounts](/features/accounts)

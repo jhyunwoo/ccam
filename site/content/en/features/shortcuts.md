@@ -102,7 +102,7 @@ Type a shortcut in a shell (PowerShell, cmd.exe, Git Bash). A symbolic link open
 
 ## Related
 
-- [Launching Claude Code](/features/launch)
+- [Switching accounts](/features/launch)
 - [Managing accounts](/features/accounts)
 - [Command reference](/docs/commands#shortcuts)
 - [Install ccam](/docs/install)

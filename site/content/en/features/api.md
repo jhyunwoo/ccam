@@ -86,5 +86,5 @@ Accounts with a subscription login keep the environment they inherit, as before.
 ## Related
 
 - [Managing accounts](/features/accounts)
-- [Launching Claude Code](/features/launch)
+- [Switching accounts](/features/launch)
 - [Command reference](/docs/commands)

@@ -71,7 +71,7 @@ No file besides `config.toml` is read, so a launch inside a folder adds no measu
 
 ## Related
 
-- [Launching Claude Code](/features/launch)
+- [Switching accounts](/features/launch)
 - [Shortcut commands](/features/shortcuts)
 - [Managing accounts](/features/accounts)
 - [Command reference](/docs/commands)

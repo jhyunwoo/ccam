@@ -194,7 +194,7 @@ Imported accounts are in no group until you add them to one (`ccam group join <g
 
 ## Related
 
-- [Launching Claude Code](/features/launch)
+- [Switching accounts](/features/launch)
 - [Shortcut commands](/features/shortcuts)
 - [Share MCP servers, settings and history](/docs/sharing)
 - [Use multiple Claude Code accounts on one computer](/guides/multiple-claude-code-accounts)

@@ -54,6 +54,6 @@ Open a background session with `ccam attach <id>`.
 
 ## Related
 
-- [Launching Claude Code](/features/launch)
+- [Switching accounts](/features/launch)
 - [Picking an account for scripts](/features/pick)
 - [The dashboard](/features/dashboard)
