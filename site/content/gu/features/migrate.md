@@ -1,10 +1,10 @@
 ---
 title: "હાલનું સેટઅપ કૉપિ કરવું"
 description: "ccam migrate વડે હાલના ~/.claude નાં સેટિંગ્સ, CLAUDE.md, એક્સટેન્શન્સ અને MCP સર્વર ccam ના કોઈ ગ્રુપમાં કૉપિ કરો."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 ccam પહેલાં તમે Claude Code વાપરતા હો, તો તમારું સેટઅપ `~/.claude` અને `~/.claude.json` માં છે. `ccam migrate` એ સેટઅપ એક શેર ગ્રુપમાં કૉપિ કરે છે, જેથી ગ્રુપ દ્વારા એ આઇટમ શેર કરતું દરેક એકાઉન્ટ તમારા હાલના સેટઅપથી જ શરૂ થાય. સ્રોત ફોલ્ડર ફક્ત વંચાય છે, અને સાદું `claude` પહેલાંની જેમ જ કામ કરતું રહે છે. પહેલા `ccam add` પછી તેને એક વાર ચલાવો; `~/.claude.json` માં MCP સર્વર હોય, તો પહેલું `ccam add` તેની ટિપમાં એ સર્વરનાં નામ જણાવે છે.
@@ -87,7 +87,7 @@ ccam migrate --history --yes
 ccam migrate ~/.claude-work --group work
 ```
 
-ફોલ્ડરનો આર્ગ્યુમેન્ટ જણાવે છે કે કયા Claude Code ફોલ્ડરમાંથી કૉપિ કરવું; એ ન આપો તો ccam `~/.claude` વાપરે છે. `-g` કે `--group` જણાવે છે કે કયા ગ્રુપમાં કૉપિ કરવું; એ ન આપો તો `default`. `--group on` નો અર્થ પણ `default` જ છે, અને `--group off` તથા `--group local` `--group takes a group name, not "off"` સાથે નકારાય છે.
+ફોલ્ડરનો આર્ગ્યુમેન્ટ જણાવે છે કે કયા Claude Code ફોલ્ડરમાંથી કૉપિ કરવું; એ ન આપો તો ccam `~/.claude` વાપરે છે. `-g` કે `--group` જણાવે છે કે કયા ગ્રુપમાં કૉપિ કરવું; એ ન આપો તો `default`. `on`, `off`, `local` અને `none` નામ નકારાય છે, જેમ કે `"off" cannot be a group name` સંદેશ સાથે.
 
 ## કેવી રીતે કામ કરે છે
 

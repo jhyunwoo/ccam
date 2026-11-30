@@ -1,10 +1,10 @@
 ---
 title: "Limit dolduğunda devam etme"
 description: "Hesap kullanım limitine ulaşınca ccam next --continue konuşmayı başka bir hesaba taşır, /ccam:switch onu devreder, --fallback -p işlerini yeniden çalıştırır."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 Kullanım limiti Claude Code'u durdurduğunda sıfırlanmayı bekleyebilir ya da hemen başka bir hesabınızla devam edebilirsiniz. ccam devam etmeniz için dört yol sunar:
@@ -163,7 +163,7 @@ Aktarıcı konuşmayı yalnızca Claude Code `/ccam:switch` isteğine uygun biç
 
 ### `auto_switch`
 
-`config.toml` dosyasının en üstünde `auto_switch = true` varsa (Linux ve macOS), Claude Code etkileşimli bir oturumu kullanım limitinde durdurduğunda ve aynı türden başka bir hesapta pay olduğunda geçişi ccam kendisi yapar: eklentinin hook'u Claude Code'u sonlandırır, ccam de konuşmayı [aktarıcının](#relay) `/ccam:switch` sonrasında yaptığı gibi o hesapta sürdürür. Bu ayar varsayılan olarak kapalıdır ve deneyseldir; açarsanız planınızın koşullarını ihlal edebilirsiniz. Nasıl açılacağını, bir oturumu ne zaman taşıdığını, taşımanın bedelini ve asla yapmadıklarını [Otomatik hesap değiştirme](/features/auto-switch) sayfası anlatır.
+`config.toml` dosyasının en üstünde `auto_switch = true` varsa (Linux ve macOS), Claude Code etkileşimli bir oturumu kullanım limitinde durdurduğunda ve aynı türden başka bir hesapta pay olduğunda geçişi ccam kendisi yapar: eklentinin hook'u Claude Code'u sonlandırır, ccam de konuşmayı [aktarıcının](#relay) `/ccam:switch` sonrasında yaptığı gibi o hesapta sürdürür. Bu ayar varsayılan olarak kapalıdır ve deneyseldir; açarsanız [planınızın koşullarını](/features/auto-switch#anthropic-s-terms) ihlal edebilirsiniz. Nasıl açılacağını, bir oturumu ne zaman taşıdığını, taşımanın bedelini, asla yapmadıklarını ve Anthropic'in koşullarının ne dediğini [Otomatik hesap değiştirme](/features/auto-switch) sayfası anlatır.
 
 ## Limitte yeniden çalıştırma
 

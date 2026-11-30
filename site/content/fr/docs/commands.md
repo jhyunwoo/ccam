@@ -2,13 +2,13 @@
 title: "Référence des commandes"
 metaTitle: "Référence des commandes ccam"
 description: "Toutes les commandes et options de ccam, de ccam add et ccam <name> à ccam usage, ccam next et ccam doctor."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-Placez `--dry-run` avant une commande pour voir ce qu'elle ferait sans rien exécuter, par exemple `ccam --dry-run work`. L'option fonctionne au lancement de Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`) et avec `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` et `doctor --fix`. Les commandes qui ne font que lire, comme `list`, `usage`, `share` et `ext`, l'acceptent et ne modifient rien de toute façon. Les autres la refusent plutôt que de s'exécuter, `group rename` compris.
+Placez `--dry-run` avant une commande pour voir ce qu'elle ferait sans rien exécuter, par exemple `ccam --dry-run work`. L'option fonctionne au lancement de Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) et avec `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` et `doctor --fix`. Les commandes qui ne font que lire, comme `list`, `usage`, `share` et `ext`, l'acceptent et ne modifient rien de toute façon. Les autres la refusent plutôt que de s'exécuter, `group rename` compris.
 
 <!-- commands -->
 

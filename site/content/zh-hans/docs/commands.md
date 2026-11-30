@@ -2,13 +2,13 @@
 title: "命令参考"
 metaTitle: "ccam 命令参考"
 description: "ccam 的全部命令和选项，从 ccam add、ccam <name> 到 ccam usage、ccam next 和 ccam doctor，都在这里。"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-想知道一条命令会做什么而又不真正执行，就在命令前面加上 `--dry-run`，例如 `ccam --dry-run work`。启动 Claude Code 的命令（`ccam <name>`、`ccam run`、`ccam next`、`ccam attach`、`ccam ccusage`）以及 `group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 都支持这个选项。`list`、`usage`、`share`、`ext` 这类只读命令也接受它，反正它们本来就不会改动任何东西。其余命令遇到它会直接拒绝，不会运行，`group rename` 也是如此。
+想知道一条命令会做什么而又不真正执行，就在命令前面加上 `--dry-run`，例如 `ccam --dry-run work`。启动 Claude Code 的命令（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）以及 `group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 都支持这个选项。`list`、`usage`、`share`、`ext` 这类只读命令也接受它，反正它们本来就不会改动任何东西。其余命令遇到它会直接拒绝，不会运行，`group rename` 也是如此。
 
 <!-- commands -->
 

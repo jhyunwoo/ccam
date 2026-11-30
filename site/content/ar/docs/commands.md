@@ -2,13 +2,13 @@
 title: "مرجع الأوامر"
 metaTitle: "مرجع أوامر ccam"
 description: "كل أوامر ccam وخياراتها، من ccam add وccam <name> إلى ccam usage وccam next وccam doctor."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-ضع `--dry-run` قبل أي أمر لترى ما سيفعله دون أن يفعله، مثل `ccam --dry-run work`. ويعمل ذلك عند تشغيل Claude Code (`ccam <name>` و`ccam run` و`ccam next` و`ccam attach` و`ccam ccusage`)، ومع `group` و`migrate` و`folder` و`shortcut` و`pick` و`update` و`uninstall` و`doctor --fix`. أما الأوامر التي تقرأ فقط، مثل `list` و`usage` و`share` و`ext`، فتقبله ولا تغيّر شيئًا في كل الأحوال. وترفضه بقية الأوامر بدلًا من أن تعمل، ومنها `group rename`.
+ضع `--dry-run` قبل أي أمر لترى ما سيفعله دون أن يفعله، مثل `ccam --dry-run work`. ويعمل ذلك عند تشغيل Claude Code (`ccam <name>` و`ccam run` و`ccam next` و`ccam agent` و`ccam attach` و`ccam ccusage`)، ومع `group` و`migrate` و`folder` و`shortcut` و`pick` و`update` و`uninstall` و`doctor --fix`. أما الأوامر التي تقرأ فقط، مثل `list` و`usage` و`share` و`ext`، فتقبله ولا تغيّر شيئًا في كل الأحوال. وترفضه بقية الأوامر بدلًا من أن تعمل، ومنها `group rename`.
 
 <!-- commands -->
 

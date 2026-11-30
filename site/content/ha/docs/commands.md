@@ -2,13 +2,13 @@
 title: "Bayanin umarnai"
 metaTitle: "Bayanin umarnan ccam"
 description: "Kowane umarni da zaɓi na ccam, tun daga ccam add da ccam <name> har zuwa ccam usage, ccam next da ccam doctor."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi ba, misali `ccam --dry-run work`. Yana aiki wajen fara Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`), da kuma tare da `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` da `doctor --fix`. Umarnan da karatu kawai suke yi, kamar `list`, `usage`, `share` da `ext`, suna karɓar sa, amma dama ba sa canza komai. Sauran suna ƙin sa maimakon su gudana, har da `group rename`.
+Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi ba, misali `ccam --dry-run work`. Yana aiki wajen fara Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), da kuma tare da `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` da `doctor --fix`. Umarnan da karatu kawai suke yi, kamar `list`, `usage`, `share` da `ext`, suna karɓar sa, amma dama ba sa canza komai. Sauran suna ƙin sa maimakon su gudana, har da `group rename`.
 
 <!-- commands -->
 

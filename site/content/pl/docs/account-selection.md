@@ -1,10 +1,10 @@
 ---
 title: "Jak ccam wybiera konto"
 description: "Gdy nie podasz konta, ccam wybiera je według folderu, po kolei albo według użycia. Zasady ccam next, --fallback, ccam pick, ccam agent i auto_switch."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 Gdy podasz konto, jak w `ccam work`, albo użyjesz skrótu takiego jak `ccwork`, ccam uruchamia właśnie to konto. Przy każdym innym uruchomieniu ccam wybiera konto za ciebie według jednej z trzech zasad: folderu, w którym jesteś, kolejności albo tego, jaką część swoich limitów zużyło każde konto. Ta strona opisuje te trzy zasady, pokazuje, które polecenie stosuje którą, i wymienia konta, których ccam nigdy nie wybiera.
@@ -84,7 +84,7 @@ W przeciwieństwie do wyboru po kolei `--auto` może wybrać ostatnio używane k
 - przy wyborze według użycia konta na poziomie 100% i konta z nieznanym użyciem 5-godzinnym (ale zobacz wyżej poziom „Pełne”);
 - w przypadku `ccam agent` konto, które go wywołuje.
 
-Klawisz `n` w panelu i ostatni wiersz `ccam usage` oceniają konta tylko na podstawie zapisanych liczb i nie sprawdzają loginu, więc mogą wskazać konto z wygasłym loginem. `ccam next --auto` takie konto pomija.
+Klawisz `n` w panelu i ostatni wiersz `ccam usage` biorą pod uwagę tylko liczby użycia i nie sprawdzają loginu, więc mogą wskazać konto z wygasłym loginem. `ccam next --auto` takie konto pomija.
 
 ## Pozostawanie w jednej organizacji
 

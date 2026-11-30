@@ -1,10 +1,10 @@
 ---
 title: "Eine vorhandene Einrichtung kopieren"
 description: "ccam migrate kopiert die Einstellungen, CLAUDE.md, Erweiterungen und MCP-Server eines vorhandenen ~/.claude in eine ccam-Gruppe."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 Hast du Claude Code schon vor ccam benutzt, liegt deine Einrichtung in `~/.claude` und `~/.claude.json`. `ccam migrate` kopiert sie in eine Gruppe, sodass jedes Konto, das diese Elemente über die Gruppe teilt, mit der Einrichtung startet, die du schon hast. ccam liest den Quellordner nur, und einfaches `claude` funktioniert weiter wie bisher. Führe den Befehl einmal nach deinem ersten `ccam add` aus. Enthält `~/.claude.json` MCP-Server, weist das erste `ccam add` in einem Tipp darauf hin.
@@ -87,7 +87,7 @@ Mit Elementoptionen kopiert ccam nur die genannten Elemente und zeigt keine Chec
 ccam migrate ~/.claude-work --group work
 ```
 
-Das Ordnerargument nennt den Claude Code-Ordner, aus dem ccam kopiert. Fehlt es, nimmt ccam `~/.claude`. `-g` oder `--group` nennt die Zielgruppe. Ohne die Option ist das `default`. `--group on` bedeutet ebenfalls `default`, und `--group off` und `--group local` lehnt ccam mit `--group takes a group name, not "off"` ab.
+Das Ordnerargument nennt den Claude Code-Ordner, aus dem ccam kopiert. Fehlt es, nimmt ccam `~/.claude`. `-g` oder `--group` nennt die Zielgruppe. Ohne die Option ist das `default`. Die Namen `on`, `off`, `local` und `none` lehnt ccam ab, zum Beispiel mit `"off" cannot be a group name`.
 
 ## So funktioniert es
 

@@ -1,10 +1,10 @@
 ---
 title: "Continuar ao atingir o limite"
 description: "Quando uma conta atinge o limite de uso, o ccam next --continue leva a conversa a outra conta, o /ccam:switch a passa adiante e o --fallback reexecuta jobs -p."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 Quando um limite de uso interrompe o Claude Code, você pode esperar o reinício ou continuar na hora como outra das suas contas. O ccam oferece quatro formas de continuar:
@@ -163,7 +163,7 @@ O relay só continua a conversa quando o Claude Code terminou do jeito que o `/c
 
 ### `auto_switch`
 
-Com `auto_switch = true` no início do `config.toml` (Linux e macOS), o ccam faz a troca sozinho quando o Claude Code interrompe uma sessão interativa em um limite de uso e outra conta do mesmo tipo tem espaço: o hook do plugin encerra o Claude Code, e o ccam continua a conversa nessa conta, do mesmo jeito que o [relay](#relay) faz depois de um `/ccam:switch`. O recurso vem desativado por padrão e é experimental, e ativá-lo pode violar os termos do seu plano. A página [Troca automática de conta](/features/auto-switch) explica como ativá-lo, quando ele move uma sessão, quanto custa uma troca e o que ele nunca faz.
+Com `auto_switch = true` no início do `config.toml` (Linux e macOS), o ccam faz a troca sozinho quando o Claude Code interrompe uma sessão interativa em um limite de uso e outra conta do mesmo tipo tem espaço: o hook do plugin encerra o Claude Code, e o ccam continua a conversa nessa conta, do mesmo jeito que o [relay](#relay) faz depois de um `/ccam:switch`. O recurso vem desativado por padrão e é experimental, e ativá-lo pode violar os [termos do seu plano](/features/auto-switch#anthropic-s-terms). A página [Troca automática de conta](/features/auto-switch) explica como ativá-lo, quando ele move uma sessão, quanto custa uma troca, o que ele nunca faz e o que dizem os termos da Anthropic.
 
 ## Executar de novo no limite
 

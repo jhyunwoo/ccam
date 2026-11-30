@@ -1,10 +1,10 @@
 ---
 title: "نسخ إعداد موجود"
 description: "انسخ من مجلد ~/.claude الموجود إعداداته وملف CLAUDE.md والإضافات وخوادم MCP إلى مجموعة في ccam باستخدام ccam migrate."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 إذا كنت قد استخدمت Claude Code قبل ccam، فإعدادك موجود في `~/.claude` و`~/.claude.json`. وينسخه `ccam migrate` إلى مجموعة مشاركة، فيبدأ كل حساب يشارك تلك العناصر عبر المجموعة بالإعداد الذي لديك بالفعل. ويكتفي ccam بقراءة مجلد المصدر، فيواصل `claude` العادي العمل كما كان. شغّله مرة واحدة بعد أول `ccam add`؛ وإذا كانت في `~/.claude.json` خوادم MCP، يذكرها أول `ccam add` في تلميحه.
@@ -87,7 +87,7 @@ ccam migrate --history --yes
 ccam migrate ~/.claude-work --group work
 ```
 
-يحدد وسيط المجلد مجلد Claude Code الذي تنسخ منه، ودونه يستخدم ccam `~/.claude`. ويحدد `-g` أو `--group` المجموعة التي تنسخ إليها، ودونه تكون `default`. ويعني `--group on` أيضًا `default`، أما `--group off` و`--group local` فيُرفضان بالرسالة `--group takes a group name, not "off"`.
+يحدد وسيط المجلد مجلد Claude Code الذي تنسخ منه، ودونه يستخدم ccam `~/.claude`. ويحدد `-g` أو `--group` المجموعة التي تنسخ إليها، ودونه تكون `default`. وتُرفض الأسماء `on` و`off` و`local` و`none` برسالة مثل `"off" cannot be a group name`.
 
 ## كيف يعمل
 

@@ -2,13 +2,13 @@
 title: "Tham chiếu lệnh"
 metaTitle: "Tham chiếu lệnh ccam"
 description: "Mọi lệnh và tùy chọn của ccam, từ ccam add và ccam <name> đến ccam usage, ccam next và ccam doctor."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
+Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
 
 <!-- commands -->
 

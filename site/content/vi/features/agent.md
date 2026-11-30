@@ -1,10 +1,10 @@
 ---
 title: "Subagent trên các tài khoản khác"
 description: "ccam agent chạy một phần tác vụ Claude Code bằng tài khoản khác của bạn và trả về câu trả lời của Claude, để một tác vụ dài dùng hạn mức của nhiều tài khoản."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 6
 translation: machine
-sourceHash: "0c4df09a677b"
+sourceHash: "889c7793c9ba"
 ---
 
 Subagent có sẵn của Claude Code chạy bằng tài khoản của phiên đã khởi động chúng, nên tiêu vào hạn mức của chính tài khoản đó. `ccam agent "<task>"` chạy một tác vụ bằng `claude -p` trong cùng thư mục nhưng với một tài khoản khác của bạn, rồi in câu trả lời cuối cùng của Claude. Khi được gọi từ một phiên Claude Code, lệnh này hoạt động như một subagent tiêu hạn mức của tài khoản khác, nhờ đó một tác vụ dài vẫn chạy tiếp được sau thời điểm tài khoản của phiên lẽ ra đã hết hạn mức.
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ## Cách hoạt động
 
-1. **Tài khoản gọi lệnh bị loại ra.** Tài khoản gọi `ccam agent` (tài khoản của phiên do ccam khởi động, nếu không thì tài khoản mà thư mục này khởi động) không bao giờ chạy agent; một thư mục khác đăng nhập vào cùng tài khoản Claude, vốn dùng chung giới hạn, cũng vậy. Agent chỉ chạy trong [tổ chức](/docs/account-selection#staying-in-one-organization) của tài khoản gọi lệnh, trừ khi có `--cross-org`.
+1. **Tài khoản gọi lệnh bị loại ra.** Tài khoản gọi `ccam agent` (tài khoản của phiên do ccam khởi động, nếu không thì tài khoản có thư mục do `CLAUDE_CONFIG_DIR` chỉ định, nếu vẫn không có thì tài khoản mà thư mục này khởi động) không bao giờ chạy agent; một thư mục khác đăng nhập vào cùng tài khoản Claude, vốn dùng chung giới hạn, cũng vậy. Agent chỉ chạy trong [tổ chức](/docs/account-selection#staying-in-one-organization) của tài khoản gọi lệnh, trừ khi có `--cross-org`.
 2. **Chọn như `ccam pick`.** ccam tra cứu mức sử dụng giống như [`ccam pick`](/features/pick), và các agent khởi động cách nhau không quá 2 phút sẽ nhận các tài khoản khác nhau, miễn là còn đủ tài khoản có hạn mức.
 3. **Chạy với quyền của phiên, không bao giờ hơn.** Trong `claude -p` không có ai để cho phép dùng một công cụ, nên agent nhận chế độ quyền và mức effort của phiên đã gọi nó. Khi chạy từ terminal, chế độ mặc định của Claude Code và các quy tắc quyền trong cài đặt của bạn được áp dụng. `ccam agent` không có tùy chọn nào cấp thêm quyền.
 4. **Khi chạm giới hạn sử dụng, cuộc hội thoại được chuyển tiếp.** Khi tài khoản của agent chạm giới hạn, ccam ghi lại giới hạn giống như [hook của plugin](/features/usage#the-limit-record) và tiếp tục chính cuộc hội thoại đó bằng tài khoản còn nhiều hạn mức nhất: Claude Code sao chép cuộc hội thoại sang tài khoản đó (`--resume <file> --fork-session`), với tin nhắn đầu tiên "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Mỗi tài khoản chỉ được thử một lần.

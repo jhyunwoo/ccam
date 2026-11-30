@@ -1,10 +1,10 @@
 ---
 title: "मौजूदा सेटअप कॉपी करना"
 description: "ccam migrate से मौजूदा ~/.claude की सेटिंग्स, CLAUDE.md, एक्सटेंशन और MCP सर्वर ccam के किसी ग्रुप में कॉपी करें।"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 अगर आप ccam से पहले Claude Code इस्तेमाल कर रहे थे, तो आपका सेटअप `~/.claude` और `~/.claude.json` में है। `ccam migrate` इसे एक साझा ग्रुप में कॉपी करता है, ताकि उस ग्रुप के ज़रिए ये आइटम साझा करने वाला हर अकाउंट आपके मौजूदा सेटअप के साथ शुरू हो। स्रोत फ़ोल्डर को ccam केवल पढ़ता है, और सीधे चलाया गया `claude` पहले की तरह काम करता रहता है। पहले `ccam add` के बाद इसे एक बार चलाएँ; अगर `~/.claude.json` में MCP सर्वर हैं, तो पहला `ccam add` अपने सुझाव में उनके नाम बताता है।
@@ -87,7 +87,7 @@ ccam migrate --history --yes
 ccam migrate ~/.claude-work --group work
 ```
 
-फ़ोल्डर वाला आर्ग्युमेंट बताता है कि किस Claude Code फ़ोल्डर से कॉपी करना है; इसके बिना ccam `~/.claude` लेता है। `-g` या `--group` बताता है कि किस ग्रुप में कॉपी करना है; इसके बिना `default`। `--group on` का मतलब भी `default` है, और `--group off` और `--group local` को ccam `--group takes a group name, not "off"` कहकर मना कर देता है।
+फ़ोल्डर वाला आर्ग्युमेंट बताता है कि किस Claude Code फ़ोल्डर से कॉपी करना है; इसके बिना ccam `~/.claude` लेता है। `-g` या `--group` बताता है कि किस ग्रुप में कॉपी करना है; इसके बिना `default`। `on`, `off`, `local` और `none` नामों को ccam मना कर देता है, जैसे `"off" cannot be a group name` कहकर।
 
 ## यह कैसे काम करता है
 

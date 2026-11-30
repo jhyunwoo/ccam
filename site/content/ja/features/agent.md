@@ -1,10 +1,10 @@
 ---
 title: "別のアカウントで動くサブエージェント"
 description: "ccam agentは、Claude Codeのタスクの一部を手持ちの別のアカウントで実行し、Claudeの応答を返します。1つの長いタスクで、複数のアカウントの使用量を使えます。"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 6
 translation: machine
-sourceHash: "0c4df09a677b"
+sourceHash: "889c7793c9ba"
 ---
 
 Claude Code標準のサブエージェントは、起動元のセッションと同じアカウントで動くので、そのアカウントの使用量を消費します。`ccam agent "<task>"`は、同じフォルダーで、手持ちの別のアカウントを使って`claude -p`でタスクを実行し、Claudeの最後の応答を表示します。Claude Codeのセッションから呼び出すと、別のアカウントの使用量を使うサブエージェントのように働くので、セッション自身のアカウントだけでは使用量が尽きてしまうような長いタスクも続けられます。
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ## しくみ
 
-1. **呼び出し元は使いません。** `ccam agent`を呼び出したアカウント（ccamが起動したセッションのアカウント、なければこのフォルダーで起動するアカウント）がエージェントを実行することはありません。同じClaudeアカウントにログインしている別のフォルダーも、上限を共有しているので使いません。`--cross-org`を指定しない限り、エージェントは呼び出し元と同じ[組織](/docs/account-selection#staying-in-one-organization)の中で動きます。
+1. **呼び出し元は使いません。** `ccam agent`を呼び出したアカウント（ccamが起動したセッションのアカウント、なければ`CLAUDE_CONFIG_DIR`で指定したフォルダーのアカウント、それもなければこのフォルダーで起動するアカウント）がエージェントを実行することはありません。同じClaudeアカウントにログインしている別のフォルダーも、上限を共有しているので使いません。`--cross-org`を指定しない限り、エージェントは呼び出し元と同じ[組織](/docs/account-selection#staying-in-one-organization)の中で動きます。
 2. **`ccam pick`と同じように選びます。** 使用量は[`ccam pick`](/features/pick)と同じ方法で問い合わせます。2分以内に続けて起動したエージェントには、余裕のあるアカウントが足りている限り、別々のアカウントを割り当てます。
 3. **セッションの権限で動き、それ以上の権限は持ちません。** `claude -p`ではツールの使用を許可する人がいないので、エージェントは呼び出したセッションの権限モードとeffortを引き継ぎます。ターミナルから実行した場合は、Claude Codeのデフォルトのモードと、設定にある権限ルールが適用されます。`ccam agent`には、より大きな権限を与えるオプションはありません。
 4. **使用量の上限に達すると、会話を別のアカウントに移します。** エージェントのアカウントが上限に達すると、ccamは[プラグインのフック](/features/usage#the-limit-record)と同じように上限を記録し、最も余裕があるアカウントで同じ会話を続けます。Claude Codeが会話をそのアカウントにコピーし（`--resume <file> --fork-session`）、最初のメッセージは「Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.」です。各アカウントを試すのは1回だけです。

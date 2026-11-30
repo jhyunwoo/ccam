@@ -1,10 +1,10 @@
 ---
 title: "Copiar una configuración existente"
 description: "Copia la configuración, CLAUDE.md, las extensiones y los servidores MCP de un ~/.claude que ya tienes a un grupo de ccam con ccam migrate."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 Si usabas Claude Code antes de ccam, tu configuración está en `~/.claude` y en `~/.claude.json`. `ccam migrate` la copia a un grupo, para que todas las cuentas que comparten esos elementos a través del grupo empiecen con la configuración que ya tienes. La carpeta de origen solo se lee, y `claude` a secas sigue funcionando como antes. Ejecútalo una vez después de tu primer `ccam add`; si `~/.claude.json` tiene servidores MCP, el primer `ccam add` los menciona en su sugerencia final.
@@ -87,7 +87,7 @@ Las opciones de elementos copian solo los elementos que nombras, y ccam no muest
 ccam migrate ~/.claude-work --group work
 ```
 
-El argumento de carpeta indica la carpeta de Claude Code desde la que se copia; sin él, ccam usa `~/.claude`. `-g` o `--group` indica el grupo al que se copia; sin esta opción, `default`. `--group on` también significa `default`, y `--group off` y `--group local` se rechazan con `--group takes a group name, not "off"`.
+El argumento de carpeta indica la carpeta de Claude Code desde la que se copia; sin él, ccam usa `~/.claude`. `-g` o `--group` indica el grupo al que se copia; sin esta opción, `default`. Los nombres `on`, `off`, `local` y `none` se rechazan, por ejemplo con `"off" cannot be a group name`.
 
 ## Cómo funciona
 

@@ -1,10 +1,10 @@
 ---
 title: "Tiếp tục khi chạm giới hạn"
 description: "Khi tài khoản chạm giới hạn sử dụng, ccam next --continue hoặc /ccam:switch đưa cuộc hội thoại sang tài khoản khác, còn --fallback chạy lại tác vụ -p."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 Khi giới hạn sử dụng làm Claude Code dừng lại, bạn có thể chờ đến lúc đặt lại, hoặc làm tiếp ngay bằng một tài khoản khác của mình. ccam có bốn cách để làm tiếp:
@@ -163,7 +163,7 @@ Relay chỉ tiếp tục cuộc hội thoại khi Claude Code kết thúc theo c
 
 ### `auto_switch`
 
-Với `auto_switch = true` ở đầu `config.toml` (Linux và macOS), ccam tự chuyển khi Claude Code dừng một phiên tương tác vì chạm giới hạn sử dụng và có một tài khoản khác cùng loại còn hạn mức: hook của plugin kết thúc Claude Code, và ccam tiếp tục cuộc hội thoại trên tài khoản đó, giống cách [relay](#relay) làm sau `/ccam:switch`. Tính năng này mặc định tắt và còn đang thử nghiệm; bật lên có thể vi phạm điều khoản của gói bạn dùng. Trang [Tự động đổi tài khoản](/features/auto-switch) giải thích cách bật, khi nào ccam chuyển phiên, mỗi lần chuyển tốn gì và những gì tính năng này không bao giờ làm.
+Với `auto_switch = true` ở đầu `config.toml` (Linux và macOS), ccam tự chuyển khi Claude Code dừng một phiên tương tác vì chạm giới hạn sử dụng và có một tài khoản khác cùng loại còn hạn mức: hook của plugin kết thúc Claude Code, và ccam tiếp tục cuộc hội thoại trên tài khoản đó, giống cách [relay](#relay) làm sau `/ccam:switch`. Tính năng này mặc định tắt và còn đang thử nghiệm; bật lên có thể vi phạm [điều khoản của gói bạn dùng](/features/auto-switch#anthropic-s-terms). Trang [Tự động đổi tài khoản](/features/auto-switch) giải thích cách bật, khi nào ccam chuyển phiên, mỗi lần chuyển tốn gì, những gì tính năng này không bao giờ làm và điều khoản của Anthropic nói gì.
 
 ## Chạy lại khi chạm giới hạn
 

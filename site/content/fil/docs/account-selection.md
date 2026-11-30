@@ -1,10 +1,10 @@
 ---
 title: "Paano pumipili ng account ang ccam"
 description: "Kapag walang pangalan ng account, pumipili ang ccam ayon sa folder, salitan o usage: patakaran ng ccam next, --fallback, ccam pick, ccam agent at auto_switch."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 Kapag binanggit mo ang pangalan ng account, gaya ng sa `ccam work`, o gumamit ka ng shortcut gaya ng `ccwork`, ang account na iyon ang sinisimulan ng ccam. Sa lahat ng iba pang pagsisimula, ccam ang pumipili para sa iyo, ayon sa isa sa tatlong patakaran: ang folder na kinaroroonan mo, ang pagsasalitan ng mga account, o kung gaano na kalaki ang nagamit ng bawat account sa mga limit nito. Ipinapaliwanag ng pahinang ito ang tatlong patakaran, kung aling command ang gumagamit ng alin, at kung aling mga account ang hindi kailanman pinipili.
@@ -84,7 +84,7 @@ Hindi isinasama ng `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent
 - sa pagpili ayon sa usage, ang mga account na nasa 100% at ang mga hindi alam ang 5-oras na usage (pero tingnan ang antas na Puno sa itaas);
 - sa `ccam agent`, ang account na tumawag dito.
 
-Sa mga naka-save na numero lang humuhusga ang `n` sa dashboard at ang huling linya ng `ccam usage`, at hindi nila tinitingnan ang login, kaya puwede nilang ituro ang account na nag-expire na ang login. Nilalaktawan iyon ng `ccam next --auto`.
+Sa mga numero ng usage lang tumitingin ang `n` sa dashboard at ang huling linya ng `ccam usage`, at hindi nila tinitingnan ang login, kaya puwede nilang ituro ang account na nag-expire na ang login. Nilalaktawan iyon ng `ccam next --auto`.
 
 ## Pananatili sa iisang organisasyon
 

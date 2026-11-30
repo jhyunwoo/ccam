@@ -1,10 +1,10 @@
 ---
 title: "Sao chép thiết lập hiện có"
 description: "Sao chép cài đặt, CLAUDE.md, tiện ích mở rộng và máy chủ MCP của một ~/.claude có sẵn vào một nhóm ccam bằng ccam migrate."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 Nếu bạn đã dùng Claude Code trước khi có ccam, thiết lập của bạn nằm trong `~/.claude` và `~/.claude.json`. `ccam migrate` sao chép thiết lập đó vào một nhóm dùng chung, để mọi tài khoản dùng chung các mục ấy qua nhóm đều bắt đầu với đúng thiết lập bạn đang có. ccam chỉ đọc thư mục nguồn, và lệnh `claude` thông thường vẫn hoạt động như trước. Hãy chạy lệnh này một lần sau lần `ccam add` đầu tiên; khi `~/.claude.json` có máy chủ MCP, lần `ccam add` đầu tiên sẽ nêu tên các máy chủ đó trong lời gợi ý.
@@ -87,7 +87,7 @@ Các tùy chọn mục chỉ sao chép những mục bạn nêu, và ccam không
 ccam migrate ~/.claude-work --group work
 ```
 
-Đối số thư mục là thư mục Claude Code nguồn cần sao chép; nếu không có đối số này, ccam dùng `~/.claude`. `-g` hoặc `--group` chỉ định nhóm đích; nếu không có, ccam dùng `default`. `--group on` cũng được hiểu là `default`, còn `--group off` và `--group local` bị từ chối với `--group takes a group name, not "off"`.
+Đối số thư mục là thư mục Claude Code nguồn cần sao chép; nếu không có đối số này, ccam dùng `~/.claude`. `-g` hoặc `--group` chỉ định nhóm đích; nếu không có, ccam dùng `default`. Các tên `on`, `off`, `local` và `none` bị từ chối, ví dụ với thông báo `"off" cannot be a group name`.
 
 ## Cách hoạt động
 

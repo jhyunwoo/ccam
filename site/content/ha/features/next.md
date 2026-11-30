@@ -1,10 +1,10 @@
 ---
 title: "Ci gaba idan an kai iyaka"
 description: "Idan asusu ya kai iyakar amfani, ccam next --continue yana kai tattaunawar wani asusu, /ccam:switch yana miƙa ta, --fallback kuma yana maimaita ayyukan -p."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 Idan iyakar amfani ta dakatar da Claude Code, za ka iya jira har ta sake saitawa, ko ka ci gaba nan take da wani daga cikin asusanka. ccam yana ba ka hanyoyi huɗu na ci gaba:
@@ -163,7 +163,7 @@ Relay yana ci gaba da tattaunawar ne kawai idan Claude Code ya rufe kamar yadda 
 
 ### `auto_switch`
 
-Da `auto_switch = true` a saman `config.toml` (Linux da macOS), ccam yana yin sauyawar da kansa idan Claude Code ya dakatar da zaman mu'amala a iyakar amfani, kuma wani asusu irin nasa yana da sarari: hook na plugin ɗin yana rufe Claude Code, sannan ccam ya ci gaba da tattaunawar a can kamar yadda [relay](#relay) ke yi bayan `/ccam:switch`. A kashe yake ta tsohuwa, kuma na gwaji ne; kunna shi zai iya saɓa wa sharuɗɗan tsarinka. [Sauya asusu ta atomatik](/features/auto-switch) yana bayyana yadda ake kunna shi, lokacin da yake matsar da zama, abin da sauyawa ke jawowa, da abin da ba ya taɓa yi.
+Da `auto_switch = true` a saman `config.toml` (Linux da macOS), ccam yana yin sauyawar da kansa idan Claude Code ya dakatar da zaman mu'amala a iyakar amfani, kuma wani asusu irin nasa yana da sarari: hook na plugin ɗin yana rufe Claude Code, sannan ccam ya ci gaba da tattaunawar a can kamar yadda [relay](#relay) ke yi bayan `/ccam:switch`. A kashe yake ta tsohuwa, kuma na gwaji ne; kunna shi zai iya saɓa wa [sharuɗɗan tsarinka](/features/auto-switch#anthropic-s-terms). [Sauya asusu ta atomatik](/features/auto-switch) yana bayyana yadda ake kunna shi, lokacin da yake matsar da zama, abin da sauyawa ke jawowa, abin da ba ya taɓa yi, da abin da sharuɗɗan Anthropic ke cewa.
 
 ## Sake gudanarwa a iyaka
 

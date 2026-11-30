@@ -1,10 +1,10 @@
 ---
 title: "Jinsi ccam inavyochagua akaunti"
 description: "Usipotaja akaunti, ccam huchagua moja kwa folda, kwa zamu au kwa matumizi. Hizi ndizo kanuni za ccam next, --fallback, ccam pick, ccam agent na auto_switch."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 Ukitaja akaunti, kama katika `ccam work` au kwa njia fupi kama `ccwork`, ccam huanzisha akaunti hiyo. Katika kila uanzishaji mwingine, ccam hukuchagulia akaunti kwa mojawapo ya kanuni tatu: kwa folda uliyomo, kwa zamu, au kwa kiasi ambacho kila akaunti imekwisha kutumia katika vikomo vyake. Ukurasa huu unaeleza kanuni hizo tatu, amri ipi hutumia kanuni ipi, na akaunti zipi hazichaguliwi kamwe.
@@ -84,7 +84,7 @@ Tofauti na kuchagua kwa zamu, `--auto` inaweza kuchagua akaunti uliyotumia mwish
 - katika uchaguzi kwa matumizi, akaunti zilizo kwenye 100% na akaunti ambazo matumizi yake ya saa 5 hayajulikani (lakini tazama daraja la Imejaa hapo juu);
 - kwa `ccam agent`, akaunti inayoiita.
 
-Kitufe `n` cha dashibodi na mstari wa mwisho wa `ccam usage` hupima kwa namba zilizohifadhiwa pekee na havikagui taarifa za kuingia, hivyo vinaweza kutaja akaunti ambayo taarifa zake za kuingia zimeisha muda. `ccam next --auto` huiruka akaunti kama hiyo.
+Kitufe `n` cha dashibodi na mstari wa mwisho wa `ccam usage` huangalia namba za matumizi pekee na havikagui taarifa za kuingia, hivyo vinaweza kutaja akaunti ambayo taarifa zake za kuingia zimeisha muda. `ccam next --auto` huiruka akaunti kama hiyo.
 
 ## Kubaki ndani ya shirika moja
 

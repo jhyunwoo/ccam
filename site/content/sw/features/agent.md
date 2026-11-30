@@ -1,10 +1,10 @@
 ---
 title: "Subagents kwenye akaunti nyingine"
 description: "ccam agent huendesha sehemu ya kazi ya Claude Code kama akaunti yako nyingine na hurudisha jibu la Claude, ili kazi ndefu itumie matumizi ya akaunti kadhaa."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 6
 translation: machine
-sourceHash: "0c4df09a677b"
+sourceHash: "889c7793c9ba"
 ---
 
 Subagents wa Claude Code yenyewe huendeshwa kama akaunti ya kipindi kinachowaanzisha, hivyo hutumia matumizi ya akaunti hiyo. `ccam agent "<task>"` huendesha kazi kwa `claude -p` katika folda ile ile, lakini kama akaunti yako nyingine, kisha huchapisha jibu la mwisho la Claude. Ikiitwa kutoka kwenye kipindi cha Claude Code, huwa kama subagent anayetumia matumizi ya akaunti nyingine. Hivyo kazi moja ndefu inaweza kuendelea hata pale ambapo akaunti ya kipindi chenyewe ingekuwa imefikia kikomo chake.
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ## Jinsi inavyofanya kazi
 
-1. **Akaunti inayoita huachwa nje.** Akaunti inayoiita `ccam agent` (ile ya kipindi ambacho ccam ilianzisha, la sivyo ile ambayo folda hii huanzisha) haimwendeshi agent kamwe. Folda nyingine iliyoingia kwenye akaunti ile ile ya Claude nayo haimwendeshi, kwa sababu inashiriki vikomo vya akaunti hiyo. Agent hubaki ndani ya [shirika](/docs/account-selection#staying-in-one-organization) la akaunti inayoita, isipokuwa `--cross-org` iseme vinginevyo.
+1. **Akaunti inayoita huachwa nje.** Akaunti inayoiita `ccam agent` (ile ya kipindi ambacho ccam ilianzisha, la sivyo ile ambayo `CLAUDE_CONFIG_DIR` hutaja folda yake, la sivyo ile ambayo folda hii huanzisha) haimwendeshi agent kamwe. Folda nyingine iliyoingia kwenye akaunti ile ile ya Claude nayo haimwendeshi, kwa sababu inashiriki vikomo vya akaunti hiyo. Agent hubaki ndani ya [shirika](/docs/account-selection#staying-in-one-organization) la akaunti inayoita, isipokuwa `--cross-org` iseme vinginevyo.
 2. **Huchagua kama `ccam pick`.** ccam hukagua matumizi kwa njia ile ile ya [`ccam pick`](/features/pick), na agents wanaoanzishwa ndani ya dakika 2 mmoja baada ya mwingine hupata akaunti tofauti maadamu akaunti za kutosha zina nafasi.
 3. **Huendeshwa kwa ruhusa za kipindi, kamwe si zaidi.** Katika `claude -p` hakuna mtu wa kuruhusu zana, hivyo agent hupata hali ya ruhusa na kiwango cha juhudi (effort) cha kipindi kilichomwita. Ukiiendesha kutoka terminal, hali chaguo-msingi ya Claude Code na kanuni za ruhusa katika mipangilio yako ndizo hutumika. `ccam agent` haina chaguo lolote linalotoa ruhusa zaidi.
 4. **Kikomo cha matumizi kikifikiwa, mazungumzo huendelea kwenye akaunti nyingine.** Akaunti ya agent inapofikia kikomo chake, ccam hurekodi kikomo jinsi [hook ya plugin](/features/usage#the-limit-record) ingefanya, kisha huendeleza mazungumzo yale yale kwenye akaunti yenye nafasi kubwa zaidi. Claude Code huyanakili huko (`--resume <file> --fork-session`), na ujumbe wa kwanza huwa "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Kila akaunti hujaribiwa mara moja tu.

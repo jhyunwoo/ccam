@@ -2,13 +2,13 @@
 title: "指令參考"
 metaTitle: "ccam 指令參考"
 description: "ccam 所有指令和選項的說明，從 ccam add、ccam <name> 到 ccam usage、ccam next 和 ccam doctor。"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-在指令前加上 `--dry-run`，可以看到它會做什麼，但不會真的執行，例如 `ccam --dry-run work`。啟動 Claude Code 時（`ccam <name>`、`ccam run`、`ccam next`、`ccam attach`、`ccam ccusage`）可以用，`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 也可以。只讀取資料的指令（例如 `list`、`usage`、`share` 和 `ext`）也接受這個選項，只是它們本來就不會變更任何東西。其餘指令遇到它會拒絕執行，`group rename` 也是。
+在指令前加上 `--dry-run`，可以看到它會做什麼，但不會真的執行，例如 `ccam --dry-run work`。啟動 Claude Code 時（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）可以用，`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 也可以。只讀取資料的指令（例如 `list`、`usage`、`share` 和 `ext`）也接受這個選項，只是它們本來就不會變更任何東西。其餘指令遇到它會拒絕執行，`group rename` 也是。
 
 <!-- commands -->
 

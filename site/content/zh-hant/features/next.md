@@ -1,10 +1,10 @@
 ---
 title: "達到限制時繼續工作"
 description: "帳號達到用量限制時，ccam next --continue 會把對話帶到另一個帳號，/ccam:switch 會把對話交接出去，--fallback 則會重新執行 -p 工作。"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 Claude Code 因用量限制而停止時，你可以等待重設，也可以馬上改用你的另一個帳號繼續。ccam 提供四種繼續的方式：
@@ -163,7 +163,7 @@ Claude Code 處理檔案提及時，遇到 `"` 就會結束，遇到 `#` 則會�
 
 ### `auto_switch`
 
-在 `config.toml` 的最上方設定 `auto_switch = true`（Linux 和 macOS）時，如果 Claude Code 因用量限制而停止互動式工作階段，而另一個同類帳號還有額度，ccam 就會自行完成切換：外掛的 hook 會結束 Claude Code，ccam 再像[接力](#relay)在 `/ccam:switch` 之後那樣，在那個帳號接續對話。這項功能預設關閉，屬於實驗性功能，開啟後可能違反你所用方案的條款。如何開啟、什麼時候會移動工作階段、移動的代價，以及它絕不會做的事，請參閱[自動切換帳號](/features/auto-switch)。
+在 `config.toml` 的最上方設定 `auto_switch = true`（Linux 和 macOS）時，如果 Claude Code 因用量限制而停止互動式工作階段，而另一個同類帳號還有額度，ccam 就會自行完成切換：外掛的 hook 會結束 Claude Code，ccam 再像[接力](#relay)在 `/ccam:switch` 之後那樣，在那個帳號接續對話。這項功能預設關閉，屬於實驗性功能，開啟後可能違反[你所用方案的條款](/features/auto-switch#anthropic-s-terms)。如何開啟、什麼時候會移動工作階段、移動的代價、它絕不會做的事，以及 Anthropic 的條款怎麼說，請參閱[自動切換帳號](/features/auto-switch)。
 
 ## 達到限制時重新執行
 

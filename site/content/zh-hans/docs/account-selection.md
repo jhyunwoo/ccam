@@ -1,10 +1,10 @@
 ---
 title: "ccam 如何选择账号"
 description: "不指定账号时，ccam 会按文件夹、轮流顺序或用量选出一个账号。本页说明 ccam next、--fallback、ccam pick、ccam agent 和 auto_switch 背后的规则。"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 如果你指定了账号，例如运行 `ccam work`，或者用 `ccwork` 这样的快捷命令，ccam 就启动那个账号。其他启动都由 ccam 按三条规则之一替你选择：看你所在的文件夹、轮流使用，或者看每个账号已经用掉了多少限额。本页说明这三条规则、哪个命令用哪条规则，以及哪些账号永远不会入选。
@@ -84,7 +84,7 @@ Claude Code 拒绝过请求的窗口，在重置之前一律按 100% 计算，�
 - 按用量选择时，用量已达 100% 的账号和 5 小时用量未知的账号（例外见上面的“已满”档）；
 - 对于 `ccam agent`，调用它的那个账号。
 
-仪表盘中的 `n` 和 `ccam usage` 的最后一行只根据保存的数据判断，不检查登录，所以给出的可能是登录已过期的账号。`ccam next --auto` 会跳过这样的账号。
+仪表盘中的 `n` 和 `ccam usage` 的最后一行只看用量数据，不检查登录，所以给出的可能是登录已过期的账号。`ccam next --auto` 会跳过这样的账号。
 
 ## 留在同一个组织内
 

@@ -1,10 +1,10 @@
 ---
 title: "Am Limit weitermachen"
 description: "Am Nutzungslimit nimmt ccam next --continue das Gespräch in ein anderes Konto mit, /ccam:switch gibt es weiter und --fallback wiederholt -p-Jobs."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 Hält ein Nutzungslimit Claude Code an, kannst du auf den Reset warten oder sofort mit einem anderen deiner Konten weitermachen. ccam bietet dir dafür vier Wege:
@@ -163,7 +163,7 @@ Das Relay setzt das Gespräch nur fort, wenn Claude Code so endete, wie `/ccam:s
 
 ### `auto_switch`
 
-Mit `auto_switch = true` am Anfang von `config.toml` (Linux und macOS) übernimmt ccam den Wechsel selbst, wenn Claude Code eine interaktive Sitzung an einem Nutzungslimit anhält und ein anderes Konto derselben Art Spielraum hat: Der Hook des Plugins beendet Claude Code, und ccam setzt das Gespräch dort fort, so wie das [Relay](#relay) nach `/ccam:switch`. Die Funktion ist standardmäßig aus und experimentell. Wenn du sie einschaltest, kann das gegen die Bedingungen deines Tarifs verstoßen. [Automatischer Kontowechsel](/features/auto-switch) erklärt, wie du sie einschaltest, wann sie eine Sitzung verschiebt, was ein Wechsel kostet und was sie nie tut.
+Mit `auto_switch = true` am Anfang von `config.toml` (Linux und macOS) übernimmt ccam den Wechsel selbst, wenn Claude Code eine interaktive Sitzung an einem Nutzungslimit anhält und ein anderes Konto derselben Art Spielraum hat: Der Hook des Plugins beendet Claude Code, und ccam setzt das Gespräch dort fort, so wie das [Relay](#relay) nach `/ccam:switch`. Die Funktion ist standardmäßig aus und experimentell. Wenn du sie einschaltest, kann das gegen die [Bedingungen deines Tarifs](/features/auto-switch#anthropic-s-terms) verstoßen. [Automatischer Kontowechsel](/features/auto-switch) erklärt, wie du sie einschaltest, wann sie eine Sitzung verschiebt, was ein Wechsel kostet, was sie nie tut und was die Bedingungen von Anthropic sagen.
 
 ## Am Limit erneut ausführen
 

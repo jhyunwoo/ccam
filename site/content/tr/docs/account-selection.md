@@ -1,10 +1,10 @@
 ---
 title: "ccam hesabı nasıl seçer"
 description: "Hesap adı vermediğinizde ccam klasöre, sıraya ya da kullanıma göre bir hesap seçer. ccam next, --fallback, ccam pick, ccam agent ve auto_switch'in kuralları."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 Bir hesabın adını verdiğinizde (örneğin `ccam work` ile ya da `ccwork` gibi bir kısayolla) ccam o hesabı başlatır. Diğer tüm başlatmalarda hesabı ccam sizin yerinize üç kuraldan biriyle seçer: bulunduğunuz klasöre göre, sırayla ya da her hesabın limitlerinin ne kadarını kullandığına göre. Bu sayfa üç kuralı, hangi komutun hangisini kullandığını ve hangi hesapların hiç seçilmediğini anlatır.
@@ -84,7 +84,7 @@ Sırayla seçmeden farklı olarak `--auto`, en çok pay hâlâ en son kullandı�
 - kullanıma göre seçimlerde, %100'deki hesaplar ve 5 saatlik kullanımı bilinmeyen hesaplar (yukarıdaki Dolu kademesindeki istisnaya da bakın);
 - `ccam agent` için, onu çağıran hesap.
 
-Kontrol panelindeki `n` ve `ccam usage` çıktısının son satırı yalnızca kayıtlı sayılara bakar, girişi denetlemez; bu yüzden girişinin süresi dolmuş bir hesabı önerebilirler. `ccam next --auto` ise böyle bir hesabı atlar.
+Kontrol panelindeki `n` ve `ccam usage` çıktısının son satırı yalnızca kullanım sayılarına bakar, girişi denetlemez; bu yüzden girişinin süresi dolmuş bir hesabı önerebilirler. `ccam next --auto` ise böyle bir hesabı atlar.
 
 ## Tek bir kuruluşta kalma
 

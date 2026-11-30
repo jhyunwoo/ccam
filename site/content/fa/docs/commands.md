@@ -2,13 +2,13 @@
 title: "مرجع فرمان‌ها"
 metaTitle: "مرجع فرمان‌های ccam"
 description: "همه فرمان‌ها و گزینه‌های ccam، از ccam add و ccam <name> تا ccam usage، ccam next و ccam doctor."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-برای اینکه ببینید فرمانی چه می‌کند بی‌آنکه واقعاً انجامش دهد، `--dry-run` را پیش از آن بگذارید؛ مثلاً `ccam --dry-run work`. این گزینه هنگام اجرای Claude Code (`ccam <name>`، `ccam run`، `ccam next`، `ccam attach`، `ccam ccusage`) و همراه `group`، `migrate`، `folder`، `shortcut`، `pick`، `update`، `uninstall` و `doctor --fix` کار می‌کند. فرمان‌هایی که فقط می‌خوانند، مثل `list`، `usage`، `share` و `ext`، آن را می‌پذیرند و در هر صورت چیزی را تغییر نمی‌دهند. بقیه، از جمله `group rename`، به‌جای اجرا آن را رد می‌کنند.
+برای اینکه ببینید فرمانی چه می‌کند بی‌آنکه واقعاً انجامش دهد، `--dry-run` را پیش از آن بگذارید؛ مثلاً `ccam --dry-run work`. این گزینه هنگام اجرای Claude Code (`ccam <name>`، `ccam run`، `ccam next`، `ccam agent`، `ccam attach`، `ccam ccusage`) و همراه `group`، `migrate`، `folder`، `shortcut`، `pick`، `update`، `uninstall` و `doctor --fix` کار می‌کند. فرمان‌هایی که فقط می‌خوانند، مثل `list`، `usage`، `share` و `ext`، آن را می‌پذیرند و در هر صورت چیزی را تغییر نمی‌دهند. بقیه، از جمله `group rename`، به‌جای اجرا آن را رد می‌کنند.
 
 <!-- commands -->
 

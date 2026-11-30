@@ -1,10 +1,10 @@
 ---
 title: "Mga subagent sa ibang account"
 description: "Pinapatakbo ng ccam agent sa ibang account mo ang bahagi ng Claude Code task at ibinabalik ang sagot ni Claude, kaya ilang account ang gamit ng mahabang task."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 6
 translation: machine
-sourceHash: "0c4df09a677b"
+sourceHash: "889c7793c9ba"
 ---
 
 Tumatakbo ang sariling mga subagent ng Claude Code bilang account ng session na nagsimula sa kanila, kaya usage ng account na iyon ang nauubos nila. Pinapatakbo naman ng `ccam agent "<task>"` ang isang task gamit ang `claude -p` sa parehong folder, bilang ibang account mo, at ipi-print nito ang huling sagot ni Claude. Kapag tinawag mula sa isang Claude Code session, para itong subagent na gumagamit ng usage ng ibang account, kaya puwedeng magtuloy-tuloy ang isang mahabang task kahit naubusan na sana ng usage ang sariling account ng session.
@@ -75,7 +75,7 @@ Ipi-print ng `--dry-run` ang account na pipiliin sana ng ccam at ang command na 
 
 ## Paano ito gumagana
 
-1. **Hindi kasama ang tumawag.** Hindi kailanman ang account na tumawag sa `ccam agent` (ang account ng session na sinimulan ng ccam, o kung wala, ang account na sinisimulan ng folder na ito) ang nagpapatakbo ng agent, at hindi rin ang ibang folder na naka-log in sa parehong Claude account, na kahati nito sa mga limit. Nananatili ang agent sa [organisasyon](/docs/account-selection#staying-in-one-organization) ng tumawag maliban kung iba ang sabihin ng `--cross-org`.
+1. **Hindi kasama ang tumawag.** Hindi kailanman ang account na tumawag sa `ccam agent` (ang account ng session na sinimulan ng ccam, o kung wala, ang account ng folder na itinuturo ng `CLAUDE_CONFIG_DIR`, o kung wala rin, ang account na sinisimulan ng folder na ito) ang nagpapatakbo ng agent, at hindi rin ang ibang folder na naka-log in sa parehong Claude account, na kahati nito sa mga limit. Nananatili ang agent sa [organisasyon](/docs/account-selection#staying-in-one-organization) ng tumawag maliban kung iba ang sabihin ng `--cross-org`.
 2. **Pumipili ito gaya ng `ccam pick`.** Tinitingnan ang usage sa paraan ng [`ccam pick`](/features/pick), at magkakaibang account ang napupunta sa mga agent na sinimulan nang wala pang 2 minuto ang pagitan, hangga't may sapat na account na may natitira.
 3. **Tumatakbo ito gamit ang mga permission ng session, hindi hihigit doon.** Walang taong nandoon para mag-allow ng tool sa `claude -p`, kaya nakukuha ng agent ang permission mode at effort ng session na tumawag dito. Kapag pinatakbo ito mula sa terminal, ang default mode ng Claude Code at ang mga permission rule sa settings mo ang nalalapat. Walang option ang `ccam agent` na nagbibigay ng higit pa.
 4. **Sa usage limit, nagpapatuloy ang usapan.** Kapag naabot ng account ng agent ang limit nito, itinatala ng ccam ang limit gaya ng gagawin ng [plugin hook](/features/usage#the-limit-record), at itinutuloy nito ang parehong usapan bilang account na may pinakamaraming natitira: kinokopya ito roon ng Claude Code (`--resume <file> --fork-session`), at ito ang unang mensahe: "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Isang beses lang sinusubukan ang bawat account.

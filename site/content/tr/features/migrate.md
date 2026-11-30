@@ -1,10 +1,10 @@
 ---
 title: "Mevcut kurulumu kopyalama"
 description: "ccam migrate ile var olan bir ~/.claude klasörünün ayarlarını, CLAUDE.md dosyasını, uzantılarını ve MCP sunucularını bir ccam grubuna kopyalayın."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 Claude Code'u ccam'den önce kullandıysanız kurulumunuz `~/.claude` ve `~/.claude.json` içindedir. `ccam migrate` bu kurulumu bir paylaşım grubuna kopyalar; böylece bu öğeleri grup üzerinden paylaşan her hesap, şu anki kurulumunuzla başlar. Kaynak klasör yalnızca okunur, düz `claude` da eskisi gibi çalışır. Komutu ilk `ccam add` işleminizden sonra bir kez çalıştırın; `~/.claude.json` içinde MCP sunucuları varsa ilk `ccam add` bunları ipucunda adlarıyla anar.
@@ -87,7 +87,7 @@ ccam migrate --history --yes
 ccam migrate ~/.claude-work --group work
 ```
 
-Klasör argümanı, içeriği kopyalanacak Claude Code klasörünü belirtir; argüman verilmezse ccam `~/.claude` klasörünü kullanır. İçeriğin kopyalanacağı grubu `-g` ya da `--group` belirtir; seçenek verilmezse grup `default` olur. `--group on` da `default` anlamına gelir; `--group off` ve `--group local` ise `--group takes a group name, not "off"` hatasıyla reddedilir.
+Klasör argümanı, içeriği kopyalanacak Claude Code klasörünü belirtir; argüman verilmezse ccam `~/.claude` klasörünü kullanır. İçeriğin kopyalanacağı grubu `-g` ya da `--group` belirtir; seçenek verilmezse grup `default` olur. `on`, `off`, `local` ve `none` adları, örneğin `"off" cannot be a group name` hatasıyla reddedilir.
 
 ## Nasıl çalışır
 

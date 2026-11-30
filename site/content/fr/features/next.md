@@ -1,10 +1,10 @@
 ---
 title: "Continuer quand la limite est atteinte"
 description: "Quand un compte atteint sa limite, ccam next --continue passe la conversation à un autre compte, /ccam:switch la transmet et --fallback relance les tâches -p."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 Quand une limite d'utilisation arrête Claude Code, vous pouvez attendre la réinitialisation ou continuer tout de suite avec un autre de vos comptes. ccam vous propose quatre façons de poursuivre :
@@ -163,7 +163,7 @@ Le relais ne poursuit la conversation que si Claude Code s'est terminé comme `/
 
 ### `auto_switch`
 
-Avec `auto_switch = true` en haut de `config.toml` (Linux et macOS), ccam fait lui-même le changement quand Claude Code arrête une session interactive à une limite d'utilisation et qu'un autre compte du même type a de la marge : le hook du plugin arrête Claude Code, et ccam poursuit la conversation sur cet autre compte, comme le fait le [relais](#relay) après `/ccam:switch`. Ce réglage est désactivé par défaut et expérimental, et l'activer peut enfreindre les conditions de votre offre. [Changement automatique de compte](/features/auto-switch) explique comment l'activer, quand il déplace une session, ce que coûte un changement et ce qu'il ne fait jamais.
+Avec `auto_switch = true` en haut de `config.toml` (Linux et macOS), ccam fait lui-même le changement quand Claude Code arrête une session interactive à une limite d'utilisation et qu'un autre compte du même type a de la marge : le hook du plugin arrête Claude Code, et ccam poursuit la conversation sur cet autre compte, comme le fait le [relais](#relay) après `/ccam:switch`. Ce réglage est désactivé par défaut et expérimental, et l'activer peut enfreindre les [conditions de votre offre](/features/auto-switch#anthropic-s-terms). [Changement automatique de compte](/features/auto-switch) explique comment l'activer, quand il déplace une session, ce que coûte un changement, ce qu'il ne fait jamais et ce que disent les conditions d'Anthropic.
 
 ## Relancer quand la limite est atteinte
 

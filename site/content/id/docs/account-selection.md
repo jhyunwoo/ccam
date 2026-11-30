@@ -1,10 +1,10 @@
 ---
 title: "Cara ccam memilih akun"
 description: "Tanpa nama akun, ccam memilih menurut folder, giliran, atau penggunaan. Inilah aturan di balik ccam next, --fallback, ccam pick, ccam agent, dan auto_switch."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 Jika Anda menyebutkan akun, seperti pada `ccam work` atau lewat pintasan seperti `ccwork`, ccam menjalankan akun itu. Pada peluncuran lainnya, ccam memilihkan akun untuk Anda dengan salah satu dari tiga aturan: menurut folder tempat Anda berada, secara bergiliran, atau menurut seberapa banyak batas setiap akun sudah terpakai. Halaman ini menjelaskan ketiga aturan itu, perintah mana memakai aturan yang mana, dan akun mana yang tidak pernah dipilih.
@@ -84,7 +84,7 @@ Berbeda dengan cara bergiliran, `--auto` bisa memilih akun yang terakhir Anda pa
 - untuk pilihan menurut penggunaan, akun yang sudah 100% dan akun yang penggunaan 5 jamnya tidak diketahui (tetapi lihat tingkat Penuh di atas);
 - untuk `ccam agent`, akun yang memanggilnya.
 
-Tombol `n` di dasbor dan baris terakhir `ccam usage` hanya menilai dari angka yang tersimpan dan tidak memeriksa login, jadi keduanya bisa menyebut akun yang login-nya sudah kedaluwarsa. `ccam next --auto` melewati akun seperti itu.
+Tombol `n` di dasbor dan baris terakhir `ccam usage` hanya melihat angka penggunaan dan tidak memeriksa login, jadi keduanya bisa menyebut akun yang login-nya sudah kedaluwarsa. `ccam next --auto` melewati akun seperti itu.
 
 ## Tetap dalam satu organisasi
 

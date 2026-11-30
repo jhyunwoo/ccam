@@ -2,13 +2,13 @@
 title: "Справочник команд"
 metaTitle: "Справочник команд ccam"
 description: "Все команды и параметры ccam: от ccam add и ccam <name> до ccam usage, ccam next и ccam doctor."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-Чтобы посмотреть, что сделает команда, не выполняя её, поставьте перед ней `--dry-run`, например `ccam --dry-run work`. Это работает при запуске Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`) и с командами `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` и `doctor --fix`. Команды, которые только читают, например `list`, `usage`, `share` и `ext`, этот параметр принимают, но они и так ничего не меняют. Остальные команды, в том числе `group rename`, с ним отказываются выполняться.
+Чтобы посмотреть, что сделает команда, не выполняя её, поставьте перед ней `--dry-run`, например `ccam --dry-run work`. Это работает при запуске Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) и с командами `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` и `doctor --fix`. Команды, которые только читают, например `list`, `usage`, `share` и `ext`, этот параметр принимают, но они и так ничего не меняют. Остальные команды, в том числе `group rename`, с ним отказываются выполняться.
 
 <!-- commands -->
 

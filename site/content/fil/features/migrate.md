@@ -1,10 +1,10 @@
 ---
 title: "Pagkopya ng dati nang setup"
 description: "Kopyahin sa isang ccam group ang settings, CLAUDE.md, mga extension at MCP server ng dati mo nang ~/.claude gamit ang ccam migrate."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 Kung gumamit ka na ng Claude Code bago ang ccam, nasa `~/.claude` at `~/.claude.json` ang setup mo. Kinokopya ito ng `ccam migrate` sa isang share group, kaya mula pa sa simula, nasa bawat account na nagshe-share ng mga item na iyon sa group ang setup na mayroon ka na. Binabasa lang ang source folder, at gumagana pa rin ang karaniwang `claude` gaya ng dati. Patakbuhin ito nang isang beses pagkatapos ng una mong `ccam add`; kapag may mga MCP server ang `~/.claude.json`, binabanggit ang mga ito ng unang `ccam add` sa tip nito.
@@ -87,7 +87,7 @@ Kumokopya ang `-y` o `--yes` nang hindi nagtatanong, at kapag may conflict, ang 
 ccam migrate ~/.claude-work --group work
 ```
 
-Itinuturo ng argument na folder ang Claude Code folder na kukunan ng kopya; kapag wala ito, `~/.claude` ang ginagamit ng ccam. Itinuturo naman ng `-g` o `--group` ang group na paglalagyan ng kopya; kapag wala ito, `default`. `default` din ang ibig sabihin ng `--group on`, at tinatanggihan ang `--group off` at `--group local` na may `--group takes a group name, not "off"`.
+Itinuturo ng argument na folder ang Claude Code folder na kukunan ng kopya; kapag wala ito, `~/.claude` ang ginagamit ng ccam. Itinuturo naman ng `-g` o `--group` ang group na paglalagyan ng kopya; kapag wala ito, `default`. Tinatanggihan ang mga pangalang `on`, `off`, `local` at `none`, halimbawa na may mensaheng `"off" cannot be a group name`.
 
 ## Paano ito gumagana
 

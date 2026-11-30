@@ -1,10 +1,10 @@
 ---
 title: "Kontynuacja po osiągnięciu limitu"
 description: "Gdy konto osiągnie limit użycia, ccam next --continue przenosi rozmowę na inne konto, /ccam:switch ją przekazuje, a --fallback ponawia zadania -p."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 Gdy limit użycia zatrzyma Claude Code, możesz poczekać na reset albo od razu pracować dalej na innym ze swoich kont. ccam daje cztery sposoby, żeby pracować dalej:
@@ -163,7 +163,7 @@ Tryb relay kontynuuje rozmowę tylko wtedy, gdy Claude Code zakończył się tak
 
 ### `auto_switch`
 
-Przy `auto_switch = true` na początku `config.toml` (Linux i macOS) ccam sam przenosi rozmowę, gdy Claude Code zatrzyma sesję interaktywną na limicie użycia, a inne konto tego samego rodzaju ma zapas: hook pluginu kończy Claude Code, a ccam kontynuuje rozmowę na tamtym koncie tak, jak robi to [tryb relay](#relay) po `/ccam:switch`. Funkcja jest domyślnie wyłączona i eksperymentalna, a jej włączenie może naruszać warunki twojego planu. Jak ją włączyć, kiedy przenosi sesję, ile kosztuje przeniesienie i czego nigdy nie robi, wyjaśnia strona [Automatyczne przełączanie kont](/features/auto-switch).
+Przy `auto_switch = true` na początku `config.toml` (Linux i macOS) ccam sam przenosi rozmowę, gdy Claude Code zatrzyma sesję interaktywną na limicie użycia, a inne konto tego samego rodzaju ma zapas: hook pluginu kończy Claude Code, a ccam kontynuuje rozmowę na tamtym koncie tak, jak robi to [tryb relay](#relay) po `/ccam:switch`. Funkcja jest domyślnie wyłączona i eksperymentalna, a jej włączenie może naruszać [warunki twojego planu](/features/auto-switch#anthropic-s-terms). Jak ją włączyć, kiedy przenosi sesję, ile kosztuje przeniesienie, czego nigdy nie robi i co mówią warunki Anthropic, wyjaśnia strona [Automatyczne przełączanie kont](/features/auto-switch).
 
 ## Ponowne uruchomienie po osiągnięciu limitu
 

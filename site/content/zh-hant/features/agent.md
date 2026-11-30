@@ -1,10 +1,10 @@
 ---
 title: "其他帳號上的子代理"
 description: "ccam agent 會以你的另一個帳號執行 Claude Code 任務的一部分，並傳回 Claude 的回覆，讓一項長時間的任務能分用多個帳號的用量。"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 6
 translation: machine
-sourceHash: "0c4df09a677b"
+sourceHash: "889c7793c9ba"
 ---
 
 Claude Code 內建的子代理會沿用啟動它們的工作階段所用的帳號，所以花的是那個帳號的用量。`ccam agent "<task>"` 則會在同一個資料夾中，以你的另一個帳號用 `claude -p` 執行任務，並印出 Claude 的最後一則回覆。從 Claude Code 工作階段呼叫時，它就像一個花用另一個帳號用量的子代理，所以即使單靠工作階段本身的帳號早就會用完額度，長時間的任務仍能繼續下去。
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ## 運作方式
 
-1. **不使用呼叫端的帳號。** 呼叫 `ccam agent` 的帳號（ccam 啟動的工作階段所用的帳號，否則就是這個資料夾會啟動的帳號）絕不會執行代理；登入同一個 Claude 帳號、與它共用限制的其他資料夾也不會。除非 `--cross-org` 另有指定，代理會留在呼叫端所屬的[組織](/docs/account-selection#staying-in-one-organization)內。
+1. **不使用呼叫端的帳號。** 呼叫 `ccam agent` 的帳號（ccam 啟動的工作階段所用的帳號，否則是 `CLAUDE_CONFIG_DIR` 指定的資料夾對應的帳號，再不然就是這個資料夾會啟動的帳號）絕不會執行代理；登入同一個 Claude 帳號、與它共用限制的其他資料夾也不會。除非 `--cross-org` 另有指定，代理會留在呼叫端所屬的[組織](/docs/account-selection#staying-in-one-organization)內。
 2. **選擇方式和 `ccam pick` 相同。** 查詢用量的方式和 [`ccam pick`](/features/pick) 一樣；只要還有足夠多的帳號有額度，彼此相隔 2 分鐘內啟動的代理就會分到不同的帳號。
 3. **只沿用工作階段的權限，不會更多。** `claude -p` 執行時沒有人可以即時允許工具，所以代理會沿用呼叫它的工作階段的權限模式和推理強度。從終端機執行時，適用 Claude Code 的預設模式和你設定中的權限規則。`ccam agent` 沒有任何能給予更多權限的選項。
 4. **達到用量限制時，對話會換個帳號繼續。** 代理的帳號達到限制時，ccam 會像[外掛的 hook](/features/usage#the-limit-record) 那樣記錄這次限制，再以剩餘額度最多的帳號繼續同一段對話：Claude Code 會把對話複製過去（`--resume <file> --fork-session`），第一則訊息是「Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.」每個帳號只會嘗試一次。

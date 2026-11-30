@@ -2,13 +2,13 @@
 title: "कमांड संदर्भ"
 metaTitle: "ccam कमांड संदर्भ"
 description: "ccam add आणि ccam <name> पासून ccam usage, ccam next आणि ccam doctor पर्यंत, ccam च्या सगळ्या कमांड्स आणि त्यांचे पर्याय."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-कमांड प्रत्यक्ष न चालवता ती काय करेल ते पाहायचे असेल, तर कमांडच्या आधी `--dry-run` लिहा, उदाहरणार्थ `ccam --dry-run work`. Claude Code सुरू करताना (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`) आणि `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` आणि `doctor --fix` सोबत हे चालते. `list`, `usage`, `share` आणि `ext` सारख्या फक्त वाचणाऱ्या कमांड्स हा पर्याय स्वीकारतात, आणि तशाही त्या काहीच बदलत नाहीत. `group rename` सह बाकीच्या कमांड्स हा पर्याय दिला तर चालत नाहीत, तो नाकारतात.
+कमांड प्रत्यक्ष न चालवता ती काय करेल ते पाहायचे असेल, तर कमांडच्या आधी `--dry-run` लिहा, उदाहरणार्थ `ccam --dry-run work`. Claude Code सुरू करताना (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) आणि `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` आणि `doctor --fix` सोबत हे चालते. `list`, `usage`, `share` आणि `ext` सारख्या फक्त वाचणाऱ्या कमांड्स हा पर्याय स्वीकारतात, आणि तशाही त्या काहीच बदलत नाहीत. `group rename` सह बाकीच्या कमांड्स हा पर्याय दिला तर चालत नाहीत, तो नाकारतात.
 
 <!-- commands -->
 

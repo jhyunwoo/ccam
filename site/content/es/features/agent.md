@@ -1,10 +1,10 @@
 ---
 title: "Subagentes en otras cuentas"
 description: "ccam agent ejecuta parte de una tarea de Claude Code con otra cuenta y devuelve la respuesta de Claude: así, una tarea larga aprovecha el uso de varias cuentas."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 6
 translation: machine
-sourceHash: "0c4df09a677b"
+sourceHash: "889c7793c9ba"
 ---
 
 Los subagentes del propio Claude Code se ejecutan con la cuenta de la sesión que los inicia, por lo que consumen el uso de esa cuenta. `ccam agent "<task>"` ejecuta una tarea con `claude -p` en la misma carpeta, pero con otra de tus cuentas, e imprime la última respuesta de Claude. Si lo llamas desde una sesión de Claude Code, funciona como un subagente que consume el uso de otra cuenta, así que una tarea larga puede seguir adelante cuando la cuenta de la sesión ya se habría quedado sin uso.
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ## Cómo funciona
 
-1. **La cuenta que lo llama queda fuera.** La cuenta desde la que se llama a `ccam agent` (la de la sesión que inició ccam o, si no, la que inicia esta carpeta) nunca ejecuta el agente, ni tampoco otra carpeta con la sesión iniciada en la misma cuenta de Claude, que comparte sus límites. El agente se queda en la [organización](/docs/account-selection#staying-in-one-organization) de la cuenta que lo llama, salvo que `--cross-org` diga lo contrario.
+1. **La cuenta que lo llama queda fuera.** La cuenta desde la que se llama a `ccam agent` (la de la sesión que inició ccam o, si no, la de la carpeta que indica `CLAUDE_CONFIG_DIR` o, en último caso, la que inicia esta carpeta) nunca ejecuta el agente, ni tampoco otra carpeta con la sesión iniciada en la misma cuenta de Claude, que comparte sus límites. El agente se queda en la [organización](/docs/account-selection#staying-in-one-organization) de la cuenta que lo llama, salvo que `--cross-org` diga lo contrario.
 2. **Elige como `ccam pick`.** El uso se consulta igual que en [`ccam pick`](/features/pick), y los agentes que se inician con menos de 2 minutos de diferencia reciben cuentas distintas mientras haya suficientes con margen.
 3. **Se ejecuta con los permisos de la sesión, nunca con más.** Como en `claude -p` no hay nadie que pueda autorizar una herramienta, el agente recibe el modo de permisos y el nivel de esfuerzo de la sesión que lo llamó. Si lo ejecutas desde una terminal, rigen el modo predeterminado de Claude Code y las reglas de permisos de tu configuración. `ccam agent` no tiene ninguna opción que conceda más permisos.
 4. **Al llegar a un límite de uso, la conversación sigue en otra cuenta.** Cuando la cuenta del agente llega a su límite, ccam registra el límite como lo haría el [hook del plugin](/features/usage#the-limit-record) y continúa la misma conversación con la cuenta que tiene más margen: Claude Code la copia allí (`--resume <file> --fork-session`), con el primer mensaje "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Cada cuenta se prueba una sola vez.

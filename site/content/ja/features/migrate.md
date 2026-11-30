@@ -1,10 +1,10 @@
 ---
 title: "既存の環境のコピー"
 description: "ccam migrateで、既存の~/.claudeにある設定、CLAUDE.md、拡張機能、MCPサーバーをccamのグループにコピーします。"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 ccamを使う前からClaude Codeを使っていた場合、それまでの環境は`~/.claude`と`~/.claude.json`にあります。`ccam migrate`はこの環境を共有グループにコピーするので、グループを通じてその項目を共有するすべてのアカウントが、今の環境のまま使い始められます。コピー元のフォルダーは読み取るだけなので、素の`claude`もこれまでどおり使えます。最初の`ccam add`のあとに一度実行してください。`~/.claude.json`にMCPサーバーがあれば、最初の`ccam add`がヒントの中でその名前を示します。
@@ -87,7 +87,7 @@ ccam migrate --history --yes
 ccam migrate ~/.claude-work --group work
 ```
 
-フォルダーの引数で、コピー元のClaude Codeのフォルダーを指定します。省略すると`~/.claude`を使います。`-g`または`--group`でコピー先のグループを指定し、省略すると`default`になります。`--group on`も`default`を意味し、`--group off`と`--group local`は受け付けず、`--group takes a group name, not "off"`と表示します。
+フォルダーの引数で、コピー元のClaude Codeのフォルダーを指定します。省略すると`~/.claude`を使います。`-g`または`--group`でコピー先のグループを指定し、省略すると`default`になります。`on`、`off`、`local`、`none`という名前は受け付けず、`"off" cannot be a group name`のようなエラーになります。
 
 ## しくみ
 

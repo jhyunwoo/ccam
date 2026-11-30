@@ -1,10 +1,10 @@
 ---
 title: "Diğer hesaplarda alt ajanlar"
 description: "ccam agent, Claude Code görevinin bir kısmını başka bir hesabınızla çalıştırıp Claude'un yanıtını getirir; böylece uzun görev birkaç hesabın kullanımını harcar."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 6
 translation: machine
-sourceHash: "0c4df09a677b"
+sourceHash: "889c7793c9ba"
 ---
 
 Claude Code'un kendi alt ajanları, onları başlatan oturumun hesabıyla çalışır ve o hesabın kullanımını harcar. `ccam agent "<task>"` ise bir görevi aynı klasörde diğer hesaplarınızdan biriyle `claude -p` üzerinden çalıştırır ve Claude'un son yanıtını yazdırır. Claude Code içinden çağrıldığında, başka bir hesabın kullanımını harcayan bir alt ajan gibi çalışır; böylece uzun bir görev, oturumun kendi hesabının limiti dolduktan sonra da sürebilir.
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ## Nasıl çalışır
 
-1. **Çağıran hesap dışarıda kalır.** `ccam agent` komutunun çağrıldığı hesap (ccam'in başlattığı oturumun hesabı, böyle bir oturum yoksa bu klasörün başlattığı hesap) ajanı asla çalıştırmaz. Aynı Claude hesabına giriş yapmış, dolayısıyla limitleri ortak olan başka bir klasör de çalıştırmaz. `--cross-org` aksini söylemedikçe ajan, çağıran hesabın [kuruluşunda](/docs/account-selection#staying-in-one-organization) kalır.
+1. **Çağıran hesap dışarıda kalır.** `ccam agent` komutunun çağrıldığı hesap (ccam'in başlattığı oturumun hesabı, böyle bir oturum yoksa `CLAUDE_CONFIG_DIR` değişkeninin gösterdiği klasörün hesabı, o da yoksa bu klasörün başlattığı hesap) ajanı asla çalıştırmaz. Aynı Claude hesabına giriş yapmış, dolayısıyla limitleri ortak olan başka bir klasör de çalıştırmaz. `--cross-org` aksini söylemedikçe ajan, çağıran hesabın [kuruluşunda](/docs/account-selection#staying-in-one-organization) kalır.
 2. **`ccam pick` gibi seçer.** Kullanım [`ccam pick`](/features/pick) gibi sorgulanır; birbirinden en fazla 2 dakika arayla başlatılan ajanlar, yeterince hesapta pay olduğu sürece farklı hesaplar alır.
 3. **Oturumun izinleriyle çalışır, fazlasını almaz.** `claude -p` içinde bir araca izin verecek kimse yoktur; bu yüzden ajan, onu çağıran oturumun izin modunu ve efor düzeyini alır. Komut bir terminalden çalıştırıldığında Claude Code'un varsayılan modu ve ayarlarınızdaki izin kuralları geçerlidir. `ccam agent` komutunun daha fazla izin veren bir seçeneği yoktur.
 4. **Kullanım limitinde konuşma başka hesapta sürer.** Ajanın hesabı limitine ulaştığında ccam limiti [eklentinin hook'unun](/features/usage#the-limit-record) yapacağı gibi kaydeder ve aynı konuşmayı en çok payı kalan hesapla sürdürür: Claude Code konuşmayı oraya kopyalar (`--resume <file> --fork-session`) ve ilk mesaj şu olur: "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Her hesap bir kez denenir.

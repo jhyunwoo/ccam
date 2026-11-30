@@ -1,10 +1,10 @@
 ---
 title: "Pagpapatuloy sa limit"
 description: "Sa usage limit, dinadala ng ccam next --continue ang usapan sa ibang account, ipinapasa ito ng /ccam:switch, at inuulit ng --fallback ang mga -p job."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 Kapag pinahinto ng usage limit ang Claude Code, puwede kang maghintay ng reset o magpatuloy agad bilang isa pa sa mga account mo. Apat na paraan ang ibinibigay ng ccam para makapagpatuloy:
@@ -163,7 +163,7 @@ Itinutuloy lang ng relay ang usapan kapag natapos ang Claude Code sa paraang hin
 
 ### `auto_switch`
 
-Kapag may `auto_switch = true` sa itaas ng `config.toml` (Linux at macOS), ang ccam na mismo ang naglilipat kapag pinahinto ng Claude Code ang isang interactive session sa usage limit at may natitira ang ibang account na kauri nito: tinatapos ng hook ng plugin ang Claude Code, at itinutuloy ng ccam ang usapan doon gaya ng ginagawa ng [relay](#relay) pagkatapos ng `/ccam:switch`. Naka-off ito bilang default at eksperimental pa, at baka lumabag sa terms ng plan mo ang pag-on nito. Ipinapaliwanag ng [Awtomatikong pag-switch](/features/auto-switch) kung paano ito i-on, kailan ito naglilipat ng session, ano ang kapalit ng paglipat, at ano ang hindi nito kailanman ginagawa.
+Kapag may `auto_switch = true` sa itaas ng `config.toml` (Linux at macOS), ang ccam na mismo ang naglilipat kapag pinahinto ng Claude Code ang isang interactive session sa usage limit at may natitira ang ibang account na kauri nito: tinatapos ng hook ng plugin ang Claude Code, at itinutuloy ng ccam ang usapan doon gaya ng ginagawa ng [relay](#relay) pagkatapos ng `/ccam:switch`. Naka-off ito bilang default at eksperimental pa, at baka lumabag sa [terms ng plan mo](/features/auto-switch#anthropic-s-terms) ang pag-on nito. Ipinapaliwanag ng [Awtomatikong pag-switch](/features/auto-switch) kung paano ito i-on, kailan ito naglilipat ng session, ano ang kapalit ng paglipat, ano ang hindi nito kailanman ginagawa, at ano ang sinasabi ng terms ng Anthropic.
 
 ## Patakbuhin ulit sa limit
 

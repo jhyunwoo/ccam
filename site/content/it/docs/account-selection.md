@@ -1,10 +1,10 @@
 ---
 title: "Come ccam sceglie un account"
 description: "Se non indichi un account, ccam ne sceglie uno per cartella, a turno o per utilizzo. Le regole di ccam next, --fallback, ccam pick, ccam agent e auto_switch."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 Quando indichi un account, come in `ccam work` o con una scorciatoia come `ccwork`, ccam avvia quell'account. In tutti gli altri avvii è ccam a sceglierne uno per te, con una di tre regole: la cartella in cui ti trovi, la rotazione a turno oppure quanta parte dei propri limiti ha già usato ogni account. Questa pagina spiega le tre regole, quale comando usa quale regola e quali account non vengono mai scelti.
@@ -84,7 +84,7 @@ A differenza della rotazione, `--auto` può scegliere l'account che hai usato pe
 - nelle scelte in base all'utilizzo, gli account al 100% e quelli il cui utilizzo su 5 ore è sconosciuto (ma vedi il livello Pieni qui sopra);
 - per `ccam agent`, l'account che lo chiama.
 
-Il tasto `n` della dashboard e l'ultima riga di `ccam usage` si basano solo sui numeri salvati e non controllano il login, quindi possono indicare un account il cui login è scaduto. `ccam next --auto` lo salta.
+Il tasto `n` della dashboard e l'ultima riga di `ccam usage` guardano solo i numeri dell'utilizzo e non controllano il login, quindi possono indicare un account il cui login è scaduto. `ccam next --auto` lo salta.
 
 ## Restare in una sola organizzazione
 

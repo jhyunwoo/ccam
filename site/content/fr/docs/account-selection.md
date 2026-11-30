@@ -1,10 +1,10 @@
 ---
 title: "Comment ccam choisit un compte"
 description: "Sans nom de compte, ccam choisit selon le dossier, le tour de rôle ou l'utilisation. Les règles de ccam next, --fallback, ccam pick, ccam agent et auto_switch."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 Quand vous nommez un compte, par exemple avec `ccam work` ou avec un raccourci comme `ccwork`, ccam lance ce compte. Pour tous les autres lancements, ccam en choisit un pour vous selon l'une de ces trois règles : le dossier où vous êtes, le tour de rôle, ou la part de ses limites que chaque compte a déjà consommée. Cette page présente ces trois règles, indique quelle commande applique laquelle et quels comptes ne sont jamais choisis.
@@ -84,7 +84,7 @@ Contrairement au tour de rôle, `--auto` peut choisir le compte que vous avez ut
 - pour les choix selon l'utilisation, les comptes à 100 % et ceux dont l'utilisation sur 5 heures est inconnue (voir toutefois le niveau Plein plus haut) ;
 - pour `ccam agent`, le compte qui l'appelle.
 
-La touche `n` du tableau de bord et la dernière ligne de `ccam usage` jugent sur les seuls chiffres enregistrés, sans vérifier la connexion : elles peuvent donc nommer un compte dont la connexion a expiré. `ccam next --auto`, lui, l'écarte.
+La touche `n` du tableau de bord et la dernière ligne de `ccam usage` ne regardent que les chiffres d'utilisation, sans vérifier la connexion : elles peuvent donc nommer un compte dont la connexion a expiré. `ccam next --auto`, lui, l'écarte.
 
 ## Rester dans la même organisation
 

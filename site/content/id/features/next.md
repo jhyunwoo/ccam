@@ -1,10 +1,10 @@
 ---
 title: "Melanjutkan saat batas tercapai"
 description: "Saat akun mencapai batas penggunaan, ccam next --continue membawa percakapan ke akun lain, /ccam:switch menyerahkannya, dan --fallback mengulang tugas -p."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 Saat batas penggunaan menghentikan Claude Code, Anda bisa menunggu reset atau langsung lanjut sebagai salah satu akun Anda yang lain. ccam menyediakan empat cara untuk melanjutkan:
@@ -163,7 +163,7 @@ Relay hanya melanjutkan percakapan jika Claude Code berakhir dengan cara yang di
 
 ### `auto_switch`
 
-Dengan `auto_switch = true` di bagian atas `config.toml` (Linux dan macOS), ccam sendiri yang berpindah akun saat Claude Code menghentikan sesi interaktif karena batas penggunaan dan ada akun lain yang sejenis dan masih punya sisa kuota: hook plugin mengakhiri Claude Code, lalu ccam melanjutkan percakapan di akun itu seperti yang dilakukan [relay](#relay) setelah `/ccam:switch`. Fitur ini nonaktif secara default dan masih eksperimental, dan mengaktifkannya bisa melanggar ketentuan paket Anda. [Perpindahan akun otomatis](/features/auto-switch) menjelaskan cara mengaktifkannya, kapan sesi dipindahkan, apa biaya sebuah perpindahan, dan apa yang tidak pernah dilakukannya.
+Dengan `auto_switch = true` di bagian atas `config.toml` (Linux dan macOS), ccam sendiri yang berpindah akun saat Claude Code menghentikan sesi interaktif karena batas penggunaan dan ada akun lain yang sejenis dan masih punya sisa kuota: hook plugin mengakhiri Claude Code, lalu ccam melanjutkan percakapan di akun itu seperti yang dilakukan [relay](#relay) setelah `/ccam:switch`. Fitur ini nonaktif secara default dan masih eksperimental, dan mengaktifkannya bisa melanggar [ketentuan paket Anda](/features/auto-switch#anthropic-s-terms). [Perpindahan akun otomatis](/features/auto-switch) menjelaskan cara mengaktifkannya, kapan sesi dipindahkan, apa biaya sebuah perpindahan, apa yang tidak pernah dilakukannya, dan apa isi ketentuan Anthropic.
 
 ## Jalankan ulang saat batas tercapai
 

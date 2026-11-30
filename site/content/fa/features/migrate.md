@@ -1,10 +1,10 @@
 ---
 title: "کپی کردن پیکربندی موجود"
 description: "تنظیمات، CLAUDE.md، افزونه‌ها و سرورهای MCP یک ~/.claude موجود را با ccam migrate در یک گروه ccam کپی کنید."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 اگر پیش از ccam از Claude Code استفاده می‌کردید، پیکربندی‌تان در `~/.claude` و `~/.claude.json` است. `ccam migrate` آن را در یک گروه اشتراک کپی می‌کند تا هر حسابی که این موارد را از راه گروه به اشتراک می‌گذارد، با همان پیکربندی‌ای شروع کند که از قبل دارید. پوشه مبدأ فقط خوانده می‌شود و `claude` معمولی مثل قبل کار می‌کند. این فرمان را یک بار بعد از نخستین `ccam add` اجرا کنید؛ اگر `~/.claude.json` سرور MCP داشته باشد، نخستین `ccam add` در نکته‌ای که نشان می‌دهد نام آن‌ها را می‌برد.
@@ -87,7 +87,7 @@ ccam migrate --history --yes
 ccam migrate ~/.claude-work --group work
 ```
 
-آرگومان پوشه، پوشه Claude Code مبدأ را تعیین می‌کند؛ بدون آن، ccam از `~/.claude` کپی می‌کند. `-g` یا `--group` گروه مقصد را تعیین می‌کند؛ بدون آن، `default`. `--group on` هم به معنای `default` است و `--group off` و `--group local` با پیام `--group takes a group name, not "off"` رد می‌شوند.
+آرگومان پوشه، پوشه Claude Code مبدأ را تعیین می‌کند؛ بدون آن، ccam از `~/.claude` کپی می‌کند. `-g` یا `--group` گروه مقصد را تعیین می‌کند؛ بدون آن، `default`. نام‌های `on`، `off`، `local` و `none` رد می‌شوند، مثلاً با پیام `"off" cannot be a group name`.
 
 ## سازوکار
 

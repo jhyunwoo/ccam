@@ -1,10 +1,10 @@
 ---
 title: "Subagents a kan wasu asusai"
 description: "ccam agent yana gudanar da ɓangaren aikin Claude Code da wani asusunka, ya dawo da amsar Claude, don dogon aiki ɗaya ya kashe amfanin asusai da dama."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 6
 translation: machine
-sourceHash: "0c4df09a677b"
+sourceHash: "889c7793c9ba"
 ---
 
 Claude Code yana da nasa subagents, amma suna gudana ne da asusun zaman da ya fara su, shi ya sa amfanin wannan asusun suke kashewa. `ccam agent "<task>"` kuwa yana gudanar da aiki da `claude -p` a cikin wannan foldar, amma da wani daga cikin asusanka, sannan ya buga amsar Claude ta ƙarshe. Idan aka kira shi daga zaman Claude Code, yana aiki kamar subagent da ke kashe amfanin wani asusu dabam, don haka dogon aiki ɗaya zai iya ci gaba har bayan lokacin da amfanin asusun zaman zai ƙare.
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ## Yadda yake aiki
 
-1. **Asusun da ya kira shi ba ya cikin zaɓi.** Asusun da aka kira `ccam agent` daga cikinsa (asusun zaman da ccam ya fara, in ba haka ba wanda wannan foldar ke farawa) ba ya taɓa gudanar da agent ɗin. Haka ma wata foldar asusu da aka shiga da asusun Claude ɗaya da nasa ba ta gudanar da shi, domin tana raba iyakokinsa. Agent ɗin yana zama a cikin [ƙungiyar](/docs/account-selection#staying-in-one-organization) asusun da ya kira shi, sai dai idan `--cross-org` ya ce wani abu dabam.
+1. **Asusun da ya kira shi ba ya cikin zaɓi.** Asusun da aka kira `ccam agent` daga cikinsa (asusun zaman da ccam ya fara, in ba haka ba asusun foldar da `CLAUDE_CONFIG_DIR` ke nunawa, in ba haka ba kuma wanda wannan foldar ke farawa) ba ya taɓa gudanar da agent ɗin. Haka ma wata foldar asusu da aka shiga da asusun Claude ɗaya da nasa ba ta gudanar da shi, domin tana raba iyakokinsa. Agent ɗin yana zama a cikin [ƙungiyar](/docs/account-selection#staying-in-one-organization) asusun da ya kira shi, sai dai idan `--cross-org` ya ce wani abu dabam.
 2. **Yana zaɓa kamar `ccam pick`.** ccam yana neman amfani kamar yadda [`ccam pick`](/features/pick) ke yi, kuma agents da aka fara cikin minti 2 da juna suna samun asusai daban-daban muddin isassun asusai suna da sarari.
 3. **Yana aiki da izinin zaman, ba fiye da haka ba.** A `claude -p` babu wanda ke wurin da zai ba da izinin amfani da kayan aiki (tool), don haka agent ɗin yana samun yanayin izini (permission mode) da matakin ƙoƙari (effort) na zaman da ya kira shi. Idan ka gudanar da shi kai tsaye daga terminal, yanayin tsoho na Claude Code da ƙa'idodin izini da ke cikin saitunanka ne ke aiki. `ccam agent` ba shi da wani zaɓi da ke ba da izini fiye da haka.
 4. **A iyakar amfani, tattaunawar tana ci gaba.** Idan asusun agent ɗin ya kai iyakarsa, ccam yana rubuta iyakar kamar yadda [hook na plugin ɗin](/features/usage#the-limit-record) zai yi, sannan ya ci gaba da wannan tattaunawar da asusun da ya fi sarari: Claude Code yana kwafar ta zuwa can (`--resume <file> --fork-session`), da saƙon farko "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." ccam yana gwada kowane asusu sau ɗaya kawai.

@@ -1,10 +1,10 @@
 ---
 title: "Yadda ccam ke zaɓar asusu"
 description: "Idan ba ka ambaci asusu ba, ccam yana zaɓar ɗaya bisa folda, bi da bi ko bisa amfani. Ga ƙa'idodin ccam next, --fallback, ccam pick, ccam agent da auto_switch."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 Idan ka ambaci asusu, kamar a `ccam work` ko da gajeren umarni kamar `ccwork`, ccam yana fara wannan asusun. A duk sauran farawa, ccam ne ke zaɓa maka asusu bisa ɗaya daga cikin ƙa'idodi uku: foldar da kake ciki, bi da bi, ko yawan abin da kowane asusu ya yi amfani da shi daga iyakokinsa. Wannan shafin yana bayyana ƙa'idodin uku, wace ƙa'ida kowane umarni ke bi, da asusan da ba a taɓa zaɓa ba.
@@ -84,7 +84,7 @@ Ba kamar bi da bi ba, `--auto` zai iya zaɓar asusun da ka yi amfani da shi na �
 - a zaɓi bisa amfani, asusan da suka kai 100% da asusan da ba a san amfaninsu na awa 5 ba (amma duba matakin "Ya cika" a sama);
 - ga `ccam agent`, asusun da ya kira shi.
 
-`n` a dashboard da layin ƙarshe na `ccam usage` suna auna ne da lambobin da aka ajiye kawai, kuma ba sa duba bayanan shiga, don haka za su iya ambaton asusun da shigarsa ta ƙare. `ccam next --auto` kuwa yana tsallake shi.
+`n` a dashboard da layin ƙarshe na `ccam usage` suna kallon lambobin amfani ne kawai, kuma ba sa duba bayanan shiga, don haka za su iya ambaton asusun da shigarsa ta ƙare. `ccam next --auto` kuwa yana tsallake shi.
 
 ## Zama a cikin ƙungiya ɗaya
 

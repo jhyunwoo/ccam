@@ -1,10 +1,10 @@
 ---
 title: "Kuendelea kikomo kikifikiwa"
 description: "Akaunti ikifikia kikomo cha matumizi, ccam next --continue huhamisha mazungumzo kwa akaunti nyingine, /ccam:switch huyakabidhi na --fallback hurudia kazi za -p."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 Kikomo cha matumizi kinaposimamisha Claude Code, unaweza kusubiri hadi kianze upya, au kuendelea papo hapo kama akaunti yako nyingine. ccam inakupa njia nne za kuendelea:
@@ -163,7 +163,7 @@ Relay huendeleza mazungumzo tu ikiwa Claude Code ilimalizika jinsi `/ccam:switch
 
 ### `auto_switch`
 
-Ukiweka `auto_switch = true` juu kabisa ya `config.toml` (Linux na macOS), ccam yenyewe hufanya uhamisho Claude Code inaposimamisha kipindi shirikishi kwenye kikomo cha matumizi huku akaunti nyingine ya aina ile ile ikiwa na nafasi: hook ya plugin humaliza Claude Code, na ccam huendeleza mazungumzo huko jinsi [relay](#relay) inavyofanya baada ya `/ccam:switch`. Imezimwa kwa chaguo-msingi na bado ni ya majaribio, na kuiwasha kunaweza kuvunja masharti ya mpango wako. [Kubadili akaunti kiotomatiki](/features/auto-switch) hueleza jinsi ya kuiwasha, ni lini huhamisha kipindi, uhamisho hugharimu nini, na mambo isiyoyafanya kamwe.
+Ukiweka `auto_switch = true` juu kabisa ya `config.toml` (Linux na macOS), ccam yenyewe hufanya uhamisho Claude Code inaposimamisha kipindi shirikishi kwenye kikomo cha matumizi huku akaunti nyingine ya aina ile ile ikiwa na nafasi: hook ya plugin humaliza Claude Code, na ccam huendeleza mazungumzo huko jinsi [relay](#relay) inavyofanya baada ya `/ccam:switch`. Imezimwa kwa chaguo-msingi na bado ni ya majaribio, na kuiwasha kunaweza kuvunja [masharti ya mpango wako](/features/auto-switch#anthropic-s-terms). [Kubadili akaunti kiotomatiki](/features/auto-switch) hueleza jinsi ya kuiwasha, ni lini huhamisha kipindi, uhamisho hugharimu nini, mambo isiyoyafanya kamwe, na masharti ya Anthropic yanasema nini.
 
 ## Endesha tena kikomo kikifikiwa
 

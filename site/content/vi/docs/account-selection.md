@@ -1,10 +1,10 @@
 ---
 title: "Cách ccam chọn tài khoản"
 description: "Khi không nêu tên tài khoản, ccam chọn theo thư mục, luân phiên hoặc theo mức sử dụng. Quy tắc của ccam next, --fallback, ccam pick, ccam agent và auto_switch."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 Khi bạn nêu tên tài khoản, như trong `ccam work`, hoặc dùng lệnh tắt như `ccwork`, ccam khởi động đúng tài khoản đó. Mọi lần khởi động khác đều để ccam tự chọn theo một trong ba quy tắc: thư mục bạn đang ở, luân phiên, hoặc mỗi tài khoản đã dùng bao nhiêu phần giới hạn của mình. Trang này giải thích ba quy tắc đó, lệnh nào dùng quy tắc nào, và những tài khoản nào không bao giờ được chọn.
@@ -84,7 +84,7 @@ Khác với luân phiên, `--auto` có thể chọn lại tài khoản bạn dù
 - với các lựa chọn theo mức sử dụng, tài khoản đã ở 100% và tài khoản chưa rõ mức sử dụng 5 giờ (nhưng hãy xem lại bậc Đầy ở trên);
 - với `ccam agent`, chính tài khoản gọi lệnh.
 
-Phím `n` trên bảng điều khiển và dòng cuối của `ccam usage` chỉ dựa vào số liệu đã lưu và không kiểm tra thông tin đăng nhập, nên có thể nêu tên một tài khoản đã hết hạn đăng nhập. `ccam next --auto` thì bỏ qua tài khoản đó.
+Phím `n` trên bảng điều khiển và dòng cuối của `ccam usage` chỉ nhìn vào số liệu mức sử dụng và không kiểm tra thông tin đăng nhập, nên có thể nêu tên một tài khoản đã hết hạn đăng nhập. `ccam next --auto` thì bỏ qua tài khoản đó.
 
 ## Ở lại trong một tổ chức
 

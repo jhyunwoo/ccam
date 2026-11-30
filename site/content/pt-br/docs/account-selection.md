@@ -1,10 +1,10 @@
 ---
 title: "Como o ccam escolhe uma conta"
 description: "Sem um nome de conta, o ccam escolhe uma pela pasta, por revezamento ou pelo uso. Veja as regras de ccam next, --fallback, ccam pick, ccam agent e auto_switch."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 Quando você informa uma conta, por exemplo em `ccam work` ou com um atalho como `ccwork`, o ccam inicia essa conta. Em qualquer outra inicialização, ele escolhe uma por você seguindo uma de três regras: a pasta em que você está, o revezamento entre as contas ou quanto cada conta já usou dos próprios limites. Esta página explica as três regras, qual comando usa cada uma e quais contas nunca são escolhidas.
@@ -84,7 +84,7 @@ O `ccam next`, o `--auto`, o `--fallback`, o `ccam pick`, o `ccam agent` e o `au
 - nas escolhas pelo uso, contas em 100% e contas cujo uso de 5 horas é desconhecido (mas veja a faixa Cheia, acima);
 - no `ccam agent`, a conta que o chama.
 
-A tecla `n` do painel e a última linha do `ccam usage` avaliam só pelos números salvos e não verificam o login, então podem indicar uma conta com o login expirado. O `ccam next --auto` pula essa conta.
+A tecla `n` do painel e a última linha do `ccam usage` olham só para os números de uso e não verificam o login, então podem indicar uma conta com o login expirado. O `ccam next --auto` pula essa conta.
 
 ## Ficar em uma só organização
 

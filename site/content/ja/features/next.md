@@ -1,10 +1,10 @@
 ---
 title: "上限に達したときの続け方"
 description: "アカウントが使用量の上限に達したら、ccam next --continueで会話を別のアカウントに移せます。/ccam:switchでも引き継げ、-pのジョブは--fallbackで再実行します。"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 使用量の上限でClaude Codeが止まったら、リセットを待つこともできますが、手持ちの別のアカウントですぐに作業を続けることもできます。ccamには続ける方法が4つあります。
@@ -163,7 +163,7 @@ Claude Codeは、メンションを`"`で終わりとみなし、`#`で切って
 
 ### `auto_switch`
 
-`config.toml`の先頭に`auto_switch = true`を書くと（LinuxとmacOS）、Claude Codeが対話型のセッションを使用量の上限で止め、同じ種類の別のアカウントに余裕があるときに、ccamが自分でセッションを移します。プラグインのフックがClaude Codeを終了させ、[リレー](#relay)が`/ccam:switch`のあとに行うのと同じ方法で、ccamがそのアカウントで会話を続けます。デフォルトでは無効で、実験的な機能です。有効にすると、利用しているプランの規約に違反するおそれがあります。有効にする方法、セッションを移す条件、移動のコスト、行わないことは、[アカウントの自動切り替え](/features/auto-switch)で説明しています。
+`config.toml`の先頭に`auto_switch = true`を書くと（LinuxとmacOS）、Claude Codeが対話型のセッションを使用量の上限で止め、同じ種類の別のアカウントに余裕があるときに、ccamが自分でセッションを移します。プラグインのフックがClaude Codeを終了させ、[リレー](#relay)が`/ccam:switch`のあとに行うのと同じ方法で、ccamがそのアカウントで会話を続けます。デフォルトでは無効で、実験的な機能です。有効にすると、[利用しているプランの規約](/features/auto-switch#anthropic-s-terms)に違反するおそれがあります。有効にする方法、セッションを移す条件、移動のコスト、行わないこと、Anthropicの規約の内容は、[アカウントの自動切り替え](/features/auto-switch)で説明しています。
 
 ## 上限に達したら再実行する
 

@@ -2,13 +2,13 @@
 title: "ಕಮಾಂಡ್ ಉಲ್ಲೇಖ"
 metaTitle: "ccam ಕಮಾಂಡ್ ಉಲ್ಲೇಖ"
 description: "ccam add ಮತ್ತು ccam <name> ನಿಂದ ಹಿಡಿದು ccam usage, ccam next, ccam doctor ವರೆಗೆ, ccam ನ ಪ್ರತಿ ಕಮಾಂಡ್ ಮತ್ತು ಪ್ರತಿ ಆಯ್ಕೆ."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-ಕಮಾಂಡ್ ನಿಜವಾಗಿ ಏನನ್ನೂ ಮಾಡದೆ, ಅದು ಏನು ಮಾಡಲಿದೆ ಎಂದು ನೋಡಬೇಕಿದ್ದರೆ ಕಮಾಂಡ್‌ಗಿಂತ ಮೊದಲು `--dry-run` ಹಾಕಿ; ಉದಾಹರಣೆಗೆ `ccam --dry-run work`. Claude Code ಅನ್ನು ಆರಂಭಿಸುವ ಕಮಾಂಡ್‌ಗಳಲ್ಲಿ (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`), ಹಾಗೂ `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ಮತ್ತು `doctor --fix` ಜೊತೆ ಇದು ಕೆಲಸ ಮಾಡುತ್ತದೆ. `list`, `usage`, `share` ಮತ್ತು `ext` ನಂತಹ ಓದುವುದನ್ನಷ್ಟೇ ಮಾಡುವ ಕಮಾಂಡ್‌ಗಳು ಇದನ್ನು ಒಪ್ಪುತ್ತವೆ; ಅವು ಹೇಗೂ ಏನನ್ನೂ ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಉಳಿದ ಕಮಾಂಡ್‌ಗಳು (`group rename` ಕೂಡ) ಇದನ್ನು ಕೊಟ್ಟರೆ ರನ್ ಆಗದೆ ನಿರಾಕರಿಸುತ್ತವೆ.
+ಕಮಾಂಡ್ ನಿಜವಾಗಿ ಏನನ್ನೂ ಮಾಡದೆ, ಅದು ಏನು ಮಾಡಲಿದೆ ಎಂದು ನೋಡಬೇಕಿದ್ದರೆ ಕಮಾಂಡ್‌ಗಿಂತ ಮೊದಲು `--dry-run` ಹಾಕಿ; ಉದಾಹರಣೆಗೆ `ccam --dry-run work`. Claude Code ಅನ್ನು ಆರಂಭಿಸುವ ಕಮಾಂಡ್‌ಗಳಲ್ಲಿ (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), ಹಾಗೂ `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ಮತ್ತು `doctor --fix` ಜೊತೆ ಇದು ಕೆಲಸ ಮಾಡುತ್ತದೆ. `list`, `usage`, `share` ಮತ್ತು `ext` ನಂತಹ ಓದುವುದನ್ನಷ್ಟೇ ಮಾಡುವ ಕಮಾಂಡ್‌ಗಳು ಇದನ್ನು ಒಪ್ಪುತ್ತವೆ; ಅವು ಹೇಗೂ ಏನನ್ನೂ ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಉಳಿದ ಕಮಾಂಡ್‌ಗಳು (`group rename` ಕೂಡ) ಇದನ್ನು ಕೊಟ್ಟರೆ ರನ್ ಆಗದೆ ನಿರಾಕರಿಸುತ್ತವೆ.
 
 <!-- commands -->
 

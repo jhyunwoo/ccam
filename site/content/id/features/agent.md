@@ -1,10 +1,10 @@
 ---
 title: "Subagen di akun lain"
 description: "ccam agent menjalankan sebagian tugas Claude Code sebagai akun lain Anda dan mengembalikan balasan Claude, jadi satu tugas panjang memakai kuota beberapa akun."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 6
 translation: machine
-sourceHash: "0c4df09a677b"
+sourceHash: "889c7793c9ba"
 ---
 
 Subagen bawaan Claude Code berjalan sebagai akun sesi yang memulainya, jadi subagen itu memakai kuota akun tersebut. `ccam agent "<task>"` menjalankan sebuah tugas dengan `claude -p` di folder yang sama sebagai salah satu akun Anda yang lain, lalu mencetak balasan terakhir Claude. Jika dipanggil dari sesi Claude Code, perintah ini bekerja seperti subagen yang memakai kuota akun lain, sehingga satu tugas panjang tetap bisa berlanjut setelah akun sesi itu sendiri seharusnya sudah kehabisan kuota.
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ## Cara kerjanya
 
-1. **Pemanggil tidak diikutkan.** Akun yang memanggil `ccam agent` (akun sesi yang dimulai ccam, atau jika tidak ada, akun yang akan dijalankan di folder ini) tidak pernah menjalankan agen, begitu pula folder lain yang login ke akun Claude yang sama, karena folder itu berbagi batas dengannya. Agen tetap berada di [organisasi](/docs/account-selection#staying-in-one-organization) pemanggil, kecuali `--cross-org` menentukan lain.
+1. **Pemanggil tidak diikutkan.** Akun yang memanggil `ccam agent` (akun sesi yang dimulai ccam, atau jika tidak ada, akun yang foldernya disebutkan oleh `CLAUDE_CONFIG_DIR`, atau jika itu pun tidak ada, akun yang akan dijalankan di folder ini) tidak pernah menjalankan agen, begitu pula folder lain yang login ke akun Claude yang sama, karena folder itu berbagi batas dengannya. Agen tetap berada di [organisasi](/docs/account-selection#staying-in-one-organization) pemanggil, kecuali `--cross-org` menentukan lain.
 2. **Pemilihannya seperti `ccam pick`.** Penggunaan dicek dengan cara yang sama seperti [`ccam pick`](/features/pick), dan agen yang dimulai dalam selang 2 menit satu sama lain mendapat akun yang berbeda selama masih cukup akun yang punya sisa kuota.
 3. **Agen berjalan dengan izin sesi itu, tidak pernah lebih.** Di `claude -p` tidak ada orang yang bisa menyetujui pemakaian alat, jadi agen mendapat mode izin dan tingkat effort dari sesi yang memanggilnya. Jika dijalankan dari terminal, yang berlaku adalah mode default Claude Code dan aturan izin di pengaturan Anda. `ccam agent` tidak punya opsi yang memberi izin lebih.
 4. **Saat batas penggunaan tercapai, percakapan berlanjut.** Saat akun agen mencapai batasnya, ccam mencatat batas itu seperti yang dilakukan [hook plugin](/features/usage#the-limit-record) dan melanjutkan percakapan yang sama sebagai akun dengan sisa kuota terbanyak: Claude Code menyalinnya ke sana (`--resume <file> --fork-session`), dengan pesan pertama "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Setiap akun dicoba sekali.

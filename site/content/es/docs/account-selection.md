@@ -1,10 +1,10 @@
 ---
 title: "Cómo elige ccam una cuenta"
 description: "Si no nombras ninguna cuenta, ccam elige una por carpeta, por turnos o por uso. Así deciden ccam next, --fallback, ccam pick, ccam agent y auto_switch."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 Cuando nombras una cuenta, como en `ccam work` o con un atajo como `ccwork`, ccam inicia esa cuenta. En cualquier otro inicio, ccam la elige por ti con una de tres reglas: la carpeta en la que estás, ir por turnos o cuánto ha usado cada cuenta de sus límites. Esta página explica las tres reglas, qué regla usa cada comando y qué cuentas no se eligen nunca.
@@ -84,7 +84,7 @@ A diferencia de ir por turnos, `--auto` puede elegir la última cuenta que usast
 - en las elecciones por uso, las cuentas al 100 % y las cuentas cuyo uso de 5 horas se desconoce (con la excepción que se indica más arriba para las cuentas llenas);
 - en `ccam agent`, la cuenta que lo llama.
 
-La tecla `n` del panel y la última línea de `ccam usage` juzgan solo por las cifras guardadas y no comprueban el inicio de sesión, así que pueden nombrar una cuenta cuyo inicio de sesión ha vencido. `ccam next --auto` se la salta.
+La tecla `n` del panel y la última línea de `ccam usage` miran solo las cifras de uso y no comprueban el inicio de sesión, así que pueden nombrar una cuenta cuyo inicio de sesión ha vencido. `ccam next --auto` se la salta.
 
 ## Quedarse en una organización
 

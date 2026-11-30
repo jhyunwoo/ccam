@@ -1,10 +1,10 @@
 ---
 title: "Kwafar saitin da ke akwai"
 description: "Ka kwafa saituna, CLAUDE.md, extensions da sabobin MCP na ~/.claude da kake da ita tuni zuwa rukuni na ccam da umarnin ccam migrate."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 Idan ka yi amfani da Claude Code kafin ccam, saitinka yana cikin `~/.claude` da `~/.claude.json`. `ccam migrate` yana kwafarsa zuwa rukunin rabawa, don kowane asusu da ke raba waɗannan abubuwa ta rukunin ya fara da saitin da kake da shi tuni. ccam yana karanta foldar tushe ne kawai, kuma `claude` kai tsaye yana ci gaba da aiki kamar da. Ka gudanar da shi sau ɗaya bayan `ccam add` ɗinka na farko; idan `~/.claude.json` yana da sabobin MCP, `ccam add` na farko yana ambaton su a shawarar da yake bayarwa.
@@ -87,7 +87,7 @@ Zaɓuɓɓukan abubuwa suna kwafar abubuwan da ka ambata kaɗai, kuma ccam ba ya 
 ccam migrate ~/.claude-work --group work
 ```
 
-Argument na folda yana faɗin foldar Claude Code da za a kwafa daga cikinta; idan babu shi, ccam yana amfani da `~/.claude`. `-g` ko `--group` yana faɗin rukunin da za a kwafa zuwa cikinsa; idan babu shi, `default`. `--group on` ma yana nufin `default`, amma `--group off` da `--group local` ccam yana ƙin su da `--group takes a group name, not "off"`.
+Argument na folda yana faɗin foldar Claude Code da za a kwafa daga cikinta; idan babu shi, ccam yana amfani da `~/.claude`. `-g` ko `--group` yana faɗin rukunin da za a kwafa zuwa cikinsa; idan babu shi, `default`. ccam yana ƙin sunayen `on`, `off`, `local` da `none`, misali da saƙon `"off" cannot be a group name`.
 
 ## Yadda yake aiki
 

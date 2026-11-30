@@ -1,10 +1,10 @@
 ---
 title: "ccam 如何選擇帳號"
 description: "沒有指定帳號時，ccam 會依資料夾、輪流順序或用量選擇帳號。本頁說明 ccam next、--fallback、ccam pick、ccam agent 和 auto_switch 背後的規則。"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: machine
-sourceHash: "5d7b53a4045f"
+sourceHash: "6ef9ebcab683"
 ---
 
 指定帳號時，例如 `ccam work` 或 `ccwork` 這類快捷指令，ccam 就啟動那個帳號。其他啟動方式則由 ccam 依三種規則之一替你選擇：你所在的資料夾、輪流，或各帳號的限制已經用掉多少。本頁說明這三種規則、哪個指令用哪一種，以及哪些帳號絕不會被選中。
@@ -84,7 +84,7 @@ Claude Code 曾經拒絕請求的區間，在重設前一律算作 100%，不論
 - 依用量選擇時，用量達 100% 的帳號，以及 5 小時用量未知的帳號（但請參閱上面的「已滿」等級）；
 - 使用 `ccam agent` 時，呼叫它的那個帳號。
 
-儀表板的 `n` 和 `ccam usage` 的最後一行只依已儲存的數字判斷，不檢查登入資訊，所以可能列出登入已過期的帳號。`ccam next --auto` 則會略過這種帳號。
+儀表板的 `n` 和 `ccam usage` 的最後一行只看用量數字，不檢查登入資訊，所以可能列出登入已過期的帳號。`ccam next --auto` 則會略過這種帳號。
 
 ## 留在同一個組織
 

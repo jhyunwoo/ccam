@@ -2,13 +2,13 @@
 title: "కమాండ్ రిఫరెన్స్"
 metaTitle: "ccam కమాండ్ రిఫరెన్స్"
 description: "ccam add, ccam <name> నుంచి ccam usage, ccam next, ccam doctor దాకా ప్రతి ccam కమాండ్, ప్రతి ఆప్షన్."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-ఒక కమాండ్ ఏం చేస్తుందో, నిజంగా చేయకుండానే చూడాలంటే దాని ముందు `--dry-run` పెట్టండి, ఉదాహరణకు `ccam --dry-run work`. Claude Code ను ప్రారంభించే కమాండ్‌లతో (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`), అలాగే `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix` లతో ఇది పనిచేస్తుంది. `list`, `usage`, `share`, `ext` లాంటి చదవడం మాత్రమే చేసే కమాండ్‌లు దీన్ని ఒప్పుకుంటాయి; ఎలాగూ అవి ఏమీ మార్చవు. మిగతా కమాండ్‌లు (`group rename` తో సహా) దీన్ని ఇస్తే రన్ అవ్వకుండా తిరస్కరిస్తాయి.
+ఒక కమాండ్ ఏం చేస్తుందో, నిజంగా చేయకుండానే చూడాలంటే దాని ముందు `--dry-run` పెట్టండి, ఉదాహరణకు `ccam --dry-run work`. Claude Code ను ప్రారంభించే కమాండ్‌లతో (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), అలాగే `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix` లతో ఇది పనిచేస్తుంది. `list`, `usage`, `share`, `ext` లాంటి చదవడం మాత్రమే చేసే కమాండ్‌లు దీన్ని ఒప్పుకుంటాయి; ఎలాగూ అవి ఏమీ మార్చవు. మిగతా కమాండ్‌లు (`group rename` తో సహా) దీన్ని ఇస్తే రన్ అవ్వకుండా తిరస్కరిస్తాయి.
 
 <!-- commands -->
 

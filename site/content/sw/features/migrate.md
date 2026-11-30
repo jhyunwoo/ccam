@@ -1,10 +1,10 @@
 ---
 title: "Kunakili usanidi uliopo"
 description: "Nakili mipangilio, CLAUDE.md, viendelezi na seva za MCP za ~/.claude uliyonayo tayari kwenda kwenye kikundi cha ccam kwa ccam migrate."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 Ikiwa ulitumia Claude Code kabla ya ccam, usanidi wako uko katika `~/.claude` na `~/.claude.json`. `ccam migrate` huunakili kwenye kikundi cha kushiriki, ili kila akaunti inayoshiriki vipengele hivyo kupitia kikundi ianze na usanidi ulio nao tayari. Folda chanzo husomwa tu, na `claude` ya kawaida huendelea kufanya kazi kama awali. Iendeshe mara moja tu, baada ya `ccam add` yako ya kwanza; `~/.claude.json` ikiwa na seva za MCP, `ccam add` ya kwanza huzitaja katika kidokezo chake.
@@ -87,7 +87,7 @@ Chaguo za vipengele hunakili vipengele unavyovitaja pekee, na ccam haionyeshi or
 ccam migrate ~/.claude-work --group work
 ```
 
-Hoja ya folda hutaja folda ya Claude Code ya kunakili kutoka kwayo; bila hoja hiyo, ccam hutumia `~/.claude`. `-g` au `--group` hutaja kikundi cha kunakili ndani yake; bila chaguo hilo, kikundi ni `default`. `--group on` pia humaanisha `default`, na `--group off` na `--group local` hukataliwa kwa `--group takes a group name, not "off"`.
+Hoja ya folda hutaja folda ya Claude Code ya kunakili kutoka kwayo; bila hoja hiyo, ccam hutumia `~/.claude`. `-g` au `--group` hutaja kikundi cha kunakili ndani yake; bila chaguo hilo, kikundi ni `default`. Majina `on`, `off`, `local` na `none` hukataliwa, kwa mfano kwa ujumbe `"off" cannot be a group name`.
 
 ## Jinsi inavyofanya kazi
 

@@ -2,13 +2,13 @@
 title: "கட்டளைக் குறிப்பு"
 metaTitle: "ccam கட்டளைக் குறிப்பு"
 description: "ccam add, ccam <name> முதல் ccam usage, ccam next, ccam doctor வரை, ccam-இன் எல்லாக் கட்டளைகளும் options-உம் ஒரே இடத்தில்."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 5
 translation: machine
-sourceHash: "349bc537b919"
+sourceHash: "1df3db5181cf"
 ---
 
-ஒரு கட்டளை என்ன செய்யும் என்பதை, அதைச் செய்யாமலே பார்க்க, கட்டளைக்கு முன் `--dry-run` வையுங்கள்; எடுத்துக்காட்டாக `ccam --dry-run work`. Claude Code-ஐத் தொடங்கும்போது (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`) இது வேலை செய்யும்; `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix` கட்டளைகளிலும் வேலை செய்யும். `list`, `usage`, `share`, `ext` போலப் படிக்க மட்டுமே செய்யும் கட்டளைகள் இதை ஏற்றுக்கொள்ளும்; அவை எப்படியும் எதையும் மாற்றுவதில்லை. மற்ற கட்டளைகள், `group rename` உட்பட, இயங்குவதற்குப் பதிலாக இதை மறுத்துவிடும்.
+ஒரு கட்டளை என்ன செய்யும் என்பதை, அதைச் செய்யாமலே பார்க்க, கட்டளைக்கு முன் `--dry-run` வையுங்கள்; எடுத்துக்காட்டாக `ccam --dry-run work`. Claude Code-ஐத் தொடங்கும்போது (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) இது வேலை செய்யும்; `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix` கட்டளைகளிலும் வேலை செய்யும். `list`, `usage`, `share`, `ext` போலப் படிக்க மட்டுமே செய்யும் கட்டளைகள் இதை ஏற்றுக்கொள்ளும்; அவை எப்படியும் எதையும் மாற்றுவதில்லை. மற்ற கட்டளைகள், `group rename` உட்பட, இயங்குவதற்குப் பதிலாக இதை மறுத்துவிடும்.
 
 <!-- commands -->
 

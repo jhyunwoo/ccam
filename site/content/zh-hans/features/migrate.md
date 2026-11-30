@@ -1,10 +1,10 @@
 ---
 title: "复制现有配置"
 description: "用 ccam migrate 把现有 ~/.claude 中的设置、CLAUDE.md、扩展和 MCP 服务器复制到 ccam 的组中。"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 如果你在使用 ccam 之前就用过 Claude Code，你的配置都在 `~/.claude` 和 `~/.claude.json` 中。`ccam migrate` 会把它们复制到一个共享组中，让通过这个组共享这些项的每个账号一开始就用上你现有的配置。ccam 只读取源文件夹，直接运行的 `claude` 照常工作。在第一次 `ccam add` 之后运行一次即可；如果 `~/.claude.json` 中有 MCP 服务器，第一次 `ccam add` 会在提示中列出它们。
@@ -87,7 +87,7 @@ ccam migrate --history --yes
 ccam migrate ~/.claude-work --group work
 ```
 
-文件夹参数指定从哪个 Claude Code 文件夹复制；不给出时，ccam 使用 `~/.claude`。`-g` 或 `--group` 指定复制到哪个组；不给出时为 `default`。`--group on` 同样表示 `default`；`--group off` 和 `--group local` 会被拒绝，并显示 `--group takes a group name, not "off"`。
+文件夹参数指定从哪个 Claude Code 文件夹复制；不给出时，ccam 使用 `~/.claude`。`-g` 或 `--group` 指定复制到哪个组；不给出时为 `default`。`on`、`off`、`local` 和 `none` 这几个名称会被拒绝，并显示类似 `"off" cannot be a group name` 的错误信息。
 
 ## 工作原理
 

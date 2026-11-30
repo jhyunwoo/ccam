@@ -1,10 +1,10 @@
 ---
 title: "複製現有的設定"
 description: "用 ccam migrate 把現有 ~/.claude 中的設定、CLAUDE.md、擴充功能和 MCP 伺服器複製到 ccam 群組。"
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: machine
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 如果你在使用 ccam 之前就用過 Claude Code，你的設定放在 `~/.claude` 和 `~/.claude.json` 中。`ccam migrate` 會把這些設定複製到一個共用群組，讓透過該群組共用這些項目的每個帳號，一開始就有你原本的設定。ccam 只讀取來源資料夾，直接執行的 `claude` 也和以前一樣能用。請在第一次 `ccam add` 之後執行一次；`~/.claude.json` 中有 MCP 伺服器時，第一次 `ccam add` 會在提示中列出它們。
@@ -87,7 +87,7 @@ ccam migrate --history --yes
 ccam migrate ~/.claude-work --group work
 ```
 
-資料夾參數指定要從哪個 Claude Code 資料夾複製；沒有指定時，ccam 使用 `~/.claude`。`-g` 或 `--group` 指定要複製到哪個群組；沒有指定時為 `default`。`--group on` 也代表 `default`；ccam 則不接受 `--group off` 和 `--group local`，並顯示 `--group takes a group name, not "off"`。
+資料夾參數指定要從哪個 Claude Code 資料夾複製；沒有指定時，ccam 使用 `~/.claude`。`-g` 或 `--group` 指定要複製到哪個群組；沒有指定時為 `default`。ccam 不接受 `on`、`off`、`local` 和 `none` 這幾個名稱，並顯示像 `"off" cannot be a group name` 這樣的錯誤訊息。
 
 ## 運作方式
 
