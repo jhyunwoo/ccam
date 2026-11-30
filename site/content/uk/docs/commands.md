@@ -1,191 +1,161 @@
 ---
-title: Довідник команд
-metaTitle: Довідник команд ccam
-description: Усі команди та параметри ccam, від ccam add і ccam <name> до ccam usage, ccam next і ccam doctor.
-updated: 2026-11-19
-order: 3
+title: "Довідник команд"
+metaTitle: "Довідник команд ccam"
+description: "Усі команди й параметри ccam: від ccam add і ccam <name> до ccam usage, ccam next і ccam doctor."
+updated: 2026-11-29
+order: 5
 translation: machine
-sourceHash: "28e1ad1dcbad"
+sourceHash: "349bc537b919"
 ---
 
-Додайте `--dry-run` перед командою, щоб побачити, що вона зробила б, не виконуючи її, наприклад `ccam --dry-run work`. Це працює під час запуску Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`) і з `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` та `doctor --fix`. Команди, які лише читають, як-от `list`, `usage`, `share` і `ext`, приймають його й однаково нічого не змінюють. Решта відхиляють його й не виконуються, зокрема `group rename`.
+Щоб побачити, що зробить команда, не виконуючи її, поставте перед нею `--dry-run`, наприклад `ccam --dry-run work`. Так можна перевірити запуск Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`), а також `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` і `doctor --fix`. Команди, які лише читають (`list`, `usage`, `share`, `ext` тощо), цей параметр приймають, але й так нічого не змінюють. Решта команд, зокрема `group rename`, його відхиляють і не виконуються.
 
 <!-- commands -->
 
+## Додавання й видалення облікових записів
+
+- `ccam add` відкриває майстер: назва, вхід, групи й коротка команда.
+- `ccam add work --group default --group team` додає `work` без майстра й одразу до обох груп.
+- `ccam add side --shortcut ccside` ще й створює команду `ccside`, яка запускає `side`.
+- `ccam add ci --no-login` створює `ci` без входу; увійти можна пізніше командою `ccam login ci`.
+- `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` додає обліковий запис, який працює з ключем API замість входу Claude. ccam читає ключ під час кожного запуску й ніколи його не зберігає ([Облікові записи з ключем API](/features/api)).
+- `ccam login --expired` по черзі запускає вхід у кожен обліковий запис, де дані входу більше не діють (зокрема якщо їх очистив Claude Code).
+- `ccam logout side` виконує вихід з `side`; якщо разом із даними входу зникнуть і входи на серверах MCP, команда спершу питає.
+- `ccam rename work job` перейменовує `work` на `job`. На macOS тека лишається зі старою назвою, бо в'язка ключів прив'язує дані входу до шляху теки.
+- `ccam remove side` спершу питає. Потім, якщо жоден інший обліковий запис не має тих самих даних входу, виконує вихід із керованого облікового запису (того, чию теку створив ccam, на відміну від зареєстрованого через `ccam import`) і переносить теку в `~/.local/share/ccam/trash`. Імпортований обліковий запис під час видалення виходить зі своїх груп і зберігає у своїй теці копію кожного спільного елемента.
+- `ccam import ~/.claude-old --name old` реєструє наявну теку як `old` там, де вона лежить; ccam ніколи не переносить і не копіює дані входу.
+
+Без теки `ccam import` шукає `~/.claude` і `~/.claude-*` та питає про кожну. Про теку, яку не вдалося зареєструвати, з'являється повідомлення `Skipped <path>: <reason>`, а решта реєструються. Якщо назву теки вже зайнято, імпортуйте цю теку окремо: `ccam import <folder> --name <name>`.
+
+`ccam rename`, `ccam remove` і команди `ccam group` не змінюють обліковий запис, поки в ньому працює Claude Code, хоч би як його запустили (зокрема у фоновому сеансі). Спершу завершіть сеанс. Так само вони відмовляються працювати, поки не завершено зміну груп: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
+
+`ccam list --json` виводить кожен обліковий запис із його слотом, короткою командою, електронною адресою й текою. Масив `groups` перелічує групи облікового запису, а об'єкт `share` для кожного елемента (`mcp`, `settings`, `memory`, `extensions`, `history`) називає групу, з якої той надходить, або `local`.
+
 ## Запуск Claude Code
 
-`ccam <name|number> [arguments]` запускає Claude Code від імені цього облікового запису. ccam не читає аргументи після назви; він передає їх у `claude` у тому самому порядку, а стандартне введення, код виходу та сигнали поводяться так само, як із самим `claude`. `--` після назви необов'язковий.
+`ccam <name|number> [arguments]` запускає Claude Code від імені вказаного облікового запису. Аргументів після назви ccam не читає, а передає їх у `claude` в тому самому порядку; стандартне введення, код виходу й сигнали поводяться точно так само, як із самим `claude`. `--` після назви ставити необов'язково.
 
-`ccam` з аргументами, але без назви облікового запису, наприклад `ccam -p "summarise"`, використовує обліковий запис, заданий для поточної теки, а якщо його немає — обліковий запис за замовчуванням. Задайте їх командами `ccam folder <name> [folder]` і `ccam use <name>`.
+`ccam` з аргументами, але без назви облікового запису, наприклад `ccam -p "summarise"`, працює з обліковим записом, заданим для поточної теки, а якщо такого немає — з обліковим записом за замовчуванням:
 
-```sh
-ccam folder work ~/code/company   # work inside ~/code/company and below
-ccam folder                       # list folders and the account used here
-ccam folder --remove ~/code/company
-ccam --fallback work -p "fix the tests"   # run again as another account at the limit
-```
+- `ccam folder work ~/code/company` закріплює `work` за `~/code/company` і всіма її підтеками.
+- `ccam folder` показує ці теки й обліковий запис, що діє в поточній.
+- `ccam folder --remove ~/code/company` видаляє запис для цієї теки.
+- `ccam use work` робить `work` обліковим записом за замовчуванням.
 
-`--fallback` перед назвою облікового запису призначений для запусків із `-p`/`--print`. Коли обліковий запис досягає ліміту використання, ccam знову виконує ту саму команду від імені облікового запису з входом, де найбільше запасу, і виводить лише результат запуску, який завершився. Див. [Облікові записи за теками](/features/folder) і [Повторний запуск при ліміті](/features/next#run-again-at-the-limit).
+`--fallback` перед назвою облікового запису, як у `ccam --fallback work -p "fix the tests"`, призначено для запусків із `-p`/`--print`. Коли обліковий запис досягає ліміту використання, ccam ще раз виконує ту саму команду від імені облікового запису з найбільшим запасом серед тих, де виконано вхід, і виводить лише результат запуску, що завершився. Докладніше — на сторінках [Облікові записи за теками](/features/folder) і [Повторний запуск після ліміту](/features/next#run-again-at-the-limit).
 
-**Місця в планах Team і Enterprise.** Автоматичний вибір облікового запису (`ccam next`, `--fallback`, `ccam pick`, `n` на панелі керування, а також, щойно ви його ввімкнете, [`auto_switch`](/features/next#auto-switch)) також перемикає між місцями однієї організації Claude Team або Enterprise, що може порушувати умови Anthropic. Прочитайте [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) і уточніть це у своїй організації та в Anthropic, перш ніж на нього покладатися.
-
-Коротка команда, наприклад `ccwork`, запускає свій обліковий запис так само: `ccwork --resume` робить те саме, що й `ccam work --resume`. Див. [Короткі команди](/docs/commands#shortcuts) нижче.
-
-## Додавання та видалення облікових записів
-
-```sh
-ccam add                      # wizard
-ccam add work --group default --group team
-ccam add side --shortcut ccside
-ccam add ci --no-login        # log in later with: ccam login ci
-ccam login --expired          # log in every account whose login no longer works
-ccam logout side              # asks first when MCP sign-ins go with the login
-ccam rename work job
-ccam remove side              # logs out, then the folder moves to ~/.local/share/ccam/trash
-ccam import ~/.claude-old --name old
-ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY
-```
-
-`ccam import` без теки шукає `~/.claude` і `~/.claude-*` та запитує про кожну з них; про теку, яку не вдалося зареєструвати, повідомляється як `Skipped <path>: <reason>`, а решта реєструються. Якщо назву теки вже зайнято, імпортуйте цю теку окремо командою `ccam import <folder> --name <name>`. Імпортовані теки реєструються там, де вони є; ccam ніколи не переміщує й не копіює дані входу.
-
-`ccam login --expired` також виконує вхід в облікові записи, вхід яких очистив Claude Code. `ccam remove` виконує вихід із керованого облікового запису (того, теку якого створив ccam, на відміну від зареєстрованого через `ccam import`), перш ніж його тека потрапить до кошика, якщо тільки інший обліковий запис не має той самий вхід. Видалення імпортованого облікового запису виводить його з груп і лишає в його теці копію кожного спільного елемента. На macOS `ccam rename` зберігає назву теки, бо в'язка ключів зберігає вхід за шляхом теки.
-
-`ccam add --api` додає обліковий запис, який використовує ключ API замість входу Claude; ccam читає ключ під час кожного запуску й ніколи його не зберігає. Див. [Облікові записи з ключем API](/features/api).
-
-`ccam rename`, `ccam remove` і команди `ccam group` відмовляються змінювати обліковий запис, поки Claude Code працює від його імені, хоч би як його було запущено (зокрема у фонових сеансах). Спершу завершіть сеанс. Вони також відмовляються працювати, поки зміну груп не завершено: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
-
-`ccam list --json` виводить кожен обліковий запис із його слотом, короткою командою, електронною поштою й текою. Його масив `groups` перелічує групи облікового запису, а об'єкт `share` зіставляє кожен елемент (`mcp`, `settings`, `memory`, `extensions`, `history`) з групою, з якої він береться, або з `local`.
+Коротка команда на зразок `ccwork` запускає свій обліковий запис так само: `ccwork --resume` робить те саме, що й `ccam work --resume`. Див. розділ [Короткі команди](/docs/commands#shortcuts) нижче.
 
 ## Короткі команди
 
-```sh
-ccam shortcut work ccwork     # create it, or rename the existing one
-ccam shortcut work            # show it
-ccam shortcut work --remove
-```
+- `ccam shortcut work ccwork` створює для `work` коротку команду `ccwork` або перейменовує наявну.
+- `ccam shortcut work` показує її.
+- `ccam shortcut work --remove` видаляє її.
 
-Коротка команда є командою з назвою, яку ви вибираєте самі, і запускає Claude Code від імені одного облікового запису. Як і `ccam work`, вона передає всі аргументи в Claude Code без змін, тож `ccwork --resume` і `ccwork -p "hi"` працюють так, як ви очікуєте. Це посилання на ccam у `~/.local/bin`.
+Коротка команда — це команда з назвою на ваш вибір, яка запускає Claude Code від імені одного облікового запису. Як і `ccam work`, вона передає в Claude Code всі аргументи без змін, тож `ccwork --resume` і `ccwork -p "hi"` працюють саме так, як ви очікуєте. По суті це посилання на ccam у `~/.local/bin`.
 
-Короткі команди необов'язкові. Майстер `ccam add` запитує, чи створити її, `ccam add <name> --shortcut <command>` створює її без запитань, а `ccam list` показує коротку команду кожного облікового запису або `-`, якщо її немає.
+Короткі команди необов'язкові. Майстер `ccam add` питає, чи створити таку команду, `ccam add <name> --shortcut <command>` створює її без запитань, а `ccam list` показує коротку команду кожного облікового запису або `-`, якщо її немає.
 
-У назвах можна використовувати символи a-z, 0-9, `.`, `-` і `_`. Назва не може збігатися з командою ccam, з короткою командою іншого облікового запису чи з назвою іншої програми у вашому `PATH`, а також із файлом у `~/.local/bin`, який створив не ccam, наприклад вашою власною копією ccam чи посиланням на нього. Коротка команда, вручну змінена в `config.toml`, яка порушує ці правила, є `claude` або `ccam` чи призначена двом обліковим записам, не дає завантажити `config.toml`, і ccam називає обліковий запис.
+Назва може містити символи a-z, 0-9, `.`, `-` і `_`. Назва не може збігатися з командою ccam, з короткою командою іншого облікового запису, з назвою іншої програми у вашому `PATH` або з файлом у `~/.local/bin`, який створив не ccam (наприклад, з вашою власною копією ccam чи посиланням на нього). Якщо коротку команду змінили вручну в `config.toml` і вона порушує ці правила, називається `claude` чи `ccam` або дісталася двом обліковим записам, `config.toml` не завантажиться, а помилка назве обліковий запис.
 
-`ccam rename` зберігає назву короткої команди, а `ccam remove` видаляє її разом з обліковим записом. `ccam shims install` повторно створює посилання всіх облікових записів, наприклад після того, як ви перемістили ccam; файл, що заважає одній короткій команді, не зупиняє решту.
+`ccam rename` не змінює назви короткої команди, а `ccam remove` видаляє її разом з обліковим записом. `ccam shims install` заново створює посилання всіх облікових записів, наприклад після того, як ви перенесли ccam; файл, що заважає одній короткій команді, решту не зупиняє.
+
+## Використання й перемикання
+
+- `ccam usage` (або `ccam u`) показує 5-годинне й тижневе використання всіх облікових записів. `--watch` оновлює екран кожні 60 секунд, `--json` виводить дані для скриптів, а з `--source claude` їх запитує сам Claude Code, тож ccam не надсилає жодного токена.
+- `ccam next --continue` продовжує останню розмову цієї теки в наступному обліковому записі, а з `--brief` — як нову розмову з підсумком попередньої.
+- `ccam next --auto` запускає обліковий запис із найбільшим запасом. `--max-usage 80` віддає перевагу обліковим записам, використаним менше ніж на 80%, а `--wait` чекає на скидання, коли запасу немає ні в кого.
+- `ccam next -c --auto -- --dangerously-skip-permissions` робить і те, і інше, а власний параметр Claude Code передає після `--`.
+- `ccam pick` виводить для скрипта обліковий запис із найбільшим запасом, а `ccam "$(ccam pick)" -p "…"` запускає на ньому робочий процес.
+- `ccam agent "…"` виконує завдання від імені іншого облікового запису, як субагент, а `ccam agent --resume <id> "…"` продовжує розмову з цим агентом.
+- `ccam agents` показує фонові сеанси всіх облікових записів, а `ccam attach 49ec0028` відкриває один із них (за ідентифікатором або назвою) від імені облікового запису, який його запустив.
+- `ccam ccusage claude daily` через ccusage показує токени й вартість Claude Code в усіх облікових записах, а `ccam ccusage -a work blocks --active` — поточний 5-годинний блок одного облікового запису.
+
+**Місця в планах Team і Enterprise.** Автоматичний вибір облікового запису (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, клавіша `n` на панелі керування, а також [`auto_switch`](/features/auto-switch), коли ви його ввімкнете) перемикає й між місцями однієї організації Claude Team або Enterprise, а це може порушувати умови Anthropic. Перш ніж на нього покладатися, прочитайте [відповідь у FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) і уточніть усе у своїй організації та в Anthropic.
+
+- `next --auto`, `--fallback`, `ccam pick` і `ccam agent` вибирають однаково ([Як ccam вибирає обліковий запис](/docs/account-selection)): спершу серед облікових записів нижче `auto_max_usage` (`config.toml`, за замовчуванням 100), за стратегією `auto_strategy` (`headroom`, `expiring` або `balance`), з урахуванням тижневого вікна моделі, заданої через `--model`. Обліковий запис на 100% вони не вибирають ніколи (вікно, про заповнення якого повідомив Claude Code, до скидання вважається заповненим на 100%), як і вхід із ключем API, і не виходять за межі організації облікового запису, з якого починають (`--cross-org` або `cross_org = true` розширюють пошук).
+- `--wait` приймає значення лише після `=` (`--wait=2h`); значення через пробіл команда відхиляє й підказує, як правильно. Коли вибрати нікого, ці команди завершуються з кодом 75, а з `--wait` чекають, доки скинеться перший обліковий запис.
+- `ccam next --continue` переносить розмову навіть між обліковими записами без спільної історії: тоді Claude Code копіює її в новий обліковий запис. З `--brief` новий обліковий запис натомість починає нову розмову з підсумку попередньої, який ccam складає без моделі ([`--brief`](/features/next#brief)).
+- На відміну від `ccam <name>`, `ccam next` читає власні параметри, тож параметри Claude Code пишуть після `--`; без нього ccam зупиняється з `unknown flag`.
+- `ccam agent` виконує завдання через `claude -p` у цій теці від імені іншого облікового запису, ніж той, звідки його викликали. Режим дозволів і рівень зусиль він бере із сеансу, з якого його викликано, і виводить останню відповідь Claude. Коли цей обліковий запис досягає ліміту, розмова триває в іншому ([Субагенти в інших облікових записах](/features/agent)).
+- Усередині Claude Code команда плагіна `/ccam:switch [account]` передає розмову іншому обліковому запису, а `ccam hook` — це те, що запускають хуки плагіна.
+- З `auto_switch = true` у `config.toml` (Linux і macOS; за замовчуванням вимкнено) хук ліміту ще й завершує інтерактивний сеанс, запущений через ccam, і продовжує його в іншому обліковому записі із запасом, але лише того самого типу: на іншому місці тієї самої організації або в іншому особистому плані ([`auto_switch`](/features/auto-switch)).
+
+Докладніше: [Продовження роботи після ліміту](/features/next), [Вибір облікового запису для скриптів](/features/pick), [Субагенти в інших облікових записах](/features/agent) і [Фонові сеанси всіх облікових записів](/features/agents).
 
 ## Спільне використання
 
-```sh
-ccam group                                  # the groups, what they share, their accounts
-ccam group add team --items history --members work,side
-ccam group set default --add history        # every account in default starts sharing history
-ccam group join team personal
-ccam group leave team side --fresh
-ccam share work                             # what work shares, and through which group
-```
+- `ccam group` показує групи, що спільне в кожній і які облікові записи до неї входять.
+- `ccam group add team --items history --members work,side` створює групу `team`, через яку `work` і `side` мають спільну історію розмов.
+- `ccam group set default --add history` робить історію спільною для всіх облікових записів у `default`.
+- `ccam group join team personal` додає `personal` до `team`.
+- `ccam group leave team side --fresh` виводить `side` з `team`; з `--fresh` обліковий запис лишається без елементів групи, а не з їхньою копією.
+- `ccam share work` показує, що `work` використовує спільно і через яку групу.
 
-Група спільно використовує елементи між своїми обліковими записами; обліковий запис може бути в кількох групах, але кожен елемент береться лише з однієї групи. Див. [спільне використання через групи](/features/share).
+Група робить елементи спільними для своїх облікових записів. Обліковий запис може входити до кількох груп, але кожен елемент надходить лише з однієї. Докладніше — на сторінці [Спільне використання між обліковими записами](/features/share).
 
-## Копіювання наявного налаштування
+## Копіювання наявних налаштувань
 
-```sh
-ccam migrate                    # ~/.claude into the default group
-ccam --dry-run migrate          # show the plan, copy nothing
-ccam migrate ~/.claude-work --group work --settings --mcp
-ccam migrate --history --yes    # conversation history only
-```
+- `ccam migrate` копіює `~/.claude` у групу `default`.
+- `ccam --dry-run migrate` показує план і нічого не копіює.
+- `ccam migrate ~/.claude-work --group work --settings --mcp` копіює з `~/.claude-work` у групу `work` лише `settings.json` і сервери MCP.
+- `ccam migrate --history --yes` без запитань копіює лише історію розмов.
 
-`ccam migrate` копіює `settings.json`, `CLAUDE.md`, розширення та користувацькі сервери MCP з теки Claude Code до групи, щоб їх отримав кожен обліковий запис, який спільно використовує ці елементи. Тека лише читається.
+`ccam migrate` копіює `settings.json`, `CLAUDE.md`, розширення й сервери MCP користувача з теки Claude Code у групу, і їх отримує кожен обліковий запис, що має ці елементи спільними. Саму теку ccam лише читає.
 
-- `--settings`, `--memory`, `--extensions`, `--mcp` і `--history` копіюють лише вказані елементи. Без них у терміналі ви вибираєте елементи в контрольному списку, де позначено все, крім історії розмов; в інших випадках копіюється все, крім історії розмов.
-- `--mcp` працює й тоді, коли `~/.claude` порожня або її немає, але в `~/.claude.json` є сервери.
+- `--settings`, `--memory`, `--extensions`, `--mcp` і `--history` копіюють лише названі елементи. Без них у терміналі з'являється контрольний список, де позначено все, крім історії розмов; поза терміналом копіюється все, крім історії розмов.
+- `--mcp` працює й тоді, коли `~/.claude` порожня чи її немає, але в `~/.claude.json` є сервери.
 - `-g` або `--group` вибирає групу.
-- `-y` або `--yes` копіює без запитань і залишає копію групи, якщо файл відрізняється.
+- `-y` або `--yes` копіює без запитань, а якщо файл відрізняється, залишає копію групи.
 
-Входи MCP не копіюються, бо скопійований вхід виводить із системи інших його власників; план називає облікові записи, які мають увійти через `/mcp`. Див. [копіювання наявного налаштування](/docs/sharing#copy-an-existing-setup).
+Входи на серверах MCP не копіюються: скопійований вхід виводить із системи решту його власників. План називає облікові записи, яким треба ввійти через `/mcp`. Докладніше — на сторінці [Копіювання наявних налаштувань](/features/migrate).
 
 ## Сервери MCP
 
-```sh
-ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
-ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"
-ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'
-ccam mcp list
-ccam mcp import work gh
-ccam mcp remove fs
-```
+- `ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code` додає для всіх облікових записів групи сервер, який запускає команду.
+- `ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"` додає віддалений сервер із заголовком, що надсилається з кожним запитом.
+- `ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'` додає сервер із JSON у тому форматі, який приймає `claude mcp add-json`.
+- `ccam mcp list` показує сервери кожної групи, а також ті, що є лише в одному обліковому записі.
+- `ccam mcp import work gh` переносить у групу сервер `gh`, який є лише в `work`.
+- `ccam mcp remove fs` видаляє сервер із групи.
 
-`ccam mcp import <account>` переміщує до групи облікового запису сервери, які є лише в ньому, зокрема ті, що в нього є лише для однієї теки (звичайний `claude mcp add`), і після цього вони завантажуються в усіх теках. Сервер, назву якого група вже використовує для іншого визначення, пропускається; додайте `--force`, щоб замінити копію групи, а ccam спершу створить її резервну копію.
-
-## Використання та перемикання
-
-```sh
-ccam usage           # also: ccam u
-ccam usage --watch   # refresh every 60 seconds
-ccam usage --json
-ccam usage --source claude      # Claude Code looks it up; ccam sends no token
-ccam next --continue            # this folder's last conversation, as the next account
-ccam next --continue --brief    # a new conversation from a summary of the last one
-ccam next --auto
-ccam next --auto --max-usage 80 --wait
-ccam next -c --auto -- --dangerously-skip-permissions   # claude's own options after --
-ccam pick                       # the account with the most room, for a script
-ccam "$(ccam pick)" -p "…"      # start a worker on it
-ccam agent "…"                  # from Claude Code: a subagent that runs as another account
-ccam agent --resume <id> "…"    # follow that agent up
-ccam agents                     # background sessions of every account
-ccam attach 49ec0028            # open one, as the account that started it (or by its name)
-ccam ccusage claude daily       # Claude Code's tokens and costs, every account (ccusage)
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-```
-
-- `next --auto`, `--fallback` і `ccam pick` вибирають однаково: спершу облікові записи нижче `auto_max_usage` (`config.toml`, за замовчуванням 100), за стратегією `auto_strategy` (`headroom`, `expiring` або `balance`), з урахуванням тижневого вікна `--model`. Вони ніколи не вибирають обліковий запис на 100% (вікно, про заповнення якого повідомив Claude Code, вважається заповненим на 100% до свого скидання) чи вхід із ключем API і лишаються в межах організації облікового запису, з якого починають (`--cross-org` або `cross_org = true`, щоб шукати ширше).
-- `--wait` приймає значення після `=` (`--wait=2h`); записаний через пробіл, він відхиляється з підказкою. Коли вибрати нікого, вони завершуються з кодом 75 або, з `--wait`, чекають на скидання першого облікового запису.
-- `ccam next --continue` переносить розмову навіть між обліковими записами, які не мають спільної історії: тоді Claude Code копіює її в новий обліковий запис. З `--brief` новий обліковий запис натомість починає нову розмову з підсумку попередньої, який ccam пише без моделі ([`--brief`](/features/next#brief)).
-- На відміну від `ccam <name>`, `ccam next` читає власні параметри, тож параметри Claude Code ставляться після `--`; без нього ccam зупиняється з `unknown flag`.
-- `ccam agent` виконує завдання через `claude -p` у цій теці від імені іншого облікового запису, ніж той, з якого його викликано, у режимі дозволів і з рівнем зусиль сеансу, що його викликав, і виводить останню відповідь Claude. Коли цей обліковий запис досягає ліміту, розмова триває від імені іншого ([Субагенти в інших облікових записах](/features/agent)).
-- Усередині Claude Code `/ccam:switch [account]` із плагіна передає розмову далі, а `ccam hook` — це те, що запускають його хуки.
-- З `auto_switch = true` у `config.toml` (Linux і macOS; типово вимкнено) хук ліміту ще й завершує інтерактивний сеанс, який запустив ccam, і продовжує його в іншому обліковому записі, де є запас, але лише того самого типу: іншому місці тієї самої організації або іншому особистому плані ([`auto_switch`](/features/next#auto-switch)).
-
-Див. [Перемикання на наступний обліковий запис](/features/next), [Вибір облікового запису для скриптів](/features/pick), [Субагенти в інших облікових записах](/features/agent) і [Фонові сеанси всіх облікових записів](/features/agents).
+`ccam mcp import <account>` переносить у групу облікового запису сервери, які є тільки в ньому, зокрема задані лише для однієї теки (звичайний `claude mcp add`); після цього вони завантажуються в усіх теках. Сервер, чию назву група вже використовує для іншого визначення, пропускається. Щоб замінити копію групи, додайте `--force`: ccam спершу збереже її в резервній копії.
 
 ## Обслуговування
 
-```sh
-ccam doctor          # check
-ccam doctor --fix    # repair what is safe to repair, with backups
-ccam statusline install
-ccam ext             # skills, commands, MCP servers and hooks of every account, and problems
-ccam shims install   # recreate the shortcut links
-ccam update          # install the latest ccam release
-ccam update --check  # only check for a newer release
-ccam uninstall       # remove every account, ccam's folders and ccam itself
-ccam version         # also: ccam -v, ccam --version
-ccam completion bash # or zsh, powershell
-```
+- `ccam doctor` перевіряє налаштування ccam і нічого не змінює; `ccam doctor --fix` виправляє те, що можна виправити безпечно, і робить резервні копії ([Перевірка та виправлення](/features/doctor)).
+- `ccam statusline install` додає назву облікового запису та його використання до рядка стану Claude Code.
+- `ccam ext` показує навички, команди, сервери MCP і хуки кожного облікового запису, а також проблеми, через які вони не завантажуються.
+- `ccam shims install` заново створює посилання коротких команд.
+- `ccam update` встановлює найновіший випуск ccam, а `ccam update --check` лише повідомляє, чи вийшов новіший.
+- `ccam uninstall` видаляє всі облікові записи, теки ccam і сам ccam.
+- `ccam version`, `ccam -v` і `ccam --version` виводять версію.
+- `ccam completion bash` виводить скрипт автодоповнення для bash; `zsh` і `powershell` працюють так само.
 
-`ccam update` перевіряє контрольну суму SHA-256 випуску, перш ніж замінити ccam, а `--version v0.2.0` встановлює певний випуск. Копія ccam, встановлена з пакета `.deb`, натомість оновлюється через apt. Див. [оновлення](/docs/install#update).
+Перш ніж замінити ccam, `ccam update` перевіряє контрольну суму SHA-256 випуску, а `--version v0.2.0` встановлює конкретний випуск. ccam, встановлений із пакета `.deb`, натомість оновлюють через apt. Див. [Оновлення](/docs/install#update).
 
-`ccam uninstall` показує, що саме видалить, і спершу питає: кожен обліковий запис (так, як це робить `ccam remove`), короткі команди, теки ccam і команду `ccam`. Імпортована тека залишається там, де вона є. Див. [видалення](/docs/install#uninstall).
+`ccam uninstall` перелічує, що видалить, і спершу питає: кожен обліковий запис (так само, як `ccam remove`), короткі команди, теки ccam і команду `ccam`. Імпортована тека лишається на місці. Див. [Видалення](/docs/install#uninstall).
 
 ## Файли
 
 | Шлях | Вміст |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Облікові записи, групи та налаштування (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Налаштування розміщуються вгорі, над першим `[[group]]`, `[[profile]]` або `[[folder]]`: налаштування під таблицею належить цій таблиці, тому ccam попереджає про нього під час кожного запуску та в `ccam doctor`, а команди, які зберігають конфігурацію, відмовляються працювати, доки його не перенесено. Коментарі не зберігаються, коли ccam записує файл |
+| `~/.config/ccam/config.toml` | Облікові записи, групи й налаштування (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Налаштування пишуть на початку, над першим `[[group]]`, `[[profile]]` або `[[folder]]`: налаштування під таблицею належить до цієї таблиці, тож ccam попереджає про нього під час кожного запуску та в `ccam doctor`, а команди, які зберігають конфігурацію, відмовляються працювати, доки його не перенесено. Коли ccam записує файл, коментарі з нього зникають |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` кожного облікового запису |
 | `~/.local/share/ccam/groups/<group>/` | Спільні налаштування, сервери MCP, розширення та історія |
-| `~/.local/state/ccam/` | Кеш використання, записи про ліміти, блокування, нотатки та інший стан (див. список під таблицею) |
-| `~/.local/bin/<shortcut>` | Короткі команди, наприклад `ccwork`; посилання на ccam |
+| `~/.local/state/ccam/` | Кеш використання, записи про ліміти, блокування, нотатки та інший стан (перелік — під таблицею) |
+| `~/.local/bin/<shortcut>` | Короткі команди на зразок `ccwork`, посилання на ccam |
 
-Тека стану містить:
+У теці стану лежать:
 
 - кеш використання й записи про ліміти (`usage/<name>.json`, `usage/<name>.limit.json`);
-- час останнього використання;
+- час останнього запуску кожного облікового запису;
 - позначки сеансів і блокування (`locks/`);
-- короткі команди, створені ccam (`shortcuts.json`);
-- незавершену зміну груп (`group-change.json`);
+- короткі команди, які створив ccam (`shortcuts.json`);
+- незавершена зміна груп (`group-change.json`);
 - нотатки, які залишають `/ccam:switch` і хук ліміту (`handoff/<account>/<session>.json`);
-- час, коли `ccam pick` або `auto_switch` востаннє вибрав кожен обліковий запис (`picks/<name>`; вибір діє 2 хвилини);
-- підсумки `--brief`, що зберігаються 7 днів (`brief/<session>.md`).
+- час, коли `ccam pick`, `ccam agent` чи `auto_switch` востаннє вибирали кожен обліковий запис (`picks/<name>`; вибір враховується 2 хвилини);
+- підсумки `--brief`, які зберігаються 7 днів (`brief/<session>.md`);
+- розмови `ccam agent`, які зберігаються 30 днів (`agent/<session id>.json`).
 
-Якщо задати `XDG_CONFIG_HOME`, `XDG_DATA_HOME` або `XDG_STATE_HOME`, розташування цих тек зміниться. У Windows `~` — це `%USERPROFILE%`, а короткі команди — це `<shortcut>.exe`.
+Змінні `XDG_CONFIG_HOME`, `XDG_DATA_HOME` і `XDG_STATE_HOME` змінюють розташування цих тек. У Windows `~` — це `%USERPROFILE%`, а короткі команди мають вигляд `<shortcut>.exe`.
