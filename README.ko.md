@@ -42,7 +42,7 @@ curl -fsSL https://ccam.dev/install.sh | sh
 
 Claude Code(`claude`)가 먼저 설치되어 있어야 합니다.
 
-Claude Code 플러그인(Claude Code 2.1.275 이상): `/plugin install ccam --marketplace jhyunwoo/ccam`을 설치하면 Claude Code가 사용량을 확인하고, `ccam agent`로 작업의 일부를 다른 계정의 에이전트에 맡기고, `ccam pick`으로 다른 계정에서 작업자를 띄우고, `ccam ext`로 빠진 스킬의 원인을 설명합니다.
+Claude Code 플러그인(Claude Code 2.1.275 이상): `/plugin install ccam --marketplace jhyunwoo/ccam`. 한도에서의 알림과 한도 기록, `/ccam:switch`, `auto_switch`, Claude의 `ccam agent` 사용은 이 플러그인이 있어야 합니다. 플러그인을 설치하면 Claude Code가 사용량을 확인하고, `ccam agent`로 작업의 일부를 다른 계정의 에이전트에 맡기고, `ccam pick`으로 다른 계정에서 작업자를 띄우고, `ccam ext`로 빠진 스킬의 원인을 설명합니다.
 
 ## 업데이트
 
@@ -67,6 +67,7 @@ ccam usage           # 모든 계정의 5시간·주간·모델별(Fable) 사용
 ccam next --continue # 한도에 걸리면 다음 계정에서 같은 대화 이어가기
 ccam --fallback work -p "fix the tests"   # 스크립트: 한도에 걸리면 다른 계정으로 다시 실행
 ccam agent "find why TestParse fails"     # Claude Code 안에서: 다른 계정으로 도는 subagent
+ccam agents          # 모든 계정의 백그라운드 세션. ccam attach <id>로 열기
 ```
 
 이미 쓰던 `~/.claude`가 있으면 `ccam import`로 제자리에 등록합니다 (옮기거나 복사하지 않음).
@@ -82,7 +83,7 @@ SSH로 접속한 원격 서버에서 로그인할 때는 내 컴퓨터의 브라
 | `ccam` | 전체 화면 대시보드 (터미널이 아니면 목록 출력) |
 | `ccam <이름\|번호> [claude 인자]` | 그 계정으로 `claude` 실행. 인자는 해석하지 않고 그대로 전달 |
 | `<단축 명령> [claude 인자]` | 계정에 단축 명령이 있으면 그 이름으로 바로 실행 |
-| `ccam add [이름]` | 계정 추가. 터미널에서는 마법사, `--no-login`·`--group <그룹>`·`--no-group`·`--shortcut <명령>`도 가능. `--api --key-from env:NAME\|command:CMD`는 API 키 계정 |
+| `ccam add [이름]` | 계정 추가. 터미널에서는 마법사, `--no-login`·`--group <그룹>`·`--no-group`·`--shortcut <명령>`도 가능. `--api --key-from env:NAME\|command:CMD`는 API 키 계정이고, 다른 엔드포인트는 `--base-url`·`--auth bearer`·`--model`로 지정 |
 | `ccam shortcut <이름> [명령] [--remove]` | 계정의 단축 명령 보기·만들기·이름 바꾸기·지우기 |
 | `ccam list [--json]` | 계정 목록 |
 | `ccam use <이름>` | 기본 계정 (`ccam -p "…"`처럼 이름 없이 실행할 때) |
@@ -91,13 +92,15 @@ SSH로 접속한 원격 서버에서 로그인할 때는 내 컴퓨터의 브라
 | `ccam next [--auto] [--continue [--brief]] [-- claude 인자]` | 다음 계정으로. `--auto`는 사용량으로 고르고 이유를 알려 줌 (`--max-usage`, `--strategy headroom\|expiring\|balance`, `--wait`). `--continue --brief`는 마지막 대화의 요약으로 새 대화를 시작함. claude 옵션은 `--` 뒤에: `ccam next -c --auto -- --dangerously-skip-permissions` |
 | `ccam pick [--json] [--model m] [--wait]` | 스크립트용으로 여유가 가장 많은 계정 이름 출력. 함께 시작한 작업자는 서로 다른 계정, 없으면 종료 코드 75 |
 | `ccam agent [--model m] [--resume id] [--json] <작업>` | 이 폴더에서 다른 계정(부른 계정은 제외)으로 `claude -p`를 부른 세션의 권한 모드·effort로 실행하고 Claude의 마지막 답을 출력. 그 계정이 한도에 걸리면 다른 계정에서 대화를 이어 감. `--resume`은 에이전트의 대화를 이어 감, 여유 있는 계정이 없으면 종료 코드 75 |
+| `ccam agents [--all] [--json]` | 모든 계정의 백그라운드 세션과 열린 세션을 한 목록으로. `--all`은 끝난 세션도 포함 |
+| `ccam attach <id\|이름> [claude 인자]` | 백그라운드 세션을 그 세션을 시작한 계정으로 열기 (겹치지 않는 id 앞부분이나 이름 일부로도 됨) |
 | `ccam ext [이름] [--json]` | 계정마다 로드되는 스킬·명령·플러그인·MCP 서버·훅과 그 출처, 문제 |
-| `ccam usage [--watch] [--json] [-v]` | 사용량 (줄임 `ccam u`) |
+| `ccam usage [--watch] [--json] [-v] [--source live\|claude\|cache]` | 사용량 (줄임 `ccam u`). `--source claude`는 Claude Code가 조회하므로 ccam이 토큰을 보내지 않음 |
 | `ccam ccusage [-a 이름[,이름…]] [ccusage 인자]` | 모든 계정(또는 `-a`로 고른 계정)의 대화로 [ccusage](https://ccusage.com)의 토큰·비용 보고서. 그룹으로 대화 기록을 공유하는 계정은 그 그룹의 대화가 모두 들어감. ccusage 인자는 그대로 전달되고, 도구를 지정하지 않으면 찾은 다른 코딩 도구(Codex 등)도 함께 셈: `ccam ccusage claude daily`. `blocks`는 5시간 구간이 계정마다 따로라 계정 하나를 지정: `ccam ccusage -a work blocks --active`. 설치된 ccusage, 없으면 `bun x ccusage`, 그다음 `npx ccusage@latest`로 실행. 뒤의 둘은 ccam 자신의 폴더에서 시작하므로 지금 폴더가 실행할 프로그램을 고를 수 없고, `./.ccusage/ccusage.json`이나 상대 경로 `--config`는 전체 경로로 넘김 |
 | `ccam group [add\|set\|join\|leave\|show\|rename\|remove]` | 그룹: 계정 여럿이 공유할 것. 바꿀 때는 계획을 보여 주고 확인 후 실행 |
 | `ccam share <이름>` | 계정이 무엇을 어느 그룹으로 공유하는지 보기 |
 | `ccam mcp add\|add-json\|list\|remove\|import` | 공유 MCP 서버 |
-| `ccam login\|logout <이름>` | 다시 로그인 / 로그아웃 (로그인과 MCP 서버 로그인을 지움. 함께 사라지는 것이 있으면 먼저 물어봄) |
+| `ccam login\|logout <이름>` | 다시 로그인 / 로그아웃 (로그인과 MCP 서버 로그인을 지움. 함께 사라지는 것이 있으면 먼저 물어봄). `ccam login --expired`는 로그인이 더는 안 되는 계정을 차례로 모두 로그인 |
 | `ccam rename` / `ccam remove` | 이름 변경 / 삭제 (먼저 로그아웃하고, 폴더는 휴지통으로) |
 | `ccam import [폴더]` | 기존 폴더 등록 |
 | `ccam migrate [폴더]` | 기존 설정(기본 `~/.claude`)을 공유 그룹으로 복사. 원본은 바꾸지 않음. `--group`, 항목 옵션, `--history`, `--yes` |
@@ -105,9 +108,11 @@ SSH로 접속한 원격 서버에서 로그인할 때는 내 컴퓨터의 브라
 | `ccam statusline install` | Claude Code 상태줄에 `[account] · model · 5h N%` 표시 |
 | `ccam update [--check] [--version vX.Y.Z]` | 최신(또는 지정한) 릴리스로 업데이트, 체크섬 확인 |
 | `ccam uninstall` | 모든 계정(먼저 로그아웃), 단축 명령, ccam 폴더, ccam 자신을 지움. 가져온 폴더는 그대로 |
+| `ccam shims install` | 단축 명령 링크를 다시 만듦 (ccam을 옮긴 뒤 등) |
+| `ccam version` | 버전 출력 (`ccam -v`도 같음) |
 | `ccam completion bash\|zsh\|powershell` | 자동완성 |
 
-앞에 `--dry-run`을 붙이면 실행하지 않고 할 일만 보여줍니다 (`ccam --dry-run work`). 실행(`ccam <이름>`, `run`, `next`, `agent`), `group`, `migrate`, `shortcut`, `update`, `uninstall`, `doctor --fix`에서 쓸 수 있고, 무언가를 바꾸는 다른 명령은 실제로 실행하는 대신 거절합니다.
+앞에 `--dry-run`을 붙이면 실행하지 않고 할 일만 보여줍니다 (`ccam --dry-run work`). 실행(`ccam <이름>`, `run`, `next`, `agent`, `attach`, `ccusage`), `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix`에서 쓸 수 있습니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이되 어차피 아무것도 바꾸지 않고, 나머지는 실제로 실행하는 대신 거절합니다.
 
 ## 공유
 
