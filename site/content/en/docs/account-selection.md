@@ -1,7 +1,7 @@
 ---
 title: How ccam picks an account
 description: "When you name no account, ccam chooses one by folder, by turn or by usage. The rules behind ccam next, --fallback, ccam pick, ccam agent and auto_switch."
-updated: 2026-11-29
+updated: 2026-11-30
 published: 2026-11-29
 order: 4
 translation: source
@@ -84,7 +84,7 @@ Unlike taking turns, `--auto` can choose the account you used last if it still h
 - for choices by usage, accounts at 100% and accounts whose 5-hour usage is unknown (but see the Full tier above);
 - for `ccam agent`, the account that calls it.
 
-The dashboard's `n` and the last line of `ccam usage` judge by the saved numbers alone and do not check the login, so they can name an account whose login has expired. `ccam next --auto` skips it.
+The dashboard's `n` and the last line of `ccam usage` look at the usage numbers only and do not check the login, so they can name an account whose login has expired. `ccam next --auto` skips it.
 
 ## Staying in one organization
 

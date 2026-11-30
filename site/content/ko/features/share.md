@@ -164,7 +164,7 @@ ccam group set default --remove history
 
 ## 기존 설정 복사하기
 
-ccam을 쓰기 전부터 Claude Code를 써 왔다면 설정은 `~/.claude`에, MCP 서버는 `~/.claude.json`에 있습니다. `ccam migrate`는 이것들을 그룹에 복사하므로, 그 항목을 공유하는 모든 계정이 같은 설정을 받습니다.
+ccam을 쓰기 전부터 Claude Code를 써 왔다면 설정은 `~/.claude`에, MCP 서버는 `~/.claude.json`에 있습니다. `ccam migrate`는 이 설정과 서버를 그룹에 복사하므로, 그 항목을 공유하는 모든 계정이 같은 설정을 받습니다.
 
 ```sh
 ccam migrate

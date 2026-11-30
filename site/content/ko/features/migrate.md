@@ -1,10 +1,10 @@
 ---
 title: 기존 설정 복사하기
 description: "ccam migrate로 기존 ~/.claude의 설정, CLAUDE.md, 확장 기능, MCP 서버를 ccam 그룹에 복사합니다. 원본 폴더는 읽기만 합니다."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: reviewed
-sourceHash: "3b3b25c50335"
+sourceHash: "eb4ac10f49e3"
 ---
 
 ccam을 쓰기 전부터 Claude Code를 써 왔다면 설정이 `~/.claude`와 `~/.claude.json`에 있습니다. `ccam migrate`는 이 설정을 공유 그룹에 복사하므로, 그룹으로 해당 항목을 공유하는 모든 계정이 지금까지 쓰던 설정으로 시작합니다. 원본 폴더는 읽기만 하므로 일반 `claude`도 전처럼 동작합니다. 첫 `ccam add` 뒤에 한 번 실행하세요. `~/.claude.json`에 MCP 서버가 있으면 첫 `ccam add`가 안내 문구에서 그 서버들을 알려 줍니다.
@@ -87,7 +87,7 @@ ccam migrate --history --yes
 ccam migrate ~/.claude-work --group work
 ```
 
-폴더 인자로 복사할 Claude Code 폴더를 정하며, 없으면 `~/.claude`를 씁니다. `-g`나 `--group`으로 복사해 넣을 그룹을 정하며, 없으면 `default`입니다. `--group on`도 `default`를 뜻하고, `--group off`와 `--group local`은 `--group takes a group name, not "off"`와 함께 거부합니다.
+폴더 인자로 복사할 Claude Code 폴더를 정하며, 없으면 `~/.claude`를 씁니다. `-g`나 `--group`으로 복사해 넣을 그룹을 정하며, 없으면 `default`입니다. `on`, `off`, `local`, `none`은 그룹 이름으로 쓸 수 없어 `"off" cannot be a group name` 같은 메시지와 함께 거부합니다.
 
 ## 동작 방식
 

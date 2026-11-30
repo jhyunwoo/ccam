@@ -1,7 +1,7 @@
 ---
 title: Continuing at the limit
 description: "When an account hits its usage limit, ccam next --continue carries the conversation to another account, /ccam:switch hands it on and --fallback reruns -p jobs."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: source
 ---
@@ -162,7 +162,7 @@ The relay continues the conversation only when Claude Code ended the way `/ccam:
 
 ### `auto_switch`
 
-With `auto_switch = true` at the top of `config.toml` (Linux and macOS), ccam makes the move itself when Claude Code stops an interactive session at a usage limit and another account of the same kind has room: the plugin's hook ends Claude Code, and ccam continues the conversation there the way the [relay](#relay) does after `/ccam:switch`. It is off by default and experimental, and turning it on may break the terms of your plan. [Automatic switching](/features/auto-switch) explains how to turn it on, when it moves a session, what a move costs and what it never does.
+With `auto_switch = true` at the top of `config.toml` (Linux and macOS), ccam makes the move itself when Claude Code stops an interactive session at a usage limit and another account of the same kind has room: the plugin's hook ends Claude Code, and ccam continues the conversation there the way the [relay](#relay) does after `/ccam:switch`. It is off by default and experimental, and turning it on may break the [terms of your plan](/features/auto-switch#anthropic-s-terms). [Automatic switching](/features/auto-switch) explains how to turn it on, when it moves a session, what a move costs, what it never does and what Anthropic's terms say.
 
 ## Run again at the limit
 

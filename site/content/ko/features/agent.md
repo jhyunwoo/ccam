@@ -1,10 +1,10 @@
 ---
 title: 다른 계정에 작업 맡기기 (ccam agent)
 description: "ccam agent는 Claude Code 작업의 일부를 내 다른 계정으로 실행하고 Claude의 답을 돌려줍니다. 긴 작업 하나가 여러 계정의 사용량을 나눠 쓸 수 있습니다."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 6
 translation: reviewed
-sourceHash: "0c4df09a677b"
+sourceHash: "889c7793c9ba"
 ---
 
 Claude Code의 서브에이전트는 자신을 시작한 세션의 계정으로 실행되므로 그 계정의 사용량을 씁니다. `ccam agent "<task>"`는 같은 폴더에서 내 다른 계정으로 `claude -p`를 실행해 작업을 처리하고, Claude의 마지막 답을 출력합니다. Claude Code 세션에서 부르면 다른 계정의 사용량을 쓰는 서브에이전트처럼 동작하므로, 세션 계정의 사용량이 바닥날 시점이 지나도 긴 작업을 계속할 수 있습니다.
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ## 동작 방식
 
-1. **부른 계정은 제외합니다.** `ccam agent`를 부른 계정(ccam이 시작한 세션의 계정, 없으면 이 폴더에서 시작되는 계정)은 에이전트를 실행하지 않습니다. 같은 Claude 계정에 로그인된 다른 폴더도 한도를 함께 쓰므로 제외합니다. `--cross-org`를 주지 않으면 에이전트는 부른 계정과 같은 [조직](/docs/account-selection#staying-in-one-organization) 안에서만 실행합니다.
+1. **부른 계정은 제외합니다.** `ccam agent`를 부른 계정(ccam이 시작한 세션의 계정, 없으면 `CLAUDE_CONFIG_DIR`이 가리키는 폴더의 계정, 둘 다 없으면 이 폴더에서 시작되는 계정)은 에이전트를 실행하지 않습니다. 같은 Claude 계정에 로그인된 다른 폴더도 한도를 함께 쓰므로 제외합니다. `--cross-org`를 주지 않으면 에이전트는 부른 계정과 같은 [조직](/docs/account-selection#staying-in-one-organization) 안에서만 실행합니다.
 2. **`ccam pick`처럼 고릅니다.** 사용량은 [`ccam pick`](/features/pick)과 같은 방식으로 조회하고, 2분 안에 잇따라 시작한 에이전트는 여유 있는 계정이 충분하면 서로 다른 계정을 받습니다.
 3. **세션의 권한을 넘지 않습니다.** `claude -p`에서는 도구 사용을 허락해 줄 사람이 없으므로, 에이전트는 자신을 부른 세션의 권한 모드와 effort를 그대로 받습니다. 터미널에서 직접 실행하면 Claude Code의 기본 모드와 설정의 권한 규칙이 적용됩니다. `ccam agent`에는 권한을 더 주는 옵션이 없습니다.
 4. **한도에 걸리면 대화를 다른 계정으로 넘깁니다.** 에이전트의 계정이 한도에 걸리면 ccam은 [플러그인 훅](/features/usage#the-limit-record)처럼 한도를 기록하고, 여유가 가장 많은 계정에서 같은 대화를 이어 갑니다. Claude Code가 대화를 그 계정으로 복사하고(`--resume <file> --fork-session`) 첫 메시지로 "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete."를 보냅니다. 계정마다 한 번씩만 시도합니다.

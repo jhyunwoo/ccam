@@ -7,7 +7,7 @@ translation: reviewed
 sourceHash: "7d4963767c95"
 ---
 
-`auto_switch = true`를 켜 두면(Linux와 macOS) Claude Code가 세션을 사용량 한도에서 멈췄을 때 ccam이 알아서 세션을 다른 계정으로 옮기고, 명령을 입력하지 않아도 그 계정에서 대화가 이어집니다. 기본값은 꺼짐이고 실험 기능이며, 켜면 요금제 약관을 어길 수 있습니다([아래](#anthropic-s-terms)). 켜지 않았다면 `ccam next --continue`나 `/ccam:switch`로 직접 전환합니다([한도에 걸렸을 때 이어 가기](/features/next)).
+`auto_switch = true`로 설정하면(Linux와 macOS) Claude Code가 세션을 사용량 한도에서 멈췄을 때 ccam이 알아서 세션을 다른 계정으로 옮기고, 명령을 입력하지 않아도 그 계정에서 대화가 이어집니다. 기본값은 꺼짐이고 실험 기능이며, 켜면 요금제 약관을 어길 수 있습니다([아래](#anthropic-s-terms)). 켜지 않았다면 `ccam next --continue`나 `/ccam:switch`로 직접 전환합니다([한도에 걸렸을 때 이어 가기](/features/next)).
 
 ```console
 ccam: personal hit its 5-hour limit; continuing this conversation as side

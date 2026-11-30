@@ -1,7 +1,7 @@
 ---
 title: Copying an existing setup
 description: Copy the settings, CLAUDE.md, extensions and MCP servers of an existing ~/.claude into a ccam group with ccam migrate.
-updated: 2026-11-29
+updated: 2026-11-30
 order: 12
 translation: source
 ---
@@ -86,7 +86,7 @@ Item options copy only the items you name, and ccam shows no checklist:
 ccam migrate ~/.claude-work --group work
 ```
 
-The folder argument names the Claude Code folder to copy from; without it, ccam uses `~/.claude`. `-g` or `--group` names the group to copy into; without it, `default`. `--group on` also means `default`, and `--group off` and `--group local` are refused with `--group takes a group name, not "off"`.
+The folder argument names the Claude Code folder to copy from; without it, ccam uses `~/.claude`. `-g` or `--group` names the group to copy into; without it, `default`. The names `on`, `off`, `local` and `none` are refused, for example with `"off" cannot be a group name`.
 
 ## How it works
 

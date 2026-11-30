@@ -1,7 +1,7 @@
 ---
 title: Subagents on other accounts
 description: ccam agent runs part of a Claude Code task as another of your accounts and returns Claude's reply, so one long task uses the usage of several accounts.
-updated: 2026-11-29
+updated: 2026-11-30
 order: 6
 translation: source
 ---
@@ -74,7 +74,7 @@ ccam --dry-run agent "…"
 
 ## How it works
 
-1. **The caller is left out.** The account `ccam agent` is called from (the one of the session ccam started, else the one this folder starts) never runs the agent, nor does another folder logged in to the same Claude account, which shares its limits. The agent stays in the caller's [organization](/docs/account-selection#staying-in-one-organization) unless `--cross-org` says otherwise.
+1. **The caller is left out.** The account `ccam agent` is called from (the one of the session ccam started, else the one whose folder `CLAUDE_CONFIG_DIR` names, else the one this folder starts) never runs the agent, nor does another folder logged in to the same Claude account, which shares its limits. The agent stays in the caller's [organization](/docs/account-selection#staying-in-one-organization) unless `--cross-org` says otherwise.
 2. **It picks like `ccam pick`.** Usage is looked up the way [`ccam pick`](/features/pick) does, and agents started within 2 minutes of each other get different accounts while enough have room.
 3. **It runs with the session's permissions, never more.** Nobody is there to allow a tool in `claude -p`, so the agent gets the permission mode and effort of the session that called it. Run from a terminal, Claude Code's default mode and your settings' permission rules apply. `ccam agent` has no option that grants more.
 4. **At a usage limit, the conversation moves on.** When the agent's account reaches its limit, ccam records the limit as the [plugin hook](/features/usage#the-limit-record) would and continues the same conversation as the account with the most room: Claude Code copies it there (`--resume <file> --fork-session`), with the first message "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Each account is tried once.

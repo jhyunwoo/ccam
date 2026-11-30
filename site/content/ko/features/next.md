@@ -1,10 +1,10 @@
 ---
 title: 한도에 걸렸을 때 이어 가기
 description: "계정이 사용량 한도에 걸리면 ccam next --continue로 대화를 다른 계정에서 이어 가고, /ccam:switch로 대화를 넘기고, --fallback으로 -p 작업을 다시 실행합니다."
-updated: 2026-11-29
+updated: 2026-11-30
 order: 4
 translation: reviewed
-sourceHash: "55b8678026f1"
+sourceHash: "e469291c97a1"
 ---
 
 사용량 한도 때문에 Claude Code가 멈추면 초기화를 기다려도 되고, 내 다른 계정으로 바로 이어 가도 됩니다. ccam으로 이어 가는 방법은 네 가지입니다.
@@ -163,7 +163,7 @@ Claude Code는 파일 언급을 `"`에서 끝내고 `#`에서 자르므로, 요�
 
 ### `auto_switch`
 
-`config.toml` 맨 위에 `auto_switch = true`를 두면(Linux와 macOS), Claude Code가 대화형 세션을 사용량 한도에서 멈추고 같은 종류의 다른 계정에 여유가 있을 때 ccam이 알아서 옮깁니다. 플러그인 훅이 Claude Code를 끝내고, ccam이 `/ccam:switch` 뒤의 [릴레이](#relay)처럼 그 계정에서 대화를 이어 갑니다. 기본값은 꺼짐이고 실험 기능이며, 켜면 요금제 약관을 어길 수 있습니다. 켜는 방법, 세션을 옮기는 조건, 옮길 때 드는 비용, 절대 하지 않는 일은 [한도 도달 시 계정 자동 전환](/features/auto-switch)에서 설명합니다.
+`config.toml` 맨 위에 `auto_switch = true`를 두면(Linux와 macOS), Claude Code가 대화형 세션을 사용량 한도에서 멈추고 같은 종류의 다른 계정에 여유가 있을 때 ccam이 알아서 옮깁니다. 플러그인 훅이 Claude Code를 끝내고, ccam이 `/ccam:switch` 뒤의 [릴레이](#relay)처럼 그 계정에서 대화를 이어 갑니다. 기본값은 꺼짐이고 실험 기능이며, 켜면 [요금제 약관](/features/auto-switch#anthropic-s-terms)을 어길 수 있습니다. 켜는 방법, 세션을 옮기는 조건, 옮길 때 드는 비용, 절대 하지 않는 일, Anthropic 약관의 내용은 [한도 도달 시 계정 자동 전환](/features/auto-switch)에서 설명합니다.
 
 ## 한도에서 다시 실행
 
