@@ -47,7 +47,7 @@ test("no sideways scroll at 320 px", async ({ page }) => {
 });
 
 test("motion diagrams play, and stand still under reduced motion", async ({ page }) => {
-  await page.goto("/en/features/launch/");
+  await page.goto("/en/docs/how-it-works/");
   const fig = page.locator('[data-motion="launch"]');
   await expect(fig).toBeVisible();
   // The style attributes carry the timing; the CSP must have let them through.
@@ -150,7 +150,7 @@ test("on this page links to every section heading", async ({ page }) => {
 
 test("docs sidebar lists the groups in reading order, and next crosses groups", async ({ page }) => {
   await page.goto("/en/docs/quick-start/");
-  await expect(page.locator(".sidebar .group-title")).toHaveText(["Getting started", "Core features", "More features", "Guides", "Reference", "Blog"]);
+  await expect(page.locator(".sidebar .group-title")).toHaveText(["Getting started", "Core features", "How it works", "More features", "Guides", "Reference", "Blog"]);
   await expect(page.locator(".pager .next")).toHaveAttribute("href", "/en/features/accounts/");
 });
 
@@ -167,7 +167,7 @@ test("search finds a section and opens it", async ({ page }) => {
   await expect(first).toBeVisible();
   await expect(first).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/en\/(features|docs)\/[a-z-]+\/#[a-z-]+$/);
+  await expect(page).toHaveURL(/\/en\/(features|docs)\/[a-z-]+\/#[a-z0-9-]+$/);
   const id = decodeURIComponent(new URL(page.url()).hash.slice(1));
   await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);
 });
