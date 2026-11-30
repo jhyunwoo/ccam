@@ -106,7 +106,7 @@
 
 - 리다이렉트: `scripts/finalize.ts`가 30개 언어 모두에 `/<locale>/docs/usage-limits/` → `/<locale>/features/usage/`, `/<locale>/docs/sharing/` → `/<locale>/features/share/`를 301로 추가한다(끝 슬래시 없는 주소와 `.md` 사본 포함). 리다이렉트 응답에 프래그먼트가 없으면 브라우저는 원래 프래그먼트를 유지하므로, 합친 페이지가 옛 제목 문구를 쓰면 옛 앵커도 맞는다.
 - 유지해야 하는 앵커: `ccam doctor`(`internal/doctor/doctor.go`)와 README, 플러그인 스킬이 `/features/next/#auto-switch`로 링크한다. `features/next`에 제목 `` `auto_switch` ``를 남긴다. `/features/usage#the-limit-record`, `/features/next#continue`, `#brief`, `#relay`, `#inside-claude-code`, `#run-again-at-the-limit`, `/docs/faq`의 질문 앵커도 제목 문구를 유지한다.
-- 앵커 유지 범위(작성자 결정): 위에 적은 앵커, 같은 페이지에 남는 절의 제목 문구(기능 페이지의 표준 제목 Usage, Options, How it works, Safety and edge cases, Related 포함), 합쳐지는 페이지의 제목 문구를 유지한다. 다른 페이지로 옮겨 가는 절(예: `/features/launch#remote-control`, `/features/next#auto`)의 옛 앵커는 살리지 않는다. 빈 자리 제목이나 클라이언트 스크립트의 앵커 변환은 두지 않는다. 바깥에서 그런 깊은 링크로 들어오는 일은 드물고, 31페이지 × 30개 언어에 빈 제목을 두면 문서가 지저분해진다.
+- 앵커 유지 범위(작성자 결정): 위에 적은 앵커, 같은 페이지에 남는 절의 제목 문구(기능 페이지의 표준 제목 Usage, How it works, Safety and edge cases, Related 포함. Options는 Task 15a에서 사용법 절로 합쳐 없앴다. 그 앵커로 오는 링크는 없었다), 합쳐지는 페이지의 제목 문구를 유지한다. 다른 페이지로 옮겨 가는 절(예: `/features/launch#remote-control`, `/features/next#auto`)의 옛 앵커는 살리지 않는다. 빈 자리 제목이나 클라이언트 스크립트의 앵커 변환은 두지 않는다. 바깥에서 그런 깊은 링크로 들어오는 일은 드물고, 31페이지 × 30개 언어에 빈 제목을 두면 문서가 지저분해진다.
 - 내부 링크는 모두 새 위치로 바꾼다. 번역의 링크 목록은 영어와 같아야 하므로 영어를 먼저 확정한다.
 - 명령 표(`commandFeature`): 페이지가 있는데 빠진 명령을 잇는다(`agent`, `agents`, `attach`, `pick`, `folder`, `ext`, `group`, `ccusage`).
 - llms.txt, 검색 색인, 사이트맵, OG 이미지는 콘텐츠와 `nav.ts`에서 만들어지므로 따로 고치지 않는다.

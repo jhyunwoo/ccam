@@ -262,16 +262,16 @@ export const nav = [
 
 ### Task 15: 소유자 확인 지점
 
-- [ ] **Step 1:** `pnpm build` 후 `node scripts/serve.ts`로 띄우고 소유자에게 주소를 준다: `http://localhost:4321/ko/docs/quick-start/`, 영어는 `http://localhost:4321/en/docs/quick-start/`. 확인할 순서: 사이드바 → 처음 설정하기 → 핵심 기능 6페이지 → 작동 원리 3페이지.
-- [ ] **Step 2:** 멈추고 기다린다. 고칠 점을 반영한다(영어가 바뀌면 한국어도 맞춘다).
-- [ ] **Step 3:** 승인되면 소유자가 확인한 한국어 페이지의 front matter를 `translation: reviewed`로 바꾸고 커밋 `docs(site): Korean pages reviewed by the owner`.
+- [x] **Step 1:** `pnpm build` 후 `node scripts/serve.ts`로 띄우고 소유자에게 주소를 준다: `http://localhost:4321/ko/docs/quick-start/`, 영어는 `http://localhost:4321/en/docs/quick-start/`. 확인할 순서: 사이드바 → 처음 설정하기 → 핵심 기능 6페이지 → 작동 원리 3페이지.
+- [x] **Step 2:** 멈추고 기다린다. 고칠 점을 반영한다(영어가 바뀌면 한국어도 맞춘다).
+- [x] **Step 3:** 승인되면 소유자가 확인한 한국어 페이지의 front matter를 `translation: reviewed`로 바꾸고 커밋 `docs(site): Korean pages reviewed by the owner`.
 
 ### Task 15a: 사용법 섹션 재구성 (2026-11-29 소유자 요청)
 
 - [x] **Step 1:** 영어: features의 accounts, launch, usage, next, agent, agents, pick, share, mcp, shortcuts, folder, migrate, doctor, ext, update와 guides/remote-control의 시작 블록, docs/install의 Uninstall 블록, docs/commands에서 주석 달린 명령 블록을 명령별 `###` 소제목과 설명으로 바꾸고 Options 표를 그 안으로 옮긴다. 확인: 주석 달린 `sh` 블록 0개, `goscan.py`, `verify.sh en`(en 링크·HTML 문제 0).
 - [x] **Step 2:** 커밋 `docs(site): explain each command in the usage sections`.
 - [x] **Step 3:** 한국어를 같은 구조로 다시 쓰고 sourceHash를 갱신한다. 확인: `node scripts/i18n-check.ts --locale ko --strict`, `verify.sh ko`. 커밋 `docs(site): Korean usage sections explain each command`.
-- [ ] **Step 4:** 미리보기를 다시 빌드하고 Task 15 Step 2로 돌아가 소유자 확인을 받는다.
+- [x] **Step 4:** 미리보기를 다시 빌드하고 Task 15 Step 2로 돌아가 소유자 확인을 받는다.
 
 ## 4단계: 나머지 28개 언어 (Workflow)
 
@@ -281,23 +281,23 @@ export const nav = [
 - Delete: `site/content/<28개 언어>/docs/{usage-limits,sharing}.md`
 - Create(스크래치패드, 커밋하지 않음): 번역 지시문, 숫자 비교 도우미
 
-- [ ] **Step 1:** `git log main -- site/content/en`으로 작업 중 main에 들어온 영어 변경이 있는지 확인하고, 있으면 새 구조에 옮겨 반영한 뒤 해당 한국어도 맞춘다.
-- [ ] **Step 2:** 28개 언어에서 옮긴 두 페이지를 지운다(옛 번역은 `git show main:site/content/<locale>/…`로 참고할 수 있다).
-- [ ] **Step 3:** 숫자 비교 도우미(스크래치패드의 node 스크립트): 영어와 번역 파일의 코드 밖 본문에서 아라비아 숫자 묶음을 모아 비교하고 차이를 경고로 출력한다.
-- [ ] **Step 4:** 번역 지시문(영어)을 쓴다. 담을 것: 8절의 지시(그 언어의 숙련된 기술 문서 작성자가 처음부터 쓴 것처럼, 문단 단위, 사실·주의 문구·코드·링크·제목 구조는 그대로), `i18n/style.yaml`의 그 언어 줄, 용어집 규칙, `i18n/keywords/<locale>.yaml`, 그 언어의 UI 문자열 파일을 용어 기준으로 쓸 것, 옛 번역은 용어 참고만 할 것, 쓰기 전에 그 언어의 번역투 패턴 목록을 적고 쓴 뒤 그 목록으로 검토할 것, front matter 규칙(`translation: machine`, `sourceHash`, `order`, `metaTitle` 유무), 검증 명령(`node scripts/i18n-check.ts --locale <code> --strict`가 `i18n: ok`, 숫자 비교 도우미), 자기 작업 폴더 밖에 파일을 만들지 말 것.
+- [x] **Step 1:** `git log main -- site/content/en`으로 작업 중 main에 들어온 영어 변경이 있는지 확인하고, 있으면 새 구조에 옮겨 반영한 뒤 해당 한국어도 맞춘다.
+- [x] **Step 2:** 28개 언어에서 옮긴 두 페이지를 지운다(옛 번역은 `git show main:site/content/<locale>/…`로 참고할 수 있다).
+- [x] **Step 3:** 숫자 비교 도우미(스크래치패드의 node 스크립트): 영어와 번역 파일의 코드 밖 본문에서 아라비아 숫자 묶음을 모아 비교하고 차이를 경고로 출력한다.
+- [x] **Step 4:** 번역 지시문(영어)을 쓴다. 담을 것: 8절의 지시(그 언어의 숙련된 기술 문서 작성자가 처음부터 쓴 것처럼, 문단 단위, 사실·주의 문구·코드·링크·제목 구조는 그대로), `i18n/style.yaml`의 그 언어 줄, 용어집 규칙, `i18n/keywords/<locale>.yaml`, 그 언어의 UI 문자열 파일을 용어 기준으로 쓸 것, 옛 번역은 용어 참고만 할 것, 쓰기 전에 그 언어의 번역투 패턴 목록을 적고 쓴 뒤 그 목록으로 검토할 것, front matter 규칙(`translation: machine`, `sourceHash`, `order`, `metaTitle` 유무), 검증 명령(`node scripts/i18n-check.ts --locale <code> --strict`가 `i18n: ok`, 숫자 비교 도우미), 자기 작업 폴더 밖에 파일을 만들지 말 것.
 
 ### Task 17: 번역 실행
 
-- [ ] **Step 1:** workflow-authoring 스킬을 읽고 스크립트를 쓴다. 언어마다 번역 에이전트 3개를 병렬로 돌린다: A(시작하기·핵심 기능·작동 원리 11페이지), B(부가 기능 11페이지), C(가이드·레퍼런스·블로그 9페이지와 `messages/<locale>.json` 전체). 셋이 끝나면 그 언어의 검토 에이전트 1개가 모든 페이지에서 번역투만 고치고(사실, 코드, 링크, 제목 구조는 그대로), 문단 3개를 영어로 되번역해 뜻이 같은지 확인하고, 검증 명령을 다시 통과시킨다. 에이전트마다 스크래치패드 아래 `<locale>-<batch>/` 작업 폴더를 준다.
-- [ ] **Step 2:** 실행하고, 실패한 언어·배치는 원인을 보고 다시 돌린다(resume).
-- [ ] **Step 3:** 커밋은 언어별로 `docs(site): <language> pages rewritten for the new structure`.
+- [x] **Step 1:** workflow-authoring 스킬을 읽고 스크립트를 쓴다. 언어마다 번역 에이전트 3개를 병렬로 돌린다: A(시작하기·핵심 기능·작동 원리 11페이지), B(부가 기능 11페이지), C(가이드·레퍼런스·블로그 9페이지와 `messages/<locale>.json` 전체). 셋이 끝나면 그 언어의 검토 에이전트 1개가 모든 페이지에서 번역투만 고치고(사실, 코드, 링크, 제목 구조는 그대로), 문단 3개를 영어로 되번역해 뜻이 같은지 확인하고, 검증 명령을 다시 통과시킨다. 에이전트마다 스크래치패드 아래 `<locale>-<batch>/` 작업 폴더를 준다.
+- [x] **Step 2:** 실행하고, 실패한 언어·배치는 원인을 보고 다시 돌린다(resume).
+- [x] **Step 3:** 커밋은 언어별로 `docs(site): <language> pages rewritten for the new structure`.
 
 ### Task 18: 전체 확인
 
-- [ ] **Step 1:** 언어마다 페이지 파일이 31개이고 옮긴 두 파일이 없는지, `messages/<locale>.json`의 `docs.groups.how`가 영어가 아닌지 확인한다.
-- [ ] **Step 2:** `CHECK_ALL=1 node scripts/i18n-check.ts --strict`가 `i18n: ok`.
-- [ ] **Step 3:** `pnpm build && pnpm check`가 모두 `ok`.
-- [ ] **Step 4:** 언어마다 무작위 문단 2개를 읽고(필요하면 되번역) 번역투와 사실 차이를 본다. 문제가 있는 언어는 그 페이지만 다시 돌린다.
+- [x] **Step 1:** 언어마다 페이지 파일이 31개이고 옮긴 두 파일이 없는지, `messages/<locale>.json`의 `docs.groups.how`가 영어가 아닌지 확인한다.
+- [x] **Step 2:** `CHECK_ALL=1 node scripts/i18n-check.ts --strict`가 `i18n: ok`.
+- [x] **Step 3:** `pnpm build && pnpm check`가 모두 `ok`.
+- [x] **Step 4:** 언어마다 무작위 문단 2개를 읽고(필요하면 되번역) 번역투와 사실 차이를 본다. 문제가 있는 언어는 그 페이지만 다시 돌린다.
 
 ## 5단계: 마무리
 
@@ -305,14 +305,14 @@ export const nav = [
 
 **Files:** `docs/antislop-review.md`, `docs/site-decisions.md`, 메모리 `site-translation-subagents.md`
 
-- [ ] **Step 1:** `~/.claude/skills/antislop-copywriting/SKILL.md`를 읽고 바뀐 영어 페이지를 검토해 `## Audit 008, 2026-11-29 (docs restructure)`로 기록하고 고친다.
-- [ ] **Step 2:** `docs/site-decisions.md`에 `## Docs restructure, 2026-11-29`: 새 목차와 이유, 합친 페이지와 리다이렉트, Go 식별자를 뺀 이유(2026-10-19의 "feature pages hold … for developers" 결정을 대체), 앵커 유지 범위, 번역 방식.
-- [ ] **Step 3:** 메모리에 이번 번역 실행에서 배운 점을 더한다.
-- [ ] **Step 4:** `pnpm build && pnpm check`를 다시 돌리고 커밋 `docs: record the docs restructure`.
+- [x] **Step 1:** `~/.claude/skills/antislop-copywriting/SKILL.md`를 읽고 바뀐 영어 페이지를 검토해 `## Audit 008, 2026-11-29 (docs restructure)`로 기록하고 고친다.
+- [x] **Step 2:** `docs/site-decisions.md`에 `## Docs restructure, 2026-11-29`: 새 목차와 이유, 합친 페이지와 리다이렉트, Go 식별자를 뺀 이유(2026-10-19의 "feature pages hold … for developers" 결정을 대체), 앵커 유지 범위, 번역 방식.
+- [x] **Step 3:** 메모리에 이번 번역 실행에서 배운 점을 더한다.
+- [x] **Step 4:** `pnpm build && pnpm check`를 다시 돌리고 커밋 `docs: record the docs restructure`.
 
 ### Task 20: 브랜치 전체 검토와 넘기기
 
-- [ ] **Step 1:** `git log docs/site-restructure..main -- site/content/en`으로 작업 중 main에 들어온 영어 변경을 다시 확인하고, 있으면 새 구조에 반영해 바뀐 페이지만 30개 언어에서 다시 쓴다.
-- [ ] **Step 2:** 새 검토자에게 브랜치 전체(main 대비)를 맡긴다: 링크·앵커, 영어 사실 오류, 한국어 번역투 표본.
-- [ ] **Step 3:** 지적 사항을 고치고 검사를 다시 돌린다.
+- [x] **Step 1:** `git log docs/site-restructure..main -- site/content/en`으로 작업 중 main에 들어온 영어 변경을 다시 확인하고, 있으면 새 구조에 반영해 바뀐 페이지만 30개 언어에서 다시 쓴다.
+- [x] **Step 2:** 새 검토자에게 브랜치 전체(main 대비)를 맡긴다: 링크·앵커, 영어 사실 오류, 한국어 번역투 표본.
+- [x] **Step 3:** 지적 사항을 고치고 검사를 다시 돌린다.
 - [ ] **Step 4:** 소유자에게 결과를 보고하고 푸시와 PR 여부를 묻는다.
