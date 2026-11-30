@@ -1,21 +1,22 @@
 ---
-title: Sprawdzanie rozszerzeń
-description: ccam ext pokazuje skille, polecenia, pluginy, serwery MCP i hooki ładowane przez każde konto, skąd każde z nich pochodzi i co jest zepsute.
-updated: 2026-10-26
-order: 14
+title: "Sprawdzanie rozszerzeń"
+description: "ccam ext pokazuje skille, polecenia, pluginy, serwery MCP i hooki, które ładuje każde konto, skąd pochodzi każdy z nich i co nie działa."
+updated: 2026-11-29
+order: 16
 translation: machine
-sourceHash: "7ca357a7f38a"
+sourceHash: "9f5705204b5f"
 ---
 
-`ccam ext` odpowiada na pytanie „Dlaczego ta skill (lub ten serwer MCP) działa na jednym koncie, a na drugim nie?” Dla każdego konta wyświetla rozszerzenia ładowane przez Claude Code i skąd każde z nich pochodzi: z grupy współdzielenia, z własnego folderu konta albo z projektu, w którym jesteś. Pod tabelą wymienia, co przeszkadza rozszerzeniu załadować się tak, jak oczekujesz. Niczego nie zmienia.
+`ccam ext` odpowiada na pytanie: „Dlaczego ten skill (albo serwer MCP) działa na jednym koncie, a na drugim nie?”. Dla każdego konta wyświetla rozszerzenia, które ładuje Claude Code, i źródło każdego z nich: grupę współdzielenia, własny folder konta albo projekt, w którym jesteś. Pod tabelą wymienia to, co nie pozwala rozszerzeniu załadować się tak, jak oczekujesz. Niczego nie zmienia.
 
 ## Użycie
 
 ```sh
-ccam ext              # every account
-ccam ext work         # one account
-ccam ext --json       # for scripts
+ccam ext
+ccam ext work
 ```
+
+`ccam ext` pokazuje wszystkie konta obok siebie, a `ccam ext work` tylko konto `work` (podane nazwą lub numerem):
 
 ```console
 $ ccam ext
@@ -45,37 +46,43 @@ Sources: a group name (shared), account (its own folder), local (its own, for th
 ! personal: half: no SKILL.md, so Claude Code does not load it
 ```
 
-Komórka podaje źródło danego elementu na danym koncie: grupę współdzielenia (`default`), `account`, gdy element leży we własnym folderze konta, `local` dla serwera MCP, który konto ma tylko dla tego folderu, albo `-`, gdy konto go nie ma. Plugin zainstalowany, ale niewłączony, pokazuje `(off)` po swoim źródle. `!` oznacza element z problemem, wyjaśnionym pod tabelą; problemy, które nie należą do żadnego konta, na przykład serwery, które ma tylko zwykłe `claude`, są na końcu bez nazwy. `ccam ext --json` wypisuje ten sam raport (`accounts`, projekt, `problems`), z `remote` przy serwerach MCP, z którymi Claude Code łączy się przez sieć; bez kont wypisuje raport z `accounts: []`.
+Każda komórka podaje źródło elementu na danym koncie: grupę współdzielenia (`default`), `account`, gdy element znajduje się we własnym folderze konta, `local` przy serwerze MCP, który konto ma tylko dla tego folderu, albo `-`, gdy konto go nie ma. Przy pluginie, który jest zainstalowany, ale niewłączony, po źródle widać `(off)`. `!` oznacza element z problemem, który opisuje tekst pod tabelą. Problemy, które nie należą do żadnego konta, na przykład serwery, które ma tylko zwykłe `claude`, są na końcu, bez nazwy konta.
+
+```sh
+ccam ext --json
+```
+
+`--json` wypisuje ten sam raport dla skryptów (`accounts`, projekt, `problems`), a serwery MCP, z którymi Claude Code łączy się przez sieć, mają pole `remote`. Gdy nie ma żadnych kont, raport zawiera `accounts: []`.
 
 ## Co odczytuje
 
-| Rodzaj | Gdzie | Pokazywane źródło |
+| Rodzaj | Skąd | Pokazywane źródło |
 | --- | --- | --- |
-| Skille | każdy folder w `skills/` z plikiem `SKILL.md` | grupa, do której prowadzi `skills/`, albo `account` |
-| Polecenia, agenci | pliki `.md` w `commands/` i `agents/`, podfoldery jako `folder/name` | grupa albo `account` |
-| Pluginy | `plugins/installed_plugins.json`, włączane i wyłączane przez `enabledPlugins` w ustawieniach konta i projektu; plugin zainstalowany tylko dla jednego projektu pojawia się tylko w tym projekcie | grupa albo `account`; `(off)`, gdy nie jest włączony |
+| Skille | każdy folder w `skills/`, w którym jest `SKILL.md` | grupa, do której prowadzi link `skills/`, albo `account` |
+| Polecenia, agenci | pliki `.md` w `commands/` i `agents/`, a pliki z podfolderów jako `folder/name` | grupa albo `account` |
+| Pluginy | `plugins/installed_plugins.json`, włączane i wyłączane przez `enabledPlugins` w ustawieniach konta i projektu; plugin zainstalowany tylko dla jednego projektu pojawia się tylko w tym projekcie | grupa albo `account`; `(off)`, gdy plugin nie jest włączony |
 | Serwery MCP | `mcp.json` grupy (gdy MCP jest współdzielone), `.claude.json` konta (jego własne serwery i te, które ma tylko dla tego folderu) oraz serwery jego pluginów jako `plugin:<plugin>:<server>` | grupa, `account` albo `local` |
-| Hooki | `hooks` w `settings.json`, liczone dla każdego zdarzenia | grupa albo `account` |
-| Ten projekt | `.claude/skills`, `.claude/commands`, `.claude/agents`, `.claude/settings.json`, `.claude/settings.local.json` i `.mcp.json` w bieżącym folderze | wymienione raz; konto, które nie zaufało folderowi, dostaje problem dla serwerów z jego `.mcp.json` |
+| Hooki | `hooks` w `settings.json`, liczone osobno dla każdego zdarzenia | grupa albo `account` |
+| Ten projekt | `.claude/skills`, `.claude/commands`, `.claude/agents`, `.claude/settings.json`, `.claude/settings.local.json` i `.mcp.json` w bieżącym folderze | wymienione raz; jeśli konto nie oznaczyło folderu jako zaufanego, przy serwerach z `.mcp.json` pojawia się problem |
 
 ## Zgłaszane problemy
 
-- **Zerwane dowiązania**: dowiązanie w `skills/`, `commands/` lub `agents/`, którego cel zniknął, albo współdzielony folder (`skills`, `commands`, `agents`, `plugins`) prowadzący do nieistniejącego miejsca (napraw to przez `ccam doctor --fix`, które odtwarza brakujący folder grupy).
-- **Folder skill bez `SKILL.md`**: Claude Code go pomija.
-- **Serwer MCP zdefiniowany inaczej w dwóch miejscach**: w `mcp.json` grupy i w `.claude.json` konta albo w jednym z nich i w `.mcp.json` projektu. Identyczne definicje w obu miejscach (takie, jakie zapisuje `mcp_strategy = "sync"`) nie są problemem. Przenieś własny serwer konta do grupy przez `ccam mcp import <account> <server>`.
-- **`installed_plugins.json`, który nie jest poprawnym JSON**, plugin, którego `enabledPlugins` nie wymienia, i plugin, którego folderu brakuje.
-- **Serwery, które ładuje tylko jedno konto**: serwer tylko w `.claude.json` tego konta, którego pozostałe konta jego grupy nie ładują, oraz serwer w lokalnym zakresie konta dla tego folderu (tak działa `claude mcp add` bez `-s user`). Każdy ma podane polecenie `ccam mcp import`, które go udostępnia. Serwery w `~/.claude.json` zwykłego `claude`, których nie ładuje żadne konto, mają podane polecenie `ccam migrate --mcp`.
-- **Serwer projektu czekający na zatwierdzenie**: konto jeszcze nie zaufało folderowi, więc Claude Code zapyta raz, a do tego czasu serwery z `.mcp.json` projektu czekają. Problem podaje, gdzie je zatwierdzić: `"enabledMcpjsonServers"` w `settings.json` kont grupy ustawień albo tego konta. Zaufanie nadane głównemu drzewu roboczemu repozytorium git obowiązuje też w jego pozostałych drzewach roboczych.
-- **Logowania i konektory**: serwer MCP, który na tym koncie wymaga zalogowania, podczas gdy inne konto jest do niego zalogowane (logowanie obowiązuje tylko dla jednego konta; zaloguj się przez `/mcp`), oraz konektory claude.ai, których użyło inne konto, a to jeszcze nie.
+- **Uszkodzone linki**: link w `skills/`, `commands/` lub `agents/`, którego cel zniknął, albo współdzielony folder (`skills`, `commands`, `agents`, `plugins`), który prowadzi do nieistniejącego miejsca (naprawisz to przez `ccam doctor --fix`, które odtwarza brakujący folder grupy).
+- **Folder skilla bez `SKILL.md`**: Claude Code go pomija.
+- **Serwer MCP zdefiniowany inaczej w dwóch miejscach**: w `mcp.json` grupy i w `.claude.json` konta albo w jednym z nich i w `.mcp.json` projektu. Identyczne definicje w obu miejscach (takie zapisuje `mcp_strategy = "sync"`) nie są problemem. Własny serwer konta przeniesiesz do grupy poleceniem `ccam mcp import <account> <server>`.
+- **`installed_plugins.json`, który nie jest poprawnym JSON-em**, plugin, którego nie wymienia `enabledPlugins`, oraz plugin, którego folderu brakuje.
+- **Serwery, które ładuje tylko jedno konto**: serwer, który jest tylko w `.claude.json` tego konta, więc inne konta z jego grupy go nie ładują, oraz serwer w zakresie lokalnym konta dla tego folderu (tak działa `claude mcp add` bez `-s user`). Przy każdym z nich ccam podaje polecenie `ccam mcp import`, które udostępnia go grupie. Przy serwerach z `~/.claude.json` zwykłego `claude`, których nie ładuje żadne konto, podaje polecenie `ccam migrate --mcp`.
+- **Serwer projektu czekający na zatwierdzenie**: konto nie oznaczyło jeszcze folderu jako zaufanego, więc Claude Code raz o to zapyta, a do tego czasu serwery z `.mcp.json` projektu czekają. Opis problemu podaje, gdzie je zatwierdzić: w `"enabledMcpjsonServers"` w `settings.json` kont z grupy ustawień albo tego konta. Zaufanie nadane głównemu drzewu roboczemu repozytorium git obejmuje też jego pozostałe drzewa robocze.
+- **Logowania i konektory**: serwer MCP, który na tym koncie wymaga zalogowania, choć inne konto jest do niego zalogowane (logowanie działa tylko na jednym koncie; zaloguj się przez `/mcp`), oraz konektory claude.ai, których użyło inne konto, a to jeszcze nie.
 
 ## Bezpieczeństwo i przypadki brzegowe
 
-- `ccam ext` niczego nie zmienia i nie wysyła zapytań sieciowych. Odczytuje nazwy serwerów i liczbę hooków, nigdy wartości `env` ani nagłówków w definicjach MCP. Na potrzeby sprawdzenia logowań odczytuje nazwy logowań MCP w loginie każdego konta (na macOS z pęku kluczy), nigdy tokeny, i tylko dla kont, które ładują serwer ładowany też przez inne konto.
-- Pokazuje to, co jest na dysku. Serwer zablokowany przez ustawienia zarządzane nadal się pojawia; plugin wyłączony w ustawieniach pokazuje `(off)`.
-- Uruchom je w folderze projektu, żeby uwzględnić folder `.claude` i `.mcp.json` tego projektu.
+- `ccam ext` niczego nie zmienia i nie wysyła żadnych zapytań sieciowych. Odczytuje nazwy serwerów i liczbę hooków, nigdy wartości `env` ani nagłówków z definicji MCP. Żeby sprawdzić logowania, czyta nazwy logowań MCP w loginie każdego konta (w systemie macOS z pęku kluczy), nigdy tokeny, i tylko dla kont, których serwer ładuje też inne konto.
+- Pokazuje to, co jest na dysku. Serwer zablokowany przez ustawienia zarządzane nadal się pojawia, a plugin wyłączony w ustawieniach ma oznaczenie `(off)`.
+- Uruchom polecenie w folderze projektu, żeby uwzględnić folder `.claude` tego projektu i jego `.mcp.json`.
 
 ## Powiązane
 
-- [Współdzielenie przez grupy](/features/share)
+- [Współdzielenie między kontami](/features/share)
 - [Współdzielone serwery MCP](/features/mcp)
 - [Sprawdzanie i naprawa](/features/doctor)
