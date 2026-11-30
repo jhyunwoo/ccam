@@ -1,25 +1,33 @@
 ---
-title: हर अकाउंट के background sessions
-description: ccam agents आपके सभी अकाउंट्स के Claude Code background agents और खुले sessions एक ही table में दिखाता है, और ccam attach किसी एक को उसके ID से खोलता है।
-updated: 2026-10-26
-order: 16
+title: "हर अकाउंट के background sessions"
+description: "ccam agents आपके सभी अकाउंट्स के Claude Code background agents और खुले sessions एक ही टेबल में दिखाता है, और ccam attach किसी एक को उसके ID से खोलता है।"
+updated: 2026-11-29
+order: 14
 translation: machine
-sourceHash: "06281fb13119"
+sourceHash: "39ba698776aa"
 ---
 
-Claude Code background sessions (`claude --bg`, agent view) हर अकाउंट के लिए अलग रखता है: `claude agents` केवल उसी अकाउंट के sessions दिखाता है जिसके रूप में वह चलता है। `ccam agents` हर अकाउंट से एक साथ पूछता है और उन्हें एक साथ दिखाता है, और `ccam attach <id|name>` किसी background session को उसी अकाउंट के रूप में खोलता है जिसने उसे शुरू किया था।
+Claude Code background sessions (`claude --bg`, agent view) हर अकाउंट में अलग रखता है: `claude agents` केवल उस अकाउंट के sessions दिखाता है जिससे वह चल रहा है। `ccam agents` सभी अकाउंट्स से एक साथ पूछकर सबके sessions एक ही जगह दिखाता है, और `ccam attach <id|name>` किसी background session को उसी अकाउंट से खोलता है जिसने उसे शुरू किया था।
 
-## उपयोग
+## इस्तेमाल कैसे करें
+
+### background session शुरू करना
 
 ```sh
-ccam work --bg "fix the flaky test"   # start one in the background, as work
-ccam agents                           # every account's sessions
-ccam agents --all                     # also finished background sessions
-ccam agents --json                    # for scripts
-ccam attach 49ec0028                  # open it, as the account that started it
-ccam attach 49ec                      # a unique prefix of the ID is enough
-ccam attach probe                     # or part of the session's name
+ccam work --bg "fix the flaky test"
 ```
+
+`--bg` Claude Code का अपना विकल्प है। अकाउंट नाम के बाद आने वाले हर आर्ग्युमेंट की तरह ccam इसे भी आगे भेज देता है, इसलिए session background में `work` अकाउंट से चलता है।
+
+### हर अकाउंट के sessions की सूची देखना
+
+```sh
+ccam agents
+ccam agents --all
+ccam agents --json
+```
+
+`ccam agents` सभी अकाउंट्स से एक साथ पूछता है और उनके sessions एक ही टेबल में दिखाता है, सबसे नया सबसे ऊपर:
 
 ```console
 $ ccam agents
@@ -29,32 +37,37 @@ personal  49ec0028  probe  blocked, idle   ~/code/app  12m ago
 Open a background session with `ccam attach <id>`.
 ```
 
-`State` background session की स्थिति है (`working`, `blocked`, `done`, `failed`, `stopped`) और यह भी कि उसका process क्या कर रहा है (`busy`, `waiting`, `idle`); खुला interactive session `open` दिखाता है।
+`State` में background session की स्थिति (`working`, `blocked`, `done`, `failed`, `stopped`) होती है, और यह भी कि उसका process क्या कर रहा है (`busy`, `waiting`, `idle`); खुले interactive session में `open` दिखता है।
 
-## विकल्प
+`--all` उन background sessions को भी दिखाता है जो पूरे हो चुके हैं, विफल हुए हैं या रोक दिए गए हैं। `--json` स्क्रिप्ट के लिए sessions को JSON में प्रिंट करता है, और हर session के साथ वह `account` भी होता है जिसका वह session है।
 
-| विकल्प | क्या करता है | डिफ़ॉल्ट |
-| --- | --- | --- |
-| `--all` | वे background sessions भी दिखाएँ जो पूरे हो चुके, विफल हुए या रोके गए हैं | बंद |
-| `--json` | sessions को JSON के रूप में प्रिंट करें, हर एक के साथ वह `account` जिसका वह है | बंद |
+### session खोलना
 
-`ccam attach <id|name> [claude args]` ID के बाद का सब कुछ, flags समेत, बिना बदले `claude attach` को देता है: `ccam attach 49ec --dry-run` `--dry-run` को Claude Code को सौंप देता है। इसके बजाय कमांड प्रिंट करने के लिए `--dry-run` को ID से पहले रखें (`ccam --dry-run attach 49ec` या `ccam attach --dry-run 49ec`)।
+```sh
+ccam attach 49ec0028
+ccam attach 49ec
+ccam attach probe
+```
+
+`ccam attach <id|name>` किसी background session को उसी अकाउंट से खोलता है जिसने उसे शुरू किया था। ID का बस इतना शुरुआती हिस्सा काफ़ी है जो किसी दूसरे ID से न मिलता हो, जैसा दूसरी लाइन में है। जो शब्द किसी ID का शुरुआती हिस्सा नहीं है, उसे ccam बड़े-छोटे अक्षरों का फ़र्क किए बिना session के नामों से मिलाता है, जैसा तीसरी लाइन में है।
+
+ID के बाद का सब कुछ, flags समेत, बिना बदले `claude attach` को जाता है: `ccam attach 49ec --dry-run` में `--dry-run` Claude Code को मिलता है। अगर आप कमांड केवल प्रिंट करना चाहते हैं, तो `--dry-run` को ID से पहले रखें (`ccam --dry-run attach 49ec` या `ccam attach --dry-run 49ec`)।
 
 ## यह कैसे काम करता है
 
-1. हर अकाउंट के लिए ccam अकाउंट के `CLAUDE_CONFIG_DIR` के साथ `claude agents --json` चलाता है (दिए जाने पर `--all` के साथ), समानांतर में, हर एक 15 सेकंड के timeout के साथ। यह अकाउंट की अपनी session सूची पढ़ता है और Claude Code की background service शुरू नहीं करता।
-2. हर entry को अकाउंट का नाम मिलता है, और सूची शुरू होने के समय से क्रम में रखी जाती है, सबसे नई पहले। जो अकाउंट जवाब नहीं देता, उसका नाम standard error पर बताया जाता है और उसे छोड़ दिया जाता है, और फिर ccam code 1 के साथ बाहर निकलता है, ताकि कोई script विफलता को खाली सूची न समझ ले।
-3. `ccam attach` हर अकाउंट के फ़ोल्डर में `jobs/<id>` खोजता है, जहाँ Claude Code background session रखता है, और उस अकाउंट के रूप में `claude attach <id>` चलाता है, उसी तरह जैसे `ccam <name>` Claude Code शुरू करता है। जो शब्द किसी ID का prefix नहीं है, उसे sessions के नामों से मिलाया जाता है, बड़े-छोटे अक्षरों की परवाह किए बिना; जो शब्द ID जैसा दिखता है, उसे कभी नाम नहीं माना जाता।
+1. ccam हर अकाउंट के लिए, उसके `CLAUDE_CONFIG_DIR` के साथ, `claude agents --json` चलाता है (`--all` दिया हो तो उसके साथ)। ये सब समानांतर चलते हैं, और हर एक के लिए 15 सेकंड का timeout होता है। इससे केवल अकाउंट की अपनी session सूची पढ़ी जाती है; Claude Code की background service शुरू नहीं होती।
+2. हर एंट्री के साथ अकाउंट का नाम जुड़ता है, और सूची शुरू होने के समय के हिसाब से छँटती है, सबसे नई सबसे ऊपर। जो अकाउंट जवाब नहीं देता, उसका नाम standard error पर आता है और वह सूची में नहीं आता; तब ccam exit code 1 के साथ बाहर निकलता है, ताकि कोई स्क्रिप्ट विफलता को ख़ाली सूची न समझ ले।
+3. `ccam attach` हर अकाउंट के फ़ोल्डर में `jobs/<id>` ढूँढता है, जहाँ Claude Code background session रखता है, और `claude attach <id>` को उसी अकाउंट से चलाता है, ठीक वैसे जैसे `ccam <name>` Claude Code शुरू करता है। जो शब्द किसी ID का शुरुआती हिस्सा नहीं है, उसे ccam बड़े-छोटे अक्षरों का फ़र्क किए बिना session के नामों से मिलाता है; जो शब्द ID जैसा दिखता है, उसे वह कभी नाम नहीं मानता।
 
 ## सुरक्षा और विशेष स्थितियाँ
 
-- Background session के ID एक ही अकाउंट के होते हैं: किसी दूसरे अकाउंट के रूप में चलाया गया `claude attach` उन्हें नहीं ढूँढ सकता, और `ccam attach` यही सुलझाता है।
-- अगर दो अकाउंट्स के sessions का ID prefix या नाम का कोई शब्द एक जैसा हो, तो `ccam attach` उनकी सूची दिखाता है और लंबा ID या नाम माँगता है।
-- ccam अपने साझा MCP सर्वर Claude Code को एक ही आर्ग्युमेंट में `--mcp-config=<file>` से देता है, जिसे `claude agents` और `claude attach` स्वीकार करते हैं; background sessions दोबारा शुरू होने पर भी वही फ़ाइल इस्तेमाल करते रहते हैं।
-- API key अकाउंट की background service अपनी key उस shell से लेती है जिसने उसे शुरू किया। ऐसे अकाउंट का पहला background session ccam के ज़रिए शुरू करें (`ccam gw --bg …`), ताकि service के पास key हो।
+- background session का ID एक ही अकाउंट का होता है: किसी दूसरे अकाउंट से चलाया गया `claude attach` उसे नहीं ढूँढ पाता, और `ccam attach` यही समस्या सुलझाता है।
+- अगर दो अकाउंट्स के sessions के ID का शुरुआती हिस्सा या नाम का कोई शब्द एक जैसा हो, तो `ccam attach` उनकी सूची दिखाता है और लंबा ID या नाम माँगता है।
+- ccam अपने साझा MCP सर्वर Claude Code को एक ही आर्ग्युमेंट `--mcp-config=<file>` में देता है, जिसे `claude agents` और `claude attach` मान लेते हैं; background sessions दोबारा शुरू होने पर भी वही फ़ाइल इस्तेमाल करते रहते हैं।
+- API key वाले अकाउंट की background service अपनी key उसी shell से लेती है जिसने उसे शुरू किया। ऐसे अकाउंट का पहला background session ccam से शुरू करें (`ccam gw --bg …`), ताकि service के पास key रहे।
 
 ## संबंधित
 
-- [Claude Code शुरू करना](/features/launch)
-- [scripts के लिए अकाउंट चुनना](/features/pick)
+- [अकाउंट स्विच करना](/features/launch)
+- [स्क्रिप्ट के लिए अकाउंट चुनना](/features/pick)
 - [डैशबोर्ड](/features/dashboard)

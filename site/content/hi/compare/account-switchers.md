@@ -1,110 +1,110 @@
 ---
-title: ccam और दूसरे Claude Code account switchers
-description: Claude Code अकाउंट स्विच करने के लिए ccam की तुलना claude-swap, CCS, clausona, clauth, CAAM, cux और दूसरे टूल्स से, और कौन-सा तरीका किस काम के लिए ठीक है।
-updated: 2026-10-26
+title: "ccam और दूसरे Claude Code अकाउंट स्विचर"
+description: "Claude Code अकाउंट स्विच करने वाले claude-swap, CCS, clausona, clauth, CAAM, cux और दूसरे टूल से ccam की तुलना, और कौन-सा तरीका किस काम के लिए ठीक है।"
+updated: 2026-11-29
 order: 2
 translation: machine
-sourceHash: "b6143bcf3dc7"
+sourceHash: "e94105aa2a58"
 ---
 
-Claude Code अकाउंट स्विच करने वाले टूल दो में से एक तरीका अपनाते हैं। ज़्यादातर टूल एक ही `~/.claude` फ़ोल्डर के अंदर लॉगिन बदलते हैं, इसलिए एक समय में एक ही अकाउंट सक्रिय रहता है। दूसरे टूल, जिनमें ccam भी है, `CLAUDE_CONFIG_DIR` से हर अकाउंट को उसका अपना फ़ोल्डर देते हैं, इसलिए हर अकाउंट लॉग इन रहता है और कई अकाउंट एक साथ चल सकते हैं। ccam इसमें साझा सेटिंग्स और MCP सर्वर जोड़ता है, और किसी बातचीत को दूसरे अकाउंट के फ़ोल्डर में जारी रखता है।
+Claude Code अकाउंट स्विच करने वाले टूल दो में से कोई एक तरीका अपनाते हैं। ज़्यादातर टूल एक ही `~/.claude` फ़ोल्डर के अंदर लॉगिन बदल देते हैं, इसलिए एक समय पर एक ही अकाउंट चालू रहता है। बाक़ी टूल, जिनमें ccam भी है, `CLAUDE_CONFIG_DIR` से हर अकाउंट को उसका अपना फ़ोल्डर देते हैं, इसलिए हर अकाउंट साइन इन रहता है और कई अकाउंट एक साथ चल सकते हैं। ccam इसके ऊपर साझा सेटिंग्स और MCP सर्वर देता है, और बातचीत को किसी दूसरे अकाउंट के फ़ोल्डर में जारी रखता है।
 
-## एक लॉगिन बदलना या अलग-अलग फ़ोल्डर?
+## एक लॉगिन की अदला-बदली या अलग-अलग फ़ोल्डर?
 
-**लॉगिन बदलने** में सेटिंग्स, MCP सर्वर और इतिहास का एक ही सेट रहता है, क्योंकि फ़ोल्डर एक ही है। स्विच करना तेज़ है, और चल रहा session नया लॉगिन ले सकता है। लेकिन एक समय में एक ही अकाउंट सक्रिय रहता है, सभी terminals और editors के लिए एक साथ।
+**लॉगिन की अदला-बदली** में सेटिंग्स, MCP सर्वर और इतिहास का एक ही सेट रहता है, क्योंकि फ़ोल्डर एक ही है। स्विच जल्दी होता है, और चलता हुआ session नया लॉगिन अपना सकता है। लेकिन एक समय पर सिर्फ़ एक अकाउंट चालू रहता है, और वह भी हर टर्मिनल और एडिटर के लिए एक साथ।
 
-लॉगिन बदलने के लिए टूल बाक़ी हर अकाउंट के लॉगिन की एक कॉपी रखता है और ज़रूरत पड़ने पर उसे सही जगह लिख देता है। Claude Code लॉगिन को renew करते समय उसका refresh token बदल देता है, इसलिए हर सहेजी गई कॉपी को चल रहे sessions के साथ sync में रखना पड़ता है। स्विच के बाद लॉग आउट हो जाने वाले या दोबारा `/login` माँगने वाले अकाउंट उन समस्याओं में से हैं जिन्हें ये प्रोजेक्ट सबसे ज़्यादा ठीक करते हैं।
+अदला-बदली के लिए टूल बाक़ी हर अकाउंट के लॉगिन की एक कॉपी रखता है, और स्विच करते समय उसे मौजूदा लॉगिन की जगह लिख देता है। Claude Code लॉगिन renew करते समय उसका refresh token बदल देता है, इसलिए सेव की गई हर कॉपी को चल रहे sessions के हिसाब से अपडेट रखना पड़ता है। स्विच के बाद अकाउंट का लॉग आउट हो जाना या फिर से `/login` माँगना उन समस्याओं में से है जिन्हें ये प्रोजेक्ट सबसे ज़्यादा ठीक करते रहते हैं।
 
-**अलग-अलग फ़ोल्डर** वह तरीका है जो [Claude Code के दस्तावेज़ में बताया गया है](https://code.claude.com/docs/en/authentication#log-in-with-multiple-accounts)। हर अकाउंट लॉग इन रहता है, और आप work और personal session साथ-साथ चला सकते हैं। हर लॉगिन अपने ही फ़ोल्डर में रहता है, जहाँ Claude Code उसे हमेशा की तरह renew करता है। इसकी क़ीमत यह है कि हर फ़ोल्डर अपनी अलग सेटिंग्स, MCP सर्वर और इतिहास के साथ शुरू होता है, जब तक कोई टूल उन्हें साझा न करे।
+**अलग-अलग फ़ोल्डर** वाला तरीका [Claude Code के दस्तावेज़ में बताया गया है](https://code.claude.com/docs/en/authentication#log-in-with-multiple-accounts)। हर अकाउंट लॉग इन रहता है, और आप ऑफ़िस और निजी session साथ-साथ चला सकते हैं। हर लॉगिन अपने फ़ोल्डर में रहता है, जहाँ Claude Code उसे हमेशा की तरह renew करता है। इसकी क़ीमत यह है कि हर फ़ोल्डर अपनी अलग सेटिंग्स, MCP सर्वर और इतिहास के साथ शुरू होता है, जब तक कोई टूल उन्हें साझा न करे।
 
-## टूल्स की तुलना
+## टूल की तुलना
 
-2026-10-20 को हर प्रोजेक्ट के अपने दस्तावेज़ और source code से लिया गया (clausona: v0.12.0-beta)। "दस्तावेज़ में नहीं" का मतलब है कि प्रोजेक्ट इसके बारे में कुछ नहीं कहता, यह नहीं कि सुविधा मौजूद नहीं है।
+यह जानकारी 2026-10-20 को हर प्रोजेक्ट के अपने दस्तावेज़ और source code से ली गई है (clausona: v0.12.0-beta)। "दस्तावेज़ में नहीं" का मतलब है कि प्रोजेक्ट इस बारे में कुछ नहीं कहता, यह नहीं कि सुविधा मौजूद नहीं है।
 
 | टूल | तरीका | एक साथ कई अकाउंट | 5 घंटे और साप्ताहिक उपयोग | सीमा पूरी होने पर | प्लेटफ़ॉर्म |
 | --- | --- | --- | --- | --- | --- |
-| ccam | अलग-अलग फ़ोल्डर | हाँ | हाँ, `ccam usage` | session में एक notification; `ccam next --auto --continue` या `/ccam:switch` बातचीत को सबसे ज़्यादा गुंजाइश वाले अकाउंट में ले जाता है, साझा इतिहास के साथ या उसके बिना; वैकल्पिक `auto_switch` (Linux, macOS) उसे अपने-आप ले जाता है; `ccam --fallback` `-p` jobs को फिर से चलाता है; `ccam pick` workers को अकाउंट्स में बाँटता है | Linux, macOS, Windows |
-| [claude-swap](https://github.com/realiti4/claude-swap) | लॉगिन बदलता है; `cswap run` से अलग-अलग फ़ोल्डर | हाँ, `cswap run` से | हाँ | `cswap auto` एक सीमा-बिंदु पर लॉगिन बदलता है; चल रहा session जारी रहता है | Linux, macOS, Windows |
-| [CCS](https://github.com/kaitranntt/ccs) | अलग-अलग फ़ोल्डर | हाँ | आंशिक रूप से | Account pools एक local proxy के ज़रिए requests अगले अकाउंट को भेजते हैं | Linux, macOS, Windows |
-| [clausona](https://github.com/larcane97/clausona) | अलग-अलग फ़ोल्डर | हाँ | हाँ | Routes हर run से पहले quota वाला अकाउंट चुनते हैं, reset का इंतज़ार कर सकते हैं, और workers को अलग-अलग अकाउंट देते हैं | Linux, macOS, Windows |
-| [clauth](https://github.com/uwuclxdy/clauth) | लॉगिन बदलता है; `clauth start` से अलग-अलग फ़ोल्डर | हाँ, `clauth start` से | हाँ | fallback chain में अगले अकाउंट पर स्विच करता है | Linux, macOS, Windows |
-| [CAAM](https://github.com/Dicklesworthstone/coding_agent_account_manager) | लॉगिन बदलता है, या isolated profiles | हाँ, isolated profiles से | हाँ | `caam run` non-interactive कमांड को दूसरे अकाउंट पर फिर से चलाता है | Linux, macOS, Windows |
-| [cux](https://github.com/inulute/cux) | लॉगिन बदलता है और `claude` को wrap करता है | नहीं, एक ही सक्रिय अकाउंट | हाँ | लॉगिन बदलता है और वही बातचीत फिर से शुरू करता है | Linux, macOS, Windows |
-| [CCSwitcher](https://github.com/XueshiQiao/CCSwitcher) | लॉगिन बदलता है | नहीं | हाँ | एक सीमा-बिंदु पर वैकल्पिक स्विच | macOS |
-| [Claude Switcher](https://github.com/Symbioose/claude-account-switcher) | लॉगिन बदलता है | नहीं | हाँ | 100% पर वैकल्पिक स्विच | macOS |
+| ccam | अलग-अलग फ़ोल्डर | हाँ | हाँ, `ccam usage` | session में notification; `ccam next --auto --continue` या `/ccam:switch` बातचीत को सबसे ज़्यादा गुंजाइश वाले अकाउंट पर ले जाते हैं, इतिहास साझा हो या न हो; वैकल्पिक `auto_switch` (Linux, macOS) उसे अपने-आप ले जाता है; `ccam --fallback` `-p` jobs दोबारा चलाता है; `ccam pick` workers को अलग-अलग अकाउंट्स में बाँटता है | Linux, macOS, Windows |
+| [claude-swap](https://github.com/realiti4/claude-swap) | लॉगिन बदलता है; `cswap run` से अलग-अलग फ़ोल्डर | हाँ, `cswap run` से | हाँ | `cswap auto` उपयोग के एक तय स्तर पर लॉगिन बदल देता है; चलता हुआ session जारी रहता है | Linux, macOS, Windows |
+| [CCS](https://github.com/kaitranntt/ccs) | अलग-अलग फ़ोल्डर | हाँ | आंशिक रूप से | account pools एक local proxy के ज़रिए requests अगले अकाउंट को भेजते हैं | Linux, macOS, Windows |
+| [clausona](https://github.com/larcane97/clausona) | अलग-अलग फ़ोल्डर | हाँ | हाँ | हर run से पहले routes कोटा वाला अकाउंट चुनते हैं, रीसेट का इंतज़ार कर सकते हैं, और workers को अलग-अलग अकाउंट देते हैं | Linux, macOS, Windows |
+| [clauth](https://github.com/uwuclxdy/clauth) | लॉगिन बदलता है; `clauth start` से अलग-अलग फ़ोल्डर | हाँ, `clauth start` से | हाँ | fallback chain में एक-एक करके अगले अकाउंट पर जाता है | Linux, macOS, Windows |
+| [CAAM](https://github.com/Dicklesworthstone/coding_agent_account_manager) | लॉगिन बदलता है, या अलग-थलग profiles | हाँ, अलग-थलग profiles से | हाँ | `caam run` non-interactive कमांड को दूसरे अकाउंट पर फिर से चलाता है | Linux, macOS, Windows |
+| [cux](https://github.com/inulute/cux) | लॉगिन बदलता है और `claude` को wrap करता है | नहीं, एक ही चालू अकाउंट | हाँ | लॉगिन बदलकर वही बातचीत फिर से शुरू करता है | Linux, macOS, Windows |
+| [CCSwitcher](https://github.com/XueshiQiao/CCSwitcher) | लॉगिन बदलता है | नहीं | हाँ | चाहें तो एक तय स्तर पर स्विच | macOS |
+| [Claude Switcher](https://github.com/Symbioose/claude-account-switcher) | लॉगिन बदलता है | नहीं | हाँ | चाहें तो 100% पर स्विच | macOS |
 
-ccswap, claude-swap का एक fork है जो Codex लॉगिन भी संभालता है। [claude-account](https://github.com/hamzarehmandeveloper/claude-account), [claude-multiprofile](https://github.com/jmdarre-v/claude-multiprofile) और [claude-code-profiles](https://github.com/quinnjr/claude-code-profiles) भी हर अकाउंट को उसका अपना फ़ोल्डर देते हैं। इनमें से कई टूल Codex या Gemini जैसे दूसरे coding agents भी संभालते हैं।
+ccswap, claude-swap का एक fork है जो Codex के लॉगिन भी सँभालता है। [claude-account](https://github.com/hamzarehmandeveloper/claude-account), [claude-multiprofile](https://github.com/jmdarre-v/claude-multiprofile) और [claude-code-profiles](https://github.com/quinnjr/claude-code-profiles) भी हर अकाउंट को उसका अपना फ़ोल्डर देते हैं। इनमें से कई टूल Codex या Gemini जैसे दूसरे coding agents के साथ भी काम करते हैं।
 
 ## ये कैसे बने हैं
 
-| टूल | किस भाषा में लिखा गया | Claude Code चलते समय | लॉगिन को एक जगह से दूसरी जगह कॉपी करता है | अकाउंट क्या साझा कर सकते हैं |
+| टूल | किसमें लिखा गया | Claude Code चलते समय | लॉगिन एक जगह से दूसरी जगह कॉपी करता है | अकाउंट क्या साझा कर सकते हैं |
 | --- | --- | --- | --- | --- |
-| ccam | Go, एक static binary | डिफ़ॉल्ट रूप से कुछ नहीं: ccam ख़ुद को `claude` से बदल देता है (Windows पर, जहाँ यह संभव नहीं, यह Claude Code के बंद होने का इंतज़ार करता है); `relay` या `auto_switch` चालू होने पर, ccam interactive sessions के साथ-साथ चलता रहता है | नहीं | Groups: हर group उन आइटम और अकाउंट्स के नाम बताता है जिन्हें वह साझा करता है; एक अकाउंट कई groups में हो सकता है |
-| claude-swap | Python 3.12+, uv या pipx से इंस्टॉल | `cswap run` के साथ कुछ नहीं; `cswap auto` और menu bar ऐप चलते रहते हैं | हाँ, जब यह लॉगिन बदलता है | `cswap run` के साथ: सेटिंग्स, `CLAUDE.md` और extensions एक साथ, इतिहास वैकल्पिक; MCP सर्वर हर launch पर कॉपी होते हैं |
-| CCS | Node.js 18+ या Bun | CCS parent process के रूप में बना रहता है; pools एक local proxy जोड़ते हैं | अपने अकाउंट फ़ोल्डरों के लिए नहीं; pools अपने अलग लॉगिन रखते हैं | हर अकाउंट के लिए साझा या local, इतिहास context groups में; MCP सर्वर कॉपी होते हैं |
-| clausona | TypeScript, Node.js 20+ | साधारण `claude` एक shell function से चलता है; `clausona run` Node को parent process के रूप में रखता है; हर exit के बाद एक background Node process | नहीं, लेकिन idle अकाउंट्स का उपयोग पढ़ने के लिए यह ख़ुद उनके tokens renew करता है | हर अकाउंट की अपनी फ़ाइलों को छोड़कर सब कुछ, एक primary से; इतिहास वैकल्पिक; `claude mcp add` से जोड़े गए सर्वर साझा नहीं होते |
-| clauth | Rust | clauth parent process के रूप में बना रहता है | हाँ, जब यह लॉगिन बदलता है | पूरा `~/.claude`, या कुछ नहीं |
-| CAAM | Go | mode पर निर्भर; एक वैकल्पिक daemon | हाँ, अपने vault mode में | mode से तय; MCP सर्वर हर launch पर कॉपी होते हैं |
+| ccam | Go, एक static बाइनरी | डिफ़ॉल्ट रूप से कुछ नहीं: ccam ख़ुद को `claude` से बदल देता है (Windows पर, जहाँ यह मुमकिन नहीं, वह Claude Code के बंद होने का इंतज़ार करता है); `relay` या `auto_switch` चालू हो, तो ccam interactive sessions के साथ-साथ चलता रहता है | नहीं | ग्रुप: हर ग्रुप बताता है कि वह कौन-से आइटम साझा करता है और उसमें कौन-से अकाउंट हैं; एक अकाउंट कई ग्रुप में हो सकता है |
+| claude-swap | Python 3.12+, uv या pipx से इंस्टॉल | `cswap run` में कुछ नहीं; `cswap auto` और मेन्यू बार ऐप चलते रहते हैं | हाँ, लॉगिन बदलते समय | `cswap run` में: सेटिंग्स, `CLAUDE.md` और एक्सटेंशन एक साथ, इतिहास वैकल्पिक; MCP सर्वर हर लॉन्च पर कॉपी होते हैं |
+| CCS | Node.js 18+ या Bun | CCS parent process बनकर रहता है; pools एक local proxy जोड़ते हैं | अपने अकाउंट फ़ोल्डरों के लिए नहीं; pools अपने अलग लॉगिन रखते हैं | हर अकाउंट के लिए साझा या local, इतिहास context groups में; MCP सर्वर कॉपी होते हैं |
+| clausona | TypeScript, Node.js 20+ | सीधे चलाया गया `claude` एक shell function से होकर चलता है; `clausona run` Node को parent बनाए रखता है; हर exit के बाद background में एक Node process | नहीं, लेकिन उपयोग पढ़ने के लिए यह इस्तेमाल में न आ रहे अकाउंट्स के tokens ख़ुद renew करता है | हर अकाउंट की अपनी फ़ाइलों के अलावा सब कुछ, एक primary अकाउंट से; इतिहास वैकल्पिक; `claude mcp add` से जोड़े गए सर्वर साझा नहीं होते |
+| clauth | Rust | clauth parent process बनकर रहता है | हाँ, लॉगिन बदलते समय | पूरा `~/.claude`, या कुछ नहीं |
+| CAAM | Go | mode पर निर्भर; एक वैकल्पिक daemon | हाँ, अपने vault mode में | mode से तय; MCP सर्वर हर लॉन्च पर कॉपी होते हैं |
 | cux | Go | `claude` के चारों ओर एक wrapper बना रहता है | हाँ | सब कुछ: एक ही फ़ोल्डर |
-| CCSwitcher, Claude Switcher | macOS ऐप (Swift, Python) | menu bar ऐप | हाँ | सब कुछ: एक ही फ़ोल्डर |
+| CCSwitcher, Claude Switcher | macOS ऐप (Swift, Python) | मेन्यू बार ऐप | हाँ | सब कुछ: एक ही फ़ोल्डर |
 
-## ccam क्या अच्छा करता है
+## ccam किन बातों में अच्छा है
 
 ### लॉगिन वहीं रहते हैं जहाँ Claude Code ने उन्हें रखा
 
-ccam कभी किसी Claude लॉगिन को एक जगह से दूसरी जगह कॉपी नहीं करता। हर अकाउंट का लॉगिन उसके अपने फ़ोल्डर में रहता है, या macOS पर उस फ़ोल्डर के अपने कीचेन आइटम में, और उसे renew करने वाला प्रोग्राम Claude Code ही है। ऐसी कोई सहेजी गई कॉपी नहीं है जो sync से बाहर हो सके। मौजूदा `~/.claude`, जिसे `ccam import` से रजिस्टर किया गया है, वही कीचेन आइटम रखता है जिसे साधारण `claude` इस्तेमाल करता है, इसलिए दोनों तरह से वह लॉग इन रहता है।
+ccam कभी किसी Claude लॉगिन को एक जगह से दूसरी जगह कॉपी नहीं करता। हर अकाउंट का लॉगिन उसके अपने फ़ोल्डर में रहता है, या macOS पर उस फ़ोल्डर के अपने कीचेन आइटम में, और उसे renew करने वाला प्रोग्राम Claude Code ही है। कोई सेव की हुई कॉपी है ही नहीं, जो पुरानी पड़ सके। `ccam import` से रजिस्टर किया गया मौजूदा `~/.claude` वही कीचेन आइटम इस्तेमाल करता रहता है जो सीधे चलाया गया `claude` करता है, इसलिए दोनों में से किसी भी तरह शुरू करें, वह साइन इन रहता है।
 
-ccam किसी expired token को ख़ुद तभी renew करता है जब आप `ccam usage --refresh` चलाते हैं। यह पहले एक lock लेता है और वह अकाउंट चल रहा हो तो मना कर देता है, चाहे Claude Code किसी भी तरह शुरू हुआ हो (background sessions और उनके daemon समेत), और तब भी जब Claude Code ख़ुद उस लॉगिन को renew कर रहा हो, इसलिए यह किसी चालू session के नीचे से token कभी नहीं बदलता।
+एक्सपायर हुआ token ccam ख़ुद तभी renew करता है जब आप कहें: `ccam usage --refresh` से या डैशबोर्ड में `r` से। इसके लिए वह पहले एक lock लेता है। अगर वह अकाउंट चल रहा हो, चाहे Claude Code किसी भी तरह शुरू हुआ हो (background sessions और उनका daemon भी), या Claude Code ख़ुद उस लॉगिन को renew कर रहा हो, तो ccam मना कर देता है। इसलिए वह किसी session के चलते हुए कभी उसका token नहीं बदलता।
 
-### डिफ़ॉल्ट रूप से, आपके और Claude Code के बीच कुछ नहीं चलता
+### डिफ़ॉल्ट रूप से आपके और Claude Code के बीच कुछ नहीं चलता
 
-ccam एक फ़ाइल पढ़ता है, अपने links जाँचता है और ख़ुद को `claude` से बदल देता है (`exec`)। डिफ़ॉल्ट रूप से, काम करते समय कोई ccam process, wrapper, proxy या daemon नहीं होता: standard input, signals और exit code Claude Code के होते हैं, और उसकी requests सीधे Anthropic तक जाती हैं। Windows किसी process को बदल नहीं सकता, इसलिए वहाँ ccam Claude Code को उसी console के साथ शुरू करता है और उसके exit code का इंतज़ार करता है, इसके अलावा कुछ नहीं करता। `relay = true` या `auto_switch = true` होने पर, ccam interactive sessions के साथ इसी तरह चलता रहता है, ताकि वह बातचीत को दूसरे अकाउंट पर जारी रख सके; Claude Code की requests तब भी सीधे Anthropic तक जाती हैं।
+ccam एक फ़ाइल पढ़ता है, अपने लिंक जाँचता है और ख़ुद को `claude` से बदल देता है (`exec`)। डिफ़ॉल्ट रूप से आपके काम के दौरान न ccam का कोई process होता है, न wrapper, न proxy, न daemon: standard input, signals और exit code Claude Code के होते हैं, और उसकी requests सीधे Anthropic तक जाती हैं। Windows में कोई process ख़ुद को दूसरे से बदल नहीं सकता, इसलिए वहाँ ccam उसी console के साथ Claude Code शुरू करता है और उसके exit code का इंतज़ार करता है; इसके अलावा कुछ नहीं करता। `relay = true` या `auto_switch = true` होने पर ccam इसी तरह interactive sessions के साथ-साथ चलता रहता है, ताकि बातचीत को दूसरे अकाउंट पर जारी रख सके। Claude Code की requests तब भी सीधे Anthropic तक जाती हैं।
 
-इस तरह किसी अकाउंट को शुरू करने में लगभग 4 ms जुड़ते हैं, 95th percentile पर 6 ms से कम, और peak memory 8 MB रहती है ([`scripts/perf-check.sh`](https://github.com/jhyunwoo/ccam/blob/main/scripts/perf-check.sh) hyperfine के साथ, 300 runs)। उसी laptop पर, कोई प्रोग्राम कुछ करे उससे पहले ही, सिर्फ़ Python interpreter शुरू होने में 13 ms और Node.js में 31 ms लगते हैं।
+इस तरह अकाउंट शुरू करने में लगभग 4 ms ज़्यादा लगते हैं, 95th percentile पर 6 ms से कम, और मेमोरी ज़्यादा से ज़्यादा 8 MB लगती है (hyperfine के साथ [`scripts/perf-check.sh`](https://github.com/jhyunwoo/ccam/blob/main/scripts/perf-check.sh), 300 runs)। उसी लैपटॉप पर सिर्फ़ Python interpreter शुरू होने में 13 ms और Node.js में 31 ms लगते हैं, और यह किसी प्रोग्राम के कुछ भी करने से पहले की बात है।
 
-### Groups तय करते हैं कि क्या साझा होगा
+### क्या साझा होगा, यह ग्रुप तय करते हैं
 
-MCP सर्वर, `settings.json`, `CLAUDE.md`, extensions (agents, commands, skills, plugins) और बातचीत का इतिहास पाँच अलग आइटम हैं। एक group उन आइटम के नाम बताता है जिन्हें वह साझा करता है और उसमें शामिल अकाउंट्स के भी, इसलिए दो work अकाउंट `work` group में इतिहास साझा कर सकते हैं जबकि personal अकाउंट अपना इतिहास अलग रखता है, और तीनों `default` के ज़रिए एक ही MCP सर्वर साझा करते हैं। `ccam group set work --add memory` group के हर अकाउंट को एक ही plan में अपडेट करता है; [डैशबोर्ड](/features/dashboard) checkboxes से यही करता है और उस आइटम को धुंधला कर देता है जो किसी अकाउंट को पहले से किसी दूसरे group से मिलता है।
+MCP सर्वर, `settings.json`, `CLAUDE.md`, एक्सटेंशन (agents, commands, skills, plugins) और बातचीत का इतिहास, ये पाँच अलग-अलग आइटम हैं। हर ग्रुप बताता है कि वह कौन-से आइटम साझा करता है और उसमें कौन-से अकाउंट हैं। इसलिए ऑफ़िस वाले दो अकाउंट एक `work` ग्रुप में इतिहास साझा कर सकते हैं, जबकि निजी अकाउंट अपना इतिहास अलग रखता है, और तीनों `default` के ज़रिए एक ही MCP सर्वर साझा करते हैं। `ccam group set work --add memory` ग्रुप के हर अकाउंट को एक ही योजना में अपडेट करता है; [डैशबोर्ड](/features/dashboard) यही काम checkboxes से करता है, और जो आइटम किसी अकाउंट को पहले से दूसरे ग्रुप से मिल रहा है, उसे धूसर कर देता है।
 
-- MCP सर्वर launch के समय `--mcp-config` से दिए जाते हैं, इसलिए default रूप से launch `.claude.json` को, जिसे Claude Code चलते समय दोबारा लिखता है, कभी नहीं छूता। ccam वहाँ केवल उन्हीं चरणों में लिखता है जो यह बताते हैं, Claude Code के lock के अंदर और backup के साथ: Remote Control के लिए पूछने के बाद, जब कोई अकाउंट MCP sharing छोड़ता है या उसमें फिर से जुड़ता है, और `ccam mcp import` के लिए। `ccam mcp add` पूरे group के लिए एक ही बार में सर्वर जोड़ता है।
-- बाक़ी आइटम group फ़ोल्डर की ओर links हैं, इसलिए एक अकाउंट में किया गया बदलाव तुरंत बाक़ी अकाउंट में दिखता है। launch के समय कुछ भी कॉपी नहीं होता।
-- लॉगिन, `.claude.json` और running state कभी साझा नहीं होते।
+- MCP सर्वर लॉन्च के समय `--mcp-config` से दिए जाते हैं, इसलिए डिफ़ॉल्ट रूप से लॉन्च कभी `.claude.json` को नहीं छूता, जिसे Claude Code चलते समय दोबारा लिखता रहता है। ccam वहाँ सिर्फ़ उन्हीं क़दमों में लिखता है जो यह बात साफ़ बताते हैं, और वह भी Claude Code के lock के साथ और बैकअप लेकर: Remote Control के लिए पूछने के बाद, जब कोई अकाउंट MCP साझा करना छोड़ता है या फिर से शुरू करता है, और `ccam mcp import` के लिए। `ccam mcp add` पूरे ग्रुप के लिए सर्वर एक ही बार जोड़ता है।
+- बाक़ी आइटम ग्रुप फ़ोल्डर के लिंक हैं, इसलिए एक अकाउंट में किया गया बदलाव बाक़ी अकाउंट्स में तुरंत दिखता है। लॉन्च के समय कुछ भी कॉपी नहीं होता।
+- लॉगिन, `.claude.json` और चलते समय की स्थिति कभी साझा नहीं होते।
 
-### हर बदलाव पहले दिखाया जाता है और उसका backup बनता है
+### हर बदलाव पहले दिखता है और उसका बैकअप बनता है
 
-`ccam group` और `ccam migrate` कुछ भी खिसकाने से पहले एक plan दिखाते हैं और पूछते हैं। जब किसी अकाउंट और उसके group में कोई फ़ाइल अलग हो, तो आप चुनते हैं: group वाली रखें, अपनी इस्तेमाल करें, या JSON merge करें; फ़ोल्डरों के अंदर group की कॉपी बनी रहती है और plan उन फ़ाइलों के नाम बताता है जो अलग हैं। मूल फ़ाइलें `.ccam-backup/<time>/` में जाती हैं, हटाया गया अकाउंट लॉग आउट होता है और उसका फ़ोल्डर एक trash फ़ोल्डर में जाता है, और फ़ाइलें एक ही rename में बदली जाती हैं, इसलिए बीच में रुका write पुरानी फ़ाइल को जस का तस छोड़ देता है। `--dry-run` दिखाता है कि launch, sharing, migration, shortcuts, updates और repairs क्या करेंगे। `ccam doctor --fix` टूटे links और permissions ठीक करता है।
+`ccam group` और `ccam migrate` कोई भी डेटा इधर-उधर करने से पहले योजना प्रिंट करते हैं और पूछते हैं। अगर कोई फ़ाइल अकाउंट और उसके ग्रुप में अलग-अलग है, तो आप चुनते हैं: ग्रुप वाली रखें, अपनी इस्तेमाल करें, या JSON को मिला दें। फ़ोल्डरों के अंदर ग्रुप की कॉपी बनी रहती है और योजना में अलग फ़ाइलों के नाम लिखे होते हैं। मूल फ़ाइलें `.ccam-backup/<time>/` में जाती हैं, हटाया गया अकाउंट लॉग आउट होता है और उसका फ़ोल्डर trash फ़ोल्डर में जाता है। ccam फ़ाइलें एक ही rename में बदलता है, इसलिए लिखना बीच में रुक जाए, तो पुरानी फ़ाइल बची रहती है। `--dry-run` दिखाता है कि लॉन्च, साझा करना, migrate, शॉर्टकट, अपडेट और मरम्मत क्या करेंगे। `ccam doctor --fix` टूटे लिंक और अनुमतियाँ ठीक करता है।
 
 ### अगले अकाउंट में वही बातचीत
 
-`ccam next --auto --continue` हर अकाउंट से एक साथ उसका उपयोग पूछता है, सबसे ज़्यादा गुंजाइश वाला अकाउंट खोलता है और बातचीत जारी रखता है। साझा इतिहास के साथ यह वही बातचीत होती है; उसके बिना Claude Code उसे नए अकाउंट में कॉपी कर देता है (`--resume <file> --fork-session`), और ccam बताता है कि पहला जवाब कितने tokens फिर से पढ़ता है।
+`ccam next --auto --continue` सभी अकाउंट्स से उनका उपयोग एक साथ पूछता है, सबसे ज़्यादा गुंजाइश वाला अकाउंट खोलता है और बातचीत जारी रखता है। इतिहास साझा हो, तो यह वही बातचीत होती है। न हो, तो Claude Code उसे नए अकाउंट में कॉपी कर देता है (`--resume <file> --fork-session`), और ccam बताता है कि पहला जवाब कितने tokens दोबारा पढ़ेगा।
 
-जब कोई सीमा किसी session को रोकती है, तो ccam plugin का hook एक notification दिखाता है, और `/ccam:switch` बातचीत आगे सौंप देता है। डिफ़ॉल्ट रूप से कब स्विच करना है, यह आप तय करते हैं। `auto_switch` चालू होने पर (Linux, macOS), ccam session को ख़ुद ले जाता है, लेकिन केवल तब जब Claude Code ने उसे सीमा पर रोक दिया हो, और केवल उसी तरह के अकाउंट पर जिस तरह का अकाउंट वह छोड़ता है: उसी संगठन की कोई दूसरी सीट, या कोई दूसरा personal प्लान ([विवरण](/features/next#auto-switch))।
+सीमा की वजह से session रुक जाए, तो ccam plugin का hook एक notification दिखाता है, और `/ccam:switch` बातचीत को आगे सौंप देता है। डिफ़ॉल्ट रूप से स्विच कब करना है, यह आप तय करते हैं। `auto_switch` चालू हो (Linux, macOS), तो ccam session को ख़ुद ले जाता है, लेकिन सिर्फ़ तब जब Claude Code उसे किसी सीमा पर रोक चुका हो, और सिर्फ़ छोड़े जा रहे अकाउंट जैसे ही अकाउंट पर: उसी संगठन की दूसरी सीट, या कोई दूसरा व्यक्तिगत प्लान ([विवरण](/features/auto-switch))।
 
-background में कोई आपके उपयोग पर नज़र नहीं रखता, और डिफ़ॉल्ट रूप से अपने-आप होने वाले चुनाव कभी काम को किसी Team या Enterprise संगठन से बाहर या उसके अंदर नहीं ले जाते, इसलिए किसी कंपनी की बातचीत कभी गलती से किसी निजी अकाउंट पर नहीं पहुँचती। किसी अकाउंट के 90% तक पहुँचने पर status line यह कमांड सुझाती है।
+background में कोई आपके उपयोग पर नज़र नहीं रखता, और डिफ़ॉल्ट रूप से अपने-आप होने वाले चुनाव कभी काम को किसी Team या Enterprise संगठन से बाहर या उसके अंदर नहीं ले जाते। इसलिए कंपनी की बातचीत ग़लती से किसी निजी अकाउंट पर नहीं पहुँचती। कोई अकाउंट 90% तक पहुँच जाए, तो स्टेटस लाइन यह कमांड सुझाती है।
 
-Scripts आपका इंतज़ार नहीं कर सकतीं, इसलिए `ccam --fallback work -p "…"` उनके लिए स्विच करता है: जब अकाउंट अपनी सीमा तक पहुँचता है, तो वही कमांड सबसे ज़्यादा गुंजाइश वाले अकाउंट के रूप में फिर से चलती है, और सिर्फ़ उस run का output छपता है जो पूरा हुआ। जो विफलता उपयोग की सीमा नहीं है, उसे जस का तस आगे दे दिया जाता है। समानांतर workers के लिए, `ccam pick` हर एक को गुंजाइश वाला अलग अकाउंट देता है, और जब किसी अकाउंट में गुंजाइश नहीं बचती तो दोनों code 75 के साथ बाहर निकलते हैं।
+स्क्रिप्ट आपका इंतज़ार नहीं कर सकतीं, इसलिए उनके लिए `ccam --fallback work -p "…"` स्विच करता है: अकाउंट अपनी सीमा तक पहुँचे, तो वही कमांड सबसे ज़्यादा गुंजाइश वाले अकाउंट से दोबारा चलती है, और सिर्फ़ उस run का output प्रिंट होता है जो पूरा हुआ। जो विफलता उपयोग सीमा की वजह से नहीं है, वह जैसी है वैसी आगे भेज दी जाती है। समानांतर workers के लिए `ccam pick` हर worker को गुंजाइश वाला अलग अकाउंट देता है, और जब किसी भी अकाउंट में गुंजाइश न बचे, तो दोनों exit code 75 के साथ बाहर निकलते हैं।
 
 ### हर फ़ोल्डर में सही अकाउंट
 
-`ccam folder work ~/code/company` से उस फ़ोल्डर के अंदर बिना अकाउंट नाम वाला हर launch `work` इस्तेमाल करता है, जबकि आपके बाक़ी प्रोजेक्ट default अकाउंट पर रहते हैं। यह setting उसी `config.toml` में रहती है जिसे हर launch पढ़ता है, इसलिए इसमें कोई समय नहीं लगता।
+`ccam folder work ~/code/company` के बाद उस फ़ोल्डर के अंदर अकाउंट का नाम दिए बिना होने वाला हर लॉन्च `work` इस्तेमाल करता है, जबकि आपके बाक़ी प्रोजेक्ट डिफ़ॉल्ट अकाउंट पर रहते हैं। यह सेटिंग उसी `config.toml` में रहती है जिसे हर लॉन्च वैसे भी पढ़ता है, इसलिए इसमें कोई अतिरिक्त समय नहीं लगता।
 
-### एक binary, जाँचे गए downloads
+### एक बाइनरी, जाँचे हुए डाउनलोड
 
-ccam लगभग 10 MB की एक static binary है, जिसके लिए कोई runtime इंस्टॉल नहीं करना पड़ता, Linux, macOS और Windows के लिए। install scripts (`install.sh`, `install.ps1`) और `ccam update` हर download को release के SHA-256 checksums से जाँचते हैं, और ccam बिना पूछे कभी update नहीं होता। इसमें कोई telemetry नहीं है: यह सिर्फ़ आपके अकाउंट्स का उपयोग जानने के लिए Anthropic को requests भेजता है, समानांतर में, 3 सेकंड के timeout और 60 सेकंड के cache के साथ, डैशबोर्ड खुलने पर GitHub पर नई release की जाँच करता है, और वे downloads करता है जो आप माँगते हैं। `usage_source = "claude"` के साथ ये requests भी Claude Code के ज़रिए जाती हैं, और ccam कोई token नहीं भेजता।
+ccam लगभग 10 MB की एक static बाइनरी है, जिसके लिए कोई runtime इंस्टॉल नहीं करना पड़ता; यह Linux, macOS और Windows के लिए है। इंस्टॉल स्क्रिप्ट (`install.sh`, `install.ps1`) और `ccam update` हर डाउनलोड को रिलीज़ के SHA-256 checksums से जाँचते हैं, और ccam बिना पूछे कभी अपडेट नहीं होता। इसमें कोई telemetry नहीं है। ccam की अपनी requests बस इतनी हैं: आपके अकाउंट्स के उपयोग के लिए Anthropic से पूछताछ, जो समानांतर चलती है, 3 सेकंड के timeout और 60 सेकंड की cache के साथ; खुलते समय डैशबोर्ड का GitHub पर नई रिलीज़ देखना; और वे डाउनलोड जो आप ख़ुद माँगते हैं। `usage_source = "claude"` होने पर उपयोग की ये जाँचें भी Claude Code से होकर जाती हैं, और ccam कोई token नहीं भेजता।
 
 ## जहाँ दूसरे टूल ज़्यादा करते हैं
 
-- claude-swap, clauth, cux, CAAM और CCSwitcher, किसी अकाउंट के उपयोग की तय सीमा पार होने पर चल रहे interactive session को अपने-आप स्विच कर सकते हैं। ccam `-p` runs को `--fallback` से स्विच करता है, और किसी interactive session को अपने-आप केवल तब ले जाता है जब `auto_switch` चालू हो (Linux, macOS) और केवल तब जब Claude Code ने उसे सीमा पर रोक दिया हो; नहीं तो आप उसे ले जाते हैं, सीमा पर एक notification और `/ccam:switch` के साथ।
-- Developer Mode के बिना Windows पर ccam फ़ोल्डर साझा करता है, लेकिन `settings.json` जैसी अकेली फ़ाइलें साझा नहीं कर सकता (तब पहला `ccam add` केवल MCP सर्वर और एक्सटेंशन साझा करता है); claude-swap और CCS वहाँ उन्हें कॉपी कर देते हैं।
-- CCSwitcher, Claude Switcher और claude-swap उपयोग को macOS menu bar में दिखाते हैं।
-- CCS, clausona, CAAM, clauth, ccswap और Claude Switcher, Codex और दूसरे coding agents भी संभालते हैं।
-- clausona हर अकाउंट के लिए extensions को चालू और बंद भी करता है (ccam का `ccam ext` उन्हें सिर्फ़ दिखाता है), local token लागत का हिसाब ख़ुद रखता है (ccam यह काम [ccusage](https://ccusage.com) को सौंपता है: `ccam ccusage`), और ऐसे Claude Code plugins देता है जो tmux और दूसरे terminals में workers के पूरे समूह चलाते हैं।
-- CAAM, CCSwitcher और Claude Switcher, Homebrew से इंस्टॉल होते हैं, और clauth और CAAM अपने release checksums पर signature करते हैं। ccam अपनी script, एक `.deb` या `go install` से इंस्टॉल होता है, और checksums को बिना signature के जाँचता है।
+- claude-swap, clauth, cux, CAAM और CCSwitcher किसी अकाउंट के उपयोग के तय स्तर को पार करते ही चलते हुए interactive session को अपने-आप स्विच कर सकते हैं। ccam `-p` runs को `--fallback` से स्विच करता है, और interactive session को अपने-आप सिर्फ़ तब ले जाता है जब `auto_switch` चालू हो (Linux, macOS), और वह भी तभी जब Claude Code उसे सीमा पर रोक चुका हो। वरना session को आप ख़ुद ले जाते हैं, सीमा पर मिलने वाले notification और `/ccam:switch` की मदद से।
+- Developer Mode के बिना Windows पर ccam फ़ोल्डर साझा करता है, लेकिन `settings.json` जैसी अकेली फ़ाइलें साझा नहीं कर सकता (तब पहला `ccam add` सिर्फ़ MCP सर्वर और एक्सटेंशन साझा करता है); claude-swap और CCS वहाँ इसकी जगह इन्हें कॉपी कर देते हैं।
+- CCSwitcher, Claude Switcher और claude-swap macOS के मेन्यू बार में उपयोग दिखाते हैं।
+- CCS, clausona, CAAM, clauth, ccswap और Claude Switcher, Codex और दूसरे coding agents भी सँभालते हैं।
+- clausona हर अकाउंट के लिए एक्सटेंशन चालू-बंद भी करता है (ccam का `ccam ext` उन्हें सिर्फ़ दिखाता है), local token लागत का हिसाब ख़ुद रखता है (ccam यह काम [ccusage](https://ccusage.com) को सौंपता है: `ccam ccusage`), और ऐसे Claude Code plugins देता है जो tmux और दूसरे टर्मिनल में workers के पूरे बेड़े चलाते हैं।
+- CAAM, CCSwitcher और Claude Switcher Homebrew से इंस्टॉल होते हैं, और clauth और CAAM अपनी रिलीज़ के checksums पर signature करते हैं। ccam अपनी स्क्रिप्ट, `.deb` या `go install` से इंस्टॉल होता है, और checksums जाँचता है, लेकिन उन पर signature नहीं होता।
 
-## कौन-सा ठीक रहेगा?
+## आपके लिए कौन-सा सही है?
 
-अगर आप एक समय में एक ही अकाउंट इस्तेमाल करते हैं, या चाहते हैं कि चल रहा session बिना restart किए, सीमा तक पहुँचने से पहले भी, अकाउंट स्विच करे, तो लॉगिन बदलने वाला टूल चुनें। अगर आप अकाउंट्स को साथ-साथ चलाना, एक ही साझा सेटअप रखना, अगले अकाउंट में वही बातचीत जारी रखना चाहते हैं और यह चाहते हैं कि डिफ़ॉल्ट रूप से Claude Code के साथ कुछ और न चले, Linux, macOS या Windows पर, तो ccam चुनें। अगर आपको कुछ भी साझा नहीं करना है, तो [साधारण shell aliases](/compare/aliases) काफ़ी हैं।
+अगर आप एक समय पर एक ही अकाउंट इस्तेमाल करते हैं, या चाहते हैं कि चलता हुआ session दोबारा शुरू हुए बिना अकाउंट बदल ले, सीमा आने से पहले भी, तो लॉगिन की अदला-बदली करने वाला टूल चुनें। अगर आप चाहते हैं कि अकाउंट साथ-साथ चलें, सबके लिए एक ही साझा सेटअप हो, अगले अकाउंट में वही बातचीत मिले और डिफ़ॉल्ट रूप से Claude Code के साथ कुछ और न चले, और यह सब Linux, macOS या Windows पर, तो ccam चुनें। कुछ भी साझा नहीं करना हो, तो [साधारण shell alias](/compare/aliases) काफ़ी हैं।
 
 आप एक से ज़्यादा अकाउंट इस्तेमाल कर सकते हैं या नहीं, यह हर अकाउंट पर लागू शर्तों पर निर्भर करता है। शुरू करने से पहले वे शर्तें पढ़ लें।
 
-**Team और Enterprise सीटें।** अपने-आप अकाउंट चुनना (`ccam next`, `--fallback`, `ccam pick`, डैशबोर्ड का `n` और, चालू करने के बाद, [`auto_switch`](/features/next#auto-switch)) एक ही Claude Team या Enterprise संगठन की सीटों के बीच भी स्विच करता है, जो Anthropic की शर्तों का उल्लंघन हो सकता है। इस पर भरोसा करने से पहले [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) पढ़ें और अपने संगठन और Anthropic से पता कर लें।
+**Team और Enterprise सीटें।** अपने-आप होने वाले चुनाव (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, डैशबोर्ड का `n` और, चालू करने के बाद, [`auto_switch`](/features/auto-switch)) एक ही Claude Team या Enterprise संगठन की सीटों के बीच भी स्विच करते हैं, और यह Anthropic की शर्तों का उल्लंघन हो सकता है। इस पर भरोसा करने से पहले [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) पढ़ें और अपने संगठन और Anthropic से पूछ लें।
