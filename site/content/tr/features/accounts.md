@@ -1,50 +1,101 @@
 ---
-title: Hesapları yönetme
-description: Claude Code hesaplarını ccam add, login, list, rename, remove ve import ile ekleyin, giriş yapın, listeleyin, yeniden adlandırın, kaldırın ve içe aktarın.
-updated: 2026-11-19
-order: 2
+title: "Hesap ekleme"
+description: "ccam add ile Claude Code hesabı ekleyin, uzak makinede giriş yapın, mevcut klasörleri ccam import ile kaydedin; hesapları listeleyin, yeniden adlandırın, silin."
+updated: 2026-11-29
+order: 1
 translation: machine
-sourceHash: "3bb475df8b0e"
+sourceHash: "bc1d19844cfa"
 ---
 
-Her ccam hesabı, kendi girişine sahip ayrı bir Claude Code yapılandırma klasörüdür. Hesap eklemek, hesaplarda oturum açmak, hesapları listelemek, yeniden adlandırmak ve kaldırmak için bu komutları kullanın. Bu komutlar zaten sahip olduğunuz klasörleri de kaydeder.
+Her ccam hesabı, kendi girişi olan ayrı bir Claude Code yapılandırma klasörüdür. `ccam add` yeni bir hesap oluşturup giriş yapar; `ccam import` ise `~/.claude` gibi zaten var olan bir klasörü kaydeder. Hesapları listelemeyi, yeniden adlandırmayı ve kaldırmayı da bu sayfada bulabilirsiniz.
 
 ## Kullanım
 
+Bir komutun `<name|number>` aldığı her yerde hesap adını ya da yuva numarasını (`ccam list` çıktısındaki `#` sütunu) verebilirsiniz. `ccam list` ve `ccam completion` hiçbir şeyi değiştirmediği için `--dry-run` kabul eder. Hesapları değiştiren komutlar (`add`, `login`, `logout`, `use`, `rename`, `remove` ve `import`) ise bu seçeneği, kendi adlarını anarak `` --dry-run is not supported by `ccam add`; nothing was changed `` mesajıyla reddeder.
+
+### Yeni hesap ekleme
+
 ```sh
-ccam add                                   # wizard on a terminal: name, sign-in, groups, shortcut
-ccam add work --shortcut ccwork            # no wizard: log in, then create the ccwork command
-ccam add side --no-login --group default --group team
-ccam login side                            # run claude auth login inside the account
-ccam login --expired                       # every account that was never logged in or whose login expired
-ccam logout side                           # log out: the login and its MCP sign-ins
-ccam list                                  # table of accounts; ccam ls is the same
-ccam list --json                           # machine-readable
-ccam use 2                                 # make slot 2 the default account
-ccam rename side personal
-ccam remove personal                       # asks, logs out, then moves the folder to the trash
-ccam import                                # find ~/.claude and ~/.claude-* and ask about each
-ccam import ~/.claude-ops --name ops
-ccam completion zsh > "${fpath[1]}/_ccam"
+ccam add
 ```
-
-Bir komut `<name|number>` aldığı her yerde hesap adını veya yuva numarasını (`ccam list` çıktısındaki `#` sütunu) verebilirsiniz.
-
-`ccam use` yalnızca hangi hesabın varsayılan olduğunu değiştirir (`config.toml` içindeki `default`).
 
 Terminalde seçeneksiz çalıştırılan `ccam add` bir sihirbaz açar. Sihirbaz şu adımlardan geçer:
 
-1. siz vermediyseniz hesap adı;
-2. hesabın nasıl giriş yapacağı: şimdi bir Claude girişi, bir API anahtarı ya da daha sonra bir Claude girişi;
-3. `default` işaretli olarak hangi gruplara katılınacağı (henüz grup yoksa `default` grubunun neyi paylaşacağını gösterir);
+1. hesap adı (komutta vermediyseniz);
+2. hesabın nasıl giriş yapacağı: hemen Claude girişi, API anahtarı ya da daha sonra Claude girişi;
+3. hangi gruplara katılacağı; `default` işaretli gelir (henüz hiç grup yoksa `default` grubunun neleri paylaşacağını gösterir);
 4. `Create a shortcut command for work? [y/N]`;
 5. onaylamanız için bir özet.
 
-`Esc` bir adım geri gider. `--group`, `--no-group`, `--shortcut` veya `--no-login` seçeneklerinden herhangi biri ya da terminal olmadan çalıştırmak (örneğin bir borudan) sihirbazı atlar. Bu durumda bir ad zorunludur ve `--shortcut` bir ad vermedikçe kısayol oluşturulmaz.
+`Esc` bir adım geri gider. Özetten sonra ccam hesabı oluşturur; hemen Claude girişini seçtiyseniz giriş sayfasını tarayıcınızda açan `claude auth login` komutunu başlatır.
 
-`--group` verilmezse yeni bir hesap `default` grubuna katılır. İlk hesap bu grubu MCP sunucularını, ayarları, `CLAUDE.md` dosyasını ve uzantıları paylaşacak şekilde oluşturur; bkz. [gruplarla paylaşım](/features/share). Windows'ta dosyalar yalnızca Geliştirici Modu'nda bağlanabilir. Bu mod olmadan ilk hesap `default` grubunu yalnızca `mcp` ve `extensions` ile oluşturur ve bunu söyler (`Note: files can be linked on Windows only in Developer Mode (Settings > System > For developers), so group default shares only mcp, extensions. …`); ccam ayarları, belleği veya geçmişi paylaşan bir grupla verilen `--group` seçeneğini reddeder.
+```sh
+ccam add work --shortcut ccwork
+ccam add side --no-login --group default --group team
+```
 
-`ccam list` yuvayı, adı, kısayolu, e-postayı, grupları ve son kullanımı gösterir; varsayılan hesabın önünde `*` bulunur. E-posta, klasörün şu anda giriş yaptığı e-postadır (klasörün `.claude.json` dosyasından); ccam'in kaydettiğinden farklıysa kaydedilen e-posta ardından `(was …)` olarak gelir:
+`--group`, `--no-group`, `--shortcut` veya `--no-login` seçeneklerinden biri verildiğinde ya da komut terminal olmadan (örneğin bir borudan) çalıştırıldığında sihirbaz atlanır; bu durumda ad vermek zorunludur. ccam her seçeneği şöyle ele alır:
+
+- `--shortcut <command>`: ccam, hiçbir şey oluşturmadan önce komut adını [kısayol kurallarına](/features/shortcuts) göre denetler ve komutu son adım olarak `~/.local/bin` içinde oluşturur. Bu seçenek verilmezse kısayol oluşturulmaz.
+- `--group <group>`: hesap `default` yerine bu gruba katılır. Birden fazla gruba katılmak için seçeneği tekrarlayın. `default` yoksa ccam onu oluşturur, ancak henüz var olmayan başka bir grubu reddeder ve `ccam group add` komutunu önerir.
+- `--no-group`: hesap hiçbir gruba katılmaz ve hiçbir şey paylaşmaz.
+- `--no-login`: ccam hesabı giriş yapmadan oluşturur. Daha sonra `ccam login <name>` ile giriş yapın.
+- `--api --key-from <source>`: hesap, Claude girişi yerine API anahtarı kullanır ([API anahtarlı hesaplar](/features/api)).
+
+Hesap adları `a-z`, `0-9`, `-` ve `_` karakterlerinden oluşur, 1 ile 32 karakter uzunluğundadır ve harf ya da rakamla başlar. Ad yalnızca rakamlardan oluşamaz; `ccam 2` 2 numaralı yuva demektir. Ad bir ccam komutu da olamaz (`add`, `list`, `ls`, `run`, `use`, `next`, `usage`, `u`, `share`, `mcp`, `login`, `logout`, `rename`, `remove`, `rm`, `import`, `migrate`, `doctor`, `shims`, `shortcut`, `completion`, `help`, `version`, `statusline`, `update`, `uninstall`, `folder`, `pick`, `ext`, `group`, `groups`, `hook`, `agent`, `agents`, `attach`, `ccusage`); böylece `ccam <name>` hiçbir zaman belirsiz kalmaz.
+
+Eklediğiniz ilk hesap varsayılan hesap olur. `--group` verilmezse yeni hesap `default` grubuna katılır. Bu grubu ilk hesap oluşturur ve grup MCP sunucularını, ayarları, `CLAUDE.md` dosyasını ve uzantıları paylaşır ([hesaplar arasında paylaşım](/features/share)). Windows'ta dosyalar yalnızca Geliştirici Modu'nda bağlanabilir. Bu mod kapalıysa ilk hesap `default` grubunu yalnızca `mcp` ve `extensions` ile oluşturur ve bunu bildirir (`Note: files can be linked on Windows only in Developer Mode (Settings > System > For developers), so group default shares only mcp, extensions. …`). Ayarları, belleği veya geçmişi paylaşan bir grubu `--group` ile verirseniz ccam bunu reddeder.
+
+### Uzak bir makinede giriş yapma
+
+SSH üzerinden çalışırken `claude auth login` komutunun tarayıcı tarafı bozulabilir. Claude Code girişi uzak makinedeki bir geri çağırma sunucusunda (`http://localhost:<port>/callback`) bekler; oysa girişi tamamlayan tarayıcı sizin bilgisayarınızda çalışır. Bu adres orada hiçbir yere çıkmaz ve tarayıcı `ERR_CONNECTION_REFUSED` gibi bir hata gösterir. Adres yine de tek kullanımlık kodu taşıdığı için ccam bu kodu yerine ulaştırabilir:
+
+<!-- motion:accounts-relay -->
+
+ccam terminalinizi Claude Code'a devretmez. Claude Code'un standart girdisini bir boruya bağlar ve yazdığınız her satırı bu boruya kopyalar; böylece Claude Code'un `Paste code here` istemine yapıştırdığınız kod da yerine ulaşır. Satır bir geri çağırma adresiyse ccam onu yalnızca şu koşullarda kabul eder: ana makine `localhost`, `127.0.0.1` veya `[::1]` olmalı, port belirtilmeli, yol `/callback` olmalı ve hem `code` hem `state` bulunmalıdır; `http://` yazılmayabilir. Ardından ccam, tarayıcının yapacağı gibi bu adrese sunucunun kendisinden istek gönderir; zaman aşımı 10 saniyedir ve yönlendirmeler izlenmez. İstek, bekleyen `claude auth login` komutunun geri çağırma sunucusuna ulaşır (şemadaki kesikli çizgi). Claude Code kodu alır ve girişi kaydeder (Linux'ta hesap klasöründeki `.credentials.json` dosyasına). Yapıştırılan bir satır, ccam'in başka bir ana makineye bağlanmasına asla yol açamaz.
+
+ccam, giriş başlamadan önce şunu yazdırır:
+
+```text
+On a remote machine? If your browser ends up on an http://localhost:…/callback page that does not load, paste that address here.
+```
+
+Kod iletilince `→ Passed the sign-in to Claude Code on this machine.` yazdırır.
+
+Giriş terminalde girdi beklerken ccam terminalin yankısını ve satır modunu kapatır, yazdığınız her karakter için bir `*` gösterir; böylece yapıştırdığınız kod ya da geri çağırma adresi ekranda görünmez. Satır düzenlemeyi ccam kendisi yapar: `Enter` satırı gönderir, `Backspace` bir karakter siler, boş satırda `Ctrl+D` girdiyi bitirir. Giriş bittiğinde ve ccam'i yine sonlandıran `Ctrl+C`, `SIGTERM` veya `SIGHUP` geldiğinde terminal eski hâline döner. Standart girdi ve standart hata bir terminale bağlı değilse satırlar geldikleri gibi kopyalanır.
+
+### Var olan bir klasörü kaydetme
+
+```sh
+ccam import
+ccam import ~/.claude-ops --name ops
+```
+
+`ccam import` yeni bir klasör oluşturmaz; var olan klasörü bulunduğu yerde, `config.toml` içinde `dir` olarak kaydeder. Klasörü asla taşımaz veya kopyalamaz: kopyalanan bir yenileme tokenı, kopyaların birbirinin girişini geçersiz kılmasına yol açar.
+
+Klasör belirtilmezse kaydedilmemiş `~/.claude` ve `~/.claude-*` klasörlerini arar ve her biri için sorar; `-y` veya `--yes` bulduğu her klasörü sormadan içe aktarır. Adlar klasörden türetilir (`~/.claude` için `main`, `~/.claude-work` için `work`, `~/.claude-2` için `acct2`). ccam bir ad türetemezse ya da ad kullanılıyorsa klasörü, çalıştırmanız gereken `--name` komutuyla birlikte listeler. Bulunan klasörlerden biri başarısız olursa `Skipped <path>: <reason>` olarak bildirilir, diğerleri içe aktarılır.
+
+`ccam import ~/.claude-ops --name ops` yalnızca o klasörü `ops` adıyla kaydeder; `--name` verilmezse ad, yukarıdaki gibi klasörden gelir. `--name` yalnızca bir klasörle birlikte çalışır; bu yüzden `ccam import --name ops` komutu `--name needs a folder: ccam import <folder> --name ops` hatasıyla reddedilir.
+
+ccam önce bütün sorularını sorar, sonra `config.toml` dosyasını yeniden yükleyip klasörleri kaydeder; böylece başka ccam komutlarının bu arada kaydettiği değişiklikler kaybolmaz. `✓` satırları kayıttan sonra gelir.
+
+`CLAUDE_CONFIG_DIR` ayarlı değilse Claude Code `.claude.json` dosyasını ev klasörünüzde, `~/.claude` klasörünün yanında tutar. Bu yüzden `~/.claude` klasörünü içe aktardığınızda klasörün kendine ait bir `.claude.json` dosyası yoksa ccam, `~/.claude.json` dosyasını gösteren `~/.claude/.claude.json` bağlantısını oluşturur. Böylece düz `claude` ile `ccam main` aynı hesabı görür.
+
+`~/.claude.json` dururken `~/.claude` klasörünün kendine ait bir `.claude.json` dosyası da varsa ccam ikisine de dokunmaz ve bunu bildirir. Bu durumda `ccam main` içtekini, düz `claude` ise dıştakini kullanır; giriş bilgileri ve MCP sunucuları birbirinden ayrı kalır. Tek dosya kalsın istiyorsanız içtekini bir bağlantıyla değiştirin ([doctor](/features/doctor) da bunu bildirir).
+
+Klasör, kayıtlı bir hesapla aynı girişi taşıyorsa (kopyalanmış bir klasör) ccam bunu söyler: girişi ilk yenileyen, diğerinin girişini geçersiz kılar. Bu yüzden klasörü kullanmadan önce `ccam login <name>` çalıştırın.
+
+İçe aktarılan hesaplar siz bir gruba ekleyene kadar (`ccam group join <group> <name>`) hiçbir grupta değildir ve bu hesaplar için kısayol oluşturulmaz.
+
+### Hesapları listeleme ve varsayılanı seçme
+
+```sh
+ccam list
+ccam list --json
+ccam use 2
+```
+
+`ccam list` (ya da `ccam ls`) yuvayı, adı, kısayolu, e-postayı, grupları ve son kullanımı gösterir; varsayılan hesabın önünde `*` bulunur. Gösterilen e-posta, klasörde şu anda giriş yapılmış hesabınkidir (klasörün `.claude.json` dosyasından okunur). ccam'in kaydettiğinden farklıysa kayıtlı e-posta arkasından `(was …)` olarak gelir:
 
 ```console
 $ ccam list
@@ -59,55 +110,34 @@ $ ccam list
 *  1  work      ccwork    other@company.com (was work@example.com)  default  2m ago
 ```
 
-`--json` ile her hesap `slot`, `shortcut`, `name`, `email` (tablodaki gibi geçerli girişin e-postası), `default`, `dir`, `last_used` (hesap hiç başlatılmadıysa yer almaz), `groups` ve `share` alanlarına sahip bir nesnedir. `share` her öğeyi (`mcp`, `settings`, `memory`, `extensions`, `history`) geldiği grupla veya `"local"` ile eşler.
+Hesaplar birden fazla kuruluşa aitse `ccam list` bir `Organization` sütunu ekler (kişisel planlarda `personal` yazar).
 
-## Seçenekler
+`ccam list --json` hesapları betikler için JSON olarak yazdırır. Her hesap şu alanları olan bir nesnedir: `slot`, `shortcut`, `name`, `email` (tablodaki gibi geçerli girişin e-postası), `default`, `dir`, `last_used` (hesap hiç başlatılmadıysa yer almaz), `groups`, `share`, `plan` ve `org`. `share`, her öğeyi (`mcp`, `settings`, `memory`, `extensions`, `history`) geldiği grupla ya da `"local"` ile eşler.
 
-| Seçenek | Ne yapar | Varsayılan |
-| --- | --- | --- |
-| `ccam add --no-login` | Hesabı giriş yapmadan oluşturur; daha sonra `ccam login <name>` ile giriş yapın | kapalı |
-| `ccam add --group <group>` | `default` yerine bu gruba katılır. Tekrarlanabilir; `default` yoksa oluşturulur | `default` |
-| `ccam add --no-group` | Hiçbir gruba katılmaz: hesap hiçbir şey paylaşmaz | kapalı |
-| `ccam add --shortcut <command>` | Bu kısayol komutunu `~/.local/bin` içinde de oluşturur | yok |
-| `ccam add --api --key-from <source>` | Giriş yerine API anahtarı kullanan bir hesap; bkz. [API anahtarlı hesaplar](/features/api) | kapalı |
-| `ccam list --json` | Hesapları JSON olarak yazdırır | kapalı |
-| `ccam remove -y`, `--yes` | Sormadan kaldırır | kapalı |
-| `ccam logout -y`, `--yes` | Sormadan oturumu kapatır | kapalı |
-| `ccam import --name <name>` | Verdiğiniz klasör için hesap adı; klasör verilmeden reddedilir (`--name needs a folder: ccam import <folder> --name ops`) | klasör adından türetilir |
-| `ccam import -y`, `--yes` | Bulunan her klasörü sormadan içe aktarır | kapalı |
-| `--dry-run` | Hiçbir şeyi değiştirmeyen `ccam list` ve `ccam completion` bunu destekler. `add`, `login`, `logout`, `use`, `rename`, `remove` ve `import` ise `` --dry-run is not supported by `ccam add`; nothing was changed `` (komutun adıyla) mesajıyla reddeder | kapalı |
+`ccam use 2`, 2 numaralı yuvadaki hesabı varsayılan yapar. Varsayılan hesap, hesap adı vermediğinizde ve bulunduğunuz [klasöre](/features/folder) bir hesap atanmamışsa başlayan hesaptır. Komut yalnızca `config.toml` içindeki `default` değerini değiştirir ve seçenek almaz.
 
-`ccam login` (`--expired` dışında), `ccam use` ve `ccam rename` komutlarının kendi seçenekleri yoktur. `ccam completion` `bash`, `zsh` veya `powershell` alır; başka bir değer `only bash, zsh and powershell are supported` hatasıyla başarısız olur.
+### Yeniden giriş yapma ve çıkış yapma
 
-Hesap adları `a-z`, `0-9`, `-` ve `_` karakterlerinden oluşan, harf veya rakamla başlayan 1 ile 32 karakter arası adlardır. Bir ad yalnızca rakamlardan oluşamaz, çünkü `ccam 2` 2 numaralı yuva anlamına gelir. Bir ad bir ccam komutu da olamaz (`add`, `list`, `ls`, `run`, `use`, `next`, `usage`, `u`, `share`, `mcp`, `login`, `logout`, `rename`, `remove`, `rm`, `import`, `migrate`, `doctor`, `shims`, `shortcut`, `completion`, `help`, `version`, `statusline`, `update`, `uninstall`, `folder`, `pick`, `ext`, `group`, `groups`, `hook`, `agent`, `agents`, `attach`, `ccusage`); böylece `ccam <name>` hiçbir zaman belirsiz olmaz. Liste, `internal/config` içindeki `config.Reserved` değişkenidir.
+```sh
+ccam login work
+ccam login --expired
+```
 
-## Nasıl çalışır
+`ccam login work`, var olan `work` hesabında `ccam add` gibi yeniden giriş yapar ([Nasıl çalışır](#how-it-works), 5. ve 6. adımlar). Claude Code e-postayı giriş sayfası için yalnızca bir ipucu olarak kullanır; bu yüzden öncekinden farklı bir Claude hesabına giriş yapmış olabilirsiniz. ccam yeni girişi `[profile.login]` ile karşılaştırır ve fark varsa söyler (`ccam: this login is other@company.com, but work was dev@company.com before.`). Yeni girişi korur ve nasıl geri alacağınızı da belirtir: ``To undo it, run `ccam login work` again and sign in as dev@company.com.``
 
-Bir hesap eklemek sırasıyla klasörünü oluşturur, gruplarına katılır, yapılandırmayı kaydeder, giriş yapar ve kısayolu oluşturur. `ccam add work --shortcut ccwork` çalıştırdığınızda ccam şu adımları izler (`internal/cli/profiles.go` içindeki `addProfile`):
+Başka bir Claude hesabına giriş yaptığınızda hesabın [limit kaydı](/features/usage#the-limit-record) da silinir; o limitler önceki hesaba aitti. Başka bir ccam hesabı aynı Claude hesabına giriş yapmışsa ccam, ikisinin kullanım limitlerini paylaştığı konusunda uyarır.
 
-<!-- motion:accounts-add -->
+`ccam login --expired`, hiç giriş yapılmamış ya da girişinin süresi dolmuş her hesapta sırayla giriş yapar. Süresi dolmuş giriş, yenileme tokenının süresi geçmiş ya da sunucu reddettiği için Claude Code'un sildiği giriştir. Komut, ilk tarayıcı açılmadan önce `config.toml` dosyasının kaydedilebildiğini denetler. `ccam login` komutunun `--expired` dışında seçeneği yoktur.
 
-1. ccam herhangi bir şey oluşturmadan önce adı (`config.ValidateName`) ve kısayolu (`shim.Check`) kontrol eder.
-2. ccam `~/.local/share/ccam/profiles/work/` klasörünü `0700` moduyla oluşturur ve hesaba en küçük boş yuva numarasını verir; böylece kaldırılmış bir hesabın numarası yeniden kullanılır (`profile.Add`, `Config.NextSlot`). İlk hesap varsayılan olur.
-3. Hesap gruplarına katılır (`--group` veya `--no-group` aksini söylemedikçe `default`; ilk hesap `default` grubunu oluşturur) ve ccam yeni, boş klasörü bu gruplara bağlar; örneğin `settings.json` dosyasını `groups/default/settings.json` dosyasına (`applyShare`, önce `share.Build` ve ardından `Apply` ile). Bu başarısız olursa yeni klasör kaldırılır, çünkü geride kalan bir klasör her yeniden denemeyi `folder already exists` ile engeller.
-4. Hesap, `fsutil.AtomicWrite` aracılığıyla `~/.config/ccam/config.toml` dosyasına kaydedilir: önce geçici bir dosya, `fsync`, ardından `rename`; böylece bir çökme hiçbir zaman yarım yazılmış bir yapılandırma bırakmaz.
-5. ccam, `CLAUDE_CONFIG_DIR` hesap klasörüne ayarlanmış olarak `claude auth login` komutunu, giriş sayfası dolu gelsin diye hesabın son e-postasıyla birlikte `--email` ile başlatır (`runLogin`). Giriş başarısız olursa hesap yerinde kalır; ccam hatayı yazdırır ve daha sonra `ccam login work` çalıştırmanızı söyler.
-6. ccam `oauthAccount` değerini `profiles/work/.claude.json` dosyasından okur (`profile.ReadIdentity`): e-posta, hesap ve kuruluş kimlikleri, kuruluşun adı ve plan (`claude_max`, `claude_team` …). Bu dosya birkaç megabayt olabilir; bu yüzden ccam tüm dosyayı ayrıştırmak yerine yalnızca o anahtarı tarar (`TopLevelValue`). ccam bu ayrıntıları `config.toml` içinde `[profile.login]` altında saklar.
-7. ccam `~/.local/bin/ccwork` bağlantısını ccam ikili dosyasına yönlendirir; ccam başladığında `argv[0]` değerini `config.toml` içinde arar. Bağlantı `~/.local/state/ccam/shortcuts.json` dosyasına kaydedilir (`shim.Install`). Bağlantı oluşturulamazsa hesap yine de eklenir, ccam nedenini söyler (`Could not create shortcuts: …`) ve özet `shortcut: ccwork (not created; see above)` gösterir.
+```sh
+ccam logout side
+```
 
-Bir giriş dakikalar sürebilir ve bu arada başka bir ccam süreci yapılandırmayı kaydedebilir. Bu yüzden bekleyen komutlar `config.toml` dosyasını yeniden yükler, tek değişikliği (burada e-postayı) uygular ve kaydeder (`env.update`). `ccam remove` da aynı nedenle sorusundan sonra yeniden yükler.
+`ccam logout side`, hesapta `claude auth logout` komutunu çalıştırır ve kayıtlı e-postayı temizler. Giriş kaydı ise kalır ve bir sonraki giriş onunla karşılaştırılır. Claude Code girişi iptal eder ve hesap için sakladığı her şeyi (MCP sunucusu girişleri dahil) siler. Bu yüzden ccam şu durumlarda sizi uyarır ve önce sorar:
 
-`ccam login`, mevcut bir hesap için 5. ve 6. adımları çalıştırır. Claude Code e-postayı yalnızca giriş sayfası için bir ipucu olarak alır; bu yüzden öncekinden farklı bir Claude hesabına giriş yapmış olabilirsiniz. ccam yeni girişi `[profile.login]` ile karşılaştırır ve bunu söyler (`ccam: this login is other@company.com, but work was dev@company.com before.`). Yeni girişi korur ve bunu nasıl geri alacağınızı söyler: ``To undo it, run `ccam login work` again and sign in as dev@company.com.``
-
-Başka bir Claude hesabına yapılan giriş, hesabın [limit kaydını](/features/usage#the-limit-record) da siler, çünkü o limitler diğer hesabındı. Başka bir ccam hesabı aynı Claude hesabına giriş yapmışsa ccam, ikisinin kullanım limitlerini paylaştığı konusunda uyarır.
-
-`ccam login --expired`, hiç giriş yapmamış ya da girişinin süresi dolmuş her hesapta sırayla giriş yapar: yenileme token'ının süresi dolmuştur ya da sunucu reddettikten sonra Claude Code girişi silmiştir. İlk tarayıcı açılmadan önce `config.toml` dosyasının kaydedilebildiğini denetler.
-
-`ccam logout`, hesapta `claude auth logout` komutunu çalıştırır ve kayıtlı e-postayı temizler; giriş kaydı kalır, böylece bir sonraki giriş onunla karşılaştırılır. Claude Code girişi iptal eder ve hesap için sakladıklarını, MCP sunucusu girişleri de dahil, siler. Bu yüzden ccam şu durumlarda sizi uyarır ve önce sorar (`--yes` soruyu atlar):
-
-- giriş MCP girişleri tutuyorsa;
+- girişe bağlı MCP girişleri varsa;
 - hesap çalışıyorsa (oturumlarından da çıkış yapılır);
-- başka bir hesabın klasörü aynı girişi tutuyorsa (kopyalanmış bir klasör); oturumu kapatmak onu da iptal eder.
+- başka bir hesabın klasörü aynı girişi taşıyorsa (kopyalanmış bir klasör); çıkış o girişi de iptal eder.
 
 Örneğin:
 
@@ -117,31 +147,48 @@ Logging out also removes side's MCP server sign-ins (linear); sign in to them ag
 Log out side? [y/N]
 ```
 
-Başka bir Claude hesabı olarak giriş yapmak için tek başına `ccam login <name>` yeterlidir ve MCP girişlerini korur.
+`-y` veya `--yes` sormadan çıkış yapar. Başka bir Claude hesabıyla giriş yapmak için tek başına `ccam login <name>` yeterlidir; bu komut MCP girişlerini de korur.
 
-Hesaplar birden fazla kuruluşa aitse `ccam list` bir `Organization` sütunu ekler (kişisel planlar `personal` gösterir) ve `ccam list --json` her hesap için `plan` ve `org` alanlarını içerir.
+### Hesapları yeniden adlandırma ve kaldırma
 
-### Uzak bir makinede oturum açma
-
-SSH üzerinden `claude auth login` komutunun tarayıcı tarafı bozulabilir. Claude Code, oturum açmayı uzak makinedeki bir geri çağırma sunucusunda (`http://localhost:<port>/callback`) bekler; ancak oturum açmayı tamamlayan tarayıcı sizin bilgisayarınızda çalışır. Orada bu adres hiçbir yere gitmez ve tarayıcı `ERR_CONNECTION_REFUSED` gibi bir hata gösterir. Adres yine de tek kullanımlık kodu taşıdığı için ccam onu iletebilir:
-
-<!-- motion:accounts-relay -->
-
-ccam terminalinizi Claude Code'a vermez (`runLogin`). Claude Code'un standart girdisini bir boruya bağlar ve yazdığınız her satırı bu boruya kopyalar (`relayLogin`); böylece Claude Code'un `Paste code here` istemine yapıştırılan bir kod yine ulaşır. Bir satır geri çağırma adresi olduğunda ccam onu yalnızca ana makine `localhost`, `127.0.0.1` veya `[::1]` ise, bir port verilmişse, yol `/callback` ise ve hem `code` hem `state` mevcutsa kabul eder; `http://` yazılmayabilir (`callbackURL`). Ardından ccam, tarayıcının yapacağı gibi, bu adresi sunucuda 10 saniyelik bir zaman aşımıyla ve yönlendirmeleri izlemeden ister (`deliverCallback`). İstek, bekleyen `claude auth login` komutunun geri çağırma sunucusuna ulaşır (diyagramdaki kesikli çizgi). Claude Code kodu alır ve girişi kaydeder; Linux'ta hesap klasöründeki `.credentials.json` dosyasına. Yapıştırılan bir satır ccam'in başka bir ana makineyle bağlantı kurmasına asla yol açamaz.
-
-ccam, giriş başlamadan önce şunu yazdırır:
-
-```text
-On a remote machine? If your browser ends up on an http://localhost:…/callback page that does not load, paste that address here.
+```sh
+ccam rename side personal
+ccam remove personal
 ```
 
-Başarılı olduğunda `→ Passed the sign-in to Claude Code on this machine.` yazdırır.
+`ccam rename side personal`, `side` hesabının adını `personal` yapar. Hesabın klasörü, ccam'in hesap adıyla tuttuğu durum dosyaları ve oturum notları yeni ada taşınır. Hesap varsayılansa varsayılan kalır; kısayol komutu da kendi adını korur ve çalışmaya devam eder. Komut seçenek almaz.
 
-Oturum açma bir terminalde girdi beklerken ccam terminalin yankısını ve satır modunu kapatır ve yazdığınız her karakter için bir `*` gösterir; böylece yapıştırılan bir kod veya geri çağırma adresi ekranda görünmez. ccam satır düzenlemeyi kendisi yapar (`readLine`): `Enter` satırı gönderir, `Backspace` bir karakter siler ve boş bir satırda `Ctrl+D` girdiyi bitirir. Terminal, oturum açma bittiğinde ve ayrıca ccam'i yine sonlandıran `Ctrl+C`, `SIGTERM` veya `SIGHUP` durumunda geri yüklenir. Standart girdi ve standart hata bir terminale bağlı değilse satırlar geldikleri gibi kopyalanır.
+`ccam remove personal` önce onay ister. Ardından klasörü ccam oluşturduysa hesaptan çıkış yapar, klasörü `~/.local/share/ccam/trash/` altındaki çöp klasörüne taşır ve hesabın kısayolunu siler. `-y` veya `--yes` sormadan kaldırır. `ccam import` ile kaydedilmiş bir hesabın klasörü ve girişi yerinde kalır ([Güvenlik ve uç durumlar](#safety-and-edge-cases)).
 
-### Yeniden adlandırma, kaldırma ve içe aktarma
+Claude Code o hesapla çalışırken iki komut da reddeder. Neyin hangi sırayla taşındığını ve klasörün ne zaman eski adını koruduğunu [Yeniden adlandırma ve kaldırma](#rename-and-remove) bölümü anlatır.
 
-`ccam rename` ve `ccam remove`, hesabın klasörü ve ccam'in hesabın adı altında başka yerlerde tuttukları üzerinde işlem yapar. ccam bu yolları `nameState` içinde listeler:
+### Kabuk tamamlama
+
+```sh
+ccam completion zsh > "${fpath[1]}/_ccam"
+```
+
+`ccam completion zsh`, hesap adlarını da tamamlayan bir zsh tamamlama betiği yazdırır; örnekte betik, zsh `fpath` listesinin ilk klasörüne kaydedilir. `bash` ve `powershell` de aynı şekilde çalışır; başka bir kabuk verilirse komut `only bash, zsh and powershell are supported` hatasıyla başarısız olur.
+
+## Nasıl çalışır
+
+Hesap eklerken ccam sırasıyla klasörü oluşturur, hesabı gruplarına katar, yapılandırmayı kaydeder, giriş yapar ve kısayolu oluşturur. `ccam add work --shortcut ccwork` çalıştırdığınızda ccam şu adımları izler:
+
+<!-- motion:accounts-add -->
+
+1. ccam, hiçbir şey oluşturmadan önce adı ve kısayolu denetler.
+2. ccam `~/.local/share/ccam/profiles/work/` klasörünü `0700` izniyle oluşturur ve hesaba boştaki en küçük yuva numarasını verir; böylece kaldırılmış bir hesabın numarası yeniden kullanılır. İlk hesap varsayılan olur.
+3. Hesap gruplarına katılır (`--group` veya `--no-group` aksini söylemedikçe `default`; `default` grubunu ilk hesap oluşturur) ve ccam yeni, boş klasörü bu gruplara bağlar; örneğin `settings.json` dosyasını `groups/default/settings.json` dosyasına. Bu adım başarısız olursa yeni klasör silinir; geride kalan bir klasör her yeni denemeyi `folder already exists` hatasıyla engellerdi.
+4. Hesap önce geçici bir dosyaya yazılır, ardından `fsync` ve `rename` ile `~/.config/ccam/config.toml` dosyasına kaydedilir; böylece bir çökme asla yarım yazılmış bir yapılandırma bırakmaz.
+5. ccam, `CLAUDE_CONFIG_DIR` hesap klasörünü gösterecek şekilde `claude auth login` komutunu başlatır; giriş sayfası dolu gelsin diye hesabın son e-postasını da `--email` ile verir. Giriş başarısız olursa hesap yerinde kalır; ccam hatayı yazdırır ve daha sonra `ccam login work` çalıştırmanızı söyler.
+6. ccam, `profiles/work/.claude.json` dosyasından `oauthAccount` değerini okur: e-posta, hesap ve kuruluş kimlikleri, kuruluşun adı ve plan (`claude_max`, `claude_team` …). Bu dosya birkaç megabayt olabileceği için ccam dosyanın tamamını ayrıştırmaz, yalnızca bu anahtarı arar. Bu ayrıntıları `config.toml` içinde `[profile.login]` altında saklar.
+7. ccam, ccam ikili dosyasını gösteren `~/.local/bin/ccwork` bağlantısını oluşturur (ikili dosya başlarken `argv[0]` değerini `config.toml` içinde arar) ve bağlantıyı `~/.local/state/ccam/shortcuts.json` dosyasına kaydeder. Bağlantı oluşturulamazsa hesap yine de eklenir; ccam nedenini söyler (`Could not create shortcuts: …`) ve özette `shortcut: ccwork (not created; see above)` görünür.
+
+Giriş dakikalar sürebilir ve bu arada başka bir ccam süreci yapılandırmayı kaydedebilir. Bu yüzden bekleyen komutlar `config.toml` dosyasını yeniden yükler, yalnızca kendi değişikliğini (burada e-postayı) uygular ve kaydeder. `ccam remove` da aynı nedenle onay sorusundan sonra dosyayı yeniden yükler.
+
+### Yeniden adlandırma ve kaldırma
+
+`ccam rename` ve `ccam remove` yalnızca hesabın klasörüne değil, ccam'in hesap adıyla başka yerlerde tuttuğu şu dosyalara da dokunur:
 
 - `~/.local/state/ccam/last-used/<name>`;
 - `~/.local/state/ccam/mcp/<name>`;
@@ -149,53 +196,38 @@ Oturum açma bir terminalde girdi beklerken ccam terminalin yankısını ve sat�
 - limit kaydı `<name>.limit.json`;
 - `~/.local/state/ccam/handoff/<name>/` içindeki oturum notları.
 
-`ccam remove work` bunları şu sırayla işler:
+`ccam remove work` bunları şu sırayla ele alır:
 
 <!-- motion:accounts-remove -->
 
-1. `ccam remove`, hesap çalışıyorsa önce reddeder, ardından sorar ve siz yanıtladıktan sonra yeniden denetler (bu, soru açıkken başlatılan bir oturumu yakalar).
-2. Herhangi bir şeyi değiştirmeden önce `config.toml` dosyasının kaydedilebildiğini denetler.
-3. Hesap uzantıları paylaşıyorsa ccam grubun `installed_plugins.json` ve `known_marketplaces.json` dosyalarını yeniden yazar (`RewritePluginPaths`), çünkü Claude Code, bu hesabın klasöründen geçebilecek mutlak eklenti yollarını saklar.
-4. Ardından yönetilen bir hesabın (`ccam import` ile kaydedilen değil, klasörünü ccam'in oluşturduğu bir hesabın) oturumu kapatılır: `claude auth logout` onun klasöründe çalışır; böylece çöp klasöründe (ya da macOS'ta, o adla sonra eklenen bir hesabın devralacağı, klasörün adını taşıyan bir Anahtar Zinciri öğesinde) çalışan bir giriş beklemez. API anahtarlı bir hesapta ve başka bir hesabın klasörü aynı girişi tuttuğunda bu adım atlanır, çünkü oturumu kapatmak onu da iptal ederdi. Başarısız olan bir oturum kapatma bildirilir ve kaldırma devam eder.
-5. ccam klasörü `~/.local/share/ccam/trash/<name>-<time>/` konumuna taşır (`profile.Trash`), hesap `config.toml` dosyasından çıkarılır, aynı adlı sonraki bir hesap bunları devralmasın diye `nameState` yolları silinir ve kısayol bağlantısı kaldırılır: `✓ side removed (folder moved to /home/you/.local/share/ccam/trash/side-20261023-212306; logged out first)`.
+1. `ccam remove` hesap çalışıyorsa önce reddeder, sonra onay ister ve yanıtınızdan sonra yeniden denetler (soru açıkken başlatılan bir oturum da böylece yakalanır).
+2. Hiçbir şeyi değiştirmeden önce `config.toml` dosyasının kaydedilebildiğini denetler.
+3. Claude Code eklentilerin mutlak yollarını saklar ve bu yollar bu hesabın klasöründen geçiyor olabilir. Bu yüzden hesap uzantıları paylaşıyorsa ccam grubun `installed_plugins.json` ve `known_marketplaces.json` dosyalarını yeniden yazar.
+4. Ardından yönetilen hesaptan (`ccam import` ile kaydedilen değil, klasörünü ccam'in oluşturduğu hesaptan) çıkış yapılır: `claude auth logout` hesabın klasöründe çalışır; böylece çöp klasöründe (macOS'ta ise klasörün adını taşıyan ve ileride aynı adla eklenen bir hesabın devralacağı bir Anahtar Zinciri öğesinde) geçerli bir giriş kalmaz. Bu adım API anahtarlı hesaplarda atlanır. Başka bir hesabın klasörü aynı girişi taşıdığında da atlanır; yoksa çıkış o girişi de iptal ederdi. Çıkış başarısız olursa bu bildirilir ve kaldırma sürer.
+5. ccam klasörü `~/.local/share/ccam/trash/<name>-<time>/` konumuna taşır, hesabı `config.toml` dosyasından çıkarır, aynı adla eklenecek bir hesap devralmasın diye yukarıdaki yolları siler ve kısayol bağlantısını kaldırır: `✓ side removed (folder moved to /home/you/.local/share/ccam/trash/side-20261023-212306; logged out first)`.
 
-`config.toml` sonunda yine de kaydedilemezse klasör çöp kutusundan geri gelir. Kaldırılmış bir hesabı kurtarmak için klasörü çöp kutusundan geri taşıyın ve yeniden giriş yapın.
+`config.toml` sonunda yine de kaydedilemezse klasör çöp klasöründen geri getirilir. Kaldırılmış bir hesabı kurtarmak için klasörü çöp klasöründen geri taşıyın ve yeniden giriş yapın.
 
-`ccam rename` klasörü yeniden adlandırır ve `plugins/` içindeki eklenti yollarını eski klasörden yenisine göre yeniden yazar. `nameState` yollarını yeni ada taşır ve hesap varsayılansa varsayılan olarak kalmasını sağlar. Oturum notlarını da günceller, böylece `ccam next --continue` onları yine bulur. Kısayol komutu adını korur. Eklenti yollarının yeniden yazılması başarısız olursa ya da `config.toml` kaydedilemezse klasör eski adına geri döndürülür.
+`ccam rename` klasörü yeniden adlandırır ve `plugins/` içindeki eklenti yollarını eski klasör yerine yenisini gösterecek şekilde yeniden yazar. Yukarıdaki yolları yeni ada taşır; hesap varsayılansa varsayılan kalır. Oturum notlarını da günceller; böylece `ccam next --continue` onları bulmaya devam eder. Kısayol komutu adını korur. Eklenti yolları yeniden yazılamazsa ya da `config.toml` kaydedilemezse klasöre eski adı geri verilir.
 
-macOS'ta ve Claude Code girişleri Kimlik Bilgileri Yöneticisi'nde sakladığında Windows'ta klasörün kendisi eski adını korur, çünkü giriş ve MCP girişleri klasörün yoluyla saklanır ve taşınan bir klasörün oturumu kapanırdı. Yapılandırma bu durumda klasörü yeni adın yanında `folder` olarak kaydeder ve ccam `its folder stays …: the macOS Keychain keeps the login under the folder's path` der.
-
-`ccam import` bir klasörü bulunduğu yerde, `config.toml` içinde `dir` olarak kaydeder. Onu hiçbir zaman taşımaz veya kopyalamaz: kopyalanmış bir yenileme tokenı, kopyaların birbirinin oturumunu kapatmasına neden olur.
-
-Klasör argümanı olmadan kaydedilmemiş `~/.claude` ve `~/.claude-*` klasörlerini arar ve her biri için sorar. Adlar klasörden gelir (`~/.claude` için `main`, `~/.claude-work` için `work`, `~/.claude-2` için `acct2`). ccam bir ad türetemezse ya da ad alınmışsa klasörü, çalıştırılacak `--name` komutuyla birlikte listeler. Bulunan bir klasör başarısız olursa `Skipped <path>: <reason>` olarak bildirilir ve diğerleri içe aktarılır.
-
-ccam önce tüm sorularını sorar, ardından `config.toml` dosyasını yeniden yükler ve klasörleri kaydeder; böylece diğer ccam komutlarının bu arada kaydettiği değişiklikler korunur. `✓` satırları kayıttan sonra gelir.
-
-`CLAUDE_CONFIG_DIR` olmadan Claude Code, `.claude.json` dosyasını ev klasörünüzde `~/.claude` klasörünün yanında tutar; bu yüzden `~/.claude` klasörünü içe aktardığınızda ve kendine ait bir `.claude.json` dosyası yoksa ccam, `~/.claude/.claude.json` bağlantısını `~/.claude.json` dosyasına yönlendirerek oluşturur. Böylece düz `claude` ve `ccam main` aynı hesabı görür.
-
-`~/.claude` klasörünün `~/.claude.json` dosyasının yanında kendine ait bir `.claude.json` dosyası varsa ccam ikisini de bırakır ve bunu söyler. `ccam main` içtekini, düz `claude` ise dıştakini kullanır ve giriş ayrıntılarıyla MCP sunucularını ayrı tutar. Tek bir dosya tutmak için içteki dosyayı bir bağlantıyla değiştirin ([doctor](/features/doctor) da bunu bildirir).
-
-Klasör kayıtlı bir hesapla aynı girişi tutuyorsa (kopyalanmış bir klasör) ccam bunu söyler: girişi ilk yenileyen diğerinin oturumunu kapatır, bu yüzden onu kullanmadan önce `ccam login <name>` çalıştırın.
-
-İçe aktarılan hesaplar siz onları bir gruba ekleyene kadar (`ccam group join <group> <name>`) hiçbir grupta değildir ve kısayol oluşturulmaz.
-
-`ccam completion bash|zsh`, hesap adlarını da tamamlayan bir tamamlama betiği yazdırır.
+macOS'ta, ayrıca Claude Code girişleri Kimlik Bilgisi Yöneticisi'nde saklıyorsa Windows'ta, giriş ve MCP girişleri klasörün yoluna bağlı olarak saklanır; taşınan bir klasörün girişi kaybolurdu. Bu yüzden bu sistemlerde klasörün kendisi eski adını korur: yapılandırma klasörü yeni adın yanında `folder` olarak kaydeder ve ccam `its folder stays …: the macOS Keychain keeps the login under the folder's path` mesajını gösterir.
 
 ## Güvenlik ve uç durumlar
 
-- `ccam rename` ve `ccam remove`, hesap çalışırken ``work is running; quit its Claude Code sessions first (`ccam agents` lists them, `ccam work stop <id>` ends a background one)`` mesajıyla reddeder (`refuseRunning`), çünkü oturum klasöre yazmaya devam eder. Denetim, nasıl başlatılmış olursa olsun Claude Code'u kapsar: ccam üzerinden, düz `claude`, bir IDE, arka plan oturumları ve onların daemon'ı.
-- `ccam rename`, `ccam remove` ve `ccam logout`, başka bir ccam süreci o girişi yenilerken veya değiştirirken reddeder: ``another ccam process is using the login of work right now (a refresh, rename, remove or logout); try again in a moment``.
-- Başka bir ccam sürecinde bir grup değişikliği sürerken `ccam rename` ve `ccam remove` `another ccam process is changing the groups right now; try again when it is done` mesajıyla, yarıda kalmış bir değişiklikten sonra ise ``the last group change stopped halfway; finish it with `ccam doctor --fix` first`` mesajıyla reddeder.
-- İçe aktarılmış bir hesapta `ccam remove`, düz `claude` için klasörü ve girişini korur. Hesap gruplardaysa önce `ccam group leave` gibi onlardan ayrılır: paylaşılan her öğe klasörde grubunkinin bir kopyası olur ve grubun MCP sunucuları onun `.claude.json` dosyasına girer. Ardından kaydı silinir: `✓ main unregistered (folder ... left in place; it left its groups with a copy of what they share)`. ccam'in onun `.claude.json` dosyası için oluşturduğu yedekler `<folder>/.ccam-backup/mcp-<time>` içine taşınır; taşınamazlarsa `~/.local/state/ccam/mcp/<name>/backups` içinde kalırlar ve mesaj bunu söyler. `~/.claude` klasörünüz çöp kutusuna taşınmaz.
-- İki hesap aynı klasöre sahip olamaz: bir klasörü iki kez belirten `config.toml` yüklenemez.
-- `ccam add`, klasörü `profiles/` içinde zaten bulunan bir adı reddeder ve `ccam import` komutunu önerir. macOS'ta, Anahtar Zinciri yeni klasörün yolu için ccam'in eski bir sürümünden kalma bir giriş veya MCP girişleri hâlâ tutuyorsa da durur ve bunları kaldıran `security delete-generic-password` komutunu belirtir. `config.toml` kaydedilemezse yeni klasör yeniden kaldırılır.
-- `ccam import`, zaten kayıtlı bir klasörü, klasör olmayan bir yolu ve kullanılmakta olan bir adı reddeder. ccam, klasör `~/.claude` klasörünün bir kopyasıysa (aynı giriş), `~/.claude` kendisi kayıtlı olmasa bile uyarır.
-- `ccam logout` hesap çalışıyorsa önce sorar; `ccam login` denetlemez.
-- Aktarma Claude Code'a ulaşamazsa, örneğin giriş sona erdikten sonra, nedeniyle birlikte `ccam: could not pass the sign-in to Claude Code:` yazdırır. Bir HTTP hatası genellikle kodun süresinin dolduğu anlamına gelir; girişi yeniden başlatın.
+- Oturum klasöre yazmaya devam ettiği için `ccam rename` ve `ccam remove`, hesap çalışırken ``work is running; quit its Claude Code sessions first (`ccam agents` lists them, `ccam work stop <id>` ends a background one)`` mesajıyla reddeder. Denetim, Claude Code nasıl başlatılmış olursa olsun geçerlidir: ccam üzerinden, düz `claude` ile ya da bir IDE'den açılan oturumlar, arka plan oturumları ve bunların daemon'ı da sayılır.
+- Başka bir ccam süreci aynı girişi yenilerken ya da değiştirirken `ccam rename`, `ccam remove` ve `ccam logout` şu mesajla reddeder: ``another ccam process is using the login of work right now (a refresh, rename, remove or logout); try again in a moment``.
+- Başka bir ccam sürecinde grup değişikliği sürerken `ccam rename` ve `ccam remove`, `another ccam process is changing the groups right now; try again when it is done` mesajıyla; yarıda kalmış bir değişiklikten sonra ise ``the last group change stopped halfway; finish it with `ccam doctor --fix` first`` mesajıyla reddeder.
+- İçe aktarılmış bir hesapta `ccam remove`, düz `claude` kullanmaya devam edebilmeniz için klasörü ve girişi korur. Hesap gruplardaysa önce `ccam group leave` komutunun yaptığı gibi bu gruplardan ayrılır: paylaşılan her öğe klasörde grubunkinin bir kopyasına dönüşür, grubun MCP sunucuları da hesabın `.claude.json` dosyasına yazılır. Ardından hesabın kaydı silinir: `✓ main unregistered (folder ... left in place; it left its groups with a copy of what they share)`. ccam'in hesabın `.claude.json` dosyası için aldığı yedekler `<folder>/.ccam-backup/mcp-<time>` içine taşınır; taşınamazlarsa `~/.local/state/ccam/mcp/<name>/backups` içinde kalır ve mesaj bunu belirtir. `~/.claude` klasörünüz çöp klasörüne taşınmaz.
+- İki hesap aynı klasörü kullanamaz: aynı klasörü iki kez içeren bir `config.toml` yüklenmez.
+- `ccam add`, `profiles/` içinde klasörü zaten bulunan bir adı reddeder ve `ccam import` komutunu önerir. macOS'ta Anahtar Zinciri'nde yeni klasörün yoluna ait, ccam'in eski bir sürümünden kalma bir giriş ya da MCP girişleri varsa da işlemi durdurur ve bunları silen `security delete-generic-password` komutunu verir. `config.toml` kaydedilemezse yeni klasör yeniden silinir.
+- `ccam import` zaten kayıtlı bir klasörü, klasör olmayan bir yolu ve kullanımdaki bir adı reddeder. Klasör `~/.claude` klasörünün bir kopyasıysa (aynı giriş), `~/.claude` kayıtlı olmasa bile ccam uyarır.
+- `ccam logout` hesap çalışıyorsa önce sorar; `ccam login` bunu denetlemez.
+- Kod Claude Code'a iletilemezse (örneğin giriş sona erdikten sonra) ccam nedeniyle birlikte `ccam: could not pass the sign-in to Claude Code:` yazdırır. HTTP hatası genellikle kodun süresinin dolduğunu gösterir; girişi yeniden başlatın.
 
 ## İlgili
 
-- [Claude Code'u başlatma](/features/launch)
+- [İlk kurulum](/docs/quick-start)
+- [Hesap değiştirme](/features/launch)
 - [Kısayol komutları](/features/shortcuts)
-- [MCP sunucularını, ayarları ve geçmişi paylaşma](/docs/sharing)
-- [Tek bilgisayarda birden fazla Claude Code hesabı kullanma](/guides/multiple-claude-code-accounts)
+- [Hesaplar arasında paylaşım](/features/share)
+- [API anahtarlı hesaplar](/features/api)

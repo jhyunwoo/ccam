@@ -1,25 +1,33 @@
 ---
-title: Her hesabın arka plan oturumları
-description: ccam agents, tüm hesaplarınızın Claude Code arka plan ajanlarını ve açık oturumlarını tek bir tabloda listeler; ccam attach birini kimliğiyle açar.
-updated: 2026-10-26
-order: 16
+title: "Tüm hesapların arka plan oturumları"
+description: "ccam agents tüm hesaplarınızın Claude Code arka plan ajanlarını ve açık oturumlarını tek bir tabloda listeler; ccam attach bir oturumu kimliğiyle açar."
+updated: 2026-11-29
+order: 14
 translation: machine
-sourceHash: 06281fb13119
+sourceHash: "39ba698776aa"
 ---
 
-Claude Code arka plan oturumlarını (`claude --bg`, ajan görünümü) hesap başına tutar: `claude agents` yalnızca kendisini çalıştıran hesabın oturumlarını gösterir. `ccam agents` tüm hesaplara aynı anda sorar ve oturumları birlikte listeler; `ccam attach <id|name>` ise bir arka plan oturumunu, onu hangi hesap başlattıysa o hesapla açar.
+Claude Code arka plan oturumlarını (`claude --bg`, ajan görünümü) hesap başına tutar: `claude agents` yalnızca o an hangi hesapla çalışıyorsa o hesabın oturumlarını gösterir. `ccam agents` tüm hesaplara aynı anda sorar ve oturumları bir arada listeler; `ccam attach <id|name>` ise bir arka plan oturumunu, onu hangi hesap başlattıysa o hesapla açar.
 
 ## Kullanım
 
+### Arka plan oturumu başlatma
+
 ```sh
-ccam work --bg "fix the flaky test"   # start one in the background, as work
-ccam agents                           # every account's sessions
-ccam agents --all                     # also finished background sessions
-ccam agents --json                    # for scripts
-ccam attach 49ec0028                  # open it, as the account that started it
-ccam attach 49ec                      # a unique prefix of the ID is enough
-ccam attach probe                     # or part of the session's name
+ccam work --bg "fix the flaky test"
 ```
+
+`--bg`, Claude Code'un kendi seçeneğidir. ccam bu seçeneği, hesap adından sonra gelen diğer argümanlar gibi değiştirmeden iletir; böylece oturum arka planda `work` hesabıyla çalışır.
+
+### Tüm hesapların oturumlarını listeleme
+
+```sh
+ccam agents
+ccam agents --all
+ccam agents --json
+```
+
+`ccam agents` tüm hesaplara aynı anda sorar ve oturumlarını, en yenisi başta olmak üzere tek bir tabloda listeler:
 
 ```console
 $ ccam agents
@@ -29,32 +37,37 @@ personal  49ec0028  probe  blocked, idle   ~/code/app  12m ago
 Open a background session with `ccam attach <id>`.
 ```
 
-`State`, arka plan oturumunun durumunu (`working`, `blocked`, `done`, `failed`, `stopped`) ve sürecinin ne yaptığını (`busy`, `waiting`, `idle`) gösterir; açık bir etkileşimli oturum `open` gösterir.
+`State` sütunu, arka plan oturumunun durumunu (`working`, `blocked`, `done`, `failed`, `stopped`) ve sürecinin o anda ne yaptığını (`busy`, `waiting`, `idle`) gösterir; açık bir etkileşimli oturumda burada `open` yazar.
 
-## Seçenekler
+`--all`, bitmiş, başarısız olmuş ya da durdurulmuş arka plan oturumlarını da listeler. `--json` oturumları betikler için JSON olarak yazdırır; her oturumun ait olduğu hesap `account` alanındadır.
 
-| Seçenek | Ne yapar | Varsayılan |
-| --- | --- | --- |
-| `--all` | Bitmiş, başarısız olmuş veya durdurulmuş arka plan oturumlarını da listeler | kapalı |
-| `--json` | Oturumları, her biri ait olduğu `account` ile birlikte JSON olarak yazdırır | kapalı |
+### Arka plan oturumunu açma
 
-`ccam attach <id|name> [claude args]`, kimlikten sonraki her şeyi, seçenekler dahil, değiştirmeden `claude attach` komutuna iletir: `ccam attach 49ec --dry-run`, `--dry-run` seçeneğini Claude Code'a verir. Bunun yerine komutu yazdırmak için `--dry-run` seçeneğini kimlikten önce yazın (`ccam --dry-run attach 49ec` veya `ccam attach --dry-run 49ec`).
+```sh
+ccam attach 49ec0028
+ccam attach 49ec
+ccam attach probe
+```
+
+`ccam attach <id|name>`, bir arka plan oturumunu onu başlatan hesapla açar. İkinci satırdaki gibi kimliğin benzersiz bir öneki yeterlidir; üçüncü satırdaki gibi kimlik öneki olmayan bir sözcük ise büyük/küçük harfe bakılmadan oturum adlarıyla eşleştirilir.
+
+Kimlikten sonra gelen her şey (seçenekler dahil) `claude attach` komutuna değiştirilmeden gider: `ccam attach 49ec --dry-run`, `--dry-run` seçeneğini Claude Code'a verir. Bunun yerine komutu yazdırmak istiyorsanız `--dry-run` seçeneğini kimlikten önce yazın (`ccam --dry-run attach 49ec` ya da `ccam attach --dry-run 49ec`).
 
 ## Nasıl çalışır
 
-1. ccam her hesap için, hesabın `CLAUDE_CONFIG_DIR` değeriyle `claude agents --json` komutunu (verildiyse `--all` ile) çalıştırır; hepsini paralel olarak, her birini 15 saniyelik bir zaman aşımıyla. Bu, hesabın kendi oturum listesini okur ve Claude Code'un arka plan hizmetini başlatmaz.
-2. Her girdi hesabın adını alır ve liste başlangıç zamanına göre, en yeni önce olacak şekilde sıralanır. Yanıt vermeyen bir hesap standart hataya adıyla yazılır ve listeye alınmaz; ardından ccam 1 çıkış koduyla çıkar, böylece bir betik bir hatayı boş liste sanmaz.
-3. `ccam attach`, Claude Code'un bir arka plan oturumunu tuttuğu `jobs/<id>` yolunu her hesabın klasöründe arar ve `claude attach <id>` komutunu, `ccam <name>` komutunun Claude Code'u başlattığı şekilde, o hesapla çalıştırır. Bir kimlik öneki olmayan bir sözcük, büyük/küçük harf fark etmeksizin oturum adlarıyla eşleştirilir; kimliğe benzeyen bir sözcük asla ad olarak alınmaz.
+1. ccam her hesap için, hesabın `CLAUDE_CONFIG_DIR` değeriyle `claude agents --json` komutunu çalıştırır (`--all` verildiyse onunla birlikte). Komutlar paralel çalışır ve her birinin 15 saniyelik bir zaman aşımı vardır. Komut hesabın kendi oturum listesini okur, Claude Code'un arka plan hizmetini başlatmaz.
+2. Her girdiye hesabın adı eklenir ve liste başlangıç zamanına göre, en yenisi başta olacak şekilde sıralanır. Yanıt vermeyen hesabın adı standart hataya yazılır ve hesap listeye alınmaz. ccam ardından 1 koduyla çıkar; böylece bir betik hatayı boş liste sanmaz.
+3. `ccam attach`, Claude Code'un arka plan oturumlarını tuttuğu `jobs/<id>` yolunu her hesabın klasöründe arar ve `ccam <name>` komutunun Claude Code'u başlattığı şekilde `claude attach <id>` komutunu o hesapla çalıştırır. Kimlik öneki olmayan bir sözcük büyük/küçük harf ayrımı yapılmadan oturum adlarıyla eşleştirilir; kimliğe benzeyen bir sözcük ise hiçbir zaman ad olarak alınmaz.
 
 ## Güvenlik ve uç durumlar
 
-- Arka plan oturumu kimlikleri tek bir hesaba aittir: başka bir hesapla çalıştırılan `claude attach` onları bulamaz; `ccam attach` tam olarak bu sorunu çözer.
-- İki hesaptaki oturumlar aynı kimlik önekini ya da ad sözcüğünü paylaşıyorsa `ccam attach` onları listeler ve daha uzun bir kimlik ya da ad ister.
-- ccam paylaşılan MCP sunucularını Claude Code'a tek bir argümanda `--mcp-config=<file>` ile verir; `claude agents` ve `claude attach` bunu kabul eder ve arka plan oturumları yeniden başladıklarında o dosyayı kullanmaya devam eder.
-- API anahtarlı bir hesabın arka plan hizmeti anahtarını kendisini başlatan kabuktan alır. Böyle bir hesabın ilk arka plan oturumunu ccam üzerinden (`ccam gw --bg …`) başlatın; böylece hizmet anahtara sahip olur.
+- Arka plan oturumlarının kimlikleri tek bir hesaba aittir: başka bir hesapla çalıştırılan `claude attach` onları bulamaz. `ccam attach` tam da bu sorunu çözer.
+- İki hesaptaki oturumların kimlik öneki ya da adındaki bir sözcük aynıysa `ccam attach` bu oturumları listeler ve daha uzun bir kimlik ya da ad ister.
+- ccam paylaşılan MCP sunucularını Claude Code'a tek argümanlık `--mcp-config=<file>` biçimiyle verir; `claude agents` ve `claude attach` bu biçimi kabul eder. Arka plan oturumları yeniden başladığında da bu dosyayı kullanmayı sürdürür.
+- API anahtarlı bir hesabın arka plan hizmeti, anahtarını kendisini başlatan kabuktan alır. Böyle bir hesabın ilk arka plan oturumunu ccam üzerinden başlatın (`ccam gw --bg …`); böylece anahtar hizmete ulaşır.
 
 ## İlgili
 
-- [Claude Code'u başlatma](/features/launch)
+- [Hesap değiştirme](/features/launch)
 - [Betikler için hesap seçme](/features/pick)
 - [Kontrol paneli](/features/dashboard)

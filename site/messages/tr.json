@@ -1,8 +1,8 @@
 {
   "site": {
     "name": "ccam",
-    "title": "ccam: Claude Code Account Manager ve hesap değiştirici",
-    "description": "ccam (Claude Code Account Manager), birçok Claude Code hesabını tek bilgisayarda kullanıp tek komutla geçiş yapmanızı sağlayan ücretsiz, açık kaynaklı araçtır.",
+    "title": "ccam: Claude Code Account Manager ve hesap değiştirme aracı",
+    "description": "Ücretsiz ve açık kaynaklı ccam (Claude Code Account Manager) ile birden fazla Claude Code hesabını tek bilgisayarda kullanabilir, tek komutla geçebilirsiniz.",
     "titleSuffix": "Claude Code için ccam"
   },
   "nav": {
@@ -17,19 +17,19 @@
     "theme": "Açık ve koyu tema arasında geçiş yap"
   },
   "facts": {
-    "what": "ccam, tek bilgisayarda birden fazla Claude Code hesabı kullanmanızı ve hesaplar arasında tek komutla geçiş yapmanızı sağlayan ücretsiz, açık kaynaklı bir komut satırı aracıdır.",
-    "how": "Her hesabın giriş bilgileri ayrı bir CLAUDE_CONFIG_DIR klasöründe kalır. MCP sunucuları, ayarlar, CLAUDE.md, uzantılar ve konuşma geçmişi hesaplar arasında paylaşılabilir. Böylece bir hesap kullanım limitine ulaştığında konuşmaya başka bir hesapta devam edebilirsiniz.",
-    "install": "Linux, macOS veya Windows üzerinde tek komutla kurun, ardından her hesap için ccam add komutunu çalıştırın.",
-    "official": "ccam resmi olmayan bir projedir; Anthropic ile bağlantılı değildir ve Anthropic tarafından onaylanmamıştır."
+    "what": "ccam ücretsiz, açık kaynaklı bir komut satırı aracıdır: birden fazla Claude Code hesabını tek bilgisayarda kullanabilir, hesaplar arasında tek komutla geçiş yapabilirsiniz.",
+    "how": "Her hesabın girişi ayrı bir CLAUDE_CONFIG_DIR klasöründe durur. MCP sunucuları, ayarlar, CLAUDE.md, uzantılar ve konuşma geçmişi hesaplar arasında paylaşılabilir; böylece bir hesap kullanım limitine ulaştığında konuşmaya başka bir hesapta devam edebilirsiniz.",
+    "install": "Linux, macOS veya Windows'a tek komutla kurun, ardından her hesap için ccam add çalıştırın.",
+    "official": "ccam resmi olmayan bir projedir; Anthropic ile bağlantılı değildir ve Anthropic'in onayını almamıştır."
   },
   "landing": {
     "headline": "Birden fazla Claude Code hesabı. Tek terminal.",
-    "lede": "Her hesabı bir kez ekleyin. {command} veya {shortcut} gibi bir kısayolla geçiş yapın. Bir hesap limitine ulaştığında aynı konuşmaya bir sonraki hesapta devam edin.",
-    "installLabel": "Linux veya macOS üzerine kurun",
+    "lede": "Her hesabı bir kez ekleyin. {command} ile ya da {shortcut} gibi bir kısayolla geçiş yapın. Bir hesap limitine ulaştığında aynı konuşmaya sıradaki hesapta devam edin.",
+    "installLabel": "Linux veya macOS'a kurun",
     "installWindowsLabel": "Windows'ta, PowerShell'de",
     "thenAdd": "Ardından ilk hesabınızı {command} ile ekleyin.",
-    "readDocs": "Hızlı başlangıcı okuyun",
-    "boardLabel": "Örnek oturum: bir hesap sınırına ulaştığında ccam konuşmaya başka bir hesapta devam eder",
+    "readDocs": "Başlayın",
+    "boardLabel": "Örnek oturum: bir hesap limitine ulaştığında ccam konuşmayı başka bir hesapta sürdürür",
     "demo": {
       "title": "Bir hesap limitine ulaştığında",
       "steps": [
@@ -47,7 +47,7 @@
         },
         {
           "command": "ccam next --auto --continue",
-          "body": "En çok pay kalan hesabı açın ve aynı konuşmaya devam edin."
+          "body": "En çok payı kalan hesabı açın ve aynı konuşmaya kaldığınız yerden devam edin."
         }
       ]
     },
@@ -56,34 +56,34 @@
       "fiveHour": "5 saatlik",
       "weekly": "Haftalık",
       "resets": "{time} sonra sıfırlanır",
-      "mostRoom": "En çok kullanım payı kalan: {name}"
+      "mostRoom": "En çok payı kalan: {name}"
     },
     "flowTitle": "Nasıl çalışır",
     "flow": [
       {
         "command": "ccam add work",
-        "body": "Hesap için ayrı bir yapılandırma klasörü oluşturur ve Claude girişini tarayıcınızda açar. Ayrıca hesaba ccwork gibi, kendi seçtiğiniz bir kısayol da verebilir."
+        "body": "Hesap için ayrı bir yapılandırma klasörü oluşturur ve Claude girişini tarayıcınızda açar. İsterseniz hesaba ccwork gibi, adını kendiniz seçtiğiniz bir kısayol da verir."
       },
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Claude Code'u o hesapla başlatır. Addan sonra gelen her şey Claude Code'a değiştirilmeden iletilir ve ccam üzerinden başlatmak, claude'u doğrudan çalıştırmaktan yaklaşık 4 milisaniye daha uzun sürer."
+        "body": "Claude Code'u o hesapla başlatır. Addan sonra yazdığınız her şey Claude Code'a olduğu gibi gider. ccam üzerinden başlattığınızda açılış, claude'u doğrudan çalıştırmaya göre yaklaşık 4 milisaniye uzar."
       },
       {
         "command": "ccam group set default --add history",
-        "body": "Bir gruptaki hesapların birbiriyle neyi paylaşacağını seçer. MCP sunucuları, ayarlar, CLAUDE.md ve uzantılar baştan paylaşılır; giriş bilgileri hiçbir zaman paylaşılmaz."
+        "body": "Bir gruptaki hesapların birbiriyle neleri paylaşacağını seçer. MCP sunucuları, ayarlar, CLAUDE.md ve uzantılar baştan paylaşılır; girişler asla paylaşılmaz."
       },
       {
         "command": "ccam usage",
-        "body": "Tüm hesapların 5 saatlik ve haftalık kullanımını bir arada gösterir; böylece hangisinde pay kaldığını bilirsiniz."
+        "body": "Tüm hesapların 5 saatlik ve haftalık kullanımını bir arada gösterir; hangisinde pay kaldığını hemen görürsünüz."
       },
       {
         "command": "ccam next --continue",
-        "body": "Geçerli hesap limitine ulaştığında aynı konuşmayı bir sonraki hesapta açar."
+        "body": "Geçerli hesap limitine ulaştığında aynı konuşmayı sıradaki hesapta açar."
       },
       {
         "command": "ccam doctor --fix",
-        "body": "Bağlantıları, izinleri ve girişleri kontrol eder ve güvenle onarabildiklerini onarır. Yolundan çektiği dosyalar bir yedekte saklanır."
+        "body": "Bağlantıları, izinleri ve girişleri denetler; güvenle onarabildiklerini onarır. Kenara aldığı dosyaları bir yedekte saklar."
       }
     ],
     "guidesTitle": "Kılavuzlar",
@@ -91,11 +91,11 @@
   },
   "docs": {
     "updated": "Son güncelleme: {date}",
-    "versions": "ccam {ccam} ve Claude Code {claude} ile kontrol edildi",
+    "versions": "ccam {ccam} ve Claude Code {claude} ile denetlendi",
     "prev": "Önceki",
     "next": "Sonraki",
-    "edit": "Bu sayfayı GitHub üzerinde düzenleyin",
-    "machine": "Bu sayfa İngilizceden makine çevirisiyle çevrilmiştir. Düzeltmelere açığız.",
+    "edit": "Bu sayfayı GitHub'da düzenleyin",
+    "machine": "Bu sayfa İngilizceden makineyle çevrildi. Düzeltmelere açığız.",
     "related": "İlgili kılavuzlar",
     "onThisPage": "Bu sayfada",
     "sections": {
@@ -108,17 +108,17 @@
     "groups": {
       "start": "Başlarken",
       "core": "Temel özellikler",
-      "how": "How it works",
+      "how": "Nasıl çalışır",
       "more": "Diğer özellikler",
       "guides": "Kılavuzlar",
       "reference": "Başvuru",
       "blog": "Blog"
     },
     "hubs": {
-      "docs": "ccam'i kurun, Claude Code hesaplarınızı ekleyin, neyi paylaşacaklarını seçin ve her komuta göz atın; sık sorulan soruların yanıtları da burada.",
+      "docs": "ccam'i kurun ve adım adım ayarlayın; nasıl çalıştığını ve hesabı nasıl seçtiğini öğrenin, tüm komutlara ve sık sorulan soruların yanıtlarına bakın.",
       "guides": "Tek bilgisayarda birden fazla Claude Code hesabı çalıştırmak için adım adım kılavuzlar: CLAUDE_CONFIG_DIR, kullanım limitleri ve Remote Control.",
-      "features": "Her ccam özelliği tüm seçenekleriyle ayrıntılı olarak: hesaplar, kısayollar, paylaşım, MCP sunucuları, kullanım, geçiş, onarım ve güncellemeler.",
-      "compare": "Doğru aracı seçebilmeniz için ccam'in kabuk takma adları ve diğer Claude Code hesap değiştiricileriyle özellik özellik karşılaştırması.",
+      "features": "Tüm ccam özellikleri ayrıntılarıyla: hesap ekleme ve değiştirme, kullanım, limit dolunca devam etme, otomatik hesap değiştirme, ccam agent, paylaşım ve onarım.",
+      "compare": "ccam'i kabuk takma adlarıyla ve diğer Claude Code hesap değiştirme araçlarıyla özellik özellik karşılaştırın, size uygun aracı seçin.",
       "blog": "ccam projesinden haberler: neden var olduğu, nasıl çalıştığı ve birden fazla Claude Code hesabı kullananlar için neyin değiştiği."
     },
     "commandsTable": {
@@ -134,37 +134,37 @@
   },
   "commands": {
     "ccam": "Kontrol panelini açar: hesaplar, ajanlar, gruplar, klasörler, uzantılar ve sağlık durumu",
-    "name": "Claude Code'u o hesapla başlatır; argümanlar değiştirilmeden iletilir",
+    "name": "Claude Code'u o hesapla başlatır; argümanlar olduğu gibi iletilir",
     "fallback": "-p çalıştırmaları için: kullanım limitinde aynı komutu en çok payı kalan hesapla yeniden çalıştırır",
-    "add": "Hesap ekler: yapılandırma klasörü, giriş ve isteğe bağlı kısayol",
+    "add": "Hesap ekler: yapılandırma klasörü, giriş ve isteğe bağlı bir kısayol",
     "list": "Hesapları listeler",
-    "use": "Varsayılan hesabı ayarlar",
-    "next": "Bir sonraki hesabı açar; --continue konuşmayı yanında taşır, --auto en çok pay kalanı seçer",
+    "use": "Varsayılan hesabı belirler",
+    "next": "Sıradaki hesabı açar; --continue konuşmayı da taşır, --auto en çok payı kalanı seçer",
     "usage": "Tüm hesapların 5 saatlik ve haftalık kullanımını gösterir",
-    "share": "Bir hesabın neyi, hangi grup üzerinden paylaştığını gösterir",
-    "group": "Grupları oluşturur ve değiştirir; gruplar, hesaplarının neleri paylaşacağını belirler ve her değişiklik önce bir plan gösterir",
+    "share": "Bir hesabın neleri hangi grup üzerinden paylaştığını gösterir",
+    "group": "Hesapların neleri paylaşacağını belirleyen grupları oluşturur ve değiştirir; her değişiklikte önce planı gösterir",
     "mcp": "Paylaşılan MCP sunucularını yönetir",
     "migrate": "Mevcut bir Claude Code kurulumunu (~/.claude) paylaşılan bir gruba kopyalar",
-    "login": "Bir hesapta yeniden giriş yapar; --expired gereken her hesapta giriş yapar",
-    "logout": "Bir hesabın oturumunu kapatır: girişini ve MCP sunucusu girişlerini",
+    "login": "Bir hesapta yeniden giriş yapar; --expired, yeniden girişe ihtiyacı olan her hesapta giriş yapar",
+    "logout": "Bir hesabın girişinden ve MCP sunucusu girişlerinden çıkış yapar",
     "rename": "Bir hesabı yeniden adlandırır; kısayol komutu aynı kalır",
-    "remove": "Bir hesabı kaldırır: oturumu kapatılır ve klasörü çöp klasörüne taşınır",
+    "remove": "Bir hesabı kaldırır: hesaptan çıkış yapılır, klasörü de çöp klasörüne taşınır",
     "import": "Mevcut bir ~/.claude klasörünü yerinde kaydeder",
-    "doctor": "Bağlantıları, izinleri, girişleri ve sürümleri kontrol eder ve onarır",
-    "statusline": "Hesabı ve kullanımı Claude Code'un durum satırında gösterir",
+    "doctor": "Bağlantıları, izinleri, girişleri ve sürümleri denetler, sorunları onarır",
+    "statusline": "Hesabı ve kullanımını Claude Code'un durum satırında gösterir",
     "shims": "Tüm hesapların kısayol bağlantılarını yeniden oluşturur",
     "shortcut": "Bir hesabın ccwork gibi kısayol komutunu gösterir, oluşturur, yeniden adlandırır veya kaldırır",
-    "folder": "Hesap adı verilmediğinde bir klasörde ve alt klasörlerinde bir hesap kullanır",
-    "pick": "Betikler ve paralel çalışan süreçler için en çok payı kalan hesabı yazdırır",
-    "agent": "Bir görevi başka bir hesapla, o hesabın kullanımını harcayan bir alt ajan gibi çalıştırır",
-    "ext": "Her hesabın yüklediği beceri, komut, eklenti, MCP sunucusu ve hook'ları gösterir",
-    "agents": "Her hesabın arka plan ajanlarını ve açık oturumlarını listeler",
+    "folder": "Hesap adı verilmediğinde bir klasörde ve alt klasörlerinde belirli bir hesabı kullanır",
+    "pick": "Betikler ve paralel işler için en çok payı kalan hesabı yazdırır",
+    "agent": "Bir görevi, o hesabın kullanımını harcayan bir alt ajan gibi başka bir hesapla çalıştırır",
+    "ext": "Her hesabın yüklediği becerileri, komutları, eklentileri, MCP sunucularını ve hook'ları gösterir",
+    "agents": "Tüm hesapların arka plan ajanlarını ve açık oturumlarını listeler",
     "attach": "Arka plandaki bir oturumu, onu başlatan hesapla açar",
-    "ccusage": "Tüm hesapların konuşmaları için ccusage'ın token ve maliyet raporlarını gösterir",
-    "hook": "Claude Code'da ccam eklentisinin hook'ları tarafından çalıştırılır (kullanım limitleri, /ccam:switch)",
-    "update": "Sağlama toplamını kontrol ettikten sonra ccam'ı en son sürüme günceller",
-    "uninstall": "Her hesabı, kısayolları, ccam'in klasörlerini ve ccam'in kendisini kaldırır",
-    "completion": "bash, zsh veya PowerShell tamamlama betiğini yazdırır"
+    "ccusage": "Tüm hesapların konuşmaları için ccusage ile token ve maliyet raporu gösterir",
+    "hook": "ccam eklentisinin Claude Code'daki hook'ları bu komutu çalıştırır (kullanım limitleri, /ccam:switch)",
+    "update": "Sağlama toplamını denetledikten sonra ccam'i en son sürüme günceller",
+    "uninstall": "Tüm hesapları, kısayolları, ccam'in klasörlerini ve ccam'in kendisini kaldırır",
+    "completion": "bash, zsh veya PowerShell için tamamlama betiği yazdırır"
   },
   "copy": {
     "copy": "Kopyala",
@@ -176,26 +176,26 @@
     "dismiss": "Kapat"
   },
   "footer": {
-    "unofficial": "ccam resmi olmayan, açık kaynaklı bir araçtır. Anthropic ile bağlantılı değildir ve Anthropic tarafından onaylanmamıştır. Claude ve Claude Code, Anthropic'in ticari markalarıdır.",
-    "terms": "Birden fazla hesap kullanıp kullanamayacağınız, her birine uygulanan koşullara bağlıdır. Başlamadan önce bu koşulları okuyun.",
-    "license": "Kaynak kodu GitHub üzerinde",
+    "unofficial": "ccam resmi olmayan, açık kaynaklı bir araçtır. Anthropic ile bağlantılı değildir ve Anthropic'in onayını almamıştır. Claude ve Claude Code, Anthropic'in ticari markalarıdır.",
+    "terms": "Birden fazla hesap kullanıp kullanamayacağınız, her hesabın tabi olduğu koşullara bağlıdır. Başlamadan önce bu koşulları okuyun.",
+    "license": "Kaynak kodu GitHub'da",
     "languages": "Tüm diller",
-    "analytics": "Bu site ziyaretleri, çerez kullanmayan ve kişisel veri toplamayan Cloudflare Web Analytics ile sayar."
+    "analytics": "Bu site ziyaretleri, çerez bırakmayan ve kişisel veri toplamayan Cloudflare Web Analytics ile sayar."
   },
   "changelog": {
     "title": "Sürüm notları",
-    "description": "Tüm ccam sürümleri ve her birinde nelerin değiştiği: yeni komutlar, düzeltmeler ve hızlandırmalar, en yenisi en üstte.",
-    "empty": "Henüz yayımlanmış bir sürüm yok. main dalından yapılan derlemeler GitHub üzerinde listelenir."
+    "description": "Tüm ccam sürümleri ve her birinde nelerin değiştiği: yeni komutlar, düzeltmeler ve hızlandırmalar; en yenisi en üstte.",
+    "empty": "Henüz yayımlanmış bir sürüm yok. main dalından alınan derlemeler GitHub'da listelenir."
   },
   "languages": {
     "title": "Diller",
-    "description": "ccam.dev {count, plural, one {# dilde} other {# dilde}} kullanılabilir ve her dilde aynı belgeleri ve kılavuzları sunar.",
-    "coverage": "Unicode CLDR nüfus verilerine göre, bu dillerden en az birini konuşan insanlar dünya nüfusunun {low} ile {high} arasındaki bir bölümünü oluşturur.",
-    "method": "Düşük sayı, her ülkede desteklenen diller arasında en çok konuşulan tek dili sayar; yüksek sayı ise desteklenen tüm dilleri toplar ve her ülkeyi %100 ile sınırlar."
+    "description": "ccam.dev {count, plural, one {# dilde} other {# dilde}} okunabilir ve bu dillerin her birinde aynı belgeleri ve kılavuzları sunar.",
+    "coverage": "Unicode CLDR nüfus verilerine göre bu dillerden en az birini konuşanlar, dünya nüfusunun {low} ile {high} arasındaki kısmını oluşturur.",
+    "method": "Düşük sayı, her ülkede desteklenen diller arasından yalnızca en çok konuşulanı sayar; yüksek sayı ise desteklenen tüm dilleri toplar ve her ülkeyi %100 ile sınırlar."
   },
   "notFound": {
     "title": "Sayfa bulunamadı",
-    "body": "Bu adres ccam.dev üzerinde mevcut değil. Belgeler buradan başlıyor:",
+    "body": "ccam.dev'de böyle bir adres yok. Belgeler buradan başlıyor:",
     "home": "Ana sayfa"
   }
 }

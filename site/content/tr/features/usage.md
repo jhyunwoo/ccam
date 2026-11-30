@@ -1,28 +1,24 @@
 ---
-title: Kullanım limitleri
-description: ccam usage tüm hesapların 5 saatlik ve haftalık limitlerini aynı anda gösterir, ccam statusline ise hesap adını ve kullanımı Claude Code içine yerleştirir.
-updated: 2026-11-17
-order: 7
+title: "Tüm hesapların kullanımı"
+description: "ccam usage tüm Claude Code hesaplarının 5 saatlik, haftalık ve model limitlerini aynı anda gösterir; ccam statusline hesabı ve kullanımını Claude Code'a ekler."
+updated: 2026-11-29
+order: 3
 translation: machine
-sourceHash: "9afbad92c84c"
+sourceHash: "831ad44a1ca7"
 ---
 
-`ccam usage`, her hesap için her limitin ne kadarının kullanıldığını gösterir: 5 saatlik limit, haftalık limit ve her modelin kendi haftalık limiti (Fable gibi). Her limit bir çubuk ve sıfırlanmasına kalan süreyi alır. Uzun bir işe başlamadan önce veya Claude Code bir limitin yaklaştığını söylediğinde, hangi hesapta pay kaldığını görmek için kullanın. `ccam statusline`, Claude Code için durum satırı komutudur: hesap adını ve kullanımı Claude Code içinde gösterir ve sayıları `ccam usage` için kaydeder. Kullanımın ardındaki tokenlar ve tahmini maliyetler için `ccam ccusage`, [ccusage](https://ccusage.com) aracını her hesabın konuşmaları üzerinde çalıştırır ([aşağıda](#tokens-and-costs-ccam-ccusage)).
+`ccam usage`, tüm hesaplarda her limitin ne kadarının kullanıldığını tek seferde gösterir: 5 saatlik limit, haftalık limit ve her modelin kendi haftalık limiti (Fable gibi). Uzun bir işe başlamadan önce ya da Claude Code bir limitin yaklaştığını söylediğinde hangi hesapta pay kaldığını görmek için kullanın. `ccam statusline` ise siz çalışırken hesap adını ve kullanımını Claude Code'un durum satırında gösterir. Kullanımın ardındaki tokenları ve tahmini maliyetleri görmek isterseniz `ccam ccusage`, [ccusage](https://ccusage.com) aracını tüm hesapların konuşmaları üzerinde çalıştırır ([aşağıda](#tokens-and-costs-ccam-ccusage)).
 
 ## Kullanım
 
+### Tüm hesaplar bir arada
+
 ```sh
-ccam usage                  # every account, once
-ccam u                      # the same, shorter
-ccam usage --watch          # redraw every 60 seconds until Ctrl+C
-ccam usage --watch=10       # redraw every 10 seconds
-ccam usage -v               # add where the numbers came from
-ccam usage --json           # machine-readable, one object per account
-ccam usage --source cache   # saved numbers only, no network
-ccam usage --refresh        # also renew expired logins of accounts that are not running
-ccam usage --source claude  # let Claude Code look it up: ccam sends no token
-ccam statusline install     # set the status line in every account's settings.json
+ccam usage
+ccam u
 ```
+
+`ccam usage` (kısaca `ccam u`) her hesabı sorgular ve her limitin ne kadarının kullanıldığını gösterir. Argüman almaz; kendi önbelleği dışında hiçbir şeyi değiştirmediği için `--dry-run` kabul eder.
 
 ```console
 $ ccam usage
@@ -38,155 +34,193 @@ $ ccam usage
 → Most headroom: personal   (open it with ccam next --auto)
 ```
 
-Her hesap; numarası, adı ve sayılarının ne kadar eski olduğunu gösteren bir satır alır; `(cached)` sayıların uç noktadan değil, kayıtlı bir dosyadan geldiği anlamına gelir. Altında her limit için bir satır, 20 hücrelik bir çubuk, yüzdeyi ve pencerenin sıfırlanmasına kalan süreyi gösterir: `5-hour`, `Weekly` (tüm modeller), ardından her modelin kendi haftalık penceresi, örneğin `Fable`. Hesabın sahip olmadığı bir pencere `-` gösterir. Yüzde %80'de sarıya, %100'de kırmızıya döner.
+Her hesabın numarasını, adını ve sayılarının ne kadar eski olduğunu gösteren bir satırı vardır; `(cached)`, sayıların uç noktadan değil kayıtlı bir dosyadan geldiğini belirtir. Bu satırın altındaki her satır bir limite aittir ve 20 hücrelik bir çubuğu, yüzdeyi ve pencerenin sıfırlanmasına kalan süreyi gösterir: `5-hour`, `Weekly` (tüm modeller), ardından `Fable` gibi her modelin kendi haftalık penceresi. Hesapta bulunmayan bir pencere için `-` görünür. Yüzde %80'de sarıya, %100'de kırmızıya döner. Terminalde tüm hesaplar önce `fetching…` olarak görünür; her hesabın satırları, hesap yanıt verdikçe çizilir.
 
-Claude Code bir pencere dolu olduğu için bir isteği reddettiyse o pencere, limitten en az 5 dakika sonra yapılan bir sorgu onda yeniden pay olduğunu göstermedikçe, sıfırlanana kadar %100 gösterir (bkz. [limit kaydı](#the-limit-record)). Terminalde her hesap hemen `fetching…` olarak görünür ve satırları hesap yanıt verdikçe çizilir.
+Claude Code bir pencere dolu olduğu için bir isteği reddettiyse o pencere sıfırlanana kadar %100 görünür. Bunun tek istisnası, limitten en az 5 dakika sonra yapılan bir sorgunun pencerede yeniden pay olduğunu göstermesidir ([limit kaydı](#the-limit-record)).
 
-Yalnızca birden fazla hesabınız olduğunda görünen son satır, [`ccam next --auto`](/features/next) komutunun seçeceği hesabı adlandırır. Aynı kuralları izler:
+Giriş yapılmamış bir hesapta `not logged in → ccam login <name>`, API anahtarlı bir hesapta `no limits (API)` görünür. Süresi dolmuş girişler [aşağıda](#expired-logins) anlatılıyor.
 
-- `auto_max_usage` ve `auto_strategy`;
-- çalışan oturumlar;
-- `cross_org` ayarlanmadıkça yalnızca son kullanılan hesabın kuruluşundaki hesaplar;
-- %100'deki her pencere atlanır; böylece haftası dolmuş bir hesap hiçbir zaman adlandırılmaz.
+Son satır (yalnızca birden fazla hesabınız varsa görünür), [`ccam next --auto`](/features/next) komutunun açacağı hesabı gösterir ve neredeyse aynı kuralları kullanır: `auto_max_usage`, `auto_strategy`, çalışan oturumlar ve en son kullandığınız hesabın kuruluşu hesaba katılır; penceresi %100 olan bir hesap asla gösterilmez ([ccam hesabı nasıl seçer](/docs/account-selection#choosing-by-usage)). `ccam next --auto` komutundan farklı olarak girişi denetlemez; bu yüzden girişinin süresi dolmuş bir hesabı da gösterebilir. Varsayılan `headroom` stratejisinde satır `→ Most headroom: <name>` olur; `expiring` veya `balance` stratejisinde ise nedeni de yazar, örneğin `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Limit dolduğunda o hesapla devam etmek için [Limit dolduğunda devam etme](/features/next) ve [Otomatik hesap değiştirme](/features/auto-switch) sayfalarına bakın.
 
-Varsayılan `headroom` stratejisiyle `→ Most headroom: <name>` yazar; `expiring` veya `balance` ile nedeni verir, örneğin `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`.
+### Sayıları izleme
 
-**Team ve Enterprise koltukları.** Otomatik hesap seçimi (`ccam next`, `--fallback`, `ccam pick`, kontrol panelindeki `n` tuşu ve açtığınızda [`auto_switch`](/features/next#auto-switch)), aynı Claude Team veya Enterprise kuruluşunun koltukları arasında da geçiş yapar ve bu, Anthropic'in koşullarını ihlal edebilir. Buna güvenmeden önce [SSS'yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) okuyun ve kuruluşunuza ve Anthropic'e danışın.
+```sh
+ccam usage --watch
+ccam usage --watch=10
+```
 
-Giriş yapılmamış bir hesap `not logged in → ccam login <name>`, API anahtarlı bir hesap ise `no limits (API)` gösterir. Süresi dolmuş bir erişim tokenı, varsa kayıtlı sayıların üstünde ``access token expired; `ccam <name>` renews it when it starts`` gösterir: Claude Code onu bir sonraki başlatmada yeniler. Yenileme tokenının süresi dolduğu ya da sunucu reddettikten sonra Claude Code onu sildiği için tümüyle süresi dolmuş bir giriş `` login expired → `ccam login <name>` `` gösterir.
+`--watch`, siz Ctrl+C'ye basana kadar raporu her 60 saniyede bir yeniden çizer; `--watch=10` ise her 10 saniyede bir. 0 ya da daha küçük bir değer de 60 anlamına gelir. Değer `=` işaretinden sonra yazılır: `--watch 10` bir ipucuyla reddedilir.
 
-`ccam statusline install` sonrasında Claude Code, `[work] · Opus · 5h 24% · 7d 41%` gibi bir satır gösterir.
+### Ayrıntılar ve JSON
 
-## Seçenekler
+```sh
+ccam usage -v
+ccam usage --json
+```
 
-| Seçenek | Ne yapar | Varsayılan |
-| --- | --- | --- |
-| `--json` | Raporları JSON olarak yazdırır: `name`, `slot`, `status`, `limits` (hesapta kullanım kredileri açıksa `credits` ile), `source`, `at`, `error` ve bir limit kaydı pencereleri %100'e ayarladığında `limited` ile `limited_windows`. Hiç hesap yoksa `[]` yazdırır | kapalı |
-| `--watch[=N]` | Ctrl+C'ye basana kadar her `N` saniyede bir yeniden çizer. Tek başına `--watch` veya 0 ya da daha küçük bir değer 60 anlamına gelir. Değer `=` işaretinden sonra yazılır: `--watch 10` bir ipucuyla reddedilir | kapalı |
-| `-v`, `--verbose` | Her hesabın altına bir `source:` satırı ekler: sayılarının nereden geldiği (kullanım uç noktası, Claude Code, durum satırı, kayıtlı bir dosya ya da Claude Code'un bildirdiği kullanım limiti). Bir limit kaydı sayıları geçersiz kıldığında ardından `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` gibi bir satır gelir | kapalı |
-| `--no-cache` | 60 saniyelik önbelleği yok sayar ve uç noktaya yeniden sorar | kapalı |
-| `--source live\|claude\|cache` | `live` uç noktaya hesabın token'ıyla sorar; `claude` kullanımı Claude Code'a sorgulatır (aşağıda); `cache` yalnızca kayıtlı sayıları gösterir | `usage_source`, aksi halde `live` |
-| `--refresh` | Süresi dolmuş erişim tokenlarını yalnızca çalışmayan hesaplar için yeniler. Bir yenileme 30 saniyeye kadar sürebilir | kapalı |
-| `--dry-run` | Kabul edilir: `ccam usage` kendi önbelleği dışında hiçbir şeyi değiştirmez. `--refresh` ile birlikte reddedilir: `--dry-run cannot be combined with --refresh, which rewrites login tokens` | kapalı |
+`-v` (`--verbose`), her hesabın altına sayıların nereden geldiğini gösteren bir `source:` satırı ekler: kullanım uç noktası, Claude Code, durum satırı, kayıtlı bir dosya ya da Claude Code'un bildirdiği kullanım limiti. Sayıları bir limit kaydı geçersiz kılıyorsa ardından `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` gibi bir satır gelir.
 
-Başka herhangi bir `--source` değeri `--source must be live, claude or cache` ile başarısız olur. `ccam usage` argüman almaz.
+`--json`, raporları betikler için JSON olarak yazdırır: `name`, `slot`, `status`, `limits` (hesapta kullanım kredileri açıksa `credits` ile birlikte), `source`, `at`, `error` ve bir limit kaydı pencereleri %100'e çektiğinde `limited` ile `limited_windows`. Hiç hesap yoksa `[]` yazdırır.
 
-### Claude Code'un kendisinden kullanım
+### Sayıların kaynağını seçme
 
-`config.toml` dosyasının en üstünde (ilk `[[group]]`, `[[profile]]` veya `[[folder]]` satırının üstünde) `usage_source = "claude"` ile ya da `--source claude` ile ccam giriş token'ını hiç okumaz. Her hesap için hesabın klasöründe `claude -p --input-format stream-json --output-format stream-json --verbose --safe-mode --no-session-persistence` başlatır ve Claude Code'un `get_usage` isteğini standart girdiden gönderir (Claude Code 2.1.270 veya sonrası). Claude Code kullanımı kendi girişiyle sorgular ve 5 saatlik, haftalık ve model pencereleriyle yanıt verir.
+```sh
+ccam usage --source cache
+ccam usage --source claude
+ccam usage --no-cache
+```
 
-`--safe-mode`, hesabın hook'larının, MCP sunucularının ve eklentilerinin başlamasını engeller ve hiçbir oturum kaydedilmez. Her hesap bir Claude Code başlatması (yaklaşık bir saniye) gerektirir; bu yüzden bu kaynak `live` kaynağından yavaştır. Hesaplara aynı anda, her birine 20 saniyelik bir zaman aşımıyla sorulur ve 60 saniyelik önbellek her zamanki gibi geçerlidir.
+`--source`, ccam'in sayıları nereden alacağını belirler:
 
-Erişim tokenının süresi dolmuş ya da 5 dakika içinde dolacak bir girişe 50 saniye verilir, çünkü Claude Code onu başlarken yeniler ve yarıda kesilen bir yenileme girişi kaybettirebilir. ccam bir sorgudan vazgeçerse Claude Code'dan SIGTERM ile çıkmasını ister; böylece Claude Code başladığı bir yenilemeyi tamamlar (Windows'ta SIGTERM yoktur; bu yüzden orada süreç sonlandırılır).
+- `live`, her hesabın kendi girişiyle kullanım uç noktasına sorar. `config.toml` içindeki `usage_source` aksini söylemedikçe varsayılan budur.
+- `claude`, kullanımı Claude Code'a sorgulatır; böylece ccam hiç token göndermez ([aşağıda](#usage-from-claude-code-itself)).
+- `cache` yalnızca kayıtlı sayıları gösterir ve ağ isteği yapmaz.
 
-Tümüyle süresi dolmuş bir giriş, Claude Code başlatılmadan `` login expired → `ccam login <name>` `` gösterir. Claude Code bu isteği deneysel olarak işaretler; bu yüzden yanıt vermeyi bırakırsa ccam kayıtlı sayıları gösterir ve `ccam doctor` bunu bildirir. Claude Code kendi sorgusunun başarısız olduğunu yanıtladığında ccam, limitsiz bir plan değil, `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)` ile birlikte kayıtlı sayıları gösterir.
+Başka bir değer `--source must be live, claude or cache` hatasıyla reddedilir. Son 60 saniye içinde yapılmış bir sorgunun sonucu, yeniden sorulmadan kullanılır. `--no-cache` her durumda yeniden sorar; tek istisna, çok fazla istek yüzünden uç noktanın beklemesini istediği hesaplardır ([Sayılar nereden gelir](#where-the-numbers-come-from)).
 
-`--dry-run` ile ccam Claude Code'u başlatmaz, çünkü Claude Code hesabın klasörüne yazar; bunun yerine kayıtlı sayıları gösterir. `usage_source`, `live` veya `claude` alır; `cache` yalnızca bir `--source` seçeneğidir.
+### Kullanımı Claude Code'dan alma
 
-`ccam statusline`, Claude Code'un durum satırı JSON'unu standart girdiden okur. Tek seçeneği `--wrap <command>` seçeneğidir: ilk çıktı satırının başına hesap adı eklenen mevcut bir durum satırı komutu. `ccam statusline install` seçenek almaz. İkisi de `--dry-run` seçeneğini `` --dry-run is not supported by `ccam statusline`; nothing was changed `` ile reddeder.
+`config.toml` dosyasının en üstünde (ilk `[[group]]`, `[[profile]]` veya `[[folder]]` satırından önce) `usage_source = "claude"` varsa ya da `--source claude` verilirse ccam giriş tokenını hiç okumaz. Her hesap için hesabın klasöründe `claude -p --input-format stream-json --output-format stream-json --verbose --safe-mode --no-session-persistence` başlatır ve Claude Code'un `get_usage` isteğini standart girdiden gönderir (Claude Code 2.1.270 veya sonrası). Claude Code kullanımı kendi girişiyle sorgular ve 5 saatlik, haftalık ve model pencereleriyle yanıt verir.
+
+`--safe-mode`, hesabın hook'larının, MCP sunucularının ve eklentilerinin başlamasını engeller; oturum da kaydedilmez. Her hesap için Claude Code'un bir kez başlaması gerektiğinden (yaklaşık bir saniye) bu kaynak `live` kaynağından yavaştır. Hesaplara aynı anda, her birine 20 saniyelik zaman aşımıyla sorulur ve 60 saniyelik önbellek her zamanki gibi geçerlidir.
+
+Erişim tokenının süresi dolmuş ya da 5 dakika içinde dolacak bir girişe 50 saniye verilir: Claude Code tokenı başlarken yeniler ve yarıda kesilen bir yenileme girişi kaybettirebilir. ccam bir sorgudan vazgeçerse Claude Code'dan SIGTERM ile çıkmasını ister; böylece Claude Code başladığı yenilemeyi tamamlar (Windows'ta SIGTERM olmadığından orada süreç sonlandırılır).
+
+Süresi tamamen dolmuş bir girişte Claude Code başlatılmadan `` login expired → `ccam login <name>` `` gösterilir. Claude Code bu isteği deneysel olarak işaretler; yanıt vermeyi bırakırsa ccam kayıtlı sayıları gösterir ve `ccam doctor` durumu bildirir. Claude Code kendi sorgusunun başarısız olduğunu yanıtlarsa ccam, limitsiz bir plan göstermek yerine kayıtlı sayıları `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)` notuyla gösterir.
+
+Claude Code hesabın klasörüne yazdığı için ccam `--dry-run` ile Claude Code'u başlatmaz, kayıtlı sayıları gösterir. `usage_source`, `live` veya `claude` değerini alır; `cache` yalnızca `--source` için geçerli bir seçimdir.
+
+## Süresi dolmuş girişler
+
+Erişim tokenı birkaç saat geçerlidir ve Claude Code onu başlarken yeniler. Bir Claude Code oturumu girişi kullanırken yapılan bir yenileme o oturumdan çıkış yapılmasına yol açabileceği için ccam tokenı sizin yerinize yenilemez. Erişim tokenının süresi dolmuş bir hesapta, varsa kayıtlı sayıların üstünde ``access token expired; `ccam <name>` renews it when it starts`` görünür: hesabı bir kez `ccam <name>` ile başlatın, Claude Code tokenı yeniler. Yenileme tokenının süresi geçtiği ya da sunucu reddettiği için Claude Code'un sildiği, yani süresi tamamen dolmuş bir girişte `` login expired → `ccam login <name>` `` görünür; bu durumda yeniden giriş yapmanız gerekir.
+
+```sh
+ccam usage --refresh
+```
+
+`--refresh` süresi dolmuş erişim tokenlarını kendisi yeniler, ancak bunu yalnızca çalışan bir Claude Code oturumu (nasıl başlatılmış olursa olsun) bulunmayan hesaplarda yapar. macOS Anahtar Zinciri'nde ya da içe aktarılmış bir `~/.claude` klasöründe saklanan girişleri asla yenilemez ve bir yenileme 30 saniyeye kadar sürebilir ([Tokenları yenileme](#renewing-tokens)). Giriş tokenlarını yeniden yazdığı için `--dry-run` ile birlikte kullanılamaz: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+
+## Durum satırında kullanım
+
+```sh
+ccam statusline install
+```
+
+Bundan sonra Claude Code durum satırında hesap adını ve kullanımını gösterir, örneğin `[work] · Opus · 5h 24% · 7d 41%`. Kullanım %90'a ulaşınca satır ayrıca `→ ccam next --auto --continue` önerir; kendi durum satırı komutunuzu sarmalıyorsa önermez. Bir hesabın zaten bir durum satırı komutu varsa ccam onu korur ve önüne hesap adını ekler. Durum satırı sayılarını da kaydeder; uç nokta yanıt vermediğinde `ccam usage` bu sayıları kullanır ([durum satırı toplayıcısı](#the-status-line-collector)).
+
+`ccam statusline install` seçenek almaz; her hesabın `settings.json` dosyasına `ccam statusline` komutunu yazar. Bu komut, Claude Code'un durum satırı JSON'unu standart girdiden okur. Komutun tek seçeneği `--wrap <command>`: ilk çıktı satırının başına hesap adı eklenecek, var olan bir durum satırı komutunu belirtir. İki komut da `--dry-run` seçeneğini `` --dry-run is not supported by `ccam statusline`; nothing was changed `` mesajıyla reddeder.
 
 ## Tokenlar ve maliyetler: `ccam ccusage`
 
-`ccam usage`, bir hesabın her limitin ne kadarını kullandığını gösterir. [ccusage](https://ccusage.com) ise Claude Code'un konuşma günlüklerindeki tokenları ve tahmini maliyetleri sayar. Tek başına Claude Code'un günlüklerini yalnızca `~/.claude` ve `~/.config/claude` klasörlerinde (ya da `CLAUDE_CONFIG_DIR` değişkeninin belirttiği klasörlerde) arar; bu yüzden görebileceği tek ccam hesabı, `~/.claude` konumunda yerinde içe aktarılmış olandır. `ccam ccusage` onu, `CLAUDE_CONFIG_DIR` değişkenini konuşması olan her hesabın klasörüne ayarlayarak çalıştırır; böylece tek bir rapor hepsini kapsar:
+`ccam usage` bir hesabın her limitin ne kadarını kullandığını gösterir. [ccusage](https://ccusage.com) ise Claude Code'un konuşma günlüklerindeki tokenları ve tahmini maliyetleri sayar. Tek başına çalıştırıldığında Claude Code günlüklerini yalnızca `~/.claude` ve `~/.config/claude` klasörlerinde (ya da `CLAUDE_CONFIG_DIR` değişkeninin gösterdiği klasörlerde) arar; bu yüzden görebildiği tek ccam hesabı, `~/.claude` konumunda yerinde içe aktarılmış hesaptır. `ccam ccusage` ise ccusage'ı, `CLAUDE_CONFIG_DIR` konuşması olan tüm hesapların klasörlerini gösterecek şekilde çalıştırır; böylece tek bir rapor hepsini kapsar:
 
 ```sh
-ccam ccusage                           # every account, ccusage's daily report
-ccam ccusage daily --breakdown         # cost per model
-ccam ccusage claude monthly --json     # Claude Code alone, as JSON
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-ccam ccusage -a work,side weekly       # these accounts, and any that share their history
+ccam ccusage
+ccam ccusage daily --breakdown
+ccam ccusage claude monthly --json
 ```
 
-ccam önce kendi seçeneklerini okur: `-a` (`--account`) hesap adlarını veya numaralarını alır; bunları virgülle ayırarak ya da seçeneği tekrarlayarak verebilirsiniz. `--dry-run` ise komutu çalıştırmak yerine yazdırır. Bunlar dışındaki ilk argümandan itibaren her şey, `bun x` ve `npx` için `--config` dışında (aşağıya bakın), ccusage'a yazdığınız gibi gider; `ccam ccusage -- --help` ccusage'ın kendi yardımını gösterir. ccam kurulu bir `ccusage` varsa onu, yoksa `bun x ccusage` komutunu, o da yoksa `npx ccusage@latest` komutunu çalıştırır; son ikisi ccusage'ı npm'den indirir. Bu ikisi bulunduğunuz klasörde değil, ccam'in kendi klasöründe (`~/.local/state/ccam/ccusage`) başlar; böylece bulunduğunuz klasördeki bir proje, kendi `node_modules/.bin` klasörüyle, `package.json` dosyasındaki bir `bin` ile ya da `.npmrc` dosyasındaki bir kayıt deposuyla (registry) bunların ne çalıştıracağını seçemez; `ccam --dry-run ccusage`, o klasöre geçen `cd` komutunu gösterir. Hiçbiri yoksa Node.js, Bun veya ccusage kurmanızı söyler. Linux ve macOS'ta ccusage, ccam'in yerini alır; Windows'ta ccam onu bekler ve onun çıkış koduyla çıkar. WSL'de ccam, bir Windows sürücüsündeki `ccusage`, `bun` veya `npx` programını atlar, çünkü o program hesap klasörleri olmadan bir Windows programı olarak çalışırdı.
+Tek başına `ccam ccusage`, tüm hesaplar için ccusage'ın günlük raporunu yazdırır. ccam önce kendi seçeneklerini okur; kendisine ait olmayan ilk argümandan itibaren her şey ccusage'a yazdığınız gibi gider: `daily --breakdown` model başına maliyeti ekler, `claude monthly --json` ise yalnızca Claude Code'u aylık olarak, JSON biçiminde raporlar. `ccam ccusage -- --help` ccusage'ın kendi yardımını gösterir. ccam'in değiştirebileceği tek argüman, `bun x` ve `npx` için `--config` argümanıdır (aşağıda).
 
-- Rapor, klasörlerinde konuşma (bir `projects` klasörü) bulunan hesapları kapsar. Hesapların bir grup üzerinden paylaştığı bir konuşma bir kez sayılır.
-- `-a` ile, geçmişini bir grup üzerinden paylaşan bir hesap tüm grubun konuşmalarını beraberinde getirir ve ccam bunların kimlere ait olduğunu söyler: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
-- `blocks` 5 saatlik pencereleri gösterir ve her hesabın kendi pencereleri vardır; bu yüzden bu rapor için yukarıdaki gibi tek bir hesap belirtin.
-- ccusage, siz birini belirtmedikçe bulduğu diğer kodlama araçlarını da (Codex gibi) raporlar: `ccam ccusage claude daily` yalnızca Claude Code'u kapsar.
-- ccam onu çalıştırırken ccusage, ayarlarını (`ccusage.json`) yalnızca `./.ccusage` konumundan ve hesap klasörlerinden okur. `--config` başka bir dosya belirtir: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. `bun x` ve `npx` ccam'in kendi klasöründe başladığı için, o dosya varsa ve siz bir dosya belirtmediyseniz ccam onlara `./.ccusage/ccusage.json` dosyasını `--config` ile verir ve göreli bir `--config` yolunu tam yol olarak verir. Bu durumda ccusage, `--pi-path` gibi diğer göreli yolları ccam'in klasöründen okur; bu yüzden onları tam yol olarak verin.
-- ccusage, yolunda virgül olan bir klasörü iki klasör olarak okurdu; bu yüzden ccam böyle bir klasörü reddeder ve hesabın adını verir. O hesabı `-a` ile dışarıda bırakın.
-- `ccusage` bir ccam komutu olduğundan ccusage adlı bir hesap `ccam run ccusage` ile başlatılır; `ccam doctor` da bunu söyler.
+```sh
+ccam ccusage -a work blocks --active
+ccam ccusage -a work,side weekly
+```
+
+`-a` (`--account`), raporu belirttiğiniz hesaplarla sınırlar; hesapları ad ya da numarayla, virgülle ayırarak veya seçeneği tekrarlayarak verebilirsiniz. `blocks --active` geçerli 5 saatlik bloğu gösterir; her hesabın kendi bloğu olduğu için bu raporda tek bir hesap belirtin.
+
+ccam, kuruluysa `ccusage` komutunu, değilse `bun x ccusage`, o da olmazsa `npx ccusage@latest` komutunu çalıştırır; son ikisi ccusage'ı npm'den indirir. Bu ikisi bulunduğunuz klasörde değil, ccam'in kendi klasöründe (`~/.local/state/ccam/ccusage`) başlar; böylece bulunduğunuz klasördeki bir proje, `node_modules/.bin` klasörüyle, `package.json` dosyasındaki bir `bin` ile ya da `.npmrc` dosyasındaki bir kayıt deposuyla ne çalıştırılacağını belirleyemez. `ccam --dry-run ccusage`, komutu çalıştırmak yerine o klasöre geçen `cd` ile birlikte yazdırır. Hiçbiri yoksa Node.js, Bun veya ccusage kurmanızı söyler. Linux ve macOS'ta ccusage, ccam'in yerini alır; Windows'ta ccam onu bekler ve onun çıkış koduyla çıkar. WSL'de ccam bir Windows sürücüsündeki `ccusage`, `bun` veya `npx` programını atlar; bu program hesap klasörlerini göremeyen bir Windows programı olarak çalışırdı.
+
+- Rapor, klasöründe konuşma (bir `projects` klasörü) bulunan hesapları kapsar. Hesapların bir grup üzerinden paylaştığı bir konuşma bir kez sayılır.
+- `-a` verildiğinde, geçmişini bir grup üzerinden paylaşan bir hesap tüm grubun konuşmalarını da getirir ve ccam bunların kime ait olduğunu söyler: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
+- Bir araç belirtmezseniz ccusage, bulduğu Codex gibi diğer kodlama araçlarını da raporlar: `ccam ccusage claude daily` yalnızca Claude Code'u kapsar.
+- ccam'in çalıştırdığı ccusage, ayarlarını (`ccusage.json`) yalnızca `./.ccusage` konumundan ve hesap klasörlerinden okur. Başka bir dosya için `--config` verin: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. `bun x` ve `npx` ccam'in kendi klasöründe başladığından, siz bir dosya belirtmediyseniz ve `./.ccusage/ccusage.json` varsa ccam bu dosyayı onlara `--config` ile verir; göreli bir `--config` yolunu da tam yola çevirir. Bu durumda ccusage, `--pi-path` gibi diğer göreli yolları ccam'in klasörüne göre okur; bu yüzden bunları tam yol olarak verin.
+- ccusage, yolunda virgül bulunan bir klasörü iki ayrı klasör olarak okurdu; bu yüzden ccam böyle bir klasörü reddeder ve hesabın adını verir. O hesabı `-a` ile dışarıda bırakın.
+- `ccusage` bir ccam komutu olduğundan ccusage adlı bir hesap `ccam run ccusage` ile başlatılır; `ccam doctor` da bunu hatırlatır.
 
 ## Nasıl çalışır
 
-`ccam usage` komutunun gösterdiği sayılar iki yerden gelir: her hesabın kendi girişiyle çağrılan, Anthropic'in belgelenmemiş kullanım uç noktası `GET https://api.anthropic.com/api/oauth/usage` ve Claude Code'un durum satırı komutuna verdiği değerler. Bunların hepsi `internal/usage` içindedir.
+### Sayılar nereden gelir
 
-1. ccam `config.toml` dosyasını yükler ve her hesap için bir `usage.Account` oluşturur (`cli.usageCmd`): klasörü `~/.local/share/ccam/profiles/<name>/`, oturum işaretleri (hesap klasöründeki Claude Code'un kendi kayıtlarıyla birlikte, çalışıp çalışmadığını söylerler) ve yerinde içe aktarılıp aktarılmadığı.
-2. ccam her hesabı aynı anda, hesap başına bir goroutine ile sorgular (`Fetcher.FetchAll`). Hepsi tek bir `http.Client` paylaşır; böylece uç noktaya yapılan bağlantılar yeniden kullanılır. Bağlanma 2 sn sürebilir ve her hesaba toplam 3 sn verilir. İstemci yönlendirmeleri izlemez, çünkü bir yönlendirme tokenı başka bir yere yeniden gönderir; yanıtın da en fazla 1 MB'ını okur.
-3. Her hesap bittikçe satırı yeniden çizilir. Başarısız olan veya zamanında yanıt vermeyen bir hesap kayıtlı sayılara geri döner; böylece yavaş bir hesap diğerlerini hiçbir zaman bekletmez.
+Sayılar üç yerden gelir:
 
-Diyagramda her hesap kendi goroutine'inde sorgulanır ve zaman aşımına uğrayan hesap bunun yerine kayıtlı sayılarını gösterir:
+- Anthropic'in kullanım uç noktası `GET https://api.anthropic.com/api/oauth/usage`; her hesabın kendi girişiyle çağrılır. Herkese açık bir belgesi yoktur ve değişebilir; biçimi değişirse `ccam doctor` haber verir.
+- Claude Code'un durum satırı komutuna verdiği ve `ccam statusline` komutunun kaydettiği değerler.
+- `usage_source = "claude"` ile Claude Code'un kendi sorgusu ([yukarıda](#usage-from-claude-code-itself)).
+
+ccam tüm hesaplara aynı anda, her birine ayrı ayrı sorar ve bir hesap yanıt verir vermez onun satırlarını yeniden çizer. Bağlanmaya 2 saniye, her hesaba toplamda 3 saniye ayrılır. Başarısız olan ya da zamanında yanıt vermeyen hesap kayıtlı sayılarını gösterir; böylece yavaş bir hesap diğerlerini asla bekletmez. Bir yönlendirme tokenı başka bir yere gönderirdi; bu yüzden ccam yönlendirmeleri izlemez. Bir yanıtın da en fazla 1 MB'ını okur.
 
 <!-- motion:usage-fetch -->
 
-`personal` ve `work` zamanında yanıt verir ve canlı sayılar gösterir. `side` 3 sn'den uzun sürer; bu yüzden ccam bunun yerine kayıtlı sayılarını gösterir (`fallback()`). ccam ardından her hesap için bir blok çizer (`usage.Table()`) ve son satırda adı geçen hesabı seçer (`usage.Best()`).
+`personal` ve `work` zamanında yanıt verir ve canlı sayılar gösterir. `side` 3 saniyeden uzun sürdüğü için ccam bu hesapta canlı sayılar yerine kayıtlı sayıları gösterir. Ardından ccam her hesap için bir blok çizer ve son satırda adı geçecek hesabı seçer.
 
-Tek bir hesap için ccam şu kontrolleri sırayla yapar (`Fetcher.Fetch`):
+Tek bir hesap için ccam şu denetimleri sırayla yapar:
 
 <!-- motion:usage-cache -->
 
-1. `--source cache` ile doğrudan `fallback()` fonksiyonuna gider.
-2. `--no-cache` ayarlı değilse, `~/.local/state/ccam/usage/<name>.json` içinde 60 saniyeden (`CacheTTL`) daha kısa süre önce ölçülmüş canlı bir sonuç, şu ana göre değerlendirilerek kullanılır: o zamandan beri sıfırlanmış bir pencere %0 gösterir ve saatin ilerisine tarihli bir dosya taze sayılmaz. `ccam usage` komutunu art arda iki kez çalıştırmak hesap başına bir isteğe mal olur.
-3. ccam `.credentials.json` dosyasını (veya macOS Anahtar Zinciri'ni) değiştirmeden okur ve yalnızca `claudeAiOauth` anahtarının kodunu çözer (`readCredentials()`). Abonelik girişi yoksa `not logged in`, `.claude.json` bir API anahtarı tutuyorsa `no limits (API)` gösterilir. Yenileme tokenının süresi dolmuş ya da Claude Code'un sildiği bir giriş `` login expired → `ccam login <name>` `` olur ve sorgulanmaz.
-4. Süresi dolmuş bir erişim tokenı kullanılmaz. `--refresh` olmadan hesap, kayıtlı sayılarını ``access token expired; `ccam <name>` renews it when it starts`` ile gösterir.
-5. Aksi halde ccam uç noktayı çağırır. 401 veya 403 süresi dolmuş bir giriş sayılır (`login expired: authentication failed (401)`), diğer her durum kodu veya okunamayan bir gövde hata sayılır ve her ikisi de kayıtlı sayılara geri döner. Ctrl+C ile sonlandırılan bir sorgu `cancelled` der. 429, uç noktanın bu hesap için çok fazla istek aldığı anlamına gelir: ccam `<name>.pause` dosyasına yeniden sorma zamanını (`Retry-After` ya da 5 dakika, en fazla bir saat) yazar, kayıtlı sayıları `rate limited by the usage endpoint; asking again after 15:10` ile gösterir ve o zamana kadar, `--no-cache` ile bile, o hesap için uç noktayı çağırmaz. Hemen yeniden denemek yalnızca hız sınırını uzatır.
-6. İyi bir yanıt, ölçüldüğü zamanla birlikte `<name>.json` dosyasına yazılır.
+1. `--source cache` verildiyse doğrudan kayıtlı sayılara geçer.
+2. `--no-cache` verilmediyse ve `~/.local/state/ccam/usage/<name>.json` içinde 60 saniyeden kısa süre önce ölçülmüş canlı bir sonuç varsa bu sonuç kullanılır, ama şimdiki zamana göre değerlendirilir: o zamandan beri sıfırlanmış bir pencere %0 görünür, saatin ilerisine tarihlenmiş bir dosya da taze sayılmaz. `ccam usage` komutunu art arda iki kez çalıştırırsanız hesap başına yalnızca bir istek harcanır.
+3. ccam girişi `.credentials.json` dosyasından (ya da macOS Anahtar Zinciri'nden) değiştirmeden okur ve yalnızca `claudeAiOauth` bölümüne bakar. Abonelik girişi yoksa `not logged in`, `.claude.json` bir API anahtarı içeriyorsa `no limits (API)` görünür. Yenileme tokenının süresi dolmuş ya da Claude Code'un sildiği bir girişte `` login expired → `ccam login <name>` `` görünür ve bu hesap sorgulanmaz.
+4. Süresi dolmuş erişim tokenı kullanılmaz. `--refresh` verilmediyse hesap, kayıtlı sayılarını ``access token expired; `ccam <name>` renews it when it starts`` notuyla gösterir.
+5. Bunların dışında ccam uç noktayı çağırır. 401 veya 403 süresi dolmuş giriş sayılır (`login expired: authentication failed (401)`); başka bir durum kodu ya da okunamayan bir yanıt hata sayılır. İki durumda da kayıtlı sayılara dönülür. Ctrl+C ile kesilen bir sorguda `cancelled` yazar. 429, uç noktanın bu hesap için çok fazla istek aldığını gösterir: ccam yeniden sorma zamanını (`Retry-After` ya da 5 dakika, en fazla bir saat) `<name>.pause` dosyasına yazar, kayıtlı sayıları `rate limited by the usage endpoint; asking again after 15:10` notuyla gösterir ve o zamana kadar bu hesap için uç noktayı `--no-cache` ile bile çağırmaz. Hemen yeniden sormak hız sınırını yalnızca uzatırdı.
+6. Geçerli bir yanıt, ölçüldüğü zamanla birlikte `<name>.json` dosyasına yazılır.
 
-Kayıtlı sayılar için ccam en yeni kayıtlı sorguyu (`<name>.json` ya da Claude Code sorgularından gelen `<name>.claude.json`) alır ve `<name>.statusline.json` ondan sonra yazılmışsa durum satırının 5 saatlik ve haftalık pencerelerini onun üzerine yerleştirir (`fallback()`); durum satırında bulunmayan model pencereleri sorgunun kaydettiği gibi kalır. Kayıtlı sayıları göstermeden önce her pencerenin sıfırlanma zamanını kontrol eder: sayılar kaydedildikten sonra sıfırlanmış bir pencere %0 gösterir, çünkü eski yüzde artık geçerli değildir. Yukarıdaki `personal` hesabının sıfırlanma zamanı olmadan `0%` göstermesinin nedeni budur.
+Kayıtlı sayılar için ccam en yeni kayıtlı sorguyu (`<name>.json` ya da Claude Code sorgularından gelen `<name>.claude.json`) alır; `<name>.statusline.json` bu sorgudan sonra yazılmışsa durum satırının 5 saatlik ve haftalık pencerelerini sorgunun üzerine yerleştirir. Durum satırında bulunmayan model pencereleri, sorgunun kaydettiği gibi kalır. Sayılar kaydedildikten sonra sıfırlanmış bir pencere %0 görünür; eski yüzde artık geçerli değildir. Örnekteki `personal` hesabının sıfırlanma zamanı olmadan `0%` göstermesinin nedeni budur.
 
-Uç noktanın iki yanıt biçimi vardır. Yenisinde `session` (5 saatlik), `weekly_all` ve `weekly_scoped` (modele özgü) girdileri içeren bir `limits` dizisi bulunur. Eskisinde `five_hour`, `seven_day`, `seven_day_opus` ve `seven_day_sonnet` nesneleri bulunur. ccam ikisini de okur (`ParseLive`): `limits` dizisi önceliklidir, eski nesneler ise onun kapsamadığını tamamlar. Hiç limit içermeyen bir gövde, değişmiş bir biçim olarak bildirilir ve `ccam doctor` bunu size söyler.
+Uç noktanın iki yanıt biçimi vardır. Yeni biçimde `session` (5 saatlik), `weekly_all` ve `weekly_scoped` (model başına) girdilerini içeren bir `limits` dizisi bulunur. Eski biçimde ise `five_hour`, `seven_day`, `seven_day_opus` ve `seven_day_sonnet` nesneleri vardır. ccam ikisini de okur: `limits` dizisi önceliklidir, eski nesneler de onun kapsamadığı yerleri doldurur. Hiç limit içermeyen bir yanıt, değişmiş biçim olarak bildirilir ve `ccam doctor` bunu size söyler.
 
 ### Limit kaydı
 
-Claude Code bir turu kullanım limitinde durdurduğunda [ccam eklentisinin](/docs/install#claude-code-plugin) hook'u reddedilen isteği konuşmadan okur: hangi pencerenin dolduğunu (5 saatlik, haftalık, Opus, Sonnet veya Fable) ve ne zaman sıfırlanacağını. Bunu `~/.local/state/ccam/usage/<name>.limit.json` dosyasına yazar. ccam kaydı, her kaynaktan bildiği diğer her şeyin üzerine uygular (`Fetch`): içindeki her pencere, kayıtlı sayılar ne kadar eski veya düşük olursa olsun, sıfırlanana kadar %100 sayılır; böylece `ccam next --auto`, `ccam pick`, `--fallback` ve [`auto_switch`](/features/next#auto-switch) hesabı o zamandan önce yeniden seçmez.
+Claude Code bir turu kullanım limitinde durdurduğunda [ccam eklentisinin](/docs/install#claude-code-plugin) hook'u reddedilen isteği konuşmadan okur: hangi pencerenin dolduğunu (5 saatlik, haftalık, Opus, Sonnet veya Fable) ve ne zaman sıfırlanacağını. Bu bilgiyi `~/.local/state/ccam/usage/<name>.limit.json` dosyasına yazar. ccam bu kaydı, hangi kaynaktan gelirse gelsin bildiği her şeyin üzerine koyar: kayıtlı sayılar ne kadar eski ya da düşük olursa olsun kayıttaki her pencere sıfırlanana kadar %100 sayılır. Böylece `ccam next --auto`, `ccam pick`, `--fallback` ve [`auto_switch`](/features/auto-switch) hesabı o zamandan önce yeniden seçmez.
 
-Bir limit, sıfırlanma zamanından önce sona erebilir; örneğin bir limit sıfırlaması kullandığınızda (Claude Code'da `/limit-reset`). Bu yüzden kullanım uç noktasına ccam'in ya da Claude Code'un limitten en az 5 dakika sonra yaptığı ve o pencereyi %100'ün altında gösteren bir sorgu, o pencere için kayda üstün gelir. Durum satırı sayılmaz. Bu 5 dakika, az önce reddedilmiş bir hesabın henüz limiti göstermeyen sayılara göre yeniden seçilmesini önler.
+Limit, sıfırlanma zamanından önce de sona erebilir; örneğin bir limit sıfırlama hakkı kullandığınızda (Claude Code'da `/limit-reset`). Bu yüzden kullanım uç noktasına limitten en az 5 dakika sonra yapılan (ccam'in ya da Claude Code'un) bir sorgu o pencereyi %100'ün altında gösteriyorsa, o pencere için kayda üstün gelir. Durum satırı burada sayılmaz. 5 dakikalık süre, az önce reddedilmiş bir hesabın limiti henüz yansıtmayan sayılara bakılarak yeniden seçilmesini önler.
 
-Başka hiçbir şey bilinmiyorsa hesabın gösterdiği yalnızca kayıttır (`-v` ile `source: the usage limit Claude Code reported`). Gözetimsiz oturumlar (`-p` çalıştırmaları ve arka plan oturumları) kayıt yazmaz; yöneticilerinin her an kaldırabileceği, bir kuruluşun koyduğu durdurma (örneğin kullanımı bittiğinde ya da bir grubun limiti $0 olduğunda) da yazmaz. Başka bir Claude hesabına yapılan `ccam login` kaydı siler; dosyayı silmek de onu temizler.
+Başka bir bilgi yoksa hesabın gösterdiği tek şey kayıttır (`-v` ile `source: the usage limit Claude Code reported`). Hook, gözetimsiz oturumlar (`-p` çalıştırmaları ve arka plan oturumları) için kayıt yazmaz; ancak `ccam agent` kendi çalıştırmalarının takıldığı limitleri kaydeder. Bir kuruluşun koyduğu ve yöneticilerinin her an kaldırabileceği durdurmalar için de (örneğin kuruluşun kullanımı bittiğinde ya da bir grubun limiti $0 olduğunda) kayıt yazılmaz. `ccam login` ile başka bir Claude hesabına giriş yaptığınızda kayıt silinir; dosyayı silerseniz de kayıt temizlenir.
 
 ### Tokenları yenileme
 
-Yenileme tokenları döner: birini yenilemek size yeni bir yenileme tokenı verir ve eskisini geçersiz kılar. Claude Code aynı hesapla çalışırken ccam girişi yenileseydi o oturumdan çıkış yapılırdı. Bu yüzden `ccam usage` tokenları okur ve siz `--refresh` vermedikçe hiçbir zaman yazmaz. O durumda ccam (`Fetcher.refresh`):
+Yenileme tokenları her yenilemede değişir: birini yenilediğinizde yeni bir yenileme tokenı alırsınız ve eskisi geçersiz olur. Claude Code aynı hesapla çalışırken ccam girişi yenileseydi o oturumdan çıkış yapılırdı. Bu yüzden `ccam usage` tokenları yalnızca okur; `--refresh` vermedikçe asla yazmaz. Bu seçenek verildiğinde ccam:
 
-1. `ccam import` ile yerinde kaydedilmiş hesapları reddeder, çünkü düz `claude` o girişi ccam'in haberi olmadan kullanıyor olabilir;
+1. düz `claude` bu girişi ccam'in haberi olmadan kullanıyor olabileceği için `ccam import` ile yerinde kaydedilmiş hesapları reddeder;
 2. macOS Anahtar Zinciri'nde saklanan girişleri reddeder;
-3. iki ccam sürecinin aynı tokenı hiçbir zaman birlikte yenilememesi için bir kilit dosyası alır: `~/.local/state/ccam/locks/profile-<name>.refresh.lock`; kilit tutulurken hesap `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)` gösterir. `ccam rename`, `remove` ve `logout` da bu kilidi alır ve bir yenileme sürerken reddeder;
-4. kilit altındayken hesabın bir oturumu, nasıl başlatılmış olursa olsun (ccam üzerinden, düz `claude`, bir IDE ya da bir arka plan oturumu ve onun arkasındaki, girişi kendisi yenileyen daemon), çalışıyorsa reddeder ve token başka bir süreç tarafından zaten yenilenmişse isteği atlar;
-5. Claude Code hesap klasöründe kendi yenileme kilitlerini (`.oauth_refresh.lock`, `<folder>.lock`) tutarken hiçbir şey göndermez: Claude Code o anda o girişi yeniliyordur;
-6. yenileme tokenını token uç noktasına gönderir ve yanıtı, Claude Code'un kendi yenilemelerine verdiği süre olan 30 saniyeye kadar bekler. Gönderildikten sonra bir istek, Ctrl+C ile bile asla kesilmez: sunucu yenileme tokenını zaten değiştirmiş olabilir ve yeni girişi yalnızca onun yanıtı taşır. Ctrl+C veya bir kapanma diğer sorguları bitirir ve ccam yanıt kaydedilince çıkar (Ctrl+C sonrasında 130 ile);
-7. Claude Code'un yazma kilidi (`.storage-write.lock`) altında kaydeder ve `.credentials.json` dosyasının o andaki halinde yalnızca token alanlarını değiştirir: Claude Code'un bu arada yazdıkları (bir MCP girişi) kalır, Claude Code'un bu arada yenilediği bir giriş korunur ve bir oturum kapatma asla geri alınmaz. Yanıt yeni yenileme tokenının ömrünü verdiğinde bu, Claude Code'un yaptığı gibi `refreshTokenExpiresAt` olarak saklanır.
+3. iki ccam süreci aynı tokenı birlikte yenilemesin diye `~/.local/state/ccam/locks/profile-<name>.refresh.lock` kilit dosyasını alır; kilit tutulurken hesapta `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)` görünür. `ccam rename`, `remove` ve `logout` da bu kilidi alır ve bir yenileme sürerken reddeder;
+4. kilit altındayken hesabın bir oturumu çalışıyorsa reddeder; oturumun nasıl başlatıldığı önemli değildir (ccam üzerinden, düz `claude` ile, bir IDE'den ya da bir arka plan oturumu ve onun arkasında girişi kendisi yenileyen daemon). Tokenı başka bir süreç zaten yenilemişse isteği atlar;
+5. Claude Code hesap klasöründe kendi yenileme kilitlerini (`.oauth_refresh.lock`, `<folder>.lock`) tutuyorsa hiçbir şey göndermez: Claude Code o anda girişi yeniliyordur;
+6. yenileme tokenını token uç noktasına gönderir ve yanıtı, Claude Code'un kendi yenilemelerine tanıdığı süre olan 30 saniyeye kadar bekler. Gönderilmiş bir istek Ctrl+C ile bile asla kesilmez: sunucu yenileme tokenını çoktan değiştirmiş olabilir ve yeni giriş yalnızca bu yanıtla gelir. Ctrl+C ya da bir kapanma sinyali (hangup) diğer sorguları bitirir; ccam yanıt kaydedildikten sonra çıkar (Ctrl+C sonrasında 130 koduyla);
+7. Claude Code'un yazma kilidi (`.storage-write.lock`) altında kaydeder ve `.credentials.json` dosyasının o anki hâlinde yalnızca token alanlarını değiştirir: Claude Code'un bu arada yazdıkları (örneğin bir MCP girişi) kalır, Claude Code'un bu arada yenilediği bir giriş korunur ve yapılmış bir çıkış asla geri alınmaz. Yanıt yeni yenileme tokenının ömrünü bildiriyorsa bu değer, Claude Code'un yaptığı gibi `refreshTokenExpiresAt` olarak saklanır.
 
-Gerçekleşmeyen bir yenileme nedenini hesap satırında veya kayıtlı sayılarının üstünde söyler: örneğin `token not renewed: a session is running` ya da bir istek gönderilmiş ama yanıtı kullanılamamış veya kaydedilememişse `login may be lost: …`; ardından Claude Code sizden giriş yapmanızı isterse `ccam login <name>` çalıştırma önerisiyle birlikte.
+Yenileme gerçekleşmezse nedeni hesap satırında ya da kayıtlı sayıların üstünde yazar: örneğin `token not renewed: a session is running`. İstek gönderildiği hâlde yanıtı kullanılamadıysa ya da kaydedilemediyse `login may be lost: …` görünür ve Claude Code ardından sizden giriş yapmanızı isterse `ccam login <name>` çalıştırmanız önerilir.
 
 ### Durum satırı toplayıcısı
 
-Claude Code durum satırı komutunu çalıştırır ve ona boruyla bir JSON belgesi gönderir. ccam bundan model adını ve `rate_limits` değerini okur:
+Claude Code durum satırı komutunu çalıştırır ve ona boruyla bir JSON belgesi gönderir. ccam bu belgeden model adını ve `rate_limits` değerini okur:
 
 <!-- motion:usage-statusline -->
 
-1. ccam hesabı, ccam'in Claude Code'u başlatırken ayarladığı `CCAM_PROFILE` değişkeninden, aksi halde `CLAUDE_CONFIG_DIR` değerini hesap klasörleriyle eşleştirerek bulur (`runStatusline`).
-2. ccam `rate_limits.five_hour` ve `rate_limits.seven_day` değerlerini okur (`ParseStatusLine`). API anahtarlı hesaplarda veya oturumun ilk yanıtından önce JSON'da hız limitleri yoktur; bu durumda hiçbir şey kaydedilmez.
-3. ccam `~/.local/state/ccam/usage/<name>.statusline.json` dosyasını yazar (`SaveStatusLine`). `ccam usage`, uç nokta yanıt vermediğinde bunu kullanır.
-4. ccam `[name] · model · 5h N% · 7d N%` yazdırır. `--wrap` ile komutunuzu aynı girdiyle `sh -c` üzerinden çalıştırır ve çıktısını Claude Code'un bir durum satırını gösterdiği şekilde yazdırır: boş olmayan her satır, ilkinin önünde `[name]` ile. Başarısız olan bir komut yalnızca hesap adını gösterir. Windows'ta komutu Claude Code'un yaptığı gibi çalıştırır: kuruluysa Git Bash ile, aksi halde PowerShell ile.
-5. 5 saatlik veya haftalık kullanım %90 ya da üzerindeyse ve başka bir hesap varsa satır `→ ccam next --auto --continue` ile biter, örneğin `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`.
+1. ccam hesabı, Claude Code'u başlatırken kendisinin ayarladığı `CCAM_PROFILE` değişkeninden bulur; bu değişken yoksa `CLAUDE_CONFIG_DIR` değerini hesap klasörleriyle eşleştirir.
+2. ccam `rate_limits.five_hour` ve `rate_limits.seven_day` değerlerini okur. API anahtarlı hesaplarda ya da oturumun ilk yanıtından önce JSON'da limit bilgisi bulunmaz; bu durumda hiçbir şey kaydedilmez.
+3. ccam `~/.local/state/ccam/usage/<name>.statusline.json` dosyasını yazar. Uç nokta yanıt vermediğinde `ccam usage` bu dosyayı kullanır.
+4. ccam `[name] · model · 5h N% · 7d N%` yazdırır. `--wrap` verildiyse komutunuzu aynı girdiyle `sh -c` üzerinden çalıştırır ve çıktısını Claude Code'un bir durum satırını gösterdiği gibi yazdırır: boş olmayan her satırı yazar ve ilk satırın başına `[name]` ekler. Başarısız olan bir komutta yalnızca hesap adı görünür. Windows'ta komutu Claude Code'un yaptığı gibi çalıştırır: Git Bash kuruluysa onunla, değilse PowerShell ile.
+5. 5 saatlik ya da haftalık kullanım %90 veya üzerindeyse ve başka bir hesap varsa satır `→ ccam next --auto --continue` ile biter, örneğin `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. Sarmalanan bir komutun çıktısına bu ipucu eklenmez.
 
-Sarmalanan komutun kendine ait bir süre sınırı yoktur: Claude Code bir durum satırı komutuna 10 dakika verir ve daha yeni bir güncelleme başladığında bir çalıştırmayı durdurur; böylece yavaş bir komut ccam olmadan nasıl görünecekse öyle görünür. Claude Code ccam'i sonlandırdığında komut da sona erer (Linux ve macOS'ta başlattığı her süreçle birlikte).
+Sarmalanan komutun kendine ait bir süre sınırı yoktur: Claude Code bir durum satırı komutuna 10 dakika tanır ve daha yeni bir güncelleme başladığında çalışmakta olanı durdurur; böylece yavaş bir komut ccam olmadan nasıl görünecekse öyle görünür. Claude Code ccam'i sonlandırdığında komut da sona erer (Linux ve macOS'ta başlattığı tüm süreçlerle birlikte).
 
-`ccam statusline install`, her hesabın `settings.json` dosyasına `statusLine` yazar ve nesnenin `padding`, `refreshInterval` ve `hideVimModeIndicator` gibi diğer anahtarlarını korur. Bir hesabın zaten bir durum satırı komutu varsa ccam onu `--wrap '<old command>'` olarak, Windows'ta ise iki kabukta da tırnak gerektirmeyen `--wrap-base64 <base64>` olarak korur. Durum satırı zaten ccam çalıştırıyorsa (başka bir yoldan ya da daha eski bir sürümün yazdığı şekilde tırnaklanmış olarak), ccam onu sarmalamak yerine değiştirir ve sarmaladığı komutu korur.
+`ccam statusline install`, her hesabın `settings.json` dosyasına `statusLine` yazar ve nesnenin `padding`, `refreshInterval` ve `hideVimModeIndicator` gibi diğer anahtarlarını korur. Hesabın zaten bir durum satırı komutu varsa ccam onu `--wrap '<old command>'` olarak, Windows'ta ise iki kabukta da tırnak gerektirmeyen `--wrap-base64 <base64>` olarak saklar. Durum satırı zaten ccam çalıştırıyorsa (başka bir yoldan ya da eski bir sürümün yazdığı gibi tırnaklanmış olarak), ccam onu sarmalamak yerine değiştirir ve sarmaladığı komutu korur.
 
-Windows'ta ccam'in yolu eğik çizgilerle ve ev klasörü için `~` ile yazılır (`~/.local/bin/ccam.exe statusline`); bunu hem Git Bash hem PowerShell anlar. Tırnak gerektiren bir yol, Claude Code'un kullandığı kabuk için tam olarak yazılır: Git Bash için `'…'`, PowerShell için `& '…'`. Bir grup üzerinden paylaşılan `settings.json` bağlantısı aracılığıyla bir kez yazılır; böylece gruptaki her hesap onu alır. Yeniden çalıştırmak, zaten ccam kullanan dosyalar için `(already set)` yazdırır.
+Windows'ta ccam'in yolu, hem Git Bash'in hem PowerShell'in anladığı biçimde eğik çizgilerle ve ev klasörü için `~` ile yazılır (`~/.local/bin/ccam.exe statusline`). Tırnak gerektiren bir yol, Claude Code'un kullandığı kabuğa göre tam olarak yazılır: Git Bash için `'…'`, PowerShell için `& '…'`. Bir grubun paylaştığı `settings.json` dosyası, bağlantısı aracılığıyla bir kez yazılır; böylece gruptaki her hesap aynı ayarı alır. Komutu yeniden çalıştırırsanız zaten ccam kullanan dosyalar için `(already set)` yazdırılır.
 
 ## Güvenlik ve uç durumlar
 
-- `ccam usage`, siz `--refresh` vermedikçe hiçbir zaman bir token dosyasını değiştirmez. Bir erişim tokenının süresi dolduğunda hesabı bir kez `ccam <name>` ile çalıştırın, Claude Code onu yeniler. Tümüyle süresi dolmuş bir giriş `ccam login <name>` gerektirir.
-- `--refresh` çalışan hesaplara (Claude Code ccam olmadan başlatıldığında bile), içe aktarılmış hesaplara veya Anahtar Zinciri girişlerine hiçbir zaman dokunmaz. Reddedilen bir yenileme, kayıtlı sayıları ve nedeni (`token not renewed: …`) gösterir.
-- Kullanım uç noktası herkese açık olarak belgelenmemiştir ve değişebilir. Değiştiğinde kayıtlı sayıları yine görürsünüz ve `ccam doctor` biçim değişikliğini bildirir.
-- Kayıtlı sayı ve yanıt olmadığında hesap satırı `lookup failed:` ve nedeni gösterir, örneğin `--source cache` ile `no saved usage`.
-- Önbellek dosyaları yalnızca yüzdeleri ve sıfırlanma zamanlarını tutar, hiçbir zaman token tutmaz.
+- `ccam usage`, `--refresh` vermedikçe token dosyalarını asla değiştirmez. Erişim tokenının süresi dolduysa hesabı bir kez `ccam <name>` ile çalıştırın, Claude Code tokenı yeniler. Süresi tamamen dolmuş bir giriş için `ccam login <name>` gerekir.
+- `--refresh`, çalışan hesaplara (Claude Code ccam olmadan başlatılmış olsa bile), içe aktarılmış hesaplara ve Anahtar Zinciri girişlerine asla dokunmaz. Yenileme reddedilirse kayıtlı sayılar, nedeniyle birlikte gösterilir (`token not renewed: …`).
+- Kullanım uç noktasının herkese açık bir belgesi yoktur ve değişebilir. Değişirse kayıtlı sayıları görmeye devam edersiniz; `ccam doctor` da biçim değişikliğini bildirir.
+- Ne kayıtlı sayı ne de yanıt varsa hesap satırında `lookup failed:` ve nedeni görünür; örneğin `--source cache` ile `no saved usage`.
+- Önbellek dosyaları yalnızca yüzdeleri ve sıfırlanma zamanlarını tutar; asla token tutmaz.
 
 ## İlgili
 
-- [Kullanım limitleri ve hesap değiştirme](/docs/usage-limits)
-- [Sonraki hesaba geçme](/features/next)
+- [ccam hesabı nasıl seçer](/docs/account-selection)
+- [Limit dolduğunda devam etme](/features/next)
+- [Otomatik hesap değiştirme](/features/auto-switch)
 - [Claude Code kullanım limitine ulaştığında ne yapmalı](/guides/usage-limit-workflow)
 - [Komut başvurusu](/docs/commands)

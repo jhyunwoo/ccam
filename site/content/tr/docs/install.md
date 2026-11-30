@@ -1,50 +1,50 @@
 ---
-title: ccam kurulumu
-metaTitle: ccam'ı Linux, macOS ve Windows üzerine kurun
-description: ccam'ı Linux, macOS veya Windows'a tek komutla, bir .deb paketiyle ya da go install ile kurun, ccam update ile güncelleyin. Önce Claude Code kurulu olmalıdır.
-updated: 2026-10-28
+title: "ccam kurulumu"
+metaTitle: "Linux, macOS ve Windows'ta ccam kurulumu"
+description: "ccam'i Linux, macOS veya Windows'a tek komutla, .deb paketiyle ya da go install ile kurun, ccam update ile güncelleyin. Önce Claude Code kurulu olmalıdır."
+updated: 2026-11-29
 order: 1
 translation: machine
-sourceHash: 193df30c9d9a
+sourceHash: "6bf05e468171"
 ---
 
-ccam, Claude Code'u sizin için başlatır; bu nedenle önce [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) kurun ve `claude --version` komutunun çalıştığından emin olun.
+ccam, Claude Code'u sizin yerinize başlatır. Bu yüzden önce [Claude Code'u](https://docs.claude.com/en/docs/claude-code/overview) kurun ve `claude --version` komutunun çalıştığından emin olun.
 
-Linux veya macOS üzerinde bir terminalde şunu çalıştırın:
+Linux veya macOS'ta bir terminalde şunu çalıştırın:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | sh
 ```
 
-Betik, sisteminize uygun sürümü indirir, SHA-256 sağlama toplamını doğrular ve `ccam` komutunu `~/.local/bin` klasörüne yerleştirir; ccam daha sonra seçtiğiniz `ccwork` gibi kısayol komutlarını da aynı klasörde oluşturur. Bu klasör `PATH` içinde değilse betik, `~/.bashrc` veya `~/.zshrc` dosyasına eklemeniz gereken satırı yazdırır.
+Betik, sisteminize uygun sürümü indirir, SHA-256 sağlama toplamını doğrular ve `ccam` dosyasını `~/.local/bin` klasörüne koyar. ccam, daha sonra seçeceğiniz `ccwork` gibi kısayol komutlarını da bu klasörde oluşturur. Klasör `PATH` içinde değilse betik, `~/.bashrc` veya `~/.zshrc` dosyasına eklemeniz gereken satırı yazdırır.
 
-Windows'ta bunu PowerShell'de çalıştırın:
+Windows'ta şunu PowerShell'de çalıştırın:
 
 ```powershell
 irm https://ccam.dev/install.ps1 | iex
 ```
 
-Betik `ccam_windows_<arch>.zip` dosyasını indirir, SHA-256 sağlama toplamını denetler ve `ccam.exe` dosyasını Claude Code yükleyicisinin `claude.exe` dosyasını koyduğu klasöre, yani `%USERPROFILE%\.local\bin` içine koyar. Bu klasör henüz kullanıcı `PATH` değişkeninizde değilse betik onu ekler ve `%USERPROFILE%\bin` gibi girdileri olduğu gibi bırakır. Ardından yeni bir terminal açın.
+Betik `ccam_windows_<arch>.zip` dosyasını indirir, SHA-256 sağlama toplamını doğrular ve `ccam.exe` dosyasını `%USERPROFILE%\.local\bin` klasörüne koyar; Claude Code'un yükleyicisi de `claude.exe` dosyasını bu klasöre kurar. Klasör kullanıcı `PATH` değişkeninizde henüz yoksa betik onu ekler ve `%USERPROFILE%\bin` gibi girdileri olduğu gibi bırakır. Ardından yeni bir terminal açın.
 
 ## Desteklenen sistemler
 
-- x86-64 ve ARM64 üzerinde Linux: Ubuntu, Debian, Fedora, Arch, Alpine ve diğer dağıtımlar. İkili dosya statiktir ve hiçbir bağımlılığı yoktur.
+- x86-64 ve ARM64 üzerinde Linux: Ubuntu, Debian, Fedora, Arch, Alpine ve diğer dağıtımlar. İkili dosya statiktir, hiçbir bağımlılık gerektirmez.
 - Apple silicon ve Intel üzerinde macOS.
 - x86-64 ve ARM64 üzerinde Windows 10 ve 11; PowerShell, Windows Terminal veya Git Bash içinde:
-  - Paylaşılan klasörler Geliştirici Modu olmadan çalışır.
-  - Paylaşılan dosyalar (`settings.json`, `CLAUDE.md`, `history.jsonl`) Geliştirici Modu (Ayarlar > Sistem > Geliştiriciler için) gerektirir, çünkü Windows dosyalara bağlantı oluşturmaya yalnızca bu modda veya bir yöneticiye izin verir; bkz. [Windows'ta paylaşım](/features/share#on-windows).
-  - Geliştirici Modu olmadan ilk `ccam add`, yalnızca MCP sunucuları ve uzantılarla `default` grubunu oluşturur ve Geliştirici Modu açıldığında gerisinin nasıl ekleneceğini söyler.
-- WSL içinde ccam, diğer herhangi bir Linux sisteminde olduğu gibi çalışır.
+  - Paylaşılan klasörler Geliştirici Modu olmadan da çalışır.
+  - Paylaşılan dosyalar (`settings.json`, `CLAUDE.md`, `history.jsonl`) için Geliştirici Modu (Ayarlar > Sistem > Geliştiriciler için) gerekir: Windows'ta dosyalara bağlantıyı yalnızca bu mod açıkken ya da yönetici olarak oluşturabilirsiniz. Ayrıntılar için [Windows'ta paylaşım](/features/share#on-windows) bölümüne bakın.
+  - Geliştirici Modu kapalıyken ilk `ccam add`, `default` grubunu yalnızca MCP sunucuları ve uzantılarla oluşturur ve Geliştirici Modu açıldıktan sonra gerisini nasıl ekleyeceğinizi söyler.
+- WSL içinde ccam, diğer Linux sistemlerindeki gibi çalışır.
 
 ## Diğer kurulum yolları
 
-**Debian ve Ubuntu paketi.** `ccam_<version>_linux_amd64.deb` dosyasını [sürümler sayfasından](https://github.com/jhyunwoo/ccam/releases) indirin ve kurun:
+**Debian ve Ubuntu paketi.** `ccam_<version>_linux_amd64.deb` dosyasını [sürümler sayfasından](https://github.com/jhyunwoo/ccam/releases) indirip kurun:
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
 ```
 
-Paket, `/usr/bin/ccam` dosyasını kurar.
+Paket, ccam'i `/usr/bin/ccam` olarak kurar.
 
 **Kaynak koddan.** Go 1.26 veya daha yeni bir sürümle:
 
@@ -52,7 +52,7 @@ Paket, `/usr/bin/ccam` dosyasını kurar.
 go install github.com/jhyunwoo/ccam/cmd/ccam@latest
 ```
 
-Bir sürüm etiketini (`@latest` veya `@vX.Y.Z`) kurarsanız ccam o sürümü bildirir; `ccam update` ve kontrol panelinin güncelleme önerisi çalışır. `@main` ya da bir etiketten sonra commit'leri olan yerel bir çalışma kopyasından yapılan derleme `dev` bildirir ve `--version` vermediğiniz sürece `ccam update` onu reddeder.
+Bir sürüm etiketini (`@latest` veya `@vX.Y.Z`) kurarsanız ccam o sürümü bildirir; `ccam update` ve kontrol panelindeki güncelleme önerisi de çalışır. `@main` derlemesi ya da etiketten sonra yeni commit'ler içeren yerel bir çalışma kopyasının derlemesi ise sürüm olarak `dev` bildirir ve `--version` vermediğiniz sürece `ccam update` bu derlemeyi güncellemez.
 
 **Belirli bir sürüm.** `CCAM_VERSION` değişkenini ayarlayın:
 
@@ -75,32 +75,32 @@ ccam completion zsh > "${fpath[1]}/_ccam"
 ccam completion powershell >> $PROFILE
 ```
 
-Tamamlama, hesap adları da dahil olmak üzere `ccam` komutunun tüm alt komutları ve seçenekleri için çalışır.
+Tamamlama, hesap adları dahil her `ccam` komutunu ve seçeneğini kapsar.
 
 ## Claude Code eklentisi
 
-ccam eklentisi Claude Code'un kendisine ccam'i kullanmayı öğretir: hangi hesapta pay kaldığını kontrol etmeyi, farklı hesaplarda paralel `claude -p` çalışan süreçlerini `ccam pick` ile başlatmayı ve eksik bir beceriyi veya MCP sunucusunu `ccam ext` ile açıklamayı. Claude Code içinde kurun:
+ccam'den tam verim almak için ccam eklentisini kurun. Kullanım limitine takıldığınızda gelen bildirim ve tutulan limit kaydı, `/ccam:switch`, [otomatik hesap değiştirme](/features/auto-switch) ve Claude'un [`ccam agent`](/features/agent) komutunu kullanabilmesi bu eklentiye bağlıdır. Eklenti, Claude Code'a ccam'i kullanmayı da öğretir: hangi hesapta pay kaldığına bakmayı, `ccam pick` ile farklı hesaplarda paralel `claude -p` süreçleri başlatmayı ve eksik bir beceriyi ya da MCP sunucusunu `ccam ext` ile açıklamayı. Eklentiyi Claude Code içinde kurun:
 
 ```text
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-Şunları ekler:
+Eklentinin ekledikleri:
 
-- giriş yapan veya dosya taşıyan komutları öneren ama hiçbir zaman çalıştırmayan bir beceri;
+- giriş yapan veya dosya taşıyan komutları öneren ama bunları hiçbir zaman kendisi çalıştırmayan bir beceri;
 - `/ccam:usage`, `/ccam:ext` ve `/ccam:switch` komutları;
-- iki hook ([ayrıntılar](/features/next#inside-claude-code)). Biri, bir oturum kullanım limitinde durduğunda bir terminal bildirimi gösterir; Linux ve macOS'ta [`auto_switch`](/features/next#auto-switch) açıksa ccam ardından oturumu payı kalan başka bir hesaba taşır. Diğeri, `/ccam:switch [account]` komutunun konuşmayı başka bir hesaba devretmesini sağlar.
+- iki hook ([ayrıntılar](/features/next#inside-claude-code)). Biri, bir oturum kullanım limitinde durduğunda terminalde bildirim gösterir; Linux ve macOS'ta [`auto_switch`](/features/auto-switch) açıksa ccam ardından oturumu payı kalan başka bir hesaba taşır. Diğeri sayesinde `/ccam:switch [account]` konuşmayı başka bir hesaba devredebilir.
 
-Hook'lar `ccam` komutunu çalıştırır; bu yüzden ccam, Claude Code'un gördüğü `PATH` üzerinde olmalıdır.
+Hook'lar `ccam` komutunu çalıştırdığı için ccam, Claude Code'un gördüğü `PATH` içinde olmalıdır. Eklentiyi bir kez kurmanız yeterlidir: `default` grubundaki gibi uzantıları ve `settings.json` dosyasını bir grup üzerinden paylaşan hesapların hepsi eklentiyi yükler. Hangi hesapların yüklediğini `ccam ext` gösterir.
 
-## Kurulumu kontrol edin
+## Kurulumu denetleme
 
 ```sh
 ccam version
 ccam doctor
 ```
 
-`ccam doctor`, Claude Code'un bulunduğunu ve her hesap klasörünün, bağlantının ve girişin yerinde olduğunu kontrol eder. [Hızlı başlangıç](/docs/quick-start) ile devam edin.
+`ccam doctor`, Claude Code'un bulunabildiğini ve her hesap klasörünün, bağlantının ve girişin yolunda olduğunu denetler. Ardından [ilk kurulumla](/docs/quick-start) devam edin.
 
 ## Güncelleme
 
@@ -109,7 +109,7 @@ ccam update --check
 ccam update
 ```
 
-`ccam update --check` yalnızca daha yeni bir sürüm olup olmadığını söyler. `ccam update` ise sisteminize uygun sürümü indirir, SHA-256 sağlama toplamını sürümün `checksums.txt` dosyasıyla karşılaştırır ve ardından `ccam` dosyasını tek adımda değiştirir. Sağlama toplamı eşleşmezse hiçbir şey değiştirilmez. `ccwork` gibi kısayollar ccam'a giden bağlantılar olduğundan yeni sürümü hemen çalıştırır.
+`ccam update --check` yalnızca daha yeni bir sürüm olup olmadığını söyler. `ccam update` ise sisteminize uygun sürümü indirir, SHA-256 sağlama toplamını sürümün `checksums.txt` dosyasıyla karşılaştırır ve ardından `ccam` dosyasını tek adımda değiştirir. Sağlama toplamı tutmazsa hiçbir şey değişmez. `ccwork` gibi kısayollar ccam'e giden bağlantılar olduğundan yeni sürümü hemen çalıştırır.
 
 ```console
 $ ccam update --check
@@ -121,18 +121,18 @@ $ ccam update
 ccam 0.3.0 is up to date.
 ```
 
-Kontrol paneli (terminalde argümansız `ccam`) de her açıldığında yeni bir sürüm olup olmadığını denetler ve varsa önerir: `U` tuşuna basıp onaylayın. Başka hiçbir komut güncelleme denetlemez ve ccam size sormadan asla güncellenmez. Daha eski bir sürüm de dahil olmak üzere belirli bir sürümü kurmak için `--version` seçeneğini verin. `ccam --dry-run update`, hiçbir şeyi değiştirmeden neyin indirilip neyin değiştirileceğini gösterir.
+Kontrol paneli (terminalde argümansız `ccam`) da her açılışında yeni bir sürüm olup olmadığına bakar ve varsa önerir: `U` tuşuna basıp onaylayın. Başka hiçbir komut güncelleme olup olmadığına bakmaz ve ccam size sormadan asla güncellenmez. Eski bir sürüm de dahil olmak üzere belirli bir sürümü kurmak için `--version` seçeneğini verin. `ccam --dry-run update`, hiçbir şeyi değiştirmeden neyin indirileceğini ve neyin değiştirileceğini gösterir.
 
 ```sh
 ccam update --version v0.2.0
 ccam --dry-run update
 ```
 
-Kurulum betiğini yeniden çalıştırmak da `~/.local/bin` içindeki kopyayı günceller. ccam'ı bir sürüm etiketinden `go install` ile derlediyseniz `ccam update` komutunu ya da aynı `go install` komutunu yeniden çalıştırabilirsiniz.
+Kurulum betiğini yeniden çalıştırırsanız `~/.local/bin` içindeki kopya da güncellenir. ccam'i bir sürüm etiketinden `go install` ile derlediyseniz `ccam update` komutunu ya da aynı `go install` komutunu yeniden çalıştırabilirsiniz.
 
-**Windows.** `ccam update`, Windows için `.zip` dosyasını indirir. Windows'ta çalışan bir program değiştirilemez; bu yüzden eski ikili dosya `ccam.exe.old` olarak yeniden adlandırılır ve bir sonraki güncelleme onu siler; daha önceki bir `ccam.exe.old` dosyasından hâlâ bir oturum çalışıyorsa ad `ccam.exe.old-<time>` olur. Sabit bağlantı olan kısayollar hemen ardından yenilenir. `install.ps1` betiğini yeniden çalıştırmak, bir Claude Code oturumu hâlâ eski ikili dosyadan çalışıyor olsa bile aynı şekilde işler ve sabit bağlantılı kısayolları yenilediğinde `OK 2 shortcuts now run the new ccam` yazdırır.
+**Windows.** `ccam update`, Windows için `.zip` dosyasını indirir. Windows'ta çalışan bir program değiştirilemediği için eski ikili dosyanın adı `ccam.exe.old` yapılır ve bir sonraki güncelleme bu dosyayı siler. Önceki bir `ccam.exe.old` dosyasından çalışan bir oturum hâlâ açıksa ad `ccam.exe.old-<time>` olur. Sabit bağlantı olan kısayollar hemen ardından yenilenir. `install.ps1` betiğini yeniden çalıştırdığınızda da aynı şey olur (bir Claude Code oturumu hâlâ eski ikili dosyadan çalışıyor olsa bile); betik sabit bağlantılı kısayolları yenilediğinde `OK 2 shortcuts now run the new ccam` yazdırır.
 
-**Debian ve Ubuntu paketi.** `ccam update`, apt ile kurulmuş bir `/usr/bin/ccam` dosyasını değiştirmez; bunun yerine bu adımları yazdırır. Yeni `ccam_<version>_linux_amd64.deb` dosyasını [sürümler sayfasından](https://github.com/jhyunwoo/ccam/releases) indirin ve eskisinin üzerine kurun:
+**Debian ve Ubuntu paketi.** `ccam update`, apt ile kurulmuş bir `/usr/bin/ccam` dosyasını değiştirmez; bunun yerine şu adımları yazdırır: yeni `ccam_<version>_linux_amd64.deb` dosyasını [sürümler sayfasından](https://github.com/jhyunwoo/ccam/releases) indirin ve eskisinin üzerine kurun:
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
@@ -140,15 +140,17 @@ sudo apt install ./ccam_*_linux_amd64.deb
 
 ## Kaldırma
 
-`ccam uninstall`, ccam'ı ve oluşturduğu her şeyi kaldırır. Önce nelerin silineceğini listeler ve sorar:
+`ccam uninstall`, ccam'i ve oluşturduğu her şeyi kaldırır. Önce nelerin silineceğini listeler ve onayınızı ister:
 
 ```sh
-ccam --dry-run uninstall   # only show what would be removed
+ccam --dry-run uninstall
 ccam uninstall
 ```
 
-- Her hesap `ccam remove` komutunun yaptığı gibi kaldırılır. ccam'in klasörlerindeki bir hesabın önce oturumu kapatılır, ardından hesap klasörüyle birlikte, konuşma geçmişi ve ayarları da dahil silinir.
-- [İçe aktardığınız](/docs/commands) bir `~/.claude` klasörü, düz `claude` için olduğu yerde kalır. Bir gruptaysa paylaştığı her şeyin bir kopyasını geri alır. `settings.json` dosyasındaki ccam durum satırı, varsa ccam'in sarmaladığı durum satırına yerini bırakır. ccam eklentisi kuruluysa ccam, Claude Code içinde çalıştırılacak `/plugin uninstall` komutunu yazdırır.
-- Kısayol komutları, `~/.config/ccam`, `~/.local/share/ccam` (ccam'in çöp klasörüyle birlikte) ve `~/.local/state/ccam` silinir, ardından `ccam` komutunun kendisi.
+`ccam --dry-run uninstall` yalnızca bu listeyi gösterir, hiçbir şeyi kaldırmaz. Bu seçenek olmadan `ccam uninstall` şunları yapar:
 
-Bir hesap çalışırken ccam bunu reddeder; önce o hesabın Claude Code oturumlarını kapatın. apt'nin kurduğu bir `/usr/bin/ccam` yerinde kalır; onu sonradan `sudo apt remove ccam` ile kaldırın. Windows'ta çalışan bir program kendini silemez, bu yüzden `ccam uninstall` son olarak `ccam.exe` için `Remove-Item` komutunu yazdırır.
+- Her hesap `ccam remove` komutundaki gibi kaldırılır. ccam'in klasörlerindeki bir hesaptan önce çıkış yapılır, ardından hesap klasörüyle, konuşma geçmişiyle ve ayarlarıyla birlikte silinir.
+- [İçe aktardığınız](/docs/commands) bir `~/.claude` klasörü, düz `claude` kullanmaya devam edebilmeniz için yerinde kalır. Klasör bir gruptaysa paylaştığı her şeyin bir kopyasını geri alır. `settings.json` dosyasındaki ccam durum satırı, ccam'in sarmaladığı bir durum satırı varsa yerini ona bırakır. Klasörde ccam eklentisi kuruluysa ccam, Claude Code içinde çalıştırmanız gereken `/plugin uninstall` komutunu yazdırır.
+- Kısayol komutları, `~/.config/ccam`, `~/.local/share/ccam` (ccam'in çöp klasörü dahil) ve `~/.local/state/ccam` silinir; en son da `ccam` komutunun kendisi.
+
+Çalışan bir hesap varsa ccam kaldırmayı reddeder; önce o hesabın Claude Code oturumlarını kapatın. apt ile kurulmuş bir `/usr/bin/ccam` yerinde kalır; onu ardından `sudo apt remove ccam` ile kaldırın. Windows'ta çalışan bir program kendini silemez; bu yüzden `ccam uninstall` son olarak `ccam.exe` için `Remove-Item` komutunu yazdırır.

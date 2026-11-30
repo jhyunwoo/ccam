@@ -1,28 +1,26 @@
 ---
-title: Diğer hesaplarda alt ajanlar
-description: ccam agent, Claude Code görevinin bir kısmını başka bir hesabınızla çalıştırıp Claude'un yanıtını döndürür; uzun bir görev birkaç hesabın kullanımını harcar.
-updated: 2026-11-19
-order: 17
+title: "Diğer hesaplarda alt ajanlar"
+description: "ccam agent, Claude Code görevinin bir kısmını başka bir hesabınızla çalıştırıp Claude'un yanıtını getirir; böylece uzun görev birkaç hesabın kullanımını harcar."
+updated: 2026-11-29
+order: 6
 translation: machine
-sourceHash: "c08d3cce6103"
+sourceHash: "0c4df09a677b"
 ---
 
-Claude Code'un kendi alt ajanları, onları başlatan oturumun hesabıyla çalışır; bu yüzden o hesabın kullanımını harcar. `ccam agent "<task>"`, bir görevi aynı klasörde `claude -p` ile diğer hesaplarınızdan biriyle çalıştırır ve Claude'un son yanıtını yazdırır. Bir Claude Code oturumundan çağrıldığında başka bir hesabın kullanımını harcayan bir alt ajan gibi çalışır; böylece uzun bir görev, oturumun kendi hesabının payı tükenecek noktadan sonra da sürebilir.
-
-**Team ve Enterprise koltukları.** `ccam agent` hesabı kendisi seçer. Tek bir Claude Team veya Enterprise kuruluşu içinde görevi başka bir koltukta çalıştırır ve bu, Anthropic'in koşullarını ihlal edebilir. Buna güvenmeden önce [SSS'yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) okuyun ve kuruluşunuza ve Anthropic'e danışın.
+Claude Code'un kendi alt ajanları, onları başlatan oturumun hesabıyla çalışır ve o hesabın kullanımını harcar. `ccam agent "<task>"` ise bir görevi aynı klasörde diğer hesaplarınızdan biriyle `claude -p` üzerinden çalıştırır ve Claude'un son yanıtını yazdırır. Claude Code içinden çağrıldığında, başka bir hesabın kullanımını harcayan bir alt ajan gibi çalışır; böylece uzun bir görev, oturumun kendi hesabının limiti dolduktan sonra da sürebilir.
 
 ## Kullanım
 
-Claude Code onu Bash aracıyla çalıştırır. [ccam eklentisi](/docs/install#claude-code-plugin) kuruluyken bunu sade sözcüklerle isteyin, örneğin "bu görevin parçaları için diğer hesaplarımı kullan", ya da bunu CLAUDE.md dosyanıza yazın. Eklentinin becerisi Claude Code'a her ajanı arka planda başlatmasını, tek başına anlaşılır bir görev yazmasını ve dosya düzenleyen ajanlara kendi parçalarını ya da kendi git worktree'lerini vermesini söyler.
+Claude Code bu komutu Bash aracıyla çalıştırır. [ccam eklentisi](/docs/install#claude-code-plugin) kuruluysa bunu Claude'dan düz bir cümleyle isteyin (örneğin "bu görevin parçaları için diğer hesaplarımı kullan") ya da aynı isteği CLAUDE.md dosyanıza yazın. Eklentinin becerisi Claude Code'a her ajanı arka planda başlatmasını, tek başına anlaşılır bir görev yazmasını ve dosya düzenleyen ajanlara kendi parçalarını ya da kendi git worktree'lerini vermesini söyler.
+
+### Ajana görev verme
 
 ```sh
 ccam agent "find why TestParse fails and fix it; reply with what you changed"
-ccam agent --model opus -- "-v breaks the parser: find out why"
-ccam agent --json < task.md            # the task from standard input
-ccam agent --resume 7f3c9a2e-… "now add a test for it"
-ccam agent --wait=1h "…"               # nobody has room: wait for a reset
-ccam --dry-run agent "…"               # the account and command it would run
+ccam agent --json < task.md
 ```
+
+`ccam agent "<task>"` görevi bu klasörde başka bir hesapla `claude -p` üzerinden çalıştırır ve bitmesini bekler. Seçeneklerden sonra gelen sözcükler tek bir görev olarak birleştirilir; hiç sözcük yoksa ccam görevi, ikinci satırdaki gibi standart girdiden okur. Claude'un son yanıtı standart çıktıya gider. `ccam:` ile başlayan satırlar ise standart hataya gider ve hesapla oturumu belirtir:
 
 ```console
 $ ccam agent "summarize what internal/usage does"
@@ -31,43 +29,70 @@ internal/usage looks up the 5-hour and weekly usage of every account …
 ccam: agent finished as work; follow up with: ccam agent --resume 7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
-Claude'un son yanıtı standart çıktıya gider; `ccam:` ile başlayan satırlar standart hataya gider. `--json` bunun yerine `{account, session_id, result, is_error, accounts}` yazdırır; burada `accounts`, görevin çalıştığı her hesabı listeler.
+`--json` bunun yerine `{account, session_id, result, is_error, accounts}` yazdırır; buradaki `accounts`, görevin çalıştığı tüm hesapları listeler.
 
-Çıkış kodları: claude'un kendi kodu (ajan bittiğinde `0`), çağıran dışında hiçbir hesapta pay kalmadığında `75` (`EX_TEMPFAIL`), bir ajanın başka bir ajan başlatmaya çalışması gibi diğer hatalar için `1`.
+Çıkış kodları: claude'un kendi kodu (ajan bittiğinde `0`), çağıran hesap dışında hiçbir hesapta pay yoksa `75` (`EX_TEMPFAIL`), bir ajanın başka bir ajan başlatmaya çalışması gibi diğer hatalarda `1`.
 
-## Seçenekler
+**Team ve Enterprise koltukları.** `ccam agent` hesabı kendisi seçer. Bir Claude Team veya Enterprise kuruluşunun içinde görevi başka bir koltukta çalıştırır; bu da Anthropic'in koşullarını ihlal edebilir. Buna güvenmeden önce [SSS'yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) okuyun, kuruluşunuza ve Anthropic'e danışın.
 
-| Seçenek | Ne yapar | Varsayılan |
-| --- | --- | --- |
-| `--model <model>` | Ajanın modeli; o modelin haftalık penceresi de seçimde sayılır | hesabın varsayılan modeli |
-| `--resume <id>` | Önceki bir ajanın konuşmasını bir devam göreviyle sürdürür (ilk ve son satırındaki oturum kimliği) | kapalı |
-| `--json` | Hesabı, oturumu, yanıtı ve görevin çalıştığı hesapları yazdırır | kapalı |
-| `--max-usage <1-100>` | Bu kullanımın altındaki hesapları tercih eder | `auto_max_usage`, aksi halde 100 |
-| `--strategy headroom\|expiring\|balance` | [Seçim kuralı](/features/next#auto) | `auto_strategy`, aksi halde `headroom` |
-| `--cross-org` | Başka kuruluşların hesaplarıyla da çalıştırır | `cross_org`, aksi halde kapalı |
-| `--wait[=<duration>]` | Hiçbir hesapta pay yoksa ilk hesabın sıfırlanmasını en fazla bu süre kadar bekler | kapalı; tek başına verilirse `5h` |
-| `--dry-run` | Seçeceği hesap için komutu, çalıştırmadan yazdırır | kapalı |
+### Modeli seçme
+
+```sh
+ccam agent --model opus -- "-v breaks the parser: find out why"
+```
+
+`--model`, ajanın çalışacağı modeli belirler; bu modelin haftalık penceresi de o zaman hesap seçiminde sayılır. Seçenek verilmezse ajan, hesabın varsayılan modelini kullanır. Görev `-` ile başlıyorsa ccam onu bir seçenek sanmasın diye görevi `--` işaretinden sonra yazın.
+
+### Devam görevi verme
+
+```sh
+ccam agent --resume 7f3c9a2e-… "now add a test for it"
+```
+
+`--resume <id>`, önceki bir ajanın konuşmasını yeni bir devam göreviyle sürdürür. Kimlik, ajanın ilk ve son `ccam:` satırlarında yazan oturum kimliğidir. ccam devam görevini ajanın çalıştığı klasörde çalıştırır: ajanı çalıştıran hesapta hâlâ pay varsa o hesapla, yoksa başka bir hesapla ([Nasıl çalışır](#how-it-works), 5. adım).
+
+### Hesap seçimini değiştirme
+
+```sh
+ccam agent --strategy expiring "…"
+ccam agent --wait=1h "…"
+```
+
+`ccam agent` hesabı [`ccam pick`](/features/pick) komutunun yaptığı gibi seçer ve aynı seçenekleri alır:
+
+- `--max-usage <1-100>`: kullanımı bu değerin altındaki hesaplar önce gelir. Seçenek verilmezse `auto_max_usage`, o da yoksa 100 geçerlidir.
+- `--strategy headroom|expiring|balance`: [seçim kuralı](/docs/account-selection#choosing-by-usage). Seçenek verilmezse `auto_strategy`, o da yoksa `headroom` geçerlidir.
+- `--cross-org`: görevi başka kuruluşların hesaplarıyla da çalıştırabilir. Seçenek verilmezse kararı `cross_org` verir; siz açmadıkça bu ayar kapalıdır.
+- `--wait[=<duration>]`: hiçbir hesapta pay yoksa 75 koduyla çıkmak yerine ilk sıfırlanacak hesabı bekler; en fazla 5 saat ya da ikinci satırdaki gibi `=` işaretinden sonra verdiğiniz süre kadar.
+
+### Seçimi önizleme
+
+```sh
+ccam --dry-run agent "…"
+```
+
+`--dry-run` hiçbir şey çalıştırmadan, ccam'in seçeceği hesabı ve çalıştıracağı komutu yazdırır.
 
 ## Nasıl çalışır
 
-1. **Çağıran dışarıda bırakılır.** `ccam agent` komutunun çağrıldığı hesap (ccam'in başlattığı oturumun hesabı, yoksa bu klasörün başlattığı hesap) ajanı hiçbir zaman çalıştırmaz; o hesapla limitlerini paylaşan, aynı Claude hesabına giriş yapmış başka bir klasör de çalıştırmaz. `--cross-org` aksini söylemedikçe ajan, çağıranın [kuruluşunda](/features/next#auto) kalır.
-2. **`ccam pick` gibi seçer.** Kullanım, [`ccam pick`](/features/pick) komutunun yaptığı gibi sorgulanır ve birbirinden en fazla 2 dakika arayla başlatılan ajanlar, payı kalan yeterli hesap olduğu sürece farklı hesaplar alır.
-3. **Oturumun izinleriyle çalışır, asla daha fazlasıyla değil.** `claude -p` içinde bir araca izin verecek kimse yoktur; bu yüzden ajan, onu çağıran oturumun izin modunu ve efor düzeyini alır. Bir terminalden çalıştırıldığında Claude Code'un varsayılan modu ve ayarlarınızdaki izin kuralları geçerli olur. `ccam agent` komutunun daha fazlasını veren bir seçeneği yoktur.
-4. **Bir kullanım limitinde konuşma devam eder.** Ajanın hesabı limitine ulaştığında ccam limiti [eklentinin hook'unun](/features/usage#the-limit-record) yapacağı gibi kaydeder ve aynı konuşmayı en çok payı kalan hesapla sürdürür: Claude Code konuşmayı oraya kopyalar (`--resume <file> --fork-session`) ve ilk mesaj "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." olur. Her hesap bir kez denenir.
-5. **Her ajan konuşması kaydedilir:** `~/.local/state/ccam/agent/<session id>.json` (30 gün). `--resume <id>` konuşmayı kendi klasöründe, onu çalıştıran hesapta hâlâ pay varsa o hesapla, yoksa başka bir hesapla sürdürür. [`ccam next --continue`](/features/next) ajan konuşmalarını dışarıda bırakır; böylece sizin konuşmanızı sürdürmeye devam eder.
+1. **Çağıran hesap dışarıda kalır.** `ccam agent` komutunun çağrıldığı hesap (ccam'in başlattığı oturumun hesabı, böyle bir oturum yoksa bu klasörün başlattığı hesap) ajanı asla çalıştırmaz. Aynı Claude hesabına giriş yapmış, dolayısıyla limitleri ortak olan başka bir klasör de çalıştırmaz. `--cross-org` aksini söylemedikçe ajan, çağıran hesabın [kuruluşunda](/docs/account-selection#staying-in-one-organization) kalır.
+2. **`ccam pick` gibi seçer.** Kullanım [`ccam pick`](/features/pick) gibi sorgulanır; birbirinden en fazla 2 dakika arayla başlatılan ajanlar, yeterince hesapta pay olduğu sürece farklı hesaplar alır.
+3. **Oturumun izinleriyle çalışır, fazlasını almaz.** `claude -p` içinde bir araca izin verecek kimse yoktur; bu yüzden ajan, onu çağıran oturumun izin modunu ve efor düzeyini alır. Komut bir terminalden çalıştırıldığında Claude Code'un varsayılan modu ve ayarlarınızdaki izin kuralları geçerlidir. `ccam agent` komutunun daha fazla izin veren bir seçeneği yoktur.
+4. **Kullanım limitinde konuşma başka hesapta sürer.** Ajanın hesabı limitine ulaştığında ccam limiti [eklentinin hook'unun](/features/usage#the-limit-record) yapacağı gibi kaydeder ve aynı konuşmayı en çok payı kalan hesapla sürdürür: Claude Code konuşmayı oraya kopyalar (`--resume <file> --fork-session`) ve ilk mesaj şu olur: "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Her hesap bir kez denenir.
+5. **Her ajan konuşması kaydedilir.** Kayıt `~/.local/state/ccam/agent/<session id>.json` dosyasında 30 gün tutulur. `--resume <id>` konuşmayı kendi klasöründe sürdürür: onu çalıştıran hesapta hâlâ pay varsa o hesapla, yoksa başka bir hesapla. [`ccam next --continue`](/features/next) ajan konuşmalarını dışarıda bırakır; böylece sizin konuşmanızı bulmaya devam eder.
 
 ## Güvenlik ve uç durumlar
 
 - Bir ajan kendi ajanlarını başlatamaz: ccam onu `CCAM_AGENT=1` ile işaretler ve `ccam agent` orada çalışmayı reddeder.
-- `ccam agent` durdurulursa (Ctrl+C, bir sinyal ya da Claude Code'un komutu kesmesi) ajan da durur.
+- `ccam agent` durdurulursa (Ctrl+C, bir sinyal ya da Claude Code'un komutu kesmesiyle) ajan da durur.
 - Ajan, onu çağıran konuşmayı görmez; yalnızca kendi görevini görür.
-- Aynı dosyaları aynı anda düzenleyen ajanlar birbirlerinin işinin üzerine yazar. Her birine görevin kendi parçasını ya da kendi git worktree'sini verin.
-- Çağıran oturum başka bir hesaba taşındığında ([`auto_switch`](/features/next#auto-switch)) başlattığı ajanlar da onunla birlikte durur. Konuşmaları kalır: `--resume <id>` onları sürdürür.
-- `agent` bir komut adıdır, bu yüzden hiçbir yeni hesaba `agent` adı verilemez; bu adı taşıyan mevcut bir hesap yine `ccam run agent` ile başlar.
+- Aynı dosyaları aynı anda düzenleyen ajanlar birbirinin işinin üzerine yazar. Her ajana görevin ayrı bir parçasını ya da kendi git worktree'sini verin.
+- Çağıran oturum başka bir hesaba taşınırsa ([`auto_switch`](/features/auto-switch)) başlattığı ajanlar da onunla birlikte durur. Konuşmaları ise kalır: `--resume <id>` onları sürdürür.
+- `agent` bir komut adı olduğundan yeni bir hesaba `agent` adı verilemez; daha önce bu adla eklenmiş bir hesap yine `ccam run agent` ile başlar.
 
 ## İlgili
 
+- [ccam hesabı nasıl seçer](/docs/account-selection)
 - [Betikler için hesap seçme](/features/pick)
-- [Sonraki hesaba geçme](/features/next)
-- [Kullanım limitleri](/features/usage)
-- [Her hesabın arka plan oturumları](/features/agents)
+- [Limit dolduğunda devam etme](/features/next)
+- [Tüm hesapların arka plan oturumları](/features/agents)
