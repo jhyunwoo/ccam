@@ -184,12 +184,12 @@
   },
   "changelog": {
     "title": "更新日志",
-    "description": "ccam 每个版本的变更内容：新命令、问题修复和性能提升，按从新到旧排列。",
+    "description": "ccam 每个版本的变更内容：新增命令、问题修复和性能提升，按从新到旧的顺序排列。",
     "empty": "还没有发布任何版本。main 分支的构建列在 GitHub 上。"
   },
   "languages": {
     "title": "语言",
-    "description": "ccam.dev 提供 {count, plural, other {# 种语言}}版本，每种语言的文档和指南内容都相同。",
+    "description": "ccam.dev 提供 {count, plural, other {# 种语言}}版本，每种语言版本的文档和使用指南内容都完全相同。",
     "coverage": "根据 Unicode CLDR 人口数据，至少会说其中一种语言的人占世界人口的 {low} 到 {high}。",
     "method": "较低的数字只计算每个国家使用人数最多的一种受支持语言；较高的数字把所有受支持语言相加，每个国家最多按 100% 计。"
   },

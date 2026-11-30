@@ -189,7 +189,7 @@
   },
   "languages": {
     "title": "語言",
-    "description": "ccam.dev 提供 {count, plural, one {# 種語言} other {# 種語言}}版本，每種語言的文件和指南內容都相同。",
+    "description": "ccam.dev 提供 {count, plural, one {# 種語言} other {# 種語言}}版本，每種語言版本的文件和使用指南內容都完全相同。",
     "coverage": "根據 Unicode CLDR 的人口資料，至少會說其中一種語言的人，占世界人口的 {low} 到 {high}。",
     "method": "較低的數字只計算每個國家使用人數最多的一種支援語言；較高的數字則加總所有支援語言，並把每個國家的上限定為 100%。"
   },

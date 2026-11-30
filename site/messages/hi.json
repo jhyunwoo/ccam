@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager और अकाउंट स्विचर",
-    "description": "ccam (Claude Code Account Manager) एक मुफ़्त, ओपन-सोर्स टूल है, जिससे आप एक कंप्यूटर पर कई Claude Code अकाउंट चला सकते हैं और एक कमांड से उनके बीच स्विच कर सकते हैं।",
+    "description": "ccam (Claude Code Account Manager) एक मुफ़्त, ओपन-सोर्स टूल है, जिससे आप एक कंप्यूटर पर कई Claude Code अकाउंट चला सकते हैं और एक कमांड से स्विच कर सकते हैं।",
     "titleSuffix": "Claude Code के लिए ccam"
   },
   "nav": {
