@@ -34,7 +34,7 @@ How this compares with claude-swap, CCS, clauth, CAAM, cux and others: [ccam.dev
 curl -fsSL https://ccam.dev/install.sh | sh
 ```
 
-Linux (Ubuntu, Debian, Fedora, Arch, Alpine, …) and macOS are supported. This installs `~/.local/bin/ccam` after verifying the release checksum.
+Linux (Ubuntu, Debian, Fedora, Arch, Alpine, …) and macOS are supported. This installs `~/.local/bin/ccam` after verifying the release checksum, and tells you when `~/.local/bin` is not in your `PATH`.
 
 On Windows 10 or 11, in PowerShell:
 
@@ -44,7 +44,7 @@ irm https://ccam.dev/install.ps1 | iex
 
 This installs `%USERPROFILE%\.local\bin\ccam.exe` after verifying the checksum and adds the folder to your user `PATH`. Shared folders work as they are; sharing single files (`settings.json`, `CLAUDE.md`, `history.jsonl`) needs Developer Mode, because Windows lets only that mode (or an administrator) link files, so without it the first `ccam add` creates group `default` with MCP servers and extensions only. Running the script again updates ccam, also while a session runs from the old binary, and renews shortcuts that are hard links. Alternatives: the `.deb` from [Releases](https://github.com/jhyunwoo/ccam/releases), or `go install github.com/jhyunwoo/ccam/cmd/ccam@latest` (Go 1.26+; a build of a release tag reports its version, so `ccam update` works for it). Claude Code (`claude`) must be installed.
 
-Claude Code plugin (Claude Code 2.1.275+): `/plugin install ccam --marketplace jhyunwoo/ccam` teaches Claude Code to check usage, hand parts of a task to agents on your other accounts with `ccam agent`, start workers on other accounts with `ccam pick`, and explain missing skills with `ccam ext`.
+Claude Code plugin (Claude Code 2.1.275+): `/plugin install ccam --marketplace jhyunwoo/ccam`. The notification and the limit record at a usage limit, `/ccam:switch`, `auto_switch` and Claude's use of `ccam agent` depend on it. It also teaches Claude Code to check usage, hand parts of a task to agents on your other accounts with `ccam agent`, start workers on other accounts with `ccam pick`, and explain missing skills with `ccam ext`.
 
 ## Update
 
@@ -69,6 +69,7 @@ ccam usage           # 5-hour, weekly and per-model (Fable) usage of every accou
 ccam next --continue # out of quota? continue the same conversation on the next account
 ccam --fallback work -p "fix the tests"   # in scripts: rerun on another account at the limit
 ccam agent "find why TestParse fails"     # from Claude Code: a subagent that runs as another account
+ccam agents          # background sessions of every account; ccam attach <id> opens one
 ```
 
 An existing `~/.claude` can be registered in place with `ccam import` (nothing is moved or copied).
@@ -84,7 +85,7 @@ Signing in on a remote machine over SSH: the browser on your computer ends on a 
 | `ccam` | Full-screen dashboard (prints the list when not on a terminal) |
 | `ccam <name\|number> [claude args]` | Run `claude` as that account; args are passed through verbatim |
 | `<shortcut> [claude args]` | Launch through the account's shortcut command, if it has one |
-| `ccam add [name]` | Add an account (wizard on a terminal; `--no-login`, `--group <group>`, `--no-group`, `--shortcut <cmd>`; `--api --key-from env:NAME\|command:CMD` for an API key account) |
+| `ccam add [name]` | Add an account (wizard on a terminal; `--no-login`, `--group <group>`, `--no-group`, `--shortcut <cmd>`; `--api --key-from env:NAME\|command:CMD` for an API key account, with `--base-url`, `--auth bearer` and `--model` for another endpoint) |
 | `ccam shortcut <name> [cmd] [--remove]` | Show, create, rename or remove an account's shortcut command |
 | `ccam list [--json]` | List accounts |
 | `ccam use <name>` | Default account for name-less runs such as `ccam -p "…"` |
@@ -93,13 +94,15 @@ Signing in on a remote machine over SSH: the browser on your computer ends on a 
 | `ccam next [--auto] [--continue [--brief]] [-- claude args]` | Next account; `--auto` picks by usage (`--max-usage`, `--strategy headroom\|expiring\|balance`, `--wait`) and says why; `--continue --brief` starts a new conversation from a summary of the last one. Claude's own options go after `--`: `ccam next -c --auto -- --dangerously-skip-permissions` |
 | `ccam pick [--json] [--model m] [--wait]` | Print the account with the most room for a script; workers started together get different accounts; exit 75 when none |
 | `ccam agent [--model m] [--resume id] [--json] <task>` | Run a task with `claude -p` in this folder as another account (never the one it is called from) in the calling session's permission mode and effort, and print Claude's last reply; at that account's limit the conversation goes on as another; `--resume` continues an agent's conversation; exit 75 when no account has room |
+| `ccam agents [--all] [--json]` | Background sessions and open sessions of every account in one list; `--all` also lists finished ones |
+| `ccam attach <id\|name> [claude args]` | Open a background session as the account that started it (a unique start of the id, or part of its name, is enough) |
 | `ccam ext [name] [--json]` | Skills, commands, plugins, MCP servers and hooks each account loads, with their source and problems |
-| `ccam usage [--watch] [--json] [-v]` | Usage (`ccam u`) |
+| `ccam usage [--watch] [--json] [-v] [--source live\|claude\|cache]` | Usage (`ccam u`); `--source claude` lets Claude Code look it up, so ccam sends no token |
 | `ccam ccusage [-a name[,name…]] [ccusage args]` | [ccusage](https://ccusage.com)'s token and cost reports over the conversations of every account, or of the accounts `-a` names (one that shares its history through a group brings the group's conversations). ccusage's own arguments go on as typed, and it also counts the other coding tools it finds unless you name one: `ccam ccusage claude daily`. `blocks` needs one account, as each has its own 5-hour windows: `ccam ccusage -a work blocks --active`. Runs an installed ccusage, else `bun x ccusage`, else `npx ccusage@latest`; those two start in ccam's own folder, so the folder you are in cannot choose what they run, and ccam passes them `./.ccusage/ccusage.json` or a relative `--config` by its full path |
 | `ccam group [add\|set\|join\|leave\|show\|rename\|remove]` | Groups: what a set of accounts share; changes print a plan and ask first |
 | `ccam share <name>` | What an account shares, and through which group |
 | `ccam mcp add\|add-json\|list\|remove\|import` | Shared MCP servers |
-| `ccam login\|logout <name>` | Log in again / log out (the login and its MCP sign-ins; asks first when something goes with it) |
+| `ccam login\|logout <name>` | Log in again / log out (the login and its MCP sign-ins; asks first when something goes with it); `ccam login --expired` signs in every account whose login no longer works, one after another |
 | `ccam rename` / `ccam remove` | Rename / remove (logged out first, then the folder goes to a trash folder) |
 | `ccam import [dir]` | Register an existing config folder |
 | `ccam migrate [dir]` | Copy an existing setup (default `~/.claude`) into the shared group; `--group`, item flags, `--history`, `--yes` |
@@ -107,32 +110,82 @@ Signing in on a remote machine over SSH: the browser on your computer ends on a 
 | `ccam statusline install` | Show `[account] · model · 5h N%` in Claude Code's status line |
 | `ccam update [--check] [--version vX.Y.Z]` | Update ccam to the latest (or that) release, checksum verified |
 | `ccam uninstall` | Remove every account (logged out first), the shortcuts, ccam's folders and ccam itself; an imported folder stays |
+| `ccam shims install` | Recreate the shortcut links, for example after moving ccam |
+| `ccam version` | Print the version (also `ccam -v`) |
 | `ccam completion bash\|zsh\|powershell` | Shell completion |
 
-Put `--dry-run` first to print what would happen (`ccam --dry-run work`). It works for launching (`ccam <name>`, `run`, `next`, `agent`), `group`, `migrate`, `shortcut`, `update`, `uninstall` and `doctor --fix`; other commands that change something refuse it rather than run for real.
+Put `--dry-run` first to print what would happen (`ccam --dry-run work`). It works for launching (`ccam <name>`, `run`, `next`, `agent`, `attach`, `ccusage`), `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` and `doctor --fix`. Commands that only read, such as `list`, `usage`, `share` and `ext`, accept it and change nothing anyway; the rest refuse it rather than run for real.
 
 ## Sharing
 
-A group shares the items it names between the accounts in it: `ccam group add team --items history --members work,side`. An account can be in several groups, but each item comes from one group only; the first account creates `default` (MCP servers, settings, CLAUDE.md, extensions) and later ones join it. MCP servers are passed with `--mcp-config <group>/mcp.json` at launch (`.claude.json` untouched at launch; `mcp_strategy = "sync"` merges into it instead, keeping the account's own servers). An account that leaves MCP sharing keeps the group's servers in its `.claude.json`, unless `--fresh`. Settings, CLAUDE.md, extension folders and `projects/` + `history.jsonl` are symlinked to the group folder. `.credentials.json` and `.claude.json` are never shared. A group change moves every account it concerns in one plan, backs originals up to `.ccam-backup/<time>/` and lets you resolve differing files (keep group / use mine / merge JSON). A `config.toml` from before groups is read as groups and rewritten at the next save, with the old file kept as `config.toml.bak`.
+A group shares the items it names between the accounts in it: `ccam group add team --items history --members work,side`. An account can be in several groups, but each item comes from one group only; the first account creates `default` (MCP servers, settings, CLAUDE.md, extensions) and later ones join it.
+
+| Item | How |
+| --- | --- |
+| MCP servers | The group's `mcp.json` is passed with `--mcp-config` at launch (`.claude.json` untouched at launch; an account that leaves MCP sharing gets the group's servers in its own `.claude.json`, unless `--fresh`) |
+| settings.json, global CLAUDE.md | Symlinks to the group's files |
+| Agents, commands, skills, plugins | The folders `agents/ commands/ skills/ plugins/ output-styles/ rules/` are linked |
+| Conversation history | `projects/` and `history.jsonl` are linked → `--continue`/`--resume` on another account |
+
+The login files (`.credentials.json`, `.claude.json`) are never shared. A group change moves every account it concerns in one plan, backs originals up to `.ccam-backup/<time>/` and lets you resolve differing files (keep group / use mine / merge JSON). A `config.toml` from before groups is read as groups and rewritten at the next save, with the old file kept as `config.toml.bak`.
+
+A server added inside a session with `claude mcp add` is saved for that account only, and without `-s user` for that folder only. At the next launch ccam names it and its folder; move it into the group with `ccam mcp import <account> <server>`. To have ccam write the servers into `.claude.json` instead, put `mcp_strategy = "sync"` at the top of `config.toml` (above the first `[[group]]`, `[[profile]]` or `[[folder]]`); servers of the same name that the account has on its own stay as they are.
+
+ccam warns when two accounts that share conversation history run in the same folder at once.
 
 ## Usage lookup
 
+```
+$ ccam usage
+ 1 personal  just now
+   5-hour   ██████████████░░░░░░  72%  resets in 1h 40m
+   Weekly   ████████░░░░░░░░░░░░  41%  resets in 3d 6h
+   Fable    ██████████████████░░  88%  resets in 1d 6h
+ 2 work      just now
+   5-hour   ██░░░░░░░░░░░░░░░░░░   8%  resets in 4h 12m
+   Weekly   ████░░░░░░░░░░░░░░░░  19%  resets in 5d 2h
+ 3 side      12m ago (cached)
+   5-hour   ████████████████████ 100%  resets in 22m
+   Weekly   ██████████████░░░░░░  68%  resets in 1d 9h
+→ Most headroom: work   (open it with ccam next --auto)
+```
+
 Queries every account's usage in parallel with its own token (3 s per account, 60 s cache). The endpoint is undocumented and may change; on failure the last known or status-line values are shown and `ccam doctor` reports format changes. A window Claude Code reported full (through the plugin's hook) counts as 100% until its reset. Expired tokens are not refreshed unless you pass `--refresh` (a renewal may take up to 30 s), and never while that account is running, however Claude Code was started.
+
+## Files
+
+```
+~/.config/ccam/config.toml           accounts and sharing settings
+~/.local/share/ccam/profiles/<name>/ each account's CLAUDE_CONFIG_DIR
+~/.local/share/ccam/groups/<group>/  shared storage
+~/.local/state/ccam/                 usage cache, limit records, last-used times, notes
+~/.local/state/ccam/locks/           session markers and lock files
+~/.local/bin/<shortcut>              links to ccam (only for accounts that have one)
+```
+
+Setting `CCAM_HOME` moves every path under it (for tests).
 
 ## Performance
 
 `ccam <name>` reads one file, checks links with `lstat`, and `exec`s into `claude`: about 4 ms p95 added on a typical laptop, 8 MB peak memory. On Windows, which has no `exec`, ccam starts `claude.exe` with the same console and waits for it; with `relay = true` or `auto_switch = true`, ccam starts interactive sessions as a child and waits beside them on Linux and macOS too. `CCAM_TRACE=1` prints per-step timings; `CCAM_PPROF=<file>` writes a CPU profile.
 
+## Troubleshooting
+
+- When anything looks wrong, run `ccam doctor`; `ccam doctor --fix` repairs what it can (changed files are backed up).
+- "stopped because of share link problems" → a real file has appeared where a shared item should be a link. `doctor --fix` links it to the group again: when the group has no copy, that file becomes the group's copy; when it has one, the group's copy stays and the file is backed up.
+- Login expired → `ccam login <name>`. When only the access token expired (`access token expired`), starting that account once lets Claude Code renew it.
+
 ## Development
 
 ```bash
+go build ./cmd/ccam
 go test ./...
 golangci-lint run
 scripts/perf-check.sh           # launch-path targets with hyperfine
 scripts/bench-compare.sh main   # fail on >20% benchmark regressions (benchstat)
 ```
 
-Design and decision log: [docs/PLAN.md](docs/PLAN.md). Claude Code folder findings: [docs/claude-layout.md](docs/claude-layout.md).
+Design and decision log: [docs/PLAN.md](docs/PLAN.md). Claude Code folder findings: [docs/claude-layout.md](docs/claude-layout.md). Manual checklist: [docs/manual-qa.md](docs/manual-qa.md).
 
 ## License
 
