@@ -1,28 +1,26 @@
 ---
-title: Subagents kwenye akaunti nyingine
-description: ccam agent huendesha sehemu ya kazi ya Claude Code kama akaunti yako nyingine na hurudisha jibu la Claude, ili kazi ndefu itumie matumizi ya akaunti kadhaa.
-updated: 2026-11-19
-order: 17
+title: "Subagents kwenye akaunti nyingine"
+description: "ccam agent huendesha sehemu ya kazi ya Claude Code kama akaunti yako nyingine na hurudisha jibu la Claude, ili kazi ndefu itumie matumizi ya akaunti kadhaa."
+updated: 2026-11-29
+order: 6
 translation: machine
-sourceHash: "c08d3cce6103"
+sourceHash: "0c4df09a677b"
 ---
 
-Subagents wa Claude Code wenyewe huendeshwa kama akaunti ya kipindi kinachowaanzisha, kwa hiyo hutumia matumizi ya akaunti hiyo. `ccam agent "<task>"` huendesha kazi kwa `claude -p` katika folda ile ile kama akaunti yako nyingine na huchapisha jibu la mwisho la Claude. Ikiitwa kutoka kipindi cha Claude Code, hufanya kazi kama subagent anayetumia matumizi ya akaunti nyingine, kwa hiyo kazi moja ndefu inaweza kuendelea hata pale ambapo akaunti ya kipindi chenyewe ingekuwa imeishiwa.
+Subagents wa Claude Code yenyewe huendeshwa kama akaunti ya kipindi kinachowaanzisha, hivyo hutumia matumizi ya akaunti hiyo. `ccam agent "<task>"` huendesha kazi kwa `claude -p` katika folda ile ile, lakini kama akaunti yako nyingine, kisha huchapisha jibu la mwisho la Claude. Ikiitwa kutoka kwenye kipindi cha Claude Code, huwa kama subagent anayetumia matumizi ya akaunti nyingine. Hivyo kazi moja ndefu inaweza kuendelea hata pale ambapo akaunti ya kipindi chenyewe ingekuwa imefikia kikomo chake.
 
-**Viti (seats) vya Team na Enterprise.** `ccam agent` huchagua akaunti yenyewe. Ndani ya shirika moja la Claude Team au Enterprise huendesha kazi kwenye kiti kingine, jambo ambalo linaweza kukiuka masharti ya Anthropic. Soma [Maswali yanayoulizwa mara kwa mara](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) na uwasiliane na shirika lako na Anthropic kabla ya kulitegemea.
+## Jinsi ya kutumia
 
-## Matumizi
+Claude Code huiendesha kupitia zana yake ya Bash. Ukiwa umesakinisha [plugin ya ccam](/docs/install#claude-code-plugin), iombe kwa maneno ya kawaida, kwa mfano "tumia akaunti zangu nyingine kwa sehemu za kazi hii", au andika ombi hilo katika CLAUDE.md yako. Skill ya plugin huielekeza Claude Code ianzishe kila agent chinichini, imwandikie kila mmoja kazi inayojitosheleza, na iwape agents wanaohariri faili sehemu yao wenyewe ya kazi au git worktree yao wenyewe.
 
-Claude Code huiendesha kupitia zana yake ya Bash. Ukiwa umesakinisha [plugin ya ccam](/docs/install#claude-code-plugin), iombe kwa maneno ya kawaida, kwa mfano "tumia akaunti zangu nyingine kwa sehemu za kazi hii", au weka hilo katika CLAUDE.md yako. Skill ya plugin huiambia Claude Code ianzishe kila agent chinichini, iandike kazi inayojitosheleza, na iwape agents wanaohariri faili sehemu yao wenyewe au git worktree yao wenyewe.
+### Kumpa agent kazi
 
 ```sh
 ccam agent "find why TestParse fails and fix it; reply with what you changed"
-ccam agent --model opus -- "-v breaks the parser: find out why"
-ccam agent --json < task.md            # the task from standard input
-ccam agent --resume 7f3c9a2e-… "now add a test for it"
-ccam agent --wait=1h "…"               # nobody has room: wait for a reset
-ccam --dry-run agent "…"               # the account and command it would run
+ccam agent --json < task.md
 ```
+
+`ccam agent "<task>"` huendesha kazi kwa `claude -p` katika folda hii kama akaunti nyingine, na husubiri hadi kazi iishe. Maneno yanayofuata chaguo huunganishwa kuwa kazi moja; yasipokuwepo, ccam husoma kazi kutoka standard input, kama katika mstari wa pili. Jibu la mwisho la Claude huenda kwenye standard output. Mistari inayoanza na `ccam:` huenda kwenye standard error, na hutaja akaunti na kipindi:
 
 ```console
 $ ccam agent "summarize what internal/usage does"
@@ -31,43 +29,70 @@ internal/usage looks up the 5-hour and weekly usage of every account …
 ccam: agent finished as work; follow up with: ccam agent --resume 7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
-Jibu la mwisho la Claude huenda kwenye standard output; mistari inayoanza na `ccam:` huenda kwenye standard error. `--json` huchapisha `{account, session_id, result, is_error, accounts}` badala yake, ambapo `accounts` huorodhesha akaunti zote ambazo kazi iliendeshwa nazo.
+`--json` huchapisha `{account, session_id, result, is_error, accounts}` badala yake, ambapo `accounts` huorodhesha akaunti zote zilizoendesha kazi hiyo.
 
-Exit codes: ya claude yenyewe (`0` agent alipomaliza), `75` (`EX_TEMPFAIL`) wakati hakuna akaunti yenye nafasi isipokuwa ile inayoita, `1` kwa makosa mengine kama agent anayejaribu kuanzisha agent mwingine.
+Misimbo ya kutoka (exit codes): msimbo wa claude yenyewe (`0` agent akimaliza), `75` (`EX_TEMPFAIL`) wakati hakuna akaunti yenye nafasi isipokuwa ile inayoita, na `1` kwa hitilafu nyingine, kama agent anayejaribu kuanzisha agent mwingine.
 
-## Chaguo
+**Viti vya Team na Enterprise.** `ccam agent` huchagua akaunti yenyewe. Ndani ya shirika moja la Claude Team au Enterprise, huendesha kazi kwenye kiti kingine, jambo linaloweza kukiuka masharti ya Anthropic. Soma [maswali yanayoulizwa mara kwa mara](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts), kisha wasiliana na shirika lako na Anthropic kabla ya kulitegemea.
 
-| Chaguo | Inachofanya | Chaguo-msingi |
-| --- | --- | --- |
-| `--model <model>` | Modeli ya agent; kipindi cha wiki cha modeli hiyo pia huhesabiwa katika uchaguzi | modeli chaguo-msingi ya akaunti |
-| `--resume <id>` | Huendeleza mazungumzo ya agent wa awali kwa kazi ya ufuatiliaji (session ID iliyo kwenye mstari wake wa kwanza na wa mwisho) | imezimwa |
-| `--json` | Huchapisha akaunti, kipindi, jibu na akaunti ambazo iliendeshwa nazo | imezimwa |
-| `--max-usage <1-100>` | Hupendelea akaunti zilizo chini ya matumizi haya | `auto_max_usage`, vinginevyo 100 |
-| `--strategy headroom\|expiring\|balance` | [Kanuni ya uchaguzi](/features/next#auto) | `auto_strategy`, vinginevyo `headroom` |
-| `--cross-org` | Huendesha pia kama akaunti za mashirika mengine | `cross_org`, vinginevyo imezimwa |
-| `--wait[=<duration>]` | Hakuna akaunti yenye nafasi, husubiri ya kwanza ianze upya, si zaidi ya muda huu | imezimwa; `5h` ikitolewa peke yake |
-| `--dry-run` | Huchapisha amri kwa akaunti ambayo ingechagua, bila kuiendesha | imezimwa |
+### Kuchagua model
+
+```sh
+ccam agent --model opus -- "-v breaks the parser: find out why"
+```
+
+`--model` huweka model ambayo agent huendeshwa nayo, na dirisha la wiki la model hiyo huhesabiwa pia wakati wa kuchagua akaunti. Bila chaguo hili, agent hutumia model chaguo-msingi ya akaunti. Kazi ikianza na `-`, iweke baada ya `--`, ili ccam isiisome kama chaguo.
+
+### Kazi ya nyongeza
+
+```sh
+ccam agent --resume 7f3c9a2e-… "now add a test for it"
+```
+
+`--resume <id>` huendeleza mazungumzo ya agent wa awali kwa kazi ya nyongeza. ID ni ile ya kipindi kinachotajwa kwenye mistari ya `ccam:` ya kwanza na ya mwisho ya agent huyo. ccam huendesha kazi ya nyongeza katika folda ambamo agent aliendeshwa, kwenye akaunti iliyomwendesha ikiwa bado ina nafasi; vinginevyo, kwenye akaunti nyingine ([Jinsi inavyofanya kazi](#how-it-works), hatua ya 5).
+
+### Kubadilisha akaunti inayoiendesha
+
+```sh
+ccam agent --strategy expiring "…"
+ccam agent --wait=1h "…"
+```
+
+`ccam agent` huchagua akaunti kwa njia ile ile ya [`ccam pick`](/features/pick), na hupokea chaguo zile zile:
+
+- `--max-usage <1-100>`: akaunti zilizo chini ya kiwango hiki cha matumizi hutangulia. Bila chaguo hili, `auto_max_usage` hutumika, la sivyo 100.
+- `--strategy headroom|expiring|balance`: [kanuni ya uchaguzi](/docs/account-selection#choosing-by-usage). Bila chaguo hili, `auto_strategy` hutumika, la sivyo `headroom`.
+- `--cross-org`: huendesha pia kama akaunti za mashirika mengine. Bila chaguo hili, `cross_org` huamua, nayo imezimwa usipoiwasha.
+- `--wait[=<duration>]`: ikiwa hakuna akaunti yenye nafasi, husubiri hadi ya kwanza ianze upya badala ya kutoka kwa msimbo 75. Husubiri kwa muda usiozidi saa 5, au kwa muda unaoutaja baada ya `=`, kama katika mstari wa pili.
+
+### Kuona akaunti itakayochaguliwa
+
+```sh
+ccam --dry-run agent "…"
+```
+
+`--dry-run` huchapisha akaunti ambayo ccam ingechagua na amri ambayo ingeendesha, bila kuiendesha.
 
 ## Jinsi inavyofanya kazi
 
-1. **Akaunti inayoita huachwa nje.** Akaunti ambayo `ccam agent` inaitwa kutoka kwayo (ile ya kipindi ambacho ccam ilianzisha, vinginevyo ile ambayo folda hii huanzisha) kamwe haiendeshi agent, wala folda nyingine iliyoingia kwenye akaunti ile ile ya Claude, ambayo hushiriki vikomo vyake. Agent hubaki katika [shirika](/features/next#auto) la akaunti inayoita isipokuwa `--cross-org` iseme vinginevyo.
-2. **Huchagua kama `ccam pick`.** Matumizi huombwa kwa njia ile ile kama [`ccam pick`](/features/pick) inavyofanya, na agents walioanzishwa ndani ya dakika 2 kati yao hupata akaunti tofauti maadamu akaunti za kutosha zina nafasi.
-3. **Huendeshwa kwa ruhusa za kipindi, kamwe si zaidi.** Hakuna mtu wa kuruhusu zana katika `claude -p`, kwa hiyo agent hupata hali ya ruhusa na kiwango cha juhudi (effort) cha kipindi kilichomwita. Ikiendeshwa kutoka terminal, hali chaguo-msingi ya Claude Code na kanuni za ruhusa za mipangilio yako ndizo hutumika. `ccam agent` haina chaguo linalotoa zaidi.
-4. **Kwenye kikomo cha matumizi, mazungumzo huendelea.** Akaunti ya agent inapofikia kikomo chake, ccam hurekodi kikomo kama ambavyo [hook ya plugin](/features/usage#the-limit-record) ingefanya na huendeleza mazungumzo yale yale kama akaunti yenye nafasi kubwa zaidi: Claude Code huyanakili huko (`--resume <file> --fork-session`), pamoja na ujumbe wa kwanza "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Kila akaunti hujaribiwa mara moja.
-5. **Kila mazungumzo ya agent hurekodiwa** katika `~/.local/state/ccam/agent/<session id>.json` (siku 30). `--resume <id>` huyaendeleza katika folda yake, kama akaunti iliyoyaendesha ikiwa bado ina nafasi, vinginevyo kama nyingine. [`ccam next --continue`](/features/next) huacha nje mazungumzo ya agents, kwa hiyo huendelea kuendeleza yako.
+1. **Akaunti inayoita huachwa nje.** Akaunti inayoiita `ccam agent` (ile ya kipindi ambacho ccam ilianzisha, la sivyo ile ambayo folda hii huanzisha) haimwendeshi agent kamwe. Folda nyingine iliyoingia kwenye akaunti ile ile ya Claude nayo haimwendeshi, kwa sababu inashiriki vikomo vya akaunti hiyo. Agent hubaki ndani ya [shirika](/docs/account-selection#staying-in-one-organization) la akaunti inayoita, isipokuwa `--cross-org` iseme vinginevyo.
+2. **Huchagua kama `ccam pick`.** ccam hukagua matumizi kwa njia ile ile ya [`ccam pick`](/features/pick), na agents wanaoanzishwa ndani ya dakika 2 mmoja baada ya mwingine hupata akaunti tofauti maadamu akaunti za kutosha zina nafasi.
+3. **Huendeshwa kwa ruhusa za kipindi, kamwe si zaidi.** Katika `claude -p` hakuna mtu wa kuruhusu zana, hivyo agent hupata hali ya ruhusa na kiwango cha juhudi (effort) cha kipindi kilichomwita. Ukiiendesha kutoka terminal, hali chaguo-msingi ya Claude Code na kanuni za ruhusa katika mipangilio yako ndizo hutumika. `ccam agent` haina chaguo lolote linalotoa ruhusa zaidi.
+4. **Kikomo cha matumizi kikifikiwa, mazungumzo huendelea kwenye akaunti nyingine.** Akaunti ya agent inapofikia kikomo chake, ccam hurekodi kikomo jinsi [hook ya plugin](/features/usage#the-limit-record) ingefanya, kisha huendeleza mazungumzo yale yale kwenye akaunti yenye nafasi kubwa zaidi. Claude Code huyanakili huko (`--resume <file> --fork-session`), na ujumbe wa kwanza huwa "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Kila akaunti hujaribiwa mara moja tu.
+5. **Kila mazungumzo ya agent hurekodiwa** katika `~/.local/state/ccam/agent/<session id>.json` (kwa siku 30). `--resume <id>` huyaendeleza katika folda yake, kwenye akaunti iliyoyaendesha ikiwa bado ina nafasi; vinginevyo, kwenye akaunti nyingine. [`ccam next --continue`](/features/next) huyaruka mazungumzo ya agents, hivyo huendeleza mazungumzo yako, si yao.
 
 ## Usalama na hali maalum
 
-- Agent hawezi kuanzisha agents wake mwenyewe: ccam humwekea alama `CCAM_AGENT=1`, na `ccam agent` hukataa kuendeshwa hapo.
-- Kusimamisha `ccam agent` (Ctrl+C, ishara, au Claude Code kukatiza amri) humsimamisha agent pia.
-- Agent haoni mazungumzo yaliyomwita, huona kazi yake tu.
+- Agent hawezi kuanzisha agents wake mwenyewe: ccam humwekea alama `CCAM_AGENT=1`, na `ccam agent` hukataa kuendeshwa ndani yake.
+- `ccam agent` ikisimamishwa (kwa Ctrl+C, kwa ishara, au Claude Code ikikatiza amri), agent naye husimama.
+- Agent haoni mazungumzo yaliyomwita; huona kazi yake tu.
 - Agents wanaohariri faili zile zile kwa wakati mmoja huandika juu ya kazi ya wenzao. Mpe kila mmoja sehemu yake ya kazi, au git worktree yake mwenyewe.
-- Kipindi kinachoita kinapohamia akaunti nyingine ([`auto_switch`](/features/next#auto-switch)), agents kilichowaanzisha husimama pamoja nacho. Mazungumzo yao hubaki: `--resume <id>` huyaendeleza.
-- `agent` ni jina la amri, kwa hiyo hakuna akaunti mpya inayoweza kuitwa `agent`; iliyopo bado huanza kwa `ccam run agent`.
+- Kipindi kilichowaita agents kinapohamia akaunti nyingine ([`auto_switch`](/features/auto-switch)), agents hao husimama pamoja nacho. Mazungumzo yao hubaki: `--resume <id>` huyaendeleza.
+- `agent` ni jina la amri, hivyo hakuna akaunti mpya inayoweza kuitwa `agent`; akaunti iliyopo yenye jina hilo bado huanzishwa kwa `ccam run agent`.
 
 ## Zinazohusiana
 
+- [Jinsi ccam inavyochagua akaunti](/docs/account-selection)
 - [Kuchagua akaunti kwa ajili ya script](/features/pick)
-- [Kubadili kwenda akaunti inayofuata](/features/next)
-- [Vikomo vya matumizi](/features/usage)
+- [Kuendelea kikomo kikifikiwa](/features/next)
 - [Vipindi vya chinichini vya kila akaunti](/features/agents)

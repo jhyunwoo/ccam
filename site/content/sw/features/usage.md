@@ -1,28 +1,24 @@
 ---
-title: Vikomo vya matumizi
-description: ccam usage huonyesha vikomo vya saa 5 na vya wiki vya kila akaunti kwa pamoja, na ccam statusline huweka jina la akaunti na matumizi yake katika Claude Code.
-updated: 2026-11-17
-order: 7
+title: "Matumizi ya kila akaunti"
+description: "ccam usage huonyesha vikomo vya saa 5, vya wiki na vya model vya akaunti zote za Claude Code; ccam statusline huweka akaunti na matumizi ndani ya Claude Code."
+updated: 2026-11-29
+order: 3
 translation: machine
-sourceHash: "9afbad92c84c"
+sourceHash: "831ad44a1ca7"
 ---
 
-`ccam usage` huonyesha, kwa kila akaunti, kiasi kilichotumika cha kila kikomo: kikomo cha saa 5, kikomo cha wiki na kikomo cha wiki cha kila model (kama Fable). Kila kikomo hupata upau na muda hadi kianze upya. Itumie kabla ya kuanza kazi ndefu, au Claude Code inapokuambia kikomo kiko karibu, ili kuona ni akaunti ipi bado ina nafasi. `ccam statusline` ni amri ya mstari wa hali (status line) kwa Claude Code: huonyesha jina la akaunti na matumizi ndani ya Claude Code na huhifadhi namba kwa ajili ya `ccam usage`. Kwa tokeni na gharama zinazokadiriwa zilizo nyuma ya matumizi hayo, `ccam ccusage` huendesha [ccusage](https://ccusage.com) kwenye mazungumzo ya kila akaunti ([tazama hapa chini](#tokens-and-costs-ccam-ccusage)).
+`ccam usage` huonyesha, kwa akaunti zote kwa pamoja, kiasi kilichotumika cha kila kikomo: kikomo cha saa 5, kikomo cha wiki, na kikomo cha wiki cha kila model (kama Fable). Itumie kabla ya kuanza kazi ndefu, au Claude Code inapokuambia kikomo kinakaribia, ili uone ni akaunti ipi bado ina nafasi. `ccam statusline` huweka jina la akaunti na matumizi yake kwenye mstari wa hali (status line) wa Claude Code unapofanya kazi. Ili kuona tokeni na makadirio ya gharama yanayounda matumizi hayo, `ccam ccusage` huendesha [ccusage](https://ccusage.com) kwenye mazungumzo ya kila akaunti ([tazama hapa chini](#tokens-and-costs-ccam-ccusage)).
 
-## Matumizi
+## Jinsi ya kutumia
+
+### Akaunti zote kwa pamoja
 
 ```sh
-ccam usage                  # every account, once
-ccam u                      # the same, shorter
-ccam usage --watch          # redraw every 60 seconds until Ctrl+C
-ccam usage --watch=10       # redraw every 10 seconds
-ccam usage -v               # add where the numbers came from
-ccam usage --json           # machine-readable, one object per account
-ccam usage --source cache   # saved numbers only, no network
-ccam usage --refresh        # also renew expired logins of accounts that are not running
-ccam usage --source claude  # let Claude Code look it up: ccam sends no token
-ccam statusline install     # set the status line in every account's settings.json
+ccam usage
+ccam u
 ```
+
+`ccam usage`, au kwa ufupi `ccam u`, hukagua kila akaunti na huonyesha kiasi ilichotumia cha kila kikomo. Haipokei hoja, na hukubali `--dry-run`, kwa kuwa haibadilishi chochote isipokuwa cache yake yenyewe.
 
 ```console
 $ ccam usage
@@ -38,155 +34,193 @@ $ ccam usage
 → Most headroom: personal   (open it with ccam next --auto)
 ```
 
-Kila akaunti hupata mstari wenye namba yake, jina lake na umri wa namba zake; `(cached)` inamaanisha zinatoka kwenye faili iliyohifadhiwa, si kwenye endpoint. Chini yake, mstari mmoja kwa kila kikomo huonyesha upau wa visanduku 20, asilimia na muda hadi kipindi kianze upya: `5-hour`, `Weekly` (model zote), kisha kipindi cha wiki cha kila model yenyewe, kama `Fable`. Kipindi ambacho akaunti haina huonyesha `-`. Asilimia hugeuka manjano kwenye 80% na nyekundu kwenye 100%.
+Kila akaunti hupata mstari wenye namba yake, jina lake na muda uliopita tangu namba zake zipatikane; `(cached)` humaanisha kwamba namba zinatoka kwenye faili iliyohifadhiwa, si kwenye endpoint. Chini yake, kila kikomo hupata mstari wake unaoonyesha upau wa visanduku 20, asilimia, na muda uliobaki hadi dirisha lianze upya: `5-hour`, `Weekly` (model zote), kisha dirisha la wiki la kila model, kama `Fable`. Dirisha ambalo akaunti haina huonyesha `-`. Asilimia hugeuka manjano kwenye 80% na nyekundu kwenye 100%. Kwenye terminal, akaunti zote huonekana kwa pamoja kama `fetching…`, na mistari ya kila akaunti huchorwa inapojibu.
 
-Ikiwa Claude Code ilikataa ombi kwa sababu kipindi kilikuwa kimejaa, kipindi hicho huonyesha 100% hadi kianze upya, isipokuwa utafutaji uliofanywa angalau dakika 5 baada ya kikomo uonyeshe nafasi ndani yake tena (tazama [rekodi ya kikomo](#the-limit-record)). Kwenye terminal kila akaunti huonekana mara moja kama `fetching…`, na mistari yake huchorwa inapojibu.
+Ikiwa Claude Code ilikataa ombi kwa sababu dirisha lilikuwa limejaa, dirisha hilo huonyesha 100% hadi lianze upya, isipokuwa ukaguzi uliofanywa angalau dakika 5 baada ya kikomo uonyeshe tena nafasi ndani yake ([rekodi ya kikomo](#the-limit-record)).
 
-Mstari wa mwisho, unaoonyeshwa tu ukiwa na zaidi ya akaunti moja, hutaja akaunti ambayo [`ccam next --auto`](/features/next) ingechagua. Hufuata kanuni zile zile:
+Akaunti ambayo haijaingia huonyesha `not logged in → ccam login <name>`, na akaunti ya ufunguo wa API huonyesha `no limits (API)`. Taarifa za kuingia zilizoisha muda zimeelezwa [hapa chini](#expired-logins).
 
-- `auto_max_usage` na `auto_strategy`;
-- vipindi vinavyoendeshwa;
-- akaunti za shirika la akaunti iliyotumika mwisho pekee, isipokuwa `cross_org` imewekwa;
-- kila kipindi kilicho 100% hurukwa, kwa hiyo akaunti ambayo wiki yake imejaa haitajwi kamwe.
+Mstari wa mwisho, unaoonekana tu ukiwa na akaunti zaidi ya moja, hutaja akaunti ambayo [`ccam next --auto`](/features/next) ingefungua, kwa kanuni karibu zile zile: huzingatia `auto_max_usage`, `auto_strategy`, vipindi vinavyoendeshwa, pamoja na shirika la akaunti uliyotumia mwisho, na haitaji kamwe akaunti yenye dirisha lililofikia 100% ([Jinsi ccam inavyochagua akaunti](/docs/account-selection#choosing-by-usage)). Tofauti na `ccam next --auto`, mstari huu haukagui taarifa za kuingia, hivyo akaunti inayotajwa humo inaweza kuwa na taarifa za kuingia zilizoisha muda. Kwa mkakati chaguo-msingi wa `headroom`, husomeka `→ Most headroom: <name>`; kwa `expiring` au `balance` hutoa sababu, kama `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Ili kuendelea kama akaunti hiyo kikomo kikifikiwa, tazama [Kuendelea kikomo kikifikiwa](/features/next) na [Kubadili akaunti kiotomatiki](/features/auto-switch).
 
-Kwa mkakati chaguo-msingi wa `headroom` husomeka `→ Most headroom: <name>`; kwa `expiring` au `balance` hutoa sababu, kama `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`.
+### Kufuatilia namba
 
-**Viti (seats) vya Team na Enterprise.** Uchaguzi wa akaunti wa kiotomatiki (`ccam next`, `--fallback`, `ccam pick`, kitufe `n` cha dashibodi na, ukishakiwasha, [`auto_switch`](/features/next#auto-switch)) pia hubadili kati ya viti vya shirika lile lile la Claude Team au Enterprise, jambo ambalo linaweza kukiuka masharti ya Anthropic. Soma [Maswali yanayoulizwa mara kwa mara](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) na uwasiliane na shirika lako na Anthropic kabla ya kulitegemea.
+```sh
+ccam usage --watch
+ccam usage --watch=10
+```
 
-Akaunti ambayo haijaingia huonyesha `not logged in → ccam login <name>`, na akaunti ya API key huonyesha `no limits (API)`. Tokeni ya ufikiaji iliyoisha muda huonyesha ``access token expired; `ccam <name>` renews it when it starts``, juu ya namba zilizohifadhiwa ikiwa zipo: Claude Code huifanya upya katika uanzishaji unaofuata. Taarifa za kuingia zilizoisha muda kabisa, kwa sababu refresh token iliisha muda au Claude Code ilizifuta baada ya seva kuzikataa, huonyesha `` login expired → `ccam login <name>` ``.
+`--watch` huchora ripoti upya kila baada ya sekunde 60 hadi ubonyeze Ctrl+C, na `--watch=10` kila baada ya sekunde 10. Thamani ya 0 au chini yake pia humaanisha 60. Thamani huandikwa baada ya `=`: `--watch 10` hukataliwa, pamoja na kidokezo.
 
-Baada ya `ccam statusline install`, Claude Code huonyesha mstari kama `[work] · Opus · 5h 24% · 7d 41%`.
+### Maelezo zaidi na JSON
 
-## Chaguo
+```sh
+ccam usage -v
+ccam usage --json
+```
 
-| Chaguo | Inachofanya | Chaguo-msingi |
-| --- | --- | --- |
-| `--json` | Huchapisha ripoti kama JSON: `name`, `slot`, `status`, `limits` (pamoja na `credits` akaunti ikiwa na credits za matumizi zimewashwa), `source`, `at`, `error`, na `limited` na `limited_windows` wakati rekodi ya kikomo inaweka vipindi kuwa 100%. Bila akaunti yoyote huchapisha `[]` | imezimwa |
-| `--watch[=N]` | Huchora upya kila sekunde `N` hadi ubonyeze Ctrl+C. `--watch` peke yake, au thamani ya 0 au chini, inamaanisha 60. Thamani huwekwa baada ya `=`: `--watch 10` hukataliwa pamoja na kidokezo | imezimwa |
-| `-v`, `--verbose` | Huongeza mstari wa `source:` chini ya kila akaunti: namba zake zilikotoka (endpoint ya matumizi, Claude Code, mstari wa hali, faili iliyohifadhiwa, au kikomo cha matumizi ambacho Claude Code iliripoti). Rekodi ya kikomo inapozipita namba, hufuatiwa na mstari kama `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` | imezimwa |
-| `--no-cache` | Hupuuza cache ya sekunde 60 na huuliza endpoint tena | imezimwa |
-| `--source live\|claude\|cache` | `live` huuliza endpoint kwa tokeni ya akaunti; `claude` huiachia Claude Code itafute (hapa chini); `cache` huonyesha namba zilizohifadhiwa tu | `usage_source`, vinginevyo `live` |
-| `--refresh` | Hufanya upya tokeni za ufikiaji zilizoisha muda, kwa akaunti ambazo haziendeshwi tu. Kufanya upya kunaweza kuchukua hadi sekunde 30 | imezimwa |
-| `--dry-run` | Inakubaliwa: `ccam usage` haibadilishi chochote isipokuwa cache yake yenyewe. Hukataliwa pamoja na `--refresh`: `--dry-run cannot be combined with --refresh, which rewrites login tokens` | imezimwa |
+`-v` (`--verbose`) huongeza mstari wa `source:` chini ya kila akaunti, unaoonyesha namba zake zilikotoka (endpoint ya matumizi, Claude Code, mstari wa hali, faili iliyohifadhiwa, au kikomo cha matumizi ambacho Claude Code iliripoti). Rekodi ya kikomo ikizishinda namba hizo, mstari kama `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` hufuata.
 
-Thamani nyingine yoyote ya `--source` hushindwa na `--source must be live, claude or cache`. `ccam usage` haipokei hoja.
+`--json` huchapisha ripoti kwa JSON ili script ziweze kuisoma: `name`, `slot`, `status`, `limits` (pamoja na `credits` ikiwa akaunti imewasha credits za matumizi), `source`, `at`, `error`, na `limited` pamoja na `limited_windows` rekodi ya kikomo inapoweka madirisha kuwa 100%. Ikiwa hakuna akaunti yoyote, huchapisha `[]`.
+
+### Kuchagua namba zinakotoka
+
+```sh
+ccam usage --source cache
+ccam usage --source claude
+ccam usage --no-cache
+```
+
+`--source` huamua jinsi ccam inavyopata namba:
+
+- `live` huuliza endpoint ya matumizi kwa taarifa za kuingia za kila akaunti. Ndiyo chaguo-msingi, isipokuwa `usage_source` katika `config.toml` iseme vinginevyo.
+- `claude` huiachia Claude Code ikague matumizi, na ccam haitumi tokeni yoyote ([tazama hapa chini](#usage-from-claude-code-itself)).
+- `cache` huonyesha namba zilizohifadhiwa tu, bila ombi lolote la mtandao.
+
+Thamani nyingine yoyote hukataliwa kwa `--source must be live, claude or cache`. Ukaguzi uliofanywa chini ya sekunde 60 zilizopita hutumika tena badala ya kuuliza upya; `--no-cache` huuliza upya hata hivyo, isipokuwa kwa akaunti ambayo endpoint imeiambia isubiri baada ya maombi mengi mno ([Namba zinatoka wapi](#where-the-numbers-come-from)).
 
 ### Matumizi kutoka Claude Code yenyewe
 
-Kwa `usage_source = "claude"` juu kabisa ya `config.toml` (kabla ya `[[group]]`, `[[profile]]` au `[[folder]]` ya kwanza), au `--source claude`, ccam haisomi tokeni ya kuingia hata kidogo. Kwa kila akaunti huanzisha `claude -p --input-format stream-json --output-format stream-json --verbose --safe-mode --no-session-persistence` katika folda ya akaunti na hutuma ombi la `get_usage` la Claude Code kupitia standard input (Claude Code 2.1.270 au baadaye). Claude Code hutafuta matumizi kwa taarifa zake yenyewe za kuingia na hujibu kwa vipindi vya saa 5, vya wiki na vya model.
+Ukiweka `usage_source = "claude"` juu kabisa ya `config.toml` (kabla ya `[[group]]`, `[[profile]]` au `[[folder]]` ya kwanza), au ukitumia `--source claude`, ccam haisomi tokeni ya kuingia hata kidogo. Kwa kila akaunti, huanzisha `claude -p --input-format stream-json --output-format stream-json --verbose --safe-mode --no-session-persistence` katika folda ya akaunti, na hutuma ombi la `get_usage` la Claude Code kupitia standard input (Claude Code 2.1.270 au toleo jipya zaidi). Claude Code hukagua matumizi kwa taarifa zake za kuingia na hujibu kwa madirisha ya saa 5, ya wiki na ya model.
 
-`--safe-mode` huzuia hooks, seva za MCP na plugins za akaunti zisianze, na hakuna kipindi kinachohifadhiwa. Kila akaunti huhitaji Claude Code kuanzishwa mara moja (takriban sekunde moja), kwa hiyo chanzo hiki ni cha polepole kuliko `live`. Akaunti huulizwa kwa wakati mmoja, kila moja ikiwa na muda wa mwisho wa sekunde 20, na cache ya sekunde 60 hutumika kama kawaida.
+`--safe-mode` huzuia hooks, seva za MCP na plugins za akaunti zisianze, na hakuna kipindi kinachohifadhiwa. Kila akaunti huhitaji Claude Code kuanzishwa mara moja (takriban sekunde moja), hivyo chanzo hiki ni cha polepole kuliko `live`. Akaunti zote huulizwa kwa wakati mmoja, kila moja ikiwa na muda wa kusubiri wa sekunde 20, na cache ya sekunde 60 hutumika kama kawaida.
 
-Kuingia ambako tokeni yake ya ufikiaji imeisha muda, au itaisha ndani ya dakika 5, hupata sekunde 50, kwa kuwa Claude Code huifanya upya inapoanza na kufanya upya kunakokatizwa kunaweza kupoteza kuingia. ccam ikiachana na utafutaji, huiomba Claude Code itoke kwa SIGTERM, ili Claude Code ikamilishe ufanyaji upya iliouanza (Windows haina SIGTERM, kwa hiyo huko mchakato husitishwa).
+Akaunti ambayo tokeni yake ya ufikiaji imeisha muda, au itaisha ndani ya dakika 5, hupewa sekunde 50, kwa sababu Claude Code huihuisha inapoanza, na uhuishaji uliokatizwa unaweza kupoteza taarifa za kuingia. ccam ikiacha ukaguzi, huiomba Claude Code itoke kwa SIGTERM, ili Claude Code imalize uhuishaji iliouanza (Windows haina SIGTERM, hivyo huko mchakato hukomeshwa).
 
-Taarifa za kuingia zilizoisha muda kabisa huonyesha `` login expired → `ccam login <name>` `` bila kuanzisha Claude Code. Claude Code huliweka ombi hili alama ya majaribio, kwa hiyo likiacha kujibu, ccam huonyesha namba zilizohifadhiwa na `ccam doctor` huliripoti. Claude Code inapojibu kwamba utafutaji wake yenyewe umeshindwa, ccam huonyesha namba zilizohifadhiwa pamoja na `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, si mpango usio na vikomo.
+Taarifa za kuingia zilizoisha muda kabisa huonyesha `` login expired → `ccam login <name>` `` bila kuanzisha Claude Code. Claude Code huliita ombi hili la majaribio; likiacha kujibiwa, ccam huonyesha namba zilizohifadhiwa na `ccam doctor` huripoti tatizo hilo. Claude Code ikijibu kwamba ukaguzi wake umeshindwa, ccam huonyesha namba zilizohifadhiwa pamoja na `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, badala ya kuonyesha mpango usio na vikomo.
 
 Kwa `--dry-run`, ccam haianzishi Claude Code, kwa sababu Claude Code huandika kwenye folda ya akaunti; badala yake huonyesha namba zilizohifadhiwa. `usage_source` hupokea `live` au `claude`; `cache` ni chaguo la `--source` pekee.
 
-`ccam statusline` husoma JSON ya mstari wa hali ya Claude Code kutoka standard input. Chaguo lake moja ni `--wrap <command>`: amri ya mstari wa hali iliyopo ambayo mstari wake wa kwanza wa matokeo huwekewa jina la akaunti mbele. `ccam statusline install` haipokei chaguo. Zote mbili hukataa `--dry-run` kwa `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
+## Taarifa za kuingia zilizoisha muda
+
+Tokeni ya ufikiaji hudumu saa chache, na Claude Code huihuisha inapoanza. ccam haiihuishi kwa niaba yako, kwa sababu kuhuisha taarifa za kuingia wakati kipindi cha Claude Code kinazitumia kunaweza kukitoa kipindi hicho nje ya akaunti. Akaunti ambayo tokeni yake ya ufikiaji imeisha muda huonyesha ``access token expired; `ccam <name>` renews it when it starts``, juu ya namba zake zilizohifadhiwa ikiwa zipo: ianzishe mara moja tu kwa `ccam <name>`, na Claude Code itahuisha tokeni. Taarifa za kuingia zilizoisha muda kabisa, kwa sababu refresh token imeisha muda au Claude Code ilizifuta baada ya seva kuzikataa, huonyesha `` login expired → `ccam login <name>` `` na huhitaji kuingia upya.
+
+```sh
+ccam usage --refresh
+```
+
+`--refresh` huhuisha yenyewe tokeni za ufikiaji zilizoisha muda, lakini hufanya hivyo tu kwa akaunti zisizo na kipindi cha Claude Code kinachoendeshwa, bila kujali kipindi hicho kilianzishwa vipi. Haihuishi kamwe taarifa za kuingia zilizohifadhiwa katika Keychain ya macOS au katika `~/.claude` iliyosajiliwa pale ilipo, na uhuishaji unaweza kuchukua hadi sekunde 30 ([Kuhuisha tokeni](#renewing-tokens)). Haiwezi kutumika pamoja na `--dry-run`, kwa sababu huandika upya tokeni za kuingia: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+
+## Matumizi kwenye mstari wa hali
+
+```sh
+ccam statusline install
+```
+
+Kisha Claude Code huonyesha jina la akaunti na matumizi yake kwenye mstari wa hali, kwa mfano `[work] · Opus · 5h 24% · 7d 41%`. Kuanzia 90%, mstari huo pia hupendekeza `→ ccam next --auto --continue`, isipokuwa ccam inafunika amri yako mwenyewe ya mstari wa hali. Ikiwa akaunti tayari ina amri ya mstari wa hali, ccam huibakiza na huweka jina la akaunti mbele yake. Mstari wa hali pia huhifadhi namba zake, ambazo `ccam usage` huzitumia endpoint isipojibu ([mkusanyaji wa mstari wa hali](#the-status-line-collector)).
+
+`ccam statusline install` haipokei chaguo lolote. Huandika amri `ccam statusline` katika `settings.json` ya kila akaunti. Amri hiyo husoma JSON ya mstari wa hali ya Claude Code kutoka standard input, na chaguo lake pekee ni `--wrap <command>`: amri ya mstari wa hali iliyopo, ambayo jina la akaunti huwekwa mbele ya mstari wa kwanza wa matokeo yake. Zote mbili hukataa `--dry-run` kwa `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
 
 ## Tokeni na gharama: `ccam ccusage`
 
-`ccam usage` huonyesha kiasi cha kila kikomo ambacho akaunti imetumia. [ccusage](https://ccusage.com), kwa upande mwingine, huhesabu tokeni na gharama zinazokadiriwa katika kumbukumbu za mazungumzo za Claude Code. Peke yake hutafuta kumbukumbu za Claude Code katika `~/.claude` na `~/.config/claude` tu (au katika folda zinazotajwa na `CLAUDE_CONFIG_DIR`), kwa hiyo akaunti pekee ya ccam inayoweza kuiona ni ile iliyoingizwa mahali ilipo katika `~/.claude`. `ccam ccusage` huiendesha kwa `CLAUDE_CONFIG_DIR` iliyowekwa kuwa folda za kila akaunti yenye mazungumzo, ili ripoti moja ijumuishe akaunti zote:
+`ccam usage` huonyesha kiasi ambacho akaunti imetumia cha kila kikomo, ilhali [ccusage](https://ccusage.com) huhesabu tokeni na makadirio ya gharama yaliyomo katika kumbukumbu za mazungumzo za Claude Code. Ikiendeshwa peke yake, hutafuta kumbukumbu hizo katika `~/.claude` na `~/.config/claude` tu (au katika folda ambazo `CLAUDE_CONFIG_DIR` inazitaja), hivyo akaunti pekee ya ccam inayoweza kuiona ni ile iliyosajiliwa pale ilipo, katika `~/.claude`. `ccam ccusage` huiendesha huku `CLAUDE_CONFIG_DIR` ikiwa imewekwa kuwa folda za akaunti zote zenye mazungumzo, ili ripoti moja izijumuishe zote:
 
 ```sh
-ccam ccusage                           # every account, ccusage's daily report
-ccam ccusage daily --breakdown         # cost per model
-ccam ccusage claude monthly --json     # Claude Code alone, as JSON
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-ccam ccusage -a work,side weekly       # these accounts, and any that share their history
+ccam ccusage
+ccam ccusage daily --breakdown
+ccam ccusage claude monthly --json
 ```
 
-ccam husoma chaguo zake yenyewe kwanza: `-a` (`--account`) hupokea majina au namba za akaunti, zikitenganishwa kwa koma au kwa kurudia chaguo hilo, na `--dry-run` huchapisha amri badala ya kuiendesha. Kuanzia hoja ya kwanza isiyo chaguo la ccam, kila kitu huenda kwa ccusage kama ulivyokiandika, isipokuwa `--config` kwa `bun x` na `npx` (hapa chini); `ccam ccusage -- --help` huonyesha msaada wa ccusage yenyewe. ccam huendesha `ccusage` ikiwa imesakinishwa, vinginevyo `bun x ccusage`, na hilo likishindikana `npx ccusage@latest`; hizo mbili za mwisho huipakua kutoka npm. Zote mbili huanza katika folda ya ccam yenyewe (`~/.local/state/ccam/ccusage`), si katika folda uliyomo, kwa hiyo mradi ulio humo hauwezi kuchagua kile zinachoendesha kwa `node_modules/.bin` yake, `bin` katika `package.json` yake au registry katika `.npmrc` yake; `ccam --dry-run ccusage` huonyesha `cd` ya kuingia kwenye folda hiyo. Isipopatikana yoyote kati ya hizo, hukuambia usakinishe Node.js, Bun au ccusage. Kwenye Linux na macOS ccusage huchukua nafasi ya ccam; kwenye Windows ccam huisubiri na hutoka kwa exit code yake. Ndani ya WSL, ccam huruka `ccusage`, `bun` au `npx` iliyo kwenye diski ya Windows, kwa sababu ingeendeshwa kama programu ya Windows bila folda za akaunti.
+`ccam ccusage` peke yake huchapisha ripoti ya kila siku ya ccusage kwa akaunti zote. ccam husoma chaguo zake yenyewe kwanza, na kuanzia hoja ya kwanza isiyo yake, kila kitu huenda kwa ccusage kama ulivyokiandika: `daily --breakdown` huongeza gharama kwa kila model, na `claude monthly --json` hushughulikia Claude Code peke yake, kwa mwezi, kama JSON. `ccam ccusage -- --help` huonyesha msaada wa ccusage yenyewe. Hoja pekee ambayo ccam inaweza kubadilisha ni `--config`, kwa ajili ya `bun x` na `npx` (tazama hapa chini).
+
+```sh
+ccam ccusage -a work blocks --active
+ccam ccusage -a work,side weekly
+```
+
+`-a` (`--account`) huifanya ripoti ihusu akaunti unazozitaja pekee, kwa jina au kwa namba, zikitenganishwa kwa koma au kwa kurudia chaguo hilo. `blocks --active` huonyesha kipande (block) cha sasa cha saa 5, na kila akaunti ina chake, hivyo kwa amri hiyo taja akaunti moja tu.
+
+ccam huendesha `ccusage` ikiwa imesakinishwa; isipokuwepo, hutumia `bun x ccusage`, na hilo likishindikana, `npx ccusage@latest`. Hizo mbili za mwisho huipakua kutoka npm. Amri hizi huanza katika folda ya ccam yenyewe (`~/.local/state/ccam/ccusage`), si katika folda uliyomo, hivyo mradi ulio katika folda hiyo hauwezi kuchagua kile zinachoendesha kupitia `node_modules/.bin` yake, `bin` katika `package.json` yake au registry katika `.npmrc` yake. `ccam --dry-run ccusage` huchapisha amri ambayo ingeendesha, pamoja na `cd` ya kuingia kwenye folda hiyo, badala ya kuiendesha. Isipopatikana yoyote kati ya hizo, hukuambia usakinishe Node.js, Bun au ccusage. Kwenye Linux na macOS, ccam hujibadilisha kuwa ccusage; kwenye Windows, ccam huisubiri na humaliza kwa msimbo wake wa kutoka. Ndani ya WSL, ccam huruka `ccusage`, `bun` au `npx` iliyo kwenye diski ya Windows, kwa sababu ingeendeshwa kama programu ya Windows bila folda za akaunti.
 
 - Ripoti hujumuisha akaunti ambazo folda zake zina mazungumzo (folda ya `projects`). Mazungumzo ambayo akaunti kadhaa hushiriki kupitia kikundi huhesabiwa mara moja tu.
-- Kwa `-a`, akaunti inayoshiriki historia yake kupitia kikundi huleta mazungumzo ya kikundi kizima, na ccam husema ni ya nani: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
-- `blocks` huonyesha vipindi vya saa 5, na kila akaunti ina vyake, kwa hiyo taja akaunti moja tu kwa ajili yake, kama hapo juu.
+- Kwa `-a`, akaunti inayoshiriki historia yake kupitia kikundi huleta mazungumzo ya kikundi kizima, na ccam husema ni ya akaunti zipi: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
 - ccusage pia huripoti zana nyingine za kuandika msimbo inazozipata, kama Codex, isipokuwa utaje moja: `ccam ccusage claude daily` ni Claude Code peke yake.
-- Wakati ccam inaiendesha, ccusage husoma mipangilio yake (`ccusage.json`) kutoka `./.ccusage` na folda za akaunti tu. `--config` hutaja faili nyingine: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Kwa kuwa `bun x` na `npx` huanza katika folda ya ccam yenyewe, ccam huzipa `./.ccusage/ccusage.json` kwa `--config` faili hiyo inapokuwepo na hujataja nyingine, na hutoa `--config` yenye njia isiyo kamili (relative) kama njia kamili. Kisha ccusage husoma njia nyingine zisizo kamili, kama `--pi-path`, kutoka kwenye folda ya ccam, kwa hiyo zitaje kwa njia kamili.
-- ccusage ingesoma folda ambayo njia yake ina koma kana kwamba ni folda mbili, kwa hiyo ccam huikataa na hutaja akaunti husika; iache akaunti hiyo nje kwa `-a`.
-- `ccusage` ni amri ya ccam, kwa hiyo akaunti iitwayo ccusage huanzishwa kwa `ccam run ccusage`; `ccam doctor` husema hivyo.
+- ccam inapoiendesha, ccusage husoma mipangilio yake (`ccusage.json`) kutoka `./.ccusage` na folda za akaunti pekee. `--config` hutaja faili nyingine: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Kwa kuwa `bun x` na `npx` huanza katika folda ya ccam yenyewe, ccam huzipa `./.ccusage/ccusage.json` kwa `--config` faili hiyo ikiwepo na hujataja nyingine, na hugeuza `--config` yenye njia isiyo kamili (relative) kuwa njia kamili. Hapo ccusage husoma njia nyingine zisizo kamili, kama `--pi-path`, kutoka kwenye folda ya ccam, hivyo ziandike kamili.
+- ccusage ingesoma folda ambayo njia yake ina koma kana kwamba ni folda mbili, ndiyo maana ccam huikataa na hutaja akaunti husika; iache akaunti hiyo nje kwa kutumia `-a`.
+- Kwa kuwa `ccusage` ni amri ya ccam, akaunti iitwayo ccusage huanzishwa kwa `ccam run ccusage`; `ccam doctor` hukuambia hivyo.
 
 ## Jinsi inavyofanya kazi
 
-Namba za `ccam usage` zinatoka sehemu mbili: endpoint ya matumizi ya Anthropic isiyo na nyaraka, `GET https://api.anthropic.com/api/oauth/usage`, inayoitwa kwa taarifa za kuingia za kila akaunti yenyewe, na thamani ambazo Claude Code hukabidhi amri yake ya mstari wa hali. Yote haya yako katika `internal/usage`.
+### Namba zinatoka wapi
 
-1. ccam hupakia `config.toml` na huunda `usage.Account` moja kwa kila akaunti (`cli.usageCmd`): folda yake `~/.local/share/ccam/profiles/<name>/`, alama zake za vipindi (pamoja na rekodi za Claude Code yenyewe katika folda ya akaunti, huonyesha kama inaendeshwa) na kama iliingizwa mahali ilipo.
-2. ccam hutafuta kila akaunti kwa wakati mmoja, goroutine moja kwa kila akaunti (`Fetcher.FetchAll`). Zote hushiriki `http.Client` moja, kwa hiyo miunganisho kwenye endpoint hutumiwa tena. Kuunganisha kunaweza kuchukua sekunde 2, na kila akaunti hupata sekunde 3 kwa jumla. Client haifuati uelekezaji, kwa kuwa uelekezaji ungetuma tokeni mahali pengine, na husoma kwa kiwango cha juu MB 1 ya jibu.
-3. Kila akaunti inapomaliza, safu yake huchorwa upya. Akaunti inayoshindwa au isiyojibu kwa wakati hurudi kwenye namba zilizohifadhiwa, kwa hiyo akaunti moja ya polepole kamwe haizuii nyingine.
+Namba hutoka sehemu tatu:
 
-Kwenye mchoro, kila akaunti hutafutwa katika goroutine yake, na ile inayopitwa na muda huonyesha namba zake zilizohifadhiwa badala yake:
+- Endpoint ya matumizi ya Anthropic, `GET https://api.anthropic.com/api/oauth/usage`, inayoitwa kwa taarifa za kuingia za kila akaunti. Haina nyaraka rasmi za umma na inaweza kubadilika; `ccam doctor` hukujulisha muundo wake unapobadilika.
+- Thamani ambazo Claude Code hukabidhi amri yake ya mstari wa hali, ambazo `ccam statusline` huzihifadhi.
+- Ukaguzi wa Claude Code yenyewe, kwa `usage_source = "claude"` ([tazama hapo juu](#usage-from-claude-code-itself)).
+
+ccam hukagua akaunti zote kwa wakati mmoja, kila moja kwa ukaguzi wake, na huchora upya mistari ya akaunti mara tu inapojibu. Kuunganisha kunaweza kuchukua sekunde 2, na kila akaunti hupata sekunde 3 kwa jumla. Akaunti inayoshindwa, au isiyojibu kwa wakati, huonyesha namba zake zilizohifadhiwa, hivyo akaunti moja ya polepole haizuii nyingine kamwe. ccam haifuati redirects, kwa kuwa redirect ingepeleka tokeni mahali pengine, na husoma si zaidi ya MB 1 ya jibu.
 
 <!-- motion:usage-fetch -->
 
-`personal` na `work` hujibu kwa wakati na huonyesha namba za moja kwa moja. `side` huchukua zaidi ya sekunde 3, kwa hiyo ccam huonyesha namba zake zilizohifadhiwa badala yake (`fallback()`). Kisha ccam huchora kizuizi kimoja kwa kila akaunti (`usage.Table()`) na huchagua akaunti inayotajwa kwenye mstari wa mwisho (`usage.Best()`).
+`personal` na `work` hujibu kwa wakati na huonyesha namba za moja kwa moja. `side` huchukua zaidi ya sekunde 3, hivyo ccam huonyesha namba zake zilizohifadhiwa badala yake. Kisha ccam huchora sehemu moja kwa kila akaunti na huchagua akaunti inayotajwa kwenye mstari wa mwisho.
 
-Kwa akaunti moja, ccam hufanya ukaguzi huu kwa mpangilio (`Fetcher.Fetch`):
+Kwa kila akaunti, ccam hufanya ukaguzi huu kwa mpangilio:
 
 <!-- motion:usage-cache -->
 
-1. Kwa `--source cache`, huenda moja kwa moja kwa `fallback()`.
-2. Isipokuwa `--no-cache` imewekwa, matokeo ya moja kwa moja katika `~/.local/state/ccam/usage/<name>.json` yaliyopimwa chini ya sekunde 60 zilizopita (`CacheTTL`) hutumiwa, yakipimwa kwa hali ya sasa: kipindi kilichoanza upya tangu hapo huonyesha 0%, na faili yenye tarehe iliyo mbele ya saa ya kompyuta haihesabiwi kuwa mpya. Kuendesha `ccam usage` mara mbili mfululizo hugharimu ombi moja kwa kila akaunti.
-3. ccam husoma `.credentials.json` (au Keychain ya macOS) bila kuibadilisha na hufasiri ufunguo wa `claudeAiOauth` pekee (`readCredentials()`). Kukosekana kwa kuingia kwa usajili kunamaanisha `not logged in`, au `no limits (API)` wakati `.claude.json` ina API key. Taarifa za kuingia ambazo refresh token yake imeisha muda, au ambazo Claude Code imezifuta, ni `` login expired → `ccam login <name>` `` na hazitafutwi.
-4. Tokeni ya ufikiaji iliyoisha muda haitumiwi. Bila `--refresh`, akaunti huonyesha namba zake zilizohifadhiwa pamoja na ``access token expired; `ccam <name>` renews it when it starts``.
-5. Vinginevyo ccam huita endpoint. 401 au 403 huhesabiwa kama kuingia kulikoisha muda (`login expired: authentication failed (401)`), hali nyingine yoyote au mwili wa jibu usioweza kusomwa huhesabiwa kama kosa, na zote mbili hurudi kwenye namba zilizohifadhiwa. Utafutaji uliokatishwa kwa Ctrl+C husema `cancelled`. 429 inamaanisha endpoint imepokea maombi mengi mno kwa akaunti hii: ccam huandika `<name>.pause` pamoja na muda wa kuuliza tena (`Retry-After`, au dakika 5, si zaidi ya saa moja), huonyesha namba zilizohifadhiwa pamoja na `rate limited by the usage endpoint; asking again after 15:10`, na haiiti endpoint kwa akaunti hiyo hadi wakati huo, hata kwa `--no-cache`. Kujaribu tena mara moja kungerefusha kikomo hicho tu.
-6. Jibu zuri huandikwa kwenye `<name>.json` pamoja na muda lilipopimwa.
+1. Kwa `--source cache`, huenda moja kwa moja kwenye namba zilizohifadhiwa.
+2. Isipokuwa `--no-cache` imewekwa, matokeo ya moja kwa moja yaliyo katika `~/.local/state/ccam/usage/<name>.json` na kupimwa chini ya sekunde 60 zilizopita hutumika, yakitathminiwa kwa hali ya sasa: dirisha lililoanza upya tangu hapo huonyesha 0%, na faili yenye tarehe ya baadaye kuliko saa ya kompyuta haihesabiwi kuwa mpya. Kuendesha `ccam usage` mara mbili mfululizo hugharimu ombi moja tu kwa kila akaunti.
+3. ccam husoma taarifa za kuingia kutoka `.credentials.json` (au Keychain ya macOS) bila kuzibadilisha, na sehemu yake ya `claudeAiOauth` pekee. Ikiwa hakuna taarifa za kuingia za usajili wa Claude (subscription), akaunti huonyesha `not logged in`, au `no limits (API)` ikiwa `.claude.json` ina ufunguo wa API. Taarifa za kuingia ambazo refresh token yake imeisha muda, au ambazo Claude Code ilizifuta, huonyesha `` login expired → `ccam login <name>` `` na hazikaguliwi.
+4. Tokeni ya ufikiaji iliyoisha muda haitumiki. Bila `--refresh`, akaunti huonyesha namba zake zilizohifadhiwa pamoja na ``access token expired; `ccam <name>` renews it when it starts``.
+5. Vinginevyo ccam huita endpoint. 401 au 403 huhesabiwa kama taarifa za kuingia zilizoisha muda (`login expired: authentication failed (401)`), na hali nyingine yoyote, au jibu lisiloweza kusomwa, huhesabiwa kama hitilafu; katika hali zote mbili ccam hurudi kwenye namba zilizohifadhiwa. Ukaguzi uliokatizwa kwa Ctrl+C husema `cancelled`. 429 humaanisha endpoint imepokea maombi mengi mno kwa akaunti hii: ccam huandika `<name>.pause` pamoja na muda wa kuuliza tena (`Retry-After`, au dakika 5, si zaidi ya saa moja), huonyesha namba zilizohifadhiwa pamoja na `rate limited by the usage endpoint; asking again after 15:10`, na haiiti endpoint kwa akaunti hiyo hadi wakati huo, hata kwa `--no-cache`. Kuuliza tena papo hapo kungerefusha tu kizuizi hicho.
+6. Jibu lililofanikiwa huandikwa kwenye `<name>.json` pamoja na muda lilipopimwa.
 
-Kwa namba zilizohifadhiwa, ccam huchukua utafutaji uliohifadhiwa mpya zaidi (`<name>.json`, au `<name>.claude.json` kutoka kwa utafutaji wa Claude Code) na, `<name>.statusline.json` ikiwa iliandikwa baada yake, huweka vipindi vya saa 5 na vya wiki vya mstari wa hali juu yake (`fallback()`); vipindi vya model, ambavyo mstari wa hali hauna, hubaki kama utafutaji ulivyovihifadhi. Kabla ya kuonyesha namba zilizohifadhiwa, hukagua muda wa kuanza upya wa kila kipindi: kipindi kilichoanza upya tangu namba zihifadhiwe huonyesha 0%, kwa sababu asilimia ya zamani haitumiki tena. Ndiyo sababu `personal` hapo juu huonyesha `0%` bila muda wa kuanza upya.
+Kwa namba zilizohifadhiwa, ccam huchukua ukaguzi uliohifadhiwa wa karibuni zaidi (`<name>.json`, au `<name>.claude.json` kutoka kwenye ukaguzi wa Claude Code). Ikiwa `<name>.statusline.json` iliandikwa baada yake, madirisha ya saa 5 na ya wiki ya mstari wa hali hutumika badala ya yale ya ukaguzi huo; madirisha ya model, ambayo mstari wa hali hauna, hubaki kama ukaguzi ulivyoyahifadhi. Dirisha lililoanza upya tangu namba zihifadhiwe huonyesha 0%, kwa sababu asilimia ya zamani haina maana tena. Ndiyo sababu `personal` kwenye mfano huonyesha `0%` bila muda wa kuanza upya.
 
-Endpoint ina miundo miwili ya majibu. Mpya zaidi una safu ya `limits` yenye vipengele vya `session` (saa 5), `weekly_all` na `weekly_scoped` (kwa kila model). Wa zamani una vitu vya `five_hour`, `seven_day`, `seven_day_opus` na `seven_day_sonnet`. ccam husoma yote miwili (`ParseLive`): safu ya `limits` hushinda, na vitu vya zamani hujaza kile ambacho haikihusishi. Mwili wa jibu usio na vikomo kabisa huripotiwa kama muundo uliobadilika, jambo ambalo `ccam doctor` hukujulisha.
+Endpoint ina miundo miwili ya majibu. Muundo mpya una safu (array) ya `limits` yenye maingizo ya `session` (saa 5), `weekly_all` na `weekly_scoped` (kwa kila model). Muundo wa zamani una vitu vya `five_hour`, `seven_day`, `seven_day_opus` na `seven_day_sonnet`. ccam husoma miundo yote miwili: safu ya `limits` hupewa kipaumbele, na vitu vya zamani hujaza kile ambacho safu hiyo haina. Jibu lisilo na kikomo chochote huripotiwa kama muundo uliobadilika, na `ccam doctor` hukujulisha kuhusu hilo.
 
 ### Rekodi ya kikomo
 
-Claude Code inaposimamisha zamu kwenye kikomo cha matumizi, hook ya [plugin ya ccam](/docs/install#claude-code-plugin) husoma ombi lililokataliwa kutoka kwenye mazungumzo: ni kipindi kipi kilichojaa (saa 5, wiki, Opus, Sonnet au Fable) na lini kinaanza upya. Huandika hilo kwenye `~/.local/state/ccam/usage/<name>.limit.json`. ccam huweka rekodi hiyo juu ya kila kitu kingine inachojua, kutoka kila chanzo (`Fetch`): kila kipindi kilichomo huhesabiwa kama 100% hadi kianze upya, bila kujali namba zilizohifadhiwa ni za zamani au za chini kiasi gani, kwa hiyo `ccam next --auto`, `ccam pick`, `--fallback` na [`auto_switch`](/features/next#auto-switch) hazichagui akaunti hiyo tena kabla ya hapo.
+Claude Code inaposimamisha zamu kwenye kikomo cha matumizi, hook ya [plugin ya ccam](/docs/install#claude-code-plugin) husoma ombi lililokataliwa kutoka kwenye mazungumzo: ni dirisha lipi lililojaa (saa 5, wiki, Opus, Sonnet au Fable) na litaanza upya lini. Huandika taarifa hizo kwenye `~/.local/state/ccam/usage/<name>.limit.json`. ccam huipa rekodi hii kipaumbele kuliko kila kitu kingine inachojua, kutoka chanzo chochote: kila dirisha lililomo huhesabiwa kuwa 100% hadi lianze upya, hata namba zilizohifadhiwa ziwe za zamani au za chini kiasi gani, hivyo `ccam next --auto`, `ccam pick`, `--fallback` na [`auto_switch`](/features/auto-switch) hazichagui akaunti hiyo tena kabla ya hapo.
 
-Kikomo kinaweza kuisha kabla ya muda wake wa kuanza upya, kwa mfano unapotumia uwekaji upya wa kikomo (`/limit-reset` ya Claude Code). Kwa hiyo utafutaji wa endpoint ya matumizi, wa ccam au wa Claude Code, uliofanywa dakika 5 au zaidi baada ya kikomo na unaoonyesha kipindi hicho chini ya 100% hushinda rekodi kwa kipindi hicho. Mstari wa hali hauhesabiwi. Dakika hizo 5 huzuia akaunti iliyokataliwa sasa hivi isichaguliwe tena kwa namba ambazo bado hazionyeshi kikomo.
+Kikomo kinaweza kuisha kabla ya muda wake wa kuanza upya, kwa mfano unapotumia uwekaji upya wa kikomo (`/limit-reset` katika Claude Code). Ndiyo maana ukaguzi wa endpoint ya matumizi, uwe wa ccam au wa Claude Code, uliofanywa dakika 5 au zaidi baada ya kikomo na unaoonyesha dirisha hilo chini ya 100%, hushinda rekodi kwa dirisha hilo. Mstari wa hali hauhesabiwi. Dakika hizo 5 huzuia akaunti iliyokataliwa punde tu isichaguliwe tena kwa namba ambazo bado hazionyeshi kikomo.
 
-Kama hakuna kingine kinachojulikana, akaunti huonyesha rekodi hiyo pekee (`source: the usage limit Claude Code reported` kwa `-v`). Vipindi visivyo na mtu anayevifuatilia (uendeshaji wa `-p` na vipindi vya chinichini) haviandiki rekodi, wala usimamishaji uliowekwa na shirika (kwa mfano, matumizi yake yanapoisha au kikomo cha kikundi kikiwa $0), ambao wasimamizi wake wanaweza kuuondoa wakati wowote. `ccam login` kwenye akaunti nyingine ya Claude huondoa rekodi; kufuta faili pia huifuta.
+Ikiwa hakuna kingine kinachojulikana, akaunti huonyesha rekodi hiyo pekee (`source: the usage limit Claude Code reported` kwa `-v`). Hook haiandiki rekodi kwa vipindi visivyo na mtu anayevifuatilia (uendeshaji wa `-p` na vipindi vya chinichini), ingawa `ccam agent` hurekodi vikomo ambavyo uendeshaji wake wenyewe hufikia. Wala haiandiki rekodi shirika linaposimamisha matumizi (kwa mfano, likiishiwa matumizi au kikomo cha kikundi kikiwa $0), kwa kuwa wasimamizi wake wanaweza kuondoa zuio hilo wakati wowote. `ccam login` kwenye akaunti nyingine ya Claude huifuta rekodi; kufuta faili pia huiondoa.
 
-### Kufanya upya tokeni
+### Kuhuisha tokeni
 
-Refresh tokens huzunguka: kufanya upya moja hukupa refresh token mpya na hubatilisha ile ya zamani. Ikiwa ccam ingefanya upya kuingia wakati Claude Code inaendeshwa kama akaunti ile ile, kipindi hicho kingetolewa nje ya akaunti. Kwa hiyo `ccam usage` husoma tokeni na kamwe haiziandiki, isipokuwa utoe `--refresh`. Kisha ccam (`Fetcher.refresh`):
+Refresh token huzungushwa: kila uhuishaji hutoa refresh token mpya na kuibatilisha ile ya zamani. Kama ccam ingehuisha taarifa za kuingia wakati Claude Code inaendeshwa kama akaunti ile ile, kipindi hicho kingetolewa nje ya akaunti. Ndiyo maana `ccam usage` husoma tokeni lakini haiziandiki kamwe, usipotoa `--refresh`. Hapo ccam:
 
-1. hukataa akaunti zilizosajiliwa mahali zilipo kwa `ccam import`, kwa kuwa `claude` ya kawaida inaweza kutumia kuingia huko bila ccam kujua;
+1. hukataa akaunti zilizosajiliwa pale zilipo kwa `ccam import`, kwa kuwa `claude` ya kawaida inaweza kutumia taarifa hizo za kuingia bila ccam kujua;
 2. hukataa taarifa za kuingia zilizohifadhiwa katika Keychain ya macOS;
-3. huchukua faili ya kufuli, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, ili michakato miwili ya ccam kamwe isifanye upya tokeni ile ile zote mbili; wakati inashikiliwa, akaunti huonyesha `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` na `logout` nazo huichukua, na hukataa wakati kufanya upya kunaendelea;
-4. chini ya kufuli, hukataa ikiwa kipindi cha akaunti kinaendeshwa, bila kujali kilianzishwa vipi (kupitia ccam, `claude` ya kawaida, IDE, au kipindi cha chinichini na daemon iliyo nyuma yake, ambayo hufanya upya kuingia yenyewe), na huruka ombi ikiwa mchakato mwingine tayari umefanya upya tokeni;
-5. haitumi chochote wakati Claude Code inashikilia kufuli zake yenyewe za kufanya upya katika folda ya akaunti (`.oauth_refresh.lock`, `<folder>.lock`): Claude Code inafanya upya kuingia huko wakati huo huo;
-6. hutuma refresh token kwenye endpoint ya tokeni na husubiri jibu hadi sekunde 30, muda ambao Claude Code huupa ufanyaji upya wake yenyewe. Ombi likishatumwa kamwe halikatizwi, hata kwa Ctrl+C: huenda seva tayari imebadilisha refresh token, na jibu lake pekee ndilo hubeba kuingia kupya. Ctrl+C au hangup humaliza utafutaji mwingine, na ccam hutoka (130 baada ya Ctrl+C) jibu likishahifadhiwa;
-7. huhifadhi chini ya kufuli ya uandishi ya Claude Code (`.storage-write.lock`) na hubadilisha tu sehemu za tokeni za `.credentials.json` kama ilivyo wakati huo: kile ambacho Claude Code iliandika katikati (kuingia kwa MCP) hubaki, kuingia ambako Claude Code ilifanya upya katikati huhifadhiwa, na kutoka kwenye akaunti kamwe hakutenguliwi. Jibu linapotoa muda wa kuishi wa refresh token mpya, huhifadhiwa kama `refreshTokenExpiresAt`, kama Claude Code inavyofanya.
+3. huchukua faili ya kufuli, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, ili michakato miwili ya ccam isihuishe tokeni ile ile kwa pamoja; kufuli ikiwa imeshikiliwa, akaunti huonyesha `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` na `logout` nazo huichukua, na hukataa wakati uhuishaji unaendelea;
+4. baada ya kuchukua kufuli, hukataa ikiwa kipindi cha akaunti hiyo kinaendeshwa, bila kujali kilianzishwa vipi (kupitia ccam, `claude` ya kawaida, IDE, au kipindi cha chinichini na daemon iliyo nyuma yake, ambayo huhuisha taarifa za kuingia yenyewe), na huruka ombi ikiwa mchakato mwingine tayari umehuisha tokeni;
+5. haitumi chochote wakati Claude Code imeshikilia kufuli zake za uhuishaji katika folda ya akaunti (`.oauth_refresh.lock`, `<folder>.lock`), kwani hilo humaanisha kwamba Claude Code inazihuisha taarifa hizo za kuingia wakati huo huo;
+6. hutuma refresh token kwenye endpoint ya tokeni na husubiri jibu hadi sekunde 30, muda ambao Claude Code huupa uhuishaji wake. Ombi likishatumwa halikatizwi kamwe, hata kwa Ctrl+C: huenda seva imeshabadilisha refresh token, na jibu lake pekee ndilo lenye taarifa mpya za kuingia. Ctrl+C au hangup humaliza ukaguzi mwingine, na ccam hutoka (kwa 130 baada ya Ctrl+C) jibu likishahifadhiwa;
+7. huhifadhi chini ya kufuli ya uandishi ya Claude Code (`.storage-write.lock`), na hubadilisha sehemu za tokeni pekee za `.credentials.json` kama ilivyo wakati huo: kile Claude Code ilichoandika katika muda huo (kuingia kwenye seva ya MCP) hubaki, taarifa za kuingia ambazo Claude Code ilizihuisha katika muda huo huachwa zilivyo, na kutoka kwenye akaunti hakutenguliwi kamwe. Jibu likitaja muda wa kuishi wa refresh token mpya, muda huo huhifadhiwa kama `refreshTokenExpiresAt`, jinsi Claude Code inavyofanya.
 
-Ufanyaji upya usiofanikiwa husema sababu, kwenye mstari wa akaunti au juu ya namba zake zilizohifadhiwa: `token not renewed: a session is running`, kwa mfano, au `login may be lost: …` wakati ombi lilitumwa lakini jibu lake halikuweza kutumiwa au kuhifadhiwa, pamoja na ushauri wa kuendesha `ccam login <name>` ikiwa baadaye Claude Code itakuomba uingie.
+Uhuishaji usiofanikiwa husema sababu, kwenye mstari wa akaunti au juu ya namba zake zilizohifadhiwa: kwa mfano `token not renewed: a session is running`, au `login may be lost: …` wakati ombi lilitumwa lakini jibu lake halikuweza kutumika au kuhifadhiwa, pamoja na ushauri wa kuendesha `ccam login <name>` ikiwa baadaye Claude Code itakuomba uingie.
 
 ### Mkusanyaji wa mstari wa hali
 
-Claude Code huendesha amri ya mstari wa hali na huipitishia hati ya JSON. ccam husoma jina la model na `rate_limits` kutoka humo:
+Claude Code huendesha amri ya mstari wa hali na huipitishia hati ya JSON kupitia pipe. ccam husoma humo jina la model na `rate_limits`:
 
 <!-- motion:usage-statusline -->
 
-1. ccam hupata akaunti kutoka `CCAM_PROFILE`, ambayo ccam huiweka inapoanzisha Claude Code, au vinginevyo kwa kulinganisha `CLAUDE_CONFIG_DIR` na folda za akaunti (`runStatusline`).
-2. ccam husoma `rate_limits.five_hour` na `rate_limits.seven_day` (`ParseStatusLine`). JSON haina vikomo vya maombi kwa akaunti za API key, au kabla ya jibu la kwanza la kipindi; basi hakuna kinachohifadhiwa.
-3. ccam huandika `~/.local/state/ccam/usage/<name>.statusline.json` (`SaveStatusLine`). `ccam usage` huitumia wakati endpoint haijibu.
-4. ccam huchapisha `[name] · model · 5h N% · 7d N%`. Kwa `--wrap`, huendesha amri yako kupitia `sh -c` kwa ingizo lile lile na huchapisha matokeo yake kama Claude Code inavyoonyesha mstari wa hali: kila mstari usio mtupu, `[name]` ikiwa mbele ya wa kwanza. Amri inayoshindwa huonyesha jina la akaunti peke yake. Kwenye Windows huendesha amri kama Claude Code inavyofanya: kwa Git Bash ikiwa imesakinishwa, vinginevyo kwa PowerShell.
-5. Matumizi ya saa 5 au ya wiki yanapokuwa 90% au zaidi na kuna akaunti nyingine, mstari huishia na `→ ccam next --auto --continue`, kwa mfano `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`.
+1. ccam hutambua akaunti kwa `CCAM_PROFILE`, kigezo ambacho ccam huweka inapoanzisha Claude Code, au, kisipokuwepo, kwa kulinganisha `CLAUDE_CONFIG_DIR` na folda za akaunti.
+2. ccam husoma `rate_limits.five_hour` na `rate_limits.seven_day`. JSON haina vikomo hivi kwa akaunti za ufunguo wa API, wala kabla ya jibu la kwanza la kipindi; katika hali hizo hakuna kinachohifadhiwa.
+3. ccam huandika `~/.local/state/ccam/usage/<name>.statusline.json`. `ccam usage` huitumia endpoint isipojibu.
+4. ccam huchapisha `[name] · model · 5h N% · 7d N%`. Kwa `--wrap`, huendesha amri yako kupitia `sh -c` kwa ingizo lile lile na huchapisha matokeo yake jinsi Claude Code inavyoonyesha mstari wa hali: kila mstari usio mtupu, `[name]` ikiwa mbele ya mstari wa kwanza. Amri ikishindwa, huonyesha jina la akaunti peke yake. Kwenye Windows huendesha amri kama Claude Code inavyofanya: kwa Git Bash ikiwa imesakinishwa, vinginevyo kwa PowerShell.
+5. Matumizi ya saa 5 au ya wiki yakifikia 90% au zaidi, na kukiwa na akaunti nyingine, mstari huishia na `→ ccam next --auto --continue`, kwa mfano `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. Matokeo ya amri iliyofunikwa hayapati kidokezo hicho.
 
-Amri iliyozungukwa haina kikomo chake yenyewe cha muda: Claude Code huipa amri ya mstari wa hali dakika 10 na husimamisha uendeshaji sasisho jipya linapoanza, kwa hiyo amri ya polepole huonekana kama ingeonekana bila ccam. Claude Code inapomaliza ccam, amri nayo humalizika (kwenye Linux na macOS pamoja na kila mchakato iliouanzisha).
+Amri iliyofunikwa haina kikomo chake cha muda: Claude Code huipa amri ya mstari wa hali dakika 10 na husimamisha uendeshaji wake sasisho jipya linapoanza, hivyo amri ya polepole huonekana kama ambavyo ingeonekana bila ccam. Claude Code inaposimamisha ccam, amri hiyo nayo husimama (kwenye Linux na macOS pamoja na kila mchakato iliouanzisha).
 
-`ccam statusline install` huandika `statusLine` katika `settings.json` ya kila akaunti na huhifadhi funguo nyingine za kitu hicho, kama `padding`, `refreshInterval` na `hideVimModeIndicator`. Akaunti ikiwa tayari ina amri ya mstari wa hali, ccam huihifadhi kama `--wrap '<old command>'`; kwenye Windows kama `--wrap-base64 <base64>`, ambayo haihitaji alama za nukuu katika shell yoyote kati ya hizo mbili. Ikiwa mstari wa hali tayari unaendesha ccam (kutoka njia nyingine, au ukiwa na nukuu kwa namna toleo la zamani lilivyouandika), ccam huubadilisha badala ya kuuzunguka, na huhifadhi amri unayoizunguka.
+`ccam statusline install` huandika `statusLine` katika `settings.json` ya kila akaunti na huacha funguo nyingine za kitu hicho, kama `padding`, `refreshInterval` na `hideVimModeIndicator`, jinsi zilivyo. Akaunti ikiwa tayari ina amri ya mstari wa hali, ccam huihifadhi kama `--wrap '<old command>'`; kwenye Windows kama `--wrap-base64 <base64>`, ambayo haihitaji alama za nukuu katika shell yoyote kati ya hizo mbili. Ikiwa mstari wa hali tayari unaendesha ccam (kutoka njia nyingine, au ndani ya alama za nukuu kama toleo la zamani lilivyouandika), ccam huuandika upya badala ya kuufunika, na hubakiza amri ambayo mstari huo unaifunika.
 
-Kwenye Windows njia ya ccam huandikwa kwa mikwaju ya mbele na `~` kwa folda ya nyumbani (`~/.local/bin/ccam.exe statusline`), ambayo Git Bash na PowerShell zote huielewa. Njia inayohitaji nukuu huandikwa kamili kwa shell ambayo Claude Code hutumia: `'…'` kwa Git Bash, `& '…'` kwa PowerShell. `settings.json` inayoshirikiwa kupitia kikundi huandikwa mara moja, kupitia kiungo chake, kwa hiyo kila akaunti katika kikundi huipata. Kuiendesha tena huchapisha `(already set)` kwa faili ambazo tayari zinatumia ccam.
+Kwenye Windows, njia ya ccam huandikwa kwa mikwaju ya mbele na `~` kwa folda ya nyumbani (`~/.local/bin/ccam.exe statusline`), ambayo Git Bash na PowerShell zote mbili huielewa. Njia inayohitaji alama za nukuu huandikwa kamili kwa shell ambayo Claude Code hutumia: `'…'` kwa Git Bash, `& '…'` kwa PowerShell. `settings.json` inayoshirikiwa kupitia kikundi huandikwa mara moja tu, kupitia kiungo chake, na hivyo kila akaunti ya kikundi huipata. Ukiiendesha tena, huchapisha `(already set)` kwa faili ambazo tayari zinatumia ccam.
 
 ## Usalama na hali maalum
 
-- `ccam usage` kamwe haibadilishi faili ya tokeni isipokuwa utoe `--refresh`. Tokeni ya ufikiaji ikiisha muda, anzisha akaunti mara moja kwa `ccam <name>` na Claude Code itaifanya upya. Taarifa za kuingia zilizoisha muda kabisa huhitaji `ccam login <name>`.
-- `--refresh` kamwe haigusi akaunti zinazoendeshwa (hata Claude Code ilipoanzishwa bila ccam), akaunti zilizoingizwa wala taarifa za kuingia za Keychain. Ufanyaji upya uliokataliwa huonyesha namba zilizohifadhiwa na sababu (`token not renewed: …`).
-- Endpoint ya matumizi haijaandikiwa nyaraka hadharani na inaweza kubadilika. Ikibadilika, bado unaona namba zilizohifadhiwa, na `ccam doctor` huripoti badiliko la muundo.
-- Bila namba zilizohifadhiwa na bila jibu, mstari wa akaunti huonyesha `lookup failed:` na sababu, kwa mfano `no saved usage` kwa `--source cache`.
-- Faili za cache huhifadhi asilimia na nyakati za kuanza upya tu, kamwe si tokeni.
+- `ccam usage` haibadilishi faili ya tokeni kamwe isipokuwa utoe `--refresh`. Tokeni ya ufikiaji ikiisha muda, endesha akaunti mara moja tu kwa `ccam <name>`, na Claude Code itaihuisha. Taarifa za kuingia zilizoisha muda kabisa huhitaji `ccam login <name>`.
+- `--refresh` haigusi kamwe akaunti zinazoendeshwa (hata kama Claude Code ilianzishwa bila ccam), akaunti zilizosajiliwa pale zilipo, wala taarifa za kuingia zilizo katika Keychain. Uhuishaji uliokataliwa huonyesha namba zilizohifadhiwa na sababu (`token not renewed: …`).
+- Endpoint ya matumizi haina nyaraka za umma na inaweza kubadilika. Ikibadilika, bado utaona namba zilizohifadhiwa, na `ccam doctor` huripoti badiliko la muundo.
+- Ikiwa hakuna namba zilizohifadhiwa wala jibu, mstari wa akaunti huonyesha `lookup failed:` na sababu, kwa mfano `no saved usage` kwa `--source cache`.
+- Faili za cache huhifadhi asilimia na nyakati za kuanza upya pekee, kamwe si tokeni.
 
 ## Zinazohusiana
 
-- [Vikomo vya matumizi na kubadili akaunti](/docs/usage-limits)
-- [Kubadili kwenda akaunti inayofuata](/features/next)
+- [Jinsi ccam inavyochagua akaunti](/docs/account-selection)
+- [Kuendelea kikomo kikifikiwa](/features/next)
+- [Kubadili akaunti kiotomatiki](/features/auto-switch)
 - [Cha kufanya Claude Code ikifikia kikomo cha matumizi](/guides/usage-limit-workflow)
 - [Marejeo ya amri](/docs/commands)
