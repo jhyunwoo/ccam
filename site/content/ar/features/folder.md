@@ -1,53 +1,70 @@
 ---
-title: الحسابات حسب المجلد
-description: يجعل ccam folder مجلدًا وكل ما تحته يستخدم حسابًا واحدًا عندما تشغّل Claude Code دون اسم حساب، مثل work لشيفرة شركتك.
-updated: 2026-10-26
-order: 11
+title: "الحسابات حسب المجلد"
+description: "يربط ccam folder مجلدًا وكل ما تحته بحساب واحد يُستخدم حين تشغّل Claude Code دون اسم حساب، مثل الحساب work لشيفرة شركتك."
+updated: 2026-11-29
+order: 9
 translation: machine
-sourceHash: 25f82da64580
+sourceHash: "c3c62f05b28d"
 ---
 
-بعد `ccam folder work ~/code/company`، يبدأ أي تشغيل دون اسم حساب في `~/code/company` أو مجلداته الفرعية Claude Code بالحساب `work`. وخارجه يبدأ الحساب الافتراضي كما من قبل. أما تسمية حساب، باستخدام `ccam personal` أو أمر مختصر مثل `ccpersonal`، فتشغّل ذلك الحساب دائمًا.
+يحدد `ccam folder` الحساب الذي يستخدمه مجلد ما، مثل `work` لشيفرة شركتك: فبعد `ccam folder work ~/code/company`، يبدأ Claude Code بالحساب `work` في كل تشغيل دون اسم حساب داخل `~/code/company` أو مجلداته الفرعية. وخارج هذا المجلد يبدأ الحساب الافتراضي كما كان. أما إذا ذكرت اسم حساب، بالأمر `ccam personal` أو بأمر مختصر مثل `ccpersonal`، فيبدأ ذلك الحساب دائمًا.
 
-## الاستخدام
+## طريقة الاستخدام
+
+### تعيين حساب لمجلد
 
 ```sh
-ccam folder work ~/code/company     # use work in ~/code/company and below
-ccam folder personal                # use personal in the current folder
-ccam folder                         # list the folders and the account used here
-ccam folder --remove ~/code/company # stop using an account there
-cd ~/code/company/api && ccam -p "summarise the open issues"   # runs as work
+ccam folder work ~/code/company
+ccam folder personal
 ```
+
+يجعل `ccam folder work ~/code/company` الحساب `work` حسابًا للمجلد `~/code/company` ولكل مجلد تحته. حدد الحساب بالاسم أو بالرقم، والمجلد بمسار نسبي أو مطلق؛ وإذا لم تذكر مجلدًا، كما في السطر الثاني، يستخدم ccam المجلد الحالي. ويحفظ ccam المجلد بعد حل روابطه الرمزية، وتعيين مجلد من جديد يستبدل حسابه. ومع `--dry-run` يطبع ccam التغيير دون أن يحفظه.
 
 ```console
 $ ccam folder work ~/code/company
 ✓ /home/me/code/company → work
   ccam without an account name starts work here and in every folder below.
+```
+
+### عرض المجلدات
+
+```sh
+ccam folder
+```
+
+إذا شغّلت `ccam folder` دون وسائط، يسرد المجلدات التي لها حساب، ثم الحساب الذي سيستخدمه التشغيل في المجلد الحالي، وسبب ذلك:
+
+```console
 $ cd ~/code/company/api && ccam folder
 /home/me/code/company → work
 
 Here (/home/me/code/company/api): work, set for /home/me/code/company
 ```
 
-تستخدم عمليات التشغيل هذه حساب المجلد:
+### إزالة حساب المجلد
 
-- `ccam -p "…"` وأي تشغيل آخر يكون وسيطه الأول خيارًا لـ Claude Code
+```sh
+ccam folder --remove ~/code/company
+```
+
+يحذف `--remove` مدخل ذلك المجلد بعينه، أو مدخل المجلد الحالي إذا لم تذكر مجلدًا. وفي المجلد الفرعي الذي يرث حسابه من مجلد أب فحسب، يذكر ccam المجلد الأب ولا يزيل شيئًا.
+
+### تشغيل Claude Code في المجلد
+
+```sh
+cd ~/code/company/api && ccam -p "summarise the open issues"
+```
+
+داخل `~/code/company` يعمل هذا الأمر بالحساب `work`. وتستخدم عمليات التشغيل التالية حساب المجلد:
+
+- `ccam -p "…"` وأي تشغيل آخر يكون وسيطه الأول خيارًا من خيارات Claude Code
 - `ccam run` دون اسم، و`ccam --dry-run`
 - `ccam --fallback -p "…"` في محاولته الأولى
-- لوحة التحكم، أي `ccam` وحده، التي تبدأ ومؤشرها على حساب المجلد، حتى عندما تصل إلى المجلد عبر رابط رمزي
-
-## الخيارات
-
-| الخيار | ما يفعله | القيمة الافتراضية |
-| --- | --- | --- |
-| `<account>` | اسم الحساب المراد استخدامه أو رقمه | |
-| `[folder]` | المجلد، نسبيًا أو مطلقًا | المجلد الحالي |
-| `--remove` | يزيل الإدخال الخاص بذلك المجلد بالضبط | معطّل |
-| `--dry-run` | مدعوم: يطبع التغيير دون حفظه | معطّل |
+- لوحة التحكم، أي `ccam` وحده، وتبدأ والمؤشر على حساب المجلد، حتى لو وصلت إلى المجلد عبر رابط رمزي
 
 ## كيف يعمل
 
-كل مجلد هو إدخال `[[folder]]` واحد في `~/.config/ccam/config.toml`، الملف الذي يقرؤه كل تشغيل في كل الأحوال:
+كل مجلد مدخلٌ واحد من نوع `[[folder]]` في `~/.config/ccam/config.toml`، وهو الملف الذي يقرؤه كل تشغيل على أي حال:
 
 ```toml
 [[folder]]
@@ -55,24 +72,23 @@ path = '/home/me/code/company'
 account = 'work'
 ```
 
-1. يحوّل `ccam folder` المجلد إلى مسار مطلق بعد حل الروابط الرمزية ويحفظه. وتعيين مجلد مرة أخرى يستبدل حسابه.
-2. يستدعي التشغيل دون اسم `launcher.HereProfile`. وإذا لم توجد إدخالات، يأخذ الحساب الافتراضي فورًا.
-3. وإلا فإنه يقارن مجلد العمل مع كل `path` كسلاسل نصية: المجلد نفسه أو مجلد تحته، ولا يكون أبدًا مجلدًا يبدأ بالأحرف نفسها فقط (لا يشمل `/code/company` المجلد `/code/companyx`). ويفوز الإدخال الأعمق، فيمكن أن يكون `~/code` للحساب `personal` بينما يكون `~/code/company` للحساب `work`.
-4. فقط إذا لم يطابق مجلد العمل كما أُعطي أي إدخال، يحل ccam روابطه الرمزية ويقارن مرة أخرى.
-5. على Windows وmacOS تتجاهل المقارنة حالة الأحرف الكبيرة والصغيرة، كما تفعل أنظمة ملفاتهما عادةً.
+1. يحوّل `ccam folder` المجلد إلى مسار مطلق بعد حل روابطه الرمزية، ثم يحفظه. وتعيين مجلد من جديد يستبدل حسابه.
+2. ينظر التشغيل الذي لا يُذكر فيه اسم إلى مدخلات المجلدات، فإن لم توجد مدخلات أخذ الحساب الافتراضي فورًا.
+3. وإلا يقارن مجلد العمل الحالي بكل `path` بوصفهما نصّين: المجلد نفسه أو مجلد تحته، وليس أبدًا مجلدًا يبدأ بالأحرف نفسها فحسب (فالمدخل `/code/company` لا يشمل `/code/companyx`). ويفوز المدخل الأعمق، لذا يمكن أن يكون `~/code` للحساب `personal` بينما `~/code/company` للحساب `work`.
+4. لا يحل ccam الروابط الرمزية في مجلد العمل ويقارن من جديد إلا إذا لم يطابق أي مدخل كما هو.
+5. على Windows وmacOS تتجاهل المقارنة الفرق بين الأحرف الكبيرة والصغيرة، كما تفعل أنظمة الملفات فيهما عادةً.
 
-لا يُقرأ أي ملف سوى `config.toml`، لذا لا يضيف التشغيل داخل مجلد وقتًا يمكن قياسه (4.0 ms مع الإدخالات أو دونها، `hyperfine`، 300 تشغيل).
+ولا يُقرأ أي ملف غير `config.toml`، لذا لا يضيف التشغيل داخل مجلد وقتًا يمكن قياسه (4.0 ms مع المدخلات أو دونها، بقياس `hyperfine` على 300 تشغيل).
 
 ## الأمان والحالات الخاصة
 
-- ينقل `ccam rename` إدخالات المجلدات إلى الاسم الجديد، ويحذف `ccam remove` إدخالات الحساب المحذوف.
-- الإدخال الذي لم يعد حسابه موجودًا يوقف التشغيل دون اسم في ذلك المجلد: `<folder> is set to account "<name>", which does not exist. Change it with ccam folder`. ويبلّغ `ccam doctor` عن مثل هذه الإدخالات، وعن الإدخالات التي اختفت مجلداتها.
-- إذا شغّلت `ccam folder --remove` في مجلد فرعي يرث حسابه من مجلد أصل، يذكر ccam المجلد الأصل ولا يزيل شيئًا.
-- يختار `ccam next` بالتدوير أو بحسب الاستخدام ولا ينظر إلى المجلدات.
+- ينقل `ccam rename` مدخلات المجلدات إلى الاسم الجديد، ويحذف `ccam remove` مدخلات الحساب الذي أزلته.
+- المدخل الذي لم يعد حسابه موجودًا يوقف أي تشغيل دون اسم في ذلك المجلد: `<folder> is set to account "<name>", which does not exist. Change it with ccam folder`. ويبلّغ `ccam doctor` عن هذه المدخلات، وعن المدخلات التي اختفى مجلدها.
+- أما `ccam next` فيختار بالتناوب أو حسب الاستخدام، ولا ينظر إلى المجلدات.
 
 ## صفحات ذات صلة
 
-- [تشغيل Claude Code](/features/launch)
+- [التبديل بين الحسابات](/features/launch)
 - [الأوامر المختصرة](/features/shortcuts)
-- [إدارة الحسابات](/features/accounts)
+- [إضافة الحسابات](/features/accounts)
 - [مرجع الأوامر](/docs/commands)
