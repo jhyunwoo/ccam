@@ -1,16 +1,14 @@
 ---
-title: Farawa da sauri
-metaTitle: "Farawa da sauri: ƙara da sauya asusun Claude Code"
-description: Ƙara asusun Claude Code biyu da ccam add, ba su gajerun umarni kamar ccwork, sauya tsakaninsu, kuma zaɓi abin da za su raba.
-updated: 2026-10-26
+title: "Saitin farko"
+metaTitle: "Saitin farko: ƙara da sauya asusun Claude Code"
+description: "Saita ccam tun daga farko: ƙara asusanka na Claude Code, kawo saitunanka, ba kowanne gajeren umarni kamar ccwork, kunna plugin ɗin, ka kuma duba amfani."
+updated: 2026-11-29
 order: 2
 translation: machine
-sourceHash: bd893bbb83ab
+sourceHash: "d0fc1a227f98"
 ---
 
-Ƙara kowane asusu da `ccam add`, sannan ka fara Claude Code da `ccam <name>` ko da gajeren umarni da kai da kanka ka sa masa suna, kamar `ccwork`. Wannan ne kawai abin da yawancin mutane suke buƙata.
-
-Kana amfani da Claude Code tuni? Karanta [Kana amfani da ~/.claude tuni?](#already-using-claude) a ƙarshen wannan shafin kafin ka fara.
+Wannan shafin zai bi da kai tun daga lokacin da ka gama girka ccam har ka kai ga asusan da za ka iya sauyawa tsakaninsu da kalma ɗaya. Ka fara [girka ccam](/docs/install); yana buƙatar Claude Code. Idan kana amfani da Claude Code tuni, ka karanta [Kana amfani da ~/.claude tuni?](#already-using-claude) a ƙarshen shafin kafin ka fara.
 
 ## 1. Ƙara asusunka na farko
 
@@ -18,7 +16,7 @@ Kana amfani da Claude Code tuni? Karanta [Kana amfani da ~/.claude tuni?](#alrea
 ccam add
 ```
 
-Mataimakin saitawa (wizard) yana tambayar suna kamar `personal` ko `work`, abubuwan da asusun zai raba da sauran asusunka, da kuma ko a ƙirƙiri gajeren umarni (duba mataki na 3). Sannan yana gudanar da `claude auth login`, wanda ke buɗe burauza don ka shiga. A na'ura mai nisa, burauzarka na iya ƙarewa a shafin `http://localhost:…/callback` wanda ba ya buɗewa; liƙa wannan adireshin a terminal kuma ccam zai kammala shigarwar. Idan shigarwar ta kammala, za ka ga:
+Mataimakin saitawa (wizard) zai tambaye ka suna kamar `personal` ko `work`, abubuwan da asusun zai raba da sauran asusanka, da kuma ko a ƙirƙiri gajeren umarni (duba mataki na 3). Sannan zai gudanar da `claude auth login`, wanda ke buɗe burauza don ka shiga. A kwamfutar nesa, burauzarka na iya tsayawa a shafin `http://localhost:…/callback` da ba ya buɗewa. Ka liƙa wannan adireshin a terminal, sai ccam ya kammala shigar. Idan shigar ta kammala, za ka ga:
 
 ```console
 ✓ personal (me@example.com) added
@@ -27,13 +25,13 @@ Mataimakin saitawa (wizard) yana tambayar suna kamar `personal` ko `work`, abubu
 
 ## 2. Kawo saitunanka da ke akwai
 
-Idan ka taɓa amfani da Claude Code a baya, saitunanka, `CLAUDE.md` da extensions suna cikin `~/.claude`, kuma sabobin MCP naka suna cikin `~/.claude.json`. Kwafe su zuwa rukunin `default` da aka raba don kowane asusu ya same su:
+Idan ka taɓa amfani da Claude Code a baya, saitunanka, `CLAUDE.md` da extensions suna cikin `~/.claude`, sabobin MCP naka kuma suna cikin `~/.claude.json`. Kwafe su zuwa rukunin `default` da ake rabawa, don kowane asusu ya same su:
 
 ```sh
 ccam migrate
 ```
 
-ccam yana nuna abin da zai kwafa kuma yana tambaya tukuna. Yana karanta `~/.claude` ne kawai, ba ya taɓa kwafar bayanan shiga, kuma ba ya haɗa tarihin tattaunawa sai ka ƙara `--history`. Duba [kwafar saitin da ke akwai](/docs/sharing#copy-an-existing-setup) don cikakken bayani.
+ccam zai nuna maka abin da zai kwafa, ya tambaye ka kafin ya fara. Karanta `~/.claude` kawai yake yi, ba ya taɓa kwafar bayanan shiga, kuma ba ya haɗa da tarihin tattaunawa sai ka ƙara `--history`. Don cikakken bayani, duba [kwafar saitin da ke akwai](/features/share#copy-an-existing-setup).
 
 ## 3. Ƙara asusu na biyu
 
@@ -41,21 +39,21 @@ ccam yana nuna abin da zai kwafa kuma yana tambaya tukuna. Yana karanta `~/.clau
 ccam add work
 ```
 
-Mataimakin saitawa yana tsallake sunan, wanda ka bayar a layin umarni, kuma yana nuna rukunonin da za a shiga tare da `default` an yi masa alama. A wannan karon, ba asusun nasa gajeren umarni, kamar `ccwork`, don ka iya fara shi da kalma ɗaya. Bayan rukunonin, mataimakin saitawa yana tambaya:
+Mataimakin ba zai tambayi suna ba, tunda ka riga ka ba da shi a layin umarni. Zai nuna rukunonin da asusun zai shiga, tare da alama a kan `default`. A wannan karon, ka ba asusun gajeren umarninsa, kamar `ccwork`, don ka iya buɗe shi da kalma ɗaya. Bayan rukunonin, mataimakin zai tambaya:
 
 ```console
  Create a shortcut command for work? [y/N]
  A command such as ccwork that opens Claude Code as this account.
 ```
 
-Danna `y`, sannan ka rubuta suna, ko ka danna Enter don amfani da wanda aka ba da shawara:
+Danna `y`, sannan ka rubuta suna, ko ka danna Enter don amfani da sunan da aka ba da shawara:
 
 ```console
  Shortcut name [ccwork]: █
  a-z, 0-9, '.', '-' and '_'; Enter alone uses ccwork
 ```
 
-Sannan ka shiga da ɗayan asusun a burauza. ccam yana tabbatar da asusun da gajeren umarninsa:
+Sannan ka shiga da ɗayan asusun a burauza. ccam zai tabbatar da asusun da gajeren umarninsa:
 
 ```console
 ✓ work (work@example.com) added
@@ -64,14 +62,14 @@ Sannan ka shiga da ɗayan asusun a burauza. ccam yana tabbatar da asusun da gaje
 
 ## 4. Sauya asusu
 
-`ccam work` yana fara Claude Code a matsayin asusun work. Idan ka tsallake tambayar gajeren umarni, za ka iya ƙara gajeren umarni a kowane lokaci:
+`ccam work` yana buɗe Claude Code da asusun work. Idan ka tsallake tambayar gajeren umarni, za ka iya ƙara shi a kowane lokaci:
 
 ```console
 $ ccam shortcut work ccwork
 ✓ shortcut for work: ccwork
 ```
 
-Yanzu kowane ɗaya daga cikin waɗannan umarnai yana fara Claude Code a matsayin asusun work (`2` lambarsa ce a `ccam list`):
+Yanzu kowanne daga cikin waɗannan umarnai yana buɗe Claude Code da asusun work (`2` ita ce lambarsa a `ccam list`):
 
 ```sh
 ccwork
@@ -79,9 +77,9 @@ ccam work
 ccam 2
 ```
 
-Gudanar da `ccam` shi kaɗai yana buɗe [dashboard](/features/dashboard): je kan asusu da maɓallan kibiya ko lambarsa, sannan danna Enter.
+Idan ka gudanar da `ccam` shi kaɗai, zai buɗe [dashboard](/features/dashboard): ka matsa kan asusu da maɓallan kibiya ko da lambarsa, sannan ka danna Enter. Shafin [Sauya asusai](/features/launch) yana nuna duk hanyoyin buɗe asusu.
 
-Duk abin da ke bayan gajeren umarnin ko sunan asusun yana zuwa Claude Code ba tare da canji ba, don haka za ka ci gaba da amfani da zaɓuɓɓukan da ka sani:
+Duk abin da ke bayan gajeren umarnin ko sunan asusun yana zuwa Claude Code kamar yadda yake, don haka za ka ci gaba da amfani da zaɓuɓɓukan da ka saba da su:
 
 ```sh
 ccwork --resume
@@ -89,30 +87,46 @@ ccam work -p "fix the failing test" --output-format json
 cat error.log | ccwork -p "what caused this?"
 ```
 
-## 5. Zaɓi abin da za a raba
+## 5. Kunna plugin ɗin da layin matsayi
 
-Ta tsohuwa, ana raba sabobin MCP, `settings.json`, `CLAUDE.md` na gaba ɗaya (global) da extensions (agents, commands, skills da plugins) tsakanin asusai ta rukunin `default`. Ba a raba tarihin tattaunawa ba. Ƙara shi ga rukunin idan kana son ci gaba da tattaunawa tsakanin asusai:
+Ƙarin matakai biyu za su sauƙaƙa maka sha'anin iyakokin amfani. Na farko, girka plugin ɗin ccam a cikin Claude Code:
+
+```text
+/plugin install ccam --marketplace jhyunwoo/ccam
+```
+
+Plugin ɗin yana sanar da kai idan zama ya tsaya a iyakar amfani, ya rubuta iyakar don kada ccam ya sake zaɓar wannan asusun da wuri, ya ƙara `/ccam:switch`, kuma ya ba Claude damar miƙa sassan aiki ga sauran asusanka da `ccam agent`. Sau ɗaya kawai za ka girka shi: rukunin `default` yana raba extensions da `settings.json`, don haka kowane asusu da ke cikinsa yana samun plugin ɗin. `ccam ext` yana nuna asusan da ke loda shi ([Plugin na Claude Code](/docs/install#claude-code-plugin)).
+
+Sannan ka saka sunan asusun da amfaninsa a layin matsayi na Claude Code:
+
+```sh
+ccam statusline install
+```
+
+Yanzu layin matsayi zai nuna wani abu kamar `[work] · Opus · 5h 24% · 7d 41%`, don kada iyaka ta zo maka ba zato.
+
+## 6. Zaɓi abin da za a raba
+
+Ta tsohuwa, asusai suna raba sabobin MCP, `settings.json`, `CLAUDE.md` na gaba ɗaya da extensions (agents, commands, skills da plugins) ta rukunin `default`. Amma ba sa raba tarihin tattaunawa. Ƙara shi a rukunin idan kana so ka ci gaba da tattaunawa daga wani asusu zuwa wani:
 
 ```sh
 ccam group set default --add history
 ```
 
-ccam yana nuna abin da zai motsa ga kowane asusu kafin ya canza komai. Duba [rabawa da rukunoni](/features/share) don cikakken bayani.
+Kafin ccam ya canza wani abu, zai nuna maka abin da zai matsar ga kowane asusu. Don cikakken bayani, duba [rabawa tsakanin asusai](/features/share).
 
-## 6. Idan asusu ya kai iyakarsa
+## 7. Duba amfani, ka ci gaba idan an kai iyaka
 
 ```sh
 ccam usage
 ccam next --continue
 ```
 
-`ccam usage` yana nuna amfanin awa 5 da na mako na kowane asusu. `ccam next --continue` yana buɗe wannan tattaunawar a asusu na gaba. A cikin rubutun umarni (scripts), `ccam --fallback work -p "…"` yana sauyawa da kansa. Duba [iyakokin amfani](/docs/usage-limits).
-
-**Kujeru (seats) na Team da Enterprise.** Zaɓin asusu na atomatik (`ccam next`, `--fallback`, `ccam pick`, maɓallin `n` na dashboard kuma, da zarar ka kunna shi, [`auto_switch`](/features/next#auto-switch)) yana kuma sauyawa tsakanin kujerun ƙungiyar Claude Team ko Enterprise iri ɗaya, wanda na iya saɓa wa sharuɗɗan Anthropic. Ka karanta [Tambayoyin da ake yawan yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) kuma ka tuntuɓi ƙungiyarka da Anthropic kafin ka dogara da shi.
+`ccam usage` yana nuna amfanin awa 5 da na mako na kowane asusu ([Amfanin kowane asusu](/features/usage)). Idan wani asusu ya kai iyakarsa, `ccam next --continue` yana buɗe wannan tattaunawar a asusu na gaba, kuma `/ccam:switch` yana yin haka daga cikin Claude Code ([Ci gaba idan an kai iyaka](/features/next)). A Linux da macOS, [sauya asusu ta atomatik](/features/auto-switch) zai iya yi maka wannan sauyawar. Idan aiki ya yi tsawo, Claude zai iya miƙa sassansa ga sauran asusanka da [`ccam agent`](/features/agent).
 
 ## Kana amfani da ~/.claude tuni?
 
-Yi masa rajista maimakon sake shiga:
+Ka yi mata rajista maimakon ka sake shiga:
 
 ```sh
 ccam import
