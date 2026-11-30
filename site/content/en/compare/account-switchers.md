@@ -1,7 +1,7 @@
 ---
 title: ccam and other Claude Code account switchers
 description: How ccam compares with claude-swap, CCS, clausona, clauth, CAAM, cux and other tools for switching Claude Code accounts, and which approach fits which use.
-updated: 2026-10-26
+updated: 2026-11-29
 published: 2026-10-19
 order: 2
 translation: source
@@ -54,7 +54,7 @@ ccswap is a fork of claude-swap that also manages Codex logins. [claude-account]
 
 ccam never copies a Claude login from one place to another. Each account's login stays in its own folder, or on macOS in that folder's own Keychain item, and Claude Code is the program that renews it. There is no saved copy that can fall out of sync. An existing `~/.claude` registered with `ccam import` keeps the Keychain item that plain `claude` uses, so it stays signed in either way.
 
-ccam renews an expired token itself only when you run `ccam usage --refresh`. It takes a lock first and refuses while that account is running, however Claude Code was started (including background sessions and their daemon), and while Claude Code itself is renewing that login, so it never rotates a token under a live session.
+ccam renews an expired token itself only when you ask, with `ccam usage --refresh` or `r` in the dashboard. It takes a lock first and refuses while that account is running, however Claude Code was started (including background sessions and their daemon), and while Claude Code itself is renewing that login, so it never rotates a token under a live session.
 
 ### By default, nothing runs between you and Claude Code
 
@@ -78,7 +78,7 @@ MCP servers, `settings.json`, `CLAUDE.md`, extensions (agents, commands, skills,
 
 `ccam next --auto --continue` asks every account for its usage at once, opens the one with the most room and continues the conversation. With shared history it is the same conversation; without, Claude Code copies it into the new account (`--resume <file> --fork-session`), and ccam says how many tokens the first reply reads again.
 
-When a limit stops a session, the ccam plugin's hook shows a notification, and `/ccam:switch` hands the conversation on. By default you decide when to switch. With `auto_switch` on (Linux, macOS), ccam moves the session itself, but only after Claude Code has stopped it at a limit, and only to an account of the same kind as the one it leaves: another seat of the same organization, or another personal plan ([details](/features/next#auto-switch)).
+When a limit stops a session, the ccam plugin's hook shows a notification, and `/ccam:switch` hands the conversation on. By default you decide when to switch. With `auto_switch` on (Linux, macOS), ccam moves the session itself, but only after Claude Code has stopped it at a limit, and only to an account of the same kind as the one it leaves: another seat of the same organization, or another personal plan ([details](/features/auto-switch)).
 
 Nothing watches your usage in the background, and by default automatic choices never move work out of a Team or Enterprise organization or into one, so a company conversation never lands on a private account by accident. The status line suggests the command once an account reaches 90%.
 
@@ -107,4 +107,4 @@ Choose a login-swapping tool if you use one account at a time, or if you want a 
 
 Whether you may use more than one account depends on the terms that apply to each one. Read those terms before you start.
 
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/next#auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
+**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.

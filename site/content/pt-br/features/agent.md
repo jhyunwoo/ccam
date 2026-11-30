@@ -1,28 +1,26 @@
 ---
-title: Subagentes em outras contas
-description: "ccam agent executa parte de uma tarefa do Claude Code em outra conta sua e devolve a resposta do Claude: uma tarefa longa aproveita o uso de várias contas."
-updated: 2026-11-19
-order: 17
+title: "Subagentes em outras contas"
+description: "O ccam agent executa parte de uma tarefa do Claude Code em outra conta sua e devolve a resposta do Claude: uma tarefa longa aproveita o uso de várias contas."
+updated: 2026-11-30
+order: 6
 translation: machine
-sourceHash: "c08d3cce6103"
+sourceHash: "889c7793c9ba"
 ---
 
-Os subagentes do próprio Claude Code rodam como a conta da sessão que os inicia, então gastam o uso dessa conta. `ccam agent "<task>"` executa uma tarefa com `claude -p` na mesma pasta como outra das suas contas e imprime a última resposta do Claude. Chamado de uma sessão do Claude Code, ele funciona como um subagente que gasta o uso de outra conta, então uma tarefa longa pode continuar depois do ponto em que a própria conta da sessão já teria se esgotado.
-
-**Assentos dos planos Team e Enterprise.** O `ccam agent` escolhe a conta sozinho. Dentro de uma organização Claude Team ou Enterprise, ele executa a tarefa em outro assento, o que pode violar os termos da Anthropic. Leia as [perguntas frequentes](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) e consulte a sua organização e a Anthropic antes de contar com ele.
+Os subagentes do próprio Claude Code rodam como a conta da sessão que os inicia e, por isso, gastam o uso dessa conta. O `ccam agent "<task>"` executa uma tarefa com `claude -p` na mesma pasta, mas como outra das suas contas, e imprime a última resposta do Claude. Chamado de dentro de uma sessão do Claude Code, ele funciona como um subagente que gasta o uso de outra conta. Assim, uma tarefa longa pode continuar além do ponto em que a conta da própria sessão já teria esgotado o uso.
 
 ## Uso
 
-O Claude Code o executa pela ferramenta Bash dele. Com o [plugin do ccam](/docs/install#claude-code-plugin) instalado, peça isso com palavras simples, por exemplo "use minhas outras contas para partes desta tarefa", ou coloque isso no seu CLAUDE.md. A skill do plugin diz ao Claude Code para iniciar cada agente em segundo plano, escrever uma tarefa que se sustente sozinha e dar aos agentes que editam arquivos uma parte própria ou um git worktree próprio.
+O Claude Code executa o comando pela ferramenta Bash. Com o [plugin do ccam](/docs/install#claude-code-plugin) instalado, basta pedir com palavras simples, por exemplo "use minhas outras contas para partes desta tarefa", ou colocar esse pedido no seu CLAUDE.md. A skill do plugin orienta o Claude Code a iniciar cada agente em segundo plano, a escrever uma tarefa que se entenda sem o resto da conversa e a dar aos agentes que editam arquivos uma parte própria da tarefa ou um git worktree próprio.
+
+### Dar uma tarefa a um agente
 
 ```sh
 ccam agent "find why TestParse fails and fix it; reply with what you changed"
-ccam agent --model opus -- "-v breaks the parser: find out why"
-ccam agent --json < task.md            # the task from standard input
-ccam agent --resume 7f3c9a2e-… "now add a test for it"
-ccam agent --wait=1h "…"               # nobody has room: wait for a reset
-ccam --dry-run agent "…"               # the account and command it would run
+ccam agent --json < task.md
 ```
+
+O `ccam agent "<task>"` executa a tarefa com `claude -p` nesta pasta como outra conta e espera até ela terminar. As palavras que vêm depois das opções formam uma única tarefa; quando não há nenhuma, o ccam lê a tarefa da entrada padrão, como na segunda linha. A última resposta do Claude vai para a saída padrão, e as linhas que começam com `ccam:` vão para a saída de erro padrão e indicam a conta e a sessão:
 
 ```console
 $ ccam agent "summarize what internal/usage does"
@@ -31,43 +29,70 @@ internal/usage looks up the 5-hour and weekly usage of every account …
 ccam: agent finished as work; follow up with: ccam agent --resume 7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
-A última resposta do Claude vai para a saída padrão; as linhas que começam com `ccam:` vão para a saída de erro padrão. Com `--json`, ele imprime `{account, session_id, result, is_error, accounts}` em vez disso, em que `accounts` lista todas as contas com que a tarefa rodou.
+Com `--json`, o comando imprime `{account, session_id, result, is_error, accounts}` no lugar disso, e `accounts` lista todas as contas em que a tarefa rodou.
 
-Códigos de saída: o do próprio claude (`0` quando o agente terminou), `75` (`EX_TEMPFAIL`) quando nenhuma conta além da que chamou tem espaço, `1` para outros erros, como um agente tentando iniciar outro.
+Códigos de saída: o do próprio claude (`0` quando o agente terminou), `75` (`EX_TEMPFAIL`) quando nenhuma conta além da que chamou tem espaço e `1` para outros erros, como um agente tentando iniciar outro.
 
-## Opções
+**Assentos dos planos Team e Enterprise.** O `ccam agent` escolhe a conta sozinho. Dentro de uma mesma organização Claude Team ou Enterprise, ele executa a tarefa em outro assento, o que pode violar os termos da Anthropic. Leia as [perguntas frequentes](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) e consulte a sua organização e a Anthropic antes de contar com ele.
 
-| Opção | O que faz | Padrão |
-| --- | --- | --- |
-| `--model <model>` | O modelo do agente; a janela semanal desse modelo também conta na escolha | o modelo padrão da conta |
-| `--resume <id>` | Continua a conversa de um agente anterior com uma nova tarefa (o ID de sessão na primeira e na última linha dele) | desativado |
-| `--json` | Imprime a conta, a sessão, a resposta e as contas com que ele rodou | desativado |
-| `--max-usage <1-100>` | Prefere as contas abaixo deste uso | `auto_max_usage`, senão 100 |
-| `--strategy headroom\|expiring\|balance` | A [regra de escolha](/features/next#auto) | `auto_strategy`, senão `headroom` |
-| `--cross-org` | Também roda como contas de outras organizações | `cross_org`, senão desativado |
-| `--wait[=<duration>]` | Quando nenhuma conta tem espaço, espera o reinício da primeira, no máximo por este tempo | desativado; `5h` quando usado sozinho |
-| `--dry-run` | Imprime o comando para a conta que escolheria, sem executá-lo | desativado |
+### Escolher o modelo
+
+```sh
+ccam agent --model opus -- "-v breaks the parser: find out why"
+```
+
+O `--model` define o modelo com que o agente roda, e a janela semanal desse modelo também passa a contar na escolha da conta. Sem essa opção, o agente usa o modelo padrão da conta. Quando a tarefa começar com `-`, coloque-a depois de `--`, para que o ccam não a leia como uma opção.
+
+### Continuar a conversa de um agente
+
+```sh
+ccam agent --resume 7f3c9a2e-… "now add a test for it"
+```
+
+O `--resume <id>` continua a conversa de um agente anterior com uma nova tarefa. O id é o da sessão indicada na primeira e na última linha `ccam:` do agente. O ccam executa essa continuação na pasta em que o agente rodou, como a conta que o executou, se ela ainda tiver espaço, ou então como outra ([Como funciona](#how-it-works), passo 5).
+
+### Mudar a conta que executa o agente
+
+```sh
+ccam agent --strategy expiring "…"
+ccam agent --wait=1h "…"
+```
+
+O `ccam agent` escolhe a conta do mesmo jeito que o [`ccam pick`](/features/pick) e aceita as mesmas opções:
+
+- `--max-usage <1-100>`: as contas abaixo desse uso vêm primeiro. Sem essa opção, vale o `auto_max_usage` ou, se ele não estiver definido, 100.
+- `--strategy headroom|expiring|balance`: a [regra de escolha](/docs/account-selection#choosing-by-usage). Sem essa opção, vale o `auto_strategy` ou, se ele não estiver definido, `headroom`.
+- `--cross-org`: também roda como contas de outras organizações. Sem essa opção, quem decide é o `cross_org`, que fica desativado a menos que você o defina.
+- `--wait[=<duration>]`: quando nenhuma conta tem espaço, espera a primeira reiniciar em vez de sair com o código 75, por no máximo 5 horas ou pelo tempo que você informar depois do `=`, como na segunda linha.
+
+### Simular a escolha
+
+```sh
+ccam --dry-run agent "…"
+```
+
+O `--dry-run` imprime a conta que o ccam escolheria e o comando que executaria, sem executá-lo.
 
 ## Como funciona
 
-1. **Quem chama fica de fora.** A conta da qual o `ccam agent` é chamado (a da sessão que o ccam iniciou, senão a que esta pasta inicia) nunca executa o agente, nem outra pasta logada na mesma conta Claude, que compartilha os limites dela. O agente fica na [organização](/features/next#auto) de quem chama, a menos que `--cross-org` diga o contrário.
-2. **Ele escolhe como o `ccam pick`.** O uso é consultado do mesmo jeito que o [`ccam pick`](/features/pick) faz, e agentes iniciados com até 2 minutos de diferença recebem contas diferentes enquanto houver contas suficientes com espaço.
-3. **Ele roda com as permissões da sessão, nunca mais.** Ninguém está lá para permitir uma ferramenta no `claude -p`, então o agente recebe o modo de permissão e o nível de esforço da sessão que o chamou. Executado de um terminal, valem o modo padrão do Claude Code e as regras de permissão das suas configurações. O `ccam agent` não tem nenhuma opção que conceda mais.
-4. **No limite de uso, a conversa segue adiante.** Quando a conta do agente atinge o limite, o ccam registra o limite como o [hook do plugin](/features/usage#the-limit-record) faria e continua a mesma conversa como a conta com mais espaço: o Claude Code a copia para lá (`--resume <file> --fork-session`), com a primeira mensagem "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Cada conta é tentada uma vez.
-5. **Toda conversa de agente é registrada** em `~/.local/state/ccam/agent/<session id>.json` (30 dias). `--resume <id>` a continua na pasta dela, como a conta que a executou, se essa ainda tiver espaço, senão como outra. O [`ccam next --continue`](/features/next) deixa de fora as conversas de agentes, então continua retomando as suas.
+1. **A conta que chama fica de fora.** A conta da qual o `ccam agent` é chamado (a da sessão que o ccam iniciou ou, se não houver, a da pasta que `CLAUDE_CONFIG_DIR` indica ou, em último caso, a que esta pasta inicia) nunca executa o agente, nem outra pasta logada na mesma conta do Claude, que compartilha os limites dela. O agente fica na [organização](/docs/account-selection#staying-in-one-organization) da conta que chama, a menos que o `--cross-org` diga o contrário.
+2. **A escolha segue o `ccam pick`.** O uso é consultado do mesmo jeito que no [`ccam pick`](/features/pick), e agentes iniciados com até 2 minutos de diferença entre si recebem contas diferentes enquanto houver contas suficientes com espaço.
+3. **O agente roda com as permissões da sessão, nunca com mais.** Em um `claude -p`, não há ninguém para autorizar o uso de uma ferramenta; por isso, o agente recebe o modo de permissão e o nível de esforço da sessão que o chamou. Quando o comando é executado direto em um terminal, valem o modo padrão do Claude Code e as regras de permissão das suas configurações. O `ccam agent` não tem nenhuma opção que conceda mais permissões.
+4. **No limite de uso, a conversa continua em outra conta.** Quando a conta do agente atinge o limite, o ccam registra o limite como o [hook do plugin](/features/usage#the-limit-record) faria e continua a mesma conversa como a conta com mais espaço: o Claude Code copia a conversa para lá (`--resume <file> --fork-session`), com a primeira mensagem "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Cada conta é tentada uma vez.
+5. **Toda conversa de agente fica registrada** em `~/.local/state/ccam/agent/<session id>.json` (por 30 dias). O `--resume <id>` a continua na pasta dela, como a conta que a executou, se essa conta ainda tiver espaço, ou então como outra. O [`ccam next --continue`](/features/next) deixa de fora as conversas de agentes e, assim, continua retomando as suas.
 
 ## Segurança e casos especiais
 
 - Um agente não pode iniciar agentes próprios: o ccam o marca com `CCAM_AGENT=1`, e o `ccam agent` se recusa a rodar ali.
-- Parar o `ccam agent` (Ctrl+C, um sinal ou o Claude Code interrompendo o comando) também para o agente.
-- O agente não vê a conversa que o chamou, só a tarefa dele.
-- Agentes que editam os mesmos arquivos ao mesmo tempo sobrescrevem o trabalho um do outro. Dê a cada um uma parte própria da tarefa, ou um git worktree próprio.
-- Quando a sessão que chamou passa para outra conta ([`auto_switch`](/features/next#auto-switch)), os agentes que ela iniciou param junto com ela. As conversas deles continuam lá: `--resume <id>` as continua.
-- `agent` é um nome de comando, então nenhuma conta nova pode se chamar `agent`; uma que já existe ainda inicia com `ccam run agent`.
+- Parar o `ccam agent` (com Ctrl+C, com um sinal ou quando o Claude Code interrompe o comando) também para o agente.
+- O agente não vê a conversa que o chamou, só a própria tarefa.
+- Agentes que editam os mesmos arquivos ao mesmo tempo sobrescrevem o trabalho um do outro. Dê a cada um uma parte própria da tarefa ou um git worktree próprio.
+- Quando a sessão que chamou os agentes passa para outra conta ([`auto_switch`](/features/auto-switch)), os agentes que ela iniciou param junto com ela. As conversas deles continuam guardadas: o `--resume <id>` as retoma.
+- `agent` é um nome de comando, então nenhuma conta nova pode se chamar `agent`; uma conta que já tenha esse nome ainda inicia com `ccam run agent`.
 
 ## Relacionados
 
+- [Como o ccam escolhe uma conta](/docs/account-selection)
 - [Escolher uma conta para scripts](/features/pick)
-- [Trocar para a próxima conta](/features/next)
-- [Limites de uso](/features/usage)
+- [Continuar ao atingir o limite](/features/next)
 - [Sessões em segundo plano de todas as contas](/features/agents)

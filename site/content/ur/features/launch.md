@@ -1,62 +1,74 @@
 ---
-title: "Claude Code شروع کرنا"
-description: "ccam <name|number>، ccam run یا ڈیش بورڈ سے Claude Code کسی بھی اکاؤنٹ سے شروع کریں؛ آرگیومنٹس جوں کے توں claude کو جاتے ہیں اور --dry-run کمانڈ دکھاتا ہے۔"
-updated: 2026-11-01
-order: 1
+title: "اکاؤنٹ بدلنا"
+description: "ccam <name>، اکاؤنٹ کے نمبر، ccwork جیسے شارٹ کٹ یا ڈیش بورڈ سے کسی بھی اکاؤنٹ میں Claude Code شروع کریں۔ نام کے بعد کے آرگیومنٹس جوں کے توں claude کو جاتے ہیں۔"
+updated: 2026-11-29
+order: 2
 translation: machine
-sourceHash: 11df08608a1e
+sourceHash: "70384e6bf441"
 ---
 
-`ccam work`، Claude Code کو `work` اکاؤنٹ کے طور پر شروع کرتا ہے، اور نام کے بعد سب کچھ بغیر تبدیلی کے `claude` کو جاتا ہے۔ اسے ہر اس جگہ استعمال کریں جہاں آپ `claude` ٹائپ کرتے: ٹرمینل میں، اسکرپٹ میں، یا pipe سے آنے والے اِن پٹ کے ساتھ۔
+اکاؤنٹ بدلنے کا مطلب ہے Claude Code کو اسی اکاؤنٹ سے شروع کرنا جو آپ چاہتے ہیں: `ccam work`، `ccam 2`، `ccwork` جیسا کوئی شارٹ کٹ، یا ڈیش بورڈ۔ نام کے بعد آپ جو کچھ لکھیں وہ جوں کا توں `claude` کو جاتا ہے، اس لیے ccam کو ہر اس جگہ استعمال کریں جہاں آپ `claude` لکھتے: ٹرمینل میں، اسکرپٹ میں یا pipe سے آنے والے اِن پٹ کے ساتھ۔ سیشن ختم ہونے تک اپنے ہی اکاؤنٹ پر رہتا ہے؛ گفتگو کسی دوسرے اکاؤنٹ پر لے جانی ہو تو [حد پر کام جاری رکھنا](/features/next) دیکھیں۔
 
-## استعمال
+## استعمال کا طریقہ
+
+### اکاؤنٹ شروع کرنا
 
 ```sh
-ccam work                        # Claude Code as the account work
-ccam 2                           # the account with number 2 (see ccam list)
-ccam work --resume               # claude --resume, as work
-ccam work -p "fix the tests" --output-format json
-cat log.txt | ccam work -p "find the cause"
-ccam -p "summarise"              # no name: the folder's account, else the default
-ccam use work                    # make work the default account
-ccam folder work ~/code/company  # use work in that folder when no name is given
-ccam run work --continue         # same as ccam work --continue
-ccam                             # the dashboard on a terminal, the list otherwise
-ccam --dry-run work -p hi        # print the command instead of running it
-ccam --fallback work -p "fix the tests"   # run again as another account at the limit
+ccam work
+ccam 2
+ccam run work
 ```
 
-اکاؤنٹ کا نام یا `ccam list` سے اس کا نمبر دیں۔ ccam نام کے بعد والے آرگیومنٹس نہیں پڑھتا، اس لیے `ccam work --help`، Claude Code کی مدد دکھاتا ہے۔ نام کے بعد `--` اختیاری ہے۔ اسٹینڈرڈ اِن پٹ، ایگزٹ کوڈ اور سگنلز ویسے ہی کام کرتے ہیں جیسے `claude` کے ساتھ۔
+`ccam work` اکاؤنٹ `work` سے Claude Code شروع کرتا ہے، اور `ccam 2` وہ اکاؤنٹ شروع کرتا ہے جس کا `ccam list` میں نمبر 2 ہے۔ `ccam work` کی لمبی شکل `ccam run work` ہے؛ نام کے بغیر `ccam run` فولڈر کا اکاؤنٹ یا ڈیفالٹ اکاؤنٹ شروع کرتا ہے ([نیچے](#without-an-account-name))۔ اکاؤنٹ کا نام `add`، `list`، `run` یا `usage` جیسا کسی ccam کمانڈ کا نام نہیں ہو سکتا، اس لیے `ccam <word>` کبھی مبہم نہیں ہوتا۔
 
-جب پہلا آرگیومنٹ `-` سے شروع ہو اور ccam کا اپنا کوئی فلیگ نہ ہو، تو ccam آپ کے لیے اکاؤنٹ چنتا ہے اور تمام آرگیومنٹس Claude Code کو دیتا ہے۔ یہ وہ اکاؤنٹ استعمال کرتا ہے جو [`ccam folder`](/features/folder) سے موجودہ فولڈر کے لیے مقرر ہو، ورنہ ڈیفالٹ اکاؤنٹ: وہ جو `ccam use` سے مقرر کیا گیا ہو، یا اگر آپ نے کوئی مقرر نہ کیا ہو تو سب سے کم نمبر والا اکاؤنٹ۔
+### Claude Code کو آرگیومنٹس دینا
+
+```sh
+ccam work --resume
+ccam work -p "fix the tests" --output-format json
+cat log.txt | ccam work -p "find the cause"
+```
+
+اکاؤنٹ کے نام کے بعد والے آرگیومنٹس ccam نہیں پڑھتا، بلکہ انہیں اسی ترتیب سے `claude` کو دے دیتا ہے۔ یوں `ccam work --resume` سے `work` اکاؤنٹ میں `claude --resume` چلتا ہے، اور `ccam work --help` Claude Code کی ہیلپ دکھاتا ہے۔ نام کے بعد `--` لکھنا اختیاری ہے۔ اسٹینڈرڈ اِن پٹ، ایگزٹ کوڈ اور سگنلز ویسے ہی کام کرتے ہیں جیسے `claude` کے ساتھ، اس لیے آپ pipe سے اِن پٹ بھیج سکتے ہیں اور اسکرپٹس سے بھی چلا سکتے ہیں۔
+
+ccam اپنے آپشنز صرف اکاؤنٹ کے نام سے پہلے پڑھتا ہے: `--dry-run` اور `--fallback` (نیچے دیکھیں)؛ پہلے آرگیومنٹ کے طور پر `-v` یا `--version`، جو `ccam <version>` پرنٹ کرتا ہے؛ اور `-h` یا `--help`، جو `ccam --help` یا `ccam run --help` کی طرح ccam کی ہیلپ دکھاتا ہے۔ نام کے بعد ہر آرگیومنٹ Claude Code کا ہے، `--dry-run` اور `--help` بھی۔
+
+### شارٹ کٹ کمانڈز
+
+شارٹ کٹ کسی ایک اکاؤنٹ کی اپنی الگ کمانڈ ہوتی ہے، جیسے `work` کے لیے `ccwork`۔ `ccam add` اسے بنانے کی پیشکش کرتا ہے، اور بعد میں آپ `ccam shortcut` سے بھی بنا سکتے ہیں:
+
+```console
+$ ccam shortcut work ccwork
+✓ shortcut for work: ccwork
+```
+
+اس کے بعد `ccwork --resume` وہی کرتا ہے جو `ccam work --resume` کرتا ہے۔ نام بدلنے، ہٹانے اور Windows کی تفصیل [شارٹ کٹ کمانڈز](/features/shortcuts) میں ہے۔
 
 ### ڈیش بورڈ
 
-بغیر آرگیومنٹس کے `ccam` [ڈیش بورڈ](/features/dashboard) کھولتا ہے جب اسٹینڈرڈ اِن پٹ اور آؤٹ پٹ ٹرمینل ہوں، ورنہ `ccam list` پرنٹ کرتا ہے۔ کسی اکاؤنٹ پر جائیں (ایرو کیز سے، یا اس کا نمبر ٹائپ کر کے) اور اسے شروع کرنے کے لیے `Enter` دبائیں؛ `n` سب سے زیادہ گنجائش والا اکاؤنٹ شروع کرتا ہے اور `o`، `--continue`، `--resume` یا دوسرے آرگیومنٹس پیش کرتا ہے۔ ڈیش بورڈ Claude Code شروع ہونے سے پہلے بند ہو جاتا ہے، اس لیے ٹرمینل پہلے بحال ہو جاتا ہے۔
+جب اسٹینڈرڈ اِن پٹ اور آؤٹ پٹ ٹرمینل ہوں تو بغیر آرگیومنٹس کے `ccam` [ڈیش بورڈ](/features/dashboard) کھولتا ہے، ورنہ `ccam list` پرنٹ کرتا ہے۔ کسی اکاؤنٹ پر جائیں (ایرو کیز سے، یا اس کا نمبر لکھ کر) اور اسے شروع کرنے کے لیے `Enter` دبائیں؛ `n` سب سے زیادہ گنجائش والا اکاؤنٹ شروع کرتا ہے، اور `o` سے آپ `--continue`، `--resume` یا دوسرے آرگیومنٹس چن سکتے ہیں۔ Claude Code شروع ہونے سے پہلے ڈیش بورڈ بند ہو جاتا ہے، اس لیے ٹرمینل پہلے اپنی اصل حالت میں آ جاتا ہے۔
 
-**Team اور Enterprise سیٹیں۔** خودکار اکاؤنٹ انتخاب (`ccam next`، `--fallback`، `ccam pick`، ڈیش بورڈ کی `n` کلید اور، جب آپ اسے آن کریں تو، [`auto_switch`](/features/next#auto-switch)) ایک ہی Claude Team یا Enterprise تنظیم کی سیٹوں کے درمیان بھی اکاؤنٹ بدلتا ہے، جس سے Anthropic کی شرائط کی خلاف ورزی ہو سکتی ہے۔ اس پر انحصار کرنے سے پہلے [عام سوالات](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) پڑھیں اور اپنی تنظیم اور Anthropic سے تصدیق کر لیں۔
+### اکاؤنٹ کے نام کے بغیر
 
-جب شیل میں `CLAUDE_CODE_OAUTH_TOKEN`، `ANTHROPIC_API_KEY` یا `ANTHROPIC_AUTH_TOKEN` سیٹ ہو تو Claude Code اکاؤنٹ کے اپنے لاگ اِن کے بجائے وہ key یا ٹوکن استعمال کر سکتا ہے، اس لیے ccam شروع کرنے سے پہلے اسٹینڈرڈ ایرر پر آپ کو خبردار کرتا ہے (`ccam: $ANTHROPIC_API_KEY is set, so Claude Code may use that key instead of work's login…`)۔ یہ صرف ویری ایبلز پڑھتا ہے؛ [API key اکاؤنٹ](/features/api) اس کے بجائے انہیں صاف کر دیتا ہے۔
+```sh
+ccam -p "summarise"
+ccam use work
+ccam folder work ~/code/company
+```
 
-ڈیفالٹ طور پر ccam خود کو Claude Code سے بدل دیتا ہے، اس لیے اور کچھ نہیں چلتا رہتا۔ `config.toml` میں سب سے اوپر، پہلے `[[group]]`، `[[profile]]` یا `[[folder]]` سے اوپر، `relay = true` (یا Linux اور macOS پر [`auto_switch = true`](/features/next#auto-switch)) کے ساتھ ccam اس کے بجائے انٹرایکٹو سیشنز کو چائلڈ پروسیس کے طور پر شروع کرتا ہے اور ان کے ساتھ ساتھ چلتا رہتا ہے۔ اس سے `/ccam:switch`، یا استعمال کی حد پر `auto_switch`، گفتگو کو خود کسی دوسرے اکاؤنٹ پر جاری رکھ سکتا ہے، سیشن کے آپشنز، اجازتوں کے موڈ، effort لیول اور ایجنٹ کے ساتھ؛ اس سے پہلے کہ `/ccam:switch` اسے کسی دوسری تنظیم کے اکاؤنٹ پر منتقل کرے، ccam آپ سے پوچھتا ہے ([تفصیلات](/features/next#relay))۔
+جب پہلا آرگیومنٹ `-` سے شروع ہو اور ccam کا اپنا کوئی فلیگ نہ ہو تو ccam اکاؤنٹ خود چن لیتا ہے اور سارے آرگیومنٹس Claude Code کو دے دیتا ہے۔ اگر موجودہ فولڈر کے لیے [`ccam folder`](/features/folder) سے کوئی اکاؤنٹ مقرر ہو تو وہی چلتا ہے، ورنہ ڈیفالٹ اکاؤنٹ: `ccam use` سے مقرر کیا گیا اکاؤنٹ، یا اگر آپ نے کوئی مقرر نہیں کیا تو سب سے کم نمبر والا اکاؤنٹ ([تفصیل](/docs/account-selection#starting-without-an-account-name))۔
 
-## آپشنز
+`ccam use work` سے `work` ڈیفالٹ اکاؤنٹ بن جاتا ہے۔ `ccam folder work ~/code/company` سے `work` اس فولڈر اور اس کے اندر کے ہر فولڈر کا اکاؤنٹ بن جاتا ہے، ڈیفالٹ چاہے کوئی بھی ہو۔
 
-| آپشن | کیا کرتا ہے | ڈیفالٹ |
-| --- | --- | --- |
-| `--dry-run` | وہ انوائرنمنٹ اور کمانڈ پرنٹ کرتا ہے جو ccam چلاتا، پھر باہر نکل جاتا ہے | بند |
-| `--fallback` | `-p`/`--print` رنز کے لیے: جب اکاؤنٹ اپنے استعمال کی حد کو پہنچ جائے تو وہی کمانڈ سب سے زیادہ گنجائش والے لاگ اِن اکاؤنٹ سے دوبارہ چلاتا ہے ([تفصیل](/features/next#run-again-at-the-limit)) | بند |
-| `-v`، `--version` | `ccam <version>` پرنٹ کرتا ہے (صرف پہلے آرگیومنٹ کے طور پر) | |
-| `-h`، `--help` | ccam کی مدد، `ccam --help` یا `ccam run --help` کے طور پر | |
+### لانچ کا پیش منظر
 
-آرگیومنٹس کے اصول:
+```sh
+ccam --dry-run work -p "fix the tests"
+```
 
-- ccam اپنے فلیگز صرف اکاؤنٹ کے نام سے پہلے پڑھتا ہے۔ نام کے بعد ہر آرگیومنٹ Claude Code کا ہے، بشمول `--dry-run` اور `--help`۔
-- `--dry-run`، `ccam --dry-run work`، `ccam run --dry-run work` اور `ccam --dry-run` (فولڈر کے اکاؤنٹ یا ڈیفالٹ کے لیے) کے طور پر کام کرتا ہے۔ `--dry-run` اور `--fallback` کسی بھی ترتیب میں آ سکتے ہیں۔
-- `ccam run <name|number> [claude args]`، `ccam <name>` کی لمبی شکل ہے۔ نام کے بغیر `ccam run` فولڈر کا اکاؤنٹ یا ڈیفالٹ اکاؤنٹ استعمال کرتا ہے۔
-- اکاؤنٹس کے نام `add`، `list`، `run` یا `usage` جیسے ccam کمانڈز کے نام نہیں ہو سکتے، اس لیے `ccam <word>` کبھی مبہم نہیں ہوتا۔
+`--dry-run` وہ کمانڈ پرنٹ کرتا ہے جو ccam چلاتا، اور Claude Code شروع کیے بغیر ختم ہو جاتا ہے۔ یہ `ccam --dry-run work`، `ccam run --dry-run work` اور `ccam --dry-run` (فولڈر کے اکاؤنٹ یا ڈیفالٹ اکاؤنٹ کے لیے)، تینوں صورتوں میں کام کرتا ہے، اور `--dry-run` اور `--fallback` کسی بھی ترتیب سے لکھے جا سکتے ہیں۔
 
-ڈرائی رن ایک لائن پرنٹ کرتا ہے جسے آپ شیل میں، یا Windows پر PowerShell میں، چسپاں کر سکتے ہیں۔ یہ اس سے شروع ہوتی ہے جو لانچ انوائرنمنٹ میں بدلتا ہے: ہمیشہ `CLAUDE_CONFIG_DIR` اور `CCAM_PROFILE`، ہٹائے جانے والے ویری ایبل کے لیے `env -u <name>` (جیسے وراثت میں ملا `CCAM_RELAY`)، اور [API key اکاؤنٹ](/features/api) کے لیے اس کا اینڈ پوائنٹ، اس کا ماڈل اور یہ کہ key کہاں سے آتی ہے (`ANTHROPIC_API_KEY="$WORK_KEY"`)، خود key کبھی نہیں:
+ڈرائی رن ایک ایسی لائن پرنٹ کرتا ہے جسے آپ شیل میں، یا Windows پر PowerShell میں، پیسٹ کر سکیں۔ لائن کے شروع میں وہ تبدیلیاں ہوتی ہیں جو لانچ انوائرنمنٹ میں کرتا ہے: `CLAUDE_CONFIG_DIR` اور `CCAM_PROFILE` ہمیشہ؛ ہٹائے جانے والے ویری ایبل کے لیے `env -u <name>` (جیسے انوائرنمنٹ میں پہلے سے موجود `CCAM_RELAY`)؛ اور [API key اکاؤنٹ](/features/api) کے لیے اس کا اینڈ پوائنٹ، اس کا ماڈل اور یہ کہ کلید کہاں سے آتی ہے (`ANTHROPIC_API_KEY="$WORK_KEY"`)، مگر خود کلید کبھی نہیں:
 
 ```console
 $ ccam --dry-run work -p "fix the tests"
@@ -68,118 +80,40 @@ PS> ccam --dry-run work -p "fix the tests"
 & { $saved = @{}; foreach ($k in 'CLAUDE_CONFIG_DIR','CCAM_PROFILE') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }; $env:CLAUDE_CONFIG_DIR='C:\Users\me\.local\share\ccam\profiles\work'; $env:CCAM_PROFILE='work'; try { $p = Start-Process -FilePath 'C:\Users\me\.local\bin\claude.exe' -ArgumentList '--mcp-config=C:\Users\me\.local\share\ccam\groups\default\mcp.json -p "fix the tests"' -NoNewWindow -Wait -PassThru; $global:LASTEXITCODE = $p.ExitCode } finally { foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) } } }
 ```
 
-PowerShell والی لائن بعد میں ویری ایبلز کو پہلے جیسا کر دیتی ہے، جیسے شیل میں `VAR=x cmd` کرتا ہے، اور Claude Code کو اس کی کمانڈ لائن `Start-Process` کے ذریعے دیتی ہے، اس لیے Windows PowerShell 5.1 اور PowerShell 7 اسے ایک ہی طرح چلاتے ہیں۔ جب لانچ کسی ویری ایبل کو خالی قدر پر مقرر کرے تو اس کے نیچے ایک `#` لائن بتاتی ہے کہ 7.5 سے پہلے کا PowerShell ایسے ویری ایبل کو اس کے بجائے ہٹا دیتا ہے۔ npm سے انسٹال کیے گئے `claude.cmd` کے لیے، لائن وہی `cmd.exe` کمانڈ چلاتی ہے جو لانچ استعمال کرتا (نیچے دیکھیں)، اور جو آرگیومنٹ لانچ وہاں مسترد کرتا وہ ڈرائی رن کو بھی ناکام کر دیتا ہے۔
+PowerShell والی لائن بعد میں ویری ایبلز کو پہلے جیسا کر دیتی ہے، جیسے شیل میں `VAR=x cmd` کرتا ہے، اور Claude Code کو اس کی کمانڈ لائن `Start-Process` کے ذریعے دیتی ہے، اس لیے Windows PowerShell 5.1 اور PowerShell 7 دونوں اسے ایک ہی طرح چلاتے ہیں۔ جب لانچ کسی ویری ایبل کو خالی قدر دیتا ہے تو اس کے نیچے ایک `#` لائن بتاتی ہے کہ 7.5 سے پہلے کا PowerShell ایسے ویری ایبل کو خالی چھوڑنے کے بجائے ہٹا دیتا ہے۔ npm سے انسٹال ہونے والے `claude.cmd` کے لیے لائن وہی `cmd.exe` کمانڈ چلاتی ہے جو لانچ استعمال کرتا ([نیچے](#safety-and-edge-cases))، اور جو آرگیومنٹ لانچ وہاں قبول نہ کرتا، اس پر ڈرائی رن بھی ناکام ہو جاتا ہے۔
+
+### حد پر دوبارہ چلانا
+
+```sh
+ccam --fallback work -p "fix the tests"
+```
+
+`--fallback` صرف `-p` اور `--print` والے رنز کے لیے ہے۔ جب اکاؤنٹ اپنی استعمال کی حد تک پہنچ جائے تو ccam وہی کمانڈ اس لاگ اِن اکاؤنٹ سے دوبارہ چلاتا ہے جس میں سب سے زیادہ گنجائش ہو، اور آگے صرف اسی رن کا آؤٹ پٹ دیتا ہے جو مکمل ہوا ([یہ کیسے فیصلہ کرتا ہے](/features/next#run-again-at-the-limit))۔ `-p` کے بغیر ccam رک جاتا ہے اور `ccam next --auto --continue` چلانے کو کہتا ہے۔
 
 ## یہ کیسے کام کرتا ہے
 
-ہر لانچ کمانڈ لائن سے `exec` تک وہی مراحل اٹھاتا ہے:
-
-<!-- motion:launch -->
-
-ہر خانہ اپنا مرحلہ چلنے پر روشن ہوتا ہے، اور نیچے کی لائنیں وہ انوائرنمنٹ اور آرگیومنٹس ہیں جن کے ساتھ Claude Code شروع ہوتا ہے۔
-
-1. ccam، `app.Main` میں شروع ہوتا ہے، جسے `cmd/ccam/main.go` کال کرتا ہے۔ اگر ccam کسی اور نام سے شروع ہوا ہو تو یہ ایک [شارٹ کٹ](/features/shortcuts) ہے اور سیدھا لانچر پر جاتا ہے۔
-2. ccam، cobra کے شامل ہونے سے پہلے `os.Args` دیکھتا ہے (`app.parse`)۔ صرف اکیلا `ccam` (ڈیش بورڈ)، ccam کمانڈ کا نام (`config.Reserved`)، `-h`/`--help` اور `-v`/`--version`، `cli.Execute` پر جاتے ہیں۔ باقی سب کچھ لانچ ہے۔
-3. ccam، `~/.config/ccam/config.toml` پڑھتا ہے، جو واحد فائل ہے جسے یہ پارس کرتا ہے (`launcher.Launch`)۔
-4. ccam اکاؤنٹ کو نام یا نمبر سے تلاش کرتا ہے، شروع کا ایک `--` ہٹاتا ہے، اور `claude` قابلِ عمل فائل تلاش کرتا ہے (`launcher.Prepare`، `ResolveClaude`)۔ نام نہ ہو تو یہ فولڈر کا اکاؤنٹ لیتا ہے، ورکنگ ڈائریکٹری کو `config.toml` کے `[[folder]]` اندراجات سے اسٹرنگ کے طور پر ملا کر، macOS اور Windows پر بڑے چھوٹے حروف کا لحاظ کیے بغیر (`HereProfile`)۔ PATH کی تلاش فائل کے ترمیم کے وقت اور `PATH` کے ایک hash کے ساتھ `~/.local/state/ccam/claude-path` میں کیش ہوتی ہے، اس لیے ccam ہر لانچ پر `PATH` تلاش نہیں کرتا۔ بدلی ہوئی یا غائب فائل، یا بدلا ہوا `PATH`، نئی تلاش شروع کرتا ہے۔ `config.toml` میں `claude_bin` کا راستہ (`~/` پھیلا دیا جاتا ہے) ایک قابلِ عمل فائل ہونا چاہیے؛ ورنہ کچھ بھی لکھے جانے سے پہلے لانچ `claude_bin X is not an executable file. Check claude_bin in config.toml` کے ساتھ رک جاتا ہے۔ ccam ایسا `claude` مسترد کرتا ہے جو خود ccam ہو، inode سے موازنہ کر کے، کیونکہ اس سے لوپ بن جائے گا۔
-5. ccam اکاؤنٹ فولڈر `~/.local/share/ccam/profiles/<name>/` کا اس کی شیئرنگ سیٹنگز سے موازنہ کرتا ہے، صرف `lstat` اور `readlink` کال کرتے ہوئے، ہر آئٹم کے لیے ایک یا دو سسٹم کالز (`checkLinks`، `share.Check`)۔ غائب لنک فوراً بنا دیا جاتا ہے۔ جس چیز سے ڈیٹا کھو سکتا ہو وہ لانچ روک دیتی ہے۔
-6. ccam شیئر کیے گئے MCP سرورز شامل کرتا ہے (`applyMCP`؛ نیچے دیکھیں)۔
-7. ccam سیشن ریکارڈ کرتا ہے (`session.Register`)۔ یہ اپنے PID کے نام سے ایک نشان، جس میں پروسیس کے شروع ہونے کا وقت ہوتا ہے، `~/.local/state/ccam/locks/profile-<name>/<pid>` میں لکھتا ہے، `XDG_RUNTIME_DIR` کچھ بھی کہے، تاکہ ہر شیل وہی نشان دیکھے۔ گفتگو کی ہسٹری شیئر کرنے والے اکاؤنٹ کے لیے، ccam پہلے `history-<group>-<hash>` میں کوئی چلتا ہوا سیشن تلاش کرتا ہے، جہاں hash موجودہ فولڈر کا ہوتا ہے، symbolic links حل کر کے، اور وہاں بھی رجسٹر کرتا ہے (`historyCheck`)۔
-
-   `exec`، PID برقرار رکھتا ہے، اس لیے نشان پھر خود Claude Code پروسیس کا نام بتاتا ہے۔ ccam پکڑے ہوئے لاک کے بجائے نشان والی فائل استعمال کرتا ہے، کیونکہ Claude Code جو پروسیس شروع کرتا ہے وہ لاک وراثت میں پا کر سیشن ختم ہونے کے بعد بھی اسے رکھے رہیں گے۔ جو نشان لکھا نہ جا سکے وہ لانچ نہیں روکتا: ccam کہتا ہے `ccam: could not mark the session as running (…); starting Claude Code anyway`۔
-
-   یہ جاننے کے لیے کہ کوئی اکاؤنٹ چل رہا ہے یا نہیں، ccam کی دوسری جانچیں (نام بدلنا، ہٹانا، گروپس کی تبدیلیاں، `doctor --fix`، MCP sync) اکاؤنٹ فولڈر میں Claude Code کے اپنے ریکارڈ بھی پڑھتی ہیں (`sessions/<pid>.json`، `daemon.lock`)، اس لیے وہ ccam کے بغیر شروع ہونے والا Claude Code بھی دیکھتی ہیں: سادہ `claude`، کوئی IDE، بیک گراؤنڈ سیشنز اور ان کا daemon۔
-8. ccam ٹرمینل کا عنوان `claude · <name>` مقرر کرتا ہے (جب اسٹینڈرڈ ایرر ٹرمینل ہو)، لانچ کا وقت `fsync` کے بغیر `~/.local/state/ccam/last-used/<name>` میں لکھتا ہے، اور `syscall.Exec` کال کرتا ہے (`Plan.Exec`)۔
-
-Claude Code اس طرح چلتا ہے کہ `CLAUDE_CONFIG_DIR` اکاؤنٹ فولڈر پر اور `CCAM_PROFILE` اکاؤنٹ کے نام پر مقرر ہوتا ہے۔ ccam ان ویری ایبلز کی وراثت میں ملی قدریں صاف کر دیتا ہے، اور وراثت میں ملا `CCAM_RELAY` بھی۔ macOS پر `ccam import` سے رجسٹر کیے گئے `~/.claude` فولڈر کے لیے یہ `CLAUDE_SECURESTORAGE_CONFIG_DIR` کو بھی خالی قدر پر مقرر کرتا ہے، تاکہ اکاؤنٹ اور سادہ `claude` ایک ہی Keychain لاگ اِن استعمال کریں؛ Windows پر یہ یہی کرتا ہے جب Claude Code لاگ اِن Credential Manager میں رکھتا ہو۔
-
-### exec کیوں
-
-ccam اپنے پروسیس کو `claude` سے بدل دیتا ہے (`syscall.Exec`)۔ اس کے نتیجے میں:
-
-- ccam میموری میں نہیں رہتا؛
-- کی اسٹروکس، سگنلز اور ایگزٹ کوڈ Claude Code کے اپنے ہوتے ہیں؛
-- آرگیومنٹس ایک array رہتے ہیں، کبھی شیل اسٹرنگ نہیں بنتے۔
-
-Windows میں `exec` نہیں ہوتا۔ وہاں ccam، `claude.exe` کو اسی انوائرنمنٹ، آرگیومنٹس اور کنسول کے ساتھ چائلڈ پروسیس کے طور پر شروع کرتا ہے، اس کا انتظار کرتا ہے اور اسی کے ایگزٹ کوڈ کے ساتھ باہر نکلتا ہے (`Plan.Exec`)۔ npm کا انسٹال کیا ہوا `claude.cmd`، `cmd.exe` میں اپنے پورے راستے کے ساتھ چلتا ہے اور ہر آرگیومنٹ quotes میں ہوتا ہے تاکہ `cmd.exe` ان میں سے کسی کو اپنا syntax نہ سمجھے (`&`، `%PATH%`)؛ لائن بریک والا آرگیومنٹ اس طرح نہیں دیا جا سکتا اور مسترد کر دیا جاتا ہے، اس مشورے کے ساتھ کہ native Claude Code انسٹال کریں۔
-
-Ctrl+C کنسول سے سیدھا Claude Code تک پہنچتا ہے، اس لیے ccam اسے نظر انداز کرتا ہے۔ سیشن مارکر میں ccam کا PID ہوتا ہے، جو ٹھیک اتنی دیر زندہ رہتا ہے جتنی دیر Claude Code، اور Claude Code کے باہر نکلنے پر ہٹا دیا جاتا ہے۔ انتظار کے دوران ccam اور کچھ نہیں کرتا۔
-
-سیشن کے بعد کا کام، جیسے `claude mcp add` سے شامل کیے گئے سرورز کو نوٹ کرنا، اگلے لانچ پر ہوتا ہے: ccam، `.claude.json` کے ترمیم کے وقت کو `~/.local/state/ccam/mcp/<name>/seen` سے موازنہ کرتا ہے اور فائل صرف تب پارس کرتا ہے جب وہ بدلی ہو۔
-
-### کمانڈ لائن کس راستے پر جاتی ہے
-
-تین کمانڈ لائنیں، `internal/app` سے گزرنے کے تین راستے:
-
-<!-- motion:launch-route -->
-
-شارٹ کٹ `argv[0]` پر، اور `ccam <name>` پہلے آرگیومنٹ پر پہچانا جاتا ہے، اور دونوں `syscall.Exec` پر ختم ہوتے ہیں۔ صرف `ccam usage` جیسی ccam کمانڈ cobra تک پہنچتی ہے۔
-
-### شیئر کیے گئے MCP سرورز
-
-ڈیفالٹ `flag` حکمتِ عملی کے ساتھ، ccam گروپ کے MCP سرورز Claude Code کو ایک آرگیومنٹ کے طور پر دیتا ہے، جو آپ کے آرگیومنٹس سے پہلے رکھا جاتا ہے:
-
-<!-- motion:launch-mcp -->
-
-ccam یہ آرگیومنٹ صرف تب شامل کرتا ہے جب گروپ کی `mcp.json` موجود ہو، اور اسے `claude` کے فوراً بعد رکھتا ہے (`mcp.FlagArgs`، `Plan.InsertArgs`)۔ آپ کا اپنا `--mcp-config` یا `--strict-mcp-config` پھر بھی اس کے اوپر لاگو ہوتا ہے۔ یہ ایک ہی آرگیومنٹ ہے، `--mcp-config=<path>`، کیونکہ Claude Code کا `--mcp-config` کئی قدریں لیتا ہے: دو آرگیومنٹس کے طور پر لکھا جائے تو یہ بعد میں آنے والے پرامپٹ کو بھی کنفیگ فائل سمجھ کر پڑھے گا۔
-
-ccam طے کرتا ہے کہ فلیگ کہاں نہیں جا سکتا (`claudeVerb`)۔ یہ آرگیومنٹس سے Claude Code کی سب کمانڈ اسی طرح پڑھتا ہے جیسے Claude Code پڑھتا ہے، آپشنز کو ان کی قدروں سمیت چھوڑتے ہوئے۔ `remote-control` یا `rc` کو کوئی فلیگ نہیں ملتا (نیچے)، اور نہ ہی پہلے دیے گئے کسی بیک گراؤنڈ سیشن والے فعل کو (`attach`، `logs`، `stop`، `kill`، `respawn`، `rm`)۔ `ccam work mcp list`، `get` اور `remove` کو بھی نہیں ملتا، کیونکہ Claude Code وہاں اسے مسترد کرتا ہے؛ اس کے بجائے ccam اسٹینڈرڈ ایرر پر بتاتا ہے کہ گروپ کے سرورز اکاؤنٹ کے سیشنز میں بھی لوڈ ہوتے ہیں:
-
-```console
-ccam: `claude mcp list` sees only account work's own MCP servers; its sessions also load group default's: ctx, fs
-      See all of them with `ccam mcp list`; change the group's with `ccam mcp add|remove`.
-```
-
-باقی ہر سب کمانڈ اور ہر سیشن کو فلیگ ملتا رہتا ہے۔
-
-`config.toml` میں `mcp_strategy = "sync"` کے ساتھ، ccam اس کے بجائے سرورز اکاؤنٹ کی `.claude.json` میں لکھتا ہے، اور اگر اکاؤنٹ پہلے سے چل رہا ہو تو یہ چھوڑ دیتا ہے۔ جب پچھلی جانچ کے بعد نہ گروپ کی `mcp.json` بدلی ہو نہ `.claude.json`، تو لانچ یہ کام بھی چھوڑ دیتا ہے۔ اگر اکاؤنٹ کا اپنا کوئی سرور گروپ کے کسی سرور کے نام سے ہو تو sync اکاؤنٹ کا سرور رکھتا ہے اور ایک بار یہ بتا دیتا ہے۔ sync، `.claude.json` سے غائب ہو جانے والی کاپی بھی واپس رکھ دیتا ہے (`put back group default's MCP servers …`)، اور صرف وہی کاپیاں بدلتا یا ہٹاتا ہے جو اس نے لکھیں اور جنہیں بعد میں کسی نے نہیں بدلا۔
+ccam سے لانچ کرنے پر Claude Code شروع ہونے میں تقریباً 4 ms زیادہ لگتے ہیں۔ اس دوران ccam `~/.config/ccam/config.toml` پڑھتا ہے، اکاؤنٹ ڈھونڈتا ہے، اکاؤنٹ فولڈر اور اس کے گروپس کے درمیان لنکس جانچتا ہے، گروپ کے MCP سرورز شامل کرتا ہے، سیشن ریکارڈ کرتا ہے اور پھر خود کو `claude` سے بدل دیتا ہے۔ اس وقت `CLAUDE_CONFIG_DIR` اکاؤنٹ فولڈر پر اور `CCAM_PROFILE` اکاؤنٹ کے نام پر سیٹ ہوتا ہے۔ اس کے بعد ccam کا کچھ بھی چلتا نہیں رہتا، جب تک آپ `relay` یا [`auto_switch`](/features/auto-switch) آن نہ کریں۔ ہر مرحلے کی تفصیل [ccam کیسے کام کرتا ہے](/docs/how-it-works#starting-claude-code) میں ہے۔
 
 ### Remote Control
 
-`ccam work rc` (یا `ccam work remote-control`)، Claude Code کا Remote Control اکاؤنٹ `work` کے طور پر شروع کرتا ہے۔ `claude remote-control` اپنے فعل (verb) سے پہلے `--mcp-config` کو مسترد کرتا ہے اور اس کے بعد کوئی نہیں لیتا، اور اس کے سیشنز MCP سرورز صرف اکاؤنٹ کی `.claude.json` سے پڑھتے ہیں۔ اس لیے یہاں فلیگ والی حکمتِ عملی مختلف طریقے سے کام کرتی ہے:
-
-<!-- motion:launch-rc -->
-
-1. ccam، `remote-control` یا `rc` کو Claude Code کے فعل کے طور پر پہچانتا ہے، آپشنز اور ان کی قدروں کے بعد بھی (`ccam work --model opus rc`)، اور کوئی فلیگ شامل نہیں کرتا (`claudeVerb`، `mcp.FlagArgs`)۔
-2. ccam گروپ کی `mcp.json` کے ترمیم کے وقت کا موازنہ اکاؤنٹ کے `sync-stamp` سے کرتا ہے، اور جانچتا ہے کہ گروپ کا ہر سرور اب بھی `.claude.json` میں ہے (`mcp.Synced`)۔ اگر `.claude.json` میں پہلے سے گروپ کے موجودہ سرورز ہوں، یا گروپ کے پاس کوئی سرور نہ ہو، تو Remote Control بغیر سوال کے شروع ہو جاتا ہے۔
-3. ورنہ ccam ان سرورز کے نام بتاتا ہے جو سیشنز کو نہیں ملیں گے اور پوچھتا ہے:
-
-   ```console
-   ccam: Remote Control sessions only get MCP servers stored in account work's .claude.json, not the shared MCP servers (ctx, fs).
-   Copy them into .claude.json (a backup is kept; the account's own servers stay)? [y/N]
-   ```
-
-4. `y` پر، ccam انہیں اسی طرح کاپی کرتا ہے جیسے `sync` حکمتِ عملی کرتی ہے (`mcp.Sync`): Claude Code کے لاک کے تحت، بیک اپ کے بعد، اور اکاؤنٹ کے اپنے سرورز برقرار رکھتے ہوئے۔ `N` پر، یا ٹرمینل کے بغیر، Remote Control ان کے بغیر شروع ہوتا ہے، اور ccam، `mcp_strategy = "sync"` کی طرف اشارہ کرتا ہے، جو ہر لانچ سے پہلے انہیں کاپی کرتی ہے۔
-
-ccam ہر Remote Control لانچ پر پوچھتا ہے جب تک سرورز کاپی نہ ہو جائیں۔ کاپی کے بعد یہ دوبارہ صرف تب پوچھتا ہے جب گروپ کی `mcp.json` بدلے یا کاپی کیا گیا کوئی سرور `.claude.json` سے غائب ہو جائے۔ بعد کے عام لانچز میں `.claude.json` کی کاپی کو `--mcp-config` پر ترجیح ملتی ہے، اس لیے `ccam mcp add`، `remove` اور `import` وہ کاپیاں اپ ڈیٹ کرتے ہیں جو دوسرے اکاؤنٹس کے پاس ہیں ([شیئر کیے گئے MCP سرورز](/features/mcp))۔
-
-### 10 ms کا بجٹ
-
-لانچ کے راستے کا بجٹ 95ویں پرسنٹائل پر 10 ms ہے؛ عملاً ccam، Claude Code شروع ہونے سے پہلے تقریباً 4 ms شامل کرتا ہے۔ لانچ کا راستہ کبھی cobra کمانڈ ٹری نہیں بناتا، Bubble Tea شروع نہیں کرتا اور نیٹ ورک کنکشن نہیں کھولتا، اور اگر پیکیجز کے `init()` فنکشنز کل ملا کر 5 ms سے زیادہ لیں تو `TestPackageInitIsCheap` ناکام ہوتا ہے۔ `scripts/perf-check.sh`، `hyperfine` سے `ccam --dry-run work`، `ccam work` اور ایک شارٹ کٹ کو ناپتا ہے اور 10 ms سے اوپر ناکام ہوتا ہے، اور `internal/launcher` میں `BenchmarkLaunchPath` مراحل کو لوپ میں چلاتا ہے۔ ہر مرحلے کا وقت دیکھنے کے لیے `CCAM_TRACE=1` مقرر کریں:
-
-```console
-$ CCAM_TRACE=1 ccam --dry-run work >/dev/null
-ccam trace: start                 2.830ms (total 2.830ms)
-ccam trace: load config           0.397ms (total 3.227ms)
-ccam trace: prepare               0.112ms (total 3.339ms)
-ccam trace: check links           0.238ms (total 3.578ms)
-ccam trace: prelaunch             0.083ms (total 3.661ms)
-```
+`ccam work rc` (یا `ccam work remote-control`) اکاؤنٹ `work` میں Claude Code کا Remote Control شروع کرتا ہے۔ Remote Control سیشنز MCP سرورز صرف اکاؤنٹ کی `.claude.json` سے پڑھتے ہیں، اس لیے جب اکاؤنٹ MCP سرورز شیئر کرتا ہو تو ccam پہلے انہیں وہاں کاپی کرنے کی پیشکش کرتا ہے ([ccam کے ساتھ Remote Control استعمال کرنا](/guides/remote-control))۔
 
 ## حفاظت اور خاص صورتیں
 
-- نامعلوم نام یا نمبر `no account "<name>"` کے ساتھ رک جاتا ہے اور `ccam list` کی طرف رہنمائی کرتا ہے۔ اگر کوئی اکاؤنٹ ہی نہ ہو تو ccam کہتا ہے کہ `ccam add <name>` سے ایک شامل کریں۔
-- اگر کوئی شیئر کیا گیا راستہ عام فائل بن گیا ہو یا غلط جگہ اشارہ کرتا ہو، تو ccam، `stopped because of share link problems:` کے ساتھ رک جاتا ہے، ان کی فہرست دیتا ہے، اور `ccam doctor --fix` چلانے کو کہتا ہے۔ یہ لانچ کے راستے پر ڈیٹا منتقل نہیں کرتا۔
-- اگر کوئی دوسرا Claude Code سیشن جو اس اکاؤنٹ کے ساتھ گفتگو کی ہسٹری شیئر کرتا ہو (ایک ہی گروپ) اسی فولڈر میں چل رہا ہو، تو ccam انتباہ دیتا ہے کہ ہسٹری آپس میں مل سکتی ہے اور `Run anyway? [y/N]` پوچھتا ہے۔ فولڈر کا موازنہ symbolic links حل کر کے کیا جاتا ہے۔ ٹرمینل کے بغیر (`/dev/null` سے آنے والا اسٹینڈرڈ اِن پٹ بھی ٹرمینل نہیں مانا جاتا)، یا پس منظر کی کسی job سے، یہ انتباہ دکھا کر جاری رکھتا ہے۔ نیا `-p` رن اپنی الگ گفتگو شروع کرتا ہے اور اسے کوئی انتباہ نہیں ملتا؛ `--version`، `--help` اور وہ سب کمانڈز جو کوئی گفتگو نہیں کھولتیں، جیسے `mcp`، `auth` یا `plugin`، بالکل نہیں جانچی جاتیں۔
-- `--dry-run`، MCP sync، نئے سرور کی اطلاع، `mcp list` والا نوٹ، ہسٹری کی جانچ، سیشن کا نشان، عنوان اور آخری استعمال کا وقت چھوڑ دیتا ہے، اور exec نہیں کرتا۔ یہ پھر بھی شیئر لنکس جانچتا ہے، اور عام لانچ کی طرح غائب لنک بنا دیتا ہے۔
-- `ccam work rc`، جب `work` پہلے سے چل رہا ہو، `.claude.json` کو نہیں چھیڑتا، یہ بتا دیتا ہے، اور Remote Control کو گروپ کے سرورز کے بغیر شروع کرتا ہے؛ انہیں کاپی کرنے کے لیے سیشن ختم ہونے کے بعد اسے دوبارہ چلائیں۔ `--dry-run` کے ساتھ یہ پیغام پرنٹ کرتا ہے لیکن نہ پوچھتا ہے نہ کاپی کرتا ہے۔
-- `mcp_strategy = "sync"` کے ساتھ، ناکام sync، `ccam: MCP sync failed (launching anyway): …` پرنٹ کرتا ہے اور Claude Code ان سرورز کے ساتھ شروع ہوتا ہے جو اس کے پاس پہلے سے تھے۔
+- اگر شیل میں `CLAUDE_CODE_OAUTH_TOKEN`، `ANTHROPIC_API_KEY` یا `ANTHROPIC_AUTH_TOKEN` سیٹ ہو تو Claude Code اکاؤنٹ کے اپنے لاگ اِن کے بجائے وہ کلید یا ٹوکن استعمال کر سکتا ہے، اس لیے ccam شروع کرنے سے پہلے اسٹینڈرڈ ایرر پر خبردار کر دیتا ہے (`ccam: $ANTHROPIC_API_KEY is set, so Claude Code may use that key instead of work's login…`)۔ ccam یہ ویری ایبلز صرف پڑھتا ہے؛ [API key اکاؤنٹ](/features/api) کے لیے انہیں صاف کر دیتا ہے۔
+- نامعلوم نام یا نمبر پر ccam `no account "<name>"` کے ساتھ رک جاتا ہے اور `ccam list` دیکھنے کو کہتا ہے۔ اگر کوئی اکاؤنٹ ہی نہ ہو تو یہ `ccam add <name>` سے ایک اکاؤنٹ شامل کرنے کو کہتا ہے۔
+- اگر کوئی شیئر کیا گیا راستہ عام فائل بن گیا ہو یا غلط جگہ سے لنک ہو تو ccam `stopped because of share link problems:` کے ساتھ رک جاتا ہے، مسائل کی فہرست دیتا ہے اور `ccam doctor --fix` چلانے کو کہتا ہے۔ لانچ کے دوران یہ کوئی ڈیٹا منتقل نہیں کرتا۔
+- اگر اسی فولڈر میں کوئی ایسا Claude Code سیشن چل رہا ہو جو اس اکاؤنٹ کے ساتھ گفتگو کی ہسٹری شیئر کرتا ہے (ایک ہی گروپ)، تو ccam خبردار کرتا ہے کہ ہسٹری آپس میں مل سکتی ہے اور پوچھتا ہے `Run anyway? [y/N]`۔ فولڈرز کا موازنہ سمبولک لنکس کو ان کے اصل راستے میں بدل کر ہوتا ہے۔ اگر ٹرمینل نہ ہو (`/dev/null` سے آنے والا اسٹینڈرڈ اِن پٹ بھی ٹرمینل نہیں مانا جاتا)، یا کمانڈ پس منظر میں چلنے والی کسی job سے چلی ہو، تو ccam انتباہ دکھا کر آگے بڑھ جاتا ہے۔ نیا `-p` رن اپنی الگ گفتگو شروع کرتا ہے، اس لیے اسے کوئی انتباہ نہیں ملتا؛ `--version`، `--help` اور گفتگو نہ کھولنے والی ذیلی کمانڈز، جیسے `mcp`، `auth` یا `plugin`، جانچی ہی نہیں جاتیں۔
+- `--dry-run` کے ساتھ ccam یہ سب چھوڑ دیتا ہے: MCP سنک، نئے سرور کی اطلاع، `mcp list` والا نوٹ، ہسٹری کی جانچ، سیشن کا نشان، ٹرمینل کا عنوان اور آخری استعمال کا وقت؛ اور exec بھی نہیں کرتا۔ شیئر لنکس یہ پھر بھی جانچتا ہے، اور کوئی لنک غائب ہو تو عام لانچ کی طرح اسے بنا دیتا ہے۔
+- اگر `work` پہلے سے چل رہا ہو تو `ccam work rc` اس کی `.claude.json` کو نہیں چھیڑتا، یہ بات بتا دیتا ہے، اور Remote Control کو گروپ کے سرورز کے بغیر شروع کرتا ہے؛ سرورز کاپی کرنے کے لیے سیشن بند ہونے کے بعد اسے دوبارہ چلائیں۔ `--dry-run` کے ساتھ یہ پیغام تو پرنٹ کرتا ہے مگر نہ کچھ پوچھتا ہے نہ کاپی کرتا ہے۔
+- `mcp_strategy = "sync"` کے ساتھ اگر سنک ناکام ہو جائے تو ccam `ccam: MCP sync failed (launching anyway): …` پرنٹ کرتا ہے اور Claude Code انہی سرورز کے ساتھ شروع ہوتا ہے جو اس کے پاس پہلے سے تھے۔
+- Windows پر npm کا انسٹال کیا ہوا `claude.cmd` چلانے کے لیے ccam `cmd.exe` استعمال کرتا ہے؛ اس کا پورا راستہ اور ہر آرگیومنٹ کوٹس میں بند ہوتا ہے تاکہ `cmd.exe` ان میں سے کسی کو اپنا syntax نہ سمجھے (`&`، `%PATH%`)۔ لائن بریک والا آرگیومنٹ اس طرح نہیں بھیجا جا سکتا، اس لیے ccam اسے قبول نہیں کرتا اور Claude Code کا نیٹو ورژن انسٹال کرنے کا مشورہ دیتا ہے۔
 
-## متعلقہ
+## متعلقہ صفحات
 
 - [شارٹ کٹ کمانڈز](/features/shortcuts)
+- [فولڈر کے حساب سے اکاؤنٹس](/features/folder)
+- [ڈیش بورڈ](/features/dashboard)
+- [ccam کیسے کام کرتا ہے](/docs/how-it-works)
 - [ccam کے ساتھ Remote Control استعمال کرنا](/guides/remote-control)
-- [اکاؤنٹس کا انتظام](/features/accounts)
 - [کمانڈز کا حوالہ](/docs/commands)
-- [MCP سرورز، سیٹنگز اور ہسٹری شیئر کریں](/docs/sharing)
-- [CLAUDE_CONFIG_DIR کی وضاحت](/guides/claude-config-dir)

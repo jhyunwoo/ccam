@@ -1,16 +1,14 @@
 ---
-title: Hızlı başlangıç
-metaTitle: "Hızlı başlangıç: Claude Code hesabı ekle ve değiştir"
-description: ccam add ile iki Claude Code hesabı ekleyin, onlara ccwork gibi kısayollar verin, aralarında geçiş yapın ve neyi paylaşacaklarını seçin.
-updated: 2026-10-26
+title: "İlk kurulum"
+metaTitle: "İlk kurulum: Claude Code hesabı ekleme ve değiştirme"
+description: "ccam'i baştan kurun: Claude Code hesaplarınızı ekleyin, ayarlarınızı taşıyın, her birine ccwork gibi bir kısayol verin, eklentiyi açın ve kullanımı izleyin."
+updated: 2026-11-29
 order: 2
 translation: machine
-sourceHash: bd893bbb83ab
+sourceHash: "d0fc1a227f98"
 ---
 
-Her hesabı `ccam add` ile ekleyin, ardından Claude Code'u `ccam <name>` ile veya adını kendiniz seçtiğiniz `ccwork` gibi bir kısayolla başlatın. Çoğu kişi için bu kadarı yeterlidir.
-
-Claude Code'u zaten kullanıyor musunuz? Başlamadan önce bu sayfanın sonundaki [Zaten ~/.claude kullanıyor musunuz?](#already-using-claude) bölümünü okuyun.
+Bu sayfa sizi yeni bir kurulumdan, aralarında tek kelimeyle geçiş yapabileceğiniz hesaplara kadar götürür. Önce [ccam'i kurun](/docs/install); ccam'in çalışması için Claude Code gerekir. Claude Code'u zaten kullanıyorsanız başlamadan önce bu sayfanın sonundaki [Zaten ~/.claude kullanıyor musunuz?](#already-using-claude) bölümünü okuyun.
 
 ## 1. İlk hesabınızı ekleyin
 
@@ -18,7 +16,7 @@ Claude Code'u zaten kullanıyor musunuz? Başlamadan önce bu sayfanın sonundak
 ccam add
 ```
 
-Sihirbaz, `personal` veya `work` gibi bir ad, hesabın diğer hesaplarınızla hangi öğeleri paylaşacağını ve bir kısayol komutu oluşturulup oluşturulmayacağını sorar (3. adıma bakın). Ardından `claude auth login` komutunu çalıştırır; bu komut giriş yapabilmeniz için tarayıcıyı açar. Uzak bir makinede tarayıcınız, yüklenmeyen bir `http://localhost:…/callback` sayfasında kalabilir; bu adresi terminale yapıştırın, ccam girişi tamamlar. Giriş tamamlandığında şunu görürsünüz:
+Sihirbaz `personal` veya `work` gibi bir ad ister, hesabın diğer hesaplarınızla hangi öğeleri paylaşacağını ve bir kısayol komutu oluşturulup oluşturulmayacağını sorar (3. adıma bakın). Ardından `claude auth login` komutunu çalıştırır ve giriş yapmanız için tarayıcı açılır. Uzak bir makinede tarayıcınız, yüklenmeyen bir `http://localhost:…/callback` sayfasında kalabilir; bu adresi terminale yapıştırdığınızda girişi ccam tamamlar. Giriş bitince şunu görürsünüz:
 
 ```console
 ✓ personal (me@example.com) added
@@ -27,13 +25,13 @@ Sihirbaz, `personal` veya `work` gibi bir ad, hesabın diğer hesaplarınızla h
 
 ## 2. Mevcut ayarlarınızı taşıyın
 
-Claude Code'u daha önce kullandıysanız ayarlarınız, `CLAUDE.md` ve uzantılarınız `~/.claude` içinde, MCP sunucularınız ise `~/.claude.json` içindedir. Her hesap bunlara sahip olsun diye onları paylaşılan `default` grubuna kopyalayın:
+Claude Code'u daha önce kullandıysanız ayarlarınız, `CLAUDE.md` dosyanız ve uzantılarınız `~/.claude` içinde, MCP sunucularınız ise `~/.claude.json` içindedir. Her hesabın bunları alması için hepsini paylaşılan `default` grubuna kopyalayın:
 
 ```sh
 ccam migrate
 ```
 
-ccam neyi kopyalayacağını gösterir ve önce onay ister. `~/.claude` klasörünü yalnızca okur, giriş bilgilerini asla kopyalamaz ve `--history` eklemediğiniz sürece konuşma geçmişini dışarıda bırakır. Ayrıntılar için [mevcut bir kurulumu kopyalama](/docs/sharing#copy-an-existing-setup) bölümüne bakın.
+ccam neyi kopyalayacağını gösterir ve önce onayınızı ister. `~/.claude` klasörünü yalnızca okur, girişleri asla kopyalamaz ve `--history` eklemediğiniz sürece konuşma geçmişini dışarıda bırakır. Ayrıntılar için [mevcut bir kurulumu kopyalama](/features/share#copy-an-existing-setup) bölümüne bakın.
 
 ## 3. İkinci hesabı ekleyin
 
@@ -41,37 +39,37 @@ ccam neyi kopyalayacağını gösterir ve önce onay ister. `~/.claude` klasör�
 ccam add work
 ```
 
-Adı komut satırında verdiğiniz için sihirbaz adı sormaz ve katılınacak grupları `default` işaretli olarak gösterir. Bu kez hesaba `ccwork` gibi kendine ait bir kısayol komutu verin, böylece onu tek kelimeyle başlatabilirsiniz. Gruplardan sonra sihirbaz şunu sorar:
+Adı komut satırında verdiğiniz için sihirbaz adı sormaz ve hesabın katılacağı grupları `default` işaretli olarak gösterir. Bu kez hesaba `ccwork` gibi kendine ait bir kısayol komutu verin; böylece hesabı tek kelimeyle başlatabilirsiniz. Gruplardan sonra sihirbaz şunu sorar:
 
 ```console
  Create a shortcut command for work? [y/N]
  A command such as ccwork that opens Claude Code as this account.
 ```
 
-`y` tuşuna basın, ardından bir ad yazın veya önerilen adı kullanmak için Enter'a basın:
+`y` tuşuna basıp bir ad yazın ya da önerilen adı kullanmak için doğrudan Enter'a basın:
 
 ```console
  Shortcut name [ccwork]: █
  a-z, 0-9, '.', '-' and '_'; Enter alone uses ccwork
 ```
 
-Ardından tarayıcıda diğer hesapla giriş yapın. ccam hesabı ve kısayolunu onaylar:
+Ardından tarayıcıda diğer hesabınızla giriş yapın. ccam hesabı ve kısayolunu onaylar:
 
 ```console
 ✓ work (work@example.com) added
   shortcut: ccwork
 ```
 
-## 4. Hesaplar arasında geçiş
+## 4. Hesap değiştirin
 
-`ccam work`, Claude Code'u iş hesabıyla başlatır. Kısayol sorusunu atladıysanız istediğiniz zaman bir kısayol ekleyebilirsiniz:
+`ccam work`, Claude Code'u work hesabıyla başlatır. Kısayol sorusunu atladıysanız kısayolu istediğiniz zaman ekleyebilirsiniz:
 
 ```console
 $ ccam shortcut work ccwork
 ✓ shortcut for work: ccwork
 ```
 
-Artık bu komutların her biri Claude Code'u iş hesabıyla başlatır (`2`, hesabın `ccam list` içindeki numarasıdır):
+Artık bu komutların her biri Claude Code'u work hesabıyla başlatır (`2`, hesabın `ccam list` çıktısındaki numarasıdır):
 
 ```sh
 ccwork
@@ -79,9 +77,9 @@ ccam work
 ccam 2
 ```
 
-Yalnızca `ccam` çalıştırıldığında [kontrol paneli](/features/dashboard) açılır: ok tuşlarıyla veya numarasıyla bir hesaba gidin, ardından Enter'a basın.
+Tek başına `ccam` çalıştırdığınızda [kontrol paneli](/features/dashboard) açılır: ok tuşlarıyla ya da numarasını yazarak bir hesabın üzerine gelin ve Enter'a basın. Bir hesabı başlatmanın tüm yollarını [Hesap değiştirme](/features/launch) sayfasında bulabilirsiniz.
 
-Kısayoldan veya hesap adından sonra gelen her şey Claude Code'a değiştirilmeden iletilir, böylece bildiğiniz seçenekleri kullanmaya devam edersiniz:
+Kısayoldan ya da hesap adından sonra yazdığınız her şey Claude Code'a olduğu gibi iletilir; böylece bildiğiniz seçenekleri kullanmaya devam edersiniz:
 
 ```sh
 ccwork --resume
@@ -89,33 +87,49 @@ ccam work -p "fix the failing test" --output-format json
 cat error.log | ccwork -p "what caused this?"
 ```
 
-## 5. Neyin paylaşılacağını seçin
+## 5. Eklentiyi ve durum satırını açın
 
-Varsayılan olarak MCP sunucuları, `settings.json`, genel `CLAUDE.md` ve uzantılar (ajanlar, komutlar, beceriler ve eklentiler) `default` grubu üzerinden hesaplar arasında paylaşılır. Konuşma geçmişi paylaşılmaz. Konuşmalara hesaplar arasında devam etmek istiyorsanız onu gruba ekleyin:
+Kullanım limitleriyle başa çıkmayı kolaylaştıran iki adım daha var. Önce Claude Code içinde ccam eklentisini kurun:
+
+```text
+/plugin install ccam --marketplace jhyunwoo/ccam
+```
+
+Eklenti, bir oturum kullanım limitinde durduğunda size haber verir ve ccam o hesabı çok erken yeniden seçmesin diye limiti kaydeder. Ayrıca `/ccam:switch` komutunu ekler; Claude da eklenti sayesinde bir görevin parçalarını `ccam agent` ile diğer hesaplarınıza verebilir. Bir kez kurmanız yeterlidir: `default` grubu uzantıları ve `settings.json` dosyasını paylaştığı için gruptaki her hesap eklentiyi alır. Eklentiyi hangi hesapların yüklediğini `ccam ext` gösterir ([Claude Code eklentisi](/docs/install#claude-code-plugin)).
+
+Ardından hesap adını ve kullanımını Claude Code'un durum satırına ekleyin:
+
+```sh
+ccam statusline install
+```
+
+Durum satırında artık örneğin `[work] · Opus · 5h 24% · 7d 41%` yazar; böylece limit sizi hazırlıksız yakalamaz.
+
+## 6. Neyin paylaşılacağını seçin
+
+Varsayılan olarak MCP sunucuları, `settings.json`, genel `CLAUDE.md` ve uzantılar (ajanlar, komutlar, beceriler ve eklentiler) `default` grubu üzerinden hesaplar arasında paylaşılır. Konuşma geçmişi paylaşılmaz. Konuşmalara başka hesaplarda devam etmek istiyorsanız geçmişi de gruba ekleyin:
 
 ```sh
 ccam group set default --add history
 ```
 
-ccam, herhangi bir şeyi değiştirmeden önce her hesap için neyi taşıyacağını gösterir. Ayrıntılar için [gruplarla paylaşım](/features/share) sayfasına bakın.
+ccam, bir şeyi değiştirmeden önce her hesap için neleri taşıyacağını gösterir. Ayrıntılar için [hesaplar arasında paylaşım](/features/share) sayfasına bakın.
 
-## 6. Bir hesap limitine ulaştığında
+## 7. Kullanımı izleyin, limit dolunca devam edin
 
 ```sh
 ccam usage
 ccam next --continue
 ```
 
-`ccam usage`, tüm hesapların 5 saatlik ve haftalık kullanımını gösterir. `ccam next --continue`, aynı konuşmayı bir sonraki hesapta açar. Betiklerde `ccam --fallback work -p "…"` kendiliğinden geçiş yapar. [Kullanım limitleri](/docs/usage-limits) sayfasına bakın.
-
-**Team ve Enterprise koltukları.** Otomatik hesap seçimi (`ccam next`, `--fallback`, `ccam pick`, kontrol panelindeki `n` tuşu ve açtığınızda [`auto_switch`](/features/next#auto-switch)), aynı Claude Team veya Enterprise kuruluşunun koltukları arasında da geçiş yapar ve bu, Anthropic'in koşullarını ihlal edebilir. Buna güvenmeden önce [SSS'yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) okuyun ve kuruluşunuza ve Anthropic'e danışın.
+`ccam usage`, tüm hesapların 5 saatlik ve haftalık kullanımını gösterir ([Tüm hesapların kullanımı](/features/usage)). Bir hesap limitine ulaştığında `ccam next --continue` aynı konuşmayı sıradaki hesapta açar; Claude Code içinden aynı işi `/ccam:switch` yapar ([Limit dolduğunda devam etme](/features/next)). Linux ve macOS'ta bu geçişi [otomatik hesap değiştirme](/features/auto-switch) sizin yerinize yapabilir. Uzun bir görevde Claude, işin bir kısmını [`ccam agent`](/features/agent) ile diğer hesaplarınıza da verebilir.
 
 ## Zaten ~/.claude kullanıyor musunuz?
 
-Yeniden giriş yapmak yerine onu kaydedin:
+Yeniden giriş yapmak yerine bu klasörü kaydedin:
 
 ```sh
 ccam import
 ```
 
-Klasör olduğu yerde kalır ve düz `claude` komutu eskisi gibi çalışmaya devam eder.
+Klasör olduğu yerde kalır ve düz `claude` eskisi gibi çalışmaya devam eder.

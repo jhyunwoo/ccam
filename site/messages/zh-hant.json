@@ -2,36 +2,36 @@
   "site": {
     "name": "ccam",
     "title": "ccam：Claude Code Account Manager 與帳號切換工具",
-    "description": "ccam（Claude Code Account Manager）是免費的開放原始碼工具，讓你在一台電腦上使用多個 Claude Code 帳號，並用一個指令切換。",
+    "description": "ccam（Claude Code Account Manager）是免費的開放原始碼工具，讓你在一台電腦上使用多個 Claude Code 帳號，用一個指令就能切換。",
     "titleSuffix": "適用於 Claude Code 的 ccam"
   },
   "nav": {
     "docs": "文件",
     "faq": "常見問題",
-    "changelog": "變更紀錄",
+    "changelog": "變更記錄",
     "github": "GitHub",
     "search": "搜尋",
     "menu": "選單",
-    "skip": "跳至主要內容",
+    "skip": "跳到主要內容",
     "language": "語言",
-    "theme": "在淺色和深色主題之間切換"
+    "theme": "切換淺色和深色主題"
   },
   "facts": {
     "what": "ccam 是免費的開放原始碼命令列工具，讓你在一台電腦上使用多個 Claude Code 帳號，並用一個指令在帳號之間切換。",
-    "how": "每個帳號的登入資訊各自保存在獨立的 CLAUDE_CONFIG_DIR 中。MCP 伺服器、設定、CLAUDE.md、擴充功能和對話記錄可以在帳號之間共用，因此當某個帳號達到用量限制時，你可以在另一個帳號繼續同一段對話。",
+    "how": "每個帳號的登入資訊各自保存在獨立的 CLAUDE_CONFIG_DIR。MCP 伺服器、設定、CLAUDE.md、擴充功能和對話記錄可以在帳號之間共用，所以某個帳號達到用量限制時，你可以換到另一個帳號接續同一段對話。",
     "install": "在 Linux、macOS 或 Windows 上用一個指令安裝，然後為每個帳號執行 ccam add。",
     "official": "ccam 是非官方專案，與 Anthropic 沒有關聯，也未獲得 Anthropic 認可。"
   },
   "landing": {
     "headline": "多個 Claude Code 帳號，一個終端機。",
-    "lede": "每個帳號只需新增一次。用 {command} 或 {shortcut} 這類快捷指令切換。某個帳號達到限制時，在下一個帳號繼續同一段對話。",
+    "lede": "每個帳號只要新增一次。用 {command} 或 {shortcut} 這類快捷指令切換。某個帳號達到限制時，在下一個帳號接續同一段對話。",
     "installLabel": "在 Linux 或 macOS 上安裝",
-    "installWindowsLabel": "在 Windows 上，於 PowerShell 中",
+    "installWindowsLabel": "在 Windows 的 PowerShell 中",
     "thenAdd": "接著用 {command} 新增第一個帳號。",
-    "readDocs": "閱讀快速入門",
-    "boardLabel": "範例：一個帳號達到限額時，ccam 會在另一個帳號上繼續對話",
+    "readDocs": "開始使用",
+    "boardLabel": "範例：一個帳號達到限制時，ccam 會在另一個帳號接續對話",
     "demo": {
-      "title": "帳號達到用量限制時",
+      "title": "帳號達到限制時",
       "steps": [
         {
           "command": "ccside",
@@ -39,7 +39,7 @@
         },
         {
           "command": "",
-          "body": "該帳號達到 5 小時用量限制，Claude Code 隨即停止。"
+          "body": "這個帳號達到 5 小時限制，Claude Code 隨之停止。"
         },
         {
           "command": "ccam usage",
@@ -47,7 +47,7 @@
         },
         {
           "command": "ccam next --auto --continue",
-          "body": "開啟剩餘額度最多的帳號，繼續同一段對話。"
+          "body": "開啟剩餘額度最多的帳號，接續同一段對話。"
         }
       ]
     },
@@ -62,16 +62,16 @@
     "flow": [
       {
         "command": "ccam add work",
-        "body": "為該帳號建立獨立的設定資料夾，並在瀏覽器中開啟 Claude 登入頁面。它也可以為帳號設定一個你自己選擇的快捷指令，例如 ccwork。"
+        "body": "為帳號建立獨立的設定資料夾，並在瀏覽器中開啟 Claude 登入頁面。也可以替帳號取一個你喜歡的快捷指令，例如 ccwork。"
       },
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "以該帳號啟動 Claude Code。名稱後面的所有內容都會原封不動地傳給 Claude Code，透過 ccam 啟動只比直接執行 claude 多花約 4 毫秒。"
+        "body": "以這個帳號啟動 Claude Code。名稱後面的所有內容都會原封不動地交給 Claude Code，透過 ccam 啟動只比直接執行 claude 多花約 4 毫秒。"
       },
       {
         "command": "ccam group set default --add history",
-        "body": "選擇同一群組中的帳號彼此共用哪些項目。MCP 伺服器、設定、CLAUDE.md 和擴充功能從一開始就會共用；登入資訊則永遠不會共用。"
+        "body": "選擇群組中的帳號彼此共用哪些項目。MCP 伺服器、設定、CLAUDE.md 和擴充功能從一開始就會共用；登入資訊則絕不共用。"
       },
       {
         "command": "ccam usage",
@@ -83,7 +83,7 @@
       },
       {
         "command": "ccam doctor --fix",
-        "body": "檢查連結、權限和登入狀態，並修復可以安全修復的部分。被它移開的檔案會保留在備份中。"
+        "body": "檢查連結、權限和登入狀態，並修復可以安全修復的部分。它移開的檔案都會保留在備份中。"
       }
     ],
     "guidesTitle": "指南",
@@ -91,11 +91,11 @@
   },
   "docs": {
     "updated": "最後更新：{date}",
-    "versions": "已使用 ccam {ccam} 和 Claude Code {claude} 驗證",
+    "versions": "已用 ccam {ccam} 和 Claude Code {claude} 驗證",
     "prev": "上一頁",
     "next": "下一頁",
-    "edit": "在 GitHub 上編輯此頁",
-    "machine": "本頁由英文機器翻譯而成，歡迎提供修正。",
+    "edit": "在 GitHub 上編輯這一頁",
+    "machine": "本頁由英文版機器翻譯而成，歡迎協助修正。",
     "related": "相關指南",
     "onThisPage": "本頁內容",
     "sections": {
@@ -108,17 +108,18 @@
     "groups": {
       "start": "入門",
       "core": "核心功能",
+      "how": "運作方式",
       "more": "更多功能",
       "guides": "指南",
-      "reference": "參考",
+      "reference": "參考資料",
       "blog": "部落格"
     },
     "hubs": {
-      "docs": "安裝 ccam、新增你的 Claude Code 帳號、選擇它們要共用哪些內容、查詢每個指令，並找到常見問題的解答。",
+      "docs": "安裝 ccam 並逐步完成設定，了解它的運作方式和選擇帳號的方法，也能查詢每個指令和常見問題。",
       "guides": "在一台電腦上執行多個 Claude Code 帳號的逐步指南：CLAUDE_CONFIG_DIR、用量限制和 Remote Control。",
-      "features": "詳細說明 ccam 的每項功能及所有選項：帳號、快捷指令、共用、MCP 伺服器、用量、切換、修復和更新。",
-      "compare": "逐項比較 ccam 與 Shell 別名以及其他 Claude Code 帳號切換工具，幫助你選出合適的工具。",
-      "blog": "ccam 專案的最新消息：它為什麼存在、如何運作，以及對使用多個 Claude Code 帳號的人有哪些改變。"
+      "features": "詳細說明 ccam 的每項功能：新增和切換帳號、用量、達到限制時繼續工作、自動切換、ccam agent、共用和修復。",
+      "compare": "逐項比較 ccam 與 shell 別名，以及其他 Claude Code 帳號切換工具，幫你挑選合適的工具。",
+      "blog": "ccam 專案的最新消息：它為什麼誕生、如何運作，以及對使用多個 Claude Code 帳號的人有哪些改變。"
     },
     "commandsTable": {
       "command": "指令",
@@ -132,38 +133,38 @@
     "close": "關閉"
   },
   "commands": {
-    "ccam": "開啟儀表板：帳號、代理、群組、資料夾、擴充功能與健康狀態",
-    "name": "以該帳號啟動 Claude Code；參數會原封不動地傳遞",
-    "fallback": "用於 -p 執行：達到用量上限時，改以剩餘額度最多的帳號再次執行同一個指令",
-    "add": "新增帳號：設定資料夾、登入和選用的快捷指令",
+    "ccam": "開啟儀表板：帳號、代理、群組、資料夾、擴充功能和健康狀態",
+    "name": "以該帳號啟動 Claude Code；參數原封不動地傳入",
+    "fallback": "用於 -p 執行：達到用量限制時，以剩餘額度最多的帳號再執行一次同樣的指令",
+    "add": "新增帳號：建立設定資料夾、登入，並可設定快捷指令",
     "list": "列出帳號",
     "use": "設定預設帳號",
-    "next": "開啟下一個帳號；--continue 會把對話帶過去，--auto 選擇剩餘額度最多的帳號",
+    "next": "開啟下一個帳號；--continue 會把對話帶過去，--auto 會選剩餘額度最多的帳號",
     "usage": "顯示所有帳號的 5 小時用量和每週用量",
     "share": "顯示帳號共用哪些項目，以及透過哪個群組共用",
-    "group": "建立和變更群組，群組決定其中的帳號共用哪些項目；每項變更都會先顯示計畫",
+    "group": "建立和變更群組（群組決定成員帳號共用哪些項目）；每項變更都會先顯示計畫",
     "mcp": "管理共用的 MCP 伺服器",
-    "migrate": "將現有的 Claude Code 設定（~/.claude）複製到共用群組",
-    "login": "重新登入帳號；--expired 會登入所有需要重新登入的帳號",
-    "logout": "將帳號登出：移除其登入資訊與 MCP 伺服器的登入",
-    "rename": "重新命名帳號；它的快捷指令保持不變",
-    "remove": "移除帳號：先將其登出，再把其資料夾移到垃圾桶資料夾",
+    "migrate": "把現有的 Claude Code 設定（~/.claude）複製到共用群組",
+    "login": "重新登入帳號；--expired 會替所有需要的帳號登入",
+    "logout": "將帳號登出：清除它的登入資訊和 MCP 伺服器登入",
+    "rename": "重新命名帳號；快捷指令維持不變",
+    "remove": "移除帳號：先登出，再把資料夾移到垃圾桶資料夾",
     "import": "在原位置登錄現有的 ~/.claude 資料夾",
-    "doctor": "檢查連結、權限、登入狀態和版本，並進行修復",
+    "doctor": "檢查連結、權限、登入狀態和版本，並修復問題",
     "statusline": "在 Claude Code 的狀態列顯示帳號和用量",
     "shims": "重新建立所有帳號的快捷指令連結",
     "shortcut": "顯示、建立、重新命名或移除帳號的快捷指令，例如 ccwork",
-    "folder": "未指定帳號時，在某個資料夾及其子資料夾中使用指定的帳號",
-    "pick": "列出用量餘裕最多的帳號，供腳本與平行工作程序使用",
+    "folder": "為資料夾及其子資料夾設定帳號，啟動時沒有指定帳號就使用它",
+    "pick": "印出剩餘額度最多的帳號，供腳本和平行工作程序使用",
     "agent": "以另一個帳號執行任務，就像消耗該帳號用量的子代理",
-    "ext": "顯示每個帳號載入的技能、指令、外掛、MCP 伺服器與 hook",
-    "agents": "列出所有帳號的背景代理程式與開啟中的工作階段",
-    "attach": "以啟動該背景工作階段的帳號開啟它",
-    "ccusage": "顯示 ccusage 根據所有帳號的對話產生的 token 與費用報告",
-    "hook": "由 Claude Code 中 ccam 外掛的 hook 執行（用量上限、/ccam:switch）",
-    "update": "檢查總和檢查碼後，將 ccam 更新到最新的發行版本",
-    "uninstall": "移除所有帳號、快捷指令、ccam 的資料夾以及 ccam 本身",
-    "completion": "輸出 bash、zsh 或 PowerShell 的自動補齊腳本"
+    "ext": "顯示每個帳號載入的技能、指令、外掛、MCP 伺服器和 hook",
+    "agents": "列出所有帳號的背景代理和開啟中的工作階段",
+    "attach": "以當初啟動它的帳號開啟背景工作階段",
+    "ccusage": "針對所有帳號的對話，顯示 ccusage 的 token 和費用報告",
+    "hook": "由 Claude Code 中 ccam 外掛的 hook 執行（用量限制、/ccam:switch）",
+    "update": "檢查總和檢查碼後，把 ccam 更新到最新的發行版本",
+    "uninstall": "移除所有帳號、快捷指令、ccam 的資料夾和 ccam 本身",
+    "completion": "印出 bash、zsh 或 PowerShell 的自動補齊腳本"
   },
   "copy": {
     "copy": "複製",
@@ -176,21 +177,21 @@
   },
   "footer": {
     "unofficial": "ccam 是非官方的開放原始碼工具，與 Anthropic 沒有關聯，也未獲得 Anthropic 認可。Claude 和 Claude Code 是 Anthropic 的商標。",
-    "terms": "能否使用多個帳號，取決於適用於各帳號的條款。開始之前請先閱讀這些條款。",
+    "terms": "能否使用多個帳號，取決於各帳號適用的條款。開始之前，請先閱讀這些條款。",
     "license": "GitHub 上的原始碼",
     "languages": "所有語言",
-    "analytics": "本網站使用 Cloudflare Web Analytics 統計造訪次數，它不會設定 Cookie，也不會收集個人資料。"
+    "analytics": "本網站使用 Cloudflare Web Analytics 計算造訪次數，它不會設定 Cookie，也不會收集個人資料。"
   },
   "changelog": {
-    "title": "變更紀錄",
-    "description": "ccam 每個版本的變更內容：新增的指令、錯誤修正和效能改進，依時間由新到舊排列。",
-    "empty": "目前尚未發布任何版本。main 分支的建置版本列在 GitHub 上。"
+    "title": "變更記錄",
+    "description": "ccam 每個發行版本的變更內容：新指令、錯誤修正和效能提升，由新到舊排列。",
+    "empty": "目前還沒有發布任何版本。main 分支的建置版本列在 GitHub 上。"
   },
   "languages": {
     "title": "語言",
-    "description": "ccam.dev 提供 {count, plural, other {# 種語言}}版本，無論你選擇哪種語言，都能讀到相同的文件和指南。",
-    "coverage": "根據 Unicode CLDR 人口資料，至少會說其中一種語言的人占世界人口的 {low} 到 {high}。",
-    "method": "較低的數字只計算每個國家最常用的一種支援語言；較高的數字則加總所有支援語言，並將每個國家的上限定為 100%。"
+    "description": "ccam.dev 提供 {count, plural, one {# 種語言} other {# 種語言}}版本，每種語言版本的文件和使用指南內容都完全相同。",
+    "coverage": "根據 Unicode CLDR 的人口資料，至少會說其中一種語言的人，占世界人口的 {low} 到 {high}。",
+    "method": "較低的數字只計算每個國家使用人數最多的一種支援語言；較高的數字則加總所有支援語言，並把每個國家的上限定為 100%。"
   },
   "notFound": {
     "title": "找不到頁面",

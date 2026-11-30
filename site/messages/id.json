@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager dan pengalih akun",
-    "description": "ccam (Claude Code Account Manager) adalah alat open source gratis untuk memakai beberapa akun Claude Code di satu komputer dan berganti dengan satu perintah.",
+    "description": "ccam (Claude Code Account Manager) adalah alat open source gratis untuk memakai beberapa akun Claude Code di satu komputer dan berpindah dengan satu perintah.",
     "titleSuffix": "ccam untuk Claude Code"
   },
   "nav": {
@@ -17,25 +17,25 @@
     "theme": "Beralih antara tema terang dan gelap"
   },
   "facts": {
-    "what": "ccam adalah alat baris perintah gratis dan open source untuk menggunakan beberapa akun Claude Code di satu komputer dan berpindah di antaranya dengan satu perintah.",
-    "how": "Setiap akun menyimpan login-nya sendiri di CLAUDE_CONFIG_DIR yang terpisah. Server MCP, pengaturan, CLAUDE.md, ekstensi, dan riwayat percakapan dapat dibagikan antarakun, sehingga Anda dapat melanjutkan percakapan di akun lain saat satu akun mencapai batas penggunaannya.",
+    "what": "ccam adalah alat baris perintah gratis dan open source untuk memakai beberapa akun Claude Code di satu komputer dan berganti akun dengan satu perintah.",
+    "how": "Setiap akun menyimpan login-nya sendiri di CLAUDE_CONFIG_DIR yang terpisah. Server MCP, pengaturan, CLAUDE.md, ekstensi, dan riwayat percakapan bisa dibagikan antarakun, jadi Anda bisa melanjutkan percakapan di akun lain saat satu akun mencapai batas penggunaannya.",
     "install": "Instal di Linux, macOS, atau Windows dengan satu perintah, lalu jalankan ccam add untuk setiap akun.",
-    "official": "ccam adalah proyek tidak resmi dan tidak berafiliasi dengan atau didukung oleh Anthropic."
+    "official": "ccam adalah proyek tidak resmi: tidak berafiliasi dengan Anthropic dan tidak didukung Anthropic."
   },
   "landing": {
     "headline": "Beberapa akun Claude Code. Satu terminal.",
-    "lede": "Tambahkan setiap akun sekali saja. Berpindah dengan {command} atau pintasan seperti {shortcut}. Saat satu akun mencapai batasnya, lanjutkan percakapan yang sama di akun berikutnya.",
+    "lede": "Tambahkan setiap akun sekali saja. Pindah akun dengan {command} atau pintasan seperti {shortcut}. Saat satu akun mencapai batasnya, lanjutkan percakapan yang sama di akun berikutnya.",
     "installLabel": "Instal di Linux atau macOS",
-    "installWindowsLabel": "Di Windows, di PowerShell",
+    "installWindowsLabel": "Di Windows, lewat PowerShell",
     "thenAdd": "Lalu tambahkan akun pertama Anda dengan {command}.",
-    "readDocs": "Baca panduan memulai cepat",
+    "readDocs": "Mulai",
     "boardLabel": "Contoh sesi: saat satu akun mencapai batasnya, ccam melanjutkan percakapan di akun lain",
     "demo": {
       "title": "Saat akun mencapai batasnya",
       "steps": [
         {
           "command": "ccside",
-          "body": "Jalankan Claude Code sebagai salah satu akun Anda dengan pintasannya."
+          "body": "Jalankan Claude Code sebagai salah satu akun Anda lewat pintasannya."
         },
         {
           "command": "",
@@ -55,35 +55,35 @@
       "account": "Akun",
       "fiveHour": "5 jam",
       "weekly": "Mingguan",
-      "resets": "direset dalam {time}",
-      "mostRoom": "Ruang tersisa terbanyak: {name}"
+      "resets": "di-reset dalam {time}",
+      "mostRoom": "Sisa kuota terbanyak: {name}"
     },
     "flowTitle": "Cara kerjanya",
     "flow": [
       {
         "command": "ccam add work",
-        "body": "Membuat folder konfigurasi terpisah untuk akun tersebut dan membuka login Claude di browser. Perintah ini juga dapat memberi akun itu pintasan pilihan Anda, seperti ccwork."
+        "body": "Membuat folder konfigurasi tersendiri untuk akun itu dan membuka halaman login Claude di browser Anda. Akun itu juga bisa diberi pintasan pilihan Anda, seperti ccwork."
       },
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Menjalankan Claude Code sebagai akun tersebut. Semua yang ada setelah nama akun diteruskan ke Claude Code tanpa diubah, dan memulai lewat ccam hanya sekitar 4 milidetik lebih lama daripada menjalankan claude secara langsung."
+        "body": "Menjalankan Claude Code sebagai akun itu. Semua yang ditulis setelah nama akun diteruskan ke Claude Code apa adanya, dan memulai lewat ccam hanya sekitar 4 milidetik lebih lama daripada menjalankan claude langsung."
       },
       {
         "command": "ccam group set default --add history",
-        "body": "Memilih apa yang dibagikan bersama oleh akun-akun dalam satu grup. Server MCP, pengaturan, CLAUDE.md, dan ekstensi dibagikan sejak awal; login tidak pernah dibagikan."
+        "body": "Memilih apa yang dibagikan antarakun dalam satu grup. Server MCP, pengaturan, CLAUDE.md, dan ekstensi sudah dibagikan sejak awal, sedangkan login tidak pernah dibagikan."
       },
       {
         "command": "ccam usage",
-        "body": "Menampilkan penggunaan 5 jam dan mingguan semua akun sekaligus, sehingga Anda tahu akun mana yang masih punya sisa kuota."
+        "body": "Menampilkan penggunaan 5 jam dan mingguan semua akun sekaligus, jadi Anda tahu akun mana yang masih punya sisa kuota."
       },
       {
         "command": "ccam next --continue",
-        "body": "Membuka percakapan yang sama di akun berikutnya saat akun saat ini mencapai batasnya."
+        "body": "Membuka percakapan yang sama di akun berikutnya saat akun yang sedang dipakai mencapai batasnya."
       },
       {
         "command": "ccam doctor --fix",
-        "body": "Memeriksa tautan, izin, dan login, lalu memperbaiki apa yang aman untuk diperbaiki. File yang dipindahkannya akan disimpan dalam cadangan."
+        "body": "Memeriksa tautan, izin, dan login, lalu memperbaiki apa yang aman untuk diperbaiki. File yang disingkirkannya tetap disimpan sebagai cadangan."
       }
     ],
     "guidesTitle": "Panduan",
@@ -95,7 +95,7 @@
     "prev": "Sebelumnya",
     "next": "Berikutnya",
     "edit": "Sunting halaman ini di GitHub",
-    "machine": "Halaman ini diterjemahkan dengan mesin dari bahasa Inggris. Koreksi sangat dihargai.",
+    "machine": "Halaman ini diterjemahkan dengan mesin dari bahasa Inggris. Koreksi sangat kami hargai.",
     "related": "Panduan terkait",
     "onThisPage": "Di halaman ini",
     "sections": {
@@ -108,15 +108,16 @@
     "groups": {
       "start": "Memulai",
       "core": "Fitur utama",
+      "how": "Cara kerja",
       "more": "Fitur lainnya",
       "guides": "Panduan",
       "reference": "Referensi",
       "blog": "Blog"
     },
     "hubs": {
-      "docs": "Instal ccam, tambahkan akun Claude Code Anda, pilih apa yang dibagikan, dan cari setiap perintah, lengkap dengan jawaban atas pertanyaan umum.",
+      "docs": "Instal ccam, siapkan langkah demi langkah, pelajari cara kerjanya dan cara ccam memilih akun, lalu cari setiap perintah dan jawaban atas pertanyaan umum.",
       "guides": "Panduan langkah demi langkah untuk menjalankan beberapa akun Claude Code di satu komputer: CLAUDE_CONFIG_DIR, batas penggunaan, dan Remote Control.",
-      "features": "Setiap fitur ccam secara rinci, dengan semua opsinya: akun, pintasan, berbagi, server MCP, penggunaan, perpindahan akun, perbaikan, dan pembaruan.",
+      "features": "Rincian setiap fitur ccam: menambah dan berganti akun, penggunaan, melanjutkan saat batas tercapai, perpindahan otomatis, ccam agent, berbagi, dan perbaikan.",
       "compare": "Perbandingan ccam dengan alias shell dan pengalih akun Claude Code lainnya, fitur demi fitur, agar Anda bisa memilih alat yang tepat.",
       "blog": "Kabar dari proyek ccam: mengapa ccam dibuat, cara kerjanya, dan apa yang berubah bagi pengguna beberapa akun Claude Code."
     },
@@ -132,38 +133,38 @@
     "close": "Tutup"
   },
   "commands": {
-    "ccam": "Membuka dasbor: akun, agen, grup, folder, ekstensi, dan kesehatan",
-    "name": "Menjalankan Claude Code sebagai akun tersebut; argumen diteruskan tanpa diubah",
+    "ccam": "Membuka dasbor: akun, agen, grup, folder, ekstensi, dan pemeriksaan kesehatan",
+    "name": "Menjalankan Claude Code sebagai akun itu; argumen diteruskan apa adanya",
     "fallback": "Untuk proses -p: saat batas penggunaan tercapai, menjalankan lagi perintah yang sama sebagai akun dengan sisa kuota terbanyak",
     "add": "Menambahkan akun: folder konfigurasi, login, dan pintasan opsional",
     "list": "Menampilkan daftar akun",
     "use": "Menetapkan akun default",
-    "next": "Membuka akun berikutnya; --continue membawa percakapan ke akun itu, --auto memilih akun dengan sisa kuota terbanyak",
+    "next": "Membuka akun berikutnya; --continue membawa percakapan ke sana, --auto memilih akun dengan sisa kuota terbanyak",
     "usage": "Menampilkan penggunaan 5 jam dan mingguan semua akun",
-    "share": "Menampilkan apa yang dibagikan sebuah akun, dan melalui grup mana",
-    "group": "Membuat dan mengubah grup, yang menentukan apa yang dibagikan akun-akunnya; setiap perubahan menampilkan rencana terlebih dahulu",
+    "share": "Menampilkan apa yang dibagikan sebuah akun, dan lewat grup mana",
+    "group": "Membuat dan mengubah grup, yang menentukan apa yang dibagikan akun anggotanya; setiap perubahan menampilkan rencananya dulu",
     "mcp": "Mengelola server MCP bersama",
     "migrate": "Menyalin penyiapan Claude Code yang sudah ada (~/.claude) ke grup bersama",
-    "login": "Login ulang ke sebuah akun; --expired melakukan login untuk setiap akun yang memerlukannya",
-    "logout": "Me-logout sebuah akun: login-nya dan info masuk server MCP-nya",
+    "login": "Login ulang ke sebuah akun; --expired menjalankan login untuk setiap akun yang memerlukannya",
+    "logout": "Me-logout akun: menghapus login dan info masuk server MCP-nya",
     "rename": "Mengganti nama akun; perintah pintasannya tetap sama",
-    "remove": "Menghapus akun: akun di-logout, dan foldernya dipindahkan ke folder sampah",
-    "import": "Mendaftarkan folder ~/.claude yang sudah ada di tempatnya",
-    "doctor": "Memeriksa tautan, izin, login, dan versi, lalu memperbaiki",
+    "remove": "Menghapus akun: akun di-logout, lalu foldernya dipindahkan ke folder sampah",
+    "import": "Mendaftarkan folder ~/.claude yang sudah ada tanpa memindahkannya",
+    "doctor": "Memeriksa tautan, izin, login, dan versi, lalu memperbaiki masalahnya",
     "statusline": "Menampilkan akun dan penggunaannya di status line Claude Code",
     "shims": "Membuat ulang tautan pintasan semua akun",
     "shortcut": "Menampilkan, membuat, mengganti nama, atau menghapus perintah pintasan akun, seperti ccwork",
-    "folder": "Memakai sebuah akun di suatu folder dan subfoldernya saat tidak ada nama akun yang disebutkan",
-    "pick": "Mencetak akun dengan ruang terbanyak, untuk skrip dan worker paralel",
-    "agent": "Menjalankan tugas sebagai akun lain, seperti subagen yang memakai penggunaan akun itu",
+    "folder": "Memakai satu akun di folder tertentu dan subfoldernya jika nama akun tidak disebutkan",
+    "pick": "Mencetak akun dengan sisa kuota terbanyak, untuk skrip dan worker paralel",
+    "agent": "Menjalankan tugas sebagai akun lain, seperti subagen yang memakai kuota akun itu",
     "ext": "Menampilkan skill, perintah, plugin, server MCP, dan hook yang dimuat setiap akun",
     "agents": "Menampilkan daftar agen latar belakang dan sesi terbuka semua akun",
     "attach": "Membuka sesi latar belakang sebagai akun yang memulainya",
     "ccusage": "Menampilkan laporan token dan biaya dari ccusage untuk percakapan semua akun",
-    "hook": "Dijalankan oleh hook plugin ccam di Claude Code (batas penggunaan, /ccam:switch)",
+    "hook": "Dijalankan hook plugin ccam di Claude Code (batas penggunaan, /ccam:switch)",
     "update": "Memperbarui ccam ke rilis terbaru setelah memeriksa checksum-nya",
     "uninstall": "Menghapus semua akun, pintasan, folder ccam, dan ccam itu sendiri",
-    "completion": "Mencetak pelengkapan otomatis untuk bash, zsh, atau PowerShell"
+    "completion": "Mencetak skrip pelengkapan otomatis untuk bash, zsh, atau PowerShell"
   },
   "copy": {
     "copy": "Salin",
@@ -175,22 +176,22 @@
     "dismiss": "Tutup"
   },
   "footer": {
-    "unofficial": "ccam adalah alat open source tidak resmi. ccam tidak berafiliasi dengan atau didukung oleh Anthropic. Claude dan Claude Code adalah merek dagang Anthropic.",
-    "terms": "Boleh tidaknya Anda menggunakan lebih dari satu akun bergantung pada ketentuan yang berlaku untuk masing-masing akun. Baca ketentuan tersebut sebelum Anda mulai.",
+    "unofficial": "ccam adalah alat open source tidak resmi, tidak berafiliasi dengan Anthropic, dan tidak didukung Anthropic. Claude dan Claude Code adalah merek dagang Anthropic.",
+    "terms": "Boleh tidaknya Anda memakai lebih dari satu akun bergantung pada ketentuan yang berlaku untuk masing-masing akun. Baca ketentuan itu sebelum mulai.",
     "license": "Kode sumber di GitHub",
     "languages": "Semua bahasa",
     "analytics": "Situs ini menghitung kunjungan dengan Cloudflare Web Analytics, yang tidak memasang cookie dan tidak mengumpulkan data pribadi."
   },
   "changelog": {
     "title": "Catatan perubahan",
-    "description": "Setiap rilis ccam dan apa yang berubah di dalamnya: perintah baru, perbaikan, dan peningkatan kecepatan, dari yang terbaru.",
+    "description": "Setiap rilis ccam dan perubahannya: perintah baru, perbaikan, dan peningkatan kecepatan, diurutkan dari yang terbaru.",
     "empty": "Belum ada rilis yang diterbitkan. Build dari branch main tercantum di GitHub."
   },
   "languages": {
     "title": "Bahasa",
     "description": "ccam.dev tersedia dalam {count, plural, other {# bahasa}}, dengan dokumentasi dan panduan yang sama di setiap bahasa.",
-    "coverage": "Menurut data populasi Unicode CLDR, orang yang berbicara setidaknya satu dari bahasa-bahasa ini mencakup {low} hingga {high} dari populasi dunia.",
-    "method": "Angka yang lebih rendah menghitung satu bahasa yang didukung dan paling banyak digunakan di setiap negara; angka yang lebih tinggi menjumlahkan semua bahasa yang didukung dan membatasi setiap negara pada 100%."
+    "coverage": "Menurut data populasi Unicode CLDR, orang yang menguasai setidaknya satu dari bahasa ini mencakup {low} hingga {high} populasi dunia.",
+    "method": "Angka yang lebih rendah hanya menghitung satu bahasa yang didukung dan paling banyak dipakai di setiap negara; angka yang lebih tinggi menjumlahkan semua bahasa yang didukung, dengan batas 100% untuk setiap negara."
   },
   "notFound": {
     "title": "Halaman tidak ditemukan",

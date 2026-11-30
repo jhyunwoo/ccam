@@ -1,31 +1,43 @@
 ---
-title: Elegir una cuenta para scripts
-description: "ccam pick imprime la cuenta con más margen para un script, da cuentas distintas a los workers iniciados a la vez y sale con 75 cuando ninguna tiene margen."
-updated: 2026-11-05
-order: 12
+title: "Elegir una cuenta para scripts"
+description: "ccam pick imprime la cuenta con más margen para un script, da cuentas distintas a los workers que se inician a la vez y sale con 75 si ninguna tiene margen."
+updated: 2026-11-29
+order: 13
 translation: machine
-sourceHash: "0ec25752ace9"
+sourceHash: "a0cc4657fab3"
 ---
 
-`ccam pick` imprime el nombre de la cuenta con sesión iniciada que tiene más margen, para que un script pueda iniciar Claude Code con ella. Los workers iniciados a la vez reciben cada uno una cuenta distinta siempre que haya suficientes cuentas con margen, así que un lote de trabajos `claude -p` se reparte entre tus cuentas en lugar de agotar una sola.
-
-**Asientos de Team y Enterprise.** La selección automática de cuenta (`ccam next`, `--fallback`, `ccam pick`, la tecla `n` del panel y, una vez que lo activas, [`auto_switch`](/features/next#auto-switch)) también pasa de un asiento a otro dentro de una misma organización de Claude Team o Enterprise, lo que puede infringir los términos de Anthropic. Lee las [preguntas frecuentes](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) y consulta con tu organización y con Anthropic antes de depender de ella.
+`ccam pick` imprime el nombre de la cuenta con la sesión iniciada que tiene más margen, para que un script pueda iniciar Claude Code con ella. Los workers que se inician a la vez reciben cada uno una cuenta distinta mientras haya suficientes cuentas con margen, así que un lote de trabajos `claude -p` se reparte entre tus cuentas en lugar de agotar una sola.
 
 ## Uso
 
+### Iniciar un trabajo con la cuenta elegida
+
 ```sh
 ccam "$(ccam pick)" -p "fix the failing tests"
+```
+
+`ccam pick` solo imprime el nombre de la cuenta, así que `ccam "$(ccam pick)"` inicia Claude Code con esa cuenta. Códigos de salida: `0` con un nombre en la salida estándar, `75` (`EX_TEMPFAIL`) cuando ninguna cuenta tiene margen o ninguna tiene la sesión iniciada, y `1` para otros errores, como una opción incorrecta. Comprueba el `75` en tu script, o deja que el trabajo espere con `--wait` (más abajo).
+
+**Asientos de Team y Enterprise.** La selección automática de cuenta (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, la tecla `n` del panel y, si lo activas, [`auto_switch`](/features/auto-switch)) también cambia entre asientos de una misma organización de Claude Team o Enterprise, lo que puede infringir los términos de Anthropic. Lee las [preguntas frecuentes](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) y consúltalo con tu organización y con Anthropic antes de confiar en ella.
+
+### Repartir trabajos en paralelo
+
+```sh
 for task in parse lint docs; do
   ccam "$(ccam pick)" -p "do the $task task" > "$task.json" &
 done; wait
-ccam pick --json                      # the account and its usage
-ccam pick --model opus                # also count the Opus weekly limit
-ccam pick --max-usage 80 --strategy expiring
-ccam pick --strategy balance          # most weekly quota left per day; fewer sessions first
-ccam pick --cross-org                 # also accounts of other organizations
-ccam pick --wait=2h                   # nobody has room: wait for a reset
-ccam --fallback "$(ccam pick)" -p "…" # also switch if this account hits its limit mid-job
 ```
+
+Cada `ccam pick` recuerda su elección durante 2 minutos, y la siguiente elección deja fuera esa cuenta mientras otras tengan margen. Por eso, los tres trabajos de arriba arrancan con tres cuentas distintas si hay tres con margen ([Cómo funciona](#how-it-works)).
+
+### Ver por qué se eligió una cuenta
+
+```sh
+ccam pick --json
+```
+
+`--json` imprime la cuenta, su uso de 5 horas y semanal, de dónde salen las cifras y por qué se eligió:
 
 ```console
 $ ccam pick --json
@@ -40,41 +52,55 @@ $ ccam pick --json
 }
 ```
 
-Códigos de salida: `0` con un nombre en la salida estándar, `75` (`EX_TEMPFAIL`) cuando ninguna cuenta tiene margen o ninguna tiene sesión iniciada, `1` para otros errores, como una opción incorrecta.
+### Cambiar cómo elige
 
-## Opciones
+```sh
+ccam pick --model opus
+ccam pick --max-usage 80 --strategy expiring
+ccam pick --strategy balance
+ccam pick --cross-org
+```
 
-| Opción | Qué hace | Valor predeterminado |
-| --- | --- | --- |
-| `--json` | Imprime la cuenta, su uso de 5 horas y semanal, de dónde salen las cifras y por qué se eligió | desactivada |
-| `--model <model>` | Cuenta también la ventana semanal de ese modelo, como `opus` | ninguno |
-| `--max-usage <1-100>` | Prefiere las cuentas por debajo de este uso | `auto_max_usage`, o 100 |
-| `--strategy headroom\|expiring\|balance` | El menor uso semanal entre las cuentas que están a 3 puntos porcentuales o menos del menor uso de 5 horas, el restablecimiento de 5 horas más próximo o la mayor cuota semanal restante por día | `auto_strategy`, o `headroom` |
-| `--cross-org` | Elige también cuentas de otras organizaciones | `cross_org`, o desactivada |
-| `--wait[=<duration>]` | Cuando ninguna cuenta tiene margen, espera a que se restablezca la primera, como máximo este tiempo. El valor va después de `=`: `--wait 30m` se rechaza con la sugerencia `--wait takes its value after '=': --wait=30m` | desactivada; `5h` si se da sola |
-| `--dry-run` | Elige sin registrar la elección | desactivada |
+- `--model <model>`: tiene en cuenta también la ventana semanal de ese modelo, como `opus`, para que una cuenta que ha agotado su asignación de Opus no se elija para un trabajo con Opus.
+- `--max-usage <1-100>`: las cuentas por debajo de este uso van primero. Sin esta opción, se usa `auto_max_usage` y, si no está definido, 100.
+- `--strategy headroom|expiring|balance`: `headroom` toma la cuenta con menos uso semanal entre las que están a 3 puntos o menos del uso de 5 horas más bajo; `expiring`, la que antes restablece su ventana de 5 horas, y `balance`, la que tiene más cuota semanal restante por día, con prioridad para las que tienen menos sesiones en ejecución. Sin esta opción, se usa `auto_strategy` y, si no está definido, `headroom`.
+- `--cross-org`: elige también cuentas de otras organizaciones. Sin esta opción, decide `cross_org`, que está desactivado salvo que lo actives.
+
+`ccam --dry-run pick` elige de la misma forma, pero no registra la elección, así que la siguiente puede elegir la misma cuenta.
+
+### Cuando ninguna cuenta tiene margen
+
+```sh
+ccam pick --wait=2h
+ccam --fallback "$(ccam pick)" -p "…"
+```
+
+`--wait` espera a que se restablezca la primera cuenta en lugar de salir con el código 75, como máximo 5 horas o el tiempo que indiques. El valor va después de `=`: `--wait 30m` se rechaza con la sugerencia `--wait takes its value after '=': --wait=30m`.
+
+Si la cuenta llega a su límite durante el trabajo, `--fallback` antes del nombre de la cuenta vuelve a ejecutar el trabajo con otra cuenta ([Volver a ejecutar al llegar al límite](/features/next#run-again-at-the-limit)).
 
 ## Cómo funciona
 
-1. ccam lista las cuentas con sesión iniciada (las cuentas con clave de API y los inicios de sesión de Console no tienen límites y quedan fuera) en la organización de la cuenta que iniciaría esta carpeta (consulta [organizaciones](/features/next#auto)); una carpeta con la sesión iniciada en la misma cuenta de Claude que esa también queda fuera.
-2. Toma un bloqueo (`~/.local/state/ccam/picks.lock`), así que las elecciones que se ejecutan a la vez ocurren una tras otra.
-3. Consulta el uso de todas las cuentas a la vez, igual que `ccam usage`, con la caché de 60 segundos. Una ventana que Claude Code informó llena cuenta como 100 % hasta su restablecimiento ([el registro de límite](/features/usage#the-limit-record)), así que una cuenta que acaba de llegar a su límite se excluye aunque sus cifras guardadas todavía muestren margen.
-4. Las cuentas elegidas en los últimos 2 minutos, por `ccam pick` o por [`auto_switch`](/features/next#auto-switch) al mover allí una sesión (`~/.local/state/ccam/picks/<name>`; una elección con una marca de tiempo futura no cuenta), se dejan fuera primero, y las [reglas de elección](/features/next#auto) de `ccam next --auto` eligen entre las demás: primero por debajo de `auto_max_usage`, según la estrategia, nunca una cuenta al 100 %. Si esto omite la cuenta que las reglas elegirían en otro caso, el `reason` de `--json` lo indica: `30% of its 5 hours used; work was picked a moment ago`.
-5. Si todas las cuentas con margen se eligieron hace poco, las reglas vuelven a elegir entre todas, así que, con tres cuentas, un cuarto worker comparte una de ellas.
-6. La elección se registra y se libera el bloqueo; después se imprime el nombre.
+1. ccam lista las cuentas con la sesión iniciada (las cuentas con clave de API y los inicios de sesión de Console no tienen límites y quedan fuera) de la organización de la cuenta que iniciaría esta carpeta (consulta [organizaciones](/docs/account-selection#staying-in-one-organization)); también queda fuera una carpeta con la sesión iniciada en la misma cuenta de Claude que esa.
+2. Toma un bloqueo (`~/.local/state/ccam/picks.lock`), para que las elecciones que se ejecutan a la vez se hagan una tras otra.
+3. Consulta a la vez el uso de todas las cuentas, igual que `ccam usage`, con la caché de 60 segundos. Una ventana que Claude Code informó como llena cuenta como 100 % hasta su restablecimiento ([el registro de límite](/features/usage#the-limit-record)), así que una cuenta que acaba de llegar a su límite queda excluida aunque sus cifras guardadas todavía muestren margen.
+4. Primero se dejan fuera las cuentas elegidas en los últimos 2 minutos, ya sea por `ccam pick`, por `ccam agent` o porque [`auto_switch`](/features/auto-switch) movió allí una sesión (`~/.local/state/ccam/picks/<name>`; una elección con una marca de tiempo futura no cuenta), y las [reglas de elección](/docs/account-selection#choosing-by-usage) de `ccam next --auto` eligen entre el resto: primero las que están por debajo de `auto_max_usage`, según la estrategia, y nunca una cuenta al 100 %. Si así se salta la cuenta que las reglas elegirían de otro modo, el `reason` de `--json` lo indica: `30% of its 5 hours used; work was picked a moment ago`.
+5. Si todas las cuentas con margen se eligieron hace poco, las reglas vuelven a elegir entre todas ellas: con tres cuentas, un cuarto worker comparte una.
+6. Se registra la elección, se libera el bloqueo y se imprime el nombre.
 
-La ventana de 2 minutos importa porque el uso de un trabajo nuevo tarda un rato en aparecer en las cifras: sin ella, cinco workers iniciados a la vez verían todos la misma cuenta como la de más margen.
+El plazo de 2 minutos importa porque el uso de un trabajo nuevo tarda un poco en reflejarse en las cifras: sin él, cinco workers iniciados a la vez verían todos la misma cuenta como la de más margen.
 
 ## Seguridad y casos límite
 
 - `ccam pick` solo lee el uso y escribe la hora de la elección; nunca renueva ni lee tokens más allá de lo que hace `ccam usage`.
-- Una elección no reserva la cuenta. Dos scripts pueden seguir iniciándose en la misma cuenta pasados 2 minutos; usa `--fallback` para recuperarte cuando esa cuenta llegue a su límite.
-- Esperar con `--wait` no mantiene ningún bloqueo, así que otras elecciones siguen mientras tanto.
-- `ccam pick` ignora [`ccam folder`](/features/folder): elige solo por uso.
+- Una elección no reserva la cuenta. Pasados 2 minutos, dos scripts todavía pueden arrancar con la misma cuenta; usa `--fallback` para que el trabajo siga cuando esa cuenta llegue a su límite.
+- La espera con `--wait` no retiene ningún bloqueo, así que otras elecciones siguen adelante entretanto.
+- `ccam pick` no se limita a devolver la cuenta asignada a la carpeta con [`ccam folder`](/features/folder): elige por uso, y solo usa la cuenta de la carpeta para saber en qué organización debe quedarse.
 
-## Relacionado
+## Páginas relacionadas
 
-- [Cambiar a la siguiente cuenta](/features/next)
+- [Cómo elige ccam una cuenta](/docs/account-selection)
 - [Volver a ejecutar al llegar al límite](/features/next#run-again-at-the-limit)
-- [Límites de uso](/features/usage)
+- [Subagentes en otras cuentas](/features/agent)
+- [Uso de todas las cuentas](/features/usage)
 - [Cuentas con clave de API](/features/api)

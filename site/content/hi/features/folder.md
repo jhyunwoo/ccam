@@ -1,53 +1,70 @@
 ---
-title: फ़ोल्डर के हिसाब से अकाउंट
-description: ccam folder से कोई फ़ोल्डर और उसके नीचे का सब कुछ एक अकाउंट इस्तेमाल करता है जब आप बिना अकाउंट नाम के Claude Code शुरू करें, जैसे कंपनी के code के लिए work।
-updated: 2026-10-26
-order: 11
+title: "फ़ोल्डर के हिसाब से अकाउंट"
+description: "ccam folder किसी फ़ोल्डर और उसके सबफ़ोल्डरों का एक अकाउंट तय करता है, जो बिना अकाउंट नाम के Claude Code शुरू करने पर चलता है, जैसे कंपनी के कोड के लिए work।"
+updated: 2026-11-29
+order: 9
 translation: machine
-sourceHash: 25f82da64580
+sourceHash: "c3c62f05b28d"
 ---
 
-`ccam folder work ~/code/company` के बाद, `~/code/company` या उसके सबफ़ोल्डरों में बिना अकाउंट नाम वाला कोई भी launch Claude Code को `work` के रूप में शुरू करता है। उसके बाहर, डिफ़ॉल्ट अकाउंट पहले की तरह शुरू होता है। अकाउंट का नाम देने पर, `ccam personal` से या `ccpersonal` जैसे शॉर्टकट से, हमेशा वही अकाउंट शुरू होता है।
+`ccam folder` किसी फ़ोल्डर के लिए अकाउंट तय करता है, जैसे कंपनी के कोड के लिए `work`: `ccam folder work ~/code/company` चलाने के बाद `~/code/company` या उसके किसी सबफ़ोल्डर में बिना अकाउंट नाम वाला हर लॉन्च Claude Code को `work` से शुरू करता है। उस फ़ोल्डर के बाहर पहले की तरह डिफ़ॉल्ट अकाउंट शुरू होता है। अगर आप अकाउंट का नाम देते हैं, `ccam personal` से या `ccpersonal` जैसे शॉर्टकट से, तो हमेशा वही अकाउंट शुरू होता है।
 
-## उपयोग
+## इस्तेमाल कैसे करें
+
+### फ़ोल्डर का अकाउंट तय करना
 
 ```sh
-ccam folder work ~/code/company     # use work in ~/code/company and below
-ccam folder personal                # use personal in the current folder
-ccam folder                         # list the folders and the account used here
-ccam folder --remove ~/code/company # stop using an account there
-cd ~/code/company/api && ccam -p "summarise the open issues"   # runs as work
+ccam folder work ~/code/company
+ccam folder personal
 ```
+
+`ccam folder work ~/code/company` से `~/code/company` और उसके नीचे के हर फ़ोल्डर का अकाउंट `work` हो जाता है। अकाउंट नाम या नंबर से दें, और फ़ोल्डर relative या absolute पाथ के रूप में। फ़ोल्डर न दें, जैसा दूसरी लाइन में है, तो ccam मौजूदा फ़ोल्डर लेता है। ccam फ़ोल्डर को उसके symbolic links सुलझाकर सेव करता है, और उसी फ़ोल्डर के लिए दोबारा अकाउंट तय करने पर पुराना अकाउंट बदल जाता है। `--dry-run` के साथ ccam बदलाव प्रिंट करता है, लेकिन सेव नहीं करता।
 
 ```console
 $ ccam folder work ~/code/company
 ✓ /home/me/code/company → work
   ccam without an account name starts work here and in every folder below.
+```
+
+### फ़ोल्डर देखना
+
+```sh
+ccam folder
+```
+
+बिना आर्ग्युमेंट के `ccam folder` पहले उन फ़ोल्डरों की सूची दिखाता है जिनका अकाउंट तय है, फिर यह कि मौजूदा फ़ोल्डर में लॉन्च कौन-सा अकाउंट इस्तेमाल करेगा, और क्यों:
+
+```console
 $ cd ~/code/company/api && ccam folder
 /home/me/code/company → work
 
 Here (/home/me/code/company/api): work, set for /home/me/code/company
 ```
 
-ये launches फ़ोल्डर का अकाउंट इस्तेमाल करते हैं:
+### फ़ोल्डर का अकाउंट हटाना
 
-- `ccam -p "…"` और कोई भी दूसरा launch जिसका पहला आर्ग्युमेंट Claude Code का विकल्प हो
+```sh
+ccam folder --remove ~/code/company
+```
+
+`--remove` ठीक उसी फ़ोल्डर की एंट्री मिटाता है, या फ़ोल्डर न देने पर मौजूदा फ़ोल्डर की। जो सबफ़ोल्डर अपना अकाउंट केवल ऊपर के किसी फ़ोल्डर से पाता है, उसमें ccam उस ऊपर वाले फ़ोल्डर का नाम बताता है और कुछ नहीं हटाता।
+
+### फ़ोल्डर में Claude Code शुरू करना
+
+```sh
+cd ~/code/company/api && ccam -p "summarise the open issues"
+```
+
+`~/code/company` के अंदर यह कमांड `work` अकाउंट से चलती है। ये लॉन्च फ़ोल्डर का अकाउंट इस्तेमाल करते हैं:
+
+- `ccam -p "…"` और ऐसा हर लॉन्च जिसका पहला आर्ग्युमेंट Claude Code का कोई विकल्प हो
 - बिना नाम के `ccam run`, और `ccam --dry-run`
-- `ccam --fallback -p "…"` अपने पहले प्रयास के लिए
-- डैशबोर्ड, यानी अकेला `ccam`, जो फ़ोल्डर के अकाउंट पर cursor के साथ खुलता है, तब भी जब आप उस फ़ोल्डर तक symbolic link से पहुँचे हों
-
-## विकल्प
-
-| विकल्प | क्या करता है | डिफ़ॉल्ट |
-| --- | --- | --- |
-| `<account>` | इस्तेमाल किए जाने वाले अकाउंट का नाम या नंबर | |
-| `[folder]` | फ़ोल्डर, relative या absolute | मौजूदा फ़ोल्डर |
-| `--remove` | ठीक उसी फ़ोल्डर की entry हटाएँ | बंद |
-| `--dry-run` | समर्थित: बदलाव को सेव किए बिना प्रिंट करें | बंद |
+- `ccam --fallback -p "…"` की पहली कोशिश
+- डैशबोर्ड, यानी अकेला `ccam`, जो फ़ोल्डर के अकाउंट पर cursor रखकर खुलता है, तब भी जब आप symbolic link के रास्ते उस फ़ोल्डर तक पहुँचे हों
 
 ## यह कैसे काम करता है
 
-हर फ़ोल्डर `~/.config/ccam/config.toml` में एक `[[folder]]` entry है, वही फ़ाइल जिसे हर launch वैसे भी पढ़ता है:
+हर फ़ोल्डर `~/.config/ccam/config.toml` में एक `[[folder]]` एंट्री है। यह वही फ़ाइल है जिसे हर लॉन्च वैसे भी पढ़ता है:
 
 ```toml
 [[folder]]
@@ -55,24 +72,23 @@ path = '/home/me/code/company'
 account = 'work'
 ```
 
-1. `ccam folder` फ़ोल्डर को symbolic links सुलझाकर एक absolute पाथ में बदलता है और उसे सेव करता है। किसी फ़ोल्डर को फिर से सेट करने पर उसका अकाउंट बदल जाता है।
-2. बिना नाम वाला launch `launcher.HereProfile` को बुलाता है। कोई entry न होने पर यह तुरंत डिफ़ॉल्ट अकाउंट लेता है।
-3. वरना यह working directory की तुलना हर `path` से strings के रूप में करता है: ख़ुद वह फ़ोल्डर या उसके नीचे का कोई फ़ोल्डर, कभी ऐसा फ़ोल्डर नहीं जो सिर्फ़ उन्हीं अक्षरों से शुरू होता हो (`/code/company`, `/code/companyx` को कवर नहीं करता)। सबसे गहरी entry जीतती है, इसलिए `~/code` `personal` हो सकता है जबकि `~/code/company` `work` है।
-4. केवल तभी, जब दी गई working directory किसी से मेल नहीं खाती, ccam उसके symbolic links सुलझाता है और फिर से तुलना करता है।
-5. Windows और macOS पर तुलना बड़े और छोटे अक्षरों को अनदेखा करती है, जैसे आम तौर पर उनके file systems करते हैं।
+1. `ccam folder` फ़ोल्डर को absolute पाथ में बदलता है, उसके symbolic links सुलझाता है और उसे सेव करता है। उसी फ़ोल्डर के लिए दोबारा अकाउंट तय करने पर पुराना अकाउंट बदल जाता है।
+2. बिना नाम का लॉन्च फ़ोल्डर की एंट्री देखता है। कोई एंट्री न हो, तो वह सीधे डिफ़ॉल्ट अकाउंट ले लेता है।
+3. वरना वह working directory की तुलना हर `path` से string के रूप में करता है। मेल तभी होता है जब working directory वही फ़ोल्डर हो या उसके नीचे का कोई फ़ोल्डर; ऐसा फ़ोल्डर कभी नहीं जिसका नाम बस उन्हीं अक्षरों से शुरू होता हो (`/code/company` में `/code/companyx` नहीं आता)। सबसे गहरी एंट्री की चलती है, इसलिए `~/code` का अकाउंट `personal` हो सकता है और `~/code/company` का `work`।
+4. working directory जैसी है वैसी किसी एंट्री से मेल न खाए, तभी ccam उसके symbolic links सुलझाकर दोबारा तुलना करता है।
+5. Windows और macOS पर तुलना बड़े-छोटे अक्षरों का फ़र्क नहीं करती, क्योंकि उनके file systems भी आम तौर पर यह फ़र्क नहीं करते।
 
-`config.toml` के अलावा कोई फ़ाइल नहीं पढ़ी जाती, इसलिए किसी फ़ोल्डर के अंदर launch में मापने लायक कोई अतिरिक्त समय नहीं लगता (entries के साथ या बिना 4.0 ms, `hyperfine`, 300 runs)।
+ccam `config.toml` के अलावा कोई फ़ाइल नहीं पढ़ता, इसलिए किसी फ़ोल्डर के अंदर लॉन्च में मापने लायक कोई अतिरिक्त समय नहीं लगता (`hyperfine` से 300 बार मापने पर, एंट्री हों या न हों, 4.0 ms)।
 
 ## सुरक्षा और विशेष स्थितियाँ
 
-- `ccam rename` फ़ोल्डर entries को नए नाम पर ले जाता है, और `ccam remove` हटाए गए अकाउंट की entries मिटा देता है।
-- जिस entry का अकाउंट अब मौजूद नहीं है, वह उस फ़ोल्डर में बिना नाम वाले launch को रोक देती है: `<folder> is set to account "<name>", which does not exist. Change it with ccam folder`। `ccam doctor` ऐसी entries की, और उन entries की जिनका फ़ोल्डर अब नहीं है, रिपोर्ट करता है।
-- अगर आप किसी ऐसे सबफ़ोल्डर में `ccam folder --remove` चलाते हैं जो अपना अकाउंट किसी parent फ़ोल्डर से पाता है, तो ccam उस parent फ़ोल्डर का नाम बताता है और कुछ नहीं हटाता।
-- `ccam next` रोटेशन या उपयोग के हिसाब से चुनता है और फ़ोल्डरों को नहीं देखता।
+- `ccam rename` फ़ोल्डर की एंट्री को नए नाम पर ले आता है, और `ccam remove` हटाए गए अकाउंट की एंट्री मिटा देता है।
+- अगर किसी एंट्री का अकाउंट अब मौजूद नहीं है, तो उस फ़ोल्डर में बिना नाम वाला लॉन्च रुक जाता है: `<folder> is set to account "<name>", which does not exist. Change it with ccam folder`। `ccam doctor` ऐसी एंट्री की रिपोर्ट करता है, और उन एंट्री की भी जिनका फ़ोल्डर अब नहीं रहा।
+- `ccam next` बारी या उपयोग के आधार पर चुनता है और फ़ोल्डरों को नहीं देखता।
 
 ## संबंधित
 
-- [Claude Code शुरू करना](/features/launch)
+- [अकाउंट स्विच करना](/features/launch)
 - [शॉर्टकट कमांड](/features/shortcuts)
-- [अकाउंट प्रबंधित करना](/features/accounts)
+- [अकाउंट जोड़ना](/features/accounts)
 - [कमांड संदर्भ](/docs/commands)

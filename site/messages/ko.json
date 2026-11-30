@@ -1,8 +1,8 @@
 {
   "site": {
     "name": "ccam",
-    "title": "ccam: Claude Code Account Manager, 계정 전환 도구",
-    "description": "ccam(Claude Code Account Manager)은 컴퓨터 한 대에서 여러 Claude Code 계정을 쓰고 명령 하나로 전환하게 해 주는 무료 오픈소스 도구입니다.",
+    "title": "ccam: Claude Code 계정 관리·전환 도구",
+    "description": "ccam(Claude Code Account Manager)은 컴퓨터 한 대에서 Claude Code 계정 여러 개를 쓰고 명령 하나로 바꿀 수 있게 해 주는 무료 오픈 소스 도구입니다.",
     "titleSuffix": "Claude Code용 ccam"
   },
   "nav": {
@@ -14,32 +14,32 @@
     "menu": "메뉴",
     "skip": "본문으로 건너뛰기",
     "language": "언어",
-    "theme": "밝은 테마와 어두운 테마 간 전환"
+    "theme": "밝은 테마와 어두운 테마 바꾸기"
   },
   "facts": {
-    "what": "ccam은 컴퓨터 한 대에서 여러 Claude Code 계정을 쓰고, 명령 하나로 계정을 전환할 수 있게 해 주는 무료 오픈소스 명령줄 도구입니다.",
-    "how": "각 계정의 로그인 정보는 별도의 CLAUDE_CONFIG_DIR에 따로 보관합니다. MCP 서버, 설정, CLAUDE.md, 확장 기능, 대화 내역은 계정 간에 공유할 수 있으므로, 한 계정이 사용량 한도에 도달하면 다른 계정에서 대화를 이어 갈 수 있습니다.",
-    "install": "Linux, macOS, Windows에서 명령 하나로 설치한 뒤, 계정마다 ccam add를 실행하세요.",
-    "official": "ccam은 비공식 프로젝트로, Anthropic과 제휴 관계가 없으며 Anthropic의 보증을 받지 않았습니다."
+    "what": "ccam은 컴퓨터 한 대에서 Claude Code 계정 여러 개를 쓰고 명령 하나로 바꿀 수 있게 해 주는 무료 오픈 소스 명령줄 도구입니다.",
+    "how": "계정마다 로그인 정보는 별도의 CLAUDE_CONFIG_DIR에 따로 둡니다. MCP 서버, 설정, CLAUDE.md, 확장 기능, 대화 기록은 계정끼리 공유할 수 있어서, 한 계정이 사용량 한도에 걸려도 다른 계정에서 대화를 이어 갈 수 있습니다.",
+    "install": "Linux, macOS, Windows에서 명령 한 줄로 설치한 뒤, 계정마다 ccam add를 실행하세요.",
+    "official": "ccam은 비공식 프로젝트이며 Anthropic과 관련이 없고 Anthropic이 보증하지도 않습니다."
   },
   "landing": {
-    "headline": "여러 개의 Claude Code 계정을 하나의 터미널에서 쉽게 사용하세요.",
-    "lede": "계정은 한 번만 추가하면 됩니다. {command}나 {shortcut} 같은 단축 명령으로 계정을 전환하고, 한 계정이 한도에 도달하면 다음 계정에서 같은 대화를 이어 가세요.",
-    "installLabel": "Linux 또는 macOS에 설치",
+    "headline": "Claude Code 계정 여러 개를 터미널 하나에서.",
+    "lede": "계정은 한 번만 추가하면 됩니다. {command}나 {shortcut} 같은 단축 명령으로 계정을 바꾸고, 한 계정이 한도에 걸리면 다음 계정에서 같은 대화를 이어 가세요.",
+    "installLabel": "Linux나 macOS에 설치",
     "installWindowsLabel": "Windows에서는 PowerShell에서",
-    "thenAdd": "그다음 {command} 명령으로 첫 계정을 추가하세요.",
-    "readDocs": "빠른 시작 보기",
-    "boardLabel": "예시 화면: 한 계정이 한도에 도달하면 ccam이 다른 계정에서 대화를 이어 갑니다",
+    "thenAdd": "그다음 {command}로 첫 계정을 추가하세요.",
+    "readDocs": "시작하기",
+    "boardLabel": "예시 화면: 한 계정이 한도에 걸리면 ccam이 다른 계정에서 대화를 이어 갑니다",
     "demo": {
-      "title": "계정이 한도에 도달했을 때",
+      "title": "계정이 한도에 걸렸을 때",
       "steps": [
         {
           "command": "ccside",
-          "body": "단축 명령으로 원하는 계정의 Claude Code를 실행합니다."
+          "body": "단축 명령으로 원하는 계정의 Claude Code를 시작합니다."
         },
         {
           "command": "",
-          "body": "그 계정이 5시간 한도에 도달하면 Claude Code가 멈춥니다."
+          "body": "그 계정이 5시간 한도에 걸려 Claude Code가 멈춥니다."
         },
         {
           "command": "ccam usage",
@@ -62,28 +62,28 @@
     "flow": [
       {
         "command": "ccam add work",
-        "body": "계정 전용 설정 폴더를 만들고 브라우저에서 Claude 로그인 화면을 엽니다. ccwork처럼 원하는 이름의 단축 명령도 계정에 만들어 줄 수 있습니다."
+        "body": "계정마다 설정 폴더를 따로 만들고 브라우저에서 Claude 로그인 화면을 엽니다. ccwork처럼 원하는 이름의 단축 명령도 만들 수 있습니다."
       },
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "해당 계정으로 Claude Code를 시작합니다. 이름 뒤에 쓴 내용은 모두 그대로 Claude Code에 전달되며, ccam을 거쳐 시작하면 claude를 직접 실행할 때보다 약 4밀리초 더 걸립니다."
+        "body": "그 계정으로 Claude Code를 시작합니다. 이름 뒤에 쓴 내용은 그대로 Claude Code에 넘어가며, claude를 직접 실행할 때보다 약 4밀리초 더 걸릴 뿐입니다."
       },
       {
         "command": "ccam group set default --add history",
-        "body": "그룹에 속한 계정끼리 무엇을 공유할지 정합니다. MCP 서버, 설정, CLAUDE.md, 확장 기능은 처음부터 공유되며, 로그인 정보는 절대 공유되지 않습니다."
+        "body": "그룹의 계정끼리 무엇을 공유할지 정합니다. MCP 서버, 설정, CLAUDE.md, 확장 기능은 처음부터 공유하고, 로그인 정보는 절대 공유하지 않습니다."
       },
       {
         "command": "ccam usage",
-        "body": "모든 계정의 5시간 사용량과 주간 사용량을 한눈에 보여 주므로, 어느 계정에 여유가 있는지 알 수 있습니다."
+        "body": "모든 계정의 5시간 사용량과 주간 사용량을 한 번에 보여 주므로 어느 계정에 여유가 남았는지 알 수 있습니다."
       },
       {
         "command": "ccam next --continue",
-        "body": "현재 계정이 한도에 도달하면 다음 계정에서 같은 대화를 엽니다."
+        "body": "지금 계정이 한도에 걸리면 다음 계정에서 같은 대화를 엽니다."
       },
       {
         "command": "ccam doctor --fix",
-        "body": "링크, 권한, 로그인을 점검하고, 안전하게 고칠 수 있는 문제는 고칩니다. 치워 둔 파일은 백업에 보관합니다."
+        "body": "링크, 권한, 로그인을 점검하고 안전하게 고칠 수 있는 것은 고칩니다. 옮겨 둔 파일은 백업에 남깁니다."
       }
     ],
     "guidesTitle": "가이드",
@@ -91,11 +91,11 @@
   },
   "docs": {
     "updated": "최종 수정 {date}",
-    "versions": "ccam {ccam}, Claude Code {claude} 기준으로 확인함",
+    "versions": "ccam {ccam}, Claude Code {claude}에서 확인",
     "prev": "이전",
     "next": "다음",
     "edit": "GitHub에서 이 페이지 수정",
-    "machine": "이 페이지는 영어 원문을 기계 번역했습니다. 수정 제안을 환영합니다.",
+    "machine": "이 페이지는 영어 원문을 기계로 번역했습니다. 고칠 곳이 있다면 알려 주세요.",
     "related": "관련 가이드",
     "onThisPage": "이 페이지 목차",
     "sections": {
@@ -108,17 +108,18 @@
     "groups": {
       "start": "시작하기",
       "core": "핵심 기능",
+      "how": "작동 원리",
       "more": "부가 기능",
       "guides": "가이드",
       "reference": "레퍼런스",
       "blog": "블로그"
     },
     "hubs": {
-      "docs": "ccam 설치, Claude Code 계정 추가, 공유할 항목 선택, 모든 명령 참고 자료와 자주 묻는 질문의 답을 담았습니다.",
-      "guides": "컴퓨터 한 대에서 여러 Claude Code 계정을 쓰는 단계별 가이드입니다. CLAUDE_CONFIG_DIR, 사용량 한도, Remote Control을 다룹니다.",
-      "features": "ccam의 모든 기능과 옵션을 자세히 설명합니다. 계정, 단축 명령, 공유, MCP 서버, 사용량, 계정 전환, 복구, 업데이트를 다룹니다.",
-      "compare": "ccam을 셸 별칭, 다른 Claude Code 계정 전환 도구와 기능별로 비교해 알맞은 도구를 고를 수 있게 돕습니다.",
-      "blog": "ccam 프로젝트 소식입니다. ccam을 만든 이유, 동작 방식, 여러 Claude Code 계정을 쓰는 사람에게 달라지는 점을 전합니다."
+      "docs": "ccam 설치와 처음 설정, ccam의 작동 원리와 계정을 고르는 방식, 모든 명령과 자주 묻는 질문을 담았습니다.",
+      "guides": "컴퓨터 한 대에서 Claude Code 계정 여러 개를 쓰는 단계별 가이드입니다. CLAUDE_CONFIG_DIR, 사용량 한도, Remote Control을 다룹니다.",
+      "features": "ccam의 모든 기능을 옵션까지 자세히 설명합니다. 계정 추가와 전환, 사용량, 한도에서 이어 가기, 계정 자동 전환, ccam agent, 공유, 복구를 다룹니다.",
+      "compare": "ccam을 셸 별칭, 다른 Claude Code 계정 전환 도구와 기능별로 비교해 알맞은 도구를 고르도록 돕습니다.",
+      "blog": "ccam 프로젝트 소식입니다. ccam을 만든 이유, 동작 방식, Claude Code 계정을 여러 개 쓰는 사람에게 달라지는 점을 전합니다."
     },
     "commandsTable": {
       "command": "명령",
@@ -133,57 +134,57 @@
   },
   "commands": {
     "ccam": "대시보드 열기(계정, 에이전트, 그룹, 폴더, 확장 기능, 상태 점검)",
-    "name": "해당 계정으로 Claude Code 시작(인자는 그대로 전달)",
-    "fallback": "-p 실행용: 사용량 한도에 도달하면 여유가 가장 많은 계정으로 같은 명령을 다시 실행",
+    "name": "그 계정으로 Claude Code 시작(인자는 그대로 전달)",
+    "fallback": "-p 실행용: 사용량 한도에 걸리면 여유가 가장 많은 계정으로 같은 명령을 다시 실행",
     "add": "계정 추가(설정 폴더, 로그인, 원하면 단축 명령)",
     "list": "계정 목록 보기",
     "use": "기본 계정 지정",
-    "next": "다음 계정 열기(--continue: 대화를 넘겨받아 이어 가기, --auto: 여유가 가장 많은 계정 선택)",
+    "next": "다른 계정으로 열기(--continue: 대화 이어 가기, --auto: 여유가 가장 많은 계정)",
     "usage": "모든 계정의 5시간·주간 사용량 보기",
     "share": "계정이 무엇을 어느 그룹으로 공유하는지 보기",
-    "group": "그룹 만들기와 변경(그룹에 속한 계정이 무엇을 공유할지 정하며, 바꿀 때마다 계획을 먼저 보여 줌)",
+    "group": "그룹 만들기와 바꾸기(그룹의 계정이 무엇을 공유할지 정하며, 바꾸기 전에 계획을 보여 줌)",
     "mcp": "공유 MCP 서버 관리",
-    "migrate": "기존 Claude Code 설정(~/.claude)을 공유 그룹으로 복사",
-    "login": "계정에 다시 로그인(--expired: 로그인이 필요한 모든 계정에 로그인)",
-    "logout": "계정 로그아웃: 로그인과 MCP 서버 로그인을 지웁니다",
-    "rename": "계정 이름 변경(단축 명령은 그대로 유지)",
-    "remove": "계정 삭제: 로그아웃한 뒤 폴더를 휴지통 폴더로 옮깁니다",
+    "migrate": "기존 Claude Code 설정(~/.claude)을 공유 그룹에 복사",
+    "login": "다시 로그인(--expired: 로그인이 필요한 계정에 모두 로그인)",
+    "logout": "로그아웃: 로그인과 MCP 서버 로그인을 지움",
+    "rename": "계정 이름 바꾸기(단축 명령은 그대로)",
+    "remove": "계정 삭제: 로그아웃한 뒤 폴더를 휴지통 폴더로 옮김",
     "import": "기존 ~/.claude 폴더를 옮기지 않고 그대로 등록",
-    "doctor": "링크, 권한, 로그인, 버전 점검 및 복구",
+    "doctor": "링크, 권한, 로그인, 버전 점검과 복구",
     "statusline": "Claude Code 상태 표시줄에 계정과 사용량 표시",
     "shims": "모든 계정의 단축 명령 링크 다시 만들기",
     "shortcut": "계정의 단축 명령(예: ccwork) 보기, 만들기, 이름 바꾸기, 삭제",
-    "folder": "계정 이름을 주지 않았을 때 폴더와 그 하위 폴더에서 쓸 계정 지정",
-    "pick": "스크립트와 병렬 워커를 위해 여유가 가장 많은 계정 출력",
-    "agent": "그 계정의 사용량을 쓰는 하위 에이전트처럼, 다른 계정으로 작업 실행",
+    "folder": "계정 이름 없이 실행할 때 폴더와 하위 폴더에서 쓸 계정 정하기",
+    "pick": "스크립트와 병렬 작업용으로 여유가 가장 많은 계정 출력",
+    "agent": "다른 계정으로 작업 실행(그 계정의 사용량을 쓰는 서브에이전트처럼)",
     "ext": "계정마다 불러오는 스킬, 명령, 플러그인, MCP 서버, 훅 보기",
     "agents": "모든 계정의 백그라운드 에이전트와 열린 세션 목록 보기",
-    "attach": "백그라운드 세션을 그 세션을 시작한 계정으로 열기",
-    "ccusage": "모든 계정의 대화로 ccusage의 토큰·비용 보고서 보기",
-    "hook": "Claude Code에서 ccam 플러그인의 훅이 실행하는 명령(사용량 한도, /ccam:switch)",
+    "attach": "백그라운드 세션을 시작한 계정으로 열기",
+    "ccusage": "모든 계정의 대화로 ccusage 토큰·비용 보고서 보기",
+    "hook": "ccam 플러그인 훅이 Claude Code 안에서 실행하는 명령(사용량 한도, /ccam:switch)",
     "update": "체크섬을 확인한 뒤 ccam을 최신 릴리스로 업데이트",
-    "uninstall": "모든 계정, 단축 명령, ccam 폴더와 ccam 자체를 삭제",
-    "completion": "bash, zsh 또는 PowerShell 자동완성 스크립트 출력"
+    "uninstall": "모든 계정, 단축 명령, ccam 폴더, ccam 자체를 삭제",
+    "completion": "bash, zsh, PowerShell 자동 완성 스크립트 출력"
   },
   "copy": {
     "copy": "복사",
     "copied": "복사됨"
   },
   "banner": {
-    "suggest": "이 페이지는 {language} 버전으로도 볼 수 있습니다.",
-    "open": "{language} 버전으로 보기",
+    "suggest": "이 페이지는 {language}로도 볼 수 있습니다.",
+    "open": "{language}로 보기",
     "dismiss": "닫기"
   },
   "footer": {
-    "unofficial": "ccam은 비공식 오픈소스 도구로, Anthropic과 제휴 관계가 없으며 Anthropic의 보증을 받지 않았습니다. Claude와 Claude Code는 Anthropic의 상표입니다.",
-    "terms": "여러 계정을 사용해도 되는지는 각 계정에 적용되는 약관에 따라 다릅니다. 시작하기 전에 해당 약관을 읽어 보세요.",
+    "unofficial": "ccam은 비공식 오픈 소스 도구이며 Anthropic과 관련이 없고 Anthropic이 보증하지도 않습니다. Claude와 Claude Code는 Anthropic의 상표입니다.",
+    "terms": "계정을 여러 개 써도 되는지는 각 계정에 적용되는 약관에 따라 다릅니다. 시작하기 전에 약관을 읽어 보세요.",
     "license": "GitHub에서 소스 코드 보기",
     "languages": "모든 언어",
-    "analytics": "이 사이트는 Cloudflare Web Analytics로 방문 수를 집계합니다. 쿠키를 설정하지 않으며 개인정보를 수집하지 않습니다."
+    "analytics": "이 사이트는 Cloudflare Web Analytics로 방문 수를 셉니다. 쿠키를 쓰지 않으며 개인 정보를 모으지 않습니다."
   },
   "changelog": {
     "title": "변경 내역",
-    "description": "ccam의 모든 릴리스와 릴리스별 변경 사항(새 명령, 버그 수정, 속도 개선)을 최신순으로 정리했습니다.",
+    "description": "ccam의 모든 릴리스와 릴리스마다 달라진 점(새 명령, 버그 수정, 속도 개선)을 최신순으로 정리했습니다.",
     "empty": "아직 공개된 릴리스가 없습니다. main 브랜치 빌드는 GitHub에서 볼 수 있습니다."
   },
   "languages": {
@@ -194,7 +195,7 @@
   },
   "notFound": {
     "title": "페이지를 찾을 수 없습니다",
-    "body": "ccam.dev에 없는 주소입니다. 문서는 여기에서 시작해 보세요:",
+    "body": "ccam.dev에 없는 주소입니다. 문서는 여기서 시작해 보세요.",
     "home": "홈"
   }
 }

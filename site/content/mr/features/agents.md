@@ -1,25 +1,33 @@
 ---
-title: प्रत्येक खात्याची पार्श्वभूमीतील सत्रे
-description: ccam agents तुमच्या सर्व खात्यांचे Claude Code background agents आणि उघडी सत्रे एकाच table मध्ये दाखवते, आणि ccam attach त्यांपैकी एक त्याच्या ID ने उघडते.
-updated: 2026-10-26
-order: 16
+title: "प्रत्येक खात्याची पार्श्वभूमीतील सत्रे"
+description: "ccam agents सगळ्या खात्यांचे पार्श्वभूमीतील Claude Code agents आणि उघडी सत्रे एकाच तक्त्यात दाखवते, आणि ccam attach त्यांपैकी एखादे त्याच्या ID ने उघडते."
+updated: 2026-11-29
+order: 14
 translation: machine
-sourceHash: "06281fb13119"
+sourceHash: "39ba698776aa"
 ---
 
-Claude Code पार्श्वभूमीतील सत्रे (`claude --bg`, agent view) प्रत्येक खात्यासाठी वेगळी ठेवते: `claude agents` फक्त ते ज्या खात्याने चालते त्या खात्याची सत्रे दाखवते. `ccam agents` प्रत्येक खात्याला एकाच वेळी विचारते आणि ती सर्व एकत्र दाखवते, आणि `ccam attach <id|name>` पार्श्वभूमीतील सत्र ते ज्या खात्याने सुरू केले त्याच खात्याने उघडते.
+Claude Code पार्श्वभूमीतील सत्रे (`claude --bg`, agent view) प्रत्येक खात्यासाठी वेगळी ठेवते: `claude agents` ज्या खात्याने चालते, फक्त त्याच खात्याची सत्रे दाखवते. `ccam agents` सगळ्या खात्यांना एकाच वेळी विचारते आणि त्यांची सत्रे एकत्र दाखवते. `ccam attach <id|name>` पार्श्वभूमीतील सत्र, ते कोणत्याही खात्याने सुरू केलेले असो, त्याच खात्याने उघडते.
 
 ## वापर
 
+### पार्श्वभूमीत सत्र सुरू करणे
+
 ```sh
-ccam work --bg "fix the flaky test"   # start one in the background, as work
-ccam agents                           # every account's sessions
-ccam agents --all                     # also finished background sessions
-ccam agents --json                    # for scripts
-ccam attach 49ec0028                  # open it, as the account that started it
-ccam attach 49ec                      # a unique prefix of the ID is enough
-ccam attach probe                     # or part of the session's name
+ccam work --bg "fix the flaky test"
 ```
+
+`--bg` हा Claude Code चाच पर्याय आहे. खात्याच्या नावानंतरच्या इतर आर्ग्युमेंट्सप्रमाणे ccam तोही Claude Code ला देते, त्यामुळे हे सत्र `work` खात्याने पार्श्वभूमीत चालते.
+
+### सगळ्या खात्यांची सत्रे पाहणे
+
+```sh
+ccam agents
+ccam agents --all
+ccam agents --json
+```
+
+`ccam agents` सगळ्या खात्यांना एकाच वेळी विचारते, आणि त्यांची सत्रे सर्वात नवे सत्र आधी अशा क्रमाने एकाच तक्त्यात दाखवते:
 
 ```console
 $ ccam agents
@@ -29,32 +37,37 @@ personal  49ec0028  probe  blocked, idle   ~/code/app  12m ago
 Open a background session with `ccam attach <id>`.
 ```
 
-`State` म्हणजे पार्श्वभूमीतील सत्राची स्थिती (`working`, `blocked`, `done`, `failed`, `stopped`) आणि त्याची process काय करत आहे (`busy`, `waiting`, `idle`); उघडे interactive सत्र `open` दाखवते.
+`State` मध्ये पार्श्वभूमीतील सत्राची स्थिती (`working`, `blocked`, `done`, `failed`, `stopped`) आणि त्याची process काय करत आहे (`busy`, `waiting`, `idle`) हे दिसते. उघड्या interactive सत्रासाठी तिथे `open` असते.
 
-## पर्याय
+`--all` पूर्ण झालेली, अयशस्वी झालेली किंवा थांबवलेली पार्श्वभूमीतील सत्रेही दाखवते. `--json` स्क्रिप्टसाठी सत्रे JSON मध्ये छापते, आणि प्रत्येक सत्र कोणत्या खात्याचे आहे ते `account` मध्ये देते.
 
-| पर्याय | काय करतो | डीफॉल्ट |
-| --- | --- | --- |
-| `--all` | पूर्ण झालेली, अयशस्वी किंवा थांबवलेली पार्श्वभूमीतील सत्रेसुद्धा दाखवा | बंद |
-| `--json` | सत्रे JSON म्हणून छापा, प्रत्येक ज्या `account` चे आहे त्यासह | बंद |
+### सत्र उघडणे
 
-`ccam attach <id|name> [claude args]` ID नंतरचे सर्व काही, flags सह, न बदलता `claude attach` ला देते: `ccam attach 49ec --dry-run` हे `--dry-run` Claude Code कडे सोपवते. त्याऐवजी कमांड छापायची असेल, तर `--dry-run` ID च्या आधी लिहा (`ccam --dry-run attach 49ec` किंवा `ccam attach --dry-run 49ec`).
+```sh
+ccam attach 49ec0028
+ccam attach 49ec
+ccam attach probe
+```
+
+`ccam attach <id|name>` पार्श्वभूमीतील सत्र ते सुरू करणाऱ्या खात्याने उघडते. दुसऱ्या ओळीप्रमाणे ID ची सुरुवात दिली तरी पुरते, फक्त ती एकाच सत्राशी जुळायला हवी. तिसऱ्या ओळीप्रमाणे ID ची सुरुवात नसलेला शब्द दिला, तर ccam तो सत्रांच्या नावांशी जुळवते, आणि त्यात लहान-मोठ्या अक्षरांचा फरक पाहत नाही.
+
+ID नंतरचे सगळे, flags सह, जसेच्या तसे `claude attach` कडे जाते: `ccam attach 49ec --dry-run` मध्ये `--dry-run` Claude Code ला मिळते. त्याऐवजी कमांड छापायची असेल, तर `--dry-run` ID च्या आधी लिहा (`ccam --dry-run attach 49ec` किंवा `ccam attach --dry-run 49ec`).
 
 ## हे कसे काम करते
 
-1. प्रत्येक खात्यासाठी ccam खात्याच्या `CLAUDE_CONFIG_DIR` सह `claude agents --json` चालवते (दिले असल्यास `--all` सह), समांतरपणे, प्रत्येकासाठी 15 सेकंदांचा timeout ठेवून. हे खात्याची स्वतःची सत्रांची यादी वाचते आणि Claude Code ची background service सुरू करत नाही.
-2. प्रत्येक नोंदीला खात्याचे नाव मिळते, आणि यादी सुरू झाल्याच्या वेळेनुसार, सर्वात नवीन आधी, लावली जाते. उत्तर न देणाऱ्या खात्याचे नाव standard error वर सांगितले जाते आणि ते वगळले जाते, आणि मग ccam code 1 ने बाहेर पडते, जेणेकरून script चुकून अपयशाला रिकामी यादी समजणार नाही.
-3. `ccam attach` प्रत्येक खात्याच्या फोल्डरमध्ये `jobs/<id>` शोधते, जिथे Claude Code पार्श्वभूमीतील सत्र ठेवते, आणि `ccam <name>` Claude Code सुरू करते त्याच प्रकारे त्या खात्याने `claude attach <id>` चालवते. ID चा prefix नसलेला शब्द सत्रांच्या नावांशी जुळवला जातो, अक्षरे लहान-मोठी कशीही असली तरी; ID सारखा दिसणारा शब्द कधीही नाव समजला जात नाही.
+1. ccam प्रत्येक खात्यासाठी त्या खात्याचा `CLAUDE_CONFIG_DIR` देऊन `claude agents --json` चालवते (तुम्ही `--all` दिले असेल तर तेही देते). हे सगळ्या खात्यांसाठी समांतर चालते, आणि प्रत्येक खात्याला 15 सेकंदांचा timeout असतो. ही कमांड खात्याची स्वतःची सत्रांची यादी वाचते, आणि Claude Code ची background service सुरू करत नाही.
+2. ccam प्रत्येक नोंदीला खात्याचे नाव जोडते, आणि सर्वात नवे सत्र आधी येईल अशी यादी सुरू झाल्याच्या वेळेनुसार लावते. एखाद्या खात्याने उत्तर दिले नाही, तर ccam त्याचे नाव standard error वर सांगते आणि त्याला यादीतून वगळते. अशा वेळी ccam code 1 ने बाहेर पडते, त्यामुळे स्क्रिप्ट अपयशाला रिकामी यादी समजत नाही.
+3. Claude Code पार्श्वभूमीतील सत्र खात्याच्या फोल्डरमधील `jobs/<id>` मध्ये ठेवते. `ccam attach` प्रत्येक खात्याच्या फोल्डरमध्ये हेच शोधते, आणि `ccam <name>` जसे Claude Code सुरू करते तसेच त्या खात्याने `claude attach <id>` चालवते. ID ची सुरुवात नसलेला शब्द ccam सत्रांच्या नावांशी जुळवते, लहान-मोठ्या अक्षरांचा फरक न पाहता. ID सारखा दिसणारा शब्द मात्र ते कधीच नाव म्हणून घेत नाही.
 
 ## सुरक्षितता आणि अपवादात्मक स्थिती
 
-- पार्श्वभूमीतील सत्रांचे IDs एकाच खात्याचे असतात: दुसऱ्या खात्याने चालवलेले `claude attach` ते शोधू शकत नाही, आणि नेमका हाच प्रश्न `ccam attach` सोडवते.
-- दोन खात्यांमधील सत्रांचा ID prefix किंवा नावातील शब्द सारखा असेल, तर `ccam attach` त्यांची यादी दाखवते आणि जास्त लांब ID किंवा नाव मागते.
-- ccam आपले शेअर केलेले MCP सर्व्हर Claude Code ला एकाच आर्ग्युमेंटमध्ये `--mcp-config=<file>` ने देते, जे `claude agents` आणि `claude attach` स्वीकारतात; पार्श्वभूमीतील सत्रे पुन्हा सुरू झाल्यावरही तीच फाइल वापरत राहतात.
-- API key खात्याची background service तिची key ज्या shell ने ती सुरू केली त्यातून घेते. अशा खात्याचे पहिले पार्श्वभूमीतील सत्र ccam मार्फत सुरू करा (`ccam gw --bg …`), जेणेकरून service ला key मिळेल.
+- पार्श्वभूमीतील सत्राचा ID एकाच खात्याचा असतो: दुसऱ्या खात्याने चालवलेल्या `claude attach` ला तो सापडत नाही. `ccam attach` नेमका हाच प्रश्न सोडवते.
+- दोन खात्यांमधील सत्रांच्या ID ची सुरुवात किंवा नावातील शब्द सारखा असेल, तर `ccam attach` ती सत्रे दाखवते आणि जास्त लांब ID किंवा नाव मागते.
+- ccam शेअर केलेले MCP सर्व्हर Claude Code ला `--mcp-config=<file>` या एकाच आर्ग्युमेंटने देते, आणि `claude agents` व `claude attach` तो स्वीकारतात. पार्श्वभूमीतील सत्रे पुन्हा सुरू झाली तरी तीच फाइल वापरत राहतात.
+- API key खात्याची background service आपली key तिला सुरू करणाऱ्या shell मधून घेते. म्हणून अशा खात्याचे पहिले पार्श्वभूमीतील सत्र ccam मधून सुरू करा (`ccam gw --bg …`), त्यामुळे service ला key मिळते.
 
 ## संबंधित
 
-- [Claude Code सुरू करणे](/features/launch)
-- [scripts साठी खाते निवडणे](/features/pick)
+- [खाते बदलणे](/features/launch)
+- [स्क्रिप्टसाठी खाते निवडणे](/features/pick)
 - [डॅशबोर्ड](/features/dashboard)

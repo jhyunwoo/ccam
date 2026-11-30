@@ -1,8 +1,8 @@
 {
   "site": {
     "name": "ccam",
-    "title": "ccam : Claude Code Account Manager et sélecteur de compte",
-    "description": "ccam (Claude Code Account Manager), outil open source gratuit, permet d'utiliser plusieurs comptes Claude Code sur un ordinateur et d'en changer d'une commande.",
+    "title": "ccam : Claude Code Account Manager et sélecteur de compte",
+    "description": "ccam (Claude Code Account Manager) est un outil gratuit et open source : plusieurs comptes Claude Code sur un ordinateur, et une commande pour en changer.",
     "titleSuffix": "ccam pour Claude Code"
   },
   "nav": {
@@ -17,10 +17,10 @@
     "theme": "Basculer entre le thème clair et le thème sombre"
   },
   "facts": {
-    "what": "ccam est un outil en ligne de commande gratuit et open source qui permet d'utiliser plusieurs comptes Claude Code sur un seul ordinateur et de passer de l'un à l'autre avec une seule commande.",
-    "how": "Chaque compte conserve sa propre connexion dans un CLAUDE_CONFIG_DIR distinct. Les serveurs MCP, les paramètres, CLAUDE.md, les extensions et l'historique des conversations peuvent être partagés entre les comptes. Vous pouvez ainsi poursuivre une conversation sur un autre compte quand l'un d'eux atteint sa limite d'utilisation.",
-    "install": "Installez-le sous Linux, macOS ou Windows avec une seule commande, puis exécutez ccam add pour chaque compte.",
-    "official": "ccam est un projet non officiel : il n'est ni affilié à Anthropic ni approuvé par Anthropic."
+    "what": "ccam est un outil en ligne de commande gratuit et open source pour utiliser plusieurs comptes Claude Code sur un même ordinateur et passer de l'un à l'autre d'une seule commande.",
+    "how": "Chaque compte garde sa propre connexion dans un CLAUDE_CONFIG_DIR distinct. Les comptes peuvent partager les serveurs MCP, les paramètres, CLAUDE.md, les extensions et l'historique des conversations : quand l'un d'eux atteint sa limite d'utilisation, vous poursuivez la conversation sur un autre.",
+    "install": "Installez-le sous Linux, macOS ou Windows d'une seule commande, puis lancez ccam add pour chaque compte.",
+    "official": "ccam est un projet non officiel, qui n'est ni affilié à Anthropic ni approuvé par l'entreprise."
   },
   "landing": {
     "headline": "Plusieurs comptes Claude Code. Un seul terminal.",
@@ -28,14 +28,14 @@
     "installLabel": "Installer sous Linux ou macOS",
     "installWindowsLabel": "Sous Windows, dans PowerShell",
     "thenAdd": "Ajoutez ensuite votre premier compte avec {command}.",
-    "readDocs": "Lire le démarrage rapide",
-    "boardLabel": "Exemple de session : quand un compte atteint sa limite, ccam poursuit la conversation sur un autre",
+    "readDocs": "Commencer",
+    "boardLabel": "Exemple de session : quand un compte atteint sa limite, ccam poursuit la conversation sur un autre",
     "demo": {
       "title": "Quand un compte atteint sa limite",
       "steps": [
         {
           "command": "ccside",
-          "body": "Lancez Claude Code avec l'un de vos comptes grâce à son raccourci."
+          "body": "Lancez Claude Code sur l'un de vos comptes en tapant son raccourci."
         },
         {
           "command": "",
@@ -43,7 +43,7 @@
         },
         {
           "command": "ccam usage",
-          "body": "Consultez l'utilisation sur 5 heures et sur la semaine de tous les comptes à la fois."
+          "body": "Voyez d'un coup d'œil l'utilisation sur 5 heures et sur la semaine de tous les comptes."
         },
         {
           "command": "ccam next --auto --continue",
@@ -62,12 +62,12 @@
     "flow": [
       {
         "command": "ccam add work",
-        "body": "Crée un dossier de configuration distinct pour le compte et ouvre la connexion Claude dans votre navigateur. Il peut aussi attribuer au compte un raccourci de votre choix, par exemple ccwork."
+        "body": "Crée un dossier de configuration distinct pour le compte et ouvre la connexion Claude dans votre navigateur. La commande peut aussi donner au compte le raccourci de votre choix, par exemple ccwork."
       },
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Lance Claude Code avec ce compte. Tout ce qui suit le nom est transmis tel quel à Claude Code, et le démarrage via ccam prend environ 4 millisecondes de plus que l'exécution directe de claude."
+        "body": "Lance Claude Code avec ce compte. Tout ce qui suit le nom est transmis tel quel à Claude Code, et passer par ccam ne prend qu'environ 4 millisecondes de plus que lancer claude directement."
       },
       {
         "command": "ccam group set default --add history",
@@ -75,7 +75,7 @@
       },
       {
         "command": "ccam usage",
-        "body": "Affiche l'utilisation sur 5 heures et sur la semaine de tous les comptes à la fois, pour savoir lequel a encore de la marge."
+        "body": "Affiche d'un coup l'utilisation sur 5 heures et sur la semaine de tous les comptes, pour savoir lequel a encore de la marge."
       },
       {
         "command": "ccam next --continue",
@@ -83,7 +83,7 @@
       },
       {
         "command": "ccam doctor --fix",
-        "body": "Vérifie les liens, les permissions et les connexions, et répare ce qui peut l'être sans risque. Les fichiers qu'il doit déplacer sont conservés dans une sauvegarde."
+        "body": "Vérifie les liens, les permissions et les connexions, et répare ce qui peut l'être sans risque. Les fichiers qu'il met de côté restent dans une sauvegarde."
       }
     ],
     "guidesTitle": "Guides",
@@ -108,17 +108,18 @@
     "groups": {
       "start": "Prise en main",
       "core": "Fonctionnalités principales",
+      "how": "Fonctionnement",
       "more": "Autres fonctionnalités",
       "guides": "Guides",
       "reference": "Référence",
       "blog": "Blog"
     },
     "hubs": {
-      "docs": "Installez ccam, ajoutez vos comptes Claude Code, choisissez ce qu'ils partagent et consultez chaque commande, avec les réponses aux questions courantes.",
-      "guides": "Guides pas à pas pour utiliser plusieurs comptes Claude Code sur un même ordinateur : CLAUDE_CONFIG_DIR, limites d'utilisation et Remote Control.",
-      "features": "Chaque fonctionnalité de ccam en détail : comptes, raccourcis, partage, serveurs MCP, utilisation, changement de compte, réparations et mises à jour.",
-      "compare": "Comment ccam se compare aux alias shell et aux autres sélecteurs de compte Claude Code, fonctionnalité par fonctionnalité, pour choisir le bon outil.",
-      "blog": "Les nouvelles du projet ccam : pourquoi il existe, comment il fonctionne et ce qui change pour les personnes qui utilisent plusieurs comptes Claude Code."
+      "docs": "Installez ccam, configurez-le pas à pas, découvrez comment il fonctionne et choisit un compte, et retrouvez chaque commande et les questions courantes.",
+      "guides": "Guides pas à pas pour utiliser plusieurs comptes Claude Code sur un même ordinateur : CLAUDE_CONFIG_DIR, limites d'utilisation et Remote Control.",
+      "features": "Les fonctions de ccam en détail : ajout et changement de compte, utilisation, reprise après limite, changement automatique, ccam agent, partage et réparations.",
+      "compare": "ccam comparé aux alias shell et aux autres sélecteurs de compte Claude Code, fonctionnalité par fonctionnalité, pour choisir le bon outil.",
+      "blog": "Les actualités du projet ccam : pourquoi il existe, comment il fonctionne et ce qui change pour qui utilise plusieurs comptes Claude Code."
     },
     "commandsTable": {
       "command": "Commande",
@@ -132,27 +133,27 @@
     "close": "Fermer"
   },
   "commands": {
-    "ccam": "Ouvrir le tableau de bord : comptes, agents, groupes, dossiers, extensions et état",
+    "ccam": "Ouvrir le tableau de bord : comptes, agents, groupes, dossiers, extensions et diagnostic",
     "name": "Lancer Claude Code avec ce compte ; les arguments sont transmis tels quels",
-    "fallback": "Pour les exécutions -p : à une limite d'utilisation, relancer la même commande avec le compte qui a le plus de marge",
+    "fallback": "Pour les exécutions -p : quand une limite d'utilisation est atteinte, relancer la même commande avec le compte qui a le plus de marge",
     "add": "Ajouter un compte : dossier de configuration, connexion et raccourci facultatif",
     "list": "Lister les comptes",
     "use": "Définir le compte par défaut",
-    "next": "Ouvrir le compte suivant ; --continue emporte la conversation, --auto choisit celui qui a le plus de marge",
+    "next": "Ouvrir le compte suivant ; --continue y fait passer la conversation, --auto prend celui qui a le plus de marge",
     "usage": "Afficher l'utilisation sur 5 heures et sur la semaine de tous les comptes",
-    "share": "Afficher ce qu'un compte partage, et par quel groupe",
-    "group": "Créer et modifier les groupes, qui définissent ce que partagent leurs comptes ; chaque modification affiche d'abord un plan",
+    "share": "Afficher ce que partage un compte, et par quel groupe",
+    "group": "Créer et modifier les groupes, qui définissent ce que partagent leurs comptes ; chaque modification affiche d'abord un plan",
     "mcp": "Gérer les serveurs MCP partagés",
     "migrate": "Copier une configuration Claude Code existante (~/.claude) dans un groupe partagé",
     "login": "Reconnecter un compte ; --expired reconnecte tous les comptes qui en ont besoin",
     "logout": "Déconnecter un compte : sa connexion et ses connexions aux serveurs MCP",
-    "rename": "Renommer un compte ; sa commande raccourcie reste la même",
-    "remove": "Supprimer un compte : il est déconnecté, et son dossier est placé dans le dossier de corbeille",
+    "rename": "Renommer un compte ; sa commande raccourci ne change pas",
+    "remove": "Supprimer un compte : il est déconnecté, et son dossier part dans le dossier de corbeille",
     "import": "Enregistrer un dossier ~/.claude existant sans le déplacer",
-    "doctor": "Vérifier les liens, les permissions, les connexions et les versions, puis réparer",
+    "doctor": "Vérifier les liens, les permissions, les connexions et les versions, et réparer",
     "statusline": "Afficher le compte et l'utilisation dans la ligne d'état de Claude Code",
     "shims": "Recréer les liens des raccourcis de tous les comptes",
-    "shortcut": "Afficher, créer, renommer ou supprimer le raccourci d'un compte, par exemple ccwork",
+    "shortcut": "Afficher, créer, renommer ou supprimer la commande raccourci d'un compte, comme ccwork",
     "folder": "Utiliser un compte dans un dossier et ses sous-dossiers quand aucun compte n'est nommé",
     "pick": "Afficher le compte qui a le plus de marge, pour les scripts et les workers en parallèle",
     "agent": "Exécuter une tâche avec un autre compte, comme un sous-agent qui consomme l'utilisation de ce compte",
@@ -160,22 +161,22 @@
     "agents": "Lister les agents en arrière-plan et les sessions ouvertes de tous les comptes",
     "attach": "Ouvrir une session en arrière-plan avec le compte qui l'a lancée",
     "ccusage": "Afficher les rapports de jetons et de coûts de ccusage pour les conversations de tous les comptes",
-    "hook": "Exécuté par les hooks du plugin ccam dans Claude Code (limites d'utilisation, /ccam:switch)",
+    "hook": "Appelée par les hooks du plugin ccam dans Claude Code (limites d'utilisation, /ccam:switch)",
     "update": "Mettre à jour ccam vers la dernière version après avoir vérifié sa somme de contrôle",
     "uninstall": "Supprimer tous les comptes, les raccourcis, les dossiers de ccam et ccam lui-même",
-    "completion": "Afficher la complétion bash, zsh ou PowerShell"
+    "completion": "Afficher le script de complétion pour bash, zsh ou PowerShell"
   },
   "copy": {
     "copy": "Copier",
     "copied": "Copié"
   },
   "banner": {
-    "suggest": "Cette page est aussi disponible en {language}.",
+    "suggest": "Cette page existe aussi en {language}.",
     "open": "Ouvrir en {language}",
-    "dismiss": "Fermer"
+    "dismiss": "Ignorer"
   },
   "footer": {
-    "unofficial": "ccam est un outil open source non officiel. Il n'est ni affilié à Anthropic ni approuvé par Anthropic. Claude et Claude Code sont des marques d'Anthropic.",
+    "unofficial": "ccam est un outil open source non officiel. Il n'est ni affilié à Anthropic ni approuvé par l'entreprise. Claude et Claude Code sont des marques d'Anthropic.",
     "terms": "Le droit d'utiliser plus d'un compte dépend des conditions qui s'appliquent à chacun. Lisez ces conditions avant de commencer.",
     "license": "Code source sur GitHub",
     "languages": "Toutes les langues",
@@ -183,14 +184,14 @@
   },
   "changelog": {
     "title": "Journal des modifications",
-    "description": "Chaque version de ccam et ce qui a changé : nouvelles commandes, corrections et gains de vitesse, de la plus récente à la plus ancienne.",
-    "empty": "Aucune version n'a encore été publiée. Les builds de la branche main sont listés sur GitHub."
+    "description": "Chaque version de ccam et ce qu'elle a changé : nouvelles commandes, corrections et gains de vitesse, de la plus récente à la plus ancienne.",
+    "empty": "Aucune version n'a encore été publiée. Les binaires compilés depuis la branche main sont listés sur GitHub."
   },
   "languages": {
     "title": "Langues",
     "description": "ccam.dev est disponible en {count, plural, one {# langue} other {# langues}}, avec la même documentation et les mêmes guides dans chacune.",
     "coverage": "D'après les données de population d'Unicode CLDR, les personnes qui parlent au moins une de ces langues représentent de {low} à {high} de la population mondiale.",
-    "method": "Le chiffre bas ne compte, pour chaque pays, que la langue prise en charge la plus parlée ; le chiffre haut additionne toutes les langues prises en charge et plafonne chaque pays à 100 %."
+    "method": "Le chiffre bas ne retient, pour chaque pays, que la langue prise en charge la plus parlée ; le chiffre haut additionne toutes les langues prises en charge et plafonne chaque pays à 100 %."
   },
   "notFound": {
     "title": "Page introuvable",

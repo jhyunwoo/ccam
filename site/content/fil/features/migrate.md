@@ -1,25 +1,23 @@
 ---
-title: Pagkopya ng dati nang setup
-description: Kopyahin ang settings, CLAUDE.md, mga extension at MCP server ng dati nang ~/.claude papunta sa isang ccam group gamit ang ccam migrate.
-updated: 2026-10-26
-order: 6
+title: "Pagkopya ng dati nang setup"
+description: "Kopyahin sa isang ccam group ang settings, CLAUDE.md, mga extension at MCP server ng dati mo nang ~/.claude gamit ang ccam migrate."
+updated: 2026-11-30
+order: 12
 translation: machine
-sourceHash: f835fbe84ade
+sourceHash: "eb4ac10f49e3"
 ---
 
-Kung gumamit ka ng Claude Code bago ang ccam, nasa `~/.claude` at `~/.claude.json` ang iyong setup. Kinokopya ito ng `ccam migrate` sa isang share group, kaya nagsisimula ang bawat account na nagshe-share ng mga item na iyon sa pamamagitan ng group na dala ang setup na mayroon ka na. Binabasa lang ang source folder, at gumagana pa rin ang karaniwang `claude` gaya ng dati. Patakbuhin ito nang isang beses pagkatapos ng una mong `ccam add`; kapag may mga MCP server ang `~/.claude.json`, pinapangalanan ang mga ito ng unang `ccam add` sa tip nito.
+Kung gumamit ka na ng Claude Code bago ang ccam, nasa `~/.claude` at `~/.claude.json` ang setup mo. Kinokopya ito ng `ccam migrate` sa isang share group, kaya mula pa sa simula, nasa bawat account na nagshe-share ng mga item na iyon sa group ang setup na mayroon ka na. Binabasa lang ang source folder, at gumagana pa rin ang karaniwang `claude` gaya ng dati. Patakbuhin ito nang isang beses pagkatapos ng una mong `ccam add`; kapag may mga MCP server ang `~/.claude.json`, binabanggit ang mga ito ng unang `ccam add` sa tip nito.
 
 ## Paggamit
 
+### Pagkopya gamit ang checklist
+
 ```sh
-ccam migrate                         # ~/.claude into group default, checklist on a terminal
-ccam --dry-run migrate               # show the plan, copy nothing
-ccam migrate --settings --mcp        # only these items, no checklist
-ccam migrate --history --yes         # conversation history only, no questions
-ccam migrate ~/.claude-work --group work
+ccam migrate
 ```
 
-Sa terminal, kapag walang item flag at walang `--yes`, magpapakita muna ang ccam ng checklist:
+Kinokopya ng `ccam migrate` ang laman ng `~/.claude` sa group na `default`. Sa terminal, kapag walang item option at walang `--yes`, checklist muna ang ipinapakita ng ccam:
 
 ```console
  Copy into group default
@@ -35,9 +33,9 @@ Sa terminal, kapag walang item flag at walang `--yes`, magpapakita muna ang ccam
  space to toggle · enter to show the plan · esc to cancel
 ```
 
-Tino-toggle ng Space (o `x`) ang item na nasa ilalim ng cursor, naglilipat ang mga arrow key o `j`/`k`, ipinapakita ng Enter ang plano, at nagpi-print ng `Cancelled.` ang Esc, `q` o Ctrl+C. Minamarkahan ng `not found` ang mga item na walang laman sa source. Kapag in-uncheck mo ang lahat, ipi-print ng ccam ang `Nothing selected.` at hihinto.
+Tino-toggle ng Space (o `x`) ang item na nasa cursor, gumagalaw ang cursor sa mga arrow key o `j`/`k`, ipinapakita ng Enter ang plano, at nagpi-print ng `Cancelled.` ang Esc, `q` o Ctrl+C. May markang `not found` ang mga item na walang katapat sa source. Kapag in-uncheck mo ang lahat, ipi-print ng ccam ang `Nothing selected.` at hihinto ito.
 
-Pagkatapos ay ipi-print ng ccam ang plano at magtatanong bago ito kumopya:
+Pagkatapos, ipi-print ng ccam ang plano at magtatanong ito bago kumopya:
 
 ```console
 $ ccam migrate --yes
@@ -56,70 +54,85 @@ MCP sign-ins are not copied (a sign-in works for one account only). Sign in with
 Group default: personal, work
 ```
 
-Nakakaapekto lang ang isang group sa sarili nitong mga account, at sa mga item lang na shine-share nito, kaya inililista ng buod ang mga account ng group. Kapag hindi shine-share ng group ang isa sa mga kinopyang item, o kapag wala rito ang ilang account, ipi-print ng ccam ang mga command na `ccam group set <group> --add <items>` at `ccam group join <group> <accounts>` na nagbabago niyon.
+Ang sariling mga account lang ang naaapektuhan ng isang group, at ang mga item lang na shine-share nito, kaya inililista ng buod ang mga account ng group. Kapag hindi shine-share ng group ang isa sa mga kinopyang item, o may mga account na wala rito, ipi-print ng ccam ang mga command na `ccam group set <group> --add <items>` at `ccam group join <group> <accounts>` na magbabago niyon.
 
-## Mga option
+### Pag-preview ng plano
 
-| Option | Ano ang ginagawa | Default |
-| --- | --- | --- |
-| `[folder]` | Ang Claude Code folder na pagkokopyahan | `~/.claude` |
-| `--settings` | Kopyahin ang `settings.json` | off |
-| `--memory` | Kopyahin ang global na `CLAUDE.md` | off |
-| `--extensions` | Kopyahin ang `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/`, `rules/` | off |
-| `--mcp` | Kopyahin ang mga user MCP server (`mcpServers` sa `.claude.json`) | off |
-| `--history` | Kopyahin ang kasaysayan ng usapan (`projects/`, `history.jsonl`) | off |
-| `-g`, `--group <group>` | Ang share group na kokopyahan | `default` |
-| `-y`, `--yes` | Kumopya nang hindi nagtatanong; kapag may conflict, pinapanatili ang kopya ng group | off |
-| `--dry-run` (global) | I-print ang plano at huminto bago ang anumang tanong o pagkopya | off |
+```sh
+ccam --dry-run migrate
+```
 
-Sa terminal, kapag wala kang ibinigay na item flag, ikaw ang pipili ng mga item sa checklist. Sa labas ng terminal, o kapag may `--yes`, kinokopya ng ccam ang lahat maliban sa kasaysayan ng usapan. Hindi kasama ang kasaysayan bilang default dahil puwedeng malaki ang `projects/`.
+Ipi-print ng `--dry-run` ang plano at hihinto ito bago magtanong o kumopya. Lumalabas pa rin ang checklist, kaya mapi-preview mo ang isang pagpili.
 
-Ang ibig sabihin ng `--group on` ay `default`. Tinatanggihan ang `--group off` at `--group local` na may `--group takes a group name, not "off"`. Sinusuportahan ng `ccam migrate` ang `--dry-run`, at lumalabas pa rin ang checklist sa dry run para ma-preview mo ang isang pagpili.
+### Pagpili ng mga item nang walang checklist
+
+```sh
+ccam migrate --settings --mcp
+ccam migrate --history --yes
+```
+
+Ang mga item lang na binanggit mo ang kinokopya ng mga item option, at walang checklist na ipinapakita ang ccam:
+
+- `--settings`: `settings.json`;
+- `--memory`: ang global na `CLAUDE.md`;
+- `--extensions`: `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/` at `rules/`;
+- `--mcp`: ang mga user MCP server (`mcpServers` sa `.claude.json`);
+- `--history`: ang kasaysayan ng usapan (`projects/` at `history.jsonl`).
+
+Kumokopya ang `-y` o `--yes` nang hindi nagtatanong, at kapag may conflict, ang kopya ng group ang pinapanatili. Kapag wala kang ibinigay na item option at walang checklist na ipinapakita ang ccam, dahil walang terminal o nagbigay ka ng `--yes`, kinokopya nito ang lahat maliban sa kasaysayan ng usapan. Hindi ito isinasama bilang default dahil puwedeng malaki ang `projects/`.
+
+### Pagkopya mula sa ibang folder o papunta sa ibang group
+
+```sh
+ccam migrate ~/.claude-work --group work
+```
+
+Itinuturo ng argument na folder ang Claude Code folder na kukunan ng kopya; kapag wala ito, `~/.claude` ang ginagamit ng ccam. Itinuturo naman ng `-g` o `--group` ang group na paglalagyan ng kopya; kapag wala ito, `default`. Tinatanggihan ang mga pangalang `on`, `off`, `local` at `none`, halimbawa na may mensaheng `"off" cannot be a group name`.
 
 ## Paano ito gumagana
 
-Bumubuo ang ccam ng kumpletong plano bago ito kumopya ng anuman. Pinipili nito ang mga item (`internal/cli/migrate.go`), saka binabasa ang source at ang group at binubuo ang plano (`migrate.Build`). Walang isinusulat hanggang `Plan.Apply`, pagkatapos mong kumpirmahin.
+Bumubuo ang ccam ng kumpletong plano bago ito kumopya ng kahit ano: pinipili nito ang mga item, binabasa ang source at ang group, at pinaplano ang bawat path. Walang isinusulat hangga't hindi mo kinukumpirma.
 
-1. **Hanapin ang source.** Tinatanggihan ng ccam ang path na wala, hindi folder, o walang kilalang entry ng Claude Code (`checkSource`). Para sa mga MCP server lang, ayos lang ang walang laman o nawawalang `~/.claude` basta may mga server ang `~/.claude.json`. Hinahanap ng ccam ang `.claude.json` na kabilang sa folder (`migrate.ClaudeJSON`): sa loob nito, o para sa `~/.claude` na walang ganito sa loob, ang `~/.claude.json` na katabi nito. Doon ito iniimbak ng Claude Code kapag hindi nakatakda ang `CLAUDE_CONFIG_DIR`.
-2. **Itugma ang mga item sa mga path.** Galing ang bawat path sa `share.Layout`, ang parehong listahan ng pinapayagan na ginagamit ng mga group. Binabasa ang mga MCP server mula sa `.claude.json` gamit ang `mcp.LocalServers`, na gumagamit ng scanner na `profile.TopLevelValue` sa halip na i-parse ang buong file.
-3. **Kopyahin, huwag kailanman ilipat.** Napupunta ang mga file sa `~/.local/share/ccam/groups/<group>/` gamit ang `fsutil.AtomicWrite` o `fsutil.CopyFile`, na sumusulat ng pansamantalang file katabi ng target at saka pinapalitan ang pangalan nito, kaya hindi kailanman nag-iiwan ng bahagyang file ang naantalang pagkopya. Napupunta ang mga MCP server sa `mcp.json` ng group sa ilalim ng lock nito: napapanatili ang server na idinagdag ng ibang ccam process sa pagitan, at ina-update pagkatapos ang mga kopyang ginawa para sa [Remote Control](/guides/remote-control).
+1. **Paghahanap ng source.** Tinatanggihan ng ccam ang path na wala, hindi folder, o walang kahit isang kilalang entry ng Claude Code. Kung mga MCP server lang ang kokopyahin, ayos lang na walang laman o wala ang `~/.claude`, basta may mga server ang `~/.claude.json`. Hinahanap ng ccam ang `.claude.json` na kasama ng folder: sa loob nito, o para sa `~/.claude` na walang ganoong file sa loob, ang `~/.claude.json` na katabi nito. Doon ito iniimbak ng Claude Code kapag hindi nakatakda ang `CLAUDE_CONFIG_DIR`.
+2. **Pagtatapat ng mga item sa mga path.** Galing ang bawat path sa parehong allow list na ginagamit ng mga group. Binabasa ang mga MCP server mula sa `.claude.json` sa pag-scan sa iisang key na iyon, hindi sa pag-parse ng buong file.
+3. **Kumokopya, hindi naglilipat.** Napupunta ang mga file sa `~/.local/share/ccam/groups/<group>/`: isinusulat muna ang bawat isa sa pansamantalang file sa tabi ng target, saka ito nire-rename, kaya walang naiiwang kalahating file kapag naputol ang pagkopya. Napupunta ang mga MCP server sa `mcp.json` ng group sa ilalim ng lock nito: pinapanatili ang server na idinagdag ng ibang ccam process habang kumokopya ito, at ina-update pagkatapos ang mga kopyang ginawa para sa [Remote Control](/guides/remote-control).
 
-Itinutugma ng bawat item ang isang source path sa isang group path:
+Iisang source path ang itinatapat ng bawat item sa iisang group path:
 
 <!-- motion:migrate-items -->
 
-Putol-putol ang dalawang hilera ng kasaysayan dahil kinokopya lang ang mga ito kapag may `--history`. Nakalista ang `.credentials.json` at `.claude.json` sa `share.Never` at hindi kailanman umaabot sa group: humihinto ang ccam na may internal error kung lumabas man ang isa sa layout (`Build`), at nilalaktawan ang mga ito ayon sa pangalan habang dinadaanan ang folder.
+Putol-putol ang guhit ng dalawang hilera ng kasaysayan dahil kinokopya lang ang mga ito kapag may `--history`. Nasa listahan ng ccam ng mga file na hindi kailanman shine-share ang `.credentials.json` at `.claude.json`, kaya hindi umaabot sa group ang mga ito: humihinto ang ccam na may internal error kapag lumabas ang alinman sa dalawa sa mga path, at nilalaktawan ang mga ito ayon sa pangalan habang dinadaanan ang mga folder.
 
-Binibigyan ng ccam ng estado ang bawat path, at iyon ang inilalarawan ng bawat linya ng plano (`buildEntry`):
+Binibigyan ng ccam ng state ang bawat path, at iyon ang inilalarawan ng bawat linya ng plano:
 
 <!-- motion:migrate-states -->
 
-- **Missing**: wala sa source, o file kung saan inaasahan ang folder. Inililista nang isang beses bawat item bilang `not found, skipped`.
-- **Linked**: tumuturo na sa kopya ng group ang source path, halimbawa kapag folder ng ccam profile ang source.
-- **Same**: may kaparehong nilalaman na ang group.
-- **New**: wala ito sa group, kaya kinokopya nang buo.
-- **Merge**: folder sa magkabilang panig. Idinadagdag lang ng ccam ang mga file na wala sa group (`copyMissing`); nananatili ayon sa group ang mga file na magkaiba at sinasabi ng plano ang `group copies kept`. Para sa `plugins/`, pinagsasama ang mga registry na `installed_plugins.json` at `known_marketplaces.json`, at isinusulat ulit ang mga absolute na plugin path para tumuro sa folder ng group.
-- **Conflict**: file sa magkabilang panig na magkaiba ang nilalaman. Ikaw ang pipili bawat file: `keep group`, `use mine`, at `merge JSON` para sa mga `.json` file (isang deep merge kung saan nananaig ang group sa nagbabanggaang value) o `merge by line` para sa `history.jsonl`. Conflict din ang MCP server na naiiba ang definition, na may `keep group` o `use mine`. Ang unang nakalistang pagpipilian ang default kapag pinindot mo ang Enter; laging pinapanatili ng `--yes` ang kopya ng group.
+- **Missing**: wala sa source, o file ito sa lugar na inaasahang folder. Inililista nang isang beses bawat item bilang `not found, skipped`.
+- **Linked**: humahantong na sa kopya ng group ang source path, halimbawa kapag ccam profile folder ang source.
+- **Same**: may kaparehong laman na ang group.
+- **New**: wala pa ito sa group, kaya buo itong kinokopya.
+- **Merge**: folder na nasa magkabilang panig. Ang mga file lang na wala sa group ang idinadagdag ng ccam; nananatili sa bersyon ng group ang mga file na naiiba, at sinasabi ng plano ang `group copies kept`. Sa `plugins/`, pinagsasama ang mga registry na `installed_plugins.json` at `known_marketplaces.json`, at binabago ang mga absolute plugin path para tumuro sa folder ng group.
+- **Conflict**: file na nasa magkabilang panig pero magkaiba ang laman. Ikaw ang pumipili sa bawat file: `keep group`, `use mine`, at dagdag pa ang `merge JSON` para sa mga `.json` file (deep merge na nananaig ang group kapag nagbabanggaan ang mga value) o ang `merge by line` para sa `history.jsonl`. Conflict din ang MCP server na naiiba ang definition, na may `keep group` o `use mine`. Ang unang nakalistang pagpipilian ang default kapag pinindot mo ang Enter; laging pinapanatili ng `--yes` ang kopya ng group.
 
-Ang checklist mismo ay ang `tui.MigratePicker` na binuo sa component na `checklist` na ginagamit ng `ccam add`; minamarkahan ng ccam ang mga nawawalang item gamit ang mga lstat call at ang listahan ng MCP server (`migrate.Found`).
+Kapareho ng checklist ng `ccam add` ang checklist na ito; tinitingnan ng ccam ang mga path at ang listahan ng MCP server para malaman kung aling mga item ang wala.
 
 ### Mga MCP sign-in
 
-Iniimbak ng mga MCP server na nagsa-sign in gamit ang OAuth ang kanilang mga token sa login file, ang `.credentials.json` sa ilalim ng `mcpOAuth`, hindi sa listahan ng server. Hindi kinokopya ng ccam ang mga ito. Hawak ng kinopyang sign-in ang parehong refresh token ng orihinal, at pinapalitan ng server ang token na iyon sa unang pag-renew: nala-log out na sa server na iyon ang bawat ibang may hawak, kasama ang source na `~/.claude`. Kaya para sa bawat kinopyang server na naka-sign in ang source, inililista ng linyang `sign-ins` ng plano ang mga account ng group na kailangang mag-sign in mismo gamit ang `/mcp`, at inuulit ito ng buod. Hindi sign-in ang entry na walang token at hindi ito inililista, gayundin ang account na may sarili nang sign-in, o ang server na ang definition ng group ang pinapanatili. Walang login file na isinusulat.
+Nasa login file ang mga token ng mga MCP server na nagsa-sign in gamit ang OAuth, sa `.credentials.json` sa ilalim ng `mcpOAuth`, hindi sa listahan ng server. Hindi kinokopya ng ccam ang mga ito. Hawak ng kinopyang sign-in ang parehong refresh token ng orihinal, at nire-rotate ng server ang token na iyon sa unang pag-renew: mala-log out sa server na iyon ang lahat ng iba pang may hawak nito, pati ang source na `~/.claude`. Kaya para sa bawat kinopyang server na naka-sign in ang source, inililista ng linyang `sign-ins` ng plano ang mga account ng group na kailangang mag-sign in nang kanya-kanya gamit ang `/mcp`, at inuulit ito ng buod. Hindi sign-in ang entry na walang token, kaya hindi ito inililista, gayundin ang account na may sarili nang sign-in, o ang server na ang definition ng group ang pinapanatili. Walang login file na isinusulat.
 
 ## Kaligtasan at mga espesyal na kaso
 
-- Binabasa lang ang source. Walang file doon na inililipat, nili-link o binabago, at hindi kailanman sinusulatan ang login ng source, kasama sa macOS kung saan baka binabasa ito mula sa Keychain.
-- Bago palitan ang isang group file, dahil sa `use mine`, sa isang merge, o sa mga bagong MCP server sa umiiral na `mcp.json`, sine-save ang kopya ng group sa `<group>/.ccam-backup/<time>/`. Natatangi bawat run ang pangalan ng folder, kaya hindi nagpapatungan ang mga backup ng dalawang run sa parehong segundo. Ipi-print ng buod ang path.
-- Sa `--yes`, pinapanatili ng bawat conflict ang kopya ng group, at sinasabi ng ccam kung paano pumili sa halip: patakbuhin ang parehong command nang walang `--yes`.
-- Kapag walang magbabago, ipi-print ng ccam ang `Nothing to copy.`; kapag pinapanatili ng bawat conflict ang kopya ng group, `Nothing to copy: the group keeps its own copies.`
+- Binabasa lang ang source. Walang file doon na inililipat, nili-link o binabago, at hindi kailanman sinusulatan ang login ng source, kahit sa macOS na posibleng sa Keychain ito binabasa.
+- Bago palitan ang isang file ng group, dahil sa `use mine`, sa pag-merge, o sa mga bagong MCP server sa dati nang `mcp.json`, sine-save ang kopya ng group sa `<group>/.ccam-backup/<time>/`. Natatangi ang pangalan ng folder sa bawat run, kaya hindi nao-overwrite ng dalawang run sa parehong segundo ang backup ng isa't isa. Ipi-print ng buod ang path.
+- Sa `--yes`, ang kopya ng group ang pinapanatili sa bawat conflict, at sinasabi ng ccam kung paano ka makakapili: patakbuhin ulit ang parehong command nang walang `--yes`.
+- Kapag walang magbabago, ipi-print ng ccam ang `Nothing to copy.`; kapag kopya ng group ang pinapanatili sa lahat ng conflict, `Nothing to copy: the group keeps its own copies.`
 - Kapag pumalya ang pagkopya sa kalagitnaan, humihinto ang ccam na may `The source folder was not changed. Group files replaced so far are saved in` kasunod ang backup folder. Kapag pinatakbo ulit, kinokopya nito ang mga file na hindi nakopya nang buo.
-- Kapag ilang group ang nagshe-share ng MCP, `ccam migrate --mcp --group <a|b>` ang nakasulat sa mga command na iminumungkahi ng `ccam doctor`, `ccam ext` at `ccam mcp list`.
-- Nagtatapos ang nawawalang source na may `no Claude Code folder at <path>. Give the folder to copy from: ccam migrate <folder>`.
+- Kapag ilang group ang nagshe-share ng MCP, `ccam migrate --mcp --group <a|b>` ang command na iminumungkahi ng `ccam doctor`, `ccam ext` at `ccam mcp list`.
+- Kapag wala ang source, nagtatapos ito sa `no Claude Code folder at <path>. Give the folder to copy from: ccam migrate <folder>`.
 
 ## Kaugnay
 
-- [I-share ang mga MCP server, settings at kasaysayan](/docs/sharing)
-- [Pagsusuri at pagkukumpuni](/features/doctor)
+- [Pag-share sa pagitan ng mga account](/features/share)
+- [Pagsusuri at pag-aayos](/features/doctor)
 - [Maraming Claude Code account sa iisang computer](/guides/multiple-claude-code-accounts)
 - [Ipinaliwanag ang CLAUDE_CONFIG_DIR](/guides/claude-config-dir)

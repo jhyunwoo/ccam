@@ -1,8 +1,8 @@
 ---
 title: The dashboard
 description: ccam on a terminal opens a full-screen dashboard of accounts, groups, folder rules, extensions and checks; every change shows its plan first.
-updated: 2026-11-11
-order: 15
+updated: 2026-11-29
+order: 10
 translation: source
 ---
 
@@ -22,7 +22,7 @@ translation: source
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On every tab, the end of the tab line shows whether [`auto_switch`](/features/next#auto-switch) is on (Linux and macOS; Windows ignores it). When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription.
+The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On every tab, the end of the tab line shows whether [`auto_switch`](/features/auto-switch) is on (Linux and macOS; Windows ignores it). When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription.
 
 Each time it opens, the dashboard asks GitHub in the background whether a newer ccam release exists; the first frame never waits for it, and when you are offline, nothing is shown. When there is one, a line under the title recommends it:
 
@@ -54,7 +54,7 @@ The first frame draws from `config.toml` alone, in well under 100 ms; usage fill
 | `Enter` | Start Claude Code as the selected account |
 | `1`–`9` | Move to the account with that number; type `1` `2` quickly for 12. Only `Enter` launches |
 | `↑`/`↓`, `k`/`j` | Move |
-| `n` | Start the account [`ccam next --auto`](/features/next) would choose |
+| `n` | Start the account [`ccam next --auto`](/features/next) would choose ([how](/docs/account-selection#choosing-by-usage)) |
 | `o` | Start with options: `--continue`, `--resume`, other arguments, or a dry run |
 | `u` | Usage details: 5-hour, weekly and model windows with their resets, whether the account holds an unused limit reset, and where the numbers come from |
 | `a` | Add an account (the wizard below) |
@@ -65,8 +65,6 @@ The first frame draws from `config.toml` alone, in well under 100 ms; usage fill
 | `e` | Rename it |
 | `c` | Set or remove its shortcut command |
 | `x` | Remove it (asks first, with No selected) |
-
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/next#auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
 
 ## The Health tab
 
@@ -176,7 +174,7 @@ The `-daltonized` themes are for red-green color blindness and the `-ansi` theme
 
 ## Related
 
-- [Sharing with groups](/features/share)
-- [Launching Claude Code](/features/launch)
-- [Managing accounts](/features/accounts)
-- [Usage limits](/features/usage)
+- [Sharing between accounts](/features/share)
+- [Switching accounts](/features/launch)
+- [Adding accounts](/features/accounts)
+- [Usage of every account](/features/usage)

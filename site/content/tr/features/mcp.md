@@ -1,34 +1,69 @@
 ---
-title: Paylaşılan MCP sunucuları
-description: ccam mcp add, add-json, list, remove ve import ile grup başına tek bir MCP sunucu listesi tutun; liste --mcp-config ile iletilir veya her hesaba eşitlenir.
-updated: 2026-10-26
-order: 5
+title: "Paylaşılan MCP sunucuları"
+description: "ccam mcp add, add-json, list, remove ve import ile her grup için tek bir MCP sunucu listesi tutun; liste --mcp-config ile verilir ya da her hesaba eşitlenir."
+updated: 2026-11-29
+order: 11
 translation: machine
-sourceHash: 27a06ad35295
+sourceHash: "09361c508190"
 ---
 
-Claude Code, kullanıcı MCP sunucularını hesabın girişini de tutan dosya olan `.claude.json` içinde saklar; bu yüzden bu dosya hesaplar arasında paylaşılamaz. ccam, paylaşılan sunucuları bir grup dosyasında, `mcp.json` içinde tutar ve başlatmada bunu grubun her hesabına verir. Bir sunucuyu tüm hesaplarınız için bir kez eklemek üzere `ccam mcp` komutunu, bir oturumda eklediğiniz bir sunucuyu diğer hesaplara taşımak için `ccam mcp import` komutunu kullanın.
+`ccam mcp` ile bir MCP sunucusunu tüm hesaplarınıza tek seferde ekleyin; `ccam mcp import` ile de bir oturumda eklediğiniz sunucuyu diğer hesaplarla paylaşın. Claude Code kullanıcı MCP sunucularını, hesabın girişini de tutan `.claude.json` dosyasında saklar; bu yüzden bu dosya hesaplar arasında paylaşılamaz. ccam ise paylaşılan sunucuları bir grup dosyasında, `mcp.json` içinde tutar ve başlatmada bu dosyayı grubun her hesabına verir.
 
 ## Kullanım
 
+`ccam mcp list` hiçbir şeyi değiştirmez ve `--dry-run` kabul eder; `add`, `add-json`, `remove` ve `import` ise bu seçeneği reddeder ve hiçbir şeyi değiştirmez. Herhangi birinden sonra yazılan `-h` ya da `--help` o komutun yardımını gösterir.
+
+### Sunucu ekleme
+
 ```sh
-ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code   # a local (stdio) server
-ccam mcp add ctx --url https://mcp.context7.com/mcp --header 'Authorization: Bearer …'
-ccam mcp add docs --url https://example.com/sse --transport sse
-ccam mcp add db -e PGHOST=localhost -- pg-mcp                    # with an environment variable
-ccam mcp add-json gh '{"type":"http","url":"https://api.githubcopilot.com/mcp/"}'
-ccam mcp add tools -g team -- tools-mcp                           # into the group team
-ccam mcp list                                                     # every group, and servers only one account or folder has
-ccam mcp remove ctx
-ccam mcp import work                                              # move work's own servers into its group
-ccam mcp import work gh --force                                   # replace the group's gh if it differs
+ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
+ccam mcp add db -e PGHOST=localhost -- pg-mcp
 ```
 
-Bir değişiklik her hesabın bir sonraki başlatılmasından itibaren geçerli olur; çalışan oturumlar başladıkları sunucuları korur:
+`ccam mcp add <name> -- <command>` yerel (stdio) bir sunucu ekler: Claude Code `--` sonrasındaki komutu argümanlarıyla birlikte çalıştırır. `-e` ya da `--env KEY=VALUE` bu komuta bir ortam değişkeni verir ve birden çok kez kullanılabilir.
+
+```sh
+ccam mcp add ctx --url https://mcp.context7.com/mcp --header 'Authorization: Bearer …'
+ccam mcp add docs --url https://example.com/sse --transport sse
+```
+
+`--url`, Claude Code'un ağ üzerinden ulaştığı uzak bir sunucu ekler. Bağlantının türünü `--transport` belirler: varsayılan `http` ya da `sse`. `--header 'Name: value'` her istekle birlikte bir HTTP başlığı gönderir (örneğin bir token) ve birden çok kez kullanılabilir. `add` için `--` sonrasında bir komut ya da `--url` gerekir; ikisi de yoksa komut `a command to run (after --) or --url is required` hatasıyla başarısız olur. `--header` yalnızca `--url` sunucularına, `--env` de yalnızca komut sunucularına uygulanır.
+
+Değişiklik her hesabın bir sonraki başlatılmasından itibaren geçerli olur; çalışan oturumlar başladıkları sunucularla devam eder:
 
 ```console
 $ ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
 ✓ fs added in group default — applies from the next launch
+```
+
+Grupta zaten bulunan bir adı eklerseniz o sunucunun tanımı değişir ve ccam `added` yerine `updated` yazdırır. Sunucular bir hesaba ancak hesap o gruptaysa ve grup MCP paylaşıyorsa ulaşır (`ccam group set <group> --add mcp`); grup paylaşmıyorsa `add` bunu söyler.
+
+### JSON'dan sunucu ekleme
+
+```sh
+ccam mcp add-json gh '{"type":"http","url":"https://api.githubcopilot.com/mcp/"}'
+```
+
+`ccam mcp add-json`, `claude mcp add-json` ile aynı JSON'u alır. Tanım, `command` ya da `url` içeren bir nesne olmalıdır.
+
+### Grubu seçme
+
+```sh
+ccam mcp add tools -g team -- tools-mcp
+```
+
+`-g` ya da `--group` sunucuyu başka bir gruba koyar. Bu seçenek yoksa `add`, `add-json` ve `remove`, hesapların MCP paylaştığı tek bir grup varsa onu, yoksa `default` grubunu kullanır. `import` her zaman hesabın MCP paylaştığı grubu kullanır, `list` de tüm grupları gösterir; bu yüzden `-g` bu ikisini etkilemez.
+
+### Sunucuları listeleme ve kaldırma
+
+```sh
+ccam mcp list
+ccam mcp remove ctx
+```
+
+`ccam mcp list` tüm grupların sunucularını gösterir:
+
+```console
 $ ccam mcp list
 group default (work, side)
   ctx                  http https://mcp.context7.com/mcp
@@ -37,53 +72,56 @@ only in account work: pg
 only in account side, for /home/me/code/app only: notes
 ```
 
-Grupların altında `ccam mcp list` diğer hesaplara ulaşmayan her sunucuyu adlandırır:
+Grupların altında, diğer hesaplara ulaşmayan her sunucuyu da belirtir:
 
-- bir hesabın kendisi için eklediği bir sunucu için `only in account work: pg`;
-- tek bir klasör için eklenmiş bir sunucu için (düz `claude mcp add`, aşağıya bakın) `only in account side, for /home/me/code/app only: notes`;
-- bir hesabın kendi sunucusu bir grup sunucusunun adını taşıdığında `account work has its own …, used in its sessions in place of the group's`;
-- bu klasörün `.mcp.json` dosyası, onayını beklediği hesaplarla birlikte (`waiting for approval in`);
-- `in no account, only in ~/.claude.json (plain claude's)` olan sunucular, onları kopyalayan [`ccam migrate --mcp`](/features/migrate) komutuyla birlikte.
+- bir hesabın yalnızca kendisi için eklediği sunucuyu `only in account work: pg` satırıyla;
+- tek bir klasör için eklenmiş sunucuyu (yalın `claude mcp add`, aşağıya bakın) `only in account side, for /home/me/code/app only: notes` satırıyla;
+- bir hesabın, grup sunucusuyla aynı adı taşıyan kendi sunucusunu `account work has its own …, used in its sessions in place of the group's` satırıyla;
+- bu klasörün `.mcp.json` dosyasını, onu onaylaması beklenen hesaplarla birlikte (`waiting for approval in`);
+- `in no account, only in ~/.claude.json (plain claude's)` olan sunucuları, onları kopyalayan [`ccam migrate --mcp`](/features/migrate) komutuyla birlikte.
 
-Grupta zaten bulunan bir adı eklemek, onun tanımını değiştirir ve `added` yerine `updated` yazdırır. Sunucular bir hesaba yalnızca hesap o gruptaysa ve grup MCP'yi paylaşıyorsa ulaşır (`ccam group set <group> --add mcp`); grup paylaşmıyorsa `add` bunu belirtir.
+`ccam mcp remove ctx` sunucuyu gruptan ve Remote Control başlatmalarının hesapların `.claude.json` dosyalarında oluşturduğu kopyalardan kaldırır.
 
-## Seçenekler
+### Bir hesabın kendi sunucularını paylaşma
 
-| Seçenek | Ne yapar | Varsayılan |
-| --- | --- | --- |
-| `-g`, `--group <group>` | `add`, `add-json` ve `remove` için hedef grup | bir hesabın MCP'yi üzerinden paylaştığı tek grup, yoksa `default` |
-| `-- <command> [args…]` (`add`) | bu komutu bir stdio sunucusu olarak çalıştırır | |
-| `--url <url>` (`add`) | uzak sunucu URL'si (http/sse) | |
-| `--transport <stdio\|http\|sse>` (`add`) | bir `--url` sunucusunun aktarım türü | `http` |
-| `--header <'Name: value'>` (`add`) | HTTP başlığı, tekrarlanabilir | yok |
-| `-e`, `--env <KEY=VALUE>` (`add`) | stdio sunucusu için ortam değişkeni, tekrarlanabilir | yok |
-| `--force` (`import`) | aynı adlı ama farklı bir grup sunucusunu değiştirir; eski `mcp.json` yedeklenir | kapalı |
-| `--keep-local` (`import`) | hesabın `.claude.json` dosyasındaki girdileri korur | kapalı |
-| `-h`, `--help` | her komutun yardımı | |
-| `--dry-run` (genel) | yalnızca `mcp list` destekler; `add`, `add-json`, `remove` ve `import` reddeder ve hiçbir şeyi değiştirmez | kapalı |
+```sh
+ccam mcp import work
+ccam mcp import work gh --force
+```
 
-`add`, ya `--` sonrasında bir komut ya da `--url` gerektirir; aksi halde `a command to run (after --) or --url is required` hatasıyla başarısız olur. `--header`, `--url` sunucularına, `--env` ise komut sunucularına uygulanır. `add-json`, `claude mcp add-json` ile aynı JSON'u alır ve tanım `command` veya `url` içeren bir nesne olmalıdır. `import` her zaman hesabın MCP'yi üzerinden paylaştığı grubu kullanır, `list` ise her grubu gösterir; bu yüzden `-g` bunları değiştirmez.
+`ccam mcp import work`, yalnızca `work` hesabında bulunan sunucuları (tek bir klasör için tanımlananlar dahil) hesabın MCP paylaştığı gruba taşır ve yedek aldıktan sonra hesabın `.claude.json` dosyasından siler. Grubun aynı adla farklı bir tanım kullandığı sunucu atlanır. `--force` bunun yerine eski `mcp.json` dosyasını kaydettikten sonra grubun tanımını değiştirir; `--keep-local` ise girdileri hesabın `.claude.json` dosyasında bırakır ([nasıl yapıldığı](#leaving-and-joining)).
 
 ## Nasıl çalışır
 
-İlgili dosyalar:
+Kullanılan dosyalar:
 
-- `~/.local/share/ccam/groups/<group>/mcp.json`: paylaşılan sunucular, `{"mcpServers": {…}}`, yani `--mcp-config` seçeneğinin okuduğu biçim. Sunucu girdileri sıklıkla API anahtarları taşıdığı için `fsutil.AtomicWrite` ile ve `0600` moduyla, yalnızca `<group>/.mcp.json.lock` kilidi altında yazılır; böylece aynı anda çalıştırılan iki `ccam mcp add` komutu da kendi sunucularını korur.
-- `~/.local/share/ccam/profiles/<name>/.claude.json`: Claude Code'un hesabın sunucularını tutan kendi dosyası. ccam yalnızca `mcpServers` değerini `profile.TopLevelValue` tarayıcısıyla okur ve başlatma yolunda dosyanın tamamını hiçbir zaman ayrıştırmaz.
-- `~/.local/state/ccam/mcp/<name>/`: `seen` dosyası, `sync-stamp` (ccam'in yazdığı her kopyanın bir hash'iyle; böylece kimsenin değiştirmediği bir kopyayı sizin düzenlediğiniz bir kopyadan ayırabilir), `sync-checked` (eşitleme stratejisinin en son gördüğü), `kept` (hesabın MCP paylaşımından ayrılırken koruduğu sunucular) ve `.claude.json` yedekleri.
+- `~/.local/share/ccam/groups/<group>/mcp.json`: paylaşılan sunucular, `--mcp-config` seçeneğinin okuduğu `{"mcpServers": {…}}` biçiminde. Sunucu girdileri çoğu zaman API anahtarı taşıdığı için dosya `0600` izniyle, geçici bir dosya ve yeniden adlandırma yoluyla yazılır. Yazma yalnızca `<group>/.mcp.json.lock` kilidi altında yapılır; böylece aynı anda çalışan iki `ccam mcp add` komutunun ikisi de sunucusunu korur.
+- `~/.local/share/ccam/profiles/<name>/.claude.json`: hesabın sunucularını tutan, Claude Code'a ait dosya. ccam bu dosyada yalnızca `mcpServers` anahtarını tarayıp değerini okur; başlatma yolunda dosyanın tamamını asla ayrıştırmaz.
+- `~/.local/state/ccam/mcp/<name>/`: `seen` dosyası, `sync-stamp` (ccam'in yazdığı her kopyanın hash'iyle; böylece ccam kimsenin değiştirmediği bir kopyayı sizin düzenlediğiniz bir kopyadan ayırt edebilir), `sync-checked` (eşitleme stratejisinin en son gördükleri), `kept` (hesabın MCP paylaşımından ayrılırken sakladığı sunucular) ve `.claude.json` yedekleri.
 
-`~/.config/ccam/config.toml` içindeki `mcp_strategy` ile ayarlanan iki strateji vardır. Varsayılan, bayrak stratejisidir:
+`~/.config/ccam/config.toml` içindeki `mcp_strategy` ile seçilen iki strateji vardır. Varsayılan, bayrak (flag) stratejisidir:
 
 <!-- motion:mcp-flag -->
 
-1. ccam hesabın MCP grubunu bulur (`launcher.applyMCP`) ve grubun `mcp.json` dosyasının var olduğunu onu ayrıştırmadan tek bir `stat` ile kontrol eder (`mcp.FlagArgs`).
-2. ccam `--mcp-config=<path>` değerini `claude` komutunun hemen arkasına, sizin argümanlarınızdan önce koyar; böylece kendi `--mcp-config` veya `--strict-mcp-config` seçeneğiniz bunun üzerine yine uygulanır (`Plan.InsertArgs`).
-3. ccam hesabın `.claude.json` dosyasının son başlatmadan bu yana değişip değişmediğini kontrol eder ve yalnızca değiştiyse sunucularını ayrıştırır (`mcp.NewLocal`).
-4. ccam kendini Claude Code ile değiştirir (`syscall.Exec`).
+1. ccam hesabın MCP grubunu bulur ve grubun `mcp.json` dosyasının var olduğunu, dosyayı ayrıştırmadan tek bir `stat` ile denetler.
+2. ccam `--mcp-config=<path>` argümanını `claude` sözcüğünün hemen arkasına, sizin argümanlarınızın önüne koyar; böylece kendi `--mcp-config` ya da `--strict-mcp-config` seçenekleriniz bunun üzerine uygulanmaya devam eder.
+3. ccam hesabın `.claude.json` dosyasının son başlatmadan beri değişip değişmediğine bakar ve yalnızca değiştiyse sunucularını ayrıştırır.
+4. ccam yerini Claude Code'a bırakır (`exec`).
 
-Yol iki değil, tek bir argüman olarak iletilir: `--mcp-config=<path>`. Claude Code'un `--mcp-config` seçeneği birden fazla değer alır; bu yüzden `claude --mcp-config a.json "prompt"` istemi ikinci bir yapılandırma dosyası olarak okur ve `MCP config file not found` ile başarısız olur. Tek argümanlı biçim bunu önler; böylece ardından gelen bir istem veya alt komut çalışır. Claude Code orada bayrağı reddettiği için `ccam work mcp list`, `get` ve `remove` bayrak almaz; ccam bunun yerine grubun sunucularını standart hataya yazar ([ayrıntılar](/features/launch#shared-mcp-servers)). Claude Code, `--mcp-config` sunucularını hesabın kendi sunucularına ek olarak yükler; ad çakışmasında `.claude.json` içindeki girdi kazanır. Bayrak stratejisi `.claude.json` dosyasına yalnızca Remote Control için, bir hesap MCP paylaşımından ayrıldığında veya yeniden katıldığında ([aşağıda](#leaving-and-joining)) ve `ccam mcp import` için yazar.
+Argüman `claude` sözcüğünün hemen arkasına, sizinkilerin önüne girer:
 
-`claude remote-control` (`rc`) `--mcp-config` almaz ve oturumları sunucuları yalnızca `.claude.json` dosyasından okur. `ccam work rc` için ccam bayrağı eklemez ve bir terminalde, grubun sunucularının `.claude.json` dosyasına kopyalanıp kopyalanmayacağını sorar; kopyalama, `sync` stratejisinde olduğu gibi bir yedekle yapılır. Bir kopya oluşana kadar sorar, sonra yalnızca grubun `mcp.json` dosyası değiştikten veya kopyalanmış bir sunucu kaybolduktan sonra yeniden sorar ([Remote Control](/features/launch#remote-control)). Böyle bir kopya ad çakışmasında `--mcp-config` seçeneğine üstün geldiği için `ccam mcp add`, `add-json`, `remove` ve `import`, grubun diğer hesaplarının tuttuğu kopyaları günceller:
+<!-- motion:launch-mcp -->
+
+Yol iki argüman olarak değil, tek argüman olarak verilir: `--mcp-config=<path>`. Claude Code'un `--mcp-config` seçeneği birden çok değer alır; bu yüzden `claude --mcp-config a.json "prompt"` komutu, istemi ikinci bir yapılandırma dosyası sanır ve `MCP config file not found` hatasıyla başarısız olur. Tek argümanlı biçim bunu önler; böylece arkasından gelen bir istem ya da alt komut sorunsuz çalışır. ccam, Claude Code'un alt komutunu argümanlardan Claude Code'un yaptığı gibi okur (seçenekleri değerleriyle birlikte atlayarak) ve Claude Code'un bu bayrağı reddettiği yerlerde onu eklemez: `remote-control` ya da `rc` için (aşağıda), başta verilen bir arka plan oturumu komutu için (`attach`, `logs`, `stop`, `kill`, `respawn`, `rm`) ve `ccam work mcp list`, `get` ve `remove` için. Bu son üçünde ccam bunun yerine grubun sunucularını standart hataya yazar:
+
+```console
+ccam: `claude mcp list` sees only account work's own MCP servers; its sessions also load group default's: ctx, fs
+      See all of them with `ccam mcp list`; change the group's with `ccam mcp add|remove`.
+```
+
+Diğer tüm alt komutlar ve tüm oturumlar bayrağı alır. Claude Code, `--mcp-config` sunucularını hesabın kendi sunucularına ek olarak yükler; ad çakışmasında `.claude.json` içindeki girdi kazanır. Bayrak stratejisi `.claude.json` dosyasına yalnızca şu durumlarda yazar: Remote Control için, bir hesap MCP paylaşımından ayrıldığında ya da yeniden katıldığında ([aşağıda](#leaving-and-joining)) ve `ccam mcp import` için.
+
+`claude remote-control` (kısaca `rc`), `--mcp-config` seçeneğini kabul etmez; bu komutla açılan oturumlar sunucuları yalnızca `.claude.json` dosyasından okur. `ccam work rc` için ccam bayrağı eklemez; terminaldeyse grubun sunucularını `.claude.json` dosyasına kopyalayıp kopyalamayacağını sorar (kopyalama, `sync` stratejisinde olduğu gibi yedek alınarak yapılır). Kopya oluşana kadar sorar; sonra yalnızca grubun `mcp.json` dosyası değiştiğinde ya da kopyalanan bir sunucu silindiğinde yeniden sorar ([Remote Control](/guides/remote-control#what-ccam-does)). Böyle bir kopya ad çakışmasında `--mcp-config` karşısında kazandığı için `ccam mcp add`, `add-json`, `remove` ve `import`, grubun diğer hesaplarındaki kopyaları da günceller:
 
 ```console
 $ ccam mcp add ctx --url https://mcp.context7.com/mcp
@@ -91,9 +129,9 @@ $ ccam mcp add ctx --url https://mcp.context7.com/mcp
 ✓ Updated the copy in account side's .claude.json (made for Remote Control)
 ```
 
-`✓ Updated` satırı yalnızca bir kopya değiştiğinde görünür. ccam'in daha eski bir sürümünün oluşturduğu bir kopya da, `ccam migrate` sonrasındaki bir kopya da aynı şekilde güncellenir.
+`✓ Updated` satırı yalnızca bir kopya değiştiğinde görünür. ccam'in eski bir sürümünün oluşturduğu kopya da, `ccam migrate` sonrasında oluşan kopya da aynı şekilde güncellenir.
 
-Bir oturumda `claude mcp add` ile eklenen sunucu yalnızca o hesabın `.claude.json` dosyasına yazılır. Düz `claude mcp add` yerel kapsamı kullanır: sunucu yalnızca o tek hesap için, o tek klasörde yüklenir (`-s user` onu hesap için her klasörde kullanılabilir yapar). ccam bu olduğu anda bunu göremez, çünkü Claude Code ccam sürecinin yerini çoktan almıştır; bu yüzden bir sonraki başlatmada kontrol eder. `seen` dosyası, `.claude.json` dosyasının değiştirilme zamanını ve daha önce bildirilmiş sunucu adlarını tutar. Zaman farklıysa ccam adları grupla karşılaştırır ve her yeni sunucu için, iki stratejide de, girdi beklemeden bir kez ipucu yazdırır:
+Bir oturumda `claude mcp add` ile eklenen sunucu yalnızca o hesabın `.claude.json` dosyasına girer. Yalın `claude mcp add` yerel kapsamı kullanır: sunucu yalnızca o hesapta ve yalnızca o klasörde yüklenir (`-s user` sunucuyu hesabın tüm klasörlerinde kullanılabilir yapar). Claude Code ccam sürecinin yerini çoktan almış olduğundan ccam bunu olduğu anda göremez ve bir sonraki başlatmada denetler. `seen` dosyası `.claude.json` dosyasının değiştirilme zamanını ve daha önce bildirilen sunucu adlarını tutar. Zaman farklıysa ccam adları grupla karşılaştırır ve her iki stratejide de her yeni sunucu için bir kez, girdi beklemeden bir ipucu yazdırır:
 
 ```console
 ccam: MCP servers that only account work has: pg
@@ -102,29 +140,29 @@ ccam: MCP servers that account work has for one folder only (claude mcp add with
       To share them with other accounts, in every folder: ccam mcp import work notes
 ```
 
-İpucu, bir grup sunucusunun adını taşıyan, hesabın kendine ait bir sunucusunu da adlandırır, çünkü hesabın oturumlarında onunki kazanır.
+O hesabın oturumlarında hesabın sunucusu kazandığı için ipucu, bir grup sunucusuyla aynı adı taşıyan hesap sunucusunu da belirtir.
 
-`mcp_strategy = "sync"` ile sunucular `claude mcp list` ve `/mcp` içinde sıradan kullanıcı sunucuları olarak görünür ve ccam bunları başlatmadan önce her hesabın `.claude.json` dosyasına yazar:
+`mcp_strategy = "sync"` ayarında sunucular `claude mcp list` ve `/mcp` içinde sıradan kullanıcı sunucuları olarak görünür; ccam onları başlatmadan önce her hesabın `.claude.json` dosyasına yazar:
 
 <!-- motion:mcp-sync -->
 
-1. ccam, grubun `mcp.json` dosyasının değiştirilme zamanını `sync-stamp` ile, hesabın `.claude.json` dosyasını da en son gördüğüyle karşılaştırır (`mcp.Sync`). İkisi de değişmediyse başka hiçbir şey olmaz. Aksi halde her grup sunucusunun hâlâ `.claude.json` içinde olduğunu da denetler ve kaybolmuş bir kopyayı geri koyar (`put back group default's MCP servers that were gone from account work's .claude.json: ctx`).
-2. Claude Code'un kendi kilidini, yani dosyanın yanında `mkdir` ile oluşturulan `.claude.json.lock` klasörünü alır. En fazla 2 saniye bekler ve Claude Code'un kilit kütüphanesinin yaptığı gibi 10 saniyeden eski bir kilidi bayat sayar.
-3. Mevcut `.claude.json` dosyasını durum klasöründeki `backups/` içine kaydeder ve en yeni 5 yedeği tutar.
-4. `mcpServers` içinde her grup sunucusunu ayarlar, daha önce yazdığı ama grupta artık bulunmayan sunucuları kaldırır ve dosyayı, yalnızca bir şey değiştiyse, özgün moduyla atomik olarak yazar. Yalnızca kendi yazdığı ve o zamandan beri kimsenin değiştirmediği kopyaları değiştirir veya kaldırır. Hesabın bir grup sunucusuyla aynı adı taşıyan kendi sunucusu varsa ccam hesabın sunucusunu korur ve bunu bir kez söyler: `account work has its own MCP servers fs, so group default's servers with those names are not copied there`.
-5. Yeni damgayı her kopyanın bir hash'iyle birlikte kaydeder; Claude Code `--mcp-config` olmadan başlar.
+1. ccam grubun `mcp.json` dosyasının değiştirilme zamanını `sync-stamp` ile, hesabın `.claude.json` dosyasını da en son gördüğüyle karşılaştırır. İkisi de değişmediyse başka hiçbir şey yapılmaz. Değiştiyse her grup sunucusunun hâlâ `.claude.json` içinde olup olmadığını da denetler ve silinmiş bir kopyayı geri koyar (`put back group default's MCP servers that were gone from account work's .claude.json: ctx`).
+2. Claude Code'un kendi kilidini alır: dosyanın yanında `mkdir` ile oluşturulan `.claude.json.lock` klasörü. En fazla 2 saniye bekler ve Claude Code'un kilit kütüphanesi gibi 10 saniyeden eski bir kilidi eskimiş sayar.
+3. Mevcut `.claude.json` dosyasını durum klasöründeki `backups/` altına kaydeder ve en yeni 5 yedeği tutar.
+4. Her grup sunucusunu `mcpServers` içine yazar, daha önce yazdığı ama grupta artık bulunmayan sunucuları kaldırır ve yalnızca bir şey değiştiyse dosyayı özgün izinleriyle atomik olarak yazar. Yalnızca kendi yazdığı ve o zamandan beri kimsenin değiştirmediği kopyaları değiştirir ya da kaldırır. Hesabın bir grup sunucusuyla aynı adı taşıyan kendi sunucusu varsa ccam hesabın sunucusunu korur ve bunu bir kez söyler: `account work has its own MCP servers fs, so group default's servers with those names are not copied there`.
+5. Yeni damgayı her kopyanın hash'iyle birlikte kaydeder ve Claude Code `--mcp-config` olmadan başlar.
 
-Hesabın bir oturumu çalışırken, Claude Code nasıl başlatılmış olursa olsun, eşitleme `ccam: account work is already running, skipping MCP sync` ile atlanır, çünkü Claude Code çalışırken `.claude.json` dosyasını yeniden yazar. Başarısız bir eşitleme `ccam: MCP sync failed (launching anyway): …` yazdırır ve yine de başlatır.
+Claude Code çalışırken `.claude.json` dosyasını yeniden yazdığı için hesabın bir oturumu çalışıyorsa (Claude Code nasıl başlatılmış olursa olsun) eşitleme `ccam: account work is already running, skipping MCP sync` mesajıyla atlanır. Başarısız bir eşitleme `ccam: MCP sync failed (launching anyway): …` yazdırır ve başlatma yine de sürer.
 
 ### Ayrılma ve katılma
 
-MCP paylaşmayı bırakan bir hesap (`ccam group leave`, `ccam group set --remove mcp`, `ccam group remove --leave`) grubun sunucularını korur: plan onları bir yedekle birlikte hesabın `.claude.json` dosyasına kopyalar ve hesabın aynı adlı kendi sunucuları kalır. `--fresh` ile hiçbirini almaz ve plan yüklenmesi duracak sunucuları listeler. Bu sunuculara sahip bir gruba yeniden katıldığında, kimsenin değiştirmediği korunan kopyalar kaldırılır; böylece grubun sonraki düzenlemeleri ona ulaşır.
+MCP paylaşmayı bırakan hesap (`ccam group leave`, `ccam group set --remove mcp`, `ccam group remove --leave`) grubun sunucularını korur: plan bunları yedek alarak hesabın `.claude.json` dosyasına kopyalar; hesabın aynı adlı kendi sunucuları olduğu gibi kalır. `--fresh` ile hesap hiçbirini almaz ve plan yüklenmeyi bırakacak sunucuları listeler. Hesap bu sunucuların bulunduğu bir gruba yeniden katıldığında, kimsenin değiştirmediği saklı kopyalar kaldırılır; böylece grubun sonraki düzenlemeleri hesaba ulaşır.
 
-`ccam mcp import`, bir hesabın kendi sunucularını grubuna taşır:
+`ccam mcp import`, bir hesabın kendi sunucularını hesabın grubuna taşır:
 
 <!-- motion:mcp-import -->
 
-ccam hesabın sunucularını, kendi sunucularını ve yalnızca tek bir klasör için tuttuklarını okur ve her birini, anahtar sırasını ve boşlukları yok sayan `mcp.SameDef` ile grubun aynı adlı sunucusuyla karşılaştırır. Bir klasör sunucusu, her klasör için bir grup sunucusu olur (`notes loaded for one folder of account work only; from the group, every account in it gets them in every folder`); iki farklı klasör tanımına sahip tek bir ad reddedilir. Eklenti sunucuları önerilmez, çünkü onları eklenti getirir. Grupta bulunmayan veya aynı tanımla bulunan bir sunucu kopyalanır. Farklı olan atlanır, çünkü diğer tüm hesapların kullandığı tanım grubun tanımıdır:
+ccam hesabın sunucularını (kendi sunucularını ve yalnızca tek bir klasör için tanımladıklarını) okur ve her birini anahtar sırasını ve boşlukları yok sayarak grubun aynı adlı sunucusuyla karşılaştırır. Klasör sunucusu her klasörde geçerli bir grup sunucusuna dönüşür (`notes loaded for one folder of account work only; from the group, every account in it gets them in every folder`); iki farklı klasör tanımı olan bir ad reddedilir. Eklenti sunucularını eklentinin kendisi getirdiği için bunlar önerilmez. Grupta bulunmayan ya da grupta aynı tanımla bulunan sunucu kopyalanır. Farklı tanımlı olan atlanır; diğer tüm hesaplar grubun tanımını kullanır:
 
 ```console
 Skipped gh: group default already has a different gh (`ccam mcp import work gh --force` replaces it)
@@ -132,21 +170,20 @@ Skipped gh: group default already has a different gh (`ccam mcp import work gh -
 ✓ Removed account work's own entries (.claude.json backed up)
 ```
 
-`--force` ile grubun sunucusu değiştirilir ve önceki `mcp.json` önce grup klasörünün içindeki `.ccam-backup/<time>/mcp.json` konumuna kaydedilir. Ardından ccam, aynı kilit altında ve durum klasörüne bir yedek aldıktan sonra kopyalanan girdileri, hesabın kendi girdilerini ve klasörün girdilerini tek bir yazmada, hesabın `.claude.json` dosyasından kaldırır (`mcp.Remove`). ccam grubun `mcp.json` dosyasını okuduğu andan bu girdiler kaldırılana kadar kilitli tutar; böylece arada kimse sunucuyu gruptan kaldıramaz. Bu gereklidir, çünkü ad çakışmasında hesabın girdisi grubunkine üstün gelir. `--keep-local` ile girdiler hesabın `.claude.json` dosyasında kalır.
+`--force` ile grubun sunucusu değiştirilir; önceki `mcp.json` önce grup klasöründeki `.ccam-backup/<time>/mcp.json` dosyasına kaydedilir. Ardından ccam kopyalanan girdileri (hesabın kendi girdileri ve klasör girdileri) aynı kilit altında, durum klasörüne yedek aldıktan sonra tek bir yazmayla hesabın `.claude.json` dosyasından siler. ccam, grubun `mcp.json` dosyasını okuduğu andan bu girdiler silinene kadar kilitli tutar; böylece arada kimse sunucuyu gruptan kaldıramaz. Ad çakışmasında hesabın girdisi grubunkine üstün geleceği için bu kilit gereklidir. `--keep-local` ile girdiler hesabın `.claude.json` dosyasında kalır.
 
 ## Güvenlik ve uç durumlar
 
-- **Oturum açmalar.** OAuth ile oturum açan sunucular tokenlarını sunucu listesinde değil, her hesabın `.credentials.json` dosyasında (`mcpOAuth`) tutar; bu yüzden bir sunucuyu paylaşmak oturum açmasını paylaşmaz. Her hesapta `/mcp` ile bir kez oturum açın. ccam oturum açmaları asla kopyalamaz, [`ccam migrate`](/features/migrate) de kopyalamaz: kopyalanan bir yenileme tokenı onu tutan diğer herkesin oturumunu kapatır. [`ccam ext`](/features/ext) ve `ccam doctor`, başka bir hesap oturum açmışken bir hesabın oturum açmadığı sunucuları adlarıyla belirtir; `ccam next --continue` de yeni hesapta hangilerinin eksik olduğunu söyler. Grup hiçbir zaman bir giriş dosyası almaz.
-- **Çalışan hesaplar.** `import` gruba kopyalar ama çalışan bir hesabın kendi girdilerini yerinde bırakır ve bunu belirtir; oturum bittikten sonra yeniden çalıştırın. Eşitleme çalışan hesapları atlar. İkisi de ccam olmadan başlatılan Claude Code oturumlarını da algılar.
-- **Remote Control için kopyalar.** Çalışan bir hesabın kopyasına dokunulmaz: `Note: account side is running, so the copy in its .claude.json stays as it was until its next Remote Control launch.` `mcp_strategy = "sync"` ile hiçbir şeyin güncellenmesi gerekmez, çünkü her başlatma eşitleme yapar.
-- **Bozuk dosyalar.** `.claude.json` geçerli bir JSON değilse eşitleme ona dokunmaz ve hatayı bildirir. Kilit 2 saniye içinde alınamazsa ccam `could not lock … (Claude Code is writing the file)` bildirir.
-- **MCP paylaşmayan hesaplar.** `import` reddeder ve önce hesabı MCP paylaşan bir gruba koymanızı söyler (`ccam group join <group> side`).
-- **Grup adları.** `-g` yalnızca bir grup adı alır; bu ad `groups/` altında bir klasör olur, bu yüzden `../x` gibi adlar reddedilir.
+- **Girişler.** OAuth ile giriş yapan sunucular tokenlarını sunucu listesinde değil, her hesabın `.credentials.json` dosyasında (`mcpOAuth`) tutar; bu yüzden bir sunucuyu paylaştığınızda girişi paylaşılmaz. Her hesapta `/mcp` ile bir kez giriş yapın. ccam girişleri asla kopyalamaz, [`ccam migrate`](/features/migrate) da kopyalamaz: kopyalanan yenileme tokenı, onu taşıyan diğer herkesin girişini geçersiz kılar. [`ccam ext`](/features/ext) ve `ccam doctor`, başka bir hesap giriş yapmışken bir hesabın giriş yapmadığı sunucuları belirtir; `ccam next --continue` de yeni hesapta hangilerinin eksik olduğunu söyler. Gruba hiçbir zaman giriş dosyası girmez.
+- **Çalışan hesaplar.** `import` gruba kopyalar ama çalışan bir hesabın kendi girdilerine dokunmaz ve bunu söyler; oturum bittikten sonra komutu yeniden çalıştırın. Eşitleme çalışan hesapları atlar. İkisi de ccam olmadan başlatılan Claude Code oturumlarını algılar.
+- **Remote Control kopyaları.** Çalışan bir hesabın kopyasına dokunulmaz: `Note: account side is running, so the copy in its .claude.json stays as it was until its next Remote Control launch.` `mcp_strategy = "sync"` ayarında her başlatma eşitleme yaptığı için hiçbir şeyin güncellenmesi gerekmez.
+- **Bozuk dosyalar.** `.claude.json` geçerli bir JSON değilse eşitleme dosyaya dokunmaz ve hatayı bildirir. Kilit 2 saniye içinde alınamazsa ccam `could not lock … (Claude Code is writing the file)` bildirir.
+- **MCP paylaşmayan hesaplar.** `import` reddeder ve hesabı önce MCP paylaşan bir gruba koymanızı söyler (`ccam group join <group> side`).
+- **Grup adları.** `-g` yalnızca grup adı alır; ad `groups/` altında bir klasöre dönüştüğü için `../x` gibi adlar reddedilir.
 
 ## İlgili
 
-- [Gruplarla paylaşım](/features/share)
+- [Hesaplar arasında paylaşım](/features/share)
+- [Mevcut kurulumu kopyalama](/features/migrate)
 - [ccam ile Remote Control kullanma](/guides/remote-control)
-- [MCP sunucularını, ayarları ve geçmişi paylaşma](/docs/sharing)
-- [Mevcut bir kurulumu kopyalama](/features/migrate)
 - [Komut başvurusu](/docs/commands)

@@ -17,19 +17,19 @@
     "theme": "Badili kati ya mandhari ya mwanga na ya giza"
   },
   "facts": {
-    "what": "ccam ni zana ya bure ya mstari wa amri (open source) inayokuwezesha kutumia akaunti kadhaa za Claude Code kwenye kompyuta moja na kubadili kati yao kwa amri moja.",
-    "how": "Kila akaunti huhifadhi taarifa zake za kuingia katika CLAUDE_CONFIG_DIR tofauti. Seva za MCP, mipangilio, CLAUDE.md, viendelezi na historia ya mazungumzo vinaweza kushirikiwa kati ya akaunti, ili uweze kuendelea na mazungumzo kwenye akaunti nyingine pale moja inapofikia kikomo chake cha matumizi.",
+    "what": "ccam ni zana ya mstari wa amri, huria na ya bure, inayokuwezesha kutumia akaunti kadhaa za Claude Code kwenye kompyuta moja na kubadili kati yao kwa amri moja.",
+    "how": "Kila akaunti huhifadhi taarifa zake za kuingia katika CLAUDE_CONFIG_DIR yake tofauti. Seva za MCP, mipangilio, CLAUDE.md, viendelezi na historia ya mazungumzo vinaweza kushirikiwa kati ya akaunti, kwa hiyo akaunti moja ikifikia kikomo chake cha matumizi, unaweza kuendelea na mazungumzo kwenye akaunti nyingine.",
     "install": "Isakinishe kwenye Linux, macOS au Windows kwa amri moja, kisha endesha ccam add kwa kila akaunti.",
-    "official": "ccam ni mradi usio rasmi na hauhusiani na Anthropic wala haujaidhinishwa nayo."
+    "official": "ccam ni mradi usio rasmi; hauhusiani na Anthropic wala haujaidhinishwa nayo."
   },
   "landing": {
     "headline": "Akaunti kadhaa za Claude Code. Terminal moja.",
-    "lede": "Ongeza kila akaunti mara moja. Badili kwa {command} au njia fupi kama {shortcut}. Akaunti moja ikifikia kikomo chake, endelea na mazungumzo yale yale kwenye akaunti inayofuata.",
+    "lede": "Ongeza kila akaunti mara moja tu. Badili kwa {command} au kwa njia fupi kama {shortcut}. Akaunti moja ikifikia kikomo chake, endelea na mazungumzo yale yale kwenye akaunti inayofuata.",
     "installLabel": "Sakinisha kwenye Linux au macOS",
-    "installWindowsLabel": "Kwenye Windows, katika PowerShell",
+    "installWindowsLabel": "Kwenye Windows, ndani ya PowerShell",
     "thenAdd": "Kisha ongeza akaunti yako ya kwanza kwa {command}.",
-    "readDocs": "Soma mwongozo wa kuanza haraka",
-    "boardLabel": "Mfano wa kipindi: akaunti moja inapofikia kikomo chake, ccam huendeleza mazungumzo kwenye akaunti nyingine",
+    "readDocs": "Anza sasa",
+    "boardLabel": "Mfano wa kipindi: akaunti moja ikifikia kikomo chake, ccam huendeleza mazungumzo kwenye akaunti nyingine",
     "demo": {
       "title": "Akaunti inapofikia kikomo chake",
       "steps": [
@@ -43,7 +43,7 @@
         },
         {
           "command": "ccam usage",
-          "body": "Tazama matumizi ya saa 5 na ya wiki ya kila akaunti kwa pamoja."
+          "body": "Tazama matumizi ya saa 5 na ya wiki ya akaunti zote kwa pamoja."
         },
         {
           "command": "ccam next --auto --continue",
@@ -62,35 +62,35 @@
     "flow": [
       {
         "command": "ccam add work",
-        "body": "Huunda folda tofauti ya usanidi kwa ajili ya akaunti na hufungua ukurasa wa kuingia wa Claude kwenye kivinjari chako. Pia inaweza kuipa akaunti njia fupi unayoichagua, kama ccwork."
+        "body": "Huipa akaunti folda yake ya usanidi, kisha hufungua ukurasa wa kuingia wa Claude kwenye kivinjari chako. Inaweza pia kuipa akaunti njia fupi unayoichagua, kama ccwork."
       },
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Huanzisha Claude Code kama akaunti hiyo. Kila kitu baada ya jina hupelekwa kwa Claude Code bila kubadilishwa, na kuanza kupitia ccam huchukua takriban milisekunde 4 zaidi kuliko kuendesha claude moja kwa moja."
+        "body": "Huanzisha Claude Code kama akaunti hiyo. Kila kitu kinachofuata jina huenda kwa Claude Code bila kubadilishwa, na kuanzisha kupitia ccam huchukua takriban milisekunde 4 zaidi kuliko kuendesha claude moja kwa moja."
       },
       {
         "command": "ccam group set default --add history",
-        "body": "Huchagua kile ambacho akaunti za kikundi kimoja zinashiriki kati yao. Seva za MCP, mipangilio, CLAUDE.md na viendelezi hushirikiwa tangu mwanzo; taarifa za kuingia hazishirikiwi kamwe."
+        "body": "Huchagua kile ambacho akaunti za kikundi hushiriki kati yao. Seva za MCP, mipangilio, CLAUDE.md na viendelezi hushirikiwa tangu mwanzo; taarifa za kuingia hazishirikiwi kamwe."
       },
       {
         "command": "ccam usage",
-        "body": "Huonyesha matumizi ya saa 5 na ya wiki ya kila akaunti kwa pamoja, ili ujue ipi bado ina nafasi."
+        "body": "Huonyesha matumizi ya saa 5 na ya wiki ya akaunti zote kwa pamoja, ili ujue ipi bado ina nafasi."
       },
       {
         "command": "ccam next --continue",
-        "body": "Hufungua mazungumzo yale yale kwenye akaunti inayofuata pale akaunti ya sasa inapofikia kikomo chake."
+        "body": "Akaunti ya sasa ikifikia kikomo chake, hufungua mazungumzo yale yale kwenye akaunti inayofuata."
       },
       {
         "command": "ccam doctor --fix",
-        "body": "Hukagua viungo, ruhusa na taarifa za kuingia, na hurekebisha kile kinachoweza kurekebishwa kwa usalama. Faili inazoziondoa njiani huhifadhiwa katika nakala rudufu."
+        "body": "Hukagua viungo, ruhusa na taarifa za kuingia, na hurekebisha kile kinachoweza kurekebishwa bila hatari. Faili inazoziweka kando huhifadhiwa katika nakala rudufu."
       }
     ],
     "guidesTitle": "Miongozo",
     "factsTitle": "Kwa ufupi"
   },
   "docs": {
-    "updated": "Ilisasishwa mwisho {date}",
+    "updated": "Ilisasishwa mara ya mwisho {date}",
     "versions": "Imekaguliwa kwa ccam {ccam} na Claude Code {claude}",
     "prev": "Iliyotangulia",
     "next": "Inayofuata",
@@ -108,17 +108,18 @@
     "groups": {
       "start": "Kuanza",
       "core": "Vipengele vikuu",
+      "how": "Jinsi inavyofanya kazi",
       "more": "Vipengele zaidi",
       "guides": "Miongozo",
-      "reference": "Marejeleo",
+      "reference": "Marejeo",
       "blog": "Blogu"
     },
     "hubs": {
-      "docs": "Sakinisha ccam, ongeza akaunti zako za Claude Code, chagua kile zinachoshiriki na utafute kila amri, pamoja na majibu ya maswali ya kawaida.",
+      "docs": "Sakinisha ccam, isanidi hatua kwa hatua, jifunze jinsi inavyofanya kazi na jinsi inavyochagua akaunti, na upate kila amri na majibu ya maswali ya kawaida.",
       "guides": "Miongozo ya hatua kwa hatua ya kuendesha akaunti kadhaa za Claude Code kwenye kompyuta moja: CLAUDE_CONFIG_DIR, vikomo vya matumizi na Remote Control.",
-      "features": "Kila kipengele cha ccam kwa kina, pamoja na chaguo zake zote: akaunti, amri za njia fupi, kushiriki, seva za MCP, matumizi, kubadili, marekebisho na masasisho.",
-      "compare": "Jinsi ccam inavyolinganishwa na alias za shell na vibadilisha akaunti vingine vya Claude Code, kipengele kwa kipengele, ili uchague zana sahihi.",
-      "blog": "Habari kutoka mradi wa ccam: kwa nini upo, jinsi unavyofanya kazi na nini kinabadilika kwa watu wanaotumia akaunti kadhaa za Claude Code."
+      "features": "Vipengele vya ccam kwa kina: kuongeza na kubadili akaunti, matumizi, kuendelea kikomo kikifikiwa, kubadili kiotomatiki, ccam agent, kushiriki na marekebisho.",
+      "compare": "Jinsi ccam inavyolinganishwa na alias za shell na vibadilisha akaunti vingine vya Claude Code, kipengele kwa kipengele, ili uchague zana inayokufaa.",
+      "blog": "Habari za mradi wa ccam: kwa nini ccam ilitengenezwa, jinsi inavyofanya kazi na kinachobadilika kwa watu wanaotumia akaunti kadhaa za Claude Code."
     },
     "commandsTable": {
       "command": "Amri",
@@ -134,36 +135,36 @@
   "commands": {
     "ccam": "Fungua dashibodi: akaunti, agents, vikundi, folda, viendelezi na afya",
     "name": "Anzisha Claude Code kama akaunti hiyo; hoja hupitishwa bila kubadilishwa",
-    "fallback": "Kwa uendeshaji wa -p: kwenye kikomo cha matumizi, endesha amri ile ile tena kama akaunti yenye nafasi kubwa zaidi",
+    "fallback": "Kwa uendeshaji wa -p: kikomo cha matumizi kikifikiwa, endesha amri ile ile tena kama akaunti yenye nafasi kubwa zaidi",
     "add": "Ongeza akaunti: folda ya usanidi, kuingia na njia fupi ya hiari",
     "list": "Orodhesha akaunti",
     "use": "Weka akaunti chaguo-msingi",
     "next": "Fungua akaunti inayofuata; --continue huhamisha mazungumzo, --auto huchagua yenye nafasi kubwa zaidi",
     "usage": "Onyesha matumizi ya saa 5 na ya wiki ya kila akaunti",
-    "share": "Onyesha kile ambacho akaunti inashiriki, na kupitia kikundi kipi",
-    "group": "Unda na ubadilishe vikundi, ambavyo huamua kile akaunti zake zinashiriki; kila badiliko huonyesha mpango kwanza",
+    "share": "Onyesha kile ambacho akaunti hushiriki, na kupitia kikundi kipi",
+    "group": "Unda na ubadilishe vikundi, vinavyoamua kile ambacho akaunti zake hushiriki; kila badiliko huonyesha mpango kwanza",
     "mcp": "Simamia seva za MCP zinazoshirikiwa",
     "migrate": "Nakili usanidi uliopo wa Claude Code (~/.claude) kwenye kikundi kinachoshirikiwa",
-    "login": "Ingiza akaunti tena; --expired huingiza kila akaunti inayohitaji",
-    "logout": "Toka kwenye akaunti: huondoa taarifa zake za kuingia na kuingia kwake kwenye seva za MCP",
-    "rename": "Badilisha jina la akaunti; amri yake ya njia fupi hubaki ile ile",
-    "remove": "Ondoa akaunti: ccam hutoka kwenye akaunti hiyo, na folda yake huhamishiwa kwenye folda ya taka",
+    "login": "Ingia tena kwenye akaunti; --expired hukuongoza kuingia kwenye kila akaunti inayohitaji",
+    "logout": "Toka kwenye akaunti, ukiondoa taarifa zake za kuingia na kuingia kwake kwenye seva za MCP",
+    "rename": "Badilisha jina la akaunti; amri yake ya njia fupi haibadiliki",
+    "remove": "Ondoa akaunti: ccam hutoka kwenye akaunti hiyo, na folda yake huhamia kwenye folda ya taka",
     "import": "Sajili folda iliyopo ya ~/.claude pale ilipo",
-    "doctor": "Kagua viungo, ruhusa, taarifa za kuingia na matoleo, na urekebishe",
+    "doctor": "Kagua viungo, ruhusa, taarifa za kuingia na matoleo, kisha urekebishe",
     "statusline": "Onyesha akaunti na matumizi kwenye mstari wa hali (status line) wa Claude Code",
     "shims": "Unda upya viungo vya njia fupi vya akaunti zote",
     "shortcut": "Onyesha, unda, badilisha jina au ondoa amri ya njia fupi ya akaunti, kama ccwork",
-    "folder": "Tumia akaunti katika folda na folda zake ndogo wakati hakuna akaunti iliyotajwa",
-    "pick": "Chapisha akaunti yenye nafasi kubwa zaidi, kwa script na workers wanaoendeshwa sambamba",
-    "agent": "Endesha kazi kama akaunti nyingine, kama subagent anayetumia matumizi ya akaunti hiyo",
+    "folder": "Tumia akaunti fulani katika folda na folda zake ndogo usipotaja akaunti",
+    "pick": "Chapisha akaunti yenye nafasi kubwa zaidi, kwa ajili ya script na workers wanaoendeshwa sambamba",
+    "agent": "Endesha kazi kama akaunti nyingine, sawa na subagent anayetumia matumizi ya akaunti hiyo",
     "ext": "Onyesha skills, commands, plugins, seva za MCP na hooks ambazo kila akaunti hupakia",
     "agents": "Orodhesha agents wa chinichini na vipindi vilivyo wazi vya kila akaunti",
     "attach": "Fungua kipindi cha chinichini kama akaunti iliyokianzisha",
-    "ccusage": "Onyesha ripoti za ccusage za tokeni na gharama za mazungumzo ya kila akaunti",
+    "ccusage": "Onyesha ripoti za ccusage kuhusu tokeni na gharama za mazungumzo ya kila akaunti",
     "hook": "Huendeshwa na hooks za plugin ya ccam ndani ya Claude Code (vikomo vya matumizi, /ccam:switch)",
     "update": "Sasisha ccam hadi toleo jipya zaidi baada ya kukagua checksum yake",
     "uninstall": "Ondoa kila akaunti, njia fupi, folda za ccam na ccam yenyewe",
-    "completion": "Chapisha ukamilishaji wa bash, zsh au PowerShell"
+    "completion": "Chapisha script ya ukamilishaji (completion) ya bash, zsh au PowerShell"
   },
   "copy": {
     "copy": "Nakili",
@@ -175,22 +176,22 @@
     "dismiss": "Funga"
   },
   "footer": {
-    "unofficial": "ccam ni zana isiyo rasmi ya open source. Haihusiani na Anthropic wala haijaidhinishwa nayo. Claude na Claude Code ni alama za biashara za Anthropic.",
-    "terms": "Iwapo unaruhusiwa kutumia zaidi ya akaunti moja inategemea masharti yanayohusu kila moja. Soma masharti hayo kabla ya kuanza.",
+    "unofficial": "ccam ni zana huria isiyo rasmi. Haihusiani na Anthropic wala haijaidhinishwa nayo. Claude na Claude Code ni alama za biashara za Anthropic.",
+    "terms": "Kama unaruhusiwa kutumia zaidi ya akaunti moja au la, hilo hutegemea masharti yanayohusu kila akaunti. Soma masharti hayo kabla ya kuanza.",
     "license": "Msimbo chanzo kwenye GitHub",
     "languages": "Lugha zote",
-    "analytics": "Tovuti hii huhesabu ziara kwa Cloudflare Web Analytics, ambayo haiweki vidakuzi (cookies) wala kukusanya data binafsi."
+    "analytics": "Tovuti hii huhesabu ziara kwa Cloudflare Web Analytics, ambayo haiweki vidakuzi (cookies) wala haikusanyi data binafsi."
   },
   "changelog": {
     "title": "Mabadiliko",
-    "description": "Kila toleo la ccam na kilichobadilika ndani yake: amri mpya, marekebisho na maboresho ya kasi, toleo jipya zaidi kwanza.",
+    "description": "Kila toleo la ccam na kilichobadilika ndani yake: amri mpya, marekebisho na maboresho ya kasi, kuanzia toleo jipya zaidi.",
     "empty": "Bado hakuna toleo lililochapishwa. Matoleo yaliyojengwa kutoka tawi kuu yameorodheshwa kwenye GitHub."
   },
   "languages": {
     "title": "Lugha",
-    "description": "ccam.dev inapatikana kwa {count, plural, one {lugha #} other {lugha #}}, zote zikiwa na nyaraka na miongozo ile ile.",
-    "coverage": "Kwa mujibu wa data ya idadi ya watu ya Unicode CLDR, watu wanaozungumza angalau moja ya lugha hizi ni kati ya {low} na {high} ya idadi ya watu duniani.",
-    "method": "Namba ya chini huhesabu lugha moja inayozungumzwa zaidi kati ya zinazotumika katika kila nchi; namba ya juu hujumlisha kila lugha inayotumika na huweka kikomo cha 100% kwa kila nchi."
+    "description": "ccam.dev inapatikana kwa {count, plural, one {lugha #} other {lugha #}}, na kila lugha ina nyaraka na miongozo ile ile.",
+    "coverage": "Kwa mujibu wa data ya idadi ya watu ya Unicode CLDR, watu wanaozungumza angalau mojawapo ya lugha hizi ni kati ya {low} na {high} ya watu wote duniani.",
+    "method": "Namba ya chini huhesabu, kwa kila nchi, lugha moja tu kati ya zilizo kwenye tovuti hii, ile inayozungumzwa zaidi; namba ya juu hujumlisha lugha zote za tovuti hii, na kwa kila nchi haizidi 100%."
   },
   "notFound": {
     "title": "Ukurasa haukupatikana",

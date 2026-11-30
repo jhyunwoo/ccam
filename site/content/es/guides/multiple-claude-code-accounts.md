@@ -1,25 +1,25 @@
 ---
-title: Usar varias cuentas de Claude Code en una computadora
-description: Ejecuta varias cuentas de Claude Code en paralelo con CLAUDE_CONFIG_DIR, a mano con alias del shell o automáticamente con ccam, y cambia entre ellas.
-updated: 2026-10-26
+title: "Usar varias cuentas de Claude Code en una computadora"
+description: "Usa varias cuentas de Claude Code a la vez con CLAUDE_CONFIG_DIR, a mano con alias del shell o automáticamente con ccam, y cambia de una a otra."
+updated: 2026-11-29
 order: 1
 translation: machine
-sourceHash: "381de7a473b2"
+sourceHash: "b56767ba44d6"
 ---
 
-Dale a cada cuenta su propia carpeta de configuración. Claude Code lee la carpeta de la variable de entorno `CLAUDE_CONFIG_DIR`, y cada carpeta guarda su propio inicio de sesión, configuración e historial, así que todas las cuentas siguen con la sesión iniciada y puedes ejecutarlas a la vez. Puedes configurarlo a mano con un alias del shell o dejar que ccam lo haga.
+Dale a cada cuenta su propia carpeta de configuración. Claude Code toma la carpeta de la variable de entorno `CLAUDE_CONFIG_DIR`, y cada carpeta guarda su propio inicio de sesión, su configuración y su historial; así, todas las cuentas mantienen la sesión iniciada y puedes usarlas al mismo tiempo. Puedes configurarlo a mano con un alias del shell o dejar que lo haga ccam.
 
 ## ¿Cómo lo configuro a mano?
 
-Este es el método que [describe la documentación de Claude Code](https://code.claude.com/docs/en/authentication#log-in-with-multiple-accounts). Agrega una línea por cada cuenta adicional a `~/.bashrc` o `~/.zshrc`:
+Es el método que [describe la documentación de Claude Code](https://code.claude.com/docs/en/authentication#log-in-with-multiple-accounts). Agrega a `~/.bashrc` o `~/.zshrc` una línea por cada cuenta adicional:
 
 ```sh
 alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 ```
 
-Abre una terminal nueva y ejecuta `claude-work`. Claude Code te pide que inicies sesión, porque la carpeta es nueva. A partir de ahí, `claude` es tu primera cuenta y `claude-work` la segunda.
+Abre una terminal nueva y ejecuta `claude-work`. Como la carpeta es nueva, Claude Code te pide que inicies sesión. A partir de ahí, `claude` es tu primera cuenta y `claude-work`, la segunda.
 
-En Windows sin WSL, una función de PowerShell en tu perfil (`notepad $PROFILE`) hace lo mismo:
+En Windows sin WSL, consigues lo mismo con una función de PowerShell en tu perfil (`notepad $PROFILE`):
 
 ```powershell
 function claude-work { $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-work"; try { claude @args } finally { Remove-Item Env:CLAUDE_CONFIG_DIR } }
@@ -27,21 +27,21 @@ function claude-work { $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-work"; try { clau
 
 ## ¿Qué le falta al método de los alias?
 
-Funciona bien para dos cuentas. Lo que debes saber:
+Funciona bien con dos cuentas, pero conviene saber esto:
 
-- Cada carpeta empieza vacía: sin configuración, sin `CLAUDE.md`, sin servidores MCP, sin agentes ni skills. Copias o enlazas lo que necesitas y mantienes las copias sincronizadas tú mismo.
-- Los alias solo existen en shells interactivos. Los scripts, los Makefiles y otros programas no los ven.
-- Los servidores MCP viven en `.claude.json`, junto al inicio de sesión, así que no se pueden simplemente enlazar entre carpetas.
-- Las conversaciones se quedan en la cuenta donde empezaron, así que no puedes continuar una en otra cuenta.
+- Cada carpeta empieza vacía: sin configuración, sin `CLAUDE.md`, sin servidores MCP, sin agentes ni skills. Tienes que copiar o enlazar lo que necesites y mantener tú las copias sincronizadas.
+- Los alias solo existen en los shells interactivos. Los scripts, los Makefiles y los demás programas no los ven.
+- Los servidores MCP están en `.claude.json`, junto al inicio de sesión, así que no basta con enlazarlos entre carpetas.
+- Las conversaciones se quedan en la cuenta donde empezaron, por lo que no puedes continuar una en otra cuenta.
 - No hay nada que muestre el uso de todas las cuentas a la vez.
 
 ## ¿Puedo cambiar de cuenta con /login?
 
-Sí, si solo cambias de vez en cuando. Escribir `/login` dentro de Claude Code [cambia la cuenta](https://code.claude.com/docs/en/quickstart) de la carpeta en la que estás. Solo hay una cuenta con la sesión iniciada a la vez, así que vuelves a iniciar sesión en cada cambio y no puedes ejecutar dos cuentas en paralelo. Las carpetas separadas evitan ambas cosas.
+Sí, si solo cambias de vez en cuando. Escribir `/login` dentro de Claude Code [cambia la cuenta](https://code.claude.com/docs/en/quickstart) de la carpeta en la que estás. Solo puede haber una cuenta con la sesión iniciada a la vez, así que tienes que volver a iniciar sesión en cada cambio y no puedes usar dos cuentas a la vez. Con carpetas separadas te ahorras las dos cosas.
 
 ## ¿Cómo lo configuro con ccam?
 
-ccam automatiza la misma idea y agrega las partes que faltan:
+ccam automatiza la misma idea y agrega lo que falta:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | sh
@@ -49,34 +49,34 @@ ccam add personal
 ccam add work --shortcut ccwork
 ```
 
-Ahora `ccam personal` y `ccam work` inician las dos cuentas, y también `ccwork`, el atajo que le diste a la cuenta work. Como son programas reales y no alias, también funcionan en scripts. Ejecuta `ccam` solo para elegir una cuenta de una lista, y `ccam use work` para que una sea la predeterminada.
+Ahora `ccam personal` y `ccam work` inician las dos cuentas, y `ccwork`, el atajo que le diste a la cuenta de trabajo, también. Como son programas de verdad y no alias, funcionan también en scripts. Ejecuta `ccam` sin nada más para elegir una cuenta de una lista, y `ccam use work` para convertir una en la predeterminada.
 
-La configuración, `CLAUDE.md`, los servidores MCP y las extensiones se comparten desde el principio. `ccam next --continue` continúa una conversación en la otra cuenta. Si activas el historial de conversaciones compartido, ambas cuentas trabajan en la misma conversación en lugar de en una copia. `ccam usage` muestra el uso de 5 horas y semanal de todas las cuentas a la vez.
+La configuración, `CLAUDE.md`, los servidores MCP y las extensiones se comparten desde el principio. `ccam next --continue` continúa una conversación en la otra cuenta. Si activas el historial de conversaciones compartido, las dos cuentas trabajan sobre la misma conversación en lugar de sobre una copia. `ccam usage` muestra a la vez el uso de 5 horas y semanal de todas las cuentas.
 
-Si ya usas `~/.claude`, ejecuta `ccam import` en lugar de volver a agregar esa cuenta, o `ccam migrate` para copiar su configuración, sus servidores MCP y sus extensiones al grupo compartido `default`.
+Si ya usas `~/.claude`, ejecuta `ccam import` en vez de volver a agregar esa cuenta, o `ccam migrate` para copiar su configuración, sus servidores MCP y sus extensiones al grupo compartido `default`.
 
 ## ¿Cómo sé qué cuenta se está ejecutando?
 
-Dentro de Claude Code, `/status` muestra la cuenta con la que iniciaste sesión. Con ccam, ejecuta `ccam statusline install` una vez y la línea de estado mostrará siempre el nombre de la cuenta y su uso, por ejemplo `[work] · Opus · 5h 24% · 7d 41%`.
+Dentro de Claude Code, `/status` muestra la cuenta con la que iniciaste sesión. Con ccam, ejecuta una vez `ccam statusline install` y la línea de estado mostrará siempre el nombre de la cuenta y su uso, por ejemplo `[work] · Opus · 5h 24% · 7d 41%`.
 
 ## ¿Funciona en Windows y WSL?
 
-Claude Code se ejecuta [de forma nativa en Windows y dentro de WSL](https://code.claude.com/docs/en/setup). `CLAUDE_CONFIG_DIR` funciona en ambos, así que en Windows nativo basta con el alias o la función de PowerShell de arriba. ccam también funciona de forma nativa en Windows: instálalo en PowerShell con `irm https://ccam.dev/install.ps1 | iex`, o dentro de WSL con el comando de Linux. Los atajos pasan a ser `ccwork.exe`, y compartir archivos como `settings.json` requiere el modo de desarrollador ([Instalar ccam](/docs/install)).
+Claude Code funciona [de forma nativa en Windows y dentro de WSL](https://code.claude.com/docs/en/setup). `CLAUDE_CONFIG_DIR` sirve en los dos casos, así que en Windows nativo basta con el alias o la función de PowerShell de arriba. ccam también funciona de forma nativa en Windows: instálalo en PowerShell con `irm https://ccam.dev/install.ps1 | iex`, o dentro de WSL con el comando de Linux. Los atajos pasan a ser `ccwork.exe`, y para compartir archivos como `settings.json` hace falta el modo de desarrollador ([Instalar ccam](/docs/install)).
 
 ## Solución de problemas
 
-**Claude Code me pide iniciar sesión cada vez.** El primer inicio en una carpeta nueva siempre lo pide. Si lo sigue pidiendo, el inicio de sesión caducó o se eliminó: ejecuta `ccam login work` (o inicia el alias una vez e inicia sesión).
+**Claude Code me pide iniciar sesión cada vez.** El primer inicio en una carpeta nueva siempre lo pide. Si lo sigue pidiendo, el inicio de sesión venció o se borró: ejecuta `ccam login work` (o ejecuta el alias una vez e inicia sesión).
 
-**Un servidor MCP aparece solo en una cuenta.** Los servidores agregados dentro de una sesión con `claude mcp add` pertenecen a esa cuenta y, sin `-s user`, solo a esa carpeta. Pasa uno a todas las cuentas con `ccam mcp import work <server>`.
+**Un servidor MCP aparece solo en una cuenta.** Los servidores que agregas dentro de una sesión con `claude mcp add` pertenecen a esa cuenta y, sin `-s user`, solo a esa carpeta. Para llevar uno a todas las cuentas, usa `ccam mcp import work <server>`.
 
-**La configuración es distinta entre cuentas.** `ccam share work` muestra lo que comparte la cuenta y a través de qué grupo; `ccam group join default work` hace que comparta lo que comparte `default`, después de mostrar lo que va a cambiar. `ccam doctor --fix` repara los enlaces rotos y guarda una copia de seguridad de cada archivo que modifica.
+**La configuración es distinta en cada cuenta.** `ccam share work` muestra qué comparte la cuenta y a través de qué grupo; `ccam group join default work` hace que comparta lo mismo que `default`, después de mostrarte qué va a cambiar. `ccam doctor --fix` repara los enlaces rotos y guarda una copia de seguridad de cada archivo que cambia.
 
-**Dos cuentas abren la misma conversación.** Evita trabajar en una conversación desde dos cuentas al mismo tiempo. ccam te avisa si lo intentas.
+**Dos cuentas abren la misma conversación.** Evita trabajar en una misma conversación desde dos cuentas a la vez. ccam te avisa si lo intentas.
 
-## ¿Cuál debo elegir?
+## ¿Cuál elijo?
 
-Para dos cuentas sin nada compartido, basta con un alias. Si quieres configuración y servidores MCP compartidos, más cuentas, ver el uso de un vistazo o continuar conversaciones, ccam te ahorra el trabajo de mantenimiento. La [comparación con los alias](/compare/aliases) muestra las diferencias lado a lado, y [ccam y otros selectores de cuentas](/compare/account-switchers) trata las herramientas que intercambian un único inicio de sesión.
+Para dos cuentas que no comparten nada, basta con un alias. Si quieres compartir la configuración y los servidores MCP, usar más cuentas, ver el uso de un vistazo o continuar conversaciones, ccam te ahorra todo ese mantenimiento. La [comparación con los alias](/compare/aliases) muestra las diferencias una junto a otra, y [ccam y otros selectores de cuentas](/compare/account-switchers) trata las herramientas que, en cambio, intercambian un único inicio de sesión.
 
-Si puedes usar más de una cuenta depende de los términos que se aplican a cada una. Lee esos términos antes de empezar.
+Que puedas usar más de una cuenta depende de los términos que rigen cada una. Léelos antes de empezar.
 
-**Asientos de Team y Enterprise.** La selección automática de cuenta (`ccam next`, `--fallback`, `ccam pick`, la tecla `n` del panel y, una vez que lo activas, [`auto_switch`](/features/next#auto-switch)) también pasa de un asiento a otro dentro de una misma organización de Claude Team o Enterprise, lo que puede infringir los términos de Anthropic. Lee las [preguntas frecuentes](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) y consulta con tu organización y con Anthropic antes de depender de ella.
+**Asientos de Team y Enterprise.** La selección automática de cuenta (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, la tecla `n` del panel y, si lo activas, [`auto_switch`](/features/auto-switch)) también cambia entre asientos de una misma organización de Claude Team o Enterprise, lo que puede infringir los términos de Anthropic. Lee las [preguntas frecuentes](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) y consúltalo con tu organización y con Anthropic antes de confiar en ella.

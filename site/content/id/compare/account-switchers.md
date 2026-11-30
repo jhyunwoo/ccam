@@ -1,110 +1,110 @@
 ---
-title: ccam dan pengalih akun Claude Code lainnya
-description: Perbandingan ccam dengan claude-swap, CCS, clausona, clauth, CAAM, cux, dan alat lain untuk ganti akun Claude Code, serta pendekatan mana yang cocok.
-updated: 2026-10-26
+title: "ccam dan pengalih akun Claude Code lainnya"
+description: "Perbandingan ccam dengan claude-swap, CCS, clausona, clauth, CAAM, cux, dan alat lain untuk ganti akun Claude Code, serta kapan tiap pendekatan cocok dipakai."
+updated: 2026-11-29
 order: 2
 translation: machine
-sourceHash: "b6143bcf3dc7"
+sourceHash: "e94105aa2a58"
 ---
 
-Alat untuk berganti akun Claude Code memakai salah satu dari dua pendekatan. Sebagian besar menukar login di dalam satu folder `~/.claude`, sehingga hanya satu akun yang aktif pada satu waktu. Yang lain, termasuk ccam, memberi setiap akun foldernya sendiri dengan `CLAUDE_CONFIG_DIR`, sehingga setiap akun tetap login dan beberapa akun bisa berjalan bersamaan. ccam menambahkan pengaturan dan server MCP bersama, serta bisa melanjutkan percakapan di folder akun lain.
+Alat untuk berganti akun Claude Code memakai salah satu dari dua pendekatan. Sebagian besar menukar login di dalam satu folder `~/.claude`, sehingga hanya satu akun yang aktif pada satu waktu. Sebagian lagi, termasuk ccam, memberi setiap akun folder sendiri dengan `CLAUDE_CONFIG_DIR`, sehingga semua akun tetap login dan beberapa akun bisa berjalan bersamaan. ccam menambahkan pengaturan dan server MCP bersama, dan bisa melanjutkan percakapan di folder akun lain.
 
 ## Menukar satu login atau folder terpisah?
 
-**Menukar login** mempertahankan satu set pengaturan, server MCP, dan riwayat, karena hanya ada satu folder. Pergantiannya cepat, dan sesi yang sedang berjalan bisa memakai login yang baru. Namun, hanya satu akun yang aktif pada satu waktu, untuk semua terminal dan editor sekaligus.
+**Menukar login** berarti hanya ada satu set pengaturan, server MCP, dan riwayat, karena foldernya cuma satu. Perpindahannya cepat, dan sesi yang sedang berjalan bisa langsung memakai login yang baru. Namun, hanya satu akun yang aktif pada satu waktu, untuk semua terminal dan editor sekaligus.
 
-Untuk menukar login, alat itu menyimpan salinan login setiap akun lain dan menuliskannya ke tempatnya saat dibutuhkan. Claude Code mengganti refresh token di dalam login setiap kali memperbaruinya, sehingga setiap salinan yang tersimpan harus tetap sinkron dengan sesi yang sedang berjalan. Akun yang ter-logout atau perlu `/login` lagi setelah berganti termasuk masalah yang paling sering diperbaiki oleh proyek-proyek ini.
+Untuk menukar login, alat semacam ini menyimpan salinan login setiap akun lain, lalu menuliskannya ke tempat login aktif saat dibutuhkan. Claude Code mengganti refresh token di dalam login setiap kali memperbaruinya, jadi setiap salinan yang tersimpan harus terus diselaraskan dengan sesi yang sedang berjalan. Akun yang ter-logout atau harus `/login` lagi setelah berpindah termasuk masalah yang paling sering diperbaiki proyek semacam ini.
 
-**Folder terpisah** adalah metode yang [dijelaskan dalam dokumentasi Claude Code](https://code.claude.com/docs/en/authentication#log-in-with-multiple-accounts). Setiap akun tetap login, dan Anda bisa menjalankan sesi kerja dan sesi pribadi berdampingan. Setiap login tetap berada di foldernya sendiri, tempat Claude Code memperbaruinya seperti biasa. Konsekuensinya, setiap folder dimulai dengan pengaturan, server MCP, dan riwayatnya sendiri, kecuali ada alat yang membagikannya.
+**Folder terpisah** adalah cara yang [dijelaskan dalam dokumentasi Claude Code](https://code.claude.com/docs/en/authentication#log-in-with-multiple-accounts). Semua akun tetap login, dan Anda bisa menjalankan sesi kerja dan sesi pribadi berdampingan. Setiap login tetap berada di foldernya sendiri, dan Claude Code memperbaruinya seperti biasa. Konsekuensinya, setiap folder dimulai dengan pengaturan, server MCP, dan riwayatnya sendiri, kecuali ada alat yang membagikannya.
 
-## Perbandingan alat-alatnya
+## Perbandingan alat
 
-Diambil dari dokumentasi dan kode sumber masing-masing proyek pada 2026-10-20 (clausona: v0.12.0-beta). "Tidak didokumentasikan" berarti proyek tersebut tidak menyebutkannya, bukan berarti fiturnya tidak ada.
+Diambil dari dokumentasi dan kode sumber setiap proyek pada 2026-10-20 (clausona: v0.12.0-beta). "Tidak didokumentasikan" berarti proyeknya tidak menyebutkan apa-apa, bukan berarti fiturnya tidak ada.
 
 | Alat | Pendekatan | Beberapa akun sekaligus | Penggunaan 5 jam dan mingguan | Saat batas tercapai | Platform |
 | --- | --- | --- | --- | --- | --- |
-| ccam | Folder terpisah | Ya | Ya, `ccam usage` | Notifikasi di dalam sesi; `ccam next --auto --continue` atau `/ccam:switch` memindahkan percakapan ke akun dengan sisa kuota terbanyak, dengan atau tanpa riwayat bersama; `auto_switch` opsional (Linux, macOS) memindahkannya dengan sendirinya; `ccam --fallback` menjalankan ulang tugas `-p`; `ccam pick` menyebar worker ke berbagai akun | Linux, macOS, Windows |
-| [claude-swap](https://github.com/realiti4/claude-swap) | Menukar login; folder terpisah dengan `cswap run` | Ya, dengan `cswap run` | Ya | `cswap auto` menukar login pada ambang tertentu; sesi yang berjalan tetap berlanjut | Linux, macOS, Windows |
-| [CCS](https://github.com/kaitranntt/ccs) | Folder terpisah | Ya | Sebagian | Kumpulan akun meneruskan permintaan ke akun berikutnya melalui proxy lokal | Linux, macOS, Windows |
-| [clausona](https://github.com/larcane97/clausona) | Folder terpisah | Ya | Ya | Rute memilih akun yang masih punya kuota sebelum setiap proses, bisa menunggu reset, dan membagikan akun yang berbeda ke setiap worker | Linux, macOS, Windows |
-| [clauth](https://github.com/uwuclxdy/clauth) | Menukar login; folder terpisah dengan `clauth start` | Ya, dengan `clauth start` | Ya | Berpindah mengikuti rantai cadangan | Linux, macOS, Windows |
-| [CAAM](https://github.com/Dicklesworthstone/coding_agent_account_manager) | Menukar login, atau profil terisolasi | Ya, dengan profil terisolasi | Ya | `caam run` mengulang perintah non-interaktif di akun lain | Linux, macOS, Windows |
+| ccam | Folder terpisah | Ya | Ya, `ccam usage` | Notifikasi di sesi; `ccam next --auto --continue` atau `/ccam:switch` memindahkan percakapan ke akun dengan sisa kuota terbanyak, dengan atau tanpa riwayat bersama; `auto_switch` opsional (Linux, macOS) memindahkannya sendiri; `ccam --fallback` menjalankan ulang tugas `-p`; `ccam pick` menyebar worker ke beberapa akun | Linux, macOS, Windows |
+| [claude-swap](https://github.com/realiti4/claude-swap) | Menukar login; folder terpisah dengan `cswap run` | Ya, dengan `cswap run` | Ya | `cswap auto` menukar login saat ambang tercapai; sesi yang berjalan terus berlanjut | Linux, macOS, Windows |
+| [CCS](https://github.com/kaitranntt/ccs) | Folder terpisah | Ya | Sebagian | Kumpulan akun (pool) meneruskan permintaan ke akun berikutnya lewat proxy lokal | Linux, macOS, Windows |
+| [clausona](https://github.com/larcane97/clausona) | Folder terpisah | Ya | Ya | Rute memilih akun yang masih punya kuota sebelum setiap proses, bisa menunggu reset, dan memberi setiap worker akun yang berbeda | Linux, macOS, Windows |
+| [clauth](https://github.com/uwuclxdy/clauth) | Menukar login; folder terpisah dengan `clauth start` | Ya, dengan `clauth start` | Ya | Berpindah mengikuti rantai akun cadangan | Linux, macOS, Windows |
+| [CAAM](https://github.com/Dicklesworthstone/coding_agent_account_manager) | Menukar login, atau profil terisolasi | Ya, dengan profil terisolasi | Ya | `caam run` mencoba ulang perintah non-interaktif di akun lain | Linux, macOS, Windows |
 | [cux](https://github.com/inulute/cux) | Menukar login dan membungkus `claude` | Tidak, satu akun aktif | Ya | Menukar login dan melanjutkan percakapan yang sama | Linux, macOS, Windows |
-| [CCSwitcher](https://github.com/XueshiQiao/CCSwitcher) | Menukar login | Tidak | Ya | Peralihan opsional pada ambang tertentu | macOS |
-| [Claude Switcher](https://github.com/Symbioose/claude-account-switcher) | Menukar login | Tidak | Ya | Peralihan opsional pada 100% | macOS |
+| [CCSwitcher](https://github.com/XueshiQiao/CCSwitcher) | Menukar login | Tidak | Ya | Perpindahan opsional saat ambang tercapai | macOS |
+| [Claude Switcher](https://github.com/Symbioose/claude-account-switcher) | Menukar login | Tidak | Ya | Perpindahan opsional pada 100% | macOS |
 
-ccswap adalah fork dari claude-swap yang juga mengelola login Codex. [claude-account](https://github.com/hamzarehmandeveloper/claude-account), [claude-multiprofile](https://github.com/jmdarre-v/claude-multiprofile), dan [claude-code-profiles](https://github.com/quinnjr/claude-code-profiles) juga memberi setiap akun foldernya sendiri. Beberapa alat ini juga menangani agen coding lain, seperti Codex atau Gemini.
+ccswap adalah fork claude-swap yang juga mengelola login Codex. [claude-account](https://github.com/hamzarehmandeveloper/claude-account), [claude-multiprofile](https://github.com/jmdarre-v/claude-multiprofile), dan [claude-code-profiles](https://github.com/quinnjr/claude-code-profiles) juga memberi setiap akun folder sendiri. Beberapa alat ini juga menangani agen coding lain, seperti Codex atau Gemini.
 
 ## Cara alat-alat ini dibuat
 
-| Alat | Ditulis dengan | Selama Claude Code berjalan | Menyalin login antartempat | Yang bisa dibagikan antarakun |
+| Alat | Bahasa | Selama Claude Code berjalan | Menyalin login antartempat | Yang bisa dibagikan antarakun |
 | --- | --- | --- | --- | --- |
-| ccam | Go, satu biner statis | Tidak ada secara default: ccam menggantikan dirinya dengan `claude` (di Windows, yang tidak memungkinkan hal itu, ccam menunggu hingga Claude Code keluar); dengan `relay` atau `auto_switch` aktif, ccam tetap berjalan di samping sesi interaktif | Tidak | Grup: masing-masing menyebutkan item yang dibagikannya dan akun-akunnya; satu akun bisa masuk ke beberapa grup |
-| claude-swap | Python 3.12+, dipasang dengan uv atau pipx | Tidak ada dengan `cswap run`; `cswap auto` dan aplikasi bilah menu tetap berjalan | Ya, saat menukar login | Dengan `cswap run`: pengaturan, `CLAUDE.md`, dan ekstensi sekaligus, riwayat opsional; server MCP disalin setiap kali dijalankan |
-| CCS | Node.js 18+ atau Bun | CCS tetap sebagai proses induk; kumpulan akun menambahkan proxy lokal | Tidak untuk folder akunnya; kumpulan akun menyimpan login sendiri | Bersama atau lokal per akun, riwayat dalam grup konteks; server MCP disalin |
-| clausona | TypeScript, Node.js 20+ | `claude` biasa berjalan melalui fungsi shell; `clausona run` mempertahankan Node sebagai proses induk; proses Node di latar belakang setelah setiap keluar | Tidak, tetapi ia memperbarui sendiri token akun yang menganggur untuk membaca penggunaannya | Semuanya kecuali file per akun, dari satu akun utama; riwayat opsional; server yang ditambahkan dengan `claude mcp add` tidak dibagikan |
-| clauth | Rust | clauth tetap sebagai proses induk | Ya, saat menukar login | Seluruh `~/.claude`, atau tidak sama sekali |
-| CAAM | Go | Tergantung mode; daemon opsional | Ya, dalam mode vault-nya | Ditentukan oleh mode; server MCP disalin setiap kali dijalankan |
-| cux | Go | Sebuah wrapper tetap membungkus `claude` | Ya | Semuanya: satu folder |
-| CCSwitcher, Claude Switcher | Aplikasi macOS (Swift, Python) | Aplikasi bilah menu | Ya | Semuanya: satu folder |
+| ccam | Go, satu biner statis | Secara default tidak ada: ccam menggantikan dirinya dengan `claude` (di Windows, yang tidak memungkinkan hal itu, ccam menunggu Claude Code keluar); jika `relay` atau `auto_switch` aktif, ccam tetap berjalan di samping sesi interaktif | Tidak | Grup: setiap grup menyebutkan item yang dibagikannya dan akun anggotanya; satu akun bisa masuk ke beberapa grup |
+| claude-swap | Python 3.12+, diinstal dengan uv atau pipx | Tidak ada dengan `cswap run`; `cswap auto` dan aplikasi menu bar tetap berjalan | Ya, saat menukar login | Dengan `cswap run`: pengaturan, `CLAUDE.md`, dan ekstensi sekaligus, riwayat opsional; server MCP disalin di setiap peluncuran |
+| CCS | Node.js 18+ atau Bun | CCS tetap menjadi proses induk; pool menambahkan proxy lokal | Tidak untuk folder akunnya; pool menyimpan login sendiri | Bersama atau lokal per akun, riwayat dalam grup konteks; server MCP disalin |
+| clausona | TypeScript, Node.js 20+ | `claude` biasa berjalan lewat fungsi shell; `clausona run` mempertahankan Node sebagai proses induk; ada proses Node di latar belakang setiap kali Claude Code keluar | Tidak, tetapi clausona memperbarui sendiri token akun yang sedang menganggur untuk membaca penggunaannya | Semuanya kecuali file per akun, dari satu akun utama; riwayat opsional; server yang ditambahkan dengan `claude mcp add` tidak dibagikan |
+| clauth | Rust | clauth tetap menjadi proses induk | Ya, saat menukar login | Seluruh `~/.claude`, atau tidak sama sekali |
+| CAAM | Go | Tergantung mode; daemon opsional | Ya, dalam mode vault | Ditentukan oleh mode; server MCP disalin di setiap peluncuran |
+| cux | Go | Wrapper tetap membungkus `claude` | Ya | Semuanya: satu folder |
+| CCSwitcher, Claude Switcher | Aplikasi macOS (Swift, Python) | Aplikasi menu bar | Ya | Semuanya: satu folder |
 
 ## Keunggulan ccam
 
-### Login tetap di tempat Claude Code menaruhnya
+### Login tetap di tempat Claude Code menyimpannya
 
-ccam tidak pernah menyalin login Claude dari satu tempat ke tempat lain. Login setiap akun tetap berada di foldernya sendiri, atau di macOS dalam item Rantai Kunci (Keychain) milik folder itu sendiri, dan Claude Code-lah program yang memperbaruinya. Tidak ada salinan tersimpan yang bisa menjadi tidak sinkron. `~/.claude` lama yang didaftarkan dengan `ccam import` tetap memakai item Rantai Kunci yang dipakai `claude` biasa, sehingga tetap login dengan cara mana pun.
+ccam tidak pernah menyalin login Claude dari satu tempat ke tempat lain. Login setiap akun tetap berada di foldernya sendiri, atau di macOS, di item Rantai Kunci (Keychain) milik folder itu, dan yang memperbaruinya adalah Claude Code. Tidak ada salinan tersimpan yang bisa tidak sinkron. `~/.claude` yang sudah ada dan didaftarkan dengan `ccam import` tetap memakai item Rantai Kunci yang dipakai `claude` biasa, jadi akun itu tetap login, dijalankan dengan cara mana pun.
 
-ccam memperbarui token kedaluwarsa sendiri hanya saat Anda menjalankan `ccam usage --refresh`. ccam mengambil kunci (lock) terlebih dahulu dan menolak jika akun itu sedang berjalan, bagaimanapun Claude Code dijalankan (termasuk sesi latar belakang dan daemon-nya), dan selama Claude Code sendiri sedang memperbarui login itu, sehingga tidak pernah merotasi token di bawah sesi yang aktif.
+ccam hanya memperbarui sendiri token yang kedaluwarsa jika Anda memintanya, dengan `ccam usage --refresh` atau `r` di dasbor. ccam memegang lock lebih dulu, lalu menolak selama akun itu sedang berjalan, bagaimanapun Claude Code dijalankan (termasuk sesi latar belakang dan daemon-nya), dan selama Claude Code sendiri sedang memperbarui login tersebut. Dengan begitu, ccam tidak pernah mengganti token yang sedang dipakai sesi aktif.
 
 ### Secara default, tidak ada yang berjalan di antara Anda dan Claude Code
 
-ccam membaca satu file, memeriksa tautannya, lalu menggantikan dirinya dengan `claude` (`exec`). Secara default, selama Anda bekerja, tidak ada proses ccam, wrapper, proxy, atau daemon: input standar, sinyal, dan kode keluar milik Claude Code, dan permintaannya langsung menuju Anthropic. Windows tidak bisa mengganti sebuah proses, jadi di sana ccam menjalankan Claude Code dengan konsol yang sama dan menunggu kode keluarnya, tanpa melakukan hal lain. Dengan `relay = true` atau `auto_switch = true`, ccam tetap berjalan dengan cara yang sama di samping sesi interaktif, sehingga ccam bisa melanjutkan percakapan di akun lain; permintaan Claude Code tetap langsung menuju Anthropic.
+ccam membaca satu file, memeriksa tautannya, lalu menggantikan dirinya dengan `claude` (`exec`). Secara default, selama Anda bekerja tidak ada proses ccam, wrapper, proxy, atau daemon: input standar, sinyal, dan kode keluar sepenuhnya milik Claude Code, dan permintaannya langsung dikirim ke Anthropic. Windows tidak bisa mengganti sebuah proses, jadi di sana ccam menjalankan Claude Code dengan konsol yang sama dan menunggu kode keluarnya, tanpa melakukan hal lain. Jika `relay = true` atau `auto_switch = true`, ccam tetap berjalan dengan cara yang sama di samping sesi interaktif, agar bisa melanjutkan percakapan di akun lain; permintaan Claude Code tetap langsung dikirim ke Anthropic.
 
-Menjalankan akun dengan cara ini menambah sekitar 4 ms, di bawah 6 ms pada persentil ke-95, dengan memori puncak 8 MB ([`scripts/perf-check.sh`](https://github.com/jhyunwoo/ccam/blob/main/scripts/perf-check.sh) dengan hyperfine, 300 kali jalan). Di laptop yang sama, memulai interpreter Python saja butuh 13 ms dan Node.js 31 ms, sebelum program melakukan apa pun.
+Menjalankan akun dengan cara ini menambah sekitar 4 ms, di bawah 6 ms pada persentil ke-95, dengan memori puncak 8 MB ([`scripts/perf-check.sh`](https://github.com/jhyunwoo/ccam/blob/main/scripts/perf-check.sh) dengan hyperfine, 300 kali percobaan). Di laptop yang sama, memulai interpreter Python saja butuh 13 ms dan Node.js 31 ms, sebelum program apa pun mulai bekerja.
 
 ### Grup menentukan apa yang dibagikan
 
-Server MCP, `settings.json`, `CLAUDE.md`, ekstensi (agen, perintah, skill, plugin), dan riwayat percakapan adalah lima item terpisah. Sebuah grup menyebutkan item yang dibagikannya dan akun-akun di dalamnya, sehingga dua akun kerja bisa berbagi riwayat dalam grup `work` sementara akun pribadi menyimpan riwayatnya sendiri, dan ketiganya berbagi server MCP yang sama melalui `default`. `ccam group set work --add memory` memperbarui setiap akun dalam grup itu dalam satu rencana; [dasbor](/features/dashboard) melakukan hal yang sama dengan kotak centang dan meredupkan item yang sudah didapat sebuah akun dari grup lain.
+Server MCP, `settings.json`, `CLAUDE.md`, ekstensi (agen, perintah, skill, plugin), dan riwayat percakapan adalah lima item yang terpisah. Grup menyebutkan item yang dibagikannya dan akun anggotanya. Jadi, dua akun kerja bisa berbagi riwayat di grup `work`, sementara akun pribadi tetap menyimpan riwayatnya sendiri, dan ketiganya berbagi server MCP yang sama lewat `default`. `ccam group set work --add memory` memperbarui semua akun di grup itu dalam satu rencana. [Dasbor](/features/dashboard) melakukan hal yang sama dengan kotak centang, dan menampilkan item yang sudah didapat sebuah akun dari grup lain dalam warna abu-abu.
 
-- Server MCP diberikan dengan `--mcp-config` saat dijalankan, jadi secara bawaan peluncuran tidak pernah menyentuh `.claude.json`, file yang ditulis ulang Claude Code selama berjalan. ccam hanya menulis ke sana pada langkah yang menyatakannya, di bawah kunci milik Claude Code dan dengan cadangan: untuk Remote Control setelah bertanya, saat sebuah akun keluar dari atau bergabung kembali ke berbagi MCP, dan untuk `ccam mcp import`. `ccam mcp add` menambahkan server sekali untuk seluruh grup.
-- Item lainnya berupa tautan ke folder grup, sehingga perubahan di satu akun langsung terlihat di akun lain. Tidak ada yang disalin saat dijalankan.
-- Login, `.claude.json`, dan status yang sedang berjalan tidak pernah dibagikan.
+- Server MCP diteruskan dengan `--mcp-config` saat peluncuran, jadi secara default peluncuran tidak pernah menyentuh `.claude.json`, file yang ditulis ulang Claude Code selama berjalan. ccam hanya menulis ke sana pada langkah yang menyebutkannya dengan jelas, dengan memegang lock Claude Code dan menyimpan cadangan: untuk Remote Control setelah bertanya, saat akun keluar dari atau kembali ke berbagi MCP, dan untuk `ccam mcp import`. `ccam mcp add` cukup menambahkan server sekali untuk seluruh grup.
+- Item lainnya berupa tautan ke folder grup, jadi perubahan di satu akun langsung terlihat di akun lainnya. Tidak ada yang disalin saat peluncuran.
+- Login, `.claude.json`, dan data runtime tidak pernah dibagikan.
 
 ### Setiap perubahan ditampilkan dulu dan dicadangkan
 
-`ccam group` dan `ccam migrate` menampilkan rencana dan bertanya sebelum memindahkan apa pun. Jika sebuah file berbeda antara akun dan grupnya, Anda yang memilih: pertahankan milik grup, pakai milik Anda, atau gabungkan JSON-nya; di dalam folder, salinan milik grup dipertahankan dan rencana menyebutkan file yang berbeda. File asli masuk ke `.ccam-backup/<time>/`, akun yang dihapus di-logout dan foldernya masuk ke folder sampah, dan file diganti dengan satu kali rename, sehingga penulisan yang terputus tetap meninggalkan file lama. `--dry-run` menunjukkan apa yang akan dilakukan oleh peluncuran, berbagi, migrasi, pintasan, pembaruan, dan perbaikan. `ccam doctor --fix` memperbaiki tautan dan izin yang rusak.
+`ccam group` dan `ccam migrate` menampilkan rencana dan bertanya dulu sebelum memindahkan apa pun. Jika sebuah file berbeda antara akun dan grupnya, Anda yang memilih: pertahankan milik grup, pakai milik Anda, atau gabungkan JSON-nya. Di dalam folder, salinan grup yang dipertahankan, dan rencananya menyebutkan file yang berbeda. File asli dipindahkan ke `.ccam-backup/<time>/`, akun yang dihapus di-logout dan foldernya masuk ke folder sampah, dan file diganti dengan satu operasi rename, sehingga penulisan yang terputus tetap menyisakan file lama. `--dry-run` menunjukkan apa yang akan dilakukan peluncuran, berbagi, migrasi, pintasan, pembaruan, dan perbaikan. `ccam doctor --fix` memperbaiki tautan dan izin yang rusak.
 
 ### Percakapan yang sama di akun berikutnya
 
-`ccam next --auto --continue` menanyakan penggunaan semua akun sekaligus, membuka akun dengan sisa kuota terbanyak, lalu melanjutkan percakapan. Dengan riwayat bersama, percakapannya tetap sama; tanpa riwayat bersama, Claude Code menyalinnya ke akun baru (`--resume <file> --fork-session`), dan ccam memberi tahu berapa token yang dibaca ulang oleh balasan pertama.
+`ccam next --auto --continue` menanyakan penggunaan semua akun sekaligus, membuka akun dengan sisa kuota terbanyak, lalu melanjutkan percakapannya. Jika riwayat dibagikan, percakapannya tetap sama; jika tidak, Claude Code menyalinnya ke akun baru (`--resume <file> --fork-session`), dan ccam memberi tahu berapa token yang harus dibaca ulang untuk balasan pertama.
 
-Saat batas penggunaan menghentikan sebuah sesi, hook dari plugin ccam menampilkan notifikasi, dan `/ccam:switch` meneruskan percakapan itu. Secara default, Anda yang menentukan kapan berganti. Dengan `auto_switch` aktif (Linux, macOS), ccam memindahkan sesi itu sendiri, tetapi hanya setelah Claude Code menghentikannya di batas, dan hanya ke akun yang sejenis dengan akun yang ditinggalkannya: kursi lain dari organisasi yang sama, atau paket pribadi lain ([detail](/features/next#auto-switch)).
+Saat sesi terhenti karena batas, hook plugin ccam menampilkan notifikasi, dan `/ccam:switch` meneruskan percakapan ke akun lain. Secara default, Andalah yang menentukan kapan berpindah. Jika `auto_switch` aktif (Linux, macOS), ccam memindahkan sesi itu sendiri, tetapi hanya setelah Claude Code menghentikannya karena batas, dan hanya ke akun yang sejenis dengan akun yang ditinggalkan: kursi lain dari organisasi yang sama, atau paket pribadi lain ([detail](/features/auto-switch)).
 
-Tidak ada yang memantau penggunaan Anda di latar belakang, dan secara default pilihan otomatis tidak pernah memindahkan pekerjaan keluar dari organisasi Team atau Enterprise ataupun ke dalamnya, sehingga percakapan perusahaan tidak akan tanpa sengaja berakhir di akun pribadi. Baris status menyarankan perintah itu begitu sebuah akun mencapai 90%.
+Tidak ada yang memantau penggunaan Anda di latar belakang, dan secara default pilihan otomatis tidak pernah memindahkan pekerjaan keluar dari atau masuk ke organisasi Team atau Enterprise, jadi percakapan kantor tidak akan masuk ke akun pribadi secara tidak sengaja. Status line menyarankan perintah itu begitu sebuah akun mencapai 90%.
 
-Skrip tidak bisa menunggu Anda, jadi `ccam --fallback work -p "…"` berganti akun untuknya: saat akun mencapai batasnya, perintah yang sama dijalankan lagi sebagai akun dengan sisa kuota terbanyak, dan hanya output dari proses yang selesai yang dicetak. Kegagalan yang bukan karena batas penggunaan diteruskan apa adanya. Untuk worker paralel, `ccam pick` memberi setiap worker akun berbeda yang masih punya kuota, dan keduanya keluar dengan kode 75 jika tidak ada akun yang tersisa kuotanya.
+Skrip tidak bisa menunggu Anda, jadi `ccam --fallback work -p "…"` yang berpindah akun untuknya: saat akun mencapai batasnya, perintah yang sama dijalankan lagi sebagai akun dengan sisa kuota terbanyak, dan hanya output dari proses yang selesai yang dicetak. Kegagalan yang bukan karena batas penggunaan diteruskan apa adanya. Untuk worker paralel, `ccam pick` memberi setiap worker akun berbeda yang masih punya sisa kuota, dan keduanya keluar dengan kode 75 jika semua akun sudah kehabisan kuota.
 
 ### Akun yang tepat di setiap folder
 
-`ccam folder work ~/code/company` membuat setiap peluncuran tanpa nama akun di dalam folder itu memakai `work`, sementara proyek Anda yang lain tetap memakai akun bawaan. Pengaturan ini disimpan di `config.toml` yang sama yang dibaca setiap peluncuran, sehingga tidak menambah waktu.
+`ccam folder work ~/code/company` membuat setiap peluncuran tanpa nama akun di dalam folder itu memakai `work`, sementara proyek Anda yang lain tetap memakai akun default. Pengaturan ini disimpan di `config.toml` yang sama yang dibaca setiap peluncuran, jadi tidak menambah waktu sedikit pun.
 
-### Satu biner, unduhan yang diperiksa
+### Satu biner, unduhan yang terverifikasi
 
-ccam adalah biner statis sekitar 10 MB tanpa runtime yang perlu dipasang, untuk Linux, macOS, dan Windows. Skrip instalasi (`install.sh`, `install.ps1`) dan `ccam update` memeriksa setiap unduhan terhadap checksum SHA-256 rilis, dan ccam tidak pernah memperbarui diri tanpa bertanya. Tidak ada telemetri: satu-satunya permintaan yang dibuatnya adalah pengecekan penggunaan akun Anda ke Anthropic, secara paralel dengan batas waktu 3 detik dan cache 60 detik, pengecekan dasbor ke GitHub untuk rilis yang lebih baru saat dasbor dibuka, serta unduhan yang Anda minta. Dengan `usage_source = "claude"`, permintaan itu pun melewati Claude Code, dan ccam tidak mengirim token apa pun.
+ccam adalah biner statis berukuran sekitar 10 MB tanpa runtime yang perlu diinstal, untuk Linux, macOS, dan Windows. Skrip instalasi (`install.sh`, `install.ps1`) dan `ccam update` mencocokkan setiap unduhan dengan checksum SHA-256 rilisnya, dan ccam tidak pernah memperbarui diri tanpa bertanya. ccam tidak punya telemetri: satu-satunya permintaan yang dikirimnya adalah pengecekan penggunaan akun Anda ke Anthropic, secara paralel dengan batas waktu 3 detik dan cache 60 detik, pengecekan rilis baru di GitHub oleh dasbor saat dibuka, dan unduhan yang Anda minta. Dengan `usage_source = "claude"`, pengecekan penggunaan pun dilakukan lewat Claude Code, dan ccam tidak mengirim token apa pun.
 
-## Di mana alat lain lebih unggul
+## Kelebihan alat lain
 
-- claude-swap, clauth, cux, CAAM, dan CCSwitcher bisa mengganti akun sesi interaktif yang sedang berjalan dengan sendirinya saat sebuah akun melewati ambang penggunaan. ccam mengganti akun untuk proses `-p` dengan `--fallback`, dan memindahkan sesi interaktif dengan sendirinya hanya dengan `auto_switch` aktif (Linux, macOS) dan hanya setelah Claude Code menghentikannya di batas; selain itu Anda sendiri yang memindahkannya, dengan notifikasi saat batas tercapai dan `/ccam:switch`.
-- Di Windows tanpa Mode Pengembang (Developer Mode), ccam bisa membagikan folder tetapi tidak bisa membagikan file tunggal seperti `settings.json` (maka `ccam add` pertama hanya membagikan server MCP dan ekstensi); claude-swap dan CCS menyalinnya ke sana sebagai gantinya.
-- CCSwitcher, Claude Switcher, dan claude-swap menampilkan penggunaan di bilah menu macOS.
+- claude-swap, clauth, cux, CAAM, dan CCSwitcher bisa memindahkan sendiri sesi interaktif yang sedang berjalan saat sebuah akun melewati ambang penggunaan. ccam memindahkan proses `-p` dengan `--fallback`, dan hanya memindahkan sendiri sesi interaktif jika `auto_switch` aktif (Linux, macOS), itu pun hanya setelah Claude Code menghentikannya karena batas. Jika tidak, Anda sendiri yang memindahkannya, dibantu notifikasi saat batas tercapai dan `/ccam:switch`.
+- Di Windows tanpa Mode Pengembang, ccam bisa membagikan folder tetapi tidak bisa membagikan file tunggal seperti `settings.json` (dalam keadaan ini, `ccam add` yang pertama hanya membagikan server MCP dan ekstensi); claude-swap dan CCS menyalin file seperti itu di sana.
+- CCSwitcher, Claude Switcher, dan claude-swap menampilkan penggunaan di menu bar macOS.
 - CCS, clausona, CAAM, clauth, ccswap, dan Claude Switcher juga mengelola Codex dan agen coding lainnya.
-- clausona juga menyalakan dan mematikan ekstensi per akun (`ccam ext` milik ccam hanya menampilkannya), mencatat sendiri biaya token secara lokal (ccam menyerahkan hal itu kepada [ccusage](https://ccusage.com): `ccam ccusage`), dan menyertakan plugin Claude Code yang menjalankan sekumpulan worker di tmux dan terminal lain.
-- CAAM, CCSwitcher, dan Claude Switcher bisa dipasang dengan Homebrew, dan clauth serta CAAM menandatangani checksum rilisnya. ccam dipasang dengan skripnya, `.deb`, atau `go install`, dan memeriksa checksum tanpa tanda tangan.
+- clausona juga bisa menyalakan dan mematikan ekstensi per akun (`ccam ext` di ccam hanya menampilkannya), menghitung sendiri biaya token lokal (ccam menyerahkan hal itu ke [ccusage](https://ccusage.com): `ccam ccusage`), dan menyertakan plugin Claude Code yang menjalankan sekumpulan worker di tmux dan terminal lain.
+- CAAM, CCSwitcher, dan Claude Switcher bisa diinstal dengan Homebrew, dan clauth serta CAAM menandatangani checksum rilisnya. ccam diinstal dengan skripnya sendiri, paket `.deb`, atau `go install`, dan memeriksa checksum tanpa tanda tangan.
 
 ## Mana yang cocok?
 
-Pilih alat yang menukar login jika Anda memakai satu akun pada satu waktu, atau jika Anda ingin sesi yang sedang berjalan berganti akun tanpa dimulai ulang, bahkan sebelum batas tercapai. Pilih ccam jika Anda ingin akun berjalan berdampingan, satu penyiapan bersama, percakapan yang sama di akun berikutnya, dan, secara default, tidak ada yang berjalan di samping Claude Code, di Linux, macOS, atau Windows. Jika tidak ada yang perlu dibagikan, [alias shell biasa](/compare/aliases) sudah cukup.
+Pilih alat penukar login jika Anda hanya memakai satu akun pada satu waktu, atau jika Anda ingin sesi yang sedang berjalan berpindah akun tanpa dimulai ulang, bahkan sebelum mencapai batas. Pilih ccam jika Anda ingin beberapa akun berjalan berdampingan, satu penyiapan bersama, percakapan yang sama di akun berikutnya, dan, secara default, tidak ada apa pun yang ikut berjalan di samping Claude Code, di Linux, macOS, atau Windows. Jika tidak ada yang perlu dibagikan, [alias shell biasa](/compare/aliases) sudah cukup.
 
-Boleh tidaknya Anda menggunakan lebih dari satu akun bergantung pada ketentuan yang berlaku untuk masing-masing akun. Baca ketentuan tersebut sebelum Anda mulai.
+Boleh tidaknya Anda memakai lebih dari satu akun bergantung pada ketentuan yang berlaku untuk masing-masing akun. Baca ketentuan itu sebelum mulai.
 
-**Kursi Team dan Enterprise.** Pemilihan akun otomatis (`ccam next`, `--fallback`, `ccam pick`, tombol `n` di dasbor, dan, setelah Anda mengaktifkannya, [`auto_switch`](/features/next#auto-switch)) juga berganti di antara kursi dalam organisasi Claude Team atau Enterprise yang sama, yang dapat melanggar ketentuan Anthropic. Baca [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) dan tanyakan kepada organisasi Anda dan Anthropic sebelum Anda mengandalkannya.
+**Kursi Team dan Enterprise.** Pemilihan akun otomatis (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, tombol `n` di dasbor, dan [`auto_switch`](/features/auto-switch) jika Anda mengaktifkannya) juga berpindah antarkursi dalam organisasi Claude Team atau Enterprise yang sama, dan hal ini bisa melanggar ketentuan Anthropic. Baca [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) dan tanyakan dulu kepada organisasi Anda dan Anthropic sebelum mengandalkannya.

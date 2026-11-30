@@ -1,16 +1,14 @@
 ---
-title: "Démarrage rapide"
+title: "Première configuration"
 metaTitle: "Démarrage : ajouter et changer de compte Claude Code"
-description: Ajoutez deux comptes Claude Code avec ccam add, donnez-leur des raccourcis comme ccwork, passez de l'un à l'autre et choisissez ce qu'ils partagent.
-updated: 2026-10-26
+description: "Configurez ccam : ajoutez vos comptes Claude Code et donnez-leur un raccourci comme ccwork, reprenez vos paramètres, activez le plugin et suivez l'utilisation."
+updated: 2026-11-29
 order: 2
 translation: machine
-sourceHash: bd893bbb83ab
+sourceHash: "d0fc1a227f98"
 ---
 
-Ajoutez chaque compte avec `ccam add`, puis lancez Claude Code avec `ccam <name>` ou avec un raccourci que vous nommez vous-même, par exemple `ccwork`. C'est tout ce dont la plupart des gens ont besoin.
-
-Vous utilisez déjà Claude Code ? Lisez [Vous utilisez déjà ~/.claude ?](#already-using-claude) à la fin de cette page avant de commencer.
+Cette page vous guide de l'installation jusqu'au moment où vous passez d'un compte à l'autre d'un seul mot. Commencez par [installer ccam](/docs/install) ; il nécessite Claude Code. Si vous utilisez déjà Claude Code, lisez [Vous utilisez déjà ~/.claude ?](#already-using-claude), à la fin de cette page, avant de commencer.
 
 ## 1. Ajouter votre premier compte
 
@@ -18,7 +16,7 @@ Vous utilisez déjà Claude Code ? Lisez [Vous utilisez déjà ~/.claude ?](#al
 ccam add
 ```
 
-L'assistant vous demande un nom, par exemple `personal` ou `work`, les éléments que le compte doit partager avec vos autres comptes, et s'il faut créer un raccourci (voir l'étape 3). Il exécute ensuite `claude auth login`, qui ouvre le navigateur pour que vous puissiez vous connecter. Sur une machine distante, votre navigateur peut aboutir sur une page `http://localhost:…/callback` qui ne se charge pas ; collez cette adresse dans le terminal et ccam termine la connexion. Une fois la connexion terminée, vous voyez :
+L'assistant vous demande un nom, par exemple `personal` ou `work`, les éléments que le compte doit partager avec vos autres comptes, et s'il faut créer une commande raccourci (voir l'étape 3). Il exécute ensuite `claude auth login`, qui ouvre le navigateur pour que vous vous connectiez. Sur une machine distante, le navigateur peut arriver sur une page `http://localhost:…/callback` qui ne se charge pas : collez cette adresse dans le terminal, et ccam termine la connexion. Une fois la connexion établie, vous voyez :
 
 ```console
 ✓ personal (me@example.com) added
@@ -27,13 +25,13 @@ L'assistant vous demande un nom, par exemple `personal` ou `work`, les élément
 
 ## 2. Reprendre vos paramètres existants
 
-Si vous avez déjà utilisé Claude Code, vos paramètres, `CLAUDE.md` et vos extensions se trouvent dans `~/.claude`, et vos serveurs MCP dans `~/.claude.json`. Copiez-les dans le groupe partagé `default` pour que chaque compte en dispose :
+Si vous avez déjà utilisé Claude Code, vos paramètres, `CLAUDE.md` et vos extensions se trouvent dans `~/.claude`, et vos serveurs MCP dans `~/.claude.json`. Copiez-les dans le groupe partagé `default` pour que tous les comptes en profitent :
 
 ```sh
 ccam migrate
 ```
 
-ccam montre ce qu'il va copier et demande d'abord confirmation. Il se contente de lire `~/.claude`, ne copie jamais une connexion et laisse l'historique des conversations de côté, sauf si vous ajoutez `--history`. Voir [Copier une configuration existante](/docs/sharing#copy-an-existing-setup) pour plus de détails.
+ccam vous montre d'abord ce qu'il va copier et demande votre accord. Il se contente de lire `~/.claude`, ne copie jamais de connexion et laisse de côté l'historique des conversations, sauf si vous ajoutez `--history`. Pour plus de détails, voir [Copier une configuration existante](/features/share#copy-an-existing-setup).
 
 ## 3. Ajouter le deuxième compte
 
@@ -41,21 +39,21 @@ ccam montre ce qu'il va copier et demande d'abord confirmation. Il se contente d
 ccam add work
 ```
 
-L'assistant passe la question du nom, que vous avez donné sur la ligne de commande, et affiche les groupes à rejoindre, avec `default` coché. Cette fois, donnez au compte son propre raccourci, par exemple `ccwork`, pour pouvoir le lancer d'un seul mot. Après les groupes, l'assistant demande :
+Comme vous avez donné le nom sur la ligne de commande, l'assistant saute cette question et affiche les groupes à rejoindre, avec `default` déjà coché. Cette fois, donnez au compte sa propre commande raccourci, comme `ccwork`, pour pouvoir le lancer d'un seul mot. Après les groupes, l'assistant demande :
 
 ```console
  Create a shortcut command for work? [y/N]
  A command such as ccwork that opens Claude Code as this account.
 ```
 
-Appuyez sur `y`, puis tapez un nom, ou appuyez sur Entrée pour garder celui qui est proposé :
+Appuyez sur `y`, puis tapez un nom, ou appuyez sur Entrée pour garder celui qui est proposé :
 
 ```console
  Shortcut name [ccwork]: █
  a-z, 0-9, '.', '-' and '_'; Enter alone uses ccwork
 ```
 
-Connectez-vous ensuite avec l'autre compte dans le navigateur. ccam confirme le compte et son raccourci :
+Connectez-vous ensuite avec l'autre compte dans le navigateur. ccam confirme le compte et son raccourci :
 
 ```console
 ✓ work (work@example.com) added
@@ -64,14 +62,14 @@ Connectez-vous ensuite avec l'autre compte dans le navigateur. ccam confirme le 
 
 ## 4. Changer de compte
 
-`ccam work` lance Claude Code avec le compte work. Si vous avez passé la question du raccourci, vous pouvez en ajouter un à tout moment :
+`ccam work` lance Claude Code avec le compte work. Si vous avez sauté la question du raccourci, vous pouvez en ajouter un à tout moment :
 
 ```console
 $ ccam shortcut work ccwork
 ✓ shortcut for work: ccwork
 ```
 
-Désormais, chacune de ces commandes lance Claude Code avec le compte work (`2` est son numéro dans `ccam list`) :
+Désormais, chacune de ces commandes lance Claude Code avec le compte work (`2` est son numéro dans `ccam list`) :
 
 ```sh
 ccwork
@@ -79,9 +77,9 @@ ccam work
 ccam 2
 ```
 
-Exécuter `ccam` seul ouvre le [tableau de bord](/features/dashboard) : placez-vous sur un compte avec les touches fléchées ou son numéro, puis appuyez sur Entrée.
+`ccam` seul ouvre le [tableau de bord](/features/dashboard) : placez-vous sur un compte avec les flèches ou en tapant son numéro, puis appuyez sur Entrée. [Changer de compte](/features/launch) présente toutes les façons de lancer un compte.
 
-Tout ce qui suit le raccourci ou le nom du compte est transmis tel quel à Claude Code, si bien que vous continuez à utiliser les options que vous connaissez :
+Tout ce qui suit le raccourci ou le nom du compte est transmis tel quel à Claude Code, si bien que vous continuez à utiliser les options que vous connaissez :
 
 ```sh
 ccwork --resume
@@ -89,33 +87,49 @@ ccam work -p "fix the failing test" --output-format json
 cat error.log | ccwork -p "what caused this?"
 ```
 
-## 5. Choisir ce qui est partagé
+## 5. Activer le plugin et la ligne d'état
 
-Par défaut, les serveurs MCP, `settings.json`, le `CLAUDE.md` global et les extensions (agents, commandes, skills et plugins) sont partagés entre les comptes par le groupe `default`. L'historique des conversations ne l'est pas. Ajoutez-le au groupe si vous voulez poursuivre des conversations d'un compte à l'autre :
+Deux étapes supplémentaires facilitent la gestion des limites d'utilisation. Installez d'abord le plugin ccam dans Claude Code :
+
+```text
+/plugin install ccam --marketplace jhyunwoo/ccam
+```
+
+Le plugin vous prévient quand une session s'arrête à une limite d'utilisation et note cette limite, pour que ccam ne choisisse pas de nouveau ce compte trop tôt. Il ajoute aussi `/ccam:switch`, et Claude peut alors confier des parties d'une tâche à vos autres comptes avec `ccam agent`. Une seule installation suffit : le groupe `default` partage les extensions et `settings.json`, donc tous ses comptes reçoivent le plugin. `ccam ext` indique quels comptes le chargent ([Plugin Claude Code](/docs/install#claude-code-plugin)).
+
+Affichez ensuite le nom du compte et son utilisation dans la ligne d'état de Claude Code :
+
+```sh
+ccam statusline install
+```
+
+La ligne d'état affiche alors, par exemple, `[work] · Opus · 5h 24% · 7d 41%` : une limite ne vous prend plus par surprise.
+
+## 6. Choisir ce qui est partagé
+
+Par défaut, les serveurs MCP, `settings.json`, le `CLAUDE.md` global et les extensions (agents, commandes, skills et plugins) sont partagés entre les comptes par le groupe `default`. Ce n'est pas le cas de l'historique des conversations. Ajoutez-le au groupe si vous voulez poursuivre une conversation d'un compte à l'autre :
 
 ```sh
 ccam group set default --add history
 ```
 
-ccam montre ce qu'il va déplacer pour chaque compte avant de modifier quoi que ce soit. Voir [Partager avec des groupes](/features/share) pour plus de détails.
+Avant de modifier quoi que ce soit, ccam montre ce qu'il va déplacer pour chaque compte. Pour plus de détails, voir [Partage entre comptes](/features/share).
 
-## 6. Quand un compte atteint sa limite
+## 7. Suivre l'utilisation et continuer quand la limite est atteinte
 
 ```sh
 ccam usage
 ccam next --continue
 ```
 
-`ccam usage` affiche l'utilisation sur 5 heures et sur la semaine de chaque compte. `ccam next --continue` ouvre la même conversation dans le compte suivant. Dans les scripts, `ccam --fallback work -p "…"` change de compte de lui-même. Voir [Limites d'utilisation](/docs/usage-limits).
+`ccam usage` affiche l'utilisation sur 5 heures et sur la semaine de tous les comptes ([Utilisation de tous les comptes](/features/usage)). Quand un compte atteint sa limite, `ccam next --continue` ouvre la même conversation avec le compte suivant, et `/ccam:switch` fait de même depuis Claude Code ([Continuer quand la limite est atteinte](/features/next)). Sous Linux et macOS, le [changement automatique de compte](/features/auto-switch) peut s'en charger pour vous. Pour une longue tâche, Claude peut aussi en confier des parties à vos autres comptes avec [`ccam agent`](/features/agent).
 
-**Sièges Team et Enterprise.** La sélection automatique de compte (`ccam next`, `--fallback`, `ccam pick`, la touche `n` du tableau de bord et, une fois que vous l'activez, [`auto_switch`](/features/next#auto-switch)) passe aussi d'un siège à l'autre au sein d'une même organisation Claude Team ou Enterprise, ce qui peut enfreindre les conditions d'Anthropic. Lisez la [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) et renseignez-vous auprès de votre organisation et d'Anthropic avant de vous y fier.
+## Vous utilisez déjà ~/.claude ?
 
-## Vous utilisez déjà ~/.claude ?
-
-Enregistrez-le au lieu de vous reconnecter :
+Enregistrez-le au lieu de vous reconnecter :
 
 ```sh
 ccam import
 ```
 
-Le dossier reste là où il se trouve, et `claude` seul continue de fonctionner comme avant.
+Le dossier reste où il est, et `claude` lancé directement fonctionne comme avant.

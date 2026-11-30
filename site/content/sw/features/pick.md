@@ -1,31 +1,43 @@
 ---
-title: Kuchagua akaunti kwa ajili ya script
-description: ccam pick huchapisha akaunti yenye nafasi kubwa zaidi kwa script, huwapa workers walioanzishwa pamoja akaunti tofauti, na hutoka na 75 isipokuwa na nafasi.
-updated: 2026-11-05
-order: 12
+title: "Kuchagua akaunti kwa ajili ya script"
+description: "ccam pick huchapisha akaunti yenye nafasi kubwa zaidi kwa script, huwapa workers wanaoanzishwa pamoja akaunti tofauti, na hutoka kwa 75 kukiwa hakuna nafasi."
+updated: 2026-11-29
+order: 13
 translation: machine
-sourceHash: "0ec25752ace9"
+sourceHash: "a0cc4657fab3"
 ---
 
-`ccam pick` huchapisha jina la akaunti iliyoingia yenye nafasi kubwa zaidi, ili script iweze kuanzisha Claude Code nayo. Workers walioanzishwa kwa wakati mmoja kila mmoja hupata akaunti tofauti maadamu akaunti za kutosha zina nafasi, kwa hiyo kundi la kazi za `claude -p` husambaa kwenye akaunti zako badala ya kumaliza moja.
+`ccam pick` huchapisha jina la akaunti iliyoingia yenye nafasi kubwa zaidi, ili script iweze kuanzisha Claude Code kwa akaunti hiyo. Workers wanaoanzishwa kwa wakati mmoja kila mmoja hupata akaunti tofauti maadamu akaunti za kutosha zina nafasi, hivyo kundi la kazi za `claude -p` husambaa kwenye akaunti zako badala ya kumaliza nafasi ya akaunti moja.
 
-**Viti (seats) vya Team na Enterprise.** Uchaguzi wa akaunti wa kiotomatiki (`ccam next`, `--fallback`, `ccam pick`, kitufe `n` cha dashibodi na, ukishakiwasha, [`auto_switch`](/features/next#auto-switch)) pia hubadili kati ya viti vya shirika lile lile la Claude Team au Enterprise, jambo ambalo linaweza kukiuka masharti ya Anthropic. Soma [Maswali yanayoulizwa mara kwa mara](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) na uwasiliane na shirika lako na Anthropic kabla ya kulitegemea.
+## Jinsi ya kutumia
 
-## Matumizi
+### Kuanzisha kazi kwenye akaunti iliyochaguliwa
 
 ```sh
 ccam "$(ccam pick)" -p "fix the failing tests"
+```
+
+`ccam pick` huchapisha jina la akaunti pekee, hivyo `ccam "$(ccam pick)"` huanzisha Claude Code kama akaunti hiyo. Misimbo ya kutoka (exit codes): `0` pamoja na jina kwenye standard output, `75` (`EX_TEMPFAIL`) wakati hakuna akaunti yenye nafasi au hakuna iliyoingia, na `1` kwa hitilafu nyingine, kama flag isiyo sahihi. Katika script, kagua `75`, au iache kazi isubiri kwa `--wait` (tazama hapa chini).
+
+**Viti vya Team na Enterprise.** Akaunti zinapochaguliwa kiotomatiki (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, kitufe `n` cha dashibodi na, ukishaiwasha, [`auto_switch`](/features/auto-switch)), ccam hubadili pia kati ya viti vya shirika lile lile la Claude Team au Enterprise, jambo linaloweza kukiuka masharti ya Anthropic. Soma [maswali yanayoulizwa mara kwa mara](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts), kisha wasiliana na shirika lako na Anthropic kabla ya kulitegemea.
+
+### Kugawa kazi zinazoendeshwa sambamba
+
+```sh
 for task in parse lint docs; do
   ccam "$(ccam pick)" -p "do the $task task" > "$task.json" &
 done; wait
-ccam pick --json                      # the account and its usage
-ccam pick --model opus                # also count the Opus weekly limit
-ccam pick --max-usage 80 --strategy expiring
-ccam pick --strategy balance          # most weekly quota left per day; fewer sessions first
-ccam pick --cross-org                 # also accounts of other organizations
-ccam pick --wait=2h                   # nobody has room: wait for a reset
-ccam --fallback "$(ccam pick)" -p "…" # also switch if this account hits its limit mid-job
 ```
+
+Kila `ccam pick` hukumbuka uchaguzi wake kwa dakika 2, na uchaguzi unaofuata huiacha nje akaunti hiyo maadamu nyingine zina nafasi. Kwa hiyo kazi tatu zilizo hapo juu huanza kwenye akaunti tatu tofauti ikiwa akaunti tatu zina nafasi ([Jinsi inavyofanya kazi](#how-it-works)).
+
+### Kuona kwa nini akaunti ilichaguliwa
+
+```sh
+ccam pick --json
+```
+
+`--json` huchapisha akaunti, matumizi yake ya saa 5 na ya wiki, chanzo cha namba na sababu ya kuchaguliwa kwake:
 
 ```console
 $ ccam pick --json
@@ -40,41 +52,55 @@ $ ccam pick --json
 }
 ```
 
-Exit codes: `0` pamoja na jina kwenye standard output, `75` (`EX_TEMPFAIL`) wakati hakuna akaunti yenye nafasi au hakuna iliyoingia, `1` kwa makosa mengine kama flag isiyo sahihi.
+### Kubadilisha jinsi inavyochagua
 
-## Chaguo
+```sh
+ccam pick --model opus
+ccam pick --max-usage 80 --strategy expiring
+ccam pick --strategy balance
+ccam pick --cross-org
+```
 
-| Chaguo | Inachofanya | Chaguo-msingi |
-| --- | --- | --- |
-| `--json` | Huchapisha akaunti, matumizi yake ya saa 5 na ya wiki, chanzo cha namba na kwa nini ilichaguliwa | imezimwa |
-| `--model <model>` | Huhesabu pia kipindi cha wiki cha modeli hiyo, kama `opus` | hakuna |
-| `--max-usage <1-100>` | Hupendelea akaunti zilizo chini ya matumizi haya | `auto_max_usage`, vinginevyo 100 |
-| `--strategy headroom\|expiring\|balance` | Matumizi ya chini zaidi ya wiki ndani ya pointi 3 za asilimia kutoka matumizi ya chini zaidi ya saa 5, kipindi cha saa 5 kinachoanza upya mapema zaidi au kiasi kikubwa zaidi cha wiki kilichobaki kwa kila siku | `auto_strategy`, vinginevyo `headroom` |
-| `--cross-org` | Huchagua pia akaunti za mashirika mengine | `cross_org`, vinginevyo imezimwa |
-| `--wait[=<duration>]` | Hakuna akaunti yenye nafasi, husubiri ya kwanza ianze upya, si zaidi ya muda huu. Thamani huwekwa baada ya `=`: `--wait 30m` hukataliwa pamoja na kidokezo `--wait takes its value after '=': --wait=30m` | imezimwa; `5h` ikitolewa peke yake |
-| `--dry-run` | Huchagua bila kurekodi uchaguzi | imezimwa |
+- `--model <model>`: huhesabu pia dirisha la wiki la model hiyo, kama `opus`, ili akaunti iliyomaliza kiwango chake cha Opus isichaguliwe kwa kazi ya Opus.
+- `--max-usage <1-100>`: akaunti zilizo chini ya kiwango hiki cha matumizi hutangulizwa. Bila chaguo hili, `auto_max_usage` hutumika, la sivyo 100.
+- `--strategy headroom|expiring|balance`: `headroom` huchagua akaunti yenye matumizi ya chini zaidi ya wiki kati ya zile zilizo ndani ya pointi 3 kutoka matumizi ya chini zaidi ya saa 5, `expiring` huchagua ile ambayo dirisha lake la saa 5 litaanza upya mapema zaidi, na `balance` huchagua ile iliyobakiwa na kiwango kikubwa zaidi cha wiki kwa kila siku, huku akaunti zenye vipindi vichache vinavyoendeshwa zikitangulizwa. Bila chaguo hili, `auto_strategy` hutumika, la sivyo `headroom`.
+- `--cross-org`: huchagua pia akaunti za mashirika mengine. Bila chaguo hili, `cross_org` ndiyo huamua, na huwa imezimwa usipoiwasha.
+
+`ccam --dry-run pick` huchagua kwa njia ile ile lakini hairekodi uchaguzi, hivyo uchaguzi unaofuata unaweza kuchagua akaunti ile ile.
+
+### Hakuna akaunti yenye nafasi
+
+```sh
+ccam pick --wait=2h
+ccam --fallback "$(ccam pick)" -p "…"
+```
+
+`--wait` husubiri hadi akaunti ya kwanza ianze upya badala ya kutoka kwa msimbo 75, kwa muda usiozidi saa 5 au muda unaoutaja. Thamani huandikwa baada ya `=`: `--wait 30m` hukataliwa pamoja na kidokezo `--wait takes its value after '=': --wait=30m`.
+
+Akaunti ikifikia kikomo chake katikati ya kazi, `--fallback` iliyowekwa kabla ya jina la akaunti huendesha kazi tena kama akaunti nyingine ([Endesha tena kikomo kikifikiwa](/features/next#run-again-at-the-limit)).
 
 ## Jinsi inavyofanya kazi
 
-1. ccam huorodhesha akaunti zilizoingia (akaunti za API key na kuingia kwa Console hazina vikomo na huachwa nje) katika shirika la akaunti ambayo folda hii ingeanzisha (tazama [mashirika](/features/next#auto)); folda iliyoingia kwenye akaunti ile ile ya Claude kama hiyo huachwa nje pia.
-2. Huchukua kufuli (`~/.local/state/ccam/picks.lock`), ili uchaguzi unaoendeshwa kwa wakati mmoja ufanyike mmoja baada ya mwingine.
-3. Huomba matumizi ya kila akaunti kwa wakati mmoja, kwa njia ile ile kama `ccam usage`, pamoja na akiba ya sekunde 60. Kipindi ambacho Claude Code iliripoti kuwa kimejaa huhesabiwa kama 100% hadi kianze upya ([rekodi ya kikomo](/features/usage#the-limit-record)), kwa hiyo akaunti iliyofikia kikomo chake sasa hivi huachwa nje hata kama namba zake zilizohifadhiwa bado zinaonyesha nafasi.
-4. Akaunti zilizochaguliwa ndani ya dakika 2 zilizopita, na `ccam pick` au na [`auto_switch`](/features/next#auto-switch) kwa kuhamishia kipindi huko (`~/.local/state/ccam/picks/<name>`; uchaguzi wenye muhuri wa muda wa baadaye hauhesabiwi) huachwa nje kwanza, na [kanuni za uchaguzi](/features/next#auto) za `ccam next --auto` huchagua kati ya zilizobaki: zilizo chini ya `auto_max_usage` kwanza, kwa mkakati, na kamwe si akaunti iliyo kwenye 100%. Hatua hii ikiruka akaunti ambayo kanuni zingeichagua vinginevyo, `reason` ya `--json` husema hivyo: `30% of its 5 hours used; work was picked a moment ago`.
-5. Ikiwa kila akaunti yenye nafasi ilichaguliwa hivi karibuni, kanuni huchagua tena kati ya zote, kwa hiyo ukiwa na akaunti tatu, worker wa nne hushiriki mojawapo.
+1. ccam huorodhesha akaunti zilizoingia (akaunti za ufunguo wa API na zilizoingia kupitia Console hazina vikomo, hivyo huachwa nje) ndani ya shirika la akaunti ambayo folda hii ingeanzisha (tazama [mashirika](/docs/account-selection#staying-in-one-organization)); folda iliyoingia kwenye akaunti ile ile ya Claude ambayo akaunti hiyo imeingia nayo huachwa nje pia.
+2. Huchukua kufuli (`~/.local/state/ccam/picks.lock`), ili chaguzi zinazoendeshwa kwa wakati mmoja zifanyike moja baada ya nyingine.
+3. Huangalia matumizi ya kila akaunti kwa wakati mmoja, kwa njia ile ile ambayo `ccam usage` hufanya, pamoja na cache ya sekunde 60. Dirisha ambalo Claude Code iliripoti kuwa limejaa huhesabiwa kuwa 100% hadi lianze upya ([rekodi ya kikomo](/features/usage#the-limit-record)), hivyo akaunti iliyofikia kikomo chake sasa hivi huachwa nje hata kama namba zake zilizohifadhiwa bado zinaonyesha nafasi.
+4. Akaunti zilizochaguliwa ndani ya dakika 2 zilizopita, iwe na `ccam pick`, na `ccam agent`, au na [`auto_switch`](/features/auto-switch) ilipohamishia kipindi huko (`~/.local/state/ccam/picks/<name>`; uchaguzi wenye muhuri wa muda wa wakati ujao hauhesabiwi), huachwa nje kwanza, na [kanuni za uchaguzi](/docs/account-selection#choosing-by-usage) za `ccam next --auto` huchagua kati ya zilizobaki: zilizo chini ya `auto_max_usage` kwanza, kwa mkakati, na kamwe si akaunti iliyo kwenye 100%. Hatua hii ikiruka akaunti ambayo kanuni zingeichagua vinginevyo, `reason` ya `--json` husema hivyo: `30% of its 5 hours used; work was picked a moment ago`.
+5. Ikiwa kila akaunti yenye nafasi ilichaguliwa hivi karibuni, kanuni huchagua tena kati ya zote, hivyo ukiwa na akaunti tatu, worker wa nne hushiriki mojawapo.
 6. Uchaguzi hurekodiwa na kufuli huachiliwa, kisha jina huchapishwa.
 
-Kipindi cha dakika 2 ni muhimu kwa sababu matumizi ya kazi mpya huchukua muda kuonekana katika namba: bila hicho, workers watano walioanzishwa pamoja wote wangeona akaunti ile ile kama yenye nafasi kubwa zaidi.
+Muda huu wa dakika 2 ni muhimu kwa sababu matumizi ya kazi mpya huchukua muda kabla ya kuonekana kwenye namba: bila hivyo, workers watano wanaoanzishwa pamoja wote wangeona akaunti ile ile kuwa yenye nafasi kubwa zaidi.
 
 ## Usalama na hali maalum
 
-- `ccam pick` husoma matumizi tu na huandika muda wa uchaguzi; kamwe haifanyi upya wala kusoma tokeni zaidi ya kile `ccam usage` hufanya.
-- Uchaguzi hauihifadhi akaunti. Script mbili bado zinaweza kuanza kwenye akaunti ile ile baada ya dakika 2; tumia `--fallback` kujinasua akaunti hiyo inapofikia kikomo chake.
-- Kusubiri kwa `--wait` hakushiki kufuli, kwa hiyo uchaguzi mwingine huendelea wakati huo.
-- `ccam pick` hupuuza [`ccam folder`](/features/folder): huchagua kwa matumizi pekee.
+- `ccam pick` husoma matumizi na huandika muda wa uchaguzi tu; kamwe haihuishi wala haisomi tokeni zaidi ya kile ambacho `ccam usage` hufanya.
+- Uchaguzi haushikilii akaunti. Script mbili bado zinaweza kuanza kwenye akaunti ile ile baada ya dakika 2; tumia `--fallback` ili kazi iendelee akaunti hiyo ikifikia kikomo chake.
+- Kusubiri kwa `--wait` hakushikilii kufuli, kwa hiyo chaguzi nyingine huendelea wakati huo.
+- `ccam pick` hairudishi tu akaunti ya folda iliyowekwa kwa [`ccam folder`](/features/folder): huchagua kwa matumizi, na hutumia akaunti ya folda ili tu kujua ibaki ndani ya shirika lipi.
 
 ## Zinazohusiana
 
-- [Kubadili kwenda akaunti inayofuata](/features/next)
-- [Endesha tena kwenye kikomo](/features/next#run-again-at-the-limit)
-- [Vikomo vya matumizi](/features/usage)
-- [Akaunti za API key](/features/api)
+- [Jinsi ccam inavyochagua akaunti](/docs/account-selection)
+- [Endesha tena kikomo kikifikiwa](/features/next#run-again-at-the-limit)
+- [Subagents kwenye akaunti nyingine](/features/agent)
+- [Matumizi ya kila akaunti](/features/usage)
+- [Akaunti za ufunguo wa API](/features/api)

@@ -1,28 +1,24 @@
 ---
-title: Mga usage limit
-description: Ipinapakita ng ccam usage ang 5-oras at lingguhang limit ng bawat account nang sabay; inilalagay ng ccam statusline ang account at usage nito sa Claude Code.
-updated: 2026-11-17
-order: 7
+title: "Usage ng bawat account"
+description: "Sabay na ipinapakita ng ccam usage ang 5-oras, lingguhan at model na limit ng bawat account; inilalagay ng ccam statusline ang account at usage sa Claude Code."
+updated: 2026-11-29
+order: 3
 translation: machine
-sourceHash: "9afbad92c84c"
+sourceHash: "831ad44a1ca7"
 ---
 
-Ipinapakita ng `ccam usage`, para sa bawat account, kung gaano kalaki na ang nagamit sa bawat limit: ang 5-oras na limit, ang lingguhang limit at ang sariling lingguhang limit ng bawat model (gaya ng Fable). May bar ang bawat limit at ang oras bago ito mag-reset. Gamitin ito bago ka magsimula ng mahabang gawain, o kapag sinabi ng Claude Code na malapit na ang isang limit, para makita kung aling account ang may natitira pa. Ang `ccam statusline` ay ang status line command para sa Claude Code: ipinapakita nito ang pangalan ng account at usage sa loob ng Claude Code at sine-save ang mga numero para sa `ccam usage`. Para sa mga token at tinatayang gastos sa likod ng usage, pinapatakbo ng `ccam ccusage` ang [ccusage](https://ccusage.com) sa mga usapan ng bawat account ([sa ibaba](#tokens-and-costs-ccam-ccusage)).
+Ipinapakita ng `ccam usage`, para sa lahat ng account nang sabay-sabay, kung gaano na kalaki ang nagamit sa bawat limit: ang 5-oras na limit, ang lingguhang limit, at ang sariling lingguhang limit ng bawat model (gaya ng Fable). Gamitin ito bago ka magsimula ng mahabang task, o kapag sinabi ng Claude Code na malapit na ang isang limit, para makita kung aling account ang may natitira pa. Inilalagay naman ng `ccam statusline` ang pangalan ng account at ang usage nito sa status line ng Claude Code habang nagtatrabaho ka. Para sa mga token at tinatayang gastos sa likod ng usage, pinapatakbo ng `ccam ccusage` ang [ccusage](https://ccusage.com) sa mga usapan ng bawat account ([sa ibaba](#tokens-and-costs-ccam-ccusage)).
 
 ## Paggamit
 
+### Lahat ng account nang sabay-sabay
+
 ```sh
-ccam usage                  # every account, once
-ccam u                      # the same, shorter
-ccam usage --watch          # redraw every 60 seconds until Ctrl+C
-ccam usage --watch=10       # redraw every 10 seconds
-ccam usage -v               # add where the numbers came from
-ccam usage --json           # machine-readable, one object per account
-ccam usage --source cache   # saved numbers only, no network
-ccam usage --refresh        # also renew expired logins of accounts that are not running
-ccam usage --source claude  # let Claude Code look it up: ccam sends no token
-ccam statusline install     # set the status line in every account's settings.json
+ccam usage
+ccam u
 ```
+
+Hinahanap ng `ccam usage`, o ng mas maikling `ccam u`, ang usage ng bawat account at ipinapakita kung gaano na kalaki ang nagamit nito sa bawat limit. Hindi ito tumatanggap ng argument, pero tinatanggap nito ang `--dry-run`, dahil wala itong binabago maliban sa sarili nitong cache.
 
 ```console
 $ ccam usage
@@ -38,155 +34,193 @@ $ ccam usage
 → Most headroom: personal   (open it with ccam next --auto)
 ```
 
-Bawat account ay may linyang may numero nito, pangalan nito at kung gaano na katagal ang mga numero nito; ang ibig sabihin ng `(cached)` ay galing ang mga ito sa naka-save na file, hindi sa endpoint. Sa ilalim nito, ipinapakita ng isang linya bawat limit ang 20-cell na bar, ang porsiyento at ang oras bago mag-reset ang window: `5-hour`, `Weekly` (lahat ng model), at pagkatapos ang sariling lingguhang window ng bawat model, gaya ng `Fable`. Nagpapakita ng `-` ang window na wala sa account. Nagiging dilaw ang porsiyento sa 80% at pula sa 100%.
+May sariling linya ang bawat account: ang numero at pangalan nito, at kung gaano na katagal ang mga numero nito. Ibig sabihin ng `(cached)`, galing ang mga iyon sa naka-save na file, hindi sa endpoint. Sa ilalim nito, may isang linya bawat limit na nagpapakita ng 20-cell na bar, ng porsiyento at ng natitirang oras bago mag-reset ang window: `5-hour`, `Weekly` (lahat ng model), at pagkatapos ang sariling lingguhang window ng bawat model, gaya ng `Fable`. `-` ang ipinapakita ng window na wala sa account. Nagiging dilaw ang porsiyento sa 80% at pula sa 100%. Sa terminal, sabay-sabay na lumalabas ang lahat ng account bilang `fetching…`, at iginuguhit ang mga linya ng bawat isa habang sumasagot ito.
 
-Kung tinanggihan ng Claude Code ang isang request dahil puno ang isang window, nagpapakita ang window na iyon ng 100% hanggang mag-reset ito, maliban kung may lookup na ginawa nang hindi bababa sa 5 minuto pagkatapos ng limit na nagpapakitang may natitira ulit dito (tingnan ang [tala ng limit](#the-limit-record)). Sa terminal, lumalabas agad ang bawat account bilang `fetching…`, at iginuguhit ang mga linya nito habang sumasagot ito.
+Kung tinanggihan ng Claude Code ang isang request dahil puno ang isang window, 100% ang ipinapakita ng window na iyon hanggang mag-reset ito, maliban kung may lookup na nagpapakitang may natitira na ulit dito at ginawa ito nang hindi bababa sa 5 minuto pagkatapos ng limit ([ang tala ng limit](#the-limit-record)).
 
-Pinapangalanan ng huling linya, na lumalabas lang kapag mahigit sa isa ang account mo, ang account na pipiliin ng [`ccam next --auto`](/features/next). Sinusunod nito ang parehong mga patakaran:
+`not logged in → ccam login <name>` ang ipinapakita ng account na hindi naka-log in, at `no limits (API)` naman ang sa API key account. Nasa [ibaba](#expired-logins) ang tungkol sa mga expired na login.
 
-- `auto_max_usage` at `auto_strategy`;
-- ang mga tumatakbong session;
-- mga account lang ng organisasyon ng huling ginamit na account, maliban kung nakatakda ang `cross_org`;
-- nilalaktawan ang bawat window na nasa 100%, kaya hindi kailanman pinapangalanan ang account na puno na ang linggo.
+Lumalabas lang ang huling linya kapag mahigit sa isa ang account mo. Binabanggit nito ang account na bubuksan ng [`ccam next --auto`](/features/next), ayon sa halos parehong mga patakaran: `auto_max_usage`, `auto_strategy`, ang mga tumatakbong session at ang organisasyon ng huli mong ginamit na account. Hindi rin nito kailanman binabanggit ang account na may window na nasa 100% ([Paano pumipili ng account ang ccam](/docs/account-selection#choosing-by-usage)). Hindi tulad ng `ccam next --auto`, hindi nito sinusuri ang login, kaya puwede nitong banggitin ang account na nag-expire na ang login. Sa default na `headroom` strategy, `→ Most headroom: <name>` ang nakasulat; sa `expiring` o `balance`, ibinibigay nito ang dahilan, gaya ng `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Para magpatuloy bilang account na iyon kapag naabot ang limit, tingnan ang [Pagpapatuloy sa limit](/features/next) at ang [Awtomatikong pag-switch](/features/auto-switch).
 
-Sa default na `headroom` strategy, `→ Most headroom: <name>` ang nakasulat dito; sa `expiring` o `balance`, ibinibigay nito ang dahilan, gaya ng `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`.
+### Pagbabantay sa mga numero
 
-**Mga seat ng Team at Enterprise.** Lumilipat din ang awtomatikong pagpili ng account (`ccam next`, `--fallback`, `ccam pick`, ang `n` ng dashboard at, kapag binuksan mo ito, ang [`auto_switch`](/features/next#auto-switch)) sa pagitan ng mga seat ng iisang Claude Team o Enterprise na organisasyon, na maaaring lumabag sa terms ng Anthropic. Basahin ang [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) at magtanong muna sa iyong organisasyon at sa Anthropic bago ka umasa rito.
+```sh
+ccam usage --watch
+ccam usage --watch=10
+```
 
-Nagpapakita ng `not logged in → ccam login <name>` ang account na hindi naka-log in, at ng `no limits (API)` ang account na API key ang gamit. Nagpapakita ang expired na access token ng ``access token expired; `ccam <name>` renews it when it starts``, sa itaas ng mga naka-save na numero, kung mayroon: nire-renew ito ng Claude Code sa susunod na pagsisimula. Ang login na buong nag-expire, dahil nag-expire ang refresh token nito o binura ito ng Claude Code matapos itong tanggihan ng server, ay nagpapakita ng `` login expired → `ccam login <name>` ``.
+Iginuguhit ulit ng `--watch` ang ulat tuwing 60 segundo hanggang pindutin mo ang Ctrl+C, at tuwing 10 segundo naman ang `--watch=10`. 60 din ang ibig sabihin ng value na 0 o mas mababa. Inilalagay ang value pagkatapos ng `=`: tinatanggihan ang `--watch 10` kasama ang isang pahiwatig.
 
-Pagkatapos ng `ccam statusline install`, magpapakita ang Claude Code ng linya gaya ng `[work] · Opus · 5h 24% · 7d 41%`.
+### Mga detalye at JSON
 
-## Mga option
+```sh
+ccam usage -v
+ccam usage --json
+```
 
-| Option | Ano ang ginagawa | Default |
-| --- | --- | --- |
-| `--json` | I-print ang mga ulat bilang JSON: `name`, `slot`, `status`, `limits` (kasama ang `credits` kapag naka-on ang mga usage credit ng account), `source`, `at`, `error`, at `limited` at `limited_windows` kapag itinatakda ng tala ng limit sa 100% ang mga window. Kapag walang account, ipi-print nito ang `[]` | off |
-| `--watch[=N]` | Iguhit ulit tuwing `N` segundo hanggang pindutin mo ang Ctrl+C. Ang `--watch` lang, o value na 0 o mas mababa, ay nangangahulugang 60. Inilalagay ang value pagkatapos ng `=`: tinatanggihan ang `--watch 10` kasama ang isang pahiwatig | off |
-| `-v`, `--verbose` | Magdagdag ng linyang `source:` sa ilalim ng bawat account: kung saan galing ang mga numero nito (ang usage endpoint, ang Claude Code, ang status line, isang naka-save na file, o ang usage limit na iniulat ng Claude Code). Kapag nangingibabaw sa mga numero ang tala ng limit, susunod ang linyang gaya ng `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` | off |
-| `--no-cache` | Huwag pansinin ang 60 segundong cache at magtanong ulit sa endpoint | off |
-| `--source live\|claude\|cache` | Nagtatanong sa endpoint ang `live` gamit ang token ng account; ipinapahanap ng `claude` ito sa Claude Code (tingnan sa ibaba); ipinapakita lang ng `cache` ang mga naka-save na numero | `usage_source`, kung wala ay `live` |
-| `--refresh` | I-renew ang mga expired na access token, para lang sa mga account na hindi tumatakbo. Puwedeng tumagal nang hanggang 30 segundo ang isang pag-renew | off |
-| `--dry-run` | Tinatanggap: walang binabago ang `ccam usage` maliban sa sarili nitong cache. Tinatanggihan kapag kasama ang `--refresh`: `--dry-run cannot be combined with --refresh, which rewrites login tokens` | off |
+Nagdadagdag ang `-v` (`--verbose`) ng linyang `source:` sa ilalim ng bawat account: kung saan galing ang mga numero nito (ang usage endpoint, ang Claude Code, ang status line, isang naka-save na file, o ang usage limit na iniulat ng Claude Code). Kapag nangingibabaw ang tala ng limit sa mga numero, susunod ang linyang gaya ng `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset`.
 
-Pumapalya ang anumang ibang value ng `--source` na may `--source must be live, claude or cache`. Walang tinatanggap na argument ang `ccam usage`.
+Ipi-print ng `--json` ang mga ulat bilang JSON para sa mga script: `name`, `slot`, `status`, `limits` (kasama ang `credits` kapag naka-on ang usage credits ng account), `source`, `at`, `error`, at `limited` at `limited_windows` kapag may tala ng limit na nagtatakda sa mga window sa 100%. Kapag walang account, `[]` ang ipi-print nito.
+
+### Pagpili kung saan galing ang mga numero
+
+```sh
+ccam usage --source cache
+ccam usage --source claude
+ccam usage --no-cache
+```
+
+Ang `--source` ang nagpapasya kung paano kinukuha ng ccam ang mga numero:
+
+- Nagtatanong ang `live` sa usage endpoint gamit ang login ng bawat account. Ito ang default, maliban kung iba ang sinasabi ng `usage_source` sa `config.toml`.
+- Ipinapahanap ng `claude` sa Claude Code ang usage, kaya walang token na ipinapadala ang ccam ([sa ibaba](#usage-from-claude-code-itself)).
+- Ipinapakita lang ng `cache` ang mga naka-save na numero, at wala itong ginagawang network request.
+
+Pumapalya ang anumang ibang value na may `--source must be live, claude or cache`. Ginagamit ulit ang lookup na wala pang 60 segundo ang tanda sa halip na magtanong ulit. Nagtatanong pa rin ulit ang `--no-cache`, maliban para sa account na pinaghintay ng endpoint dahil sa sobrang daming request ([Saan galing ang mga numero](#where-the-numbers-come-from)).
 
 ### Usage mula mismo sa Claude Code
 
-Kapag may `usage_source = "claude"` sa itaas ng `config.toml` (bago ang unang `[[group]]`, `[[profile]]` o `[[folder]]`), o `--source claude`, hindi binabasa ng ccam ang login token kahit kailan. Para sa bawat account, sinisimulan nito ang `claude -p --input-format stream-json --output-format stream-json --verbose --safe-mode --no-session-persistence` sa folder ng account at ipinapadala ang `get_usage` request ng Claude Code sa standard input (Claude Code 2.1.270 o mas bago). Hinahanap ng Claude Code ang usage gamit ang sarili nitong login at sumasagot ito ng 5-oras, lingguhan at model na mga window.
+Kapag may `usage_source = "claude"` sa itaas ng `config.toml` (bago ang unang `[[group]]`, `[[profile]]` o `[[folder]]`), o kapag ginamit ang `--source claude`, hindi talaga binabasa ng ccam ang login token. Para sa bawat account, sinisimulan nito ang `claude -p --input-format stream-json --output-format stream-json --verbose --safe-mode --no-session-persistence` sa folder ng account at ipinapadala ang `get_usage` request ng Claude Code sa standard input (Claude Code 2.1.270 o mas bago). Hinahanap ng Claude Code ang usage gamit ang sarili nitong login, at sumasagot ito ng 5-oras, lingguhan at model na mga window.
 
-Pinipigilan ng `--safe-mode` na magsimula ang mga hook, MCP server at plugin ng account, at walang session na sine-save. Kailangan ng bawat account ng isang pagsisimula ng Claude Code (mga isang segundo), kaya mas mabagal ang source na ito kaysa sa `live`. Sabay-sabay na tinatanong ang mga account, bawat isa na may 20 segundong timeout, at gumagana ang 60-segundong cache gaya ng dati.
+Pinipigilan ng `--safe-mode` na magsimula ang mga hook, MCP server at plugin ng account, at walang session na sine-save. Isang pagsisimula ng Claude Code (mga isang segundo) ang kailangan ng bawat account, kaya mas mabagal ang source na ito kaysa sa `live`. Sabay-sabay na tinatanong ang mga account, may 20 segundong timeout ang bawat isa, at gumagana ang 60 segundong cache gaya ng dati.
 
-Binibigyan ng 50 segundo ang login na nag-expire na ang access token, o mag-e-expire sa loob ng 5 minuto, dahil nire-renew ito ng Claude Code habang nagsisimula at puwedeng mawala ang login kapag naputol ang pag-renew. Kapag sinukuan ng ccam ang isang lookup, hinihiling nito sa Claude Code na lumabas gamit ang SIGTERM, para matapos ng Claude Code ang pag-renew na nasimulan na nito (walang SIGTERM ang Windows, kaya doon, tinatapos ang process).
+50 segundo ang ibinibigay sa login na nag-expire na ang access token, o mag-e-expire sa loob ng 5 minuto, dahil nire-renew ito ng Claude Code habang nagsisimula, at puwedeng mawala ang login kapag naputol ang pag-renew. Kapag sinukuan ng ccam ang isang lookup, hinihiling nito sa Claude Code na lumabas gamit ang SIGTERM, para matapos ng Claude Code ang pag-renew na nasimulan na nito (walang SIGTERM ang Windows, kaya doon, tinatapos na lang ang process).
 
-Para sa login na buong nag-expire, ipinapakita ang `` login expired → `ccam login <name>` `` at hindi na sinisimulan ang Claude Code. Itinuturing ng Claude Code na experimental ang request, kaya kapag huminto itong sumagot, ipinapakita ng ccam ang mga naka-save na numero at iniuulat ito ng `ccam doctor`. Kapag sumagot ang Claude Code na pumalya ang sarili nitong lookup, ipinapakita ng ccam ang mga naka-save na numero na may `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, hindi isang plan na walang limit.
+Para sa login na tuluyan nang nag-expire, ipinapakita ang `` login expired → `ccam login <name>` `` nang hindi sinisimulan ang Claude Code. Experimental ang turing ng Claude Code sa request, kaya kapag huminto itong sumagot, ipinapakita ng ccam ang mga naka-save na numero at iniuulat ito ng `ccam doctor`. Kapag sumagot ang Claude Code na pumalya ang sarili nitong lookup, ipinapakita ng ccam ang mga naka-save na numero kasama ang `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, sa halip na magpakita ng plan na walang limit.
 
-Sa `--dry-run`, hindi sinisimulan ng ccam ang Claude Code, dahil nagsusulat ang Claude Code sa folder ng account; ipinapakita na lang nito ang mga naka-save na numero. Tumatanggap ang `usage_source` ng `live` o `claude`; pagpipilian lang ng `--source` ang `cache`.
+Sa `--dry-run`, hindi sinisimulan ng ccam ang Claude Code, dahil nagsusulat ang Claude Code sa folder ng account; ang mga naka-save na numero na lang ang ipinapakita nito. `live` o `claude` ang tinatanggap ng `usage_source`; sa `--source` lang puwede ang `cache`.
 
-Binabasa ng `ccam statusline` ang status line JSON ng Claude Code mula sa standard input. Iisa ang option nito, ang `--wrap <command>`: isang umiiral na status line command na ang unang linya ng output ay lalagyan ng pangalan ng account sa unahan. Walang option ang `ccam statusline install`. Parehong tinatanggihan ng dalawa ang `--dry-run` na may `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
+## Mga expired na login
+
+Ilang oras lang tumatagal ang isang access token, at nire-renew ito ng Claude Code kapag nagsisimula ito. Hindi ito nire-renew ng ccam para sa iyo, dahil kapag ni-renew ang login habang ginagamit ito ng isang Claude Code session, puwedeng mala-log out ang session na iyon. Ipinapakita ng account na nag-expire na ang access token ang ``access token expired; `ccam <name>` renews it when it starts``, sa itaas ng mga naka-save na numero nito kung mayroon: simulan ito nang isang beses gamit ang `ccam <name>` at ire-renew ng Claude Code ang token. Kapag tuluyan nang nag-expire ang login, dahil nag-expire ang refresh token nito o binura ito ng Claude Code matapos itong tanggihan ng server, `` login expired → `ccam login <name>` `` ang ipinapakita ng account, at kailangan nito ng bagong login.
+
+```sh
+ccam usage --refresh
+```
+
+Sa `--refresh`, ang ccam na mismo ang nagre-renew ng mga expired na access token, pero para lang sa mga account na walang tumatakbong Claude Code session, paano man sinimulan ang session na iyon. Hindi nito kailanman nire-renew ang mga login na naka-store sa macOS Keychain o sa isang in-import na `~/.claude`, at puwedeng tumagal nang hanggang 30 segundo ang isang pag-renew ([Pag-renew ng mga token](#renewing-tokens)). Hindi ito puwedeng isabay sa `--dry-run`, dahil isinusulat nitong muli ang mga login token: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+
+## Usage sa status line
+
+```sh
+ccam statusline install
+```
+
+Pagkatapos nito, ipinapakita na ng Claude Code ang pangalan ng account at ang usage nito sa status line, halimbawa `[work] · Opus · 5h 24% · 7d 41%`. Mula 90% pataas, iminumungkahi rin ng linya ang `→ ccam next --auto --continue`, maliban kung nagwa-wrap ito ng sarili mong status line command. Kung may status line command na ang isang account, pinapanatili ito ng ccam at inilalagay ang pangalan ng account sa unahan. Sine-save din ng status line ang mga numero nito, na ginagamit ng `ccam usage` kapag hindi sumasagot ang endpoint ([ang status line collector](#the-status-line-collector)).
+
+Walang option ang `ccam statusline install`. Isinusulat nito ang command na `ccam statusline` sa `settings.json` ng bawat account. Binabasa ng command na iyon ang status line JSON ng Claude Code mula sa standard input, at iisa ang option nito, ang `--wrap <command>`: isang dati nang status line command, na lalagyan ng pangalan ng account ang unahan ng unang linya ng output. Parehong tinatanggihan ng dalawa ang `--dry-run` na may `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
 
 ## Mga token at gastos: `ccam ccusage`
 
-Ipinapakita ng `ccam usage` kung gaano kalaki na ang nagamit ng isang account sa bawat limit. Ang [ccusage](https://ccusage.com) naman ay nagbibilang ng mga token at tinatayang gastos sa mga log ng usapan ng Claude Code. Kapag mag-isa, sa `~/.claude` at `~/.config/claude` lang nito hinahanap ang mga log ng Claude Code (o sa mga folder na pinapangalanan ng `CLAUDE_CONFIG_DIR`), kaya ang tanging ccam account na nakikita nito ay ang in-import sa kinalalagyan nito sa `~/.claude`. Pinapatakbo ito ng `ccam ccusage` nang nakatakda ang `CLAUDE_CONFIG_DIR` sa mga folder ng bawat account na may mga usapan, kaya iisang ulat ang sumasaklaw sa kanilang lahat:
+Ipinapakita ng `ccam usage` kung gaano na kalaki ang nagamit ng isang account sa bawat limit. Mga token at tinatayang gastos naman sa mga log ng usapan ng Claude Code ang binibilang ng [ccusage](https://ccusage.com). Kapag mag-isa itong pinatakbo, sa `~/.claude` at `~/.config/claude` lang nito hinahanap ang mga log ng Claude Code (o sa mga folder na itinuturo ng `CLAUDE_CONFIG_DIR`), kaya isang ccam account lang ang nakikita nito: ang in-import kung nasaan ito, sa `~/.claude`. Pinapatakbo ito ng `ccam ccusage` na nakatakda ang `CLAUDE_CONFIG_DIR` sa mga folder ng bawat account na may usapan, kaya iisang ulat ang sumasaklaw sa kanilang lahat:
 
 ```sh
-ccam ccusage                           # every account, ccusage's daily report
-ccam ccusage daily --breakdown         # cost per model
-ccam ccusage claude monthly --json     # Claude Code alone, as JSON
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-ccam ccusage -a work,side weekly       # these accounts, and any that share their history
+ccam ccusage
+ccam ccusage daily --breakdown
+ccam ccusage claude monthly --json
 ```
 
-Binabasa muna ng ccam ang sarili nitong mga option: tumatanggap ang `-a` (`--account`) ng mga pangalan o numero ng account, pinaghihiwalay ng kuwit o inuulit, at ipi-print ng `--dry-run` ang command sa halip na patakbuhin ito. Mula sa unang argument na hindi option ng ccam, ipinapasa ang lahat sa ccusage gaya ng pagkaka-type mo, maliban sa `--config` para sa `bun x` at `npx` (sa ibaba); ipinapakita ng `ccam ccusage -- --help` ang sariling help ng ccusage. Pinapatakbo ng ccam ang `ccusage` kung naka-install ito, kung hindi ay ang `bun x ccusage`, at kung wala pa rin ay ang `npx ccusage@latest`; kinukuha ito ng huling dalawa mula sa npm. Nagsisimula ang mga ito sa sariling folder ng ccam (`~/.local/state/ccam/ccusage`), hindi sa folder kung nasaan ka, kaya hindi mapipili ng isang project doon kung ano ang pinapatakbo ng mga ito gamit ang `node_modules/.bin` nito, isang `bin` sa `package.json` nito o isang registry sa `.npmrc` nito; ipinapakita ng `ccam --dry-run ccusage` ang `cd` papunta sa folder na iyon. Kapag walang available sa mga ito, sinasabihan ka ng ccam na i-install ang Node.js, Bun o ccusage. Sa Linux at macOS, pumapalit ang ccusage sa ccam; sa Windows, hinihintay ito ng ccam at lumalabas ang ccam gamit ang exit code ng ccusage. Sa WSL, nilalaktawan ng ccam ang `ccusage`, `bun` o `npx` na nasa isang Windows drive, dahil tatakbo ito bilang Windows program nang wala ang mga folder ng account.
+Kapag `ccam ccusage` lang, ipi-print nito ang daily report ng ccusage para sa lahat ng account. Binabasa muna ng ccam ang sarili nitong mga option, at mula sa unang argument na hindi para sa ccam, ipinapasa ang lahat sa ccusage gaya ng pagkaka-type mo: idinadagdag ng `daily --breakdown` ang gastos bawat model, at Claude Code lang ang sinasaklaw ng `claude monthly --json`, bawat buwan, bilang JSON. Ipinapakita ng `ccam ccusage -- --help` ang sariling help ng ccusage. `--config` lang ang argument na puwedeng baguhin ng ccam, para sa `bun x` at `npx` (sa ibaba).
 
-- Sakop ng ulat ang mga account na may mga usapan ang folder (isang `projects` folder). Isang beses lang binibilang ang usapang shine-share ng mga account sa pamamagitan ng isang group.
-- Sa `-a`, dinadala ng account na nagshe-share ng kasaysayan nito sa pamamagitan ng isang group ang mga usapan ng buong group, at sinasabi ng ccam kung kanino ang mga ito: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
-- Ipinapakita ng `blocks` ang mga 5-oras na window, at may sariling window ang bawat account, kaya pangalanan ang iisang account para rito, gaya ng nasa itaas.
-- Iniuulat din ng ccusage ang iba pang coding tool na nakikita nito, gaya ng Codex, maliban kung pangalanan mo ang isa: Claude Code lang ang sakop ng `ccam ccusage claude daily`.
-- Habang pinapatakbo ito ng ccam, binabasa lang ng ccusage ang mga setting nito (`ccusage.json`) mula sa `./.ccusage` at sa mga folder ng account. Pinapangalanan ng `--config` ang ibang file: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Dahil nagsisimula ang `bun x` at `npx` sa sariling folder ng ccam, ipinapasa sa kanila ng ccam ang `./.ccusage/ccusage.json` gamit ang `--config` kapag umiiral ang file na iyon at wala kang pinangalanan, at ibinibigay nito ang relative na `--config` bilang buong path. Pagkatapos, binabasa ng ccusage ang iba pang relative na path, gaya ng `--pi-path`, mula sa folder ng ccam, kaya ibigay nang buo ang mga iyon.
-- Babasahin ng ccusage bilang dalawang folder ang folder na may kuwit sa path nito, kaya tinatanggihan ito ng ccam at pinapangalanan ang account; gamitin ang `-a` para hindi isama ang account na iyon.
-- Command ng ccam ang `ccusage`, kaya sinisimulan ang account na pinangalanang ccusage gamit ang `ccam run ccusage`; sinasabi iyon ng `ccam doctor`.
+```sh
+ccam ccusage -a work blocks --active
+ccam ccusage -a work,side weekly
+```
+
+Nililimitahan ng `-a` (`--account`) ang ulat sa mga account na tinukoy mo, ayon sa pangalan o numero, na pinaghihiwalay ng kuwit o inuulit. Ipinapakita ng `blocks --active` ang kasalukuyang 5-oras na block, at may sariling block ang bawat account, kaya iisang account lang ang tukuyin dito.
+
+Pinapatakbo ng ccam ang `ccusage` kung naka-install ito; kung hindi, ang `bun x ccusage`, at kung wala pa rin, ang `npx ccusage@latest`. Kinukuha ito ng huling dalawa mula sa npm. Nagsisimula ang mga ito sa sariling folder ng ccam (`~/.local/state/ccam/ccusage`), hindi sa folder kung nasaan ka, kaya hindi mapipili ng isang project doon kung ano ang patatakbuhin nila gamit ang `node_modules/.bin` nito, ang `bin` sa `package.json` nito o ang registry sa `.npmrc` nito. Ipi-print ng `ccam --dry-run ccusage` ang command na patatakbuhin nito, kasama ang `cd` papunta sa folder na iyon, sa halip na patakbuhin ito. Kapag wala sa mga ito ang available, sasabihin nitong i-install ang Node.js, Bun o ccusage. Sa Linux at macOS, pumapalit ang ccusage sa ccam; sa Windows, hinihintay ito ng ccam at lumalabas gamit ang exit code nito. Sa WSL, nilalaktawan ng ccam ang `ccusage`, `bun` o `npx` na nasa Windows drive, dahil tatakbo iyon bilang Windows program nang wala ang mga folder ng account.
+
+- Sakop ng ulat ang mga account na may usapan sa folder nila (isang `projects` folder). Isang beses lang binibilang ang usapang shine-share ng mga account sa pamamagitan ng isang group.
+- Sa `-a`, dinadala ng account na nagshe-share ng kasaysayan nito sa isang group ang mga usapan ng buong group, at sinasabi ng ccam kung kanino ang mga iyon: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
+- Iniuulat din ng ccusage ang iba pang coding tool na nakikita nito, gaya ng Codex, maliban kung tukuyin mo ang isa: Claude Code lang ang sakop ng `ccam ccusage claude daily`.
+- Habang pinapatakbo ito ng ccam, sa `./.ccusage` at sa mga folder ng account lang binabasa ng ccusage ang settings nito (`ccusage.json`). Para gumamit ng ibang file, tukuyin ito gamit ang `--config`: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Dahil nagsisimula ang `bun x` at `npx` sa sariling folder ng ccam, ipinapasa sa kanila ng ccam ang `./.ccusage/ccusage.json` gamit ang `--config` kapag umiiral ang file na iyon at wala kang tinukoy, at ginagawa nitong buong path ang relative na `--config`. Mula sa folder ng ccam binabasa ng ccusage ang iba pang relative na path, gaya ng `--pi-path`, kaya ibigay nang buo ang mga iyon.
+- Babasahin ng ccusage bilang dalawang folder ang folder na may kuwit sa path, kaya tinatanggihan ito ng ccam at binabanggit ang account; gamitin ang `-a` para hindi isama ang account na iyon.
+- Command ng ccam ang `ccusage`, kaya sa `ccam run ccusage` sinisimulan ang account na pinangalanang ccusage; sinasabi iyon ng `ccam doctor`.
 
 ## Paano ito gumagana
 
-Galing sa dalawang lugar ang mga numero ng `ccam usage`: ang hindi dokumentadong usage endpoint ng Anthropic, `GET https://api.anthropic.com/api/oauth/usage`, na tinatawag gamit ang sariling login ng bawat account, at ang mga value na ibinibigay ng Claude Code sa status line command nito. Nasa `internal/usage` ang lahat ng ito.
+### Saan galing ang mga numero
 
-1. Nilo-load ng ccam ang `config.toml` at bumubuo ng isang `usage.Account` bawat account (`cli.usageCmd`): ang folder nito na `~/.local/share/ccam/profiles/<name>/`, ang mga session marker nito (kasama ang sariling mga tala ng Claude Code sa folder ng account, sinasabi ng mga ito kung tumatakbo ito) at kung in-import ito sa kinalalagyan nito.
-2. Sabay-sabay na hinahanap ng ccam ang usage ng bawat account, isang goroutine bawat account (`Fetcher.FetchAll`). Iisang `http.Client` ang gamit nilang lahat, kaya muling ginagamit ang mga koneksyon sa endpoint. Puwedeng umabot nang 2 s ang pagkonekta, at may kabuuang 3 s ang bawat account. Hindi sumusunod sa mga redirect ang client, dahil ipapadala ulit ng redirect ang token sa ibang lugar, at hanggang 1 MB lang ng sagot ang binabasa nito.
-3. Habang natatapos ang bawat account, iginuguhit ulit ang hilera nito. Ang account na pumapalya o hindi sumasagot sa oras ay bumabalik sa mga naka-save na numero, kaya hindi kailanman napapabagal ng isang mabagal na account ang iba.
+Galing sa tatlong lugar ang mga numero:
 
-Sa diagram, hinahanap ang bawat account sa sarili nitong goroutine, at ang nag-time out ay nagpapakita ng mga naka-save na numero nito sa halip:
+- Ang usage endpoint ng Anthropic, `GET https://api.anthropic.com/api/oauth/usage`, na tinatawag gamit ang sariling login ng bawat account. Hindi ito pampublikong dokumentado at puwedeng magbago; sasabihin sa iyo ng `ccam doctor` kapag nagbago ang format nito.
+- Ang mga value na ibinibigay ng Claude Code sa status line command nito, na sine-save ng `ccam statusline`.
+- Ang sariling lookup ng Claude Code, kapag may `usage_source = "claude"` ([sa itaas](#usage-from-claude-code-itself)).
+
+Sabay-sabay na hinahanap ng ccam ang usage ng lahat ng account, tig-iisang lookup ang bawat isa, at iginuguhit ulit nito ang mga linya ng isang account sa sandaling sumagot ito. Puwedeng umabot nang 2 segundo ang pagkonekta, at 3 segundo ang kabuuang ibinibigay sa bawat account. Ang mga naka-save na numero ang ipinapakita ng account na pumalya o hindi sumagot sa oras, kaya hindi kailanman napapabagal ng isang mabagal na account ang iba. Hindi sumusunod ang ccam sa mga redirect, dahil ipapadala ng redirect ang token sa ibang lugar, at hanggang 1 MB lang ng sagot ang binabasa nito.
 
 <!-- motion:usage-fetch -->
 
-Sumasagot sa oras ang `personal` at `work` at nagpapakita ng mga live na numero. Lumalampas sa 3 s ang `side`, kaya ipinapakita na lang ng ccam ang mga naka-save na numero nito (`fallback()`). Pagkatapos ay iginuguhit ng ccam ang isang block bawat account (`usage.Table()`) at pinipili ang account na pinapangalanan sa huling linya (`usage.Best()`).
+Sumasagot sa oras ang `personal` at `work`, kaya live na numero ang ipinapakita nila. Lumalampas sa 3 segundo ang `side`, kaya ang mga naka-save na numero nito ang ipinapakita ng ccam. Pagkatapos, gumuguhit ang ccam ng isang block bawat account at pinipili ang account na binabanggit sa huling linya.
 
-Para sa isang account, ginagawa ng ccam ang mga pagsusuring ito nang sunod-sunod (`Fetcher.Fetch`):
+Para sa isang account, ito ang mga pagsusuri ng ccam, ayon sa pagkakasunod-sunod:
 
 <!-- motion:usage-cache -->
 
-1. Sa `--source cache`, direkta itong pumupunta sa `fallback()`.
-2. Maliban kung nakatakda ang `--no-cache`, ginagamit ang live na resulta sa `~/.local/state/ccam/usage/<name>.json` na sinukat wala pang 60 segundo ang nakalipas (`CacheTTL`), na hinuhusgahan ayon sa kasalukuyan: nagpapakita ng 0% ang window na nag-reset na mula noon, at hindi itinuturing na bago ang file na may petsang lampas sa orasan. Isang request bawat account lang ang gastos kapag dalawang beses na sunod na pinatakbo ang `ccam usage`.
-3. Binabasa ng ccam ang `.credentials.json` (o ang macOS Keychain) nang hindi ito binabago, at ang key na `claudeAiOauth` lang ang dine-decode nito (`readCredentials()`). Kapag walang subscription login, `not logged in` ang resulta, o `no limits (API)` kapag may API key ang `.claude.json`. Ang login na nag-expire na ang refresh token, o na binura ng Claude Code, ay `` login expired → `ccam login <name>` `` at hindi na hinahanapan ng usage.
-4. Hindi ginagamit ang expired na access token. Kapag walang `--refresh`, ipinapakita ng account ang mga naka-save na numero nito na may ``access token expired; `ccam <name>` renews it when it starts``.
-5. Kung hindi, tinatawag ng ccam ang endpoint. Itinuturing na expired na login ang 401 o 403 (`login expired: authentication failed (401)`), itinuturing na error ang anumang ibang status o body na hindi nito mabasa, at parehong bumabalik ang mga ito sa mga naka-save na numero. Sinasabi ng lookup na tinapos ng Ctrl+C ang `cancelled`. Ang 429 ay nangangahulugang nakatanggap ang endpoint ng sobrang daming request para sa account na ito: isinusulat ng ccam ang `<name>.pause` kasama ang oras kung kailan magtatanong ulit (`Retry-After`, o 5 minuto, hindi hihigit sa isang oras), ipinapakita ang mga naka-save na numero na may `rate limited by the usage endpoint; asking again after 15:10`, at hindi tinatawag ang endpoint para sa account na iyon hanggang sa oras na iyon, kahit may `--no-cache`. Lalo lang mapapatagal ng agarang pagsubok ulit ang rate limit.
-6. Isinusulat ang maayos na sagot sa `<name>.json` kasama ang oras ng pagsukat.
+1. Sa `--source cache`, dumidiretso ito sa mga naka-save na numero.
+2. Maliban kung nakatakda ang `--no-cache`, ginagamit ang live na resulta sa `~/.local/state/ccam/usage/<name>.json` na sinukat wala pang 60 segundo ang nakalipas, at hinuhusgahan ito ayon sa kasalukuyang oras: 0% ang ipinapakita ng window na nag-reset na mula noon, at hindi itinuturing na bago ang file na may petsang lampas sa orasan. Kaya isang request lang bawat account ang nagagamit kapag dalawang beses mong pinatakbo nang magkasunod ang `ccam usage`.
+3. Binabasa ng ccam ang login mula sa `.credentials.json` (o sa macOS Keychain) nang hindi ito binabago, at ang bahaging `claudeAiOauth` lang nito. Kapag walang subscription login, `not logged in` ang resulta, o `no limits (API)` kapag may API key ang `.claude.json`. Kapag nag-expire na ang refresh token ng login, o binura na ito ng Claude Code, `` login expired → `ccam login <name>` `` ang ipinapakita at hindi na ito hinahanapan ng usage.
+4. Hindi ginagamit ang expired na access token. Kapag walang `--refresh`, ipinapakita ng account ang mga naka-save na numero nito kasama ang ``access token expired; `ccam <name>` renews it when it starts``.
+5. Kung hindi, tinatawag ng ccam ang endpoint. Itinuturing na expired na login ang 401 o 403 (`login expired: authentication failed (401)`), at error naman ang anumang ibang status o sagot na hindi nito mabasa; sa parehong kaso, ang mga naka-save na numero ang ginagamit. `cancelled` ang sinasabi ng lookup na tinapos ng Ctrl+C. Ibig sabihin ng 429, sobrang dami na ng request na natanggap ng endpoint para sa account na ito: isinusulat ng ccam ang `<name>.pause` kasama ang oras kung kailan magtatanong ulit (`Retry-After`, o 5 minuto, hindi hihigit sa isang oras), ipinapakita ang mga naka-save na numero kasama ang `rate limited by the usage endpoint; asking again after 15:10`, at hindi tinatawag ang endpoint para sa account na iyon hanggang sa oras na iyon, kahit may `--no-cache`. Lalo lang hahaba ang rate limit kapag nagtanong agad ulit.
+6. Isinusulat sa `<name>.json` ang maayos na sagot, kasama ang oras ng pagsukat.
 
-Para sa mga naka-save na numero, kinukuha ng ccam ang pinakabagong naka-save na lookup (`<name>.json`, o `<name>.claude.json` mula sa mga lookup ng Claude Code) at, kapag isinulat ang `<name>.statusline.json` pagkatapos nito, ipinapatong dito ang 5-oras at lingguhang window ng status line (`fallback()`); nananatili gaya ng pagkaka-save ng lookup ang mga model window, na wala sa status line. Bago nito ipakita ang mga naka-save na numero, sinusuri nito ang oras ng reset ng bawat window: nagpapakita ng 0% ang window na nag-reset na mula nang i-save ang mga numero, dahil hindi na totoo ang lumang porsiyento. Kaya ang `personal` sa itaas ay nagpapakita ng `0%` na walang oras ng reset.
+Para sa mga naka-save na numero, kinukuha ng ccam ang pinakabagong naka-save na lookup (`<name>.json`, o `<name>.claude.json` mula sa mga lookup ng Claude Code). Kapag isinulat ang `<name>.statusline.json` pagkatapos nito, ipinapatong dito ang 5-oras at lingguhang window ng status line; nananatili naman ang mga model window, na wala sa status line, gaya ng pagkaka-save ng lookup. 0% ang ipinapakita ng window na nag-reset na mula nang i-save ang mga numero, dahil hindi na totoo ang lumang porsiyento. Kaya `0%` na walang oras ng reset ang ipinapakita ng `personal` sa halimbawa.
 
-May dalawang format ng response ang endpoint. May array na `limits` ang mas bago na may mga entry na `session` (5-oras), `weekly_all` at `weekly_scoped` (bawat model). May mga object na `five_hour`, `seven_day`, `seven_day_opus` at `seven_day_sonnet` ang mas luma. Binabasa ng ccam ang dalawa (`ParseLive`): nananaig ang array na `limits`, at pinupunan ng mga lumang object ang hindi nito sakop. Iniuulat bilang nagbagong format ang body na walang kahit anong limit, at sasabihin iyon sa iyo ng `ccam doctor`.
+Dalawa ang format ng sagot ng endpoint. May array na `limits` ang mas bago, na may mga entry na `session` (5-oras), `weekly_all` at `weekly_scoped` (bawat model). May mga object na `five_hour`, `seven_day`, `seven_day_opus` at `seven_day_sonnet` naman ang mas luma. Binabasa ng ccam ang dalawa: nananaig ang array na `limits`, at pinupunan ng mga lumang object ang hindi nito sakop. Iniuulat bilang nagbagong format ang sagot na walang kahit anong limit, at sasabihin iyon sa iyo ng `ccam doctor`.
 
 ### Ang tala ng limit
 
-Kapag pinahinto ng Claude Code ang isang turn sa usage limit, binabasa ng hook ng [ccam plugin](/docs/install#claude-code-plugin) ang tinanggihang request mula sa usapan: kung aling window ang puno (5-oras, lingguhan, Opus, Sonnet o Fable) at kung kailan ito magre-reset. Isinusulat nito iyon sa `~/.local/state/ccam/usage/<name>.limit.json`. Ipinapatong ng ccam ang tala sa ibabaw ng anumang iba pang alam nito, mula sa bawat source (`Fetch`): itinuturing na 100% ang bawat window na nasa tala hanggang sa reset nito, gaano man kaluma o kababa ang mga naka-save na numero, kaya hindi pinipili ulit ng `ccam next --auto`, `ccam pick`, `--fallback` at [`auto_switch`](/features/next#auto-switch) ang account bago iyon.
+Kapag pinahinto ng Claude Code ang isang turn sa usage limit, binabasa ng hook ng [ccam plugin](/docs/install#claude-code-plugin) ang tinanggihang request mula sa usapan: kung aling window ang puno (5-oras, lingguhan, Opus, Sonnet o Fable) at kung kailan ito magre-reset. Isinusulat nito iyon sa `~/.local/state/ccam/usage/<name>.limit.json`. Ipinapatong ng ccam ang tala sa anumang iba pang alam nito, mula sa bawat source: 100% ang turing sa bawat window na nasa tala hanggang sa reset nito, gaano man kaluma o kababa ang mga naka-save na numero, kaya hindi pinipili ulit ng `ccam next --auto`, `ccam pick`, `--fallback` at [`auto_switch`](/features/auto-switch) ang account bago iyon.
 
-Maaaring matapos ang isang limit bago ang oras ng reset nito, halimbawa kapag gumamit ka ng limit reset (`/limit-reset` sa Claude Code). Kaya nangingibabaw sa tala para sa window na iyon ang isang lookup sa usage endpoint, ng ccam man o ng Claude Code, na ginawa 5 minuto o higit pa pagkatapos ng limit at nagpapakitang nasa ilalim ng 100% ang window na iyon. Hindi ibinibilang ang status line. Pinipigilan ng 5 minuto na mapili ulit ang account na ngayon lang tinanggihan ang request, batay sa mga numerong hindi pa nagpapakita ng limit.
+Puwedeng matapos ang isang limit bago ang oras ng reset nito, halimbawa kapag gumamit ka ng limit reset (`/limit-reset` sa Claude Code). Kaya para sa window na iyon, nananaig sa tala ang lookup sa usage endpoint, ng ccam man o ng Claude Code, na ginawa 5 minuto o higit pa pagkatapos ng limit at nagpapakitang mas mababa sa 100% ang window. Hindi kasama rito ang status line. Dahil sa 5 minutong iyon, hindi agad napipili ulit ang account na tinanggihan lang ngayon, batay sa mga numerong hindi pa nagpapakita ng limit.
 
-Kapag wala nang ibang alam, ang tala lang ang ipinapakita ng account (`source: the usage limit Claude Code reported` kasama ang `-v`). Walang talang isinusulat ang mga session na walang nagbabantay (mga `-p` run at background session), gayundin ang pagpapahintong itinakda ng isang organisasyon (halimbawa, kapag naubos na ang usage nito o $0 ang limit ng isang group), na puwedeng alisin ng mga admin nito anumang oras. Inaalis ng `ccam login` sa ibang Claude account ang tala; nabubura rin ito kapag binura ang file.
+Kapag wala nang ibang alam, ang tala lang ang ipinapakita ng account (`source: the usage limit Claude Code reported` kapag may `-v`). Walang isinusulat na tala ang hook para sa mga session na walang nagbabantay (mga `-p` run at background session), pero itinatala naman ng `ccam agent` ang mga limit na naaabot ng sarili nitong mga run. Wala rin itong isinusulat para sa pagpapahintong itinakda ng isang organisasyon (halimbawa, kapag naubos na ang usage nito o $0 ang limit ng isang group), na puwedeng alisin ng mga admin nito anumang oras. Inaalis ang tala kapag ginamit ang `ccam login` para mag-log in sa ibang Claude account; nabubura rin ito kapag binura mo ang file.
 
 ### Pag-renew ng mga token
 
-Nagro-rotate ang mga refresh token: kapag ni-renew ang isa, makakakuha ka ng bagong refresh token at magiging invalid ang luma. Kung ire-renew ng ccam ang login habang tumatakbo ang Claude Code bilang ang parehong account, masa-sign out ang session na iyon. Kaya binabasa lang ng `ccam usage` ang mga token at hindi kailanman sinusulatan, maliban kung ipapasa mo ang `--refresh`. Pagkatapos, ang ccam (`Fetcher.refresh`) ay:
+Nagro-rotate ang mga refresh token: kapag ni-renew ang isa, may bago kang refresh token at hindi na valid ang luma. Kung ire-renew ng ccam ang login habang tumatakbo ang Claude Code bilang parehong account, mala-log out ang session na iyon. Kaya binabasa lang ng `ccam usage` ang mga token at hindi kailanman sinusulatan, maliban kung ipasa mo ang `--refresh`. Sa ganoong kaso, ganito ang ginagawa ng ccam:
 
-1. tumatanggi sa mga account na nirehistro sa kinalalagyan nila gamit ang `ccam import`, dahil baka ginagamit ng karaniwang `claude` ang login na iyon nang hindi alam ng ccam;
-2. tumatanggi sa mga login na naka-store sa macOS Keychain;
-3. kumukuha ng lock file, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, para hindi kailanman sabay na ma-renew ng dalawang ccam process ang parehong token; habang hawak ito, ipinapakita ng account ang `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. Kinukuha rin ito ng `ccam rename`, `remove` at `logout`, at tumatanggi sila habang may isinasagawang pag-renew;
-4. habang hawak ang lock, tumatanggi kung may tumatakbong session ng account, paano man ito sinimulan (sa pamamagitan ng ccam, karaniwang `claude`, isang IDE, o isang background session at ang daemon sa likod nito, na mismong nagre-renew ng login), at nilalaktawan ang request kung ni-renew na ng ibang process ang token;
-5. walang ipinapadala habang hawak ng Claude Code ang sarili nitong mga renewal lock sa folder ng account (`.oauth_refresh.lock`, `<folder>.lock`): nire-renew ng Claude Code ang login na iyon sa mismong sandaling iyon;
-6. ipinapadala ang refresh token sa token endpoint at naghihintay nang hanggang 30 segundo para sa sagot, ang oras na ibinibigay ng Claude Code sa sarili nitong mga pag-renew. Kapag naipadala na, hindi kailanman pinuputol ang request, kahit ng Ctrl+C: baka na-rotate na ng server ang refresh token, at ang response na lang nito ang may dala ng bagong login. Tinatapos ng Ctrl+C o ng hangup ang ibang mga lookup, at lalabas ang ccam (130 pagkatapos ng Ctrl+C) kapag na-save na ang sagot;
-7. nagse-save sa ilalim ng write lock ng Claude Code (`.storage-write.lock`) at binabago lang ang mga token field ng `.credentials.json` gaya ng kalagayan nito sa sandaling iyon: nananatili ang isinulat ng Claude Code sa pagitan (isang MCP sign-in), pinapanatili ang login na ni-renew ng Claude Code sa pagitan, at hindi kailanman binabawi ang isang logout. Kapag ibinigay ng sagot ang tagal ng bisa ng bagong refresh token, iniimbak ito bilang `refreshTokenExpiresAt`, gaya ng ginagawa ng Claude Code.
+1. Tinatanggihan nito ang mga account na nirehistro kung nasaan ito gamit ang `ccam import`, dahil baka ginagamit ng karaniwang `claude` ang login na iyon nang hindi alam ng ccam.
+2. Tinatanggihan nito ang mga login na naka-store sa macOS Keychain.
+3. Kumukuha ito ng lock file, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, para hindi kailanman sabay na mag-renew ng parehong token ang dalawang ccam process; habang hawak ito, ipinapakita ng account ang `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. Kinukuha rin ito ng `ccam rename`, `remove` at `logout`, at tumatanggi ang mga ito habang may isinasagawang pag-renew.
+4. Habang hawak ang lock, tumatanggi ito kapag may tumatakbong session ng account, paano man ito sinimulan (sa ccam, sa karaniwang `claude`, sa isang IDE, o bilang background session kasama ang daemon sa likod nito, na mismong nagre-renew ng login), at nilalaktawan nito ang request kung ni-renew na ng ibang process ang token.
+5. Wala itong ipinapadala habang hawak ng Claude Code ang sarili nitong mga lock para sa pag-renew sa account folder (`.oauth_refresh.lock`, `<folder>.lock`): ibig sabihin, nire-renew ng Claude Code ang login na iyon sa mismong sandaling iyon.
+6. Ipinapadala nito ang refresh token sa token endpoint at naghihintay nang hanggang 30 segundo para sa sagot, ang parehong oras na ibinibigay ng Claude Code sa sarili nitong mga pag-renew. Kapag naipadala na, hindi na pinuputol ang request, kahit ng Ctrl+C: baka na-rotate na ng server ang refresh token, at ang sagot lang nito ang may dala ng bagong login. Tinatapos ng Ctrl+C o ng hangup ang ibang mga lookup, at lalabas ang ccam (130 pagkatapos ng Ctrl+C) kapag na-save na ang sagot.
+7. Nagse-save ito sa ilalim ng write lock ng Claude Code (`.storage-write.lock`), at ang mga token field lang ng `.credentials.json`, ayon sa laman nito sa sandaling iyon, ang binabago nito: nananatili ang anumang isinulat ng Claude Code habang naghihintay ang ccam (gaya ng MCP sign-in), pinapanatili ang login na ni-renew nito sa panahong iyon, at hindi kailanman binabawi ang logout. Kapag sinabi ng sagot kung gaano katagal ang bisa ng bagong refresh token, iniimbak ito bilang `refreshTokenExpiresAt`, gaya ng ginagawa ng Claude Code.
 
-Sinasabi ng refresh na hindi natuloy kung bakit, sa linya ng account o sa itaas ng mga naka-save na numero nito: `token not renewed: a session is running`, halimbawa, o `login may be lost: …` kapag naipadala ang request pero hindi nagamit o na-save ang sagot nito, kasama ang payong patakbuhin ang `ccam login <name>` kung hihilingin ng Claude Code na mag-log in ka.
+Kapag hindi natuloy ang pag-renew, sinasabi kung bakit, sa linya ng account o sa itaas ng mga naka-save na numero nito: halimbawa, `token not renewed: a session is running`, o `login may be lost: …` kapag naipadala ang request pero hindi nagamit o hindi na-save ang sagot nito, kasama ang payong patakbuhin ang `ccam login <name>` kung hilingin ng Claude Code na mag-log in ka.
 
 ### Ang status line collector
 
-Pinapatakbo ng Claude Code ang status line command at ipina-pipe dito ang isang JSON document. Binabasa ng ccam mula rito ang pangalan ng model at ang `rate_limits`:
+Pinapatakbo ng Claude Code ang status line command at ipina-pipe dito ang isang JSON document. Mula rito, binabasa ng ccam ang pangalan ng model at ang `rate_limits`:
 
 <!-- motion:usage-statusline -->
 
-1. Hinahanap ng ccam ang account mula sa `CCAM_PROFILE`, na itinatakda ng ccam kapag sinisimulan nito ang Claude Code, o kung hindi ay sa pagtutugma ng `CLAUDE_CONFIG_DIR` sa mga folder ng account (`runStatusline`).
-2. Binabasa ng ccam ang `rate_limits.five_hour` at `rate_limits.seven_day` (`ParseStatusLine`). Walang rate limit ang JSON para sa mga account na API key ang gamit, o bago ang unang response ng session; sa ganitong kaso, walang sine-save.
-3. Isinusulat ng ccam ang `~/.local/state/ccam/usage/<name>.statusline.json` (`SaveStatusLine`). Ginagamit ito ng `ccam usage` kapag hindi sumasagot ang endpoint.
-4. Ipi-print ng ccam ang `[name] · model · 5h N% · 7d N%`. Sa `--wrap`, pinapatakbo nito ang iyong command sa pamamagitan ng `sh -c` na may parehong input at ipi-print ang output nito sa paraang ipinapakita ng Claude Code ang status line: bawat linyang hindi blangko, na may `[name]` sa unahan ng una. Pangalan lang ng account ang ipinapakita ng command na pumalya. Sa Windows, pinapatakbo nito ang command sa paraan ng Claude Code: gamit ang Git Bash kapag naka-install ito, o kung hindi, gamit ang PowerShell.
-5. Kapag nasa 90% o higit pa ang 5-oras o lingguhang usage at may iba pang account, nagtatapos ang linya sa `→ ccam next --auto --continue`, halimbawa `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`.
+1. Nalalaman ng ccam ang account mula sa `CCAM_PROFILE`, na itinatakda ng ccam kapag sinisimulan nito ang Claude Code; kung wala ito, itinutugma nito ang `CLAUDE_CONFIG_DIR` sa mga account folder.
+2. Binabasa ng ccam ang `rate_limits.five_hour` at `rate_limits.seven_day`. Walang rate limit sa JSON para sa mga API key account, o bago ang unang sagot ng session; sa ganoong kaso, walang sine-save.
+3. Isinusulat ng ccam ang `~/.local/state/ccam/usage/<name>.statusline.json`. Ginagamit ito ng `ccam usage` kapag hindi sumasagot ang endpoint.
+4. Ipi-print ng ccam ang `[name] · model · 5h N% · 7d N%`. Sa `--wrap`, pinapatakbo nito ang command mo gamit ang `sh -c` na may parehong input, at ipi-print ang output nito sa paraang ipinapakita ng Claude Code ang isang status line: bawat linyang hindi blangko, na may `[name]` sa unahan ng una. Pangalan lang ng account ang ipinapakita kapag pumalya ang command. Sa Windows, pinapatakbo nito ang command gaya ng ginagawa ng Claude Code: gamit ang Git Bash kapag naka-install ito, kung hindi ay gamit ang PowerShell.
+5. Kapag nasa 90% o higit pa ang 5-oras o lingguhang usage at may iba pang account, nagtatapos ang linya sa `→ ccam next --auto --continue`, halimbawa `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. Walang ganitong pahiwatig sa output ng naka-wrap na command.
 
-Walang sariling time limit ang naka-wrap na command: binibigyan ng Claude Code ng 10 minuto ang status line command at pinapahinto ang isang run kapag nagsimula ang mas bagong update, kaya lumalabas ang mabagal na command gaya ng paglabas nito kung walang ccam. Kapag tinapos ng Claude Code ang ccam, natatapos din ang command (sa Linux at macOS, kasama ang bawat process na sinimulan nito).
+Walang sariling time limit ang naka-wrap na command: binibigyan ng Claude Code ng 10 minuto ang status line command at pinapahinto nito ang isang run kapag nagsimula ang mas bagong update, kaya ganoon pa rin ang paglabas ng mabagal na command gaya ng kapag walang ccam. Kapag tinapos ng Claude Code ang ccam, natatapos din ang command (sa Linux at macOS, kasama ang bawat process na sinimulan nito).
 
-Isinusulat ng `ccam statusline install` ang `statusLine` sa `settings.json` ng bawat account at pinapanatili ang ibang key ng object, gaya ng `padding`, `refreshInterval` at `hideVimModeIndicator`. Kapag may status line command na ang isang account, pinapanatili ito ng ccam bilang `--wrap '<old command>'`; sa Windows bilang `--wrap-base64 <base64>`, na hindi nangangailangan ng quoting sa alinmang shell. Kung nagpapatakbo na ng ccam ang status line (mula sa ibang path, o naka-quote sa paraang isinulat ito ng mas lumang bersyon), pinapalitan ito ng ccam sa halip na i-wrap, at pinapanatili ang command na naka-wrap dito.
+Isinusulat ng `ccam statusline install` ang `statusLine` sa `settings.json` ng bawat account, at pinapanatili ang ibang key ng object, gaya ng `padding`, `refreshInterval` at `hideVimModeIndicator`. Kapag may status line command na ang isang account, pinapanatili ito ng ccam bilang `--wrap '<old command>'`; sa Windows, bilang `--wrap-base64 <base64>`, na hindi kailangang i-quote sa alinmang shell. Kung ccam na ang pinapatakbo ng status line (mula sa ibang path, o naka-quote sa paraang isinulat ng mas lumang bersyon), pinapalitan ito ng ccam sa halip na i-wrap, at pinapanatili ang command na naka-wrap dito.
 
-Sa Windows, isinusulat ang path papunta sa ccam gamit ang forward slash at `~` para sa home folder (`~/.local/bin/ccam.exe statusline`), na naiintindihan ng Git Bash at ng PowerShell. Isinusulat nang buo ang path na nangangailangan ng quote para sa shell na ginagamit ng Claude Code: `'…'` para sa Git Bash, `& '…'` para sa PowerShell. Isang beses lang isinusulat ang `settings.json` na shine-share sa pamamagitan ng group, sa pamamagitan ng link nito, kaya nakukuha ito ng bawat account sa group. Kapag pinatakbo ulit, ipi-print ang `(already set)` para sa mga file na gumagamit na ng ccam.
+Sa Windows, isinusulat ang path papunta sa ccam gamit ang forward slash at `~` para sa home folder (`~/.local/bin/ccam.exe statusline`), na parehong naiintindihan ng Git Bash at PowerShell. Isinusulat nang buo ang path na kailangang i-quote, para sa shell na ginagamit ng Claude Code: `'…'` para sa Git Bash, `& '…'` para sa PowerShell. Isang beses lang isinusulat, sa pamamagitan ng link nito, ang `settings.json` na shine-share sa isang group, kaya nakukuha ito ng bawat account sa group. Kapag pinatakbo ulit, ipi-print nito ang `(already set)` para sa mga file na gumagamit na ng ccam.
 
 ## Kaligtasan at mga espesyal na kaso
 
-- Hindi kailanman binabago ng `ccam usage` ang token file maliban kung ipapasa mo ang `--refresh`. Kapag nag-expire ang isang access token, patakbuhin nang isang beses ang account gamit ang `ccam <name>` at ire-renew ito ng Claude Code. Kailangan ng `ccam login <name>` ang login na buong nag-expire.
-- Hindi kailanman ginagalaw ng `--refresh` ang mga tumatakbong account (kahit sinimulan ang Claude Code nang walang ccam), in-import na account o Keychain login. Ipinapakita ng tinanggihang refresh ang mga naka-save na numero at ang dahilan (`token not renewed: …`).
+- Hindi kailanman binabago ng `ccam usage` ang token file maliban kung ipasa mo ang `--refresh`. Kapag nag-expire ang isang access token, patakbuhin nang isang beses ang account gamit ang `ccam <name>` at ire-renew ito ng Claude Code. Kailangan ng `ccam login <name>` para sa login na tuluyan nang nag-expire.
+- Hindi ginagalaw ng `--refresh` ang mga tumatakbong account (kahit sinimulan ang Claude Code nang walang ccam), ang mga in-import na account at ang mga Keychain login. Kapag tinanggihan ang pag-renew, ipinapakita ang mga naka-save na numero at ang dahilan (`token not renewed: …`).
 - Hindi pampublikong dokumentado ang usage endpoint at puwede itong magbago. Kapag nangyari iyon, makikita mo pa rin ang mga naka-save na numero, at iuulat ng `ccam doctor` ang pagbabago sa format.
-- Kapag walang naka-save na numero at walang sagot, ipinapakita ng linya ng account ang `lookup failed:` at ang dahilan, halimbawa `no saved usage` kapag may `--source cache`.
+- Kapag walang naka-save na numero at walang sagot, `lookup failed:` at ang dahilan ang ipinapakita sa linya ng account, halimbawa `no saved usage` kapag may `--source cache`.
 - Mga porsiyento at oras ng reset lang ang laman ng mga cache file, hindi kailanman mga token.
 
 ## Kaugnay
 
-- [Mga usage limit at paglipat ng account](/docs/usage-limits)
-- [Paglipat sa susunod na account](/features/next)
-- [Kapag naabot mo ang Claude Code usage limit](/guides/usage-limit-workflow)
+- [Paano pumipili ng account ang ccam](/docs/account-selection)
+- [Pagpapatuloy sa limit](/features/next)
+- [Awtomatikong pag-switch](/features/auto-switch)
+- [Ano ang gagawin sa usage limit ng Claude Code](/guides/usage-limit-workflow)
 - [Sanggunian ng mga command](/docs/commands)

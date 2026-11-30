@@ -1,50 +1,101 @@
 ---
-title: "Gérer les comptes"
-description: "Ajoutez, connectez, listez, renommez, retirez et importez des comptes Claude Code : ccam add, ccam login, ccam list, ccam rename, ccam remove et ccam import."
-updated: 2026-11-19
-order: 2
+title: "Ajouter des comptes"
+description: "Ajoutez des comptes Claude Code avec ccam add, même à distance, enregistrez vos dossiers avec ccam import, puis listez, renommez ou supprimez vos comptes."
+updated: 2026-11-29
+order: 1
 translation: machine
-sourceHash: "3bb475df8b0e"
+sourceHash: "bc1d19844cfa"
 ---
 
-Chaque compte ccam est un dossier de configuration Claude Code distinct, avec sa propre connexion. Utilisez ces commandes pour ajouter des comptes, les connecter, les lister, les renommer et les supprimer. Elles enregistrent aussi les dossiers que vous avez déjà.
+Chaque compte ccam est un dossier de configuration Claude Code distinct, avec sa propre connexion. `ccam add` crée un compte et le connecte, et `ccam import` enregistre un dossier que vous avez déjà, comme `~/.claude`. Cette page explique aussi comment lister, renommer et supprimer des comptes.
 
 ## Utilisation
 
+Partout où une commande attend `<name|number>`, vous pouvez indiquer le nom du compte ou son numéro d'emplacement (la colonne `#` de `ccam list`). `ccam list` et `ccam completion` ne modifient rien et acceptent donc `--dry-run`. Les commandes qui modifient les comptes (`add`, `login`, `logout`, `use`, `rename`, `remove` et `import`) le refusent avec `` --dry-run is not supported by `ccam add`; nothing was changed `` (le message nomme la commande).
+
+### Ajouter un compte
+
 ```sh
-ccam add                                   # wizard on a terminal: name, sign-in, groups, shortcut
-ccam add work --shortcut ccwork            # no wizard: log in, then create the ccwork command
-ccam add side --no-login --group default --group team
-ccam login side                            # run claude auth login inside the account
-ccam login --expired                       # every account that was never logged in or whose login expired
-ccam logout side                           # log out: the login and its MCP sign-ins
-ccam list                                  # table of accounts; ccam ls is the same
-ccam list --json                           # machine-readable
-ccam use 2                                 # make slot 2 the default account
-ccam rename side personal
-ccam remove personal                       # asks, logs out, then moves the folder to the trash
-ccam import                                # find ~/.claude and ~/.claude-* and ask about each
-ccam import ~/.claude-ops --name ops
-ccam completion zsh > "${fpath[1]}/_ccam"
+ccam add
 ```
 
-Partout où une commande accepte `<name|number>`, vous pouvez indiquer le nom du compte ou son numéro d'emplacement (la colonne `#` de `ccam list`).
+Lancé dans un terminal sans option, `ccam add` ouvre un assistant qui passe par ces étapes :
 
-`ccam use` ne fait que changer le compte par défaut (`default` dans `config.toml`).
-
-`ccam add` sans option dans un terminal ouvre un assistant. Il passe par ces étapes :
-
-1. le nom du compte, sauf si vous en avez donné un ;
-2. la façon dont le compte se connecte : une connexion Claude maintenant, une clé d'API ou une connexion Claude plus tard ;
-3. les groupes à rejoindre, avec `default` coché (s'il n'existe encore aucun groupe, il affiche ce que le groupe `default` partagera) ;
+1. le nom du compte, sauf si vous l'avez déjà donné ;
+2. la façon dont le compte se connecte : une connexion Claude tout de suite, une clé d'API ou une connexion Claude plus tard ;
+3. les groupes à rejoindre, avec `default` coché (s'il n'existe encore aucun groupe, l'assistant montre ce que le groupe `default` partagera) ;
 4. `Create a shortcut command for work? [y/N]` ;
 5. un récapitulatif à confirmer.
 
-`Esc` revient d'une étape en arrière. L'une des options `--group`, `--no-group`, `--shortcut` ou `--no-login`, ou une exécution sans terminal (par exemple depuis un tube), fait sauter l'assistant. Un nom est alors obligatoire, et aucun raccourci n'est créé sauf si `--shortcut` en nomme un.
+`Esc` revient à l'étape précédente. Après le récapitulatif, ccam crée le compte et, si vous avez choisi de vous connecter à Claude tout de suite, lance `claude auth login`, qui ouvre la page de connexion dans votre navigateur.
 
-Sans `--group`, un nouveau compte rejoint le groupe `default`. Le premier compte le crée, avec le partage des serveurs MCP, des paramètres, de `CLAUDE.md` et des extensions ; voir [Partager avec des groupes](/features/share). Sous Windows, les fichiers ne peuvent être liés qu'en Mode développeur. Sans lui, le premier compte crée `default` avec seulement `mcp` et `extensions` et le signale (`Note: files can be linked on Windows only in Developer Mode (Settings > System > For developers), so group default shares only mcp, extensions. …`), et ccam refuse `--group` avec un groupe qui partage les paramètres, la mémoire ou l'historique.
+```sh
+ccam add work --shortcut ccwork
+ccam add side --no-login --group default --group team
+```
 
-`ccam list` affiche l'emplacement, le nom, le raccourci, l'adresse e-mail, les groupes et la dernière utilisation, avec `*` devant le compte par défaut. L'adresse e-mail est celle avec laquelle le dossier est connecté maintenant (d'après son `.claude.json`) ; quand elle diffère de celle que ccam a enregistrée, celle-ci suit sous la forme `(was …)` :
+Avec l'une des options `--group`, `--no-group`, `--shortcut` ou `--no-login`, ou sans terminal (depuis un tube, par exemple), ccam passe l'assistant ; il faut alors donner un nom. ccam traite chaque option ainsi :
+
+- `--shortcut <command>` : ccam vérifie que le nom de la commande respecte les [règles des raccourcis](/features/shortcuts) avant de créer quoi que ce soit, et crée la commande dans `~/.local/bin` en dernier. Sans cette option, aucun raccourci n'est créé.
+- `--group <group>` : le compte rejoint ce groupe au lieu de `default`. Répétez l'option pour rejoindre plusieurs groupes. ccam crée `default` s'il n'existe pas, mais refuse tout autre groupe qui n'existe pas encore et renvoie vers `ccam group add`.
+- `--no-group` : le compte ne rejoint aucun groupe et ne partage rien.
+- `--no-login` : ccam crée le compte sans le connecter. Connectez-le plus tard avec `ccam login <name>`.
+- `--api --key-from <source>` : le compte utilise une clé d'API au lieu d'une connexion Claude ([Comptes à clé d'API](/features/api)).
+
+Un nom de compte fait de 1 à 32 caractères pris parmi `a-z`, `0-9`, `-` et `_`, et commence par une lettre ou un chiffre. Il ne peut pas être composé uniquement de chiffres, car `ccam 2` désigne l'emplacement 2. Il ne peut pas non plus être une commande ccam (`add`, `list`, `ls`, `run`, `use`, `next`, `usage`, `u`, `share`, `mcp`, `login`, `logout`, `rename`, `remove`, `rm`, `import`, `migrate`, `doctor`, `shims`, `shortcut`, `completion`, `help`, `version`, `statusline`, `update`, `uninstall`, `folder`, `pick`, `ext`, `group`, `groups`, `hook`, `agent`, `agents`, `attach`, `ccusage`), si bien que `ccam <name>` n'est jamais ambigu.
+
+Le premier compte ajouté devient le compte par défaut. Sans `--group`, un nouveau compte rejoint le groupe `default`. Le premier compte crée ce groupe, qui partage les serveurs MCP, les paramètres, `CLAUDE.md` et les extensions ; voir [Partage entre comptes](/features/share). Sous Windows, ccam ne peut lier des fichiers qu'en Mode développeur. Sans ce mode, le premier compte crée `default` avec seulement `mcp` et `extensions`, et le signale (`Note: files can be linked on Windows only in Developer Mode (Settings > System > For developers), so group default shares only mcp, extensions. …`) ; ccam refuse alors `--group` avec un groupe qui partage les paramètres, la mémoire ou l'historique.
+
+### Se connecter sur une machine distante
+
+Par SSH, la partie de `claude auth login` qui se joue dans le navigateur peut échouer. Claude Code attend la connexion sur un serveur de rappel de la machine distante (`http://localhost:<port>/callback`), mais le navigateur qui termine la connexion tourne sur votre ordinateur : là, cette adresse ne mène nulle part, et le navigateur affiche une erreur comme `ERR_CONNECTION_REFUSED`. L'adresse contient pourtant le code à usage unique, que ccam peut donc transmettre :
+
+<!-- motion:accounts-relay -->
+
+ccam ne confie pas votre terminal à Claude Code. Il relie l'entrée standard de Claude Code à un tube et y recopie chaque ligne que vous tapez : un code collé à l'invite `Paste code here` de Claude Code arrive donc quand même. Quand une ligne est une adresse de rappel, ccam ne l'accepte que si l'hôte est `localhost`, `127.0.0.1` ou `[::1]`, si un port est indiqué, si le chemin est `/callback` et si `code` et `state` sont tous deux présents ; `http://` peut être omis. ccam envoie alors lui-même une requête à cette adresse, sur la machine distante, avec un délai maximal de 10 secondes et sans suivre les redirections, comme l'aurait fait le navigateur. La requête atteint le serveur de rappel du `claude auth login` en attente (la ligne en pointillés du diagramme). Claude Code reçoit le code et enregistre la connexion, sous Linux dans le fichier `.credentials.json` du dossier du compte. Une ligne collée ne peut jamais amener ccam à contacter un autre hôte.
+
+Avant le début de la connexion, ccam affiche :
+
+```text
+On a remote machine? If your browser ends up on an http://localhost:…/callback page that does not load, paste that address here.
+```
+
+En cas de réussite, il affiche `→ Passed the sign-in to Claude Code on this machine.`
+
+Pendant que la connexion attend une saisie dans un terminal, ccam désactive l'écho et le mode ligne du terminal et affiche un `*` pour chaque caractère tapé : un code ou une adresse de rappel collés n'apparaissent donc pas à l'écran. ccam gère lui-même l'édition de la ligne : `Enter` envoie la ligne, `Backspace` efface un caractère et `Ctrl+D` sur une ligne vide termine la saisie. Le terminal est restauré à la fin de la connexion, et aussi en cas de `Ctrl+C`, `SIGTERM` ou `SIGHUP`, qui continuent de mettre fin à ccam. Sans terminal sur l'entrée standard et la sortie d'erreur standard, les lignes sont recopiées telles qu'elles arrivent.
+
+### Enregistrer un dossier existant
+
+```sh
+ccam import
+ccam import ~/.claude-ops --name ops
+```
+
+`ccam import` enregistre un dossier là où il se trouve, dans la clé `dir` de `config.toml`, au lieu d'en créer un nouveau. Il ne le déplace ni ne le copie jamais : avec un jeton de renouvellement copié, les copies se déconnecteraient l'une l'autre.
+
+Sans dossier en argument, la commande cherche les dossiers `~/.claude` et `~/.claude-*` non enregistrés et pose la question pour chacun ; `-y` ou `--yes` importe sans demander tous les dossiers trouvés. Le nom vient du dossier (`~/.claude` devient `main`, `~/.claude-work` devient `work`, `~/.claude-2` devient `acct2`). Si ccam ne peut pas en déduire un nom, ou si ce nom est déjà pris, il liste le dossier avec la commande `--name` à exécuter. Un dossier trouvé dont l'importation échoue est signalé par `Skipped <path>: <reason>`, et les autres sont importés.
+
+`ccam import ~/.claude-ops --name ops` enregistre ce seul dossier sous le nom `ops` ; sans `--name`, le nom vient du dossier, comme ci-dessus. `--name` ne fonctionne qu'avec un dossier : `ccam import --name ops` est donc refusé avec `--name needs a folder: ccam import <folder> --name ops`.
+
+ccam pose d'abord toutes ses questions, puis recharge `config.toml` et enregistre les dossiers : les modifications que d'autres commandes ccam ont enregistrées entre-temps sont ainsi conservées. Les lignes `✓` s'affichent après l'enregistrement.
+
+Sans `CLAUDE_CONFIG_DIR`, Claude Code garde `.claude.json` dans votre dossier personnel, à côté de `~/.claude`. Quand vous importez `~/.claude` et qu'il n'a pas de `.claude.json` à lui, ccam crée donc le lien `~/.claude/.claude.json` vers `~/.claude.json`. `claude` lancé directement et `ccam main` voient alors le même compte.
+
+Si `~/.claude` a son propre `.claude.json` en plus de `~/.claude.json`, ccam laisse les deux en place et le signale. `ccam main` utiliserait le fichier intérieur et `claude` lancé directement le fichier extérieur, chacun avec ses informations de connexion et ses serveurs MCP. Pour n'en garder qu'un, remplacez le fichier intérieur par un lien ([doctor](/features/doctor) le signale aussi).
+
+Quand le dossier contient la même connexion qu'un compte déjà enregistré (un dossier copié), ccam le signale : le premier qui renouvelle la connexion déconnecte l'autre. Exécutez donc `ccam login <name>` avant de l'utiliser.
+
+Un compte importé n'appartient à aucun groupe tant que vous ne l'ajoutez pas à l'un d'eux (`ccam group join <group> <name>`), et aucun raccourci n'est créé.
+
+### Lister les comptes et choisir le compte par défaut
+
+```sh
+ccam list
+ccam list --json
+ccam use 2
+```
+
+`ccam list` (ou `ccam ls`) affiche l'emplacement, le nom, le raccourci, l'adresse e-mail, les groupes et la dernière utilisation, avec `*` devant le compte par défaut. L'adresse e-mail est celle de la connexion actuelle du dossier (d'après son `.claude.json`) ; si elle diffère de celle que ccam a enregistrée, cette dernière suit sous la forme `(was …)` :
 
 ```console
 $ ccam list
@@ -59,54 +110,33 @@ $ ccam list
 *  1  work      ccwork    other@company.com (was work@example.com)  default  2m ago
 ```
 
-Avec `--json`, chaque compte est un objet avec `slot`, `shortcut`, `name`, `email` (celle de la connexion actuelle, comme dans le tableau), `default`, `dir`, `last_used` (omis quand le compte n'a jamais été lancé), `groups` et `share`. `share` associe chaque élément (`mcp`, `settings`, `memory`, `extensions`, `history`) au groupe dont il provient, ou à `"local"`.
+`ccam list` ajoute une colonne `Organization` quand les comptes appartiennent à plusieurs organisations (les offres personnelles y affichent `personal`).
 
-## Options
+`ccam list --json` affiche les comptes en JSON, pour les scripts. Chaque compte est un objet avec `slot`, `shortcut`, `name`, `email` (l'adresse de la connexion actuelle, comme dans le tableau), `default`, `dir`, `last_used` (absent si le compte n'a jamais été lancé), `groups`, `share`, `plan` et `org`. `share` associe chaque élément (`mcp`, `settings`, `memory`, `extensions`, `history`) au groupe dont il provient, ou à `"local"`.
 
-| Option | Effet | Par défaut |
-| --- | --- | --- |
-| `ccam add --no-login` | Créer le compte sans se connecter ; connectez-vous plus tard avec `ccam login <name>` | désactivé |
-| `ccam add --group <group>` | Rejoindre ce groupe au lieu de `default`. Répétable ; `default` est créé s'il n'existe pas | `default` |
-| `ccam add --no-group` | Ne rejoindre aucun groupe : le compte ne partage rien | désactivé |
-| `ccam add --shortcut <command>` | Créer aussi cette commande raccourci dans `~/.local/bin` | aucun |
-| `ccam add --api --key-from <source>` | Un compte qui utilise une clé d'API au lieu d'une connexion ; voir [Comptes à clé d'API](/features/api) | désactivé |
-| `ccam list --json` | Afficher les comptes en JSON | désactivé |
-| `ccam remove -y`, `--yes` | Supprimer sans demander | désactivé |
-| `ccam logout -y`, `--yes` | Se déconnecter sans demander | désactivé |
-| `ccam import --name <name>` | Nom du compte pour le dossier indiqué ; refusé sans dossier (`--name needs a folder: ccam import <folder> --name ops`) | déduit du nom du dossier |
-| `ccam import -y`, `--yes` | Importer tous les dossiers trouvés sans demander | désactivé |
-| `--dry-run` | Pris en charge par `ccam list` et `ccam completion`, qui ne modifient rien. Refusé par `add`, `login`, `logout`, `use`, `rename`, `remove` et `import`, avec `` --dry-run is not supported by `ccam add`; nothing was changed `` (en nommant la commande) | désactivé |
+`ccam use 2` fait du compte de l'emplacement 2 le compte par défaut, c'est-à-dire celui qui démarre quand vous ne nommez aucun compte et qu'aucun compte n'est attribué au [dossier](/features/folder). La commande ne change que `default` dans `config.toml` et n'accepte aucune option.
 
-`ccam login` (en dehors de `--expired`), `ccam use` et `ccam rename` n'ont pas d'options propres. `ccam completion` accepte `bash`, `zsh` ou `powershell` ; toute autre valeur échoue avec `only bash, zsh and powershell are supported`.
+### Se reconnecter et se déconnecter
 
-Les noms de compte comptent de 1 à 32 caractères parmi `a-z`, `0-9`, `-` et `_`, et commencent par une lettre ou un chiffre. Un nom ne peut pas être composé uniquement de chiffres, car `ccam 2` désigne l'emplacement 2. Un nom ne peut pas non plus être une commande ccam (`add`, `list`, `ls`, `run`, `use`, `next`, `usage`, `u`, `share`, `mcp`, `login`, `logout`, `rename`, `remove`, `rm`, `import`, `migrate`, `doctor`, `shims`, `shortcut`, `completion`, `help`, `version`, `statusline`, `update`, `uninstall`, `folder`, `pick`, `ext`, `group`, `groups`, `hook`, `agent`, `agents`, `attach`, `ccusage`), si bien que `ccam <name>` n'est jamais ambigu. La liste est `config.Reserved` dans `internal/config`.
+```sh
+ccam login work
+ccam login --expired
+```
 
-## Fonctionnement
+`ccam login work` reconnecte le compte existant `work`, comme le fait `ccam add` ([Fonctionnement](#how-it-works), étapes 5 et 6). Claude Code ne se sert de l'adresse e-mail que comme indication pour la page de connexion : vous pouvez donc vous retrouver connecté à un autre compte Claude qu'avant. ccam compare la nouvelle connexion avec `[profile.login]` et vous signale la différence (`ccam: this login is other@company.com, but work was dev@company.com before.`). Il garde la nouvelle connexion et vous indique comment revenir en arrière : ``To undo it, run `ccam login work` again and sign in as dev@company.com.``
 
-Ajouter un compte crée son dossier, rejoint ses groupes, enregistre la configuration, connecte le compte et crée le raccourci, dans cet ordre. Quand vous exécutez `ccam add work --shortcut ccwork`, ccam suit ces étapes (`addProfile` dans `internal/cli/profiles.go`) :
+Une connexion à un autre compte Claude efface aussi le [relevé de limite](/features/usage#the-limit-record) du compte, puisque ces limites étaient celles de l'autre compte Claude. Quand un autre compte ccam est connecté au même compte Claude, ccam vous avertit que les deux partagent leurs limites d'utilisation.
 
-<!-- motion:accounts-add -->
+`ccam login --expired` connecte, l'un après l'autre, tous les comptes jamais connectés ou dont la connexion a expiré : jeton de renouvellement expiré, ou connexion effacée par Claude Code après un refus du serveur. Avant d'ouvrir le premier navigateur, la commande vérifie que `config.toml` peut être enregistré. `--expired` est la seule option de `ccam login`.
 
-1. ccam vérifie le nom (`config.ValidateName`) et le raccourci (`shim.Check`) avant de créer quoi que ce soit.
-2. ccam crée `~/.local/share/ccam/profiles/work/` avec le mode `0700` et attribue au compte le plus petit numéro d'emplacement libre, de sorte que le numéro d'un compte supprimé est réutilisé (`profile.Add`, `Config.NextSlot`). Le premier compte devient le compte par défaut.
-3. Le compte rejoint ses groupes (`default`, sauf si `--group` ou `--no-group` en décide autrement ; le premier compte crée `default`), et ccam y relie le nouveau dossier vide, par exemple `settings.json` vers `groups/default/settings.json` (`applyShare`, avec `share.Build` puis `Apply`). En cas d'échec, le nouveau dossier est supprimé, car un dossier restant bloquerait chaque nouvelle tentative avec `folder already exists`.
-4. Le compte est enregistré dans `~/.config/ccam/config.toml` via `fsutil.AtomicWrite` : un fichier temporaire, `fsync`, puis `rename`, si bien qu'un plantage ne laisse jamais une configuration à moitié écrite.
-5. ccam lance `claude auth login` avec `CLAUDE_CONFIG_DIR` défini sur le dossier du compte, et `--email` avec la dernière adresse e-mail du compte pour que la page de connexion soit préremplie (`runLogin`). Si la connexion échoue, le compte est conservé, et ccam affiche l'erreur et vous indique de lancer `ccam login work` plus tard.
-6. ccam lit `oauthAccount` dans `profiles/work/.claude.json` (`profile.ReadIdentity`) : l'adresse e-mail, les identifiants du compte et de l'organisation, le nom de l'organisation et l'offre (`claude_max`, `claude_team` …). Ce fichier peut peser plusieurs mégaoctets, donc ccam recherche cette seule clé au lieu d'analyser tout le fichier (`TopLevelValue`). ccam conserve ces informations dans `[profile.login]` dans `config.toml`.
-7. ccam relie `~/.local/bin/ccwork` au binaire ccam, qui recherche `argv[0]` dans `config.toml` au démarrage, et enregistre le lien dans `~/.local/state/ccam/shortcuts.json` (`shim.Install`). Si le lien ne peut pas être créé, le compte est quand même ajouté, ccam indique pourquoi (`Could not create shortcuts: …`) et le récapitulatif affiche `shortcut: ccwork (not created; see above)`.
+```sh
+ccam logout side
+```
 
-Une connexion peut prendre plusieurs minutes, et un autre processus ccam peut enregistrer la configuration entre-temps. Les commandes qui attendent rechargent donc `config.toml`, appliquent la seule modification (ici, l'adresse e-mail) et enregistrent (`env.update`). `ccam remove` recharge après sa question pour la même raison.
+`ccam logout side` exécute `claude auth logout` dans le compte et efface l'adresse e-mail enregistrée, mais garde la trace de la connexion, à laquelle la prochaine connexion sera comparée. Claude Code révoque la connexion et supprime ce qu'il conserve pour le compte, y compris les connexions aux serveurs MCP. ccam vous avertit donc et demande d'abord confirmation quand :
 
-`ccam login` exécute les étapes 5 et 6 pour un compte existant. Claude Code ne prend l'adresse e-mail que comme indication pour la page de connexion : vous pouvez donc vous retrouver connecté à un autre compte Claude qu'auparavant ; ccam compare la nouvelle connexion avec `[profile.login]` et le signale (`ccam: this login is other@company.com, but work was dev@company.com before.`). Il conserve la nouvelle connexion et vous indique comment l'annuler : ``To undo it, run `ccam login work` again and sign in as dev@company.com.``
-
-Une connexion à un autre compte Claude supprime aussi le [relevé de limite](/features/usage#the-limit-record) du compte, puisque ces limites étaient celles de l'autre compte. Quand un autre compte ccam est connecté au même compte Claude, ccam avertit que les deux partagent leurs limites d'utilisation.
-
-`ccam login --expired` connecte, l'un après l'autre, chaque compte qui n'a jamais été connecté ou dont la connexion a expiré : son jeton de renouvellement a expiré, ou Claude Code a effacé la connexion après un refus du serveur. Avant l'ouverture du premier navigateur, il vérifie que `config.toml` peut être enregistré.
-
-`ccam logout` exécute `claude auth logout` dans le compte et efface l'adresse e-mail enregistrée ; l'enregistrement de connexion reste, si bien que la connexion suivante est comparée avec lui. Claude Code révoque la connexion et supprime ce qu'il conserve pour le compte, y compris les connexions aux serveurs MCP. ccam vous avertit donc et pose d'abord la question (`--yes` la saute) quand :
-
-- la connexion contient des connexions MCP ;
-- le compte est en cours d'exécution (ses sessions sont déconnectées aussi) ;
+- le compte est connecté à des serveurs MCP ;
+- le compte est en cours d'utilisation (ses sessions sont déconnectées elles aussi) ;
 - le dossier d'un autre compte contient la même connexion (un dossier copié), que la déconnexion révoque également.
 
 Par exemple :
@@ -117,31 +147,48 @@ Logging out also removes side's MCP server sign-ins (linear); sign in to them ag
 Log out side? [y/N]
 ```
 
-Pour se connecter avec un autre compte Claude, `ccam login <name>` seul suffit, et il conserve les connexions MCP.
+`-y` ou `--yes` déconnecte sans demander. Pour passer à un autre compte Claude, `ccam login <name>` suffit, et les connexions MCP sont conservées.
 
-`ccam list` ajoute une colonne `Organization` quand les comptes appartiennent à plusieurs organisations (les offres personnelles affichent `personal`), et `ccam list --json` contient `plan` et `org` pour chaque compte.
+### Renommer et supprimer des comptes
 
-### Se connecter sur une machine distante
-
-Via SSH, la partie navigateur de `claude auth login` peut échouer. Claude Code attend la connexion sur un serveur de rappel sur la machine distante (`http://localhost:<port>/callback`), mais le navigateur qui termine la connexion s'exécute sur votre ordinateur, où cette adresse ne mène nulle part, et le navigateur affiche une erreur comme `ERR_CONNECTION_REFUSED`. L'adresse contient malgré tout le code à usage unique, que ccam peut donc transmettre :
-
-<!-- motion:accounts-relay -->
-
-ccam ne confie pas votre terminal à Claude Code (`runLogin`). Il relie l'entrée standard de Claude Code à un tube et y copie chaque ligne que vous tapez (`relayLogin`), si bien qu'un code collé à l'invite `Paste code here` de Claude Code arrive toujours. Quand une ligne est une adresse de rappel, ccam ne l'accepte que si l'hôte est `localhost`, `127.0.0.1` ou `[::1]`, qu'un port est indiqué, que le chemin est `/callback` et que `code` et `state` sont tous deux présents ; `http://` peut être omis (`callbackURL`). ccam demande alors cette adresse sur le serveur avec un délai maximal de 10 secondes et sans suivre les redirections, comme l'aurait fait le navigateur (`deliverCallback`). La requête atteint le serveur de rappel du `claude auth login` en attente (la ligne en pointillés du diagramme). Claude Code reçoit le code et enregistre la connexion, sous Linux dans `.credentials.json` dans le dossier du compte. Une ligne collée ne peut jamais amener ccam à contacter un autre hôte.
-
-ccam affiche ceci avant le début de la connexion :
-
-```text
-On a remote machine? If your browser ends up on an http://localhost:…/callback page that does not load, paste that address here.
+```sh
+ccam rename side personal
+ccam remove personal
 ```
 
-En cas de réussite, il affiche `→ Passed the sign-in to Claude Code on this machine.`
+`ccam rename side personal` renomme le compte `side` en `personal`. Son dossier, l'état que ccam conserve sous son nom et ses notes de session passent sous le nouveau nom. Le compte reste le compte par défaut s'il l'était, et sa commande raccourci garde son nom et continue de fonctionner. La commande n'accepte aucune option.
 
-Pendant que la connexion attend une saisie dans un terminal, ccam désactive l'écho et le mode ligne du terminal et affiche un `*` pour chaque caractère que vous tapez, si bien qu'un code ou une adresse de rappel collés n'apparaissent pas à l'écran. ccam gère lui-même l'édition de la ligne (`readLine`) : `Enter` envoie la ligne, `Backspace` efface un caractère, et `Ctrl+D` sur une ligne vide termine la saisie. Le terminal est restauré à la fin de la connexion, ainsi qu'à `Ctrl+C`, `SIGTERM` ou `SIGHUP`, qui terminent toujours ccam. Sans terminal sur l'entrée standard et la sortie d'erreur standard, les lignes sont copiées telles qu'elles arrivent.
+`ccam remove personal` demande d'abord confirmation. La commande déconnecte ensuite le compte si c'est ccam qui a créé son dossier, déplace ce dossier dans la corbeille, `~/.local/share/ccam/trash/`, et supprime le raccourci du compte. `-y` ou `--yes` supprime sans demander. Un compte enregistré avec `ccam import` garde son dossier et sa connexion ([Sécurité et cas particuliers](#safety-and-edge-cases)).
 
-### Renommer, supprimer et importer
+Les deux commandes refusent d'agir tant que Claude Code tourne avec ce compte. [Renommer et supprimer](#rename-and-remove) détaille ce qui est déplacé, dans quel ordre, et quand le dossier garde son ancien nom.
 
-`ccam rename` et `ccam remove` agissent sur le dossier du compte et sur ce que ccam conserve ailleurs sous le nom du compte. ccam liste ces chemins dans `nameState` :
+### Complétion dans le shell
+
+```sh
+ccam completion zsh > "${fpath[1]}/_ccam"
+```
+
+`ccam completion zsh` affiche un script de complétion zsh qui complète aussi les noms de comptes ; l'exemple l'enregistre dans le premier dossier du `fpath` de zsh. `bash` et `powershell` fonctionnent de la même façon, et tout autre shell échoue avec `only bash, zsh and powershell are supported`.
+
+## Fonctionnement
+
+Quand vous ajoutez un compte, ccam crée son dossier, l'inscrit dans ses groupes, enregistre la configuration, connecte le compte puis crée le raccourci, dans cet ordre. Pour `ccam add work --shortcut ccwork`, ccam suit ces étapes :
+
+<!-- motion:accounts-add -->
+
+1. ccam vérifie le nom et le raccourci avant de créer quoi que ce soit.
+2. ccam crée `~/.local/share/ccam/profiles/work/` avec le mode `0700` et attribue au compte le plus petit numéro d'emplacement libre : le numéro d'un compte supprimé est donc réutilisé. Le premier compte devient le compte par défaut.
+3. Le compte rejoint ses groupes (`default`, sauf si `--group` ou `--no-group` en décide autrement ; le premier compte crée `default`), et ccam crée dans le nouveau dossier, encore vide, les liens vers ces groupes, par exemple `settings.json` vers `groups/default/settings.json`. En cas d'échec, le nouveau dossier est supprimé, car un dossier resté en place bloquerait chaque nouvelle tentative avec `folder already exists`.
+4. Le compte est enregistré dans `~/.config/ccam/config.toml` en passant par un fichier temporaire, `fsync` et `rename` : un plantage ne laisse donc jamais de configuration à moitié écrite.
+5. ccam lance `claude auth login` avec `CLAUDE_CONFIG_DIR` pointant vers le dossier du compte, et `--email` avec la dernière adresse e-mail du compte pour préremplir la page de connexion. Si la connexion échoue, le compte est conservé ; ccam affiche l'erreur et vous invite à exécuter `ccam login work` plus tard.
+6. ccam lit `oauthAccount` dans `profiles/work/.claude.json` : l'adresse e-mail, les identifiants du compte et de l'organisation, le nom de l'organisation et l'offre (`claude_max`, `claude_team` …). Ce fichier peut peser plusieurs mégaoctets : ccam y cherche donc cette seule clé au lieu d'analyser tout le fichier. Il conserve ces informations dans la section `[profile.login]` de `config.toml`.
+7. ccam fait de `~/.local/bin/ccwork` un lien vers le binaire ccam, qui cherche `argv[0]` dans `config.toml` au démarrage, et note le lien dans `~/.local/state/ccam/shortcuts.json`. Si le lien ne peut pas être créé, le compte est quand même ajouté : ccam explique pourquoi (`Could not create shortcuts: …`) et le récapitulatif affiche `shortcut: ccwork (not created; see above)`.
+
+Une connexion peut prendre plusieurs minutes, et un autre processus ccam peut enregistrer la configuration entre-temps. Les commandes qui attendent rechargent donc `config.toml`, y appliquent leur seule modification (ici, l'adresse e-mail) et enregistrent. Pour la même raison, `ccam remove` recharge la configuration après sa question.
+
+### Renommer et supprimer
+
+`ccam rename` et `ccam remove` agissent sur le dossier du compte et sur ce que ccam conserve ailleurs sous le nom du compte, à savoir :
 
 - `~/.local/state/ccam/last-used/<name>` ;
 - `~/.local/state/ccam/mcp/<name>` ;
@@ -153,49 +200,34 @@ Pendant que la connexion attend une saisie dans un terminal, ccam désactive l'�
 
 <!-- motion:accounts-remove -->
 
-1. `ccam remove` refuse d'abord si le compte est en cours d'exécution, puis pose la question, et vérifie de nouveau après votre réponse (cela détecte une session lancée pendant que la question était affichée).
-2. Il vérifie que `config.toml` peut être enregistré avant de modifier quoi que ce soit.
-3. Si le compte partage les extensions, ccam réécrit les fichiers `installed_plugins.json` et `known_marketplaces.json` du groupe (`RewritePluginPaths`), car Claude Code enregistre des chemins de plugins absolus qui peuvent passer par le dossier de ce compte.
-4. Un compte géré (dont ccam a créé le dossier, par opposition à un compte enregistré avec `ccam import`) est ensuite déconnecté : `claude auth logout` s'exécute dans son dossier, si bien qu'aucune connexion valide n'attend dans la corbeille (ni, sous macOS, dans un élément du trousseau nommé d'après le dossier, dont hériterait un futur compte du même nom). Cette étape est sautée pour un compte à clé d'API et quand le dossier d'un autre compte contient la même connexion, que la déconnexion révoquerait aussi. Une déconnexion qui échoue est signalée, et la suppression continue.
-5. ccam déplace le dossier vers `~/.local/share/ccam/trash/<name>-<time>/` (`profile.Trash`), le compte est retiré de `config.toml`, les chemins de `nameState` sont supprimés pour qu'un futur compte du même nom n'en hérite pas, et le lien du raccourci est supprimé : `✓ side removed (folder moved to /home/you/.local/share/ccam/trash/side-20261023-212306; logged out first)`.
+1. `ccam remove` refuse d'abord si le compte est en cours d'utilisation, puis pose sa question, et vérifie de nouveau après votre réponse (pour repérer une session lancée pendant que la question attendait).
+2. La commande vérifie que `config.toml` peut être enregistré avant de modifier quoi que ce soit.
+3. Si le compte partage les extensions, ccam réécrit les fichiers `installed_plugins.json` et `known_marketplaces.json` du groupe, car Claude Code y enregistre des chemins de plugins absolus qui peuvent passer par le dossier de ce compte.
+4. Un compte géré (dont ccam a créé le dossier, par opposition à un compte enregistré avec `ccam import`) est ensuite déconnecté : `claude auth logout` s'exécute dans son dossier, pour qu'aucune connexion valide ne reste dans la corbeille (ni, sous macOS, dans un élément du trousseau nommé d'après le dossier, dont hériterait un futur compte du même nom). Cette étape est sautée pour un compte à clé d'API, et quand le dossier d'un autre compte contient la même connexion, que la déconnexion révoquerait aussi. Si la déconnexion échoue, ccam le signale et poursuit la suppression.
+5. ccam déplace le dossier vers `~/.local/share/ccam/trash/<name>-<time>/`, retire le compte de `config.toml`, supprime les chemins ci-dessus pour qu'un futur compte du même nom n'en hérite pas, puis supprime le lien du raccourci : `✓ side removed (folder moved to /home/you/.local/share/ccam/trash/side-20261023-212306; logged out first)`.
 
-Si `config.toml` ne peut finalement pas être enregistré, le dossier revient de la corbeille. Pour récupérer un compte supprimé, remettez le dossier en place depuis la corbeille et reconnectez-vous.
+Si `config.toml` ne peut finalement pas être enregistré, le dossier revient de la corbeille. Pour récupérer un compte supprimé, remettez son dossier en place depuis la corbeille et reconnectez-vous.
 
-`ccam rename` renomme le dossier et réécrit les chemins de plugins dans son `plugins/` de l'ancien dossier vers le nouveau. Il déplace les chemins de `nameState` vers le nouveau nom et conserve le statut de compte par défaut s'il l'avait. Il met aussi à jour les notes de session, pour que `ccam next --continue` les trouve toujours. La commande raccourci garde son nom. Si la réécriture des plugins échoue, ou si `config.toml` ne peut pas être enregistré, le dossier reprend son ancien nom.
+`ccam rename` renomme le dossier et, dans son `plugins/`, remplace l'ancien dossier par le nouveau dans les chemins des plugins. La commande fait passer les chemins ci-dessus sous le nouveau nom et garde le compte comme compte par défaut s'il l'était. Elle met aussi à jour les notes de session, pour que `ccam next --continue` continue de les trouver. La commande raccourci garde son nom. Si la réécriture des plugins échoue, ou si `config.toml` ne peut pas être enregistré, le dossier reprend son ancien nom.
 
-Sous macOS, et sous Windows quand Claude Code conserve les connexions dans le Gestionnaire d'identification, le dossier lui-même garde son ancien nom, car la connexion et les connexions MCP sont stockées sous le chemin du dossier, et un dossier déplacé serait déconnecté. La configuration enregistre alors le dossier comme `folder` à côté du nouveau nom, et ccam affiche `its folder stays …: the macOS Keychain keeps the login under the folder's path`.
-
-`ccam import` enregistre un dossier là où il se trouve, comme `dir` dans `config.toml`. Il ne le déplace ni ne le copie jamais : un jeton de renouvellement copié ferait que les copies se déconnectent mutuellement.
-
-Sans dossier en argument, il cherche les dossiers `~/.claude` et `~/.claude-*` non enregistrés et pose la question pour chacun. Les noms viennent du dossier (`~/.claude` devient `main`, `~/.claude-work` devient `work`, `~/.claude-2` devient `acct2`). Si ccam ne peut pas déduire un nom, ou si le nom est déjà pris, il liste le dossier avec la commande `--name` à exécuter. Un dossier trouvé qui échoue est signalé par `Skipped <path>: <reason>` et les autres sont importés.
-
-ccam pose d'abord toutes ses questions, puis recharge `config.toml` et enregistre les dossiers, si bien que les modifications enregistrées entre-temps par d'autres commandes ccam sont conservées. Les lignes `✓` viennent après l'enregistrement.
-
-Sans `CLAUDE_CONFIG_DIR`, Claude Code conserve `.claude.json` dans votre dossier personnel à côté de `~/.claude` ; quand vous importez `~/.claude` et qu'il n'a pas de `.claude.json` à lui, ccam crée donc le lien `~/.claude/.claude.json` vers `~/.claude.json`. `claude` seul et `ccam main` voient alors le même compte.
-
-Si `~/.claude` a son propre `.claude.json` à côté de `~/.claude.json`, ccam laisse les deux et le signale. `ccam main` utiliserait le fichier intérieur et `claude` seul le fichier extérieur, ce qui sépare leurs informations de connexion et leurs serveurs MCP. Pour n'en garder qu'un, remplacez le fichier intérieur par un lien ([doctor](/features/doctor) le signale aussi).
-
-Quand le dossier contient la même connexion qu'un compte enregistré (un dossier copié), ccam le signale : celui qui la renouvelle en premier déconnecte l'autre, exécutez donc `ccam login <name>` avant de l'utiliser.
-
-Les comptes importés n'appartiennent à aucun groupe tant que vous ne les ajoutez pas à l'un d'eux (`ccam group join <group> <name>`), et aucun raccourci n'est créé.
-
-`ccam completion bash|zsh` affiche un script de complétion qui complète aussi les noms de compte.
+Sous macOS, et sous Windows quand Claude Code conserve les connexions dans le Gestionnaire d'identification, le dossier lui-même garde son ancien nom : la connexion et les connexions MCP sont stockées sous le chemin du dossier, et un dossier déplacé serait déconnecté. La configuration enregistre alors le dossier dans `folder`, à côté du nouveau nom, et ccam affiche `its folder stays …: the macOS Keychain keeps the login under the folder's path`.
 
 ## Sécurité et cas particuliers
 
-- `ccam rename` et `ccam remove` refusent d'agir pendant que le compte s'exécute (`refuseRunning`), avec ``work is running; quit its Claude Code sessions first (`ccam agents` lists them, `ccam work stop <id>` ends a background one)``, car la session continue d'écrire dans le dossier. La vérification couvre Claude Code quelle que soit la façon dont il a été lancé : via ccam, `claude` seul, un IDE, les sessions en arrière-plan et leur démon.
+- `ccam rename` et `ccam remove` refusent d'agir tant que le compte est en cours d'utilisation, avec ``work is running; quit its Claude Code sessions first (`ccam agents` lists them, `ccam work stop <id>` ends a background one)``, car la session continue d'écrire dans le dossier. La vérification couvre Claude Code quelle que soit la façon dont il a été lancé : par ccam, avec `claude` lancé directement, depuis un IDE, en session en arrière-plan ou par le démon de ces sessions.
 - `ccam rename`, `ccam remove` et `ccam logout` refusent pendant qu'un autre processus ccam renouvelle ou modifie cette connexion : ``another ccam process is using the login of work right now (a refresh, rename, remove or logout); try again in a moment``.
-- Pendant qu'un changement de groupe est en cours dans un autre processus ccam, `ccam rename` et `ccam remove` refusent avec `another ccam process is changing the groups right now; try again when it is done` ; après un changement arrêté à mi-chemin, avec ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
-- `ccam remove` sur un compte importé conserve le dossier et sa connexion, pour `claude` seul. Si le compte fait partie de groupes, il les quitte d'abord comme le fait `ccam group leave` : chaque élément partagé devient dans le dossier une copie de celui du groupe, et les serveurs MCP du groupe vont dans son `.claude.json`. Il est ensuite désenregistré : `✓ main unregistered (folder ... left in place; it left its groups with a copy of what they share)`. Les sauvegardes de son `.claude.json` faites par ccam vont dans `<folder>/.ccam-backup/mcp-<time>` ; si elles ne peuvent pas être déplacées, elles restent dans `~/.local/state/ccam/mcp/<name>/backups` et le message le précise. Votre `~/.claude` n'est pas déplacé dans la corbeille.
-- Deux comptes ne peuvent pas avoir le même dossier : un `config.toml` qui nomme deux fois un dossier ne se charge pas.
-- `ccam add` refuse un nom dont le dossier existe déjà dans `profiles/`, et renvoie vers `ccam import`. Sous macOS, il s'arrête aussi quand le trousseau contient encore une connexion ou des connexions MCP pour le chemin du nouveau dossier, laissées par une ancienne version de ccam, et nomme la commande `security delete-generic-password` qui les supprime. Si `config.toml` ne peut pas être enregistré, le nouveau dossier est de nouveau supprimé.
-- `ccam import` refuse un dossier déjà enregistré, un chemin qui n'est pas un dossier et un nom déjà pris. ccam avertit aussi quand le dossier est une copie de `~/.claude` (la même connexion), même si `~/.claude` lui-même n'est pas enregistré.
-- `ccam logout` demande d'abord quand le compte est en cours d'exécution ; `ccam login` ne vérifie pas.
-- Si le relais ne peut pas joindre Claude Code, par exemple une fois la connexion terminée, il affiche `ccam: could not pass the sign-in to Claude Code:` avec la raison. Une erreur HTTP signifie généralement que le code a expiré ; relancez la connexion.
+- Pendant qu'un autre processus ccam modifie les groupes, `ccam rename` et `ccam remove` refusent avec `another ccam process is changing the groups right now; try again when it is done` ; après une modification interrompue à mi-chemin, avec ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
+- Sur un compte importé, `ccam remove` conserve le dossier et sa connexion, pour `claude` lancé directement. Si le compte appartient à des groupes, il les quitte d'abord comme avec `ccam group leave` : chaque élément partagé devient, dans le dossier, une copie de celui du groupe, et les serveurs MCP du groupe vont dans son `.claude.json`. ccam annule ensuite l'enregistrement du compte : `✓ main unregistered (folder ... left in place; it left its groups with a copy of what they share)`. Les sauvegardes de son `.claude.json` créées par ccam sont déplacées dans `<folder>/.ccam-backup/mcp-<time>` ; si elles ne peuvent pas l'être, elles restent dans `~/.local/state/ccam/mcp/<name>/backups`, et le message le précise. Votre `~/.claude` n'est pas mis à la corbeille.
+- Deux comptes ne peuvent pas partager le même dossier : un `config.toml` qui nomme deux fois le même dossier ne se charge pas.
+- `ccam add` refuse un nom dont le dossier existe déjà dans `profiles/`, et renvoie vers `ccam import`. Sous macOS, il s'arrête aussi quand le trousseau contient encore, pour le chemin du nouveau dossier, une connexion ou des connexions MCP laissées par une ancienne version de ccam, et indique la commande `security delete-generic-password` qui les supprime. Si `config.toml` ne peut pas être enregistré, le nouveau dossier est supprimé.
+- `ccam import` refuse un dossier déjà enregistré, un chemin qui n'est pas un dossier et un nom déjà pris. ccam avertit aussi quand le dossier est une copie de `~/.claude` (même connexion), même si `~/.claude` n'est pas lui-même enregistré.
+- `ccam logout` demande d'abord confirmation quand le compte est en cours d'utilisation ; `ccam login` ne vérifie pas.
+- Si le relais de connexion ne peut pas joindre Claude Code, par exemple parce que la connexion est déjà terminée, il affiche `ccam: could not pass the sign-in to Claude Code:` suivi de la raison. Une erreur HTTP signifie généralement que le code a expiré : relancez la connexion.
 
 ## Voir aussi
 
-- [Lancer Claude Code](/features/launch)
+- [Première configuration](/docs/quick-start)
+- [Changer de compte](/features/launch)
 - [Commandes raccourcis](/features/shortcuts)
-- [Partager les serveurs MCP, les paramètres et l'historique](/docs/sharing)
-- [Utiliser plusieurs comptes Claude Code sur un même ordinateur](/guides/multiple-claude-code-accounts)
+- [Partage entre comptes](/features/share)
+- [Comptes à clé d'API](/features/api)

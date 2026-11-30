@@ -1,191 +1,161 @@
 ---
-title: ข้อมูลอ้างอิงคำสั่ง
+title: "ข้อมูลอ้างอิงคำสั่ง"
 metaTitle: "ข้อมูลอ้างอิงคำสั่ง ccam"
-description: "ทุกคำสั่งและตัวเลือกของ ccam ตั้งแต่ ccam add และ ccam <name> ไปจนถึง ccam usage, ccam next และ ccam doctor"
-updated: 2026-11-19
-order: 3
+description: "คำสั่งและตัวเลือกทั้งหมดของ ccam ตั้งแต่ ccam add และ ccam <name> ไปจนถึง ccam usage, ccam next และ ccam doctor"
+updated: 2026-11-30
+order: 5
 translation: machine
-sourceHash: "28e1ad1dcbad"
+sourceHash: "1df3db5181cf"
 ---
 
-ใส่ `--dry-run` ไว้หน้าคำสั่งเพื่อดูว่าคำสั่งนั้นจะทำอะไรโดยไม่ลงมือทำจริง เช่น `ccam --dry-run work` ตัวเลือกนี้ใช้ได้เมื่อเริ่ม Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`) และกับ `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` และ `doctor --fix` คำสั่งที่อ่านอย่างเดียว เช่น `list`, `usage`, `share` และ `ext` รับตัวเลือกนี้ได้และไม่เปลี่ยนแปลงอะไรอยู่แล้ว ส่วนคำสั่งที่เหลือจะปฏิเสธตัวเลือกนี้แทนที่จะทำงาน รวมถึง `group rename`
+ใส่ `--dry-run` ไว้หน้าคำสั่งเพื่อดูว่าคำสั่งจะทำอะไรโดยไม่ลงมือทำจริง เช่น `ccam --dry-run work` ใช้ได้ตอนเริ่ม Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) และใช้กับ `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` และ `doctor --fix` ได้ คำสั่งที่อ่านอย่างเดียว เช่น `list`, `usage`, `share` และ `ext` รับตัวเลือกนี้ได้ และไม่เปลี่ยนอะไรอยู่แล้ว ส่วนคำสั่งที่เหลือจะปฏิเสธแทนที่จะรัน รวมถึง `group rename` ด้วย
 
 <!-- commands -->
 
-## การเริ่ม Claude Code
+## เพิ่มและลบบัญชี
 
-`ccam <name|number> [arguments]` เริ่ม Claude Code ในชื่อบัญชีนั้น ccam ไม่อ่านอาร์กิวเมนต์ที่อยู่หลังชื่อบัญชี แต่ส่งต่อให้ `claude` ตามลำดับเดิม ส่วนอินพุตมาตรฐาน รหัสออก (exit code) และสัญญาณ (signal) ทำงานเหมือนกับการใช้ `claude` โดยตรงทุกประการ จะใส่ `--` หลังชื่อบัญชีหรือไม่ก็ได้
+- `ccam add` เปิดตัวช่วยตั้งค่า: ชื่อ การเข้าสู่ระบบ กลุ่ม และคำสั่งลัด
+- `ccam add work --group default --group team` เพิ่ม `work` โดยไม่ผ่านตัวช่วยตั้งค่า และใส่ไว้ในทั้งสองกลุ่ม
+- `ccam add side --shortcut ccside` สร้างคำสั่ง `ccside` สำหรับเริ่ม `side` ไปพร้อมกันด้วย
+- `ccam add ci --no-login` สร้าง `ci` โดยยังไม่เข้าสู่ระบบ แล้วค่อยเข้าสู่ระบบทีหลังด้วย `ccam login ci`
+- `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` เพิ่มบัญชีที่ใช้ API key แทนการเข้าสู่ระบบ Claude ccam อ่านคีย์ทุกครั้งที่เริ่ม และไม่เก็บคีย์ไว้เลย ([บัญชี API key](/features/api))
+- `ccam login --expired` ไล่เข้าสู่ระบบใหม่ทีละบัญชี ให้ทุกบัญชีที่การเข้าสู่ระบบใช้ไม่ได้แล้ว รวมถึงบัญชีที่ Claude Code ล้างการเข้าสู่ระบบทิ้งไป
+- `ccam logout side` ออกจากระบบ `side` และถ้าการลงชื่อเข้าใช้เซิร์ฟเวอร์ MCP จะหายไปพร้อมกับการเข้าสู่ระบบด้วย ccam จะถามก่อน
+- `ccam rename work job` เปลี่ยนชื่อ `work` เป็น `job` บน macOS โฟลเดอร์ยังใช้ชื่อเดิม เพราะพวงกุญแจ (Keychain) เก็บการเข้าสู่ระบบไว้ตามพาธของโฟลเดอร์
+- `ccam remove side` ถามก่อน แล้วออกจากระบบให้ถ้าเป็นบัญชีที่ ccam จัดการ (บัญชีที่ ccam สร้างโฟลเดอร์ให้ ไม่ใช่บัญชีที่ลงทะเบียนด้วย `ccam import`) เว้นแต่มีบัญชีอื่นใช้การเข้าสู่ระบบเดียวกันอยู่ จากนั้นย้ายโฟลเดอร์ไปที่ `~/.local/share/ccam/trash` ส่วนการลบบัญชีที่นำเข้ามาจะนำบัญชีออกจากกลุ่ม และทิ้งสำเนาของทุกรายการที่ใช้ร่วมกันไว้ในโฟลเดอร์ของบัญชี
+- `ccam import ~/.claude-old --name old` ลงทะเบียนโฟลเดอร์ที่มีอยู่แล้วในชื่อ `old` ไว้ที่เดิม ccam ไม่ย้ายหรือคัดลอกการเข้าสู่ระบบเด็ดขาด
 
-`ccam` ที่มีอาร์กิวเมนต์แต่ไม่มีชื่อบัญชี เช่น `ccam -p "summarise"` จะใช้บัญชีที่ตั้งไว้สำหรับโฟลเดอร์ปัจจุบัน หากไม่มีจะใช้บัญชีเริ่มต้น ตั้งค่าทั้งสองได้ด้วย `ccam folder <name> [folder]` และ `ccam use <name>`
+`ccam import` ที่ไม่ระบุโฟลเดอร์จะหา `~/.claude` และ `~/.claude-*` แล้วถามทีละโฟลเดอร์ โฟลเดอร์ที่นำเข้าไม่สำเร็จจะแจ้งเป็น `Skipped <path>: <reason>` ส่วนโฟลเดอร์อื่นยังลงทะเบียนตามปกติ ถ้าชื่อของโฟลเดอร์ไหนมีบัญชีใช้อยู่แล้ว ให้นำเข้าโฟลเดอร์นั้นแยกด้วย `ccam import <folder> --name <name>`
 
-```sh
-ccam folder work ~/code/company   # work inside ~/code/company and below
-ccam folder                       # list folders and the account used here
-ccam folder --remove ~/code/company
-ccam --fallback work -p "fix the tests"   # run again as another account at the limit
-```
+`ccam rename`, `ccam remove` และคำสั่ง `ccam group` จะไม่ยอมเปลี่ยนบัญชีระหว่างที่ Claude Code กำลังทำงานในชื่อบัญชีนั้น ไม่ว่าจะเริ่มด้วยวิธีใด (รวมถึงเซสชันเบื้องหลัง) ให้ออกจากเซสชันนั้นก่อน และถ้าการเปลี่ยนกลุ่มครั้งก่อนยังค้างอยู่ คำสั่งเหล่านี้ก็จะปฏิเสธเช่นกัน: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``
 
-`--fallback` ที่วางไว้หน้าชื่อบัญชีใช้กับการรันแบบ `-p`/`--print` เมื่อบัญชีถึงขีดจำกัดการใช้งาน ccam จะรันคำสั่งเดิมอีกครั้งด้วยบัญชีที่เข้าสู่ระบบอยู่และเหลือโควตามากที่สุด แล้วพิมพ์เฉพาะผลลัพธ์ของการรันที่ทำงานจนจบ ดู [บัญชีตามโฟลเดอร์](/features/folder) และ [รันอีกครั้งเมื่อถึงขีดจำกัด](/features/next#run-again-at-the-limit)
+`ccam list --json` พิมพ์ทุกบัญชีพร้อมหมายเลขสล็อต คำสั่งลัด อีเมล และโฟลเดอร์ อาร์เรย์ `groups` บอกกลุ่มของบัญชี ส่วนออบเจกต์ `share` จับคู่แต่ละรายการ (`mcp`, `settings`, `memory`, `extensions`, `history`) กับกลุ่มที่รายการนั้นมาจาก หรือ `local`
 
-**ที่นั่ง (seat) ของ Team และ Enterprise** การเลือกบัญชีอัตโนมัติ (`ccam next`, `--fallback`, `ccam pick`, ปุ่ม `n` ในแดชบอร์ด และ [`auto_switch`](/features/next#auto-switch) เมื่อคุณเปิดใช้) จะสลับระหว่างที่นั่งต่าง ๆ ในองค์กร Claude Team หรือ Enterprise เดียวกันด้วย ซึ่งอาจละเมิดข้อกำหนดของ Anthropic โปรดอ่าน[คำถามที่พบบ่อย](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) และสอบถามองค์กรของคุณและ Anthropic ก่อนที่จะพึ่งพาการเลือกอัตโนมัติ
+## เริ่ม Claude Code
 
-คำสั่งลัดอย่าง `ccwork` เริ่มบัญชีของตัวเองในลักษณะเดียวกัน: `ccwork --resume` ทำงานเหมือนกับ `ccam work --resume` ดูที่[คำสั่งลัด](/docs/commands#shortcuts)ด้านล่าง
+`ccam <name|number> [arguments]` เริ่ม Claude Code ในชื่อบัญชีนั้น ccam ไม่อ่านอาร์กิวเมนต์ที่อยู่หลังชื่อ แต่ส่งต่อให้ `claude` ตามลำดับเดิม อินพุตมาตรฐาน รหัสออก และสัญญาณทำงานเหมือนรัน `claude` เองทุกอย่าง จะใส่ `--` หลังชื่อหรือไม่ก็ได้
 
-## การเพิ่มและลบบัญชี
+`ccam` ที่มีอาร์กิวเมนต์แต่ไม่มีชื่อบัญชี เช่น `ccam -p "summarise"` จะใช้บัญชีที่ตั้งไว้สำหรับโฟลเดอร์ปัจจุบัน ถ้าไม่มีก็ใช้บัญชีเริ่มต้น:
 
-```sh
-ccam add                      # wizard
-ccam add work --group default --group team
-ccam add side --shortcut ccside
-ccam add ci --no-login        # log in later with: ccam login ci
-ccam login --expired          # log in every account whose login no longer works
-ccam logout side              # asks first when MCP sign-ins go with the login
-ccam rename work job
-ccam remove side              # logs out, then the folder moves to ~/.local/share/ccam/trash
-ccam import ~/.claude-old --name old
-ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY
-```
+- `ccam folder work ~/code/company` ตั้งให้ใช้ `work` ใน `~/code/company` และทุกโฟลเดอร์ที่อยู่ข้างใน
+- `ccam folder` แสดงรายการโฟลเดอร์เหล่านั้น และบัญชีที่ใช้ในโฟลเดอร์ปัจจุบัน
+- `ccam folder --remove ~/code/company` ลบรายการของโฟลเดอร์นั้น
+- `ccam use work` ตั้ง `work` เป็นบัญชีเริ่มต้น
 
-`ccam import` ที่ไม่ระบุโฟลเดอร์จะค้นหา `~/.claude` และ `~/.claude-*` แล้วถามคุณทีละโฟลเดอร์ โฟลเดอร์ที่ไม่สำเร็จจะถูกรายงานเป็น `Skipped <path>: <reason>` และโฟลเดอร์อื่นจะถูกลงทะเบียนตามปกติ หากชื่อของโฟลเดอร์ใดถูกใช้ไปแล้ว ให้นำเข้าโฟลเดอร์นั้นแยกต่างหากด้วย `ccam import <folder> --name <name>` โฟลเดอร์ที่นำเข้าจะถูกลงทะเบียนไว้ในตำแหน่งเดิม ccam ไม่ย้ายหรือคัดลอกการเข้าสู่ระบบใด ๆ
+`--fallback` ที่อยู่หน้าชื่อบัญชี เช่น `ccam --fallback work -p "fix the tests"` ใช้กับการรันแบบ `-p`/`--print` เมื่อบัญชีถึงขีดจำกัดการใช้งาน ccam จะรันคำสั่งเดิมอีกครั้งด้วยบัญชีที่เข้าสู่ระบบอยู่และเหลือโควตามากที่สุด แล้วพิมพ์เฉพาะเอาต์พุตของรอบที่รันจนจบ ดู[บัญชีตามโฟลเดอร์](/features/folder) และ[รันอีกครั้งเมื่อถึงขีดจำกัด](/features/next#run-again-at-the-limit)
 
-`ccam login --expired` ยังเข้าสู่ระบบให้บัญชีที่ Claude Code ล้างการเข้าสู่ระบบไปแล้วด้วย ส่วน `ccam remove` จะออกจากระบบบัญชีที่ ccam จัดการ (บัญชีที่ ccam สร้างโฟลเดอร์ให้ ไม่ใช่บัญชีที่ลงทะเบียนด้วย `ccam import`) ก่อนที่โฟลเดอร์จะไปอยู่ในถังขยะ เว้นแต่บัญชีอื่นถือการเข้าสู่ระบบเดียวกันอยู่ การลบบัญชีที่นำเข้าจะนำบัญชีนั้นออกจากกลุ่มของมัน และทิ้งสำเนาของแต่ละรายการที่ใช้ร่วมกันไว้ในโฟลเดอร์ของบัญชีนั้น บน macOS `ccam rename` จะคงชื่อโฟลเดอร์ไว้ เพราะพวงกุญแจ (Keychain) เก็บการเข้าสู่ระบบไว้ภายใต้พาธของโฟลเดอร์
-
-`ccam add --api` เพิ่มบัญชีที่ใช้ API key แทนการเข้าสู่ระบบ Claude ccam อ่านคีย์ทุกครั้งที่เริ่มและไม่เคยเก็บไว้ ดู[บัญชี API key](/features/api)
-
-`ccam rename`, `ccam remove` และคำสั่ง `ccam group` จะไม่ยอมเปลี่ยนแปลงบัญชีในขณะที่ Claude Code กำลังทำงานด้วยบัญชีนั้น ไม่ว่าจะเริ่มด้วยวิธีใด (รวมถึงเซสชันเบื้องหลัง) ให้ออกจากเซสชันนั้นก่อน คำสั่งเหล่านี้ยังปฏิเสธเมื่อการเปลี่ยนกลุ่มยังทำไม่เสร็จ: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``
-
-`ccam list --json` จะแสดงทุกบัญชีพร้อมสล็อต คำสั่งลัด อีเมล และโฟลเดอร์ อาร์เรย์ `groups` ในผลลัพธ์จะแสดงกลุ่มของบัญชี และออบเจ็กต์ `share` จะจับคู่แต่ละรายการ (`mcp`, `settings`, `memory`, `extensions`, `history`) กับกลุ่มที่รายการนั้นมาจาก หรือ `local`
+คำสั่งลัดอย่าง `ccwork` ก็เริ่มบัญชีของตัวเองแบบเดียวกัน `ccwork --resume` ทำงานเหมือน `ccam work --resume` ดู[คำสั่งลัด](/docs/commands#shortcuts)ด้านล่าง
 
 ## คำสั่งลัด
 
-```sh
-ccam shortcut work ccwork     # create it, or rename the existing one
-ccam shortcut work            # show it
-ccam shortcut work --remove
-```
+- `ccam shortcut work ccwork` สร้างคำสั่งลัด `ccwork` ให้ `work` หรือเปลี่ยนชื่อคำสั่งลัดที่มีอยู่
+- `ccam shortcut work` แสดงคำสั่งลัดของบัญชี
+- `ccam shortcut work --remove` ลบคำสั่งลัด
 
-คำสั่งลัดคือคำสั่งที่คุณตั้งชื่อเองเพื่อเริ่ม Claude Code ในชื่อบัญชีหนึ่ง เช่นเดียวกับ `ccam work` คำสั่งลัดจะส่งทุกอาร์กิวเมนต์ให้ Claude Code โดยไม่เปลี่ยนแปลง ดังนั้น `ccwork --resume` และ `ccwork -p "hi"` จึงทำงานตามที่คุณคาดไว้ คำสั่งลัดเป็นลิงก์ไปยัง ccam ใน `~/.local/bin`
+คำสั่งลัดคือคำสั่งที่คุณตั้งชื่อเองสำหรับเริ่ม Claude Code ในชื่อบัญชีใดบัญชีหนึ่ง เช่นเดียวกับ `ccam work` คำสั่งลัดส่งทุกอาร์กิวเมนต์ให้ Claude Code ตามเดิม `ccwork --resume` และ `ccwork -p "hi"` จึงทำงานตามที่คาด ตัวคำสั่งลัดเป็นลิงก์ไปยัง ccam ใน `~/.local/bin`
 
-คำสั่งลัดเป็นตัวเลือกเสริม ตัวช่วยตั้งค่าของ `ccam add` จะถามว่าจะสร้างหรือไม่ ส่วน `ccam add <name> --shortcut <command>` จะสร้างให้โดยไม่ถาม และ `ccam list` จะแสดงคำสั่งลัดของแต่ละบัญชี หรือแสดง `-` หากไม่มี
+คำสั่งลัดจะมีหรือไม่ก็ได้ ตัวช่วยตั้งค่าของ `ccam add` จะถามว่าจะสร้างหรือไม่ `ccam add <name> --shortcut <command>` สร้างให้โดยไม่ถาม และ `ccam list` แสดงคำสั่งลัดของแต่ละบัญชี หรือแสดง `-` ถ้าไม่มี
 
-ชื่อใช้ได้เฉพาะอักขระ a-z, 0-9, `.`, `-` และ `_` ชื่อต้องไม่ซ้ำกับคำสั่งของ ccam คำสั่งลัดของบัญชีอื่น หรือชื่อของโปรแกรมอื่นใน `PATH` ของคุณ และต้องไม่ใช่ไฟล์ใน `~/.local/bin` ที่ ccam ไม่ได้สร้าง เช่น สำเนาหรือลิงก์ของ ccam ที่คุณสร้างเอง คำสั่งลัดที่แก้ไขด้วยมือใน `config.toml` แล้วผิดกฎเหล่านี้ เป็น `claude` หรือ `ccam` หรือถูกกำหนดให้สองบัญชี จะทำให้โหลด `config.toml` ไม่สำเร็จ โดยระบุชื่อบัญชีนั้น
+ชื่อใช้ได้เฉพาะอักขระ a-z, 0-9, `.`, `-` และ `_` ชื่อต้องไม่ซ้ำกับคำสั่งของ ccam คำสั่งลัดของบัญชีอื่น หรือชื่อโปรแกรมอื่นใน `PATH` และต้องไม่ใช่ไฟล์ใน `~/.local/bin` ที่ ccam ไม่ได้สร้าง เช่น สำเนาหรือลิงก์ของ ccam ที่คุณทำไว้เอง ถ้าแก้คำสั่งลัดใน `config.toml` เองแล้วผิดกฎเหล่านี้ ตั้งเป็น `claude` หรือ `ccam` หรือให้สองบัญชีใช้ชื่อเดียวกัน `config.toml` จะโหลดไม่ได้ พร้อมบอกชื่อบัญชีที่มีปัญหา
 
-`ccam rename` จะคงชื่อคำสั่งลัดไว้ และ `ccam remove` จะลบคำสั่งลัดไปพร้อมกับบัญชี `ccam shims install` จะสร้างลิงก์ของทุกบัญชีขึ้นใหม่ เช่น หลังจากที่คุณย้าย ccam ไปที่อื่น ไฟล์ที่ขวางคำสั่งลัดหนึ่งอยู่จะไม่ทำให้คำสั่งลัดอื่นหยุดไปด้วย
-
-## การใช้ร่วมกัน
-
-```sh
-ccam group                                  # the groups, what they share, their accounts
-ccam group add team --items history --members work,side
-ccam group set default --add history        # every account in default starts sharing history
-ccam group join team personal
-ccam group leave team side --fresh
-ccam share work                             # what work shares, and through which group
-```
-
-กลุ่มหนึ่งใช้รายการร่วมกันระหว่างบัญชีในกลุ่ม บัญชีหนึ่งอยู่ได้หลายกลุ่ม แต่แต่ละรายการมาจากกลุ่มเดียวเท่านั้น ดูที่ [การใช้ร่วมกันด้วยกลุ่ม](/features/share)
-
-## การคัดลอกการตั้งค่าที่มีอยู่
-
-```sh
-ccam migrate                    # ~/.claude into the default group
-ccam --dry-run migrate          # show the plan, copy nothing
-ccam migrate ~/.claude-work --group work --settings --mcp
-ccam migrate --history --yes    # conversation history only
-```
-
-`ccam migrate` คัดลอก `settings.json`, `CLAUDE.md` ส่วนขยาย และเซิร์ฟเวอร์ MCP ของผู้ใช้จากโฟลเดอร์ Claude Code ไปยังกลุ่ม เพื่อให้ทุกบัญชีที่ใช้รายการเหล่านั้นร่วมกันได้รับด้วย โฟลเดอร์ต้นทางจะถูกอ่านอย่างเดียว
-
-- `--settings`, `--memory`, `--extensions`, `--mcp` และ `--history` จะคัดลอกเฉพาะรายการที่คุณระบุ หากไม่ระบุ บนเทอร์มินัลจะมีรายการตรวจสอบ (checklist) ให้คุณเลือก โดยเลือกทุกอย่างไว้ยกเว้นประวัติการสนทนา ส่วนในกรณีอื่นจะคัดลอกทุกอย่างยกเว้นประวัติการสนทนา
-- `--mcp` ยังใช้ได้เมื่อ `~/.claude` ว่างเปล่าหรือไม่มีอยู่ แต่ `~/.claude.json` มีเซิร์ฟเวอร์อยู่
-- `-g` หรือ `--group` ใช้เลือกกลุ่ม
-- `-y` หรือ `--yes` จะคัดลอกโดยไม่ถาม และเก็บสำเนาของกลุ่มไว้เมื่อไฟล์ไม่ตรงกัน
-
-การลงชื่อเข้าใช้ MCP จะไม่ถูกคัดลอก เพราะการลงชื่อเข้าใช้ที่ถูกคัดลอกจะทำให้ผู้ถือรายอื่นหลุดจากระบบ แผนจะระบุชื่อบัญชีที่ต้องลงชื่อเข้าใช้ด้วย `/mcp` ดูที่ [การคัดลอกการตั้งค่าที่มีอยู่](/docs/sharing#copy-an-existing-setup)
-
-## เซิร์ฟเวอร์ MCP
-
-```sh
-ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
-ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"
-ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'
-ccam mcp list
-ccam mcp import work gh
-ccam mcp remove fs
-```
-
-`ccam mcp import <account>` จะย้ายเซิร์ฟเวอร์ที่มีเฉพาะในบัญชีนั้นไปยังกลุ่มของบัญชี รวมถึงเซิร์ฟเวอร์ที่บัญชีนั้นมีไว้สำหรับโฟลเดอร์เดียว (`claude mcp add` แบบธรรมดา) ซึ่งหลังจากนั้นจะโหลดในทุกโฟลเดอร์ เซิร์ฟเวอร์ที่ใช้ชื่อซึ่งกลุ่มใช้อยู่แล้วกับนิยามอื่นจะถูกข้ามไป เพิ่ม `--force` เพื่อแทนที่สำเนาของกลุ่ม โดย ccam จะสำรองสำเนานั้นไว้ก่อน
+`ccam rename` คงชื่อคำสั่งลัดไว้ ส่วน `ccam remove` ลบคำสั่งลัดไปพร้อมกับบัญชี `ccam shims install` สร้างลิงก์ของทุกบัญชีขึ้นใหม่ เช่น หลังจากย้าย ccam ไปที่อื่น ถ้ามีไฟล์ขวางคำสั่งลัดตัวหนึ่งอยู่ คำสั่งลัดตัวอื่นก็ยังสร้างได้ตามปกติ
 
 ## การใช้งานและการสลับบัญชี
 
-```sh
-ccam usage           # also: ccam u
-ccam usage --watch   # refresh every 60 seconds
-ccam usage --json
-ccam usage --source claude      # Claude Code looks it up; ccam sends no token
-ccam next --continue            # this folder's last conversation, as the next account
-ccam next --continue --brief    # a new conversation from a summary of the last one
-ccam next --auto
-ccam next --auto --max-usage 80 --wait
-ccam next -c --auto -- --dangerously-skip-permissions   # claude's own options after --
-ccam pick                       # the account with the most room, for a script
-ccam "$(ccam pick)" -p "…"      # start a worker on it
-ccam agent "…"                  # from Claude Code: a subagent that runs as another account
-ccam agent --resume <id> "…"    # follow that agent up
-ccam agents                     # background sessions of every account
-ccam attach 49ec0028            # open one, as the account that started it (or by its name)
-ccam ccusage claude daily       # Claude Code's tokens and costs, every account (ccusage)
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-```
+- `ccam usage` (หรือ `ccam u`) แสดงการใช้งานช่วง 5 ชั่วโมงและรายสัปดาห์ของทุกบัญชี `--watch` แสดงผลใหม่ทุก 60 วินาที `--json` พิมพ์ออกมาให้สคริปต์ใช้ และ `--source claude` ให้ Claude Code เป็นฝ่ายดึงข้อมูล ccam จึงไม่ส่งโทเค็นใด ๆ
+- `ccam next --continue` ไปต่อในการสนทนาล่าสุดของโฟลเดอร์นี้ด้วยบัญชีถัดไป ถ้าใส่ `--brief` จะเริ่มเป็นการสนทนาใหม่จากสรุปของการสนทนาล่าสุด
+- `ccam next --auto` เริ่มบัญชีที่เหลือโควตามากที่สุด `--max-usage 80` เลือกบัญชีที่ใช้ไปไม่ถึง 80% ก่อน และ `--wait` จะรอให้รีเซ็ตเมื่อไม่มีบัญชีไหนเหลือโควตา
+- `ccam next -c --auto -- --dangerously-skip-permissions` ทำทั้งสองอย่าง และส่งตัวเลือกของ Claude Code เองไว้หลัง `--`
+- `ccam pick` พิมพ์บัญชีที่เหลือโควตามากที่สุดให้สคริปต์ใช้ และ `ccam "$(ccam pick)" -p "…"` เริ่ม worker บนบัญชีนั้น
+- `ccam agent "…"` รันงานด้วยบัญชีอื่นแบบเดียวกับ subagent และ `ccam agent --resume <id> "…"` สั่งงานต่อกับเอเจนต์ตัวนั้น
+- `ccam agents` แสดงรายการเซสชันเบื้องหลังของทุกบัญชี และ `ccam attach 49ec0028` เปิดเซสชันหนึ่งจาก ID หรือชื่อของเซสชัน ในชื่อบัญชีที่เริ่มเซสชันนั้น
+- `ccam ccusage claude daily` รายงานโทเค็นและค่าใช้จ่ายของ Claude Code รวมทุกบัญชีด้วย ccusage และ `ccam ccusage -a work blocks --active` แสดงบล็อก 5 ชั่วโมงปัจจุบันของบัญชีเดียว
 
-- `next --auto`, `--fallback` และ `ccam pick` เลือกด้วยวิธีเดียวกัน: บัญชีที่ต่ำกว่า `auto_max_usage` (`config.toml` ค่าเริ่มต้น 100) มาก่อน ตาม `auto_strategy` (`headroom`, `expiring` หรือ `balance`) โดยนับช่วงรายสัปดาห์ของ `--model` ด้วย คำสั่งเหล่านี้ไม่เลือกบัญชีที่อยู่ที่ 100% (ช่วงที่ Claude Code รายงานว่าเต็มจะนับเป็น 100% จนกว่าจะรีเซ็ต) หรือบัญชีที่เข้าสู่ระบบด้วย API key เด็ดขาด และเลือกเฉพาะภายในองค์กรของบัญชีที่ใช้เป็นจุดเริ่มต้น (ใช้ `--cross-org` หรือ `cross_org = true` เพื่อมองไกลกว่านั้น)
-- `--wait` รับค่าหลัง `=` (`--wait=2h`) หากเขียนโดยเว้นวรรคจะถูกปฏิเสธพร้อมคำแนะนำ เมื่อเลือกบัญชีใดไม่ได้ จะออกด้วยรหัส 75 หรือเมื่อใช้ `--wait` จะรอให้บัญชีแรกรีเซ็ต
-- `ccam next --continue` พาการสนทนาไปต่อได้แม้ระหว่างบัญชีที่ไม่ได้ใช้ประวัติร่วมกัน โดย Claude Code จะคัดลอกการสนทนาไปยังบัญชีใหม่ เมื่อใช้ `--brief` บัญชีใหม่จะเริ่มการสนทนาใหม่แทน จากสรุปของการสนทนาครั้งล่าสุดที่ ccam เขียนขึ้นเองโดยไม่ใช้โมเดล ([`--brief`](/features/next#brief))
-- ต่างจาก `ccam <name>` ตรงที่ `ccam next` อ่านตัวเลือกของตัวเอง ดังนั้นตัวเลือกของ Claude Code ต้องวางไว้หลัง `--` หากไม่มี ccam จะหยุดพร้อม `unknown flag`
-- `ccam agent` รันงานด้วย `claude -p` ในโฟลเดอร์นี้ในชื่อบัญชีอื่นที่ไม่ใช่บัญชีที่เรียกใช้ โดยใช้โหมดสิทธิ์และระดับ effort ของเซสชันที่เรียกใช้ แล้วพิมพ์คำตอบสุดท้ายของ Claude เมื่อบัญชีนั้นถึงขีดจำกัด การสนทนาจะดำเนินต่อในชื่อบัญชีอื่น ([Subagent บนบัญชีอื่น](/features/agent))
-- ภายใน Claude Code `/ccam:switch [account]` ของปลั๊กอินจะส่งต่อการสนทนา และ `ccam hook` คือสิ่งที่ hook ของปลั๊กอินรัน
-- เมื่อตั้ง `auto_switch = true` ใน `config.toml` (Linux และ macOS ปิดไว้โดยค่าเริ่มต้น) hook ขีดจำกัดจะจบเซสชันแบบโต้ตอบที่ ccam เริ่มไว้ด้วย แล้วสนทนาต่อในอีกบัญชีหนึ่งที่ยังมีโควตาเหลือ แต่เฉพาะบัญชีประเภทเดียวกันเท่านั้น: อีกที่นั่งหนึ่งขององค์กรเดียวกัน หรืออีกแพ็กเกจส่วนตัวหนึ่ง ([`auto_switch`](/features/next#auto-switch))
+**ที่นั่ง (seat) ของ Team และ Enterprise** การเลือกบัญชีอัตโนมัติ (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, ปุ่ม `n` ในแดชบอร์ด และ [`auto_switch`](/features/auto-switch) เมื่อคุณเปิดใช้) จะสลับไปมาระหว่างที่นั่งในองค์กร Claude Team หรือ Enterprise เดียวกันด้วย ซึ่งอาจละเมิดข้อกำหนดของ Anthropic โปรดอ่าน[คำถามที่พบบ่อย](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) และสอบถามองค์กรของคุณและ Anthropic ก่อนจะพึ่งการเลือกแบบนี้
 
-ดู[การสลับไปยังบัญชีถัดไป](/features/next) [การเลือกบัญชีสำหรับสคริปต์](/features/pick) [Subagent บนบัญชีอื่น](/features/agent) และ[เซสชันเบื้องหลังของทุกบัญชี](/features/agents)
+- `next --auto`, `--fallback`, `ccam pick` และ `ccam agent` เลือกด้วยวิธีเดียวกัน ([ccam เลือกบัญชีอย่างไร](/docs/account-selection)) คือดูบัญชีที่ต่ำกว่า `auto_max_usage` (ตั้งใน `config.toml` ค่าเริ่มต้น 100) ก่อน เรียงตาม `auto_strategy` (`headroom`, `expiring` หรือ `balance`) และนับช่วงรายสัปดาห์ของโมเดลใน `--model` ด้วย คำสั่งเหล่านี้ไม่เลือกบัญชีที่ใช้ไป 100% แล้ว (ช่วงที่ Claude Code รายงานว่าเต็มจะนับเป็น 100% จนกว่าจะรีเซ็ต) หรือบัญชีที่เข้าสู่ระบบด้วย API key และเลือกเฉพาะในองค์กรของบัญชีต้นทาง (ใช้ `--cross-org` หรือ `cross_org = true` เพื่อเลือกนอกองค์กร)
+- `--wait` รับค่าหลัง `=` (`--wait=2h`) ถ้าเว้นวรรคแทน คำสั่งจะปฏิเสธพร้อมคำแนะนำ เมื่อเลือกบัญชีไม่ได้เลย คำสั่งเหล่านี้จะจบด้วยรหัสออก 75 หรือถ้าใส่ `--wait` จะรอจนบัญชีแรกรีเซ็ต
+- `ccam next --continue` พาการสนทนาไปต่อได้แม้ระหว่างบัญชีที่ไม่ได้ใช้ประวัติร่วมกัน โดย Claude Code จะคัดลอกการสนทนาไปไว้ในบัญชีใหม่ ถ้าใส่ `--brief` บัญชีใหม่จะเริ่มการสนทนาใหม่แทน โดยเริ่มจากสรุปของการสนทนาล่าสุดที่ ccam เขียนเองโดยไม่ใช้โมเดล ([`--brief`](/features/next#brief))
+- `ccam next` ต่างจาก `ccam <name>` ตรงที่อ่านตัวเลือกของตัวเอง ตัวเลือกของ Claude Code จึงต้องอยู่หลัง `--` ถ้าไม่ใส่ ccam จะหยุดพร้อมข้อความ `unknown flag`
+- `ccam agent` รันงานด้วย `claude -p` ในโฟลเดอร์นี้โดยใช้บัญชีอื่นที่ไม่ใช่บัญชีที่เรียกใช้ ใช้โหมดสิทธิ์และ effort เดียวกับเซสชันที่เรียก แล้วพิมพ์คำตอบสุดท้ายของ Claude ถ้าบัญชีนั้นถึงขีดจำกัด การสนทนาจะไปต่อในบัญชีอื่น ([Subagent บนบัญชีอื่น](/features/agent))
+- ใน Claude Code คำสั่ง `/ccam:switch [account]` ของปลั๊กอินใช้ส่งการสนทนาต่อ และ `ccam hook` คือคำสั่งที่ hook ของปลั๊กอินเรียกใช้
+- ถ้าตั้ง `auto_switch = true` ใน `config.toml` (Linux และ macOS ค่าเริ่มต้นปิด) hook ขีดจำกัดจะจบเซสชันแบบโต้ตอบที่ ccam เริ่มไว้ แล้วไปต่อในบัญชีอื่นที่เหลือโควตาด้วย แต่เฉพาะบัญชีประเภทเดียวกันเท่านั้น คือที่นั่งอื่นในองค์กรเดียวกัน หรือแพ็กเกจส่วนตัวอีกบัญชี ([`auto_switch`](/features/auto-switch))
 
-## การบำรุงรักษา
+ดูเพิ่มเติมที่[ทำงานต่อเมื่อถึงขีดจำกัด](/features/next) [การเลือกบัญชีสำหรับสคริปต์](/features/pick) [Subagent บนบัญชีอื่น](/features/agent) และ[เซสชันเบื้องหลังของทุกบัญชี](/features/agents)
 
-```sh
-ccam doctor          # check
-ccam doctor --fix    # repair what is safe to repair, with backups
-ccam statusline install
-ccam ext             # skills, commands, MCP servers and hooks of every account, and problems
-ccam shims install   # recreate the shortcut links
-ccam update          # install the latest ccam release
-ccam update --check  # only check for a newer release
-ccam uninstall       # remove every account, ccam's folders and ccam itself
-ccam version         # also: ccam -v, ccam --version
-ccam completion bash # or zsh, powershell
-```
+## การใช้ร่วมกัน
 
-`ccam update` จะตรวจสอบ checksum แบบ SHA-256 ของรุ่นนั้นก่อนแทนที่ ccam และ `--version v0.2.0` จะติดตั้งรุ่นที่ระบุ ส่วน ccam ชุดที่ติดตั้งจากแพ็กเกจ `.deb` ให้อัปเดตด้วย apt แทน ดูที่ [การอัปเดต](/docs/install#update)
+- `ccam group` แสดงรายการกลุ่ม สิ่งที่แต่ละกลุ่มใช้ร่วมกัน และบัญชีในกลุ่ม
+- `ccam group add team --items history --members work,side` สร้างกลุ่ม `team` ให้ `work` และ `side` ใช้ประวัติการสนทนาร่วมกัน
+- `ccam group set default --add history` ให้ทุกบัญชีใน `default` เริ่มใช้ประวัติร่วมกัน
+- `ccam group join team personal` ใส่ `personal` เข้าไปใน `team`
+- `ccam group leave team side --fresh` นำ `side` ออกจาก `team` และเพราะใส่ `--fresh` บัญชีจะเริ่มโดยไม่มีรายการของกลุ่ม แทนที่จะได้สำเนาไป
+- `ccam share work` แสดงว่า `work` ใช้อะไรร่วมกันบ้าง และผ่านกลุ่มไหน
 
-`ccam uninstall` จะแสดงรายการสิ่งที่จะลบและถามก่อน: ทุกบัญชีแบบเดียวกับที่ `ccam remove` ทำ คำสั่งลัด โฟลเดอร์ของ ccam และคำสั่ง `ccam` ส่วนโฟลเดอร์ที่นำเข้าจะยังอยู่ในตำแหน่งเดิม ดูที่ [การถอนการติดตั้ง](/docs/install#uninstall)
+กลุ่มให้บัญชีในกลุ่มใช้รายการที่กำหนดร่วมกัน บัญชีหนึ่งอยู่ได้หลายกลุ่ม แต่รายการหนึ่งมาจากกลุ่มได้เพียงกลุ่มเดียว ดู[การใช้ร่วมกันระหว่างบัญชี](/features/share)
+
+## คัดลอกการตั้งค่าที่มีอยู่
+
+- `ccam migrate` คัดลอก `~/.claude` เข้ากลุ่ม `default`
+- `ccam --dry-run migrate` แสดงแผนโดยไม่คัดลอกอะไร
+- `ccam migrate ~/.claude-work --group work --settings --mcp` คัดลอกเฉพาะ `settings.json` และเซิร์ฟเวอร์ MCP ของ `~/.claude-work` เข้ากลุ่ม `work`
+- `ccam migrate --history --yes` คัดลอกเฉพาะประวัติการสนทนาโดยไม่ถาม
+
+`ccam migrate` คัดลอก `settings.json`, `CLAUDE.md` ส่วนขยาย และเซิร์ฟเวอร์ MCP ระดับผู้ใช้จากโฟลเดอร์ของ Claude Code เข้ากลุ่ม ทุกบัญชีที่ใช้รายการเหล่านั้นร่วมกันจึงได้ไปด้วย ccam แค่อ่านโฟลเดอร์ต้นทาง ไม่แก้ไขอะไร
+
+- `--settings`, `--memory`, `--extensions`, `--mcp` และ `--history` คัดลอกเฉพาะรายการที่ระบุ ถ้าไม่ระบุ บนเทอร์มินัลจะมีรายการให้ติ๊กเลือก โดยเลือกทุกอย่างไว้ให้ยกเว้นประวัติการสนทนา ถ้าไม่ได้รันบนเทอร์มินัล ccam จะคัดลอกทุกอย่างยกเว้นประวัติการสนทนา
+- `--mcp` ใช้ได้แม้ `~/.claude` จะว่างหรือไม่มีอยู่ ขอแค่ `~/.claude.json` มีเซิร์ฟเวอร์
+- `-g` หรือ `--group` เลือกกลุ่ม
+- `-y` หรือ `--yes` คัดลอกโดยไม่ถาม และเก็บสำเนาของกลุ่มไว้เมื่อไฟล์ต่างกัน
+
+ccam ไม่คัดลอกการลงชื่อเข้าใช้เซิร์ฟเวอร์ MCP เพราะสำเนาของการลงชื่อเข้าใช้จะทำให้ที่อื่นที่ใช้ชุดเดียวกันอยู่หลุดออกจากระบบ แผนจะบอกชื่อบัญชีที่ต้องลงชื่อเข้าใช้เองด้วย `/mcp` ดู[การคัดลอกการตั้งค่าที่มีอยู่](/features/migrate)
+
+## เซิร์ฟเวอร์ MCP
+
+- `ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code` เพิ่มเซิร์ฟเวอร์ที่รันคำสั่ง ให้ทุกบัญชีในกลุ่ม
+- `ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"` เพิ่มเซิร์ฟเวอร์ระยะไกล พร้อม header ที่ส่งไปกับทุกคำขอ
+- `ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'` เพิ่มเซิร์ฟเวอร์จาก JSON รูปแบบเดียวกับที่ `claude mcp add-json` รับ
+- `ccam mcp list` แสดงเซิร์ฟเวอร์ของทุกกลุ่ม และเซิร์ฟเวอร์ที่มีอยู่ในบัญชีเดียว
+- `ccam mcp import work gh` ย้ายเซิร์ฟเวอร์ `gh` ที่มีเฉพาะใน `work` เข้าไปในกลุ่มของบัญชีนั้น
+- `ccam mcp remove fs` ลบเซิร์ฟเวอร์ออกจากกลุ่ม
+
+`ccam mcp import <account>` ย้ายเซิร์ฟเวอร์ที่มีเฉพาะในบัญชีนั้นเข้าไปในกลุ่มของบัญชี รวมถึงเซิร์ฟเวอร์ที่ใช้ได้แค่ในโฟลเดอร์เดียว (เพิ่มด้วย `claude mcp add` แบบปกติ) ซึ่งหลังย้ายแล้วจะโหลดในทุกโฟลเดอร์ ถ้ากลุ่มมีเซิร์ฟเวอร์ชื่อเดียวกันแต่นิยามต่างกันอยู่แล้ว ccam จะข้ามเซิร์ฟเวอร์นั้นไป ใส่ `--force` เพื่อแทนที่สำเนาของกลุ่ม ซึ่ง ccam จะสำรองไว้ก่อน
+
+## การดูแลรักษา
+
+- `ccam doctor` ตรวจการตั้งค่าของ ccam โดยไม่เปลี่ยนอะไร ส่วน `ccam doctor --fix` ซ่อมส่วนที่ซ่อมได้อย่างปลอดภัย พร้อมเก็บข้อมูลสำรอง ([การตรวจสอบและซ่อมแซม](/features/doctor))
+- `ccam statusline install` ใส่ชื่อบัญชีและการใช้งานลงในแถบสถานะของ Claude Code
+- `ccam ext` แสดง skill คำสั่ง เซิร์ฟเวอร์ MCP และ hook ของทุกบัญชี รวมถึงปัญหาที่ทำให้โหลดไม่ได้
+- `ccam shims install` สร้างลิงก์คำสั่งลัดขึ้นใหม่
+- `ccam update` ติดตั้ง ccam รุ่นล่าสุด ส่วน `ccam update --check` แค่บอกว่ามีรุ่นใหม่กว่าหรือไม่
+- `ccam uninstall` ลบทุกบัญชี โฟลเดอร์ของ ccam และตัว ccam เอง
+- `ccam version`, `ccam -v` และ `ccam --version` พิมพ์เวอร์ชัน
+- `ccam completion bash` พิมพ์สคริปต์เติมคำอัตโนมัติสำหรับ bash ส่วน `zsh` และ `powershell` ก็ใช้แบบเดียวกัน
+
+`ccam update` ตรวจ checksum SHA-256 ของรุ่นนั้นก่อนแทนที่ ccam และ `--version v0.2.0` ติดตั้งรุ่นที่ระบุ ส่วน ccam ที่ติดตั้งจากแพ็กเกจ `.deb` ให้อัปเดตด้วย apt แทน ดู[การอัปเดต](/docs/install#update)
+
+`ccam uninstall` แสดงรายการสิ่งที่จะลบและถามก่อน ได้แก่ ทุกบัญชี (ลบแบบเดียวกับ `ccam remove`) คำสั่งลัด โฟลเดอร์ของ ccam และคำสั่ง `ccam` ส่วนโฟลเดอร์ที่นำเข้ามาจะอยู่ที่เดิม ดู[การถอนการติดตั้ง](/docs/install#uninstall)
 
 ## ไฟล์
 
-| พาธ | เนื้อหา |
+| พาธ | สิ่งที่เก็บ |
 | --- | --- |
-| `~/.config/ccam/config.toml` | บัญชี กลุ่ม และการตั้งค่า (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …) การตั้งค่าต้องอยู่ด้านบนสุด เหนือ `[[group]]`, `[[profile]]` หรือ `[[folder]]` ตัวแรก: การตั้งค่าที่อยู่ใต้ตารางจะเป็นของตารางนั้น ccam จึงเตือนเรื่องนี้ทุกครั้งที่เปิดและใน `ccam doctor` และคำสั่งที่บันทึกการตั้งค่าจะปฏิเสธจนกว่าจะย้ายมันขึ้นไป ความคิดเห็น (comment) จะไม่ถูกเก็บไว้เมื่อ ccam บันทึกไฟล์ |
+| `~/.config/ccam/config.toml` | บัญชี กลุ่ม และการตั้งค่า (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …) การตั้งค่าต้องอยู่ด้านบนสุด เหนือ `[[group]]`, `[[profile]]` หรือ `[[folder]]` ตัวแรก การตั้งค่าที่อยู่ใต้ตารางจะนับเป็นส่วนหนึ่งของตารางนั้น ccam จึงเตือนทุกครั้งที่เริ่มและใน `ccam doctor` และคำสั่งที่บันทึกการตั้งค่าจะปฏิเสธจนกว่าจะย้ายขึ้นไป เมื่อ ccam บันทึกไฟล์ คอมเมนต์จะหายไป |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` ของแต่ละบัญชี |
 | `~/.local/share/ccam/groups/<group>/` | การตั้งค่า เซิร์ฟเวอร์ MCP ส่วนขยาย และประวัติที่ใช้ร่วมกัน |
-| `~/.local/state/ccam/` | แคชการใช้งาน บันทึกขีดจำกัด ล็อก บันทึกส่งต่อ และสถานะอื่น ๆ (ดูรายการใต้ตาราง) |
+| `~/.local/state/ccam/` | แคชการใช้งาน บันทึกขีดจำกัด ล็อก บันทึกส่งต่อ และสถานะอื่น (ดูรายการใต้ตาราง) |
 | `~/.local/bin/<shortcut>` | คำสั่งลัดอย่าง `ccwork` ซึ่งเป็นลิงก์ไปยัง ccam |
 
-โฟลเดอร์สถานะเก็บสิ่งต่อไปนี้:
+โฟลเดอร์สถานะเก็บสิ่งเหล่านี้:
 
 - แคชการใช้งานและบันทึกขีดจำกัด (`usage/<name>.json`, `usage/<name>.limit.json`)
-- เวลาที่ใช้ล่าสุด
-- ตัวบ่งชี้เซสชันและล็อก (`locks/`)
-- คำสั่งลัดที่ ccam สร้าง (`shortcuts.json`)
+- เวลาที่ใช้แต่ละบัญชีครั้งล่าสุด
+- เครื่องหมายเซสชันและล็อก (`locks/`)
+- คำสั่งลัดที่ ccam สร้างไว้ (`shortcuts.json`)
 - การเปลี่ยนกลุ่มที่ยังไม่เสร็จ (`group-change.json`)
-- บันทึกที่ `/ccam:switch` และ hook ขีดจำกัดทิ้งไว้ (`handoff/<account>/<session>.json`)
-- เวลาที่ `ccam pick` หรือ `auto_switch` เลือกแต่ละบัญชีครั้งล่าสุด (`picks/<name>` การเลือกหนึ่งครั้งนับอยู่ 2 นาที)
+- บันทึกส่งต่อที่ `/ccam:switch` และ hook ขีดจำกัดทิ้งไว้ (`handoff/<account>/<session>.json`)
+- เวลาล่าสุดที่ `ccam pick`, `ccam agent` หรือ `auto_switch` เลือกแต่ละบัญชี (`picks/<name>` โดยการเลือกแต่ละครั้งมีผล 2 นาที)
 - สรุปของ `--brief` ซึ่งเก็บไว้ 7 วัน (`brief/<session>.md`)
+- การสนทนาที่ `ccam agent` รัน ซึ่งเก็บไว้ 30 วัน (`agent/<session id>.json`)
 
-การตั้ง `XDG_CONFIG_HOME`, `XDG_DATA_HOME` หรือ `XDG_STATE_HOME` จะเปลี่ยนตำแหน่งของโฟลเดอร์เหล่านี้ บน Windows `~` คือ `%USERPROFILE%` และคำสั่งลัดเป็น `<shortcut>.exe`
+ตั้ง `XDG_CONFIG_HOME`, `XDG_DATA_HOME` หรือ `XDG_STATE_HOME` เพื่อเปลี่ยนตำแหน่งของโฟลเดอร์เหล่านี้ บน Windows `~` คือ `%USERPROFILE%` และคำสั่งลัดจะเป็น `<shortcut>.exe`

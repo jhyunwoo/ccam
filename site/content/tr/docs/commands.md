@@ -1,181 +1,150 @@
 ---
-title: Komut başvurusu
-metaTitle: ccam komut başvurusu
-description: ccam add ve ccam <name> komutlarından ccam usage, ccam next ve ccam doctor komutlarına kadar tüm ccam komutları ve seçenekleri.
-updated: 2026-11-19
-order: 3
+title: "Komut başvurusu"
+metaTitle: "ccam komut başvurusu"
+description: "ccam'in bütün komutları ve seçenekleri bir arada: ccam add ve ccam <name> ile başlayıp ccam usage, ccam next ve ccam doctor'a kadar."
+updated: 2026-11-30
+order: 5
 translation: machine
-sourceHash: 28e1ad1dcbad
+sourceHash: "1df3db5181cf"
 ---
 
-Bir komutun ne yapacağını, yapmadan görmek için komuttan önce `--dry-run` yazın, örneğin `ccam --dry-run work`. Bu, Claude Code başlatılırken (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`) ve `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ile `doctor --fix` komutlarında çalışır. `list`, `usage`, `share` ve `ext` gibi yalnızca okuyan komutlar bunu kabul eder ve zaten hiçbir şeyi değiştirmez. Geri kalanlar, `group rename` de dahil, çalışmak yerine bunu reddeder.
+Bir komutun ne yapacağını, o işi gerçekten yapmadan görmek için önüne `--dry-run` yazın; örneğin `ccam --dry-run work`. Bu seçenek Claude Code'u başlatan komutlarda (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) ve `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ile `doctor --fix` komutlarında çalışır. `list`, `usage`, `share` ve `ext` gibi yalnızca okuyan komutlar seçeneği kabul eder; zaten hiçbir şeyi değiştirmezler. Geri kalan komutlar ise çalışmak yerine seçeneği reddeder; `group rename` de bunlardan biridir.
 
 <!-- commands -->
 
-## Claude Code'u başlatma
-
-`ccam <name|number> [arguments]`, Claude Code'u o hesapla başlatır. ccam, addan sonraki argümanları okumaz; bunları aynı sırayla `claude` komutuna iletir. Standart girdi, çıkış kodu ve sinyaller de tam olarak `claude` komutunun kendisinde olduğu gibi davranır. Addan sonra `--` yazmak isteğe bağlıdır.
-
-Hesap adı olmadan argümanlarla çalıştırılan `ccam`, örneğin `ccam -p "summarise"`, geçerli klasör için ayarlanan hesabı, yoksa varsayılan hesabı kullanır. Bunları `ccam folder <name> [folder]` ve `ccam use <name>` ile ayarlayın.
-
-```sh
-ccam folder work ~/code/company   # work inside ~/code/company and below
-ccam folder                       # list folders and the account used here
-ccam folder --remove ~/code/company
-ccam --fallback work -p "fix the tests"   # run again as another account at the limit
-```
-
-Hesap adından önce gelen `--fallback`, `-p`/`--print` çalıştırmaları içindir. Hesap kullanım limitine ulaştığında ccam aynı komutu en çok payı kalan girişli hesapla yeniden çalıştırır ve yalnızca tamamlanan çalıştırmanın çıktısını yazdırır. [Klasöre göre hesaplar](/features/folder) ve [Limitte yeniden çalıştırma](/features/next#run-again-at-the-limit) sayfalarına bakın.
-
-**Team ve Enterprise koltukları.** Otomatik hesap seçimi (`ccam next`, `--fallback`, `ccam pick`, kontrol panelindeki `n` tuşu ve açtığınızda [`auto_switch`](/features/next#auto-switch)), aynı Claude Team veya Enterprise kuruluşunun koltukları arasında da geçiş yapar ve bu, Anthropic'in koşullarını ihlal edebilir. Buna güvenmeden önce [SSS'yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) okuyun ve kuruluşunuza ve Anthropic'e danışın.
-
-`ccwork` gibi bir kısayol, kendi hesabını aynı şekilde başlatır: `ccwork --resume`, `ccam work --resume` ile aynı işi yapar. Aşağıdaki [Kısayollar](/docs/commands#shortcuts) bölümüne bakın.
-
 ## Hesap ekleme ve kaldırma
 
-```sh
-ccam add                      # wizard
-ccam add work --group default --group team
-ccam add side --shortcut ccside
-ccam add ci --no-login        # log in later with: ccam login ci
-ccam login --expired          # log in every account whose login no longer works
-ccam logout side              # asks first when MCP sign-ins go with the login
-ccam rename work job
-ccam remove side              # logs out, then the folder moves to ~/.local/share/ccam/trash
-ccam import ~/.claude-old --name old
-ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY
-```
+- `ccam add` sihirbazı açar: ad, giriş, gruplar ve kısayol.
+- `ccam add work --group default --group team`, `work` hesabını sihirbaz olmadan ekler ve iki gruba birden koyar.
+- `ccam add side --shortcut ccside` ayrıca `side` hesabını başlatan `ccside` komutunu oluşturur.
+- `ccam add ci --no-login`, `ci` hesabını giriş yapmadan oluşturur; girişi daha sonra `ccam login ci` ile yaparsınız.
+- `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY`, Claude girişi yerine API anahtarıyla çalışan bir hesap ekler. ccam anahtarı her başlatmada okur ve hiçbir yerde saklamaz ([API anahtarlı hesaplar](/features/api)).
+- `ccam login --expired`, girişi artık çalışmayan bütün hesaplarda sırayla giriş yapar; Claude Code'un sildiği girişler de buna dahildir.
+- `ccam logout side`, `side` hesabından çıkış yapar; girişle birlikte MCP girişleri de gidecekse önce sorar.
+- `ccam rename work job`, `work` hesabının adını `job` yapar. Anahtar Zinciri girişi klasörün yoluna göre sakladığı için macOS'ta klasörün adı değişmez.
+- `ccam remove side` önce sorar. Yönetilen bir hesapta (`ccam import` ile kaydedilen değil, klasörünü ccam'in oluşturduğu hesapta) aynı girişi başka bir hesap tutmuyorsa çıkış yapar, ardından klasörü `~/.local/share/ccam/trash` altına taşır. İçe aktarılmış bir hesap kaldırıldığında gruplarından çıkar ve paylaşılan her öğenin bir kopyası klasöründe kalır.
+- `ccam import ~/.claude-old --name old`, elinizdeki bir klasörü yerinden oynatmadan `old` adıyla kaydeder; ccam bir girişi asla taşımaz ya da kopyalamaz.
 
-Klasör belirtilmeden çalıştırılan `ccam import`, `~/.claude` ve `~/.claude-*` klasörlerini arar ve her biri için sorar; başarısız olan bir klasör `Skipped <path>: <reason>` olarak bildirilir ve diğerleri kaydedilir. Bir klasörün adı zaten alınmışsa o klasörü `ccam import <folder> --name <name>` ile tek başına içe aktarın. İçe aktarılan klasörler bulundukları yerde kaydedilir; ccam hiçbir zaman bir girişi taşımaz veya kopyalamaz.
+Klasör verilmeden çalıştırılan `ccam import`, `~/.claude` ve `~/.claude-*` klasörlerini arar ve her biri için sorar. Kaydedilemeyen klasör `Skipped <path>: <reason>` olarak bildirilir, diğerleri kaydedilir. Bir klasörün adı zaten kullanılıyorsa o klasörü `ccam import <folder> --name <name>` ile tek başına içe aktarın.
 
-`ccam login --expired`, girişi Claude Code tarafından silinmiş hesaplarda da oturum açar. `ccam remove`, yönetilen bir hesabın (`ccam import` ile kaydedilen değil, klasörünü ccam'in oluşturduğu bir hesabın) klasörü çöp klasörüne gitmeden önce o hesabın oturumunu kapatır; aynı girişi başka bir hesap tutuyorsa kapatmaz. İçe aktarılmış bir hesabı kaldırmak onu gruplarından çıkarır ve paylaşılan her öğenin bir kopyasını klasöründe bırakır. macOS'ta `ccam rename` klasörün adını korur, çünkü Anahtar Zinciri girişi klasörün yoluyla saklar.
+`ccam rename`, `ccam remove` ve `ccam group` komutları, Claude Code bir hesapla çalışırken o hesabı değiştirmeyi reddeder; Claude Code'un nasıl başlatıldığı fark etmez (arka plan oturumları da buna dahildir). Önce oturumdan çıkın. Yarım kalmış bir grup değişikliği varken de reddederler: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
 
-`ccam add --api`, Claude girişi yerine API anahtarı kullanan bir hesap ekler; ccam anahtarı her başlatmada okur ve hiçbir zaman saklamaz. Bkz. [API anahtarlı hesaplar](/features/api).
+`ccam list --json` her hesabı yuva numarası, kısayolu, e-postası ve klasörüyle yazdırır. `groups` dizisi hesabın gruplarını listeler; `share` nesnesi de her öğeyi (`mcp`, `settings`, `memory`, `extensions`, `history`) geldiği grupla ya da `local` ile eşler.
 
-`ccam rename`, `ccam remove` ve `ccam group` komutları, Claude Code bir hesapla çalışırken, nasıl başlatılmış olursa olsun (arka plan oturumları da dahil), o hesabı değiştirmeyi reddeder. Önce oturumdan çıkın. Yarım kalmış bir grup değişikliği varken de reddederler: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
+## Claude Code'u başlatma
 
-`ccam list --json` her hesabı yuvası, kısayolu, e-postası ve klasörüyle birlikte yazdırır. Çıktıdaki `groups` dizisi hesabın gruplarını listeler; `share` nesnesi ise her öğeyi (`mcp`, `settings`, `memory`, `extensions`, `history`) geldiği grupla veya `local` ile eşler.
+`ccam <name|number> [arguments]`, Claude Code'u o hesapla başlatır. ccam addan sonraki argümanları okumaz, aynı sırayla `claude` komutuna verir; standart girdi, çıkış kodu ve sinyaller de `claude` komutunu doğrudan çalıştırdığınızdaki gibi davranır. Addan sonra `--` yazmak isteğe bağlıdır.
+
+`ccam` komutuna hesap adı vermeden argüman verirseniz (örneğin `ccam -p "summarise"`), geçerli klasöre atanmış hesap, böyle bir hesap yoksa varsayılan hesap kullanılır:
+
+- `ccam folder work ~/code/company`, `work` hesabını `~/code/company` ve altındaki bütün klasörlerin hesabı yapar.
+- `ccam folder` bu klasörleri ve geçerli klasörde kullanılan hesabı listeler.
+- `ccam folder --remove ~/code/company` o klasörün kaydını siler.
+- `ccam use work`, `work` hesabını varsayılan hesap yapar.
+
+Hesap adından önce yazılan `--fallback` (örneğin `ccam --fallback work -p "fix the tests"`) `-p`/`--print` çalıştırmaları içindir. Hesap kullanım limitine ulaşırsa ccam aynı komutu giriş yapılmış hesaplar arasında en çok payı kalanla yeniden çalıştırır ve yalnızca tamamlanan çalıştırmanın çıktısını yazdırır. Ayrıntılar için [Klasöre göre hesaplar](/features/folder) sayfasına ve [Limitte yeniden çalıştırma](/features/next#run-again-at-the-limit) bölümüne bakın.
+
+`ccwork` gibi bir kısayol da kendi hesabını aynı şekilde başlatır: `ccwork --resume`, `ccam work --resume` ile aynı işi yapar. Aşağıdaki [Kısayollar](/docs/commands#shortcuts) bölümüne bakın.
 
 ## Kısayollar
 
-```sh
-ccam shortcut work ccwork     # create it, or rename the existing one
-ccam shortcut work            # show it
-ccam shortcut work --remove
-```
+- `ccam shortcut work ccwork`, `work` için `ccwork` kısayolunu oluşturur; hesabın zaten bir kısayolu varsa onun adını değiştirir.
+- `ccam shortcut work` kısayolu gösterir.
+- `ccam shortcut work --remove` kısayolu siler.
 
-Kısayol, adını kendiniz verdiğiniz ve Claude Code'u tek bir hesapla başlatan bir komuttur. `ccam work` gibi her argümanı Claude Code'a değiştirmeden iletir; bu yüzden `ccwork --resume` ve `ccwork -p "hi"` beklediğiniz gibi çalışır. `~/.local/bin` içinde ccam'e giden bir bağlantıdır.
+Kısayol, adını kendiniz koyduğunuz ve Claude Code'u tek bir hesapla başlatan komuttur. `ccam work` gibi her argümanı Claude Code'a olduğu gibi iletir; bu yüzden `ccwork --resume` ve `ccwork -p "hi"` beklediğiniz gibi çalışır. Kısayol aslında `~/.local/bin` içinde ccam'e giden bir bağlantıdır.
 
-Kısayollar isteğe bağlıdır. `ccam add` sihirbazı bir kısayol oluşturulup oluşturulmayacağını sorar, `ccam add <name> --shortcut <command>` sormadan oluşturur ve `ccam list` her hesabın kısayolunu, yoksa `-` gösterir.
+Kısayollar isteğe bağlıdır. `ccam add` sihirbazı kısayol isteyip istemediğinizi sorar, `ccam add <name> --shortcut <command>` ise sormadan oluşturur. `ccam list` her hesabın kısayolunu gösterir; kısayolu olmayan hesapta `-` yazar.
 
-Adlarda a-z, 0-9, `.`, `-` ve `_` karakterleri kullanılır. Bir ad bir ccam komutu, başka bir hesabın kısayolu veya `PATH` içindeki başka bir programın adı olamaz; `~/.local/bin` içinde ccam'in oluşturmadığı bir dosyanın, örneğin ccam'in kendi kopyanızın veya bağlantınızın adı da olamaz. `config.toml` içinde elle düzenlenmiş ve bu kurallara uymayan, `claude` ya da `ccam` olan veya iki hesaba verilmiş bir kısayol, `config.toml` dosyasının yüklenememesine yol açar ve hata hesabın adını verir.
+Kısayol adlarında a-z, 0-9, `.`, `-` ve `_` karakterleri kullanılabilir. Ad bir ccam komutu, başka bir hesabın kısayolu ya da `PATH` içindeki başka bir programın adı olamaz. `~/.local/bin` içinde ccam'in oluşturmadığı bir dosyanın (örneğin kendi ccam kopyanızın ya da bağlantınızın) adı da olamaz. `config.toml` içinde elle düzenlenmiş bir kısayol bu kurallara uymuyorsa, adı `claude` ya da `ccam` ise veya iki hesaba birden verilmişse `config.toml` yüklenmez ve hata iletisi hesabın adını verir.
 
-`ccam rename` kısayolun adını korur, `ccam remove` ise kısayolu hesapla birlikte siler. `ccam shims install`, örneğin ccam'i taşıdıktan sonra, tüm hesapların bağlantılarını yeniden oluşturur; bir kısayolun yolundaki bir dosya diğerlerini durdurmaz.
-
-## Paylaşım
-
-```sh
-ccam group                                  # the groups, what they share, their accounts
-ccam group add team --items history --members work,side
-ccam group set default --add history        # every account in default starts sharing history
-ccam group join team personal
-ccam group leave team side --fresh
-ccam share work                             # what work shares, and through which group
-```
-
-Bir grup, öğeleri kendi hesapları arasında paylaştırır; bir hesap birkaç grupta olabilir, ancak her öğe yalnızca tek bir gruptan gelir. [Gruplarla paylaşım](/features/share) sayfasına bakın.
-
-## Mevcut bir kurulumu kopyalama
-
-```sh
-ccam migrate                    # ~/.claude into the default group
-ccam --dry-run migrate          # show the plan, copy nothing
-ccam migrate ~/.claude-work --group work --settings --mcp
-ccam migrate --history --yes    # conversation history only
-```
-
-`ccam migrate`, `settings.json`, `CLAUDE.md`, uzantıları ve kullanıcı MCP sunucularını bir Claude Code klasöründen bir gruba kopyalar; böylece bu öğeleri paylaşan her hesap onlara sahip olur. Klasör yalnızca okunur.
-
-- `--settings`, `--memory`, `--extensions`, `--mcp` ve `--history` yalnızca belirttiğiniz öğeleri kopyalar. Bunlar olmadan, terminalde bir kontrol listesinden seçim yaparsınız ve konuşma geçmişi dışındaki her şey işaretlidir; diğer durumlarda konuşma geçmişi dışındaki her şey kopyalanır.
-- `--mcp`, `~/.claude` boş ya da hiç yokken ama `~/.claude.json` içinde sunucular varken de çalışır.
-- `-g` veya `--group` grubu seçer.
-- `-y` veya `--yes` sormadan kopyalar ve bir dosya farklıysa grubun kopyasını korur.
-
-MCP girişleri kopyalanmaz, çünkü kopyalanan bir giriş onu tutan diğerlerinin oturumunu kapatır; plan, `/mcp` ile oturum açacak hesapları adlarıyla belirtir. [Mevcut bir kurulumu kopyalama](/docs/sharing#copy-an-existing-setup) bölümüne bakın.
-
-## MCP sunucuları
-
-```sh
-ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
-ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"
-ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'
-ccam mcp list
-ccam mcp import work gh
-ccam mcp remove fs
-```
-
-`ccam mcp import <account>`, yalnızca o hesapta bulunan sunucuları hesabın grubuna taşır; buna hesabın yalnızca tek bir klasör için tuttuğu sunucular da (düz `claude mcp add`) dahildir ve bunlar sonra her klasörde yüklenir. Adı grupta zaten farklı bir tanım için kullanılan sunucular atlanır; grubun kopyasını değiştirmek için `--force` ekleyin, ccam önce o kopyayı yedekler.
+`ccam rename` kısayolun adını korur, `ccam remove` ise kısayolu hesapla birlikte siler. `ccam shims install` bütün hesapların bağlantılarını yeniden oluşturur (örneğin ccam'i başka bir yere taşıdıktan sonra). Bir kısayolun yerinde başka bir dosya bulunması diğer kısayolları engellemez.
 
 ## Kullanım ve geçiş
 
-```sh
-ccam usage           # also: ccam u
-ccam usage --watch   # refresh every 60 seconds
-ccam usage --json
-ccam usage --source claude      # Claude Code looks it up; ccam sends no token
-ccam next --continue            # this folder's last conversation, as the next account
-ccam next --continue --brief    # a new conversation from a summary of the last one
-ccam next --auto
-ccam next --auto --max-usage 80 --wait
-ccam next -c --auto -- --dangerously-skip-permissions   # claude's own options after --
-ccam pick                       # the account with the most room, for a script
-ccam "$(ccam pick)" -p "…"      # start a worker on it
-ccam agent "…"                  # from Claude Code: a subagent that runs as another account
-ccam agent --resume <id> "…"    # follow that agent up
-ccam agents                     # background sessions of every account
-ccam attach 49ec0028            # open one, as the account that started it (or by its name)
-ccam ccusage claude daily       # Claude Code's tokens and costs, every account (ccusage)
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-```
+- `ccam usage` (kısaca `ccam u`) tüm hesapların 5 saatlik ve haftalık kullanımını gösterir. `--watch` görünümü 60 saniyede bir yeniden çizer, `--json` sonucu betiklere uygun biçimde yazdırır, `--source claude` ise sorguyu Claude Code'a bırakır; böylece ccam hiç token göndermez.
+- `ccam next --continue` bu klasördeki son konuşmaya sıradaki hesapla devam eder; `--brief` ile son konuşmanın özetinden yeni bir konuşma başlatır.
+- `ccam next --auto` en çok payı kalan hesabı başlatır. `--max-usage 80` kullanımı %80'in altındaki hesapları öne alır; `--wait` ise hiçbir hesapta pay yoksa bir sıfırlanmayı bekler.
+- `ccam next -c --auto -- --dangerously-skip-permissions` ikisini birden yapar ve Claude Code'un kendi seçeneğini `--` sonrasında iletir.
+- `ccam pick` betikler için en çok payı kalan hesabı yazdırır; `ccam "$(ccam pick)" -p "…"` de o hesapla bir iş başlatır.
+- `ccam agent "…"` bir görevi alt ajan gibi başka bir hesapla çalıştırır; `ccam agent --resume <id> "…"` ise o ajana bir devam görevi verir.
+- `ccam agents` tüm hesapların arka plan oturumlarını listeler; `ccam attach 49ec0028` de bu oturumlardan birini kimliğiyle ya da adıyla, onu başlatan hesapla açar.
+- `ccam ccusage claude daily`, ccusage ile Claude Code'un tüm hesaplardaki token kullanımını ve maliyetini raporlar; `ccam ccusage -a work blocks --active` ise tek bir hesabın içinde bulunduğu 5 saatlik bloğu gösterir.
 
-- `next --auto`, `--fallback` ve `ccam pick` aynı şekilde seçer: önce `auto_max_usage` (`config.toml`, varsayılan 100) altındaki hesaplar, `auto_strategy` (`headroom`, `expiring` veya `balance`) stratejisine göre, `--model` haftalık penceresi de sayılarak. %100'deki bir hesabı (Claude Code'un dolu bildirdiği bir pencere sıfırlanana kadar %100 sayılır) veya API anahtarıyla giriş yapan bir hesabı asla seçmezler ve başladıkları hesabın kuruluşu içinde kalırlar (daha ötesine bakmak için `--cross-org` veya `cross_org = true`).
-- `--wait` değerini `=` işaretinden sonra alır (`--wait=2h`); boşlukla yazıldığında bir ipucuyla reddedilir. Hiçbiri seçilemediğinde 75 koduyla çıkarlar ya da `--wait` ile ilk hesabın sıfırlanmasını beklerler.
-- `ccam next --continue` bir konuşmayı geçmişi paylaşmayan hesaplar arasında bile taşır: Claude Code o zaman konuşmayı yeni hesaba kopyalar. `--brief` ile yeni hesap bunun yerine, ccam'in bir model kullanmadan sonuncusundan yazdığı bir özetle yeni bir konuşma başlatır ([`--brief`](/features/next#brief)).
-- `ccam <name>` komutunun aksine `ccam next` kendi seçeneklerini okur, bu yüzden Claude Code'un seçenekleri `--` sonrasına yazılır; o olmadan ccam `unknown flag` hatasıyla durur.
-- `ccam agent`, bir görevi bu klasörde `claude -p` ile, çağrıldığı hesaptan başka bir hesapla, çağıran oturumun izin modu ve efor düzeyiyle çalıştırır ve Claude'un son yanıtını yazdırır. O hesap limitine ulaştığında konuşma başka bir hesapla sürer ([Diğer hesaplarda alt ajanlar](/features/agent)).
-- Claude Code'un içinde eklentinin `/ccam:switch [account]` komutu bir konuşmayı devreder; `ccam hook` ise eklentinin hook'larının çalıştırdığı komuttur.
-- `config.toml` içinde `auto_switch = true` olduğunda (Linux ve macOS; varsayılan olarak kapalı), limit hook'u ayrıca ccam'in başlattığı etkileşimli bir oturumu sonlandırır ve ona payı kalan başka bir hesapta devam eder, ancak yalnızca aynı türden bir hesapta: aynı kuruluşun başka bir koltuğu ya da başka bir kişisel plan ([`auto_switch`](/features/next#auto-switch)).
+**Team ve Enterprise koltukları.** Otomatik hesap seçimi (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, kontrol panelindeki `n` tuşu ve açtığınızda [`auto_switch`](/features/auto-switch)) aynı Claude Team veya Enterprise kuruluşunun koltukları arasında da geçiş yapar; bu da Anthropic'in koşullarını ihlal edebilir. Buna güvenmeden önce [SSS'yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) okuyun, kuruluşunuza ve Anthropic'e danışın.
 
-Bkz. [Sonraki hesaba geçme](/features/next), [Betikler için hesap seçme](/features/pick), [Diğer hesaplarda alt ajanlar](/features/agent) ve [Her hesabın arka plan oturumları](/features/agents).
+- `next --auto`, `--fallback`, `ccam pick` ve `ccam agent` aynı yöntemle seçer ([ccam hesabı nasıl seçer](/docs/account-selection)): önce kullanımı `auto_max_usage` (`config.toml`, varsayılan 100) değerinin altında kalan hesaplara bakar, aralarından `auto_strategy` (`headroom`, `expiring` veya `balance`) ile seçer ve `--model` ile verilen modelin haftalık penceresini de hesaba katar. %100'deki bir hesabı (Claude Code'un dolu bildirdiği pencere, sıfırlanana kadar %100 sayılır) ya da API anahtarıyla giriş yapan bir hesabı asla seçmezler. Başladıkları hesabın kuruluşu içinde kalırlar; daha geniş aramak için `--cross-org` ya da `cross_org = true` gerekir.
+- `--wait` değerini `=` işaretinden sonra alır (`--wait=2h`); boşlukla yazılırsa bir ipucuyla reddedilir. Seçilebilecek hesap yoksa bu komutlar 75 koduyla çıkar; `--wait` verilmişse ilk sıfırlanacak hesabı bekler.
+- `ccam next --continue` bir konuşmayı geçmiş paylaşmayan hesaplar arasında bile taşır; bu durumda Claude Code konuşmayı yeni hesaba kopyalar. `--brief` ile ise yeni hesap yeni bir konuşma başlatır: başlangıç noktası, ccam'in son konuşmadan hiçbir model kullanmadan çıkardığı özettir ([`--brief`](/features/next#brief)).
+- `ccam <name>` komutundan farklı olarak `ccam next` kendi seçeneklerini okur; bu yüzden Claude Code'un seçenekleri `--` işaretinden sonra yazılır. Bu işaret olmadan ccam `unknown flag` hatasıyla durur.
+- `ccam agent` bir görevi bu klasörde, çağrıldığı hesaptan farklı bir hesapla `claude -p` üzerinden çalıştırır. Çağıran oturumun izin modunu ve efor düzeyini kullanır, sonunda Claude'un son yanıtını yazdırır. O hesap limitine ulaşırsa konuşma başka bir hesapla sürer ([Diğer hesaplarda alt ajanlar](/features/agent)).
+- Claude Code içinde eklentinin `/ccam:switch [account]` komutu konuşmayı başka bir hesaba devreder; eklentinin hook'ları da `ccam hook` komutunu çalıştırır.
+- `config.toml` içinde `auto_switch = true` ayarlıysa (Linux ve macOS; varsayılan olarak kapalı), limit hook'u ccam'in başlattığı etkileşimli bir oturumu da sonlandırır ve konuşmayı payı kalan başka bir hesapta sürdürür. Bu hesap yalnızca aynı türden olabilir: aynı kuruluşun başka bir koltuğu ya da başka bir kişisel plan ([`auto_switch`](/features/auto-switch)).
+
+Ayrıntılar için [Limit dolduğunda devam etme](/features/next), [Betikler için hesap seçme](/features/pick), [Diğer hesaplarda alt ajanlar](/features/agent) ve [Tüm hesapların arka plan oturumları](/features/agents) sayfalarına bakın.
+
+## Paylaşım
+
+- `ccam group` grupları, her grubun neleri paylaştığını ve hangi hesapları içerdiğini listeler.
+- `ccam group add team --items history --members work,side`, `work` ile `side` arasında konuşma geçmişini paylaşan `team` grubunu oluşturur.
+- `ccam group set default --add history` ile `default` grubundaki her hesap geçmişi paylaşmaya başlar.
+- `ccam group join team personal`, `personal` hesabını `team` grubuna ekler.
+- `ccam group leave team side --fresh`, `side` hesabını `team` grubundan çıkarır; `--fresh` verildiği için hesap, grubun öğelerinin bir kopyasıyla değil, bu öğeler olmadan devam eder.
+- `ccam share work`, `work` hesabının neleri hangi grup üzerinden paylaştığını gösterir.
+
+Grup, öğeleri kendi hesapları arasında paylaştırır. Bir hesap birden fazla grupta olabilir, ama her öğe yalnızca tek bir gruptan gelir. Ayrıntılar için [hesaplar arasında paylaşım](/features/share) sayfasına bakın.
+
+## Mevcut kurulumu kopyalama
+
+- `ccam migrate`, `~/.claude` klasörünü `default` grubuna kopyalar.
+- `ccam --dry-run migrate` planı gösterir, hiçbir şey kopyalamaz.
+- `ccam migrate ~/.claude-work --group work --settings --mcp`, `~/.claude-work` klasöründen yalnızca `settings.json` dosyasını ve MCP sunucularını `work` grubuna kopyalar.
+- `ccam migrate --history --yes` yalnızca konuşma geçmişini, sormadan kopyalar.
+
+`ccam migrate`, bir Claude Code klasöründeki `settings.json`, `CLAUDE.md`, uzantılar ve kullanıcı MCP sunucularını bir gruba kopyalar; böylece bu öğeleri paylaşan her hesap onları da alır. Kaynak klasör yalnızca okunur.
+
+- `--settings`, `--memory`, `--extensions`, `--mcp` ve `--history` yalnızca adını verdiğiniz öğeleri kopyalar. Bu seçenekler verilmezse terminalde bir kontrol listesinden seçim yaparsınız; konuşma geçmişi dışında her şey işaretli gelir. Terminal yoksa konuşma geçmişi dışındaki her şey kopyalanır.
+- `--mcp`, `~/.claude` boşsa ya da hiç yoksa ama `~/.claude.json` içinde sunucular varsa da çalışır.
+- `-g` veya `--group` grubu seçer.
+- `-y` veya `--yes` sormadan kopyalar; bir dosya farklıysa grubun kopyasını korur.
+
+Kopyalanan bir giriş, aynı girişi tutan diğer hesapların girişini düşürdüğü için MCP girişleri kopyalanmaz; plan, `/mcp` ile giriş yapacak hesapları adlarıyla belirtir. Ayrıntılar için [mevcut kurulumu kopyalama](/features/migrate) sayfasına bakın.
+
+## MCP sunucuları
+
+- `ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code`, bir komut çalıştıran sunucuyu gruptaki her hesap için ekler.
+- `ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"`, her istekte gönderilecek bir başlıkla birlikte uzak bir sunucu ekler.
+- `ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'`, `claude mcp add-json` komutunun kabul ettiği JSON'dan bir sunucu ekler.
+- `ccam mcp list` her grubun sunucularını ve yalnızca tek bir hesapta bulunan sunucuları listeler.
+- `ccam mcp import work gh`, yalnızca `work` hesabında olan `gh` sunucusunu hesabın grubuna taşır.
+- `ccam mcp remove fs` bir sunucuyu gruptan kaldırır.
+
+`ccam mcp import <account>`, yalnızca o hesapta bulunan sunucuları hesabın grubuna taşır. Hesabın yalnızca tek bir klasör için tanımladığı sunucular (yalın `claude mcp add`) da buna dahildir; bunlar taşındıktan sonra her klasörde yüklenir. Adı grupta zaten başka bir tanım için kullanılan sunucu atlanır. Grubun kopyasını hesabınkiyle değiştirmek için `--force` ekleyin; ccam grubun kopyasını önce yedekler.
 
 ## Bakım
 
-```sh
-ccam doctor          # check
-ccam doctor --fix    # repair what is safe to repair, with backups
-ccam statusline install
-ccam ext             # skills, commands, MCP servers and hooks of every account, and problems
-ccam shims install   # recreate the shortcut links
-ccam update          # install the latest ccam release
-ccam update --check  # only check for a newer release
-ccam uninstall       # remove every account, ccam's folders and ccam itself
-ccam version         # also: ccam -v, ccam --version
-ccam completion bash # or zsh, powershell
-```
+- `ccam doctor` ccam kurulumunu denetler ve hiçbir şeyi değiştirmez; `ccam doctor --fix` güvenle onarılabilenleri yedek alarak onarır ([Denetleme ve onarma](/features/doctor)).
+- `ccam statusline install` hesap adını ve kullanımını Claude Code'un durum satırına ekler.
+- `ccam ext` her hesabın becerilerini, komutlarını, MCP sunucularını ve hook'larını, ayrıca bunların yüklenmesini engelleyen sorunları gösterir.
+- `ccam shims install` kısayol bağlantılarını yeniden oluşturur.
+- `ccam update` en son ccam sürümünü kurar; `ccam update --check` yalnızca daha yeni bir sürüm olup olmadığını söyler.
+- `ccam uninstall` bütün hesapları, ccam'in klasörlerini ve ccam'in kendisini kaldırır.
+- `ccam version`, `ccam -v` ve `ccam --version` sürümü yazdırır.
+- `ccam completion bash`, bash için tamamlama betiğini yazdırır; `zsh` ve `powershell` için de aynı şekilde çalışır.
 
-`ccam update`, ccam'ı değiştirmeden önce sürümün SHA-256 sağlama toplamını kontrol eder; `--version v0.2.0` ise belirli bir sürümü kurar. `.deb` paketinden kurulan bir ccam kopyası bunun yerine apt ile güncellenir. [Güncelleme](/docs/install#update) bölümüne bakın.
+`ccam update`, ccam'i değiştirmeden önce sürümün SHA-256 sağlama toplamını denetler; `--version v0.2.0` ise belirli bir sürümü kurar. `.deb` paketinden kurulmuş bir ccam ise apt ile güncellenir. Ayrıntılar için [güncelleme](/docs/install#update) bölümüne bakın.
 
-`ccam uninstall`, neleri kaldıracağını listeler ve önce sorar: `ccam remove` komutunun yaptığı gibi her hesap, kısayol komutları, ccam'in klasörleri ve `ccam` komutu. İçe aktarılmış bir klasör olduğu yerde kalır. [Kaldırma](/docs/install#uninstall) bölümüne bakın.
+`ccam uninstall` neleri kaldıracağını listeler ve önce sorar: her hesabı (`ccam remove` gibi), kısayol komutlarını, ccam'in klasörlerini ve `ccam` komutunu. İçe aktarılmış bir klasör olduğu yerde kalır. Ayrıntılar için [kaldırma](/docs/install#uninstall) bölümüne bakın.
 
 ## Dosyalar
 
 | Yol | İçerik |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Hesaplar, gruplar ve ayarlar (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Ayarlar en üste, ilk `[[group]]`, `[[profile]]` veya `[[folder]]` satırının üstüne yazılır: bir tablonun altındaki ayar o tabloya aittir; bu yüzden ccam her başlatmada ve `ccam doctor` içinde bu konuda uyarır, yapılandırmayı kaydeden komutlar da ayar taşınana kadar çalışmayı reddeder. ccam dosyayı kaydederken yorumlar korunmaz |
+| `~/.config/ccam/config.toml` | Hesaplar, gruplar ve ayarlar (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Ayarlar en üste, ilk `[[group]]`, `[[profile]]` veya `[[folder]]` satırının üstüne yazılır. Bir tablonun altına yazılan ayar o tablonun parçası sayılır; bu yüzden ccam her başlatmada ve `ccam doctor` çıktısında uyarır, yapılandırmayı kaydeden komutlar da ayar yukarı taşınana kadar çalışmaz. ccam dosyayı kaydederken yorumları korumaz |
 | `~/.local/share/ccam/profiles/<name>/` | Her hesabın `CLAUDE_CONFIG_DIR` klasörü |
 | `~/.local/share/ccam/groups/<group>/` | Paylaşılan ayarlar, MCP sunucuları, uzantılar ve geçmiş |
 | `~/.local/state/ccam/` | Kullanım önbelleği, limit kayıtları, kilitler, notlar ve diğer durum bilgileri (tablonun altındaki listeye bakın) |
-| `~/.local/bin/<shortcut>` | `ccwork` gibi kısayol komutları, ccam'e giden bağlantılar |
+| `~/.local/bin/<shortcut>` | `ccwork` gibi kısayol komutları; ccam'e giden bağlantılar |
 
 Durum klasöründe şunlar bulunur:
 
@@ -184,8 +153,9 @@ Durum klasöründe şunlar bulunur:
 - oturum işaretleri ve kilitler (`locks/`);
 - ccam'in oluşturduğu kısayollar (`shortcuts.json`);
 - tamamlanmamış bir grup değişikliği (`group-change.json`);
-- `/ccam:switch` ile limit hook'unun bıraktığı notlar (`handoff/<account>/<session>.json`);
-- `ccam pick` veya `auto_switch` özelliğinin her hesabı en son ne zaman seçtiği (`picks/<name>`; bir seçim 2 dakika boyunca sayılır);
-- 7 gün saklanan `--brief` özetleri (`brief/<session>.md`).
+- `/ccam:switch` komutunun ve limit hook'unun bıraktığı notlar (`handoff/<account>/<session>.json`);
+- `ccam pick`, `ccam agent` ve `auto_switch` için her hesabın en son seçildiği zaman (`picks/<name>`; bir seçim 2 dakika boyunca sayılır);
+- 7 gün saklanan `--brief` özetleri (`brief/<session>.md`);
+- `ccam agent` komutunun yürüttüğü ve 30 gün saklanan konuşmalar (`agent/<session id>.json`).
 
-`XDG_CONFIG_HOME`, `XDG_DATA_HOME` veya `XDG_STATE_HOME` ayarlandığında bu klasörlerin yeri değişir. Windows'ta `~`, `%USERPROFILE%` anlamına gelir ve kısayollar `<shortcut>.exe` olur.
+`XDG_CONFIG_HOME`, `XDG_DATA_HOME` veya `XDG_STATE_HOME` ayarlarsanız bu klasörlerin yeri değişir. Windows'ta `~`, `%USERPROFILE%` klasörüdür ve kısayollar `<shortcut>.exe` olur.

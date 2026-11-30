@@ -1,32 +1,56 @@
 ---
 title: "شارٹ کٹ کمانڈز"
-description: "ccam shortcut سے کسی اکاؤنٹ کو ccwork جیسی اپنی کمانڈ دیں، اور ccam shims install سے ~/.local/bin میں لنکس دوبارہ بنائیں۔"
-updated: 2026-10-26
-order: 3
+description: "ccam shortcut سے کسی اکاؤنٹ کو ccwork جیسی اپنی الگ کمانڈ دیں، اور ccam shims install سے ~/.local/bin میں شارٹ کٹس کے لنکس دوبارہ بنائیں۔"
+updated: 2026-11-29
+order: 8
 translation: machine
-sourceHash: 066e7e622517
+sourceHash: "c0028a6ba8c7"
 ---
 
-شارٹ کٹ ایک کمانڈ ہے جس کا نام آپ خود رکھتے ہیں اور جو ایک اکاؤنٹ کے طور پر Claude Code شروع کرتی ہے: `ccwork --resume` وہی کرتا ہے جو `ccam work --resume` کرتا ہے۔ یہ `~/.local/bin` میں ccam کا ایک لنک ہے، اس لیے یہ bash، zsh، اسکرپٹس اور ہر اس چیز میں کام کرتا ہے جو `PATH` سے پروگرام چلاتی ہے۔ شارٹ کٹس اختیاری ہیں؛ جو اکاؤنٹس آپ اکثر شروع کرتے ہیں ان کے لیے ایک بنا لیں۔
+شارٹ کٹ ایک ایسی کمانڈ ہے جس کا نام آپ خود رکھتے ہیں اور جو کسی ایک اکاؤنٹ میں Claude Code شروع کرتی ہے: `ccwork --resume` وہی کرتا ہے جو `ccam work --resume` کرتا ہے۔ یہ `~/.local/bin` میں ccam کا ایک لنک ہے، اس لیے bash، zsh، اسکرپٹس اور ہر اس جگہ کام کرتا ہے جو `PATH` سے پروگرام چلاتی ہو۔ شارٹ کٹس اختیاری ہیں؛ جو اکاؤنٹس آپ اکثر شروع کرتے ہیں، ان کے لیے بنا لیں۔
 
-## استعمال
+## استعمال کا طریقہ
+
+### شارٹ کٹ بنانا
 
 ```sh
-ccam shortcut work ccwork     # create the shortcut ccwork for work
-ccam shortcut 2 ccside        # the account with number 2
-ccam shortcut work            # show it
-ccam shortcut work ccw        # rename it; the old link is removed
-ccam shortcut work --remove   # delete it
+ccam shortcut work ccwork
+ccam shortcut 2 ccside
 ccam add side --shortcut ccside
-ccam shims install            # recreate missing or outdated links of all accounts
-ccwork -p "summarise" --output-format json
 ```
 
-ccam ہر تبدیلی کی تصدیق کرتا ہے:
+`ccam shortcut work ccwork` کمانڈ `ccwork` بناتا ہے، جو `work` اکاؤنٹ میں Claude Code شروع کرتی ہے؛ `ccam shortcut 2 ccside` یہی کام نمبر 2 والے اکاؤنٹ کے لیے کرتا ہے۔ نیا اکاؤنٹ شامل کرتے وقت `--shortcut` اسی قدم میں اس کا شارٹ کٹ بھی بنا دیتا ہے:
 
 ```console
 $ ccam shortcut work ccwork
 ✓ shortcut for work: ccwork
+```
+
+ہر اکاؤنٹ کا زیادہ سے زیادہ ایک شارٹ کٹ ہوتا ہے، جو `~/.config/ccam/config.toml` میں `shortcut` کے نام سے محفوظ ہوتا ہے۔ `ccam add` کا وزرڈ پہلے `Create a shortcut command for <name>? [y/N]` پوچھتا ہے اور پھر `Shortcut name [cc<name>]:`۔ وزرڈ کے بغیر `ccam add` صرف `--shortcut` دینے پر شارٹ کٹ بناتا ہے۔ `ccam list` ہر اکاؤنٹ کا شارٹ کٹ دکھاتا ہے، اور شارٹ کٹ نہ ہو تو `-`۔
+
+نام کے اصول، جو اسی ترتیب سے جانچے جاتے ہیں:
+
+- 1 سے 64 کیریکٹرز، صرف `a-z`، `0-9`، `.`، `-` اور `_` میں سے، اور شروع میں کوئی حرف یا ہندسہ؛
+- `ccam`، `claude` یا `run` اور `usage` جیسی کوئی ccam کمانڈ نہ ہو؛
+- کسی دوسرے اکاؤنٹ کا شارٹ کٹ نہ ہو؛
+- `~/.local/bin` میں پہلے سے موجود کوئی فائل نہ ہو، الا یہ کہ وہ ccam کا بنایا ہوا لنک ہو (جیسے اسی اکاؤنٹ کا اپنا شارٹ کٹ)؛
+- آپ کے `PATH` پر کسی دوسرے قابلِ عمل پروگرام کا نام نہ ہو۔
+
+لوڈ ہوتے وقت `config.toml` کو بھی انہی اصولوں پر جانچا جاتا ہے۔ اگر آپ ہاتھ سے شارٹ کٹ یوں بدل دیں کہ وہ پیٹرن پر پورا نہ اترے، `claude` یا `ccam` بن جائے، یا دو اکاؤنٹس میں استعمال ہو، تو جب تک آپ اسے ٹھیک نہ کریں، ہر کمانڈ ناکام ہوتی رہے گی اور پیغام میں متعلقہ اکاؤنٹ کا نام ہوگا۔
+
+`--dry-run` کے ساتھ `ccam shortcut` نام جانچتا ہے اور کچھ محفوظ یا لنک کیے بغیر `Would set the shortcut of work to ccwork.` پرنٹ کرتا ہے۔
+
+### شارٹ کٹ دیکھنا، اس کا نام بدلنا اور اسے ہٹانا
+
+```sh
+ccam shortcut work
+ccam shortcut work ccw
+ccam shortcut work --remove
+```
+
+کمانڈ کے بغیر `ccam shortcut work` اکاؤنٹ کا شارٹ کٹ دکھاتا ہے۔ نئی کمانڈ دیں تو شارٹ کٹ کا نام بدل جاتا ہے: ccam پرانا لنک حذف کر کے نیا بناتا ہے۔ `--remove` شارٹ کٹ اور اس کا لنک حذف کر دیتا ہے۔ `--dry-run` کے ساتھ ہٹانے کی کمانڈ `Would remove ccwork, the shortcut of work.` پرنٹ کرتی ہے اور کچھ نہیں بدلتی۔
+
+```console
 $ ccam shortcut work ccw
 ✓ shortcut for work: ccw (was ccwork)
 $ ccam shortcut work --remove
@@ -35,75 +59,67 @@ $ ccam shortcut work
 work: none (add one with `ccam shortcut work ccwork`)
 ```
 
-ایک اکاؤنٹ کا زیادہ سے زیادہ ایک شارٹ کٹ ہوتا ہے، جو `~/.config/ccam/config.toml` میں `shortcut` کے طور پر محفوظ ہوتا ہے۔ `ccam add` کا وزرڈ `Create a shortcut command for <name>? [y/N]` اور پھر `Shortcut name [cc<name>]:` پوچھتا ہے۔ وزرڈ کے باہر، `ccam add` صرف `--shortcut` کے ساتھ شارٹ کٹ بناتا ہے۔ `ccam list` ہر اکاؤنٹ کا شارٹ کٹ دکھاتا ہے، یا `-`۔
+کمانڈ اور `--remove` ایک ساتھ دیں تو ccam `give a command or --remove, not both` کہہ کر رک جاتا ہے۔ اکاؤنٹ کو وہی نام دیں جو اس کے پاس پہلے سے ہے تو `work: ccwork (unchanged)` پرنٹ ہوتا ہے، اور لنک غائب ہو تو دوبارہ بن جاتا ہے۔
 
-شارٹ کٹ ہر آرگیومنٹ Claude Code کو دیتا ہے، بالکل اسی طرح جیسے `ccam <name>` نام کے بعد والے آرگیومنٹس دیتا ہے۔ اس میں `--dry-run` اور `--help` بھی شامل ہیں: کسی لانچ کا پیشگی جائزہ لینے کے لیے `ccam --dry-run work` استعمال کریں۔
+### شارٹ کٹ استعمال کرنا
 
-## آپشنز
+```sh
+ccwork -p "summarise" --output-format json
+```
 
-| آپشن | کیا کرتا ہے | ڈیفالٹ |
-| --- | --- | --- |
-| `--remove` | اکاؤنٹ کا شارٹ کٹ اور اس کا لنک حذف کرتا ہے | بند |
-| `-h`، `--help` | کمانڈ کی مدد | |
-| `--dry-run` | `ccam shortcut` اسے قبول کرتا ہے: یہ نام جانچتا ہے اور محفوظ یا لنک کیے بغیر `Would set the shortcut of work to ccwork.` یا `Would remove ccwork, the shortcut of work.` پرنٹ کرتا ہے | بند |
+شارٹ کٹ ہر آرگیومنٹ Claude Code کو دے دیتا ہے، بالکل ویسے جیسے `ccam <name>` نام کے بعد والے آرگیومنٹس دیتا ہے۔ `--dry-run` اور `--help` بھی Claude Code ہی کو جاتے ہیں: لانچ کا پیش منظر دیکھنا ہو تو `ccam --dry-run work` چلائیں۔
 
-`ccam shims install` کوئی آرگیومنٹ نہیں لیتا اور `--dry-run` کو `` ccam: --dry-run is not supported by `ccam shims install`; nothing was changed `` کے ساتھ مسترد کرتا ہے۔
+### لنکس دوبارہ بنانا
 
-نام کے اصول، جو اسی ترتیب سے جانچے جاتے ہیں:
+```sh
+ccam shims install
+```
 
-- `a-z`، `0-9`، `.`، `-` اور `_` کے 1 سے 64 حروف، جو کسی حرف یا ہندسے سے شروع ہوں؛
-- `ccam`، `claude` یا کوئی ccam کمانڈ جیسے `run` یا `usage` نہیں؛
-- کسی دوسرے اکاؤنٹ کا شارٹ کٹ نہیں؛
-- `~/.local/bin` میں کوئی موجودہ فائل نہیں، سوائے اس کے کہ وہ ccam کا بنایا ہوا لنک ہو (جیسے اسی اکاؤنٹ کا اپنا شارٹ کٹ)؛
-- آپ کے `PATH` پر کسی دوسرے قابلِ عمل پروگرام کا نام نہیں۔
-
-`config.toml` لوڈ ہوتے وقت انہی اصولوں سے جانچی جاتی ہے۔ اگر آپ ہاتھ سے کوئی شارٹ کٹ اس طرح بدلیں کہ وہ پیٹرن توڑے، `claude` یا `ccam` ہو، یا دو اکاؤنٹس میں استعمال ہو، تو جب تک آپ اسے ٹھیک نہ کریں ہر کمانڈ اکاؤنٹ کا نام بتانے والے پیغام کے ساتھ ناکام ہوتی ہے۔
-
-کمانڈ اور `--remove` ایک ساتھ دینے پر `give a command or --remove, not both` کے ساتھ عمل رک جاتا ہے۔ وہی نام دوبارہ دینے پر جو اکاؤنٹ کا پہلے سے ہے، `work: ccwork (unchanged)` پرنٹ ہوتا ہے اور لنک غائب ہو تو دوبارہ بن جاتا ہے۔
+`ccam shims install` ہر غائب شارٹ کٹ لنک بناتا ہے، اور پرانے لنکس کو اس ccam بائنری کی طرف موڑ دیتا ہے جس سے آپ یہ کمانڈ چلا رہے ہیں، مثلاً ccam کو کسی اور جگہ منتقل کرنے کے بعد۔ اگر کسی ایک شارٹ کٹ کی جگہ کوئی فائل پہلے سے موجود ہو تو باقی شارٹ کٹس پھر بھی بنتے ہیں۔ یہ کمانڈ کوئی آرگیومنٹ نہیں لیتی اور `--dry-run` کو `` ccam: --dry-run is not supported by `ccam shims install`; nothing was changed `` کہہ کر رد کر دیتی ہے۔
 
 ## یہ کیسے کام کرتا ہے
 
-نام مقرر کرنے پر `checkShortcut` چلتا ہے، جو bin فولڈر اور ccam بائنری کے اصل راستے کے ساتھ `shim.Check` کو کال کرتا ہے:
+شارٹ کٹ کا نام محفوظ کرنے سے پہلے ccam اسے bin فولڈر اور `PATH` کے ہر دوسرے فولڈر سے جانچتا ہے:
 
 <!-- motion:shortcuts-check -->
 
-نام ترتیب سے ہر جانچ سے گزرتا ہے۔ ہر جانچ کے ساتھ ایک ایسا نام ہے جسے وہ مسترد کرتی ہے: `Work` پیٹرن پر پورا نہیں اترتا، `run` ایک ccam کمانڈ ہے، `ccside` کسی دوسرے اکاؤنٹ کا ہے، `ccfile`، `~/.local/bin` میں ایک موجودہ فائل ہے، اور `git`، `/usr/bin/git` کو چھپا دے گا۔ صرف وہ نام محفوظ اور لنک ہوتا ہے جو ہر جانچ سے گزر جائے۔
+نام ترتیب سے ہر جانچ سے گزرتا ہے۔ ہر جانچ کے ساتھ ایک ایسا نام دکھایا گیا ہے جسے وہ رد کرتی ہے: `Work` پیٹرن پر پورا نہیں اترتا، `run` ایک ccam کمانڈ ہے، `ccside` کسی دوسرے اکاؤنٹ کا ہے، `ccfile` نام کی فائل `~/.local/bin` میں پہلے سے موجود ہے، اور `git` نام رکھنے سے `/usr/bin/git` چھپ جاتا۔ صرف وہی نام محفوظ اور لنک ہوتا ہے جو ہر جانچ سے گزر جائے۔
 
-1. ccam نام کو `^[a-z0-9][a-z0-9._-]{0,63}$`، پھر `config.Reserved`، پھر `cfg.FindShortcut` سے ملاتا ہے (`shim.Check`)۔ یہ `~/.local/bin/<name>` پر `os.Lstat` کال کرتا ہے، اور `PATH` کے ہر دوسرے فولڈر کے لیے `os.Stat` کال کر کے ایسی قابلِ عمل فائل کو مسترد کرتا ہے جو ccam کا لنک نہ ہو۔
-2. ccam، `config.toml` کو `fsutil.AtomicWrite` سے محفوظ کرتا ہے (عارضی فائل، `fsync`، rename)۔
-3. ccam پرانے شارٹ کٹ کا لنک حذف کرتا ہے، لیکن صرف تب جب وہ ccam کا لنک ہو (`shim.Remove`)۔
-4. ccam ہر مقرر شدہ شارٹ کٹ سے نام کی ترتیب میں گزرتا ہے اور ہر غائب لنک بناتا ہے (`shim.Install`)، ccam بائنری کی طرف `os.Symlink` کے ساتھ، جس کا راستہ `os.Executable` اور `filepath.EvalSymlinks` سے حل کیا جاتا ہے۔ کسی ایک شارٹ کٹ کی جگہ پر پڑی فائل باقیوں کو نہیں روکتی؛ غلطی ہر ایک کا نام بتاتی ہے۔
+1. ccam نام کو `^[a-z0-9][a-z0-9._-]{0,63}$` سے ملاتا ہے، پھر ccam کی اپنی کمانڈز کے ناموں اور دوسرے اکاؤنٹس کے شارٹ کٹس سے۔ وہ `~/.local/bin/<name>` دیکھتا ہے، اور اگر `PATH` کے کسی دوسرے فولڈر میں اس نام کی ایسی قابلِ عمل فائل ہو جو ccam کا لنک نہیں، تو نام رد کر دیتا ہے۔
+2. ccam `config.toml` کو ایک عارضی فائل، `fsync` اور `rename` کے ذریعے محفوظ کرتا ہے۔
+3. ccam پرانے شارٹ کٹ کا لنک حذف کرتا ہے، مگر صرف تب جب وہ ccam کا لنک ہو۔
+4. ccam کنفیگ کے ہر شارٹ کٹ کو نام کی ترتیب سے دیکھتا ہے اور ہر غائب لنک بناتا ہے، جو ccam بائنری کے اصل راستے کا سمبولک لنک ہوتا ہے۔ کسی ایک شارٹ کٹ کی جگہ کوئی فائل ہو تو باقی نہیں رکتے؛ غلطی کے پیغام میں ہر ایسے شارٹ کٹ کا نام ہوتا ہے۔
 
-ccam اپنا بنایا ہوا ہر لنک، اور وہ بائنری جسے ہر لنک چلاتا ہے، `~/.local/state/ccam/shortcuts.json` میں ریکارڈ کرتا ہے۔ لنک تب ccam کا اپنا شمار ہوتا ہے جب `os.Readlink`، ccam کا راستہ لوٹائے، یا جب لنک اور ccam کا راستہ ایک ہی فائل تک پہنچیں۔ ریکارڈ شدہ جس لنک کی بائنری اس کے بعد منتقل ہو گئی ہو یا بدل دی گئی ہو (ccam بائنری کسی دوسرے فولڈر میں منتقل ہوئی ہو، دوبارہ انسٹال ہوئی ہو) وہ پرانا ہے، اور ccam اسے اس ccam بائنری کی طرف کر دیتا ہے (`shim.Install`)۔ ccam کی کسی دوسری انسٹال شدہ کاپی کا ریکارڈ شدہ لنک جوں کا توں چھوڑ دیا جاتا ہے۔ ہر حذف اور ہر اوور رائٹ کی جانچ انہی ٹیسٹوں سے گزرتی ہے، اس لیے ccam ان فائلوں کو نہیں چھیڑتا جو اس نے نہیں بنائیں، جیسے ccam کی آپ کی اپنی کاپی یا آپ کا خود بنایا ہوا لنک۔
+ccam اپنا بنایا ہوا ہر لنک، اور یہ کہ ہر لنک کون سی بائنری چلاتا ہے، `~/.local/state/ccam/shortcuts.json` میں درج کرتا ہے۔ کوئی لنک تب ccam کا اپنا مانا جاتا ہے جب وہ ccam کے راستے کی طرف جاتا ہو، یا جب لنک اور ccam کا راستہ آخرکار ایک ہی فائل تک پہنچتے ہوں۔ جس درج شدہ لنک کی بائنری بعد میں منتقل ہو گئی یا بدل گئی ہو (ccam بائنری کسی اور فولڈر میں چلی گئی، یا دوبارہ انسٹال ہوئی)، وہ پرانا ہے، اور ccam اسے موجودہ ccam بائنری کی طرف موڑ دیتا ہے۔ جو درج شدہ لنک ccam کی کسی دوسری انسٹال شدہ کاپی کی طرف ہو، اسے ccam نہیں چھیڑتا۔ کچھ بھی ہٹانے یا اوور رائٹ کرنے سے پہلے یہی جانچیں ہوتی ہیں، اس لیے ccam ان فائلوں کو ہاتھ نہیں لگاتا جو اس نے نہیں بنائیں، جیسے ccam کی آپ کی اپنی کاپی یا آپ کا خود بنایا ہوا لنک۔
 
 جب آپ شارٹ کٹ چلاتے ہیں تو ccam کو صرف وہ نام چاہیے جو آپ نے ٹائپ کیا:
 
 <!-- motion:shortcuts-link -->
 
-شیل `PATH` پر `ccwork` تلاش کرتا ہے، کرنل لنک کے پیچھے جا کر ccam بائنری شروع کرتا ہے، اور `argv[0]` اب بھی `ccwork` ہوتا ہے۔ `app.Main` میں، `ccam` کے سوا کوئی بھی نام `config.toml` ایک بار لوڈ کرتا ہے اور `shim.Lookup` کو کال کرتا ہے، جو وہ اکاؤنٹ تلاش کرتا ہے جس کا `shortcut`، `filepath.Base(argv[0])` کے برابر ہو۔ پھر ccam پہلے سے لوڈ شدہ کنفیگ کے ساتھ وہی مراحل اٹھاتا ہے جو [`ccam <name>`](/features/launch)، اور `argv[1:]` کو بغیر چھیڑے `claude` کو دیتا ہے (`launcher.LaunchWith`)۔
+شیل `PATH` میں `ccwork` ڈھونڈتا ہے، کرنل لنک کے پیچھے جا کر ccam بائنری شروع کرتا ہے، اور جس نام سے اسے شروع کیا گیا (`argv[0]`) وہ اب بھی `ccwork` ہوتا ہے۔ اگر ccam کو `ccam` کے سوا کسی اور نام سے شروع کیا جائے تو وہ `config.toml` ایک بار لوڈ کرتا ہے اور وہ اکاؤنٹ ڈھونڈتا ہے جس کا `shortcut` یہی نام ہو۔ پھر وہ پہلے سے لوڈ شدہ کنفیگ کے ساتھ وہی مراحل طے کرتا ہے جو [`ccam <name>`](/features/launch) کرتا ہے، اور آپ کے آرگیومنٹس جوں کے توں `claude` کو دے دیتا ہے۔
 
-شیل alias یا wrapper اسکرپٹ کے بجائے symlink کیوں: symlink ہر شیل اور اسکرپٹس میں کام کرتا ہے، اضافی شیل شروع کرنے سے بچاتا ہے، جس پر تقریباً 1 سے 2 ms لگتے، اور لانچ اب بھی ایک ہی فائل پڑھتا ہے۔ `scripts/perf-check.sh`، `hyperfine` سے شارٹ کٹ کو اسی 10 ms (p95) کی حد کے مقابلے میں ناپتا ہے جو `ccam <name>` کی ہے۔
+سمبولک لنک ہی کیوں، شیل ایلیاس یا ریپر اسکرپٹ کیوں نہیں؟ کیونکہ سمبولک لنک ہر شیل اور اسکرپٹس میں کام کرتا ہے، ایک اضافی شیل شروع کرنے سے بچاتا ہے جس پر تقریباً 1 سے 2 ms لگتے، اور لانچ اب بھی صرف ایک فائل پڑھتا ہے۔ `scripts/perf-check.sh` شارٹ کٹ کو `hyperfine` سے ناپتا ہے، اور اس پر بھی وہی 10 ms (p95) کی حد لاگو ہے جو `ccam <name>` پر ہے۔
 
 ### Windows پر
 
-شارٹ کٹ `%USERPROFILE%\.local\bin` میں `ccwork.exe` ہوتا ہے، اور ccam تلاش سے پہلے `.exe` (بڑے چھوٹے حروف کا لحاظ کیے بغیر) ہٹا دیتا ہے (`shim.Name`)، اس لیے `ccwork`، `ccwork.exe` اور `CCWORK.EXE` سب `work` شروع کرتے ہیں۔ ccam پہلے symbolic link بناتا ہے، جس کی Windows اجازت Developer Mode میں یا ایڈمنسٹریٹر کو دیتا ہے۔ یہ حق نہ ہو تو یہ hard link بناتا ہے: اسی `ccam.exe` فائل کا دوسرا نام، جس کے لیے کسی خاص اجازت کی ضرورت نہیں۔ hard link تب ccam کا اپنا مانا جاتا ہے جب وہ وہی فائل ہو جو `ccam.exe` ہے۔
+Windows پر شارٹ کٹ `%USERPROFILE%\.local\bin` میں `ccwork.exe` ہوتا ہے، اور ccam اکاؤنٹ ڈھونڈنے سے پہلے `.exe` ہٹا دیتا ہے (چھوٹے بڑے حروف کا فرق کیے بغیر)، اس لیے `ccwork`، `ccwork.exe` اور `CCWORK.EXE` تینوں `work` شروع کرتے ہیں۔ ccam پہلے سمبولک لنک بناتا ہے، جس کی اجازت Windows صرف Developer Mode میں یا ایڈمنسٹریٹر کو دیتا ہے۔ یہ اجازت نہ ہو تو ccam ہارڈ لنک بناتا ہے، یعنی اسی `ccam.exe` فائل کا دوسرا نام، جس کے لیے کسی خاص اختیار کی ضرورت نہیں۔ ہارڈ لنک تب ccam کا اپنا مانا جاتا ہے جب وہ `ccam.exe` والی فائل ہی ہو۔
 
-hard link ہمیشہ اسی فائل کو چلاتا ہے جس سے وہ بنا تھا، اس لیے جب `ccam update`، `ccam.exe` کی جگہ نئی فائل رکھتا ہے تو یہ ہر hard link والے شارٹ کٹ کو `shim.Relink` سے نیا کرتا ہے اور `✓ shortcut ccwork renewed` پرنٹ کرتا ہے۔ `install.ps1` دوبارہ چلانا `ccam shims install` کے ذریعے یہی کرتا ہے (`OK 2 shortcuts now run the new ccam`)، اور `ccam shims install` اور `ccam doctor --fix` بھی ہر اس شارٹ کٹ کے لیے یہی کرتے ہیں جو ccam کے کسی پرانے ورژن کی کاپی ہو۔ نام کی جانچ دوسرے `PATH` فولڈرز میں `PATHEXT` کی ہر ایکسٹینشن (`.exe`، `.cmd` وغیرہ) کے ساتھ `<name>` تلاش کرتی ہے۔
+ہارڈ لنک ہمیشہ وہی فائل چلاتا ہے جس سے وہ بنا تھا، اس لیے جب `ccam update` پرانی `ccam.exe` کی جگہ نئی فائل رکھتا ہے تو ہارڈ لنک والا ہر شارٹ کٹ بھی نیا کر دیتا ہے اور `✓ shortcut ccwork renewed` پرنٹ کرتا ہے۔ `install.ps1` دوبارہ چلانے سے بھی `ccam shims install` کے ذریعے یہی ہوتا ہے (`OK 2 shortcuts now run the new ccam`)، اور `ccam shims install` اور `ccam doctor --fix` بھی ہر اس شارٹ کٹ کے ساتھ یہی کرتے ہیں جو ccam کے کسی پرانے ورژن کی کاپی ہو۔ نام کی جانچ دوسرے `PATH` فولڈرز میں `PATHEXT` کے ہر ایکسٹینشن (`.exe`، `.cmd` وغیرہ) کے ساتھ `<name>` ڈھونڈتی ہے۔
 
-شارٹ کٹ کسی شیل (PowerShell، cmd.exe، Git Bash) میں ٹائپ کریں۔ Explorer، Run ڈائیلاگ یا `Start-Process` سے کھولا گیا symbolic link سادہ `ccam` کے طور پر شروع ہوتا ہے، جو اکاؤنٹ کے بجائے ڈیش بورڈ کھولتا ہے۔
+شارٹ کٹ کسی شیل (PowerShell، cmd.exe، Git Bash) میں ٹائپ کریں۔ Explorer، Run ڈائیلاگ یا `Start-Process` سے کھولا گیا سمبولک لنک سادہ `ccam` کی طرح شروع ہوتا ہے، جو اکاؤنٹ کے بجائے ڈیش بورڈ کھولتا ہے۔
 
 ## حفاظت اور خاص صورتیں
 
-- **ایسا لنک جو کسی اکاؤنٹ کا نہ ہو۔** اگر `~/.local/bin` میں ccam کے کسی لنک کا نام کوئی اکاؤنٹ استعمال نہ کرتا ہو، مثلاً جب آپ نے `config.toml` میں `shortcut` ہاتھ سے بدلا ہو، تو ccam ڈیفالٹ اکاؤنٹ پر نہیں جاتا۔ یہ `` ccam: ccold is not the shortcut of any account (see `ccam list`, `ccam shortcut`) `` کے ساتھ رک جاتا ہے۔ `ccam shortcut` سے نام دوبارہ مقرر کریں، یا لنک حذف کر دیں۔
-- **موجودہ فائلیں۔** ccam کبھی ایسی فائل نہیں بدلتا جو اس نے نہ بنائی ہو۔ `ccam shims install`، `<path> already exists and is not a ccam link, so it was left alone` کی اطلاع دیتا ہے اور پھر بھی باقی لنکس بنا دیتا ہے۔ تب `ccam add` اور `ccam import`، `shortcut: ccwork (not created; see above)` پرنٹ کرتے ہیں۔
-- **منتقل کی گئی ccam بائنری۔** اگر آپ ccam بائنری منتقل کریں تو ccam کے بنائے ہوئے لنکس ایسے راستے کی طرف اشارہ کرتے ہیں جو اب موجود نہیں۔ `ccam shims install` (یا `ccam doctor --fix`) انہیں اس ccam بائنری کی طرف کر دیتا ہے جس سے آپ اسے چلاتے ہیں۔
-- **نام بدلنا اور ہٹانا۔** `ccam rename` شارٹ کٹ کا نام برقرار رکھتا ہے، اور لنک کام کرتا رہتا ہے، کیونکہ وہ ccam کی طرف اشارہ کرتا ہے اور ccam نام `config.toml` میں تلاش کرتا ہے۔ `ccam remove` اکاؤنٹ کا لنک حذف کرتا ہے۔ `ccam shortcut <account> <new>` نیا لنک بنانے سے پہلے پرانا حذف کرتا ہے۔
-- **PATH۔** جب ccam لنک بناتا ہے اور `~/.local/bin` آپ کے `PATH` پر نہ ہو، تو یہ `Note: /home/me/.local/bin is not in PATH. Add it to ~/.bashrc or ~/.zshrc:` پرنٹ کرتا ہے اور اس کے بعد شامل کرنے کے لیے `export PATH=...` والی لائن۔ Windows پر اس کے بجائے یہ PowerShell کی وہ لائن پرنٹ کرتا ہے جو فولڈر کو آپ کے یوزر `PATH` میں شامل کرتی ہے۔
-- **بعد میں جانچنا۔** `ccam doctor`، `missing shortcuts in /home/me/.local/bin: ccwork` اور ccam کا پرانا ورژن چلانے والے شارٹ کٹس کی اطلاع دیتا ہے، اور فولڈر `PATH` پر نہ ہو تو انتباہ دیتا ہے۔ `ccam doctor --fix` غائب لنکس بنا دیتا ہے اور پرانے لنکس نئے کر دیتا ہے، اور `→ fixed` صرف انہی کے لیے کہتا ہے جو اس نے بنائے۔ جو شارٹ کٹ کوئی ایسا دوسرا ccam چلاتا ہو جو اب بھی انسٹال ہے وہ کام کرتا ہے، اس لیے `ccam doctor` اسے صرف معلومات کے طور پر دکھاتا ہے؛ `ccam doctor --fix` اسے اس ccam بائنری کی طرف کر دیتا ہے جس سے آپ اسے چلاتے ہیں، اور `ccam add` اور `ccam import` اسے ``shortcut: ccwork (runs another ccam, <path>; `ccam doctor --fix` points it at this one)`` کے طور پر دکھاتے ہیں۔
+- **ایسا لنک جو کسی اکاؤنٹ کا نہیں۔** اگر `~/.local/bin` میں ccam کے کسی لنک کا نام کوئی اکاؤنٹ استعمال نہ کرتا ہو، مثلاً آپ نے `config.toml` میں `shortcut` ہاتھ سے بدل دیا ہو، تو ccam ڈیفالٹ اکاؤنٹ پر نہیں جاتا، بلکہ `` ccam: ccold is not the shortcut of any account (see `ccam list`, `ccam shortcut`) `` کہہ کر رک جاتا ہے۔ `ccam shortcut` سے نام دوبارہ مقرر کریں، یا لنک حذف کر دیں۔
+- **پہلے سے موجود فائلیں۔** ccam اپنی نہ بنائی ہوئی کسی فائل کو کبھی نہیں بدلتا۔ `ccam shims install` بتاتا ہے کہ `<path> already exists and is not a ccam link, so it was left alone` اور باقی لنکس پھر بھی بنا دیتا ہے۔ ایسی صورت میں `ccam add` اور `ccam import` یہ پرنٹ کرتے ہیں: `shortcut: ccwork (not created; see above)`۔
+- **منتقل کی گئی ccam بائنری۔** اگر آپ ccam بائنری کو کہیں اور لے جائیں تو ccam کے بنائے ہوئے لنکس ایک ایسے راستے کی طرف رہ جاتے ہیں جو اب موجود نہیں۔ `ccam shims install` (یا `ccam doctor --fix`) انہیں اس ccam بائنری کی طرف موڑ دیتا ہے جس سے آپ یہ کمانڈ چلائیں۔
+- **نام بدلنا اور ہٹانا۔** `ccam rename` شارٹ کٹ کا نام نہیں بدلتا، اور لنک کام کرتا رہتا ہے، کیونکہ وہ ccam کی طرف جاتا ہے اور ccam نام `config.toml` میں ڈھونڈتا ہے۔ `ccam remove` اکاؤنٹ کا لنک حذف کر دیتا ہے۔ `ccam shortcut <account> <new>` نیا لنک بنانے سے پہلے پرانا حذف کرتا ہے۔
+- **PATH۔** اگر ccam کوئی لنک بنائے اور `~/.local/bin` آپ کے `PATH` میں نہ ہو تو وہ `Note: /home/me/.local/bin is not in PATH. Add it to ~/.bashrc or ~/.zshrc:` پرنٹ کرتا ہے، اور اس کے بعد شامل کرنے کے لیے `export PATH=...` والی لائن۔ Windows پر وہ اس کے بجائے PowerShell کی وہ لائن پرنٹ کرتا ہے جو فولڈر کو آپ کے یوزر `PATH` میں شامل کرتی ہے۔
+- **بعد میں جانچ۔** `ccam doctor` غائب شارٹ کٹس (`missing shortcuts in /home/me/.local/bin: ccwork`) اور ccam کے پرانے ورژن چلانے والے شارٹ کٹس کی اطلاع دیتا ہے، اور فولڈر `PATH` میں نہ ہو تو خبردار کرتا ہے۔ `ccam doctor --fix` غائب لنکس بناتا ہے اور پرانے لنکس نئے کر دیتا ہے، اور `→ fixed` صرف ان لنکس کے لیے کہتا ہے جو اس نے بنائے۔ جو شارٹ کٹ ccam کی کوئی دوسری کاپی چلاتا ہو جو ابھی انسٹال ہے، وہ کام کرتا ہے، اس لیے `ccam doctor` اسے صرف معلومات کے طور پر دکھاتا ہے؛ `ccam doctor --fix` اسے اس ccam بائنری کی طرف موڑ دیتا ہے جس سے آپ یہ کمانڈ چلائیں، اور `ccam add` اور `ccam import` اسے ``shortcut: ccwork (runs another ccam, <path>; `ccam doctor --fix` points it at this one)`` کی صورت میں دکھاتے ہیں۔
 
-## متعلقہ
+## متعلقہ صفحات
 
-- [Claude Code شروع کرنا](/features/launch)
-- [اکاؤنٹس کا انتظام](/features/accounts)
+- [اکاؤنٹ بدلنا](/features/launch)
+- [اکاؤنٹس شامل کرنا](/features/accounts)
 - [کمانڈز کا حوالہ](/docs/commands#shortcuts)
 - [ccam انسٹال کریں](/docs/install)

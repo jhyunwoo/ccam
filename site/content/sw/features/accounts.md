@@ -1,50 +1,101 @@
 ---
-title: Kusimamia akaunti
-description: Ongeza, ingia, orodhesha, badilisha jina, ondoa na ingiza akaunti za Claude Code kwa ccam add, ccam login, ccam list, ccam rename, ccam remove na ccam import.
-updated: 2026-11-19
-order: 2
+title: "Kuongeza akaunti"
+description: "Ongeza akaunti za Claude Code kwa ccam add, ingia kwenye mashine ya mbali, sajili folda zilizopo kwa ccam import, na orodhesha, badilisha jina au ondoa akaunti."
+updated: 2026-11-29
+order: 1
 translation: machine
-sourceHash: "3bb475df8b0e"
+sourceHash: "bc1d19844cfa"
 ---
 
-Kila akaunti ya ccam ni folda tofauti ya usanidi wa Claude Code yenye taarifa zake za kuingia. Tumia amri hizi kuongeza akaunti, kuziingiza, kuziorodhesha, kubadilisha majina yake na kuziondoa. Pia husajili folda ambazo tayari unazo.
+Kila akaunti ya ccam ni folda tofauti ya usanidi wa Claude Code, yenye taarifa zake za kuingia. `ccam add` huunda akaunti na kukuongoza kuingia, na `ccam import` husajili folda uliyo nayo tayari, kama `~/.claude`. Ukurasa huu pia unaeleza jinsi ya kuorodhesha akaunti, kuzibadilisha majina na kuziondoa.
 
-## Matumizi
+## Jinsi ya kutumia
+
+Popote amri inapopokea `<name|number>`, unaweza kutoa jina la akaunti au namba yake (safu ya `#` katika `ccam list`). `ccam list` na `ccam completion` hazibadilishi chochote, hivyo hukubali `--dry-run`. Amri zinazobadilisha akaunti (`add`, `login`, `logout`, `use`, `rename`, `remove` na `import`) huikataa kwa `` --dry-run is not supported by `ccam add`; nothing was changed `` (ujumbe hutaja amri husika).
+
+### Kuongeza akaunti
 
 ```sh
-ccam add                                   # wizard on a terminal: name, sign-in, groups, shortcut
-ccam add work --shortcut ccwork            # no wizard: log in, then create the ccwork command
-ccam add side --no-login --group default --group team
-ccam login side                            # run claude auth login inside the account
-ccam login --expired                       # every account that was never logged in or whose login expired
-ccam logout side                           # log out: the login and its MCP sign-ins
-ccam list                                  # table of accounts; ccam ls is the same
-ccam list --json                           # machine-readable
-ccam use 2                                 # make slot 2 the default account
-ccam rename side personal
-ccam remove personal                       # asks, logs out, then moves the folder to the trash
-ccam import                                # find ~/.claude and ~/.claude-* and ask about each
-ccam import ~/.claude-ops --name ops
-ccam completion zsh > "${fpath[1]}/_ccam"
+ccam add
 ```
 
-Popote amri inapopokea `<name|number>`, unaweza kutoa jina la akaunti au namba yake (slot) (safu ya `#` katika `ccam list`).
+Ukiendesha `ccam add` kwenye terminal bila chaguo lolote, hufungua msaidizi wa usanidi (wizard) unaopitia hatua hizi:
 
-`ccam use` hubadilisha tu akaunti ipi ni chaguo-msingi (`default` katika `config.toml`).
-
-`ccam add` kwenye terminal bila chaguo hufungua mchawi. Hupitia hatua hizi:
-
-1. jina la akaunti, isipokuwa uwe umelitoa;
-2. jinsi akaunti inavyoingia: kuingia kwa Claude sasa, API key au kuingia kwa Claude baadaye;
-3. vikundi vya kujiunga, huku `default` ikiwa imeteuliwa (ikiwa bado hakuna vikundi, huonyesha kile ambacho kikundi cha `default` kitashiriki);
+1. jina la akaunti, isipokuwa uwe umeshalitoa;
+2. jinsi akaunti itakavyoingia: kuingia kwa akaunti ya Claude sasa, ufunguo wa API (API key), au kuingia kwa akaunti ya Claude baadaye;
+3. vikundi vya kujiunga navyo, huku `default` ikiwa imeteuliwa (vikundi visipokuwepo bado, huonyesha kile kikundi cha `default` kitakachoshiriki);
 4. `Create a shortcut command for work? [y/N]`;
 5. muhtasari wa kuthibitisha.
 
-`Esc` hurudi hatua moja nyuma. Chaguo lolote kati ya `--group`, `--no-group`, `--shortcut` au `--no-login`, au kuendesha bila terminal (kwa mfano, kutoka kwenye pipe), huruka mchawi. Hapo jina linahitajika, na hakuna njia fupi inayoundwa isipokuwa `--shortcut` itaje moja.
+`Esc` hurudi hatua moja nyuma. Baada ya muhtasari, ccam huunda akaunti, na ukiwa umechagua kuingia kwa akaunti ya Claude sasa, huanzisha `claude auth login`, inayofungua ukurasa wa kuingia kwenye kivinjari chako.
 
-Bila `--group`, akaunti mpya hujiunga na kikundi cha `default`. Akaunti ya kwanza hukiunda, kikishiriki seva za MCP, mipangilio, `CLAUDE.md` na viendelezi; tazama [kushiriki kwa vikundi](/features/share). Kwenye Windows, faili zinaweza kuunganishwa kwa viungo tu katika Developer Mode. Bila hiyo, akaunti ya kwanza huunda `default` ikiwa na `mcp` na `extensions` pekee na husema hivyo (`Note: files can be linked on Windows only in Developer Mode (Settings > System > For developers), so group default shares only mcp, extensions. …`), na ccam hukataa `--group` yenye kikundi kinachoshiriki mipangilio, kumbukumbu (memory) au historia.
+```sh
+ccam add work --shortcut ccwork
+ccam add side --no-login --group default --group team
+```
 
-`ccam list` huonyesha namba, jina, njia fupi, barua pepe, vikundi na matumizi ya mwisho, na `*` mbele ya akaunti chaguo-msingi. Barua pepe ni ile ambayo folda imeingia nayo sasa (kutoka `.claude.json` yake); ikitofautiana na ile ambayo ccam ilirekodi, iliyorekodiwa hufuata kama `(was …)`:
+Chaguo lolote kati ya `--group`, `--no-group`, `--shortcut` au `--no-login`, au kuendesha bila terminal (kwa mfano, kutoka kwenye pipe), huruka msaidizi wa usanidi, na hapo jina la akaunti linahitajika. ccam hushughulikia kila chaguo hivi:
+
+- `--shortcut <command>`: kabla ya kuunda chochote, ccam hukagua jina la amri kwa [kanuni za njia fupi](/features/shortcuts), kisha huunda amri hiyo katika `~/.local/bin` kama hatua ya mwisho. Bila chaguo hili, hakuna njia fupi inayoundwa.
+- `--group <group>`: akaunti hujiunga na kikundi hiki badala ya `default`. Lirudie ili ujiunge na vikundi kadhaa. ccam huunda `default` kisipokuwepo, lakini hukataa kikundi kingine chochote ambacho bado hakipo na hukuelekeza kwa `ccam group add`.
+- `--no-group`: akaunti haijiungi na kikundi chochote wala haishiriki chochote.
+- `--no-login`: ccam huunda akaunti bila kuingia. Ingia baadaye kwa `ccam login <name>`.
+- `--api --key-from <source>`: akaunti hutumia ufunguo wa API badala ya kuingia kwa akaunti ya Claude ([akaunti za ufunguo wa API](/features/api)).
+
+Jina la akaunti lina herufi 1 hadi 32 kati ya `a-z`, `0-9`, `-` na `_`, na huanza kwa herufi au tarakimu. Haliwezi kuwa tarakimu peke yake, kwa sababu `ccam 2` humaanisha akaunti namba 2. Pia haliwezi kuwa amri ya ccam (`add`, `list`, `ls`, `run`, `use`, `next`, `usage`, `u`, `share`, `mcp`, `login`, `logout`, `rename`, `remove`, `rm`, `import`, `migrate`, `doctor`, `shims`, `shortcut`, `completion`, `help`, `version`, `statusline`, `update`, `uninstall`, `folder`, `pick`, `ext`, `group`, `groups`, `hook`, `agent`, `agents`, `attach`, `ccusage`), ili `ccam <name>` isiwe na utata kamwe.
+
+Akaunti ya kwanza unayoongeza huwa akaunti chaguo-msingi. Bila `--group`, akaunti mpya hujiunga na kikundi cha `default`. Akaunti ya kwanza hukiunda, na kikundi hicho hushiriki seva za MCP, mipangilio, `CLAUDE.md` na viendelezi; tazama [kushiriki kati ya akaunti](/features/share). Kwenye Windows, faili zinaweza kuunganishwa kwa viungo katika Developer Mode pekee. Bila Developer Mode, akaunti ya kwanza huunda `default` yenye `mcp` na `extensions` tu na husema hivyo (`Note: files can be linked on Windows only in Developer Mode (Settings > System > For developers), so group default shares only mcp, extensions. …`), na ccam hukataa `--group` inayotaja kikundi kinachoshiriki mipangilio, kumbukumbu (memory) au historia.
+
+### Kuingia kwenye mashine ya mbali
+
+Ukiwa kwenye SSH, sehemu ya kivinjari ya `claude auth login` inaweza kushindwa. Claude Code husubiri kuingia kukamilike kupitia seva ya callback iliyo kwenye mashine ya mbali (`http://localhost:<port>/callback`), lakini kivinjari kinachokamilisha kuingia kiko kwenye kompyuta yako. Huko anwani hiyo haielekei popote, na kivinjari huonyesha hitilafu kama `ERR_CONNECTION_REFUSED`. Hata hivyo anwani hiyo bado ina msimbo wa matumizi ya mara moja, hivyo ccam inaweza kuufikisha:
+
+<!-- motion:accounts-relay -->
+
+ccam haikabidhi terminal yako kwa Claude Code. Badala yake huunganisha standard input ya Claude Code na pipe, na hunakili humo kila mstari unaoandika; kwa njia hiyo msimbo unaoubandika kwenye ombi la `Paste code here` la Claude Code bado hufika. Mstari ukiwa anwani ya callback, ccam huikubali tu ikiwa host ni `localhost`, `127.0.0.1` au `[::1]`, port imetajwa, njia ni `/callback`, na `code` na `state` zote mbili zipo; `http://` unaweza kuiacha. Kisha ccam hutuma ombi kwa anwani hiyo kwenye seva, kama kivinjari kingefanya, kwa muda wa kusubiri wa sekunde 10 na bila kufuata redirects. Ombi hufika kwenye seva ya callback ya `claude auth login` inayosubiri (mstari wa vistari kwenye mchoro). Claude Code hupokea msimbo na kuhifadhi taarifa za kuingia, kwenye Linux katika `.credentials.json` ndani ya folda ya akaunti. Mstari uliobandikwa hauwezi kamwe kuifanya ccam iwasiliane na host nyingine.
+
+Kabla kuingia hakujaanza, ccam huchapisha:
+
+```text
+On a remote machine? If your browser ends up on an http://localhost:…/callback page that does not load, paste that address here.
+```
+
+Ikifaulu, huchapisha `→ Passed the sign-in to Claude Code on this machine.`
+
+Kuingia kunaposubiri ingizo kwenye terminal, ccam huzima mwangwi (echo) na hali ya mstari (line mode) ya terminal, na huonyesha `*` kwa kila herufi unayoandika, ili msimbo au anwani ya callback unayobandika isionekane kwenye skrini. ccam yenyewe hushughulikia uhariri wa mstari: `Enter` hutuma mstari, `Backspace` hufuta herufi moja, na `Ctrl+D` kwenye mstari mtupu humaliza ingizo. Terminal hurudishwa katika hali yake kuingia kunapoisha, na pia kwa `Ctrl+C`, `SIGTERM` au `SIGHUP`, ambazo bado humaliza ccam. Ikiwa hakuna terminal kwenye standard input na standard error, mistari hunakiliwa kama inavyokuja.
+
+### Kusajili folda uliyo nayo tayari
+
+```sh
+ccam import
+ccam import ~/.claude-ops --name ops
+```
+
+`ccam import` husajili folda pale ilipo, kama `dir` katika `config.toml`, badala ya kuunda mpya. Haiihamishi wala haiinakili kamwe: refresh token iliyonakiliwa ingefanya nakala hizo zitoane nje ya akaunti.
+
+Bila hoja ya folda, hutafuta folda za `~/.claude` na `~/.claude-*` ambazo bado hazijasajiliwa na huuliza kuhusu kila moja; `-y` au `--yes` husajili kila folda inayopatikana bila kuuliza. Jina hutokana na folda (`~/.claude` huwa `main`, `~/.claude-work` huwa `work`, `~/.claude-2` huwa `acct2`). Ikiwa ccam haiwezi kupata jina kutoka kwenye folda, au jina hilo tayari limechukuliwa, huorodhesha folda hiyo pamoja na amri ya `--name` unayopaswa kuendesha. Folda iliyopatikana ikishindwa kusajiliwa, huripotiwa kama `Skipped <path>: <reason>`, na nyingine husajiliwa.
+
+`ccam import ~/.claude-ops --name ops` husajili folda hiyo moja kama `ops`; bila `--name`, jina hutokana na folda kama ilivyoelezwa hapo juu. `--name` hutumika pamoja na folda tu, hivyo `ccam import --name ops` hukataliwa kwa `--name needs a folder: ccam import <folder> --name ops`.
+
+ccam huuliza maswali yake yote kwanza, kisha hupakia upya `config.toml` na kusajili folda, ili mabadiliko ambayo amri nyingine za ccam zilihifadhi wakati huo yasipotee. Mistari ya `✓` huja baada ya kuhifadhi.
+
+Bila `CLAUDE_CONFIG_DIR`, Claude Code huweka `.claude.json` katika folda yako ya nyumbani, kando ya `~/.claude`. Hivyo ukisajili `~/.claude` isiyo na `.claude.json` yake yenyewe, ccam huunda kiungo `~/.claude/.claude.json` kinachoelekea `~/.claude.json`. Hapo `claude` ya kawaida na `ccam main` huona akaunti ile ile.
+
+Ikiwa `~/.claude` ina `.claude.json` yake yenyewe kando ya `~/.claude.json`, ccam huziacha zote mbili na husema hivyo. `ccam main` ingetumia ile ya ndani na `claude` ya kawaida ile ya nje, na taarifa zao za kuingia na seva zao za MCP zingebaki tofauti. Ili ubaki na moja tu, weka kiungo mahali pa faili ya ndani ([doctor](/features/doctor) pia huripoti hali hii).
+
+Folda ikiwa na taarifa za kuingia zile zile za akaunti iliyokwisha kusajiliwa (folda iliyonakiliwa), ccam husema hivyo: ile itakayozihuisha kwanza huitoa nyingine nje ya akaunti; kwa hiyo endesha `ccam login <name>` kabla ya kuitumia.
+
+Akaunti zinazosajiliwa kwa njia hii hazimo katika kikundi chochote hadi uziongeze kwenye kimoja (`ccam group join <group> <name>`), na hakuna njia fupi inayoundwa.
+
+### Kuorodhesha akaunti na kuweka chaguo-msingi
+
+```sh
+ccam list
+ccam list --json
+ccam use 2
+```
+
+`ccam list` (au `ccam ls`) huonyesha namba, jina, njia fupi, barua pepe, vikundi na lini akaunti ilitumika mwisho, huku `*` ikiwa mbele ya akaunti chaguo-msingi. Barua pepe ni ile ambayo folda imeingia nayo sasa (kutoka `.claude.json` yake); ikitofautiana na ile ccam iliyoirekodi, ile iliyorekodiwa huonyeshwa baada yake kama `(was …)`:
 
 ```console
 $ ccam list
@@ -59,55 +110,34 @@ $ ccam list
 *  1  work      ccwork    other@company.com (was work@example.com)  default  2m ago
 ```
 
-Kwa `--json`, kila akaunti ni kitu chenye `slot`, `shortcut`, `name`, `email` (ya kuingia kwa sasa, kama kwenye jedwali), `default`, `dir`, `last_used` (huachwa ikiwa akaunti haijawahi kuanzishwa), `groups` na `share`. `share` huhusisha kila kipengele (`mcp`, `settings`, `memory`, `extensions`, `history`) na kikundi kinachotoka, au `"local"`.
+Akaunti zikiwa za mashirika zaidi ya moja, `ccam list` huongeza safu ya `Organization` (mipango ya binafsi huonyesha `personal`).
 
-## Chaguo
+`ccam list --json` huchapisha akaunti kwa JSON ili script ziweze kuzisoma. Kila akaunti ni kitu (object) chenye `slot`, `shortcut`, `name`, `email` (ya taarifa za kuingia za sasa, kama kwenye jedwali), `default`, `dir`, `last_used` (huachwa nje ikiwa akaunti haijawahi kuanzishwa), `groups`, `share`, `plan` na `org`. `share` huonyesha, kwa kila kipengele (`mcp`, `settings`, `memory`, `extensions`, `history`), kikundi kinachokitoa, au `"local"`.
 
-| Chaguo | Kinachofanya | Chaguo-msingi |
-| --- | --- | --- |
-| `ccam add --no-login` | Unda akaunti bila kuingia; ingia baadaye kwa `ccam login <name>` | imezimwa |
-| `ccam add --group <group>` | Jiunge na kikundi hiki badala ya `default`. Kinaweza kurudiwa; `default` huundwa ikiwa hakipo | `default` |
-| `ccam add --no-group` | Usijiunge na kikundi chochote: akaunti haishiriki chochote | imezimwa |
-| `ccam add --shortcut <command>` | Pia unda amri hii ya njia fupi katika `~/.local/bin` | hakuna |
-| `ccam add --api --key-from <source>` | Akaunti inayotumia API key badala ya kuingia; tazama [Akaunti za API key](/features/api) | imezimwa |
-| `ccam list --json` | Chapisha akaunti kama JSON | imezimwa |
-| `ccam remove -y`, `--yes` | Ondoa bila kuuliza | imezimwa |
-| `ccam logout -y`, `--yes` | Toka kwenye akaunti bila kuuliza | imezimwa |
-| `ccam import --name <name>` | Jina la akaunti kwa folda unayotoa; hukataliwa bila folda (`--name needs a folder: ccam import <folder> --name ops`) | hutokana na jina la folda |
-| `ccam import -y`, `--yes` | Ingiza kila folda iliyopatikana bila kuuliza | imezimwa |
-| `--dry-run` | Hukubaliwa na `ccam list` na `ccam completion`, ambazo hazibadilishi kitu. Hukataliwa na `add`, `login`, `logout`, `use`, `rename`, `remove` na `import`, kwa ujumbe `` --dry-run is not supported by `ccam add`; nothing was changed `` (ukitaja amri husika) | imezimwa |
+`ccam use 2` hufanya akaunti namba 2 kuwa chaguo-msingi, yaani akaunti inayoanza usipotaja jina la akaunti na hakuna [folda](/features/folder) iliyowekewa akaunti. Hubadilisha `default` katika `config.toml` tu, na haipokei chaguo lolote.
 
-`ccam login` (mbali na `--expired`), `ccam use` na `ccam rename` hazina chaguo zao wenyewe. `ccam completion` hupokea `bash`, `zsh` au `powershell`; kitu kingine chochote hushindwa kwa `only bash, zsh and powershell are supported`.
+### Kuingia tena na kutoka kwenye akaunti
 
-Majina ya akaunti yana herufi 1 hadi 32 za `a-z`, `0-9`, `-` na `_`, yakianza na herufi au tarakimu. Jina haliwezi kuwa tarakimu tu, kwa sababu `ccam 2` inamaanisha namba 2. Jina pia haliwezi kuwa amri ya ccam (`add`, `list`, `ls`, `run`, `use`, `next`, `usage`, `u`, `share`, `mcp`, `login`, `logout`, `rename`, `remove`, `rm`, `import`, `migrate`, `doctor`, `shims`, `shortcut`, `completion`, `help`, `version`, `statusline`, `update`, `uninstall`, `folder`, `pick`, `ext`, `group`, `groups`, `hook`, `agent`, `agents`, `attach`, `ccusage`), ili `ccam <name>` isiwe na utata kamwe. Orodha hiyo ni `config.Reserved` katika `internal/config`.
+```sh
+ccam login work
+ccam login --expired
+```
 
-## Jinsi inavyofanya kazi
+`ccam login work` hukuwezesha kuingia tena kwenye akaunti iliyopo `work`, kwa njia ile ile ya `ccam add` ([Jinsi inavyofanya kazi](#how-it-works), hatua ya 5 na ya 6). Claude Code huichukulia barua pepe kama kidokezo tu kwa ukurasa wa kuingia, hivyo unaweza kujikuta umeingia kwenye akaunti ya Claude tofauti na ile ya awali. ccam hulinganisha taarifa mpya za kuingia na `[profile.login]` na hukujulisha (`ccam: this login is other@company.com, but work was dev@company.com before.`). Huzibakiza taarifa mpya za kuingia na hukuambia jinsi ya kurudi kwenye hali ya awali: ``To undo it, run `ccam login work` again and sign in as dev@company.com.``
 
-Kuongeza akaunti huunda folda yake, hujiunga na vikundi vyake, huhifadhi usanidi, huingia na huunda njia fupi, kwa mpangilio huo. Unapoendesha `ccam add work --shortcut ccwork`, ccam huchukua hatua hizi (`addProfile` katika `internal/cli/profiles.go`):
+Kuingia kwenye akaunti nyingine ya Claude pia hufuta [rekodi ya kikomo](/features/usage#the-limit-record) ya akaunti, kwa kuwa vikomo vilivyomo vilikuwa vya akaunti ile nyingine. Akaunti nyingine ya ccam ikiwa imeingia kwenye akaunti ile ile ya Claude, ccam huonya kwamba akaunti hizo mbili hushiriki vikomo vya matumizi.
 
-<!-- motion:accounts-add -->
+`ccam login --expired` huanzisha kuingia, moja baada ya nyingine, kwa kila akaunti ambayo haijawahi kuingia au ambayo taarifa zake za kuingia zimeisha muda: refresh token yake imeisha muda, au Claude Code ilizifuta baada ya seva kuzikataa. Kabla kivinjari cha kwanza hakijafunguka, hukagua kwamba `config.toml` inaweza kuhifadhiwa. `--expired` ndilo chaguo pekee la `ccam login`.
 
-1. ccam hukagua jina (`config.ValidateName`) na njia fupi (`shim.Check`) kabla ya kuunda kitu chochote.
-2. ccam huunda `~/.local/share/ccam/profiles/work/` kwa mode `0700` na huipa akaunti namba ndogo kabisa iliyo wazi, kwa hiyo namba ya akaunti iliyoondolewa hutumiwa tena (`profile.Add`, `Config.NextSlot`). Akaunti ya kwanza huwa chaguo-msingi.
-3. Akaunti hujiunga na vikundi vyake (`default` isipokuwa `--group` au `--no-group` iseme vinginevyo; akaunti ya kwanza huunda `default`), na ccam huunganisha folda mpya iliyo tupu na vikundi hivyo, kwa mfano `settings.json` kwenda `groups/default/settings.json` (`applyShare`, kwa `share.Build` na kisha `Apply`). Hili likishindwa, folda mpya huondolewa, kwa sababu folda iliyobaki ingezuia kila jaribio jipya kwa `folder already exists`.
-4. Akaunti huhifadhiwa katika `~/.config/ccam/config.toml` kupitia `fsutil.AtomicWrite`: faili ya muda, `fsync`, kisha `rename`, ili hitilafu ya ghafla isiache usanidi ulioandikwa nusu.
-5. ccam huanzisha `claude auth login` huku `CLAUDE_CONFIG_DIR` ikiwa imewekwa kwenye folda ya akaunti, pamoja na `--email` yenye barua pepe ya mwisho ya akaunti ili ukurasa wa kuingia ujazwe tayari (`runLogin`). Kuingia kukishindwa, akaunti hubaki, na ccam huchapisha hitilafu na kukuambia uendeshe `ccam login work` baadaye.
-6. ccam husoma `oauthAccount` kutoka `profiles/work/.claude.json` (`profile.ReadIdentity`): barua pepe, IDs za akaunti na shirika, jina la shirika na mpango (`claude_max`, `claude_team` …). Faili hiyo inaweza kuwa megabaiti kadhaa, kwa hiyo ccam hutafuta ufunguo huo mmoja badala ya kuchanganua faili nzima (`TopLevelValue`). ccam huhifadhi taarifa hizi katika `[profile.login]` ndani ya `config.toml`.
-7. ccam huunganisha `~/.local/bin/ccwork` na binary ya ccam, ambayo hutafuta `argv[0]` katika `config.toml` inapoanza, na hurekodi kiungo hicho katika `~/.local/state/ccam/shortcuts.json` (`shim.Install`). Kiungo kisipoweza kuundwa, akaunti bado huongezwa, ccam husema sababu (`Could not create shortcuts: …`) na muhtasari huonyesha `shortcut: ccwork (not created; see above)`.
+```sh
+ccam logout side
+```
 
-Kuingia kunaweza kuchukua dakika kadhaa, na mchakato mwingine wa ccam unaweza kuhifadhi usanidi wakati huo. Kwa hiyo amri zinazosubiri hupakia upya `config.toml`, hutumia badiliko hilo moja (hapa, barua pepe) na kuhifadhi (`env.update`). `ccam remove` hupakia upya baada ya swali lake kwa sababu hiyo hiyo.
+`ccam logout side` huendesha `claude auth logout` ndani ya akaunti na hufuta barua pepe iliyohifadhiwa. Rekodi ya kuingia hubaki, ili kuingia kunakofuata kulinganishwe nayo. Claude Code hubatilisha taarifa za kuingia na hufuta kila kitu inachohifadhi kwa akaunti hiyo, pamoja na kuingia kwenye seva za MCP. Ndiyo maana ccam hukuonya na kukuuliza kwanza ikiwa:
 
-`ccam login` hutekeleza hatua ya 5 na 6 kwa akaunti iliyopo. Claude Code huichukua barua pepe kama kidokezo tu kwa ukurasa wa kuingia, kwa hiyo unaweza kuishia umeingia kwenye akaunti ya Claude tofauti na ile ya awali; ccam hulinganisha kuingia kupya na `[profile.login]` na husema hivyo (`ccam: this login is other@company.com, but work was dev@company.com before.`). Huhifadhi kuingia kupya na hukuambia jinsi ya kulirudisha: ``To undo it, run `ccam login work` again and sign in as dev@company.com.``
-
-Kuingia kwenye akaunti nyingine ya Claude pia hufuta [rekodi ya kikomo](/features/usage#the-limit-record) ya akaunti, kwa kuwa vikomo hivyo vilikuwa vya akaunti ile nyingine. Akaunti nyingine ya ccam ikiwa imeingia kwenye akaunti ile ile ya Claude, ccam huonya kwamba hizo mbili hushiriki vikomo vyao vya matumizi.
-
-`ccam login --expired` huingiza, moja baada ya nyingine, kila akaunti ambayo haijawahi kuingia au ambayo kuingia kwake kumeisha muda: refresh token yake imeisha muda, au Claude Code ilifuta taarifa zake za kuingia baada ya seva kuzikataa. Kabla kivinjari cha kwanza hakijafunguka, hukagua kwamba `config.toml` inaweza kuhifadhiwa.
-
-`ccam logout` huendesha `claude auth logout` ndani ya akaunti na hufuta barua pepe iliyohifadhiwa; rekodi ya kuingia hubaki, kwa hiyo kuingia kunakofuata hukaguliwa dhidi yake. Claude Code hubatilisha kuingia huko na hufuta kile inachohifadhi kwa ajili ya akaunti, ikiwemo kuingia kwenye seva za MCP. Kwa hiyo ccam hukuonya na huuliza kwanza (`--yes` huruka swali) wakati:
-
-- kuingia huko kunashikilia kuingia kwa MCP;
+- taarifa za kuingia zinajumuisha kuingia kwenye seva za MCP;
 - akaunti inaendeshwa (vipindi vyake navyo hutolewa nje ya akaunti);
-- folda ya akaunti nyingine inashikilia kuingia kule kule (folda iliyonakiliwa), ambako nako hubatilishwa na kutoka huko.
+- folda ya akaunti nyingine ina taarifa zile zile za kuingia (folda iliyonakiliwa); kutoka kutazibatilisha pia.
 
 Kwa mfano:
 
@@ -117,85 +147,87 @@ Logging out also removes side's MCP server sign-ins (linear); sign in to them ag
 Log out side? [y/N]
 ```
 
-Ili kuingia kama akaunti nyingine ya Claude, `ccam login <name>` peke yake inatosha, na huhifadhi kuingia kwa MCP.
+`-y` au `--yes` hutoka kwenye akaunti bila kuuliza. Ili kuingia kama akaunti nyingine ya Claude, `ccam login <name>` peke yake inatosha, na haiondoi kuingia kwenye seva za MCP.
 
-`ccam list` huongeza safu ya `Organization` akaunti zinapokuwa za mashirika zaidi ya moja (mipango ya binafsi huonyesha `personal`), na `ccam list --json` ina `plan` na `org` kwa kila akaunti.
+### Kubadilisha majina na kuondoa akaunti
 
-### Kuingia kwenye mashine ya mbali
-
-Kupitia SSH, sehemu ya kivinjari ya `claude auth login` inaweza kushindwa. Claude Code husubiri kuingia kwenye seva ya callback kwenye mashine ya mbali (`http://localhost:<port>/callback`), lakini kivinjari kinachokamilisha kuingia kinaendeshwa kwenye kompyuta yako, ambako anwani hiyo haielekei popote na kivinjari huonyesha hitilafu kama `ERR_CONNECTION_REFUSED`. Anwani hiyo bado ina msimbo wa mara moja, kwa hiyo ccam inaweza kuuwasilisha:
-
-<!-- motion:accounts-relay -->
-
-ccam haikabidhi terminal yako kwa Claude Code (`runLogin`). Huunganisha standard input ya Claude Code na pipe, na hunakili ndani yake kila mstari unaouandika (`relayLogin`), kwa hiyo msimbo unaobandikwa kwenye swali la `Paste code here` la Claude Code bado hufika. Mstari unapokuwa anwani ya callback, ccam huikubali tu ikiwa host ni `localhost`, `127.0.0.1` au `[::1]`, port imetolewa, njia ni `/callback` na `code` pamoja na `state` zote zipo; `http://` inaweza kuachwa (`callbackURL`). Kisha ccam huomba anwani hiyo kwenye seva kwa muda wa mwisho wa sekunde 10 na bila kufuata redirects, kama kivinjari kingefanya (`deliverCallback`). Ombi hufika kwenye seva ya callback ya `claude auth login` inayosubiri (mstari wa vistari kwenye mchoro). Claude Code hupokea msimbo na huhifadhi taarifa za kuingia, kwenye Linux katika `.credentials.json` ndani ya folda ya akaunti. Mstari uliobandikwa hauwezi kamwe kuifanya ccam iwasiliane na host nyingine.
-
-ccam huchapisha hiki kabla kuingia hakujaanza:
-
-```text
-On a remote machine? If your browser ends up on an http://localhost:…/callback page that does not load, paste that address here.
+```sh
+ccam rename side personal
+ccam remove personal
 ```
 
-Ikifaulu huchapisha `→ Passed the sign-in to Claude Code on this machine.`
+`ccam rename side personal` huipa akaunti `side` jina `personal`. Folda yake, hali ambayo ccam huhifadhi chini ya jina lake na maelezo ya vipindi vyake huhamia jina jipya. Ikiwa ilikuwa akaunti chaguo-msingi, hubaki hivyo, na amri yake ya njia fupi hubaki na jina lake na huendelea kufanya kazi. Haipokei chaguo lolote.
 
-Wakati kuingia kunasubiri ingizo kwenye terminal, ccam huzima mwangwi (echo) na hali ya mstari ya terminal na huonyesha `*` kwa kila herufi unayoandika, kwa hiyo msimbo au anwani ya callback iliyobandikwa haionekani kwenye skrini. ccam hufanya uhariri wa mstari yenyewe (`readLine`): `Enter` hutuma mstari, `Backspace` hufuta herufi moja, na `Ctrl+D` kwenye mstari mtupu humaliza ingizo. Terminal hurejeshwa kuingia kunapoisha, na pia kwa `Ctrl+C`, `SIGTERM` au `SIGHUP`, ambazo bado humaliza ccam. Bila terminal kwenye standard input na standard error, mistari hunakiliwa kama inavyokuja.
+`ccam remove personal` huuliza kwanza. Kisha, ikiwa ccam ndiyo iliyounda folda ya akaunti, hutoka kwenye akaunti hiyo, huhamisha folda kwenda folda ya taka katika `~/.local/share/ccam/trash/` na hufuta njia fupi ya akaunti. `-y` au `--yes` huondoa bila kuuliza. Akaunti iliyosajiliwa kwa `ccam import` hubaki na folda yake na taarifa zake za kuingia ([Usalama na hali maalum](#safety-and-edge-cases)).
 
-### Kubadilisha jina, kuondoa na kuingiza
+Amri zote mbili hukataa wakati Claude Code inaendeshwa kama akaunti hiyo. [Kubadilisha jina na kuondoa](#rename-and-remove) huorodhesha kinachohamishwa, kwa mpangilio gani, na ni lini folda hubaki na jina lake la zamani.
 
-`ccam rename` na `ccam remove` hufanya kazi kwenye folda ya akaunti na kwenye kile ambacho ccam huhifadhi mahali pengine kwa jina la akaunti. ccam huorodhesha njia hizo katika `nameState`:
+### Ukamilishaji wa amri kwenye shell
+
+```sh
+ccam completion zsh > "${fpath[1]}/_ccam"
+```
+
+`ccam completion zsh` huchapisha script ya ukamilishaji ya zsh inayokamilisha pia majina ya akaunti; mfano huu huihifadhi katika folda ya kwanza ya `fpath` ya zsh. `bash` na `powershell` hufanya kazi vivyo hivyo, na shell nyingine yoyote hushindwa kwa `only bash, zsh and powershell are supported`.
+
+## Jinsi inavyofanya kazi
+
+Kuongeza akaunti huunda folda yake, huiunga na vikundi vyake, huhifadhi usanidi, huingia na kuunda njia fupi, kwa mpangilio huo. Unapoendesha `ccam add work --shortcut ccwork`, ccam hupitia hatua hizi:
+
+<!-- motion:accounts-add -->
+
+1. ccam hukagua jina na njia fupi kabla ya kuunda chochote.
+2. ccam huunda `~/.local/share/ccam/profiles/work/` yenye ruhusa `0700` na huipa akaunti namba ndogo kabisa iliyo wazi; kwa njia hii namba ya akaunti iliyoondolewa hutumika tena. Akaunti ya kwanza huwa chaguo-msingi.
+3. Akaunti hujiunga na vikundi vyake (`default`, isipokuwa `--group` au `--no-group` iseme vinginevyo; akaunti ya kwanza huunda `default`), na ccam huunganisha folda mpya iliyo tupu na vikundi hivyo kwa viungo, kwa mfano `settings.json` kwenda `groups/default/settings.json`. Hatua hii ikishindwa, folda mpya huondolewa, kwa sababu folda iliyobaki ingezuia kila jaribio jipya kwa `folder already exists`.
+4. Akaunti huhifadhiwa katika `~/.config/ccam/config.toml` kupitia faili ya muda, `fsync` na `rename`, ili hitilafu ya ghafla isiache kamwe usanidi ulioandikwa nusu.
+5. ccam huanzisha `claude auth login` huku `CLAUDE_CONFIG_DIR` ikiwa ni folda ya akaunti, pamoja na `--email` yenye barua pepe ya mwisho ya akaunti, ili ukurasa wa kuingia ujazwe tayari. Kuingia kukishindwa, akaunti hubaki; ccam huchapisha hitilafu na kukuambia uendeshe `ccam login work` baadaye.
+6. ccam husoma `oauthAccount` kutoka `profiles/work/.claude.json`: barua pepe, ID za akaunti na za shirika, jina la shirika na mpango (`claude_max`, `claude_team` …). Faili hiyo inaweza kuwa na ukubwa wa megabaiti kadhaa, hivyo ccam hutafuta ufunguo huo mmoja tu badala ya kuchanganua faili nzima. Taarifa hizi ccam huzihifadhi katika `[profile.login]` ndani ya `config.toml`.
+7. ccam huunda kiungo `~/.local/bin/ccwork` kinachoelekea binary ya ccam, inayotafuta `argv[0]` katika `config.toml` inapoanza, na hurekodi kiungo hicho katika `~/.local/state/ccam/shortcuts.json`. Kiungo kisipoweza kuundwa, akaunti bado huongezwa, ccam hueleza sababu (`Could not create shortcuts: …`) na muhtasari huonyesha `shortcut: ccwork (not created; see above)`.
+
+Kuingia kunaweza kuchukua dakika kadhaa, na wakati huo mchakato mwingine wa ccam unaweza kuhifadhi usanidi. Ndiyo maana amri zinazosubiri hupakia upya `config.toml`, hufanya badiliko lao moja (hapa, barua pepe) kisha huhifadhi. Kwa sababu hiyo hiyo, `ccam remove` hupakia upya baada ya swali lake.
+
+### Kubadilisha jina na kuondoa
+
+`ccam rename` na `ccam remove` hushughulikia folda ya akaunti, pamoja na vitu ambavyo ccam huhifadhi mahali pengine chini ya jina la akaunti. Vitu hivyo ni:
 
 - `~/.local/state/ccam/last-used/<name>`;
 - `~/.local/state/ccam/mcp/<name>`;
-- cache za matumizi `~/.local/state/ccam/usage/<name>.json` na `<name>.statusline.json`;
-- rekodi ya kikomo `<name>.limit.json`;
+- cache za matumizi, `~/.local/state/ccam/usage/<name>.json` na `<name>.statusline.json`;
+- rekodi ya kikomo, `<name>.limit.json`;
 - maelezo ya vipindi katika `~/.local/state/ccam/handoff/<name>/`.
 
-`ccam remove work` huzishughulikia kwa mpangilio huu:
+`ccam remove work` huvishughulikia kwa mpangilio huu:
 
 <!-- motion:accounts-remove -->
 
-1. `ccam remove` kwanza hukataa ikiwa akaunti inaendeshwa, kisha huuliza, na hukagua tena baada ya kujibu (hili hugundua kipindi kilichoanzishwa wakati swali lilikuwa wazi).
-2. Hukagua kwamba `config.toml` inaweza kuhifadhiwa kabla ya kubadilisha chochote.
-3. Ikiwa akaunti inashiriki viendelezi, ccam huandika upya `installed_plugins.json` na `known_marketplaces.json` za kikundi (`RewritePluginPaths`), kwa sababu Claude Code huhifadhi njia kamili za plugins ambazo zinaweza kupita kwenye folda ya akaunti hii.
-4. Kisha ccam hutoka kwenye akaunti inayosimamiwa (ile ambayo folda yake iliundwa na ccam, tofauti na ile iliyosajiliwa kwa `ccam import`): `claude auth logout` huendeshwa katika folda yake, kwa hiyo hakuna kuingia kunakofanya kazi kunakosubiri kwenye trash (au, kwenye macOS, katika kipengee cha Keychain kilichopewa jina la folda, ambacho akaunti ya baadaye yenye jina hilo ingekirithi). Hatua hii huachwa kwa akaunti ya API key na wakati folda ya akaunti nyingine inashikilia kuingia kule kule, ambako nako kungebatilishwa na kutoka huko. Kutoka kunaposhindwa huripotiwa, na uondoaji huendelea.
-5. ccam huhamisha folda kwenda `~/.local/share/ccam/trash/<name>-<time>/` (`profile.Trash`), akaunti huondoka kwenye `config.toml`, njia za `nameState` hufutwa ili akaunti ya baadaye yenye jina lile lile isizirithi, na kiungo cha njia fupi huondolewa: `✓ side removed (folder moved to /home/you/.local/share/ccam/trash/side-20261023-212306; logged out first)`.
+1. `ccam remove` kwanza hukataa ikiwa akaunti inaendeshwa, kisha huuliza, na hukagua tena baada ya jibu lako (ili kugundua kipindi kilichoanzishwa swali likiwa bado wazi).
+2. Kabla ya kubadilisha chochote, hukagua kwamba `config.toml` inaweza kuhifadhiwa.
+3. Ikiwa akaunti inashiriki viendelezi, ccam huandika upya `installed_plugins.json` na `known_marketplaces.json` za kikundi, kwa sababu Claude Code huhifadhi njia kamili za plugins, na njia hizo zinaweza kupita kwenye folda ya akaunti hii.
+4. Kisha ccam hutoka kwenye akaunti inayosimamiwa (ile ambayo ccam iliunda folda yake, tofauti na ile iliyosajiliwa kwa `ccam import`): `claude auth logout` huendeshwa katika folda yake, ili taarifa za kuingia ambazo bado ni halali zisibaki kwenye folda ya taka (au, kwenye macOS, katika kipengele cha Keychain chenye jina la folda, ambacho akaunti ya baadaye yenye jina hilo ingekirithi). Hatua hii hurukwa kwa akaunti ya ufunguo wa API, na pia folda ya akaunti nyingine inapokuwa na taarifa zile zile za kuingia, kwa kuwa kutoka kungezibatilisha nazo. Kutoka kukishindwa, ccam huripoti, na uondoaji huendelea.
+5. ccam huhamisha folda kwenda `~/.local/share/ccam/trash/<name>-<time>/`, huondoa akaunti kwenye `config.toml`, hufuta njia zilizoorodheshwa hapo juu ili akaunti ya baadaye yenye jina lile lile isizirithi, na huondoa kiungo cha njia fupi: `✓ side removed (folder moved to /home/you/.local/share/ccam/trash/side-20261023-212306; logged out first)`.
 
-Ikiwa hatimaye `config.toml` haiwezi kuhifadhiwa, folda hurudishwa kutoka kwenye trash. Ili kurejesha akaunti iliyoondolewa, hamisha folda kutoka kwenye trash na uingie tena.
+Ikiwa mwishowe `config.toml` haiwezi kuhifadhiwa, folda hurudishwa kutoka kwenye folda ya taka. Ili kurejesha akaunti iliyoondolewa, rudisha folda yake kutoka kwenye folda ya taka kisha uingie tena.
 
-`ccam rename` hubadilisha jina la folda na huandika upya njia za plugins katika `plugins/` yake kutoka folda ya zamani kwenda mpya. Huhamisha njia za `nameState` kwenda jina jipya na huiacha akaunti kuwa chaguo-msingi ikiwa ilikuwa hivyo. Pia husasisha maelezo ya vipindi, ili `ccam next --continue` bado iyapate. Amri ya njia fupi huhifadhi jina lake. Uandikaji upya wa plugins ukishindwa, au `config.toml` isipoweza kuhifadhiwa, folda hurudishiwa jina lake la zamani.
+`ccam rename` hubadilisha jina la folda na huandika upya njia za plugins katika `plugins/` yake, ili zielekee folda mpya badala ya ile ya zamani. Huhamishia njia zilizoorodheshwa hapo juu kwenye jina jipya, na ikiwa akaunti ilikuwa chaguo-msingi, hubaki hivyo. Pia husasisha maelezo ya vipindi, ili `ccam next --continue` iendelee kuyapata. Amri ya njia fupi hubaki na jina lake. Ikishindwa kuandika upya njia za plugins, au `config.toml` isipoweza kuhifadhiwa, folda hurudishiwa jina lake la zamani.
 
-Kwenye macOS, na kwenye Windows Claude Code inapohifadhi kuingia katika Credential Manager, folda yenyewe hubaki na jina lake la zamani, kwa sababu kuingia na kuingia kwa MCP huhifadhiwa chini ya njia ya folda, na folda iliyohamishwa ingepoteza kuingia kwake. Kisha usanidi hurekodi folda kama `folder` kando ya jina jipya, na ccam husema `its folder stays …: the macOS Keychain keeps the login under the folder's path`.
-
-`ccam import` husajili folda pale ilipo, kama `dir` katika `config.toml`. Kamwe haiihamishi wala kuinakili: refresh token iliyonakiliwa ingesababisha nakala hizo zitoane nje ya akaunti.
-
-Bila hoja ya folda, hutafuta folda za `~/.claude` na `~/.claude-*` ambazo hazijasajiliwa na huuliza kuhusu kila moja. Majina hutokana na folda (`~/.claude` ni `main`, `~/.claude-work` ni `work`, `~/.claude-2` ni `acct2`). Ikiwa ccam haiwezi kupata jina, au jina limechukuliwa, huorodhesha folda pamoja na amri ya `--name` ya kuendesha. Folda iliyopatikana inayoshindwa huripotiwa kama `Skipped <path>: <reason>` na nyingine huingizwa.
-
-ccam huuliza maswali yake yote kwanza, kisha hupakia upya `config.toml` na husajili folda, kwa hiyo mabadiliko ambayo amri nyingine za ccam zilihifadhi katikati hubaki. Mistari ya `✓` huja baada ya kuhifadhi.
-
-Bila `CLAUDE_CONFIG_DIR`, Claude Code huhifadhi `.claude.json` katika folda yako ya nyumbani kando ya `~/.claude`, kwa hiyo unapoingiza `~/.claude` na haina `.claude.json` yake yenyewe, ccam huunda kiungo `~/.claude/.claude.json` kwenda `~/.claude.json`. Kisha `claude` ya kawaida na `ccam main` huona akaunti ile ile.
-
-Ikiwa `~/.claude` ina `.claude.json` yake yenyewe kando ya `~/.claude.json`, ccam huziacha zote mbili na husema hivyo. `ccam main` ingetumia ile ya ndani na `claude` ya kawaida ile ya nje, hivyo taarifa zao za kuingia na seva zao za MCP zingebaki tofauti. Ili ubaki na moja, badilisha faili ya ndani kwa kiungo ([doctor](/features/doctor) pia huiripoti).
-
-Folda inaposhikilia kuingia kule kule kama akaunti iliyosajiliwa (folda iliyonakiliwa), ccam husema hivyo: ile itakayofanya upya kuingia huko kwanza huitoa nyingine nje ya akaunti, kwa hiyo endesha `ccam login <name>` kabla ya kuitumia.
-
-Akaunti zilizoingizwa haziko katika kikundi chochote hadi uziongeze kwenye kimoja (`ccam group join <group> <name>`), na hakuna njia fupi inayoundwa.
-
-`ccam completion bash|zsh` huchapisha script ya kukamilisha amri ambayo pia hukamilisha majina ya akaunti.
+Kwenye macOS, na kwenye Windows Claude Code inapohifadhi taarifa za kuingia katika Credential Manager, folda yenyewe hubaki na jina lake la zamani. Sababu ni kwamba taarifa za kuingia na kuingia kwenye seva za MCP huhifadhiwa chini ya njia ya folda, na folda iliyohamishwa ingetolewa nje ya akaunti. Hapo usanidi hurekodi folda kama `folder` kando ya jina jipya, na ccam husema `its folder stays …: the macOS Keychain keeps the login under the folder's path`.
 
 ## Usalama na hali maalum
 
-- `ccam rename` na `ccam remove` hukataa wakati akaunti inaendeshwa (`refuseRunning`), kwa ``work is running; quit its Claude Code sessions first (`ccam agents` lists them, `ccam work stop <id>` ends a background one)``, kwa sababu kipindi kinaendelea kuandika ndani ya folda. Ukaguzi huu hushughulikia Claude Code bila kujali ilivyoanzishwa: kupitia ccam, `claude` ya kawaida, IDE, vipindi vya chinichini na daemon yao.
-- `ccam rename`, `ccam remove` na `ccam logout` hukataa wakati mchakato mwingine wa ccam unafanya upya au unabadilisha kuingia huko: ``another ccam process is using the login of work right now (a refresh, rename, remove or logout); try again in a moment``.
-- Wakati badiliko la vikundi linaendelea katika mchakato mwingine wa ccam, `ccam rename` na `ccam remove` hukataa kwa `another ccam process is changing the groups right now; try again when it is done`; baada ya badiliko kusimama nusu njia, kwa ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
-- `ccam remove` kwenye akaunti iliyoingizwa huhifadhi folda na kuingia kwake, kwa ajili ya `claude` ya kawaida. Ikiwa akaunti iko katika vikundi, kwanza huviacha kama `ccam group leave` inavyofanya: kila kipengele kinachoshirikiwa huwa nakala ya kile cha kikundi ndani ya folda, na seva za MCP za kikundi huingia katika `.claude.json` yake. Kisha huondolewa kwenye usajili: `✓ main unregistered (folder ... left in place; it left its groups with a copy of what they share)`. Nakala rudufu za `.claude.json` yake ambazo ccam iliunda huhamia `<folder>/.ccam-backup/mcp-<time>`; zisipoweza kuhamishwa, hubaki katika `~/.local/state/ccam/mcp/<name>/backups` na ujumbe husema hivyo. `~/.claude` yako haihamishwi kwenda kwenye trash.
-- Akaunti mbili haziwezi kuwa na folda ile ile: `config.toml` inayotaja folda moja mara mbili hushindwa kupakiwa.
-- `ccam add` hukataa jina ambalo folda yake tayari ipo katika `profiles/`, na huelekeza kwa `ccam import`. Kwenye macOS pia husimama Keychain inapokuwa bado inashikilia kuingia au kuingia kwa MCP kwa njia ya folda mpya, kulikoachwa na toleo la zamani la ccam, na hutaja amri ya `security delete-generic-password` inayoviondoa. Ikiwa `config.toml` haiwezi kuhifadhiwa, folda mpya huondolewa tena.
-- `ccam import` hukataa folda ambayo tayari imesajiliwa, njia ambayo si folda, na jina lililokwisha kuchukuliwa. ccam pia huonya folda inapokuwa nakala ya `~/.claude` (kuingia kule kule), hata ikiwa `~/.claude` yenyewe haijasajiliwa.
-- `ccam logout` huuliza kwanza akaunti inapoendeshwa; `ccam login` haikagui.
-- Ikiwa relay haiwezi kufikia Claude Code, kwa mfano baada ya kuingia kumalizika, huchapisha `ccam: could not pass the sign-in to Claude Code:` pamoja na sababu. Hitilafu ya HTTP kwa kawaida inamaanisha msimbo umeisha muda; anza kuingia tena.
+- `ccam rename` na `ccam remove` hukataa wakati akaunti inaendeshwa, kwa ``work is running; quit its Claude Code sessions first (`ccam agents` lists them, `ccam work stop <id>` ends a background one)``, kwa sababu kipindi kinaendelea kuandika ndani ya folda. Ukaguzi huu huiona Claude Code bila kujali ilivyoanzishwa: kupitia ccam, `claude` ya kawaida, IDE, vipindi vya chinichini na daemon yake.
+- `ccam rename`, `ccam remove` na `ccam logout` hukataa wakati mchakato mwingine wa ccam unahuisha au unabadilisha taarifa za kuingia za akaunti hiyo: ``another ccam process is using the login of work right now (a refresh, rename, remove or logout); try again in a moment``.
+- Badiliko la vikundi likiwa linaendelea katika mchakato mwingine wa ccam, `ccam rename` na `ccam remove` hukataa kwa `another ccam process is changing the groups right now; try again when it is done`; badiliko likiwa limesimama nusu njia, hukataa kwa ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
+- Kwa akaunti iliyosajiliwa pale ilipo, `ccam remove` huacha folda na taarifa zake za kuingia zilivyo, ili `claude` ya kawaida iendelee kuzitumia. Ikiwa akaunti iko katika vikundi, kwanza huviacha kama `ccam group leave` inavyofanya: kila kipengele kinachoshirikiwa huwa nakala ya kile cha kikundi ndani ya folda, na seva za MCP za kikundi huingia katika `.claude.json` yake. Kisha usajili wake huondolewa: `✓ main unregistered (folder ... left in place; it left its groups with a copy of what they share)`. Nakala rudufu za `.claude.json` yake ambazo ccam iliziunda huhamia `<folder>/.ccam-backup/mcp-<time>`; zisipoweza kuhamishwa, hubaki katika `~/.local/state/ccam/mcp/<name>/backups`, na ujumbe husema hivyo. `~/.claude` yako haihamishiwi kwenye folda ya taka.
+- Akaunti mbili haziwezi kuwa na folda moja: `config.toml` inayotaja folda ile ile mara mbili hushindwa kupakiwa.
+- `ccam add` hukataa jina ambalo folda yake tayari ipo katika `profiles/`, na hukuelekeza kwa `ccam import`. Kwenye macOS pia husimama ikiwa Keychain bado ina taarifa za kuingia, au za kuingia kwenye seva za MCP, chini ya njia ya folda mpya, zilizoachwa na toleo la zamani la ccam, na hutaja amri ya `security delete-generic-password` inayoziondoa. `config.toml` isipoweza kuhifadhiwa, folda mpya huondolewa tena.
+- `ccam import` hukataa folda iliyokwisha kusajiliwa, njia isiyo folda, na jina lililokwisha kuchukuliwa. ccam pia huonya folda inapokuwa nakala ya `~/.claude` (taarifa zile zile za kuingia), hata kama `~/.claude` yenyewe haijasajiliwa.
+- `ccam logout` huuliza kwanza akaunti inapoendeshwa; `ccam login` haikagui hilo.
+- ccam isipoweza kuifikishia Claude Code taarifa za kuingia, kwa mfano baada ya kuingia kumalizika, huchapisha `ccam: could not pass the sign-in to Claude Code:` pamoja na sababu. Hitilafu ya HTTP kwa kawaida humaanisha msimbo umeisha muda; anza kuingia upya.
 
 ## Zinazohusiana
 
-- [Kuanzisha Claude Code](/features/launch)
+- [Usanidi wa kwanza](/docs/quick-start)
+- [Kubadili akaunti](/features/launch)
 - [Amri za njia fupi](/features/shortcuts)
-- [Shiriki seva za MCP, mipangilio na historia](/docs/sharing)
-- [Tumia akaunti kadhaa za Claude Code kwenye kompyuta moja](/guides/multiple-claude-code-accounts)
+- [Kushiriki kati ya akaunti](/features/share)
+- [Akaunti za ufunguo wa API](/features/api)

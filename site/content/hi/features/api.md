@@ -1,15 +1,15 @@
 ---
-title: API key अकाउंट
-description: ccam add --api, Anthropic के API या किसी gateway के लिए API key अकाउंट जोड़ता है; key launch पर किसी variable या कमांड से पढ़ी जाती है, कभी सेव नहीं होती।
-updated: 2026-10-26
-order: 13
+title: "API key वाले अकाउंट"
+description: "ccam add --api से Anthropic API या किसी gateway के लिए API key वाला अकाउंट जोड़ें; key हर लॉन्च पर variable या कमांड से पढ़ी जाती है, कभी सेव नहीं होती।"
+updated: 2026-11-29
+order: 15
 translation: machine
-sourceHash: "771d749f1f90"
+sourceHash: "66353fd72fa6"
 ---
 
-API key अकाउंट Claude subscription लॉगिन के बजाय API key से Claude Code शुरू करता है। key Anthropic के API के लिए हो सकती है, या किसी भी ऐसे endpoint के लिए जो वही Messages format समझता है, जैसे LiteLLM या OpenRouter gateway। ccam key सेव नहीं करता। अकाउंट जब भी शुरू होता है, यह key किसी environment variable से या password manager जैसी किसी कमांड से पढ़ता है, और उसे केवल उसी Claude Code process को देता है।
+API key वाला अकाउंट Claude Code को Claude सब्सक्रिप्शन के लॉगिन की जगह API key से शुरू करता है। key Anthropic के API की हो सकती है, या किसी भी ऐसे endpoint की जो उसी Messages फ़ॉर्मैट में बात करता हो, जैसे LiteLLM या OpenRouter gateway। ccam key सेव नहीं करता। अकाउंट जब भी शुरू होता है, ccam key को किसी environment variable से या password manager जैसी किसी कमांड से पढ़ता है, और केवल उसी Claude Code process को देता है।
 
-## उपयोग
+## इस्तेमाल कैसे करें
 
 ```sh
 ccam add api --api --key-from env:ANTHROPIC_KEY_WORK
@@ -27,17 +27,17 @@ $ ccam list
    2  gw        -         (API: llm.example.com)  default  -
 ```
 
-API key अकाउंट किसी भी दूसरे अकाउंट की तरह ग्रुप में शामिल होता है (डिफ़ॉल्ट रूप से `default` ग्रुप में, जो सेटिंग्स, `CLAUDE.md`, extensions और MCP सर्वर साझा करता है), और शॉर्टकट, `ccam folder` और `ccam ext` के साथ काम करता है।
+API key वाला अकाउंट भी बाक़ी अकाउंट्स की तरह ग्रुप में जुड़ता है (डिफ़ॉल्ट रूप से `default` ग्रुप में, जो सेटिंग्स, `CLAUDE.md`, एक्सटेंशन और MCP सर्वर साझा करता है), और शॉर्टकट, `ccam folder` और `ccam ext` के साथ भी काम करता है।
 
 ## विकल्प
 
-| विकल्प | क्या करता है | डिफ़ॉल्ट |
+| विकल्प | यह क्या करता है | डिफ़ॉल्ट |
 | --- | --- | --- |
-| `--api` | लॉगिन करने के बजाय API key अकाउंट जोड़ें | बंद |
-| `--key-from env:NAME` | key को environment variable `NAME` से पढ़ें | |
-| `--key-from command:COMMAND` | `COMMAND` चलाएँ (`sh -c` से, या Windows पर `cmd /d /s /c "…"` में लिखे अनुसार, quotes बनाए रखते हुए) और उसकी प्रिंट की गई पहली पंक्ति इस्तेमाल करें | |
+| `--api` | लॉग इन करने की जगह API key वाला अकाउंट जोड़ता है | बंद |
+| `--key-from env:NAME` | key को environment variable `NAME` से पढ़ता है | |
+| `--key-from command:COMMAND` | `COMMAND` चलाता है (`sh -c` से, या Windows पर `cmd /d /s /c "…"` में ठीक वैसे जैसे टाइप किया हो, quotes समेत) और उसकी प्रिंट की हुई पहली लाइन इस्तेमाल करता है | |
 | `--base-url <url>` | endpoint (`ANTHROPIC_BASE_URL`) | Anthropic का API |
-| `--auth api-key\|bearer` | key को `ANTHROPIC_API_KEY` (`x-api-key`) के रूप में भेजें या `ANTHROPIC_AUTH_TOKEN` (`Authorization: Bearer`, जो gateways आमतौर पर चाहते हैं) के रूप में | `api-key` |
+| `--auth api-key\|bearer` | key को `ANTHROPIC_API_KEY` (`x-api-key`) के रूप में भेजता है, या `ANTHROPIC_AUTH_TOKEN` (`Authorization: Bearer`, जो gateways आम तौर पर माँगते हैं) के रूप में | `api-key` |
 | `--model <model>` | मॉडल (`ANTHROPIC_MODEL`) | Claude Code का डिफ़ॉल्ट |
 
 ये सेटिंग्स `config.toml` में सेव होती हैं:
@@ -56,36 +56,36 @@ model = 'claude-sonnet-5-5'
 
 ## यह कैसे काम करता है
 
-अकाउंट के हर launch पर, सामान्य जाँचों के बाद और Claude Code शुरू होने से पहले:
+अकाउंट के हर लॉन्च पर, सामान्य जाँचों के बाद और Claude Code शुरू होने से पहले:
 
-1. ccam key पढ़ता है: `env:` को environment से, `command:` को 30 सेकंड के timeout के साथ कमांड चलाकर। कोई कमांड terminal पर password माँग सकती है; उसका error output भी terminal पर जाता है। ख़ाली key launch को रोक देती है, एक संदेश के साथ जो बताता है कि key कहाँ अपेक्षित थी।
-2. यह हर विरासत में मिला variable हटाता है जो तय करता है कि Claude Code कैसे sign in करता है या कौन-सा provider इस्तेमाल करता है:
-   - key और token: `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR`, `CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR`;
+1. ccam key पढ़ता है: `env:` हो तो environment से, `command:` हो तो कमांड को 30 सेकंड के timeout के साथ चलाकर। कमांड टर्मिनल पर password माँग सकती है; उसके त्रुटि संदेश भी टर्मिनल पर ही आते हैं। key ख़ाली हो, तो लॉन्च रुक जाता है, और संदेश बताता है कि key कहाँ से मिलनी थी।
+2. वह environment से आए हर उस variable को हटा देता है जो तय करता है कि Claude Code कैसे साइन इन करेगा या कौन-सा provider इस्तेमाल करेगा:
+   - keys और tokens: `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR`, `CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR`;
    - endpoint: `ANTHROPIC_BASE_URL`, `ANTHROPIC_UNIX_SOCKET`, `ANTHROPIC_MODEL`;
    - provider चुनने वाले switches: `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`, `CLAUDE_CODE_USE_FOUNDRY`, `CLAUDE_CODE_USE_ANTHROPIC_AWS`, `CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD`, `CLAUDE_CODE_USE_MANTLE`, `CLAUDE_CODE_USE_GATEWAY`।
 
-   आपके shell में किसी और काम के लिए सेट की गई key इस अकाउंट तक नहीं पहुँच सकती, और कोई subscription लॉगिन इसकी key से ऊपर प्राथमिकता नहीं ले सकता।
-3. दिए जाने पर यह `ANTHROPIC_BASE_URL` और `ANTHROPIC_MODEL` सेट करता है, और key को `ANTHROPIC_API_KEY` या `ANTHROPIC_AUTH_TOKEN` के रूप में।
+   इसलिए आपके shell में किसी और काम के लिए सेट की गई key इस अकाउंट तक नहीं पहुँच सकती, और कोई सब्सक्रिप्शन लॉगिन इसकी key की जगह नहीं ले सकता।
+3. अगर `ANTHROPIC_BASE_URL` और `ANTHROPIC_MODEL` दिए गए हों, तो वह इन्हें सेट करता है, और key को `ANTHROPIC_API_KEY` या `ANTHROPIC_AUTH_TOKEN` में रखता है।
 
-subscription लॉगिन वाले अकाउंट पहले की तरह विरासत में मिला environment ही रखते हैं। interactive session में Claude Code एक बार पूछ सकता है कि environment में मिली key इस्तेमाल करनी है या नहीं।
+सब्सक्रिप्शन लॉगिन वाले अकाउंट्स पहले की तरह वही environment पाते हैं जो उन्हें शुरू करने वाले shell से मिलता है। interactive session में Claude Code एक बार पूछ सकता है कि environment में मिली key इस्तेमाल करे या नहीं।
 
 ## सुरक्षा और विशेष स्थितियाँ
 
-- key कभी `config.toml`, किसी cache या log में नहीं लिखी जाती, और `ccam --dry-run gw` उसे नहीं पढ़ता: dry run में `command:` source नहीं चलाया जाता। इसके बजाय dry run endpoint, मॉडल और यह दिखाता है कि key कहाँ से आती है:
+- ccam key को कभी `config.toml`, किसी cache या log में नहीं लिखता, और `ccam --dry-run gw` उसे पढ़ता भी नहीं: dry run में `command:` वाला स्रोत नहीं चलता। इसकी जगह dry run endpoint, मॉडल और यह दिखाता है कि key कहाँ से आती है:
 
   ```console
   $ ccam --dry-run gw -p hi
   CLAUDE_CONFIG_DIR=/home/me/.local/share/ccam/profiles/gw CCAM_PROFILE=gw ANTHROPIC_BASE_URL=https://llm.example.com ANTHROPIC_MODEL=claude-sonnet-5-5 ANTHROPIC_AUTH_TOKEN="$(pass show llm/gateway-key | head -n 1)" /home/me/.local/bin/claude -p hi
   ```
 
-  launch जिस विरासत में मिले variable को हटाता है, वह शुरुआत में `env -u <name>` के रूप में दिखता है। ऐसे `env:` source के साथ जिसका variable ख़ाली है, dry run वैसे ही विफल होता है जैसे launch होता।
-- `ccam add --api` किसी `env:` source को तुरंत जाँचता है और variable ख़ाली होने पर चेतावनी देता है; `command:` source launch तक नहीं चलाया जाता।
-- `ccam login` और `ccam logout` API key अकाउंट को मना कर देते हैं, क्योंकि उसका कोई लॉगिन नहीं होता। `ccam doctor` उसका endpoint और key source दिखाता है, और `env:` variable ख़ाली होने पर चेतावनी देता है।
-- `ccam usage` उसके लिए `no limits (API)` दिखाता है। `ccam next --auto`, `--fallback` और `ccam pick` केवल subscription अकाउंट्स में से चुनते हैं, क्योंकि API key की तुलना करने लायक कोई 5 घंटे या साप्ताहिक सीमा नहीं होती।
-- `env` block या `apiKeyHelper` वाला साझा `settings.json` ग्रुप के हर अकाउंट पर लागू होता है, API key अकाउंट्स पर भी। provider की सेटिंग्स को साझा सेटिंग्स से बाहर रखें, या API key अकाउंट को ऐसे ग्रुप में रखें जिसमें `settings` न हो।
+  environment से आया कोई variable लॉन्च में हटना हो, तो वह शुरुआत में `env -u <name>` बनकर दिखता है। `env:` स्रोत का variable ख़ाली हो, तो dry run भी वैसे ही विफल होता है जैसे लॉन्च होता।
+- `ccam add --api` `env:` स्रोत को तुरंत जाँचता है और variable ख़ाली हो तो चेतावनी देता है; `command:` स्रोत लॉन्च तक नहीं चलता।
+- `ccam login` और `ccam logout` API key वाले अकाउंट पर नहीं चलते, क्योंकि उसका कोई लॉगिन नहीं होता। `ccam doctor` उसका endpoint और key का स्रोत दिखाता है, और `env:` वाला variable ख़ाली हो तो चेतावनी देता है।
+- `ccam usage` ऐसे अकाउंट के लिए `no limits (API)` दिखाता है। `ccam next --auto`, `--fallback` और `ccam pick` केवल सब्सक्रिप्शन वाले अकाउंट्स में से चुनते हैं, क्योंकि API key की कोई 5 घंटे या साप्ताहिक सीमा नहीं होती जिससे तुलना की जा सके।
+- अगर साझा `settings.json` में `env` block या `apiKeyHelper` है, तो वह ग्रुप के हर अकाउंट पर लागू होता है, API key वाले अकाउंट्स पर भी। provider की सेटिंग्स साझा सेटिंग्स से बाहर रखें, या API key वाले अकाउंट को ऐसे ग्रुप में रखें जो `settings` साझा नहीं करता।
 
 ## संबंधित
 
-- [अकाउंट प्रबंधित करना](/features/accounts)
-- [Claude Code शुरू करना](/features/launch)
+- [अकाउंट जोड़ना](/features/accounts)
+- [अकाउंट स्विच करना](/features/launch)
 - [कमांड संदर्भ](/docs/commands)

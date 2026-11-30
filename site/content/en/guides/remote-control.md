@@ -1,8 +1,8 @@
 ---
 title: Using Remote Control with ccam
 description: Start Claude Code Remote Control as any account with ccam <name> rc, see which options apply, why ccam offers to copy shared MCP servers, and fix problems.
-updated: 2026-10-26
-order: 4
+updated: 2026-11-29
+order: 3
 translation: source
 ---
 
@@ -11,15 +11,25 @@ translation: source
 ## Start it
 
 ```sh
-ccam work rc                          # Remote Control as the account work
-ccam 2 rc                             # the account with number 2 (see ccam list)
-ccam work remote-control              # the long name of the same command
-ccam work rc --name laptop            # options after rc go to Remote Control
-ccam work rc --spawn worktree         # each new session in its own git worktree
-ccam --dry-run work rc                # print the command instead of running it
+ccam work rc
+ccam 2 rc
+ccam work remote-control
 ```
 
-A [shortcut](/features/shortcuts) works the same way: `ccwork rc` is `ccam work rc`. Run the command in the folder you want to work in, then open claude.ai/code or the Claude app, signed in with the same Claude account as `work`.
+`ccam work rc` starts Remote Control as the account `work`, and `ccam 2 rc` as the account with number 2 in `ccam list`. `remote-control` is the long name of `rc`. A [shortcut](/features/shortcuts) works the same way: `ccwork rc` is `ccam work rc`. Run the command in the folder you want to work in, then open claude.ai/code or the Claude app, signed in with the same Claude account as `work`.
+
+```sh
+ccam work rc --name laptop
+ccam work rc --spawn worktree
+```
+
+Options after `rc` go to Remote Control unchanged: `--name laptop` names the session shown in claude.ai/code, and `--spawn worktree` starts each new session in its own git worktree ([Remote Control options](#remote-control-options)).
+
+```sh
+ccam --dry-run work rc
+```
+
+`--dry-run` before the account prints the command instead of running it ([ccam options](#ccam-options-and-settings)).
 
 ## Options
 
@@ -56,7 +66,9 @@ ccam reads Claude Code's command the way Claude Code does, skipping options toge
 
 ## What ccam does
 
-The launch takes the usual path ([Launching Claude Code](/features/launch)) with one change in the MCP step:
+The launch takes the usual path ([Switching accounts](/features/launch)) with one change in the MCP step:
+
+<!-- motion:launch-rc -->
 
 1. ccam finds the account, checks its share links and resolves `claude`, as for any launch.
 2. It sees that the command is `rc` or `remote-control` and leaves `--mcp-config` out.
@@ -160,7 +172,7 @@ Another account in the same history group is running in the same folder. Session
 
 ## Related
 
-- [Launching Claude Code](/features/launch)
+- [Switching accounts](/features/launch)
 - [Shared MCP servers](/features/mcp)
-- [Sharing with groups](/features/share)
-- [Managing accounts](/features/accounts)
+- [Sharing between accounts](/features/share)
+- [Adding accounts](/features/accounts)

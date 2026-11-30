@@ -1,28 +1,24 @@
 ---
-title: Giới hạn sử dụng
-description: "ccam usage hiển thị giới hạn 5 giờ và hàng tuần của mọi tài khoản cùng lúc, và ccam statusline đưa tên tài khoản cùng mức sử dụng vào Claude Code."
-updated: 2026-11-17
-order: 7
+title: "Mức sử dụng của mọi tài khoản"
+description: "ccam usage hiện cùng lúc giới hạn 5 giờ, hàng tuần và theo mô hình của mọi tài khoản Claude Code. ccam statusline đưa tài khoản và mức sử dụng vào Claude Code."
+updated: 2026-11-29
+order: 3
 translation: machine
-sourceHash: "9afbad92c84c"
+sourceHash: "831ad44a1ca7"
 ---
 
-`ccam usage` cho biết, với mọi tài khoản, mỗi giới hạn đã được dùng bao nhiêu: giới hạn 5 giờ, giới hạn hàng tuần và giới hạn hàng tuần riêng của từng mô hình (như Fable). Mỗi giới hạn có một thanh và thời gian đến lần đặt lại. Hãy dùng nó trước khi bắt đầu một tác vụ dài, hoặc khi Claude Code báo rằng sắp chạm giới hạn, để xem tài khoản nào còn hạn mức. `ccam statusline` là lệnh dòng trạng thái cho Claude Code: nó hiển thị tên tài khoản và mức sử dụng bên trong Claude Code và lưu các con số cho `ccam usage`. Để xem số token và chi phí ước tính đằng sau mức sử dụng đó, `ccam ccusage` chạy [ccusage](https://ccusage.com) trên các cuộc hội thoại của mọi tài khoản ([bên dưới](#tokens-and-costs-ccam-ccusage)).
+`ccam usage` cho bạn thấy cùng lúc mọi tài khoản đã dùng bao nhiêu trong từng giới hạn: giới hạn 5 giờ, giới hạn hàng tuần và giới hạn hàng tuần riêng của từng mô hình (như Fable). Hãy xem trước khi bắt đầu một tác vụ dài, hoặc khi Claude Code báo sắp chạm giới hạn, để biết tài khoản nào còn hạn mức. `ccam statusline` đưa tên tài khoản và mức sử dụng của tài khoản đó lên dòng trạng thái của Claude Code trong lúc bạn làm việc. Muốn xem số token và chi phí ước tính đằng sau mức sử dụng, hãy dùng `ccam ccusage`: lệnh này chạy [ccusage](https://ccusage.com) trên các cuộc hội thoại của mọi tài khoản ([xem bên dưới](#tokens-and-costs-ccam-ccusage)).
 
 ## Cách dùng
 
+### Mọi tài khoản cùng lúc
+
 ```sh
-ccam usage                  # every account, once
-ccam u                      # the same, shorter
-ccam usage --watch          # redraw every 60 seconds until Ctrl+C
-ccam usage --watch=10       # redraw every 10 seconds
-ccam usage -v               # add where the numbers came from
-ccam usage --json           # machine-readable, one object per account
-ccam usage --source cache   # saved numbers only, no network
-ccam usage --refresh        # also renew expired logins of accounts that are not running
-ccam usage --source claude  # let Claude Code look it up: ccam sends no token
-ccam statusline install     # set the status line in every account's settings.json
+ccam usage
+ccam u
 ```
+
+`ccam usage`, hay gọn hơn là `ccam u`, tra cứu mọi tài khoản và cho biết mỗi tài khoản đã dùng bao nhiêu trong từng giới hạn. Lệnh này không nhận đối số nào nhưng chấp nhận `--dry-run`, vì ngoài bộ nhớ đệm của chính mình, lệnh không thay đổi gì cả.
 
 ```console
 $ ccam usage
@@ -38,155 +34,193 @@ $ ccam usage
 → Most headroom: personal   (open it with ccam next --auto)
 ```
 
-Mỗi tài khoản có một dòng gồm số thứ tự, tên và độ cũ của các con số; `(cached)` nghĩa là chúng lấy từ một tệp đã lưu, không phải từ endpoint. Bên dưới, mỗi giới hạn có một dòng với thanh 20 ô, tỷ lệ phần trăm và thời gian đến khi khoảng đó được đặt lại: `5-hour`, `Weekly` (mọi mô hình), rồi đến khoảng hàng tuần riêng của từng mô hình, như `Fable`. Khoảng mà tài khoản không có thì hiển thị `-`. Tỷ lệ phần trăm chuyển sang màu vàng ở 80% và màu đỏ ở 100%.
+Mỗi tài khoản có một dòng ghi số thứ tự, tên và các con số được lấy cách đây bao lâu; `(cached)` nghĩa là các con số lấy từ tệp đã lưu chứ không phải từ endpoint. Bên dưới, mỗi giới hạn có một dòng với thanh 20 ô, tỷ lệ phần trăm và thời gian còn lại đến khi giới hạn đặt lại: `5-hour`, `Weekly` (mọi mô hình), rồi đến giới hạn hàng tuần riêng của từng mô hình, như `Fable`. Giới hạn nào tài khoản không có thì hiện `-`. Tỷ lệ phần trăm chuyển sang màu vàng ở 80% và màu đỏ ở 100%. Trên terminal, mọi tài khoản hiện ra ngay một lượt với trạng thái `fetching…`, và các dòng của từng tài khoản được vẽ ngay khi tài khoản đó phản hồi.
 
-Nếu Claude Code đã từ chối một yêu cầu vì một khoảng đã đầy, khoảng đó hiển thị 100% cho đến khi được đặt lại, trừ khi một lượt tra cứu ít nhất 5 phút sau khi chạm giới hạn cho thấy khoảng đó lại còn hạn mức (xem [bản ghi giới hạn](#the-limit-record)). Trên terminal, mọi tài khoản xuất hiện ngay cùng lúc dưới dạng `fetching…`, và các dòng của từng tài khoản được vẽ khi nó phản hồi.
+Nếu Claude Code từng từ chối yêu cầu vì một giới hạn đã đầy, giới hạn đó hiện 100% cho đến khi đặt lại, trừ khi một lượt tra cứu cách lúc chạm giới hạn ít nhất 5 phút cho thấy giới hạn này lại còn hạn mức ([bản ghi giới hạn](#the-limit-record)).
 
-Dòng cuối, chỉ xuất hiện khi bạn có nhiều hơn một tài khoản, nêu tên tài khoản mà [`ccam next --auto`](/features/next) sẽ chọn. Nó tuân theo cùng các quy tắc:
+Tài khoản chưa đăng nhập hiện `not logged in → ccam login <name>`, còn tài khoản API key hiện `no limits (API)`. Trường hợp thông tin đăng nhập hết hạn được trình bày [bên dưới](#expired-logins).
 
-- `auto_max_usage` và `auto_strategy`;
-- các phiên đang chạy;
-- chỉ các tài khoản thuộc tổ chức của tài khoản dùng gần nhất, trừ khi đặt `cross_org`;
-- mọi khoảng ở mức 100% đều bị bỏ qua, nên một tài khoản đã đầy hạn mức tuần không bao giờ được nêu tên.
+Dòng cuối cùng chỉ hiện khi bạn có nhiều hơn một tài khoản. Dòng này nêu tên tài khoản mà [`ccam next --auto`](/features/next) sẽ mở, theo gần như cùng một bộ quy tắc: `auto_max_usage`, `auto_strategy`, các phiên đang chạy, tổ chức của tài khoản bạn dùng gần nhất, và không bao giờ chọn tài khoản có giới hạn nào ở mức 100% ([Cách ccam chọn tài khoản](/docs/account-selection#choosing-by-usage)). Khác với `ccam next --auto`, dòng này không kiểm tra thông tin đăng nhập, nên có thể nêu tên một tài khoản đã hết hạn đăng nhập. Với chiến lược mặc định `headroom`, dòng cuối có dạng `→ Most headroom: <name>`; với `expiring` hoặc `balance`, dòng này nêu lý do, chẳng hạn `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Để làm tiếp bằng tài khoản đó khi chạm giới hạn, xem [Tiếp tục khi chạm giới hạn](/features/next) và [Tự động đổi tài khoản](/features/auto-switch).
 
-Với chiến lược mặc định `headroom`, dòng này là `→ Most headroom: <name>`; với `expiring` hoặc `balance`, nó nêu lý do, chẳng hạn `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`.
+### Theo dõi các con số
 
-**Seat của gói Team và Enterprise.** Việc tự động chọn tài khoản (`ccam next`, `--fallback`, `ccam pick`, phím `n` trên bảng điều khiển và, khi bạn bật nó, [`auto_switch`](/features/next#auto-switch)) cũng chuyển đổi giữa các seat của cùng một tổ chức Claude Team hoặc Enterprise, điều này có thể vi phạm điều khoản của Anthropic. Hãy đọc [Câu hỏi thường gặp](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) và xác nhận với tổ chức của bạn và Anthropic trước khi dựa vào nó.
+```sh
+ccam usage --watch
+ccam usage --watch=10
+```
 
-Tài khoản chưa đăng nhập hiển thị `not logged in → ccam login <name>`, còn tài khoản dùng khóa API hiển thị `no limits (API)`. Một access token đã hết hạn hiển thị ``access token expired; `ccam <name>` renews it when it starts``, phía trên các con số đã lưu, nếu có: Claude Code gia hạn nó ở lần khởi động tiếp theo. Một thông tin đăng nhập đã hết hạn hoàn toàn, vì refresh token của nó đã hết hạn hoặc Claude Code đã xóa nó sau khi máy chủ từ chối, hiển thị `` login expired → `ccam login <name>` ``.
+`--watch` vẽ lại báo cáo mỗi 60 giây cho đến khi bạn nhấn Ctrl+C, còn `--watch=10` thì vẽ lại mỗi 10 giây. Giá trị từ 0 trở xuống cũng có nghĩa là 60. Giá trị phải đặt sau dấu `=`: `--watch 10` bị từ chối kèm gợi ý.
 
-Sau `ccam statusline install`, Claude Code hiển thị một dòng như `[work] · Opus · 5h 24% · 7d 41%`.
+### Chi tiết và JSON
 
-## Tùy chọn
+```sh
+ccam usage -v
+ccam usage --json
+```
 
-| Tùy chọn | Tác dụng | Mặc định |
-| --- | --- | --- |
-| `--json` | In các báo cáo dưới dạng JSON: `name`, `slot`, `status`, `limits` (kèm `credits` khi tài khoản bật tín dụng sử dụng), `source`, `at`, `error`, và `limited` cùng `limited_windows` khi một bản ghi giới hạn đặt các khoảng thành 100%. Khi không có tài khoản nào, nó in ra `[]` | tắt |
-| `--watch[=N]` | Vẽ lại mỗi `N` giây cho đến khi bạn nhấn Ctrl+C. `--watch` không kèm giá trị, hoặc giá trị từ 0 trở xuống, nghĩa là 60. Giá trị đặt sau `=`: `--watch 10` bị từ chối kèm gợi ý | tắt |
-| `-v`, `--verbose` | Thêm một dòng `source:` dưới mỗi tài khoản: nơi các con số của nó được lấy (endpoint mức sử dụng, Claude Code, dòng trạng thái, một tệp đã lưu, hoặc giới hạn sử dụng mà Claude Code đã báo). Khi một bản ghi giới hạn ghi đè lên các con số, một dòng như `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` sẽ theo sau | tắt |
-| `--no-cache` | Bỏ qua bộ nhớ đệm 60 giây và hỏi lại endpoint | tắt |
-| `--source live\|claude\|cache` | `live` hỏi endpoint bằng token của tài khoản; `claude` để Claude Code tra cứu (bên dưới); `cache` chỉ hiển thị các con số đã lưu | `usage_source`, nếu không thì `live` |
-| `--refresh` | Gia hạn các access token đã hết hạn, chỉ cho những tài khoản không đang chạy. Một lần gia hạn có thể mất tới 30 giây | tắt |
-| `--dry-run` | Được chấp nhận: `ccam usage` không thay đổi gì ngoài bộ nhớ đệm của chính nó. Bị từ chối khi đi cùng `--refresh`: `--dry-run cannot be combined with --refresh, which rewrites login tokens` | tắt |
+`-v` (`--verbose`) thêm một dòng `source:` dưới mỗi tài khoản, cho biết các con số lấy từ đâu (endpoint mức sử dụng, Claude Code, dòng trạng thái, tệp đã lưu, hoặc giới hạn sử dụng mà Claude Code đã báo). Khi bản ghi giới hạn ghi đè các con số, theo sau là một dòng như `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset`.
 
-Mọi giá trị `--source` khác đều thất bại với `--source must be live, claude or cache`. `ccam usage` không nhận đối số.
+`--json` in các báo cáo dưới dạng JSON để dùng trong script: `name`, `slot`, `status`, `limits` (kèm `credits` khi tài khoản bật tín dụng sử dụng), `source`, `at`, `error`, và `limited` cùng `limited_windows` khi bản ghi giới hạn đặt các giới hạn thành 100%. Khi không có tài khoản nào, lệnh in ra `[]`.
 
-### Mức sử dụng từ chính Claude Code
+### Chọn nguồn lấy các con số
 
-Với `usage_source = "claude"` ở đầu `config.toml` (phía trên `[[group]]`, `[[profile]]` hoặc `[[folder]]` đầu tiên), hoặc `--source claude`, ccam hoàn toàn không đọc token đăng nhập. Với mỗi tài khoản, nó khởi động `claude -p --input-format stream-json --output-format stream-json --verbose --safe-mode --no-session-persistence` trong thư mục của tài khoản và gửi yêu cầu `get_usage` của Claude Code qua đầu vào chuẩn (Claude Code 2.1.270 trở lên). Claude Code tra cứu mức sử dụng bằng thông tin đăng nhập của chính nó và trả lời với khoảng 5 giờ, khoảng hàng tuần và khoảng theo mô hình.
+```sh
+ccam usage --source cache
+ccam usage --source claude
+ccam usage --no-cache
+```
 
-`--safe-mode` ngăn các hook, máy chủ MCP và plugin của tài khoản khởi động, và không có phiên nào được lưu. Mỗi tài khoản cần một lần khởi động Claude Code (khoảng một giây), nên nguồn này chậm hơn `live`. Các tài khoản được hỏi cùng lúc, mỗi tài khoản với thời gian chờ tối đa 20 giây, và bộ nhớ đệm 60 giây vẫn áp dụng như thường.
+`--source` quyết định cách ccam lấy các con số:
 
-Một thông tin đăng nhập có access token đã hết hạn, hoặc sẽ hết hạn trong vòng 5 phút, được cho 50 giây, vì Claude Code gia hạn nó khi khởi động và một lần gia hạn bị cắt ngang có thể làm mất thông tin đăng nhập. Nếu ccam bỏ cuộc một lần tra cứu, nó yêu cầu Claude Code thoát bằng SIGTERM, để Claude Code hoàn tất lần gia hạn đã bắt đầu (Windows không có SIGTERM, nên ở đó tiến trình bị chấm dứt).
+- `live` hỏi endpoint mức sử dụng bằng thông tin đăng nhập của từng tài khoản. Đây là giá trị mặc định, trừ khi `usage_source` trong `config.toml` chỉ định khác.
+- `claude` nhờ Claude Code tra cứu mức sử dụng, nên ccam không gửi token nào ([xem bên dưới](#usage-from-claude-code-itself)).
+- `cache` chỉ hiện các con số đã lưu và không gửi yêu cầu mạng nào.
 
-Một thông tin đăng nhập đã hết hạn hoàn toàn hiển thị `` login expired → `ccam login <name>` `` mà không khởi động Claude Code. Claude Code đánh dấu yêu cầu này là thử nghiệm, nên nếu nó ngừng trả lời, ccam hiển thị các con số đã lưu và `ccam doctor` báo điều đó. Khi Claude Code trả lời rằng lần tra cứu của chính nó thất bại, ccam hiển thị các con số đã lưu kèm `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, chứ không phải một gói không có giới hạn.
+Giá trị khác sẽ báo lỗi `--source must be live, claude or cache`. Lượt tra cứu chưa quá 60 giây được dùng lại thay vì hỏi lại; `--no-cache` vẫn hỏi lại, trừ tài khoản mà endpoint đã bảo phải chờ do gửi quá nhiều yêu cầu ([Các con số lấy từ đâu](#where-the-numbers-come-from)).
 
-Với `--dry-run`, ccam không khởi động Claude Code, vì Claude Code ghi vào thư mục của tài khoản; thay vào đó nó hiển thị các con số đã lưu. `usage_source` nhận `live` hoặc `claude`; `cache` chỉ là một lựa chọn của `--source`.
+### Mức sử dụng do chính Claude Code tra cứu
 
-`ccam statusline` đọc JSON dòng trạng thái của Claude Code từ đầu vào chuẩn. Tùy chọn duy nhất của nó là `--wrap <command>`: một lệnh dòng trạng thái có sẵn, dòng đầu ra đầu tiên của lệnh đó sẽ được thêm tên tài khoản vào phía trước. `ccam statusline install` không nhận tùy chọn. Cả hai đều từ chối `--dry-run` với `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
+Với `usage_source = "claude"` ở đầu `config.toml` (phía trên `[[group]]`, `[[profile]]` hoặc `[[folder]]` đầu tiên), hoặc với `--source claude`, ccam hoàn toàn không đọc token đăng nhập. Với mỗi tài khoản, ccam khởi động `claude -p --input-format stream-json --output-format stream-json --verbose --safe-mode --no-session-persistence` trong thư mục của tài khoản và gửi yêu cầu `get_usage` của Claude Code qua đầu vào chuẩn (cần Claude Code 2.1.270 trở lên). Claude Code tra cứu mức sử dụng bằng thông tin đăng nhập của chính mình và trả về giới hạn 5 giờ, giới hạn hàng tuần và giới hạn theo mô hình.
+
+`--safe-mode` ngăn hook, máy chủ MCP và plugin của tài khoản khởi động, và không phiên nào được lưu. Mỗi tài khoản cần khởi động Claude Code một lần (khoảng một giây), nên nguồn này chậm hơn `live`. ccam hỏi mọi tài khoản cùng lúc, mỗi tài khoản chờ tối đa 20 giây, và bộ nhớ đệm 60 giây vẫn áp dụng như thường.
+
+ccam chờ 50 giây cho thông tin đăng nhập có access token đã hết hạn hoặc sẽ hết hạn trong vòng 5 phút, vì Claude Code gia hạn token khi khởi động và một lần gia hạn bị cắt ngang có thể làm mất thông tin đăng nhập. Khi bỏ dở một lượt tra cứu, ccam yêu cầu Claude Code thoát bằng SIGTERM để Claude Code hoàn tất lần gia hạn đang làm (Windows không có SIGTERM, nên ở đó tiến trình bị buộc dừng).
+
+Thông tin đăng nhập đã hết hạn hoàn toàn hiện `` login expired → `ccam login <name>` `` mà không khởi động Claude Code. Claude Code đánh dấu yêu cầu này là thử nghiệm, nên nếu một lúc nào đó Claude Code không trả lời yêu cầu này nữa, ccam hiện các con số đã lưu và `ccam doctor` báo lại việc đó. Khi Claude Code trả lời rằng lượt tra cứu của chính Claude Code thất bại, ccam hiện các con số đã lưu kèm `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, chứ không hiển thị như một gói không có giới hạn.
+
+Với `--dry-run`, ccam không khởi động Claude Code, vì Claude Code ghi vào thư mục tài khoản; thay vào đó, ccam hiện các con số đã lưu. `usage_source` nhận `live` hoặc `claude`; `cache` chỉ là lựa chọn của `--source`.
+
+## Thông tin đăng nhập hết hạn
+
+Access token có hiệu lực vài giờ, và Claude Code gia hạn token khi khởi động. ccam không gia hạn thay bạn, vì gia hạn thông tin đăng nhập trong lúc một phiên Claude Code đang dùng có thể làm phiên đó bị đăng xuất. Tài khoản có access token đã hết hạn hiện ``access token expired; `ccam <name>` renews it when it starts``, phía trên các con số đã lưu nếu có: chỉ cần khởi động tài khoản một lần bằng `ccam <name>` là Claude Code gia hạn token. Thông tin đăng nhập đã hết hạn hoàn toàn, do refresh token hết hạn hoặc do Claude Code đã xóa sau khi máy chủ từ chối, hiện `` login expired → `ccam login <name>` `` và cần đăng nhập lại.
+
+```sh
+ccam usage --refresh
+```
+
+`--refresh` tự gia hạn các access token đã hết hạn, nhưng chỉ với tài khoản không có phiên Claude Code nào đang chạy, dù phiên đó được khởi động theo cách nào. Tùy chọn này không bao giờ gia hạn thông tin đăng nhập lưu trong Chuỗi khóa (Keychain) của macOS hoặc trong `~/.claude` đã nhập, và một lần gia hạn có thể mất tới 30 giây ([Gia hạn token](#renewing-tokens)). Không thể dùng tùy chọn này cùng `--dry-run`, vì tùy chọn này ghi lại token đăng nhập: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+
+## Mức sử dụng trên dòng trạng thái
+
+```sh
+ccam statusline install
+```
+
+Sau đó, Claude Code hiện tên tài khoản và mức sử dụng trên dòng trạng thái, ví dụ `[work] · Opus · 5h 24% · 7d 41%`. Từ 90% trở lên, dòng này còn gợi ý `→ ccam next --auto --continue`, trừ khi dòng trạng thái đang bọc một lệnh của riêng bạn. Nếu tài khoản đã có lệnh dòng trạng thái, ccam giữ lệnh đó và thêm tên tài khoản vào phía trước. Dòng trạng thái cũng lưu lại các con số, và `ccam usage` dùng chúng khi endpoint không phản hồi ([bộ thu thập từ dòng trạng thái](#the-status-line-collector)).
+
+`ccam statusline install` không nhận tùy chọn nào. Lệnh này ghi lệnh `ccam statusline` vào `settings.json` của mọi tài khoản. Lệnh được ghi vào đó đọc JSON dòng trạng thái của Claude Code từ đầu vào chuẩn và chỉ có một tùy chọn là `--wrap <command>`, dùng để bọc một lệnh dòng trạng thái có sẵn: ccam thêm tên tài khoản vào trước dòng đầu tiên mà lệnh đó in ra. Cả hai lệnh đều từ chối `--dry-run` với thông báo `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
 
 ## Token và chi phí: `ccam ccusage`
 
-`ccam usage` cho biết một tài khoản đã dùng bao nhiêu trong mỗi giới hạn. Còn [ccusage](https://ccusage.com) thì đếm token và chi phí ước tính trong nhật ký hội thoại của Claude Code. Khi chạy riêng, nó chỉ tìm nhật ký của Claude Code trong `~/.claude` và `~/.config/claude` (hoặc trong các thư mục mà `CLAUDE_CONFIG_DIR` chỉ định), nên trong số các tài khoản của ccam, nó thấy nhiều nhất một tài khoản: tài khoản được nhập tại chỗ ở `~/.claude`. `ccam ccusage` chạy nó với `CLAUDE_CONFIG_DIR` được đặt thành thư mục của mọi tài khoản có hội thoại, để một báo cáo bao quát tất cả:
+`ccam usage` cho biết một tài khoản đã dùng bao nhiêu trong mỗi giới hạn. Còn [ccusage](https://ccusage.com) thì đếm token và chi phí ước tính trong nhật ký hội thoại của Claude Code. Khi chạy riêng, ccusage chỉ tìm nhật ký của Claude Code trong `~/.claude` và `~/.config/claude` (hoặc các thư mục mà `CLAUDE_CONFIG_DIR` chỉ định), nên tài khoản ccam duy nhất ccusage thấy được là tài khoản được nhập tại chỗ ở `~/.claude`. `ccam ccusage` chạy ccusage với `CLAUDE_CONFIG_DIR` trỏ tới thư mục của mọi tài khoản có hội thoại, để một báo cáo bao quát tất cả:
 
 ```sh
-ccam ccusage                           # every account, ccusage's daily report
-ccam ccusage daily --breakdown         # cost per model
-ccam ccusage claude monthly --json     # Claude Code alone, as JSON
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-ccam ccusage -a work,side weekly       # these accounts, and any that share their history
+ccam ccusage
+ccam ccusage daily --breakdown
+ccam ccusage claude monthly --json
 ```
 
-ccam đọc các tùy chọn của chính nó trước: `-a` (`--account`) nhận tên hoặc số của tài khoản, phân tách bằng dấu phẩy hoặc lặp lại tùy chọn, và `--dry-run` in ra lệnh thay vì chạy nó. Kể từ đối số đầu tiên không thuộc các tùy chọn này, mọi thứ được chuyển cho ccusage đúng như bạn gõ, trừ `--config` khi chạy bằng `bun x` và `npx` (xem bên dưới); `ccam ccusage -- --help` hiển thị trợ giúp riêng của ccusage. ccam chạy `ccusage` đã cài đặt, nếu không có thì `bun x ccusage`, nếu vẫn không có thì `npx ccusage@latest`; hai cách sau tải ccusage từ npm. Hai cách này khởi động trong thư mục riêng của ccam (`~/.local/state/ccam/ccusage`), không phải trong thư mục bạn đang dùng, nên một dự án ở đó không thể chọn thứ chúng chạy bằng `node_modules/.bin` của nó, một `bin` trong `package.json` của nó hay một registry trong `.npmrc` của nó; `ccam --dry-run ccusage` hiển thị lệnh `cd` vào thư mục của ccam. Khi không có cách nào, ccam bảo bạn cài Node.js, Bun hoặc ccusage. Trên Linux và macOS, ccusage thế chỗ ccam; trên Windows, ccam chờ nó và thoát với mã thoát của nó. Bên trong WSL, ccam bỏ qua `ccusage`, `bun` hoặc `npx` nằm trên ổ đĩa Windows, vì chúng sẽ chạy như một chương trình Windows mà không có các thư mục tài khoản.
+Chạy riêng `ccam ccusage` sẽ in báo cáo theo ngày của ccusage cho mọi tài khoản. ccam đọc các tùy chọn của mình trước; từ đối số đầu tiên không thuộc ccam trở đi, mọi thứ được chuyển cho ccusage đúng như bạn gõ: `daily --breakdown` thêm chi phí theo từng mô hình, còn `claude monthly --json` chỉ tính Claude Code, theo tháng, dưới dạng JSON. `ccam ccusage -- --help` hiện trợ giúp riêng của ccusage. Đối số duy nhất ccam có thể thay đổi là `--config`, khi chạy bằng `bun x` và `npx` (xem bên dưới).
 
-- Báo cáo bao gồm các tài khoản có hội thoại trong thư mục của mình (một thư mục `projects`). Một cuộc hội thoại mà các tài khoản dùng chung qua nhóm chỉ được tính một lần.
-- Với `-a`, một tài khoản dùng chung lịch sử qua nhóm sẽ kéo theo hội thoại của cả nhóm, và ccam cho biết đó là hội thoại của những ai: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
-- `blocks` hiển thị các khoảng 5 giờ, và mỗi tài khoản có khoảng riêng, nên hãy chỉ định một tài khoản cho báo cáo này, như ở trên.
-- ccusage còn báo cáo các công cụ lập trình khác mà nó tìm thấy, như Codex, trừ khi bạn chỉ định một công cụ: `ccam ccusage claude daily` chỉ gồm Claude Code.
-- Khi được ccam chạy, ccusage chỉ đọc cài đặt của nó (`ccusage.json`) từ `./.ccusage` và các thư mục tài khoản. `--config` chỉ định một tệp khác: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Vì `bun x` và `npx` khởi động trong thư mục riêng của ccam, ccam truyền `./.ccusage/ccusage.json` cho chúng bằng `--config` khi tệp đó tồn tại và bạn không chỉ định tệp nào, và chuyển một `--config` tương đối thành đường dẫn đầy đủ. Khi đó ccusage đọc các đường dẫn tương đối khác, chẳng hạn `--pi-path`, từ thư mục của ccam, nên hãy ghi chúng bằng đường dẫn đầy đủ.
-- ccusage sẽ đọc một thư mục có dấu phẩy trong đường dẫn thành hai thư mục, nên ccam từ chối thư mục đó và nêu tên tài khoản; hãy loại tài khoản đó ra bằng `-a`.
-- `ccusage` là một lệnh của ccam, nên tài khoản tên ccusage được khởi động bằng `ccam run ccusage`; `ccam doctor` có nhắc điều này.
+```sh
+ccam ccusage -a work blocks --active
+ccam ccusage -a work,side weekly
+```
+
+`-a` (`--account`) giới hạn báo cáo ở các tài khoản bạn chỉ định, theo tên hoặc số, phân tách bằng dấu phẩy hoặc lặp lại tùy chọn. `blocks --active` hiện khối 5 giờ hiện tại, và mỗi tài khoản có khối riêng, nên hãy chỉ định một tài khoản khi dùng báo cáo này.
+
+ccam chạy `ccusage` nếu đã cài, nếu không thì `bun x ccusage`, và nếu vẫn không được thì `npx ccusage@latest`; hai cách sau tải ccusage từ npm. Hai cách này khởi động trong thư mục riêng của ccam (`~/.local/state/ccam/ccusage`) chứ không phải thư mục bạn đang ở, nên dự án ở đó không thể quyết định chúng chạy gì qua `node_modules/.bin`, một `bin` trong `package.json` hay một registry trong `.npmrc` của dự án. `ccam --dry-run ccusage` in ra lệnh sẽ chạy, kèm lệnh `cd` vào thư mục đó, thay vì chạy thật. Khi không có cách nào dùng được, ccam nhắc bạn cài Node.js, Bun hoặc ccusage. Trên Linux và macOS, ccusage thế chỗ ccam; trên Windows, ccam chờ ccusage chạy xong rồi thoát với mã thoát của ccusage. Trong WSL, ccam bỏ qua `ccusage`, `bun` hoặc `npx` nằm trên ổ đĩa Windows, vì chúng sẽ chạy như chương trình Windows mà không thấy các thư mục tài khoản.
+
+- Báo cáo bao gồm các tài khoản có hội thoại trong thư mục của mình (có thư mục `projects`). Cuộc hội thoại mà các tài khoản dùng chung qua nhóm chỉ được tính một lần.
+- Với `-a`, tài khoản dùng chung lịch sử qua nhóm sẽ kéo theo hội thoại của cả nhóm, và ccam cho biết đó là của những tài khoản nào: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
+- ccusage còn báo cáo các công cụ lập trình khác mà ccusage tìm thấy, như Codex, trừ khi bạn chỉ định một công cụ: `ccam ccusage claude daily` chỉ tính Claude Code.
+- Khi chạy qua ccam, ccusage chỉ đọc cài đặt (`ccusage.json`) từ `./.ccusage` và các thư mục tài khoản. `--config` chỉ định một tệp khác: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Vì `bun x` và `npx` khởi động trong thư mục riêng của ccam, ccam truyền cho chúng `./.ccusage/ccusage.json` qua `--config` khi tệp đó tồn tại và bạn không chỉ định tệp nào, đồng thời đổi `--config` dạng tương đối thành đường dẫn đầy đủ. Khi đó, ccusage đọc các đường dẫn tương đối khác, như `--pi-path`, tính từ thư mục của ccam, nên hãy ghi chúng bằng đường dẫn đầy đủ.
+- ccusage sẽ hiểu thư mục có dấu phẩy trong đường dẫn thành hai thư mục, nên ccam từ chối thư mục đó và nêu tên tài khoản; hãy dùng `-a` để loại tài khoản đó ra.
+- `ccusage` là một lệnh của ccam, nên tài khoản tên ccusage phải khởi động bằng `ccam run ccusage`; `ccam doctor` cũng nhắc bạn như vậy.
 
 ## Cách hoạt động
 
-Các con số mà `ccam usage` hiển thị đến từ hai nơi: endpoint mức sử dụng không được công bố tài liệu của Anthropic, `GET https://api.anthropic.com/api/oauth/usage`, được gọi bằng thông tin đăng nhập riêng của từng tài khoản, và các giá trị mà Claude Code trao cho lệnh dòng trạng thái của nó. Toàn bộ nằm trong `internal/usage`.
+### Các con số lấy từ đâu
 
-1. ccam tải `config.toml` và tạo một `usage.Account` cho mỗi tài khoản (`cli.usageCmd`): thư mục `~/.local/share/ccam/profiles/<name>/` của nó, các tệp đánh dấu phiên của nó (cùng với các bản ghi riêng của Claude Code trong thư mục tài khoản, chúng cho biết nó có đang chạy không) và việc nó có được nhập tại chỗ hay không.
-2. ccam tra cứu mọi tài khoản cùng lúc, một goroutine cho mỗi tài khoản (`Fetcher.FetchAll`). Tất cả dùng chung một `http.Client`, nên các kết nối tới endpoint được dùng lại. Việc kết nối có thể mất 2 giây, và mỗi tài khoản có tổng cộng 3 giây. Client không đi theo chuyển hướng, vì một lần chuyển hướng sẽ gửi token tới nơi khác, và chỉ đọc tối đa 1 MB của phản hồi.
-3. Khi từng tài khoản hoàn tất, hàng của nó được vẽ lại. Tài khoản thất bại hoặc không phản hồi kịp sẽ quay về các con số đã lưu, nên một tài khoản chậm không bao giờ giữ chân các tài khoản khác.
+Các con số đến từ ba nguồn:
 
-Trong sơ đồ, mỗi tài khoản được tra cứu trong goroutine riêng, và tài khoản bị quá thời gian sẽ hiển thị các con số đã lưu thay vào đó:
+- Endpoint mức sử dụng của Anthropic, `GET https://api.anthropic.com/api/oauth/usage`, được gọi bằng thông tin đăng nhập riêng của từng tài khoản. Endpoint này không có tài liệu công khai và có thể thay đổi; `ccam doctor` sẽ báo cho bạn khi định dạng của endpoint thay đổi.
+- Các giá trị Claude Code truyền cho lệnh dòng trạng thái, do `ccam statusline` lưu lại.
+- Lượt tra cứu của chính Claude Code, khi đặt `usage_source = "claude"` ([xem ở trên](#usage-from-claude-code-itself)).
+
+ccam tra cứu mọi tài khoản cùng lúc, mỗi tài khoản một lượt riêng, và vẽ lại các dòng của tài khoản ngay khi tài khoản đó phản hồi. Bước kết nối được phép mất tối đa 2 giây, còn mỗi tài khoản có tổng cộng 3 giây. Tài khoản lỗi hoặc không phản hồi kịp sẽ hiện các con số đã lưu, nên một tài khoản chậm không bao giờ bắt các tài khoản khác phải chờ. ccam không đi theo chuyển hướng, vì chuyển hướng sẽ gửi token tới nơi khác, và chỉ đọc tối đa 1 MB phản hồi.
 
 <!-- motion:usage-fetch -->
 
-`personal` và `work` phản hồi kịp và hiển thị số liệu trực tiếp. `side` mất hơn 3 giây, nên ccam hiển thị các con số đã lưu của nó thay vào đó (`fallback()`). Sau đó ccam vẽ một khối cho mỗi tài khoản (`usage.Table()`) và chọn tài khoản được nêu tên ở dòng cuối (`usage.Best()`).
+`personal` và `work` phản hồi kịp nên hiện số liệu trực tiếp. `side` mất hơn 3 giây, nên ccam hiện các con số đã lưu của tài khoản này. Sau đó, ccam vẽ một khối cho mỗi tài khoản và chọn tài khoản được nêu tên ở dòng cuối.
 
-Với một tài khoản, ccam thực hiện các kiểm tra sau theo thứ tự (`Fetcher.Fetch`):
+Với từng tài khoản, ccam lần lượt kiểm tra như sau:
 
 <!-- motion:usage-cache -->
 
-1. Với `--source cache`, nó đi thẳng tới `fallback()`.
-2. Trừ khi đặt `--no-cache`, một kết quả trực tiếp trong `~/.local/state/ccam/usage/<name>.json` được đo cách đây chưa đến 60 giây (`CacheTTL`) sẽ được dùng, được đánh giá theo thời điểm hiện tại: một khoảng đã được đặt lại kể từ đó hiển thị 0%, và một tệp có ngày sau giờ của đồng hồ không được coi là mới. Chạy `ccam usage` hai lần liên tiếp chỉ tốn một yêu cầu cho mỗi tài khoản.
-3. ccam đọc `.credentials.json` (hoặc Chuỗi khóa (Keychain) của macOS) mà không thay đổi nó, và chỉ giải mã khóa `claudeAiOauth` (`readCredentials()`). Không có thông tin đăng nhập gói đăng ký nghĩa là `not logged in`, hoặc `no limits (API)` khi `.claude.json` chứa một khóa API. Một thông tin đăng nhập có refresh token đã hết hạn, hoặc đã bị Claude Code xóa, là `` login expired → `ccam login <name>` `` và không được tra cứu.
-4. Access token đã hết hạn không được dùng. Không có `--refresh`, tài khoản hiển thị các con số đã lưu kèm ``access token expired; `ccam <name>` renews it when it starts``.
-5. Nếu không, ccam gọi endpoint. Mã 401 hoặc 403 được tính là đăng nhập hết hạn (`login expired: authentication failed (401)`), mọi trạng thái khác hoặc nội dung không đọc được được tính là lỗi, và cả hai đều quay về các con số đã lưu. Một lần tra cứu bị kết thúc bằng Ctrl+C báo `cancelled`. Mã 429 nghĩa là endpoint đã nhận quá nhiều yêu cầu cho tài khoản này: ccam ghi `<name>.pause` với thời điểm được hỏi lại (`Retry-After`, hoặc 5 phút, tối đa một giờ), hiển thị các con số đã lưu kèm `rate limited by the usage endpoint; asking again after 15:10`, và không gọi endpoint cho tài khoản đó cho đến lúc ấy, kể cả với `--no-cache`. Thử lại ngay lập tức chỉ khiến giới hạn tần suất kéo dài thêm.
-6. Một phản hồi hợp lệ được ghi vào `<name>.json` cùng thời điểm đo.
+1. Với `--source cache`, ccam dùng ngay các con số đã lưu.
+2. Nếu không có `--no-cache`, ccam dùng kết quả trực tiếp trong `~/.local/state/ccam/usage/<name>.json` được đo chưa đến 60 giây trước, đánh giá theo thời điểm hiện tại: giới hạn nào đã đặt lại kể từ lúc đo thì hiện 0%, và tệp mang thời điểm đi trước đồng hồ không được coi là mới. Chạy `ccam usage` hai lần liên tiếp chỉ tốn một yêu cầu cho mỗi tài khoản.
+3. ccam đọc thông tin đăng nhập từ `.credentials.json` (hoặc từ Chuỗi khóa của macOS) mà không thay đổi gì, và chỉ đọc phần `claudeAiOauth`. Nếu không có thông tin đăng nhập của gói đăng ký, tài khoản hiện `not logged in`, hoặc `no limits (API)` khi `.claude.json` chứa API key. Thông tin đăng nhập có refresh token đã hết hạn, hoặc đã bị Claude Code xóa, hiện `` login expired → `ccam login <name>` `` và không được tra cứu.
+4. ccam không dùng access token đã hết hạn. Nếu không có `--refresh`, tài khoản hiện các con số đã lưu kèm ``access token expired; `ccam <name>` renews it when it starts``.
+5. Nếu không rơi vào các trường hợp trên, ccam gọi endpoint. Mã 401 hoặc 403 được tính là thông tin đăng nhập hết hạn (`login expired: authentication failed (401)`), còn mã trạng thái khác hoặc phản hồi không đọc được thì tính là lỗi; cả hai trường hợp đều dùng lại các con số đã lưu. Lượt tra cứu bị dừng bằng Ctrl+C hiện `cancelled`. Mã 429 nghĩa là endpoint đã nhận quá nhiều yêu cầu cho tài khoản này: ccam ghi `<name>.pause` kèm thời điểm có thể hỏi lại (`Retry-After`, hoặc 5 phút, tối đa một giờ), hiện các con số đã lưu kèm `rate limited by the usage endpoint; asking again after 15:10`, và không gọi endpoint cho tài khoản đó cho đến lúc ấy, kể cả với `--no-cache`. Hỏi lại ngay chỉ khiến giới hạn tốc độ kéo dài thêm.
+6. Phản hồi hợp lệ được ghi vào `<name>.json` cùng thời điểm đo.
 
-Với các con số đã lưu, ccam lấy lần tra cứu đã lưu mới nhất (`<name>.json`, hoặc `<name>.claude.json` từ các lần tra cứu của Claude Code) và, khi `<name>.statusline.json` được ghi sau nó, đặt khoảng 5 giờ và khoảng hàng tuần của dòng trạng thái đè lên (`fallback()`); các khoảng theo mô hình, thứ mà dòng trạng thái không có, vẫn giữ như lần tra cứu đã lưu. Trước khi hiển thị các con số đã lưu, nó kiểm tra thời điểm đặt lại của từng khoảng: một khoảng đã được đặt lại kể từ khi các con số được lưu sẽ hiển thị 0%, vì tỷ lệ phần trăm cũ không còn đúng. Đó là lý do `personal` ở trên hiển thị `0%` mà không có thời gian đặt lại.
+Với các con số đã lưu, ccam lấy lượt tra cứu được lưu mới nhất (`<name>.json`, hoặc `<name>.claude.json` từ các lượt tra cứu của Claude Code), và nếu `<name>.statusline.json` được ghi sau đó thì đặt giới hạn 5 giờ và hàng tuần của dòng trạng thái đè lên; các giới hạn theo mô hình, vốn không có trên dòng trạng thái, giữ nguyên như lượt tra cứu đã lưu. Giới hạn đã đặt lại kể từ khi các con số được lưu sẽ hiện 0%, vì tỷ lệ cũ không còn đúng. Đó là lý do `personal` trong ví dụ hiện `0%` mà không có thời gian đặt lại.
 
-Endpoint có hai định dạng phản hồi. Định dạng mới hơn có một mảng `limits` với các mục `session` (5 giờ), `weekly_all` và `weekly_scoped` (theo từng mô hình). Định dạng cũ hơn có các đối tượng `five_hour`, `seven_day`, `seven_day_opus` và `seven_day_sonnet`. ccam đọc cả hai (`ParseLive`): mảng `limits` được ưu tiên, và các đối tượng cũ bổ sung những gì mảng đó không có. Một nội dung hoàn toàn không có giới hạn nào được báo là định dạng đã thay đổi, và `ccam doctor` sẽ báo cho bạn điều đó.
+Endpoint có hai định dạng phản hồi. Định dạng mới có mảng `limits` với các mục `session` (5 giờ), `weekly_all` và `weekly_scoped` (theo mô hình). Định dạng cũ có các đối tượng `five_hour`, `seven_day`, `seven_day_opus` và `seven_day_sonnet`. ccam đọc cả hai: mảng `limits` được ưu tiên, còn các đối tượng cũ bổ sung phần mảng này không có. Phản hồi không có giới hạn nào được coi là định dạng đã thay đổi, và `ccam doctor` sẽ báo cho bạn.
 
 ### Bản ghi giới hạn
 
-Khi Claude Code dừng một lượt ở giới hạn sử dụng, hook của [plugin ccam](/docs/install#claude-code-plugin) đọc yêu cầu bị từ chối từ cuộc hội thoại: khoảng nào đã đầy (5 giờ, hàng tuần, Opus, Sonnet hoặc Fable) và khi nào nó được đặt lại. Nó ghi điều đó vào `~/.local/state/ccam/usage/<name>.limit.json`. ccam áp dụng bản ghi chồng lên mọi thứ khác nó biết, từ mọi nguồn (`Fetch`): mỗi khoảng trong đó được tính là 100% cho đến khi được đặt lại, bất kể các con số đã lưu cũ hay thấp đến đâu, nên `ccam next --auto`, `ccam pick`, `--fallback` và [`auto_switch`](/features/next#auto-switch) không chọn lại tài khoản trước lúc đó.
+Khi Claude Code dừng một lượt vì chạm giới hạn sử dụng, hook của [plugin ccam](/docs/install#claude-code-plugin) đọc yêu cầu bị từ chối trong cuộc hội thoại: giới hạn nào đã đầy (5 giờ, hàng tuần, Opus, Sonnet hay Fable) và khi nào giới hạn đó đặt lại. Hook ghi thông tin này vào `~/.local/state/ccam/usage/<name>.limit.json`. ccam đặt bản ghi này đè lên mọi thông tin khác, từ mọi nguồn: mỗi giới hạn trong bản ghi được tính là 100% cho đến khi đặt lại, dù các con số đã lưu cũ hay thấp đến đâu, nên `ccam next --auto`, `ccam pick`, `--fallback` và [`auto_switch`](/features/auto-switch) không chọn lại tài khoản đó trước thời điểm ấy.
 
-Một giới hạn có thể kết thúc trước thời điểm đặt lại, chẳng hạn khi bạn dùng một lượt đặt lại giới hạn (`/limit-reset` trong Claude Code). Vì vậy một lượt tra cứu endpoint mức sử dụng, của ccam hay của Claude Code, được thực hiện từ 5 phút trở lên sau khi chạm giới hạn và cho thấy khoảng đó dưới 100% sẽ được ưu tiên hơn bản ghi cho khoảng đó. Dòng trạng thái không được tính. 5 phút này giữ cho một tài khoản vừa bị từ chối không bị chọn lại dựa trên những con số chưa cho thấy giới hạn.
+Giới hạn có thể kết thúc sớm hơn thời điểm đặt lại, chẳng hạn khi bạn dùng một lượt đặt lại giới hạn (`/limit-reset` trong Claude Code). Vì vậy, nếu một lượt tra cứu endpoint mức sử dụng (của ccam hay của Claude Code) diễn ra từ 5 phút trở lên sau khi chạm giới hạn và cho thấy giới hạn đó dưới 100%, kết quả này được ưu tiên hơn bản ghi ở giới hạn đó. Dòng trạng thái không được tính. Khoảng chờ 5 phút ngăn một tài khoản vừa bị từ chối được chọn lại dựa trên những con số chưa kịp phản ánh giới hạn.
 
-Khi không biết gì khác, chỉ riêng bản ghi là thứ tài khoản hiển thị (`source: the usage limit Claude Code reported` với `-v`). Các phiên không có người theo dõi (các lần chạy `-p` và các phiên nền) không ghi bản ghi nào, việc dừng do tổ chức đặt ra cũng vậy (ví dụ khi tổ chức hết mức sử dụng hoặc giới hạn của một nhóm là $0), điều mà quản trị viên của nó có thể gỡ bất cứ lúc nào. `ccam login` vào một tài khoản Claude khác sẽ bỏ bản ghi; xóa tệp cũng xóa được nó.
+Khi không có thông tin nào khác, tài khoản chỉ hiện nội dung của bản ghi (`source: the usage limit Claude Code reported` khi dùng `-v`). Hook không ghi bản ghi cho các phiên không có người theo dõi (lần chạy `-p` và phiên chạy nền), dù `ccam agent` vẫn tự ghi lại các giới hạn mà các lần chạy của mình gặp phải. Hook cũng không ghi bản ghi khi tổ chức chặn việc sử dụng (chẳng hạn khi tổ chức đã hết mức sử dụng hoặc giới hạn của một nhóm là $0), vì quản trị viên của tổ chức có thể bỏ chặn bất cứ lúc nào. Đăng nhập vào một tài khoản Claude khác bằng `ccam login` sẽ xóa bản ghi; xóa tệp này cũng vậy.
 
 ### Gia hạn token
 
-Refresh token được xoay vòng: gia hạn một token sẽ cho bạn một refresh token mới và vô hiệu hóa token cũ. Nếu ccam gia hạn thông tin đăng nhập trong lúc Claude Code đang chạy bằng cùng tài khoản đó, phiên đó sẽ bị đăng xuất. Vì vậy `ccam usage` đọc token và không bao giờ ghi chúng, trừ khi bạn truyền `--refresh`. Khi đó ccam (`Fetcher.refresh`):
+Refresh token được xoay vòng: mỗi lần gia hạn sẽ cấp refresh token mới và vô hiệu hóa token cũ. Nếu ccam gia hạn thông tin đăng nhập trong lúc Claude Code đang chạy bằng cùng tài khoản, phiên đó sẽ bị đăng xuất. Vì vậy, `ccam usage` chỉ đọc token và không bao giờ ghi, trừ khi bạn truyền `--refresh`. Khi đó, ccam:
 
-1. từ chối các tài khoản được đăng ký tại chỗ bằng `ccam import`, vì `claude` thông thường có thể dùng thông tin đăng nhập đó mà ccam không biết;
-2. từ chối thông tin đăng nhập được lưu trong Chuỗi khóa (Keychain) của macOS;
-3. lấy một tệp khóa, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, để hai tiến trình ccam không bao giờ cùng gia hạn một token; trong khi khóa đang bị giữ, tài khoản hiển thị `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` và `logout` cũng lấy khóa này, và từ chối khi một lần gia hạn đang diễn ra;
-4. trong khi giữ khóa, từ chối nếu có một phiên của tài khoản đang chạy, bất kể nó được khởi động theo cách nào (qua ccam, `claude` thông thường, một IDE, hoặc một phiên nền và daemon đứng sau nó, thứ tự gia hạn thông tin đăng nhập), và bỏ qua yêu cầu nếu một tiến trình khác đã gia hạn token;
-5. không gửi gì khi Claude Code đang giữ các khóa gia hạn của riêng nó trong thư mục tài khoản (`.oauth_refresh.lock`, `<folder>.lock`): lúc đó Claude Code đang gia hạn chính thông tin đăng nhập ấy;
-6. gửi refresh token tới endpoint token và chờ phản hồi tối đa 30 giây, khoảng thời gian Claude Code dành cho các lần gia hạn của chính nó. Một yêu cầu khi đã gửi đi thì không bao giờ bị cắt ngang, kể cả bằng Ctrl+C: máy chủ có thể đã xoay vòng refresh token, và chỉ phản hồi của nó mang thông tin đăng nhập mới. Ctrl+C hoặc tín hiệu hangup kết thúc các lần tra cứu khác, và ccam thoát (130 sau Ctrl+C) khi phản hồi đã được lưu;
-7. lưu dưới khóa ghi của Claude Code (`.storage-write.lock`) và chỉ thay đổi các trường token của `.credentials.json` ở trạng thái lúc đó: những gì Claude Code đã ghi trong lúc này (một lần đăng nhập MCP) vẫn được giữ, một thông tin đăng nhập mà Claude Code đã gia hạn trong lúc này được giữ, và một lần đăng xuất không bao giờ bị hoàn tác. Khi phản hồi cho biết thời hạn của refresh token mới, nó được lưu dưới dạng `refreshTokenExpiresAt`, như Claude Code làm.
+1. từ chối các tài khoản đăng ký tại chỗ bằng `ccam import`, vì lệnh `claude` thông thường có thể đang dùng thông tin đăng nhập đó mà ccam không biết;
+2. từ chối thông tin đăng nhập lưu trong Chuỗi khóa của macOS;
+3. giữ một tệp khóa, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, để hai tiến trình ccam không bao giờ cùng gia hạn một token; trong lúc khóa đang bị giữ, tài khoản hiện `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` và `logout` cũng giữ khóa này, và từ chối chạy khi đang có một lần gia hạn diễn ra;
+4. trong khi giữ khóa, từ chối nếu tài khoản có phiên đang chạy, dù phiên đó được khởi động theo cách nào (qua ccam, bằng `claude` thông thường, từ IDE, hay là phiên chạy nền cùng daemon đứng sau, vốn tự gia hạn thông tin đăng nhập), và bỏ qua yêu cầu nếu một tiến trình khác đã gia hạn token;
+5. không gửi gì khi Claude Code đang giữ các khóa gia hạn riêng trong thư mục tài khoản (`.oauth_refresh.lock`, `<folder>.lock`), vì lúc đó Claude Code đang gia hạn chính thông tin đăng nhập ấy;
+6. gửi refresh token tới endpoint token và chờ phản hồi tối đa 30 giây, bằng thời gian mà Claude Code dành cho những lần tự gia hạn. Yêu cầu đã gửi đi thì không bao giờ bị ngắt, kể cả bằng Ctrl+C: máy chủ có thể đã xoay vòng refresh token, và chỉ phản hồi của máy chủ mới mang thông tin đăng nhập mới. Ctrl+C hoặc tín hiệu hangup kết thúc các lượt tra cứu khác, và ccam thoát (với mã 130 sau Ctrl+C) khi đã lưu xong phản hồi;
+7. lưu trong khi giữ khóa ghi của Claude Code (`.storage-write.lock`) và chỉ thay đổi các trường token của `.credentials.json` theo trạng thái lúc đó: những gì Claude Code ghi trong lúc ấy (như thông tin đăng nhập máy chủ MCP) được giữ nguyên, thông tin đăng nhập mà Claude Code đã gia hạn trong lúc ấy được giữ lại, và một lần đăng xuất không bao giờ bị hoàn tác. Khi phản hồi cho biết thời hạn của refresh token mới, ccam lưu giá trị này vào `refreshTokenExpiresAt`, giống cách Claude Code làm.
 
-Một lần gia hạn không thành công sẽ cho biết lý do, trên dòng của tài khoản hoặc phía trên các con số đã lưu của nó: chẳng hạn `token not renewed: a session is running`, hoặc `login may be lost: …` khi một yêu cầu đã được gửi nhưng phản hồi của nó không dùng hoặc không lưu được, kèm lời khuyên chạy `ccam login <name>` nếu sau đó Claude Code yêu cầu bạn đăng nhập.
+Lần gia hạn nào không thành công đều nêu lý do, trên dòng của tài khoản hoặc phía trên các con số đã lưu: chẳng hạn `token not renewed: a session is running`, hoặc `login may be lost: …` khi yêu cầu đã được gửi nhưng phản hồi không dùng được hoặc không lưu được, kèm lời khuyên chạy `ccam login <name>` nếu sau đó Claude Code yêu cầu bạn đăng nhập.
 
 ### Bộ thu thập từ dòng trạng thái
 
-Claude Code chạy lệnh dòng trạng thái và pipe cho nó một tài liệu JSON. ccam đọc tên mô hình và `rate_limits` từ đó:
+Claude Code chạy lệnh dòng trạng thái và truyền cho lệnh này một tài liệu JSON qua pipe. ccam đọc tên mô hình và `rate_limits` từ tài liệu đó:
 
 <!-- motion:usage-statusline -->
 
-1. ccam tìm tài khoản từ `CCAM_PROFILE`, biến mà ccam đặt khi khởi động Claude Code, hoặc nếu không có thì bằng cách so khớp `CLAUDE_CONFIG_DIR` với các thư mục tài khoản (`runStatusline`).
-2. ccam đọc `rate_limits.five_hour` và `rate_limits.seven_day` (`ParseStatusLine`). JSON không có giới hạn tần suất đối với tài khoản dùng khóa API, hoặc trước phản hồi đầu tiên của phiên; khi đó không có gì được lưu.
-3. ccam ghi `~/.local/state/ccam/usage/<name>.statusline.json` (`SaveStatusLine`). `ccam usage` dùng tệp này khi endpoint không phản hồi.
-4. ccam in ra `[name] · model · 5h N% · 7d N%`. Với `--wrap`, nó chạy lệnh của bạn qua `sh -c` với cùng đầu vào và in ra đầu ra của nó theo cách Claude Code hiển thị một dòng trạng thái: mọi dòng không trống, với `[name]` đứng trước dòng đầu tiên. Một lệnh thất bại chỉ hiển thị tên tài khoản. Trên Windows, nó chạy lệnh theo cách Claude Code làm: bằng Git Bash khi đã được cài, nếu không thì bằng PowerShell.
-5. Khi mức sử dụng 5 giờ hoặc hàng tuần ở mức 90% trở lên và có một tài khoản khác, dòng này kết thúc bằng `→ ccam next --auto --continue`, ví dụ `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`.
+1. ccam xác định tài khoản qua `CCAM_PROFILE`, biến mà ccam đặt khi khởi động Claude Code; nếu không có biến này, ccam so khớp `CLAUDE_CONFIG_DIR` với các thư mục tài khoản.
+2. ccam đọc `rate_limits.five_hour` và `rate_limits.seven_day`. JSON không có thông tin giới hạn với tài khoản API key, hoặc trước phản hồi đầu tiên của phiên; khi đó ccam không lưu gì.
+3. ccam ghi `~/.local/state/ccam/usage/<name>.statusline.json`. `ccam usage` dùng tệp này khi endpoint không phản hồi.
+4. ccam in ra `[name] · model · 5h N% · 7d N%`. Với `--wrap`, ccam chạy lệnh của bạn qua `sh -c` với cùng đầu vào, rồi in đầu ra theo cách Claude Code hiển thị dòng trạng thái: mọi dòng không trống, với `[name]` đứng trước dòng đầu tiên. Nếu lệnh thất bại, dòng trạng thái chỉ hiện tên tài khoản. Trên Windows, ccam chạy lệnh giống như Claude Code: bằng Git Bash nếu đã cài, nếu không thì bằng PowerShell.
+5. Khi mức sử dụng 5 giờ hoặc hàng tuần từ 90% trở lên và còn tài khoản khác, dòng trạng thái kết thúc bằng `→ ccam next --auto --continue`, ví dụ `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. Đầu ra của lệnh được bọc không có gợi ý này.
 
-Lệnh được bao bọc không có giới hạn thời gian riêng: Claude Code cho một lệnh dòng trạng thái 10 phút và dừng một lần chạy khi một lần cập nhật mới hơn bắt đầu, nên một lệnh chậm hiển thị giống như khi không có ccam. Khi Claude Code kết thúc ccam, lệnh cũng kết thúc (trên Linux và macOS là cùng mọi tiến trình nó đã khởi động).
+Lệnh được bọc không có giới hạn thời gian riêng: Claude Code cho lệnh dòng trạng thái 10 phút và dừng một lần chạy khi lần cập nhật mới hơn bắt đầu, nên lệnh chậm vẫn hiển thị như khi không có ccam. Khi Claude Code kết thúc ccam, lệnh được bọc cũng kết thúc theo (trên Linux và macOS là cùng mọi tiến trình mà lệnh đó đã khởi động).
 
-`ccam statusline install` ghi `statusLine` vào `settings.json` của từng tài khoản và giữ các khóa khác của đối tượng, như `padding`, `refreshInterval` và `hideVimModeIndicator`. Khi một tài khoản đã có lệnh dòng trạng thái, ccam giữ nó dưới dạng `--wrap '<old command>'`; trên Windows là `--wrap-base64 <base64>`, cách không cần đặt trong ngoặc ở shell nào. Nếu dòng trạng thái đã chạy ccam (từ đường dẫn khác, hoặc được đặt trong ngoặc theo cách một phiên bản cũ hơn đã ghi), ccam thay thế nó thay vì bao bọc, và giữ lại lệnh mà nó bao bọc.
+`ccam statusline install` ghi `statusLine` vào `settings.json` của từng tài khoản và giữ các khóa khác của đối tượng, như `padding`, `refreshInterval` và `hideVimModeIndicator`. Khi tài khoản đã có lệnh dòng trạng thái, ccam giữ lệnh đó dưới dạng `--wrap '<old command>'`; trên Windows là `--wrap-base64 <base64>`, dạng không cần đặt trong dấu nháy ở cả hai shell. Nếu dòng trạng thái đã chạy ccam (từ đường dẫn khác, hoặc được đặt trong dấu nháy theo cách một phiên bản cũ đã ghi), ccam ghi đè lệnh đó chứ không bọc thêm, và giữ lại lệnh mà lệnh cũ đang bọc.
 
-Trên Windows, đường dẫn tới ccam được ghi bằng dấu gạch chéo xuôi và `~` cho thư mục home (`~/.local/bin/ccam.exe statusline`), cách viết mà cả Git Bash lẫn PowerShell đều hiểu. Một đường dẫn cần dấu ngoặc được ghi đầy đủ cho shell mà Claude Code dùng: `'…'` cho Git Bash, `& '…'` cho PowerShell. Một `settings.json` được dùng chung qua nhóm chỉ được ghi một lần, qua liên kết của nó, nên mọi tài khoản trong nhóm đều nhận được. Chạy lại lệnh sẽ in ra `(already set)` cho các tệp đã dùng ccam.
+Trên Windows, đường dẫn tới ccam được ghi bằng dấu gạch chéo xuôi và `~` cho thư mục home (`~/.local/bin/ccam.exe statusline`), dạng mà cả Git Bash lẫn PowerShell đều hiểu. Đường dẫn cần đặt trong dấu nháy được ghi đầy đủ theo shell mà Claude Code dùng: `'…'` cho Git Bash, `& '…'` cho PowerShell. `settings.json` dùng chung qua nhóm chỉ được ghi một lần, qua liên kết, nên mọi tài khoản trong nhóm đều nhận được. Chạy lại lệnh sẽ in `(already set)` cho các tệp đã dùng ccam.
 
 ## An toàn và các trường hợp đặc biệt
 
-- `ccam usage` không bao giờ thay đổi tệp token trừ khi bạn truyền `--refresh`. Khi một access token đã hết hạn, hãy khởi động tài khoản một lần bằng `ccam <name>` và Claude Code sẽ gia hạn nó. Một thông tin đăng nhập đã hết hạn hoàn toàn cần `ccam login <name>`.
-- `--refresh` không bao giờ động đến tài khoản đang chạy (kể cả khi Claude Code được khởi động không qua ccam), tài khoản đã nhập hay thông tin đăng nhập trong Chuỗi khóa (Keychain). Một lần gia hạn bị từ chối sẽ hiển thị các con số đã lưu và lý do (`token not renewed: …`).
-- Endpoint mức sử dụng không được công bố tài liệu chính thức và có thể thay đổi. Khi nó thay đổi, bạn vẫn thấy các con số đã lưu, và `ccam doctor` báo việc định dạng đã thay đổi.
-- Khi không có con số đã lưu và không có phản hồi, dòng của tài khoản đó hiển thị `lookup failed:` kèm lý do, ví dụ `no saved usage` với `--source cache`.
+- `ccam usage` không bao giờ thay đổi tệp token, trừ khi bạn truyền `--refresh`. Khi access token đã hết hạn, hãy chạy tài khoản một lần bằng `ccam <name>` để Claude Code gia hạn. Thông tin đăng nhập đã hết hạn hoàn toàn thì cần `ccam login <name>`.
+- `--refresh` không bao giờ đụng tới tài khoản đang chạy (kể cả khi Claude Code được khởi động không qua ccam), tài khoản được nhập hay thông tin đăng nhập trong Chuỗi khóa. Lần gia hạn bị từ chối hiện các con số đã lưu cùng lý do (`token not renewed: …`).
+- Endpoint mức sử dụng không có tài liệu công khai và có thể thay đổi. Khi endpoint thay đổi, bạn vẫn thấy các con số đã lưu, và `ccam doctor` báo định dạng đã thay đổi.
+- Khi không có con số đã lưu và cũng không có phản hồi, dòng của tài khoản hiện `lookup failed:` kèm lý do, chẳng hạn `no saved usage` khi dùng `--source cache`.
 - Các tệp bộ nhớ đệm chỉ chứa tỷ lệ phần trăm và thời điểm đặt lại, không bao giờ chứa token.
 
 ## Liên quan
 
-- [Giới hạn sử dụng và chuyển đổi tài khoản](/docs/usage-limits)
-- [Chuyển sang tài khoản tiếp theo](/features/next)
+- [Cách ccam chọn tài khoản](/docs/account-selection)
+- [Tiếp tục khi chạm giới hạn](/features/next)
+- [Tự động đổi tài khoản](/features/auto-switch)
 - [Làm gì khi Claude Code chạm giới hạn sử dụng](/guides/usage-limit-workflow)
 - [Tham chiếu lệnh](/docs/commands)

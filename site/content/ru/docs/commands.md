@@ -1,191 +1,161 @@
 ---
-title: Справочник команд
-metaTitle: Справочник команд ccam
-description: Все команды и параметры ccam, от ccam add и ccam <name> до ccam usage, ccam next и ccam doctor.
-updated: 2026-11-19
-order: 3
+title: "Справочник команд"
+metaTitle: "Справочник команд ccam"
+description: "Все команды и параметры ccam: от ccam add и ccam <name> до ccam usage, ccam next и ccam doctor."
+updated: 2026-11-30
+order: 5
 translation: machine
-sourceHash: "28e1ad1dcbad"
+sourceHash: "1df3db5181cf"
 ---
 
-Поставьте `--dry-run` перед командой, чтобы увидеть, что она сделает, ничего не выполняя, например `ccam --dry-run work`. Это работает при запуске Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam attach`, `ccam ccusage`) и с `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` и `doctor --fix`. Команды, которые только читают, например `list`, `usage`, `share` и `ext`, принимают этот флаг и в любом случае ничего не меняют. Остальные отклоняют его и не выполняются, в том числе `group rename`.
+Чтобы посмотреть, что сделает команда, не выполняя её, поставьте перед ней `--dry-run`, например `ccam --dry-run work`. Это работает при запуске Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) и с командами `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` и `doctor --fix`. Команды, которые только читают, например `list`, `usage`, `share` и `ext`, этот параметр принимают, но они и так ничего не меняют. Остальные команды, в том числе `group rename`, с ним отказываются выполняться.
 
 <!-- commands -->
 
-## Запуск Claude Code
-
-`ccam <name|number> [arguments]` запускает Claude Code от имени этого аккаунта. ccam не читает аргументы после имени; он передаёт их в `claude` в том же порядке, а стандартный ввод, код возврата и сигналы работают точно так же, как с самим `claude`. Указывать `--` после имени необязательно.
-
-`ccam` с аргументами, но без имени аккаунта, например `ccam -p "summarise"`, использует аккаунт, заданный для текущей папки, а если его нет — аккаунт по умолчанию. Задать их можно командами `ccam folder <name> [folder]` и `ccam use <name>`.
-
-```sh
-ccam folder work ~/code/company   # work inside ~/code/company and below
-ccam folder                       # list folders and the account used here
-ccam folder --remove ~/code/company
-ccam --fallback work -p "fix the tests"   # run again as another account at the limit
-```
-
-`--fallback` перед именем аккаунта предназначен для запусков с `-p`/`--print`. Когда аккаунт достигает лимита использования, ccam снова выполняет ту же команду от имени аккаунта с входом и наибольшим запасом и выводит только результат завершившегося запуска. См. [Аккаунты по папкам](/features/folder) и [Повторный запуск при лимите](/features/next#run-again-at-the-limit).
-
-**Места в тарифах Team и Enterprise.** Автоматический выбор аккаунта (`ccam next`, `--fallback`, `ccam pick`, клавиша `n` на панели и, если вы его включите, [`auto_switch`](/features/next#auto-switch)) переключается и между местами одной и той же организации Claude Team или Enterprise, что может нарушать условия Anthropic. Прочитайте [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) и уточните это у своей организации и у Anthropic, прежде чем на него полагаться.
-
-Короткая команда, например `ccwork`, запускает свой аккаунт так же: `ccwork --resume` делает то же, что и `ccam work --resume`. См. раздел [Короткие команды](/docs/commands#shortcuts) ниже.
-
 ## Добавление и удаление аккаунтов
 
-```sh
-ccam add                      # wizard
-ccam add work --group default --group team
-ccam add side --shortcut ccside
-ccam add ci --no-login        # log in later with: ccam login ci
-ccam login --expired          # log in every account whose login no longer works
-ccam logout side              # asks first when MCP sign-ins go with the login
-ccam rename work job
-ccam remove side              # logs out, then the folder moves to ~/.local/share/ccam/trash
-ccam import ~/.claude-old --name old
-ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY
-```
+- `ccam add` открывает мастер: имя, вход, группы и короткая команда.
+- `ccam add work --group default --group team` добавляет `work` без мастера и сразу включает его в обе группы.
+- `ccam add side --shortcut ccside` вдобавок создаёт команду `ccside`, которая запускает `side`.
+- `ccam add ci --no-login` создаёт `ci` без входа; войти можно позже командой `ccam login ci`.
+- `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` добавляет аккаунт, который вместо входа в Claude пользуется ключом API. ccam читает ключ при каждом запуске и нигде его не сохраняет ([Аккаунты с ключом API](/features/api)).
+- `ccam login --expired` по очереди выполняет вход во все аккаунты, чей вход больше не действует, в том числе в те, где Claude Code стёр данные входа.
+- `ccam logout side` выполняет выход из `side`. Если вместе со входом пропадут и входы в MCP-серверы, команда сначала спросит.
+- `ccam rename work job` переименовывает `work` в `job`. В macOS папка сохраняет прежнее имя: Связка ключей хранит данные входа под путём к папке.
+- `ccam remove side` просит подтверждения и перемещает папку аккаунта в `~/.local/share/ccam/trash`. Перед этим из управляемого аккаунта (папку которого создал ccam, в отличие от зарегистрированного через `ccam import`) выполняется выход, если только те же данные входа не использует другой аккаунт. Импортированный аккаунт при удалении выходит из своих групп, а в его папке остаётся копия каждого общего элемента.
+- `ccam import ~/.claude-old --name old` регистрирует уже существующую папку под именем `old` там, где она лежит; ccam никогда не перемещает и не копирует данные входа.
 
-`ccam import` без указания папки ищет `~/.claude` и `~/.claude-*` и спрашивает про каждую найденную; о папке, которую не удалось зарегистрировать, сообщается как `Skipped <path>: <reason>`, а остальные регистрируются. Если имя папки уже занято, импортируйте эту папку отдельно командой `ccam import <folder> --name <name>`. Импортированные папки регистрируются там, где они находятся; ccam никогда не перемещает и не копирует данные входа.
+`ccam import` без папки ищет `~/.claude` и `~/.claude-*` и спрашивает про каждую найденную. Если какую-то папку зарегистрировать не удалось, ccam сообщает `Skipped <path>: <reason>` и регистрирует остальные. Если имя папки уже занято, импортируйте её отдельно командой `ccam import <folder> --name <name>`.
 
-`ccam login --expired` также выполняет вход в аккаунты, чей вход очистил Claude Code. `ccam remove` выполняет выход из управляемого аккаунта (папку которого создал ccam, в отличие от аккаунта, зарегистрированного через `ccam import`), прежде чем его папка попадёт в корзину, если только тот же вход не используется другим аккаунтом. Удаление импортированного аккаунта выводит его из групп и оставляет в его папке копию каждого общего элемента. В macOS `ccam rename` сохраняет имя папки, поскольку Связка ключей хранит вход под путём папки.
+`ccam rename`, `ccam remove` и команды `ccam group` не меняют аккаунт, пока от его имени работает Claude Code, как бы он ни был запущен (в том числе фоновые сессии). Сначала завершите сессию. Не работают они и тогда, когда изменение групп не доведено до конца: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
 
-`ccam add --api` добавляет аккаунт, который использует ключ API вместо входа Claude; ccam читает ключ при каждом запуске и никогда его не сохраняет. См. [Аккаунты с ключом API](/features/api).
+`ccam list --json` выводит все аккаунты с номером (слотом), короткой командой, email и папкой. Массив `groups` перечисляет группы аккаунта, а объект `share` сопоставляет каждому элементу (`mcp`, `settings`, `memory`, `extensions`, `history`) группу, из которой он приходит, или `local`.
 
-`ccam rename`, `ccam remove` и команды `ccam group` не изменяют аккаунт, пока Claude Code работает от его имени, как бы он ни был запущен (в том числе фоновые сессии). Сначала завершите сессию. Они также отказываются работать, пока изменение групп не завершено: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``.
+## Запуск Claude Code
 
-`ccam list --json` выводит все аккаунты с номером (слотом), короткой командой, email и папкой каждого. Массив `groups` перечисляет группы аккаунта, а объект `share` сопоставляет каждому элементу (`mcp`, `settings`, `memory`, `extensions`, `history`) группу, из которой он берётся, или `local`.
+`ccam <name|number> [arguments]` запускает Claude Code от имени этого аккаунта. Аргументы после имени ccam не разбирает, а передаёт в `claude` в том же порядке; стандартный ввод, код выхода и сигналы ведут себя точно так же, как с самим `claude`. Ставить `--` после имени необязательно.
+
+`ccam` с аргументами, но без имени аккаунта, например `ccam -p "summarise"`, берёт аккаунт, заданный для текущей папки, а если такого нет — аккаунт по умолчанию:
+
+- `ccam folder work ~/code/company` назначает `work` аккаунтом для `~/code/company` и всех вложенных папок.
+- `ccam folder` перечисляет такие папки и показывает, какой аккаунт используется в текущей.
+- `ccam folder --remove ~/code/company` удаляет запись для этой папки.
+- `ccam use work` назначает `work` аккаунтом по умолчанию.
+
+`--fallback` перед именем аккаунта, как в `ccam --fallback work -p "fix the tests"`, нужен для запусков с `-p`/`--print`. Когда аккаунт достигает лимита использования, ccam снова выполняет ту же команду от имени аккаунта с выполненным входом и наибольшим запасом и выводит только результат завершившегося запуска. Подробнее — на страницах [«Аккаунты по папкам»](/features/folder) и [«Повторный запуск при лимите»](/features/next#run-again-at-the-limit).
+
+Короткая команда, например `ccwork`, запускает свой аккаунт так же: `ccwork --resume` делает то же, что `ccam work --resume`. Подробнее — в разделе [«Короткие команды»](/docs/commands#shortcuts) ниже.
 
 ## Короткие команды
 
-```sh
-ccam shortcut work ccwork     # create it, or rename the existing one
-ccam shortcut work            # show it
-ccam shortcut work --remove
-```
+- `ccam shortcut work ccwork` создаёт для `work` короткую команду `ccwork` или переименовывает уже существующую.
+- `ccam shortcut work` показывает её.
+- `ccam shortcut work --remove` её удаляет.
 
-Короткая команда представляет собой команду с выбранным вами именем, которая запускает Claude Code от имени одного аккаунта. Как и `ccam work`, она передаёт все аргументы в Claude Code без изменений, поэтому `ccwork --resume` и `ccwork -p "hi"` работают так, как вы ожидаете. Это ссылка на ccam в `~/.local/bin`.
+Короткая команда — это команда с придуманным вами именем, которая запускает Claude Code от имени одного аккаунта. Как и `ccam work`, она передаёт все аргументы в Claude Code без изменений, поэтому `ccwork --resume` и `ccwork -p "hi"` работают так, как вы ожидаете. Сама команда — это ссылка на ccam в `~/.local/bin`.
 
-Короткие команды необязательны. Мастер `ccam add` спрашивает, создать ли её, `ccam add <name> --shortcut <command>` создаёт её без вопросов, а `ccam list` показывает короткую команду каждого аккаунта или `-`, если её нет.
+Короткие команды необязательны. Мастер `ccam add` спрашивает, нужна ли она, `ccam add <name> --shortcut <command>` создаёт её без вопросов, а `ccam list` показывает короткую команду каждого аккаунта или `-`, если её нет.
 
-В именах допустимы символы a-z, 0-9, `.`, `-` и `_`. Имя не может совпадать с командой ccam, с короткой командой другого аккаунта или с именем другой программы в вашем `PATH`, а также с файлом в `~/.local/bin`, который создал не ccam, например с вашей собственной копией ccam или ссылкой на него. Если короткая команда, отредактированная вручную в `config.toml`, нарушает эти правила, равна `claude` или `ccam` или назначена двум аккаунтам, `config.toml` не загружается, и ccam называет аккаунт.
+В именах допустимы символы a-z, 0-9, `.`, `-` и `_`. Имя не может совпадать с командой ccam, с короткой командой другого аккаунта, с именем другой программы в вашем `PATH` или с файлом в `~/.local/bin`, который создал не ccam (например, с вашей собственной копией ccam или ссылкой на него). Если короткая команда, вписанная в `config.toml` вручную, нарушает эти правила, называется `claude` или `ccam` или назначена двум аккаунтам, `config.toml` не загрузится, а в ошибке будет названо имя аккаунта.
 
-`ccam rename` сохраняет имя короткой команды, а `ccam remove` удаляет её вместе с аккаунтом. `ccam shims install` заново создаёт ссылки всех аккаунтов, например после того как вы переместили ccam; файл, мешающий одной короткой команде, не останавливает остальные.
-
-## Общий доступ
-
-```sh
-ccam group                                  # the groups, what they share, their accounts
-ccam group add team --items history --members work,side
-ccam group set default --add history        # every account in default starts sharing history
-ccam group join team personal
-ccam group leave team side --fresh
-ccam share work                             # what work shares, and through which group
-```
-
-Группа делит элементы между своими аккаунтами; аккаунт может состоять в нескольких группах, но каждый элемент берётся только из одной группы. Подробнее в разделе [общий доступ через группы](/features/share).
-
-## Копирование существующей настройки
-
-```sh
-ccam migrate                    # ~/.claude into the default group
-ccam --dry-run migrate          # show the plan, copy nothing
-ccam migrate ~/.claude-work --group work --settings --mcp
-ccam migrate --history --yes    # conversation history only
-```
-
-`ccam migrate` копирует `settings.json`, `CLAUDE.md`, расширения и пользовательские MCP-серверы из папки Claude Code в группу, чтобы их получил каждый аккаунт, который делит эти элементы. Папка только читается.
-
-- `--settings`, `--memory`, `--extensions`, `--mcp` и `--history` копируют только указанные элементы. Без них в терминале появляется список с флажками, где отмечено всё, кроме истории разговоров; в остальных случаях копируется всё, кроме истории разговоров.
-- `--mcp` работает и тогда, когда `~/.claude` пуст или отсутствует, но в `~/.claude.json` есть серверы.
-- `-g` или `--group` выбирает группу.
-- `-y` или `--yes` копирует без вопросов и оставляет копию группы, если файл отличается.
-
-Данные входа MCP не копируются, поскольку скопированный вход выводит из системы других его владельцев; план называет аккаунты, которые входят через `/mcp`. См. раздел [копирование существующей настройки](/docs/sharing#copy-an-existing-setup).
-
-## MCP-серверы
-
-```sh
-ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
-ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"
-ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'
-ccam mcp list
-ccam mcp import work gh
-ccam mcp remove fs
-```
-
-`ccam mcp import <account>` переносит в группу аккаунта серверы, которые есть только у этого аккаунта, в том числе серверы только для одной папки (обычный `claude mcp add`), которые после этого загружаются во всех папках. Сервер, чьё имя в группе уже занято другим определением, пропускается; добавьте `--force`, чтобы заменить копию в группе, — ccam сначала сохранит её резервную копию.
+`ccam rename` сохраняет имя короткой команды, а `ccam remove` удаляет её вместе с аккаунтом. `ccam shims install` заново создаёт ссылки всех аккаунтов, например после того, как вы переместили ccam; если одной короткой команде мешает какой-то файл, остальные всё равно создаются.
 
 ## Использование и переключение
 
-```sh
-ccam usage           # also: ccam u
-ccam usage --watch   # refresh every 60 seconds
-ccam usage --json
-ccam usage --source claude      # Claude Code looks it up; ccam sends no token
-ccam next --continue            # this folder's last conversation, as the next account
-ccam next --continue --brief    # a new conversation from a summary of the last one
-ccam next --auto
-ccam next --auto --max-usage 80 --wait
-ccam next -c --auto -- --dangerously-skip-permissions   # claude's own options after --
-ccam pick                       # the account with the most room, for a script
-ccam "$(ccam pick)" -p "…"      # start a worker on it
-ccam agent "…"                  # from Claude Code: a subagent that runs as another account
-ccam agent --resume <id> "…"    # follow that agent up
-ccam agents                     # background sessions of every account
-ccam attach 49ec0028            # open one, as the account that started it (or by its name)
-ccam ccusage claude daily       # Claude Code's tokens and costs, every account (ccusage)
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-```
+- `ccam usage` (или `ccam u`) показывает использование за 5 часов и за неделю для всех аккаунтов. `--watch` обновляет вывод каждые 60 секунд, `--json` выводит данные для скриптов, а с `--source claude` их запрашивает сам Claude Code, и ccam не отправляет никаких токенов.
+- `ccam next --continue` продолжает последний разговор этой папки от имени следующего аккаунта, а с `--brief` начинает новый разговор со сводки последнего.
+- `ccam next --auto` запускает аккаунт с наибольшим запасом. `--max-usage 80` отдаёт предпочтение аккаунтам ниже 80%, а `--wait` ждёт сброса, если запаса нет ни у одного аккаунта.
+- `ccam next -c --auto -- --dangerously-skip-permissions` делает и то и другое, а собственный параметр Claude Code передаёт после `--`.
+- `ccam pick` выводит для скрипта аккаунт с наибольшим запасом, а `ccam "$(ccam pick)" -p "…"` запускает на нём рабочий процесс.
+- `ccam agent "…"` выполняет задачу от имени другого аккаунта, как субагент, а `ccam agent --resume <id> "…"` продолжает разговор с этим агентом.
+- `ccam agents` перечисляет фоновые сессии всех аккаунтов, а `ccam attach 49ec0028` открывает одну из них (по идентификатору или названию) от имени аккаунта, который её запустил.
+- `ccam ccusage claude daily` через ccusage показывает токены и стоимость Claude Code по всем аккаунтам, а `ccam ccusage -a work blocks --active` — текущий 5-часовой блок одного аккаунта.
 
-- `next --auto`, `--fallback` и `ccam pick` выбирают одинаково: сначала аккаунты ниже `auto_max_usage` (`config.toml`, по умолчанию 100), по стратегии `auto_strategy` (`headroom`, `expiring` или `balance`), с учётом недельного окна `--model`. Они никогда не выбирают аккаунт на 100% (окно, которое Claude Code сообщил заполненным, считается заполненным на 100% до своего сброса) или аккаунт со входом по ключу API и остаются в пределах организации аккаунта, с которого начинают (`--cross-org` или `cross_org = true`, чтобы искать дальше).
-- `--wait` принимает значение после `=` (`--wait=2h`); если записать его через пробел, он отклоняется с подсказкой. Когда выбрать некого, они завершаются с кодом 75 или, с `--wait`, ждут сброса первого аккаунта.
-- `ccam next --continue` переносит разговор даже между аккаунтами без общей истории: тогда Claude Code копирует его в новый аккаунт. С `--brief` новый аккаунт вместо этого начинает новый разговор со сводки последнего, которую ccam пишет без модели ([`--brief`](/features/next#brief)).
-- В отличие от `ccam <name>`, `ccam next` сам разбирает свои опции, поэтому опции Claude Code указываются после `--`; без него ccam останавливается с `unknown flag`.
-- `ccam agent` выполняет задачу через `claude -p` в этой папке от имени другого аккаунта, а не того, из которого он вызван, в режиме разрешений и с уровнем усилий вызывающей сессии, и выводит последний ответ Claude. При лимите этого аккаунта разговор продолжается от имени другого ([Субагенты на других аккаунтах](/features/agent)).
-- Внутри Claude Code команда плагина `/ccam:switch [account]` передаёт разговор дальше, а `ccam hook` — то, что запускают его хуки.
-- С `auto_switch = true` в `config.toml` (Linux и macOS; по умолчанию выключено) хук лимита также завершает интерактивную сессию, запущенную ccam, и продолжает её в другом аккаунте с запасом, но только того же вида: другом месте той же организации или другом личном тарифе ([`auto_switch`](/features/next#auto-switch)).
+**Места в тарифах Team и Enterprise.** Автоматический выбор аккаунта (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, клавиша `n` на панели и, если вы его включите, [`auto_switch`](/features/auto-switch)) переключает и между местами одной организации Claude Team или Enterprise, а это может нарушать условия Anthropic. Прежде чем на это полагаться, прочитайте [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) и уточните вопрос у своей организации и у Anthropic.
 
-См. [Переключение на следующий аккаунт](/features/next), [Выбор аккаунта для скриптов](/features/pick), [Субагенты на других аккаунтах](/features/agent) и [Фоновые сессии всех аккаунтов](/features/agents).
+- `next --auto`, `--fallback`, `ccam pick` и `ccam agent` выбирают одинаково ([Как ccam выбирает аккаунт](/docs/account-selection)): сначала среди аккаунтов ниже `auto_max_usage` (`config.toml`, по умолчанию 100), по стратегии `auto_strategy` (`headroom`, `expiring` или `balance`) и с учётом недельного окна модели из `--model`. Аккаунт на 100% (окно, о заполнении которого сообщил Claude Code, до сброса считается заполненным на 100%) и аккаунт со входом по ключу API они не выбирают никогда. Кроме того, они не выходят за пределы организации того аккаунта, с которого начинают; чтобы искать шире, есть `--cross-org` и `cross_org = true`.
+- Значение `--wait` пишется после `=` (`--wait=2h`); через пробел оно не принимается, и ccam выводит подсказку. Если выбрать некого, эти команды завершаются с кодом 75, а с `--wait` ждут ближайшего сброса.
+- `ccam next --continue` переносит разговор даже между аккаунтами без общей истории: тогда Claude Code копирует его в новый аккаунт. С `--brief` новый аккаунт вместо этого начинает новый разговор со сводки последнего, которую ccam составляет без помощи модели ([`--brief`](/features/next#brief)).
+- В отличие от `ccam <name>`, `ccam next` сам разбирает свои параметры, поэтому параметры Claude Code ставятся после `--`; без него ccam останавливается с ошибкой `unknown flag`.
+- `ccam agent` выполняет задачу через `claude -p` в этой папке от имени другого аккаунта — не того, из которого его вызвали, — с режимом разрешений и уровнем усилий вызывающей сессии и выводит последний ответ Claude. Если этот аккаунт упрётся в лимит, разговор продолжится от имени другого ([Субагенты на других аккаунтах](/features/agent)).
+- Внутри Claude Code команда плагина `/ccam:switch [account]` передаёт разговор другому аккаунту, а `ccam hook` — то, что запускают хуки плагина.
+- С `auto_switch = true` в `config.toml` (Linux и macOS; по умолчанию выключено) хук лимита ещё и завершает интерактивную сессию, запущенную через ccam, и продолжает её в другом аккаунте с запасом, но только того же вида: на другом месте той же организации или на другом личном тарифе ([`auto_switch`](/features/auto-switch)).
+
+Подробнее — на страницах [«Продолжение работы при лимите»](/features/next), [«Выбор аккаунта для скриптов»](/features/pick), [«Субагенты на других аккаунтах»](/features/agent) и [«Фоновые сессии всех аккаунтов»](/features/agents).
+
+## Общий доступ
+
+- `ccam group` перечисляет группы: что каждая делает общим и какие аккаунты в неё входят.
+- `ccam group add team --items history --members work,side` создаёт группу `team`, в которой у `work` и `side` общая история разговоров.
+- `ccam group set default --add history` делает историю общей для всех аккаунтов в `default`.
+- `ccam group join team personal` добавляет `personal` в `team`.
+- `ccam group leave team side --fresh` убирает `side` из `team`; с `--fresh` аккаунт остаётся без элементов группы, а не с их копией.
+- `ccam share work` показывает, что `work` делит с другими аккаунтами и через какую группу.
+
+Группа делает элементы общими для своих аккаунтов. Аккаунт может состоять в нескольких группах, но каждый элемент приходит только из одной. Подробнее — на странице [«Общий доступ между аккаунтами»](/features/share).
+
+## Копирование существующих настроек
+
+- `ccam migrate` копирует `~/.claude` в группу `default`.
+- `ccam --dry-run migrate` показывает план и ничего не копирует.
+- `ccam migrate ~/.claude-work --group work --settings --mcp` копирует из `~/.claude-work` в группу `work` только `settings.json` и MCP-серверы.
+- `ccam migrate --history --yes` копирует только историю разговоров, ничего не спрашивая.
+
+`ccam migrate` копирует `settings.json`, `CLAUDE.md`, расширения и пользовательские MCP-серверы из папки Claude Code в группу, и их получает каждый аккаунт, у которого эти элементы общие. Саму папку команда только читает.
+
+- `--settings`, `--memory`, `--extensions`, `--mcp` и `--history` копируют только указанные элементы. Без них в терминале появляется список с флажками, где отмечено всё, кроме истории разговоров; без терминала копируется всё, кроме истории разговоров.
+- `--mcp` работает, даже если `~/.claude` пуста или её нет, но в `~/.claude.json` есть серверы.
+- `-g` или `--group` выбирает группу.
+- `-y` или `--yes` копирует без вопросов, а если файл отличается, оставляет копию группы.
+
+Входы в MCP-серверы не копируются: из-за скопированного входа другие его владельцы потеряли бы доступ. План называет аккаунты, которым нужно войти через `/mcp`. Подробнее — на странице [«Копирование существующих настроек»](/features/migrate).
+
+## MCP-серверы
+
+- `ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code` добавляет для всех аккаунтов группы сервер, который запускается командой.
+- `ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"` добавляет удалённый сервер с заголовком, который отправляется в каждом запросе.
+- `ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'` добавляет сервер по JSON в том же формате, что принимает `claude mcp add-json`.
+- `ccam mcp list` перечисляет серверы всех групп, а также серверы, которые есть только у одного аккаунта.
+- `ccam mcp import work gh` переносит сервер `gh`, который есть только у `work`, в группу этого аккаунта.
+- `ccam mcp remove fs` удаляет сервер из группы.
+
+`ccam mcp import <account>` переносит в группу аккаунта серверы, которые есть только у него, в том числе добавленные лишь для одной папки (обычным `claude mcp add`); после переноса они загружаются во всех папках. Сервер, чьё имя в группе уже занято другим определением, пропускается. Чтобы заменить копию группы, добавьте `--force`: ccam сначала сохранит её резервную копию.
 
 ## Обслуживание
 
-```sh
-ccam doctor          # check
-ccam doctor --fix    # repair what is safe to repair, with backups
-ccam statusline install
-ccam ext             # skills, commands, MCP servers and hooks of every account, and problems
-ccam shims install   # recreate the shortcut links
-ccam update          # install the latest ccam release
-ccam update --check  # only check for a newer release
-ccam uninstall       # remove every account, ccam's folders and ccam itself
-ccam version         # also: ccam -v, ccam --version
-ccam completion bash # or zsh, powershell
-```
+- `ccam doctor` проверяет настройку ccam и ничего не меняет, а `ccam doctor --fix` исправляет то, что можно исправить безопасно, с резервными копиями ([Проверка и исправление](/features/doctor)).
+- `ccam statusline install` выводит имя аккаунта и его использование в строку состояния Claude Code.
+- `ccam ext` показывает навыки, команды, MCP-серверы и хуки всех аккаунтов, а также проблемы, из-за которых они не загружаются.
+- `ccam shims install` заново создаёт ссылки коротких команд.
+- `ccam update` устанавливает последний выпуск ccam, а `ccam update --check` только сообщает, есть ли выпуск новее.
+- `ccam uninstall` удаляет все аккаунты, папки ccam и сам ccam.
+- `ccam version`, `ccam -v` и `ccam --version` выводят версию.
+- `ccam completion bash` выводит скрипт автодополнения для bash; с `zsh` и `powershell` всё так же.
 
-`ccam update` проверяет контрольную сумму SHA-256 выпуска, прежде чем заменить ccam, а `--version v0.2.0` устанавливает определённый выпуск. Копия ccam, установленная из пакета `.deb`, обновляется через apt. Подробности в разделе [обновление](/docs/install#update).
+Прежде чем заменить ccam, `ccam update` проверяет контрольную сумму SHA-256 выпуска, а `--version v0.2.0` устанавливает конкретный выпуск. Копию ccam, установленную из пакета `.deb`, вместо этого обновляют через apt. Подробнее — в разделе [«Обновление»](/docs/install#update).
 
-`ccam uninstall` показывает, что удалит, и сначала спрашивает подтверждение: каждый аккаунт, как это делает `ccam remove`, короткие команды, папки ccam и команду `ccam`. Импортированная папка остаётся на месте. Подробности в разделе [удаление](/docs/install#uninstall).
+`ccam uninstall` сначала перечисляет, что будет удалено, и просит подтверждения: все аккаунты (так же, как `ccam remove`), короткие команды, папки ccam и команду `ccam`. Импортированная папка остаётся на месте. Подробнее — в разделе [«Удаление»](/docs/install#uninstall).
 
 ## Файлы
 
 | Путь | Содержимое |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Аккаунты, группы и настройки (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Настройки пишутся в начале, над первым `[[group]]`, `[[profile]]` или `[[folder]]`: настройка под таблицей относится к этой таблице, поэтому ccam предупреждает о ней при каждом запуске и в `ccam doctor`, а команды, которые сохраняют конфигурацию, отказываются работать, пока её не перенесут. Комментарии не сохраняются, когда ccam записывает файл |
+| `~/.config/ccam/config.toml` | Аккаунты, группы и настройки (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Настройки пишут в начале файла, над первым `[[group]]`, `[[profile]]` или `[[folder]]`: настройка под таблицей относится к этой таблице, поэтому ccam предупреждает о ней при каждом запуске и в `ccam doctor`, а команды, которые сохраняют конфигурацию, отказываются работать, пока её не перенесут. Комментарии при сохранении файла через ccam теряются |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` каждого аккаунта |
 | `~/.local/share/ccam/groups/<group>/` | Общие настройки, MCP-серверы, расширения и история |
-| `~/.local/state/ccam/` | Кэш использования, записи о лимите, блокировки, заметки и другое состояние (см. список под таблицей) |
-| `~/.local/bin/<shortcut>` | Короткие команды, например `ccwork`; ссылки на ccam |
+| `~/.local/state/ccam/` | Кэш использования, записи о лимитах, блокировки, заметки и другое состояние (список — под таблицей) |
+| `~/.local/bin/<shortcut>` | Короткие команды вроде `ccwork` — ссылки на ccam |
 
-Папка состояния содержит:
+В папке состояния хранятся:
 
-- кэш использования и записи о лимите (`usage/<name>.json`, `usage/<name>.limit.json`);
-- время последнего использования;
-- метки сессий и блокировки (`locks/`);
-- короткие команды, созданные ccam (`shortcuts.json`);
+- кэш использования и записи о лимитах (`usage/<name>.json`, `usage/<name>.limit.json`);
+- время последнего использования аккаунтов;
+- отметки сессий и блокировки (`locks/`);
+- список коротких команд, созданных ccam (`shortcuts.json`);
 - незавершённое изменение групп (`group-change.json`);
 - заметки, которые оставляют `/ccam:switch` и хук лимита (`handoff/<account>/<session>.json`);
-- время, когда `ccam pick` или `auto_switch` в последний раз выбрали каждый аккаунт (`picks/<name>`; выбор учитывается 2 минуты);
-- сводки `--brief`, которые хранятся 7 дней (`brief/<session>.md`).
+- время, когда `ccam pick`, `ccam agent` или `auto_switch` в последний раз выбрали каждый аккаунт (`picks/<name>`; выбор учитывается 2 минуты);
+- сводки `--brief`, которые хранятся 7 дней (`brief/<session>.md`);
+- разговоры, которые вёл `ccam agent`, — они хранятся 30 дней (`agent/<session id>.json`).
 
-Переменные `XDG_CONFIG_HOME`, `XDG_DATA_HOME` или `XDG_STATE_HOME` меняют расположение этих папок. В Windows `~` — это `%USERPROFILE%`, а короткие команды — это `<shortcut>.exe`.
+Расположение этих папок меняют переменные `XDG_CONFIG_HOME`, `XDG_DATA_HOME` и `XDG_STATE_HOME`. В Windows `~` — это `%USERPROFILE%`, а короткие команды называются `<shortcut>.exe`.

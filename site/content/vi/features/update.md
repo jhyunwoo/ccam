@@ -1,82 +1,103 @@
 ---
-title: Cập nhật ccam
-description: "ccam update thay ccam bằng bản phát hành mới nhất trên GitHub sau khi kiểm tra SHA-256; --check chỉ báo cáo và --version cài một thẻ phát hành cụ thể."
-updated: 2026-10-26
-order: 10
+title: "Cập nhật ccam"
+description: "ccam update kiểm tra SHA-256 rồi thay ccam bằng bản phát hành mới nhất trên GitHub; --check chỉ báo có bản mới hay không, --version cài thẻ phát hành bạn chọn."
+updated: 2026-11-29
+order: 18
 translation: machine
-sourceHash: 598931e4801f
+sourceHash: "528c176166d9"
 ---
 
-`ccam update` tải một bản phát hành ccam từ GitHub, kiểm tra nó với `checksums.txt` của bản phát hành và thay tệp thực thi đang chạy bằng một lần đổi tên. Hãy dùng lệnh này khi bạn cài ccam bằng script cài đặt hoặc từ một tệp nén. [Bảng điều khiển](/features/dashboard) cũng hỏi GitHub về bản phát hành mới nhất mỗi lần mở và đề nghị cập nhật bằng `U`, phím này chạy cùng các bước sau khi hỏi. Các lệnh khác không bao giờ liên lạc với GitHub, nên chúng vẫn hoạt động như nhau khi không có mạng.
+`ccam update` tải một bản phát hành ccam từ GitHub, đối chiếu bản tải về với tệp `checksums.txt` của bản phát hành đó, rồi thay tệp thực thi đang chạy chỉ bằng một lần đổi tên. Lệnh này dành cho bản ccam cài bằng script cài đặt hoặc từ tệp nén. Mỗi lần mở, [bảng điều khiển](/features/dashboard) cũng hỏi GitHub về bản phát hành mới nhất và mời bạn cập nhật bằng phím `U`; khi bạn nhấn phím này, bảng điều khiển hỏi xác nhận rồi chạy đúng các bước như lệnh trên. Các lệnh khác không bao giờ kết nối tới GitHub, nên khi không có mạng vẫn chạy như thường.
 
 ## Cách dùng
 
+### Cài bản phát hành mới nhất
+
 ```sh
-ccam update                    # install the latest release
-ccam update --check            # only say whether a newer release exists
-ccam update --version v0.3.0   # install that release, even an older one
-ccam --dry-run update          # show what would be downloaded and replaced
+ccam update
 ```
 
+`ccam update` hỏi GitHub bản phát hành mới nhất là bản nào, tải bản đó về, kiểm tra rồi thay ccam:
+
 ```console
-$ ccam update --check
-ccam 0.5.0 is available (you have 0.4.0). Run `ccam update`.
-$ ccam --dry-run update
-Would update ccam 0.4.0 → 0.5.0:
-  download  https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
-  verify    with https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/checksums.txt
-  replace   /home/you/.local/bin/ccam
 $ ccam update
 → downloading https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
 ✓ Updated ccam 0.4.0 → 0.5.0 (/home/you/.local/bin/ccam)
 ```
 
-Khi không có bản phát hành mới hơn, ccam in ra `ccam 0.4.0 is up to date.` và không thay đổi gì. Nếu `--version` nêu đúng phiên bản bạn đang có, nó in ra `ccam 0.4.0 is already installed.`
+Nếu chưa có bản phát hành nào mới hơn, ccam in `ccam 0.4.0 is up to date.` và không thay đổi gì.
 
-## Tùy chọn
+### Kiểm tra bản phát hành mới hơn
 
-| Tùy chọn | Tác dụng | Mặc định |
-| --- | --- | --- |
-| `--check` | Chỉ báo có bản phát hành mới hơn hay không | tắt |
-| `--version <tag>` | Cài thẻ phát hành này, chẳng hạn `v0.3.0`, mới hơn hoặc cũ hơn bản hiện tại | mới nhất |
-| `--dry-run` | Được hỗ trợ: tra thẻ mới nhất (trừ khi `--version` nêu một thẻ), chạy cùng các kiểm tra trên tệp thực thi, và in ra các đường dẫn tải về, mã kiểm tra và thay thế mà không tải gì | tắt |
+```sh
+ccam update --check
+```
 
-Không thể dùng `--check` và `--version` cùng nhau. Thẻ phải có dạng `vMAJOR.MINOR.PATCH`, có thể kèm hậu tố pre-release hoặc build; có thể bỏ chữ `v` ở đầu. Mọi dạng khác đều thất bại, ví dụ `--version takes a release tag such as v0.3.0, not "1.2"`.
+`--check` chỉ cho biết đã có bản phát hành mới hơn hay chưa, và không tải gì về:
 
-Biến môi trường `CCAM_RELEASES_URL` thay cho `https://github.com/jhyunwoo/ccam/releases`, dùng cho máy chủ gương hoặc cho kiểm thử. Nó phải được tổ chức theo cùng cách: `<url>/latest` chuyển hướng tới `<url>/tag/<tag>`, và các tệp nằm ở `<url>/download/<tag>/<asset>`.
+```console
+$ ccam update --check
+ccam 0.5.0 is available (you have 0.4.0). Run `ccam update`.
+```
+
+### Cài một bản phát hành cụ thể
+
+```sh
+ccam update --version v0.3.0
+```
+
+`--version` cài đúng bản phát hành bạn nêu, dù mới hơn hay cũ hơn bản đang có, nên đây cũng là cách quay về phiên bản trước. Thẻ phải có dạng `vMAJOR.MINOR.PATCH`, có thể kèm hậu tố pre-release hoặc build, và chữ `v` ở đầu có thể bỏ. Mọi giá trị khác đều báo lỗi, chẳng hạn `--version takes a release tag such as v0.3.0, not "1.2"`. Nếu bạn nêu đúng phiên bản đang cài, ccam in `ccam 0.4.0 is already installed.` Không dùng được `--check` và `--version` cùng lúc.
+
+### Xem trước bản cập nhật
+
+```sh
+ccam --dry-run update
+```
+
+Với `--dry-run`, ccam vẫn tra thẻ mới nhất (trừ khi `--version` đã nêu thẻ) và chạy đúng các bước kiểm tra tệp thực thi như khi cập nhật thật, rồi in ra những gì sẽ tải về, kiểm tra và thay thế, nhưng không tải gì:
+
+```console
+$ ccam --dry-run update
+Would update ccam 0.4.0 → 0.5.0:
+  download  https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/ccam_linux_amd64.tar.gz
+  verify    with https://github.com/jhyunwoo/ccam/releases/download/v0.5.0/checksums.txt
+  replace   /home/you/.local/bin/ccam
+```
 
 ## Cách hoạt động
 
-ccam kiểm tra tệp tải về trước khi động đến tệp thực thi đã cài, và thay tệp thực thi bằng một lần đổi tên. Mã nằm trong `internal/update`, gói chỉ được `ccam update` import. Đường khởi động không bao giờ gọi tới nó.
+ccam kiểm tra tệp tải về trước khi động đến tệp thực thi đã cài, và thay tệp thực thi chỉ bằng một lần đổi tên. Phần mã này hoàn toàn không chạy khi bạn khởi động Claude Code.
 
-1. ccam tìm tệp thực thi đang chạy bằng `os.Executable` và phân giải liên kết tượng trưng bằng `filepath.EvalSymlinks` (`cli.updateCmd`). Đường dẫn thật đó là thứ sẽ bị thay thế.
-2. Không có `--version`, ccam gửi yêu cầu tới `<releases>/latest` mà không đi theo chuyển hướng (`Updater.Latest`), và đọc thẻ từ header `Location` (`…/tag/v0.5.0`). Cách này dùng trang releases thay cho GitHub API, nên giới hạn 60 yêu cầu mỗi giờ của API không áp dụng. Việc tra cứu hết thời gian chờ sau 10 giây.
-3. ccam kiểm tra thẻ theo một mẫu nghiêm ngặt (`parseVersion`). Thẻ sẽ xuất hiện trong URL tải về và trong một lệnh shell được in ra, nên không có gì chứa `/`, `%`, khoảng trắng hay ký tự shell lọt qua được. Sau đó ccam so sánh nó với phiên bản đang chạy (`compareVersions`); một bản pre-release được xếp trước bản phát hành của nó.
-4. ccam quyết định nó có được phép thay tệp thực thi hay không (`managed()`, `writable()`; xem bên dưới).
-5. ccam tải `ccam_<os>_<arch>.tar.gz` (trên Windows là `ccam_windows_<arch>.zip`) và `checksums.txt` cùng lúc, với 2 phút cho cả hai (`Updater.Fetch`). Mỗi lần tải giới hạn ở 256 MB.
-6. SHA-256 của tệp nén phải khớp với dòng của nó trong `checksums.txt` trước khi bất cứ việc gì khác xảy ra. Thiếu dòng hoặc mã kiểm tra khác nhau sẽ dừng việc cập nhật với `nothing was changed`.
-7. ccam đọc tệp tar và lấy tệp thông thường đầu tiên có tên `ccam` (`extract()`; `extractZip` lấy `ccam.exe` từ tệp zip). Thư mục, liên kết và các mục khác bị bỏ qua, và tệp thực thi cũng bị giới hạn ở 256 MB.
-8. ccam ghi tệp thực thi mới bằng `fsutil.AtomicWrite` (`Updater.Install`): một tệp tạm `.ccam.tmp*` cạnh tệp thực thi, với các bit quyền của tệp cũ, được ghi xuống đĩa rồi đổi tên đè lên tệp cũ.
+1. ccam tìm tệp thực thi đang chạy và đi theo các liên kết tượng trưng để lấy đường dẫn thật. Tệp ở đường dẫn thật đó là tệp được thay.
+2. Khi không có `--version`, ccam gửi yêu cầu tới `<releases>/latest` nhưng không đi theo chuyển hướng, mà đọc thẻ từ header `Location` (`…/tag/v0.5.0`). Cách này dùng trang Releases thay cho GitHub API, nên giới hạn 60 yêu cầu mỗi giờ của API không áp dụng. Lượt tra cứu dừng lại nếu quá 10 giây.
+3. ccam đối chiếu thẻ với một mẫu nghiêm ngặt. Thẻ còn xuất hiện trong URL tải về và trong một lệnh shell mà ccam in ra, nên thẻ nào chứa `/`, `%`, khoảng trắng hay ký tự đặc biệt của shell đều bị chặn. Sau đó ccam so thẻ với phiên bản đang chạy; bản pre-release được coi là cũ hơn bản phát hành chính thức tương ứng.
+4. ccam xác định xem mình có được phép thay tệp thực thi hay không (xem bên dưới).
+5. ccam tải cùng lúc `ccam_<os>_<arch>.tar.gz` (trên Windows là `ccam_windows_<arch>.zip`) và `checksums.txt`, với tổng thời gian 2 phút cho cả hai. Mỗi tệp tải về tối đa 256 MB.
+6. Mã băm SHA-256 của tệp nén phải khớp với dòng tương ứng trong `checksums.txt` thì ccam mới làm tiếp. Nếu thiếu dòng đó hoặc mã băm không khớp, ccam dừng cập nhật với thông báo `nothing was changed`.
+7. ccam đọc tệp nén và lấy tệp thông thường đầu tiên tên là `ccam` (với tệp zip cho Windows là `ccam.exe`), bỏ qua thư mục, liên kết và các mục khác. Tệp thực thi này cũng chỉ được tối đa 256 MB.
+8. ccam ghi tệp thực thi mới vào tệp tạm `.ccam.tmp*` cạnh tệp thực thi cũ, giữ nguyên các bit quyền của tệp cũ, đẩy dữ liệu xuống đĩa rồi đổi tên tệp tạm đè lên tệp cũ.
 
-Toàn bộ quy trình, từ tra thẻ đến đổi tên:
+Biến môi trường `CCAM_RELEASES_URL` thay cho `https://github.com/jhyunwoo/ccam/releases` khi bạn dùng máy chủ gương (mirror) hoặc khi kiểm thử. Địa chỉ thay thế phải có cùng cấu trúc: `<url>/latest` chuyển hướng tới `<url>/tag/<tag>`, và các tệp của bản phát hành nằm ở `<url>/download/<tag>/<asset>`.
+
+Toàn bộ quy trình, từ lúc tra thẻ đến lần đổi tên:
 
 <!-- motion:update-pipeline -->
 
-Tệp nén và `checksums.txt` được tải song song, và không có gì được ghi cho đến khi mã kiểm tra khớp. Việc đổi tên là nguyên tử, nên một sự cố hay đĩa đầy chỉ để lại tệp thực thi cũ hoặc mới, không bao giờ là một nửa. Các lệnh tắt như `~/.local/bin/ccwork` là liên kết tượng trưng tới tệp thực thi ccam, nên chúng chạy phiên bản mới mà không cần thay đổi gì.
+Tệp nén và `checksums.txt` được tải song song, và ccam không ghi gì cho đến khi mã băm khớp. Lần đổi tên là thao tác nguyên tử, nên dù có sự cố giữa chừng hay đĩa bị đầy, máy của bạn vẫn chỉ có hoặc tệp thực thi cũ hoặc tệp mới, không bao giờ có một tệp dở dang. Các lệnh tắt như `~/.local/bin/ccwork` là liên kết tượng trưng tới tệp thực thi ccam, nên chạy phiên bản mới mà không cần sửa gì.
 
-Trên Windows, tệp của một chương trình đang chạy không thể bị thay thế hay xóa, chỉ có thể đổi tên. ccam ghi tệp thực thi mới vào `ccam.exe.new`, đổi tên `ccam.exe` đang chạy thành `ccam.exe.old`, rồi đổi tên tệp mới thành `ccam.exe` (`Updater.Install`). Nếu bước cuối thất bại, tệp thực thi cũ được đổi tên trở lại. Lần cập nhật tiếp theo xóa các tệp `ccam.exe.old` mà nó có thể xóa; khi một phiên vẫn đang chạy từ một `ccam.exe.old` trước đó, tệp thực thi đang chạy sẽ thành `ccam.exe.old-<time>` thay vào đó. Các lệnh tắt là liên kết cứng thay vì liên kết tượng trưng ([Lệnh tắt](/features/shortcuts)) được làm mới ngay sau đó, nên chúng cũng chạy phiên bản mới; việc này bao gồm các liên kết cứng do ccam tạo tới bất kỳ phiên bản ccam cũ hơn nào, không chỉ tới tệp thực thi vừa bị thay thế.
+Trên Windows, tệp của một chương trình đang chạy không thay hay xóa được, chỉ đổi tên được. Vì vậy ccam ghi tệp thực thi mới vào `ccam.exe.new`, đổi tên `ccam.exe` đang chạy thành `ccam.exe.old`, rồi đổi tên tệp mới thành `ccam.exe`. Nếu bước cuối thất bại, tệp thực thi cũ được đổi lại tên cũ. Lần cập nhật sau xóa những tệp `ccam.exe.old` nào xóa được; nếu vẫn còn phiên đang chạy từ một `ccam.exe.old` trước đó, ccam đặt cho tệp thực thi đang chạy một tên khác là `ccam.exe.old-<time>`. Ngay sau đó, ccam làm mới các lệnh tắt là liên kết cứng thay vì liên kết tượng trưng ([Lệnh tắt](/features/shortcuts)), để các lệnh tắt này cũng chạy phiên bản mới. Không chỉ liên kết cứng tới tệp thực thi vừa thay, mọi liên kết cứng mà ccam đã tạo tới bất kỳ phiên bản ccam cũ nào cũng được làm mới.
 
 ### Bản cài qua trình quản lý gói
 
-Một bản ccam được cài từ `.deb` thuộc về apt, và thay thế nó mà apt không biết sẽ khiến cơ sở dữ liệu gói không còn khớp với tệp. Trước khi tải về, ccam kiểm tra ai sở hữu tệp thực thi:
+Bản ccam cài từ gói `.deb` thuộc quyền quản lý của apt. Nếu thay tệp đó sau lưng apt, cơ sở dữ liệu gói sẽ không còn khớp với tệp thật. Vì vậy, trước khi tải về, ccam kiểm tra xem tệp thực thi thuộc về ai:
 
 <!-- motion:update-managed -->
 
-1. Tệp thực thi trong `/usr/bin`, `/bin`, `/usr/sbin` hoặc `/sbin` được coi là do trình quản lý gói quản lý.
-2. Ở nơi khác, nếu `dpkg` đã được cài và `dpkg -S <path>` thành công, nó cũng được coi là do trình quản lý gói quản lý.
-3. Nếu không, ccam tạo rồi xóa một tệp tạm `.ccam-update-*` cạnh tệp thực thi để chắc chắn nó ghi được ở đó.
+1. Tệp thực thi nằm trong `/usr/bin`, `/bin`, `/usr/sbin` hoặc `/sbin` được coi là bản cài qua trình quản lý gói.
+2. Ở các vị trí khác, nếu máy có `dpkg` và `dpkg -S <path>` chạy thành công, tệp thực thi cũng được coi là bản cài qua trình quản lý gói.
+3. Nếu không thuộc hai trường hợp trên, ccam tạo rồi xóa một tệp tạm `.ccam-update-*` cạnh tệp thực thi để chắc chắn mình ghi được vào thư mục đó.
 
-Với tệp thực thi do trình quản lý gói quản lý, ccam dừng lại và in ra các bước với apt:
+Nếu tệp thực thi là bản cài qua trình quản lý gói, ccam dừng lại và in các bước cập nhật bằng apt:
 
 ```console
 $ ccam update
@@ -87,15 +108,15 @@ Or install a copy in ~/.local/bin with the install script:
   curl -fsSL https://ccam.dev/install.sh | sh
 ```
 
-Trên các hệ thống không phải Linux, chỉ dòng script cài đặt được in ra: `irm https://ccam.dev/install.ps1 | iex` trên Windows. Khi thư mục không ghi được, ccam gợi ý chạy lại script cài đặt, script này cài ccam vào `~/.local/bin`.
+Trên các hệ thống không phải Linux, ccam chỉ in dòng chạy script cài đặt, trên Windows là `irm https://ccam.dev/install.ps1 | iex`. Khi không ghi được vào thư mục chứa tệp thực thi, ccam gợi ý chạy lại script cài đặt; script này cài ccam vào `~/.local/bin`.
 
 ## An toàn và các trường hợp đặc biệt
 
-- Bản dựng phát triển báo phiên bản là `dev` và không có bản phát hành nào để so sánh, nên `ccam update` và `ccam update --check` từ chối nó. `ccam update --version vX.Y.Z` cài một bản phát hành đè lên nó. Với các bản build tạo bằng `go install`, xem [Cài đặt ccam](/docs/install#other-ways-to-install).
-- Tải về thất bại, thiếu tệp cho nền tảng của bạn, hoặc mã kiểm tra không khớp đều giữ nguyên tệp thực thi đã cài.
-- Bản phát hành không tồn tại sẽ thất bại với `there is no release <tag>`. Khi GitHub từ chối với HTTP 403 hoặc 429, ccam cho biết có lẽ đó là giới hạn tần suất và đề nghị bạn thử lại sau.
-- `--check` chỉ đọc. Nó không kiểm tra tệp thực thi có do trình quản lý gói quản lý hay có ghi được hay không.
-- `--version` với một thẻ cũ hơn là cách để quay về phiên bản trước.
+- Bản dựng phát triển báo phiên bản là `dev` và không có bản phát hành nào để so sánh, nên `ccam update` và `ccam update --check` từ chối cập nhật bản này. `ccam update --version vX.Y.Z` cài một bản phát hành đè lên bản dựng đó. Với bản dựng tạo bằng `go install`, xem [Cài đặt ccam](/docs/install#other-ways-to-install).
+- Khi tải về thất bại, bản phát hành không có tệp cho nền tảng của bạn, hoặc mã băm không khớp, tệp thực thi đã cài vẫn giữ nguyên.
+- Nếu bản phát hành không tồn tại, ccam báo lỗi `there is no release <tag>`. Khi GitHub từ chối với HTTP 403 hoặc 429, ccam cho biết nhiều khả năng bạn đã chạm giới hạn tốc độ và đề nghị thử lại sau.
+- `--check` chỉ đọc. Tùy chọn này không kiểm tra xem tệp thực thi có phải bản cài qua trình quản lý gói không, cũng không kiểm tra có ghi được không.
+- Muốn quay về phiên bản trước, hãy dùng `--version` với một thẻ cũ hơn.
 
 ## Liên quan
 

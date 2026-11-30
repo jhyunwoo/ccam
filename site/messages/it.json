@@ -17,18 +17,18 @@
     "theme": "Passa dal tema chiaro a quello scuro e viceversa"
   },
   "facts": {
-    "what": "ccam è uno strumento a riga di comando gratuito e open source che ti permette di usare più account Claude Code su un solo computer e di passare dall'uno all'altro con un solo comando.",
-    "how": "Ogni account conserva il proprio login in una CLAUDE_CONFIG_DIR separata. Server MCP, impostazioni, CLAUDE.md, estensioni e cronologia delle conversazioni possono essere condivisi tra gli account, così puoi continuare una conversazione su un altro account quando uno raggiunge il limite di utilizzo.",
+    "what": "ccam è uno strumento a riga di comando gratuito e open source per usare più account Claude Code su un solo computer e passare dall'uno all'altro con un solo comando.",
+    "how": "Ogni account tiene il proprio login in una CLAUDE_CONFIG_DIR separata. Server MCP, impostazioni, CLAUDE.md, estensioni e cronologia delle conversazioni si possono condividere tra gli account, così, quando un account raggiunge il limite di utilizzo, puoi continuare la conversazione su un altro.",
     "install": "Installalo su Linux, macOS o Windows con un solo comando, poi esegui ccam add per ogni account.",
-    "official": "ccam è un progetto non ufficiale e non è affiliato ad Anthropic né approvato da Anthropic."
+    "official": "ccam è un progetto non ufficiale, non affiliato ad Anthropic né approvato da Anthropic."
   },
   "landing": {
     "headline": "Più account Claude Code. Un solo terminale.",
-    "lede": "Aggiungi ogni account una sola volta. Passa da uno all'altro con {command} o con una scorciatoia come {shortcut}. Quando un account raggiunge il limite, continua la stessa conversazione su quello successivo.",
+    "lede": "Aggiungi ogni account una volta sola. Passa dall'uno all'altro con {command} o con una scorciatoia come {shortcut}. Quando un account raggiunge il limite, continua la stessa conversazione su quello successivo.",
     "installLabel": "Installa su Linux o macOS",
     "installWindowsLabel": "Su Windows, in PowerShell",
     "thenAdd": "Poi aggiungi il tuo primo account con {command}.",
-    "readDocs": "Leggi la guida rapida",
+    "readDocs": "Inizia",
     "boardLabel": "Sessione di esempio: quando un account raggiunge il limite, ccam continua la conversazione su un altro",
     "demo": {
       "title": "Quando un account raggiunge il limite",
@@ -43,11 +43,11 @@
         },
         {
           "command": "ccam usage",
-          "body": "Vedi l'utilizzo su 5 ore e settimanale di tutti gli account in una volta."
+          "body": "Guarda in una volta sola l'utilizzo su 5 ore e settimanale di tutti gli account."
         },
         {
           "command": "ccam next --auto --continue",
-          "body": "Apri l'account con più margine residuo e riprendi la stessa conversazione."
+          "body": "Apri l'account con più margine e riprendi la stessa conversazione."
         }
       ]
     },
@@ -56,34 +56,34 @@
       "fiveHour": "5 ore",
       "weekly": "Settimanale",
       "resets": "si azzera tra {time}",
-      "mostRoom": "Più margine disponibile: {name}"
+      "mostRoom": "Più margine: {name}"
     },
     "flowTitle": "Come funziona",
     "flow": [
       {
         "command": "ccam add work",
-        "body": "Crea una cartella di configurazione separata per l'account e apre il login di Claude nel browser. Può anche assegnare all'account una scorciatoia a tua scelta, come ccwork."
+        "body": "Crea una cartella di configurazione separata per l'account e apre il login di Claude nel browser. Se vuoi, dà anche all'account una scorciatoia con il nome che preferisci, come ccwork."
       },
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Avvia Claude Code con quell'account. Tutto ciò che segue il nome arriva a Claude Code invariato, e avviarlo tramite ccam richiede circa 4 millisecondi in più rispetto a eseguire claude direttamente."
+        "body": "Avvia Claude Code con quell'account. Tutto quello che scrivi dopo il nome arriva a Claude Code così com'è, e passare da ccam aggiunge circa 4 millisecondi rispetto ad avviare claude direttamente."
       },
       {
         "command": "ccam group set default --add history",
-        "body": "Sceglie cosa condividono tra loro gli account di un gruppo. Server MCP, impostazioni, CLAUDE.md ed estensioni sono condivisi fin dall'inizio; i login mai."
+        "body": "Stabilisce cosa condividono tra loro gli account di un gruppo. Server MCP, impostazioni, CLAUDE.md ed estensioni sono condivisi fin dall'inizio; i login mai."
       },
       {
         "command": "ccam usage",
-        "body": "Mostra l'utilizzo su 5 ore e settimanale di tutti gli account in una volta, così sai quale ha ancora margine."
+        "body": "Mostra in una volta sola l'utilizzo su 5 ore e settimanale di tutti gli account, così sai quale ha ancora margine."
       },
       {
         "command": "ccam next --continue",
-        "body": "Apre la stessa conversazione nell'account successivo quando quello attuale raggiunge il limite."
+        "body": "Quando l'account in uso raggiunge il limite, apre la stessa conversazione sull'account successivo."
       },
       {
         "command": "ccam doctor --fix",
-        "body": "Controlla link, permessi e login, e ripara ciò che può riparare in sicurezza. I file che sposta vengono conservati in un backup."
+        "body": "Controlla link, permessi e login, e ripara quello che può riparare in sicurezza. I file che deve spostare restano in un backup."
       }
     ],
     "guidesTitle": "Guide",
@@ -95,7 +95,7 @@
     "prev": "Precedente",
     "next": "Successivo",
     "edit": "Modifica questa pagina su GitHub",
-    "machine": "Questa pagina è stata tradotta automaticamente dall'inglese. Le correzioni sono benvenute.",
+    "machine": "Questa pagina è una traduzione automatica dall'inglese. Le correzioni sono benvenute.",
     "related": "Guide correlate",
     "onThisPage": "In questa pagina",
     "sections": {
@@ -108,16 +108,17 @@
     "groups": {
       "start": "Per iniziare",
       "core": "Funzionalità principali",
+      "how": "Come funziona",
       "more": "Altre funzionalità",
       "guides": "Guide",
       "reference": "Riferimento",
       "blog": "Blog"
     },
     "hubs": {
-      "docs": "Installa ccam, aggiungi i tuoi account Claude Code, scegli cosa condividono e consulta ogni comando, con le risposte alle domande più comuni.",
+      "docs": "Installa ccam, configuralo passo passo, scopri come funziona e come sceglie un account, e consulta tutti i comandi e le domande più comuni.",
       "guides": "Guide passo passo per usare più account Claude Code su un solo computer: CLAUDE_CONFIG_DIR, limiti di utilizzo e Remote Control.",
-      "features": "Ogni funzionalità di ccam nel dettaglio, con tutte le opzioni: account, scorciatoie, condivisione, server MCP, utilizzo, cambio account e aggiornamenti.",
-      "compare": "Come ccam si confronta con gli alias della shell e con altri strumenti per cambiare account Claude Code, funzione per funzione, per scegliere quello giusto.",
+      "features": "Le funzionalità di ccam nel dettaglio: aggiungere e cambiare account, utilizzo, continuare al limite, cambio automatico, ccam agent, condivisione e riparazioni.",
+      "compare": "Come si confronta ccam con gli alias della shell e con altri strumenti per cambiare account Claude Code, funzione per funzione, per scegliere quello adatto.",
       "blog": "Notizie dal progetto ccam: perché esiste, come funziona e cosa cambia per chi usa più account Claude Code."
     },
     "commandsTable": {
@@ -132,38 +133,38 @@
     "close": "Chiudi"
   },
   "commands": {
-    "ccam": "Apre la dashboard: account, agenti, gruppi, cartelle, estensioni e stato",
-    "name": "Avvia Claude Code con quell'account; gli argomenti vengono passati invariati",
-    "fallback": "Per le esecuzioni -p: al limite di utilizzo, riesegue lo stesso comando con l'account con più margine",
-    "add": "Aggiunge un account: cartella di configurazione, login e una scorciatoia facoltativa",
+    "ccam": "Apre la dashboard: account, agenti, gruppi, cartelle, estensioni e controlli",
+    "name": "Avvia Claude Code con quell'account e gli passa gli argomenti così come sono",
+    "fallback": "Per le esecuzioni -p: al limite di utilizzo, riesegue lo stesso comando con l'account che ha più margine",
+    "add": "Aggiunge un account: cartella di configurazione, login e, se vuoi, una scorciatoia",
     "list": "Elenca gli account",
     "use": "Imposta l'account predefinito",
-    "next": "Apre l'account successivo; --continue porta con sé la conversazione, --auto sceglie quello con più margine",
+    "next": "Apre l'account successivo; --continue ci porta la conversazione, --auto sceglie quello con più margine",
     "usage": "Mostra l'utilizzo su 5 ore e settimanale di tutti gli account",
-    "share": "Mostra cosa condivide un account, e tramite quale gruppo",
+    "share": "Mostra cosa condivide un account e tramite quale gruppo",
     "group": "Crea e modifica i gruppi, che stabiliscono cosa condividono i loro account; ogni modifica mostra prima un piano",
     "mcp": "Gestisce i server MCP condivisi",
     "migrate": "Copia una configurazione di Claude Code esistente (~/.claude) in un gruppo condiviso",
-    "login": "Esegue di nuovo il login di un account; --expired fa il login in ogni account che ne ha bisogno",
-    "logout": "Disconnette un account: il suo login e i suoi accessi ai server MCP",
-    "rename": "Rinomina un account; il suo comando scorciatoia resta lo stesso",
-    "remove": "Rimuove un account: viene disconnesso, e la sua cartella finisce nella cartella del cestino",
-    "import": "Registra una cartella ~/.claude esistente dove si trova",
-    "doctor": "Controlla link, permessi, login e versioni, e ripara",
-    "statusline": "Mostra l'account e l'utilizzo nella riga di stato di Claude Code",
+    "login": "Rifà il login di un account; --expired lo rifà per tutti gli account che ne hanno bisogno",
+    "logout": "Disconnette un account, sia il login sia gli accessi ai server MCP",
+    "rename": "Rinomina un account; il comando scorciatoia resta lo stesso",
+    "remove": "Rimuove un account: lo disconnette e ne sposta la cartella nel cestino",
+    "import": "Registra una cartella ~/.claude esistente, lasciandola dov'è",
+    "doctor": "Controlla link, permessi, login e versioni, e ripara quello che può",
+    "statusline": "Mostra l'account e il suo utilizzo nella riga di stato di Claude Code",
     "shims": "Ricrea i link delle scorciatoie di tutti gli account",
-    "shortcut": "Mostra, crea, rinomina o rimuove la scorciatoia di un account, come ccwork",
-    "folder": "Usa un account in una cartella e nelle sue sottocartelle quando non viene indicato alcun account",
-    "pick": "Stampa l'account con più margine, per script e worker in parallelo",
-    "agent": "Esegue un'attività con un altro account, come un subagente che usa l'utilizzo di quell'account",
+    "shortcut": "Mostra, crea, rinomina o rimuove il comando scorciatoia di un account, come ccwork",
+    "folder": "Usa un account in una cartella e nelle sue sottocartelle quando non indichi un account",
+    "pick": "Stampa l'account con più margine, per gli script e i worker in parallelo",
+    "agent": "Esegue un'attività con un altro account, come un subagente che consuma l'utilizzo di quell'account",
     "ext": "Mostra skill, comandi, plugin, server MCP e hook caricati da ogni account",
-    "agents": "Elenca gli agenti in background e le sessioni aperte di ogni account",
+    "agents": "Elenca gli agenti in background e le sessioni aperte di tutti gli account",
     "attach": "Apre una sessione in background con l'account che l'ha avviata",
-    "ccusage": "Mostra i report di token e costi di ccusage per le conversazioni di tutti gli account",
-    "hook": "Eseguito dagli hook del plugin ccam in Claude Code (limiti di utilizzo, /ccam:switch)",
+    "ccusage": "Mostra i report di ccusage su token e costi per le conversazioni di tutti gli account",
+    "hook": "Eseguito dagli hook del plugin di ccam in Claude Code (limiti di utilizzo, /ccam:switch)",
     "update": "Aggiorna ccam all'ultima release dopo averne verificato il checksum",
-    "uninstall": "Rimuove ogni account, le scorciatoie, le cartelle di ccam e ccam stesso",
-    "completion": "Stampa il completamento per bash, zsh o PowerShell"
+    "uninstall": "Rimuove tutti gli account, le scorciatoie, le cartelle di ccam e ccam stesso",
+    "completion": "Stampa lo script di completamento per bash, zsh o PowerShell"
   },
   "copy": {
     "copy": "Copia",
@@ -176,25 +177,25 @@
   },
   "footer": {
     "unofficial": "ccam è uno strumento open source non ufficiale. Non è affiliato ad Anthropic né approvato da Anthropic. Claude e Claude Code sono marchi di Anthropic.",
-    "terms": "La possibilità di usare più di un account dipende dai termini che si applicano a ciascuno. Leggi quei termini prima di iniziare.",
+    "terms": "Se puoi usare più di un account dipende dai termini che valgono per ciascuno. Leggili prima di iniziare.",
     "license": "Codice sorgente su GitHub",
     "languages": "Tutte le lingue",
     "analytics": "Questo sito conta le visite con Cloudflare Web Analytics, che non usa cookie e non raccoglie dati personali."
   },
   "changelog": {
     "title": "Novità",
-    "description": "Ogni release di ccam e cosa è cambiato: nuovi comandi, correzioni e miglioramenti delle prestazioni, dalla più recente alla meno recente.",
+    "description": "Tutte le release di ccam e cosa è cambiato in ognuna: nuovi comandi, correzioni e miglioramenti di velocità, dalla più recente alla meno recente.",
     "empty": "Non è ancora stata pubblicata nessuna release. Le build del branch main sono elencate su GitHub."
   },
   "languages": {
     "title": "Lingue",
-    "description": "ccam.dev è disponibile in {count, plural, one {# lingua} other {# lingue}}, con la stessa documentazione e le stesse guide in ciascuna.",
+    "description": "ccam.dev è disponibile in {count, plural, one {# lingua} other {# lingue}}, con la stessa documentazione e le stesse guide in ognuna.",
     "coverage": "Secondo i dati demografici di Unicode CLDR, le persone che parlano almeno una di queste lingue sono tra il {low} e il {high} della popolazione mondiale.",
     "method": "Il numero più basso conta, per ogni paese, solo la lingua supportata più parlata; quello più alto somma tutte le lingue supportate e limita ogni paese al 100%."
   },
   "notFound": {
     "title": "Pagina non trovata",
-    "body": "Questo indirizzo non esiste su ccam.dev. La documentazione inizia qui:",
+    "body": "Questo indirizzo non esiste su ccam.dev. La documentazione comincia da qui:",
     "home": "Home"
   }
 }

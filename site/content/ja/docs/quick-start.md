@@ -1,16 +1,14 @@
 ---
-title: クイックスタート
-metaTitle: "クイックスタート：Claude Codeアカウントの追加と切替"
-description: ccam addで2つのClaude Codeアカウントを追加し、ccworkのようなショートカットを付けて切り替え、共有する項目を選びます。
-updated: 2026-10-26
+title: "初期設定"
+metaTitle: "初期設定：Claude Codeアカウントの追加と切り替え"
+description: "ccamを一から設定します。Claude Codeのアカウントを追加して設定を引き継ぎ、ccworkのようなショートカットを付け、プラグインを有効にして使用量を確認します。"
+updated: 2026-11-29
 order: 2
 translation: machine
-sourceHash: bd893bbb83ab
+sourceHash: "d0fc1a227f98"
 ---
 
-`ccam add`で各アカウントを追加し、`ccam <name>`、または`ccwork`のように自分で名前を付けたショートカットでClaude Codeを起動します。ほとんどの人にとって、必要なのはこれだけです。
-
-すでにClaude Codeを使っている場合は、始める前にこのページの最後にある[すでに~/.claudeを使っている場合](#already-using-claude)を読んでください。
+このページでは、ccamをインストールした直後の状態から、短いコマンド1つでアカウントを切り替えられるようになるまでを順に説明します。先に[ccamをインストール](/docs/install)してください。ccamを使うにはClaude Codeが必要です。すでにClaude Codeを使っている場合は、始める前にこのページの最後にある[すでに~/.claudeを使っている場合](#already-using-claude)を読んでください。
 
 ## 1. 最初のアカウントを追加する
 
@@ -18,22 +16,22 @@ sourceHash: bd893bbb83ab
 ccam add
 ```
 
-ウィザードが、`personal`や`work`のような名前、そのアカウントがほかのアカウントと共有する項目、ショートカットコマンドを作成するかどうか（ステップ3を参照）を尋ねます。次に`claude auth login`を実行し、サインインできるようにブラウザーを開きます。リモートのマシンでは、ブラウザーが最後に読み込まれない`http://localhost:…/callback`のページで止まることがあります。そのアドレスをターミナルに貼り付けると、ccamがサインインを完了します。サインインが完了すると、次のように表示されます。
+ウィザードが、`personal`や`work`のようなアカウント名、ほかのアカウントと共有する項目、ショートカットコマンドを作るかどうか（手順3を参照）を順に尋ねます。続いて`claude auth login`を実行してブラウザーを開くので、そこでサインインします。リモートマシンでは、ブラウザーが読み込めない`http://localhost:…/callback`のページで止まることがあります。その場合は、そのページのアドレスをターミナルに貼り付ければ、ccamがサインインを完了します。サインインが終わると、次のように表示されます。
 
 ```console
 ✓ personal (me@example.com) added
   no shortcut (add one with `ccam shortcut personal ccpersonal`)
 ```
 
-## 2. 既存の設定を引き継ぐ
+## 2. 今までの設定を引き継ぐ
 
-以前からClaude Codeを使っている場合、設定、`CLAUDE.md`、拡張機能は`~/.claude`に、MCPサーバーは`~/.claude.json`にあります。これらを共有の`default`グループにコピーすると、すべてのアカウントで使えるようになります。
+以前からClaude Codeを使っていれば、設定、`CLAUDE.md`、拡張機能は`~/.claude`に、MCPサーバーは`~/.claude.json`に入っています。これらを共有の`default`グループにコピーして、すべてのアカウントで使えるようにしましょう。
 
 ```sh
 ccam migrate
 ```
 
-ccamは、コピーする内容を表示してから確認を求めます。`~/.claude`は読み取るだけで、ログインは一切コピーせず、`--history`を付けない限り会話履歴も含めません。詳しくは[既存の環境をコピーする](/docs/sharing#copy-an-existing-setup)を参照してください。
+ccamはコピーする内容を表示し、実行する前に確認を求めます。`~/.claude`は読み取るだけで、ログインをコピーすることはありません。会話履歴も、`--history`を付けない限りコピーしません。詳しくは[既存の環境をコピーする](/features/share#copy-an-existing-setup)を参照してください。
 
 ## 3. 2つ目のアカウントを追加する
 
@@ -41,21 +39,21 @@ ccamは、コピーする内容を表示してから確認を求めます。`~/.
 ccam add work
 ```
 
-名前はコマンドラインで指定したので、ウィザードは名前の質問を飛ばし、参加するグループを`default`にチェックが入った状態で表示します。今回は、1語で起動できるように、`ccwork`のような専用のショートカットコマンドをアカウントに付けましょう。グループを選んだ後、ウィザードが次のように尋ねます。
+名前はコマンドラインで指定したので、ウィザードは名前の質問を飛ばし、参加するグループを`default`にチェックが入った状態で表示します。今回は`ccwork`のような専用のショートカットコマンドを付けて、短いコマンド1つで起動できるようにしましょう。グループを選んだあと、ウィザードは次のように尋ねます。
 
 ```console
  Create a shortcut command for work? [y/N]
  A command such as ccwork that opens Claude Code as this account.
 ```
 
-`y`を押してから名前を入力するか、Enterキーを押して提案された名前を使います。
+`y`を押したら名前を入力します。Enterキーだけを押すと、提案された名前になります。
 
 ```console
  Shortcut name [ccwork]: █
  a-z, 0-9, '.', '-' and '_'; Enter alone uses ccwork
 ```
 
-続いて、ブラウザーでもう一方のアカウントでサインインします。ccamがアカウントとそのショートカットを表示します。
+続いて、ブラウザーでもう一方のアカウントにサインインします。ccamが、追加したアカウントとそのショートカットを表示します。
 
 ```console
 ✓ work (work@example.com) added
@@ -64,14 +62,14 @@ ccam add work
 
 ## 4. アカウントを切り替える
 
-`ccam work`で、仕事用のアカウントでClaude Codeが起動します。ショートカットの質問を飛ばした場合でも、いつでもショートカットを追加できます。
+`ccam work`は、workアカウントでClaude Codeを起動します。ショートカットの質問を飛ばした場合でも、ショートカットはいつでも追加できます。
 
 ```console
 $ ccam shortcut work ccwork
 ✓ shortcut for work: ccwork
 ```
 
-これで、次のどのコマンドでも、仕事用のアカウントでClaude Codeが起動します（`2`は`ccam list`でのこのアカウントの番号です）。
+これで、次のどのコマンドでもworkアカウントでClaude Codeが起動します（`2`は`ccam list`でのこのアカウントの番号です）。
 
 ```sh
 ccwork
@@ -79,9 +77,9 @@ ccam work
 ccam 2
 ```
 
-`ccam`だけを実行すると、[ダッシュボード](/features/dashboard)が開きます。矢印キーか番号でアカウントに移動し、Enterキーを押してください。
+`ccam`だけを実行すると[ダッシュボード](/features/dashboard)が開きます。矢印キーか番号でアカウントを選び、Enterキーを押してください。アカウントを起動するすべての方法は、[アカウントの切り替え](/features/launch)で紹介しています。
 
-ショートカットやアカウント名より後のものはすべてそのままClaude Codeに渡されるので、使い慣れたオプションをそのまま使えます。
+ショートカットやアカウント名のあとに書いたものはすべてそのままClaude Codeに渡るので、使い慣れたオプションをこれまでどおり使えます。
 
 ```sh
 ccwork --resume
@@ -89,33 +87,49 @@ ccam work -p "fix the failing test" --output-format json
 cat error.log | ccwork -p "what caused this?"
 ```
 
-## 5. 共有する項目を選ぶ
+## 5. プラグインとステータスラインを有効にする
 
-デフォルトでは、MCPサーバー、`settings.json`、グローバルの`CLAUDE.md`、拡張機能（エージェント、コマンド、スキル、プラグイン）が、`default`グループを通じてアカウント間で共有されます。会話履歴は共有されません。アカウントをまたいで会話を続けたい場合は、会話履歴をグループに追加します。
+あと2つ設定しておくと、使用量の上限に対処しやすくなります。まず、Claude Codeの中でccamプラグインをインストールします。
+
+```text
+/plugin install ccam --marketplace jhyunwoo/ccam
+```
+
+プラグインは、セッションが使用量の上限で止まると知らせ、ccamがそのアカウントを早すぎるタイミングで再び選ばないよう、上限を記録します。さらに`/ccam:switch`を追加し、Claudeが`ccam agent`でタスクの一部をほかのアカウントに任せられるようにします。インストールは1回で十分です。`default`グループは拡張機能と`settings.json`を共有しているので、グループ内のすべてのアカウントにプラグインが入ります。どのアカウントが読み込んでいるかは`ccam ext`で確認できます（[Claude Codeプラグイン](/docs/install#claude-code-plugin)）。
+
+次に、Claude Codeのステータスラインにアカウント名と使用量を表示します。
+
+```sh
+ccam statusline install
+```
+
+これでステータスラインに`[work] · Opus · 5h 24% · 7d 41%`のように表示されるので、気づかないうちに上限に達して驚くことがなくなります。
+
+## 6. 共有する項目を選ぶ
+
+デフォルトでは、MCPサーバー、`settings.json`、グローバルの`CLAUDE.md`、拡張機能（エージェント、コマンド、スキル、プラグイン）を、`default`グループを使ってアカウント間で共有します。会話履歴は共有しません。アカウントをまたいで会話を続けたい場合は、会話履歴をグループに追加します。
 
 ```sh
 ccam group set default --add history
 ```
 
-ccamは、何かを変更する前に、アカウントごとに何を移動するかを表示します。詳しくは[グループによる共有](/features/share)を参照してください。
+ccamは何かを変更する前に、アカウントごとに何を移動するかを表示します。詳しくは[アカウント間の共有](/features/share)を参照してください。
 
-## 6. アカウントが上限に達したとき
+## 7. 使用量を確認し、上限に達しても作業を続ける
 
 ```sh
 ccam usage
 ccam next --continue
 ```
 
-`ccam usage`は、すべてのアカウントの5時間と週間の使用量を表示します。`ccam next --continue`は、次のアカウントで同じ会話を開きます。スクリプトでは、`ccam --fallback work -p "…"`が自動で切り替えます。詳しくは[使用量の上限](/docs/usage-limits)を参照してください。
-
-**TeamとEnterpriseのシート。** 自動的なアカウント選択（`ccam next`、`--fallback`、`ccam pick`、ダッシュボードの`n`、有効にした場合の[`auto_switch`](/features/next#auto-switch)）は、同じClaude TeamまたはEnterpriseの組織に属するシート間でも切り替えます。これはAnthropicの規約に違反するおそれがあります。頼る前に[FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)を読み、所属する組織とAnthropicに確認してください。
+`ccam usage`は、すべてのアカウントの5時間と週間の使用量を表示します（[すべてのアカウントの使用量](/features/usage)）。アカウントが上限に達したら、`ccam next --continue`で次のアカウントに切り替えて同じ会話を開けます。Claude Codeの中からなら、`/ccam:switch`で同じことができます（[上限に達したときの続け方](/features/next)）。LinuxとmacOSでは、[アカウントの自動切り替え](/features/auto-switch)を有効にすれば、この切り替えをccamに任せられます。長いタスクでは、Claudeが[`ccam agent`](/features/agent)でタスクの一部をほかのアカウントに任せることもできます。
 
 ## すでに~/.claudeを使っている場合
 
-もう一度サインインする代わりに、既存のフォルダーを登録します。
+もう一度サインインする代わりに、そのフォルダーを登録します。
 
 ```sh
 ccam import
 ```
 
-フォルダーはその場所のまま残り、通常の`claude`もこれまでどおり動作します。
+フォルダーはその場所に残り、素の`claude`もこれまでどおり使えます。

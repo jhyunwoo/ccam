@@ -1,32 +1,56 @@
 ---
-title: Kısayol komutları
-description: ccam shortcut ile bir hesaba ccwork gibi kendi komutunu verin ve ~/.local/bin içindeki bağlantıları ccam shims install ile yeniden oluşturun.
-updated: 2026-10-26
-order: 3
+title: "Kısayol komutları"
+description: "ccam shortcut ile bir hesaba ccwork gibi kendi komutunu verin, ~/.local/bin içindeki bağlantıları da ccam shims install ile yeniden oluşturun."
+updated: 2026-11-29
+order: 8
 translation: machine
-sourceHash: "066e7e622517"
+sourceHash: "c0028a6ba8c7"
 ---
 
-Kısayol, adını kendiniz verdiğiniz ve Claude Code'u tek bir hesapla başlatan bir komuttur: `ccwork --resume`, `ccam work --resume` ile aynı işi yapar. `~/.local/bin` içinde ccam'e giden bir bağlantıdır; bu yüzden bash, zsh, betikler ve programları `PATH` üzerinden çalıştıran her şeyde çalışır. Kısayollar isteğe bağlıdır; sık başlattığınız hesaplar için bir tane oluşturun.
+Kısayol, adını kendiniz koyduğunuz ve Claude Code'u belirli bir hesapla başlatan komuttur: `ccwork --resume`, `ccam work --resume` ile aynı işi yapar. Kısayol, `~/.local/bin` içinde ccam'e giden bir bağlantıdır; bu yüzden bash, zsh, betikler ve programları `PATH` üzerinden çalıştıran her yerde çalışır. Kısayollar isteğe bağlıdır; sık başlattığınız hesaplar için oluşturun.
 
 ## Kullanım
 
+### Kısayol oluşturma
+
 ```sh
-ccam shortcut work ccwork     # create the shortcut ccwork for work
-ccam shortcut 2 ccside        # the account with number 2
-ccam shortcut work            # show it
-ccam shortcut work ccw        # rename it; the old link is removed
-ccam shortcut work --remove   # delete it
+ccam shortcut work ccwork
+ccam shortcut 2 ccside
 ccam add side --shortcut ccside
-ccam shims install            # recreate missing or outdated links of all accounts
-ccwork -p "summarise" --output-format json
 ```
 
-ccam her değişikliği onaylar:
+`ccam shortcut work ccwork`, Claude Code'u `work` hesabıyla başlatan `ccwork` komutunu oluşturur; `ccam shortcut 2 ccside` aynısını 2 numaralı hesap için yapar. Hesap eklerken `--shortcut` kısayolu aynı adımda oluşturur:
 
 ```console
 $ ccam shortcut work ccwork
 ✓ shortcut for work: ccwork
+```
+
+Bir hesabın en fazla bir kısayolu olur; kısayol `~/.config/ccam/config.toml` içinde `shortcut` olarak saklanır. `ccam add` sihirbazı önce `Create a shortcut command for <name>? [y/N]`, ardından `Shortcut name [cc<name>]:` diye sorar. Sihirbaz dışında `ccam add` kısayolu yalnızca `--shortcut` ile oluşturur. `ccam list` her hesabın kısayolunu, kısayolu yoksa `-` gösterir.
+
+Ad şu kurallara göre, bu sırayla denetlenir:
+
+- ad `a-z`, `0-9`, `.`, `-` ve `_` karakterlerinden oluşmalı, harf ya da rakamla başlamalı ve 1 ile 64 karakter arasında olmalı;
+- `ccam`, `claude` ya da `run`, `usage` gibi bir ccam komutu olmamalı;
+- başka bir hesabın kısayolu olmamalı;
+- `~/.local/bin` içinde var olan bir dosya olmamalı; ccam'in oluşturduğu bir bağlantı (bu hesabın kendi kısayolu gibi) bunun dışındadır;
+- `PATH` içindeki başka bir yürütülebilir dosyanın adı olmamalı.
+
+`config.toml` yüklenirken de aynı kurallara göre denetlenir. Bir kısayolu elle düzenler ve kalıba uymayan bir ad, `claude` ya da `ccam` adını veya iki hesabın kullandığı bir adı verirseniz, siz düzeltene kadar her komut hesabın adını veren bir mesajla başarısız olur.
+
+`--dry-run` ile `ccam shortcut` adı denetler ve hiçbir şeyi kaydetmeden ya da bağlamadan `Would set the shortcut of work to ccwork.` yazdırır.
+
+### Kısayolu gösterme, yeniden adlandırma ve kaldırma
+
+```sh
+ccam shortcut work
+ccam shortcut work ccw
+ccam shortcut work --remove
+```
+
+Komut adı verilmeden çalıştırılan `ccam shortcut work`, hesabın kısayolunu gösterir. Yeni bir komut adı verirseniz kısayol yeniden adlandırılır: ccam eski bağlantıyı siler ve yenisini oluşturur. `--remove` kısayolu ve bağlantısını siler. `--dry-run` ile kaldırma işlemi `Would remove ccwork, the shortcut of work.` yazdırır ve hiçbir şeyi değiştirmez.
+
+```console
 $ ccam shortcut work ccw
 ✓ shortcut for work: ccw (was ccwork)
 $ ccam shortcut work --remove
@@ -35,75 +59,67 @@ $ ccam shortcut work
 work: none (add one with `ccam shortcut work ccwork`)
 ```
 
-Bir hesabın en fazla bir kısayolu olur ve bu kısayol `~/.config/ccam/config.toml` içinde `shortcut` olarak saklanır. `ccam add` sihirbazı `Create a shortcut command for <name>? [y/N]` ve ardından `Shortcut name [cc<name>]:` diye sorar. Sihirbaz dışında `ccam add` yalnızca `--shortcut` ile kısayol oluşturur. `ccam list` her hesabın kısayolunu, yoksa `-` gösterir.
+Komut adıyla `--remove` seçeneğini birlikte verirseniz komut `give a command or --remove, not both` hatasıyla durur. Hesabın zaten taşıdığı adı yeniden verirseniz ccam `work: ccwork (unchanged)` yazdırır ve bağlantı eksikse yeniden oluşturur.
 
-Kısayol, `ccam <name>` komutunun addan sonra yaptığı gibi her argümanı Claude Code'a iletir. Buna `--dry-run` ve `--help` de dahildir: bir başlatmayı önizlemek için `ccam --dry-run work` kullanın.
+### Kısayolu kullanma
 
-## Seçenekler
+```sh
+ccwork -p "summarise" --output-format json
+```
 
-| Seçenek | Ne yapar | Varsayılan |
-| --- | --- | --- |
-| `--remove` | Hesabın kısayolunu ve bağlantısını siler | kapalı |
-| `-h`, `--help` | Komutun yardımı | |
-| `--dry-run` | `ccam shortcut` bunu destekler: adı kontrol eder ve kaydetmeden veya bağlamadan `Would set the shortcut of work to ccwork.` ya da `Would remove ccwork, the shortcut of work.` yazdırır | kapalı |
+Kısayol, `ccam <name>` komutunun addan sonraki argümanlara yaptığı gibi her argümanı Claude Code'a iletir. `--dry-run` ve `--help` de buna dahildir: bir başlatmayı önizlemek için `ccam --dry-run work` kullanın.
 
-`ccam shims install` argüman almaz ve `--dry-run` seçeneğini `` ccam: --dry-run is not supported by `ccam shims install`; nothing was changed `` ile reddeder.
+### Bağlantıları yeniden oluşturma
 
-Ad kuralları, bu sırayla kontrol edilir:
+```sh
+ccam shims install
+```
 
-- `a-z`, `0-9`, `.`, `-` ve `_` karakterlerinden oluşan, harf veya rakamla başlayan 1 ile 64 karakter;
-- `ccam`, `claude` veya `run` ya da `usage` gibi bir ccam komutu olamaz;
-- başka bir hesabın kısayolu olamaz;
-- `~/.local/bin` içinde mevcut bir dosya olamaz; ccam'in oluşturduğu bir bağlantı (bu hesabın kendi kısayolu gibi) bunun dışındadır;
-- `PATH` üzerindeki başka bir yürütülebilir dosyanın adı olamaz.
-
-`config.toml` yüklenirken aynı kurallara göre denetlenir. Bir kısayolu elle kalıba uymayacak, `claude` ya da `ccam` olacak veya iki hesap tarafından kullanılacak şekilde düzenlerseniz, siz düzeltene kadar her komut hesabın adını veren bir mesajla başarısız olur.
-
-Bir komutu ve `--remove` seçeneğini birlikte vermek `give a command or --remove, not both` ile durur. Bir hesaba zaten sahip olduğu adı vermek `work: ccwork (unchanged)` yazdırır ve eksikse bağlantısını yeniden oluşturur.
+`ccam shims install` eksik olan her kısayol bağlantısını oluşturur, eskimiş olanları da komutu çalıştırdığınız ccam ikili dosyasına yönlendirir (örneğin ccam'i taşıdıktan sonra). Bir kısayolun yerinde başka bir dosya bulunması diğerlerini durdurmaz. Komut argüman almaz ve `--dry-run` seçeneğini `` ccam: --dry-run is not supported by `ccam shims install`; nothing was changed `` mesajıyla reddeder.
 
 ## Nasıl çalışır
 
-Bir ad ayarlamak, bin klasörü ve ccam ikili dosyasının gerçek yoluyla `shim.Check` fonksiyonunu çağıran `checkShortcut` fonksiyonunu çalıştırır:
+ccam bir kısayol adını kaydetmeden önce adı bin klasöründe ve `PATH` içindeki diğer tüm klasörlerde denetler:
 
 <!-- motion:shortcuts-check -->
 
-Ad, kontrollerden sırayla geçer. Her kontrolün yanında reddettiği bir ad bulunur: `Work` kalıba uymaz, `run` bir ccam komutudur, `ccside` başka bir hesaba aittir, `ccfile` `~/.local/bin` içinde mevcut bir dosyadır ve `git`, `/usr/bin/git` dosyasını gizlerdi. Yalnızca her kontrolden geçen bir ad kaydedilir ve bağlanır.
+Ad, denetimlerden sırayla geçer. Her denetimin yanında o denetimin reddettiği bir ad durur: `Work` kalıba uymaz, `run` bir ccam komutudur, `ccside` başka bir hesaba aittir, `ccfile`, `~/.local/bin` içinde zaten bulunan bir dosyadır, `git` ise `/usr/bin/git` dosyasını gölgede bırakırdı. Yalnızca tüm denetimlerden geçen ad kaydedilir ve bağlanır.
 
-1. ccam adı önce `^[a-z0-9][a-z0-9._-]{0,63}$`, ardından `config.Reserved`, sonra `cfg.FindShortcut` ile karşılaştırır (`shim.Check`). `~/.local/bin/<name>` üzerinde `os.Lstat` çağırır; `PATH` üzerindeki diğer her klasör için `os.Stat` çağırır ve ccam'e giden bir bağlantı olmayan yürütülebilir bir dosyayı reddeder.
-2. ccam, `config.toml` dosyasını `fsutil.AtomicWrite` ile kaydeder (geçici dosya, `fsync`, yeniden adlandırma).
-3. ccam eski kısayolun bağlantısını siler, ancak yalnızca ccam'e giden bir bağlantıysa (`shim.Remove`).
-4. ccam yapılandırılmış her kısayolu ad sırasıyla dolaşır ve eksik olan her birinin bağlantısını (`shim.Install`) `os.Executable` ve `filepath.EvalSymlinks` ile çözümlenen ccam ikili dosyasına `os.Symlink` ile oluşturur. Bir kısayolun yolundaki bir dosya diğerlerini durdurmaz; hata her birini adlandırır.
+1. ccam adı önce `^[a-z0-9][a-z0-9._-]{0,63}$` kalıbıyla, ardından ccam'in kendi komut adlarıyla ve diğer hesapların kısayollarıyla karşılaştırır. `~/.local/bin/<name>` yoluna bakar; `PATH` içindeki diğer klasörlerin birinde bu adı taşıyan ve ccam'e giden bir bağlantı olmayan bir yürütülebilir dosya varsa adı reddeder.
+2. ccam `config.toml` dosyasını önce geçici bir dosyaya yazar, ardından `fsync` ve `rename` ile kaydeder.
+3. ccam eski kısayolun bağlantısını siler, ama yalnızca ccam'e giden bir bağlantıysa.
+4. ccam yapılandırılmış tüm kısayolları ad sırasıyla dolaşır ve eksik her bağlantıyı, ccam ikili dosyasının gerçek yoluna giden bir sembolik bağlantı olarak oluşturur. Bir kısayolun yerinde başka bir dosya bulunması diğerlerini durdurmaz; hata mesajı her birinin adını verir.
 
-ccam oluşturduğu her bağlantıyı ve her bağlantının çalıştırdığı ikili dosyayı `~/.local/state/ccam/shortcuts.json` dosyasına kaydeder. `os.Readlink` ccam yolunu döndürdüğünde veya bağlantı ile ccam yolu aynı dosyaya çözümlendiğinde bir bağlantı ccam'in kendisine ait sayılır. İkili dosyası o zamandan beri taşınmış veya değiştirilmiş (başka bir klasöre taşınmış ccam ikili dosyası, yeniden kurulum) kayıtlı bir bağlantı eskimiştir ve ccam onu bu ccam ikili dosyasına yönlendirir (`shim.Install`). Kurulu başka bir ccam kopyasına giden kayıtlı bir bağlantı olduğu gibi bırakılır. Her kaldırma ve her üzerine yazma kontrolü bu testlerden geçer; böylece ccam, ccam'in kendi kopyanız veya kendiniz oluşturduğunuz bir bağlantı gibi, kendi oluşturmadığı dosyalara dokunmaz.
+ccam oluşturduğu her bağlantıyı ve her bağlantının çalıştırdığı ikili dosyayı `~/.local/state/ccam/shortcuts.json` dosyasına kaydeder. Bir bağlantı ccam yolunu gösteriyorsa ya da bağlantı ile ccam yolu aynı dosyaya çıkıyorsa ccam'in kendi bağlantısı sayılır. Kayıtlı bir bağlantının ikili dosyası o zamandan beri taşınmış ya da değiştirilmişse (ccam ikili dosyası başka bir klasöre taşınmış ya da yeniden kurulmuşsa) bağlantı eskimiş sayılır ve ccam onu bu ccam ikili dosyasına yönlendirir. Kurulu başka bir ccam kopyasına giden kayıtlı bağlantı olduğu gibi bırakılır. Her silme ve üzerine yazma işlemi bu denetimlerden geçer; böylece ccam kendisinin oluşturmadığı dosyalara (kendi ccam kopyanız ya da kendi oluşturduğunuz bir bağlantı gibi) dokunmaz.
 
 Bir kısayolu çalıştırdığınızda ccam'in ihtiyaç duyduğu tek şey yazdığınız addır:
 
 <!-- motion:shortcuts-link -->
 
-Kabuk `ccwork` komutunu `PATH` üzerinde bulur, çekirdek bağlantıyı izleyip ccam ikili dosyasını başlatır ve `argv[0]` hâlâ `ccwork` olur. `app.Main` içinde `ccam` dışındaki her ad `config.toml` dosyasını bir kez yükler ve `shortcut` değeri `filepath.Base(argv[0])` olan hesabı bulan `shim.Lookup` fonksiyonunu çağırır. Ardından ccam, yapılandırma zaten yüklenmiş olarak [`ccam <name>`](/features/launch) ile aynı adımları izler ve `argv[1:]` değerini `claude` komutuna dokunmadan iletir (`launcher.LaunchWith`).
+Kabuk `ccwork` komutunu `PATH` içinde bulur, çekirdek bağlantıyı izleyip ccam ikili dosyasını başlatır; programın başlatıldığı ad (`argv[0]`) hâlâ `ccwork` olur. `ccam` dışında bir adla başlatılan ccam, `config.toml` dosyasını bir kez yükler ve `shortcut` değeri bu ad olan hesabı bulur. Ardından yapılandırmayı yeniden okumadan [`ccam <name>`](/features/launch) ile aynı adımları izler ve argümanlarınızı `claude` programına dokunmadan iletir.
 
-Neden kabuk takma adı veya sarmalayıcı betik değil de sembolik bağlantı: sembolik bağlantı her kabukta ve betiklerde çalışır, yaklaşık 1 ile 2 ms'ye mal olacak fazladan bir kabuk başlatmayı önler ve başlatma yine tek bir dosya okur. `scripts/perf-check.sh`, bir kısayolu `hyperfine` ile `ccam <name>` ile aynı 10 ms (p95) sınırına göre ölçer.
+Neden kabuk takma adı ya da sarmalayıcı betik değil de sembolik bağlantı? Sembolik bağlantı her kabukta ve betiklerde çalışır, yaklaşık 1 ile 2 ms'ye mal olacak fazladan bir kabuk başlatmayı önler ve başlatma yine tek bir dosya okur. `scripts/perf-check.sh`, bir kısayolu `hyperfine` ile, `ccam <name>` için geçerli olan 10 ms (p95) sınırına göre ölçer.
 
 ### Windows'ta
 
-Kısayol, `%USERPROFILE%\.local\bin` içindeki `ccwork.exe` dosyasıdır ve ccam aramadan önce `.exe` uzantısını (büyük/küçük harf fark etmeksizin) atar (`shim.Name`); böylece `ccwork`, `ccwork.exe` ve `CCWORK.EXE` hepsi `work` hesabını başlatır. ccam önce bir sembolik bağlantı oluşturur; Windows buna Geliştirici Modu'nda veya bir yöneticiye izin verir. Bu hak olmadan bir sabit bağlantı oluşturur: aynı `ccam.exe` dosyası için ikinci bir ad; bunun için ayrıcalık gerekmez. Bir sabit bağlantı, `ccam.exe` ile aynı dosyaysa ccam'in kendi bağlantısı sayılır.
+Burada kısayol, `%USERPROFILE%\.local\bin` içindeki `ccwork.exe` dosyasıdır. ccam aramadan önce `.exe` uzantısını (büyük/küçük harfe bakmadan) atar; böylece `ccwork`, `ccwork.exe` ve `CCWORK.EXE` komutlarının üçü de `work` hesabını başlatır. ccam önce sembolik bağlantı oluşturur; Windows buna Geliştirici Modu'nda ya da yöneticiye izin verir. Bu yetki yoksa sabit bağlantı oluşturur: aynı `ccam.exe` dosyası için ikinci bir ad. Bunun için ayrıcalık gerekmez. Sabit bağlantı, `ccam.exe` ile aynı dosyaysa ccam'in kendi bağlantısı sayılır.
 
-Bir sabit bağlantı her zaman oluşturulduğu dosyayı çalıştırır; bu yüzden `ccam update`, `ccam.exe` yerine yeni bir dosya koyduğunda sabit bağlantılı her kısayolu `shim.Relink` ile yeniler ve `✓ shortcut ccwork renewed` yazdırır. `install.ps1` betiğini yeniden çalıştırmak da `ccam shims install` üzerinden aynısını yapar (`OK 2 shortcuts now run the new ccam`); ccam'in daha eski bir sürümünün kopyası olan her kısayol için `ccam shims install` ve `ccam doctor --fix` de öyle. Ad kontrolü, diğer `PATH` klasörlerinde `PATHEXT` içindeki her uzantıyla (`.exe`, `.cmd` vb.) `<name>` arar.
+Sabit bağlantı her zaman oluşturulduğu dosyayı çalıştırır. Bu yüzden `ccam update`, `ccam.exe` yerine yeni bir dosya koyduğunda sabit bağlantılı her kısayolu yeniler ve `✓ shortcut ccwork renewed` yazdırır. `install.ps1` betiğini yeniden çalıştırdığınızda betik aynı işi `ccam shims install` üzerinden yapar (`OK 2 shortcuts now run the new ccam`); `ccam shims install` ve `ccam doctor --fix` de ccam'in eski bir sürümünün kopyası olan kısayollar için aynısını yapar. Ad denetimi, diğer `PATH` klasörlerinde `<name>` adını `PATHEXT` içindeki her uzantıyla (`.exe`, `.cmd` vb.) arar.
 
-Bir kısayolu bir kabukta (PowerShell, cmd.exe, Git Bash) yazın. Dosya Gezgini'nden, Çalıştır iletişim kutusundan veya `Start-Process` ile açılan bir sembolik bağlantı düz `ccam` olarak başlar ve hesap yerine kontrol panelini açar.
+Kısayolu bir kabukta (PowerShell, cmd.exe, Git Bash) yazın. Dosya Gezgini'nden, Çalıştır iletişim kutusundan ya da `Start-Process` ile açılan sembolik bağlantı yalın `ccam` olarak başlar ve hesap yerine kontrol panelini açar.
 
 ## Güvenlik ve uç durumlar
 
-- **Hiçbir hesabın sahiplenmediği bir bağlantı.** `~/.local/bin` içindeki ccam'e giden bir bağlantının adı hiçbir hesap tarafından kullanılmıyorsa, örneğin `config.toml` içindeki `shortcut` değerini elle düzenledikten sonra, ccam varsayılan hesaba geri dönmez. `` ccam: ccold is not the shortcut of any account (see `ccam list`, `ccam shortcut`) `` ile durur. Adı `ccam shortcut` ile yeniden ayarlayın veya bağlantıyı silin.
-- **Mevcut dosyalar.** ccam kendi oluşturmadığı bir dosyayı hiçbir zaman değiştirmez. `ccam shims install`, `<path> already exists and is not a ccam link, so it was left alone` bildirir ve diğer bağlantıları yine de oluşturur. `ccam add` ve `ccam import` bu durumda `shortcut: ccwork (not created; see above)` yazdırır.
-- **Taşınmış bir ccam ikili dosyası.** ccam ikili dosyasını taşırsanız ccam'in oluşturduğu bağlantılar artık var olmayan bir yolu gösterir. `ccam shims install` (veya `ccam doctor --fix`) onları, komutu çalıştırdığınız ccam ikili dosyasına yönlendirir.
-- **Yeniden adlandırma ve kaldırma.** `ccam rename` kısayol adını korur ve bağlantı çalışmaya devam eder, çünkü ccam'i gösterir ve ccam adı `config.toml` içinde arar. `ccam remove` hesabın bağlantısını siler. `ccam shortcut <account> <new>` yenisini oluşturmadan önce eski bağlantıyı siler.
-- **PATH.** ccam bir bağlantı oluşturduğunda `~/.local/bin` `PATH` üzerinde değilse, `Note: /home/me/.local/bin is not in PATH. Add it to ~/.bashrc or ~/.zshrc:` ve ardından eklenecek `export PATH=...` satırını yazdırır. Windows'ta bunun yerine klasörü kullanıcı `PATH` değişkeninize ekleyen PowerShell satırını yazdırır.
-- **Sonradan kontrol.** `ccam doctor`, `missing shortcuts in /home/me/.local/bin: ccwork` ve ccam'in daha eski bir sürümünü çalıştıran kısayolları bildirir, klasör `PATH` üzerinde değilse uyarır. `ccam doctor --fix` eksik bağlantıları oluşturur, eskimiş olanları yeniler ve yalnızca oluşturduğu bağlantılar için `→ fixed` der. Hâlâ kurulu olan başka bir ccam'i çalıştıran bir kısayol çalışır; bu yüzden `ccam doctor` onu yalnızca bilgi olarak listeler; `ccam doctor --fix` onu komutu çalıştırdığınız ccam ikili dosyasına yönlendirir, `ccam add` ve `ccam import` ise onu ``shortcut: ccwork (runs another ccam, <path>; `ccam doctor --fix` points it at this one)`` olarak gösterir.
+- **Hiçbir hesabın sahiplenmediği bağlantı.** `~/.local/bin` içinde ccam'e giden bir bağlantının adını hiçbir hesap kullanmıyorsa (örneğin `config.toml` içindeki `shortcut` değerini elle düzenledikten sonra) ccam varsayılan hesaba geçmez, `` ccam: ccold is not the shortcut of any account (see `ccam list`, `ccam shortcut`) `` mesajıyla durur. Adı `ccam shortcut` ile yeniden ayarlayın ya da bağlantıyı silin.
+- **Var olan dosyalar.** ccam kendi oluşturmadığı bir dosyanın yerine asla başka dosya koymaz. `ccam shims install` bu durumda `<path> already exists and is not a ccam link, so it was left alone` bildirir ve diğer bağlantıları yine oluşturur. `ccam add` ve `ccam import` de o zaman `shortcut: ccwork (not created; see above)` yazdırır.
+- **Taşınmış ccam ikili dosyası.** ccam ikili dosyasını taşırsanız ccam'in oluşturduğu bağlantılar artık var olmayan bir yolu gösterir. `ccam shims install` (ya da `ccam doctor --fix`) bu bağlantıları, komutu çalıştırdığınız ccam ikili dosyasına yönlendirir.
+- **Yeniden adlandırma ve kaldırma.** `ccam rename` kısayol adını korur. Bağlantı ccam'i gösterdiği ve ccam adı `config.toml` içinde aradığı için bağlantı çalışmayı sürdürür. `ccam remove` hesabın bağlantısını siler. `ccam shortcut <account> <new>` yenisini oluşturmadan önce eski bağlantıyı siler.
+- **PATH.** ccam bir bağlantı oluşturduğunda `~/.local/bin` klasörü `PATH` içinde değilse `Note: /home/me/.local/bin is not in PATH. Add it to ~/.bashrc or ~/.zshrc:` ve ardından eklemeniz gereken `export PATH=...` satırını yazdırır. Windows'ta ise bunun yerine klasörü kullanıcı `PATH` değişkeninize ekleyen PowerShell satırını yazdırır.
+- **Sonradan denetleme.** `ccam doctor`, `missing shortcuts in /home/me/.local/bin: ccwork` satırını ve ccam'in eski bir sürümünü çalıştıran kısayolları bildirir; klasör `PATH` içinde değilse uyarır. `ccam doctor --fix` eksik bağlantıları oluşturur, eskimiş olanları yeniler ve yalnızca oluşturduklarının yanında `→ fixed` der. Hâlâ kurulu olan başka bir ccam'i çalıştıran kısayol çalışır; bu yüzden `ccam doctor` onu yalnızca bilgi olarak listeler. `ccam doctor --fix` böyle bir kısayolu komutu çalıştırdığınız ccam ikili dosyasına yönlendirir; `ccam add` ve `ccam import` ise onu ``shortcut: ccwork (runs another ccam, <path>; `ccam doctor --fix` points it at this one)`` olarak gösterir.
 
 ## İlgili
 
-- [Claude Code'u başlatma](/features/launch)
-- [Hesapları yönetme](/features/accounts)
+- [Hesap değiştirme](/features/launch)
+- [Hesap ekleme](/features/accounts)
 - [Komut başvurusu](/docs/commands#shortcuts)
-- [ccam'i kurma](/docs/install)
+- [ccam kurulumu](/docs/install)

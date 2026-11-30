@@ -1,25 +1,25 @@
 ---
-title: Tek bilgisayarda birden fazla Claude Code hesabı
-description: CLAUDE_CONFIG_DIR ile birden fazla Claude Code hesabını yan yana çalıştırın; elle takma adlarla ya da ccam ile otomatik kurun ve hesaplar arasında geçiş yapın.
-updated: 2026-10-26
+title: "Tek bilgisayarda birden fazla Claude Code hesabı"
+description: "Birden fazla Claude Code hesabını CLAUDE_CONFIG_DIR ile yan yana çalıştırın: kabuk takma adlarıyla elle ya da ccam ile otomatik kurun, hesaplar arasında geçin."
+updated: 2026-11-29
 order: 1
 translation: machine
-sourceHash: 381de7a473b2
+sourceHash: "b56767ba44d6"
 ---
 
-Her hesaba kendi yapılandırma klasörünü verin. Claude Code klasörü `CLAUDE_CONFIG_DIR` ortam değişkeninden okur ve her klasör kendi giriş bilgilerini, ayarlarını ve geçmişini tutar; böylece her hesap oturum açık kalır ve hesapları aynı anda çalıştırabilirsiniz. Bunu bir kabuk takma adıyla elle kurabilir ya da ccam'a bırakabilirsiniz.
+Her hesaba kendi yapılandırma klasörünü verin. Claude Code hangi klasörü kullanacağını `CLAUDE_CONFIG_DIR` ortam değişkeninden okur. Her klasör kendi girişini, ayarlarını ve geçmişini tuttuğu için her hesapta giriş açık kalır ve hesapları aynı anda çalıştırabilirsiniz. Bunu bir kabuk takma adıyla (alias) elle kurabilir ya da işi ccam'e bırakabilirsiniz.
 
 ## Elle nasıl kurulur?
 
-Bu, [Claude Code belgelerinde anlatılan](https://code.claude.com/docs/en/authentication#log-in-with-multiple-accounts) yöntemdir. Her ek hesap için `~/.bashrc` veya `~/.zshrc` dosyasına bir satır ekleyin:
+[Claude Code belgelerinin anlattığı](https://code.claude.com/docs/en/authentication#log-in-with-multiple-accounts) yöntem budur. Her ek hesap için `~/.bashrc` veya `~/.zshrc` dosyasına bir satır ekleyin:
 
 ```sh
 alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 ```
 
-Yeni bir terminal açın ve `claude-work` komutunu çalıştırın. Klasör yeni olduğu için Claude Code sizden giriş yapmanızı ister. Bundan sonra `claude` ilk hesabınız, `claude-work` ise ikinci hesabınız olur.
+Yeni bir terminal açıp `claude-work` komutunu çalıştırın. Klasör yeni olduğu için Claude Code giriş yapmanızı ister. Bundan sonra `claude` ilk hesabınızı, `claude-work` de ikincisini başlatır.
 
-WSL olmadan Windows'ta, profilinizdeki (`notepad $PROFILE`) bir PowerShell fonksiyonu aynı işi görür:
+WSL kullanmadığınız Windows'ta aynı işi, profilinize (`notepad $PROFILE`) eklediğiniz bir PowerShell fonksiyonu görür:
 
 ```powershell
 function claude-work { $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-work"; try { claude @args } finally { Remove-Item Env:CLAUDE_CONFIG_DIR } }
@@ -27,21 +27,21 @@ function claude-work { $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-work"; try { clau
 
 ## Takma ad yönteminde neler eksik kalır?
 
-İki hesap için iyi çalışır. Bilmeniz gerekenler:
+İki hesap için gayet iyi çalışır. Bilmeniz gerekenler:
 
-- Her klasör boş başlar: ayar yok, `CLAUDE.md` yok, MCP sunucusu yok, ajan veya beceri yok. İhtiyacınız olanı kopyalar ya da bağlarsınız ve kopyaları kendiniz eşit tutarsınız.
-- Takma adlar yalnızca etkileşimli kabuklarda vardır. Betikler, Makefile'lar ve diğer programlar onları görmez.
-- MCP sunucuları giriş bilgilerinin yanında, `.claude.json` içinde durur; bu yüzden klasörler arasında basitçe bağlanamazlar.
-- Konuşmalar başladıkları hesapta kalır; bu yüzden bir konuşmaya başka bir hesapta devam edemezsiniz.
+- Her klasör boş başlar: ayar, `CLAUDE.md`, MCP sunucusu, ajan ya da beceri yoktur. Gerekenleri kopyalar veya bağlarsınız; kopyaları eşitlemek de size kalır.
+- Takma adlar yalnızca etkileşimli kabuklarda tanımlıdır. Betikler, Makefile'lar ve diğer programlar onları görmez.
+- MCP sunucuları girişle birlikte `.claude.json` dosyasında durur; bu yüzden klasörler arasında öylece bağlanamaz.
+- Konuşmalar başladıkları hesapta kalır; bir konuşmaya başka bir hesapta devam edemezsiniz.
 - Tüm hesapların kullanımını bir arada gösteren bir şey yoktur.
 
 ## Bunun yerine /login ile hesap değiştirebilir miyim?
 
-Evet, yalnızca ara sıra geçiş yapıyorsanız. Claude Code içinde `/login` yazmak, bulunduğunuz klasörün [hesabını değiştirir](https://code.claude.com/docs/en/quickstart). Aynı anda yalnızca bir hesapta oturum açıktır; bu yüzden her geçişte yeniden giriş yaparsınız ve iki hesabı yan yana çalıştıramazsınız. Ayrı klasörler bu iki sorunu da ortadan kaldırır.
+Evet, yalnızca arada bir geçiş yapıyorsanız. Claude Code içinde `/login` yazdığınızda bulunduğunuz klasörün [hesabı değişir](https://code.claude.com/docs/en/quickstart). Aynı anda yalnızca bir hesapta giriş açık olur; bu yüzden her geçişte yeniden giriş yaparsınız ve iki hesabı yan yana çalıştıramazsınız. Ayrı klasörlerde bu iki sorun da yoktur.
 
 ## ccam ile nasıl kurulur?
 
-ccam aynı fikri otomatikleştirir ve eksik parçaları ekler:
+ccam aynı fikri otomatikleştirir ve eksik parçaları tamamlar:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | sh
@@ -49,34 +49,34 @@ ccam add personal
 ccam add work --shortcut ccwork
 ```
 
-Artık `ccam personal` ve `ccam work` iki hesabı başlatır; iş hesabına verdiğiniz kısayol olan `ccwork` da öyle. Bunlar takma ad değil gerçek programlar olduğu için betiklerde de çalışır. Listeden bir hesap seçmek için yalnızca `ccam` komutunu, bir hesabı varsayılan yapmak için `ccam use work` komutunu çalıştırın.
+Artık `ccam personal` ve `ccam work` iki hesabı başlatır; iş hesabına verdiğiniz kısayol olan `ccwork` da öyle. Bunlar takma ad değil gerçek programlar olduğu için betiklerde de çalışır. Listeden hesap seçmek için tek başına `ccam` yazın; bir hesabı varsayılan yapmak için `ccam use work` çalıştırın.
 
-Ayarlar, `CLAUDE.md`, MCP sunucuları ve uzantılar baştan paylaşılır. `ccam next --continue` bir konuşmaya diğer hesapta devam eder. Paylaşılan konuşma geçmişini açarsanız iki hesap bir kopya yerine aynı konuşma üzerinde çalışır. `ccam usage` her hesabın 5 saatlik ve haftalık kullanımını bir arada gösterir.
+Ayarlar, `CLAUDE.md`, MCP sunucuları ve uzantılar baştan paylaşılır. `ccam next --continue` bir konuşmaya diğer hesapta devam eder. Konuşma geçmişini paylaşmayı açarsanız iki hesap bir kopya üzerinde değil, aynı konuşma üzerinde çalışır. `ccam usage` tüm hesapların 5 saatlik ve haftalık kullanımını bir arada gösterir.
 
-Zaten `~/.claude` kullanıyorsanız o hesabı yeniden eklemek yerine `ccam import` komutunu çalıştırın ya da ayarlarını, MCP sunucularını ve uzantılarını paylaşılan `default` grubuna kopyalamak için `ccam migrate` komutunu kullanın.
+Zaten `~/.claude` kullanıyorsanız o hesabı yeniden eklemek yerine `ccam import` çalıştırın. Ayarlarını, MCP sunucularını ve uzantılarını paylaşılan `default` grubuna kopyalamak isterseniz `ccam migrate` çalıştırın.
 
 ## Hangi hesabın çalıştığını nasıl anlarım?
 
-Claude Code içinde `/status`, oturum açtığınız hesabı gösterir. ccam ile bir kez `ccam statusline install` komutunu çalıştırın; durum satırı hesap adını ve kullanımını sürekli gösterir, örneğin `[work] · Opus · 5h 24% · 7d 41%`.
+Claude Code içinde `/status`, giriş yaptığınız hesabı gösterir. ccam'de `ccam statusline install` komutunu bir kez çalıştırmanız yeter: durum satırı hesap adını ve kullanımını sürekli gösterir, örneğin `[work] · Opus · 5h 24% · 7d 41%`.
 
-## Bu Windows ve WSL'de çalışır mı?
+## Windows ve WSL'de de çalışır mı?
 
-Claude Code [Windows'ta yerel olarak ve WSL içinde](https://code.claude.com/docs/en/setup) çalışır. `CLAUDE_CONFIG_DIR` ikisinde de çalışır; bu yüzden yerel Windows'ta yukarıdaki takma ad veya PowerShell fonksiyonu yeterlidir. ccam de Windows'ta yerel olarak çalışır: PowerShell'de `irm https://ccam.dev/install.ps1 | iex` ile ya da WSL içinde Linux komutuyla kurun. Kısayollar `ccwork.exe` olur ve `settings.json` gibi dosyaları paylaşmak Geliştirici Modu gerektirir ([ccam kurulumu](/docs/install)).
+Claude Code [Windows'ta doğrudan ve WSL içinde](https://code.claude.com/docs/en/setup) çalışır. `CLAUDE_CONFIG_DIR` ikisinde de geçerlidir; bu yüzden WSL'siz Windows'ta yukarıdaki takma ad ya da PowerShell fonksiyonu yeterlidir. ccam de Windows'ta doğrudan çalışır: PowerShell'de `irm https://ccam.dev/install.ps1 | iex` ile, WSL içinde ise Linux komutuyla kurun. Kısayollar `ccwork.exe` olur ve `settings.json` gibi dosyaları paylaşmak için Geliştirici Modu gerekir ([ccam kurulumu](/docs/install)).
 
 ## Sorun giderme
 
-**Claude Code her seferinde giriş yapmamı istiyor.** Yeni bir klasördeki ilk başlatma her zaman giriş ister. İstemeye devam ederse girişin süresi dolmuş ya da giriş bilgileri silinmiştir: `ccam login work` komutunu çalıştırın (ya da takma adı bir kez başlatıp giriş yapın).
+**Claude Code her seferinde giriş yapmamı istiyor.** Yeni bir klasördeki ilk başlatma her zaman giriş ister. İstemeye devam ediyorsa girişin süresi dolmuş ya da giriş silinmiştir: `ccam login work` çalıştırın (veya takma adı bir kez başlatıp giriş yapın).
 
-**Bir MCP sunucusu yalnızca bir hesapta görünüyor.** Bir oturum içinde `claude mcp add` ile eklenen sunucular o hesaba, `-s user` olmadan da yalnızca o klasöre aittir. Bir sunucuyu tüm hesaplara taşımak için `ccam mcp import work <server>` komutunu kullanın.
+**Bir MCP sunucusu yalnızca bir hesapta görünüyor.** Bir oturumda `claude mcp add` ile eklenen sunucular o hesaba, `-s user` verilmediyse yalnızca o klasöre aittir. Böyle bir sunucuyu tüm hesaplara taşımak için `ccam mcp import work <server>` çalıştırın.
 
-**Ayarlar hesaplar arasında farklı.** `ccam share work`, hesabın neyi, hangi grup üzerinden paylaştığını yazdırır; `ccam group join default work`, neyin değişeceğini gösterdikten sonra hesabın `default` grubunun paylaştıklarını paylaşmasını sağlar. `ccam doctor --fix` bozuk bağlantıları onarır ve değiştirdiği her dosyanın yedeğini tutar.
+**Ayarlar hesaplar arasında farklı.** `ccam share work`, hesabın neleri hangi grup üzerinden paylaştığını yazdırır. `ccam group join default work` önce neyin değişeceğini gösterir, ardından hesap da `default` grubunun paylaştığı her şeyi paylaşmaya başlar. `ccam doctor --fix` bozuk bağlantıları onarır ve değiştirdiği her dosyanın yedeğini tutar.
 
 **İki hesap aynı konuşmayı açıyor.** Aynı konuşma üzerinde iki hesapla aynı anda çalışmaktan kaçının. Bunu denediğinizde ccam sizi uyarır.
 
 ## Hangisini seçmeliyim?
 
-İki hesap için ve hiçbir şeyin paylaşılmasını istemiyorsanız bir takma ad yeterlidir. Paylaşılan ayarlar ve MCP sunucuları, daha fazla hesap, kullanımı bir bakışta görmek ya da konuşmalara devam etmek istediğinizde ccam sizi bu takipten kurtarır. [Takma adlarla karşılaştırma](/compare/aliases) farkları yan yana listeler; [ccam ve diğer hesap değiştirme araçları](/compare/account-switchers) ise bunun yerine tek bir girişi değiştiren araçları ele alır.
+İki hesabınız varsa ve hiçbir şeyi paylaşmayacaksanız takma ad yeterlidir. Paylaşılan ayarlar ve MCP sunucuları, daha fazla hesap, kullanımı bir bakışta görmek ya da konuşmalara devam etmek istiyorsanız ccam sizi bu takip işinden kurtarır. [Takma adlarla karşılaştırma](/compare/aliases) farkları yan yana listeler; [ccam ve diğer hesap değiştirme araçları](/compare/account-switchers) ise tek bir girişi değiştiren araçları ele alır.
 
-Birden fazla hesap kullanıp kullanamayacağınız, her birine uygulanan koşullara bağlıdır. Başlamadan önce bu koşulları okuyun.
+Birden fazla hesap kullanıp kullanamayacağınız, her hesabın tabi olduğu koşullara bağlıdır. Başlamadan önce bu koşulları okuyun.
 
-**Team ve Enterprise koltukları.** Otomatik hesap seçimi (`ccam next`, `--fallback`, `ccam pick`, kontrol panelindeki `n` tuşu ve açtığınızda [`auto_switch`](/features/next#auto-switch)), aynı Claude Team veya Enterprise kuruluşunun koltukları arasında da geçiş yapar ve bu, Anthropic'in koşullarını ihlal edebilir. Buna güvenmeden önce [SSS'yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) okuyun ve kuruluşunuza ve Anthropic'e danışın.
+**Team ve Enterprise koltukları.** Otomatik hesap seçimi (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, kontrol panelindeki `n` tuşu ve açtığınızda [`auto_switch`](/features/auto-switch)) aynı Claude Team veya Enterprise kuruluşunun koltukları arasında da geçiş yapar; bu da Anthropic'in koşullarını ihlal edebilir. Buna güvenmeden önce [SSS'yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) okuyun, kuruluşunuza ve Anthropic'e danışın.

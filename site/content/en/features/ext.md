@@ -1,8 +1,8 @@
 ---
 title: Inspecting extensions
 description: ccam ext shows the skills, commands, plugins, MCP servers and hooks each account loads, where each comes from, and what is broken.
-updated: 2026-10-26
-order: 14
+updated: 2026-11-29
+order: 16
 translation: source
 ---
 
@@ -11,10 +11,11 @@ translation: source
 ## Usage
 
 ```sh
-ccam ext              # every account
-ccam ext work         # one account
-ccam ext --json       # for scripts
+ccam ext
+ccam ext work
 ```
+
+`ccam ext` shows every account side by side, and `ccam ext work` only `work` (by name or number):
 
 ```console
 $ ccam ext
@@ -44,7 +45,13 @@ Sources: a group name (shared), account (its own folder), local (its own, for th
 ! personal: half: no SKILL.md, so Claude Code does not load it
 ```
 
-A cell names the source of that item in that account: the share group (`default`), `account` when it lives in the account's own folder, `local` for an MCP server the account has for this folder only, or `-` when the account does not have it. A plugin that is installed but not turned on shows `(off)` after its source. `!` marks an item with a problem, explained below the table; problems that belong to no account, such as servers only plain `claude` has, come last without a name. `ccam ext --json` prints the same report (`accounts`, the project, `problems`), with `remote` on MCP servers that Claude Code reaches over the network; with no accounts it prints the report with `accounts: []`.
+A cell names the source of that item in that account: the share group (`default`), `account` when it lives in the account's own folder, `local` for an MCP server the account has for this folder only, or `-` when the account does not have it. A plugin that is installed but not turned on shows `(off)` after its source. `!` marks an item with a problem, explained below the table; problems that belong to no account, such as servers only plain `claude` has, come last without a name.
+
+```sh
+ccam ext --json
+```
+
+`--json` prints the same report for scripts (`accounts`, the project, `problems`), with `remote` on MCP servers that Claude Code reaches over the network. With no accounts it prints the report with `accounts: []`.
 
 ## What it reads
 
@@ -75,6 +82,6 @@ A cell names the source of that item in that account: the share group (`default`
 
 ## Related
 
-- [Sharing with groups](/features/share)
+- [Sharing between accounts](/features/share)
 - [Shared MCP servers](/features/mcp)
 - [Checking and repairing](/features/doctor)

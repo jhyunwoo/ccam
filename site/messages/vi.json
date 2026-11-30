@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager, công cụ đổi tài khoản",
-    "description": "ccam (Claude Code Account Manager) là công cụ miễn phí, mã nguồn mở giúp bạn dùng nhiều tài khoản Claude Code trên một máy tính và chuyển đổi bằng một lệnh.",
+    "description": "ccam (Claude Code Account Manager) là công cụ miễn phí, mã nguồn mở để dùng nhiều tài khoản Claude Code trên một máy tính và đổi tài khoản chỉ bằng một lệnh.",
     "titleSuffix": "ccam cho Claude Code"
   },
   "nav": {
@@ -12,42 +12,42 @@
     "github": "GitHub",
     "search": "Tìm kiếm",
     "menu": "Menu",
-    "skip": "Chuyển đến nội dung",
+    "skip": "Chuyển đến nội dung chính",
     "language": "Ngôn ngữ",
-    "theme": "Chuyển đổi giữa giao diện sáng và tối"
+    "theme": "Chuyển giữa giao diện sáng và tối"
   },
   "facts": {
-    "what": "ccam là công cụ dòng lệnh miễn phí, mã nguồn mở, giúp bạn dùng nhiều tài khoản Claude Code trên một máy tính và chuyển đổi giữa chúng bằng một lệnh.",
-    "how": "Mỗi tài khoản giữ thông tin đăng nhập riêng trong một CLAUDE_CONFIG_DIR riêng. Máy chủ MCP, cài đặt, CLAUDE.md, tiện ích mở rộng và lịch sử hội thoại có thể dùng chung giữa các tài khoản, nên bạn có thể tiếp tục một cuộc hội thoại trên tài khoản khác khi một tài khoản chạm giới hạn sử dụng.",
-    "install": "Cài đặt trên Linux, macOS hoặc Windows bằng một lệnh, sau đó chạy ccam add cho từng tài khoản.",
+    "what": "ccam là công cụ dòng lệnh miễn phí, mã nguồn mở, giúp bạn dùng nhiều tài khoản Claude Code trên một máy tính và đổi qua lại giữa các tài khoản chỉ bằng một lệnh.",
+    "how": "Mỗi tài khoản giữ thông tin đăng nhập của mình trong một CLAUDE_CONFIG_DIR riêng. Máy chủ MCP, cài đặt, CLAUDE.md, tiện ích mở rộng và lịch sử hội thoại có thể dùng chung giữa các tài khoản, nên khi một tài khoản chạm giới hạn sử dụng, bạn có thể tiếp tục cuộc hội thoại trên tài khoản khác.",
+    "install": "Cài ccam trên Linux, macOS hoặc Windows bằng một lệnh, rồi chạy ccam add cho từng tài khoản.",
     "official": "ccam là dự án không chính thức, không liên kết với Anthropic và không được Anthropic xác nhận."
   },
   "landing": {
     "headline": "Nhiều tài khoản Claude Code. Một terminal.",
-    "lede": "Thêm mỗi tài khoản một lần. Chuyển đổi bằng {command} hoặc một lệnh tắt như {shortcut}. Khi một tài khoản chạm giới hạn, hãy tiếp tục cùng cuộc hội thoại trên tài khoản kế tiếp.",
+    "lede": "Thêm mỗi tài khoản một lần. Đổi tài khoản bằng {command} hoặc một lệnh tắt như {shortcut}. Khi một tài khoản chạm giới hạn, bạn làm tiếp đúng cuộc hội thoại đó trên tài khoản kế tiếp.",
     "installLabel": "Cài đặt trên Linux hoặc macOS",
     "installWindowsLabel": "Trên Windows, trong PowerShell",
     "thenAdd": "Sau đó thêm tài khoản đầu tiên bằng {command}.",
-    "readDocs": "Đọc phần bắt đầu nhanh",
-    "boardLabel": "Phiên ví dụ: khi một tài khoản chạm giới hạn, ccam tiếp tục cuộc trò chuyện trên tài khoản khác",
+    "readDocs": "Bắt đầu",
+    "boardLabel": "Phiên ví dụ: khi một tài khoản chạm giới hạn, ccam tiếp tục cuộc hội thoại trên tài khoản khác",
     "demo": {
       "title": "Khi một tài khoản chạm giới hạn",
       "steps": [
         {
           "command": "ccside",
-          "body": "Khởi động Claude Code bằng một trong các tài khoản của bạn qua lệnh tắt của nó."
+          "body": "Khởi động Claude Code bằng lệnh tắt của một trong các tài khoản của bạn."
         },
         {
           "command": "",
-          "body": "Tài khoản đó chạm giới hạn 5 giờ và Claude Code dừng lại."
+          "body": "Tài khoản đó chạm giới hạn 5 giờ, và Claude Code dừng lại."
         },
         {
           "command": "ccam usage",
-          "body": "Xem mức sử dụng 5 giờ và hàng tuần của mọi tài khoản cùng lúc."
+          "body": "Xem cùng lúc mức sử dụng 5 giờ và hàng tuần của mọi tài khoản."
         },
         {
           "command": "ccam next --auto --continue",
-          "body": "Mở tài khoản còn nhiều hạn mức nhất và tiếp tục cùng cuộc hội thoại."
+          "body": "Mở tài khoản còn nhiều hạn mức nhất và làm tiếp đúng cuộc hội thoại đó."
         }
       ]
     },
@@ -56,18 +56,18 @@
       "fiveHour": "5 giờ",
       "weekly": "Hàng tuần",
       "resets": "đặt lại sau {time}",
-      "mostRoom": "Còn dư nhiều nhất: {name}"
+      "mostRoom": "Còn nhiều hạn mức nhất: {name}"
     },
     "flowTitle": "Cách hoạt động",
     "flow": [
       {
         "command": "ccam add work",
-        "body": "Tạo một thư mục cấu hình riêng cho tài khoản và mở trang đăng nhập Claude trong trình duyệt. Lệnh này cũng có thể gán cho tài khoản một lệnh tắt do bạn chọn, chẳng hạn ccwork."
+        "body": "Tạo thư mục cấu hình riêng cho tài khoản và mở trang đăng nhập Claude trong trình duyệt. Bạn cũng có thể đặt cho tài khoản một lệnh tắt tùy ý, chẳng hạn ccwork."
       },
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Khởi động Claude Code bằng tài khoản đó. Mọi thứ sau tên tài khoản được chuyển nguyên vẹn cho Claude Code, và khởi động qua ccam chỉ mất thêm khoảng 4 mili giây so với chạy claude trực tiếp."
+        "body": "Khởi động Claude Code bằng tài khoản đó. Mọi thứ sau tên tài khoản được chuyển nguyên vẹn cho Claude Code, và khởi động qua ccam chỉ chậm hơn chạy claude trực tiếp khoảng 4 mili giây."
       },
       {
         "command": "ccam group set default --add history",
@@ -75,15 +75,15 @@
       },
       {
         "command": "ccam usage",
-        "body": "Hiển thị mức sử dụng 5 giờ và hàng tuần của mọi tài khoản cùng lúc, để bạn biết tài khoản nào còn hạn mức."
+        "body": "Hiển thị cùng lúc mức sử dụng 5 giờ và hàng tuần của mọi tài khoản, để bạn biết tài khoản nào còn hạn mức."
       },
       {
         "command": "ccam next --continue",
-        "body": "Mở cùng cuộc hội thoại ở tài khoản kế tiếp khi tài khoản hiện tại chạm giới hạn."
+        "body": "Khi tài khoản hiện tại chạm giới hạn, mở đúng cuộc hội thoại đó trên tài khoản kế tiếp."
       },
       {
         "command": "ccam doctor --fix",
-        "body": "Kiểm tra liên kết, quyền truy cập và thông tin đăng nhập, rồi sửa những gì có thể sửa an toàn. Các tệp bị dời đi để sửa lỗi được giữ lại trong một bản sao lưu."
+        "body": "Kiểm tra liên kết, quyền truy cập và thông tin đăng nhập, rồi sửa những gì có thể sửa an toàn. Tệp nào phải dời đi đều được giữ lại trong bản sao lưu."
       }
     ],
     "guidesTitle": "Hướng dẫn",
@@ -108,17 +108,18 @@
     "groups": {
       "start": "Bắt đầu",
       "core": "Tính năng chính",
+      "how": "Cách hoạt động",
       "more": "Tính năng khác",
       "guides": "Hướng dẫn",
       "reference": "Tham khảo",
       "blog": "Blog"
     },
     "hubs": {
-      "docs": "Cài đặt ccam, thêm các tài khoản Claude Code, chọn những gì chúng dùng chung và tra cứu mọi lệnh, kèm câu trả lời cho các câu hỏi thường gặp.",
+      "docs": "Cài đặt ccam, thiết lập từng bước, tìm hiểu cách ccam hoạt động và chọn tài khoản, rồi tra cứu mọi lệnh cùng các câu hỏi thường gặp.",
       "guides": "Hướng dẫn từng bước để chạy nhiều tài khoản Claude Code trên một máy tính: CLAUDE_CONFIG_DIR, giới hạn sử dụng và Remote Control.",
-      "features": "Chi tiết mọi tính năng của ccam cùng tất cả tùy chọn: tài khoản, lệnh tắt, dùng chung, máy chủ MCP, mức sử dụng, chuyển đổi, sửa lỗi và cập nhật.",
-      "compare": "So sánh ccam với alias của shell và các công cụ chuyển tài khoản Claude Code khác theo từng tính năng, để bạn chọn đúng công cụ.",
-      "blog": "Tin tức từ dự án ccam: vì sao nó ra đời, cách nó hoạt động và những thay đổi cho người dùng nhiều tài khoản Claude Code."
+      "features": "Chi tiết mọi tính năng của ccam: thêm và đổi tài khoản, mức sử dụng, tiếp tục khi chạm giới hạn, tự động đổi tài khoản, ccam agent, dùng chung và sửa lỗi.",
+      "compare": "So sánh từng tính năng của ccam với alias của shell và các công cụ đổi tài khoản Claude Code khác, để bạn chọn đúng công cụ.",
+      "blog": "Tin tức từ dự án ccam: vì sao ccam ra đời, cách ccam hoạt động và những gì thay đổi với người dùng nhiều tài khoản Claude Code."
     },
     "commandsTable": {
       "command": "Lệnh",
@@ -133,68 +134,68 @@
   },
   "commands": {
     "ccam": "Mở bảng điều khiển: tài khoản, agent, nhóm, thư mục, tiện ích mở rộng và tình trạng",
-    "name": "Khởi động Claude Code bằng tài khoản đó; các đối số được chuyển nguyên vẹn",
-    "fallback": "Cho các lần chạy -p: khi chạm giới hạn sử dụng, chạy lại cùng lệnh đó bằng tài khoản còn nhiều hạn mức nhất",
-    "add": "Thêm tài khoản: thư mục cấu hình, đăng nhập và lệnh tắt tùy chọn",
+    "name": "Khởi động Claude Code bằng tài khoản đó; đối số được chuyển nguyên vẹn",
+    "fallback": "Dành cho lần chạy -p: khi chạm giới hạn sử dụng, chạy lại đúng lệnh đó bằng tài khoản còn nhiều hạn mức nhất",
+    "add": "Thêm tài khoản: thư mục cấu hình, đăng nhập và lệnh tắt nếu bạn muốn",
     "list": "Liệt kê các tài khoản",
     "use": "Đặt tài khoản mặc định",
-    "next": "Mở tài khoản kế tiếp; --continue chuyển cuộc hội thoại sang, --auto chọn tài khoản còn nhiều hạn mức nhất",
+    "next": "Mở tài khoản kế tiếp; --continue mang cuộc hội thoại sang, --auto chọn tài khoản còn nhiều hạn mức nhất",
     "usage": "Hiển thị mức sử dụng 5 giờ và hàng tuần của mọi tài khoản",
-    "share": "Hiển thị những gì một tài khoản dùng chung, và qua nhóm nào",
-    "group": "Tạo và thay đổi nhóm, nơi quy định những gì các tài khoản trong nhóm dùng chung; mọi thay đổi đều hiện kế hoạch trước",
-    "mcp": "Quản lý các máy chủ MCP dùng chung",
+    "share": "Hiển thị một tài khoản dùng chung những gì, qua nhóm nào",
+    "group": "Tạo và sửa nhóm để quy định các tài khoản dùng chung những gì; mọi thay đổi đều hiện kế hoạch trước",
+    "mcp": "Quản lý máy chủ MCP dùng chung",
     "migrate": "Sao chép thiết lập Claude Code hiện có (~/.claude) vào một nhóm dùng chung",
-    "login": "Đăng nhập lại một tài khoản; --expired đăng nhập mọi tài khoản cần đăng nhập lại",
-    "logout": "Đăng xuất một tài khoản: thông tin đăng nhập và các lần đăng nhập máy chủ MCP của nó",
-    "rename": "Đổi tên một tài khoản; lệnh tắt của nó vẫn giữ nguyên",
-    "remove": "Xóa một tài khoản: tài khoản được đăng xuất, và thư mục của nó được chuyển vào thư mục thùng rác",
-    "import": "Đăng ký tại chỗ một thư mục ~/.claude có sẵn",
-    "doctor": "Kiểm tra liên kết, quyền truy cập, đăng nhập và phiên bản, rồi sửa chữa",
+    "login": "Đăng nhập lại một tài khoản; --expired đăng nhập lại mọi tài khoản cần đăng nhập",
+    "logout": "Đăng xuất một tài khoản, kể cả khỏi các máy chủ MCP đã đăng nhập",
+    "rename": "Đổi tên tài khoản; lệnh tắt vẫn giữ nguyên",
+    "remove": "Xóa tài khoản: đăng xuất, rồi chuyển thư mục tài khoản vào thư mục thùng rác",
+    "import": "Đăng ký thư mục ~/.claude có sẵn ngay tại chỗ",
+    "doctor": "Kiểm tra liên kết, quyền truy cập, thông tin đăng nhập và phiên bản, rồi sửa lỗi",
     "statusline": "Hiển thị tài khoản và mức sử dụng trên dòng trạng thái của Claude Code",
     "shims": "Tạo lại liên kết lệnh tắt của mọi tài khoản",
-    "shortcut": "Xem, tạo, đổi tên hoặc xóa lệnh tắt của một tài khoản, chẳng hạn ccwork",
-    "folder": "Dùng một tài khoản trong một thư mục và các thư mục con của nó khi không nêu tên tài khoản",
-    "pick": "In tài khoản còn nhiều hạn mức nhất, cho script và các worker chạy song song",
-    "agent": "Chạy một tác vụ dưới tài khoản khác, như một subagent dùng hạn mức của tài khoản đó",
-    "ext": "Hiện các skill, lệnh, plugin, máy chủ MCP và hook mà mỗi tài khoản nạp",
-    "agents": "Liệt kê các agent chạy nền và các phiên đang mở của mọi tài khoản",
-    "attach": "Mở một phiên chạy nền bằng tài khoản đã khởi động nó",
+    "shortcut": "Hiển thị, tạo, đổi tên hoặc xóa lệnh tắt của tài khoản, chẳng hạn ccwork",
+    "folder": "Dùng một tài khoản cho một thư mục và các thư mục con khi bạn không nêu tên tài khoản",
+    "pick": "In tên tài khoản còn nhiều hạn mức nhất, dùng cho script và worker chạy song song",
+    "agent": "Chạy một tác vụ bằng tài khoản khác, như một subagent tính vào mức sử dụng của tài khoản đó",
+    "ext": "Hiển thị các skill, lệnh, plugin, máy chủ MCP và hook mà mỗi tài khoản nạp",
+    "agents": "Liệt kê agent chạy nền và các phiên đang mở của mọi tài khoản",
+    "attach": "Mở một phiên chạy nền bằng chính tài khoản đã khởi động phiên đó",
     "ccusage": "Hiển thị báo cáo token và chi phí của ccusage cho các cuộc hội thoại của mọi tài khoản",
-    "hook": "Được các hook của plugin ccam trong Claude Code gọi (giới hạn sử dụng, /ccam:switch)",
+    "hook": "Do các hook của plugin ccam trong Claude Code gọi (giới hạn sử dụng, /ccam:switch)",
     "update": "Cập nhật ccam lên bản phát hành mới nhất sau khi kiểm tra mã băm",
     "uninstall": "Xóa mọi tài khoản, các lệnh tắt, các thư mục của ccam và chính ccam",
-    "completion": "In mã tự động hoàn thành cho bash, zsh hoặc PowerShell"
+    "completion": "In script tự động hoàn thành lệnh cho bash, zsh hoặc PowerShell"
   },
   "copy": {
     "copy": "Sao chép",
     "copied": "Đã sao chép"
   },
   "banner": {
-    "suggest": "Trang này cũng có bằng {language}.",
-    "open": "Mở bằng {language}",
+    "suggest": "Trang này cũng có bản {language}.",
+    "open": "Mở bản {language}",
     "dismiss": "Đóng"
   },
   "footer": {
-    "unofficial": "ccam là công cụ mã nguồn mở không chính thức. Công cụ này không liên kết với Anthropic và không được Anthropic xác nhận. Claude và Claude Code là nhãn hiệu của Anthropic.",
-    "terms": "Việc bạn có được dùng nhiều hơn một tài khoản hay không phụ thuộc vào điều khoản áp dụng cho từng tài khoản. Hãy đọc các điều khoản đó trước khi bắt đầu.",
+    "unofficial": "ccam là công cụ mã nguồn mở không chính thức, không liên kết với Anthropic và không được Anthropic xác nhận. Claude và Claude Code là nhãn hiệu của Anthropic.",
+    "terms": "Bạn có được dùng nhiều hơn một tài khoản hay không phụ thuộc vào điều khoản áp dụng cho từng tài khoản. Hãy đọc các điều khoản đó trước khi bắt đầu.",
     "license": "Mã nguồn trên GitHub",
     "languages": "Tất cả ngôn ngữ",
-    "analytics": "Trang này đếm lượt truy cập bằng Cloudflare Web Analytics, công cụ không đặt cookie và không thu thập dữ liệu cá nhân."
+    "analytics": "Trang web này đếm lượt truy cập bằng Cloudflare Web Analytics, công cụ không đặt cookie và không thu thập dữ liệu cá nhân."
   },
   "changelog": {
     "title": "Nhật ký thay đổi",
-    "description": "Mọi bản phát hành của ccam và những thay đổi trong từng bản: lệnh mới, bản sửa lỗi và cải thiện tốc độ, bản mới nhất ở trên cùng.",
+    "description": "Mọi bản phát hành của ccam và những gì thay đổi trong từng bản: lệnh mới, bản sửa lỗi và cải thiện tốc độ, bản mới nhất ở trên cùng.",
     "empty": "Chưa có bản phát hành nào. Các bản dựng từ nhánh main được liệt kê trên GitHub."
   },
   "languages": {
     "title": "Ngôn ngữ",
-    "description": "ccam.dev có sẵn bằng {count, plural, other {# ngôn ngữ}}, với cùng tài liệu và hướng dẫn trong mỗi ngôn ngữ.",
-    "coverage": "Theo dữ liệu dân số của Unicode CLDR, những người nói ít nhất một trong các ngôn ngữ này chiếm từ {low} đến {high} dân số thế giới.",
-    "method": "Con số thấp hơn chỉ tính ngôn ngữ được hỗ trợ có nhiều người nói nhất ở mỗi quốc gia; con số cao hơn cộng tất cả ngôn ngữ được hỗ trợ và giới hạn mỗi quốc gia ở mức 100%."
+    "description": "ccam.dev có {count, plural, other {# ngôn ngữ}}, mỗi ngôn ngữ có cùng bộ tài liệu và hướng dẫn.",
+    "coverage": "Theo dữ liệu dân số của Unicode CLDR, số người nói ít nhất một trong các ngôn ngữ này chiếm từ {low} đến {high} dân số thế giới.",
+    "method": "Con số thấp chỉ tính ngôn ngữ được hỗ trợ có nhiều người nói nhất ở mỗi quốc gia; con số cao cộng dồn mọi ngôn ngữ được hỗ trợ, và mỗi quốc gia được tính tối đa 100%."
   },
   "notFound": {
     "title": "Không tìm thấy trang",
-    "body": "Địa chỉ này không tồn tại trên ccam.dev. Tài liệu bắt đầu từ đây:",
+    "body": "Địa chỉ này không có trên ccam.dev. Tài liệu bắt đầu từ đây:",
     "home": "Trang chủ"
   }
 }

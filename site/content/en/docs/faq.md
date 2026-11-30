@@ -2,7 +2,7 @@
 title: Frequently asked questions
 metaTitle: "ccam FAQ: multiple Claude Code accounts"
 description: Answers about ccam, Claude Code accounts, usage limits, sharing, privacy and supported systems.
-updated: 2026-11-19
+updated: 2026-11-29
 published: 2026-10-19
 order: 6
 translation: source
@@ -14,9 +14,9 @@ No. ccam is an unofficial open-source project and is not affiliated with or endo
 
 ## Am I allowed to use several Claude Code accounts?
 
-That depends on the terms of each account and, for work accounts, your organization's policy: Anthropic's [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) for Pro and Max, its [Commercial Terms](https://www.anthropic.com/legal/commercial-terms) for Team and Enterprise, and its [Usage Policy](https://www.anthropic.com/legal/aup) for all. Check them before you use several accounts. ccam does not raise, merge or hide an account's limits, and every account still stops at its own. It moves your work to another of your accounts when you ask, or by itself at a limit when you turn on [`auto_switch`](/features/next#auto-switch) (Linux and macOS). Check whether that is allowed for your accounts before you use it; the decision is yours.
+That depends on the terms of each account and, for work accounts, your organization's policy: Anthropic's [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) for Pro and Max, its [Commercial Terms](https://www.anthropic.com/legal/commercial-terms) for Team and Enterprise, and its [Usage Policy](https://www.anthropic.com/legal/aup) for all. Check them before you use several accounts. ccam does not raise, merge or hide an account's limits, and every account still stops at its own. It moves your work to another of your accounts when you ask, or by itself at a limit when you turn on [`auto_switch`](/features/auto-switch) (Linux and macOS). Check whether that is allowed for your accounts before you use it; the decision is yours.
 
-**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, [`ccam agent`](/features/agent), the dashboard's `n` and [`auto_switch`](/features/next#auto-switch) when you turn it on) also switches between seats of the same Claude Team or Enterprise organization. Anthropic's help center says "Each seat on a Team plan is assigned to one named individual, and only that person may use it" and "Users can't route their work through another user's account to use that user's remaining usage" ([Team plans](https://support.claude.com/en/articles/12004354-purchase-and-manage-seats-on-team-plans#h_b8a7d07129); likewise for [Enterprise plans](https://support.claude.com/en/articles/13393991-purchase-and-manage-seats-on-enterprise-plans#h_fa6b9cade0)). Using automatic selection between seats may therefore violate Anthropic's terms. Whether you use it there is your call: check with your organization and Anthropic before you rely on it. Personal plans (Pro, Max) are covered by the paragraph above.
+**Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, [`ccam agent`](/features/agent), the dashboard's `n` and [`auto_switch`](/features/auto-switch) when you turn it on) also switches between seats of the same Claude Team or Enterprise organization. Anthropic's help center says "Each seat on a Team plan is assigned to one named individual, and only that person may use it" and "Users can't route their work through another user's account to use that user's remaining usage" ([Team plans](https://support.claude.com/en/articles/12004354-purchase-and-manage-seats-on-team-plans#h_b8a7d07129); likewise for [Enterprise plans](https://support.claude.com/en/articles/13393991-purchase-and-manage-seats-on-enterprise-plans#h_fa6b9cade0)). Using automatic selection between seats may therefore violate Anthropic's terms. Whether you use it there is your call: check with your organization and Anthropic before you rely on it. Personal plans (Pro, Max) are covered by the paragraph above.
 
 ## Does ccam get around usage limits?
 
@@ -28,19 +28,19 @@ Only if you turn it on. With `auto_switch = true` at the top of `~/.config/ccam/
 
 On seats it moves your work from one seat to another, which may violate Anthropic's terms (see Team and Enterprise seats above). For personal plans, Anthropic's terms do not clearly address it: the Consumer Terms forbid accessing the Services "through automated or non-human means" unless Anthropic explicitly permits it, and a move sends one message on your behalf. Turning it on is your call.
 
-[`auto_switch`](/features/next#auto-switch) lists every condition and what a move costs.
+[`auto_switch`](/features/auto-switch) lists every condition and what a move costs.
 
 ## How do I use two Claude Code accounts on one computer?
 
-Give each account its own configuration folder with `CLAUDE_CONFIG_DIR`. ccam does this for you: run `ccam add` for each account, then start them with `ccam personal` and `ccam work`, or with shortcuts you name yourself, such as `ccwork`. The [guide](/guides/multiple-claude-code-accounts) also shows how to do it by hand.
+Give each account its own configuration folder with `CLAUDE_CONFIG_DIR`. ccam does this for you: run `ccam add` for each account, then start them with `ccam personal` and `ccam work`, or with shortcuts you name yourself, such as `ccwork`. [First setup](/docs/quick-start) walks through it, and the [guide](/guides/multiple-claude-code-accounts) also shows how to do it by hand.
 
 ## How do I continue a conversation on another account?
 
-Run `ccam next --continue` in the folder: it carries the folder's last conversation over to the next account (`--auto` for the one with the most room). Inside Claude Code, `/ccam:switch` from the [ccam plugin](/docs/install#claude-code-plugin) does the same for the session you are in. When the two accounts share conversation history (`ccam group set default --add history`, or a group of their own: `ccam group add pair --items history --members work,side`), the new account opens that very conversation; otherwise Claude Code copies it into the new account's history. Add `--brief` to start the new account on a short summary instead of the whole conversation.
+Run `ccam next --continue` in the folder: it carries the folder's last conversation over to the next account (`--auto` for the one with the most room). Inside Claude Code, `/ccam:switch` from the [ccam plugin](/docs/install#claude-code-plugin) does the same for the session you are in. When the two accounts share conversation history (`ccam group set default --add history`, or a group of their own: `ccam group add pair --items history --members work,side`), the new account opens that very conversation; otherwise Claude Code copies it into the new account's history. Add `--brief` to start the new account on a short summary instead of the whole conversation. [Continuing at the limit](/features/next) has every option.
 
 ## Does ccam see or send my login?
 
-ccam never shares or copies your Claude login between accounts, and never copies the sign-ins of MCP servers. It reads an account's access token only to ask Anthropic's usage endpoint for that account's usage: for `ccam usage`, the dashboard, `ccam doctor` and automatic choice (`ccam next --auto`, `ccam pick`, `--fallback`, and `auto_switch` when a session hits its limit). It renews an expired one only with `ccam usage --refresh`; with `usage_source = "claude"` it sends no token anywhere and reads the stored login (the file, or the macOS Keychain entry) only to tell whether it still works. `ccam ext` and `ccam doctor` read the names of an account's MCP sign-ins, never their tokens. ccam has no telemetry. Apart from those lookups, the only request it makes on its own is the dashboard's check on GitHub for a newer ccam release, which carries nothing about you or your accounts.
+ccam never shares or copies your Claude login between accounts, and never copies the sign-ins of MCP servers. It reads an account's access token only to ask Anthropic's usage endpoint for that account's usage: for `ccam usage`, the dashboard, `ccam doctor` and automatic choice (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, and `auto_switch` when a session hits its limit). It renews an expired one only when you ask, with `ccam usage --refresh` or `r` in the dashboard; with `usage_source = "claude"` it sends no token anywhere and reads the stored login (the file, or the macOS Keychain entry) only to tell whether it still works. `ccam ext` and `ccam doctor` read the names of an account's MCP sign-ins, never their tokens. ccam has no telemetry. Apart from those lookups, the only request it makes on its own is the dashboard's check on GitHub for a newer ccam release, which carries nothing about you or your accounts.
 
 ## How do I sign in on a remote server?
 

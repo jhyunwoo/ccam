@@ -1,25 +1,25 @@
 ---
-title: Kapag naabot mo ang Claude Code usage limit
-description: Maghintay ng reset o ituloy agad ang parehong usapan sa ibang Claude Code account. Paano gumagana ang 5-oras at lingguhang limit, hakbang-hakbang.
-updated: 2026-11-05
-order: 3
+title: "Ano ang gagawin sa usage limit ng Claude Code"
+description: "Hintayin ang reset, o ituloy agad ang parehong usapan sa ibang Claude Code account. Paano gumagana ang 5-oras at lingguhang limit, hakbang-hakbang."
+updated: 2026-11-29
+order: 2
 translation: machine
-sourceHash: "53b1e3634ea9"
+sourceHash: "3c9d6f6f4f66"
 ---
 
-Kapag naabot ng isang account ang usage limit nito (madalas tawaging rate limit), may dalawa kang pagpipilian: maghintay hanggang mag-reset ang limit, o ituloy ngayon din ang parehong usapan sa isa pang account na pag-aari mo. Sa ccam, isang command lang ang pangalawa, `ccam next --auto --continue`.
+Kapag naabot ng isang account ang usage limit nito (na madalas ding tawaging rate limit), dalawa ang pagpipilian mo: maghintay hanggang mag-reset ang limit, o ituloy ngayon din ang parehong usapan sa isa pang account mo. Sa ccam, isang command lang ang pangalawa: `ccam next --auto --continue`.
 
-## Anong mga limit mayroon ang Claude Code?
+## Anong mga limit ang mayroon sa Claude Code?
 
-Sa mga Pro at Max plan, may [5-oras na session limit at lingguhang limit](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan) ang Claude Code. Parehong kahati ng mga ito ang Claude sa web at sa mga app, at sabay na ibinabawas ang usage sa dalawa. Kapag naubos ang isa, [nagpapakita ng mensahe](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit) ang Claude Code gaya ng "You've hit your session limit · resets 3:45pm". Hindi makakatulong ang paglipat ng model, dahil saklaw ng mga limit ang lahat ng model.
+Sa mga Pro at Max plan, may [5-oras na session limit at lingguhang limit](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan) ang Claude Code. Sakop din ng dalawang limit na ito ang Claude sa web at sa mga app, at sabay na ibinibilang sa dalawa ang bawat paggamit. Kapag naubos ang isa, [magpapakita ang Claude Code ng mensahe](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit) gaya ng "You've hit your session limit · resets 3:45pm". Walang maitutulong ang pagpapalit ng model, dahil saklaw ng mga limit ang lahat ng model.
 
 ## Opsyon 1: hintayin ang reset
 
-Kung iisa lang ang account mo, maghintay. Ang mga bagong bersyon ng Claude Code ay [naghihintay sa bukas na session](https://code.claude.com/docs/en/interactive-mode#wait-for-a-usage-limit-to-reset) at kusang itinutuloy ang gawain kapag nag-reset na ang limit. Ipinapakita ng `/usage` sa loob ng Claude Code kung gaano na karami ang nagamit mo sa mga limit ng iyong plan.
+Kung iisa lang ang account mo, maghintay. [Naghihintay sa bukas na session](https://code.claude.com/docs/en/interactive-mode#wait-for-a-usage-limit-to-reset) ang mga bagong bersyon ng Claude Code, at kusang itinutuloy ang gawain kapag nag-reset na ang limit. Ipinapakita ng `/usage` sa loob ng Claude Code kung gaano na kalaki ang nagamit mo sa mga limit ng plan mo.
 
 ## Opsyon 2: ituloy ngayon sa ibang account
 
-Kung may pangalawa kang account, puwede mong ituloy agad ang parehong usapan. I-set up ito nang isang beses:
+Kung may pangalawa kang account, maitutuloy mo agad ang parehong usapan. Isang beses mo lang itong ise-set up:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | sh
@@ -29,9 +29,9 @@ ccam group set default --add history
 ccam statusline install
 ```
 
-Ipinapakita na ngayon ng status line ang account at ang 5-oras na usage nito habang nagtatrabaho ka, kaya hindi ka mabibigla sa limit.
+Habang nagtatrabaho ka, makikita na sa status line ang account at ang 5-oras na usage nito, kaya hindi ka na mabibigla sa limit.
 
-Kapag naabot ang limit, lumabas sa Claude Code (`/exit`), pagkatapos:
+Kapag naabot ang limit, lumabas sa Claude Code (`/exit`), saka patakbuhin ito:
 
 ```sh
 ccam usage
@@ -53,28 +53,28 @@ Buksan ang usapan sa account na may pinakamaraming natitira:
 ccam next --auto --continue
 ```
 
-Magsisimula ang Claude Code bilang `work` kasama ang pinakahuling usapan ng kasalukuyang folder, kasama ang lahat ng nasabi na. Kapag shared ang kasaysayan (ang `ccam group set default --add history` sa itaas), iisang usapan ang ginagamit ng dalawang account; kung hindi, kinokopya ng Claude Code ang usapan sa `work`, at sinasabi ng ccam kung ilang token ang kailangang basahin ulit ng unang sagot.
+Magsisimula ang Claude Code bilang `work`, dala ang pinakahuling usapan sa kasalukuyang folder at lahat ng napag-usapan na. Kapag shared ang kasaysayan (ang `ccam group set default --add history` sa itaas), iisang usapan ang ginagamit ng dalawang account. Kung hindi, kinokopya ng Claude Code ang usapan papunta sa `work`, at sasabihin ng ccam kung ilang token ang kailangang basahin ulit ng unang sagot.
 
-Kapag nasa Claude Code ang [ccam plugin](/docs/install#claude-code-plugin), nagpapakita ng notification ang session na huminto sa limit nito at itinatala nito ang punong window, kaya hindi pinipili ulit ng `ccam next --auto` ang account na iyon bago ang reset nito. Itinatala ng `/ccam:switch` (o `/ccam:switch work`) ang usapan para sa `ccam next --continue`, kaya eksaktong ang usapang iyon ang ipinagpapatuloy nito.
+Kapag may [ccam plugin](/docs/install#claude-code-plugin) sa Claude Code, nagpapakita ng notification ang session na huminto sa limit nito, at itinatala nito ang window na napuno. Kaya hindi na ulit pipiliin ng `ccam next --auto` ang account na iyon bago ito mag-reset. Nag-iiwan naman ang `/ccam:switch` (o `/ccam:switch work`) ng tala tungkol sa usapan para sa `ccam next --continue`, kaya eksaktong ang usapang iyon ang itutuloy nito.
 
-**Mga seat ng Team at Enterprise.** Lumilipat din ang awtomatikong pagpili ng account (`ccam next`, `--fallback`, `ccam pick`, ang `n` ng dashboard at, kapag binuksan mo ito, ang [`auto_switch`](/features/next#auto-switch)) sa pagitan ng mga seat ng iisang Claude Team o Enterprise na organisasyon, na maaaring lumabag sa terms ng Anthropic. Basahin ang [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) at magtanong muna sa iyong organisasyon at sa Anthropic bago ka umasa rito.
+**Mga seat ng Team at Enterprise.** Lumilipat din ang awtomatikong pagpili ng account (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, ang `n` sa dashboard at, kapag in-on mo na, ang [`auto_switch`](/features/auto-switch)) sa pagitan ng mga seat ng iisang Claude Team o Enterprise na organisasyon, at maaaring labag ito sa terms ng Anthropic. Basahin ang [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) at magtanong muna sa organisasyon mo at sa Anthropic bago ka umasa rito.
 
-## Kusa bang nagpapalit ng account ang ccam?
+## Awtomatiko bang nagsi-switch ng account ang ccam?
 
-Kapag binuksan mo lang ito.
+Ginagawa lang nito iyon kapag in-on mo.
 
-- Bilang default, hindi tumatakbo ang ccam habang nagtatrabaho ka: sinisimulan nito ang Claude Code at pinapalitan ang sarili nito ng Claude Code, kaya ikaw ang nagpapasya kung kailan lilipat. Pumipili ang `ccam next --auto` ayon sa usage, kinukuha ang may pinakakaunting lingguhang usage sa mga account na nasa loob ng 3 puntos ng pinakamababang 5-oras na usage; nilalaktawan nito ang mga account na nasa 100% o hindi naka-log in, at nananatili sa iisang Team o Enterprise na organisasyon, o sa mga personal na plan.
-- Kapag may `relay = true` sa `config.toml`, patuloy namang tumatakbo ang ccam kasabay ng session, kaya kusang ipinagpapatuloy ng `/ccam:switch` ang usapan, at pinapanatili nito ang mga option, permission mode, effort level at agent ng session; bago nito ilipat ang usapan sa account ng ibang organisasyon, nagtatanong muna sa iyo ang ccam.
-- Kapag may `auto_switch = true` (Linux at macOS; eksperimental), ang ccam mismo rin ang lumilipat: kapag pinahinto ng Claude Code ang session sa limit nito at may natitira ang ibang account na kauri nito, tinatapos ng ccam ang session at ipinagpapatuloy doon ang usapan ([mga kondisyon at kapalit](/features/next#auto-switch)).
+- Bilang default, walang tumatakbong ccam habang nagtatrabaho ka: pinapalitan nito ang sarili ng Claude Code sa pagsisimula, kaya ikaw ang nagpapasya kung kailan magsi-switch. Pinipili ng `ccam next --auto` ang account na may pinakamaraming natitira, sa loob ng iisang Team o Enterprise na organisasyon o sa mga personal na plan ([paano pumipili ang ccam](/docs/account-selection#choosing-by-usage)).
+- Kapag may `relay = true` sa `config.toml`, patuloy namang tumatakbo ang ccam kasabay ng session, kaya kusang itinutuloy ng `/ccam:switch` ang usapan, dala ang mga option, permission mode, effort level at agent ng session. Bago nito ilipat ang usapan sa account ng ibang organisasyon, magtatanong muna ang ccam.
+- Kapag may `auto_switch = true` (Linux at macOS; experimental), ang ccam na rin ang nagsi-switch: kapag pinahinto ng Claude Code ang session sa limit nito at may natitira pa sa ibang account na kauri nito, tinatapos ng ccam ang session at doon itinutuloy ang usapan ([mga kondisyon at kapalit](/features/auto-switch)).
 
-Ang ilang ibang tool ay nagpapalit ng login ng tumatakbong session; ipinapaliwanag ng [ccam at iba pang account switcher](/compare/account-switchers) ang pagkakaiba.
+May ibang tool na nagpapalit na lang ng login ng tumatakbong session; ipinapaliwanag ng [ccam at iba pang account switcher](/compare/account-switchers) ang pagkakaiba.
 
 ## Mga dapat tandaan
 
-- Patakbuhin ang `ccam next --continue` sa parehong folder kung saan ka nagtrabaho; naka-store ang mga usapan ayon sa project folder.
-- Iwasang magpatakbo ng dalawang account sa parehong usapan nang sabay. Babalaan ka ng ccam kung susubukan mo.
-- Kapag hindi shared ang kasaysayan, kinokopya ang usapan sa kabilang account at magkakahiwalay na ang landas ng dalawang kopya; nananatili sa unang account ang mga checkpoint na pinagbabalikan ng code ng `/rewind`.
-- Puwedeng mas malaki ang mabawas sa limit ng bagong account sa unang mensahe kaysa karaniwan, dahil hindi pa naka-cache sa account na iyon ang usapan. Sa halip, sinisimulan ito ng `ccam next --continue --brief` sa maikling buod.
-- Nakadepende sa terms na sumasaklaw sa bawat account kung puwede kang lumipat sa pagitan ng mga account nang ganito.
+- Patakbuhin ang `ccam next --continue` sa parehong folder na pinagtrabahuhan mo, dahil nakaimbak ang mga usapan ayon sa project folder.
+- Iwasang patakbuhin nang sabay ang dalawang account sa iisang usapan. Babalaan ka ng ccam kapag sinubukan mo.
+- Kapag hindi shared ang kasaysayan, kinokopya ang usapan sa kabilang account, at magkahiwalay nang nagbabago ang dalawang kopya pagkatapos. Naiiwan sa unang account ang mga checkpoint na ginagamit ng `/rewind` para ibalik ang code.
+- Baka mas malaking bahagi ng limit kaysa karaniwan ang magamit ng unang mensahe sa bagong account, dahil wala pang cache ng usapan ang account na iyon. Sinisimulan naman ito ng `ccam next --continue --brief` mula sa maikling buod.
+- Kung puwede kang mag-switch ng account sa ganitong paraan, nakadepende iyan sa terms na sumasaklaw sa bawat account.
 
-Tingnan ang [Mga usage limit](/features/usage) at [Paglipat sa susunod na account](/features/next) para sa bawat option.
+Nasa [Usage ng bawat account](/features/usage) at [Pagpapatuloy sa limit](/features/next) ang lahat ng option.

@@ -1,28 +1,24 @@
 ---
-title: वापर मर्यादा
-description: ccam usage प्रत्येक खात्याच्या 5 तासांच्या आणि साप्ताहिक मर्यादा एकाच वेळी दाखवते, आणि ccam statusline खात्याचे नाव आणि वापर Claude Code मध्ये दाखवते.
-updated: 2026-11-17
-order: 7
+title: "प्रत्येक खात्याचा वापर"
+description: "ccam usage सर्व Claude Code खात्यांच्या 5 तासांच्या, साप्ताहिक आणि मॉडेलच्या मर्यादा एकत्र दाखवते, आणि ccam statusline खाते व वापर Claude Code मध्ये दाखवते."
+updated: 2026-11-29
+order: 3
 translation: machine
-sourceHash: "9afbad92c84c"
+sourceHash: "831ad44a1ca7"
 ---
 
-`ccam usage` प्रत्येक खात्यासाठी प्रत्येक मर्यादेपैकी किती वापरले ते दाखवते: 5 तासांची मर्यादा, साप्ताहिक मर्यादा आणि प्रत्येक मॉडेलची स्वतःची साप्ताहिक मर्यादा (उदा. Fable). प्रत्येक मर्यादेला एक bar आणि ती रीसेट होईपर्यंतचा वेळ मिळतो. कोणत्या खात्यात जागा उरली आहे ते पाहण्यासाठी, एखादे मोठे काम सुरू करण्यापूर्वी किंवा Claude Code मर्यादा जवळ आल्याचे सांगेल तेव्हा ते वापरा. `ccam statusline` ही Claude Code साठी स्टेटस लाइन कमांड आहे: ती Claude Code मध्ये खात्याचे नाव आणि वापर दाखवते आणि `ccam usage` साठी आकडे साठवते. वापरामागचे token आणि अंदाजे खर्च पाहण्यासाठी, `ccam ccusage` प्रत्येक खात्याच्या संभाषणांवर [ccusage](https://ccusage.com) चालवते ([खाली](#tokens-and-costs-ccam-ccusage)).
+`ccam usage` सगळ्या खात्यांचा वापर एकाच वेळी दाखवते: प्रत्येक खात्याने प्रत्येक मर्यादेपैकी किती वापरले आहे, म्हणजे 5 तासांची मर्यादा, साप्ताहिक मर्यादा आणि प्रत्येक मॉडेलची स्वतःची साप्ताहिक मर्यादा (उदाहरणार्थ Fable). मोठे काम सुरू करण्यापूर्वी, किंवा मर्यादा जवळ आल्याचे Claude Code सांगेल तेव्हा, कोणत्या खात्यात जागा उरली आहे ते पाहण्यासाठी हे वापरा. तुम्ही काम करत असताना `ccam statusline` खात्याचे नाव आणि त्याचा वापर Claude Code च्या स्टेटस लाइनमध्ये दाखवते. या वापरामागचे token आणि अंदाजे खर्च पाहायचे असतील, तर `ccam ccusage` प्रत्येक खात्याच्या संभाषणांवर [ccusage](https://ccusage.com) चालवते ([खाली](#tokens-and-costs-ccam-ccusage)).
 
 ## वापर
 
+### सर्व खाती एकाच वेळी
+
 ```sh
-ccam usage                  # every account, once
-ccam u                      # the same, shorter
-ccam usage --watch          # redraw every 60 seconds until Ctrl+C
-ccam usage --watch=10       # redraw every 10 seconds
-ccam usage -v               # add where the numbers came from
-ccam usage --json           # machine-readable, one object per account
-ccam usage --source cache   # saved numbers only, no network
-ccam usage --refresh        # also renew expired logins of accounts that are not running
-ccam usage --source claude  # let Claude Code look it up: ccam sends no token
-ccam statusline install     # set the status line in every account's settings.json
+ccam usage
+ccam u
 ```
+
+`ccam usage`, किंवा थोडक्यात `ccam u`, प्रत्येक खात्याचा वापर विचारते आणि प्रत्येक मर्यादेपैकी किती वापरले ते दाखवते. याला आर्ग्युमेंट लागत नाहीत. ही कमांड स्वतःच्या cache शिवाय काहीच बदलत नाही, म्हणून ती `--dry-run` स्वीकारते.
 
 ```console
 $ ccam usage
@@ -38,155 +34,193 @@ $ ccam usage
 → Most headroom: personal   (open it with ccam next --auto)
 ```
 
-प्रत्येक खात्याला एक ओळ मिळते, ज्यात त्याचा क्रमांक, त्याचे नाव आणि त्याचे आकडे किती जुने आहेत ते असते; `(cached)` म्हणजे ते endpoint कडून नाही, तर साठवलेल्या फाइलमधून आले आहेत. त्याखाली, प्रत्येक मर्यादेसाठी एक ओळ 20 cells चा bar, टक्केवारी आणि window रीसेट होईपर्यंतचा वेळ दाखवते: `5-hour`, `Weekly` (सर्व मॉडेल्स), मग प्रत्येक मॉडेलची स्वतःची साप्ताहिक window, उदा. `Fable`. खात्याकडे नसलेली window `-` दाखवते. टक्केवारी 80% वर पिवळी आणि 100% वर लाल होते.
+प्रत्येक खात्यासाठी एक ओळ असते: त्याचा क्रमांक, नाव आणि त्याचे आकडे किती जुने आहेत. `(cached)` म्हणजे हे आकडे endpoint कडून नव्हे, तर साठवलेल्या फाइलमधून आले आहेत. त्याखाली प्रत्येक मर्यादेसाठी एक ओळ असते, आणि त्यात 20 घरांची पट्टी, टक्केवारी आणि window रीसेट होईपर्यंतचा वेळ असतो: `5-hour`, `Weekly` (सर्व मॉडेल्स), आणि मग प्रत्येक मॉडेलची स्वतःची साप्ताहिक window, उदाहरणार्थ `Fable`. खात्याकडे नसलेल्या window साठी `-` दिसते. टक्केवारी 80% ला पिवळी आणि 100% ला लाल होते. टर्मिनलवर सगळी खाती लगेच `fetching…` अशी दिसतात, आणि प्रत्येक खात्याचे उत्तर येईल तशा त्याच्या ओळी भरत जातात.
 
-window भरल्यामुळे Claude Code ने request नाकारली असेल, तर ती window रीसेट होईपर्यंत 100% दाखवते, जोपर्यंत मर्यादेनंतर किमान 5 मिनिटांनी केलेल्या शोधात तिच्यात पुन्हा जागा दिसत नाही ([मर्यादेची नोंद](#the-limit-record) पाहा). टर्मिनलवर प्रत्येक खाते लगेच `fetching…` म्हणून दिसते, आणि ते उत्तर देईल तशा त्याच्या ओळी काढल्या जातात.
+window भरल्यामुळे Claude Code ने एखादी विनंती नाकारली असेल, तर ती window रीसेट होईपर्यंत 100% दाखवते. मात्र मर्यादेनंतर किमान 5 मिनिटांनी वापर पुन्हा पाहिला आणि त्या window मध्ये जागा दिसली, तर हे थांबते ([मर्यादेची नोंद](#the-limit-record)).
 
-तुमच्याकडे एकापेक्षा जास्त खाती असतील तेव्हाच दिसणारी शेवटची ओळ [`ccam next --auto`](/features/next) जे खाते निवडेल त्याचे नाव देते. ती त्याच नियमांचे पालन करते:
+लॉग इन नसलेल्या खात्यासाठी `not logged in → ccam login <name>` आणि API key खात्यासाठी `no limits (API)` दिसते. कालबाह्य लॉगिनबद्दल [खाली](#expired-logins) सांगितले आहे.
 
-- `auto_max_usage` आणि `auto_strategy`;
-- चालू सत्रे;
-- `cross_org` सेट नसेल तर, फक्त शेवटी वापरलेल्या खात्याच्या organization ची खाती;
-- 100% वरची प्रत्येक window वगळली जाते, त्यामुळे ज्या खात्याचा आठवडा भरला आहे त्याचे नाव कधीच येत नाही.
+शेवटची ओळ तुमच्याकडे एकापेक्षा जास्त खाती असतील तेव्हाच दिसते. [`ccam next --auto`](/features/next) जे खाते उघडेल त्याचे नाव त्यात असते, आणि ते जवळपास त्याच नियमांनी ठरते: `auto_max_usage`, `auto_strategy`, चालू सत्रे आणि तुम्ही शेवटी वापरलेल्या खात्याची संस्था. ज्या खात्याची एखादी window 100% वर आहे त्याचे नाव त्यात कधीच येत नाही ([ccam खाते कसे निवडते](/docs/account-selection#choosing-by-usage)). `ccam next --auto` च्या उलट, ही ओळ लॉगिन तपासत नाही, त्यामुळे लॉगिन कालबाह्य झालेल्या खात्याचे नावही त्यात येऊ शकते. डीफॉल्ट `headroom` पद्धतीत ओळ `→ Most headroom: <name>` अशी असते; `expiring` किंवा `balance` पद्धतीत ती कारणही सांगते, उदाहरणार्थ `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. मर्यादा आल्यावर त्या खात्याने पुढे काम करण्यासाठी [मर्यादेवर पुढे चालू ठेवणे](/features/next) आणि [आपोआप खाते बदलणे](/features/auto-switch) पाहा.
 
-डीफॉल्ट `headroom` strategy सह ती `→ Most headroom: <name>` अशी असते; `expiring` किंवा `balance` सह ती कारण देते, जसे `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`.
+### आकड्यांवर लक्ष ठेवणे
 
-**Team आणि Enterprise सीट्स.** आपोआप होणारी खाते निवड (`ccam next`, `--fallback`, `ccam pick`, डॅशबोर्डमधील `n` आणि, तुम्ही चालू केल्यावर, [`auto_switch`](/features/next#auto-switch)) एकाच Claude Team किंवा Enterprise organization मधील सीट्सदरम्यानही खाते बदलते, आणि यामुळे Anthropic च्या अटींचे उल्लंघन होऊ शकते. त्यावर अवलंबून राहण्यापूर्वी [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) वाचा आणि तुमच्या संस्थेकडे आणि Anthropic कडे चौकशी करा.
+```sh
+ccam usage --watch
+ccam usage --watch=10
+```
 
-लॉग इन नसलेले खाते `not logged in → ccam login <name>` दाखवते, आणि API key खाते `no limits (API)` दाखवते. कालबाह्य access token ``access token expired; `ccam <name>` renews it when it starts`` दाखवते, साठवलेले आकडे असतील तर त्यांच्या वर: पुढच्या सुरुवातीला Claude Code त्याचे नूतनीकरण करते. refresh token कालबाह्य झाल्यामुळे, किंवा सर्व्हरने नकार दिल्यानंतर Claude Code ने काढून टाकल्यामुळे, संपूर्णपणे कालबाह्य झालेले लॉगिन `` login expired → `ccam login <name>` `` दाखवते.
+तुम्ही Ctrl+C दाबेपर्यंत `--watch` दर 60 सेकंदांनी अहवाल पुन्हा काढते, आणि `--watch=10` दर 10 सेकंदांनी. 0 किंवा त्यापेक्षा कमी मूल्य दिले तरी 60 च धरले जाते. मूल्य `=` नंतरच लिहायचे: `--watch 10` लिहिले तर ccam ते नाकारते आणि योग्य रूप सुचवते.
 
-`ccam statusline install` नंतर Claude Code `[work] · Opus · 5h 24% · 7d 41%` सारखी ओळ दाखवते.
+### तपशील आणि JSON
 
-## पर्याय
+```sh
+ccam usage -v
+ccam usage --json
+```
 
-| पर्याय | काय करतो | डीफॉल्ट |
-| --- | --- | --- |
-| `--json` | reports JSON म्हणून छापा: `name`, `slot`, `status`, `limits` (खात्यावर usage credits चालू असल्यास `credits` सह), `source`, `at`, `error`, आणि मर्यादेची नोंद windows 100% करत असेल तेव्हा `limited` आणि `limited_windows`. एकही खाते नसल्यास ते `[]` छापते | बंद |
-| `--watch[=N]` | तुम्ही Ctrl+C दाबेपर्यंत दर `N` सेकंदांनी पुन्हा काढा. फक्त `--watch`, किंवा 0 किंवा त्यापेक्षा कमी मूल्य, म्हणजे 60. मूल्य `=` नंतर येते: `--watch 10` एका सूचनेसह नाकारले जाते | बंद |
-| `-v`, `--verbose` | प्रत्येक खात्याखाली `source:` ओळ जोडा: त्याचे आकडे कुठून आले (usage endpoint, Claude Code, स्टेटस लाइन, साठवलेली फाइल, किंवा Claude Code ने नोंदवलेली वापर मर्यादा). मर्यादेची नोंद आकड्यांची जागा घेत असेल, तर त्यानंतर `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` सारखी ओळ येते | बंद |
-| `--no-cache` | 60 सेकंदांच्या cache कडे दुर्लक्ष करून endpoint ला पुन्हा विचारा | बंद |
-| `--source live\|claude\|cache` | `live` खात्याच्या token ने endpoint ला विचारते; `claude` Claude Code कडून वापर पाहून घेते (खाली पाहा); `cache` फक्त साठवलेले आकडे दाखवते | `usage_source`, अन्यथा `live` |
-| `--refresh` | कालबाह्य access tokens नूतनीकरण करा, फक्त चालू नसलेल्या खात्यांसाठी. एका नूतनीकरणाला 30 सेकंदांपर्यंत लागू शकतात | बंद |
-| `--dry-run` | स्वीकारला जातो: `ccam usage` स्वतःच्या cache शिवाय काहीही बदलत नाही. `--refresh` सोबत नाकारला जातो: `--dry-run cannot be combined with --refresh, which rewrites login tokens` | बंद |
+`-v` (`--verbose`) प्रत्येक खात्याखाली `source:` ही ओळ जोडते: त्याचे आकडे कुठून आले (usage endpoint, Claude Code, स्टेटस लाइन, साठवलेली फाइल, किंवा Claude Code ने नोंदवलेली वापर मर्यादा). आकड्यांऐवजी मर्यादेची नोंद ग्राह्य धरली जात असेल, तर त्यानंतर `Weekly full: Claude Code reported the usage limit 1h 0m ago, so 100% until the reset` सारखी ओळ येते.
 
-`--source` चे इतर कोणतेही मूल्य `--source must be live, claude or cache` देऊन अयशस्वी होते. `ccam usage` कोणतेही आर्ग्युमेंट घेत नाही.
+`--json` स्क्रिप्टसाठी अहवाल JSON मध्ये छापते: `name`, `slot`, `status`, `limits` (खात्यावर usage credits चालू असतील तर `credits` सह), `source`, `at`, `error`, आणि मर्यादेच्या नोंदीमुळे windows 100% झाल्या असतील तर `limited` आणि `limited_windows`. एकही खाते नसेल तर ते `[]` छापते.
+
+### आकडे कुठून घ्यायचे ते निवडणे
+
+```sh
+ccam usage --source cache
+ccam usage --source claude
+ccam usage --no-cache
+```
+
+ccam आकडे कसे मिळवते ते `--source` ठरवते:
+
+- `live` प्रत्येक खात्याच्या लॉगिनने usage endpoint ला विचारते. `config.toml` मधील `usage_source` वेगळे सांगत नसेल, तर हेच डीफॉल्ट असते.
+- `claude` मध्ये Claude Code स्वतः वापर पाहते, त्यामुळे ccam कोणतेही token पाठवत नाही ([खाली](#usage-from-claude-code-itself)).
+- `cache` फक्त साठवलेले आकडे दाखवते, आणि नेटवर्कवर कोणतीही विनंती पाठवत नाही.
+
+इतर कोणतेही मूल्य दिले तर `--source must be live, claude or cache` अशी त्रुटी येते. 60 सेकंदांपेक्षा कमी जुनी माहिती असेल तर ccam पुन्हा न विचारता तीच वापरते. `--no-cache` दिल्यास ccam तरीही पुन्हा विचारते. अपवाद एकच: खूप जास्त विनंत्यांमुळे endpoint ने ज्या खात्याला थांबायला सांगितले आहे, त्याच्यासाठी ccam पुन्हा विचारत नाही ([आकडे कुठून येतात](#where-the-numbers-come-from)).
 
 ### Claude Code कडूनच वापर
 
-`config.toml` च्या सुरुवातीला (पहिल्या `[[group]]`, `[[profile]]` किंवा `[[folder]]` च्या वर) `usage_source = "claude"` असेल, किंवा `--source claude` दिले असेल, तर ccam लॉगिन token अजिबात वाचत नाही. प्रत्येक खात्यासाठी ते खात्याच्या फोल्डरमध्ये `claude -p --input-format stream-json --output-format stream-json --verbose --safe-mode --no-session-persistence` सुरू करते आणि standard input वर Claude Code ची `get_usage` विनंती पाठवते (Claude Code 2.1.270 किंवा नंतरचे). Claude Code स्वतःच्या लॉगिनने वापर पाहते आणि 5 तासांच्या, साप्ताहिक आणि model windows सह उत्तर देते.
+`config.toml` च्या सुरुवातीला (पहिल्या `[[group]]`, `[[profile]]` किंवा `[[folder]]` च्या वर) `usage_source = "claude"` असेल, किंवा `--source claude` दिले असेल, तर ccam लॉगिनचे token अजिबात वाचत नाही. प्रत्येक खात्यासाठी ते खात्याच्या फोल्डरमध्ये `claude -p --input-format stream-json --output-format stream-json --verbose --safe-mode --no-session-persistence` सुरू करते, आणि standard input वर Claude Code ची `get_usage` विनंती पाठवते (Claude Code 2.1.270 किंवा नंतरची आवृत्ती). Claude Code स्वतःच्या लॉगिनने वापर पाहते आणि 5 तासांच्या, साप्ताहिक आणि मॉडेलच्या windows सह उत्तर देते.
 
-`--safe-mode` खात्याचे hooks, MCP सर्व्हर आणि plugins सुरू होऊ देत नाही, आणि कोणतेही सत्र साठवले जात नाही. प्रत्येक खात्यासाठी Claude Code एकदा सुरू करावे लागते (सुमारे एक सेकंद), त्यामुळे हा source `live` पेक्षा हळू आहे. खात्यांना एकाच वेळी विचारले जाते, प्रत्येकासाठी 20 सेकंदांचा timeout ठेवून, आणि 60 सेकंदांचा cache नेहमीप्रमाणे लागू होतो.
+`--safe-mode` मुळे खात्याचे hooks, MCP सर्व्हर आणि plugins सुरू होत नाहीत, आणि कोणतेही सत्र सेव्ह होत नाही. प्रत्येक खात्यासाठी Claude Code एकदा सुरू करावे लागते (सुमारे एक सेकंद), म्हणून हा मार्ग `live` पेक्षा हळू आहे. ccam सगळ्या खात्यांना एकाच वेळी विचारते, प्रत्येकाला 20 सेकंदांचा timeout असतो, आणि 60 सेकंदांची cache नेहमीप्रमाणे लागू होते.
 
-ज्या लॉगिनचे access token कालबाह्य झाले आहे, किंवा 5 मिनिटांत कालबाह्य होणार आहे, त्याला 50 सेकंद मिळतात, कारण Claude Code सुरू होताना ते नूतनीकरण करते आणि अर्ध्यावर तोडलेल्या नूतनीकरणामुळे लॉगिन गमावले जाऊ शकते. ccam ने एखादा शोध सोडून दिला, तर ते Claude Code ला SIGTERM ने बाहेर पडायला सांगते, त्यामुळे Claude Code सुरू केलेले नूतनीकरण पूर्ण करते (Windows वर SIGTERM नसतो, त्यामुळे तिथे process संपवली जाते).
+ज्या लॉगिनचे access token कालबाह्य झाले आहे, किंवा 5 मिनिटांत होणार आहे, त्याला 50 सेकंद मिळतात, कारण सुरू होताना Claude Code त्या token चे नूतनीकरण करते, आणि नूतनीकरण अर्ध्यावर तुटले तर लॉगिनच जाऊ शकते. ccam ने एखादी चौकशी सोडून दिली, तर ते SIGTERM पाठवून Claude Code ला बाहेर पडायला सांगते, म्हणजे सुरू केलेले नूतनीकरण Claude Code पूर्ण करू शकते (Windows वर SIGTERM नसतो, म्हणून तिथे ccam process थेट संपवते).
 
-संपूर्णपणे कालबाह्य झालेले लॉगिन Claude Code सुरू न करता `` login expired → `ccam login <name>` `` दाखवते. Claude Code ही विनंती experimental म्हणून चिन्हांकित करते, त्यामुळे तिने उत्तर देणे थांबवले तर ccam साठवलेले आकडे दाखवते आणि `ccam doctor` ते नोंदवते. Claude Code ने आपला स्वतःचा शोध अयशस्वी झाल्याचे उत्तर दिले, तर ccam मर्यादा नसलेला plan न दाखवता, `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)` सह साठवलेले आकडे दाखवते.
+पूर्णपणे कालबाह्य झालेल्या लॉगिनसाठी ccam Claude Code सुरू न करता `` login expired → `ccam login <name>` `` दाखवते. Claude Code ही विनंती प्रायोगिक मानते, म्हणून Claude Code ने तिला उत्तर देणे बंद केले तर ccam साठवलेले आकडे दाखवते, आणि `ccam doctor` हे कळवते. Claude Code ने स्वतःचीच चौकशी अयशस्वी झाल्याचे उत्तर दिले, तर ccam मर्यादा नसलेला प्लॅन दाखवत नाही; त्याऐवजी ते साठवलेले आकडे `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)` सह दाखवते.
 
-`--dry-run` सह ccam Claude Code सुरू करत नाही, कारण Claude Code खात्याच्या फोल्डरमध्ये लिहिते; त्याऐवजी ते साठवलेले आकडे दाखवते. `usage_source` `live` किंवा `claude` घेतो; `cache` फक्त `--source` चा पर्याय आहे.
+`--dry-run` असेल तर ccam Claude Code सुरू करत नाही, कारण Claude Code खात्याच्या फोल्डरमध्ये लिहिते; त्याऐवजी ते साठवलेले आकडे दाखवते. `usage_source` मध्ये `live` किंवा `claude` चालते; `cache` फक्त `--source` साठीच आहे.
 
-`ccam statusline` standard input वरून Claude Code चा स्टेटस लाइन JSON वाचते. त्याचा एकच पर्याय `--wrap <command>` आहे: आधीपासून असलेली स्टेटस लाइन कमांड, जिच्या आउटपुटच्या पहिल्या ओळीसमोर खात्याचे नाव लावले जाते. `ccam statusline install` कोणतेही पर्याय घेत नाही. दोन्ही `--dry-run` `` --dry-run is not supported by `ccam statusline`; nothing was changed `` देऊन नाकारतात.
+## कालबाह्य लॉगिन
 
-## Tokens आणि खर्च: `ccam ccusage`
-
-`ccam usage` एखाद्या खात्याने प्रत्येक मर्यादेपैकी किती वापरले ते दाखवते. [ccusage](https://ccusage.com) त्याऐवजी Claude Code च्या संभाषण logs मधील token आणि अंदाजे खर्च मोजते. स्वतःहून ते Claude Code चे logs फक्त `~/.claude` आणि `~/.config/claude` मध्ये (किंवा `CLAUDE_CONFIG_DIR` मध्ये दिलेल्या फोल्डरमध्ये) शोधते, त्यामुळे ccam च्या खात्यांपैकी त्याला दिसू शकणारे एकमेव खाते म्हणजे `~/.claude` येथे जागेवरच इम्पोर्ट केलेले खाते. `ccam ccusage` संभाषणे असलेल्या प्रत्येक खात्याच्या फोल्डरवर `CLAUDE_CONFIG_DIR` सेट करून ते चालवते, त्यामुळे एकाच अहवालात सर्व खाती येतात:
+access token काही तासच टिकते, आणि Claude Code सुरू होताना त्याचे नूतनीकरण करते. ccam स्वतः हे नूतनीकरण करत नाही, कारण Claude Code सत्र एखादे लॉगिन वापरत असताना त्याचे नूतनीकरण केले तर ते सत्र साइन आउट होऊ शकते. access token कालबाह्य झालेल्या खात्यासाठी ``access token expired; `ccam <name>` renews it when it starts`` दिसते, आणि साठवलेले आकडे असतील तर ही ओळ त्यांच्या वर येते. असे खाते `ccam <name>` ने एकदा सुरू करा, म्हणजे Claude Code token चे नूतनीकरण करेल. refresh token कालबाह्य झाल्यामुळे, किंवा सर्व्हरने नकार दिल्यानंतर Claude Code ने लॉगिन काढून टाकल्यामुळे, लॉगिन पूर्णपणे कालबाह्य झाले असेल, तर `` login expired → `ccam login <name>` `` दिसते, आणि नवीन लॉगिन करावे लागते.
 
 ```sh
-ccam ccusage                           # every account, ccusage's daily report
-ccam ccusage daily --breakdown         # cost per model
-ccam ccusage claude monthly --json     # Claude Code alone, as JSON
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-ccam ccusage -a work,side weekly       # these accounts, and any that share their history
+ccam usage --refresh
 ```
 
-ccam आधी स्वतःचे पर्याय वाचते: `-a` (`--account`) खात्यांची नावे किंवा क्रमांक घेतो, स्वल्पविरामाने वेगळे करून किंवा पर्याय अनेकदा देऊन, आणि `--dry-run` कमांड चालवण्याऐवजी ती छापतो. ccam चा पर्याय नसलेल्या पहिल्या आर्ग्युमेंटपासून पुढे सर्व काही तुम्ही टाइप केले तसेच ccusage ला जाते, फक्त `bun x` आणि `npx` साठी `--config` सोडून (खाली पहा); `ccam ccusage -- --help` ccusage ची स्वतःची मदत दाखवते. `ccusage` इन्स्टॉल असेल तर ccam ते चालवते, नाहीतर `bun x ccusage`, आणि तेही नसेल तर `npx ccusage@latest`; हे शेवटचे दोन ccusage npm वरून आणतात. ते ccam च्या स्वतःच्या फोल्डरमध्ये (`~/.local/state/ccam/ccusage`) सुरू होतात, तुम्ही असलेल्या फोल्डरमध्ये नाही, त्यामुळे तिथला प्रकल्प त्याच्या `node_modules/.bin`, त्याच्या `package.json` मधील `bin` किंवा त्याच्या `.npmrc` मधील registry ने ते काय चालवतात हे ठरवू शकत नाही; `ccam --dry-run ccusage` त्या फोल्डरमध्ये जाणारा `cd` दाखवते. यांपैकी काहीच उपलब्ध नसेल तेव्हा ते तुम्हाला Node.js, Bun किंवा ccusage इन्स्टॉल करायला सांगते. Linux आणि macOS वर ccusage, ccam ची जागा घेते; Windows वर ccam त्याची वाट पाहते आणि त्याच्याच exit code ने संपते. WSL मध्ये, Windows drive वरील `ccusage`, `bun` किंवा `npx` ccam वगळते, कारण ते खात्यांच्या फोल्डरशिवाय Windows प्रोग्राम म्हणून चालेल.
+`--refresh` कालबाह्य access tokens चे नूतनीकरण स्वतः करते, पण फक्त ज्या खात्यांचे एकही Claude Code सत्र चालू नाही त्यांच्यासाठीच (सत्र कसेही सुरू केलेले असो). macOS Keychain मध्ये किंवा इम्पोर्ट केलेल्या `~/.claude` मध्ये साठवलेल्या लॉगिनचे नूतनीकरण ते कधीच करत नाही, आणि एका नूतनीकरणाला 30 सेकंदांपर्यंत लागू शकतात ([token चे नूतनीकरण](#renewing-tokens)). हा पर्याय लॉगिनचे tokens पुन्हा लिहितो, म्हणून तो `--dry-run` सोबत वापरता येत नाही: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
 
-- ज्या खात्यांच्या फोल्डरमध्ये संभाषणे आहेत (एक `projects` फोल्डर) ती खाती अहवालात येतात. खाती गटामार्फत शेअर करतात ते संभाषण एकदाच मोजले जाते.
-- `-a` सह, गटामार्फत आपला इतिहास शेअर करणारे खाते संपूर्ण गटाची संभाषणे घेऊन येते, आणि ती कोणाची आहेत ते ccam सांगते: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
-- `blocks` 5 तासांच्या windows दाखवते, आणि प्रत्येक खात्याच्या windows वेगळ्या असतात, त्यामुळे वरीलप्रमाणे त्यासाठी एकच खाते द्या.
-- तुम्ही एखादे tool नमूद केले नाही तर, ccusage त्याला सापडणाऱ्या इतर coding tools चाही (उदा. Codex) अहवाल देते: `ccam ccusage claude daily` म्हणजे फक्त Claude Code.
-- ccam ते चालवत असताना, ccusage आपल्या सेटिंग्ज (`ccusage.json`) फक्त `./.ccusage` आणि खात्यांच्या फोल्डरमधून वाचते. `--config` दुसरी फाइल देतो: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. `bun x` आणि `npx` ccam च्या स्वतःच्या फोल्डरमध्ये सुरू होत असल्याने, `./.ccusage/ccusage.json` असेल आणि तुम्ही कोणतीही फाइल दिली नसेल, तर ccam त्यांना ती `--config` सह देते, आणि relative `--config` पूर्ण पाथ म्हणून देते. मग ccusage इतर relative पाथ, जसे `--pi-path`, ccam च्या फोल्डरमधून वाचते, त्यामुळे ते पूर्ण द्या.
-- ज्या फोल्डरच्या पाथमध्ये स्वल्पविराम आहे तो ccusage दोन फोल्डर म्हणून वाचेल, त्यामुळे ccam तो नाकारते आणि त्या खात्याचे नाव सांगते; ते खाते `-a` ने वगळा.
-- `ccusage` ही ccam ची कमांड आहे, त्यामुळे ccusage नावाचे खाते `ccam run ccusage` ने सुरू होते; `ccam doctor` तसे सांगते.
+## स्टेटस लाइनमध्ये वापर
+
+```sh
+ccam statusline install
+```
+
+यानंतर Claude Code स्टेटस लाइनमध्ये खात्याचे नाव आणि त्याचा वापर दाखवते, उदाहरणार्थ `[work] · Opus · 5h 24% · 7d 41%`. वापर 90% झाल्यापासून ही ओळ `→ ccam next --auto --continue` असेही सुचवते. मात्र ccam तुमची स्वतःची स्टेटस लाइन कमांड wrap करत असेल, तर ही सूचना येत नाही. खात्याला आधीपासून स्टेटस लाइन कमांड असेल, तर ccam ती ठेवते आणि तिच्या आउटपुटसमोर खात्याचे नाव लावते. स्टेटस लाइन आपले आकडे साठवूनही ठेवते, आणि endpoint उत्तर देत नसेल तेव्हा `ccam usage` ते वापरते ([स्टेटस लाइनमधून आकडे गोळा करणे](#the-status-line-collector)).
+
+`ccam statusline install` ला कोणतेही पर्याय नाहीत. ती प्रत्येक खात्याच्या `settings.json` मध्ये `ccam statusline` ही कमांड लिहिते. ही कमांड standard input वरून Claude Code चा स्टेटस लाइन JSON वाचते, आणि तिचा एकमेव पर्याय `--wrap <command>` आहे. यात आधीपासून असलेली स्टेटस लाइन कमांड द्यायची; ccam तिच्या आउटपुटच्या पहिल्या ओळीसमोर खात्याचे नाव लावते. या दोन्ही कमांडना `--dry-run` दिला तर `` --dry-run is not supported by `ccam statusline`; nothing was changed `` असा नकार येतो.
+
+## Token आणि खर्च: `ccam ccusage`
+
+`ccam usage` एखाद्या खात्याने प्रत्येक मर्यादेपैकी किती वापरले ते दाखवते. [ccusage](https://ccusage.com) मात्र Claude Code च्या संभाषण logs मधील token आणि अंदाजे खर्च मोजते. ccusage स्वतःहून Claude Code चे logs फक्त `~/.claude` आणि `~/.config/claude` मध्ये (किंवा `CLAUDE_CONFIG_DIR` मध्ये दिलेल्या फोल्डरमध्ये) शोधते. त्यामुळे त्याला ccam चे फक्त एकच खाते दिसू शकते: `~/.claude` आहे त्या जागी इम्पोर्ट केलेले खाते. `ccam ccusage` संभाषणे असलेल्या प्रत्येक खात्याचा फोल्डर `CLAUDE_CONFIG_DIR` मध्ये देऊन ccusage चालवते, त्यामुळे एकाच अहवालात सगळी खाती येतात:
+
+```sh
+ccam ccusage
+ccam ccusage daily --breakdown
+ccam ccusage claude monthly --json
+```
+
+नुसते `ccam ccusage` सगळ्या खात्यांसाठी ccusage चा दैनिक अहवाल छापते. ccam आधी स्वतःचे पर्याय वाचते; ccam चा नसलेल्या पहिल्या आर्ग्युमेंटपासून पुढचे सगळे तुम्ही टाइप केले तसेच ccusage कडे जाते. `daily --breakdown` प्रत्येक मॉडेलचा खर्च वेगळा दाखवते, आणि `claude monthly --json` फक्त Claude Code चा, महिन्यानुसार, JSON मध्ये अहवाल देते. `ccam ccusage -- --help` ccusage ची स्वतःची मदत दाखवते. ccam फक्त `--config` हा एकच आर्ग्युमेंट बदलू शकते, तोही `bun x` आणि `npx` साठी (खाली पाहा).
+
+```sh
+ccam ccusage -a work blocks --active
+ccam ccusage -a work,side weekly
+```
+
+`-a` (`--account`) अहवाल तुम्ही सांगितलेल्या खात्यांपुरता मर्यादित ठेवतो. खाती नावाने किंवा क्रमांकाने द्या, स्वल्पविरामाने वेगळी करून किंवा पर्याय पुन्हा देऊन. `blocks --active` चालू 5 तासांचा block दाखवते, आणि प्रत्येक खात्याचा block वेगळा असतो, म्हणून यासाठी एकच खाते द्या.
+
+`ccusage` इन्स्टॉल असेल तर ccam तो चालवते; नसेल तर `bun x ccusage`, आणि तेही जमले नाही तर `npx ccusage@latest`. शेवटचे दोन मार्ग ccusage npm वरून आणतात. हे सगळे तुम्ही असलेल्या फोल्डरमध्ये नव्हे, तर ccam च्या स्वतःच्या फोल्डरमध्ये (`~/.local/state/ccam/ccusage`) सुरू होतात. त्यामुळे तुमच्या फोल्डरमधील प्रकल्प आपल्या `node_modules/.bin`, `package.json` मधील `bin` किंवा `.npmrc` मधील registry वापरून काय चालेल ते ठरवू शकत नाही. `ccam --dry-run ccusage` ही कमांड चालवत नाही; त्या फोल्डरमध्ये जाणाऱ्या `cd` सह ती फक्त छापते. यांपैकी काहीच नसेल तर ccam Node.js, Bun किंवा ccusage इन्स्टॉल करायला सांगते. Linux आणि macOS वर ccusage ccam च्या जागी चालते; Windows वर ccam त्याची वाट पाहते आणि त्याच्याच exit code ने संपते. WSL मध्ये Windows drive वरचे `ccusage`, `bun` किंवा `npx` ccam वगळते, कारण ते खात्यांच्या फोल्डरशिवाय Windows प्रोग्राम म्हणून चालतील.
+
+- ज्या खात्यांच्या फोल्डरमध्ये संभाषणे आहेत (म्हणजे `projects` फोल्डर आहे) ती खाती अहवालात येतात. खाती गटामार्फत शेअर करत असलेले संभाषण एकदाच मोजले जाते.
+- `-a` सह, गटामार्फत इतिहास शेअर करणाऱ्या खात्यासोबत संपूर्ण गटाची संभाषणे अहवालात येतात, आणि ती कोणाची आहेत ते ccam सांगते: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
+- तुम्ही एखादे टूल सांगितले नाही तर ccusage त्याला सापडलेल्या Codex सारख्या इतर coding टूल्सचाही अहवाल देते: `ccam ccusage claude daily` म्हणजे फक्त Claude Code.
+- ccam मधून चालताना ccusage आपली सेटिंग्ज (`ccusage.json`) फक्त `./.ccusage` आणि खात्यांच्या फोल्डरमधून वाचते. दुसरी फाइल वापरायची असेल तर `--config` द्या: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. `bun x` आणि `npx` ccam च्या स्वतःच्या फोल्डरमध्ये सुरू होतात. म्हणून `./.ccusage/ccusage.json` अस्तित्वात असेल आणि तुम्ही कोणतीही फाइल दिली नसेल, तर ccam त्यांना ती फाइल `--config` ने देते, आणि relative `--config` दिला असेल तर त्याचा पूर्ण पाथ करून देते. अशा वेळी ccusage `--pi-path` सारखे इतर relative पाथ ccam च्या फोल्डरपासून वाचते, म्हणून ते पूर्ण पाथ म्हणून द्या.
+- पाथमध्ये स्वल्पविराम असलेला फोल्डर ccusage दोन फोल्डर म्हणून वाचेल, म्हणून ccam तो नाकारते आणि त्या खात्याचे नाव सांगते; ते खाते `-a` वापरून वगळा.
+- `ccusage` ही ccam ची कमांड आहे, म्हणून ccusage नावाचे खाते `ccam run ccusage` ने सुरू होते; `ccam doctor` हे सांगते.
 
 ## हे कसे काम करते
 
-`ccam usage` चे आकडे दोन ठिकाणांहून येतात: प्रत्येक खात्याच्या स्वतःच्या लॉगिनने बोलावलेला Anthropic चा दस्तऐवजीकृत नसलेला usage endpoint, `GET https://api.anthropic.com/api/oauth/usage`, आणि Claude Code आपल्या स्टेटस लाइन कमांडला देत असलेली मूल्ये. हे सर्व `internal/usage` मध्ये आहे.
+### आकडे कुठून येतात
 
-1. ccam `config.toml` लोड करते आणि प्रत्येक खात्यासाठी एक `usage.Account` तयार करते (`cli.usageCmd`): त्याचा फोल्डर `~/.local/share/ccam/profiles/<name>/`, त्याचे session markers (खात्याच्या फोल्डरमधील Claude Code च्या स्वतःच्या नोंदींसह, ते खाते चालू आहे का ते सांगतात) आणि ते जागेवरच इम्पोर्ट केले आहे का.
-2. ccam प्रत्येक खात्याचा वापर एकाच वेळी शोधते, प्रत्येक खात्यासाठी एक goroutine (`Fetcher.FetchAll`). ते सर्व एकच `http.Client` वापरतात, त्यामुळे endpoint ची connections पुन्हा वापरली जातात. connect होण्यास 2 s लागू शकतात, आणि प्रत्येक खात्याला एकूण 3 s मिळतात. client redirects पाळत नाही, कारण redirect token दुसरीकडे पुन्हा पाठवेल, आणि उत्तराचा जास्तीत जास्त 1 MB वाचतो.
-3. प्रत्येक खाते पूर्ण होईल तशी त्याची ओळ पुन्हा काढली जाते. अयशस्वी होणारे किंवा वेळेत उत्तर न देणारे खाते साठवलेल्या आकड्यांवर येते, त्यामुळे एक हळू खाते इतरांना कधीच अडवत नाही.
+आकडे तीन ठिकाणांहून येतात:
 
-आकृतीमध्ये प्रत्येक खात्याचा शोध त्याच्या स्वतःच्या goroutine मध्ये होतो, आणि वेळ संपलेले खाते त्याऐवजी आपले साठवलेले आकडे दाखवते:
+- Anthropic चा usage endpoint, `GET https://api.anthropic.com/api/oauth/usage`; ccam प्रत्येक खात्याच्या स्वतःच्या लॉगिनने त्याला विचारते. त्याचे सार्वजनिक दस्तऐवज नाहीत आणि तो बदलू शकतो; त्याचा फॉरमॅट बदलला तर `ccam doctor` तुम्हाला सांगते.
+- Claude Code आपल्या स्टेटस लाइन कमांडला देत असलेली मूल्ये; ती `ccam statusline` साठवते.
+- `usage_source = "claude"` असेल तेव्हा Claude Code ने स्वतः पाहिलेला वापर ([वर](#usage-from-claude-code-itself)).
+
+ccam प्रत्येक खात्यासाठी वेगळी चौकशी करून सगळ्या खात्यांचा वापर एकाच वेळी विचारते, आणि एखाद्या खात्याचे उत्तर येताच त्याच्या ओळी पुन्हा काढते. कनेक्ट होण्यासाठी 2 सेकंद लागू शकतात, आणि प्रत्येक खात्याला एकूण 3 सेकंद मिळतात. अयशस्वी झालेले किंवा वेळेत उत्तर न देणारे खाते साठवलेले आकडे दाखवते, त्यामुळे एका हळू खात्यामुळे इतर खाती कधीच अडत नाहीत. ccam redirects पाळत नाही, कारण redirect झाल्यास token दुसरीकडेच जाईल. उत्तराचा जास्तीत जास्त 1 MB इतकाच भाग ते वाचते.
 
 <!-- motion:usage-fetch -->
 
-`personal` आणि `work` वेळेत उत्तर देतात आणि live आकडे दाखवतात. `side` ला 3 s पेक्षा जास्त वेळ लागतो, म्हणून ccam त्याऐवजी त्याचे साठवलेले आकडे दाखवते (`fallback()`). मग ccam प्रत्येक खात्यासाठी एक block काढते (`usage.Table()`) आणि शेवटच्या ओळीत नाव दिलेले खाते निवडते (`usage.Best()`).
+`personal` आणि `work` वेळेत उत्तर देतात आणि ताजे आकडे दाखवतात. `side` ला 3 सेकंदांपेक्षा जास्त वेळ लागतो, म्हणून ccam त्याऐवजी त्याचे साठवलेले आकडे दाखवते. मग ccam प्रत्येक खात्यासाठी एक block काढते, आणि शेवटच्या ओळीत येणारे खाते निवडते.
 
-एका खात्यासाठी ccam या तपासण्या क्रमाने करते (`Fetcher.Fetch`):
+एका खात्यासाठी ccam या तपासण्या क्रमाने करते:
 
 <!-- motion:usage-cache -->
 
-1. `--source cache` सह ते थेट `fallback()` कडे जाते.
-2. `--no-cache` सेट नसेल तर, `~/.local/state/ccam/usage/<name>.json` मधील 60 सेकंदांपेक्षा (`CacheTTL`) कमी वेळापूर्वी मोजलेला live परिणाम वापरला जातो, आत्ताच्या वेळेनुसार तपासून: त्यानंतर रीसेट झालेली window 0% दाखवते, आणि घड्याळापेक्षा पुढची तारीख असलेली फाइल ताजी मानली जात नाही. `ccam usage` लागोपाठ दोनदा चालवल्यास प्रत्येक खात्यासाठी एकच request लागते.
-3. ccam `.credentials.json` (किंवा macOS Keychain) न बदलता वाचते आणि फक्त `claudeAiOauth` key decode करते (`readCredentials()`). subscription लॉगिन नसल्यास `not logged in`, किंवा `.claude.json` मध्ये API key असल्यास `no limits (API)`. refresh token कालबाह्य झालेले, किंवा Claude Code ने काढून टाकलेले लॉगिन `` login expired → `ccam login <name>` `` असते आणि त्याचा शोध घेतला जात नाही.
-4. कालबाह्य access token वापरले जात नाही. `--refresh` शिवाय, खाते ``access token expired; `ccam <name>` renews it when it starts`` सह आपले साठवलेले आकडे दाखवते.
-5. नाहीतर ccam endpoint बोलावते. 401 किंवा 403 कालबाह्य लॉगिन मानले जाते (`login expired: authentication failed (401)`), इतर कोणताही status किंवा वाचता न येणारा body त्रुटी मानली जाते, आणि दोन्ही वेळा साठवलेले आकडे वापरले जातात. Ctrl+C ने संपलेला शोध `cancelled` सांगतो. 429 म्हणजे endpoint ला या खात्यासाठी खूप जास्त requests मिळाल्या आहेत: ccam पुन्हा विचारण्याच्या वेळेसह `<name>.pause` लिहिते (`Retry-After`, किंवा 5 मिनिटे, जास्तीत जास्त एक तास), `rate limited by the usage endpoint; asking again after 15:10` सह साठवलेले आकडे दाखवते, आणि तोपर्यंत त्या खात्यासाठी endpoint बोलावत नाही, `--no-cache` असले तरी. लगेच पुन्हा प्रयत्न केल्याने rate limit फक्त लांबले असते.
-6. चांगले उत्तर मोजल्याच्या वेळेसह `<name>.json` मध्ये लिहिले जाते.
+1. `--source cache` असेल तर ते थेट साठवलेल्या आकड्यांकडे जाते.
+2. `--no-cache` नसेल तर `~/.local/state/ccam/usage/<name>.json` मधील, 60 सेकंदांपेक्षा कमी वेळापूर्वी मोजलेला live निकाल ccam वापरते, पण आत्ताच्या वेळेनुसार तपासून: त्यानंतर रीसेट झालेली window 0% दाखवते, आणि घड्याळापेक्षा पुढची तारीख असलेली फाइल ताजी मानली जात नाही. त्यामुळे `ccam usage` लागोपाठ दोनदा चालवले तरी प्रत्येक खात्यासाठी एकच विनंती जाते.
+3. ccam `.credentials.json` मधून (किंवा macOS Keychain मधून) लॉगिन न बदलता वाचते, आणि त्यातला फक्त `claudeAiOauth` भाग घेते. subscription चे लॉगिन नसेल तर `not logged in` दिसते, किंवा `.claude.json` मध्ये API key असेल तर `no limits (API)`. refresh token कालबाह्य झालेल्या, किंवा Claude Code ने काढून टाकलेल्या लॉगिनसाठी `` login expired → `ccam login <name>` `` दिसते, आणि ccam त्याचा वापर विचारत नाही.
+4. ccam कालबाह्य access token वापरत नाही. `--refresh` नसेल तर खाते ``access token expired; `ccam <name>` renews it when it starts`` सह आपले साठवलेले आकडे दाखवते.
+5. नाहीतर ccam endpoint ला विचारते. 401 किंवा 403 आले तर ccam लॉगिन कालबाह्य मानते (`login expired: authentication failed (401)`), आणि इतर कोणताही status किंवा वाचता न येणारे उत्तर त्रुटी मानते; दोन्ही वेळा ते साठवलेले आकडे वापरते. Ctrl+C ने थांबवलेली चौकशी `cancelled` सांगते. 429 म्हणजे या खात्यासाठी endpoint कडे खूप जास्त विनंत्या आल्या आहेत. अशा वेळी ccam पुन्हा केव्हा विचारायचे ती वेळ `<name>.pause` मध्ये लिहिते (`Retry-After`, किंवा 5 मिनिटे, जास्तीत जास्त एक तास), `rate limited by the usage endpoint; asking again after 15:10` सह साठवलेले आकडे दाखवते, आणि `--no-cache` असले तरी तोपर्यंत त्या खात्यासाठी endpoint ला विचारत नाही. लगेच पुन्हा विचारले तर rate limit फक्त लांबेल.
+6. योग्य उत्तर आले तर ccam ते मोजल्याच्या वेळेसह `<name>.json` मध्ये लिहिते.
 
-साठवलेल्या आकड्यांसाठी ccam सर्वात नवीन साठवलेला शोध घेते (`<name>.json`, किंवा Claude Code च्या शोधांमधील `<name>.claude.json`) आणि, `<name>.statusline.json` त्यानंतर लिहिली गेली असेल तर, त्यावर स्टेटस लाइनच्या 5 तासांच्या आणि साप्ताहिक windows ठेवते (`fallback()`); स्टेटस लाइनकडे नसलेल्या model windows शोधाने साठवल्या तशाच राहतात. साठवलेले आकडे दाखवण्यापूर्वी ते प्रत्येक window ची reset time तपासते: आकडे साठवल्यानंतर रीसेट झालेली window 0% दाखवते, कारण जुनी टक्केवारी आता लागू होत नाही. म्हणूनच वरती `personal` reset time शिवाय `0%` दाखवते.
+साठवलेल्या आकड्यांसाठी ccam सर्वात नवीन साठवलेली चौकशी घेते (`<name>.json`, किंवा Claude Code च्या चौकशीतून आलेली `<name>.claude.json`). त्या चौकशीनंतर `<name>.statusline.json` लिहिली गेली असेल, तर 5 तासांच्या आणि साप्ताहिक windows साठी ccam स्टेटस लाइनचे आकडे घेते. स्टेटस लाइनकडे मॉडेलच्या windows नसतात, म्हणून त्या चौकशीत साठवल्या तशाच राहतात. आकडे साठवल्यानंतर रीसेट झालेली window 0% दाखवते, कारण जुनी टक्केवारी आता लागू होत नाही. म्हणूनच उदाहरणातील `personal` रीसेटच्या वेळेशिवाय `0%` दाखवते.
 
-endpoint चे दोन response formats आहेत. नवीन format मध्ये `session` (5 तास), `weekly_all` आणि `weekly_scoped` (मॉडेलनुसार) नोंदी असलेला `limits` array असतो. जुन्यामध्ये `five_hour`, `seven_day`, `seven_day_opus` आणि `seven_day_sonnet` objects असतात. ccam दोन्ही वाचते (`ParseLive`): `limits` array जिंकतो, आणि तो जे व्यापत नाही ते जुने objects भरतात. कोणत्याही मर्यादा नसलेला body बदललेला format म्हणून नोंदवला जातो, ज्याबद्दल `ccam doctor` तुम्हाला सांगते.
+endpoint उत्तर दोन फॉरमॅटमध्ये देतो. नवीन फॉरमॅटमध्ये `limits` array असतो, आणि त्यात `session` (5 तास), `weekly_all` आणि `weekly_scoped` (प्रत्येक मॉडेलसाठी) नोंदी असतात. जुन्या फॉरमॅटमध्ये `five_hour`, `seven_day`, `seven_day_opus` आणि `seven_day_sonnet` objects असतात. ccam दोन्ही वाचते: `limits` array मधील आकडे ग्राह्य धरते, आणि त्यात नसलेली माहिती जुन्या objects मधून भरते. ज्या उत्तरात एकही मर्यादा नसते, ते ccam बदललेला फॉरमॅट म्हणून नोंदवते, आणि `ccam doctor` तुम्हाला त्याबद्दल सांगते.
 
 ### मर्यादेची नोंद
 
-Claude Code एखादा turn वापर मर्यादेवर थांबवते, तेव्हा [ccam plugin](/docs/install#claude-code-plugin) चा hook संभाषणातून नाकारलेली request वाचतो: कोणती window भरली होती (5 तास, साप्ताहिक, Opus, Sonnet किंवा Fable) आणि ती कधी रीसेट होते. hook ही माहिती `~/.local/state/ccam/usage/<name>.limit.json` मध्ये लिहितो. ccam ही नोंद प्रत्येक source मधून त्याला माहीत असलेल्या इतर सर्व गोष्टींवर लागू करते (`Fetch`): तिच्यातील प्रत्येक window तिच्या reset पर्यंत 100% मोजली जाते, साठवलेले आकडे कितीही जुने किंवा कमी असले तरी, त्यामुळे `ccam next --auto`, `ccam pick`, `--fallback` आणि [`auto_switch`](/features/next#auto-switch) तोपर्यंत ते खाते पुन्हा निवडत नाहीत.
+Claude Code ने वापर मर्यादेमुळे Claude चे उत्तर मध्येच थांबवले की [ccam plugin](/docs/install#claude-code-plugin) चा hook संभाषणातून नाकारलेली विनंती वाचतो: कोणती window भरली होती (5 तासांची, साप्ताहिक, Opus, Sonnet किंवा Fable) आणि ती कधी रीसेट होते. ही माहिती तो `~/.local/state/ccam/usage/<name>.limit.json` मध्ये लिहितो. कोणत्याही मार्गाने मिळालेल्या इतर सगळ्या माहितीपेक्षा ccam ही नोंद ग्राह्य धरते: साठवलेले आकडे कितीही जुने किंवा कमी असले तरी, नोंदीतील प्रत्येक window तिच्या रीसेटपर्यंत 100% मानली जाते. त्यामुळे `ccam next --auto`, `ccam pick`, `--fallback` आणि [`auto_switch`](/features/auto-switch) तोपर्यंत ते खाते पुन्हा निवडत नाहीत.
 
-एखादी मर्यादा तिच्या reset वेळेआधीही संपू शकते, उदाहरणार्थ तुम्ही limit reset वापरता तेव्हा (Claude Code चा `/limit-reset`). म्हणून usage endpoint चा शोध, ccam चा असो वा Claude Code चा, मर्यादेनंतर 5 मिनिटे किंवा अधिक वेळाने केलेला असेल आणि त्यात ती window 100% च्या खाली दिसत असेल, तर त्या window साठी तो नोंदीपेक्षा वरचढ ठरतो. स्टेटस लाइन यात गणली जात नाही. नुकतेच नाकारलेले खाते, अजून मर्यादा न दाखवणाऱ्या आकड्यांवरून पुन्हा निवडले जाऊ नये, यासाठी ही 5 मिनिटे आहेत.
+मर्यादा रीसेटच्या वेळेआधीही संपू शकते, उदाहरणार्थ तुम्ही मर्यादा लवकर रीसेट करण्याची सुविधा वापरली तर (Claude Code मधील `/limit-reset`). म्हणून मर्यादेनंतर 5 मिनिटे किंवा त्याहून जास्त वेळाने usage endpoint कडून मिळालेले आकडे (ccam ने विचारलेले असोत वा Claude Code ने) ती window 100% च्या खाली दाखवत असतील, तर त्या window साठी नोंदीऐवजी ते आकडे ग्राह्य धरले जातात. स्टेटस लाइनचे आकडे यासाठी चालत नाहीत. नुकतेच नाकारलेले खाते अजून मर्यादा न दाखवणाऱ्या आकड्यांवरून पुन्हा निवडले जाऊ नये, म्हणून ही 5 मिनिटांची अट आहे.
 
-दुसरे काहीच माहीत नसेल, तर खाते फक्त हीच नोंद दाखवते (`-v` सह `source: the usage limit Claude Code reported`). कोणीही समोर नसताना चालणारी सत्रे (`-p` runs आणि background सत्रे) कोणतीही नोंद लिहीत नाहीत, तसेच organization ने लावलेल्या थांब्यासाठीही (उदाहरणार्थ, usage संपल्यावर किंवा group ची मर्यादा $0 असताना) नोंद लिहिली जात नाही, कारण तिचे admins ते कधीही उठवू शकतात. दुसऱ्या Claude खात्यात `ccam login` केल्याने नोंद काढून टाकली जाते; फाइल हटवल्यानेही ती पुसली जाते.
+दुसरी कोणतीही माहिती नसेल, तर खाते फक्त हीच नोंद दाखवते (`-v` सह `source: the usage limit Claude Code reported`). कोणी समोर नसताना चालणाऱ्या सत्रांसाठी (`-p` रन आणि पार्श्वभूमीतील सत्रे) hook नोंद लिहीत नाही; मात्र `ccam agent` स्वतःच्या रनना लागलेल्या मर्यादा नोंदवते. संस्थेने लावलेल्या थांब्यासाठीही (उदाहरणार्थ संस्थेचा वापर संपला, किंवा वापरकर्त्यांच्या एखाद्या गटाची मर्यादा $0 आहे) hook नोंद लिहीत नाही, कारण संस्थेचे admins तो थांबा कधीही उठवू शकतात. दुसऱ्या Claude खात्यात `ccam login` केले तर ccam नोंद काढून टाकते; फाइल हटवली तरी नोंद जाते.
 
-### Tokens नूतनीकरण करणे
+### Token चे नूतनीकरण
 
-Refresh tokens बदलत राहतात: एक नूतनीकरण केल्यावर तुम्हाला नवीन refresh token मिळते आणि जुने अवैध होते. Claude Code त्याच खात्याने चालू असताना ccam ने लॉगिन नूतनीकरण केले, तर ते session साइन आउट होईल. म्हणून `ccam usage` tokens वाचते आणि कधीच लिहीत नाही, तुम्ही `--refresh` दिल्याशिवाय. तेव्हा ccam (`Fetcher.refresh`):
+refresh token दर नूतनीकरणाला बदलते: नूतनीकरण केल्यावर नवीन refresh token मिळते आणि जुने अवैध होते. Claude Code त्याच खात्याने चालू असताना ccam ने लॉगिनचे नूतनीकरण केले, तर ते सत्र साइन आउट होईल. म्हणून `ccam usage` tokens फक्त वाचते, कधीच लिहीत नाही; तुम्ही `--refresh` दिला तरच ते लिहिते. तेव्हा ccam:
 
-1. `ccam import` ने जागेवरच नोंदवलेली खाती नाकारते, कारण साधे `claude` ccam ला न कळता ते लॉगिन वापरत असू शकते;
-2. macOS Keychain मध्ये साठवलेली लॉगिन्स नाकारते;
-3. एक lock फाइल घेते, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, त्यामुळे दोन ccam processes कधीच दोघेही तोच token नूतनीकरण करत नाहीत; तो धरलेला असताना खाते `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)` दाखवते. `ccam rename`, `remove` आणि `logout` सुद्धा तो घेतात, आणि नूतनीकरण चालू असताना नकार देतात;
-4. lock खाली, खात्याचे session चालू असेल तर नकार देते, ते कसेही सुरू केलेले असो (ccam मार्फत, साधे `claude`, IDE, किंवा background सत्र आणि त्यामागचा daemon, जो स्वतः लॉगिन नूतनीकरण करतो), आणि दुसऱ्या process ने token आधीच नूतनीकरण केले असेल तर request वगळते;
-5. Claude Code खात्याच्या फोल्डरमध्ये स्वतःचे नूतनीकरणाचे locks (`.oauth_refresh.lock`, `<folder>.lock`) धरून असताना काहीही पाठवत नाही: तेव्हा Claude Code नेमके तेच लॉगिन नूतनीकरण करत असते;
-6. refresh token token endpoint ला post करते आणि उत्तराची 30 सेकंदांपर्यंत वाट पाहते, जितका वेळ Claude Code स्वतःच्या नूतनीकरणांना देते. एकदा पाठवलेली request कधीही तोडली जात नाही, Ctrl+C ने सुद्धा नाही: सर्व्हरने refresh token आधीच बदललेला असू शकतो, आणि फक्त त्याच्या उत्तरातच नवीन लॉगिन असते. Ctrl+C किंवा hangup इतर शोध संपवतात, आणि उत्तर सेव्ह झाल्यावर ccam बाहेर पडते (Ctrl+C नंतर 130);
-7. Claude Code च्या write lock (`.storage-write.lock`) खाली सेव्ह करते आणि त्या वेळी असलेल्या `.credentials.json` मधील फक्त token fields बदलते: दरम्यान Claude Code ने लिहिलेले (MCP साइन-इन) तसेच राहते, दरम्यान Claude Code ने नूतनीकरण केलेले लॉगिन ठेवले जाते, आणि लॉगआउट कधीही उलटवले जात नाही. उत्तरात नवीन refresh token चे आयुष्य दिलेले असेल, तर ते Claude Code प्रमाणेच `refreshTokenExpiresAt` म्हणून साठवले जाते.
+1. `ccam import` ने आहे त्या जागी नोंदवलेली खाती नाकारते, कारण ccam ला न कळता साधे `claude` ते लॉगिन वापरत असू शकते;
+2. macOS Keychain मध्ये साठवलेली लॉगिन नाकारते;
+3. `~/.local/state/ccam/locks/profile-<name>.refresh.lock` ही lock फाइल घेते, म्हणजे दोन ccam processes एकाच token चे नूतनीकरण एकाच वेळी कधीच करत नाहीत. lock दुसऱ्या process कडे असेपर्यंत खाते `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)` दाखवते. `ccam rename`, `remove` आणि `logout` सुद्धा हा lock घेतात, आणि नूतनीकरण चालू असताना नकार देतात;
+4. lock घेतल्यावर, खात्याचे एखादे सत्र चालू असेल तर नकार देते. सत्र कसेही सुरू केलेले असो: ccam मधून, साध्या `claude` ने, IDE मधून, किंवा पार्श्वभूमीतील सत्र म्हणून (त्यामागचा daemon स्वतःच लॉगिनचे नूतनीकरण करतो). दुसऱ्या process ने token चे नूतनीकरण आधीच केले असेल तर विनंती पाठवत नाही;
+5. खात्याच्या फोल्डरमध्ये Claude Code चे स्वतःचे नूतनीकरणाचे locks (`.oauth_refresh.lock`, `<folder>.lock`) असताना काहीच पाठवत नाही: त्या क्षणी Claude Code त्याच लॉगिनचे नूतनीकरण करत असते;
+6. refresh token, token endpoint ला पाठवते आणि उत्तराची 30 सेकंदांपर्यंत वाट पाहते; Claude Code स्वतःच्या नूतनीकरणाला इतकाच वेळ देते. एकदा पाठवलेली विनंती ccam कधीच मध्येच तोडत नाही, Ctrl+C दाबले तरीही: सर्व्हरने refresh token आधीच बदललेले असू शकते, आणि नवीन लॉगिन फक्त त्याच्या उत्तरातच असते. Ctrl+C किंवा hangup मुळे इतर चौकशा थांबतात, आणि उत्तर सेव्ह झाल्यावर ccam बाहेर पडते (Ctrl+C नंतर 130 ने);
+7. Claude Code च्या write lock खाली (`.storage-write.lock`) सेव्ह करते, आणि त्या क्षणी `.credentials.json` जशी असेल तिच्यातील फक्त token चे fields बदलते. म्हणजे दरम्यान Claude Code ने लिहिलेले (उदाहरणार्थ MCP साइन-इन) तसेच राहते, दरम्यान Claude Code ने नूतनीकरण केलेले लॉगिन टिकते, आणि झालेले लॉग आउट कधीच उलटत नाही. नवीन refresh token किती काळ टिकेल ते उत्तरात असेल, तर ccam ते Claude Code प्रमाणेच `refreshTokenExpiresAt` म्हणून साठवते.
 
-पूर्ण न झालेले refresh, खात्याच्या ओळीवर किंवा त्याच्या साठवलेल्या आकड्यांच्या वर, त्याचे कारण सांगते: उदाहरणार्थ `token not renewed: a session is running`, किंवा request पाठवली गेली पण तिचे उत्तर वापरता किंवा सेव्ह करता आले नाही तेव्हा `login may be lost: …`, आणि त्यानंतर Claude Code ने लॉग इन करायला सांगितले तर `ccam login <name>` चालवण्याच्या सल्ल्यासह.
+नूतनीकरण झाले नाही तर त्याचे कारण खात्याच्या ओळीवर, किंवा साठवलेल्या आकड्यांच्या वर, दिसते: उदाहरणार्थ `token not renewed: a session is running`. विनंती पाठवली गेली पण तिचे उत्तर वापरता किंवा सेव्ह करता आले नाही, तर `login may be lost: …` दिसते, आणि त्यानंतर Claude Code ने लॉग इन करायला सांगितले तर `ccam login <name>` चालवण्याचा सल्लाही येतो.
 
-### स्टेटस लाइन collector
+### स्टेटस लाइनमधून आकडे गोळा करणे
 
-Claude Code स्टेटस लाइन कमांड चालवते आणि तिला pipe ने एक JSON document देते. ccam त्यातून मॉडेलचे नाव आणि `rate_limits` वाचते:
+Claude Code स्टेटस लाइन कमांड चालवते, आणि तिला pipe मधून एक JSON document देते. ccam त्यातून मॉडेलचे नाव आणि `rate_limits` वाचते:
 
 <!-- motion:usage-statusline -->
 
-1. ccam `CCAM_PROFILE` वरून खाते शोधते, जो ccam Claude Code सुरू करताना सेट करते, नाहीतर `CLAUDE_CONFIG_DIR` खात्यांच्या फोल्डर्सशी जुळवून (`runStatusline`).
-2. ccam `rate_limits.five_hour` आणि `rate_limits.seven_day` वाचते (`ParseStatusLine`). API key खात्यांसाठी, किंवा session च्या पहिल्या response आधी, JSON मध्ये rate limits नसतात; तेव्हा काहीही साठवले जात नाही.
-3. ccam `~/.local/state/ccam/usage/<name>.statusline.json` लिहिते (`SaveStatusLine`). endpoint उत्तर देत नाही तेव्हा `ccam usage` ती वापरते.
-4. ccam `[name] · model · 5h N% · 7d N%` छापते. `--wrap` सह, ते तुमची कमांड त्याच input सह `sh -c` मार्फत चालवते आणि Claude Code स्टेटस लाइन दाखवते तसा तिचा output छापते: रिकामी नसलेली प्रत्येक ओळ, पहिल्या ओळीसमोर `[name]` लावून. अयशस्वी होणारी कमांड फक्त खात्याचे नाव दाखवते. Windows वर ते कमांड Claude Code प्रमाणेच चालवते: Git Bash इन्स्टॉल असल्यास त्याने, नाहीतर PowerShell ने.
-5. 5 तासांचा किंवा साप्ताहिक वापर 90% किंवा त्याहून जास्त असेल आणि दुसरे खाते असेल, तर ओळीच्या शेवटी `→ ccam next --auto --continue` येते, उदाहरणार्थ `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`.
+1. ccam `CCAM_PROFILE` वरून खाते ओळखते; Claude Code सुरू करताना ccam हा variable सेट करते. तो नसेल तर `CLAUDE_CONFIG_DIR` ची खात्यांच्या फोल्डरशी तुलना करून खाते ओळखते.
+2. ccam `rate_limits.five_hour` आणि `rate_limits.seven_day` वाचते. API key खात्यांसाठी, किंवा सत्राचे पहिले उत्तर येण्यापूर्वी, JSON मध्ये rate limits नसतात; तेव्हा ccam काहीच साठवत नाही.
+3. ccam `~/.local/state/ccam/usage/<name>.statusline.json` लिहिते. endpoint उत्तर देत नाही तेव्हा `ccam usage` ही फाइल वापरते.
+4. ccam `[name] · model · 5h N% · 7d N%` छापते. `--wrap` असेल तर ते तुमची कमांड त्याच इनपुटसह `sh -c` मधून चालवते, आणि Claude Code स्टेटस लाइन दाखवते तसाच तिचा आउटपुट छापते: रिकामी नसलेली प्रत्येक ओळ, आणि पहिल्या ओळीसमोर `[name]`. कमांड अयशस्वी झाली तर फक्त खात्याचे नाव दिसते. Windows वर ccam ही कमांड Claude Code सारखीच चालवते: Git Bash इन्स्टॉल असेल तर त्यात, नाहीतर PowerShell मध्ये.
+5. 5 तासांचा किंवा साप्ताहिक वापर 90% किंवा त्याहून जास्त असेल आणि दुसरे खाते असेल, तर ओळीच्या शेवटी `→ ccam next --auto --continue` येते, उदाहरणार्थ `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. wrap केलेल्या कमांडच्या आउटपुटला ccam अशी सूचना जोडत नाही.
 
-wrap केलेल्या कमांडला स्वतःची वेळेची मर्यादा नसते: Claude Code स्टेटस लाइन कमांडला 10 मिनिटे देते आणि नवीन update सुरू झाल्यावर चालू run थांबवते, त्यामुळे हळू कमांड ccam शिवाय जशी दिसली असती तशीच दिसते. Claude Code ccam संपवते तेव्हा कमांडही संपते (Linux आणि macOS वर तिने सुरू केलेल्या प्रत्येक process सह).
+wrap केलेल्या कमांडला स्वतःची वेळेची मर्यादा नसते: Claude Code स्टेटस लाइन कमांडला 10 मिनिटे देते, आणि नवीन अपडेट सुरू झाले की आधीचा रन थांबवते. त्यामुळे हळू चालणारी कमांड ccam नसताना जशी दिसली असती तशीच दिसते. Claude Code ने ccam थांबवले की ती कमांडही थांबते (Linux आणि macOS वर तिने सुरू केलेल्या प्रत्येक process सह).
 
-`ccam statusline install` प्रत्येक खात्याच्या `settings.json` मध्ये `statusLine` लिहिते आणि त्या object च्या इतर keys, जसे `padding`, `refreshInterval` आणि `hideVimModeIndicator`, ठेवते. खात्याकडे आधीच स्टेटस लाइन कमांड असेल, तर ccam ती `--wrap '<old command>'` म्हणून ठेवते; Windows वर `--wrap-base64 <base64>` म्हणून, ज्याला कोणत्याही shell मध्ये quoting लागत नाही. स्टेटस लाइन आधीच ccam चालवत असेल (दुसऱ्या पाथवरून, किंवा जुन्या आवृत्तीने लिहिल्याप्रमाणे quote केलेली), तर ccam ती wrap करण्याऐवजी बदलते, आणि ती जी कमांड wrap करते ती ठेवते.
+`ccam statusline install` प्रत्येक खात्याच्या `settings.json` मध्ये `statusLine` लिहिते, आणि त्या object मधील `padding`, `refreshInterval` आणि `hideVimModeIndicator` सारख्या इतर keys तशाच ठेवते. खात्याला आधीच स्टेटस लाइन कमांड असेल, तर ccam ती `--wrap '<old command>'` म्हणून ठेवते; Windows वर `--wrap-base64 <base64>` म्हणून ठेवते; याला कोणत्याही शेलमध्ये quotes लागत नाहीत. स्टेटस लाइन आधीच ccam चालवत असेल (दुसऱ्या पाथवरून, किंवा जुन्या आवृत्तीने लिहिल्याप्रमाणे quotes सह), तर ccam ती wrap न करता बदलते, आणि ती जी कमांड wrap करत होती ती तशीच ठेवते.
 
-Windows वर ccam चा पाथ forward slashes आणि home फोल्डरसाठी `~` वापरून लिहिला जातो (`~/.local/bin/ccam.exe statusline`), जो Git Bash आणि PowerShell दोन्ही समजतात. quotes लागणारा पाथ Claude Code वापरत असलेल्या shell साठी पूर्ण लिहिला जातो: Git Bash साठी `'…'`, PowerShell साठी `& '…'`. गटामार्फत शेअर केलेली `settings.json` तिच्या लिंकमार्फत एकदाच लिहिली जाते, त्यामुळे गटातील प्रत्येक खात्याला ती मिळते. ते पुन्हा चालवल्यास आधीच ccam वापरणाऱ्या फाइल्ससाठी `(already set)` छापले जाते.
+Windows वर ccam स्वतःचा पाथ forward slashes आणि home फोल्डरसाठी `~` वापरून लिहिते (`~/.local/bin/ccam.exe statusline`); हे Git Bash आणि PowerShell दोघांनाही समजते. ज्या पाथला quotes लागतात, तो ccam Claude Code वापरत असलेल्या शेलसाठी पूर्ण लिहिते: Git Bash साठी `'…'`, PowerShell साठी `& '…'`. गटामार्फत शेअर केलेली `settings.json` ccam तिच्या लिंकमधून एकदाच लिहिते, त्यामुळे गटातील प्रत्येक खात्याला ती मिळते. ही कमांड पुन्हा चालवली, तर आधीच ccam वापरणाऱ्या फाइल्ससाठी ती `(already set)` असे छापते.
 
 ## सुरक्षितता आणि अपवादात्मक स्थिती
 
-- तुम्ही `--refresh` दिल्याशिवाय `ccam usage` कधीच token फाइल बदलत नाही. access token कालबाह्य झाल्यावर, `ccam <name>` ने खाते एकदा चालवा, म्हणजे Claude Code ते नूतनीकरण करते. संपूर्णपणे कालबाह्य झालेल्या लॉगिनला `ccam login <name>` लागते.
-- `--refresh` चालू खाती (Claude Code ccam शिवाय सुरू केले असले तरीही), इम्पोर्ट केलेली खाती किंवा Keychain लॉगिन्सना कधीच हात लावत नाही. नाकारलेले refresh साठवलेले आकडे आणि कारण दाखवते (`token not renewed: …`).
-- usage endpoint सार्वजनिकरित्या दस्तऐवजीकृत नाही आणि बदलू शकतो. तो बदलला तरी तुम्हाला साठवलेले आकडे दिसतात, आणि `ccam doctor` format मधील बदल नोंदवते.
-- साठवलेले आकडे आणि उत्तर दोन्ही नसल्यास, खात्याची ओळ `lookup failed:` आणि कारण दाखवते, उदाहरणार्थ `--source cache` सह `no saved usage`.
-- cache फाइल्समध्ये फक्त टक्केवारी आणि reset times असतात, कधीच tokens नसतात.
+- `--refresh` दिल्याशिवाय `ccam usage` कधीच token फाइल बदलत नाही. access token कालबाह्य झाले असेल तर खाते `ccam <name>` ने एकदा चालवा, म्हणजे Claude Code त्याचे नूतनीकरण करेल. पूर्णपणे कालबाह्य झालेल्या लॉगिनसाठी `ccam login <name>` लागते.
+- `--refresh` चालू खाती (Claude Code ccam शिवाय सुरू केले असले तरी), इम्पोर्ट केलेली खाती आणि Keychain मधील लॉगिन यांना कधीच हात लावत नाही. नूतनीकरण नाकारले गेले तर साठवलेले आकडे आणि कारण (`token not renewed: …`) दिसतात.
+- usage endpoint चे सार्वजनिक दस्तऐवज नाहीत आणि तो बदलू शकतो. तो बदलला तरी तुम्हाला साठवलेले आकडे दिसतात, आणि `ccam doctor` फॉरमॅटमधील बदल कळवते.
+- साठवलेले आकडे नसतील आणि उत्तरही आले नाही, तर खात्याच्या ओळीत `lookup failed:` आणि कारण दिसते, उदाहरणार्थ `--source cache` सह `no saved usage`.
+- cache फाइल्समध्ये फक्त टक्केवारी आणि रीसेटच्या वेळा असतात, token कधीच नसतात.
 
 ## संबंधित
 
-- [वापर मर्यादा आणि खाते बदलणे](/docs/usage-limits)
-- [पुढच्या खात्यावर जाणे](/features/next)
+- [ccam खाते कसे निवडते](/docs/account-selection)
+- [मर्यादेवर पुढे चालू ठेवणे](/features/next)
+- [आपोआप खाते बदलणे](/features/auto-switch)
 - [Claude Code वापर मर्यादेला पोहोचल्यावर काय करायचे](/guides/usage-limit-workflow)
 - [कमांड संदर्भ](/docs/commands)

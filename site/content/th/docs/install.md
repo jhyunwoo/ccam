@@ -1,22 +1,22 @@
 ---
-title: ติดตั้ง ccam
+title: "ติดตั้ง ccam"
 metaTitle: "ติดตั้ง ccam บน Linux, macOS และ Windows"
-description: "ติดตั้ง ccam บน Linux, macOS หรือ Windows ด้วยคำสั่งเดียว แพ็กเกจ .deb หรือ go install และอัปเดตด้วย ccam update โดยต้องติดตั้ง Claude Code ก่อน"
-updated: 2026-10-28
+description: "ติดตั้ง ccam บน Linux, macOS หรือ Windows ด้วยคำสั่งเดียว แพ็กเกจ .deb หรือ go install แล้วอัปเดตด้วย ccam update โดยต้องติดตั้ง Claude Code ไว้ก่อน"
+updated: 2026-11-29
 order: 1
 translation: machine
-sourceHash: "193df30c9d9a"
+sourceHash: "6bf05e468171"
 ---
 
-ccam เป็นตัวเริ่ม Claude Code ให้คุณ ดังนั้นให้ติดตั้ง [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ก่อน และตรวจสอบให้แน่ใจว่า `claude --version` ทำงานได้
+ccam เป็นตัวเปิด Claude Code ให้คุณ จึงต้องติดตั้ง [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ก่อน แล้วลองรัน `claude --version` ให้แน่ใจว่าใช้งานได้
 
-รันคำสั่งนี้ในเทอร์มินัลบน Linux หรือ macOS:
+บน Linux หรือ macOS ให้รันคำสั่งนี้ในเทอร์มินัล:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | sh
 ```
 
-สคริปต์จะดาวน์โหลดรุ่นสำหรับระบบของคุณ ตรวจสอบ checksum แบบ SHA-256 และวาง `ccam` ไว้ใน `~/.local/bin` ซึ่งเป็นโฟลเดอร์ที่ ccam ใช้สร้างคำสั่งลัดที่คุณเลือกในภายหลังด้วย เช่น `ccwork` หากโฟลเดอร์นั้นไม่อยู่ใน `PATH` ของคุณ สคริปต์จะพิมพ์บรรทัดที่ต้องเพิ่มลงใน `~/.bashrc` หรือ `~/.zshrc` ออกมาให้
+สคริปต์จะดาวน์โหลดรุ่นที่ตรงกับระบบของคุณ ตรวจ checksum แบบ SHA-256 แล้ววาง `ccam` ไว้ใน `~/.local/bin` ซึ่งเป็นโฟลเดอร์เดียวกับที่ ccam จะสร้างคำสั่งลัดที่คุณเลือกในภายหลัง เช่น `ccwork` ถ้าโฟลเดอร์นี้ยังไม่อยู่ใน `PATH` สคริปต์จะพิมพ์บรรทัดที่ต้องเพิ่มลงใน `~/.bashrc` หรือ `~/.zshrc` ให้
 
 บน Windows ให้รันคำสั่งนี้ใน PowerShell:
 
@@ -24,37 +24,37 @@ curl -fsSL https://ccam.dev/install.sh | sh
 irm https://ccam.dev/install.ps1 | iex
 ```
 
-สคริปต์จะดาวน์โหลด `ccam_windows_<arch>.zip` ตรวจสอบ checksum แบบ SHA-256 วาง `ccam.exe` ไว้ใน `%USERPROFILE%\.local\bin` ซึ่งเป็นโฟลเดอร์เดียวกับที่ตัวติดตั้งของ Claude Code วาง `claude.exe` ไว้ หากโฟลเดอร์นั้นยังไม่อยู่ใน `PATH` ของผู้ใช้ สคริปต์จะเพิ่มให้ และคงรายการอย่าง `%USERPROFILE%\bin` ไว้ตามเดิม จากนั้นให้เปิดเทอร์มินัลใหม่
+สคริปต์จะดาวน์โหลด `ccam_windows_<arch>.zip` ตรวจ checksum แบบ SHA-256 แล้ววาง `ccam.exe` ไว้ใน `%USERPROFILE%\.local\bin` ซึ่งเป็นโฟลเดอร์ที่ตัวติดตั้งของ Claude Code ใช้วาง `claude.exe` ถ้าโฟลเดอร์นี้ยังไม่อยู่ใน `PATH` ของผู้ใช้ สคริปต์จะเพิ่มให้โดยไม่แตะรายการเดิมอย่าง `%USERPROFILE%\bin` เสร็จแล้วให้เปิดเทอร์มินัลใหม่
 
 ## ระบบที่รองรับ
 
-- Linux บน x86-64 และ ARM64: Ubuntu, Debian, Fedora, Arch, Alpine และดิสทริบิวชันอื่น ๆ ไบนารีเป็นแบบ static และไม่มี dependency
+- Linux บน x86-64 และ ARM64: Ubuntu, Debian, Fedora, Arch, Alpine และดิสทริบิวชันอื่น ๆ ไบนารีเป็นแบบ static จึงไม่ต้องติดตั้งไลบรารีอื่นเพิ่ม
 - macOS บน Apple silicon และ Intel
-- Windows 10 และ 11 บน x86-64 และ ARM64 ใน PowerShell, Windows Terminal หรือ Git Bash:
+- Windows 10 และ 11 บน x86-64 และ ARM64 ใช้ได้ทั้งใน PowerShell, Windows Terminal และ Git Bash:
   - โฟลเดอร์ที่ใช้ร่วมกันทำงานได้โดยไม่ต้องเปิด Developer Mode
-  - ไฟล์ที่ใช้ร่วมกัน (`settings.json`, `CLAUDE.md`, `history.jsonl`) ต้องเปิด Developer Mode (Settings > System > For developers) เพราะ Windows อนุญาตให้สร้างลิงก์ไปยังไฟล์ได้เฉพาะในโหมดนี้หรือโดยผู้ดูแลระบบ ดู [การใช้ร่วมกันบน Windows](/features/share#on-windows)
-  - หากไม่ได้เปิด Developer Mode `ccam add` ครั้งแรกจะสร้างกลุ่ม `default` ที่มีเฉพาะเซิร์ฟเวอร์ MCP และส่วนขยาย และบอกวิธีเพิ่มรายการที่เหลือเมื่อเปิด Developer Mode แล้ว
-- ภายใน WSL นั้น ccam ทำงานเหมือนบนระบบ Linux อื่น ๆ ทั่วไป
+  - ไฟล์ที่ใช้ร่วมกัน (`settings.json`, `CLAUDE.md`, `history.jsonl`) ต้องเปิด Developer Mode (Settings > System > For developers) เพราะ Windows ยอมให้สร้างลิงก์ไปยังไฟล์ได้เฉพาะในโหมดนี้หรือเมื่อเป็นผู้ดูแลระบบ ดู[การใช้ร่วมกันบน Windows](/features/share#on-windows)
+  - ถ้าไม่ได้เปิด Developer Mode คำสั่ง `ccam add` ครั้งแรกจะสร้างกลุ่ม `default` ที่ใช้ร่วมกันแค่เซิร์ฟเวอร์ MCP กับส่วนขยาย แล้วบอกวิธีเพิ่มส่วนที่เหลือหลังเปิด Developer Mode
+- ใน WSL ก็ใช้ ccam ได้เหมือนบน Linux ระบบอื่น
 
-## วิธีติดตั้งอื่น ๆ
+## วิธีติดตั้งแบบอื่น
 
-**แพ็กเกจสำหรับ Debian และ Ubuntu** ดาวน์โหลด `ccam_<version>_linux_amd64.deb` จาก[หน้ารุ่นที่เผยแพร่](https://github.com/jhyunwoo/ccam/releases) แล้วติดตั้ง:
+**แพ็กเกจสำหรับ Debian และ Ubuntu** ดาวน์โหลด `ccam_<version>_linux_amd64.deb` จาก[หน้า Releases](https://github.com/jhyunwoo/ccam/releases) แล้วติดตั้ง:
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
 ```
 
-แพ็กเกจจะติดตั้ง `/usr/bin/ccam`
+แพ็กเกจนี้ติดตั้ง ccam ไว้ที่ `/usr/bin/ccam`
 
-**จากซอร์สโค้ด** ใช้ Go 1.26 หรือใหม่กว่า:
+**จากซอร์สโค้ด** ใช้ Go 1.26 ขึ้นไป:
 
 ```sh
 go install github.com/jhyunwoo/ccam/cmd/ccam@latest
 ```
 
-หากคุณติดตั้งจากแท็กรุ่น (`@latest` หรือ `@vX.Y.Z`) ccam จะรายงานรุ่นนั้น และ `ccam update` กับการเสนออัปเดตในแดชบอร์ดจะใช้ได้ ส่วนบิลด์จาก `@main` หรือจากซอร์สในเครื่องที่มีคอมมิตหลังแท็ก จะรายงานเป็น `dev` และ `ccam update` จะปฏิเสธบิลด์นั้น เว้นแต่คุณจะใส่ `--version`
+ถ้าติดตั้งจากแท็กของรุ่น (`@latest` หรือ `@vX.Y.Z`) ccam จะแสดงเวอร์ชันนั้น และทั้ง `ccam update` กับการเสนออัปเดตในแดชบอร์ดจะใช้ได้ตามปกติ แต่ถ้าบิลด์จาก `@main` หรือจากโค้ดในเครื่องที่มีคอมมิตต่อจากแท็ก เวอร์ชันจะแสดงเป็น `dev` และ `ccam update` จะไม่ยอมอัปเดต เว้นแต่จะใส่ `--version`
 
-**รุ่นที่ระบุ** ตั้งค่า `CCAM_VERSION`:
+**ติดตั้งเวอร์ชันที่ต้องการ** ตั้งค่า `CCAM_VERSION`:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | CCAM_VERSION=v0.1.0 sh
@@ -64,7 +64,7 @@ curl -fsSL https://ccam.dev/install.sh | CCAM_VERSION=v0.1.0 sh
 $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```
 
-## การเติมคำอัตโนมัติใน shell
+## การเติมคำอัตโนมัติในเชลล์
 
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
@@ -77,21 +77,21 @@ ccam completion powershell >> $PROFILE
 
 การเติมคำอัตโนมัติครอบคลุมทุกคำสั่งและตัวเลือกของ `ccam` รวมถึงชื่อบัญชีด้วย
 
-## ปลั๊กอิน Claude Code
+## ปลั๊กอินสำหรับ Claude Code
 
-ปลั๊กอิน ccam สอนให้ Claude Code ใช้ ccam ได้เอง: ตรวจว่าบัญชีใดยังเหลือโควตา เริ่ม worker `claude -p` แบบขนานบนบัญชีต่าง ๆ ด้วย `ccam pick` และอธิบายว่าทำไม skill หรือเซิร์ฟเวอร์ MCP จึงหายไปด้วย `ccam ext` ติดตั้งภายใน Claude Code:
+ติดตั้งปลั๊กอิน ccam ไว้เพื่อให้ใช้ ccam ได้เต็มที่ เพราะทั้งการแจ้งเตือนและบันทึกขีดจำกัดเมื่อถึงขีดจำกัดการใช้งาน คำสั่ง `/ccam:switch` [การสลับบัญชีอัตโนมัติ](/features/auto-switch) และการที่ Claude เรียกใช้ [`ccam agent`](/features/agent) ล้วนต้องอาศัยปลั๊กอินนี้ ปลั๊กอินยังสอนให้ Claude Code ใช้ ccam เองได้ด้วย เช่น ดูว่าบัญชีไหนยังเหลือโควตา เริ่ม worker `claude -p` หลายตัวพร้อมกันโดยให้แต่ละตัวใช้คนละบัญชีด้วย `ccam pick` และใช้ `ccam ext` อธิบายว่าทำไม skill หรือเซิร์ฟเวอร์ MCP บางตัวถึงหายไป ติดตั้งจากภายใน Claude Code:
 
 ```text
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-ปลั๊กอินนี้เพิ่ม:
+ปลั๊กอินนี้เพิ่มสิ่งต่อไปนี้:
 
-- skill หนึ่งตัวที่แนะนำคำสั่งที่เข้าสู่ระบบหรือย้ายไฟล์ แต่ไม่เคยรันคำสั่งเหล่านั้นเอง
+- skill ที่แนะนำคำสั่งสำหรับเข้าสู่ระบบหรือย้ายไฟล์ แต่ไม่รันคำสั่งเหล่านั้นเอง
 - คำสั่ง `/ccam:usage`, `/ccam:ext` และ `/ccam:switch`
-- hook สองตัว ([รายละเอียด](/features/next#inside-claude-code)) ตัวแรกแสดงการแจ้งเตือนในเทอร์มินัลเมื่อเซสชันหยุดเพราะถึงขีดจำกัดการใช้งาน บน Linux และ macOS เมื่อเปิด [`auto_switch`](/features/next#auto-switch) ไว้ ccam จะย้ายเซสชันไปยังอีกบัญชีหนึ่งที่ยังมีโควตาเหลือต่อจากนั้น อีกตัวหนึ่งทำให้ `/ccam:switch [account]` ส่งต่อการสนทนาไปยังอีกบัญชีหนึ่งได้
+- hook สองตัว ([รายละเอียด](/features/next#inside-claude-code)) ตัวแรกแสดงการแจ้งเตือนในเทอร์มินัลเมื่อเซสชันหยุดเพราะถึงขีดจำกัดการใช้งาน และบน Linux กับ macOS ถ้าเปิด [`auto_switch`](/features/auto-switch) ไว้ ccam จะย้ายเซสชันไปยังบัญชีอื่นที่ยังเหลือโควตาต่อให้ ส่วนอีกตัวทำให้ `/ccam:switch [account]` ส่งต่อการสนทนาไปยังบัญชีอื่นได้
 
-hook เหล่านี้รัน `ccam` ดังนั้น ccam ต้องอยู่ใน `PATH` ที่ Claude Code มองเห็น
+hook เหล่านี้เรียก `ccam` จึงต้องมี ccam อยู่ใน `PATH` ที่ Claude Code มองเห็น ติดตั้งปลั๊กอินครั้งเดียวก็พอ เพราะทุกบัญชีที่ใช้ส่วนขยายและ `settings.json` ร่วมกันผ่านกลุ่ม (อย่างที่กลุ่ม `default` ทำ) จะโหลดปลั๊กอินนี้ทั้งหมด ดูได้ด้วย `ccam ext` ว่าบัญชีไหนโหลดปลั๊กอินแล้วบ้าง
 
 ## ตรวจสอบการติดตั้ง
 
@@ -100,16 +100,16 @@ ccam version
 ccam doctor
 ```
 
-`ccam doctor` ตรวจสอบว่าพบ Claude Code และทุกโฟลเดอร์บัญชี ลิงก์ และการเข้าสู่ระบบอยู่ในสภาพเรียบร้อย ทำต่อได้ที่[คู่มือเริ่มต้นใช้งาน](/docs/quick-start)
+`ccam doctor` ตรวจว่าหา Claude Code เจอ และโฟลเดอร์บัญชี ลิงก์ และการเข้าสู่ระบบทุกรายการเรียบร้อยดี จากนั้นทำต่อที่[การตั้งค่าครั้งแรก](/docs/quick-start)
 
-## การอัปเดต
+## อัปเดต
 
 ```sh
 ccam update --check
 ccam update
 ```
 
-`ccam update --check` จะบอกเพียงว่ามีรุ่นที่ใหม่กว่าหรือไม่ ส่วน `ccam update` จะดาวน์โหลดรุ่นสำหรับระบบของคุณ ตรวจสอบ checksum แบบ SHA-256 เทียบกับ `checksums.txt` ของรุ่นนั้น แล้วแทนที่ไฟล์ `ccam` ในขั้นตอนเดียว หาก checksum ไม่ตรงกัน จะไม่มีสิ่งใดถูกเปลี่ยนแปลง คำสั่งลัดอย่าง `ccwork` เป็นลิงก์ไปยัง ccam จึงใช้รุ่นใหม่ได้ทันที
+`ccam update --check` แค่บอกว่ามีรุ่นที่ใหม่กว่าหรือไม่ ส่วน `ccam update` จะดาวน์โหลดรุ่นสำหรับระบบของคุณ เทียบ checksum แบบ SHA-256 กับ `checksums.txt` ของรุ่นนั้น แล้วแทนที่ไฟล์ `ccam` ในขั้นตอนเดียว ถ้า checksum ไม่ตรงกันจะไม่มีอะไรเปลี่ยนเลย คำสั่งลัดอย่าง `ccwork` เป็นลิงก์ไปยัง ccam จึงใช้เวอร์ชันใหม่ได้ทันที
 
 ```console
 $ ccam update --check
@@ -121,18 +121,18 @@ $ ccam update
 ccam 0.3.0 is up to date.
 ```
 
-แดชบอร์ด (`ccam` ที่ไม่มีอาร์กิวเมนต์ ในเทอร์มินัล) ก็ตรวจหารุ่นใหม่ทุกครั้งที่เปิดขึ้นเช่นกัน และเมื่อมีรุ่นใหม่จะเสนอให้ติดตั้ง: กด `U` แล้วยืนยัน ไม่มีคำสั่งอื่นใดตรวจหาการอัปเดต และ ccam ไม่เคยอัปเดตโดยไม่ถามก่อน หากต้องการติดตั้งรุ่นที่ระบุ รวมถึงรุ่นที่เก่ากว่า ให้ใส่ `--version` ส่วน `ccam --dry-run update` จะแสดงว่าจะดาวน์โหลดอะไรและแทนที่ไฟล์ใด โดยไม่เปลี่ยนแปลงสิ่งใดจริง
+แดชบอร์ด (`ccam` แบบไม่ใส่อาร์กิวเมนต์ในเทอร์มินัล) ก็ตรวจหารุ่นใหม่ทุกครั้งที่เปิดเช่นกัน ถ้ามีจะเสนอให้อัปเดต: กด `U` แล้วยืนยัน นอกจากแดชบอร์ดแล้วไม่มีคำสั่งไหนตรวจหาอัปเดต และ ccam จะไม่อัปเดตเองโดยไม่ถามก่อน หากต้องการติดตั้งรุ่นใดรุ่นหนึ่ง รวมถึงรุ่นที่เก่ากว่า ให้ใส่ `--version` ส่วน `ccam --dry-run update` จะแสดงว่าจะดาวน์โหลดและแทนที่อะไรบ้างโดยไม่เปลี่ยนแปลงอะไรจริง
 
 ```sh
 ccam update --version v0.2.0
 ccam --dry-run update
 ```
 
-การรันสคริปต์ติดตั้งอีกครั้งก็จะอัปเดตสำเนาใน `~/.local/bin` เช่นกัน หากคุณติดตั้ง ccam ด้วย `go install` จากแท็กรุ่น คุณจะรัน `ccam update` หรือรันคำสั่ง `go install` เดิมอีกครั้งก็ได้
+การรันสคริปต์ติดตั้งซ้ำก็อัปเดตตัวที่อยู่ใน `~/.local/bin` ได้เหมือนกัน ถ้าคุณบิลด์ ccam ด้วย `go install` จากแท็กของรุ่น จะใช้ `ccam update` หรือรันคำสั่ง `go install` เดิมอีกครั้งก็ได้
 
-**Windows** `ccam update` จะดาวน์โหลดไฟล์ `.zip` สำหรับ Windows เนื่องจากบน Windows ไม่สามารถแทนที่โปรแกรมที่กำลังทำงานอยู่ได้ ไบนารีเดิมจึงถูกเปลี่ยนชื่อเป็น `ccam.exe.old` ซึ่งการอัปเดตครั้งถัดไปจะลบทิ้ง ขณะที่ยังมีเซสชันทำงานจาก `ccam.exe.old` ก่อนหน้าอยู่ ชื่อจะเป็น `ccam.exe.old-<time>` คำสั่งลัดที่เป็น hard link จะถูกต่ออายุทันทีหลังจากนั้น การรัน `install.ps1` อีกครั้งก็ทำงานแบบเดียวกัน แม้ขณะที่ยังมีเซสชัน Claude Code ทำงานจากไบนารีเดิมอยู่ และจะพิมพ์ `OK 2 shortcuts now run the new ccam` เมื่อต่ออายุคำสั่งลัดที่เป็น hard link
+**Windows** `ccam update` จะดาวน์โหลดไฟล์ `.zip` สำหรับ Windows และเนื่องจาก Windows ไม่ยอมให้แทนที่โปรแกรมที่กำลังทำงานอยู่ ccam จึงเปลี่ยนชื่อไบนารีเดิมเป็น `ccam.exe.old` ซึ่งการอัปเดตครั้งถัดไปจะลบทิ้ง แต่ถ้ายังมีเซสชันที่รันจาก `ccam.exe.old` ตัวก่อนหน้าอยู่ ชื่อจะเป็น `ccam.exe.old-<time>` แทน จากนั้น ccam จะสร้างคำสั่งลัดที่เป็นฮาร์ดลิงก์ใหม่ทันที การรัน `install.ps1` ซ้ำก็ทำงานแบบเดียวกัน แม้จะยังมีเซสชัน Claude Code ที่รันจากไบนารีเดิมอยู่ และเมื่อสร้างคำสั่งลัดที่เป็นฮาร์ดลิงก์ใหม่แล้ว สคริปต์จะพิมพ์ `OK 2 shortcuts now run the new ccam`
 
-**แพ็กเกจสำหรับ Debian และ Ubuntu** `ccam update` จะไม่แทนที่ `/usr/bin/ccam` ที่ติดตั้งด้วย apt แต่จะพิมพ์ขั้นตอนต่อไปนี้ออกมาแทน ดาวน์โหลด `ccam_<version>_linux_amd64.deb` รุ่นใหม่จาก[หน้ารุ่นที่เผยแพร่](https://github.com/jhyunwoo/ccam/releases) แล้วติดตั้งทับรุ่นเดิม:
+**แพ็กเกจสำหรับ Debian และ Ubuntu** `ccam update` จะไม่แทนที่ `/usr/bin/ccam` ที่ติดตั้งผ่าน apt แต่จะพิมพ์ขั้นตอนต่อไปนี้ให้แทน: ดาวน์โหลด `ccam_<version>_linux_amd64.deb` ตัวใหม่จาก[หน้า Releases](https://github.com/jhyunwoo/ccam/releases) แล้วติดตั้งทับตัวเดิม:
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
@@ -140,15 +140,17 @@ sudo apt install ./ccam_*_linux_amd64.deb
 
 ## ถอนการติดตั้ง
 
-`ccam uninstall` จะลบ ccam และทุกอย่างที่ ccam สร้างขึ้น โดยจะแสดงรายการสิ่งที่จะถูกลบก่อน แล้วถามยืนยัน:
+`ccam uninstall` จะลบ ccam และทุกอย่างที่ ccam สร้างขึ้น โดยแสดงรายการสิ่งที่จะลบให้ดูก่อน แล้วจึงถามยืนยัน:
 
 ```sh
-ccam --dry-run uninstall   # only show what would be removed
+ccam --dry-run uninstall
 ccam uninstall
 ```
 
-- ทุกบัญชีจะถูกลบแบบเดียวกับที่ `ccam remove` ทำ บัญชีที่อยู่ในโฟลเดอร์ของ ccam จะถูกออกจากระบบก่อน แล้วลบไปพร้อมกับโฟลเดอร์ รวมถึงประวัติการสนทนาและการตั้งค่าของบัญชีนั้นด้วย
-- โฟลเดอร์ `~/.claude` ที่คุณ[นำเข้า](/docs/commands)ไว้จะยังอยู่ในตำแหน่งเดิมเพื่อใช้กับ `claude` แบบปกติ หากโฟลเดอร์นั้นอยู่ในกลุ่ม จะได้สำเนาของทุกอย่างที่เคยใช้ร่วมกันกลับคืนมา แถบสถานะของ ccam ใน `settings.json` ของโฟลเดอร์นั้นจะหลีกทางให้แถบสถานะเดิมที่ ccam ครอบไว้ หากมี และหากโฟลเดอร์นั้นมีปลั๊กอิน ccam อยู่ ccam จะพิมพ์คำสั่ง `/plugin uninstall` ไว้ให้รันใน Claude Code
-- คำสั่งลัด, `~/.config/ccam`, `~/.local/share/ccam` (รวมถึงถังขยะของ ccam) และ `~/.local/state/ccam` จะถูกลบ จากนั้นจึงลบคำสั่ง `ccam` เอง
+`ccam --dry-run uninstall` แสดงแค่รายการนั้นโดยไม่ลบอะไร ถ้ารันโดยไม่มีตัวเลือกนี้ `ccam uninstall` จะทำดังนี้:
 
-ccam จะปฏิเสธขณะที่มีบัญชีใดกำลังทำงานอยู่ ให้ปิดเซสชัน Claude Code ของบัญชีนั้นก่อน ส่วน `/usr/bin/ccam` ที่ติดตั้งด้วย apt จะยังอยู่ ให้ลบภายหลังด้วย `sudo apt remove ccam` บน Windows โปรแกรมที่กำลังทำงานไม่สามารถลบตัวเองได้ ดังนั้น `ccam uninstall` จะจบด้วยการพิมพ์คำสั่ง `Remove-Item` สำหรับ `ccam.exe`
+- ลบทุกบัญชีแบบเดียวกับ `ccam remove` บัญชีที่อยู่ในโฟลเดอร์ของ ccam จะออกจากระบบก่อน แล้วจึงลบทิ้งทั้งโฟลเดอร์ รวมทั้งประวัติการสนทนาและการตั้งค่าของบัญชีนั้นด้วย
+- โฟลเดอร์ `~/.claude` ที่คุณ[นำเข้า](/docs/commands)ไว้จะยังอยู่ที่เดิม เพื่อให้ `claude` แบบปกติใช้ต่อได้ ถ้าโฟลเดอร์นี้อยู่ในกลุ่ม จะได้สำเนาของทุกอย่างที่เคยใช้ร่วมกันกลับคืนมา ccam จะเอาแถบสถานะของตัวเองออกจาก `settings.json` ของโฟลเดอร์ แล้วคืนแถบสถานะเดิมที่ ccam ครอบไว้ (ถ้ามี) และถ้าโฟลเดอร์มีปลั๊กอิน ccam อยู่ ccam จะพิมพ์คำสั่ง `/plugin uninstall` ไว้ให้รันใน Claude Code
+- ลบคำสั่งลัดทั้งหมด รวมทั้ง `~/.config/ccam`, `~/.local/share/ccam` (รวมถังขยะของ ccam) และ `~/.local/state/ccam` แล้วจึงลบคำสั่ง `ccam` เองเป็นอย่างสุดท้าย
+
+ถ้ามีบัญชีใดกำลังทำงานอยู่ ccam จะไม่ยอมถอนการติดตั้ง ให้ปิดเซสชัน Claude Code ของบัญชีนั้นก่อน ส่วน `/usr/bin/ccam` ที่ติดตั้งผ่าน apt จะยังอยู่ ให้ลบทีหลังด้วย `sudo apt remove ccam` และบน Windows โปรแกรมที่กำลังทำงานลบตัวเองไม่ได้ `ccam uninstall` จึงจบด้วยการพิมพ์คำสั่ง `Remove-Item` สำหรับลบ `ccam.exe`

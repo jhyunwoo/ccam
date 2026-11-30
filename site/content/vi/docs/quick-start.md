@@ -1,16 +1,14 @@
 ---
-title: Bắt đầu nhanh
-metaTitle: "Bắt đầu nhanh: thêm và đổi tài khoản Claude Code"
-description: Thêm hai tài khoản Claude Code bằng ccam add, đặt cho chúng lệnh tắt như ccwork, chuyển đổi giữa chúng và chọn những gì dùng chung.
-updated: 2026-10-26
+title: "Thiết lập ban đầu"
+metaTitle: "Thiết lập ban đầu: thêm và đổi tài khoản Claude Code"
+description: "Thiết lập ccam từ đầu: thêm các tài khoản Claude Code, mang cài đặt cũ sang, đặt cho mỗi tài khoản một lệnh tắt như ccwork, bật plugin và xem mức sử dụng."
+updated: 2026-11-29
 order: 2
 translation: machine
-sourceHash: bd893bbb83ab
+sourceHash: "d0fc1a227f98"
 ---
 
-Thêm từng tài khoản bằng `ccam add`, rồi khởi động Claude Code bằng `ccam <name>` hoặc bằng một lệnh tắt do bạn tự đặt tên, chẳng hạn `ccwork`. Hầu hết mọi người chỉ cần như vậy.
-
-Bạn đã dùng Claude Code? Hãy đọc [Bạn đã dùng ~/.claude?](#already-using-claude) ở cuối trang này trước khi bắt đầu.
+Trang này hướng dẫn bạn từ lúc vừa cài đặt xong cho đến khi đổi tài khoản chỉ bằng một từ. Trước hết, hãy [cài đặt ccam](/docs/install) (ccam cần có Claude Code). Nếu bạn đã dùng Claude Code, hãy đọc phần [Bạn đã dùng ~/.claude?](#already-using-claude) ở cuối trang trước khi bắt đầu.
 
 ## 1. Thêm tài khoản đầu tiên
 
@@ -18,22 +16,22 @@ Bạn đã dùng Claude Code? Hãy đọc [Bạn đã dùng ~/.claude?](#already
 ccam add
 ```
 
-Trình hướng dẫn hỏi một cái tên, chẳng hạn `personal` hoặc `work`, những mục nào tài khoản nên dùng chung với các tài khoản khác của bạn, và có tạo lệnh tắt hay không (xem bước 3). Sau đó nó chạy `claude auth login`, lệnh này mở trình duyệt để bạn đăng nhập. Trên máy từ xa, trình duyệt của bạn có thể dừng ở một trang `http://localhost:…/callback` không tải được; hãy dán địa chỉ đó vào terminal và ccam sẽ hoàn tất việc đăng nhập. Khi đăng nhập xong, bạn sẽ thấy:
+Trình hướng dẫn hỏi tên tài khoản, chẳng hạn `personal` hoặc `work`, hỏi tài khoản này dùng chung những mục nào với các tài khoản khác của bạn, và có tạo lệnh tắt hay không (xem bước 3). Sau đó, trình hướng dẫn chạy `claude auth login` để mở trình duyệt cho bạn đăng nhập. Trên máy từ xa, trình duyệt có thể dừng ở một trang `http://localhost:…/callback` không tải được. Khi đó, bạn chỉ cần dán địa chỉ của trang này vào terminal để ccam hoàn tất đăng nhập. Đăng nhập xong, bạn thấy:
 
 ```console
 ✓ personal (me@example.com) added
   no shortcut (add one with `ccam shortcut personal ccpersonal`)
 ```
 
-## 2. Mang theo cài đặt hiện có
+## 2. Mang cài đặt hiện có sang
 
-Nếu bạn đã từng dùng Claude Code, cài đặt, `CLAUDE.md` và tiện ích mở rộng của bạn nằm trong `~/.claude`, còn máy chủ MCP của bạn nằm trong `~/.claude.json`. Hãy sao chép chúng vào nhóm `default` dùng chung để mọi tài khoản đều có:
+Nếu bạn đã từng dùng Claude Code thì cài đặt, `CLAUDE.md` và tiện ích mở rộng của bạn đang nằm trong `~/.claude`, còn máy chủ MCP nằm trong `~/.claude.json`. Hãy sao chép tất cả vào nhóm dùng chung `default` để tài khoản nào cũng có:
 
 ```sh
 ccam migrate
 ```
 
-ccam cho bạn xem những gì nó sẽ sao chép và hỏi trước. Nó chỉ đọc `~/.claude`, không bao giờ sao chép thông tin đăng nhập, và không đưa lịch sử hội thoại vào trừ khi bạn thêm `--history`. Xem [sao chép thiết lập hiện có](/docs/sharing#copy-an-existing-setup) để biết chi tiết.
+ccam liệt kê những gì sẽ sao chép và hỏi bạn trước khi làm. Lệnh này chỉ đọc `~/.claude`, không bao giờ sao chép thông tin đăng nhập, và không mang lịch sử hội thoại sang trừ khi bạn thêm `--history`. Chi tiết có trong phần [sao chép thiết lập hiện có](/features/share#copy-an-existing-setup).
 
 ## 3. Thêm tài khoản thứ hai
 
@@ -41,37 +39,37 @@ ccam cho bạn xem những gì nó sẽ sao chép và hỏi trước. Nó chỉ 
 ccam add work
 ```
 
-Trình hướng dẫn bỏ qua bước hỏi tên, vì bạn đã nhập tên trên dòng lệnh, và hiển thị các nhóm để tham gia, với `default` đã được đánh dấu. Lần này, hãy đặt cho tài khoản một lệnh tắt riêng, chẳng hạn `ccwork`, để bạn có thể khởi động nó chỉ bằng một từ. Sau phần chọn nhóm, trình hướng dẫn hỏi:
+Vì bạn đã ghi tên trên dòng lệnh, trình hướng dẫn bỏ qua bước hỏi tên và hiện danh sách nhóm để tham gia, trong đó `default` đã được chọn sẵn. Lần này, hãy đặt cho tài khoản một lệnh tắt riêng, chẳng hạn `ccwork`, để khởi động tài khoản chỉ bằng một từ. Sau phần chọn nhóm, trình hướng dẫn hỏi:
 
 ```console
  Create a shortcut command for work? [y/N]
  A command such as ccwork that opens Claude Code as this account.
 ```
 
-Nhấn `y`, rồi gõ một cái tên, hoặc nhấn Enter để dùng tên được gợi ý:
+Nhấn `y` rồi gõ tên lệnh, hoặc nhấn Enter để dùng tên được gợi ý:
 
 ```console
  Shortcut name [ccwork]: █
  a-z, 0-9, '.', '-' and '_'; Enter alone uses ccwork
 ```
 
-Sau đó đăng nhập bằng tài khoản còn lại trong trình duyệt. ccam xác nhận tài khoản và lệnh tắt của nó:
+Sau đó, đăng nhập bằng tài khoản Claude thứ hai trong trình duyệt. ccam xác nhận tài khoản cùng lệnh tắt:
 
 ```console
 ✓ work (work@example.com) added
   shortcut: ccwork
 ```
 
-## 4. Chuyển đổi tài khoản
+## 4. Đổi tài khoản
 
-`ccam work` khởi động Claude Code bằng tài khoản công việc. Nếu bạn đã bỏ qua câu hỏi về lệnh tắt, bạn có thể thêm lệnh tắt bất cứ lúc nào:
+`ccam work` khởi động Claude Code bằng tài khoản work. Nếu đã bỏ qua câu hỏi về lệnh tắt, bạn có thể thêm lệnh tắt bất cứ lúc nào:
 
 ```console
 $ ccam shortcut work ccwork
 ✓ shortcut for work: ccwork
 ```
 
-Giờ đây, mỗi lệnh dưới đây đều khởi động Claude Code bằng tài khoản công việc (`2` là số của nó trong `ccam list`):
+Giờ đây, lệnh nào dưới đây cũng khởi động Claude Code bằng tài khoản work (`2` là số thứ tự của tài khoản này trong `ccam list`):
 
 ```sh
 ccwork
@@ -79,9 +77,9 @@ ccam work
 ccam 2
 ```
 
-Chạy `ccam` một mình sẽ mở [bảng điều khiển](/features/dashboard): di chuyển tới một tài khoản bằng các phím mũi tên hoặc số của nó, rồi nhấn Enter.
+Chạy `ccam` không kèm đối số sẽ mở [bảng điều khiển](/features/dashboard): di chuyển tới một tài khoản bằng phím mũi tên hoặc gõ số của tài khoản, rồi nhấn Enter. Trang [Đổi tài khoản](/features/launch) trình bày mọi cách khởi động một tài khoản.
 
-Mọi thứ sau lệnh tắt hoặc tên tài khoản được chuyển nguyên vẹn cho Claude Code, nên bạn vẫn dùng các tùy chọn quen thuộc:
+Mọi thứ đứng sau lệnh tắt hoặc tên tài khoản đều được chuyển nguyên vẹn cho Claude Code, nên bạn vẫn dùng các tùy chọn quen thuộc:
 
 ```sh
 ccwork --resume
@@ -89,26 +87,42 @@ ccam work -p "fix the failing test" --output-format json
 cat error.log | ccwork -p "what caused this?"
 ```
 
-## 5. Chọn những gì dùng chung
+## 5. Bật plugin và dòng trạng thái
 
-Theo mặc định, máy chủ MCP, `settings.json`, `CLAUDE.md` toàn cục và tiện ích mở rộng (agent, lệnh, skill và plugin) được dùng chung giữa các tài khoản qua nhóm `default`. Lịch sử hội thoại thì không. Hãy thêm nó vào nhóm nếu bạn muốn tiếp tục hội thoại qua lại giữa các tài khoản:
+Hai bước nữa giúp bạn xử lý giới hạn sử dụng dễ dàng hơn. Trước hết, cài plugin ccam ngay trong Claude Code:
+
+```text
+/plugin install ccam --marketplace jhyunwoo/ccam
+```
+
+Plugin báo cho bạn khi một phiên dừng lại vì chạm giới hạn sử dụng, ghi lại giới hạn đó để ccam không chọn lại tài khoản ấy quá sớm, thêm lệnh `/ccam:switch` và cho phép Claude giao bớt phần việc cho các tài khoản khác của bạn bằng `ccam agent`. Bạn chỉ cần cài một lần: nhóm `default` dùng chung tiện ích mở rộng và `settings.json`, nên mọi tài khoản trong nhóm đều có plugin. `ccam ext` cho biết tài khoản nào nạp plugin ([Plugin cho Claude Code](/docs/install#claude-code-plugin)).
+
+Sau đó, đưa tên tài khoản và mức sử dụng của tài khoản đó lên dòng trạng thái của Claude Code:
+
+```sh
+ccam statusline install
+```
+
+Từ giờ, dòng trạng thái hiện thông tin như `[work] · Opus · 5h 24% · 7d 41%`, nên bạn không bị bất ngờ khi chạm giới hạn.
+
+## 6. Chọn những gì dùng chung
+
+Theo mặc định, các tài khoản dùng chung máy chủ MCP, `settings.json`, `CLAUDE.md` toàn cục và tiện ích mở rộng (agent, lệnh, skill và plugin) qua nhóm `default`. Lịch sử hội thoại thì không. Nếu muốn tiếp tục cuộc hội thoại trên tài khoản khác, hãy thêm lịch sử hội thoại vào nhóm:
 
 ```sh
 ccam group set default --add history
 ```
 
-ccam cho bạn xem những gì nó sẽ di chuyển cho từng tài khoản trước khi thay đổi bất cứ thứ gì. Xem [dùng chung bằng nhóm](/features/share) để biết chi tiết.
+Trước khi thay đổi bất cứ thứ gì, ccam cho bạn xem những gì sẽ được chuyển đi ở từng tài khoản. Chi tiết có trong trang [Dùng chung giữa các tài khoản](/features/share).
 
-## 6. Khi một tài khoản chạm giới hạn
+## 7. Xem mức sử dụng và làm tiếp khi chạm giới hạn
 
 ```sh
 ccam usage
 ccam next --continue
 ```
 
-`ccam usage` hiển thị mức sử dụng 5 giờ và hàng tuần của mọi tài khoản. `ccam next --continue` mở cùng cuộc hội thoại ở tài khoản kế tiếp. Trong script, `ccam --fallback work -p "…"` tự đổi tài khoản. Xem [giới hạn sử dụng](/docs/usage-limits).
-
-**Seat của gói Team và Enterprise.** Việc tự động chọn tài khoản (`ccam next`, `--fallback`, `ccam pick`, phím `n` trên bảng điều khiển và, khi bạn bật nó, [`auto_switch`](/features/next#auto-switch)) cũng chuyển đổi giữa các seat của cùng một tổ chức Claude Team hoặc Enterprise, điều này có thể vi phạm điều khoản của Anthropic. Hãy đọc [Câu hỏi thường gặp](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) và xác nhận với tổ chức của bạn và Anthropic trước khi dựa vào nó.
+`ccam usage` hiển thị mức sử dụng 5 giờ và hàng tuần của mọi tài khoản ([Mức sử dụng của mọi tài khoản](/features/usage)). Khi một tài khoản chạm giới hạn, `ccam next --continue` mở lại chính cuộc hội thoại đó bằng tài khoản kế tiếp, còn `/ccam:switch` làm việc này ngay trong Claude Code ([Tiếp tục khi chạm giới hạn](/features/next)). Trên Linux và macOS, tính năng [tự động đổi tài khoản](/features/auto-switch) có thể chuyển giúp bạn. Với tác vụ dài, Claude còn có thể giao bớt phần việc cho các tài khoản khác của bạn bằng [`ccam agent`](/features/agent).
 
 ## Bạn đã dùng ~/.claude?
 
@@ -118,4 +132,4 @@ Hãy đăng ký thư mục đó thay vì đăng nhập lại:
 ccam import
 ```
 
-Thư mục vẫn nằm nguyên tại chỗ, và lệnh `claude` thông thường vẫn hoạt động như trước.
+Thư mục vẫn nằm nguyên chỗ cũ, và lệnh `claude` thông thường vẫn chạy như trước.

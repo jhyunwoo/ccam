@@ -1,191 +1,161 @@
 ---
 title: "کمانڈز کا حوالہ"
 metaTitle: "ccam کمانڈز کا حوالہ"
-description: "ccam کی ہر کمانڈ اور آپشن، ccam add اور ccam <name> سے لے کر ccam usage، ccam next اور ccam doctor تک۔"
-updated: 2026-11-19
-order: 3
+description: "ccam کی ہر کمانڈ اور ہر آپشن، ccam add اور ccam <name> سے لے کر ccam usage، ccam next اور ccam doctor تک۔"
+updated: 2026-11-30
+order: 5
 translation: machine
-sourceHash: 28e1ad1dcbad
+sourceHash: "1df3db5181cf"
 ---
 
-کسی کمانڈ کو اصل میں چلائے بغیر یہ دیکھنے کے لیے کہ وہ کیا کرے گی، اس سے پہلے `--dry-run` لگائیں، مثلاً `ccam --dry-run work`۔ یہ Claude Code شروع کرتے وقت (`ccam <name>`، `ccam run`، `ccam next`، `ccam attach`، `ccam ccusage`) اور `group`، `migrate`، `folder`، `shortcut`، `pick`، `update`، `uninstall` اور `doctor --fix` کے ساتھ کام کرتا ہے۔ صرف پڑھنے والی کمانڈز، جیسے `list`، `usage`، `share` اور `ext`، اسے قبول کر لیتی ہیں اور ویسے بھی کچھ نہیں بدلتیں۔ باقی کمانڈز، بشمول `group rename`، چلنے کے بجائے اسے مسترد کر دیتی ہیں۔
+کوئی کمانڈ اصل میں چلائے بغیر دیکھنا ہو کہ وہ کیا کرے گی، تو اس سے پہلے `--dry-run` لکھیں، مثلاً `ccam --dry-run work`۔ یہ Claude Code شروع کرنے والی کمانڈز (`ccam <name>`، `ccam run`، `ccam next`، `ccam agent`، `ccam attach`، `ccam ccusage`) کے ساتھ بھی کام کرتا ہے اور `group`، `migrate`، `folder`، `shortcut`، `pick`، `update`، `uninstall` اور `doctor --fix` کے ساتھ بھی۔ صرف پڑھنے والی کمانڈز، جیسے `list`، `usage`، `share` اور `ext`، اسے قبول کر لیتی ہیں، اور ویسے بھی کچھ نہیں بدلتیں۔ باقی کمانڈز، `group rename` سمیت، چلنے کے بجائے اسے رد کر دیتی ہیں۔
 
 <!-- commands -->
 
-## Claude Code شروع کرنا
-
-`ccam <name|number> [arguments]` اس اکاؤنٹ کے طور پر Claude Code شروع کرتا ہے۔ ccam نام کے بعد آنے والے آرگیومنٹس نہیں پڑھتا؛ وہ انہیں اسی ترتیب میں `claude` کو دے دیتا ہے، اور اسٹینڈرڈ اِن پٹ، ایگزٹ کوڈ اور سگنلز بالکل ویسے ہی کام کرتے ہیں جیسے خود `claude` کے ساتھ۔ نام کے بعد `--` لگانا اختیاری ہے۔
-
-اکاؤنٹ کے نام کے بغیر لیکن آرگیومنٹس کے ساتھ `ccam`، جیسے `ccam -p "summarise"`، موجودہ فولڈر کے لیے مقرر اکاؤنٹ، ورنہ ڈیفالٹ اکاؤنٹ استعمال کرتا ہے۔ انہیں `ccam folder <name> [folder]` اور `ccam use <name>` سے مقرر کریں۔
-
-```sh
-ccam folder work ~/code/company   # work inside ~/code/company and below
-ccam folder                       # list folders and the account used here
-ccam folder --remove ~/code/company
-ccam --fallback work -p "fix the tests"   # run again as another account at the limit
-```
-
-اکاؤنٹ کے نام سے پہلے `--fallback` اُن رنز کے لیے ہے جو `-p`/`--print` استعمال کرتے ہیں۔ جب اکاؤنٹ اپنے استعمال کی حد کو پہنچ جائے تو ccam وہی کمانڈ سب سے زیادہ گنجائش والے لاگ اِن اکاؤنٹ سے دوبارہ چلاتا ہے اور صرف اس رن کا آؤٹ پٹ پرنٹ کرتا ہے جو مکمل ہوا۔ دیکھیں [فولڈر کے حساب سے اکاؤنٹس](/features/folder) اور [حد پر دوبارہ چلانا](/features/next#run-again-at-the-limit)۔
-
-**Team اور Enterprise سیٹیں۔** خودکار اکاؤنٹ انتخاب (`ccam next`، `--fallback`، `ccam pick`، ڈیش بورڈ کی `n` کلید اور، جب آپ اسے آن کریں تو، [`auto_switch`](/features/next#auto-switch)) ایک ہی Claude Team یا Enterprise تنظیم کی سیٹوں کے درمیان بھی اکاؤنٹ بدلتا ہے، جس سے Anthropic کی شرائط کی خلاف ورزی ہو سکتی ہے۔ اس پر انحصار کرنے سے پہلے [عام سوالات](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) پڑھیں اور اپنی تنظیم اور Anthropic سے تصدیق کر لیں۔
-
-`ccwork` جیسا شارٹ کٹ اپنے اکاؤنٹ کو اسی طرح شروع کرتا ہے: `ccwork --resume` وہی کرتا ہے جو `ccam work --resume` کرتا ہے۔ نیچے [شارٹ کٹس](/docs/commands#shortcuts) دیکھیں۔
-
 ## اکاؤنٹس شامل کرنا اور ہٹانا
 
-```sh
-ccam add                      # wizard
-ccam add work --group default --group team
-ccam add side --shortcut ccside
-ccam add ci --no-login        # log in later with: ccam login ci
-ccam login --expired          # log in every account whose login no longer works
-ccam logout side              # asks first when MCP sign-ins go with the login
-ccam rename work job
-ccam remove side              # logs out, then the folder moves to ~/.local/share/ccam/trash
-ccam import ~/.claude-old --name old
-ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY
-```
+- `ccam add` وزرڈ کھولتا ہے: نام، سائن اِن، گروپس اور شارٹ کٹ۔
+- `ccam add work --group default --group team` وزرڈ کے بغیر `work` شامل کرتا ہے اور اسے دونوں گروپس میں ڈال دیتا ہے۔
+- `ccam add side --shortcut ccside` ساتھ ہی `ccside` کمانڈ بھی بناتا ہے، جو `side` کو شروع کرتی ہے۔
+- `ccam add ci --no-login` سائن اِن کیے بغیر `ci` بناتا ہے؛ سائن اِن بعد میں `ccam login ci` سے کریں۔
+- `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` ایسا اکاؤنٹ شامل کرتا ہے جو Claude لاگ اِن کے بجائے API key استعمال کرتا ہے۔ ccam یہ کلید ہر لانچ پر پڑھتا ہے اور اسے کبھی محفوظ نہیں کرتا ([API key اکاؤنٹس](/features/api))۔
+- `ccam login --expired` ان سب اکاؤنٹس میں باری باری سائن اِن کرواتا ہے جن کا لاگ اِن اب کام نہیں کرتا، ان لاگ اِنز سمیت جنہیں Claude Code نے مٹا دیا ہو۔
+- `ccam logout side` اکاؤنٹ `side` کو لاگ آؤٹ کرتا ہے؛ اگر لاگ اِن کے ساتھ MCP کے سائن اِن بھی ختم ہوں گے تو پہلے پوچھ لیتا ہے۔
+- `ccam rename work job` اکاؤنٹ `work` کا نام بدل کر `job` کر دیتا ہے۔ macOS پر فولڈر کا نام وہی رہتا ہے، کیونکہ Keychain میں لاگ اِن فولڈر کے راستے کے نام سے محفوظ ہوتا ہے۔
+- `ccam remove side` پہلے پوچھتا ہے، پھر منیجڈ اکاؤنٹ (جس کا فولڈر ccam نے بنایا ہو، `ccam import` سے رجسٹر کیا ہوا نہیں) کو لاگ آؤٹ کرتا ہے، بشرطیکہ کسی دوسرے اکاؤنٹ کے پاس وہی لاگ اِن نہ ہو، اور آخر میں اس کا فولڈر `~/.local/share/ccam/trash` میں منتقل کر دیتا ہے۔ امپورٹ کیا ہوا اکاؤنٹ ہٹانے پر وہ اپنے گروپس سے نکل جاتا ہے اور اس کے فولڈر میں ہر شیئر شدہ آئٹم کی ایک کاپی رہ جاتی ہے۔
+- `ccam import ~/.claude-old --name old` آپ کا پہلے سے موجود فولڈر اس کی جگہ سے ہلائے بغیر `old` نام سے رجسٹر کرتا ہے؛ ccam کبھی کوئی لاگ اِن منتقل یا کاپی نہیں کرتا۔
 
-فولڈر بتائے بغیر `ccam import`، `~/.claude` اور `~/.claude-*` تلاش کرتا ہے اور ہر ایک کے بارے میں پوچھتا ہے؛ جو فولڈر ناکام ہو اس کی اطلاع `Skipped <path>: <reason>` کے طور پر دی جاتی ہے اور باقی رجسٹر ہو جاتے ہیں۔ اگر کسی فولڈر کا نام پہلے سے استعمال میں ہو تو اس فولڈر کو `ccam import <folder> --name <name>` کے ساتھ الگ سے امپورٹ کریں۔ امپورٹ کیے گئے فولڈرز اپنی جگہ پر ہی رجسٹر ہوتے ہیں؛ ccam کبھی کوئی لاگ اِن منتقل یا کاپی نہیں کرتا۔
+فولڈر بتائے بغیر `ccam import` چلائیں تو وہ `~/.claude` اور `~/.claude-*` ڈھونڈتا ہے اور ہر ایک کے بارے میں پوچھتا ہے۔ جو فولڈر رجسٹر نہ ہو سکے، اس کے لیے `Skipped <path>: <reason>` دکھاتا ہے اور باقی رجسٹر کر دیتا ہے۔ اگر کسی فولڈر سے بننے والا نام پہلے سے کسی اکاؤنٹ کا ہو تو اس فولڈر کو الگ سے `ccam import <folder> --name <name>` سے امپورٹ کریں۔
 
-`ccam login --expired` ان اکاؤنٹس میں بھی لاگ اِن کرتا ہے جن کا لاگ اِن Claude Code نے مٹا دیا ہو۔ `ccam remove` کسی منیجڈ اکاؤنٹ (جس کا فولڈر ccam نے بنایا ہو، نہ کہ `ccam import` سے رجسٹر کیا گیا) کا فولڈر ٹریش میں جانے سے پہلے اسے لاگ آؤٹ کرتا ہے، سوائے اس کے کہ کسی دوسرے اکاؤنٹ کے پاس وہی لاگ اِن ہو۔ امپورٹ کیا گیا اکاؤنٹ ہٹانے سے وہ اپنے گروپس سے نکل جاتا ہے اور اس کے فولڈر میں ہر شیئر شدہ آئٹم کی ایک کاپی رہ جاتی ہے۔ macOS پر `ccam rename` فولڈر کا نام برقرار رکھتا ہے، کیونکہ Keychain لاگ اِن کو فولڈر کے راستے کے تحت رکھتی ہے۔
+جب تک کسی اکاؤنٹ میں Claude Code چل رہا ہو، چاہے وہ کسی بھی طرح شروع ہوا ہو (بیک گراؤنڈ سیشنز سمیت)، `ccam rename`، `ccam remove` اور `ccam group` کی کمانڈز اس اکاؤنٹ میں کوئی تبدیلی نہیں کرتیں۔ پہلے سیشن بند کریں۔ گروپ کی کوئی تبدیلی ادھوری رہ گئی ہو تب بھی یہ کمانڈز انکار کرتی ہیں: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``۔
 
-`ccam add --api` ایسا اکاؤنٹ شامل کرتا ہے جو Claude لاگ اِن کے بجائے API key استعمال کرتا ہے؛ ccam ہر لانچ پر key پڑھتا ہے اور اسے کبھی محفوظ نہیں کرتا۔ دیکھیں [API key اکاؤنٹس](/features/api)۔
+`ccam list --json` ہر اکاؤنٹ اس کے سلاٹ، شارٹ کٹ، ای میل اور فولڈر کے ساتھ پرنٹ کرتا ہے۔ اس کی `groups` array میں اکاؤنٹ کے گروپس ہوتے ہیں، اور `share` آبجیکٹ ہر آئٹم (`mcp`، `settings`، `memory`، `extensions`، `history`) کے سامنے وہ گروپ لکھتا ہے جس سے وہ آئٹم آتا ہے، یا `local`۔
 
-جب Claude Code کسی اکاؤنٹ کے طور پر چل رہا ہو، چاہے وہ کسی بھی طرح شروع ہوا ہو (بشمول بیک گراؤنڈ سیشنز)، تو `ccam rename`، `ccam remove` اور `ccam group` کمانڈز اس اکاؤنٹ میں تبدیلی سے انکار کر دیتی ہیں۔ پہلے وہ سیشن بند کریں۔ جب گروپ کی کوئی تبدیلی ادھوری ہو تب بھی یہ انکار کرتی ہیں: ``the last group change stopped halfway; finish it with `ccam doctor --fix` first``۔
+## Claude Code شروع کرنا
 
-`ccam list --json` ہر اکاؤنٹ کو اس کے سلاٹ، شارٹ کٹ، ای میل اور فولڈر کے ساتھ پرنٹ کرتا ہے۔ اس کی `groups` array اکاؤنٹ کے گروپس کی فہرست دیتی ہے، اور اس کا `share` آبجیکٹ ہر آئٹم (`mcp`، `settings`، `memory`، `extensions`، `history`) کو اس گروپ سے جوڑتا ہے جس سے وہ آتا ہے، یا `local` سے۔
+`ccam <name|number> [arguments]` اس اکاؤنٹ سے Claude Code شروع کرتا ہے۔ ccam نام کے بعد والے آرگیومنٹس نہیں پڑھتا؛ انہیں اسی ترتیب سے `claude` کو دے دیتا ہے، اور اسٹینڈرڈ اِن پٹ، ایگزٹ کوڈ اور سگنلز بالکل ویسے ہی کام کرتے ہیں جیسے خود `claude` چلانے پر۔ نام کے بعد `--` لکھنا ضروری نہیں۔
+
+اگر `ccam` کو آرگیومنٹس دیے جائیں لیکن اکاؤنٹ کا نام نہ ہو، جیسے `ccam -p "summarise"` میں، تو وہ موجودہ فولڈر کے لیے مقرر اکاؤنٹ استعمال کرتا ہے، اور ایسا کوئی اکاؤنٹ نہ ہو تو ڈیفالٹ اکاؤنٹ:
+
+- `ccam folder work ~/code/company` کے بعد `~/code/company` اور اس کے اندر کے ہر فولڈر میں `work` اکاؤنٹ استعمال ہوتا ہے۔
+- `ccam folder` ان فولڈرز کی فہرست دکھاتا ہے، اور یہ بھی کہ موجودہ فولڈر میں کون سا اکاؤنٹ استعمال ہوتا ہے۔
+- `ccam folder --remove ~/code/company` اس فولڈر کا اندراج ہٹا دیتا ہے۔
+- `ccam use work` سے `work` ڈیفالٹ اکاؤنٹ بن جاتا ہے۔
+
+اکاؤنٹ کے نام سے پہلے لکھا گیا `--fallback` (جیسے `ccam --fallback work -p "fix the tests"` میں) `-p`/`--print` والے رنز کے لیے ہے۔ اکاؤنٹ اپنی استعمال کی حد تک پہنچ جائے تو ccam وہی کمانڈ اس لاگ اِن شدہ اکاؤنٹ سے دوبارہ چلاتا ہے جس میں سب سے زیادہ گنجائش ہو، اور صرف اس رن کا آؤٹ پٹ پرنٹ کرتا ہے جو مکمل ہوا۔ [فولڈر کے حساب سے اکاؤنٹس](/features/folder) اور [حد پر دوبارہ چلانا](/features/next#run-again-at-the-limit) دیکھیں۔
+
+`ccwork` جیسا شارٹ کٹ بھی اپنا اکاؤنٹ اسی طرح شروع کرتا ہے: `ccwork --resume` وہی کرتا ہے جو `ccam work --resume`۔ نیچے [شارٹ کٹس](/docs/commands#shortcuts) دیکھیں۔
 
 ## شارٹ کٹس
 
-```sh
-ccam shortcut work ccwork     # create it, or rename the existing one
-ccam shortcut work            # show it
-ccam shortcut work --remove
-```
+- `ccam shortcut work ccwork` اکاؤنٹ `work` کے لیے `ccwork` شارٹ کٹ بناتا ہے، یا پہلے سے کوئی شارٹ کٹ ہو تو اس کا نام بدل دیتا ہے۔
+- `ccam shortcut work` شارٹ کٹ دکھاتا ہے۔
+- `ccam shortcut work --remove` اسے حذف کر دیتا ہے۔
 
-شارٹ کٹ ایک کمانڈ ہے جس کا نام آپ خود رکھتے ہیں اور جو ایک اکاؤنٹ کے طور پر Claude Code شروع کرتی ہے۔ `ccam work` کی طرح یہ ہر آرگیومنٹ بغیر تبدیلی کے Claude Code کو دیتی ہے، اس لیے `ccwork --resume` اور `ccwork -p "hi"` ویسے ہی کام کرتے ہیں جیسے آپ توقع کرتے ہیں۔ یہ `~/.local/bin` میں ccam کا ایک لنک ہے۔
+شارٹ کٹ ایسی کمانڈ ہے جس کا نام آپ خود رکھتے ہیں اور جو کسی ایک اکاؤنٹ سے Claude Code شروع کرتی ہے۔ `ccam work` کی طرح یہ بھی ہر آرگیومنٹ جوں کا توں Claude Code کو دیتی ہے، اس لیے `ccwork --resume` اور `ccwork -p "hi"` ویسے ہی چلتے ہیں جیسے آپ توقع کرتے ہیں۔ اصل میں یہ `~/.local/bin` میں ccam کا ایک لنک ہے۔
 
-شارٹ کٹس اختیاری ہیں۔ `ccam add` کا وزرڈ پوچھتا ہے کہ شارٹ کٹ بنایا جائے یا نہیں، `ccam add <name> --shortcut <command>` بغیر پوچھے ایک بنا دیتا ہے، اور `ccam list` ہر اکاؤنٹ کا شارٹ کٹ دکھاتا ہے، یا شارٹ کٹ نہ ہو تو `-`۔
+شارٹ کٹ رکھنا ضروری نہیں۔ `ccam add` کا وزرڈ پوچھتا ہے کہ شارٹ کٹ بنانا ہے یا نہیں، `ccam add <name> --shortcut <command>` بغیر پوچھے بنا دیتا ہے، اور `ccam list` ہر اکاؤنٹ کا شارٹ کٹ دکھاتا ہے، یا شارٹ کٹ نہ ہو تو `-`۔
 
-ناموں میں a-z، 0-9، `.`، `-` اور `_` حروف استعمال ہوتے ہیں۔ نام کوئی ccam کمانڈ، کسی دوسرے اکاؤنٹ کا شارٹ کٹ، یا آپ کے `PATH` پر موجود کسی دوسرے پروگرام کا نام نہیں ہو سکتا، اور نہ ہی `~/.local/bin` میں کوئی ایسی فائل جو ccam نے نہ بنائی ہو، جیسے ccam کی آپ کی اپنی کاپی یا لنک۔ `config.toml` میں ہاتھ سے بدلا گیا کوئی شارٹ کٹ جو ان اصولوں کو توڑے، `claude` یا `ccam` ہو، یا دو اکاؤنٹس کو دیا گیا ہو، `config.toml` کو لوڈ ہونے سے روک دیتا ہے، اور اکاؤنٹ کا نام بتاتا ہے۔
+ناموں میں صرف a-z، 0-9، `.`، `-` اور `_` آ سکتے ہیں۔ نام کوئی ccam کمانڈ، کسی دوسرے اکاؤنٹ کا شارٹ کٹ یا آپ کے `PATH` پر موجود کسی دوسرے پروگرام کا نام نہیں ہو سکتا، اور نہ ہی `~/.local/bin` کی کوئی ایسی فائل جو ccam نے نہیں بنائی، جیسے ccam کی آپ کی اپنی کاپی یا لنک۔ اگر `config.toml` میں ہاتھ سے لکھا گیا کوئی شارٹ کٹ ان اصولوں کو توڑے، `claude` یا `ccam` ہو، یا دو اکاؤنٹس کو دیا گیا ہو، تو `config.toml` لوڈ نہیں ہوتی اور غلطی کے پیغام میں اکاؤنٹ کا نام آتا ہے۔
 
-`ccam rename` شارٹ کٹ کا نام برقرار رکھتا ہے، اور `ccam remove` اکاؤنٹ کے ساتھ شارٹ کٹ بھی حذف کر دیتا ہے۔ `ccam shims install` تمام اکاؤنٹس کے لنکس دوبارہ بناتا ہے، مثلاً جب آپ نے ccam کو کسی اور جگہ منتقل کیا ہو؛ کسی ایک شارٹ کٹ کی جگہ پر پڑی فائل باقیوں کو نہیں روکتی۔
+`ccam rename` شارٹ کٹ کا نام نہیں بدلتا، اور `ccam remove` اکاؤنٹ کے ساتھ اس کا شارٹ کٹ بھی حذف کر دیتا ہے۔ `ccam shims install` تمام اکاؤنٹس کے لنکس دوبارہ بناتا ہے، مثلاً ccam کو کسی اور جگہ منتقل کرنے کے بعد؛ کسی ایک شارٹ کٹ کی جگہ کوئی فائل پڑی ہو تو بھی باقی شارٹ کٹس بن جاتے ہیں۔
+
+## استعمال اور اکاؤنٹ بدلنا
+
+- `ccam usage` (یا `ccam u`) ہر اکاؤنٹ کا 5 گھنٹے اور ہفتہ وار استعمال دکھاتا ہے۔ `--watch` اسے ہر 60 سیکنڈ بعد تازہ کرتا ہے، `--json` اسے اسکرپٹس کے لیے پرنٹ کرتا ہے، اور `--source claude` کے ساتھ استعمال Claude Code معلوم کرتا ہے، اس لیے ccam کوئی ٹوکن نہیں بھیجتا۔
+- `ccam next --continue` اس فولڈر کی آخری گفتگو اگلے اکاؤنٹ میں جاری رکھتا ہے؛ `--brief` کے ساتھ آخری گفتگو کے خلاصے سے ایک نئی گفتگو شروع ہوتی ہے۔
+- `ccam next --auto` سب سے زیادہ گنجائش والا اکاؤنٹ شروع کرتا ہے۔ `--max-usage 80` کے ساتھ 80% سے کم استعمال والے اکاؤنٹس کو ترجیح ملتی ہے، اور کسی اکاؤنٹ میں گنجائش نہ ہو تو `--wait` ری سیٹ کا انتظار کرتا ہے۔
+- `ccam next -c --auto -- --dangerously-skip-permissions` دونوں کام کرتا ہے اور `--` کے بعد Claude Code کا اپنا آپشن آگے دیتا ہے۔
+- `ccam pick` اسکرپٹ کے لیے سب سے زیادہ گنجائش والا اکاؤنٹ پرنٹ کرتا ہے، اور `ccam "$(ccam pick)" -p "…"` اس اکاؤنٹ پر ایک ورکر شروع کرتا ہے۔
+- `ccam agent "…"` کوئی کام subagent کی طرح دوسرے اکاؤنٹ سے کرواتا ہے، اور `ccam agent --resume <id> "…"` اسی ایجنٹ سے بات آگے بڑھاتا ہے۔
+- `ccam agents` ہر اکاؤنٹ کے بیک گراؤنڈ سیشنز کی فہرست دکھاتا ہے، اور `ccam attach 49ec0028` ان میں سے کوئی سیشن، اس کی ID یا نام سے، اسی اکاؤنٹ سے کھولتا ہے جس نے اسے شروع کیا تھا۔
+- `ccam ccusage claude daily` تمام اکاؤنٹس میں Claude Code کے ٹوکنز اور لاگت کی رپورٹ ccusage سے بناتا ہے، اور `ccam ccusage -a work blocks --active` ایک اکاؤنٹ کا موجودہ 5 گھنٹے کا بلاک دکھاتا ہے۔
+
+**Team اور Enterprise سیٹیں۔** خودکار اکاؤنٹ انتخاب (`ccam next`، `--fallback`، `ccam pick`، `ccam agent`، ڈیش بورڈ کی `n` کلید، اور آن کرنے کے بعد [`auto_switch`](/features/auto-switch)) ایک ہی Claude Team یا Enterprise تنظیم کی سیٹوں کے درمیان بھی اکاؤنٹ بدلتا ہے، جو Anthropic کی شرائط کی خلاف ورزی ہو سکتی ہے۔ اس پر بھروسہ کرنے سے پہلے [عام سوالات](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) پڑھیں اور اپنی تنظیم اور Anthropic سے پوچھ لیں۔
+
+- `next --auto`، `--fallback`، `ccam pick` اور `ccam agent` ایک ہی طریقے سے اکاؤنٹ چنتے ہیں ([ccam اکاؤنٹ کیسے چنتا ہے](/docs/account-selection)): پہلے یہ `auto_max_usage` (`config.toml` میں، ڈیفالٹ 100) سے نیچے والے اکاؤنٹس دیکھتے ہیں، `auto_strategy` (`headroom`، `expiring` یا `balance`) کے مطابق چنتے ہیں، اور `--model` کی ہفتہ وار ونڈو بھی حساب میں رکھتے ہیں۔ یہ کبھی 100% والا اکاؤنٹ نہیں چنتے (جس ونڈو کو Claude Code نے بھری ہوئی بتایا ہو، وہ ری سیٹ تک 100% ہی گنی جاتی ہے)، نہ API key والا لاگ اِن۔ اور جس اکاؤنٹ سے شروع کرتے ہیں، اسی کی تنظیم کے اندر رہتے ہیں (اس سے آگے دیکھنا ہو تو `--cross-org` یا `cross_org = true`)۔
+- `--wait` اپنی قدر `=` کے بعد لیتا ہے (`--wait=2h`)؛ بیچ میں اسپیس ہو تو ccam ایک اشارہ دے کر اسے رد کر دیتا ہے۔ کوئی اکاؤنٹ نہ چنا جا سکے تو یہ کمانڈز کوڈ 75 کے ساتھ ختم ہو جاتی ہیں، یا `--wait` کے ساتھ تب تک انتظار کرتی ہیں جب تک پہلا اکاؤنٹ ری سیٹ نہ ہو جائے۔
+- `ccam next --continue` گفتگو کو ان اکاؤنٹس کے درمیان بھی لے جاتا ہے جو ہسٹری شیئر نہیں کرتے: تب Claude Code اسے نئے اکاؤنٹ میں کاپی کر دیتا ہے۔ `--brief` کے ساتھ نیا اکاؤنٹ اس کے بجائے نئی گفتگو شروع کرتا ہے، اس خلاصے سے جو ccam کسی ماڈل کے بغیر پچھلی گفتگو سے خود لکھتا ہے ([`--brief`](/features/next#brief))۔
+- `ccam <name>` کے برعکس `ccam next` اپنے آپشنز خود پڑھتا ہے، اس لیے Claude Code کے آپشنز `--` کے بعد لکھیں؛ اس کے بغیر ccam `unknown flag` کہہ کر رک جاتا ہے۔
+- `ccam agent` اسی فولڈر میں `claude -p` سے کوئی کام چلاتا ہے، لیکن اس اکاؤنٹ سے نہیں جس سے اسے بلایا گیا، بلکہ کسی دوسرے اکاؤنٹ سے۔ کام بلانے والے سیشن کے اجازتوں کے موڈ اور effort میں چلتا ہے، اور ccam آخر میں Claude کا آخری جواب پرنٹ کرتا ہے۔ اس اکاؤنٹ کی حد آ جائے تو گفتگو کسی اور اکاؤنٹ پر جاری رہتی ہے ([دوسرے اکاؤنٹس پر subagents](/features/agent))۔
+- Claude Code کے اندر پلگ اِن کا `/ccam:switch [account]` گفتگو دوسرے اکاؤنٹ کے حوالے کرتا ہے، اور پلگ اِن کے ہُکس `ccam hook` چلاتے ہیں۔
+- `config.toml` میں `auto_switch = true` ہو (Linux اور macOS؛ ڈیفالٹ طور پر بند) تو حد والا ہُک ccam کے شروع کیے ہوئے انٹرایکٹو سیشن کو ختم کر کے گنجائش والے کسی دوسرے اکاؤنٹ پر جاری بھی رکھتا ہے، لیکن صرف اسی قسم کے اکاؤنٹ پر: اسی تنظیم کی کوئی دوسری سیٹ، یا کوئی دوسرا ذاتی پلان ([`auto_switch`](/features/auto-switch))۔
+
+مزید تفصیل کے لیے [حد پر کام جاری رکھنا](/features/next)، [اسکرپٹس کے لیے اکاؤنٹ چننا](/features/pick)، [دوسرے اکاؤنٹس پر subagents](/features/agent) اور [ہر اکاؤنٹ کے بیک گراؤنڈ سیشنز](/features/agents) دیکھیں۔
 
 ## شیئرنگ
 
-```sh
-ccam group                                  # the groups, what they share, their accounts
-ccam group add team --items history --members work,side
-ccam group set default --add history        # every account in default starts sharing history
-ccam group join team personal
-ccam group leave team side --fresh
-ccam share work                             # what work shares, and through which group
-```
+- `ccam group` گروپس کی فہرست دکھاتا ہے: ہر گروپ کیا شیئر کرتا ہے اور اس میں کون سے اکاؤنٹس ہیں۔
+- `ccam group add team --items history --members work,side` گروپ `team` بناتا ہے، جو `work` اور `side` کے درمیان گفتگو کی ہسٹری شیئر کرتا ہے۔
+- `ccam group set default --add history` کے بعد `default` کے سب اکاؤنٹس ہسٹری بھی شیئر کرنے لگتے ہیں۔
+- `ccam group join team personal` اکاؤنٹ `personal` کو گروپ `team` میں شامل کرتا ہے۔
+- `ccam group leave team side --fresh` اکاؤنٹ `side` کو گروپ `team` سے نکالتا ہے؛ `--fresh` کے ساتھ یہ اکاؤنٹ گروپ کے آئٹمز کی کاپی لے کر نہیں بلکہ ان کے بغیر شروع ہوتا ہے۔
+- `ccam share work` دکھاتا ہے کہ `work` کیا شیئر کرتا ہے، اور کس گروپ کے ذریعے۔
 
-ایک گروپ اپنے اکاؤنٹس کے درمیان آئٹمز شیئر کرتا ہے؛ ایک اکاؤنٹ کئی گروپس میں ہو سکتا ہے، لیکن ہر آئٹم صرف ایک گروپ سے آتا ہے۔ [گروپس کے ساتھ شیئرنگ](/features/share) دیکھیں۔
+گروپ اپنے اکاؤنٹس کے درمیان آئٹمز شیئر کرتا ہے۔ ایک اکاؤنٹ کئی گروپس میں ہو سکتا ہے، لیکن ہر آئٹم صرف ایک ہی گروپ سے آتا ہے۔ [اکاؤنٹس کے درمیان شیئرنگ](/features/share) دیکھیں۔
 
 ## موجودہ سیٹ اپ کاپی کرنا
 
-```sh
-ccam migrate                    # ~/.claude into the default group
-ccam --dry-run migrate          # show the plan, copy nothing
-ccam migrate ~/.claude-work --group work --settings --mcp
-ccam migrate --history --yes    # conversation history only
-```
+- `ccam migrate` فولڈر `~/.claude` کو `default` گروپ میں کاپی کرتا ہے۔
+- `ccam --dry-run migrate` منصوبہ دکھاتا ہے اور کچھ کاپی نہیں کرتا۔
+- `ccam migrate ~/.claude-work --group work --settings --mcp` فولڈر `~/.claude-work` سے صرف `settings.json` اور MCP سرورز `work` گروپ میں کاپی کرتا ہے۔
+- `ccam migrate --history --yes` بغیر پوچھے صرف گفتگو کی ہسٹری کاپی کرتا ہے۔
 
-`ccam migrate` کسی Claude Code فولڈر سے `settings.json`، `CLAUDE.md`، ایکسٹینشنز اور یوزر MCP سرورز کو ایک گروپ میں کاپی کرتا ہے، تاکہ وہ آئٹمز شیئر کرنے والے ہر اکاؤنٹ کو یہ مل جائیں۔ فولڈر کو صرف پڑھا جاتا ہے۔
+`ccam migrate` کسی Claude Code فولڈر سے `settings.json`، `CLAUDE.md`، ایکسٹینشنز اور یوزر MCP سرورز ایک گروپ میں کاپی کرتا ہے، تاکہ یہ آئٹمز شیئر کرنے والے ہر اکاؤنٹ کو مل جائیں۔ ccam اس فولڈر کو صرف پڑھتا ہے۔
 
-- `--settings`، `--memory`، `--extensions`، `--mcp` اور `--history` صرف وہی آئٹمز کاپی کرتے ہیں جن کا آپ نام لیں۔ ان کے بغیر، ٹرمینل پر ایک چیک لسٹ سے آپ خود چن سکتے ہیں، جس میں گفتگو کی ہسٹری کے سوا سب کچھ چیک ہوتا ہے؛ باقی صورتوں میں گفتگو کی ہسٹری کے سوا سب کچھ کاپی ہوتا ہے۔
-- `--mcp` تب بھی کام کرتا ہے جب `~/.claude` خالی ہو یا موجود نہ ہو لیکن `~/.claude.json` میں سرورز ہوں۔
-- `-g` یا `--group` گروپ چنتا ہے۔
-- `-y` یا `--yes` بغیر پوچھے کاپی کرتا ہے اور فائل مختلف ہونے پر گروپ والی کاپی رکھتا ہے۔
+- `--settings`، `--memory`، `--extensions`، `--mcp` اور `--history` صرف وہ آئٹمز کاپی کرتے ہیں جن کا آپ نام لیں۔ ان کے بغیر ٹرمینل پر ایک چیک لسٹ آتی ہے جس میں گفتگو کی ہسٹری کے سوا سب کچھ پہلے سے چنا ہوتا ہے؛ ٹرمینل نہ ہو تو گفتگو کی ہسٹری کے سوا سب کچھ کاپی ہو جاتا ہے۔
+- `--mcp` تب بھی کام کرتا ہے جب `~/.claude` خالی ہو یا موجود ہی نہ ہو، لیکن `~/.claude.json` میں سرورز ہوں۔
+- `-g` یا `--group` سے گروپ چنیں۔
+- `-y` یا `--yes` بغیر پوچھے کاپی کرتا ہے، اور کوئی فائل مختلف ہو تو گروپ والی کاپی رکھتا ہے۔
 
-MCP سائن اِن کاپی نہیں ہوتے، کیونکہ کاپی کیا گیا سائن اِن دوسرے رکھنے والوں کو لاگ آؤٹ کر دیتا ہے؛ پلان ان اکاؤنٹس کے نام بتاتا ہے جو `/mcp` سے سائن اِن کریں۔ [موجودہ سیٹ اپ کاپی کرنا](/docs/sharing#copy-an-existing-setup) دیکھیں۔
+MCP کے سائن اِن کاپی نہیں ہوتے، کیونکہ کاپی کیا ہوا سائن اِن اسی سائن اِن والے باقی اکاؤنٹس کو لاگ آؤٹ کر دیتا ہے؛ منصوبے میں ان اکاؤنٹس کے نام ہوتے ہیں جنہیں `/mcp` سے سائن اِن کرنا ہے۔ [موجودہ سیٹ اپ کاپی کرنا](/features/migrate) دیکھیں۔
 
 ## MCP سرورز
 
-```sh
-ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code
-ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"
-ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'
-ccam mcp list
-ccam mcp import work gh
-ccam mcp remove fs
-```
+- `ccam mcp add fs -- npx -y @modelcontextprotocol/server-filesystem ~/code` گروپ کے ہر اکاؤنٹ کے لیے ایسا سرور شامل کرتا ہے جو ایک کمانڈ چلاتا ہے۔
+- `ccam mcp add docs --url https://mcp.example.com/mcp --header "Authorization: Bearer $TOKEN"` ایک ریموٹ سرور شامل کرتا ہے، جسے ہر درخواست کے ساتھ یہ ہیڈر بھی بھیجا جاتا ہے۔
+- `ccam mcp add-json db '{"type":"stdio","command":"db-mcp"}'` اسی JSON سے سرور شامل کرتا ہے جو `claude mcp add-json` لیتا ہے۔
+- `ccam mcp list` ہر گروپ کے سرورز دکھاتا ہے، اور وہ سرورز بھی جو صرف کسی ایک اکاؤنٹ کے پاس ہیں۔
+- `ccam mcp import work gh` صرف `work` کے پاس موجود سرور `gh` کو اس کے گروپ میں منتقل کرتا ہے۔
+- `ccam mcp remove fs` سرور کو گروپ سے ہٹا دیتا ہے۔
 
-`ccam mcp import <account>` وہ سرور جو صرف اسی اکاؤنٹ میں ہیں اس کے گروپ میں منتقل کرتا ہے، بشمول ان کے جو اس کے پاس صرف ایک فولڈر کے لیے ہیں (سادہ `claude mcp add`)، جو اس کے بعد ہر فولڈر میں لوڈ ہوتے ہیں۔ جس سرور کا نام گروپ پہلے سے کسی مختلف تعریف کے لیے استعمال کر رہا ہو اسے چھوڑ دیا جاتا ہے؛ گروپ کی کاپی بدلنے کے لیے `--force` شامل کریں، ccam پہلے اس کا بیک اپ لیتا ہے۔
-
-## استعمال اور اکاؤنٹ تبدیل کرنا
-
-```sh
-ccam usage           # also: ccam u
-ccam usage --watch   # refresh every 60 seconds
-ccam usage --json
-ccam usage --source claude      # Claude Code looks it up; ccam sends no token
-ccam next --continue            # this folder's last conversation, as the next account
-ccam next --continue --brief    # a new conversation from a summary of the last one
-ccam next --auto
-ccam next --auto --max-usage 80 --wait
-ccam next -c --auto -- --dangerously-skip-permissions   # claude's own options after --
-ccam pick                       # the account with the most room, for a script
-ccam "$(ccam pick)" -p "…"      # start a worker on it
-ccam agent "…"                  # from Claude Code: a subagent that runs as another account
-ccam agent --resume <id> "…"    # follow that agent up
-ccam agents                     # background sessions of every account
-ccam attach 49ec0028            # open one, as the account that started it (or by its name)
-ccam ccusage claude daily       # Claude Code's tokens and costs, every account (ccusage)
-ccam ccusage -a work blocks --active   # one account's current 5-hour block
-```
-
-- `next --auto`، `--fallback` اور `ccam pick` ایک ہی طرح چنتے ہیں: پہلے `auto_max_usage` (`config.toml`، ڈیفالٹ 100) سے کم والے اکاؤنٹس، `auto_strategy` (`headroom`، `expiring` یا `balance`) کے مطابق، `--model` کی ہفتہ وار ونڈو کو شمار کرتے ہوئے۔ یہ کبھی 100% والا اکاؤنٹ (جس ونڈو کو Claude Code نے بھری ہوئی بتایا ہو وہ اپنے ری سیٹ تک 100% شمار ہوتی ہے) یا API key لاگ اِن نہیں چنتے، اور اسی تنظیم کے اندر رہتے ہیں جس کے اکاؤنٹ سے وہ شروع کرتے ہیں (آگے دیکھنے کے لیے `--cross-org` یا `cross_org = true`)۔
-- `--wait` اپنی قدر `=` کے بعد لیتا ہے (`--wait=2h`)؛ اسپیس کے ساتھ لکھا جائے تو ایک اشارے کے ساتھ رد کر دیا جاتا ہے۔ جب کوئی اکاؤنٹ نہ چنا جا سکے تو یہ کوڈ 75 کے ساتھ باہر نکلتے ہیں، یا `--wait` کے ساتھ پہلے اکاؤنٹ کے ری سیٹ ہونے کا انتظار کرتے ہیں۔
-- `ccam next --continue` گفتگو کو ان اکاؤنٹس کے درمیان بھی لے جاتا ہے جو ہسٹری شیئر نہیں کرتے: تب Claude Code اسے نئے اکاؤنٹ میں کاپی کر دیتا ہے۔ `--brief` کے ساتھ نیا اکاؤنٹ اس کے بجائے ایک نئی گفتگو شروع کرتا ہے، اس خلاصے سے جو ccam کسی ماڈل کے بغیر پچھلی گفتگو کا لکھتا ہے ([`--brief`](/features/next#brief))۔
-- `ccam <name>` کے برعکس، `ccam next` اپنے آپشنز خود پڑھتا ہے، اس لیے Claude Code کے آپشنز `--` کے بعد آتے ہیں؛ اس کے بغیر ccam `unknown flag` کے ساتھ رک جاتا ہے۔
-- `ccam agent` اس فولڈر میں `claude -p` کے ساتھ کوئی کام اس اکاؤنٹ کے بجائے جس سے اسے بلایا گیا ہو، کسی دوسرے اکاؤنٹ کے طور پر، بلانے والے سیشن کے اجازتوں کے موڈ اور effort کے ساتھ چلاتا ہے، اور Claude کا آخری جواب پرنٹ کرتا ہے۔ اس اکاؤنٹ کی حد پر گفتگو کسی اور اکاؤنٹ کے طور پر جاری رہتی ہے ([دوسرے اکاؤنٹس پر subagents](/features/agent))۔
-- Claude Code کے اندر، پلگ اِن کا `/ccam:switch [account]` گفتگو آگے سونپتا ہے، اور `ccam hook` وہ ہے جو اس کے ہُکس چلاتے ہیں۔
-- `config.toml` میں `auto_switch = true` کے ساتھ (Linux اور macOS؛ ڈیفالٹ طور پر بند) حد والا ہُک ccam کے شروع کیے ہوئے انٹرایکٹو سیشن کو ختم بھی کرتا ہے اور اسے گنجائش والے کسی دوسرے اکاؤنٹ پر جاری رکھتا ہے، لیکن صرف اسی قسم کے اکاؤنٹ پر: اسی تنظیم کی کوئی دوسری سیٹ، یا کوئی دوسرا ذاتی پلان ([`auto_switch`](/features/next#auto-switch))۔
-
-دیکھیں [اگلے اکاؤنٹ پر جانا](/features/next)، [اسکرپٹس کے لیے اکاؤنٹ چننا](/features/pick)، [دوسرے اکاؤنٹس پر subagents](/features/agent) اور [ہر اکاؤنٹ کے پس منظر کے سیشنز](/features/agents)۔
+`ccam mcp import <account>` اس اکاؤنٹ کے صرف اپنے سرورز اس کے گروپ میں منتقل کرتا ہے، ان سرورز سمیت جو اکاؤنٹ نے صرف ایک فولڈر کے لیے شامل کیے تھے (سادہ `claude mcp add`)۔ منتقلی کے بعد یہ ہر فولڈر میں لوڈ ہوتے ہیں۔ اگر گروپ میں اسی نام کا سرور کسی دوسری تعریف کے ساتھ پہلے سے ہو تو ccam اسے چھوڑ دیتا ہے؛ گروپ کی کاپی بدلنی ہو تو `--force` لگائیں، ccam پہلے گروپ والی کاپی کا بیک اپ لے لیتا ہے۔
 
 ## دیکھ بھال
 
-```sh
-ccam doctor          # check
-ccam doctor --fix    # repair what is safe to repair, with backups
-ccam statusline install
-ccam ext             # skills, commands, MCP servers and hooks of every account, and problems
-ccam shims install   # recreate the shortcut links
-ccam update          # install the latest ccam release
-ccam update --check  # only check for a newer release
-ccam uninstall       # remove every account, ccam's folders and ccam itself
-ccam version         # also: ccam -v, ccam --version
-ccam completion bash # or zsh, powershell
-```
+- `ccam doctor` آپ کا ccam سیٹ اپ جانچتا ہے اور کچھ نہیں بدلتا؛ `ccam doctor --fix` جو کچھ بے خطر ٹھیک ہو سکے، بیک اپ کے ساتھ ٹھیک کرتا ہے ([جانچ اور مرمت](/features/doctor))۔
+- `ccam statusline install` اکاؤنٹ کا نام اور اس کا استعمال Claude Code کی اسٹیٹس لائن میں دکھاتا ہے۔
+- `ccam ext` ہر اکاؤنٹ کی اسکلز، کمانڈز، MCP سرورز اور ہُکس دکھاتا ہے، اور وہ مسائل بھی جن کی وجہ سے یہ لوڈ نہیں ہو پاتے۔
+- `ccam shims install` شارٹ کٹس کے لنکس دوبارہ بناتا ہے۔
+- `ccam update` ccam کی تازہ ترین ریلیز انسٹال کرتا ہے، اور `ccam update --check` صرف یہ بتاتا ہے کہ کوئی نئی ریلیز آئی ہے یا نہیں۔
+- `ccam uninstall` تمام اکاؤنٹس، ccam کے فولڈرز اور خود ccam کو ہٹا دیتا ہے۔
+- `ccam version`، `ccam -v` اور `ccam --version` ورژن پرنٹ کرتے ہیں۔
+- `ccam completion bash` سے bash کا کمپلیشن اسکرپٹ پرنٹ ہوتا ہے؛ `zsh` اور `powershell` بھی اسی طرح کام کرتے ہیں۔
 
-`ccam update`، ccam کو بدلنے سے پہلے ریلیز کا SHA-256 چیک سم جانچتا ہے، اور `--version v0.2.0` کوئی مخصوص ریلیز انسٹال کرتا ہے۔ `.deb` پیکیج سے انسٹال کی گئی ccam کی کاپی اس کے بجائے apt سے اپ ڈیٹ ہوتا ہے۔ [اپ ڈیٹ کرنا](/docs/install#update) دیکھیں۔
+`ccam update` پرانے ccam کی جگہ نیا رکھنے سے پہلے ریلیز کا SHA-256 چیک سم جانچتا ہے، اور `--version v0.2.0` کوئی خاص ریلیز انسٹال کرتا ہے۔ `.deb` پیکیج سے انسٹال کیا گیا ccam اس کے بجائے apt سے اپ ڈیٹ ہوتا ہے۔ [اپ ڈیٹ](/docs/install#update) دیکھیں۔
 
-`ccam uninstall` فہرست دکھاتا ہے کہ وہ کیا ہٹائے گا اور پہلے پوچھتا ہے: ہر اکاؤنٹ، اسی طرح جیسے `ccam remove` کرتا ہے، شارٹ کٹ کمانڈز، ccam کے فولڈرز اور `ccam` کمانڈ۔ امپورٹ کیا گیا فولڈر اپنی جگہ پر رہتا ہے۔ [اَن انسٹال کرنا](/docs/install#uninstall) دیکھیں۔
+`ccam uninstall` پہلے دکھاتا ہے کہ کیا کچھ ہٹائے گا اور اجازت مانگتا ہے: ہر اکاؤنٹ (ویسے ہی جیسے `ccam remove` ہٹاتا ہے)، شارٹ کٹ کمانڈز، ccam کے فولڈرز اور `ccam` کمانڈ۔ امپورٹ کیا ہوا فولڈر اپنی جگہ رہتا ہے۔ [اَن انسٹال](/docs/install#uninstall) دیکھیں۔
 
 ## فائلیں
 
 | راستہ | مواد |
 | --- | --- |
-| `~/.config/ccam/config.toml` | اکاؤنٹس، گروپس اور سیٹنگز (`theme`، `usage_source`، `relay`، `auto_switch`، `cross_org` …)۔ سیٹنگز سب سے اوپر، پہلے `[[group]]`، `[[profile]]` یا `[[folder]]` سے اوپر آتی ہیں: کسی ٹیبل کے نیچے والی سیٹنگ اسی ٹیبل کی ہوتی ہے، اس لیے ccam ہر لانچ پر اور `ccam doctor` میں اس کے بارے میں خبردار کرتا ہے، اور کنفیگ محفوظ کرنے والی کمانڈز اس کے منتقل ہونے تک انکار کرتی ہیں۔ جب ccam فائل محفوظ کرتا ہے تو تبصرے برقرار نہیں رہتے |
+| `~/.config/ccam/config.toml` | اکاؤنٹس، گروپس اور سیٹنگز (`theme`، `usage_source`، `relay`، `auto_switch`، `cross_org` …)۔ سیٹنگز سب سے اوپر لکھی جاتی ہیں، پہلے `[[group]]`، `[[profile]]` یا `[[folder]]` سے بھی اوپر: کسی ٹیبل کے نیچے لکھی سیٹنگ اسی ٹیبل کا حصہ بن جاتی ہے، اس لیے ccam ہر لانچ پر اور `ccam doctor` میں اس پر خبردار کرتا ہے، اور جب تک اسے اوپر نہ لایا جائے، کنفیگ محفوظ کرنے والی کمانڈز انکار کرتی ہیں۔ ccam فائل محفوظ کرتے وقت کمنٹس نہیں رکھتا |
 | `~/.local/share/ccam/profiles/<name>/` | ہر اکاؤنٹ کا `CLAUDE_CONFIG_DIR` |
 | `~/.local/share/ccam/groups/<group>/` | شیئر کی گئی سیٹنگز، MCP سرورز، ایکسٹینشنز اور ہسٹری |
-| `~/.local/state/ccam/` | استعمال کا کیش، حد کے ریکارڈ، لاکس، نوٹس اور دوسری حالت (ٹیبل کے نیچے دی گئی فہرست دیکھیں) |
+| `~/.local/state/ccam/` | استعمال کا کیش، حد کے ریکارڈ، لاکس، نوٹس اور اسی طرح کی دوسری معلومات (ٹیبل کے نیچے کی فہرست دیکھیں) |
 | `~/.local/bin/<shortcut>` | `ccwork` جیسی شارٹ کٹ کمانڈز، جو ccam کے لنکس ہیں |
 
-اسٹیٹ فولڈر میں یہ رکھا جاتا ہے:
+اسٹیٹ فولڈر میں یہ چیزیں رہتی ہیں:
 
 - استعمال کا کیش اور حد کے ریکارڈ (`usage/<name>.json`، `usage/<name>.limit.json`)؛
 - آخری استعمال کے اوقات؛
 - سیشن مارکرز اور لاکس (`locks/`)؛
-- وہ شارٹ کٹس جو ccam نے بنائے (`shortcuts.json`)؛
-- گروپ کی کوئی تبدیلی جو مکمل نہیں ہوئی (`group-change.json`)؛
-- وہ نوٹس جو `/ccam:switch` اور حد والا ہُک چھوڑتے ہیں (`handoff/<account>/<session>.json`)؛
-- `ccam pick` یا `auto_switch` نے ہر اکاؤنٹ کو آخری بار کب چنا (`picks/<name>`؛ کوئی انتخاب 2 منٹ تک شمار ہوتا ہے)؛
-- `--brief` کے خلاصے، جو 7 دن رکھے جاتے ہیں (`brief/<session>.md`)۔
+- ccam کے بنائے ہوئے شارٹ کٹس (`shortcuts.json`)؛
+- گروپ کی ادھوری تبدیلی (`group-change.json`)؛
+- `/ccam:switch` اور حد والے ہُک کے چھوڑے ہوئے نوٹس (`handoff/<account>/<session>.json`)؛
+- `ccam pick`، `ccam agent` یا `auto_switch` نے ہر اکاؤنٹ کو آخری بار کب چنا (`picks/<name>`؛ ہر انتخاب 2 منٹ تک گنا جاتا ہے)؛
+- `--brief` کے خلاصے، جو 7 دن رکھے جاتے ہیں (`brief/<session>.md`)؛
+- `ccam agent` کی چلائی ہوئی گفتگو، جو 30 دن رکھی جاتی ہے (`agent/<session id>.json`)۔
 
-`XDG_CONFIG_HOME`، `XDG_DATA_HOME` یا `XDG_STATE_HOME` سیٹ کرنے سے یہ بدل جاتا ہے کہ یہ فولڈرز کہاں ہیں۔ Windows پر `~` سے مراد `%USERPROFILE%` ہے اور شارٹ کٹس `<shortcut>.exe` ہوتے ہیں۔
+`XDG_CONFIG_HOME`، `XDG_DATA_HOME` یا `XDG_STATE_HOME` سیٹ کر کے آپ ان فولڈرز کی جگہ بدل سکتے ہیں۔ Windows پر `~` کا مطلب `%USERPROFILE%` ہے، اور شارٹ کٹس `<shortcut>.exe` ہوتے ہیں۔

@@ -1,8 +1,8 @@
 {
   "site": {
     "name": "ccam",
-    "title": "ccam：Claude Code Account Manager 与账号切换工具",
-    "description": "ccam（Claude Code Account Manager）是一个免费的开源工具，让你在一台电脑上使用多个 Claude Code 账号，并用一条命令切换。",
+    "title": "ccam：Claude Code 账号管理与切换工具",
+    "description": "ccam（Claude Code Account Manager）是一款免费的开源工具，让你在一台电脑上使用多个 Claude Code 账号，并用一条命令切换。",
     "titleSuffix": "适用于 Claude Code 的 ccam"
   },
   "nav": {
@@ -14,24 +14,24 @@
     "menu": "菜单",
     "skip": "跳到正文",
     "language": "语言",
-    "theme": "在浅色和深色主题之间切换"
+    "theme": "切换浅色和深色主题"
   },
   "facts": {
-    "what": "ccam 是一个免费的开源命令行工具，让你在一台电脑上使用多个 Claude Code 账号，并用一条命令在它们之间切换。",
-    "how": "每个账号的登录信息保存在各自独立的 CLAUDE_CONFIG_DIR 中。MCP 服务器、设置、CLAUDE.md、扩展和对话历史可以在账号之间共享，因此当一个账号达到用量限制时，你可以在另一个账号上继续对话。",
+    "what": "ccam 是一款免费的开源命令行工具，让你在一台电脑上使用多个 Claude Code 账号，并用一条命令切换。",
+    "how": "每个账号的登录信息都放在各自独立的 CLAUDE_CONFIG_DIR 中。MCP 服务器、设置、CLAUDE.md、扩展和对话历史可以在账号之间共享，所以一个账号达到用量限制时，你可以换到另一个账号继续对话。",
     "install": "在 Linux、macOS 或 Windows 上用一条命令安装，然后为每个账号运行 ccam add。",
-    "official": "ccam 是一个非官方项目，与 Anthropic 没有关联，也未获得 Anthropic 的认可。"
+    "official": "ccam 是非官方项目，与 Anthropic 没有关联，也未获得 Anthropic 的认可。"
   },
   "landing": {
     "headline": "多个 Claude Code 账号，一个终端。",
-    "lede": "每个账号只需添加一次。用 {command} 或 {shortcut} 这样的快捷命令切换。一个账号达到用量限制时，在下一个账号中继续同一段对话。",
+    "lede": "每个账号只需添加一次。用 {command}，或 {shortcut} 这样的快捷命令切换。一个账号达到限额时，在下一个账号中继续同一段对话。",
     "installLabel": "在 Linux 或 macOS 上安装",
-    "installWindowsLabel": "在 Windows 上，在 PowerShell 中运行",
-    "thenAdd": "然后用 {command} 添加你的第一个账号。",
-    "readDocs": "阅读快速入门",
-    "boardLabel": "示例：一个账号达到限额时，ccam 会在另一个账号上继续对话",
+    "installWindowsLabel": "Windows 上请在 PowerShell 中运行",
+    "thenAdd": "然后用 {command} 添加第一个账号。",
+    "readDocs": "开始使用",
+    "boardLabel": "示例：一个账号达到限额时，ccam 在另一个账号上继续对话",
     "demo": {
-      "title": "账号达到用量限制时",
+      "title": "账号达到限额时",
       "steps": [
         {
           "command": "ccside",
@@ -39,7 +39,7 @@
         },
         {
           "command": "",
-          "body": "该账号达到 5 小时用量限制，Claude Code 随即停止。"
+          "body": "这个账号达到了 5 小时限额，Claude Code 停了下来。"
         },
         {
           "command": "ccam usage",
@@ -47,7 +47,7 @@
         },
         {
           "command": "ccam next --auto --continue",
-          "body": "打开余量最多的账号，继续同一段对话。"
+          "body": "打开余量最多的账号，接着同一段对话继续。"
         }
       ]
     },
@@ -55,23 +55,23 @@
       "account": "账号",
       "fiveHour": "5 小时",
       "weekly": "每周",
-      "resets": "{time} 后重置",
+      "resets": "{time}后重置",
       "mostRoom": "余量最多：{name}"
     },
     "flowTitle": "工作原理",
     "flow": [
       {
         "command": "ccam add work",
-        "body": "为该账号创建单独的配置文件夹，并在浏览器中打开 Claude 登录页面。它还可以为账号设置一个由你选择的快捷命令，例如 ccwork。"
+        "body": "为账号创建单独的配置文件夹，并在浏览器中打开 Claude 登录页面。还可以给账号配一个你自己选的快捷命令，比如 ccwork。"
       },
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "以该账号启动 Claude Code。账号名之后的所有内容都原样传给 Claude Code，通过 ccam 启动只比直接运行 claude 多花约 4 毫秒。"
+        "body": "以该账号启动 Claude Code。名称之后的所有内容原样传给 Claude Code，通过 ccam 启动只比直接运行 claude 多花约 4 毫秒。"
       },
       {
         "command": "ccam group set default --add history",
-        "body": "选择同一组中的账号彼此共享哪些内容。MCP 服务器、设置、CLAUDE.md 和扩展从一开始就共享；登录信息永远不共享。"
+        "body": "选择同一组里的账号彼此共享哪些内容。MCP 服务器、设置、CLAUDE.md 和扩展一开始就共享；登录信息永远不共享。"
       },
       {
         "command": "ccam usage",
@@ -79,11 +79,11 @@
       },
       {
         "command": "ccam next --continue",
-        "body": "当前账号达到用量限制时，在下一个账号中打开同一段对话。"
+        "body": "当前账号达到限额时，在下一个账号中打开同一段对话。"
       },
       {
         "command": "ccam doctor --fix",
-        "body": "检查链接、权限和登录状态，并修复可以安全修复的问题。它移开的文件会保留在备份中。"
+        "body": "检查链接、权限和登录，并修复能安全修复的问题。移开的文件都会保留在备份中。"
       }
     ],
     "guidesTitle": "指南",
@@ -91,7 +91,7 @@
   },
   "docs": {
     "updated": "最后更新于 {date}",
-    "versions": "已使用 ccam {ccam} 和 Claude Code {claude} 核实",
+    "versions": "已用 ccam {ccam} 和 Claude Code {claude} 核实",
     "prev": "上一页",
     "next": "下一页",
     "edit": "在 GitHub 上编辑此页",
@@ -108,17 +108,18 @@
     "groups": {
       "start": "入门",
       "core": "核心功能",
+      "how": "工作原理",
       "more": "更多功能",
       "guides": "指南",
       "reference": "参考",
       "blog": "博客"
     },
     "hubs": {
-      "docs": "安装 ccam，添加你的 Claude Code 账号，选择它们共享哪些内容，查阅每个命令，并找到常见问题的解答。",
+      "docs": "安装 ccam，一步步完成设置，了解它的工作原理和选择账号的方式，并查阅每个命令和常见问题。",
       "guides": "在一台电脑上运行多个 Claude Code 账号的分步指南：CLAUDE_CONFIG_DIR、用量限制和 Remote Control。",
-      "features": "详细介绍 ccam 的每项功能及其全部选项：账号、快捷命令、共享、MCP 服务器、用量、切换、修复和更新。",
-      "compare": "逐项对比 ccam 与 shell 别名以及其他 Claude Code 账号切换工具，帮你选出合适的工具。",
-      "blog": "ccam 项目的最新动态：它为什么存在、如何工作，以及对使用多个 Claude Code 账号的人有哪些变化。"
+      "features": "详细介绍 ccam 的每项功能：添加和切换账号、用量、达到限额时继续、自动切换、ccam agent、共享和修复。",
+      "compare": "逐项对比 ccam 与 shell 别名，以及与其他 Claude Code 账号切换工具的差异，帮你选出合适的工具。",
+      "blog": "ccam 项目的动态：它为什么而做、如何工作，以及对使用多个 Claude Code 账号的人来说有什么变化。"
     },
     "commandsTable": {
       "command": "命令",
@@ -132,36 +133,36 @@
     "close": "关闭"
   },
   "commands": {
-    "ccam": "打开仪表盘：账号、代理、组、文件夹、扩展和健康状况",
+    "ccam": "打开仪表盘：账号、代理、组、文件夹、扩展和健康检查",
     "name": "以该账号启动 Claude Code；参数原样传递",
-    "fallback": "用于 -p 运行：达到用量限制时，以余量最多的账号重新运行同一个命令",
+    "fallback": "用于 -p 运行：达到用量限制时，以余量最多的账号重新运行同一条命令",
     "add": "添加账号：配置文件夹、登录和可选的快捷命令",
     "list": "列出账号",
     "use": "设置默认账号",
-    "next": "打开下一个账号；--continue 把对话带过去，--auto 选择余量最多的账号",
+    "next": "打开下一个账号；--continue 把对话带过去，--auto 选余量最多的账号",
     "usage": "显示所有账号的 5 小时用量和每周用量",
     "share": "显示账号共享哪些内容，以及通过哪个组共享",
-    "group": "创建和更改组，组决定其中的账号共享哪些内容；每次更改都会先显示计划",
+    "group": "创建和修改组，组决定其中的账号共享什么；每次更改都先显示计划",
     "mcp": "管理共享的 MCP 服务器",
     "migrate": "把现有的 Claude Code 配置（~/.claude）复制到共享组",
     "login": "重新登录账号；--expired 会登录所有需要登录的账号",
-    "logout": "让账号退出登录：包括其登录信息和 MCP 服务器的登录",
-    "rename": "重命名账号；它的快捷命令保持不变",
-    "remove": "删除账号：账号会先退出登录，其文件夹会移到回收文件夹",
+    "logout": "让账号退出登录，包括账号登录和 MCP 服务器登录",
+    "rename": "重命名账号；快捷命令保持不变",
+    "remove": "删除账号：先退出登录，再把文件夹移到回收文件夹",
     "import": "在原位置注册已有的 ~/.claude 文件夹",
-    "doctor": "检查链接、权限、登录和版本，并进行修复",
+    "doctor": "检查链接、权限、登录和版本，并修复问题",
     "statusline": "在 Claude Code 的状态栏中显示账号和用量",
     "shims": "重新创建所有账号的快捷命令链接",
     "shortcut": "显示、创建、重命名或删除账号的快捷命令，例如 ccwork",
-    "folder": "未指定账号名时，在某个文件夹及其子文件夹中使用指定账号",
-    "pick": "为脚本和并行任务输出余量最多的账号",
+    "folder": "未指定账号时，在某个文件夹及其子文件夹中使用指定的账号",
+    "pick": "输出余量最多的账号，供脚本和并行任务使用",
     "agent": "以另一个账号运行任务，就像一个消耗该账号用量的子代理",
     "ext": "显示每个账号加载的技能、命令、插件、MCP 服务器和钩子",
     "agents": "列出所有账号的后台代理和打开的会话",
-    "attach": "以启动该后台会话的账号打开它",
-    "ccusage": "显示 ccusage 根据所有账号的对话生成的 token 和费用报告",
-    "hook": "由 ccam 插件在 Claude Code 中的钩子运行（用量限制、/ccam:switch）",
-    "update": "校验校验和后，将 ccam 更新到最新版本",
+    "attach": "以启动后台会话的账号打开该会话",
+    "ccusage": "用 ccusage 显示所有账号对话的 token 和费用报告",
+    "hook": "由 Claude Code 中 ccam 插件的钩子调用（用量限制、/ccam:switch）",
+    "update": "核对校验和后，把 ccam 更新到最新版本",
     "uninstall": "删除所有账号、快捷命令、ccam 的文件夹以及 ccam 本身",
     "completion": "输出 bash、zsh 或 PowerShell 的补全脚本"
   },
@@ -170,31 +171,31 @@
     "copied": "已复制"
   },
   "banner": {
-    "suggest": "本页也提供 {language} 版本。",
-    "open": "以 {language} 打开",
+    "suggest": "本页也有{language}版本。",
+    "open": "打开{language}版本",
     "dismiss": "关闭"
   },
   "footer": {
-    "unofficial": "ccam 是一个非官方的开源工具，与 Anthropic 没有关联，也未获得 Anthropic 的认可。Claude 和 Claude Code 是 Anthropic 的商标。",
-    "terms": "你能否使用多个账号，取决于适用于每个账号的条款。开始之前请先阅读这些条款。",
+    "unofficial": "ccam 是非官方的开源工具，与 Anthropic 没有关联，也未获得 Anthropic 的认可。Claude 和 Claude Code 是 Anthropic 的商标。",
+    "terms": "你能否使用多个账号，取决于适用于每个账号的条款。开始之前，请先阅读这些条款。",
     "license": "GitHub 上的源代码",
     "languages": "所有语言",
     "analytics": "本站使用 Cloudflare Web Analytics 统计访问量，它不设置 Cookie，也不收集个人数据。"
   },
   "changelog": {
     "title": "更新日志",
-    "description": "ccam 每个版本的变更内容：新增的命令、问题修复和性能提升，按从新到旧的顺序排列。",
-    "empty": "尚未发布任何版本。main 分支的构建列在 GitHub 上。"
+    "description": "ccam 每个版本的变更内容：新增命令、问题修复和性能提升，按从新到旧的顺序排列。",
+    "empty": "还没有发布任何版本。main 分支的构建列在 GitHub 上。"
   },
   "languages": {
     "title": "语言",
-    "description": "ccam.dev 提供 {count, plural, other {# 种语言}}版本，无论你选择哪种语言，都能读到相同的文档和指南。",
+    "description": "ccam.dev 提供 {count, plural, other {# 种语言}}版本，每种语言版本的文档和使用指南内容都完全相同。",
     "coverage": "根据 Unicode CLDR 人口数据，至少会说其中一种语言的人占世界人口的 {low} 到 {high}。",
-    "method": "较低的数字只计算每个国家使用人数最多的一种受支持语言；较高的数字把所有受支持语言相加，并将每个国家的上限设为 100%。"
+    "method": "较低的数字只计算每个国家使用人数最多的一种受支持语言；较高的数字把所有受支持语言相加，每个国家最多按 100% 计。"
   },
   "notFound": {
     "title": "找不到页面",
-    "body": "ccam.dev 上不存在这个地址。文档从这里开始：",
+    "body": "ccam.dev 上没有这个地址。文档从这里开始：",
     "home": "首页"
   }
 }

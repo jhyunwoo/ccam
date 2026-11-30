@@ -1,60 +1,60 @@
 ---
 title: ccam 설치
-metaTitle: "Linux, macOS, Windows에 ccam 설치하기"
-description: "Linux, macOS, Windows에서 명령 하나, .deb 패키지 또는 go install로 ccam을 설치하고 ccam update로 업데이트합니다. Claude Code를 먼저 설치해야 합니다."
-updated: 2026-10-28
+metaTitle: Linux, macOS, Windows에 ccam 설치
+description: "Linux, macOS, Windows에서 명령 한 줄이나 .deb 패키지, go install로 ccam을 설치하고 ccam update로 업데이트합니다. Claude Code가 먼저 설치되어 있어야 합니다."
+updated: 2026-11-29
 order: 1
-translation: machine
-sourceHash: "193df30c9d9a"
+translation: reviewed
+sourceHash: "6bf05e468171"
 ---
 
-ccam은 Claude Code를 대신 실행해 주는 도구이므로, 먼저 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)를 설치하고 `claude --version`이 제대로 실행되는지 확인하세요.
+ccam은 Claude Code를 대신 실행해 주는 도구이므로 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)를 먼저 설치하고 `claude --version`이 동작하는지 확인하세요.
 
-Linux나 macOS 터미널에서 다음 명령을 실행하세요.
+Linux나 macOS에서는 터미널에서 다음을 실행합니다.
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | sh
 ```
 
-스크립트는 시스템에 맞는 릴리스를 내려받아 SHA-256 체크섬을 확인한 뒤 `ccam`을 `~/.local/bin`에 설치합니다. 나중에 `ccwork`처럼 직접 고른 단축 명령을 ccam이 만드는 곳도 이 폴더입니다. 이 폴더가 `PATH`에 없으면 스크립트가 `~/.bashrc`나 `~/.zshrc`에 추가할 줄을 알려 줍니다.
+스크립트는 시스템에 맞는 릴리스를 내려받아 SHA-256 체크섬을 확인하고 `ccam`을 `~/.local/bin`에 넣습니다. 나중에 만드는 `ccwork` 같은 단축 명령도 이 폴더에 생깁니다. 이 폴더가 `PATH`에 없으면 `~/.bashrc`나 `~/.zshrc`에 추가할 줄을 알려 줍니다.
 
-Windows에서는 PowerShell에서 다음 명령을 실행하세요.
+Windows에서는 PowerShell에서 다음을 실행합니다.
 
 ```powershell
 irm https://ccam.dev/install.ps1 | iex
 ```
 
-이 스크립트는 `ccam_windows_<arch>.zip`을 내려받아 SHA-256 체크섬을 확인하고, Claude Code 설치 프로그램이 `claude.exe`를 두는 폴더인 `%USERPROFILE%\.local\bin`에 `ccam.exe`를 넣습니다. 이 폴더가 아직 사용자 `PATH`에 없으면 스크립트가 추가하며, 이때 `%USERPROFILE%\bin` 같은 항목은 그대로 둡니다. 설치가 끝나면 새 터미널을 여세요.
+`ccam_windows_<arch>.zip`을 내려받아 SHA-256 체크섬을 확인하고, Claude Code 설치 프로그램이 `claude.exe`를 두는 폴더인 `%USERPROFILE%\.local\bin`에 `ccam.exe`를 넣습니다. 이 폴더가 아직 사용자 `PATH`에 없으면 추가하고, `%USERPROFILE%\bin` 같은 기존 항목은 그대로 둡니다. 설치가 끝나면 터미널을 새로 여세요.
 
 ## 지원 시스템
 
-- Linux(x86-64, ARM64): Ubuntu, Debian, Fedora, Arch, Alpine 등 여러 배포판. 정적 바이너리라 별도 의존성이 없습니다.
-- macOS(Apple 실리콘, Intel).
-- Windows 10, 11(x86-64, ARM64): PowerShell, Windows 터미널, Git Bash에서 실행합니다.
+- x86-64와 ARM64의 Linux: Ubuntu, Debian, Fedora, Arch, Alpine 등. 바이너리는 정적으로 빌드되어 의존성이 없습니다.
+- Apple 실리콘과 Intel의 macOS.
+- x86-64와 ARM64의 Windows 10, 11. PowerShell, Windows 터미널, Git Bash에서 쓸 수 있습니다.
   - 폴더 공유는 개발자 모드 없이도 됩니다.
-  - 파일 공유(`settings.json`, `CLAUDE.md`, `history.jsonl`)에는 개발자 모드(설정 > 시스템 > 개발자용)가 필요합니다. Windows에서는 이 모드이거나 관리자일 때만 파일 링크를 만들 수 있기 때문입니다. [Windows에서 공유](/features/share#on-windows)를 참고하세요.
-  - 개발자 모드가 없으면 처음 `ccam add`를 실행할 때 MCP 서버와 확장 기능만 공유하는 `default` 그룹을 만들고, 개발자 모드를 켠 뒤 나머지를 추가하는 방법을 알려 줍니다.
-- WSL에서는 다른 Linux 시스템과 똑같이 동작합니다.
+  - 파일 공유(`settings.json`, `CLAUDE.md`, `history.jsonl`)에는 개발자 모드(설정 > 시스템 > 개발자용)가 필요합니다. Windows에서는 이 모드에서나 관리자만 파일 링크를 만들 수 있기 때문입니다. [Windows에서 공유하기](/features/share#on-windows)를 참고하세요.
+  - 개발자 모드가 꺼져 있으면 첫 `ccam add`가 MCP 서버와 확장 기능만 공유하는 `default` 그룹을 만들고, 개발자 모드를 켠 뒤 나머지를 추가하는 방법을 알려 줍니다.
+- WSL 안에서는 다른 Linux와 똑같이 동작합니다.
 
 ## 다른 설치 방법
 
-**Debian, Ubuntu 패키지.** [릴리스 페이지](https://github.com/jhyunwoo/ccam/releases)에서 `ccam_<version>_linux_amd64.deb`를 내려받아 설치합니다.
+**Debian·Ubuntu 패키지.** [릴리스 페이지](https://github.com/jhyunwoo/ccam/releases)에서 `ccam_<version>_linux_amd64.deb`를 내려받아 설치합니다.
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
 ```
 
-패키지로 설치하면 `/usr/bin/ccam`에 설치됩니다.
+패키지는 `/usr/bin/ccam`을 설치합니다.
 
-**소스에서 설치.** Go 1.26 이상이 필요합니다.
+**소스에서 빌드.** Go 1.26 이상이 필요합니다.
 
 ```sh
 go install github.com/jhyunwoo/ccam/cmd/ccam@latest
 ```
 
-릴리스 태그(`@latest` 또는 `@vX.Y.Z`)로 설치하면 ccam이 그 버전을 표시하고, `ccam update`와 대시보드의 업데이트 제안도 동작합니다. `@main`이나, 태그 이후 커밋이 있는 로컬 체크아웃으로 만든 빌드는 `dev`로 표시되며, `--version`을 주지 않으면 `ccam update`가 거부합니다.
+릴리스 태그(`@latest`나 `@vX.Y.Z`)로 설치하면 ccam이 그 버전을 표시하고, `ccam update`와 대시보드의 업데이트 제안도 동작합니다. `@main`이나 태그 이후 커밋이 있는 로컬 체크아웃으로 빌드하면 버전이 `dev`로 표시되고, `--version`을 주지 않는 한 `ccam update`가 업데이트를 거부합니다.
 
-**특정 버전 설치.** `CCAM_VERSION`을 지정합니다.
+**특정 버전.** `CCAM_VERSION`을 지정합니다.
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | CCAM_VERSION=v0.1.0 sh
@@ -64,7 +64,7 @@ curl -fsSL https://ccam.dev/install.sh | CCAM_VERSION=v0.1.0 sh
 $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```
 
-## 셸 자동완성
+## 셸 자동 완성
 
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
@@ -75,23 +75,23 @@ ccam completion zsh > "${fpath[1]}/_ccam"
 ccam completion powershell >> $PROFILE
 ```
 
-자동완성은 계정 이름을 포함해 `ccam`의 모든 명령과 옵션을 지원합니다.
+계정 이름을 포함해 `ccam`의 모든 명령과 옵션을 자동 완성합니다.
 
 ## Claude Code 플러그인
 
-ccam 플러그인은 Claude Code가 직접 ccam을 쓰도록 가르칩니다. 어느 계정에 여유가 있는지 확인하고, `ccam pick`으로 여러 계정에서 병렬 `claude -p` 워커를 시작하고, 스킬이나 MCP 서버가 보이지 않는 이유를 `ccam ext`로 설명합니다. Claude Code 안에서 설치하세요.
+ccam을 제대로 쓰려면 ccam 플러그인을 설치하세요. 사용량 한도에 걸렸을 때의 알림과 한도 기록, `/ccam:switch`, [계정 자동 전환](/features/auto-switch), Claude가 [`ccam agent`](/features/agent)를 쓰는 기능이 모두 이 플러그인에 달려 있습니다. 플러그인은 Claude Code가 ccam을 직접 쓰는 법도 알려 줍니다. 여유 있는 계정을 확인하고, `ccam pick`으로 병렬 `claude -p` 작업을 여러 계정에 나눠 실행하고, 스킬이나 MCP 서버가 보이지 않는 이유를 `ccam ext`로 설명합니다. Claude Code 안에서 설치합니다.
 
 ```text
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-다음이 추가됩니다.
+플러그인이 추가하는 것은 다음과 같습니다.
 
-- 스킬 하나. 로그인하거나 파일을 옮기는 명령은 제안만 하고 직접 실행하지 않습니다.
-- 명령 `/ccam:usage`, `/ccam:ext`, `/ccam:switch`
-- 훅 두 개([자세히](/features/next#inside-claude-code)). 하나는 세션이 사용량 한도에 걸려 멈추면 터미널 알림을 보여 주며, Linux와 macOS에서 [`auto_switch`](/features/next#auto-switch)를 켜 두었다면 이어서 ccam이 여유 있는 다른 계정으로 세션을 옮깁니다. 다른 하나는 `/ccam:switch [account]`가 대화를 다른 계정으로 넘길 수 있게 합니다.
+- 스킬: 로그인하거나 파일을 옮기는 명령은 제안만 하고 직접 실행하지 않습니다.
+- 명령: `/ccam:usage`, `/ccam:ext`, `/ccam:switch`.
+- 훅 두 개([자세히](/features/next#inside-claude-code)). 하나는 세션이 사용량 한도에 걸리면 터미널 알림을 띄웁니다. Linux와 macOS에서 [`auto_switch`](/features/auto-switch)를 켜 두었다면 ccam이 이어서 세션을 여유 있는 다른 계정으로 옮깁니다. 다른 하나는 `/ccam:switch [account]`로 대화를 다른 계정에 넘길 수 있게 합니다.
 
-훅은 `ccam`을 실행하므로, Claude Code가 보는 `PATH`에 ccam이 있어야 합니다.
+훅이 `ccam`을 실행하므로 Claude Code가 보는 `PATH`에 ccam이 있어야 합니다. 플러그인은 한 번만 설치하면 됩니다. `default` 그룹처럼 확장 기능과 `settings.json`을 그룹으로 공유하는 계정은 모두 플러그인을 불러옵니다. 어느 계정이 플러그인을 불러오는지는 `ccam ext`로 확인합니다.
 
 ## 설치 확인
 
@@ -100,7 +100,7 @@ ccam version
 ccam doctor
 ```
 
-`ccam doctor`는 Claude Code를 찾을 수 있는지, 모든 계정 폴더와 링크, 로그인이 정상인지 확인합니다. 다음으로 [빠른 시작](/docs/quick-start)을 읽어 보세요.
+`ccam doctor`는 Claude Code를 찾을 수 있는지, 모든 계정 폴더와 링크와 로그인이 정상인지 점검합니다. 다음은 [처음 설정하기](/docs/quick-start)입니다.
 
 ## 업데이트
 
@@ -109,7 +109,7 @@ ccam update --check
 ccam update
 ```
 
-`ccam update --check`는 새 릴리스가 있는지 알려 주기만 합니다. `ccam update`는 시스템에 맞는 릴리스를 내려받아 릴리스의 `checksums.txt`로 SHA-256 체크섬을 확인한 뒤 `ccam` 파일을 한 번에 교체합니다. 체크섬이 맞지 않으면 아무것도 바꾸지 않습니다. `ccwork` 같은 단축 명령은 ccam을 가리키는 링크라서 곧바로 새 버전으로 실행됩니다.
+`ccam update --check`는 새 릴리스가 있는지만 알려 줍니다. `ccam update`는 시스템에 맞는 릴리스를 내려받아 SHA-256 체크섬을 릴리스의 `checksums.txt`와 대조한 뒤 `ccam` 파일을 한 번에 교체합니다. 체크섬이 다르면 아무것도 바꾸지 않습니다. `ccwork` 같은 단축 명령은 ccam을 가리키는 링크라서 바로 새 버전으로 실행됩니다.
 
 ```console
 $ ccam update --check
@@ -121,18 +121,18 @@ $ ccam update
 ccam 0.3.0 is up to date.
 ```
 
-대시보드(터미널에서 인자 없이 실행한 `ccam`)도 열릴 때마다 새 릴리스를 확인하고, 새 릴리스가 있으면 업데이트를 제안합니다. `U`를 누르고 확인하면 됩니다. 다른 명령은 업데이트를 확인하지 않으며, ccam이 묻지 않고 업데이트하는 일은 없습니다. 이전 버전을 포함해 특정 릴리스를 설치하려면 `--version`을 지정합니다. `ccam --dry-run update`는 아무것도 바꾸지 않고, 무엇을 내려받아 어떤 파일을 교체할지만 보여 줍니다.
+대시보드(터미널에서 인자 없이 실행한 `ccam`)도 열릴 때마다 새 릴리스를 확인하고, 있으면 업데이트를 제안합니다. `U`를 누르고 확인하면 됩니다. 다른 명령은 업데이트를 확인하지 않으며, ccam이 묻지 않고 업데이트하는 일은 없습니다. 이전 버전을 포함해 특정 릴리스를 설치하려면 `--version`을 줍니다. `ccam --dry-run update`는 아무것도 바꾸지 않고 무엇을 내려받아 교체할지 보여 줍니다.
 
 ```sh
 ccam update --version v0.2.0
 ccam --dry-run update
 ```
 
-설치 스크립트를 다시 실행해도 `~/.local/bin`의 ccam이 업데이트됩니다. 릴리스 태그로 `go install`해서 설치했다면 `ccam update`를 실행하거나 같은 `go install` 명령을 다시 실행하면 됩니다.
+설치 스크립트를 다시 실행해도 `~/.local/bin`의 ccam이 업데이트됩니다. 릴리스 태그로 `go install`해서 빌드했다면 `ccam update`를 쓰거나 같은 `go install` 명령을 다시 실행하면 됩니다.
 
-**Windows.** `ccam update`는 Windows용 `.zip`을 내려받습니다. Windows에서는 실행 중인 프로그램을 교체할 수 없으므로, 기존 바이너리의 이름을 `ccam.exe.old`로 바꿔 두고 다음 업데이트 때 지웁니다. 이전의 `ccam.exe.old`로 실행 중인 세션이 아직 있으면 이름은 `ccam.exe.old-<time>`이 됩니다. 하드 링크로 된 단축 명령은 바로 이어서 새로 만듭니다. `install.ps1`을 다시 실행해도 같은 방식으로 동작하며, 이전 바이너리로 Claude Code 세션이 아직 실행 중이어도 됩니다. 하드 링크로 된 단축 명령을 새로 만들면 `OK 2 shortcuts now run the new ccam`을 출력합니다.
+**Windows.** `ccam update`는 Windows용 `.zip`을 내려받습니다. Windows에서는 실행 중인 프로그램을 교체할 수 없으므로 기존 바이너리 이름을 `ccam.exe.old`로 바꾸고, 다음 업데이트 때 지웁니다. 이전 `ccam.exe.old`로 실행 중인 세션이 남아 있으면 이름이 `ccam.exe.old-<time>`이 됩니다. 하드 링크로 만든 단축 명령은 업데이트 직후 새로 만듭니다. `install.ps1`을 다시 실행해도 똑같이 동작하며, 이전 바이너리로 Claude Code 세션이 실행 중이어도 됩니다. 하드 링크 단축 명령을 새로 만들면 `OK 2 shortcuts now run the new ccam`을 출력합니다.
 
-**Debian, Ubuntu 패키지.** apt로 설치한 `/usr/bin/ccam`은 `ccam update`가 교체하지 않고, 대신 아래 방법을 알려 줍니다. [릴리스 페이지](https://github.com/jhyunwoo/ccam/releases)에서 새 `ccam_<version>_linux_amd64.deb`를 내려받아 기존 패키지 위에 설치하세요.
+**Debian·Ubuntu 패키지.** `ccam update`는 apt가 설치한 `/usr/bin/ccam`을 교체하지 않고 대신 아래 단계를 안내합니다. [릴리스 페이지](https://github.com/jhyunwoo/ccam/releases)에서 새 `ccam_<version>_linux_amd64.deb`를 내려받아 기존 패키지 위에 설치하세요.
 
 ```sh
 sudo apt install ./ccam_*_linux_amd64.deb
@@ -143,12 +143,14 @@ sudo apt install ./ccam_*_linux_amd64.deb
 `ccam uninstall`은 ccam과 ccam이 만든 모든 것을 지웁니다. 먼저 지울 항목을 보여 주고 확인을 받습니다.
 
 ```sh
-ccam --dry-run uninstall   # only show what would be removed
+ccam --dry-run uninstall
 ccam uninstall
 ```
 
-- 모든 계정을 `ccam remove`와 같은 방식으로 제거합니다. ccam 폴더에 있는 계정은 먼저 로그아웃한 뒤 폴더째 삭제하므로, 대화 내역과 설정도 함께 지워집니다.
-- [가져온](/docs/commands) `~/.claude` 폴더는 일반 `claude`용으로 원래 위치에 그대로 남습니다. 그룹에 속해 있었다면 공유하던 모든 항목의 사본을 돌려받습니다. 그 폴더의 `settings.json`에 있는 ccam 상태 표시줄은, ccam이 감싸고 있던 상태 표시줄이 있으면 그것으로 되돌아갑니다. ccam 플러그인이 설치되어 있으면 ccam이 Claude Code에서 실행할 `/plugin uninstall` 명령을 출력합니다.
-- 단축 명령, `~/.config/ccam`, `~/.local/share/ccam`(ccam의 휴지통 포함), `~/.local/state/ccam`을 삭제하고, 마지막으로 `ccam` 명령 자체를 삭제합니다.
+`ccam --dry-run uninstall`은 그 목록만 보여 주고 아무것도 지우지 않습니다. 미리 보기 없이 실행한 `ccam uninstall`은 다음 일을 합니다.
 
-실행 중인 계정이 있으면 ccam은 제거를 거부하므로, 먼저 그 계정의 Claude Code 세션을 종료하세요. apt로 설치한 `/usr/bin/ccam`은 남으므로, 그다음 `sudo apt remove ccam`으로 지우세요. Windows에서는 실행 중인 프로그램이 자기 자신을 지울 수 없으므로, `ccam uninstall`은 마지막에 `ccam.exe`를 지우는 `Remove-Item` 명령을 출력합니다.
+- 모든 계정을 `ccam remove`처럼 삭제합니다. ccam 폴더 안의 계정은 먼저 로그아웃한 뒤 폴더째 지우므로 대화 기록과 설정도 함께 사라집니다.
+- [가져온](/docs/commands) `~/.claude` 폴더는 일반 `claude`가 계속 쓸 수 있도록 제자리에 둡니다. 그룹에 속해 있었다면 공유하던 항목을 모두 복사해 돌려줍니다. `settings.json`에 들어 있던 ccam 상태 표시줄은 ccam이 감싸고 있던 원래 상태 표시줄이 있으면 그 상태 표시줄로 되돌립니다. ccam 플러그인이 설치되어 있으면 Claude Code에서 실행할 `/plugin uninstall` 명령을 알려 줍니다.
+- 단축 명령, `~/.config/ccam`, `~/.local/share/ccam`(ccam 휴지통 포함), `~/.local/state/ccam`을 지운 뒤 마지막으로 `ccam` 명령을 지웁니다.
+
+계정이 실행 중이면 거부하므로 먼저 그 계정의 Claude Code 세션을 종료하세요. apt로 설치한 `/usr/bin/ccam`은 남으니 나중에 `sudo apt remove ccam`으로 지우세요. Windows에서는 실행 중인 프로그램이 자신을 지울 수 없으므로 `ccam uninstall`이 마지막에 `ccam.exe`를 지우는 `Remove-Item` 명령을 출력합니다.

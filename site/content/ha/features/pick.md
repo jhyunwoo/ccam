@@ -1,32 +1,43 @@
 ---
-title: Zaɓar asusu don rubutun umarni
-description: ccam pick yana buga asusun da ya fi sarari don rubutun umarni, yana ba workers da aka fara tare asusai daban-daban, kuma yana fita da 75 idan babu sarari.
-updated: 2026-11-05
-order: 12
+title: "Zaɓar asusu don rubutun umarni"
+description: "ccam pick yana buga asusun da ya fi sarari don rubutun umarni, ya ba workers da aka fara tare asusai daban-daban, sannan ya fita da 75 idan babu mai sarari."
+updated: 2026-11-29
+order: 13
 translation: machine
-sourceHash: "0ec25752ace9"
+sourceHash: "a0cc4657fab3"
 ---
 
-`ccam pick` yana buga sunan asusun da aka shiga da shi wanda ya fi sarari, don rubutun umarni (script) ya iya fara Claude Code da shi. Workers da aka fara a lokaci ɗaya kowannensu yana samun asusu daban muddin isassun asusai suna da sarari, don haka rukunin ayyukan `claude -p` yana rarrabuwa a kan asusanka maimakon ya shanye ɗaya.
-
-**Kujeru (seats) na Team da Enterprise.** Zaɓin asusu na atomatik (`ccam next`, `--fallback`, `ccam pick`, maɓallin `n` na dashboard kuma, da zarar ka kunna shi, [`auto_switch`](/features/next#auto-switch)) yana kuma sauyawa tsakanin kujerun ƙungiyar Claude Team ko Enterprise iri ɗaya, wanda na iya saɓa wa sharuɗɗan Anthropic. Ka karanta [Tambayoyin da ake yawan yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) kuma ka tuntuɓi ƙungiyarka da Anthropic kafin ka dogara da shi.
-
+`ccam pick` yana buga sunan asusun da ya fi sarari a cikin asusan da aka shiga da su, don rubutun umarni ya fara Claude Code da shi. Workers da aka fara a lokaci ɗaya kowannensu yana samun asusu dabam muddin akwai isassun asusai masu sarari, don haka tarin ayyukan `claude -p` yana rarrabuwa a kan asusanka maimakon ya shanye asusu ɗaya.
 
 ## Amfani
 
+### Fara aiki a asusun da aka zaɓa
+
 ```sh
 ccam "$(ccam pick)" -p "fix the failing tests"
+```
+
+`ccam pick` yana buga sunan asusun kaɗai, don haka `ccam "$(ccam pick)"` yana fara Claude Code da wannan asusun. Lambobin fita: `0` tare da suna a standard output, `75` (`EX_TEMPFAIL`) idan babu asusun da ke da sarari ko babu wanda aka shiga da shi, `1` don sauran kurakurai, kamar flag da ba daidai ba. A rubutun umarni, ka duba `75`, ko ka bar aikin ya jira da `--wait` (a ƙasa).
+
+**Kujerun Team da Enterprise.** Zaɓin asusu na atomatik (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, `n` a dashboard, da kuma [`auto_switch`](/features/auto-switch) da zarar ka kunna shi) yana kuma sauyawa tsakanin kujerun ƙungiyar Claude Team ko Enterprise ɗaya, abin da zai iya saɓa wa sharuɗɗan Anthropic. Ka karanta [Tambayoyin da ake yawan yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts), kuma ka tuntuɓi ƙungiyarka da Anthropic kafin ka dogara da shi.
+
+### Rarraba ayyukan da ke gudana tare
+
+```sh
 for task in parse lint docs; do
   ccam "$(ccam pick)" -p "do the $task task" > "$task.json" &
 done; wait
-ccam pick --json                      # the account and its usage
-ccam pick --model opus                # also count the Opus weekly limit
-ccam pick --max-usage 80 --strategy expiring
-ccam pick --strategy balance          # most weekly quota left per day; fewer sessions first
-ccam pick --cross-org                 # also accounts of other organizations
-ccam pick --wait=2h                   # nobody has room: wait for a reset
-ccam --fallback "$(ccam pick)" -p "…" # also switch if this account hits its limit mid-job
 ```
+
+Kowane `ccam pick` yana tuna zaɓinsa na minti 2, kuma zaɓi na gaba yana ajiye wannan asusun a gefe muddin wasu asusai suna da sarari. Saboda haka ayyuka ukun da ke sama suna farawa a asusu uku daban-daban idan asusu uku suna da sarari ([Yadda yake aiki](#how-it-works)).
+
+### Ganin dalilin zaɓar asusu
+
+```sh
+ccam pick --json
+```
+
+`--json` yana buga asusun, amfaninsa na awa 5 da na mako, inda lambobin suka fito, da dalilin da ya sa aka zaɓe shi:
 
 ```console
 $ ccam pick --json
@@ -41,41 +52,55 @@ $ ccam pick --json
 }
 ```
 
-Exit codes: `0` tare da suna a standard output, `75` (`EX_TEMPFAIL`) idan babu asusun da ke da sarari ko babu wanda aka shiga da shi, `1` don wasu kurakurai kamar flag mara kyau.
+### Canza yadda yake zaɓa
 
-## Zaɓuɓɓuka
+```sh
+ccam pick --model opus
+ccam pick --max-usage 80 --strategy expiring
+ccam pick --strategy balance
+ccam pick --cross-org
+```
 
-| Zaɓi | Abin da yake yi | Tsoho |
-| --- | --- | --- |
-| `--json` | Buga asusun, amfaninsa na awa 5 da na mako, inda lambobin suka fito da dalilin da ya sa aka zaɓe shi | a kashe |
-| `--model <model>` | Ƙirga tagar mako ta wannan model ɗin ma, kamar `opus` | babu |
-| `--max-usage <1-100>` | Fifita asusan da ke ƙasa da wannan amfani | `auto_max_usage`, in ba haka ba 100 |
-| `--strategy headroom\|expiring\|balance` | Mafi ƙarancin amfanin mako a cikin asusan da amfanin awa 5 ɗinsu bai zarce mafi ƙarancin amfanin awa 5 da maki 3 ba, sake saitin awa 5 mafi kusa ko mafi yawan kason mako da ya rage ga kowace rana | `auto_strategy`, in ba haka ba `headroom` |
-| `--cross-org` | Zaɓi asusan wasu ƙungiyoyi (organizations) ma | `cross_org`, in ba haka ba a kashe |
-| `--wait[=<duration>]` | Idan babu asusun da ke da sarari, jira na farko ya sake saitawa, har zuwa iyakar wannan tsawon. Ƙimar tana zuwa bayan `=`: ana ƙin `--wait 30m` da shawarar `--wait takes its value after '=': --wait=30m` | a kashe; `5h` idan an ba shi shi kaɗai |
-| `--dry-run` | Zaɓa ba tare da rubuta zaɓin ba | a kashe |
+- `--model <model>`: yana ƙirga tagar mako ta wannan model ɗin ma, kamar `opus`, don kada a zaɓi asusun da ya gama kason Opus ɗinsa don aikin Opus.
+- `--max-usage <1-100>`: asusan da amfaninsu ke ƙasa da wannan suna zuwa farko. Idan babu shi, `auto_max_usage` ne ke aiki; idan kuma babu wannan, 100.
+- `--strategy headroom|expiring|balance`: `headroom` yana ɗaukar wanda ya fi ƙarancin amfanin mako a cikin asusan da amfaninsu na awa 5 bai fi mafi ƙanƙanta da maki 3 ba; `expiring` yana ɗaukar wanda tagarsa ta awa 5 za ta fi saurin sake saitawa; `balance` kuma yana ɗaukar wanda ya fi yawan kason mako da ya rage ga kowace rana, yana fifita wanda zamansa masu gudana suka fi ƙaranci. Idan babu shi, `auto_strategy` ne ke aiki; in ba haka ba, `headroom`.
+- `--cross-org`: yana zaɓa daga asusan wasu ƙungiyoyi ma. Idan babu shi, `cross_org` ne ke yanke hukunci, kuma a kashe yake sai idan ka saita shi.
+
+`ccam --dry-run pick` yana zaɓa ta irin wannan hanya, amma ba ya rubuta zaɓin, don haka zaɓi na gaba zai iya sake ɗaukar wannan asusun.
+
+### Idan babu asusun da ke da sarari
+
+```sh
+ccam pick --wait=2h
+ccam --fallback "$(ccam pick)" -p "…"
+```
+
+`--wait` yana jiran asusun farko ya sake saitawa maimakon ya fita da lamba 75, har zuwa awa 5 ko tsawon lokacin da ka bayar. Ƙimar tana zuwa bayan `=`: ccam yana ƙin `--wait 30m` da shawarar `--wait takes its value after '=': --wait=30m`.
+
+Idan asusun ya kai iyakarsa a tsakiyar aikin, `--fallback` kafin sunan asusun yana sake gudanar da aikin da wani asusu ([Sake gudanarwa a iyaka](/features/next#run-again-at-the-limit)).
 
 ## Yadda yake aiki
 
-1. ccam yana lissafa asusan da aka shiga da su (asusan API key da shigar Console ba su da iyaka kuma ana barin su a waje) a cikin ƙungiyar asusun da wannan foldar za ta fara (duba [ƙungiyoyi](/features/next#auto)); ana barin foldar da ta shiga asusun Claude iri ɗaya da wannan a waje ita ma.
+1. ccam yana lissafa asusan da aka shiga da su (asusan API key da shigar Console ba su da iyaka, don haka ba sa ciki) a cikin ƙungiyar asusun da wannan foldar za ta fara (duba [ƙungiyoyi](/docs/account-selection#staying-in-one-organization)); folda da aka shiga da asusun Claude ɗaya da na wancan asusun ma ba ta ciki.
 2. Yana ɗaukar kulle (`~/.local/state/ccam/picks.lock`), don zaɓuɓɓukan da ke gudana a lokaci ɗaya su faru ɗaya bayan ɗaya.
-3. Yana neman amfanin kowane asusu a lokaci ɗaya, kamar yadda `ccam usage` ke yi, tare da cache na daƙiƙa 60. Tagar da Claude Code ya ba da rahoton ta cika ana ƙirga ta a matsayin 100% har zuwa sake saitinta ([rikodin iyaka](/features/usage#the-limit-record)), don haka ana cire asusun da ya kai iyakarsa yanzu ko da lambobinsa da aka ajiye har yanzu suna nuna sarari.
-4. Ana fara barin asusan da aka zaɓa a cikin minti 2 da suka gabata, ta `ccam pick` ko ta [`auto_switch`](/features/next#auto-switch) lokacin da ya motsa zama zuwa can (`~/.local/state/ccam/picks/<name>`; zaɓin da ke da lokaci na gaba (future timestamp) ba ya ƙirguwa) a waje, kuma [ƙa'idodin zaɓi](/features/next#auto) na `ccam next --auto` suna zaɓa a cikin sauran: waɗanda ke ƙasa da `auto_max_usage` da farko, bisa dabarar, kuma ba a taɓa zaɓar asusun da ya kai 100% ba. Idan wannan ya tsallake asusun da ƙa'idodin za su zaɓa in ba haka ba, `reason` na `--json` yana faɗin haka: `30% of its 5 hours used; work was picked a moment ago`.
-5. Idan an zaɓi kowane asusu mai sarari kwanan nan, ƙa'idodin suna sake zaɓa a cikin dukansu, don haka da asusai uku, worker na huɗu yana raba ɗaya daga cikinsu.
-6. Ana rubuta zaɓin kuma a saki kullen, sannan a buga sunan.
+3. Yana neman amfanin kowane asusu a lokaci ɗaya, kamar yadda `ccam usage` ke yi, tare da cache na daƙiƙa 60. Tagar da Claude Code ya ce ta cika tana ƙirguwa a 100% har zuwa sake saitinta ([rikodin iyaka](/features/usage#the-limit-record)), don haka asusun da ya kai iyakarsa yanzu-yanzu ba ya shiga ciki, ko da lambobinsa da aka ajiye suna nuna sarari.
+4. Da farko yana ware asusan da aka zaɓa cikin minti 2 da suka wuce, ko ta `ccam pick`, ko ta `ccam agent`, ko kuma ta [`auto_switch`](/features/auto-switch) lokacin da ya matsar da zama zuwa can (`~/.local/state/ccam/picks/<name>`; zaɓin da lokacinsa na nan gaba ne ba ya ƙirguwa). Sannan [ƙa'idodin zaɓi](/docs/account-selection#choosing-by-usage) na `ccam next --auto` suna zaɓa a cikin sauran: waɗanda ke ƙasa da `auto_max_usage` da farko, bisa dabarar, kuma ba sa taɓa zaɓar asusun da ya kai 100%. Idan hakan ya tsallake asusun da ƙa'idodin za su zaɓa in ba don shi ba, `reason` na `--json` yana faɗin haka: `30% of its 5 hours used; work was picked a moment ago`.
+5. Idan an zaɓi kowane asusu mai sarari kwanan nan, ƙa'idodin suna sake zaɓa a cikin dukansu, don haka da asusu uku, worker na huɗu yana raba ɗaya daga cikinsu.
+6. Yana rubuta zaɓin, ya saki kullen, sannan ya buga sunan.
 
-Tagar minti 2 tana da muhimmanci domin amfanin sabon aiki yana ɗaukar ɗan lokaci kafin ya bayyana a lambobin: in babu ita, workers biyar da aka fara tare duk za su ga asusu ɗaya a matsayin wanda ya fi sarari.
+Tazarar minti 2 tana da muhimmanci domin amfanin sabon aiki yana ɗaukar ɗan lokaci kafin ya bayyana a lambobin: in babu ita, workers biyar da aka fara tare duk za su ga asusu ɗaya a matsayin wanda ya fi sarari.
 
 ## Tsaro da yanayi na musamman
 
-- `ccam pick` yana karanta amfani ne kawai kuma yana rubuta lokacin zaɓi; ba ya taɓa sabunta ko karanta token fiye da abin da `ccam usage` ke yi.
-- Zaɓi ba ya keɓe asusun. Rubutun umarni biyu za su iya fara a asusu ɗaya bayan minti 2; yi amfani da `--fallback` don farfaɗowa idan wannan asusun ya kai iyakarsa.
-- Jira da `--wait` ba ya riƙe kulle, don haka sauran zaɓuɓɓuka suna ci gaba a halin yanzu.
-- `ccam pick` yana watsi da [`ccam folder`](/features/folder): yana zaɓa bisa amfani kawai.
+- `ccam pick` yana karanta amfani ne kawai, ya kuma rubuta lokacin zaɓi; ba ya sabunta ko karanta token fiye da abin da `ccam usage` ke yi.
+- Zaɓi ba ya keɓe asusun. Rubutun umarni biyu za su iya farawa a asusu ɗaya bayan minti 2; ka yi amfani da `--fallback` don aikin ya ci gaba idan wannan asusun ya kai iyakarsa.
+- Jira da `--wait` ba ya riƙe kulle, don haka sauran zaɓuɓɓuka suna ci gaba a wannan lokacin.
+- `ccam pick` ba ya mayar da asusun da aka saita wa foldar da [`ccam folder`](/features/folder) haka kawai: yana zaɓa bisa amfani, kuma yana amfani da asusun foldar ne kawai don sanin ƙungiyar da zai tsaya a cikinta.
 
 ## Masu alaƙa
 
-- [Sauyawa zuwa asusu na gaba](/features/next)
+- [Yadda ccam ke zaɓar asusu](/docs/account-selection)
 - [Sake gudanarwa a iyaka](/features/next#run-again-at-the-limit)
-- [Iyakokin amfani](/features/usage)
+- [Subagents a kan wasu asusai](/features/agent)
+- [Amfanin kowane asusu](/features/usage)
 - [Asusan API key](/features/api)

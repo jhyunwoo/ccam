@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager at account switcher",
-    "description": "Libreng open-source tool ang ccam (Claude Code Account Manager) para gumamit ng maraming Claude Code account sa isang computer at mag-switch sa isang command.",
+    "description": "Libreng open-source tool ang ccam (Claude Code Account Manager) para magamit ang maraming Claude Code account sa isang computer at mag-switch sa isang command.",
     "titleSuffix": "ccam para sa Claude Code"
   },
   "nav": {
@@ -14,24 +14,24 @@
     "menu": "Menu",
     "skip": "Lumaktaw sa nilalaman",
     "language": "Wika",
-    "theme": "Lumipat sa pagitan ng light at dark na tema"
+    "theme": "Lumipat sa light o dark na tema"
   },
   "facts": {
-    "what": "Ang ccam ay libre at open-source na command-line tool para gumamit ng maraming Claude Code account sa iisang computer at lumipat sa pagitan nila gamit ang isang command.",
-    "how": "May sariling login ang bawat account sa hiwalay na CLAUDE_CONFIG_DIR. Puwedeng i-share sa pagitan ng mga account ang mga MCP server, settings, CLAUDE.md, extension at kasaysayan ng usapan, kaya maipagpapatuloy mo ang isang usapan sa ibang account kapag naabot na ng isa ang usage limit nito.",
+    "what": "Libre at open-source na command-line tool ang ccam para magamit mo ang maraming Claude Code account sa iisang computer at makapag-switch sa pagitan nila gamit ang isang command.",
+    "how": "May sariling login ang bawat account sa hiwalay na CLAUDE_CONFIG_DIR. Puwedeng i-share sa pagitan ng mga account ang mga MCP server, settings, CLAUDE.md, extension at kasaysayan ng usapan, kaya maitutuloy mo ang usapan sa ibang account kapag naabot ng isa ang usage limit nito.",
     "install": "I-install ito sa Linux, macOS o Windows gamit ang isang command, saka patakbuhin ang ccam add para sa bawat account.",
-    "official": "Ang ccam ay hindi opisyal na proyekto at hindi kaanib o inendorso ng Anthropic."
+    "official": "Hindi opisyal na proyekto ang ccam: wala itong kaugnayan sa Anthropic, at hindi ito inendorso ng Anthropic."
   },
   "landing": {
     "headline": "Maraming Claude Code account. Iisang terminal.",
-    "lede": "Idagdag nang isang beses ang bawat account. Lumipat gamit ang {command} o ang isang shortcut gaya ng {shortcut}. Kapag naabot ng isang account ang limit nito, ituloy ang parehong usapan sa susunod na account.",
+    "lede": "Idagdag nang isang beses ang bawat account. Mag-switch gamit ang {command} o ang shortcut gaya ng {shortcut}. Kapag naabot ng isang account ang limit nito, ituloy ang parehong usapan sa susunod na account.",
     "installLabel": "I-install sa Linux o macOS",
     "installWindowsLabel": "Sa Windows, sa PowerShell",
     "thenAdd": "Pagkatapos, idagdag ang una mong account gamit ang {command}.",
-    "readDocs": "Basahin ang quick start",
+    "readDocs": "Magsimula",
     "boardLabel": "Halimbawang session: kapag naabot ng isang account ang limit nito, itinutuloy ng ccam ang usapan sa ibang account",
     "demo": {
-      "title": "Kapag naabot ng isang account ang limit nito",
+      "title": "Kapag naabot ng account ang limit nito",
       "steps": [
         {
           "command": "ccside",
@@ -53,25 +53,25 @@
     },
     "board": {
       "account": "Account",
-      "fiveHour": "5 oras",
+      "fiveHour": "5-oras",
       "weekly": "Lingguhan",
       "resets": "magre-reset sa loob ng {time}",
-      "mostRoom": "Pinakamaraming natitirang puwang: {name}"
+      "mostRoom": "Pinakamaraming natitira: {name}"
     },
     "flowTitle": "Paano ito gumagana",
     "flow": [
       {
         "command": "ccam add work",
-        "body": "Gumagawa ng hiwalay na config folder para sa account at binubuksan ang Claude login sa iyong browser. Puwede rin nitong bigyan ang account ng shortcut na ikaw ang pipili, gaya ng ccwork."
+        "body": "Gumagawa ng hiwalay na config folder para sa account at binubuksan ang Claude login sa browser mo. Puwede rin nitong bigyan ang account ng shortcut na gusto mo, gaya ng ccwork."
       },
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Sinisimulan ang Claude Code bilang account na iyon. Ipinapasa nang walang pagbabago sa Claude Code ang lahat ng kasunod ng pangalan, at mga 4 millisecond lang ang idinadagdag ng pagsisimula sa pamamagitan ng ccam kumpara sa direktang pagpapatakbo ng claude."
+        "body": "Sinisimulan ang Claude Code bilang account na iyon. Napupunta sa Claude Code nang walang pagbabago ang lahat ng kasunod ng pangalan, at mga 4 millisecond lang ang idinadagdag ng pagsisimula gamit ang ccam kumpara sa direktang pagpapatakbo ng claude."
       },
       {
         "command": "ccam group set default --add history",
-        "body": "Pinipili kung ano ang ishe-share sa isa't isa ng mga account na nasa iisang group. Shared na mula sa simula ang mga MCP server, settings, CLAUDE.md at extension; hindi kailanman ang mga login."
+        "body": "Pinipili kung ano ang ishe-share sa isa't isa ng mga account sa iisang group. Shared na mula sa simula ang mga MCP server, settings, CLAUDE.md at extension; ang mga login, hindi kailanman."
       },
       {
         "command": "ccam usage",
@@ -79,11 +79,11 @@
       },
       {
         "command": "ccam next --continue",
-        "body": "Binubuksan ang parehong usapan sa susunod na account kapag naabot na ng kasalukuyang account ang limit nito."
+        "body": "Binubuksan ang parehong usapan sa susunod na account kapag naabot ng kasalukuyang account ang limit nito."
       },
       {
         "command": "ccam doctor --fix",
-        "body": "Sinusuri ang mga link, permission at login, at inaayos ang kayang ayusin nang ligtas. Itinatabi sa isang backup ang mga file na inaalis nito sa puwesto."
+        "body": "Sinusuri ang mga link, permission at login, at inaayos ang kaya nitong ayusin nang ligtas. Itinatabi sa backup ang mga file na inaalis nito sa puwesto."
       }
     ],
     "guidesTitle": "Mga gabay",
@@ -91,12 +91,12 @@
   },
   "docs": {
     "updated": "Huling na-update noong {date}",
-    "versions": "Sinubukan gamit ang ccam {ccam} at Claude Code {claude}",
+    "versions": "Sinuri gamit ang ccam {ccam} at Claude Code {claude}",
     "prev": "Nakaraan",
     "next": "Susunod",
     "edit": "I-edit ang pahinang ito sa GitHub",
     "machine": "Machine translation mula sa Ingles ang pahinang ito. Malugod naming tinatanggap ang mga pagwawasto.",
-    "related": "Kaugnay na mga gabay",
+    "related": "Mga kaugnay na gabay",
     "onThisPage": "Sa pahinang ito",
     "sections": {
       "docs": "Dokumentasyon",
@@ -108,20 +108,21 @@
     "groups": {
       "start": "Pagsisimula",
       "core": "Mga pangunahing feature",
+      "how": "Paano ito gumagana",
       "more": "Iba pang feature",
       "guides": "Mga gabay",
       "reference": "Sanggunian",
       "blog": "Blog"
     },
     "hubs": {
-      "docs": "I-install ang ccam, idagdag ang mga Claude Code account mo, piliin kung ano ang ishe-share nila at hanapin ang bawat command, may sagot sa karaniwang tanong.",
-      "guides": "Mga gabay na sunud-sunod para magpatakbo ng maraming Claude Code account sa iisang computer: CLAUDE_CONFIG_DIR, mga usage limit at Remote Control.",
-      "features": "Bawat feature ng ccam nang detalyado, kasama ang lahat ng option: account, shortcut, sharing, MCP server, usage, paglipat, pag-aayos at update.",
-      "compare": "Paano ikinukumpara ang ccam sa mga shell alias at sa ibang Claude Code account switcher, bawat feature, para mapili mo ang tamang tool.",
-      "blog": "Mga balita mula sa proyektong ccam: bakit ito ginawa, paano ito gumagana at ano ang nagbabago para sa mga gumagamit ng maraming Claude Code account."
+      "docs": "I-install ang ccam, i-set up nang hakbang-hakbang, alamin kung paano ito gumagana at pumipili ng account, at hanapin ang bawat command at karaniwang tanong.",
+      "guides": "Mga gabay na hakbang-hakbang sa pagpapatakbo ng maraming Claude Code account sa iisang computer: CLAUDE_CONFIG_DIR, mga usage limit at Remote Control.",
+      "features": "Detalye ng bawat feature ng ccam: pagdaragdag at pag-switch ng account, usage, pagpapatuloy sa limit, awtomatikong pag-switch, ccam agent, pag-share, pag-aayos.",
+      "compare": "Ang ccam kumpara sa mga shell alias at sa iba pang Claude Code account switcher, bawat feature, para mapili mo ang tamang tool.",
+      "blog": "Mga balita mula sa proyektong ccam: bakit ito ginawa, paano ito gumagana, at ano ang nagbabago para sa mga gumagamit ng maraming Claude Code account."
     },
     "commandsTable": {
-      "command": "Utos",
+      "command": "Command",
       "does": "Ano ang ginagawa nito"
     },
     "byline": "Ni {author}"
@@ -132,38 +133,38 @@
     "close": "Isara"
   },
   "commands": {
-    "ccam": "Buksan ang dashboard: mga account, agent, group, folder, extension at kalusugan",
+    "ccam": "Buksan ang dashboard: mga account, agent, group, folder, extension at health check",
     "name": "Simulan ang Claude Code bilang account na iyon; ipinapasa nang walang pagbabago ang mga argument",
-    "fallback": "Para sa mga -p run: kapag naabot ang usage limit, patakbuhin ulit ang parehong command bilang account na may pinakamaraming natitira",
+    "fallback": "Para sa mga -p run: sa usage limit, patakbuhin ulit ang parehong command bilang account na may pinakamaraming natitira",
     "add": "Magdagdag ng account: config folder, login at opsyonal na shortcut",
     "list": "Ilista ang mga account",
     "use": "Itakda ang default na account",
-    "next": "Buksan ang susunod na account; dinadala ng --continue ang usapan, pinipili ng --auto ang may pinakamaraming natitira",
+    "next": "Buksan ang susunod na account; dinadala ng --continue ang usapan, at pinipili ng --auto ang may pinakamaraming natitira",
     "usage": "Ipakita ang 5-oras at lingguhang usage ng bawat account",
-    "share": "Ipakita kung ano ang shine-share ng account, at sa pamamagitan ng aling group",
-    "group": "Gumawa at baguhin ang mga group, na nagtatakda kung ano ang shine-share ng mga account nila; nagpapakita muna ng plano ang bawat pagbabago",
+    "share": "Ipakita kung ano ang shine-share ng isang account, at kung aling group ang pinagmumulan",
+    "group": "Gumawa ng mga group at baguhin ang mga ito; itinatakda ng group kung ano ang shine-share ng mga account nito, at nagpapakita muna ng plano ang bawat pagbabago",
     "mcp": "Pamahalaan ang mga shared na MCP server",
     "migrate": "Kopyahin ang dati nang Claude Code setup (~/.claude) sa isang shared na group",
-    "login": "Mag-log in muli sa isang account; ina-log in ng --expired ang bawat account na nangangailangan nito",
-    "logout": "Mag-log out ng isang account: ang login nito at ang mga sign-in nito sa mga MCP server",
+    "login": "I-log in ulit ang isang account; ina-log in ng --expired ang bawat account na nangangailangan nito",
+    "logout": "I-log out ang isang account: ang login nito at ang mga sign-in nito sa MCP server",
     "rename": "Palitan ang pangalan ng account; hindi nagbabago ang shortcut command nito",
-    "remove": "Mag-alis ng account: ina-log out ito, at mapupunta ang folder nito sa trash folder",
-    "import": "Irehistro ang umiiral na ~/.claude folder kung nasaan ito",
-    "doctor": "Suriin ang mga link, permission, login at bersyon, at mag-ayos",
+    "remove": "Alisin ang isang account: ina-log out ito, at napupunta ang folder nito sa trash folder",
+    "import": "Irehistro ang dati nang ~/.claude folder kung nasaan ito",
+    "doctor": "Suriin ang mga link, permission, login at bersyon, at ayusin ang mga ito",
     "statusline": "Ipakita ang account at usage sa status line ng Claude Code",
-    "shims": "Gawin muli ang mga shortcut link ng lahat ng account",
+    "shims": "Gawin ulit ang mga shortcut link ng lahat ng account",
     "shortcut": "Ipakita, gawin, palitan ang pangalan o alisin ang shortcut command ng isang account, gaya ng ccwork",
-    "folder": "Gumamit ng isang account sa isang folder at sa mga subfolder nito kapag walang pinangalanang account",
-    "pick": "I-print ang account na may pinakamaraming natitirang puwang, para sa mga script at parallel worker",
+    "folder": "Gumamit ng isang account sa isang folder at sa mga subfolder nito kapag walang binanggit na account",
+    "pick": "I-print ang account na may pinakamaraming natitira, para sa mga script at parallel worker",
     "agent": "Magpatakbo ng task bilang ibang account, gaya ng subagent na gumagamit ng usage ng account na iyon",
     "ext": "Ipakita ang mga skill, command, plugin, MCP server at hook na nilo-load ng bawat account",
     "agents": "Ilista ang mga background agent at bukas na session ng bawat account",
     "attach": "Buksan ang isang background session bilang account na nagsimula nito",
     "ccusage": "Ipakita ang mga ulat ng ccusage sa token at gastos ng mga usapan ng bawat account",
-    "hook": "Pinapatakbo ng mga hook ng ccam plugin sa Claude Code (usage limit, /ccam:switch)",
+    "hook": "Pinapatakbo ng mga hook ng ccam plugin sa Claude Code (mga usage limit, /ccam:switch)",
     "update": "I-update ang ccam sa pinakabagong release matapos suriin ang checksum nito",
     "uninstall": "Alisin ang bawat account, ang mga shortcut, ang mga folder ng ccam at ang ccam mismo",
-    "completion": "I-print ang bash, zsh o PowerShell completion"
+    "completion": "I-print ang completion para sa bash, zsh o PowerShell"
   },
   "copy": {
     "copy": "Kopyahin",
@@ -175,22 +176,22 @@
     "dismiss": "Isara"
   },
   "footer": {
-    "unofficial": "Ang ccam ay hindi opisyal na open-source tool. Hindi ito kaanib o inendorso ng Anthropic. Ang Claude at Claude Code ay mga trademark ng Anthropic.",
-    "terms": "Nakadepende sa terms na sumasaklaw sa bawat account kung puwede kang gumamit ng higit sa isang account. Basahin ang mga terms na iyon bago ka magsimula.",
+    "unofficial": "Hindi opisyal na open-source tool ang ccam. Wala itong kaugnayan sa Anthropic, at hindi ito inendorso ng Anthropic. Mga trademark ng Anthropic ang Claude at Claude Code.",
+    "terms": "Kung puwede kang gumamit ng higit sa isang account, nakadepende iyan sa terms na sumasaklaw sa bawat isa. Basahin muna ang mga iyon bago ka magsimula.",
     "license": "Source sa GitHub",
     "languages": "Lahat ng wika",
     "analytics": "Binibilang ng site na ito ang mga pagbisita gamit ang Cloudflare Web Analytics, na hindi naglalagay ng cookie at hindi nangongolekta ng personal na data."
   },
   "changelog": {
-    "title": "Talaan ng mga pagbabago",
-    "description": "Bawat release ng ccam at kung ano ang nagbago rito: mga bagong command, ayos sa bug at pagpapabilis, mula sa pinakabago.",
+    "title": "Changelog",
+    "description": "Bawat release ng ccam at ang nagbago rito: mga bagong command, ayos sa bug at pagpapabilis, mula sa pinakabago.",
     "empty": "Wala pang na-publish na release. Nakalista sa GitHub ang mga build mula sa main branch."
   },
   "languages": {
     "title": "Mga wika",
-    "description": "Available ang ccam.dev sa {count, plural, one {# wika} other {# wika}}, na may parehong dokumentasyon at mga gabay sa bawat isa.",
-    "coverage": "Ayon sa population data ng Unicode CLDR, ang mga taong nagsasalita ng kahit isa sa mga wikang ito ay bumubuo ng {low} hanggang {high} ng populasyon ng mundo.",
-    "method": "Binibilang ng mas mababang numero ang iisang pinakaginagamit na suportadong wika ng bawat bansa; pinagsasama naman ng mas mataas ang lahat ng suportadong wika at nililimitahan sa 100% ang bawat bansa."
+    "description": "Mababasa ang ccam.dev sa {count, plural, one {# wika} other {# wika}}, na may parehong dokumentasyon at mga gabay sa bawat isa.",
+    "coverage": "Ayon sa population data ng Unicode CLDR, {low} hanggang {high} ng populasyon ng mundo ang nagsasalita ng kahit isa sa mga wikang ito.",
+    "method": "Binibilang ng mas mababang numero ang iisang suportadong wika na pinakamaraming nagsasalita sa bawat bansa; pinagsasama naman ng mas mataas ang lahat ng suportadong wika, at hanggang 100% lang ang bawat bansa."
   },
   "notFound": {
     "title": "Hindi nahanap ang pahina",

@@ -1,8 +1,8 @@
 ---
 title: Copying an existing setup
 description: Copy the settings, CLAUDE.md, extensions and MCP servers of an existing ~/.claude into a ccam group with ccam migrate.
-updated: 2026-10-26
-order: 6
+updated: 2026-11-30
+order: 12
 translation: source
 ---
 
@@ -10,15 +10,13 @@ If you used Claude Code before ccam, your setup lives in `~/.claude` and `~/.cla
 
 ## Usage
 
+### Copying with the checklist
+
 ```sh
-ccam migrate                         # ~/.claude into group default, checklist on a terminal
-ccam --dry-run migrate               # show the plan, copy nothing
-ccam migrate --settings --mcp        # only these items, no checklist
-ccam migrate --history --yes         # conversation history only, no questions
-ccam migrate ~/.claude-work --group work
+ccam migrate
 ```
 
-On a terminal, without item flags and without `--yes`, ccam first shows a checklist:
+`ccam migrate` copies from `~/.claude` into the group `default`. On a terminal, without item options and without `--yes`, ccam first shows a checklist:
 
 ```console
  Copy into group default
@@ -57,39 +55,54 @@ Group default: personal, work
 
 A group affects only its own accounts, and only the items it shares, so the summary lists the group's accounts. When the group does not share one of the copied items, or some accounts are not in it, ccam prints the `ccam group set <group> --add <items>` and `ccam group join <group> <accounts>` commands that change that.
 
-## Options
+### Previewing the plan
 
-| Option | What it does | Default |
-| --- | --- | --- |
-| `[folder]` | The Claude Code folder to copy from | `~/.claude` |
-| `--settings` | Copy `settings.json` | off |
-| `--memory` | Copy the global `CLAUDE.md` | off |
-| `--extensions` | Copy `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/`, `rules/` | off |
-| `--mcp` | Copy user MCP servers (`mcpServers` in `.claude.json`) | off |
-| `--history` | Copy conversation history (`projects/`, `history.jsonl`) | off |
-| `-g`, `--group <group>` | The share group to copy into | `default` |
-| `-y`, `--yes` | Copy without asking; on a conflict the group's copy is kept | off |
-| `--dry-run` (global) | Print the plan and stop before any question or copy | off |
+```sh
+ccam --dry-run migrate
+```
 
-On a terminal, if you give no item flags, you choose the items in the checklist. Outside a terminal, or with `--yes`, ccam copies everything except conversation history. History is left out by default because `projects/` can be large.
+`--dry-run` prints the plan and stops before any question or copy. The checklist still appears, so you can preview a selection.
 
-`--group on` means `default`. `--group off` and `--group local` are refused with `--group takes a group name, not "off"`. `ccam migrate` supports `--dry-run`, and the checklist still appears in a dry run so you can preview a selection.
+### Choosing items without the checklist
+
+```sh
+ccam migrate --settings --mcp
+ccam migrate --history --yes
+```
+
+Item options copy only the items you name, and ccam shows no checklist:
+
+- `--settings`: `settings.json`;
+- `--memory`: the global `CLAUDE.md`;
+- `--extensions`: `agents/`, `commands/`, `skills/`, `plugins/`, `output-styles/` and `rules/`;
+- `--mcp`: the user MCP servers (`mcpServers` in `.claude.json`);
+- `--history`: the conversation history (`projects/` and `history.jsonl`).
+
+`-y` or `--yes` copies without asking, and on a conflict keeps the group's copy. When you give no item options and ccam shows no checklist, because there is no terminal or you gave `--yes`, it copies everything except conversation history, which is left out by default because `projects/` can be large.
+
+### Copying from another folder or into another group
+
+```sh
+ccam migrate ~/.claude-work --group work
+```
+
+The folder argument names the Claude Code folder to copy from; without it, ccam uses `~/.claude`. `-g` or `--group` names the group to copy into; without it, `default`. The names `on`, `off`, `local` and `none` are refused, for example with `"off" cannot be a group name`.
 
 ## How it works
 
-ccam builds a complete plan before it copies anything. It picks the items (`internal/cli/migrate.go`), then reads the source and the group and builds the plan (`migrate.Build`). Nothing is written until `Plan.Apply`, after you confirm.
+ccam builds a complete plan before it copies anything: it picks the items, reads the source and the group, and plans every path. Nothing is written until you confirm.
 
-1. **Find the source.** ccam refuses a path that is missing, not a folder, or holds no known Claude Code entry (`checkSource`). For MCP servers alone, an empty or missing `~/.claude` is fine as long as `~/.claude.json` has servers. ccam finds the `.claude.json` that belongs to the folder (`migrate.ClaudeJSON`): inside it, or for `~/.claude` without one inside, `~/.claude.json` next to it. That is where Claude Code keeps it when `CLAUDE_CONFIG_DIR` is not set.
-2. **Map items to paths.** Every path comes from `share.Layout`, the same allow list groups use. The MCP servers are read out of `.claude.json` with `mcp.LocalServers`, which uses the `profile.TopLevelValue` scanner rather than parsing the whole file.
-3. **Copy, never move.** Files go to `~/.local/share/ccam/groups/<group>/` with `fsutil.AtomicWrite` or `fsutil.CopyFile`, which writes a temporary file beside the target and renames it, so an interrupted copy never leaves a partial file. MCP servers go into the group's `mcp.json` under its lock: a server that another ccam process adds in the meantime is kept, and the copies made for [Remote Control](/guides/remote-control) are updated afterwards.
+1. **Find the source.** ccam refuses a path that is missing, not a folder, or holds no known Claude Code entry. For MCP servers alone, an empty or missing `~/.claude` is fine as long as `~/.claude.json` has servers. ccam finds the `.claude.json` that belongs to the folder: inside it, or for `~/.claude` without one inside, `~/.claude.json` next to it. That is where Claude Code keeps it when `CLAUDE_CONFIG_DIR` is not set.
+2. **Map items to paths.** Every path comes from the same allow list groups use. The MCP servers are read out of `.claude.json` by scanning for that one key rather than parsing the whole file.
+3. **Copy, never move.** Files go to `~/.local/share/ccam/groups/<group>/` through a temporary file beside the target that is then renamed, so an interrupted copy never leaves a partial file. MCP servers go into the group's `mcp.json` under its lock: a server that another ccam process adds in the meantime is kept, and the copies made for [Remote Control](/guides/remote-control) are updated afterwards.
 
 Each item maps one source path to one group path:
 
 <!-- motion:migrate-items -->
 
-The two history rows are dashed because they are copied only with `--history`. `.credentials.json` and `.claude.json` are listed in `share.Never` and never reach the group: ccam stops with an internal error if one ever shows up in the layout (`Build`), and the folder walk skips them by name.
+The two history rows are dashed because they are copied only with `--history`. `.credentials.json` and `.claude.json` are on ccam's list of files never shared and never reach the group: ccam stops with an internal error if one ever shows up among the paths, and the folder walk skips them by name.
 
-ccam gives every path a state, which is what each plan line describes (`buildEntry`):
+ccam gives every path a state, which is what each plan line describes:
 
 <!-- motion:migrate-states -->
 
@@ -97,10 +110,10 @@ ccam gives every path a state, which is what each plan line describes (`buildEnt
 - **Linked**: the source path already resolves to the group's copy, for example when the source is a ccam profile folder.
 - **Same**: the group already has identical content.
 - **New**: the group lacks it, so it is copied whole.
-- **Merge**: a folder on both sides. ccam adds only the files the group lacks (`copyMissing`); files that differ stay as the group has them and the plan says `group copies kept`. For `plugins/`, the registries `installed_plugins.json` and `known_marketplaces.json` are merged, and the absolute plugin paths are rewritten to point at the group's folder.
+- **Merge**: a folder on both sides. ccam adds only the files the group lacks; files that differ stay as the group has them and the plan says `group copies kept`. For `plugins/`, the registries `installed_plugins.json` and `known_marketplaces.json` are merged, and the absolute plugin paths are rewritten to point at the group's folder.
 - **Conflict**: a file on both sides with different content. You choose per file: `keep group`, `use mine`, plus `merge JSON` for `.json` files (a deep merge in which the group wins on clashing values) or `merge by line` for `history.jsonl`. An MCP server whose definition differs is a conflict too, with `keep group` or `use mine`. The first choice listed is the default when you press Enter; `--yes` always keeps the group's copy.
 
-The checklist itself is `tui.MigratePicker` built on the `checklist` component that `ccam add` uses; ccam marks missing items with lstat calls and the MCP server list (`migrate.Found`).
+The checklist is the same kind `ccam add` uses; ccam marks missing items by checking the paths and the MCP server list.
 
 ### MCP sign-ins
 
@@ -118,7 +131,7 @@ MCP servers that sign in with OAuth keep their tokens in the login file, `.crede
 
 ## Related
 
-- [Share MCP servers, settings and history](/docs/sharing)
+- [Sharing between accounts](/features/share)
 - [Checking and repairing](/features/doctor)
 - [Use multiple Claude Code accounts on one computer](/guides/multiple-claude-code-accounts)
 - [CLAUDE_CONFIG_DIR explained](/guides/claude-config-dir)

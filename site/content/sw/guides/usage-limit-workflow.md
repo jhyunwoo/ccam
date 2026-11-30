@@ -1,25 +1,25 @@
 ---
-title: Cha kufanya Claude Code ikifikia kikomo cha matumizi
-description: Subiri kikomo kianze upya au endeleza mazungumzo yale yale kwenye akaunti nyingine ya Claude Code mara moja. Jinsi vikomo vya saa 5 na vya wiki hufanya kazi.
-updated: 2026-11-05
-order: 3
+title: "Cha kufanya Claude Code ikifikia kikomo cha matumizi"
+description: "Subiri kikomo kianze upya, au endelea na mazungumzo yale yale sasa hivi kwenye akaunti nyingine ya Claude Code. Vikomo vya saa 5 na vya wiki, hatua kwa hatua."
+updated: 2026-11-29
+order: 2
 translation: machine
-sourceHash: "53b1e3634ea9"
+sourceHash: "3c9d6f6f4f66"
 ---
 
-Akaunti inapofikia kikomo chake cha matumizi (mara nyingi huitwa rate limit), una machaguo mawili: kusubiri hadi kikomo kianze upya, au kuendeleza mazungumzo yale yale sasa hivi kwenye akaunti nyingine unayoimiliki. Kwa ccam, chaguo la pili huchukua amri moja, `ccam next --auto --continue`.
+Akaunti inapofikia kikomo chake cha matumizi (mara nyingi huitwa rate limit), una njia mbili: kusubiri hadi kikomo kianze upya, au kuendelea na mazungumzo yale yale sasa hivi kwenye akaunti nyingine uliyo nayo. Kwa ccam, njia ya pili ni amri moja tu: `ccam next --auto --continue`.
 
 ## Claude Code ina vikomo gani?
 
-Kwenye mipango ya Pro na Max, Claude Code ina [kikomo cha kipindi cha saa 5 na kikomo cha wiki](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan). Vyote viwili hushirikiwa na Claude kwenye wavuti na kwenye programu, na matumizi huhesabiwa kwenye vyote viwili kwa wakati mmoja. Kimoja kinapoisha, Claude Code [huonyesha ujumbe](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit) kama "You've hit your session limit · resets 3:45pm". Kubadili model hakusaidii, kwa sababu vikomo vinahusu model zote.
+Katika mipango ya Pro na Max, Claude Code ina [kikomo cha saa 5 (session limit) na kikomo cha wiki](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan). Vikomo vyote viwili hushirikiwa na Claude kwenye wavuti na kwenye programu zake, na matumizi huhesabiwa katika vyote viwili kwa wakati mmoja. Kimoja kikiisha, Claude Code [huonyesha ujumbe](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit) kama "You've hit your session limit · resets 3:45pm". Kubadili model hakusaidii, kwa sababu vikomo hivi vinahusu model zote.
 
-## Chaguo la 1: subiri kikomo kianze upya
+## Njia ya 1: subiri kikomo kianze upya
 
-Ikiwa una akaunti moja, subiri. Matoleo ya hivi karibuni ya Claude Code [husubiri ndani ya kipindi kilicho wazi](https://code.claude.com/docs/en/interactive-mode#wait-for-a-usage-limit-to-reset) na huendelea na kazi yenyewe mara kikomo kinapoanza upya. `/usage` ndani ya Claude Code huonyesha kiasi ulichotumia cha vikomo vya mpango wako.
+Ikiwa una akaunti moja, subiri. Matoleo ya karibuni ya Claude Code [husubiri ndani ya kipindi kilicho wazi](https://code.claude.com/docs/en/interactive-mode#wait-for-a-usage-limit-to-reset) na huendelea yenyewe na kazi kikomo kikishaanza upya. `/usage` ndani ya Claude Code huonyesha kiasi ulichotumia cha vikomo vya mpango wako.
 
-## Chaguo la 2: endelea kwenye akaunti nyingine sasa
+## Njia ya 2: endelea kwenye akaunti nyingine sasa hivi
 
-Ikiwa una akaunti ya pili, unaweza kuendelea na mazungumzo yale yale mara moja. Sanidi hili mara moja tu:
+Ikiwa una akaunti ya pili, unaweza kuendelea na mazungumzo yale yale papo hapo. Sanidi mara moja tu:
 
 ```sh
 curl -fsSL https://ccam.dev/install.sh | sh
@@ -29,9 +29,9 @@ ccam group set default --add history
 ccam statusline install
 ```
 
-Sasa mstari wa hali (status line) huonyesha akaunti na matumizi yake ya saa 5 wakati unafanya kazi, kwa hiyo kikomo hakikushtukizi.
+Sasa mstari wa hali (status line) huonyesha akaunti na matumizi yake ya saa 5 unapofanya kazi, kwa hiyo kikomo hakitakushtukiza.
 
-Kikomo kinapofikiwa, toka kwenye Claude Code (`/exit`), kisha:
+Kikomo kikifikiwa, toka kwenye Claude Code (`/exit`), kisha:
 
 ```sh
 ccam usage
@@ -53,28 +53,28 @@ Fungua mazungumzo katika akaunti yenye nafasi kubwa zaidi:
 ccam next --auto --continue
 ```
 
-Claude Code huanza kama `work` ikiwa na mazungumzo ya hivi karibuni zaidi ya folda ya sasa, pamoja na kila kitu kilichosemwa hadi sasa. Kushiriki historia (`ccam group set default --add history` hapo juu) humaanisha akaunti zote mbili hufanya kazi kwenye mazungumzo yale yale; bila hilo, Claude Code huyanakili mazungumzo kwenye `work`, na ccam hukuambia ni tokeni ngapi jibu la kwanza litalazimika kusoma tena.
+Claude Code huanza kama `work` ikiwa na mazungumzo ya hivi karibuni zaidi ya folda ya sasa, pamoja na kila kitu kilichosemwa hadi sasa. Kushiriki historia (`ccam group set default --add history` hapo juu) humaanisha kwamba akaunti zote mbili hufanya kazi kwenye mazungumzo yale yale. Bila hivyo, Claude Code huyanakili mazungumzo kwenye `work`, na ccam hukuambia jibu la kwanza litalazimika kusoma tena tokeni ngapi.
 
-Ukiwa na [plugin ya ccam](/docs/install#claude-code-plugin) ndani ya Claude Code, kipindi kinachosimama kwenye kikomo chake huonyesha arifa na hurekodi kipindi cha muda kilichojaa, kwa hiyo `ccam next --auto` haichagui akaunti hiyo tena kabla ya kuanza upya. `/ccam:switch` (au `/ccam:switch work`) hurekodi mazungumzo kwa ajili ya `ccam next --continue`, ili iendeleze mazungumzo hayo hasa.
+Ukiwa na [plugin ya ccam](/docs/install#claude-code-plugin) ndani ya Claude Code, kipindi kinachosimama kwenye kikomo chake huonyesha arifa na hurekodi dirisha lililojaa, ili `ccam next --auto` isiichague akaunti hiyo tena kabla dirisha halijaanza upya. `/ccam:switch` (au `/ccam:switch work`) huandika maelezo ya mazungumzo kwa ajili ya `ccam next --continue`, ili iendeleze mazungumzo hayo hayo hasa.
 
-**Viti (seats) vya Team na Enterprise.** Uchaguzi wa akaunti wa kiotomatiki (`ccam next`, `--fallback`, `ccam pick`, kitufe `n` cha dashibodi na, ukishakiwasha, [`auto_switch`](/features/next#auto-switch)) pia hubadili kati ya viti vya shirika lile lile la Claude Team au Enterprise, jambo ambalo linaweza kukiuka masharti ya Anthropic. Soma [Maswali yanayoulizwa mara kwa mara](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) na uwasiliane na shirika lako na Anthropic kabla ya kulitegemea.
+**Viti vya Team na Enterprise.** Akaunti zinapochaguliwa kiotomatiki (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, kitufe `n` cha dashibodi na, ukishaiwasha, [`auto_switch`](/features/auto-switch)), ccam hubadili pia kati ya viti vya shirika lile lile la Claude Team au Enterprise, jambo linaloweza kukiuka masharti ya Anthropic. Soma [maswali yanayoulizwa mara kwa mara](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts), kisha wasiliana na shirika lako na Anthropic kabla ya kulitegemea.
 
 ## Je, ccam hubadili akaunti kiotomatiki?
 
-Ni pale tu unapoiwasha.
+Hufanya hivyo tu ukiwasha kipengele hicho.
 
-- Kwa chaguo-msingi, ccam haiendeshwi wakati unafanya kazi: huanzisha Claude Code na kujibadilisha nayo, kwa hiyo wewe ndiye unaamua wakati wa kubadili. `ccam next --auto` huchagua akaunti kwa matumizi, ikichukua ile yenye matumizi ya chini zaidi ya wiki kati ya akaunti zilizo ndani ya pointi 3 za asilimia kutoka matumizi ya chini zaidi ya saa 5; huruka akaunti zilizofikia 100% au ambazo hazijaingiwa, na hubaki ndani ya shirika moja la Team au Enterprise, au miongoni mwa mipango ya binafsi.
-- Kwa `relay = true` katika `config.toml`, ccam badala yake huendelea kuendeshwa kando ya kipindi, kwa hiyo `/ccam:switch` huendeleza mazungumzo yenyewe, ikihifadhi chaguo za kipindi, hali ya ruhusa, kiwango cha juhudi (effort) na agent; kabla haijayahamisha mazungumzo kwenye akaunti ya shirika jingine, ccam hukuuliza.
-- Kwa `auto_switch = true` (Linux na macOS; ya majaribio), ccam pia hufanya ubadilishaji yenyewe: Claude Code inaposimamisha kipindi kwenye kikomo chake na akaunti nyingine ya aina hiyo hiyo ina nafasi, ccam humaliza kipindi na huendeleza mazungumzo huko ([masharti na gharama](/features/next#auto-switch)).
+- Kwa chaguo-msingi, ccam haiendeshwi unapofanya kazi: huanzisha Claude Code kwa kujibadilisha kuwa programu hiyo, kwa hiyo wewe ndiye unayeamua wakati wa kubadili. `ccam next --auto` huchagua akaunti yenye nafasi kubwa zaidi, ndani ya shirika moja la Team au Enterprise au miongoni mwa mipango ya binafsi ([jinsi ccam inavyochagua](/docs/account-selection#choosing-by-usage)).
+- Ukiweka `relay = true` katika `config.toml`, badala yake ccam huendelea kuendeshwa kando ya kipindi, ili `/ccam:switch` iendeleze mazungumzo yenyewe, ikibakiza chaguo za kipindi, hali ya ruhusa, kiwango cha juhudi (effort) na agent. Kabla ya kuhamisha mazungumzo kwenda akaunti ya shirika jingine, ccam hukuuliza.
+- Ukiweka `auto_switch = true` (Linux na macOS; bado ni ya majaribio), ccam yenyewe hubadili akaunti pia: Claude Code ikisimamisha kipindi kwenye kikomo chake, na akaunti nyingine ya aina hiyo hiyo ikiwa na nafasi, ccam humaliza kipindi na huendeleza mazungumzo huko ([masharti na gharama](/features/auto-switch)).
 
-Baadhi ya zana nyingine hubadilisha taarifa za kuingia za kipindi kinachoendelea badala yake; [ccam na zana nyingine za kubadili akaunti](/compare/account-switchers) inaeleza tofauti.
+Baadhi ya zana nyingine badala yake hubadilisha taarifa za kuingia za kipindi kinachoendelea; [ccam na vibadilisha akaunti vingine](/compare/account-switchers) hueleza tofauti.
 
-## Mambo ya kukumbuka
+## Mambo ya kuzingatia
 
-- Endesha `ccam next --continue` katika folda ile ile uliyofanyia kazi; mazungumzo huhifadhiwa kwa kila folda ya mradi.
+- Endesha `ccam next --continue` katika folda ile ile uliyokuwa ukifanyia kazi, kwa sababu mazungumzo huhifadhiwa kwa kila folda ya mradi.
 - Epuka kuendesha akaunti mbili kwenye mazungumzo yale yale kwa wakati mmoja. ccam hukuonya ukijaribu.
-- Bila historia inayoshirikiwa, mazungumzo hunakiliwa kwenye akaunti nyingine na nakala hizo mbili huendelea kila moja kwa njia yake; checkpoints ambazo `/rewind` hurejesha msimbo kutoka kwazo hubaki kwenye akaunti ya kwanza.
+- Bila historia inayoshirikiwa, mazungumzo hunakiliwa kwenye akaunti nyingine na nakala hizo mbili hufuata njia zao. Checkpoints ambazo `/rewind` hutumia kurejesha msimbo hubaki kwenye akaunti ya kwanza.
 - Ujumbe wa kwanza kwenye akaunti mpya unaweza kutumia sehemu kubwa kuliko kawaida ya kikomo chake, kwa sababu akaunti hiyo bado haijahifadhi mazungumzo kwenye cache. `ccam next --continue --brief` badala yake huianzisha kwa muhtasari mfupi.
-- Iwapo unaruhusiwa kubadili kati ya akaunti kwa namna hii inategemea masharti yanayohusu kila akaunti.
+- Kama unaruhusiwa kubadili kati ya akaunti kwa namna hii au la, hilo hutegemea masharti yanayohusu kila akaunti.
 
-Tazama [Vikomo vya matumizi](/features/usage) na [Kubadili kwenda akaunti inayofuata](/features/next) kwa kila chaguo.
+Tazama [Matumizi ya kila akaunti](/features/usage) na [Kuendelea kikomo kikifikiwa](/features/next) kwa kila chaguo.

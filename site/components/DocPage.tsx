@@ -39,6 +39,7 @@ const commandFeature: Record<string, string> = {
   ccam: "launch", name: "launch", use: "launch", add: "accounts", list: "accounts", login: "accounts", logout: "accounts", rename: "accounts",
   remove: "accounts", import: "accounts", completion: "accounts", doctor: "doctor", mcp: "mcp", migrate: "migrate", next: "next", share: "share",
   shims: "shortcuts", shortcut: "shortcuts", statusline: "usage", usage: "usage", update: "update",
+  fallback: "next", agent: "agent", agents: "agents", attach: "agents", pick: "pick", folder: "folder", ext: "ext", group: "share", ccusage: "usage",
 };
 
 function commandsTable(locale: string, m: Messages): string {
