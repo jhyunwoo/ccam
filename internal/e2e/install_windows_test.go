@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -91,5 +92,76 @@ func TestInstallScriptOverAnOlderCcam(t *testing.T) {
 	install("0.3.0")
 	if aside, _ := filepath.Glob(exe + ".old-*"); len(aside) != 1 || !same(link, exe) {
 		t.Fatalf("aside: %v", aside)
+	}
+}
+
+// install.ps1 unzips without Expand-Archive. The Microsoft.PowerShell.Archive
+// that PowerShell 7.6.10 bundles (1.2.7) breaks Expand-Archive in Windows
+// PowerShell 5.1, which loads it when the module was updated or when
+// PSModulePath comes from pwsh. A module of that name whose Expand-Archive
+// always fails stands in for it, first on PSModulePath. With pwsh on PATH
+// (always on CI) the script runs there too. A zip that cannot be read names
+// the reason.
+func TestInstallScriptUnzipsWithoutExpandArchive(t *testing.T) {
+	h := newHarness(t)
+	tmp := t.TempDir()
+	bin := filepath.Join(tmp, "ccam.exe")
+	buildRelease(t, "0.2.0", bin)
+	data, err := os.ReadFile(bin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	good := filepath.Join(tmp, "ccam.zip")
+	f, err := os.Create(good)
+	if err != nil {
+		t.Fatal(err)
+	}
+	zw := zip.NewWriter(f)
+	w, _ := zw.Create("ccam.exe")
+	w.Write(data)
+	zw.Close()
+	f.Close()
+	broken := filepath.Join(tmp, "broken.zip")
+	modules := filepath.Join(tmp, "modules")
+	stub := filepath.Join(modules, "Microsoft.PowerShell.Archive")
+	files := map[string]string{
+		broken: "not a zip",
+		filepath.Join(stub, "Microsoft.PowerShell.Archive.psd1"): "@{ ModuleVersion = '99.0.0'; RootModule = 'Microsoft.PowerShell.Archive.psm1'; FunctionsToExport = @('Expand-Archive', 'Compress-Archive') }\n",
+		filepath.Join(stub, "Microsoft.PowerShell.Archive.psm1"): "function Expand-Archive { throw 'stub Expand-Archive' }\nfunction Compress-Archive { throw 'stub Compress-Archive' }\n",
+	}
+	for path, text := range files {
+		os.MkdirAll(filepath.Dir(path), 0o755)
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	shells := []struct{ name, path string }{
+		{"powershell", filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")},
+	}
+	if pwsh, err := exec.LookPath("pwsh"); err == nil {
+		shells = append(shells, struct{ name, path string }{"pwsh", pwsh})
+	} else if os.Getenv("CI") != "" {
+		// CI does not run go test -v, so a skipped pwsh run would go unseen.
+		t.Fatal("pwsh is not on PATH; the script must be tested under PowerShell 7 too")
+	}
+	for _, shell := range shells {
+		t.Run(shell.name, func(t *testing.T) {
+			install := func(zipPath, dir string) (string, error) {
+				c := exec.Command(shell.path, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+					"$env:Path = '"+dir+";' + $env:Path; & '"+filepath.Join(repoRoot(), "install.ps1")+"'")
+				c.Env = append(append([]string{}, h.env...), "CCAM_ZIP="+zipPath, "CCAM_INSTALL_DIR="+dir,
+					"PSModulePath="+modules+string(os.PathListSeparator)+os.Getenv("PSModulePath"))
+				out, err := c.CombinedOutput()
+				return string(out), err
+			}
+			if out, err := install(good, filepath.Join(h.home, shell.name, "bin")); err != nil || !strings.Contains(out, "OK ccam 0.2.0") {
+				t.Fatalf("install: %v\n%s", err, out)
+			}
+			out, err := install(broken, filepath.Join(h.home, shell.name, "broken"))
+			if err == nil || !regexp.MustCompile(`could not extract the archive: \S`).MatchString(out) {
+				t.Fatalf("a broken zip should fail and say why: %v\n%s", err, out)
+			}
+		})
 	}
 }

@@ -53,7 +53,13 @@
     }
 
     $out = Join-Path $tmp 'out'
-    try { Expand-Archive -Path $zip -DestinationPath $out } catch { Fail 'could not extract the archive' }
+    # .NET's ZipFile, not Expand-Archive: Microsoft.PowerShell.Archive 1.2.7
+    # (bundled with PowerShell 7.6.10) calls a .NET method that Windows
+    # PowerShell 5.1 lacks, and 5.1 loads it once the module is updated.
+    try {
+      Add-Type -AssemblyName System.IO.Compression.FileSystem
+      [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $out)
+    } catch { Fail "could not extract the archive: $_" }
     $new = Join-Path $out 'ccam.exe'
     if (-not (Test-Path $new)) { Fail 'the archive has no ccam.exe' }
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
