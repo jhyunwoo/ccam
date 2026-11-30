@@ -100,7 +100,8 @@ func TestInstallScriptOverAnOlderCcam(t *testing.T) {
 // PowerShell 5.1, which loads it when the module was updated or when
 // PSModulePath comes from pwsh. A module of that name whose Expand-Archive
 // always fails stands in for it, first on PSModulePath. With pwsh on PATH
-// the script runs there too. A zip that cannot be read names the reason.
+// (always on CI) the script runs there too. A zip that cannot be read names
+// the reason.
 func TestInstallScriptUnzipsWithoutExpandArchive(t *testing.T) {
 	h := newHarness(t)
 	tmp := t.TempDir()
@@ -140,6 +141,9 @@ func TestInstallScriptUnzipsWithoutExpandArchive(t *testing.T) {
 	}
 	if pwsh, err := exec.LookPath("pwsh"); err == nil {
 		shells = append(shells, struct{ name, path string }{"pwsh", pwsh})
+	} else if os.Getenv("CI") != "" {
+		// CI does not run go test -v, so a skipped pwsh run would go unseen.
+		t.Fatal("pwsh is not on PATH; the script must be tested under PowerShell 7 too")
 	}
 	for _, shell := range shells {
 		t.Run(shell.name, func(t *testing.T) {
