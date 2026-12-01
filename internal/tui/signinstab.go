@@ -197,6 +197,8 @@ func (d *Dashboard) signInState(k signin.Key) string {
 		return "open link"
 	case signin.SignedIn:
 		return "✓ signed in"
+	case signin.HasToken:
+		return "has a token already; sign in again with /mcp in Claude Code"
 	case signin.Skipped:
 		return "skipped"
 	}
@@ -237,7 +239,9 @@ func (d *Dashboard) signinsView(w int) ([]string, int) {
 		states[i] = d.signInState(k)
 		accW = max(accW, ansi.StringWidth(k.Account))
 		srvW = max(srvW, ansi.StringWidth(k.Server))
-		stW = max(stW, ansi.StringWidth(states[i]))
+		if s.events[k].Kind != signin.HasToken { // spans the link column too
+			stW = max(stW, ansi.StringWidth(states[i]))
+		}
 	}
 	for _, a := range failed {
 		accW = max(accW, ansi.StringWidth(a))
@@ -260,9 +264,12 @@ func (d *Dashboard) signinsView(w int) ([]string, int) {
 		line := " " + mark + " " + padRight(ansi.Truncate(k.Account, accW, symMore), accW) + "  " +
 			padRight(ansi.Truncate(k.Server, srvW, symMore), srvW) + "  "
 		ev := s.events[k]
-		if ev.Kind == signin.Failed {
-			line += t.error().Render(ansi.Truncate("✗ "+ev.Err, linkW+2+stW, symMore))
-			out = append(out, line)
+		switch ev.Kind {
+		case signin.Failed:
+			out = append(out, line+t.error().Render(ansi.Truncate("✗ "+ev.Err, linkW+2+stW, symMore)))
+			continue
+		case signin.HasToken:
+			out = append(out, line+t.dim().Render(ansi.Truncate(states[i], linkW+2+stW, symMore)))
 			continue
 		}
 		link := ""
@@ -345,7 +352,7 @@ func (d *Dashboard) signinsKey(k tea.KeyPressMsg) tea.Cmd {
 				}), nil
 			})
 	case "x":
-		if ev.Kind != signin.SignedIn {
+		if ev.Kind != signin.SignedIn && ev.Kind != signin.HasToken {
 			d.be.SignInSkip(key)
 		}
 	}

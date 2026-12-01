@@ -133,6 +133,32 @@ func TestSignInsRowsFollowEvents(t *testing.T) {
 	}
 }
 
+// A server whose account had a token before any login (as after the
+// server's address changed) gets no link: the row says where to sign in
+// again, across the link and state columns, and x leaves it alone.
+func TestSignInsHasToken(t *testing.T) {
+	const url = "https://auth.example/authorize?client_id=abcdefghijklmnopqrstuvwxyz"
+	f := signFake(t, "c1")
+	f.found["c1"] = SignInFound{Servers: []string{"alpha", "bravo"}}
+	sendEvents(f,
+		signin.Event{Key: signin.Key{Account: "c1", Server: "alpha"}, Kind: signin.Waiting, URL: url, Expires: time.Now().Add(time.Minute)},
+		signin.Event{Key: signin.Key{Account: "c1", Server: "bravo"}, Kind: signin.HasToken},
+	)
+	d := openSignIns(t, f, time.Now())
+	s := screen(d)
+	if lineWith(s, "c1  bravo", "has a token already; sign in again with /mcp in Claude Code") == "" || strings.Contains(s, "✓ signed in") {
+		t.Fatal(s)
+	}
+	// The long label does not squeeze the other rows' links.
+	if lineWith(s, "c1  alpha", url, "waiting") == "" {
+		t.Fatal(s)
+	}
+	press(t, d, "down", "x")
+	if slices.ContainsFunc(f.calls, func(c string) bool { return strings.HasPrefix(c, "skip") }) {
+		t.Fatal(f.calls)
+	}
+}
+
 func TestSignInsCheckErrorPerAccount(t *testing.T) {
 	f := signFake(t, "c1", "c2")
 	f.found["c1"] = SignInFound{Servers: []string{"linear"}}

@@ -31,9 +31,10 @@ const (
 	Starting              // claude started, no link yet
 	Waiting               // URL set; Expires is when claude gives up and the link is renewed
 	Connector             // a claude.ai connector's link; ccam cannot see it finish
-	SignedIn
-	Failed // Err is the first error line
+	SignedIn              // a token appeared after a login started
+	Failed                // Err is the first error line
 	Skipped
+	HasToken // the token was there before any login of this key: none is started
 )
 
 // Event reports a new state of a sign-in.
@@ -63,6 +64,9 @@ type Manager struct {
 	queue   []*row       // the queued ones, in order
 	running int          // places taken: goroutines not yet ended
 	pending []Event      // events the pump has not sent yet
+	// launched are the keys a login has been started for, so that a token
+	// found before any is HasToken, not this Manager's SignedIn.
+	launched map[Key]bool
 
 	wg     sync.WaitGroup
 	once   sync.Once
@@ -93,6 +97,7 @@ func NewManager(launch Launch, signedIn func(account string) (map[string]bool, e
 		signedIn: signedIn,
 		now:      time.Now,
 		rows:     map[Key]*row{},
+		launched: map[Key]bool{},
 		wake:     make(chan struct{}, 1),
 		quit:     make(chan struct{}),
 		pumped:   make(chan struct{}),
@@ -104,8 +109,8 @@ func NewManager(launch Launch, signedIn func(account string) (map[string]bool, e
 
 // Want makes keys the sign-ins to run: it starts the ones not queued or
 // running (those past MaxRunning are Queued) and stops the rest without an
-// event. A key whose login has ended (signed in, failed, connector, skipped)
-// is started again.
+// event. A key whose login has ended (signed in, has a token, failed,
+// connector, skipped) is started again.
 func (m *Manager) Want(keys []Key) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -240,6 +245,11 @@ func (m *Manager) login(r *row) *Event {
 	quick := 0
 	for {
 		if done := m.tokenCheck(k); done != nil {
+			m.mu.Lock()
+			if done.Kind == SignedIn && !m.launched[k] {
+				done.Kind = HasToken
+			}
+			m.mu.Unlock()
 			return done
 		}
 		start := m.now()
@@ -253,6 +263,9 @@ func (m *Manager) login(r *row) *Event {
 			}
 			return &Event{Key: k, Kind: Failed, Err: err.Error()}
 		}
+		m.mu.Lock()
+		m.launched[k] = true
+		m.mu.Unlock()
 		out := m.read(r, p.Output(), start)
 		waitErr := p.Wait()
 		if r.ctx.Err() != nil {
@@ -289,7 +302,8 @@ func (m *Manager) login(r *row) *Event {
 }
 
 // tokenCheck returns SignedIn when k has a stored token, Failed when that
-// cannot be read, and nil when k has no token.
+// cannot be read, and nil when k has no token. login makes a SignedIn found
+// before k's first launch HasToken.
 func (m *Manager) tokenCheck(k Key) *Event {
 	tokens, err := m.signedIn(k.Account)
 	if err != nil {

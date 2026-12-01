@@ -353,14 +353,28 @@ func TestManagerSignedInByToken(t *testing.T) {
 	if e.Err == "" {
 		t.Fatal("Failed without Err")
 	}
+	// Wanted again, the key signed in here stays signed in.
+	m.Want([]Key{yes})
+	if e := nextEvent(t, m); e.Key != yes || e.Kind != SignedIn {
+		t.Fatalf("%+v, want SignedIn", e)
+	}
+	m.Close()
+	if n := f.launches(yes); n != 1 {
+		t.Fatalf("launched %d times", n)
+	}
 }
 
-func TestManagerSkipsSignedIn(t *testing.T) {
+// A token found before the first login of a key (one made elsewhere, or
+// kept from the server's old address) is not reported as this sign-in, and
+// no login is started: it would revoke the token.
+func TestManagerHasTokenBeforeLaunch(t *testing.T) {
 	m, f := newTestManager(t)
 	k := Key{"c1", "sentry"}
 	f.setToken(k)
 	m.Want([]Key{k})
-	waitFor(t, m, k, SignedIn)
+	if e := nextEvent(t, m); e.Key != k || e.Kind != HasToken {
+		t.Fatalf("%+v, want HasToken", e)
+	}
 	m.Close()
 	if n := f.launches(k); n != 0 {
 		t.Fatalf("launched %d times", n)
