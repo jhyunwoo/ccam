@@ -36,6 +36,7 @@ type signinsTab struct {
 	// that runs on sends no new event when it is wanted again.
 	events    map[signin.Key]signin.Event
 	opened    map[signin.Key]bool // connector links opened with enter
+	renewing  map[signin.Key]bool // started again after its link expired
 	ch        <-chan signin.Event
 	listening bool // ch is being received
 	ticking   bool // the one-second redraw runs
@@ -107,7 +108,7 @@ func (d *Dashboard) checkSignIns() tea.Cmd {
 	s.asked, s.found, s.done, s.keys = len(d.cfg.Profiles), map[string]SignInFound{}, nil, nil
 	s.remote = d.be.Remote()
 	if s.events == nil {
-		s.events, s.opened = map[signin.Key]signin.Event{}, map[signin.Key]bool{}
+		s.events, s.opened, s.renewing = map[signin.Key]signin.Event{}, map[signin.Key]bool{}, map[signin.Key]bool{}
 	}
 	cmds := []tea.Cmd{d.tick()}
 	gen := s.gen
@@ -150,6 +151,7 @@ func (d *Dashboard) wantSignIns() {
 	}
 	maps.DeleteFunc(s.events, func(k signin.Key, _ signin.Event) bool { return !want[k] })
 	maps.DeleteFunc(s.opened, func(k signin.Key, _ bool) bool { return !want[k] })
+	maps.DeleteFunc(s.renewing, func(k signin.Key, _ bool) bool { return !want[k] })
 	d.be.SignInWant(s.keys)
 	d.cursor[tabSignIns] = max(0, min(d.cursor[tabSignIns], len(s.keys)-1))
 }
@@ -160,6 +162,8 @@ func (d *Dashboard) wantSignIns() {
 func (d *Dashboard) signInEvent(ev signin.Event) tea.Cmd {
 	s := &d.signins
 	if s.checking() || slices.Contains(s.keys, ev.Key) {
+		// A start right after a waiting link is the login renewing it.
+		s.renewing[ev.Key] = ev.Kind == signin.Starting && s.events[ev.Key].Kind == signin.Waiting
 		s.events[ev.Key] = ev
 		delete(s.opened, ev.Key) // a new link has not been opened
 	}
@@ -186,6 +190,10 @@ func (d *Dashboard) signInState(k signin.Key) string {
 	switch ev.Kind {
 	case signin.Queued:
 		return "queued"
+	case signin.Starting:
+		if d.signins.renewing[k] {
+			return "renewing link…"
+		}
 	case signin.Waiting:
 		left := max(0, ev.Expires.Sub(d.now()))
 		secs := int((left + time.Second - 1) / time.Second)

@@ -159,6 +159,35 @@ func TestSignInsHasToken(t *testing.T) {
 	}
 }
 
+// When Claude Code gives up waiting, the login starts again: the row says
+// its link is being renewed, not that it is starting.
+func TestSignInsRenewingLink(t *testing.T) {
+	now := time.Now()
+	k := signin.Key{Account: "c1", Server: "linear"}
+	f := signFake(t, "c1")
+	f.found["c1"] = SignInFound{Servers: []string{"linear"}}
+	sendEvents(f, signin.Event{Key: k, Kind: signin.Starting})
+	d := openSignIns(t, f, now)
+	if lineWith(screen(d), "c1  linear", "starting…") == "" {
+		t.Fatal(screen(d))
+	}
+	d.Update(signInEventMsg{signin.Event{Key: k, Kind: signin.Waiting, URL: "https://a.example/1", Expires: now.Add(time.Minute)}})
+	d.Update(signInEventMsg{signin.Event{Key: k, Kind: signin.Starting}})
+	if s := screen(d); lineWith(s, "c1  linear", "renewing link…") == "" || strings.Contains(s, "a.example/1") {
+		t.Fatal(s)
+	}
+	d.Update(signInEventMsg{signin.Event{Key: k, Kind: signin.Waiting, URL: "https://a.example/2", Expires: now.Add(time.Minute)}})
+	if s := screen(d); lineWith(s, "c1  linear", "a.example/2", "waiting") == "" || strings.Contains(s, "renewing") {
+		t.Fatal(s)
+	}
+	// After the sign-in ends, a new start (r) is no renewal.
+	d.Update(signInEventMsg{signin.Event{Key: k, Kind: signin.Failed, Err: "boom"}})
+	d.Update(signInEventMsg{signin.Event{Key: k, Kind: signin.Starting}})
+	if lineWith(screen(d), "c1  linear", "starting…") == "" {
+		t.Fatal(screen(d))
+	}
+}
+
 func TestSignInsCheckErrorPerAccount(t *testing.T) {
 	f := signFake(t, "c1", "c2")
 	f.found["c1"] = SignInFound{Servers: []string{"linear"}}
