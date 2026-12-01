@@ -56,7 +56,9 @@ func runHome(e *env) error {
 		quiet := *e
 		quiet.stdout, quiet.stderr = io.Discard, io.Discard
 		renew := newRenewals()
-		dash := tui.NewDashboard(backend{e: &quiet, renew: renew}, cfg, cwd, version())
+		be := backend{e: &quiet, renew: renew}
+		be.signins = signin.NewManager(be.launchSignIn, be.signedIn)
+		dash := tui.NewDashboard(be, cfg, cwd, version())
 		dash.KeepInstalled(installed)
 		prog := tea.NewProgram(dash, tea.WithInput(os.Stdin), tea.WithOutput(os.Stdout), tea.WithFPS(dashFPS))
 		// The times to a reset count down while the dashboard is left open.
@@ -75,6 +77,7 @@ func runHome(e *env) error {
 		clock.Stop()
 		close(closed)
 		renew.end()
+		be.signins.Close() // kills the sign-ins still running
 		if err != nil {
 			return err
 		}
@@ -136,8 +139,9 @@ func addFromAnswers(e *env, a tui.AddAnswers) error {
 // backend carries out what the dashboard asks for, with the same code as
 // the commands.
 type backend struct {
-	e     *env
-	renew *renewals // nil: r renews no login
+	e       *env
+	renew   *renewals       // nil: r renews no login
+	signins *signin.Manager // nil: the Sign-ins tab signs in to nothing
 }
 
 // renewals are the lookups the dashboard's r makes, which renew an expired
@@ -440,29 +444,6 @@ func (b backend) StopSession(account, id string) error {
 	}
 	return stopSession(b.e, account, id)
 }
-
-// Task 7 wires this.
-func (b backend) SignInCheck(account string) tui.SignInFound {
-	return tui.SignInFound{Account: account}
-}
-
-// Task 7 wires this.
-func (b backend) SignInWant([]signin.Key) {}
-
-// Task 7 wires this.
-func (b backend) SignInSkip(signin.Key) {}
-
-// Task 7 wires this.
-func (b backend) SignInPaste(signin.Key, string) error { return errors.New("not available yet") }
-
-// Task 7 wires this.
-func (b backend) SignInEvents() <-chan signin.Event { return nil }
-
-// Task 7 wires this.
-func (b backend) OpenURL(string) error { return errors.New("not available yet") }
-
-// Task 7 wires this.
-func (b backend) Remote() bool { return false }
 
 func (b backend) Extensions() (tui.ExtView, error) {
 	cfg, err := b.e.load()

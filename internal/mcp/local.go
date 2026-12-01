@@ -338,9 +338,18 @@ func NewLocal(profileDir, groupMCPPath, seenPath string) (Local, error) {
 // its account only, so ccam never copies one: the other accounts sign in
 // themselves, with /mcp.
 func SignedIn(profileDir, home string) map[string]bool {
+	out, _ := SignedInErr(profileDir, home)
+	return out
+}
+
+// SignedInErr is SignedIn with the error of reading the login, so a caller
+// about to start a login (which revokes the server's token) can tell an
+// unreadable login from one without sign-ins. On success the set is never
+// nil.
+func SignedInErr(profileDir, home string) (map[string]bool, error) {
 	data, _, err := creds.Read(profileDir, home)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	out := map[string]bool{}
 	for k := range creds.MCPSignIns(data) {
@@ -349,5 +358,5 @@ func SignedIn(profileDir, home string) map[string]bool {
 			out[k[:i]] = true
 		}
 	}
-	return out
+	return out, nil
 }
