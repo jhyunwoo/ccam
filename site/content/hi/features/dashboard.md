@@ -1,18 +1,18 @@
 ---
 title: "डैशबोर्ड"
 description: "टर्मिनल में ccam पूरी स्क्रीन का डैशबोर्ड खोलता है: अकाउंट, ग्रुप, फ़ोल्डर के नियम, एक्सटेंशन और जाँचें। हर बदलाव से पहले उसकी योजना दिखती है।"
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "2aecd0b7d58e"
 ---
 
 standard input और output टर्मिनल हों, तो बिना आर्ग्युमेंट के `ccam` चलाने पर पूरी स्क्रीन का डैशबोर्ड खुलता है। वरना ccam वही सूची प्रिंट करता है जो `ccam list` देता है। डैशबोर्ड में हर अकाउंट अपने उपयोग और ग्रुप के साथ दिखता है, और कमांड वाले सारे काम यहीं से हो जाते हैं: Claude Code शुरू करना, अकाउंट जोड़ना, लॉग इन करना, ग्रुप बदलना, फ़ोल्डर के नियम तय करना, background sessions देखना, जाँचना और ठीक करना। कोई अकाउंट शुरू करते ही, या किसी background session से जुड़ते ही, डैशबोर्ड बंद हो जाता है। अकाउंट जोड़ते या लॉग इन करते समय वह थोड़ी देर के लिए टर्मिनल छोड़ देता है और काम पूरा होते ही लौट आता है।
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ standard input और output टर्मिनल हों, तो बिन�
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-टैब के नामों के नीचे वाली लाइन एक वाक्य में बताती है कि मौजूदा टैब किस काम का है। टर्मिनल ज़्यादा चौड़ा हो, तो Accounts टैब में हर अकाउंट का ईमेल भी दिखता है। हर टैब पर, टैब वाली लाइन के आख़िर में दिखता है कि [`auto_switch`](/features/auto-switch) चालू है या नहीं (Linux और macOS पर; Windows इसे अनदेखा करता है)। यह चालू हो, तो Health टैब बताता है कि इसके लिए अभी क्या बाक़ी है: Claude Code 2.1.214 या उसके बाद का वर्ज़न, और Claude सब्सक्रिप्शन से साइन इन करने वाले हर अकाउंट में चालू ccam plugin।
+टैब के नामों के नीचे वाली लाइन एक वाक्य में बताती है कि मौजूदा टैब किस काम का है। टर्मिनल ज़्यादा चौड़ा हो, तो Accounts टैब में हर अकाउंट का ईमेल भी दिखता है। लगभग 90 कॉलम या उससे चौड़े टर्मिनल पर, हर टैब में टैब वाली लाइन के आख़िर में दिखता है कि [`auto_switch`](/features/auto-switch) चालू है या नहीं (Linux और macOS पर; Windows इसे अनदेखा करता है)। यह चालू हो, तो Health टैब बताता है कि इसके लिए अभी क्या बाक़ी है: Claude Code 2.1.214 या उसके बाद का वर्ज़न, और Claude सब्सक्रिप्शन से साइन इन करने वाले हर अकाउंट में चालू ccam plugin।
 
 हर बार खुलते समय डैशबोर्ड background में GitHub से पूछता है कि ccam की कोई नई रिलीज़ आई है या नहीं। पहली स्क्रीन इस जवाब का इंतज़ार नहीं करती, और आप ऑफ़लाइन हों, तो कुछ नहीं दिखता। नई रिलीज़ मिलने पर शीर्षक के नीचे एक लाइन उसे इंस्टॉल करने का सुझाव देती है:
 
@@ -44,9 +44,10 @@ standard input और output टर्मिनल हों, तो बिन�
 | Groups | हर ग्रुप, वह क्या साझा करता है और उसके अकाउंट, और वे अकाउंट जो किसी ग्रुप में नहीं हैं | `enter` बदलें, `n` नया ग्रुप, `e` नाम बदलें, `x` हटाएँ |
 | Folders | [`ccam folder`](/features/folder) के नियम और उनमें से यहाँ लागू होने वाला नियम, तब भी जब आप इस फ़ोल्डर तक symbolic link से पहुँचे हों (नए नियम लिंक को असली पाथ में बदलकर सेव होते हैं) | `n` यहाँ कोई अकाउंट इस्तेमाल करें, `enter` बदलें, `x` हटाएँ |
 | Extensions | वही जो [`ccam ext`](/features/ext) दिखाता है: हर एक्सटेंशन एक बार, उन ग्रुप के साथ जिनसे वह आता है; `off:` के बाद वे अकाउंट जिनमें वह plugin चालू नहीं है; अकाउंट के अपने वे सर्वर जो सिर्फ़ इस फ़ोल्डर पर लागू होते हैं; `This folder's project`; और वे समस्याएँ जो किसी अकाउंट की नहीं हैं | `r` फिर से लोड करें |
+| Sign-ins | वे MCP सर्वर जिनमें हर अकाउंट को अभी साइन इन करना है, साइन-इन लिंक और उसकी स्थिति के साथ (नीचे देखें) | `enter` लिंक खोलें, `o` इंतज़ार कर रहे सभी लिंक खोलें, `p` redirect URL पेस्ट करें, `x` छोड़ें, `r` फिर से जाँचें |
 | Health | वही जो [`ccam doctor`](/features/doctor) बताता है, हर अकाउंट का एक बॉक्स (नीचे देखें) | `f` चुना हुआ बॉक्स ठीक करें, `F` सब ठीक करें (`doctor --fix`), `↑`/`↓` एक बॉक्स से दूसरे पर जाएँ |
 
-`←`/`→` या `Tab` से टैब बदलते हैं, और `?` मौजूदा टैब की कुंजियाँ दिखाता है। `r` उपयोग के आँकड़े ताज़ा करता है: थोड़ी देर वाली cache को छोड़कर फिर से पूछता है और एक्सपायर हुए access token renew करता है। साथ ही वह Agents, Extensions और Health टैब दोबारा लोड करता है। `q` या `Esc` से डैशबोर्ड बंद होता है। अगर token renew करने की request पहले ही जा चुकी है, तो डैशबोर्ड बंद होने से पहले उसके जवाब का इंतज़ार करता है: हो सकता है सर्वर ने refresh token बदल दिया हो, और नया लॉगिन सिर्फ़ उसी जवाब में होता है।
+`←`/`→` या `Tab` से टैब बदलते हैं, और `?` मौजूदा टैब की कुंजियाँ दिखाता है। `r` उपयोग के आँकड़े ताज़ा करता है: थोड़ी देर वाली cache को छोड़कर फिर से पूछता है और एक्सपायर हुए access token renew करता है। साथ ही वह Agents, Extensions, Sign-ins और Health टैब दोबारा लोड करता है। `q` या `Esc` से डैशबोर्ड बंद होता है। अगर token renew करने की request पहले ही जा चुकी है, तो डैशबोर्ड बंद होने से पहले उसके जवाब का इंतज़ार करता है: हो सकता है सर्वर ने refresh token बदल दिया हो, और नया लॉगिन सिर्फ़ उसी जवाब में होता है।
 
 ## Accounts टैब की कुंजियाँ
 
@@ -100,7 +101,7 @@ Health टैब खुलते ही [`ccam doctor`](/features/doctor) की
 Agents टैब वही दिखाता है जो [`ccam agents`](/features/agents) प्रिंट करता है: हर अकाउंट के background sessions और खुले sessions, और यह कि हर session किस अकाउंट का है। टैब पहली बार खोलने पर, `r` दबाने पर, किसी session को रोकने के बाद और कॉन्फ़िग बदलने के बाद, डैशबोर्ड सभी अकाउंट्स के Claude Code से एक साथ पूछता है (`claude agents --json`, हर एक का timeout 15 सेकंड)। जब तक सबका जवाब न आ जाए, टैब में `Asking every account's Claude Code for its sessions…` दिखता है।
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,36 @@ Agents टैब वही दिखाता है जो [`ccam agents`](/fea
 `State` बताता है कि background session किस स्थिति में है और उसका process क्या कर रहा है। interactive session के लिए वहाँ `open` लिखा होता है, ठीक `ccam agents` की तरह। जिस अकाउंट से जानकारी नहीं मिल पाती, उसके लिए सूची के नीचे `✘` वाली लाइन में वह दिखता है जो Claude Code ने कहा, जैसे ऊपर `lab` के लिए, जिसका agent view बंद है। पूरे हो चुके background sessions सूची में नहीं आते (`ccam agents --all` उन्हें भी दिखाता है)। अगर सभी अकाउंट्स ने जवाब दे दिया और किसी में कोई session नहीं है, तो टैब में ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` दिखता है। कम चौड़े टर्मिनल पर टैब पहले `Started`, फिर `Name` और फिर `Folder` कॉलम हटाता है, और लंबे फ़ोल्डर पाथ को बाईं ओर से छोटा कर देता है।
 
 किसी background session पर `Enter` दबाने से डैशबोर्ड बंद हो जाता है और वह session इसी टर्मिनल में अपने अकाउंट से खुल जाता है, जैसे `ccam attach <id>` से खुलता है। इसके बाद डैशबोर्ड वापस नहीं आता (Claude Code में `←` उसके agent view पर ले जाता है और `Ctrl+Z` shell पर)। खुले session की कोई ID नहीं होती, इसलिए उस पर `Enter` और `x` बस यह बताते हैं कि इसके लिए background session चाहिए। `x` पहले पूछता है, और `No, keep it` पहले से चुना रहता है: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` हाँ कहने पर ccam उसी अकाउंट से `claude stop <id>` चलाता है, फिर ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` दिखाता है या बताता है कि session क्यों नहीं रुका, और सूची दोबारा पढ़ता है।
+
+## Sign-ins टैब
+
+हर अकाउंट MCP सर्वरों में अपना अलग साइन-इन रखता है, इसलिए जिस सर्वर को पाँच अकाउंट लोड करते हैं, उसके लिए पाँच साइन-इन चाहिए। Sign-ins टैब ये सब एक ही स्क्रीन पर दिखाता है और इन्हें आपके लिए शुरू भी करता है। टैब खोलने पर और `r` दबाने पर ccam मौजूदा फ़ोल्डर में सभी अकाउंट्स से एक साथ `claude mcp list` चलाता है, हर एक का timeout 60 सेकंड, और वे सर्वर रख लेता है जिन्हें यह `Needs authentication` बताता है: अकाउंट के अपने सर्वर, फ़ोल्डर के मंज़ूर किए गए प्रोजेक्ट सर्वर, plugin सर्वर और claude.ai connectors। जो सर्वर अकाउंट को सिर्फ़ डिफ़ॉल्ट `mcp_strategy = "flag"` वाले किसी ग्रुप से मिलते हैं, वे सूची में नहीं आते, क्योंकि ccam उन्हें Claude Code को सिर्फ़ session लॉन्च करते समय देता है, और `claude mcp list` और `claude mcp login` उन्हें नहीं देखते। ग्रुप के जो सर्वर अकाउंट की `.claude.json` में कॉपी होते हैं, `mcp_strategy = "sync"` के साथ या Remote Control के लिए, वे सूची में आते हैं ([MCP साझा करना](/features/mcp#how-it-works))।
+
+जैसे-जैसे अकाउंट्स जवाब देते हैं, `Checking 3 accounts…` के नीचे पंक्तियाँ आती जाती हैं। सभी अकाउंट्स का जवाब आ जाने के बाद ccam हर पंक्ति के लिए उसी अकाउंट से `claude mcp login <server> --no-browser` चलाता है, एक बार में छह; बाक़ी पंक्तियों में जगह ख़ाली होने तक `queued` दिखता है।
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+हर लिंक टर्मिनल का hyperlink है, जिसे ज़्यादातर टर्मिनल Ctrl+click या Cmd+click से खोलते हैं। `Enter` चुना हुआ लिंक ब्राउज़र में खोलता है, और `o` पहले पूछता है, फिर इंतज़ार कर रहे सभी लिंक खोलता है; ccam अपने-आप ब्राउज़र में कोई टैब नहीं खोलता। Claude Code ब्राउज़र का पाँच मिनट इंतज़ार करता है, और स्थिति वाला हिस्सा यह समय उलटी गिनती में दिखाता है। समय ख़त्म होने पर ccam साइन-इन फिर से शुरू करता है और पंक्ति को नया लिंक मिलता है, जब तक डैशबोर्ड खुला रहे।
+
+ब्राउज़र में मंज़ूरी देने के बाद पंक्ति `✓ signed in` हो जाती है। ccam यह अकाउंट के सेव किए हुए token से पहचानता है, इस बात से नहीं कि लॉगिन कैसे ख़त्म हुआ। लॉगिन सबसे पहले सर्वर का मौजूदा token रद्द करता है, इसलिए ccam लॉगिन सिर्फ़ उसी सर्वर के लिए शुरू करता है जिसका token अकाउंट के पास नहीं है, और हर बार शुरू करने से ठीक पहले यह फिर से जाँचता है; अगर वह अकाउंट के साइन-इन नहीं पढ़ पाता, तो पंक्ति विफल हो जाती है। विफल हुई पंक्ति में `✗` और वजह बताने वाली एक लाइन दिखती है। लगातार तीन timeout, जिनमें से हर एक अपने शुरू होने के ढाई मिनट के अंदर हुआ हो, भी पंक्ति को इसी तरह ख़त्म कर देते हैं। `x` किसी साइन-इन को अगली जाँच तक छोड़ देता है, और `r` सभी अकाउंट्स को फिर से जाँचता है और विफल हुई या छोड़ी गई पंक्तियाँ फिर से शुरू करता है।
+
+claude.ai connector Claude अकाउंट के साथ आता है, इसलिए जो अकाउंट्स असल में एक ही Claude अकाउंट हैं, उनकी connector वाली पंक्ति एक ही होती है। उसका लिंक उसी claude.ai अकाउंट में साइन इन करता है जिसमें उस समय ब्राउज़र साइन इन है, इसलिए पंक्ति बताती है कि कौन-सा अकाउंट इस्तेमाल करना है (`sign in to claude.ai as me@work.example first`), और `o` connectors के लिंक नहीं खोलता: हर एक को `Enter` से खोलें। ccam यह नहीं देख सकता कि connector का साइन-इन पूरा हुआ या नहीं। `Enter` से लिंक खुलने के बाद स्थिति `open link` से `opened` हो जाती है, अगली जाँच में साइन इन हो चुका connector सूची में नहीं आता, और connector Claude Code की अगली शुरुआत से काम करता है।
+
+जिस मशीन तक आप SSH से पहुँचते हैं, उस पर ब्राउज़र किसी दूसरे कंप्यूटर पर चलता है। मंज़ूरी देने के बाद ब्राउज़र `http://localhost:…/callback?code=…&state=…` जैसे पते पर जाता है जो खुलता नहीं, और टैब में `On a remote machine, press p and paste the address from the browser after approving.` दिखता है। `p` वह पता लेकर इंतज़ार कर रहे लॉगिन को दे देता है। ccam पहले जाँचता है कि पता चुनी हुई पंक्ति के मौजूदा लिंक का ही है, और किसी दूसरी पंक्ति या एक्सपायर हुए लिंक का पता `this redirect URL belongs to another sign-in or an expired link` कहकर मना कर देता है। connector के पास पेस्ट करने के लिए कोई पता नहीं होता।
+
+जब आप दूसरे टैब देख रहे होते हैं, तब भी साइन-इन चलते रहते हैं। डैशबोर्ड बंद होने पर ये रुक जाते हैं, तब भी जब डैशबोर्ड अकाउंट जोड़ने या लॉग इन करने के लिए टर्मिनल सौंपता है। जिस अकाउंट की जाँच नहीं हो पाई, उसके लिए सूची के नीचे एक लाइन आती है, जैसे `could not check: claude mcp list did not finish within 1m0s`। जब किसी साइन-इन की ज़रूरत नहीं होती, तो टैब में `Every account is signed in to every MCP server it loads.` दिखता है।
 
 ## ग्रुप बदलना
 

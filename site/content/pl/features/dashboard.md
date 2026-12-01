@@ -1,18 +1,18 @@
 ---
 title: "Panel"
 description: "ccam w terminalu otwiera pełnoekranowy panel z kontami, grupami, regułami folderów, rozszerzeniami i sprawdzeniami; każda zmiana najpierw pokazuje plan."
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "2aecd0b7d58e"
 ---
 
 Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe wejście i wyjście są podłączone do terminala; w przeciwnym razie wypisuje to samo co `ccam list`. Panel pokazuje użycie i grupy każdego konta, a przy tym robi to samo co polecenia: uruchamia konta, dodaje je i loguje, zmienia grupy, ustawia reguły folderów, wyświetla sesje w tle, sprawdza i naprawia. Uruchomienie konta albo podłączenie się do sesji w tle zamyka panel. Przy dodawaniu konta lub logowaniu panel na chwilę oddaje terminal, a potem do niego wraca.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Wiersz pod nazwami kart jednym zdaniem wyjaśnia, do czego służy bieżąca karta. W szerszym terminalu karta Accounts pokazuje też adres e-mail każdego konta. Na każdej karcie koniec wiersza z kartami pokazuje, czy włączone jest [`auto_switch`](/features/auto-switch) (Linux i macOS; Windows je ignoruje). Gdy jest włączone, karta Health wymienia, czego mu jeszcze brakuje: Claude Code 2.1.214 lub nowszego oraz pluginu ccam włączonego na każdym koncie, które loguje się subskrypcją Claude.
+Wiersz pod nazwami kart jednym zdaniem wyjaśnia, do czego służy bieżąca karta. W szerszym terminalu karta Accounts pokazuje też adres e-mail każdego konta. W terminalu o szerokości około 90 kolumn lub większej koniec wiersza z kartami pokazuje na każdej karcie, czy włączone jest [`auto_switch`](/features/auto-switch) (Linux i macOS; Windows je ignoruje). Gdy jest włączone, karta Health wymienia, czego mu jeszcze brakuje: Claude Code 2.1.214 lub nowszego oraz pluginu ccam włączonego na każdym koncie, które loguje się subskrypcją Claude.
 
 Przy każdym otwarciu panel sprawdza w tle na GitHub, czy jest nowsze wydanie ccam. Pierwszy ekran nigdy na to nie czeka, a bez dostępu do sieci nic się nie pojawia. Gdy nowsze wydanie jest dostępne, poleca je wiersz pod tytułem:
 
@@ -44,9 +44,10 @@ Pierwszy ekran panel rysuje na podstawie samego `config.toml` w czasie znacznie 
 | Groups | każda grupa, co współdzieli i jakie ma konta, a także konta spoza grup | `enter` edycja, `n` nowa grupa, `e` zmiana nazwy, `x` usunięcie |
 | Folders | reguły [`ccam folder`](/features/folder) i reguła, która obowiązuje tutaj, także po wejściu do folderu przez dowiązanie symboliczne (nowe reguły ccam zapisuje z rozwiązanymi dowiązaniami) | `n` użycie konta w tym folderze, `enter` zmiana, `x` usunięcie |
 | Extensions | to, co pokazuje [`ccam ext`](/features/ext): każde rozszerzenie raz, z grupami, z których pochodzi, `off:` z kontami, na których plugin nie jest włączony, własne serwery konta obowiązujące tylko w tym folderze, `This folder's project` oraz problemy, które nie dotyczą żadnego konta | `r` ponowne wczytanie |
+| Sign-ins | serwery MCP, do których każde konto musi się jeszcze zalogować, z linkiem do logowania i jego stanem (poniżej) | `enter` otwarcie linku, `o` otwarcie wszystkich oczekujących linków, `p` wklejenie adresu URL przekierowania, `x` pominięcie, `r` ponowne sprawdzenie |
 | Health | wyniki [`ccam doctor`](/features/doctor), w osobnej ramce dla każdego konta (poniżej) | `f` naprawa zaznaczonej ramki, `F` naprawa wszystkiego (`doctor --fix`), `↑`/`↓` przejście między ramkami |
 
-`←`/`→` lub `Tab` przełączają karty, a `?` wyświetla klawisze bieżącej karty. `r` odświeża użycie z pominięciem krótkotrwałej pamięci podręcznej, odnawia wygasłe tokeny dostępu i ponownie wczytuje karty Agents, Extensions i Health. `q` lub `Esc` zamyka panel. Przed zamknięciem panel czeka na odpowiedź na wysłane już odnowienie: serwer mógł wymienić token odświeżania, a ważny login jest tylko w tej odpowiedzi.
+`←`/`→` lub `Tab` przełączają karty, a `?` wyświetla klawisze bieżącej karty. `r` odświeża użycie z pominięciem krótkotrwałej pamięci podręcznej, odnawia wygasłe tokeny dostępu i ponownie wczytuje karty Agents, Extensions, Sign-ins i Health. `q` lub `Esc` zamyka panel. Przed zamknięciem panel czeka na odpowiedź na wysłane już odnowienie: serwer mógł wymienić token odświeżania, a ważny login jest tylko w tej odpowiedzi.
 
 ## Klawisze na karcie Accounts
 
@@ -100,7 +101,7 @@ Po otwarciu karta Health wykonuje sprawdzenia [`ccam doctor`](/features/doctor) 
 Karta Agents pokazuje to, co wypisuje [`ccam agents`](/features/agents): sesje w tle i otwarte sesje wszystkich kont, każdą z kontem, do którego należy. Panel odpytuje naraz Claude Code wszystkich kont (`claude agents --json`, z limitem czasu 15 sekund dla każdego konta) przy pierwszym otwarciu karty, po `r`, po zatrzymaniu sesji i po zmianie konfiguracji. Dopóki nie odpowiedzą wszystkie konta, karta wyświetla `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,36 @@ Karta Agents pokazuje to, co wypisuje [`ccam agents`](/features/agents): sesje w
 `State` to stan sesji w tle i to, co robi jej proces, albo `open` dla sesji interaktywnej, tak jak w `ccam agents`. Jeśli konta nie da się odpytać, pod listą pojawia się wiersz `✘` z odpowiedzią Claude Code, jak przy koncie `lab` powyżej, które ma wyłączony widok agentów. Zakończonych sesji w tle karta nie pokazuje (wyświetla je `ccam agents --all`). Gdy wszystkie konta odpowiedziały i żadne nie ma sesji, karta wyświetla ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` W wąskim terminalu karta ukrywa kolejno `Started`, `Name` i `Folder`, a długie ścieżki folderów skraca od lewej.
 
 `Enter` na sesji w tle zamyka panel i otwiera tę sesję w bieżącym terminalu jako jej konto, tak jak `ccam attach <id>`. Panel już nie wraca (w Claude Code `←` przechodzi do widoku agentów, a `Ctrl+Z` do powłoki). Otwarta sesja nie ma identyfikatora, więc `Enter` i `x` informują tylko, że potrzebna jest sesja w tle. `x` najpierw pyta, z zaznaczonym `No, keep it`: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Po potwierdzeniu ccam uruchamia `claude stop <id>` jako to konto, wyświetla ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` albo powód niepowodzenia i wczytuje listę od nowa.
+
+## Karta Sign-ins
+
+Każde konto ma własne logowania do serwerów MCP, więc serwer, który wczytuje pięć kont, wymaga pięciu logowań. Karta Sign-ins zbiera je wszystkie na jednym ekranie i sama je uruchamia. Gdy otworzysz kartę lub naciśniesz `r`, ccam uruchamia `claude mcp list` jednocześnie jako każde konto w bieżącym folderze, z limitem czasu 60 sekund dla każdego konta, i zostawia serwery, które polecenie oznacza jako `Needs authentication`: własne serwery konta, zatwierdzone serwery projektu z tego folderu, serwery pluginów i konektory claude.ai. Serwery, które konto dostaje wyłącznie od grupy z domyślną strategią `mcp_strategy = "flag"`, nie trafiają na listę, bo ccam przekazuje je Claude Code dopiero przy uruchamianiu sesji, a ani `claude mcp list`, ani `claude mcp login` ich nie widzą. Serwery grupy skopiowane do pliku `.claude.json` konta, przy `mcp_strategy = "sync"` albo na potrzeby Remote Control, są na liście ([współdzielenie MCP](/features/mcp#how-it-works)).
+
+Wiersze pojawiają się w miarę, jak konta odpowiadają, pod napisem `Checking 3 accounts…`. Gdy odpowiedzą wszystkie, ccam uruchamia dla każdego wiersza `claude mcp login <server> --no-browser` jako jego konto, najwyżej sześć naraz; pozostałe wiersze pokazują `queued`, dopóki nie zwolni się miejsce.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+Każdy link jest hiperłączem terminala, które większość terminali otwiera przez Ctrl+kliknięcie lub Cmd+kliknięcie. `Enter` otwiera zaznaczony link w przeglądarce, a `o` najpierw pyta, a potem otwiera wszystkie oczekujące linki; ccam nigdy sam nie otwiera karty przeglądarki. Claude Code czeka na przeglądarkę pięć minut, a stan odlicza ten czas. Gdy czas minie, ccam uruchamia logowanie od nowa i wiersz dostaje nowy link – i tak przez cały czas, gdy panel jest otwarty.
+
+Po zatwierdzeniu w przeglądarce wiersz zmienia się na `✓ signed in`. ccam rozpoznaje to po tokenie zapisanym przez konto, a nie po tym, jak zakończyło się logowanie. Logowanie najpierw unieważnia istniejący token serwera, dlatego ccam uruchamia je tylko dla serwera, do którego konto nie ma tokena, i sprawdza to ponownie tuż przed każdym uruchomieniem; jeśli nie może odczytać logowań konta, wiersz kończy się błędem. Wiersz z błędem pokazuje `✗` i jedną linijkę z przyczyną. Tak samo kończą wiersz trzy przekroczenia limitu czasu z rzędu, jeśli każde nastąpiło wcześniej niż dwie i pół minuty po starcie. `x` pomija logowanie do następnego sprawdzenia, a `r` ponownie sprawdza wszystkie konta i znów uruchamia wiersze z błędem oraz pominięte.
+
+Konektor claude.ai należy do konta Claude, więc konta będące tym samym kontem Claude mają jeden wspólny wiersz konektora. Jego link loguje na to konto claude.ai, na które przeglądarka jest w danej chwili zalogowana, dlatego wiersz podaje, którego użyć (`sign in to claude.ai as me@work.example first`), a `o` pomija linki konektorów: każdy otwórz klawiszem `Enter`. ccam nie widzi, kiedy logowanie do konektora się kończy. Stan zmienia się z `open link` na `opened`, gdy `Enter` otworzy link; następne sprawdzenie nie pokazuje już konektora, do którego się zalogowano, a konektor działa od następnego startu Claude Code.
+
+Na maszynie, z którą łączysz się przez SSH, przeglądarka działa na innym komputerze. Po zatwierdzeniu przechodzi na adres `http://localhost:…/callback?code=…&state=…`, który się nie wczytuje, a karta pokazuje `On a remote machine, press p and paste the address from the browser after approving.` `p` przyjmuje ten adres i przekazuje go oczekującemu logowaniu. Najpierw ccam sprawdza, czy adres należy do bieżącego linku zaznaczonego wiersza, a adres z innego wiersza lub z wygasłego linku odrzuca komunikatem `this redirect URL belongs to another sign-in or an expired link`. Konektor nie ma adresu do wklejenia.
+
+Logowania trwają, gdy przeglądasz inne karty. Zatrzymują się, gdy panel się zamyka, także wtedy, gdy oddaje terminal, żeby dodać konto lub się zalogować. Konto, którego nie udało się sprawdzić, dostaje linijkę pod listą, na przykład `could not check: claude mcp list did not finish within 1m0s`. Gdy żadne logowanie nie jest potrzebne, karta pokazuje `Every account is signed in to every MCP server it loads.`
 
 ## Zmiana grup
 

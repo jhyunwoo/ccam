@@ -133,7 +133,7 @@
     "close": "Fechar"
   },
   "commands": {
-    "ccam": "Abre o painel: contas, agentes, grupos, pastas, extensões e diagnóstico",
+    "ccam": "Abre o painel: contas, agentes, grupos, pastas, extensões, logins e diagnóstico",
     "name": "Inicia o Claude Code como essa conta; os argumentos são repassados sem alterações",
     "fallback": "Em execuções -p: no limite de uso, executa o mesmo comando de novo como a conta com mais espaço",
     "add": "Adiciona uma conta: pasta de configuração, login e um atalho opcional",

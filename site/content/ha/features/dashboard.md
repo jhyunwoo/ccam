@@ -1,18 +1,18 @@
 ---
 title: "Dashboard"
 description: "A terminal, ccam yana buɗe dashboard mai cike allo: asusai, rukunoni, ƙa'idodin foldoji, extensions da dubawa. Kowane canji yana fara nuna shirinsa."
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "2aecd0b7d58e"
 ---
 
 Idan ka gudanar da `ccam` ba tare da arguments ba, kuma standard input da output terminal ne, yana buɗe dashboard mai cike allo. In ba haka ba, sai ya buga jerin `ccam list`. Dashboard yana nuna kowane asusu tare da amfaninsa da rukunoninsa, kuma yana yin abin da umarnan ke yi: fara asusu, ƙara asusu, shiga, canza rukunoni, saita ƙa'idodin foldoji, lissafa zaman bayan fage, dubawa da gyarawa. Idan ka fara asusu, ko ka haɗa da zaman bayan fage, dashboard yana rufewa. Idan kuwa ka ƙara asusu ko ka shiga, dashboard yana miƙa terminal ɗin na ɗan lokaci, sannan ya dawo.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ Idan ka gudanar da `ccam` ba tare da arguments ba, kuma standard input da output
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Layin da ke ƙarƙashin sunayen shafuka yana bayyana a jimla ɗaya abin da shafin da kake ciki yake yi. A terminal mai faɗi, shafin Accounts yana kuma nuna imel ɗin kowane asusu. A kowane shafi, ƙarshen layin shafuka yana nuna ko [`auto_switch`](/features/auto-switch) yana kunne (Linux da macOS; Windows yana watsi da shi). Idan yana kunne, shafin Health yana lissafa abin da ya rage masa kafin ya yi aiki: Claude Code 2.1.214 ko sabo, da plugin ɗin ccam a kunne a kowane asusu da ke shiga da tsarin biyan kuɗi na Claude.
+Layin da ke ƙarƙashin sunayen shafuka yana bayyana a jimla ɗaya abin da shafin da kake ciki yake yi. A terminal mai faɗi, shafin Accounts yana kuma nuna imel ɗin kowane asusu. Idan terminal ɗin ya kai faɗin kusan ginshiƙi 90 ko fiye, ƙarshen layin shafuka yana nuna a kowane shafi ko [`auto_switch`](/features/auto-switch) yana kunne (Linux da macOS; Windows yana watsi da shi). Idan yana kunne, shafin Health yana lissafa abin da ya rage masa kafin ya yi aiki: Claude Code 2.1.214 ko sabo, da plugin ɗin ccam a kunne a kowane asusu da ke shiga da tsarin biyan kuɗi na Claude.
 
 Duk lokacin da dashboard ya buɗe, yana tambayar GitHub a bayan fage ko akwai sabon sakin ccam. Firam na farko ba ya jiran amsar, kuma idan ba ka da intanet, ba ya nuna komai. Idan akwai sabon saki, layin da ke ƙarƙashin taken yana ba ka shawarar girka shi:
 
@@ -44,9 +44,10 @@ Firam na farko yana zana daga `config.toml` kaɗai, cikin ƙasa da 100 ms nesa b
 | Groups | kowane rukuni, abin da yake rabawa da asusansa, da asusan da ba sa cikin kowane rukuni | `enter` gyara, `n` sabo, `e` sauya suna, `x` cire |
 | Folders | ƙa'idodin [`ccam folder`](/features/folder) da wadda ke aiki a nan, ko da ka iso foldar ta symbolic link (sababbin ƙa'idodi suna ajiye ainihin hanyar foldar, bayan an warware mahaɗai) | `n` yi amfani da asusu a nan, `enter` canza, `x` cire |
 | Extensions | abin da [`ccam ext`](/features/ext) ke nunawa: kowane extension sau ɗaya tare da rukunonin da yake fitowa daga cikinsu, `off:` asusan da ba a kunna wani plugin a cikinsu ba, sabobin asusun na kansa da ke aiki a wannan foldar kaɗai, `This folder's project`, da matsalolin da ba na wani asusu ba | `r` sake lodawa |
+| Sign-ins | sabobin MCP da kowane asusu bai shiga ba tukuna, tare da mahaɗin shiga da matsayinsa (a ƙasa) | `enter` buɗe mahaɗin, `o` buɗe duk mahaɗan da ke jira, `p` liƙa redirect URL, `x` tsallake, `r` sake dubawa |
 | Health | sakamakon [`ccam doctor`](/features/doctor), a akwati ɗaya ga kowane asusu (a ƙasa) | `f` gyara akwatin da aka zaɓa, `F` gyara duka (`doctor --fix`), `↑`/`↓` matsawa tsakanin akwatuna |
 
-`←`/`→` ko `Tab` suna sauya shafi, kuma `?` yana lissafa maɓallan shafin da kake ciki. `r` yana sabunta amfani: sai ya tsallake gajeren cache, ya sabunta access token ɗin da suka ƙare, sannan ya sake loda shafukan Agents, Extensions da Health. `q` ko `Esc` yana fita. Idan an riga an aika buƙatar sabunta token, fitar tana jiran amsar: wataƙila sabar ta riga ta maye gurbin refresh token, kuma amsar ce kaɗai ke ɗauke da bayanan shigar.
+`←`/`→` ko `Tab` suna sauya shafi, kuma `?` yana lissafa maɓallan shafin da kake ciki. `r` yana sabunta amfani: sai ya tsallake gajeren cache, ya sabunta access token ɗin da suka ƙare, sannan ya sake loda shafukan Agents, Extensions, Sign-ins da Health. `q` ko `Esc` yana fita. Idan an riga an aika buƙatar sabunta token, fitar tana jiran amsar: wataƙila sabar ta riga ta maye gurbin refresh token, kuma amsar ce kaɗai ke ɗauke da bayanan shigar.
 
 ## Maɓallai a shafin Accounts
 
@@ -100,7 +101,7 @@ Shafin Health yana gudanar da dubawar [`ccam doctor`](/features/doctor) idan ka 
 Shafin Agents yana nuna abin da [`ccam agents`](/features/agents) ke bugawa: zaman bayan fage da zaman da ke buɗe na kowane asusu, tare da asusun da kowanne ke ƙarƙashinsa. Yana tambayar Claude Code na dukan asusai lokaci ɗaya (`claude agents --json`, kowanne da iyakar lokaci ta daƙiƙa 15) a farkon buɗe shafin, idan ka danna `r`, bayan an dakatar da zama, da kuma bayan an canza config. Har sai duka sun amsa, yana cewa `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,36 @@ Shafin Agents yana nuna abin da [`ccam agents`](/features/agents) ke bugawa: zam
 `State` yana nuna yanayin zaman bayan fage da abin da process ɗinsa ke yi, ko `open` ga zaman mu'amala, kamar a `ccam agents`. Idan ba a iya tambayar wani asusu ba, layin `✘` a ƙarƙashin jerin yana nuna abin da Claude Code ya ce, kamar `lab` a sama, wanda aka kashe agent view ɗinsa. Zaman bayan fage da suka ƙare ba sa cikin jerin (`ccam agents --all` yana lissafa su). Idan kowane asusu ya amsa kuma babu wanda ke da zama, shafin yana cewa ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` A terminal mai ƙunci, shafin yana fara cire `Started`, sannan `Name`, sannan `Folder`, kuma yana yanke dogayen hanyoyin foldoji daga hagu.
 
 `Enter` a kan zaman bayan fage yana rufe dashboard, sannan ya buɗe zaman a wannan terminal da asusunsa, kamar yadda `ccam attach <id>` ke yi. Dashboard ba ya dawowa (a cikin Claude Code, `←` yana kai ka agent view ɗinsa, `Ctrl+Z` kuma zuwa shell). Zaman da ke buɗe ba shi da ID, don haka `Enter` da `x` suna faɗa ne kawai cewa ana buƙatar zaman bayan fage. `x` yana fara tambaya, kuma `No, keep it` ne aka zaɓa: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Idan ka amince, ccam yana gudanar da `claude stop <id>` da wannan asusun, ya ce ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` ko dalilin da ya sa bai yi nasara ba, sannan ya sake karanta jerin.
+
+## Shafin Sign-ins
+
+Kowane asusu yana shiga sabobin MCP daban da sauran asusai, don haka sabar da asusai biyar ke lodawa tana buƙatar shiga sau biyar. Shafin Sign-ins yana lissafa su duka a allo ɗaya, kuma yana fara maka shigar. Idan ka buɗe shafin, da kuma idan ka danna `r`, ccam yana gudanar da `claude mcp list` da kowane asusu lokaci ɗaya a foldar da kake ciki, kowanne da iyakar lokaci ta daƙiƙa 60, sannan ya riƙe sabobin da aka ba da rahotonsu a matsayin `Needs authentication`: sabobin asusun na kansa, sabobin project na foldar da aka amince da su, sabobin plugin da connectors na claude.ai. Sabobin da asusu ke samu daga rukuni kaɗai, idan rukunin yana da `mcp_strategy = "flag"` na tsoho, ba sa cikin jerin, domin ccam yana miƙa su ga Claude Code ne kawai lokacin da yake fara zama, kuma `claude mcp list` da `claude mcp login` ba sa ganinsu. Sabobin rukuni da aka kwafa cikin `.claude.json` na asusun, ta `mcp_strategy = "sync"` ko don Remote Control, suna cikin jerin ([rabon MCP](/features/mcp#how-it-works)).
+
+Layuka suna bayyana yayin da kowane asusu ke amsawa, a ƙarƙashin `Checking 3 accounts…`. Da zarar duk asusai sun amsa, ccam yana gudanar da `claude mcp login <server> --no-browser` da asusun kowane layi, guda shida a lokaci ɗaya; sauran suna nuna `queued` har sai wuri ya samu.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+Kowane mahaɗi hyperlink ne na terminal, wanda yawancin terminals ke buɗewa da Ctrl+click ko Cmd+click. `Enter` yana buɗe mahaɗin da aka zaɓa a burauza, `o` kuma yana tambaya tukuna, sannan ya buɗe duk mahaɗan da ke jira; ccam ba ya buɗe shafin burauza da kansa. Claude Code yana jiran burauzar na minti biyar, kuma matsayin layin yana ƙirga wannan lokacin baya. Idan lokacin ya ƙare, ccam yana sake fara shigar, layin kuma ya sami sabon mahaɗi, muddin dashboard yana buɗe.
+
+Bayan ka amince a burauza, layin yana zama `✓ signed in`. ccam yana gane hakan ne daga token ɗin da asusun ya ajiye, ba daga yadda shigar ta ƙare ba. Shiga tana fara soke token ɗin da sabar take da shi, don haka ccam yana fara shiga ne kawai ga sabar da asusun ba shi da token ɗinta, kuma yana sake duba hakan daidai kafin kowane farawa; idan ba zai iya karanta shigar asusun ba, layin yana gazawa maimakon haka. Layin da ya gaza yana nuna `✗` da jimla ɗaya da ke bayyana dalili. Ƙarewar lokaci sau uku a jere, kowacce ƙasa da minti biyu da rabi bayan farawarta, ita ma tana kawo ƙarshen layin haka. `x` yana tsallake shiga har zuwa dubawa ta gaba, `r` kuma yana sake duba kowane asusu, ya sake fara layukan da suka gaza da waɗanda aka tsallake.
+
+Connector na claude.ai yana zuwa tare da asusun Claude, don haka asusai da suke asusun Claude ɗaya suna raba layin connector guda ɗaya. Mahaɗinsa yana shigar da duk asusun claude.ai da burauzar ta shiga a wannan lokacin, don haka layin yana faɗin wanne za a yi amfani da shi (`sign in to claude.ai as me@work.example first`), kuma `o` ba ya haɗa mahaɗan connectors: ka buɗe kowanne da `Enter`. ccam ba zai iya ganin lokacin da shigar connector ta kammala ba. Matsayin yana canzawa daga `open link` zuwa `opened` da zarar `Enter` ya buɗe shi, dubawa ta gaba ba ta ƙara lissafa connector da ya riga ya shiga, kuma connector ɗin yana aiki daga farawar Claude Code ta gaba.
+
+A na'urar da kake haɗawa da ita ta SSH, burauzar tana aiki a wata kwamfuta. Bayan ka amince, tana zuwa adireshin `http://localhost:…/callback?code=…&state=…` wanda ba ya buɗewa, kuma shafin yana cewa `On a remote machine, press p and paste the address from the browser after approving.` `p` yana karɓar wannan adireshin ya miƙa shi ga shigar da ke jira. ccam yana fara dubawa ko adireshin na mahaɗin yanzu ne na layin da aka zaɓa, kuma yana ƙin adireshin wani layi ko na mahaɗin da ya ƙare da `this redirect URL belongs to another sign-in or an expired link`. Connector ba shi da adireshin da za a liƙa.
+
+Shigar tana ci gaba da gudana yayin da kake duba wasu shafuka. Tana tsayawa idan dashboard ya rufe, har ma lokacin da ya miƙa terminal don ƙara asusu ko shiga. Asusun da ba a iya dubawa ba yana samun layi a ƙarƙashin jerin, kamar `could not check: claude mcp list did not finish within 1m0s`. Idan babu abin da ke buƙatar shiga, shafin yana cewa `Every account is signed in to every MCP server it loads.`
 
 ## Canza rukunoni
 

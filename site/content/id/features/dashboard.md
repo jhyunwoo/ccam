@@ -1,18 +1,18 @@
 ---
 title: "Dasbor"
 description: "Di terminal, ccam membuka dasbor layar penuh berisi akun, grup, aturan folder, ekstensi, dan pemeriksaan. Setiap perubahan menampilkan rencananya dulu."
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "2aecd0b7d58e"
 ---
 
 Jika input dan output standar berupa terminal, `ccam` tanpa argumen membuka dasbor layar penuh. Jika tidak, ccam mencetak `ccam list`. Dasbor menampilkan semua akun beserta penggunaan dan grupnya, dan bisa mengerjakan apa yang dikerjakan perintah ccam: menjalankan akun, menambahkan akun, login, mengubah grup, mengatur aturan folder, menampilkan sesi latar belakang, memeriksa, dan memperbaiki. Dasbor tertutup saat Anda menjalankan akun atau menyambung (attach) ke sesi latar belakang. Saat Anda menambahkan akun atau login, dasbor menyerahkan terminal sebentar, lalu muncul lagi.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ Jika input dan output standar berupa terminal, `ccam` tanpa argumen membuka dasb
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Baris di bawah nama tab menjelaskan dalam satu kalimat kegunaan tab yang sedang terbuka. Di terminal yang lebih lebar, tab Accounts juga menampilkan email setiap akun. Di tab mana pun, ujung baris tab menunjukkan apakah [`auto_switch`](/features/auto-switch) aktif (Linux dan macOS; Windows mengabaikannya). Selama fitur itu aktif, tab Health mencantumkan apa yang masih dibutuhkannya: Claude Code 2.1.214 atau yang lebih baru, dan plugin ccam yang aktif di setiap akun yang login dengan langganan Claude.
+Baris di bawah nama tab menjelaskan dalam satu kalimat kegunaan tab yang sedang terbuka. Di terminal yang lebih lebar, tab Accounts juga menampilkan email setiap akun. Di terminal selebar sekitar 90 kolom atau lebih, ujung baris tab di tab mana pun menunjukkan apakah [`auto_switch`](/features/auto-switch) aktif (Linux dan macOS; Windows mengabaikannya). Selama fitur itu aktif, tab Health mencantumkan apa yang masih dibutuhkannya: Claude Code 2.1.214 atau yang lebih baru, dan plugin ccam yang aktif di setiap akun yang login dengan langganan Claude.
 
 Setiap kali dibuka, dasbor bertanya ke GitHub di latar belakang apakah ada rilis ccam yang lebih baru. Tampilan pertama tidak pernah menunggu jawabannya, dan saat Anda offline, tidak ada yang ditampilkan. Jika memang ada rilis baru, baris di bawah judul menyarankannya:
 
@@ -44,9 +44,10 @@ Tampilan pertama hanya digambar dari `config.toml`, dalam waktu jauh di bawah 10
 | Groups | setiap grup, apa yang dibagikannya, dan akun anggotanya, serta akun yang tidak masuk grup mana pun | `enter` menyunting, `n` grup baru, `e` mengganti nama, `x` menghapus |
 | Folders | aturan [`ccam folder`](/features/folder) dan aturan yang berlaku di sini, juga saat Anda masuk ke folder ini lewat tautan simbolik (aturan baru disimpan dengan path asli, bukan path tautan) | `n` memakai akun di sini, `enter` mengubah, `x` menghapus |
 | Extensions | yang ditampilkan [`ccam ext`](/features/ext): setiap ekstensi sekali saja beserta grup asalnya, `off:` untuk akun yang tidak mengaktifkan suatu plugin, server milik akun sendiri yang hanya berlaku untuk folder ini, `This folder's project`, dan masalah yang tidak terkait akun mana pun | `r` memuat ulang |
+| Sign-ins | server MCP yang masih harus dimasuki setiap akun, beserta tautan masuk dan statusnya (lihat di bawah) | `enter` membuka tautan, `o` membuka semua tautan yang menunggu, `p` menempelkan URL redirect, `x` melewati, `r` mengecek lagi |
 | Health | yang dilaporkan [`ccam doctor`](/features/doctor), dalam satu kotak per akun (lihat di bawah) | `f` memperbaiki kotak yang dipilih, `F` memperbaiki semuanya (`doctor --fix`), `↑`/`↓` berpindah antarkotak |
 
-`←`/`→` atau `Tab` berpindah tab, dan `?` menampilkan tombol untuk tab yang sedang terbuka. `r` menyegarkan penggunaan tanpa memakai cache singkat, sekaligus memperbarui token akses yang kedaluwarsa, lalu memuat ulang tab Agents, Extensions, dan Health. `q` atau `Esc` menutup dasbor. Sebelum keluar, dasbor menunggu pembaruan token yang telanjur dikirim: server mungkin sudah mengganti refresh token, dan login yang berlaku hanya ada di jawaban server itu.
+`←`/`→` atau `Tab` berpindah tab, dan `?` menampilkan tombol untuk tab yang sedang terbuka. `r` menyegarkan penggunaan tanpa memakai cache singkat, sekaligus memperbarui token akses yang kedaluwarsa, lalu memuat ulang tab Agents, Extensions, Sign-ins, dan Health. `q` atau `Esc` menutup dasbor. Sebelum keluar, dasbor menunggu pembaruan token yang telanjur dikirim: server mungkin sudah mengganti refresh token, dan login yang berlaku hanya ada di jawaban server itu.
 
 ## Tombol di tab Accounts
 
@@ -100,7 +101,7 @@ Saat dibuka, tab Health menjalankan pemeriksaan [`ccam doctor`](/features/doctor
 Tab Agents menampilkan apa yang dicetak [`ccam agents`](/features/agents): sesi latar belakang dan sesi terbuka semua akun, beserta akun pemilik masing-masing sesi. Tab ini bertanya ke Claude Code di semua akun sekaligus (`claude agents --json`, masing-masing dengan batas waktu 15 detik) saat pertama kali dibuka, saat Anda menekan `r`, setelah sebuah sesi dihentikan, dan setelah konfigurasi berubah. Sampai semua akun menjawab, tab ini menampilkan `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,36 @@ Tab Agents menampilkan apa yang dicetak [`ccam agents`](/features/agents): sesi 
 `State` berisi status sesi latar belakang dan apa yang sedang dikerjakan prosesnya, atau `open` untuk sesi interaktif, sama seperti di `ccam agents`. Jika sebuah akun tidak bisa ditanyai, baris `✘` di bawah daftar menampilkan jawaban Claude Code, seperti `lab` di atas, yang tampilan agennya dimatikan. Sesi latar belakang yang sudah selesai tidak ditampilkan (`ccam agents --all` mencantumkannya). Jika semua akun sudah menjawab dan tidak satu pun punya sesi, tab ini menampilkan ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` Di terminal yang sempit, tab ini menyembunyikan `Started`, lalu `Name`, lalu `Folder`, dan memotong path folder yang panjang dari kiri.
 
 `Enter` pada sesi latar belakang menutup dasbor dan membuka sesi itu di terminal ini sebagai akun pemiliknya, sama seperti `ccam attach <id>`. Dasbor tidak muncul lagi (di Claude Code, `←` membuka tampilan agen dan `Ctrl+Z` kembali ke shell). Sesi terbuka tidak punya ID, jadi `Enter` dan `x` hanya memberi tahu bahwa yang dibutuhkan adalah sesi latar belakang. `x` bertanya dulu, dengan `No, keep it` terpilih: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Jika Anda menjawab ya, ccam menjalankan `claude stop <id>` sebagai akun itu, menampilkan ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` atau alasan kegagalannya, lalu membaca ulang daftarnya.
+
+## Tab Sign-ins
+
+Setiap akun menyimpan info masuk server MCP-nya sendiri, jadi server yang dimuat lima akun perlu lima kali masuk. Tab Sign-ins mengumpulkan semuanya dalam satu layar dan memulai proses masuknya untuk Anda. Saat Anda membuka tab ini, dan saat Anda menekan `r`, ccam menjalankan `claude mcp list` sebagai setiap akun sekaligus di folder saat ini, masing-masing dengan batas waktu 60 detik, lalu mengambil server yang dilaporkan sebagai `Needs authentication`: server milik akun sendiri, server proyek folder ini yang sudah disetujui, server plugin, dan konektor claude.ai. Server yang didapat akun hanya dari grup dengan nilai default `mcp_strategy = "flag"` tidak dicantumkan, karena ccam baru menyerahkannya ke Claude Code saat memulai sesi, dan `claude mcp list` maupun `claude mcp login` tidak melihatnya. Server grup yang disalin ke `.claude.json` akun, dengan `mcp_strategy = "sync"` atau untuk Remote Control, tetap dicantumkan ([berbagi MCP](/features/mcp#how-it-works)).
+
+Baris muncul begitu tiap akun menjawab, di bawah `Checking 3 accounts…`. Setelah semua akun menjawab, ccam menjalankan `claude mcp login <server> --no-browser` sebagai akun pemilik setiap baris, enam sekaligus; baris lain menampilkan `queued` sampai ada tempat yang kosong.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+Setiap tautan adalah hyperlink terminal, yang di kebanyakan terminal bisa dibuka dengan Ctrl+klik atau Cmd+klik. `Enter` membuka tautan yang dipilih di browser, sedangkan `o` bertanya dulu, lalu membuka semua tautan yang sedang menunggu; ccam tidak pernah membuka tab browser dengan sendirinya. Claude Code menunggu browser selama lima menit, dan status baris menghitung mundur waktu itu. Begitu waktunya habis, ccam memulai proses masuk lagi dan baris itu mendapat tautan baru, selama dasbor masih terbuka.
+
+Setelah Anda menyetujui di browser, baris itu berubah menjadi `✓ signed in`. ccam mengetahuinya dari token yang sudah disimpan akun, bukan dari cara proses masuk itu berakhir. Proses masuk selalu mencabut dulu token server yang sudah ada, jadi ccam hanya memulainya untuk server yang belum punya token di akun itu, dan mengecek hal itu lagi tepat sebelum setiap proses dimulai; jika ccam tidak bisa membaca info masuk akun, baris itu langsung gagal. Baris yang gagal menampilkan `✗` dan satu baris berisi alasannya. Tiga kali habis batas waktu berturut-turut, masing-masing kurang dari dua setengah menit setelah dimulai, juga mengakhiri baris dengan cara yang sama. `x` melewati suatu proses masuk sampai pengecekan berikutnya, dan `r` mengecek ulang semua akun lalu memulai lagi baris yang gagal dan yang dilewati.
+
+Konektor claude.ai melekat pada akun Claude, jadi beberapa akun yang sebenarnya akun Claude yang sama memakai satu baris konektor bersama. Tautannya memasukkan akun claude.ai mana pun yang sedang login di browser saat itu, jadi baris itu menyebutkan akun yang harus dipakai (`sign in to claude.ai as me@work.example first`), dan `o` tidak menyertakan tautan konektor: buka satu per satu dengan `Enter`. ccam tidak bisa melihat kapan proses masuk konektor selesai. Statusnya berubah dari `open link` menjadi `opened` setelah tautannya dibuka dengan `Enter`, pengecekan berikutnya tidak lagi mencantumkan konektor yang sudah masuk, dan konektor itu bisa dipakai sejak Claude Code dimulai lagi.
+
+Di mesin yang Anda akses lewat SSH, browser berjalan di komputer lain. Setelah Anda menyetujui, browser diarahkan ke alamat `http://localhost:…/callback?code=…&state=…` yang tidak bisa dimuat, dan tab ini menampilkan `On a remote machine, press p and paste the address from the browser after approving.` `p` menerima alamat itu dan meneruskannya ke proses masuk yang sedang menunggu. ccam lebih dulu mengecek bahwa alamat itu memang milik tautan terkini di baris yang dipilih, dan menolak alamat dari baris lain atau dari tautan yang sudah kedaluwarsa dengan `this redirect URL belongs to another sign-in or an expired link`. Konektor tidak punya alamat untuk ditempel.
+
+Proses masuk tetap berjalan saat Anda melihat tab lain. Semuanya berhenti saat dasbor ditutup, termasuk saat dasbor menyerahkan terminal untuk menambahkan akun atau login. Akun yang tidak bisa dicek mendapat satu baris di bawah daftar, misalnya `could not check: claude mcp list did not finish within 1m0s`. Jika tidak ada yang perlu masuk, tab ini menampilkan `Every account is signed in to every MCP server it loads.`
 
 ## Mengubah grup
 

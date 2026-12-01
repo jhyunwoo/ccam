@@ -1,18 +1,18 @@
 ---
 title: 대시보드
 description: "터미널에서 ccam을 실행하면 계정, 그룹, 폴더 규칙, 확장 기능, 점검 결과를 보여 주는 전체 화면 대시보드가 열립니다. 모든 변경은 계획을 먼저 보여 줍니다."
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: reviewed
-sourceHash: "6892c905c43c"
+sourceHash: "2aecd0b7d58e"
 ---
 
 표준 입력과 출력이 터미널이면 인자 없는 `ccam`은 전체 화면 대시보드를 열고, 아니면 `ccam list`를 출력합니다. 대시보드는 모든 계정의 사용량과 그룹을 보여 주고, 명령으로 하는 일을 그대로 할 수 있습니다. 실행, 계정 추가, 로그인, 그룹 변경, 폴더 규칙 설정, 백그라운드 세션 목록, 점검과 복구까지 됩니다. 계정을 실행하거나 백그라운드 세션에 붙으면 대시보드가 닫히고, 계정을 추가하거나 로그인할 때는 잠시 터미널을 넘겼다가 대시보드로 돌아옵니다.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ sourceHash: "6892c905c43c"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-탭 이름 아래 줄은 지금 탭이 무엇을 하는지 한 문장으로 알려 줍니다. 터미널이 넓으면 Accounts 탭에 계정마다 이메일도 나옵니다. 모든 탭에서 탭 줄 끝에 [`auto_switch`](/features/auto-switch)가 켜져 있는지 표시됩니다(Linux와 macOS. Windows에서는 무시합니다). 켜져 있으면 Health 탭이 아직 필요한 것을 알려 줍니다. Claude Code 2.1.214 이상, 그리고 Claude 구독으로 로그인하는 모든 계정에서 켠 ccam 플러그인입니다.
+탭 이름 아래 줄은 지금 탭이 무엇을 하는지 한 문장으로 알려 줍니다. 터미널이 넓으면 Accounts 탭에 계정마다 이메일도 나옵니다. 터미널이 약 90열 이상이면 모든 탭에서 탭 줄 끝에 [`auto_switch`](/features/auto-switch)가 켜져 있는지 표시됩니다(Linux와 macOS. Windows에서는 무시합니다). 켜져 있으면 Health 탭이 아직 필요한 것을 알려 줍니다. Claude Code 2.1.214 이상, 그리고 Claude 구독으로 로그인하는 모든 계정에서 켠 ccam 플러그인입니다.
 
 대시보드는 열릴 때마다 백그라운드에서 GitHub에 새 ccam 릴리스가 있는지 물어봅니다. 첫 화면은 이 답을 기다리지 않으며, 오프라인이면 아무것도 표시하지 않습니다. 새 릴리스가 있으면 제목 아래 줄에서 권합니다.
 
@@ -44,9 +44,10 @@ sourceHash: "6892c905c43c"
 | Groups | 각 그룹이 공유하는 항목과 계정, 어느 그룹에도 없는 계정 | `enter` 편집, `n` 새로 만들기, `e` 이름 변경, `x` 삭제 |
 | Folders | [`ccam folder`](/features/folder) 규칙과 여기 적용되는 규칙. 심볼릭 링크를 거쳐 폴더에 왔어도 맞게 찾습니다(새 규칙은 링크를 따라간 경로로 저장) | `n` 여기서 쓸 계정 정하기, `enter` 바꾸기, `x` 삭제 |
 | Extensions | [`ccam ext`](/features/ext)가 보여 주는 것. 확장 기능마다 한 번씩 출처 그룹과 함께 나오고, `off:`는 플러그인을 켜지 않은 계정, 이 폴더에서만 쓰는 계정 자신의 서버, `This folder's project`, 어느 계정에도 속하지 않는 문제 | `r` 다시 읽기 |
+| Sign-ins | 계정마다 아직 로그인해야 하는 MCP 서버와 로그인 링크, 그 상태(아래 참고) | `enter` 링크 열기, `o` 기다리는 링크 모두 열기, `p` 리디렉션 URL 붙여 넣기, `x` 건너뛰기, `r` 다시 확인 |
 | Health | [`ccam doctor`](/features/doctor)의 결과를 계정마다 상자 하나로(아래 참고) | `f` 선택한 상자 복구, `F` 전체 복구(`doctor --fix`), `↑`/`↓` 상자 사이 이동 |
 
-`←`/`→`나 `Tab`으로 탭을 바꾸고, `?`는 지금 탭의 키를 보여 주고, `r`은 짧은 캐시를 건너뛰고 만료된 액세스 토큰을 갱신하며 사용량을 새로 고치고 Agents, Extensions, Health 탭을 다시 읽습니다. `q`나 `Esc`는 대시보드를 닫습니다. 이미 보낸 토큰 갱신이 있으면 끝날 때까지 기다렸다가 닫습니다. 서버가 리프레시 토큰을 이미 바꿨을 수 있고, 새 로그인은 그 응답에만 들어 있기 때문입니다.
+`←`/`→`나 `Tab`으로 탭을 바꾸고, `?`는 지금 탭의 키를 보여 주고, `r`은 짧은 캐시를 건너뛰고 만료된 액세스 토큰을 갱신하며 사용량을 새로 고치고 Agents, Extensions, Sign-ins, Health 탭을 다시 읽습니다. `q`나 `Esc`는 대시보드를 닫습니다. 이미 보낸 토큰 갱신이 있으면 끝날 때까지 기다렸다가 닫습니다. 서버가 리프레시 토큰을 이미 바꿨을 수 있고, 새 로그인은 그 응답에만 들어 있기 때문입니다.
 
 ## Accounts 탭의 키
 
@@ -100,7 +101,7 @@ Health 탭은 열 때 [`ccam doctor`](/features/doctor)의 점검을 실행하�
 Agents 탭은 [`ccam agents`](/features/agents)가 출력하는 것, 즉 모든 계정의 백그라운드 세션과 열린 세션을 각 세션이 속한 계정과 함께 보여 줍니다. 탭을 처음 열 때, `r`을 누를 때, 세션을 멈춘 뒤, 설정이 바뀐 뒤에 모든 계정의 Claude Code에 한꺼번에 묻고(`claude agents --json`, 각각 15초 제한), 모두 답할 때까지 `Asking every account's Claude Code for its sessions…`를 표시합니다.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,36 @@ Agents 탭은 [`ccam agents`](/features/agents)가 출력하는 것, 즉 모든 
 `State`는 `ccam agents`처럼 백그라운드 세션의 상태와 프로세스가 하는 일을 보여 주며, 대화형 세션은 `open`으로 표시됩니다. 물어볼 수 없는 계정이 있으면 목록 아래 `✘` 줄에 Claude Code가 한 말을 보여 줍니다. 위의 `lab`은 에이전트 보기를 꺼 둔 계정입니다. 끝난 백그라운드 세션은 빼고 보여 주며(`ccam agents --all`로 볼 수 있음), 모든 계정이 답했는데 세션이 하나도 없으면 ``No sessions. Start one in the background with `ccam <account> --bg "…"`.``라고 알려 줍니다. 터미널이 좁으면 `Started`, `Name`, `Folder` 순으로 열을 빼고, 긴 폴더 경로는 왼쪽부터 자릅니다.
 
 백그라운드 세션에서 `Enter`를 누르면 대시보드를 닫고 `ccam attach <id>`처럼 이 터미널에서 그 계정으로 세션을 엽니다. 대시보드로 돌아오지는 않습니다(Claude Code에서 `←`는 에이전트 보기로, `Ctrl+Z`는 셸로 갑니다). 열린 세션에는 ID가 없으므로 `Enter`와 `x`는 백그라운드 세션이 필요하다고만 알려 줍니다. `x`는 `No, keep it`이 선택된 상태로 먼저 묻습니다. ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` 예를 고르면 그 계정으로 `claude stop <id>`를 실행하고 ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again``이나 멈추지 못한 이유를 알려 준 뒤 목록을 다시 읽습니다.
+
+## Sign-ins 탭
+
+MCP 서버 로그인은 계정마다 따로 하므로, 계정 다섯 개가 불러오는 서버라면 로그인도 다섯 번 해야 합니다. Sign-ins 탭은 이 로그인을 한 화면에 모두 보여 주고 대신 시작해 줍니다. 탭을 열 때와 `r`을 누를 때 ccam은 현재 폴더에서 모든 계정으로 `claude mcp list`를 한꺼번에 실행하고(각각 60초 제한), `Needs authentication`으로 보고된 서버를 남깁니다. 계정 자신의 서버, 이 폴더에서 승인한 프로젝트 서버, 플러그인 서버, claude.ai 커넥터가 여기에 해당합니다. 기본값인 `mcp_strategy = "flag"` 그룹에서만 받는 서버는 목록에 나오지 않습니다. ccam이 이런 서버를 세션을 시작할 때만 Claude Code에 넘기므로 `claude mcp list`와 `claude mcp login`에는 보이지 않기 때문입니다. `mcp_strategy = "sync"`이거나 Remote Control 때문에 계정의 `.claude.json`에 복사된 그룹 서버는 목록에 나옵니다([MCP 공유](/features/mcp#how-it-works)).
+
+행은 `Checking 3 accounts…` 아래에 계정이 답하는 대로 나타납니다. 모든 계정이 답하면 ccam은 행마다 그 계정으로 `claude mcp login <server> --no-browser`를 실행하며, 한 번에 여섯 개까지 돌립니다. 나머지 행은 자리가 날 때까지 `queued`로 표시됩니다.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+링크는 모두 터미널 하이퍼링크이므로 대부분의 터미널에서 Ctrl+클릭이나 Cmd+클릭으로 열 수 있습니다. `Enter`는 선택한 링크를 브라우저에서 열고, `o`는 먼저 물은 뒤 기다리는 링크를 모두 엽니다. ccam이 스스로 브라우저 탭을 여는 일은 없습니다. Claude Code는 브라우저를 5분 동안 기다리고, 상태 칸에는 남은 시간이 줄어드는 것이 보입니다. 시간이 다 되면 ccam이 로그인을 다시 시작해 행에 새 링크가 나오며, 대시보드가 열려 있는 동안 계속 그렇게 합니다.
+
+브라우저에서 승인하면 행이 `✓ signed in`으로 바뀝니다. ccam은 로그인이 어떻게 끝났는지가 아니라 계정에 저장된 토큰을 보고 이를 판단합니다. 로그인은 먼저 그 서버의 기존 토큰을 폐기하므로, ccam은 계정에 토큰이 없는 서버에만 로그인을 시작하고 시작하기 직전에 이를 다시 확인합니다. 계정의 로그인 정보를 읽지 못하면 로그인을 시작하지 않고 그 행을 실패로 처리합니다. 실패한 행에는 `✗`와 이유 한 줄이 나옵니다. 시작한 지 2분 30초가 안 되어 시간 초과로 끝나는 일이 세 번 연달아 일어나도 행이 이렇게 끝납니다. `x`는 다음 확인 때까지 로그인을 건너뛰고, `r`은 모든 계정을 다시 확인하며 실패했거나 건너뛴 행을 다시 시작합니다.
+
+claude.ai 커넥터는 Claude 계정에 딸려 있으므로, 같은 Claude 계정인 계정들은 커넥터 행 하나를 함께 씁니다. 커넥터 링크로 로그인하면 그 순간 브라우저에 로그인되어 있는 claude.ai 계정에 연결되므로, 행에 어느 계정을 써야 하는지 나옵니다(`sign in to claude.ai as me@work.example first`). `o`도 커넥터 링크는 빼고 열므로 하나씩 `Enter`로 여세요. ccam은 커넥터 로그인이 끝났는지 알 수 없습니다. `Enter`로 열면 상태가 `open link`에서 `opened`로 바뀌고, 로그인된 커넥터는 다음 확인 때 목록에서 빠지며, 다음에 Claude Code를 시작할 때부터 작동합니다.
+
+SSH로 접속한 컴퓨터에서는 브라우저가 다른 컴퓨터에서 실행됩니다. 승인하고 나면 브라우저는 열리지 않는 `http://localhost:…/callback?code=…&state=…` 주소로 이동하고, 탭에 `On a remote machine, press p and paste the address from the browser after approving.` 안내가 나옵니다. `p`는 그 주소를 받아 기다리고 있는 로그인에 넘깁니다. ccam은 먼저 그 주소가 선택한 행의 현재 링크에서 나온 것인지 확인하고, 다른 행이나 만료된 링크의 주소면 `this redirect URL belongs to another sign-in or an expired link`라며 거부합니다. 커넥터에는 붙여 넣을 주소가 없습니다.
+
+다른 탭을 보는 동안에도 로그인은 계속 돌아갑니다. 대시보드가 닫히면 멈추며, 계정을 추가하거나 로그인하려고 터미널을 넘길 때도 멈춥니다. 확인하지 못한 계정은 목록 아래에 `could not check: claude mcp list did not finish within 1m0s` 같은 줄이 나옵니다. 로그인할 것이 없으면 탭에 `Every account is signed in to every MCP server it loads.`라고 나옵니다.
 
 ## 그룹 바꾸기
 

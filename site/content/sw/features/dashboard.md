@@ -1,18 +1,18 @@
 ---
 title: "Dashibodi"
 description: "ccam kwenye terminal hufungua dashibodi ya skrini nzima: akaunti, vikundi, kanuni za folda, viendelezi na ukaguzi. Kila badiliko huonyesha mpango kwanza."
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "2aecd0b7d58e"
 ---
 
 `ccam` ikiendeshwa bila hoja hufungua dashibodi ya skrini nzima, mradi standard input na output ni terminal; vinginevyo huchapisha `ccam list`. Dashibodi huonyesha kila akaunti pamoja na matumizi na vikundi vyake, na hufanya kazi zile zile za amri: kuanzisha, kuongeza, kuingia, kubadilisha vikundi, kuweka kanuni za folda, kuorodhesha vipindi vya chinichini, kukagua na kurekebisha. Ukianzisha akaunti au ukifungua kipindi cha chinichini, dashibodi hufungwa. Ukiongeza akaunti au ukiingia, huiachia terminal kwa muda mfupi, kisha hurudi.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ sourceHash: "6892c905c43c"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Mstari ulio chini ya majina ya vichupo hueleza kwa sentensi moja kichupo cha sasa ni cha nini. Kwenye terminal pana zaidi, kichupo cha Accounts huonyesha pia barua pepe ya kila akaunti. Kwenye kila kichupo, mwisho wa mstari wa vichupo huonyesha kama [`auto_switch`](/features/auto-switch) imewashwa (Linux na macOS; Windows huipuuza). Ikiwa imewashwa, kichupo cha Health huorodhesha kile inachohitaji bado: Claude Code 2.1.214 au mpya zaidi, na plugin ya ccam iliyowashwa katika kila akaunti inayoingia kwa usajili wa Claude.
+Mstari ulio chini ya majina ya vichupo hueleza kwa sentensi moja kichupo cha sasa ni cha nini. Kwenye terminal pana zaidi, kichupo cha Accounts huonyesha pia barua pepe ya kila akaunti. Kwenye terminal yenye upana wa takriban safu wima 90 au zaidi, mwisho wa mstari wa vichupo huonyesha kwenye kila kichupo kama [`auto_switch`](/features/auto-switch) imewashwa (Linux na macOS; Windows huipuuza). Ikiwa imewashwa, kichupo cha Health huorodhesha kile inachohitaji bado: Claude Code 2.1.214 au mpya zaidi, na plugin ya ccam iliyowashwa katika kila akaunti inayoingia kwa usajili wa Claude.
 
 Kila inapofunguliwa, dashibodi huuliza GitHub chinichini kama kuna toleo jipya la ccam. Fremu ya kwanza haisubiri jibu hilo, na ukiwa nje ya mtandao hakuna kinachoonyeshwa. Toleo jipya likiwepo, mstari ulio chini ya kichwa hulipendekeza:
 
@@ -44,9 +44,10 @@ Fremu ya kwanza huchorwa kutoka `config.toml` pekee, kwa muda ulio chini sana ya
 | Groups | kila kikundi, kile kinachoshiriki na akaunti zake, pamoja na akaunti zisizo katika kikundi chochote | `enter` hariri, `n` kipya, `e` badilisha jina, `x` ondoa |
 | Folders | kanuni za [`ccam folder`](/features/folder) na ile inayotumika hapa, hata ukiwa umeifikia folda kupitia kiungo cha ishara (symbolic link); kanuni mpya huhifadhiwa viungo vikiwa vimefuatwa hadi njia halisi | `n` tumia akaunti hapa, `enter` badilisha, `x` ondoa |
 | Extensions | kile ambacho [`ccam ext`](/features/ext) huonyesha: kila kiendelezi mara moja tu pamoja na vikundi kinakotoka, `off:` akaunti ambazo plugin haijawashwa ndani yake, seva za akaunti yenyewe zinazotumika kwa folda hii pekee, `This folder's project`, na matatizo yasiyohusu akaunti yoyote | `r` pakia upya |
+| Sign-ins | seva za MCP ambazo kila akaunti bado inahitaji kuingia kwazo, pamoja na kiungo cha kuingia na hali yake (hapa chini) | `enter` fungua kiungo, `o` fungua viungo vyote vinavyosubiri, `p` bandika redirect URL, `x` ruka, `r` kagua tena |
 | Health | ripoti ya [`ccam doctor`](/features/doctor), kisanduku kimoja kwa kila akaunti (hapa chini) | `f` rekebisha kisanduku kilichochaguliwa, `F` rekebisha vyote (`doctor --fix`), `↑`/`↓` hama kati ya visanduku |
 
-`←`/`→` au `Tab` hubadili kichupo, na `?` huorodhesha vitufe vya kichupo cha sasa. `r` huonyesha upya matumizi bila kupitia cache fupi, huhuisha tokeni za ufikiaji zilizoisha muda, na hupakia upya vichupo vya Agents, Extensions na Health. `q` au `Esc` hufunga dashibodi. Kufunga husubiri uhuishaji ambao tayari umetumwa: huenda seva imeshabadilisha refresh token, na jibu lake pekee ndilo lenye taarifa za kuingia.
+`←`/`→` au `Tab` hubadili kichupo, na `?` huorodhesha vitufe vya kichupo cha sasa. `r` huonyesha upya matumizi bila kupitia cache fupi, huhuisha tokeni za ufikiaji zilizoisha muda, na hupakia upya vichupo vya Agents, Extensions, Sign-ins na Health. `q` au `Esc` hufunga dashibodi. Kufunga husubiri uhuishaji ambao tayari umetumwa: huenda seva imeshabadilisha refresh token, na jibu lake pekee ndilo lenye taarifa za kuingia.
 
 ## Vitufe kwenye kichupo cha Accounts
 
@@ -100,7 +101,7 @@ Unapofungua kichupo cha Health, huendesha ukaguzi wa [`ccam doctor`](/features/d
 Kichupo cha Agents huonyesha kile ambacho [`ccam agents`](/features/agents) huchapisha: vipindi vya chinichini na vipindi vilivyo wazi vya kila akaunti, pamoja na akaunti inayomiliki kila kipindi. Huiuliza Claude Code ya kila akaunti kwa wakati mmoja (`claude agents --json`, kila moja ikisubiriwa kwa muda usiozidi sekunde 15) unapofungua kichupo kwa mara ya kwanza, unapobonyeza `r`, baada ya kusimamisha kipindi na baada ya usanidi kubadilika. Hadi zote zijibu, kichupo husema `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,36 @@ Kichupo cha Agents huonyesha kile ambacho [`ccam agents`](/features/agents) huch
 `State` ni hali ya kipindi cha chinichini na kile mchakato wake unachofanya, au `open` kwa kipindi shirikishi, kama katika `ccam agents`. Akaunti isipoweza kuulizwa, mstari wa `✘` chini ya orodha huonyesha kile Claude Code ilichosema, kama kwa `lab` hapo juu, ambayo mwonekano wake wa agents (agent view) umezimwa. Vipindi vya chinichini vilivyokwisha haviorodheshwi (`ccam agents --all` huviorodhesha). Akaunti zote zikiwa zimejibu na hakuna hata moja yenye kipindi, kichupo husema ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` Kwenye terminal nyembamba, kichupo huondoa `Started`, kisha `Name`, kisha `Folder`, na hufupisha njia ndefu za folda kuanzia kushoto.
 
 `Enter` kwenye kipindi cha chinichini hufunga dashibodi na hufungua kipindi hicho katika terminal hii kama akaunti yake, kwa namna ile ile ya `ccam attach <id>`. Dashibodi hairudi (ndani ya Claude Code, `←` hukupeleka kwenye mwonekano wake wa agents na `Ctrl+Z` kwenye shell). Kipindi kilicho wazi hakina ID, kwa hiyo `Enter` na `x` husema tu kwamba kipindi cha chinichini kinahitajika. `x` huuliza kwanza, huku `No, keep it` ikiwa imechaguliwa: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Ukikubali, ccam huendesha `claude stop <id>` kama akaunti hiyo, husema ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` au sababu ya kushindwa, kisha husoma orodha upya.
+
+## Kichupo cha Sign-ins
+
+Kila akaunti huhifadhi taarifa zake yenyewe za kuingia kwenye seva za MCP, kwa hiyo seva inayopakiwa na akaunti tano huhitaji kuingia mara tano. Kichupo cha Sign-ins huorodhesha kuingia huko kote kwenye skrini moja na hukuanzishia. Unapofungua kichupo, na unapobonyeza `r`, ccam huendesha `claude mcp list` kama kila akaunti kwa wakati mmoja katika folda ya sasa, kila moja ikisubiriwa kwa muda usiozidi sekunde 60, na huchukua seva ambazo huripotiwa kama `Needs authentication`: seva za akaunti yenyewe, seva za mradi wa folda zilizoidhinishwa, seva za plugins na connectors za claude.ai. Seva ambazo akaunti huzipata kutoka kwa kikundi tu, kikundi hicho kikiwa na mpangilio wa chaguo-msingi `mcp_strategy = "flag"`, haziorodheshwi, kwa sababu ccam huzikabidhi kwa Claude Code inapoanzisha kipindi tu, na `claude mcp list` na `claude mcp login` hazizioni. Seva za kikundi zilizonakiliwa ndani ya `.claude.json` ya akaunti, kwa `mcp_strategy = "sync"` au kwa ajili ya Remote Control, huorodheshwa ([kushiriki MCP](/features/mcp#how-it-works)).
+
+Mistari hujitokeza kadiri kila akaunti inavyojibu, chini ya `Checking 3 accounts…`. Akaunti zote zikishajibu, ccam huendesha `claude mcp login <server> --no-browser` kama akaunti ya kila mstari, sita kwa wakati mmoja; mistari mingine huonyesha `queued` hadi nafasi ipatikane.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+Kila kiungo ni hyperlink ya terminal, ambayo terminal nyingi huifungua kwa Ctrl+click au Cmd+click. `Enter` hufungua kiungo kilichochaguliwa kwenye kivinjari, na `o` huuliza kwanza, kisha hufungua viungo vyote vinavyosubiri; ccam haifungui kichupo cha kivinjari yenyewe. Claude Code husubiri kivinjari kwa dakika tano, na hali ya mstari huonyesha muda huo ukipungua. Muda ukiisha, ccam huanzisha kuingia upya na mstari hupata kiungo kipya, mradi dashibodi ibaki wazi.
+
+Baada ya kuidhinisha kwenye kivinjari, mstari hubadilika kuwa `✓ signed in`. ccam hutambua hili kutokana na tokeni ambayo akaunti imehifadhi, si kutokana na jinsi kuingia kulivyoisha. Kuingia hubatilisha kwanza tokeni iliyopo ya seva, kwa hiyo ccam huanzisha kuingia kwa seva ambayo akaunti haina tokeni yake tu, na hukagua hilo tena kabla ya kila uanzishaji; isipoweza kusoma taarifa za kuingia za akaunti, mstari hushindwa badala yake. Mstari ulioshindwa huonyesha `✗` na sentensi moja inayoeleza sababu. Muda kuisha mara tatu mfululizo, kila mara chini ya dakika mbili na nusu tangu kuanza, pia humaliza mstari kwa njia hii. `x` huruka kuingia huko hadi ukaguzi unaofuata, na `r` hukagua kila akaunti tena na kuanzisha upya mistari iliyoshindwa na iliyorukwa.
+
+Connector ya claude.ai huja pamoja na akaunti ya Claude, kwa hiyo akaunti zilizo akaunti moja ya Claude hushiriki mstari mmoja wa connector. Kiungo chake huingia kwa akaunti yoyote ya claude.ai ambayo kivinjari kimeingia nayo wakati huo, kwa hiyo mstari husema ipi itumike (`sign in to claude.ai as me@work.example first`), na `o` huacha viungo vya connectors: fungua kila kimoja kwa `Enter`. ccam haiwezi kuona kuingia kwa connector kukikamilika. Hali hubadilika kutoka `open link` kuwa `opened` mara `Enter` inapokuwa imekifungua, ukaguzi unaofuata hauorodheshi tena connector iliyokwisha kuingia, na connector hufanya kazi kuanzia Claude Code itakapoanza tena.
+
+Kwenye mashine unayoifikia kupitia SSH, kivinjari huendeshwa kwenye kompyuta nyingine. Baada ya kuidhinisha, kivinjari huenda kwenye anwani ya `http://localhost:…/callback?code=…&state=…` ambayo haifunguki, na kichupo husema `On a remote machine, press p and paste the address from the browser after approving.` `p` hupokea anwani hiyo na kuipitisha kwa kuingia kunakosubiri. ccam hukagua kwanza kwamba anwani hiyo ni ya kiungo cha sasa cha mstari uliochaguliwa, na hukataa anwani ya mstari mwingine au ya kiungo kilichoisha muda kwa `this redirect URL belongs to another sign-in or an expired link`. Connector haina anwani ya kubandika.
+
+Michakato ya kuingia huendelea unapotazama vichupo vingine. Husimama dashibodi inapofungwa, hata inapokabidhi terminal ili kuongeza akaunti au kuingia. Akaunti ambayo haikuweza kukaguliwa hupata mstari chini ya orodha, kama `could not check: claude mcp list did not finish within 1m0s`. Kusipokuwa na kinachohitaji kuingia, kichupo husema `Every account is signed in to every MCP server it loads.`
 
 ## Kubadilisha vikundi
 

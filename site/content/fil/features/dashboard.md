@@ -1,18 +1,18 @@
 ---
 title: "Ang dashboard"
 description: "Sa terminal, nagbubukas ang ccam ng full-screen dashboard ng mga account, group, patakaran sa folder, extension at pagsusuri. Bawat pagbabago, may plano muna."
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "2aecd0b7d58e"
 ---
 
 Kapag pinatakbo mo ang `ccam` nang walang argument at terminal ang standard input at output, magbubukas ito ng full-screen dashboard; kung hindi terminal ang mga ito, ipi-print nito ang `ccam list`. Makikita sa dashboard ang bawat account kasama ang usage at mga group nito, at magagawa mo rito ang ginagawa ng mga command: magsimula ng account, magdagdag, mag-log in, mag-edit ng mga group, magtakda ng patakaran sa folder, maglista ng mga background session, magsuri at mag-ayos. Nagsasara ang dashboard kapag nagsimula ka ng account o nag-attach sa isang background session. Kapag nagdagdag ka naman ng account o nag-log in, sandaling ipinapaubaya ang terminal sa hakbang na iyon, saka bumabalik ang dashboard.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ Kapag pinatakbo mo ang `ccam` nang walang argument at terminal ang standard inpu
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sinasabi ng linya sa ilalim ng mga pangalan ng tab, sa isang pangungusap, kung para saan ang kasalukuyang tab. Kapag mas malapad ang terminal, ipinapakita rin ng tab na Accounts ang email ng bawat account. Sa alinmang tab, makikita sa dulo ng linya ng mga tab kung naka-on ang [`auto_switch`](/features/auto-switch) (Linux at macOS; hindi ito pinapansin sa Windows). Kapag naka-on ito, inililista ng tab na Health ang kulang pa para gumana ito: Claude Code 2.1.214 o mas bago, at naka-on na ccam plugin sa bawat account na nagsa-sign in gamit ang Claude subscription.
+Sinasabi ng linya sa ilalim ng mga pangalan ng tab, sa isang pangungusap, kung para saan ang kasalukuyang tab. Kapag mas malapad ang terminal, ipinapakita rin ng tab na Accounts ang email ng bawat account. Sa terminal na mga 90 column o mas malapad, makikita sa dulo ng linya ng mga tab, sa alinmang tab, kung naka-on ang [`auto_switch`](/features/auto-switch) (Linux at macOS; hindi ito pinapansin sa Windows). Kapag naka-on ito, inililista ng tab na Health ang kulang pa para gumana ito: Claude Code 2.1.214 o mas bago, at naka-on na ccam plugin sa bawat account na nagsa-sign in gamit ang Claude subscription.
 
 Tuwing bubukas ang dashboard, tinitingnan nito sa background kung may mas bagong release ng ccam sa GitHub. Hindi ito hinihintay ng unang frame, at walang lalabas kapag offline ka. Kapag may bago, may linya sa ilalim ng pamagat na nagrerekomenda nito:
 
@@ -44,9 +44,10 @@ Mula sa `config.toml` lang iginuguhit ang unang frame, kaya lumalabas ito nang m
 | Groups | bawat group, ang shine-share nito at ang mga account nito, pati ang mga account na walang group | `enter` i-edit, `n` bago, `e` palitan ang pangalan, `x` alisin |
 | Folders | ang mga patakaran ng [`ccam folder`](/features/folder) at kung alin ang nalalapat dito, kahit symbolic link ang dinaanan mo papunta sa folder (sine-save ang mga bagong patakaran nang resolved na ang mga link) | `n` gumamit ng account dito, `enter` baguhin, `x` alisin |
 | Extensions | ang ipinapakita ng [`ccam ext`](/features/ext): bawat extension nang isang beses kasama ang mga group na pinanggagalingan nito, `off:` ang mga account na hindi naka-on ang isang plugin, ang sariling mga server ng account na para lang sa folder na ito, `This folder's project`, at ang mga problemang hindi kabilang sa anumang account | `r` i-reload |
+| Sign-ins | ang mga MCP server na wala pang sign-in sa bawat account, kasama ang link para mag-sign in at ang state nito (nasa ibaba) | `enter` buksan ang link, `o` buksan ang lahat ng naghihintay na link, `p` i-paste ang redirect URL, `x` laktawan, `r` suriin ulit |
 | Health | ang iniuulat ng [`ccam doctor`](/features/doctor), isang kahon bawat account (nasa ibaba) | `f` ayusin ang napiling kahon, `F` ayusin lahat (`doctor --fix`), `↑`/`↓` lumipat ng kahon |
 
-Lumilipat ng tab ang `←`/`→` o `Tab`, at inililista ng `?` ang mga key ng kasalukuyang tab. Nire-refresh ng `r` ang usage nang hindi dumadaan sa maikling cache, nire-renew ang mga expired na access token, at nilo-load ulit ang mga tab na Agents, Extensions at Health. Para lumabas, pindutin ang `q` o `Esc`. Bago lumabas, hinihintay muna ang pag-renew na naipadala na: baka napalitan na ng server ang refresh token, at nasa sagot lang nito ang login.
+Lumilipat ng tab ang `←`/`→` o `Tab`, at inililista ng `?` ang mga key ng kasalukuyang tab. Nire-refresh ng `r` ang usage nang hindi dumadaan sa maikling cache, nire-renew ang mga expired na access token, at nilo-load ulit ang mga tab na Agents, Extensions, Sign-ins at Health. Para lumabas, pindutin ang `q` o `Esc`. Bago lumabas, hinihintay muna ang pag-renew na naipadala na: baka napalitan na ng server ang refresh token, at nasa sagot lang nito ang login.
 
 ## Mga key sa tab na Accounts
 
@@ -100,7 +101,7 @@ Lumilipat ng kahon ang `↑`/`↓`, at may border na kulay accent ang napiling k
 Nasa tab na Agents ang ipinapakita ng [`ccam agents`](/features/agents): ang mga background session at bukas na session ng bawat account, kasama kung aling account ang may-ari ng bawat isa. Sabay-sabay nitong tinatanong ang Claude Code ng bawat account (`claude agents --json`, na may 15 segundong timeout ang bawat isa) sa unang pagbukas mo ng tab, sa `r`, pagkatapos magpahinto ng session, at pagkatapos mabago ang config. Habang hindi pa sumasagot ang lahat, `Asking every account's Claude Code for its sessions…` ang nakasulat.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,36 @@ Nasa tab na Agents ang ipinapakita ng [`ccam agents`](/features/agents): ang mga
 Gaya sa `ccam agents`, ipinapakita ng `State` ang state ng background session at kung ano ang ginagawa ng process nito, o `open` para sa interactive session. Kapag hindi matanong ang isang account, may linyang `✘` sa ilalim ng listahan na nagpapakita ng sinabi ng Claude Code, gaya ng `lab` sa itaas, na naka-off ang agent view. Hindi kasama ang mga tapos nang background session (inililista ang mga ito ng `ccam agents --all`). Kapag sumagot na ang lahat ng account at wala ni isang may session, ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` ang sinasabi ng tab. Sa makitid na terminal, inaalis ng tab ang `Started`, saka ang `Name`, saka ang `Folder`, at pinuputol mula sa kaliwa ang mahahabang folder path.
 
 Kapag pinindot ang `Enter` sa isang background session, nagsasara ang dashboard at bubukas ang session sa terminal na ito bilang account nito, gaya ng `ccam attach <id>`. Hindi na bumabalik ang dashboard (sa Claude Code, dinadala ka ng `←` sa agent view nito at ng `Ctrl+Z` sa shell). Walang ID ang bukas na session, kaya sinasabi lang ng `Enter` at `x` na background session ang kailangan. Nagtatanong muna ang `x`, at `No, keep it` ang nakapili: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Kapag oo ang sagot, pinapatakbo ng ccam ang `claude stop <id>` bilang account na iyon, sinasabi ang ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` o kung bakit hindi ito nagawa, at binabasa ulit ang listahan.
+
+## Ang tab na Sign-ins
+
+May sariling mga sign-in sa mga MCP server ang bawat account, kaya limang sign-in ang kailangan ng isang server na nilo-load ng limang account. Inililista ng tab na Sign-ins ang lahat ng ito sa iisang screen at sinisimulan ang mga ito para sa iyo. Kapag binuksan mo ang tab, at sa `r`, pinapatakbo ng ccam ang `claude mcp list` bilang bawat account nang sabay-sabay sa kasalukuyang folder, na may 60 segundong timeout ang bawat isa, at kinukuha ang mga server na iniuulat nitong `Needs authentication`: ang sariling mga server ng account, ang mga aprubadong project server ng folder, ang mga server ng plugin at ang mga claude.ai connector. Hindi nakalista ang mga server na nakukuha lang ng account mula sa isang group na may default na `mcp_strategy = "flag"`, dahil ibinibigay lang ng ccam ang mga ito sa Claude Code kapag nagsisimula ito ng session, at hindi ito nakikita ng `claude mcp list` at ng `claude mcp login`. Nakalista naman ang mga server ng group na kinopya sa `.claude.json` ng account, dahil sa `mcp_strategy = "sync"` o para sa Remote Control ([pag-share ng MCP](/features/mcp#how-it-works)).
+
+Lumalabas ang mga row habang sumasagot ang bawat account, sa ilalim ng `Checking 3 accounts…`. Kapag nakasagot na ang lahat ng account, pinapatakbo ng ccam ang `claude mcp login <server> --no-browser` bilang account ng bawat row, anim nang sabay-sabay; `queued` ang nakalagay sa iba hanggang may mabakanteng puwesto.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+Terminal hyperlink ang bawat link, na nabubuksan sa karamihan ng terminal sa Ctrl+click o Cmd+click. Binubuksan ng `Enter` ang napiling link sa browser, at nagtatanong muna ang `o` bago buksan ang lahat ng naghihintay na link; walang browser tab na kusang binubuksan ang ccam. Limang minutong hinihintay ng Claude Code ang browser, at binibilang pababa ng state ang oras na iyon. Kapag naubos ito, sinisimulan ulit ng ccam ang sign-in at nagkakaroon ng bagong link ang row, hangga't nakabukas ang dashboard.
+
+Pagkatapos mong mag-approve sa browser, nagiging `✓ signed in` ang row. Nalalaman ito ng ccam mula sa token na naka-save sa account, hindi sa kung paano natapos ang login. Binabawi muna ng login ang dating token ng server, kaya nagsisimula lang ang ccam ng login para sa server na walang token sa account, at sinusuri ulit iyon bago ang bawat pagsisimula; kapag hindi nito mabasa ang mga sign-in ng account, papalya na lang ang row. Nagpapakita ang pumalyang row ng `✗` at isang linyang nagsasabi kung bakit. Ganito rin natatapos ang row pagkatapos ng tatlong sunod-sunod na timeout na bawat isa ay wala pang dalawa't kalahating minuto mula nang magsimula. Nilalaktawan ng `x` ang isang sign-in hanggang sa susunod na pagsusuri, at sinusuri ulit ng `r` ang bawat account at sinisimulan ulit ang mga pumalya at nilaktawang row.
+
+Kasama ng Claude account ang isang claude.ai connector, kaya iisang connector row lang ang pinaghahatian ng mga account na iisang Claude account. Isa-sign in ng link nito ang alinmang claude.ai account na naka-sign in sa browser sa sandaling iyon, kaya sinasabi ng row kung alin ang gagamitin (`sign in to claude.ai as me@work.example first`), at hindi isinasama ng `o` ang mga link ng connector: buksan ang bawat isa gamit ang `Enter`. Hindi nakikita ng ccam kung kailan natapos ang sign-in ng connector. Nagiging `opened` ang state mula sa `open link` kapag nabuksan na ito ng `Enter`, hindi na nakalista sa susunod na pagsusuri ang connector na naka-sign in na, at gagana ang connector mula sa susunod na pagsisimula ng Claude Code.
+
+Sa machine na inaabot mo sa SSH, nasa ibang computer ang browser. Pagkatapos mong mag-approve, pupunta ito sa address na `http://localhost:…/callback?code=…&state=…` na hindi naglo-load, at sinasabi ng tab ang `On a remote machine, press p and paste the address from the browser after approving.` Kinukuha ng `p` ang address na iyon at ipinapasa sa naghihintay na login. Sinusuri muna ng ccam kung para sa kasalukuyang link ng napiling row ang address, at tinatanggihan nito ang galing sa ibang row o sa expired na link gamit ang `this redirect URL belongs to another sign-in or an expired link`. Walang address na ipe-paste para sa connector.
+
+Patuloy na tumatakbo ang mga sign-in habang tumitingin ka sa ibang tab. Humihinto ang mga ito kapag nagsara ang dashboard, pati kapag ipinapasa nito ang terminal para magdagdag ng account o mag-log in. May linya sa ilalim ng listahan para sa account na hindi nasuri, gaya ng `could not check: claude mcp list did not finish within 1m0s`. Kapag walang kailangang mag-sign in, sinasabi ng tab ang `Every account is signed in to every MCP server it loads.`
 
 ## Pagbabago ng mga group
 

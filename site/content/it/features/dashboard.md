@@ -1,18 +1,18 @@
 ---
 title: "La dashboard"
 description: "In un terminale, ccam apre una dashboard a schermo intero con account, gruppi, regole per cartella, estensioni e controlli; ogni modifica mostra prima il piano."
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "2aecd0b7d58e"
 ---
 
 `ccam` senza argomenti apre una dashboard a schermo intero quando standard input e standard output sono un terminale; altrimenti stampa l'elenco di `ccam list`. La dashboard mostra tutti gli account, con utilizzo e gruppi, e da lì fai quello che fanno i comandi: avviare, aggiungere, fare il login, cambiare i gruppi, impostare le regole per cartella, elencare le sessioni in background, controllare e riparare. Quando avvii un account o ti colleghi a una sessione in background, la dashboard si chiude; quando aggiungi un account o fai il login, ti lascia il terminale per un momento e poi ricompare.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ sourceHash: "6892c905c43c"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sotto i nomi delle schede, una riga spiega in una frase a cosa serve la scheda corrente. In un terminale più largo, la scheda Accounts mostra anche l'email di ogni account. In ogni scheda, in fondo alla riga delle schede vedi se [`auto_switch`](/features/auto-switch) è attivo (Linux e macOS; Windows lo ignora). Quando è attivo, la scheda Health elenca cosa manca ancora perché funzioni: Claude Code 2.1.214 o versioni successive e il plugin di ccam attivato in ogni account che accede con un abbonamento Claude.
+Sotto i nomi delle schede, una riga spiega in una frase a cosa serve la scheda corrente. In un terminale più largo, la scheda Accounts mostra anche l'email di ogni account. In un terminale largo almeno 90 colonne circa, in fondo alla riga delle schede vedi, in ogni scheda, se [`auto_switch`](/features/auto-switch) è attivo (Linux e macOS; Windows lo ignora). Quando è attivo, la scheda Health elenca cosa manca ancora perché funzioni: Claude Code 2.1.214 o versioni successive e il plugin di ccam attivato in ogni account che accede con un abbonamento Claude.
 
 Ogni volta che si apre, la dashboard chiede a GitHub, in background, se esiste una release più recente di ccam. La prima schermata non aspetta mai la risposta, e se sei offline non compare nulla. Se la release c'è, una riga sotto il titolo consiglia di installarla:
 
@@ -44,9 +44,10 @@ Per disegnare la prima schermata basta `config.toml`, quindi compare in molto me
 | Groups | ogni gruppo, cosa condivide e i suoi account, più gli account che non sono in nessun gruppo | `enter` modifica, `n` nuovo, `e` rinomina, `x` rimuove |
 | Folders | le regole di [`ccam folder`](/features/folder) e quella che vale qui, anche se sei arrivato nella cartella tramite un link simbolico (ccam salva le nuove regole con i link già risolti) | `n` usa un account qui, `enter` cambia, `x` rimuove |
 | Extensions | quello che mostra [`ccam ext`](/features/ext): ogni estensione una sola volta, con i gruppi da cui arriva, `off:` seguito dagli account in cui un plugin non è attivo, i server propri dell'account che valgono solo per questa cartella, `This folder's project` e i problemi che non riguardano nessun account | `r` ricarica |
+| Sign-ins | i server MCP a cui ogni account deve ancora accedere, con un link di accesso e il suo stato (vedi sotto) | `enter` apre il link, `o` apre tutti i link in attesa, `p` incolla l'URL di reindirizzamento, `x` salta, `r` ricontrolla |
 | Health | quello che segnala [`ccam doctor`](/features/doctor), con un riquadro per account (vedi sotto) | `f` ripara il riquadro selezionato, `F` ripara tutto (`doctor --fix`), `↑`/`↓` passano da un riquadro all'altro |
 
-Con `←`/`→` o `Tab` cambi scheda, e con `?` vedi i tasti della scheda corrente. `r` aggiorna l'utilizzo saltando la cache breve e rinnovando i token di accesso scaduti, e ricarica le schede Agents, Extensions e Health. `q` o `Esc` chiudono la dashboard. Se un rinnovo è già partito, la dashboard ne aspetta la risposta prima di chiudersi: il server potrebbe aver sostituito il refresh token, e solo quella risposta contiene il login.
+Con `←`/`→` o `Tab` cambi scheda, e con `?` vedi i tasti della scheda corrente. `r` aggiorna l'utilizzo saltando la cache breve e rinnovando i token di accesso scaduti, e ricarica le schede Agents, Extensions, Sign-ins e Health. `q` o `Esc` chiudono la dashboard. Se un rinnovo è già partito, la dashboard ne aspetta la risposta prima di chiudersi: il server potrebbe aver sostituito il refresh token, e solo quella risposta contiene il login.
 
 ## Tasti della scheda Accounts
 
@@ -100,7 +101,7 @@ Quando la apri, la scheda Health esegue i controlli di [`ccam doctor`](/features
 La scheda Agents mostra quello che stampa [`ccam agents`](/features/agents): le sessioni in background e quelle aperte di tutti gli account, ciascuna con l'account a cui appartiene. Interroga in parallelo il Claude Code di ogni account (`claude agents --json`, con un timeout di 15 secondi ciascuno) la prima volta che apri la scheda, quando premi `r`, dopo che hai fermato una sessione e dopo una modifica alla configurazione; finché non hanno risposto tutti, mostra `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,36 @@ La scheda Agents mostra quello che stampa [`ccam agents`](/features/agents): le 
 `State` indica lo stato di una sessione in background e cosa sta facendo il suo processo, oppure `open` per una sessione interattiva, come in `ccam agents`. Se non si riesce a interrogare un account, una riga `✘` sotto l'elenco riporta quello che ha detto Claude Code: è il caso di `lab` qui sopra, che ha la vista degli agenti disattivata. Le sessioni in background terminate non compaiono (le elenca `ccam agents --all`); se tutti gli account hanno risposto e nessuno ha sessioni, la scheda dice ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` In un terminale stretto la scheda toglie prima `Started`, poi `Name`, poi `Folder`, e accorcia da sinistra i percorsi lunghi delle cartelle.
 
 `Enter` su una sessione in background chiude la dashboard e apre la sessione in questo terminale con il suo account, come fa `ccam attach <id>`; la dashboard poi non ricompare (in Claude Code, `←` porta alla vista degli agenti e `Ctrl+Z` alla shell). Una sessione aperta non ha un ID, quindi lì `Enter` e `x` si limitano a dire che serve una sessione in background. `x` chiede conferma, con `No, keep it` già selezionato: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Se rispondi sì, ccam esegue `claude stop <id>` con quell'account, conferma con ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` oppure spiega perché non ci è riuscito, e rilegge l'elenco.
+
+## La scheda Sign-ins
+
+Ogni account conserva i propri accessi ai server MCP, quindi un server caricato da cinque account richiede cinque accessi. La scheda Sign-ins li raccoglie tutti in una sola schermata e li avvia al posto tuo. Quando apri la scheda, e quando premi `r`, ccam esegue `claude mcp list` con tutti gli account in parallelo nella cartella corrente, con un timeout di 60 secondi ciascuno, e tiene i server che il comando segnala come `Needs authentication`: i server propri dell'account, i server di progetto approvati della cartella, i server dei plugin e i connettori di claude.ai. I server che un account riceve solo da un gruppo con la strategia predefinita `mcp_strategy = "flag"` non compaiono, perché ccam li passa a Claude Code solo quando avvia una sessione, e né `claude mcp list` né `claude mcp login` li vedono. I server di gruppo copiati nel `.claude.json` dell'account, con `mcp_strategy = "sync"` o per Remote Control, compaiono ([condivisione dei server MCP](/features/mcp#how-it-works)).
+
+Le righe compaiono man mano che ogni account risponde, sotto `Checking 3 accounts…`. Quando tutti gli account hanno risposto, ccam esegue `claude mcp login <server> --no-browser` con l'account di ogni riga, sei alla volta; le altre righe mostrano `queued` finché non si libera un posto.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+Ogni link è un collegamento ipertestuale del terminale, che la maggior parte dei terminali apre con Ctrl+clic o Cmd+clic. `Enter` apre nel browser il link selezionato, mentre `o` chiede conferma e poi apre tutti i link in attesa; ccam non apre mai da solo una scheda del browser. Claude Code aspetta il browser per cinque minuti, e lo stato mostra il conto alla rovescia. Allo scadere, ccam riavvia l'accesso e la riga riceve un nuovo link, finché la dashboard resta aperta.
+
+Dopo che hai approvato nel browser, la riga diventa `✓ signed in`. ccam lo capisce dal token che l'account ha salvato, non da come si è concluso il login. Un login revoca per prima cosa il token già presente per quel server, quindi ccam ne avvia uno solo per un server di cui l'account non ha un token, e lo ricontrolla subito prima di ogni avvio; se non riesce a leggere gli accessi dell'account, la riga fallisce. Una riga fallita mostra `✗` e una riga di testo con il motivo. Anche tre timeout consecutivi, ciascuno arrivato meno di due minuti e mezzo dopo il proprio avvio, chiudono la riga in questo modo. `x` salta un accesso fino al controllo successivo, e `r` ricontrolla tutti gli account e riavvia le righe fallite e quelle saltate.
+
+Un connettore di claude.ai è legato all'account Claude, quindi gli account che corrispondono allo stesso account Claude condividono una sola riga del connettore. Il suo link accede con l'account claude.ai attivo nel browser in quel momento, per questo la riga indica quale usare (`sign in to claude.ai as me@work.example first`), e `o` esclude i link dei connettori: aprili uno per uno con `Enter`. ccam non può vedere quando termina l'accesso a un connettore. Lo stato passa da `open link` a `opened` dopo che `Enter` l'ha aperto, il controllo successivo non elenca più un connettore a cui hai già effettuato l'accesso, e il connettore funziona dal successivo avvio di Claude Code.
+
+Su una macchina a cui ti colleghi via SSH, il browser gira su un altro computer. Dopo l'approvazione, il browser va a un indirizzo `http://localhost:…/callback?code=…&state=…` che non si carica, e la scheda dice `On a remote machine, press p and paste the address from the browser after approving.` `p` prende quell'indirizzo e lo passa al login in attesa. Prima ccam verifica che l'indirizzo corrisponda al link attuale della riga selezionata, e rifiuta quello di un'altra riga o di un link scaduto con `this redirect URL belongs to another sign-in or an expired link`. Per un connettore non c'è alcun indirizzo da incollare.
+
+Gli accessi continuano mentre guardi le altre schede. Si fermano quando la dashboard si chiude, anche quando cede il terminale per aggiungere un account o per il login. Un account che non è stato possibile controllare riceve una riga sotto l'elenco, per esempio `could not check: claude mcp list did not finish within 1m0s`. Quando non serve nessun accesso, la scheda mostra `Every account is signed in to every MCP server it loads.`
 
 ## Cambiare i gruppi
 

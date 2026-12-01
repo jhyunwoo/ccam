@@ -1,18 +1,18 @@
 ---
 title: "Le tableau de bord"
 description: "Dans un terminal, ccam ouvre un tableau de bord plein écran : comptes, groupes, règles de dossier, extensions et vérifications. Un plan précède tout changement."
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "2aecd0b7d58e"
 ---
 
 Sans argument, `ccam` ouvre un tableau de bord plein écran lorsque l'entrée et la sortie standard sont un terminal ; sinon, il affiche la même chose que `ccam list`. Le tableau de bord présente chaque compte avec son utilisation et ses groupes, et fait tout ce que font les commandes : lancer un compte, en ajouter un, se connecter, modifier les groupes, définir des règles de dossier, lister les sessions en arrière-plan, vérifier et réparer. Il se ferme quand vous lancez un compte ou que vous vous rattachez à une session en arrière-plan. Pour ajouter un compte ou vous connecter, il vous cède le terminal un instant, puis revient.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ Sans argument, `ccam` ouvre un tableau de bord plein écran lorsque l'entrée et
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sous les noms des onglets, une ligne résume en une phrase à quoi sert l'onglet affiché. Dans un terminal plus large, l'onglet Accounts montre aussi l'adresse e-mail de chaque compte. Quel que soit l'onglet, la fin de la ligne des onglets indique si [`auto_switch`](/features/auto-switch) est activé (Linux et macOS ; Windows l'ignore). Dans ce cas, l'onglet Health liste les conditions qui ne sont pas encore remplies : Claude Code 2.1.214 ou plus récent, et le plugin ccam activé dans chaque compte qui se connecte avec un abonnement Claude.
+Sous les noms des onglets, une ligne résume en une phrase à quoi sert l'onglet affiché. Dans un terminal plus large, l'onglet Accounts montre aussi l'adresse e-mail de chaque compte. Dans un terminal d'environ 90 colonnes ou plus, la fin de la ligne des onglets indique, quel que soit l'onglet, si [`auto_switch`](/features/auto-switch) est activé (Linux et macOS ; Windows l'ignore). Dans ce cas, l'onglet Health liste les conditions qui ne sont pas encore remplies : Claude Code 2.1.214 ou plus récent, et le plugin ccam activé dans chaque compte qui se connecte avec un abonnement Claude.
 
 À chaque ouverture, le tableau de bord demande en arrière-plan à GitHub s'il existe une version plus récente de ccam. Le premier affichage n'attend jamais la réponse, et rien ne s'affiche si vous êtes hors ligne. Quand une nouvelle version existe, une ligne sous le titre la recommande :
 
@@ -44,9 +44,10 @@ Le premier affichage ne lit que `config.toml` et prend bien moins de 100 ms ; le
 | Groups | chaque groupe, ce qu'il partage et ses comptes, ainsi que les comptes sans groupe | `enter` modifier, `n` créer, `e` renommer, `x` supprimer |
 | Folders | les règles [`ccam folder`](/features/folder) et celle qui s'applique ici, même si vous avez atteint le dossier par un lien symbolique (les nouvelles règles sont enregistrées avec les liens résolus) | `n` utiliser un compte ici, `enter` modifier, `x` supprimer |
 | Extensions | ce que montre [`ccam ext`](/features/ext) : chaque extension une seule fois avec les groupes d'où elle vient, `off:` les comptes où un plugin n'est pas activé, les serveurs propres au compte qui ne valent que pour ce dossier, `This folder's project`, et les problèmes qui ne concernent aucun compte | `r` recharger |
+| Sign-ins | les serveurs MCP auxquels chaque compte doit encore se connecter, avec un lien de connexion et son état (voir plus bas) | `enter` ouvrir le lien, `o` ouvrir tous les liens en attente, `p` coller l'URL de redirection, `x` ignorer, `r` vérifier de nouveau |
 | Health | ce que signale [`ccam doctor`](/features/doctor), avec un encadré par compte (voir plus bas) | `f` réparer l'encadré sélectionné, `F` tout réparer (`doctor --fix`), `↑`/`↓` passer d'un encadré à l'autre |
 
-`←`/`→` ou `Tab` changent d'onglet, et `?` liste les touches de l'onglet affiché. `r` actualise l'utilisation sans passer par le cache de courte durée, renouvelle les jetons d'accès expirés et recharge les onglets Agents, Extensions et Health. `q` ou `Esc` quitte. Si un renouvellement est déjà parti, ccam attend sa réponse avant de quitter : le serveur a peut-être remplacé le jeton de renouvellement, et seule cette réponse contient la connexion.
+`←`/`→` ou `Tab` changent d'onglet, et `?` liste les touches de l'onglet affiché. `r` actualise l'utilisation sans passer par le cache de courte durée, renouvelle les jetons d'accès expirés et recharge les onglets Agents, Extensions, Sign-ins et Health. `q` ou `Esc` quitte. Si un renouvellement est déjà parti, ccam attend sa réponse avant de quitter : le serveur a peut-être remplacé le jeton de renouvellement, et seule cette réponse contient la connexion.
 
 ## Touches de l'onglet Accounts
 
@@ -100,7 +101,7 @@ Le premier affichage ne lit que `config.toml` et prend bien moins de 100 ms ; le
 L'onglet Agents montre ce qu'affiche [`ccam agents`](/features/agents) : les sessions en arrière-plan et les sessions ouvertes de tous les comptes, avec le compte de chacune. Il interroge le Claude Code de tous les comptes en même temps (`claude agents --json`, avec un délai maximal de 15 secondes pour chacun) à la première ouverture de l'onglet, quand vous appuyez sur `r`, après un arrêt et après une modification de la configuration. Tant que tous n'ont pas répondu, il affiche `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,36 @@ L'onglet Agents montre ce qu'affiche [`ccam agents`](/features/agents) : les ses
 `State` donne l'état d'une session en arrière-plan et ce que fait son processus, ou `open` pour une session interactive, comme dans `ccam agents`. Si un compte ne peut pas être interrogé, une ligne `✘` sous la liste reprend la réponse de Claude Code, comme pour `lab` ci-dessus, dont la vue des agents est désactivée. Les sessions en arrière-plan terminées n'apparaissent pas (`ccam agents --all` les liste) ; si tous les comptes ont répondu et qu'aucun n'a de session, l'onglet affiche ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` Dans un terminal étroit, l'onglet masque `Started`, puis `Name`, puis `Folder`, et raccourcit par la gauche les chemins de dossier trop longs.
 
 Sur une session en arrière-plan, `Enter` ferme le tableau de bord et ouvre la session dans ce terminal sous son compte, comme `ccam attach <id>`. Le tableau de bord ne revient pas ensuite (dans Claude Code, `←` mène à la vue des agents et `Ctrl+Z` au shell). Une session ouverte n'a pas d'ID : sur elle, `Enter` et `x` indiquent seulement qu'il faut une session en arrière-plan. `x` demande d'abord confirmation, avec `No, keep it` présélectionné : ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Si vous confirmez, ccam exécute `claude stop <id>` sous ce compte, affiche ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` ou la raison de l'échec, puis relit la liste.
+
+## L'onglet Sign-ins
+
+Chaque compte garde ses propres connexions aux serveurs MCP : un serveur que cinq comptes chargent demande donc cinq connexions. L'onglet Sign-ins les rassemble toutes sur un seul écran et les lance pour vous. À l'ouverture de l'onglet et quand vous appuyez sur `r`, ccam lance `claude mcp list` sous tous les comptes en même temps dans le dossier courant, avec un délai maximal de 60 secondes pour chacun, et garde les serveurs signalés comme `Needs authentication` : les serveurs propres au compte, les serveurs de projet approuvés pour ce dossier, les serveurs de plugins et les connecteurs claude.ai. Les serveurs qu'un compte reçoit uniquement d'un groupe réglé sur la valeur par défaut `mcp_strategy = "flag"` n'apparaissent pas : ccam ne les transmet à Claude Code qu'au lancement d'une session, si bien que `claude mcp list` et `claude mcp login` ne les voient pas. Les serveurs de groupe copiés dans le `.claude.json` du compte, avec `mcp_strategy = "sync"` ou pour Remote Control, apparaissent ([partage MCP](/features/mcp#how-it-works)).
+
+Les lignes s'affichent sous `Checking 3 accounts…` au fur et à mesure que les comptes répondent. Une fois que tous ont répondu, ccam lance `claude mcp login <server> --no-browser` sous le compte de chaque ligne, six à la fois ; les autres lignes affichent `queued` jusqu'à ce qu'une place se libère.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+Chaque lien est un lien hypertexte de terminal, que la plupart des terminaux ouvrent avec Ctrl+clic ou Cmd+clic. `Enter` ouvre le lien sélectionné dans le navigateur, et `o` demande confirmation, puis ouvre tous les liens en attente ; ccam n'ouvre jamais d'onglet de navigateur de lui-même. Claude Code attend le navigateur pendant cinq minutes, et l'état affiche le décompte de ce temps. Une fois ce délai écoulé, ccam relance la connexion et la ligne reçoit un nouveau lien, tant que le tableau de bord reste ouvert.
+
+Une fois que vous avez approuvé dans le navigateur, la ligne passe à `✓ signed in`. ccam s'en rend compte grâce au jeton que le compte a enregistré, et non d'après la façon dont la connexion s'est terminée. Une connexion commence par révoquer le jeton existant du serveur : ccam n'en lance donc une que pour un serveur pour lequel le compte n'a pas de jeton, et vérifie de nouveau ce point juste avant chaque lancement ; s'il ne peut pas lire les connexions du compte, la ligne échoue à la place. Une ligne en échec affiche `✗` et une phrase qui en donne la raison. Trois délais dépassés d'affilée, chacun moins de deux minutes et demie après son lancement, terminent aussi la ligne de cette façon. `x` ignore une connexion jusqu'à la vérification suivante, et `r` vérifie de nouveau tous les comptes et relance les lignes en échec et ignorées.
+
+Un connecteur claude.ai est lié au compte Claude : les comptes qui correspondent au même compte Claude partagent donc une seule ligne de connecteur. Son lien connecte le compte claude.ai avec lequel le navigateur est connecté à ce moment-là. La ligne indique donc lequel utiliser (`sign in to claude.ai as me@work.example first`), et `o` laisse de côté les liens de connecteur : ouvrez-les un par un avec `Enter`. ccam ne peut pas voir quand la connexion d'un connecteur se termine. L'état passe de `open link` à `opened` dès que `Enter` a ouvert le lien, la vérification suivante ne liste plus un connecteur connecté, et le connecteur fonctionne à partir du prochain démarrage de Claude Code.
+
+Sur une machine à laquelle vous accédez par SSH, le navigateur tourne sur un autre ordinateur. Après votre approbation, il arrive sur une adresse `http://localhost:…/callback?code=…&state=…` qui ne se charge pas, et l'onglet affiche `On a remote machine, press p and paste the address from the browser after approving.` `p` prend cette adresse et la transmet à la connexion en attente. ccam vérifie d'abord que l'adresse correspond au lien actuel de la ligne sélectionnée, et refuse une adresse provenant d'une autre ligne ou d'un lien expiré avec `this redirect URL belongs to another sign-in or an expired link`. Un connecteur n'a pas d'adresse à coller.
+
+Les connexions continuent pendant que vous consultez d'autres onglets. Elles s'arrêtent à la fermeture du tableau de bord, y compris quand il cède le terminal pour ajouter un compte ou se connecter. Un compte qui n'a pas pu être vérifié reçoit une ligne sous la liste, par exemple `could not check: claude mcp list did not finish within 1m0s`. Quand aucune connexion n'est nécessaire, l'onglet affiche `Every account is signed in to every MCP server it loads.`
 
 ## Modifier les groupes
 

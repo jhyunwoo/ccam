@@ -1,18 +1,18 @@
 ---
 title: "儀表板"
 description: "在終端機執行 ccam 會開啟全螢幕儀表板，集中顯示帳號、群組、資料夾規則、擴充功能和檢查結果；每項變更都會先顯示計畫。"
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "2aecd0b7d58e"
 ---
 
 標準輸入和輸出都是終端機時，不帶參數執行 `ccam` 會開啟全螢幕儀表板；否則會印出和 `ccam list` 相同的內容。儀表板列出每個帳號的用量和群組，指令能做的事它也都能做：啟動、新增帳號、登入、變更群組、設定資料夾規則、列出背景工作階段、檢查和修復。啟動帳號或連接背景工作階段時，儀表板會關閉；新增帳號或登入時，則會暫時把終端機交出去，完成後再回到儀表板。
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ sourceHash: "6892c905c43c"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-分頁名稱下方那一行，用一句話說明目前分頁的用途。終端機夠寬時，Accounts 分頁還會顯示每個帳號的電子郵件。每個分頁的分頁列尾端都會顯示 [`auto_switch`](/features/auto-switch) 是否開啟（僅限 Linux 和 macOS，Windows 會忽略這項設定）。開啟時，Health 分頁會列出還缺少的條件：Claude Code 2.1.214 以上版本，以及每個用 Claude 訂閱登入的帳號都要開啟 ccam 外掛。
+分頁名稱下方那一行，用一句話說明目前分頁的用途。終端機夠寬時，Accounts 分頁還會顯示每個帳號的電子郵件。終端機寬度約 90 欄以上時，每個分頁的分頁列尾端都會顯示 [`auto_switch`](/features/auto-switch) 是否開啟（僅限 Linux 和 macOS，Windows 會忽略這項設定）。開啟時，Health 分頁會列出還缺少的條件：Claude Code 2.1.214 以上版本，以及每個用 Claude 訂閱登入的帳號都要開啟 ccam 外掛。
 
 儀表板每次開啟時，都會在背景向 GitHub 查詢有沒有較新的 ccam 發行版本。第一個畫面不會等查詢結果，離線時也不會顯示任何東西。有新版本時，標題下方會多一行建議你更新：
 
@@ -44,9 +44,10 @@ sourceHash: "6892c905c43c"
 | Groups | 每個群組共用的項目和成員帳號，以及不屬於任何群組的帳號 | `enter` 編輯，`n` 新增，`e` 重新命名，`x` 移除 |
 | Folders | [`ccam folder`](/features/folder) 的規則，以及適用於目前位置的那一條；即使你是經由符號連結進入這個資料夾也一樣（新規則會以解析連結後的路徑儲存） | `n` 在這裡使用某個帳號，`enter` 變更，`x` 移除 |
 | Extensions | [`ccam ext`](/features/ext) 顯示的內容：每個擴充功能只列一次，並附上來源群組；`off:` 後面是沒有開啟該外掛的帳號；另外還有帳號自己設定、只在這個資料夾生效的伺服器、`This folder's project`，以及不屬於任何帳號的問題 | `r` 重新載入 |
+| Sign-ins | 每個帳號還需要登入的 MCP 伺服器，以及登入連結和它的狀態（見下文） | `enter` 開啟連結，`o` 開啟所有等待中的連結，`p` 貼上重新導向 URL，`x` 略過，`r` 重新檢查 |
 | Health | [`ccam doctor`](/features/doctor) 回報的內容，每個帳號一個方框（見下文） | `f` 修復選取的方框，`F` 全部修復（`doctor --fix`），`↑`/`↓` 在方框之間移動 |
 
-`←`/`→` 或 `Tab` 切換分頁，`?` 列出目前分頁的按鍵。`r` 會略過短暫的快取重新查詢用量、更新過期的存取權杖，並重新載入 Agents、Extensions 和 Health 分頁。`q` 或 `Esc` 結束儀表板。如果已經送出權杖更新請求，結束時會等它完成：伺服器可能已經換掉更新權杖，只有它的回應裡才有新的登入資訊。
+`←`/`→` 或 `Tab` 切換分頁，`?` 列出目前分頁的按鍵。`r` 會略過短暫的快取重新查詢用量、更新過期的存取權杖，並重新載入 Agents、Extensions、Sign-ins 和 Health 分頁。`q` 或 `Esc` 結束儀表板。如果已經送出權杖更新請求，結束時會等它完成：伺服器可能已經換掉更新權杖，只有它的回應裡才有新的登入資訊。
 
 ## Accounts 分頁的按鍵
 
@@ -100,7 +101,7 @@ sourceHash: "6892c905c43c"
 Agents 分頁顯示 [`ccam agents`](/features/agents) 印出的內容：每個帳號的背景工作階段和開啟中的工作階段，以及各自所屬的帳號。第一次開啟這個分頁、按下 `r`、停止工作階段之後，以及設定變更之後，它都會同時詢問每個帳號的 Claude Code（`claude agents --json`，每個帳號的逾時為 15 秒），所有帳號回應之前會顯示 `Asking every account's Claude Code for its sessions…`。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,36 @@ Agents 分頁顯示 [`ccam agents`](/features/agents) 印出的內容：每個�
 `State` 欄顯示背景工作階段的狀態，以及它的行程正在做什麼；互動式工作階段則顯示 `open`，和 `ccam agents` 一樣。無法查詢某個帳號時，清單下方會有一行 `✘`，顯示 Claude Code 的回應，例如上面的 `lab`：這個帳號關閉了 agent view。已結束的背景工作階段不會列出（`ccam agents --all` 才會列出）；所有帳號都回應了卻沒有任何工作階段時，分頁會顯示 ``No sessions. Start one in the background with `ccam <account> --bg "…"`.``。終端機較窄時，分頁會依序省略 `Started`、`Name`、`Folder` 欄，並從左側截短過長的資料夾路徑。
 
 在背景工作階段上按 `Enter`，儀表板會關閉，並在這個終端機以該工作階段的帳號開啟它，和 `ccam attach <id>` 的做法相同；儀表板不會再回來（在 Claude Code 裡，`←` 會進入它的 agent view，`Ctrl+Z` 則回到 shell）。開啟中的工作階段沒有 ID，所以對它按 `Enter` 或 `x`，只會提示需要選擇背景工作階段。`x` 會先詢問，預設選取 `No, keep it`：``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.``。確認停止後，ccam 會以該帳號執行 `claude stop <id>`，顯示 ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` 或無法停止的原因，再重新讀取清單。
+
+## Sign-ins 分頁
+
+每個帳號各自保有 MCP 伺服器的登入，所以五個帳號都載入的伺服器需要登入五次。Sign-ins 分頁把這些登入集中列在同一個畫面上，並替你啟動。開啟這個分頁時，以及按下 `r` 時，ccam 會在目前的資料夾中以每個帳號同時執行 `claude mcp list`（每個帳號的逾時為 60 秒），留下回報為 `Needs authentication` 的伺服器：帳號自己的伺服器、這個資料夾中已核准的專案伺服器、外掛伺服器和 claude.ai 連接器。帳號只從使用預設 `mcp_strategy = "flag"` 的群組取得的伺服器不會列出，因為 ccam 只在啟動工作階段時才把這些伺服器交給 Claude Code，`claude mcp list` 和 `claude mcp login` 都看不到它們。因為 `mcp_strategy = "sync"` 或為了 Remote Control 而複製到帳號 `.claude.json` 中的群組伺服器則會列出（[MCP 共用](/features/mcp#how-it-works)）。
+
+每個帳號回應之後，它的列就會出現在 `Checking 3 accounts…` 下方。所有帳號都回應之後，ccam 會為每一列以該帳號執行 `claude mcp login <server> --no-browser`，一次最多六個；其他列在有空位之前會顯示 `queued`。
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+每個連結都是終端機超連結，大多數終端機可以用 Ctrl+點選或 Cmd+點選開啟。`Enter` 會在瀏覽器中開啟選取的連結，`o` 會先詢問，再開啟所有等待中的連結；ccam 絕不會自行開啟瀏覽器分頁。Claude Code 會等瀏覽器 5 分鐘，狀態欄會倒數這段時間。時間到了之後，ccam 會重新開始登入，該列會得到新的連結；只要儀表板還開著，就會一直這樣做。
+
+在瀏覽器中核准之後，該列會變成 `✓ signed in`。ccam 是依據帳號已儲存的權杖來判斷，而不是看登入如何結束。登入會先撤銷該伺服器現有的權杖，所以 ccam 只為帳號還沒有權杖的伺服器啟動登入，並在每次啟動前再確認一次；如果讀不到帳號的登入資訊，該列會直接失敗。失敗的列會顯示 `✗` 和一行原因。如果連續三次逾時，而且每次都在啟動後不到兩分半鐘，該列也會這樣結束。`x` 會略過一項登入，直到下次檢查；`r` 會重新檢查每個帳號，並重新啟動失敗和略過的列。
+
+claude.ai 連接器屬於 Claude 帳號，所以屬於同一個 Claude 帳號的幾個帳號會共用一列連接器。它的連結會讓瀏覽器當下登入的那個 claude.ai 帳號完成登入，所以該列會說明要用哪個帳號（`sign in to claude.ai as me@work.example first`），而且 `o` 不會開啟連接器連結：請用 `Enter` 逐一開啟。ccam 看不到連接器的登入何時完成。用 `Enter` 開啟之後，狀態會從 `open link` 變成 `opened`；已登入的連接器在下次檢查時不再列出，並從下次啟動 Claude Code 起生效。
+
+在透過 SSH 連線的機器上，瀏覽器是在另一台電腦上執行。核准之後，瀏覽器會前往一個無法載入的 `http://localhost:…/callback?code=…&state=…` 位址，分頁上會顯示 `On a remote machine, press p and paste the address from the browser after approving.` 按下 `p` 貼上這個位址，ccam 會把它交給等待中的登入。ccam 會先確認這個位址屬於選取列目前的連結；如果它來自另一列或已過期的連結，就會以 `this redirect URL belongs to another sign-in or an expired link` 拒絕。連接器沒有需要貼上的位址。
+
+查看其他分頁時，登入仍會繼續進行。儀表板關閉時登入會停止，為了新增帳號或登入而把終端機交出去時也會停止。無法檢查的帳號會在清單下方多一行，例如 `could not check: claude mcp list did not finish within 1m0s`。如果沒有需要登入的伺服器，分頁會顯示 `Every account is signed in to every MCP server it loads.`
 
 ## 變更群組
 

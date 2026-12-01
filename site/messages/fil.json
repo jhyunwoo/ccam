@@ -133,7 +133,7 @@
     "close": "Isara"
   },
   "commands": {
-    "ccam": "Buksan ang dashboard: mga account, agent, group, folder, extension at health check",
+    "ccam": "Buksan ang dashboard: mga account, agent, group, folder, extension, MCP sign-in at health check",
     "name": "Simulan ang Claude Code bilang account na iyon; ipinapasa nang walang pagbabago ang mga argument",
     "fallback": "Para sa mga -p run: sa usage limit, patakbuhin ulit ang parehong command bilang account na may pinakamaraming natitira",
     "add": "Magdagdag ng account: config folder, login at opsyonal na shortcut",

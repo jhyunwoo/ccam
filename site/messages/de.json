@@ -133,7 +133,7 @@
     "close": "Schließen"
   },
   "commands": {
-    "ccam": "Öffnet das Dashboard: Konten, Agenten, Gruppen, Ordner, Erweiterungen und Zustand",
+    "ccam": "Öffnet das Dashboard: Konten, Agenten, Gruppen, Ordner, Erweiterungen, Anmeldungen und Zustand",
     "name": "Startet Claude Code mit diesem Konto und gibt Argumente unverändert weiter",
     "fallback": "Für -p-Durchläufe: Führt denselben Befehl am Nutzungslimit erneut mit dem Konto aus, das den meisten Spielraum hat",
     "add": "Fügt ein Konto hinzu: Konfigurationsordner, Anmeldung und auf Wunsch ein Kurzbefehl",

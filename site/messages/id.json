@@ -133,7 +133,7 @@
     "close": "Tutup"
   },
   "commands": {
-    "ccam": "Membuka dasbor: akun, agen, grup, folder, ekstensi, dan pemeriksaan kesehatan",
+    "ccam": "Membuka dasbor: akun, agen, grup, folder, ekstensi, info masuk MCP, dan pemeriksaan kesehatan",
     "name": "Menjalankan Claude Code sebagai akun itu; argumen diteruskan apa adanya",
     "fallback": "Untuk proses -p: saat batas penggunaan tercapai, menjalankan lagi perintah yang sama sebagai akun dengan sisa kuota terbanyak",
     "add": "Menambahkan akun: folder konfigurasi, login, dan pintasan opsional",
