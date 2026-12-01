@@ -36,7 +36,7 @@ func NeedsAuth(out []byte) []string {
 // or "" when there is none.
 func AuthURL(out []byte) string {
 	for _, m := range osc8().FindAllSubmatch(out, -1) {
-		if u := string(m[1]); strings.HasPrefix(u, "http") {
+		if u := string(m[1]); strings.HasPrefix(u, "http://") || strings.HasPrefix(u, "https://") {
 			return u
 		}
 	}

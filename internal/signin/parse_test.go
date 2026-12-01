@@ -53,6 +53,12 @@ func TestAuthURL(t *testing.T) {
 	if got := AuthURL([]byte("Starting authentication…\n")); got != "" {
 		t.Fatalf("none: got %q", got)
 	}
+	// An OSC 8 target is a link only with an http or https scheme.
+	for _, target := range []string{"httpx://a/b", "http:a", "file:///etc/passwd", "javascript:alert(1)"} {
+		if got := AuthURL([]byte("\x1b]8;;" + target + "\x07click\x1b]8;;\x07\n")); got != "" {
+			t.Errorf("OSC 8 target %q: got %q", target, got)
+		}
+	}
 }
 
 func TestTimedOut(t *testing.T) {

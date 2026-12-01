@@ -2,6 +2,7 @@ package signin
 
 import (
 	"reflect"
+	"runtime"
 	"testing"
 )
 
@@ -47,6 +48,29 @@ func TestOpenURLCommand(t *testing.T) {
 	for _, c := range cases {
 		if got := openCommand(c.goos, u, c.getenv, c.wsl, c.have); !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%s: %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
+// The link comes from an MCP server's metadata, and the Windows opener
+// opens any scheme: only an http or https link with a host is opened.
+// BROWSER is a command that does nothing, so no browser starts.
+func TestOpenURLRefusesOtherLinks(t *testing.T) {
+	t.Setenv("BROWSER", "true")
+	for _, u := range []string{
+		"httpx://example.com/", "file:///etc/passwd", "file://host/share", "javascript:alert(1)",
+		"https:///no-host", "http:example.com", "", "ms-settings:", "\\\\host\\share",
+	} {
+		if err := OpenURL(u); err == nil {
+			t.Errorf("OpenURL(%q) opened it", u)
+		}
+	}
+	if runtime.GOOS == "windows" {
+		return // no true command
+	}
+	for _, u := range []string{"https://auth.example/authorize?state=s", "HTTP://Example.com:8080/x"} {
+		if err := OpenURL(u); err != nil {
+			t.Errorf("OpenURL(%q): %v", u, err)
 		}
 	}
 }

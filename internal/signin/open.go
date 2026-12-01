@@ -1,6 +1,8 @@
 package signin
 
 import (
+	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
 	"runtime"
@@ -9,8 +11,13 @@ import (
 
 // OpenURL opens url in the browser. It only starts the opener: nothing
 // waits for it, and its output goes nowhere, so it never shows over the
-// dashboard.
+// dashboard. The link comes from an MCP server and the system's opener
+// opens any scheme (a file, a program), so only an http or https link with
+// a host is opened.
 func OpenURL(url string) error {
+	if !webLink(url) {
+		return fmt.Errorf("not opening %q: only http and https links are opened", url)
+	}
 	have := func(name string) bool { _, err := exec.LookPath(name); return err == nil }
 	argv := openCommand(runtime.GOOS, url, os.Getenv, isWSL(), have)
 	c := exec.Command(argv[0], argv[1:]...)
@@ -19,6 +26,12 @@ func OpenURL(url string) error {
 	}
 	go func() { _ = c.Wait() }()
 	return nil
+}
+
+// webLink reports whether s is an http or https URL with a host.
+func webLink(s string) bool {
+	u, err := url.Parse(s)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != ""
 }
 
 // openCommand is the command that opens url: $BROWSER when set, else the
