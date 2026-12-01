@@ -399,8 +399,13 @@ func TestSignInsKeyLine(t *testing.T) {
 		t.Fatalf("%q", got)
 	}
 	press(t, d, "?")
-	if s := screen(d); !strings.Contains(s, "paste the redirect URL") || !strings.Contains(s, "open every waiting link") {
+	s := screen(d)
+	if !strings.Contains(s, "paste the redirect URL") || !strings.Contains(s, "open every waiting link") {
 		t.Fatal(s)
+	}
+	// r is listed once, as the tab's own key.
+	if n := strings.Count(s, " r "); n != 1 || !strings.Contains(s, "check every account again") {
+		t.Fatalf("r listed %d times:\n%s", n, s)
 	}
 }
 

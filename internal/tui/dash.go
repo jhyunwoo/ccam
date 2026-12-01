@@ -856,6 +856,9 @@ func (d *Dashboard) helpView(w int) []string {
 	rows := [][2]string{
 		{"←/→ tab", "switch tabs"}, {"↑/↓ j/k", "move"}, {"r", "refresh"}, {"q esc", "quit"},
 	}
+	if d.tab == tabSignIns { // the tab lists r as its own key
+		rows = slices.Delete(rows, 2, 3)
+	}
 	switch d.tab {
 	case tabAccounts:
 		rows = append(rows, [][2]string{
