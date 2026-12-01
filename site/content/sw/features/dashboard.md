@@ -4,7 +4,7 @@ description: "ccam kwenye terminal hufungua dashibodi ya skrini nzima: akaunti, 
 updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "2aecd0b7d58e"
+sourceHash: "c916510b4317"
 ---
 
 `ccam` ikiendeshwa bila hoja hufungua dashibodi ya skrini nzima, mradi standard input na output ni terminal; vinginevyo huchapisha `ccam list`. Dashibodi huonyesha kila akaunti pamoja na matumizi na vikundi vyake, na hufanya kazi zile zile za amri: kuanzisha, kuongeza, kuingia, kubadilisha vikundi, kuweka kanuni za folda, kuorodhesha vipindi vya chinichini, kukagua na kurekebisha. Ukianzisha akaunti au ukifungua kipindi cha chinichini, dashibodi hufungwa. Ukiongeza akaunti au ukiingia, huiachia terminal kwa muda mfupi, kisha hurudi.
@@ -140,7 +140,9 @@ Mistari hujitokeza kadiri kila akaunti inavyojibu, chini ya `Checking 3 accounts
 
 Kila kiungo ni hyperlink ya terminal, ambayo terminal nyingi huifungua kwa Ctrl+click au Cmd+click. `Enter` hufungua kiungo kilichochaguliwa kwenye kivinjari, na `o` huuliza kwanza, kisha hufungua viungo vyote vinavyosubiri; ccam haifungui kichupo cha kivinjari yenyewe. Claude Code husubiri kivinjari kwa dakika tano, na hali ya mstari huonyesha muda huo ukipungua. Muda ukiisha, ccam huanzisha kuingia upya na mstari hupata kiungo kipya, mradi dashibodi ibaki wazi.
 
-Baada ya kuidhinisha kwenye kivinjari, mstari hubadilika kuwa `✓ signed in`. ccam hutambua hili kutokana na tokeni ambayo akaunti imehifadhi, si kutokana na jinsi kuingia kulivyoisha. Kuingia hubatilisha kwanza tokeni iliyopo ya seva, kwa hiyo ccam huanzisha kuingia kwa seva ambayo akaunti haina tokeni yake tu, na hukagua hilo tena kabla ya kila uanzishaji; isipoweza kusoma taarifa za kuingia za akaunti, mstari hushindwa badala yake. Mstari ulioshindwa huonyesha `✗` na sentensi moja inayoeleza sababu. Muda kuisha mara tatu mfululizo, kila mara chini ya dakika mbili na nusu tangu kuanza, pia humaliza mstari kwa njia hii. `x` huruka kuingia huko hadi ukaguzi unaofuata, na `r` hukagua kila akaunti tena na kuanzisha upya mistari iliyoshindwa na iliyorukwa.
+Baada ya kuidhinisha kwenye kivinjari, mstari hubadilika kuwa `✓ signed in`. ccam hutambua hili kutokana na tokeni ambayo akaunti imehifadhi, si kutokana na jinsi kuingia kulivyoisha. Kuingia hubatilisha kwanza tokeni iliyopo ya seva, kwa hiyo ccam huanzisha kuingia kwa seva ambayo akaunti haina tokeni yake tu, na hukagua hilo tena kabla ya kila uanzishaji; isipoweza kusoma taarifa za kuingia za akaunti, mstari hushindwa badala yake. Seva ambayo akaunti tayari ina tokeni yake kabla ccam haijaanzisha kuingia kokote kwa ajili yake, kama vile anwani ya seva imebadilika tangu tokeni ilipohifadhiwa, haipati kiungo: mstari wake unasema `has a token already; sign in again with /mcp in Claude Code`.
+
+Mstari ulioshindwa huonyesha `✗` na sentensi moja inayoeleza sababu. Muda kuisha mara tatu mfululizo, kila mara chini ya dakika mbili na nusu tangu kuanza, pia humaliza mstari kwa njia hii. `x` huruka kuingia huko hadi ukaguzi unaofuata, na `r` hukagua kila akaunti tena na kuanzisha upya mistari iliyoshindwa na iliyorukwa.
 
 Connector ya claude.ai huja pamoja na akaunti ya Claude, kwa hiyo akaunti zilizo akaunti moja ya Claude hushiriki mstari mmoja wa connector. Kiungo chake huingia kwa akaunti yoyote ya claude.ai ambayo kivinjari kimeingia nayo wakati huo, kwa hiyo mstari husema ipi itumike (`sign in to claude.ai as me@work.example first`), na `o` huacha viungo vya connectors: fungua kila kimoja kwa `Enter`. ccam haiwezi kuona kuingia kwa connector kukikamilika. Hali hubadilika kutoka `open link` kuwa `opened` mara `Enter` inapokuwa imekifungua, ukaguzi unaofuata hauorodheshi tena connector iliyokwisha kuingia, na connector hufanya kazi kuanzia Claude Code itakapoanza tena.
 

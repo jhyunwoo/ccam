@@ -4,7 +4,7 @@ description: "No terminal, o ccam abre um painel em tela cheia com contas, grupo
 updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "2aecd0b7d58e"
+sourceHash: "c916510b4317"
 ---
 
 Quando a entrada e a saída padrão são um terminal, o `ccam` sem argumentos abre um painel em tela cheia; fora de um terminal, ele imprime a saída do `ccam list`. O painel mostra todas as contas com o uso e os grupos de cada uma e faz o mesmo que os comandos: inicia contas, adiciona contas, faz login, altera grupos, define regras de pasta, lista sessões em segundo plano, verifica e repara. Ao iniciar uma conta ou se conectar a uma sessão em segundo plano, o painel fecha. Ao adicionar uma conta ou fazer login, ele cede o terminal por um momento e depois volta.
@@ -140,7 +140,9 @@ As linhas aparecem conforme cada conta responde, abaixo de `Checking 3 accounts�
 
 Cada link é um hiperlink de terminal, que a maioria dos terminais abre com Ctrl+clique ou Cmd+clique. `Enter` abre o link selecionado no navegador, e `o` pede confirmação e depois abre todos os links em espera; o ccam nunca abre uma aba do navegador por conta própria. O Claude Code espera cinco minutos pelo navegador, e o estado mostra a contagem regressiva desse tempo. Quando ele acaba, o ccam inicia o login de novo e a linha recebe um link novo, enquanto o painel continuar aberto.
 
-Depois que você aprova no navegador, a linha passa a mostrar `✓ signed in`. O ccam sabe disso pelo token que a conta salvou, não pela forma como o login terminou. Um login começa revogando o token que já existe para o servidor, por isso o ccam só inicia um login para um servidor em que a conta não tem token e confere isso de novo logo antes de cada início; quando não consegue ler os logins da conta, a linha falha em vez disso. Uma linha com falha mostra `✗` e uma linha de texto com o motivo. Três tempos limite esgotados seguidos, cada um menos de dois minutos e meio depois do próprio início, também encerram a linha dessa forma. `x` pula um login até a próxima verificação, e `r` verifica todas as contas de novo e reinicia as linhas com falha e as puladas.
+Depois que você aprova no navegador, a linha passa a mostrar `✓ signed in`. O ccam sabe disso pelo token que a conta salvou, não pela forma como o login terminou. Um login começa revogando o token que já existe para o servidor, por isso o ccam só inicia um login para um servidor em que a conta não tem token e confere isso de novo logo antes de cada início; quando não consegue ler os logins da conta, a linha falha em vez disso. Um servidor para o qual a conta já tem token antes de o ccam iniciar qualquer login para ele, como quando o endereço do servidor mudou desde que o token foi salvo, não recebe link: a linha dele mostra `has a token already; sign in again with /mcp in Claude Code`.
+
+Uma linha com falha mostra `✗` e uma linha de texto com o motivo. Três tempos limite esgotados seguidos, cada um menos de dois minutos e meio depois do próprio início, também encerram a linha dessa forma. `x` pula um login até a próxima verificação, e `r` verifica todas as contas de novo e reinicia as linhas com falha e as puladas.
 
 Um conector do claude.ai vem com a conta do Claude, então contas que são a mesma conta do Claude compartilham uma única linha de conector. O link dele faz login com a conta do claude.ai que estiver logada no navegador naquele momento, por isso a linha diz qual conta usar (`sign in to claude.ai as me@work.example first`), e `o` deixa os links de conectores de fora: abra cada um com `Enter`. O ccam não consegue ver quando o login de um conector termina. O estado muda de `open link` para `opened` assim que `Enter` abre o link, a próxima verificação deixa de listar um conector já logado, e o conector passa a funcionar a partir da próxima inicialização do Claude Code.
 

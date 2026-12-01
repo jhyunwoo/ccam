@@ -4,7 +4,7 @@ description: "A terminal, ccam yana buɗe dashboard mai cike allo: asusai, rukun
 updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "2aecd0b7d58e"
+sourceHash: "c916510b4317"
 ---
 
 Idan ka gudanar da `ccam` ba tare da arguments ba, kuma standard input da output terminal ne, yana buɗe dashboard mai cike allo. In ba haka ba, sai ya buga jerin `ccam list`. Dashboard yana nuna kowane asusu tare da amfaninsa da rukunoninsa, kuma yana yin abin da umarnan ke yi: fara asusu, ƙara asusu, shiga, canza rukunoni, saita ƙa'idodin foldoji, lissafa zaman bayan fage, dubawa da gyarawa. Idan ka fara asusu, ko ka haɗa da zaman bayan fage, dashboard yana rufewa. Idan kuwa ka ƙara asusu ko ka shiga, dashboard yana miƙa terminal ɗin na ɗan lokaci, sannan ya dawo.
@@ -140,7 +140,9 @@ Layuka suna bayyana yayin da kowane asusu ke amsawa, a ƙarƙashin `Checking 3 a
 
 Kowane mahaɗi hyperlink ne na terminal, wanda yawancin terminals ke buɗewa da Ctrl+click ko Cmd+click. `Enter` yana buɗe mahaɗin da aka zaɓa a burauza, `o` kuma yana tambaya tukuna, sannan ya buɗe duk mahaɗan da ke jira; ccam ba ya buɗe shafin burauza da kansa. Claude Code yana jiran burauzar na minti biyar, kuma matsayin layin yana ƙirga wannan lokacin baya. Idan lokacin ya ƙare, ccam yana sake fara shigar, layin kuma ya sami sabon mahaɗi, muddin dashboard yana buɗe.
 
-Bayan ka amince a burauza, layin yana zama `✓ signed in`. ccam yana gane hakan ne daga token ɗin da asusun ya ajiye, ba daga yadda shigar ta ƙare ba. Shiga tana fara soke token ɗin da sabar take da shi, don haka ccam yana fara shiga ne kawai ga sabar da asusun ba shi da token ɗinta, kuma yana sake duba hakan daidai kafin kowane farawa; idan ba zai iya karanta shigar asusun ba, layin yana gazawa maimakon haka. Layin da ya gaza yana nuna `✗` da jimla ɗaya da ke bayyana dalili. Ƙarewar lokaci sau uku a jere, kowacce ƙasa da minti biyu da rabi bayan farawarta, ita ma tana kawo ƙarshen layin haka. `x` yana tsallake shiga har zuwa dubawa ta gaba, `r` kuma yana sake duba kowane asusu, ya sake fara layukan da suka gaza da waɗanda aka tsallake.
+Bayan ka amince a burauza, layin yana zama `✓ signed in`. ccam yana gane hakan ne daga token ɗin da asusun ya ajiye, ba daga yadda shigar ta ƙare ba. Shiga tana fara soke token ɗin da sabar take da shi, don haka ccam yana fara shiga ne kawai ga sabar da asusun ba shi da token ɗinta, kuma yana sake duba hakan daidai kafin kowane farawa; idan ba zai iya karanta shigar asusun ba, layin yana gazawa maimakon haka. Sabar da asusun yake da token ɗinta tun kafin ccam ya fara wata shiga gare ta, kamar idan adireshin sabar ya canja tun bayan da aka ajiye token ɗin, ba ta samun mahaɗi: layinta yana cewa `has a token already; sign in again with /mcp in Claude Code`.
+
+Layin da ya gaza yana nuna `✗` da jimla ɗaya da ke bayyana dalili. Ƙarewar lokaci sau uku a jere, kowacce ƙasa da minti biyu da rabi bayan farawarta, ita ma tana kawo ƙarshen layin haka. `x` yana tsallake shiga har zuwa dubawa ta gaba, `r` kuma yana sake duba kowane asusu, ya sake fara layukan da suka gaza da waɗanda aka tsallake.
 
 Connector na claude.ai yana zuwa tare da asusun Claude, don haka asusai da suke asusun Claude ɗaya suna raba layin connector guda ɗaya. Mahaɗinsa yana shigar da duk asusun claude.ai da burauzar ta shiga a wannan lokacin, don haka layin yana faɗin wanne za a yi amfani da shi (`sign in to claude.ai as me@work.example first`), kuma `o` ba ya haɗa mahaɗan connectors: ka buɗe kowanne da `Enter`. ccam ba zai iya ganin lokacin da shigar connector ta kammala ba. Matsayin yana canzawa daga `open link` zuwa `opened` da zarar `Enter` ya buɗe shi, dubawa ta gaba ba ta ƙara lissafa connector da ya riga ya shiga, kuma connector ɗin yana aiki daga farawar Claude Code ta gaba.
 

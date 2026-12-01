@@ -4,7 +4,7 @@ description: "ccam terminalde hesaplar, gruplar, klasör kuralları, uzantılar 
 updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "2aecd0b7d58e"
+sourceHash: "c916510b4317"
 ---
 
 `ccam` komutunu argümansız çalıştırdığınızda, standart girdi ve çıktı bir terminale bağlıysa tam ekran bir kontrol paneli açılır; değilse `ccam list` çıktısı yazdırılır. Panel her hesabı kullanımı ve gruplarıyla birlikte gösterir; komutların yaptığı işleri de yapar: başlatma, hesap ekleme, giriş yapma, grupları değiştirme, klasör kuralı belirleme, arka plan oturumlarını listeleme, denetleme ve onarma. Bir hesabı başlattığınızda ya da bir arka plan oturumuna bağlandığınızda panel kapanır. Hesap ekleme ve giriş ise terminali kısa bir süreliğine devralır, ardından kontrol paneli geri gelir.
@@ -140,7 +140,9 @@ Satırlar her hesap yanıt verdikçe `Checking 3 accounts…` satırının altı
 
 Her bağlantı bir terminal köprüsüdür; çoğu terminal bunu Ctrl+tıklama veya Cmd+tıklama ile açar. `Enter` seçili bağlantıyı tarayıcıda açar, `o` ise önce sorar, sonra bekleyen tüm bağlantıları açar; ccam kendiliğinden hiçbir tarayıcı sekmesi açmaz. Claude Code tarayıcıyı beş dakika bekler ve durum bu süreyi geri sayar. Süre dolunca ccam girişi yeniden başlatır ve satır yeni bir bağlantı alır; bu, kontrol paneli açık kaldığı sürece devam eder.
 
-Tarayıcıda onay verdikten sonra satır `✓ signed in` durumuna geçer. ccam bunu girişin nasıl bittiğinden değil, hesabın kaydettiği tokendan anlar. Bir giriş önce sunucunun mevcut tokenını iptal eder; bu yüzden ccam girişi yalnızca hesabın tokenı olmayan bir sunucu için başlatır ve her başlatmadan hemen önce bunu yeniden denetler. Hesabın girişlerini okuyamazsa satır bunun yerine başarısız olur. Başarısız bir satır `✗` ve nedenini anlatan tek bir satır gösterir. Her biri kendi başlangıcından iki buçuk dakikadan kısa süre sonra gelen art arda üç zaman aşımı da satırı bu şekilde sonlandırır. `x` bir girişi bir sonraki denetime kadar atlar; `r` tüm hesapları yeniden denetler, başarısız ve atlanmış satırları yeniden başlatır.
+Tarayıcıda onay verdikten sonra satır `✓ signed in` durumuna geçer. ccam bunu girişin nasıl bittiğinden değil, hesabın kaydettiği tokendan anlar. Bir giriş önce sunucunun mevcut tokenını iptal eder; bu yüzden ccam girişi yalnızca hesabın tokenı olmayan bir sunucu için başlatır ve her başlatmadan hemen önce bunu yeniden denetler. Hesabın girişlerini okuyamazsa satır bunun yerine başarısız olur. ccam bir sunucu için herhangi bir giriş başlatmadan önce hesabın o sunucu için zaten tokenı varsa, örneğin sunucunun adresi token kaydedildikten sonra değiştiyse, sunucu bağlantı almaz; satırında `has a token already; sign in again with /mcp in Claude Code` yazar.
+
+Başarısız bir satır `✗` ve nedenini anlatan tek bir satır gösterir. Her biri kendi başlangıcından iki buçuk dakikadan kısa süre sonra gelen art arda üç zaman aşımı da satırı bu şekilde sonlandırır. `x` bir girişi bir sonraki denetime kadar atlar; `r` tüm hesapları yeniden denetler, başarısız ve atlanmış satırları yeniden başlatır.
 
 Bir claude.ai bağlayıcısı Claude hesabına bağlıdır; bu yüzden aynı Claude hesabı olan hesaplar tek bir bağlayıcı satırını paylaşır. Bağlayıcının bağlantısı, tarayıcı o anda hangi claude.ai hesabıyla oturum açmışsa o hesapla giriş yapar; bu nedenle satır hangisinin kullanılacağını söyler (`sign in to claude.ai as me@work.example first`) ve `o` bağlayıcı bağlantılarını dışarıda bırakır: her birini `Enter` ile açın. ccam bir bağlayıcı girişinin bittiğini göremez. `Enter` bağlantıyı açınca durum `open link` değerinden `opened` değerine geçer; bir sonraki denetim, girişi yapılmış bir bağlayıcıyı artık listelemez ve bağlayıcı Claude Code'un bir sonraki başlatılışından itibaren çalışır.
 

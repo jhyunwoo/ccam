@@ -4,7 +4,7 @@ description: "ccam w terminalu otwiera pełnoekranowy panel z kontami, grupami, 
 updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "2aecd0b7d58e"
+sourceHash: "c916510b4317"
 ---
 
 Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe wejście i wyjście są podłączone do terminala; w przeciwnym razie wypisuje to samo co `ccam list`. Panel pokazuje użycie i grupy każdego konta, a przy tym robi to samo co polecenia: uruchamia konta, dodaje je i loguje, zmienia grupy, ustawia reguły folderów, wyświetla sesje w tle, sprawdza i naprawia. Uruchomienie konta albo podłączenie się do sesji w tle zamyka panel. Przy dodawaniu konta lub logowaniu panel na chwilę oddaje terminal, a potem do niego wraca.
@@ -140,7 +140,9 @@ Wiersze pojawiają się w miarę, jak konta odpowiadają, pod napisem `Checking 
 
 Każdy link jest hiperłączem terminala, które większość terminali otwiera przez Ctrl+kliknięcie lub Cmd+kliknięcie. `Enter` otwiera zaznaczony link w przeglądarce, a `o` najpierw pyta, a potem otwiera wszystkie oczekujące linki; ccam nigdy sam nie otwiera karty przeglądarki. Claude Code czeka na przeglądarkę pięć minut, a stan odlicza ten czas. Gdy czas minie, ccam uruchamia logowanie od nowa i wiersz dostaje nowy link – i tak przez cały czas, gdy panel jest otwarty.
 
-Po zatwierdzeniu w przeglądarce wiersz zmienia się na `✓ signed in`. ccam rozpoznaje to po tokenie zapisanym przez konto, a nie po tym, jak zakończyło się logowanie. Logowanie najpierw unieważnia istniejący token serwera, dlatego ccam uruchamia je tylko dla serwera, do którego konto nie ma tokena, i sprawdza to ponownie tuż przed każdym uruchomieniem; jeśli nie może odczytać logowań konta, wiersz kończy się błędem. Wiersz z błędem pokazuje `✗` i jedną linijkę z przyczyną. Tak samo kończą wiersz trzy przekroczenia limitu czasu z rzędu, jeśli każde nastąpiło wcześniej niż dwie i pół minuty po starcie. `x` pomija logowanie do następnego sprawdzenia, a `r` ponownie sprawdza wszystkie konta i znów uruchamia wiersze z błędem oraz pominięte.
+Po zatwierdzeniu w przeglądarce wiersz zmienia się na `✓ signed in`. ccam rozpoznaje to po tokenie zapisanym przez konto, a nie po tym, jak zakończyło się logowanie. Logowanie najpierw unieważnia istniejący token serwera, dlatego ccam uruchamia je tylko dla serwera, do którego konto nie ma tokena, i sprawdza to ponownie tuż przed każdym uruchomieniem; jeśli nie może odczytać logowań konta, wiersz kończy się błędem. Serwer, do którego konto ma już token, zanim ccam uruchomi dla niego jakiekolwiek logowanie, na przykład gdy adres serwera zmienił się od zapisania tokena, nie dostaje linku: jego wiersz pokazuje `has a token already; sign in again with /mcp in Claude Code`.
+
+Wiersz z błędem pokazuje `✗` i jedną linijkę z przyczyną. Tak samo kończą wiersz trzy przekroczenia limitu czasu z rzędu, jeśli każde nastąpiło wcześniej niż dwie i pół minuty po starcie. `x` pomija logowanie do następnego sprawdzenia, a `r` ponownie sprawdza wszystkie konta i znów uruchamia wiersze z błędem oraz pominięte.
 
 Konektor claude.ai należy do konta Claude, więc konta będące tym samym kontem Claude mają jeden wspólny wiersz konektora. Jego link loguje na to konto claude.ai, na które przeglądarka jest w danej chwili zalogowana, dlatego wiersz podaje, którego użyć (`sign in to claude.ai as me@work.example first`), a `o` pomija linki konektorów: każdy otwórz klawiszem `Enter`. ccam nie widzi, kiedy logowanie do konektora się kończy. Stan zmienia się z `open link` na `opened`, gdy `Enter` otworzy link; następne sprawdzenie nie pokazuje już konektora, do którego się zalogowano, a konektor działa od następnego startu Claude Code.
 

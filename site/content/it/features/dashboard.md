@@ -4,7 +4,7 @@ description: "In un terminale, ccam apre una dashboard a schermo intero con acco
 updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "2aecd0b7d58e"
+sourceHash: "c916510b4317"
 ---
 
 `ccam` senza argomenti apre una dashboard a schermo intero quando standard input e standard output sono un terminale; altrimenti stampa l'elenco di `ccam list`. La dashboard mostra tutti gli account, con utilizzo e gruppi, e da lì fai quello che fanno i comandi: avviare, aggiungere, fare il login, cambiare i gruppi, impostare le regole per cartella, elencare le sessioni in background, controllare e riparare. Quando avvii un account o ti colleghi a una sessione in background, la dashboard si chiude; quando aggiungi un account o fai il login, ti lascia il terminale per un momento e poi ricompare.
@@ -140,7 +140,9 @@ Le righe compaiono man mano che ogni account risponde, sotto `Checking 3 account
 
 Ogni link è un collegamento ipertestuale del terminale, che la maggior parte dei terminali apre con Ctrl+clic o Cmd+clic. `Enter` apre nel browser il link selezionato, mentre `o` chiede conferma e poi apre tutti i link in attesa; ccam non apre mai da solo una scheda del browser. Claude Code aspetta il browser per cinque minuti, e lo stato mostra il conto alla rovescia. Allo scadere, ccam riavvia l'accesso e la riga riceve un nuovo link, finché la dashboard resta aperta.
 
-Dopo che hai approvato nel browser, la riga diventa `✓ signed in`. ccam lo capisce dal token che l'account ha salvato, non da come si è concluso il login. Un login revoca per prima cosa il token già presente per quel server, quindi ccam ne avvia uno solo per un server di cui l'account non ha un token, e lo ricontrolla subito prima di ogni avvio; se non riesce a leggere gli accessi dell'account, la riga fallisce. Una riga fallita mostra `✗` e una riga di testo con il motivo. Anche tre timeout consecutivi, ciascuno arrivato meno di due minuti e mezzo dopo il proprio avvio, chiudono la riga in questo modo. `x` salta un accesso fino al controllo successivo, e `r` ricontrolla tutti gli account e riavvia le righe fallite e quelle saltate.
+Dopo che hai approvato nel browser, la riga diventa `✓ signed in`. ccam lo capisce dal token che l'account ha salvato, non da come si è concluso il login. Un login revoca per prima cosa il token già presente per quel server, quindi ccam ne avvia uno solo per un server di cui l'account non ha un token, e lo ricontrolla subito prima di ogni avvio; se non riesce a leggere gli accessi dell'account, la riga fallisce. Un server per cui l'account ha già un token prima che ccam avvii un qualsiasi login per quel server, come quando l'indirizzo del server è cambiato da quando il token è stato salvato, non riceve un link: la sua riga dice `has a token already; sign in again with /mcp in Claude Code`.
+
+Una riga fallita mostra `✗` e una riga di testo con il motivo. Anche tre timeout consecutivi, ciascuno arrivato meno di due minuti e mezzo dopo il proprio avvio, chiudono la riga in questo modo. `x` salta un accesso fino al controllo successivo, e `r` ricontrolla tutti gli account e riavvia le righe fallite e quelle saltate.
 
 Un connettore di claude.ai è legato all'account Claude, quindi gli account che corrispondono allo stesso account Claude condividono una sola riga del connettore. Il suo link accede con l'account claude.ai attivo nel browser in quel momento, per questo la riga indica quale usare (`sign in to claude.ai as me@work.example first`), e `o` esclude i link dei connettori: aprili uno per uno con `Enter`. ccam non può vedere quando termina l'accesso a un connettore. Lo stato passa da `open link` a `opened` dopo che `Enter` l'ha aperto, il controllo successivo non elenca più un connettore a cui hai già effettuato l'accesso, e il connettore funziona dal successivo avvio di Claude Code.
 

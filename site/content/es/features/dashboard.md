@@ -4,7 +4,7 @@ description: "En una terminal, ccam abre un panel a pantalla completa con cuenta
 updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "2aecd0b7d58e"
+sourceHash: "c916510b4317"
 ---
 
 Si la entrada y la salida estándar son una terminal, `ccam` sin argumentos abre un panel a pantalla completa; si no, imprime `ccam list`. El panel muestra todas las cuentas con su uso y sus grupos, y hace lo mismo que los comandos: iniciar Claude Code, agregar cuentas, iniciar sesión, cambiar grupos, definir reglas de carpeta, listar sesiones en segundo plano, comprobar y reparar. Al iniciar una cuenta o abrir una sesión en segundo plano, el panel se cierra; al agregar una cuenta o iniciar sesión, te cede la terminal un momento y después vuelve.
@@ -140,7 +140,9 @@ Las filas aparecen bajo `Checking 3 accounts…` a medida que responde cada cuen
 
 Cada enlace es un hipervínculo de terminal, que la mayoría de las terminales abren con Ctrl+clic o Cmd+clic. `Enter` abre el enlace seleccionado en el navegador, y `o` pregunta primero y luego abre todos los enlaces en espera; ccam nunca abre una pestaña del navegador por su cuenta. Claude Code espera cinco minutos al navegador, y el estado muestra la cuenta atrás de ese tiempo. Cuando se agota, ccam reinicia el inicio de sesión y la fila recibe un enlace nuevo, mientras el panel siga abierto.
 
-Después de que apruebes en el navegador, la fila pasa a `✓ signed in`. ccam lo sabe por el token que guardó la cuenta, no por cómo terminó el inicio de sesión. Un inicio de sesión primero revoca el token que ya tenía el servidor, así que ccam solo lo inicia para un servidor del que la cuenta no tiene token, y lo vuelve a comprobar justo antes de lanzar cada uno; si no puede leer los inicios de sesión de la cuenta, la fila falla en su lugar. Una fila fallida muestra `✗` y una línea con el motivo. Tres tiempos de espera agotados seguidos, cada uno menos de dos minutos y medio después de empezar, también terminan la fila así. `x` omite un inicio de sesión hasta la siguiente comprobación, y `r` vuelve a comprobar todas las cuentas y reinicia las filas fallidas y omitidas.
+Después de que apruebes en el navegador, la fila pasa a `✓ signed in`. ccam lo sabe por el token que guardó la cuenta, no por cómo terminó el inicio de sesión. Un inicio de sesión primero revoca el token que ya tenía el servidor, así que ccam solo lo inicia para un servidor del que la cuenta no tiene token, y lo vuelve a comprobar justo antes de lanzar cada uno; si no puede leer los inicios de sesión de la cuenta, la fila falla en su lugar. Un servidor para el que la cuenta ya tiene token antes de que ccam lance ningún inicio de sesión para él, como cuando la dirección del servidor ha cambiado desde que se guardó el token, no recibe enlace: su fila dice `has a token already; sign in again with /mcp in Claude Code`.
+
+Una fila fallida muestra `✗` y una línea con el motivo. Tres tiempos de espera agotados seguidos, cada uno menos de dos minutos y medio después de empezar, también terminan la fila así. `x` omite un inicio de sesión hasta la siguiente comprobación, y `r` vuelve a comprobar todas las cuentas y reinicia las filas fallidas y omitidas.
 
 Un conector de claude.ai va con la cuenta de Claude, así que las cuentas que son la misma cuenta de Claude comparten una sola fila de conector. Su enlace conecta la cuenta de claude.ai con la que el navegador tenga la sesión iniciada en ese momento, por eso la fila indica cuál usar (`sign in to claude.ai as me@work.example first`), y `o` deja fuera los enlaces de conectores: ábrelos uno a uno con `Enter`. ccam no puede ver cuándo termina el inicio de sesión de un conector. El estado cambia de `open link` a `opened` en cuanto `Enter` lo abre, la siguiente comprobación ya no muestra un conector con la sesión iniciada, y el conector funciona desde el siguiente inicio de Claude Code.
 

@@ -4,7 +4,7 @@ description: "ccam trên terminal mở bảng điều khiển toàn màn hình g
 updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "2aecd0b7d58e"
+sourceHash: "c916510b4317"
 ---
 
 Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối số sẽ mở bảng điều khiển toàn màn hình; nếu không, lệnh in ra kết quả của `ccam list`. Bảng điều khiển hiển thị mọi tài khoản cùng mức sử dụng và nhóm của từng tài khoản, và làm được những việc các lệnh làm: khởi động, thêm tài khoản, đăng nhập, thay đổi nhóm, đặt quy tắc thư mục, liệt kê phiên chạy nền, kiểm tra và sửa lỗi. Khi bạn khởi động một tài khoản hoặc gắn vào một phiên chạy nền, bảng điều khiển đóng lại; khi bạn thêm tài khoản hoặc đăng nhập, bảng điều khiển tạm nhường terminal trong chốc lát rồi quay lại.
@@ -140,7 +140,9 @@ Các dòng hiện ra dần khi từng tài khoản trả lời, bên dưới `Ch
 
 Mỗi liên kết là một siêu liên kết trong terminal, đa số terminal mở bằng Ctrl+nhấp hoặc Cmd+nhấp. `Enter` mở liên kết đang chọn trong trình duyệt, còn `o` hỏi trước rồi mở mọi liên kết đang chờ; ccam không bao giờ tự mở tab trình duyệt. Claude Code chờ trình duyệt trong năm phút, và cột trạng thái đếm ngược thời gian đó. Khi hết giờ, ccam bắt đầu lại bước đăng nhập và dòng đó nhận một liên kết mới, chừng nào bảng điều khiển còn mở.
 
-Sau khi bạn chấp thuận trong trình duyệt, dòng chuyển sang `✓ signed in`. ccam biết điều này nhờ token mà tài khoản đã lưu, chứ không dựa vào cách bước đăng nhập kết thúc. Một bước đăng nhập trước hết thu hồi token hiện có của máy chủ, nên ccam chỉ bắt đầu đăng nhập cho máy chủ mà tài khoản chưa có token, và kiểm tra lại điều đó ngay trước mỗi lần bắt đầu; nếu không đọc được thông tin đăng nhập của tài khoản, dòng đó thất bại thay vì bắt đầu đăng nhập. Một dòng thất bại hiện `✗` và một dòng giải thích lý do. Ba lần hết giờ liên tiếp, mỗi lần xảy ra chưa tới hai phút rưỡi sau khi bắt đầu, cũng kết thúc dòng theo cách này. `x` bỏ qua một bước đăng nhập cho tới lần kiểm tra tiếp theo, còn `r` kiểm tra lại mọi tài khoản và bắt đầu lại các dòng đã thất bại hoặc đã bỏ qua.
+Sau khi bạn chấp thuận trong trình duyệt, dòng chuyển sang `✓ signed in`. ccam biết điều này nhờ token mà tài khoản đã lưu, chứ không dựa vào cách bước đăng nhập kết thúc. Một bước đăng nhập trước hết thu hồi token hiện có của máy chủ, nên ccam chỉ bắt đầu đăng nhập cho máy chủ mà tài khoản chưa có token, và kiểm tra lại điều đó ngay trước mỗi lần bắt đầu; nếu không đọc được thông tin đăng nhập của tài khoản, dòng đó thất bại thay vì bắt đầu đăng nhập. Một máy chủ mà tài khoản đã có token từ trước khi ccam bắt đầu bất kỳ bước đăng nhập nào cho nó, chẳng hạn khi địa chỉ của máy chủ đã đổi kể từ lúc token được lưu, sẽ không nhận liên kết: dòng của nó ghi `has a token already; sign in again with /mcp in Claude Code`.
+
+Một dòng thất bại hiện `✗` và một dòng giải thích lý do. Ba lần hết giờ liên tiếp, mỗi lần xảy ra chưa tới hai phút rưỡi sau khi bắt đầu, cũng kết thúc dòng theo cách này. `x` bỏ qua một bước đăng nhập cho tới lần kiểm tra tiếp theo, còn `r` kiểm tra lại mọi tài khoản và bắt đầu lại các dòng đã thất bại hoặc đã bỏ qua.
 
 Một connector của claude.ai đi kèm tài khoản Claude, nên các tài khoản cùng là một tài khoản Claude dùng chung một dòng connector. Liên kết của nó đăng nhập vào tài khoản claude.ai nào mà trình duyệt đang đăng nhập lúc đó, nên dòng này cho biết cần dùng tài khoản nào (`sign in to claude.ai as me@work.example first`), và `o` bỏ qua liên kết của connector: hãy mở từng liên kết bằng `Enter`. ccam không thấy được khi nào việc đăng nhập connector hoàn tất. Trạng thái đổi từ `open link` sang `opened` khi `Enter` đã mở liên kết, lần kiểm tra tiếp theo không còn liệt kê connector đã đăng nhập, và connector hoạt động từ lần khởi động Claude Code kế tiếp.
 
