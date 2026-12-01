@@ -10,9 +10,14 @@ package main
 
 import (
 	"cmp"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
+	"net/http"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -21,8 +26,11 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
+
+	"github.com/charmbracelet/x/term"
 )
 
 func main() {
@@ -164,6 +172,19 @@ func main() {
 		os.Stdout.Write(data)
 		return
 	}
+	if len(args) >= 2 && args[0] == "mcp" && args[1] == "list" {
+		// FAKE_MCP_DIR/<account>.list holds what the account prints.
+		data, err := os.ReadFile(filepath.Join(os.Getenv("FAKE_MCP_DIR"), profile+".list"))
+		if err != nil {
+			data = []byte("No MCP servers configured. Use `claude mcp add` to add a server.\n")
+		}
+		os.Stdout.Write(data)
+		return
+	}
+	if len(args) >= 3 && args[0] == "mcp" && args[1] == "login" {
+		mcpLogin(args[2], dir)
+		return
+	}
 	if len(args) >= 2 && args[0] == "auth" && args[1] == "login" {
 		email := os.Getenv("FAKE_EMAIL")
 		if email == "" {
@@ -253,6 +274,77 @@ func main() {
 	code, _ := strconv.Atoi(os.Getenv("FAKE_EXIT"))
 	unlist()
 	os.Exit(code)
+}
+
+// mcpLogin fakes `claude mcp login <server> --no-browser`. A claude.ai
+// connector only prints a link. Any other server needs a terminal on stdin,
+// prints its authorization link with a callback port on 127.0.0.1, and ends
+// once the callback arrives with the link's state (the sign-in lands in the
+// mcpOAuth part of the login file in dir, exit 0) or after FAKE_MCP_LOGIN_WAIT
+// (default 5m; a timeout, exit 1).
+func mcpLogin(server, dir string) {
+	if strings.HasPrefix(server, "claude.ai ") {
+		fmt.Printf("Starting authentication for %q\u2026\nVisit this URL to authorize:\n  https://claude.ai/fake-connector\n\n", server)
+		fmt.Println("Once authorized on claude.ai, the connector will be available the next time you start Claude Code.")
+		os.Exit(0)
+	}
+	if !term.IsTerminal(os.Stdin.Fd()) {
+		fmt.Fprintf(os.Stderr, "Couldn't complete authentication for %q: this isn't an interactive terminal. Run this command in a terminal.\n", server)
+		os.Exit(1)
+	}
+	wait := 5 * time.Minute
+	if s := os.Getenv("FAKE_MCP_LOGIN_WAIT"); s != "" {
+		d, err := time.ParseDuration(s)
+		must(err)
+		wait = d
+	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	must(err)
+	port := ln.Addr().(*net.TCPAddr).Port
+	nonce := make([]byte, 8)
+	_, err = rand.Read(nonce)
+	must(err)
+	state := hex.EncodeToString(nonce)
+	link := fmt.Sprintf("https://auth.example.com/authorize?response_type=code&client_id=x&redirect_uri=http%%3A%%2F%%2Flocalhost%%3A%d%%2Fcallback&state=%s", port, state)
+	fmt.Printf("Starting authentication for %q\u2026\nVisit this URL to authorize:\n  \x1b]8;;%s\a%s\x1b]8;;\a\n\nWaiting for authorization\u2026 (^C to cancel)\n", server, link, link)
+
+	done := make(chan struct{})
+	var once sync.Once
+	srv := &http.Server{}
+	srv.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/callback" || r.URL.Query().Get("state") != state {
+			http.Error(w, "bad callback", http.StatusBadRequest)
+			return
+		}
+		cred := filepath.Join(dir, ".credentials.json")
+		doc := map[string]json.RawMessage{}
+		if data, err := os.ReadFile(cred); err == nil {
+			json.Unmarshal(data, &doc)
+		}
+		oauth := map[string]json.RawMessage{}
+		json.Unmarshal(doc["mcpOAuth"], &oauth)
+		oauth[server+"|0000000000000000"] = json.RawMessage(`{"accessToken":"t"}`)
+		doc["mcpOAuth"], _ = json.Marshal(oauth)
+		data, _ := json.Marshal(doc)
+		must(os.WriteFile(cred, data, 0o600))
+		fmt.Fprintln(w, "Authentication complete. You can close this window.")
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
+		once.Do(func() { close(done) })
+	})
+	go srv.Serve(ln)
+	select {
+	case <-done:
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		srv.Shutdown(ctx) // lets the response reach the client first
+		cancel()
+		fmt.Printf("Authentication successful for %q\n", server)
+		os.Exit(0)
+	case <-time.After(wait):
+		fmt.Fprintf(os.Stderr, "Couldn't complete authentication for %q: Authentication timeout\n", server)
+		os.Exit(1)
+	}
 }
 
 // listSelf lists this process where Claude Code lists its own while they
