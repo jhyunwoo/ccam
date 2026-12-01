@@ -23,6 +23,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/profile"
 	"github.com/jhyunwoo/ccam/internal/session"
 	"github.com/jhyunwoo/ccam/internal/shim"
+	"github.com/jhyunwoo/ccam/internal/signin"
 	"github.com/jhyunwoo/ccam/internal/tui"
 	"github.com/jhyunwoo/ccam/internal/update"
 	"github.com/jhyunwoo/ccam/internal/usage"
@@ -439,6 +440,29 @@ func (b backend) StopSession(account, id string) error {
 	}
 	return stopSession(b.e, account, id)
 }
+
+// Task 7 wires this.
+func (b backend) SignInCheck(account string) tui.SignInFound {
+	return tui.SignInFound{Account: account}
+}
+
+// Task 7 wires this.
+func (b backend) SignInWant([]signin.Key) {}
+
+// Task 7 wires this.
+func (b backend) SignInSkip(signin.Key) {}
+
+// Task 7 wires this.
+func (b backend) SignInPaste(signin.Key, string) error { return errors.New("not available yet") }
+
+// Task 7 wires this.
+func (b backend) SignInEvents() <-chan signin.Event { return nil }
+
+// Task 7 wires this.
+func (b backend) OpenURL(string) error { return errors.New("not available yet") }
+
+// Task 7 wires this.
+func (b backend) Remote() bool { return false }
 
 func (b backend) Extensions() (tui.ExtView, error) {
 	cfg, err := b.e.load()

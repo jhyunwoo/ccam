@@ -17,6 +17,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/doctor"
 	"github.com/jhyunwoo/ccam/internal/group"
+	"github.com/jhyunwoo/ccam/internal/signin"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
 
@@ -64,6 +65,25 @@ type Backend interface {
 	NewerRelease(ctx context.Context) string
 	// Update installs the latest release, as `ccam update` does.
 	Update(ctx context.Context) error
+	// SignInCheck runs `claude mcp list` as account (60 s at most).
+	SignInCheck(account string) SignInFound
+	// SignInWant, SignInSkip, SignInPaste and SignInEvents are signin.Manager's.
+	SignInWant(keys []signin.Key)
+	SignInSkip(k signin.Key)
+	SignInPaste(k signin.Key, line string) error
+	SignInEvents() <-chan signin.Event
+	// OpenURL opens url in the browser.
+	OpenURL(url string) error
+	// Remote reports an SSH session (SSH_CONNECTION is set).
+	Remote() bool
+}
+
+// SignInFound is what `claude mcp list` says of an account: the servers it
+// loads that need a sign-in.
+type SignInFound struct {
+	Account, Email, UUID string // UUID: oauthAccount.accountUuid, "" when unknown
+	Servers              []string
+	Err                  error
 }
 
 // ExtView is `ccam ext` prepared for the Extensions tab.
@@ -133,10 +153,11 @@ const (
 	tabGroups
 	tabFolders
 	tabExtensions
+	tabSignIns
 	tabHealth
 )
 
-var tabNames = []string{"Accounts", "Agents", "Groups", "Folders", "Extensions", "Health"}
+var tabNames = []string{"Accounts", "Agents", "Groups", "Folders", "Extensions", "Sign-ins", "Health"}
 
 // tabAbout says in one line what each tab is for; it shows under the tabs.
 var tabAbout = []string{
@@ -145,6 +166,7 @@ var tabAbout = []string{
 	"Groups share settings, memory, extensions, MCP or history between accounts.",
 	"A folder rule picks the account that plain `ccam` starts in that folder.",
 	"Skills, commands, agents, plugins, MCP and hooks, and which accounts see them.",
+	"MCP servers each account still has to sign in to; open the links to sign in.",
 	"Checks Claude Code and each account's folder, login and links (ccam doctor).",
 }
 
@@ -207,7 +229,7 @@ type Dashboard struct {
 	width     int
 	height    int
 	tab       int
-	cursor    [6]int
+	cursor    [7]int
 
 	usage     map[string]*usage.Report
 	info      map[string]accInfo
@@ -223,7 +245,7 @@ type Dashboard struct {
 	extErr error
 	health []doctor.Finding
 	hErr   error
-	loaded [6]bool
+	loaded [7]bool
 	newer  string // a newer ccam release, offered with U
 	// agentsGen numbers the loads of agents: only the newest one's answer
 	// counts, as an account may answer an older one late.
@@ -234,6 +256,8 @@ type Dashboard struct {
 	// quitAfter is Ctrl+C pressed while busy: ccam quits once the change
 	// is done, not halfway through it.
 	quitAfter bool
+
+	signins signinsTab
 
 	dlg    dialog
 	help   bool
@@ -330,6 +354,8 @@ func (d *Dashboard) rowCount(tab int) int {
 		return len(d.cfg.Groups)
 	case tabFolders:
 		return len(d.cfg.Folders)
+	case tabSignIns:
+		return len(d.signins.keys)
 	case tabHealth:
 		return len(healthBoxes(d.health))
 	}
@@ -378,6 +404,7 @@ func (d *Dashboard) loading() bool {
 	}
 	return d.tab == tabAgents && d.agents == nil ||
 		d.tab == tabExtensions && d.ext == nil && d.extErr == nil ||
+		d.tab == tabSignIns && d.signins.checking() ||
 		d.tab == tabHealth && d.health == nil && d.hErr == nil
 }
 
@@ -427,6 +454,14 @@ func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case extMsg:
 		d.ext, d.extErr = &msg.view, msg.err
 		return d, nil
+	case signInCheckMsg:
+		d.signInChecked(msg)
+		return d, nil
+	case signInEventMsg:
+		return d, d.signInEvent(msg.ev)
+	case signInTickMsg:
+		d.signins.ticking = false
+		return d, d.secondTick()
 	case newerMsg:
 		if !d.updated { // once installed, the release stays the one installed
 			d.newer = strings.TrimPrefix(msg.tag, "v") // shown like d.version, which has no v
@@ -528,7 +563,7 @@ func (d *Dashboard) key(k tea.KeyPressMsg) tea.Cmd {
 		d.tab = (d.tab + len(tabNames) - 1) % len(tabNames)
 		return d.openTab()
 	case "r":
-		d.loaded[tabAgents], d.loaded[tabExtensions], d.loaded[tabHealth] = false, false, false
+		d.loaded[tabAgents], d.loaded[tabExtensions], d.loaded[tabSignIns], d.loaded[tabHealth] = false, false, false, false
 		d.info = map[string]accInfo{}
 		for _, p := range d.cfg.Profiles {
 			d.info[p.Name] = accInfo{last: d.be.LastUsed(p.Name), running: d.be.Running(p.Name)}
@@ -544,6 +579,8 @@ func (d *Dashboard) key(k tea.KeyPressMsg) tea.Cmd {
 		return d.groupsKey(k)
 	case tabFolders:
 		return d.foldersKey(k)
+	case tabSignIns:
+		return d.signinsKey(k)
 	case tabHealth:
 		return d.healthKey(k)
 	}
@@ -581,6 +618,8 @@ func (d *Dashboard) openTab() tea.Cmd {
 	case tabExtensions:
 		d.ext, d.extErr = nil, nil
 		return tea.Batch(func() tea.Msg { v, err := d.be.Extensions(); return extMsg{v, err} }, d.tick())
+	case tabSignIns:
+		return d.checkSignIns()
 	case tabHealth:
 		d.health, d.hErr = nil, nil
 		return tea.Batch(func() tea.Msg { f, err := d.be.Doctor(false, ""); return healthMsg{findings: f, err: err} }, d.tick())
@@ -730,6 +769,8 @@ func (d *Dashboard) body(w int) ([]string, int) {
 		return d.foldersView(w)
 	case tabExtensions:
 		return d.extView(w), -1
+	case tabSignIns:
+		return d.signinsView(w)
 	}
 	return d.healthView(w)
 }
@@ -791,11 +832,17 @@ func (d *Dashboard) keysLine(w int) string {
 		keys = []string{"n to use an account here", "enter to change", "x to remove"}
 	case tabExtensions:
 		keys = []string{"r to reload"}
+	case tabSignIns:
+		keys = []string{"enter open link", "o open all", "p paste redirect URL", "x skip", "r check again"}
 	case tabHealth:
 		keys = []string{"f to fix the selected box", "F to fix all", "r to check again"}
 	}
 	if !(d.tab == tabGroups && d.groups.editing) {
 		const more = "? for shortcuts"
+		if d.tab == tabSignIns && ansi.StringWidth(strings.Join(append(keys, more), symDot)) > w && ansi.StringWidth(strings.Join(keys, symDot)) <= w {
+			// Every sign-in key, before the pointer to the shortcuts.
+			return strings.Join(keys, symDot)
+		}
 		for len(keys) > 1 && ansi.StringWidth(strings.Join(append(keys, more), symDot)) > w {
 			keys = keys[:len(keys)-1]
 		}
@@ -827,6 +874,11 @@ func (d *Dashboard) helpView(w int) []string {
 		}...)
 	case tabFolders:
 		rows = append(rows, [][2]string{{"n", "use an account here"}, {"enter", "change the account"}, {"x", "remove the rule"}}...)
+	case tabSignIns:
+		rows = append(rows, [][2]string{
+			{"enter", "open the link"}, {"o", "open every waiting link"}, {"p", "paste the redirect URL"},
+			{"x", "skip the sign-in"}, {"r", "check every account again"},
+		}...)
 	case tabHealth:
 		rows = append(rows, [][2]string{{"↑/↓", "select a box"}, {"f", "repair the selected box"}, {"F", "repair all (doctor --fix)"}}...)
 	}

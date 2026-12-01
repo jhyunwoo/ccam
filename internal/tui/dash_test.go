@@ -19,6 +19,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/doctor"
 	"github.com/jhyunwoo/ccam/internal/group"
 	"github.com/jhyunwoo/ccam/internal/paths"
+	"github.com/jhyunwoo/ccam/internal/signin"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
 
@@ -36,6 +37,13 @@ type fake struct {
 	same    map[string]string // what SameLogin answers
 	agents  AgentList         // what Agents answers
 	stopErr error             // what StopSession answers
+
+	found    map[string]SignInFound // what SignInCheck answers; no servers when missing
+	events   chan signin.Event      // what SignInEvents returns
+	wants    [][]signin.Key         // every SignInWant
+	pasteErr error                  // what SignInPaste answers
+	openErr  error                  // what OpenURL answers
+	remote   bool                   // what Remote answers
 }
 
 func newFake(t *testing.T) *fake {
@@ -96,6 +104,29 @@ func (f *fake) Doctor(fix bool, only string) ([]doctor.Finding, error) {
 	f.calls = append(f.calls, fmt.Sprint("doctor ", fix, " ", only))
 	return []doctor.Finding{{Level: doctor.OK, Msg: "fine"}}, nil
 }
+
+func (f *fake) SignInCheck(account string) SignInFound {
+	f.calls = append(f.calls, "check "+account)
+	if r, ok := f.found[account]; ok {
+		r.Account = account
+		return r
+	}
+	return SignInFound{Account: account}
+}
+func (f *fake) SignInWant(keys []signin.Key) { f.wants = append(f.wants, slices.Clone(keys)) }
+func (f *fake) SignInSkip(k signin.Key) {
+	f.calls = append(f.calls, "skip "+k.Account+" "+k.Server)
+}
+func (f *fake) SignInPaste(k signin.Key, line string) error {
+	f.calls = append(f.calls, "paste "+k.Account+" "+k.Server+" "+line)
+	return f.pasteErr
+}
+func (f *fake) SignInEvents() <-chan signin.Event { return f.events }
+func (f *fake) OpenURL(url string) error {
+	f.calls = append(f.calls, "open "+url)
+	return f.openErr
+}
+func (f *fake) Remote() bool { return f.remote }
 
 func (f *fake) NewerRelease(context.Context) string { return f.newer }
 func (f *fake) Update(context.Context) error {
@@ -472,7 +503,7 @@ func TestScreensFit(t *testing.T) {
 		{}, {"?"}, {"u"}, {"o"}, {"s"}, {"x"}, {"a"}, {"e"},
 		{"right"}, {"right", "?"}, {"right", "x"}, {"right", "down", "x"},
 		{"right", "right"}, {"right", "right", "enter"}, {"right", "right", "n"}, {"right", "right", "down", "x"},
-		{"right", "right", "right"}, {"right", "right", "right", "n"}, {"left", "left"}, {"left"}, {"left", "f"},
+		{"right", "right", "right"}, {"right", "right", "right", "n"}, {"left", "left"}, {"left", "left", "left"}, {"left"}, {"left", "f"},
 	}
 	for _, width := range []int{80, 60} {
 		for _, keys := range screens {
@@ -1001,6 +1032,7 @@ func TestTabLineSaysWhetherAutoSwitchIsOn(t *testing.T) {
 		f.cfg.AutoSwitch = tc.on
 		d := dash(f)
 		d.goos = tc.goos
+		d.width = 90 // with the Sign-ins tab, the label needs 89 or 90 columns
 		for tab := range tabNames {
 			d.tab = tab
 			plain, raw := tabLine(d)
@@ -1012,18 +1044,18 @@ func TestTabLineSaysWhetherAutoSwitchIsOn(t *testing.T) {
 			}
 		}
 		// The Accounts tab keeps its legend in 80 columns.
-		d.tab = tabAccounts
+		d.tab, d.width = tabAccounts, 80
 		if s := screen(d); !strings.Contains(strings.Split(s, "\n")[0], "default · ▸ this folder · • running") {
 			t.Fatalf("%s: the legend is gone:\n%s", tc.goos, s)
 		}
 	}
 	// Narrower than the label needs, it is left out, not cut: "on" needs
-	// 78 columns and "off" 79.
+	// 89 columns and "off" 90.
 	for _, tc := range []struct {
 		on    bool
 		label string
 		least int
-	}{{true, "auto_switch on", 78}, {false, "auto_switch off", 79}} {
+	}{{true, "auto_switch on", 89}, {false, "auto_switch off", 90}} {
 		f.cfg.AutoSwitch = tc.on
 		d := dash(f)
 		d.goos = "linux"
