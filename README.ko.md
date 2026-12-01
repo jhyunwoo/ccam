@@ -61,7 +61,7 @@ ccam add work --shortcut ccwork    # 두 번째 계정, 단축 명령 ccwork
 
 ccwork               # 단축 명령으로 work 계정의 Claude Code
 ccam work --resume   # 이름으로 열기, 뒤의 인자는 그대로 claude에 전달
-ccam                 # 대시보드: 계정·에이전트·그룹·폴더·확장 기능·점검
+ccam                 # 대시보드: 계정·에이전트·그룹·폴더·확장 기능·MCP 서버 로그인·점검
 ccam folder work ~/code/company   # 그 폴더에서 이름 없이 실행하면 work
 ccam usage           # 모든 계정의 5시간·주간·모델별(Fable) 사용률
 ccam next --continue # 한도에 걸리면 다음 계정에서 같은 대화 이어가기

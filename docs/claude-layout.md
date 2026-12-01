@@ -172,6 +172,39 @@ Checked with the real binary in a scratch `HOME`/`CLAUDE_CONFIG_DIR` (`mcp add/a
   `--mcp-config` before Remote Control, a background-session verb given first, or `mcp list|get|remove`;
   every other subcommand takes it without harm.
 
+Sign-ins from outside a session (2.1.333, 2026-12-01). Run against `https://mcp.sentry.dev/mcp` in a scratch
+`HOME`/`CLAUDE_CONFIG_DIR`, and by reading the binary's `mcp login`; no login was approved. ccam: the dashboard's
+Sign-ins tab (`internal/signin`).
+
+- `claude mcp list` prints one status line per server; one waiting for a sign-in reads
+  `sentry: https://mcp.sentry.dev/mcp (HTTP) - ! Needs authentication`. Names may hold `:`, spaces and
+  parentheses (`plugin:sentry:sentry`, `claude.ai ElevenLabs (2)`), so ccam cuts at the first `: `. Besides the
+  sources above (`.claude.json` user and local scopes, approved project `.mcp.json`, plugins), the list also
+  holds the claude.ai connectors. Servers given only with `--mcp-config` are not listed, flag in front or not.
+- `claude mcp login <name> [--no-browser]` on an OAuth server prints `Starting authentication for "<name>"…`,
+  then `Visit this URL to authorize:` (with `--no-browser`; otherwise `If the browser didn't open, visit:`),
+  then the authorization URL wrapped in an OSC 8 hyperlink, then `Waiting for authorization… (^C to cancel)`.
+  `--no-browser` only leaves the browser closed; the wait for the callback is the same.
+- The callback is awaited on `127.0.0.1` (the `redirect_uri` says `http://localhost:<port>/callback`). The port
+  stored for the server comes first; when it is taken, a free one in 49152-65535 (Windows 39152-49151).
+  `MCP_OAUTH_CALLBACK_PORT` fixes it. Four logins at once (two servers of one account, one server in two
+  accounts) all printed a link and waited on different ports. Sentry and Linear use a client metadata URL
+  as `client_id` (`https://claude.ai/oauth/claude-code-client-metadata`), so the port is not tied to a
+  registration; a server with dynamic client registration only may tie it, and two logins wanting the same
+  stored port could then fail with `redirect_uri_mismatch` (not seen).
+- stdin must be a terminal: without one it prints the URL and fails at once ("this isn't an interactive
+  terminal", exit 1). stdout and stderr may be pipes. With stdout on a terminal too it also prompts
+  `Or paste the redirect URL here:`; with stdout on a pipe there is no prompt.
+- No callback within 5 minutes (300000 ms): it ends with "Authentication timeout".
+- It revokes the server's stored tokens when it starts, so it must run only for a server that has none.
+- A claude.ai connector: it prints a claude.ai authorization link ("Once authorized on claude.ai …") and exits
+  without waiting; the connector works from the next Claude Code start. The link is approved by whichever
+  claude.ai account the browser is signed in to (inferred, not checked).
+- A server with an `Authorization` header: it fails, there is nothing to sign in to.
+- A server known only through `--mcp-config`: "No MCP server named …", flag in front of `mcp` or not.
+- The exit of an approved login was not seen, so ccam takes a sign-in as done when the account's login holds a
+  token for the server (`mcpOAuth`, above), not from the exit code.
+
 ## Conversation sharing
 
 Profile B with `projects/` symlinked to profile A's: a conversation made in A was resumed in B

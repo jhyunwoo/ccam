@@ -1,7 +1,7 @@
 ---
 title: The dashboard
 description: ccam on a terminal opens a full-screen dashboard of accounts, groups, folder rules, extensions and checks; every change shows its plan first.
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: source
 ---
@@ -9,9 +9,9 @@ translation: source
 `ccam` without arguments opens a full-screen dashboard when standard input and output are a terminal; otherwise it prints `ccam list`. The dashboard shows every account with its usage and groups, and does what the commands do: launch, add, log in, change groups, set folder rules, list background sessions, check and repair. Launching, or attaching to a background session, closes it; adding an account or logging in hands the terminal over for a moment, then returns to the dashboard.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -22,7 +22,7 @@ translation: source
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On every tab, the end of the tab line shows whether [`auto_switch`](/features/auto-switch) is on (Linux and macOS; Windows ignores it). When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription.
+The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On a terminal about 90 columns or wider, the end of the tab line shows on every tab whether [`auto_switch`](/features/auto-switch) is on (Linux and macOS; Windows ignores it). When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription.
 
 Each time it opens, the dashboard asks GitHub in the background whether a newer ccam release exists; the first frame never waits for it, and when you are offline, nothing is shown. When there is one, a line under the title recommends it:
 
@@ -43,9 +43,10 @@ The first frame draws from `config.toml` alone, in well under 100 ms; usage fill
 | Groups | each group, what it shares and its accounts, and the accounts in no group | `enter` edit, `n` new, `e` rename, `x` remove |
 | Folders | the [`ccam folder`](/features/folder) rules and the one that applies here, even when you reached the folder through a symbolic link (new rules are stored with links resolved) | `n` use an account here, `enter` change, `x` remove |
 | Extensions | what [`ccam ext`](/features/ext) shows, each extension once with the groups it comes from, `off:` the accounts where a plugin is not turned on, the account's own servers that apply to this folder only, `This folder's project`, and problems that belong to no account | `r` reload |
+| Sign-ins | the MCP servers each account still has to sign in to, with a sign-in link and its state (below) | `enter` open the link, `o` open every waiting link, `p` paste the redirect URL, `x` skip, `r` check again |
 | Health | what [`ccam doctor`](/features/doctor) reports, as a box per account (below) | `f` repair the selected box, `F` repair all (`doctor --fix`), `↑`/`↓` move between boxes |
 
-`←`/`→` or `Tab` switch tabs, `?` lists the keys of the current tab, `r` refreshes usage, bypassing the short cache and renewing expired access tokens, and loads the Agents, Extensions and Health tabs again, and `q` or `Esc` quits. Quitting waits for a renewal already sent: the server may have replaced the refresh token, and only its answer holds the login.
+`←`/`→` or `Tab` switch tabs, `?` lists the keys of the current tab, `r` refreshes usage, bypassing the short cache and renewing expired access tokens, and loads the Agents, Extensions, Sign-ins and Health tabs again, and `q` or `Esc` quits. Quitting waits for a renewal already sent: the server may have replaced the refresh token, and only its answer holds the login.
 
 ## Keys on the Accounts tab
 
@@ -99,7 +100,7 @@ The Health tab runs the checks of [`ccam doctor`](/features/doctor) when you ope
 The Agents tab shows what [`ccam agents`](/features/agents) prints: the background sessions and open sessions of every account, with the account each belongs to. It asks every account's Claude Code at once (`claude agents --json`, each with a 15-second timeout) when you first open the tab, on `r`, after a stop, and after a change to the config, and says `Asking every account's Claude Code for its sessions…` until all have answered.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -115,6 +116,36 @@ The Agents tab shows what [`ccam agents`](/features/agents) prints: the backgrou
 `State` is a background session's state and what its process is doing, or `open` for an interactive session, as in `ccam agents`. If an account cannot be queried, a `✘` line under the list shows what Claude Code said, like `lab` above, which has its agent view turned off. Finished background sessions are left out (`ccam agents --all` lists them), and when every account answered and none has a session, the tab says ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` On a narrow terminal the tab drops `Started`, then `Name`, then `Folder`, and truncates long folder paths from the left.
 
 `Enter` on a background session closes the dashboard and opens the session in this terminal as its account, the way `ccam attach <id>` does; the dashboard does not come back (in Claude Code, `←` goes to its agent view and `Ctrl+Z` to the shell). An open session has no ID, so `Enter` and `x` only say that a background session is needed. `x` asks first, with `No, keep it` selected: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` On yes, ccam runs `claude stop <id>` as that account, says ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` or why it could not, and reads the list again.
+
+## The Sign-ins tab
+
+Each account keeps its own sign-ins to MCP servers, so a server that five accounts load needs five sign-ins. The Sign-ins tab lists them all on one screen and starts them for you. When you open the tab, and on `r`, ccam runs `claude mcp list` as every account at once in the current folder, each with a 60-second timeout, and keeps the servers it reports as `Needs authentication`: the account's own servers, the folder's approved project servers, plugin servers and claude.ai connectors. Servers an account gets only from a group with the default `mcp_strategy = "flag"` are not listed, because ccam hands them to Claude Code only when it launches a session, and `claude mcp list` and `claude mcp login` do not see them. Group servers copied into the account's `.claude.json`, with `mcp_strategy = "sync"` or for Remote Control, are listed ([MCP sharing](/features/mcp#how-it-works)).
+
+Rows appear as each account answers, under `Checking 3 accounts…`. Once every account has answered, ccam runs `claude mcp login <server> --no-browser` as the account for each row, six at a time; the others show `queued` until a place frees up.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+Each link is a terminal hyperlink, which most terminals open with Ctrl+click or Cmd+click. `Enter` opens the selected link in the browser, and `o` asks, then opens every waiting link; ccam opens no browser tab on its own. Claude Code waits five minutes for the browser, and the state counts that time down. When it runs out, ccam starts the sign-in again and the row gets a new link, for as long as the dashboard stays open.
+
+After you approve in the browser, the row turns `✓ signed in`. ccam tells this from the token the account has stored, not from how the login ended. A login first revokes the server's existing token, so ccam starts one only for a server the account has no token for, and checks that again right before each start; when it cannot read the account's sign-ins, the row fails instead. A failed row shows `✗` and one line saying why. Three timeouts in a row, each less than two and a half minutes after its start, also end the row this way. `x` skips a sign-in until the next check, and `r` checks every account again and starts the failed and skipped rows again.
+
+A claude.ai connector comes with the Claude account, so accounts that are the same Claude account share one connector row. Its link signs in whichever claude.ai account the browser is signed in to at that moment, so the row says which one to use (`sign in to claude.ai as me@work.example first`), and `o` leaves connector links out: open each one with `Enter`. ccam cannot see a connector sign-in finish. The state changes from `open link` to `opened` once `Enter` has opened it, the next check no longer lists a connector that is signed in, and the connector works from the next Claude Code start.
+
+On a machine you reach over SSH, the browser runs on another computer. After you approve, it goes to a `http://localhost:…/callback?code=…&state=…` address that does not load, and the tab says `On a remote machine, press p and paste the address from the browser after approving.` `p` takes that address and passes it to the waiting login. ccam first checks that the address belongs to the selected row's current link, and refuses one from another row or an expired link with `this redirect URL belongs to another sign-in or an expired link`. A connector has no address to paste.
+
+The sign-ins keep running while you look at other tabs. They stop when the dashboard closes, also when it hands the terminal over to add an account or log in. An account that could not be checked gets a line under the list, such as `could not check: claude mcp list did not finish within 1m0s`. When nothing needs a sign-in, the tab says `Every account is signed in to every MCP server it loads.`
 
 ## Changing groups
 
