@@ -304,6 +304,9 @@ func TestManagerRenewsOnTimeout(t *testing.T) {
 			t.Fatalf("Failed on renewal: %+v", e)
 		}
 	}
+	if err := m.Paste(k, "http://127.0.0.1:59860/callback?code=c&state=S1"); err == nil {
+		t.Fatal("paste for the link before renewal accepted")
+	}
 }
 
 func TestManagerNoRenewOnOtherError(t *testing.T) {
@@ -375,6 +378,57 @@ func TestManagerConnector(t *testing.T) {
 	m.Close()
 	if n := f.launches(conn); n != 1 {
 		t.Fatalf("connector launched %d times", n)
+	}
+}
+
+func TestManagerConnectorByName(t *testing.T) {
+	m, f := newTestManager(t)
+	ok, bad := Key{"c1", "claude.ai X"}, Key{"c2", "claude.ai X"}
+	m.Want([]Key{ok, bad})
+	procs := map[Key]*fakeProc{}
+	for range 2 {
+		p := f.next(t)
+		procs[p.key] = p
+	}
+	procs[ok].exit(t, "Visit https://claude.ai/connect/x\n", 0)
+	e, _ := waitFor(t, m, ok, Connector)
+	if e.URL != "https://claude.ai/connect/x" {
+		t.Fatalf("URL %q", e.URL)
+	}
+	procs[bad].exit(t, "Couldn't complete authentication for \"claude.ai X\": no access\n", 1)
+	e, _ = waitFor(t, m, bad, Failed)
+	if e.Err != "Couldn't complete authentication for \"claude.ai X\": no access" {
+		t.Fatalf("Err %q", e.Err)
+	}
+}
+
+func TestManagerFailedText(t *testing.T) {
+	m, f := newTestManager(t)
+	ks := keys(3)
+	m.Want(ks)
+	procs := map[Key]*fakeProc{}
+	for range 3 {
+		p := f.next(t)
+		procs[p.key] = p
+	}
+	procs[ks[0]].exit(t, "Couldn't complete authentication for \"s1\": denied\n", 0)
+	procs[ks[1]].exit(t, readWait(t)+"Done\n", 0)
+	procs[ks[2]].exit(t, "", 1)
+	got := map[Key]string{}
+	for len(got) < 3 {
+		if e := nextEvent(t, m); e.Kind == Failed {
+			got[e.Key] = e.Err
+		}
+	}
+	want := map[Key]string{
+		ks[0]: "Couldn't complete authentication for \"s1\": denied",
+		ks[1]: "the login ended without storing a token",
+		ks[2]: "exit status 1",
+	}
+	for k, w := range want {
+		if got[k] != w {
+			t.Errorf("%v Err %q, want %q", k, got[k], w)
+		}
 	}
 }
 

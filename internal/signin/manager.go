@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 	"sync"
 	"time"
 )
@@ -253,15 +254,17 @@ func (m *Manager) login(r *row) *Event {
 		switch {
 		case m.signedIn(k.Account)[k.Server]:
 			return &Event{Key: k, Kind: SignedIn}
-		case IsConnectorName(k.Server) || IsConnector(out):
+		case (IsConnectorName(k.Server) || IsConnector(out)) && AuthURL(out) != "":
 			return &Event{Key: k, Kind: Connector, URL: AuthURL(out)}
 		case TimedOut(out):
 			continue
 		}
+		// After exit 0 the last line is no error, unless it says so.
 		msg := ErrorLine(out)
-		if waitErr == nil {
+		switch {
+		case waitErr == nil && !strings.HasPrefix(msg, "Couldn't complete authentication"):
 			msg = "the login ended without storing a token"
-		} else if msg == "" {
+		case msg == "":
 			msg = waitErr.Error()
 		}
 		return &Event{Key: k, Kind: Failed, Err: msg}
