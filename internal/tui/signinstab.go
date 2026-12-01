@@ -156,6 +156,31 @@ func (d *Dashboard) wantSignIns() {
 	d.cursor[tabSignIns] = max(0, min(d.cursor[tabSignIns], len(s.keys)-1))
 }
 
+// dropSignIns forgets the answers of accounts no longer in the config
+// (removed or renamed) and stops their sign-ins. Only a finished check's
+// keys are every sign-in, so before one has finished nothing is stopped,
+// and the Manager hears of it only when a key goes: Want starts the ended
+// sign-ins again.
+func (d *Dashboard) dropSignIns() {
+	s := &d.signins
+	if s.gen == 0 || s.checking() {
+		return
+	}
+	n := len(s.found)
+	maps.DeleteFunc(s.found, func(a string, _ SignInFound) bool { _, ok := d.cfg.Find(a); return !ok })
+	if len(s.found) == n {
+		return
+	}
+	s.asked -= n - len(s.found)
+	s.done = slices.DeleteFunc(s.done, func(a string) bool { _, ok := s.found[a]; return !ok })
+	keys := signInKeys(s.found)
+	if slices.Equal(keys, s.keys) {
+		return
+	}
+	s.keys = keys
+	d.wantSignIns()
+}
+
 // signInEvent records ev and waits for the next one. Between checks, an
 // event of a sign-in the last check dropped (sent before it was stopped)
 // is let go.

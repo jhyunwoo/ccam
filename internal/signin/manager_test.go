@@ -481,6 +481,30 @@ func TestManagerWantStopsOthers(t *testing.T) {
 	}
 }
 
+// A key left out of Want stops without an event: the next event is the
+// one a later call makes.
+func TestManagerWantDropIsSilent(t *testing.T) {
+	m, f := newTestManager(t)
+	a, b := Key{"c1", "a"}, Key{"c2", "b"}
+	m.Want([]Key{a, b})
+	procs := map[Key]*fakeProc{}
+	for range 2 {
+		p := f.next(t)
+		procs[p.key] = p
+	}
+	for range 2 {
+		if e := nextEvent(t, m); e.Kind != Starting {
+			t.Fatalf("%+v", e)
+		}
+	}
+	m.Want([]Key{a})
+	<-procs[b].waited
+	m.Skip(a)
+	if e := nextEvent(t, m); e.Key != a || e.Kind != Skipped {
+		t.Fatalf("%+v, want a Skipped", e)
+	}
+}
+
 func TestManagerSkip(t *testing.T) {
 	m, f := newTestManager(t)
 	ks := keys(MaxRunning + 1)

@@ -188,6 +188,61 @@ func TestSignInsRenewingLink(t *testing.T) {
 	}
 }
 
+// withProfiles is cfg with only the accounts names, in that order.
+func withProfiles(cfg *config.Config, names ...string) *config.Config {
+	c := *cfg
+	c.Profiles = nil
+	for _, p := range cfg.Profiles {
+		if slices.Contains(names, p.Name) {
+			c.Profiles = append(c.Profiles, p)
+		}
+	}
+	return &c
+}
+
+// An account removed or renamed while the dashboard is open loses its
+// rows, and its sign-ins stop: the Manager is given the rest of the
+// finished check. A connector row it had moves to an account that is
+// still the same Claude account.
+func TestSignInsDropRemovedAccount(t *testing.T) {
+	f := signFake(t, "c1", "c2", "c3")
+	f.found["c1"] = SignInFound{UUID: "u1", Servers: []string{"claude.ai X", "linear"}}
+	f.found["c2"] = SignInFound{UUID: "u1", Servers: []string{"claude.ai X", "sentry"}}
+	f.found["c3"] = SignInFound{Err: errors.New("claude exited with status 1")}
+	d := openSignIns(t, f, time.Now())
+	if len(f.wants) != 1 {
+		t.Fatalf("%v", f.wants)
+	}
+	// A change that keeps every account starts nothing again.
+	d.Update(doneMsg{cfg: withProfiles(f.cfg, "c1", "c2", "c3")})
+	if len(f.wants) != 1 {
+		t.Fatalf("%v", f.wants)
+	}
+	d.Update(doneMsg{cfg: withProfiles(f.cfg, "c2")})
+	want := []signin.Key{{Account: "c2", Server: "claude.ai X"}, {Account: "c2", Server: "sentry"}}
+	if len(f.wants) != 2 || !slices.Equal(f.wants[1], want) {
+		t.Fatalf("%v", f.wants)
+	}
+	s := screen(d)
+	if lineWith(s, "c1  ") != "" || strings.Contains(s, "could not check") || lineWith(s, "c2  sentry") == "" || d.signins.checking() {
+		t.Fatal(s)
+	}
+}
+
+// Before a check has finished, a config change gives the Manager nothing:
+// the keys it would get are not every sign-in yet.
+func TestSignInsConfigChangeBeforeCheck(t *testing.T) {
+	f := signFake(t, "c1", "c2")
+	f.found["c1"] = SignInFound{Servers: []string{"linear"}}
+	d := dash(f)
+	d.Update(doneMsg{cfg: withProfiles(f.cfg, "c1")})
+	d.checkSignIns() // asked, not answered
+	d.Update(doneMsg{cfg: withProfiles(f.cfg)})
+	if len(f.wants) != 0 {
+		t.Fatalf("%v", f.wants)
+	}
+}
+
 func TestSignInsCheckErrorPerAccount(t *testing.T) {
 	f := signFake(t, "c1", "c2")
 	f.found["c1"] = SignInFound{Servers: []string{"linear"}}

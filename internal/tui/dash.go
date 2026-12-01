@@ -338,6 +338,7 @@ func (d *Dashboard) setConfig(cfg *config.Config) {
 		d.cursor[t] = max(0, min(d.cursor[t], d.rowCount(t)-1))
 	}
 	d.groups.sync(cfg)
+	d.dropSignIns()
 	// Tabs that read the disk load again when opened next.
 	d.loaded[tabAgents], d.loaded[tabExtensions], d.loaded[tabHealth] = false, false, false
 }
