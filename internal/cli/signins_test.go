@@ -93,6 +93,22 @@ esac`)
 	}
 }
 
+// `claude mcp list` writes Claude Code's needs-auth cache and sign-in
+// entries, so a dry run does not run it.
+func TestSignInCheckDryRun(t *testing.T) {
+	c := newTestCLI(t, nil)
+	dir := fakeMCP(t, c, "")
+	e, _ := c.env()
+	e.dryRun = true
+	got := (backend{e: e}).SignInCheck("work")
+	if !errors.Is(got.Err, errDryRun) || got.Account != "work" {
+		t.Fatalf("%+v", got)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "work.args")); !os.IsNotExist(err) {
+		t.Fatalf("claude ran in a dry run: %v", err)
+	}
+}
+
 func TestSignInCheckWithoutClaude(t *testing.T) {
 	c := newTestCLI(t, nil)
 	cfg := c.cfg()

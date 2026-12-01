@@ -23,9 +23,14 @@ var signInTimeout = 60 * time.Second
 
 // SignInCheck runs `claude mcp list` as account in the current folder (so
 // the folder's own servers are listed too) and reports the servers that
-// need a sign-in.
+// need a sign-in. A dry run runs nothing: the list writes Claude Code's
+// needs-auth cache and sign-in entries.
 func (b backend) SignInCheck(account string) tui.SignInFound {
 	found := tui.SignInFound{Account: account}
+	if err := b.changing(); err != nil {
+		found.Err = err
+		return found
+	}
 	cfg, p, err := b.e.loadProfile(account)
 	if err != nil {
 		found.Err = err
