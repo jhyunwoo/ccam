@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.16.0",
+    "date": "2026-12-01",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.16.0",
+    "notes": "<p>Changes to know about: the dashboard has a seventh tab, Sign-ins, between Extensions and Health. With it, the <code>auto_switch</code> label at the end of the tab line shows on terminals about 90 columns wide or wider (80 before). Nothing else behaves differently.</p>\n<h3>New</h3>\n<ul>\n<li>The dashboard&#39;s Sign-ins tab lists, for every account at once, the MCP servers that still need a sign-in (from <code>claude mcp list</code>, plugin servers and claude.ai connectors included) and runs <code>claude mcp login</code> for each of them, at most six at a time, showing each sign-in link with a countdown. <code>Enter</code> opens a link, <code>o</code> opens every waiting one, <code>x</code> skips one and <code>r</code> checks every account again. When Claude Code stops waiting after five minutes, ccam starts the sign-in again with a new link for as long as the dashboard is open. A row turns <code>✓ signed in</code> from the token the account stored; since a login revokes a server&#39;s existing token, ccam never starts one for a server the account has a token for, or when it cannot read the account&#39;s sign-ins. Over SSH, approve in your browser, then paste its address with <code>p</code>. Group servers shared with <code>mcp_strategy = &quot;flag&quot;</code> are not covered: see <a href=\"https://ccam.dev/en/features/dashboard/#the-sign-ins-tab\">https://ccam.dev/en/features/dashboard/#the-sign-ins-tab</a></li>\n</ul>\n"
+  },
+  {
     "tag": "v0.15.1",
     "date": "2026-11-30",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.15.1",
