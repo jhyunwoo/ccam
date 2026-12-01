@@ -9,36 +9,9 @@ import (
 	"net/url"
 	"strings"
 	"testing"
-)
 
-func TestCallbackURL(t *testing.T) {
-	for _, s := range []string{
-		"http://localhost:34841/callback?code=abc&state=xyz\n",
-		"  localhost:34841/callback?code=abc&state=xyz  ",
-		"http://127.0.0.1:5000/callback?state=xyz&code=abc",
-		"http://[::1]:5000/callback?code=abc&state=xyz",
-	} {
-		if _, ok := callbackURL(s); !ok {
-			t.Errorf("not recognised: %q", s)
-		}
-	}
-	for _, s := range []string{
-		"",
-		"abc123", // a code for the "Paste code here" prompt
-		"http://localhost/callback?code=a&state=b", // no port
-		"http://example.com:80/callback?code=a&state=b",
-		"http://localhost.example.com:80/callback?code=a&state=b",
-		"https://localhost:443/callback?code=a&state=b",
-		"http://localhost:1/other?code=a&state=b",
-		"http://localhost:1/callback?code=a",
-		"http://user@localhost:1/callback?code=a&state=b",
-		"file://localhost:1/callback?code=a&state=b",
-	} {
-		if _, ok := callbackURL(s); ok {
-			t.Errorf("accepted: %q", s)
-		}
-	}
-}
+	"github.com/jhyunwoo/ccam/internal/signin"
+)
 
 type pipe struct {
 	bytes.Buffer
@@ -58,7 +31,7 @@ func TestRelayLoginDeliversCallbackAndForwardsTheRest(t *testing.T) {
 	in := bufio.NewReader(strings.NewReader("pasted-code\n" + srv.URL + "/callback?code=c1&state=s1\nlast"))
 	var toClaude pipe
 	var msg bytes.Buffer
-	relayLogin(&lineSource{in: in}, nil, &toClaude, &msg, deliverCallback, nil)
+	relayLogin(&lineSource{in: in}, nil, &toClaude, &msg, signin.Deliver, nil)
 
 	if got.Get("code") != "c1" || got.Get("state") != "s1" {
 		t.Fatalf("callback got %v", got)
@@ -79,7 +52,7 @@ func TestRelayLoginReportsAFailedDelivery(t *testing.T) {
 	in := bufio.NewReader(strings.NewReader(srv.URL + "/callback?code=c&state=s\n"))
 	var toClaude pipe
 	var msg bytes.Buffer
-	relayLogin(&lineSource{in: in}, nil, &toClaude, &msg, deliverCallback, nil)
+	relayLogin(&lineSource{in: in}, nil, &toClaude, &msg, signin.Deliver, nil)
 	if !strings.Contains(msg.String(), "HTTP 400") || toClaude.Len() != 0 {
 		t.Fatalf("message %q, claude got %q", msg.String(), toClaude.String())
 	}
