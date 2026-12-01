@@ -59,13 +59,23 @@ func (b backend) SignInCheck(account string) tui.SignInFound {
 		found.Servers = signin.NeedsAuth(out)
 	case err != nil:
 		found.Err = fmt.Errorf("claude mcp list: %w", err)
-		if msg := strings.TrimSpace(stderr.String()); msg != "" {
+		if msg := firstLine(stderr.String()); msg != "" {
 			found.Err = fmt.Errorf("%w: %s", found.Err, msg)
 		}
 	default:
 		found.Servers = signin.NeedsAuth(out)
 	}
 	return found
+}
+
+// firstLine is the first line of s that is not blank, trimmed.
+func firstLine(s string) string {
+	for _, l := range strings.Split(s, "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			return l
+		}
+	}
+	return ""
 }
 
 // launchSignIn is the Manager's Launch: `claude mcp login <server>

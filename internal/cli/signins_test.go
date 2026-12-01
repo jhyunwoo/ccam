@@ -42,7 +42,7 @@ func readTrim(t *testing.T, path string) string {
 func TestSignInCheckRunsMcpList(t *testing.T) {
 	c := newTestCLI(t, nil)
 	dir := fakeMCP(t, c, `case "${CLAUDE_CONFIG_DIR##*/}" in
-personal) echo "something broke" >&2; exit 1 ;;
+personal) printf '\nsomething broke\n    at a stack frame\n' >&2; exit 1 ;;
 *) cat "$out.list" ;;
 esac`)
 	list, err := os.ReadFile(filepath.Join("..", "signin", "testdata", "list.txt"))
@@ -84,8 +84,8 @@ esac`)
 	if got := b.SignInCheck("side"); got.Err != nil || got.Email != "" || got.UUID != "" || len(got.Servers) != 0 {
 		t.Errorf("side: %+v", got)
 	}
-	// A failing claude is an error with what it said, not a panic.
-	if got := b.SignInCheck("personal"); got.Err == nil || !strings.Contains(got.Err.Error(), "something broke") {
+	// A failing claude is an error with the first line it said, not a panic.
+	if got := b.SignInCheck("personal"); got.Err == nil || !strings.HasSuffix(got.Err.Error(), ": something broke") {
 		t.Errorf("personal: %+v", got)
 	}
 	if got := b.SignInCheck("gone"); got.Err == nil || got.Account != "gone" {
