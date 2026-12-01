@@ -16,6 +16,10 @@ const (
 	LoginWait  = 5 * time.Minute // how long claude mcp login waits for the browser
 )
 
+// maxQuickTimeouts is how many timeouts in a row, each less than LoginWait/2
+// after its start, end a sign-in Failed instead of renewing it again.
+const maxQuickTimeouts = 3
+
 // Key is one sign-in: a server of an account.
 type Key struct{ Account, Server string }
 
@@ -50,7 +54,7 @@ type Launch func(ctx context.Context, k Key) (Proc, error)
 // Event. Its methods are safe to call from any goroutine.
 type Manager struct {
 	launch   Launch
-	signedIn func(account string) map[string]bool
+	signedIn func(account string) (map[string]bool, error)
 	now      func() time.Time
 
 	mu      sync.Mutex
@@ -81,7 +85,9 @@ type row struct {
 // NewManager returns a Manager that starts logins with launch and asks
 // signedIn which servers of an account have a stored token. signedIn is
 // called before every start and after every exit, from the login goroutines.
-func NewManager(launch Launch, signedIn func(account string) map[string]bool) *Manager {
+// When it fails, the sign-in ends Failed and no login is started: a login
+// revokes the server's token, so it must never run on a guess.
+func NewManager(launch Launch, signedIn func(account string) (map[string]bool, error)) *Manager {
 	m := &Manager{
 		launch:   launch,
 		signedIn: signedIn,
@@ -231,9 +237,10 @@ func (m *Manager) run(r *row) {
 // login returns the event r ends with, or nil when r was stopped.
 func (m *Manager) login(r *row) *Event {
 	k := r.key
+	quick := 0
 	for {
-		if m.signedIn(k.Account)[k.Server] {
-			return &Event{Key: k, Kind: SignedIn}
+		if done := m.tokenCheck(k); done != nil {
+			return done
 		}
 		start := m.now()
 		if !m.update(r, Event{Key: k, Kind: Starting}) {
@@ -251,13 +258,23 @@ func (m *Manager) login(r *row) *Event {
 		if r.ctx.Err() != nil {
 			return nil
 		}
+		if done := m.tokenCheck(k); done != nil {
+			return done
+		}
 		switch {
-		case m.signedIn(k.Account)[k.Server]:
-			return &Event{Key: k, Kind: SignedIn}
 		case (IsConnectorName(k.Server) || IsConnector(out)) && AuthURL(out) != "":
 			return &Event{Key: k, Kind: Connector, URL: AuthURL(out)}
 		case TimedOut(out):
-			continue
+			// A timeout long before LoginWait is no real wait for the
+			// browser; renewing it again and again would spin.
+			if m.now().Sub(start) < LoginWait/2 {
+				quick++
+			} else {
+				quick = 0
+			}
+			if quick < maxQuickTimeouts {
+				continue
+			}
 		}
 		// After exit 0 the last line is no error, unless it says so.
 		msg := ErrorLine(out)
@@ -269,6 +286,19 @@ func (m *Manager) login(r *row) *Event {
 		}
 		return &Event{Key: k, Kind: Failed, Err: msg}
 	}
+}
+
+// tokenCheck returns SignedIn when k has a stored token, Failed when that
+// cannot be read, and nil when k has no token.
+func (m *Manager) tokenCheck(k Key) *Event {
+	tokens, err := m.signedIn(k.Account)
+	if err != nil {
+		return &Event{Key: k, Kind: Failed, Err: "could not read the account's sign-ins: " + err.Error()}
+	}
+	if tokens[k.Server] {
+		return &Event{Key: k, Kind: SignedIn}
+	}
+	return nil
 }
 
 // read reads the login's output to its end and reports the first link in it,

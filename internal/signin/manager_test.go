@@ -40,7 +40,8 @@ func (p *fakeProc) Wait() error {
 	}
 }
 
-// write sends s as output; it returns once the Manager has read it all.
+// write sends s as output. It returns once the Manager's reads have taken
+// all of s, which does not mean the Manager has acted on it yet.
 func (p *fakeProc) write(t *testing.T, s string) {
 	t.Helper()
 	if _, err := p.w.Write([]byte(s)); err != nil {
@@ -68,6 +69,7 @@ type fakeLauncher struct {
 	all    []*fakeProc
 	procs  chan *fakeProc
 	tokens map[string]map[string]bool
+	err    error // what signedIn fails with, when set
 }
 
 func newFakeLauncher() *fakeLauncher {
@@ -96,14 +98,23 @@ func (f *fakeLauncher) launch(ctx context.Context, k Key) (Proc, error) {
 	return p, nil
 }
 
-func (f *fakeLauncher) signedIn(account string) map[string]bool {
+func (f *fakeLauncher) signedIn(account string) (map[string]bool, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.err != nil {
+		return nil, f.err
+	}
 	out := map[string]bool{}
 	for s, ok := range f.tokens[account] {
 		out[s] = ok
 	}
-	return out
+	return out, nil
+}
+
+func (f *fakeLauncher) setErr(err error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.err = err
 }
 
 func (f *fakeLauncher) setToken(k Key) {
@@ -590,12 +601,122 @@ func TestManagerEventsNeverBlock(t *testing.T) {
 func TestManagerLaunchError(t *testing.T) {
 	m := NewManager(func(context.Context, Key) (Proc, error) {
 		return nil, errors.New("claude not found")
-	}, func(string) map[string]bool { return nil })
+	}, func(string) (map[string]bool, error) { return nil, nil })
 	t.Cleanup(m.Close)
 	k := Key{"c1", "s"}
 	m.Want([]Key{k})
 	e, _ := waitFor(t, m, k, Failed)
 	if e.Err != "claude not found" {
 		t.Fatalf("Err %q", e.Err)
+	}
+}
+
+func TestManagerQuickTimeoutsEnd(t *testing.T) {
+	f := newFakeLauncher()
+	m := NewManager(f.launch, f.signedIn)
+	t.Cleanup(m.Close)
+	t0 := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	m.now = func() time.Time { return t0 } // every launch ends at once
+	k := Key{"c1", "sentry"}
+	m.Want([]Key{k})
+	line := "Couldn't complete authentication for \"sentry\": Authentication timeout"
+	stop, driven := make(chan struct{}), make(chan struct{})
+	go func() { // ends every launch with a timeout
+		defer close(driven)
+		for {
+			select {
+			case p := <-f.procs:
+				if f.launches(k) > 5 {
+					continue // leave it waiting, so the test fails instead of spinning
+				}
+				_, _ = p.w.Write([]byte(line + "\n"))
+				p.w.Close()
+				p.end <- errors.New("exit status 1")
+			case <-stop:
+				return
+			}
+		}
+	}()
+	e, _ := waitFor(t, m, k, Failed)
+	close(stop)
+	<-driven
+	if e.Err != line {
+		t.Fatalf("Err %q", e.Err)
+	}
+	m.Close()
+	if n := f.launches(k); n != 3 {
+		t.Fatalf("launched %d times, want 3", n)
+	}
+}
+
+func TestManagerRenewalChecksTokenFirst(t *testing.T) {
+	f := newFakeLauncher()
+	k := Key{"c1", "sentry"}
+	var mu sync.Mutex
+	calls := 0
+	// 1: before the first start, 2: after its exit, 3: before the renewal.
+	m := NewManager(f.launch, func(string) (map[string]bool, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		calls++
+		return map[string]bool{k.Server: calls >= 3}, nil
+	})
+	t.Cleanup(m.Close)
+	m.Want([]Key{k})
+	f.next(t).exit(t, "Couldn't complete authentication for \"sentry\": Authentication timeout\n", 1)
+	waitFor(t, m, k, SignedIn)
+	m.Close()
+	if n := f.launches(k); n != 1 {
+		t.Fatalf("launched %d times", n)
+	}
+}
+
+func TestManagerTokenReadError(t *testing.T) {
+	m, f := newTestManager(t)
+	f.setErr(errors.New("bad json"))
+	before := Key{"c1", "s1"}
+	m.Want([]Key{before})
+	e, _ := waitFor(t, m, before, Failed)
+	if e.Err != "could not read the account's sign-ins: bad json" {
+		t.Fatalf("Err %q", e.Err)
+	}
+
+	f.setErr(nil)
+	after := Key{"c1", "s2"}
+	m.Want([]Key{after})
+	p := f.next(t)
+	f.setErr(errors.New("bad json"))
+	p.exit(t, "Couldn't complete authentication for \"s2\": Authentication timeout\n", 1)
+	e, _ = waitFor(t, m, after, Failed)
+	if e.Err != "could not read the account's sign-ins: bad json" {
+		t.Fatalf("Err %q", e.Err)
+	}
+	m.Close()
+	if n, a := f.launches(before), f.launches(after); n != 0 || a != 1 {
+		t.Fatalf("launched %d and %d times", n, a)
+	}
+}
+
+func TestManagerLongTimeoutResetsQuickCount(t *testing.T) {
+	f := newFakeLauncher()
+	m := NewManager(f.launch, f.signedIn)
+	t.Cleanup(m.Close)
+	var mu sync.Mutex
+	now := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	m.now = func() time.Time { mu.Lock(); defer mu.Unlock(); return now }
+	k := Key{"c1", "sentry"}
+	m.Want([]Key{k})
+	// quick, quick, long (resets), quick, quick: still renewing.
+	for i := range 5 {
+		p := f.next(t)
+		if i == 2 {
+			mu.Lock()
+			now = now.Add(LoginWait)
+			mu.Unlock()
+		}
+		p.exit(t, "Couldn't complete authentication for \"sentry\": Authentication timeout\n", 1)
+	}
+	if p := f.next(t); p.key != k {
+		t.Fatalf("launched %v", p.key)
 	}
 }
