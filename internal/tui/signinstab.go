@@ -154,14 +154,15 @@ func (d *Dashboard) wantSignIns() {
 	d.cursor[tabSignIns] = max(0, min(d.cursor[tabSignIns], len(s.keys)-1))
 }
 
-// signInEvent records ev and waits for the next one.
+// signInEvent records ev and waits for the next one. Between checks, an
+// event of a sign-in the last check dropped (sent before it was stopped)
+// is let go.
 func (d *Dashboard) signInEvent(ev signin.Event) tea.Cmd {
 	s := &d.signins
-	if s.events == nil {
-		s.events, s.opened = map[signin.Key]signin.Event{}, map[signin.Key]bool{}
+	if s.checking() || slices.Contains(s.keys, ev.Key) {
+		s.events[ev.Key] = ev
+		delete(s.opened, ev.Key) // a new link has not been opened
 	}
-	s.events[ev.Key] = ev
-	delete(s.opened, ev.Key) // a new link has not been opened
 	return tea.Batch(s.listen(), d.secondTick())
 }
 

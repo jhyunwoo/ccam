@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"bytes"
 	"errors"
 	"slices"
 	"strings"
@@ -8,7 +9,9 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/charmbracelet/x/exp/teatest/v2"
 
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/signin"
@@ -352,6 +355,51 @@ func TestSignInsWithoutEvents(t *testing.T) {
 	f.found["c1"] = SignInFound{Servers: []string{"linear"}}
 	d := openSignIns(t, f, time.Now())
 	if d.signins.listening || lineWith(screen(d), "c1  linear", "starting…") == "" {
+		t.Fatal(screen(d))
+	}
+}
+
+// A paste (as the terminal sends it) reaches SignInPaste without its newline.
+func TestSignInsPasteMsg(t *testing.T) {
+	now := time.Now()
+	f := signFake(t, "c1")
+	f.found["c1"] = SignInFound{Servers: []string{"linear"}}
+	sendEvents(f, signin.Event{Key: signin.Key{Account: "c1", Server: "linear"}, Kind: signin.Waiting, URL: "https://a.example/1", Expires: now.Add(time.Minute)})
+	d := openSignIns(t, f, now)
+	press(t, d, "p")
+	const cb = "http://localhost:4567/callback?code=c&state=s"
+	d.Update(tea.PasteMsg{Content: cb + "\n"})
+	press(t, d, "enter")
+	if !slices.Contains(f.calls, "paste c1 linear "+cb) {
+		t.Fatal(f.calls)
+	}
+}
+
+// The terminal gets the link as an OSC 8 hyperlink to the full URL.
+func TestSignInsLinkReachesTheTerminal(t *testing.T) {
+	const url = "https://auth.example/authorize?state=abc123"
+	f := signFake(t, "c1")
+	f.found["c1"] = SignInFound{Servers: []string{"linear"}}
+	sendEvents(f, signin.Event{Key: signin.Key{Account: "c1", Server: "linear"}, Kind: signin.Waiting, URL: url, Expires: time.Now().Add(time.Minute)})
+	// Without a terminal (NoTTY) the renderer drops links; a real one keeps them.
+	tm := teatest.NewTestModel(t, dash(f), teatest.WithInitialTermSize(100, 24),
+		teatest.WithProgramOptions(tea.WithColorProfile(colorprofile.ANSI256)))
+	tm.Send(key("left"))
+	tm.Send(key("left"))
+	teatest.WaitFor(t, tm.Output(), func(b []byte) bool { return bytes.Contains(b, []byte("\x1b]8;")) && bytes.Contains(b, []byte(url)) },
+		teatest.WithDuration(2*time.Second))
+	tm.Send(key("q"))
+	tm.WaitFinished(t, teatest.WithFinalTimeout(2*time.Second))
+}
+
+// An event for a sign-in the last check dropped neither shows nor ticks.
+func TestSignInsIgnoresDroppedSignIns(t *testing.T) {
+	f := signFake(t, "c1")
+	f.found["c1"] = SignInFound{Servers: []string{"linear"}}
+	d := openSignIns(t, f, time.Now())
+	d.tickEvery = time.Millisecond
+	d.Update(signInEventMsg{signin.Event{Key: signin.Key{Account: "c1", Server: "gone"}, Kind: signin.Waiting, URL: "https://a.example", Expires: time.Now().Add(time.Minute)}})
+	if d.signins.ticking || strings.Contains(screen(d), "a.example") {
 		t.Fatal(screen(d))
 	}
 }
