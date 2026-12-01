@@ -4,14 +4,18 @@ package signin
 import (
 	"regexp"
 	"strings"
+	"sync"
 
 	"github.com/charmbracelet/x/ansi"
 )
 
 const needsAuthSuffix = " - ! Needs authentication"
 
-// osc8 matches an OSC 8 hyperlink opener, ended by BEL or ST, and captures its target.
-var osc8 = regexp.MustCompile(`\x1b\]8;[^;\x07\x1b]*;([^\x07\x1b]*)(?:\x07|\x1b\\)`)
+// osc8 matches an OSC 8 hyperlink opener, ended by BEL or ST, and captures
+// its target. It is compiled when first used, not at every ccam start.
+var osc8 = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`\x1b\]8;[^;\x07\x1b]*;([^\x07\x1b]*)(?:\x07|\x1b\\)`)
+})
 
 // NeedsAuth returns the names of the servers `claude mcp list` reports as
 // needing authentication, in output order.
@@ -31,7 +35,7 @@ func NeedsAuth(out []byte) []string {
 // AuthURL returns the first authorization URL in `claude mcp login` output,
 // or "" when there is none.
 func AuthURL(out []byte) string {
-	for _, m := range osc8.FindAllSubmatch(out, -1) {
+	for _, m := range osc8().FindAllSubmatch(out, -1) {
 		if u := string(m[1]); strings.HasPrefix(u, "http") {
 			return u
 		}
