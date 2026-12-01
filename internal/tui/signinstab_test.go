@@ -176,6 +176,11 @@ func TestSignInsRenewingLink(t *testing.T) {
 	if s := screen(d); lineWith(s, "c1  linear", "renewing link…") == "" || strings.Contains(s, "a.example/1") {
 		t.Fatal(s)
 	}
+	// A renewal that timed out before its link starts again: still renewing.
+	d.Update(signInEventMsg{signin.Event{Key: k, Kind: signin.Starting}})
+	if s := screen(d); lineWith(s, "c1  linear", "renewing link…") == "" {
+		t.Fatal(s)
+	}
 	d.Update(signInEventMsg{signin.Event{Key: k, Kind: signin.Waiting, URL: "https://a.example/2", Expires: now.Add(time.Minute)}})
 	if s := screen(d); lineWith(s, "c1  linear", "a.example/2", "waiting") == "" || strings.Contains(s, "renewing") {
 		t.Fatal(s)

@@ -187,8 +187,10 @@ func (d *Dashboard) dropSignIns() {
 func (d *Dashboard) signInEvent(ev signin.Event) tea.Cmd {
 	s := &d.signins
 	if s.checking() || slices.Contains(s.keys, ev.Key) {
-		// A start right after a waiting link is the login renewing it.
-		s.renewing[ev.Key] = ev.Kind == signin.Starting && s.events[ev.Key].Kind == signin.Waiting
+		// A start right after a waiting link (or after such a start, when
+		// the renewal timed out before showing one) renews the link.
+		prev := s.events[ev.Key].Kind
+		s.renewing[ev.Key] = ev.Kind == signin.Starting && (prev == signin.Waiting || prev == signin.Starting && s.renewing[ev.Key])
 		s.events[ev.Key] = ev
 		delete(s.opened, ev.Key) // a new link has not been opened
 	}

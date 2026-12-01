@@ -498,7 +498,11 @@ func TestManagerWantDropIsSilent(t *testing.T) {
 		}
 	}
 	m.Want([]Key{a})
-	<-procs[b].waited
+	select {
+	case <-procs[b].waited:
+	case <-time.After(guard):
+		t.Fatal("b's login not ended")
+	}
 	m.Skip(a)
 	if e := nextEvent(t, m); e.Key != a || e.Kind != Skipped {
 		t.Fatalf("%+v, want a Skipped", e)

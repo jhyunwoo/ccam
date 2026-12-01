@@ -220,11 +220,11 @@ func TestStartPTYOutputEndsAfterExit(t *testing.T) {
 		t.Fatal(err)
 	}
 	rest := startedChild(t, p)
+	start := time.Now() // the leader exits after this, so the grace starts later
 	var ee *exec.ExitError
 	if err := wait(t, p, 5*time.Second); !errors.As(err, &ee) || ee.ExitCode() != 3 {
 		t.Errorf("Wait = %v, want exit code 3", err)
 	}
-	start := time.Now()
 	readAll(t, rest, outputGrace+3*time.Second)
 	if took := time.Since(start); took < outputGrace/2 {
 		t.Errorf("output ended %v after the exit, before the grace of %v", took, outputGrace)
