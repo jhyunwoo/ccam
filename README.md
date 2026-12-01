@@ -63,7 +63,7 @@ ccam add work --shortcut ccwork    # second account with the shortcut command cc
 
 ccwork               # Claude Code as account work (via its shortcut)
 ccam work --resume   # by name; everything after the name goes to claude unchanged
-ccam                 # dashboard: accounts, agents, groups, folders, extensions, health
+ccam                 # dashboard: accounts, agents, groups, folders, extensions, sign-ins, health
 ccam folder work ~/code/company   # name-less launches in that folder use work
 ccam usage           # 5-hour, weekly and per-model (Fable) usage of every account
 ccam next --continue # out of quota? continue the same conversation on the next account

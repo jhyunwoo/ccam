@@ -133,7 +133,7 @@
     "close": "Close"
   },
   "commands": {
-    "ccam": "Open the dashboard: accounts, agents, groups, folders, extensions and health",
+    "ccam": "Open the dashboard: accounts, agents, groups, folders, extensions, sign-ins and health",
     "name": "Start Claude Code as that account; arguments are passed through unchanged",
     "fallback": "For -p runs: at a usage limit, run the same command again as the account with the most room",
     "add": "Add an account: config folder, login and an optional shortcut",

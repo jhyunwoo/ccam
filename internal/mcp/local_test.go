@@ -240,3 +240,24 @@ func TestSignedIn(t *testing.T) {
 		t.Fatalf("no login: %v", got)
 	}
 }
+
+// SignedInErr is SignedIn that says when the login could not be read, so a
+// caller about to start a login (which revokes the server's token) does not
+// take an unreadable login for one without sign-ins.
+func TestSignedInErr(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, ".credentials.json"), []byte(`{"claudeAiOauth":{"accessToken":"a"},"mcpOAuth":{`+
+		`"sentry|0123456789abcdef":{"accessToken":"t"}}}`), 0o600)
+	got, err := SignedInErr(dir, t.TempDir())
+	if err != nil || !reflect.DeepEqual(got, map[string]bool{"sentry": true}) {
+		t.Fatalf("%v %v", got, err)
+	}
+	empty := t.TempDir()
+	os.WriteFile(filepath.Join(empty, ".credentials.json"), []byte(`{"claudeAiOauth":{"accessToken":"a"}}`), 0o600)
+	if got, err := SignedInErr(empty, t.TempDir()); err != nil || got == nil || len(got) != 0 {
+		t.Fatalf("no sign-ins must be an empty set: %v %v", got, err)
+	}
+	if got, err := SignedInErr(t.TempDir(), t.TempDir()); err == nil {
+		t.Fatalf("no login file must be an error: %v", got)
+	}
+}

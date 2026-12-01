@@ -1,18 +1,18 @@
 ---
 title: "ダッシュボード"
 description: "ターミナルでccamを実行すると、アカウント、グループ、フォルダーのルール、拡張機能、点検結果の全画面ダッシュボードが開きます。変更はどれも先に計画を表示します。"
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "c916510b4317"
 ---
 
 引数なしの`ccam`は、標準入力と標準出力がターミナルなら全画面のダッシュボードを開き、そうでなければ`ccam list`と同じ一覧を出力します。ダッシュボードにはすべてのアカウントが使用量やグループとともに並び、コマンドと同じ操作をここで行えます。起動、追加、ログイン、グループの変更、フォルダーのルールの設定、バックグラウンドセッションの一覧表示、点検と修復です。アカウントを起動するか、バックグラウンドセッションにアタッチするとダッシュボードは閉じます。アカウントの追加やログインでは少しの間ターミナルを明け渡し、終わるとダッシュボードに戻ります。
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ sourceHash: "6892c905c43c"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-タブ名の下の行は、今のタブの役割を1文で説明します。幅の広いターミナルでは、Accountsタブに各アカウントのメールアドレスも表示されます。どのタブでも、タブの行の末尾に[`auto_switch`](/features/auto-switch)が有効かどうかが表示されます（LinuxとmacOSのみ。Windowsでは無視されます）。有効にしている場合は、動作に足りないものをHealthタブが挙げます。必要なのは、Claude Code 2.1.214以降と、Claudeのサブスクリプションでログインするすべてのアカウントで有効になっているccamプラグインです。
+タブ名の下の行は、今のタブの役割を1文で説明します。幅の広いターミナルでは、Accountsタブに各アカウントのメールアドレスも表示されます。幅がおよそ90列以上のターミナルでは、どのタブでも、タブの行の末尾に[`auto_switch`](/features/auto-switch)が有効かどうかが表示されます（LinuxとmacOSのみ。Windowsでは無視されます）。有効にしている場合は、動作に足りないものをHealthタブが挙げます。必要なのは、Claude Code 2.1.214以降と、Claudeのサブスクリプションでログインするすべてのアカウントで有効になっているccamプラグインです。
 
 ダッシュボードは開くたびに、ccamの新しいリリースが出ていないかをバックグラウンドでGitHubに問い合わせます。最初の画面がこの問い合わせを待つことはなく、オフラインのときは何も表示しません。新しいリリースがあれば、タイトルの下の行で知らせます。
 
@@ -44,9 +44,10 @@ sourceHash: "6892c905c43c"
 | Groups | 各グループの共有項目と所属アカウント、どのグループにも入っていないアカウント | `enter`で編集、`n`で新規作成、`e`で名前の変更、`x`で削除 |
 | Folders | [`ccam folder`](/features/folder)のルールと、ここで適用されるルール。シンボリックリンクを通ってたどり着いたフォルダーでも正しく判定（新しいルールはリンクを解決したパスで保存） | `n`でここで使うアカウントを設定、`enter`で変更、`x`で削除 |
 | Extensions | [`ccam ext`](/features/ext)の表示内容。各拡張機能を提供元のグループとともに一度ずつ表示し、`off:`にはプラグインが有効になっていないアカウントを表示。このフォルダーだけに適用されるアカウント独自のサーバー、`This folder's project`、どのアカウントにも属さない問題も表示 | `r`で再読み込み |
+| Sign-ins | 各アカウントがまだサインインしていないMCPサーバーと、そのサインイン用のリンクと状態（後述） | `enter`でリンクを開く、`o`で待機中のリンクをすべて開く、`p`でリダイレクトURLを貼り付け、`x`でスキップ、`r`で確認し直す |
 | Health | [`ccam doctor`](/features/doctor)の報告内容を、アカウントごとのボックスで表示（後述） | `f`で選択中のボックスを修復、`F`ですべて修復（`doctor --fix`）、`↑`/`↓`でボックス間を移動 |
 
-`←`/`→`か`Tab`でタブを切り替え、`?`で今のタブのキーを一覧できます。`r`は短時間のキャッシュを使わずに使用量を取り直し、期限切れのアクセストークンも更新したうえで、Agents、Extensions、Healthの各タブを読み込み直します。`q`か`Esc`で終了します。送信済みのトークン更新がある場合、終了はその応答を待ってからになります。サーバーがリフレッシュトークンを入れ替えている可能性があり、新しいログインはその応答の中にしかないからです。
+`←`/`→`か`Tab`でタブを切り替え、`?`で今のタブのキーを一覧できます。`r`は短時間のキャッシュを使わずに使用量を取り直し、期限切れのアクセストークンも更新したうえで、Agents、Extensions、Sign-ins、Healthの各タブを読み込み直します。`q`か`Esc`で終了します。送信済みのトークン更新がある場合、終了はその応答を待ってからになります。サーバーがリフレッシュトークンを入れ替えている可能性があり、新しいログインはその応答の中にしかないからです。
 
 ## Accountsタブのキー
 
@@ -100,7 +101,7 @@ Healthタブは、開いたときに[`ccam doctor`](/features/doctor)と同じ�
 Agentsタブには、[`ccam agents`](/features/agents)が出力する内容、つまりすべてのアカウントのバックグラウンドセッションと開いているセッションが、それぞれが属するアカウントとともに表示されます。タブを初めて開いたとき、`r`を押したとき、セッションを停止したあと、設定が変わったあとに、すべてのアカウントのClaude Codeへ同時に問い合わせ（`claude agents --json`、タイムアウトはそれぞれ15秒）、すべてが応答するまで`Asking every account's Claude Code for its sessions…`と表示します。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,38 @@ Agentsタブには、[`ccam agents`](/features/agents)が出力する内容、�
 `State`は`ccam agents`と同じく、バックグラウンドセッションの状態とプロセスの動作状況を示し、対話型のセッションなら`open`と表示します。問い合わせできないアカウントがあると、一覧の下の`✘`の行にClaude Codeが返した内容が表示されます。上の例の`lab`がそれで、このアカウントではエージェントビューが無効になっています。終了したバックグラウンドセッションは表示されません（`ccam agents --all`なら一覧に出ます）。すべてのアカウントが応答し、どこにもセッションがないときは``No sessions. Start one in the background with `ccam <account> --bg "…"`.``と表示されます。幅の狭いターミナルでは`Started`、`Name`、`Folder`の順に列を省き、長いフォルダーのパスは左側を切り詰めます。
 
 バックグラウンドセッションで`Enter`を押すと、ダッシュボードを閉じ、`ccam attach <id>`と同じように、そのセッションを起動したアカウントでこのターミナルに開きます。ダッシュボードには戻りません（Claude Codeでは、`←`でエージェントビューに、`Ctrl+Z`でシェルに移れます）。開いているセッションにはIDがないので、`Enter`や`x`を押しても、バックグラウンドセッションでないと操作できないと表示されるだけです。`x`は、`No, keep it`を選んだ状態で確認を求めます（``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.``）。Yesを選ぶと、ccamはそのアカウントで`claude stop <id>`を実行し、``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again``と表示するか停止できなかった理由を示して、一覧を読み込み直します。
+
+## Sign-insタブ
+
+MCPサーバーへのサインインはアカウントごとに別々なので、5つのアカウントが読み込むサーバーなら5回サインインが必要です。Sign-insタブはそれらを1つの画面にまとめて表示し、サインインを代わりに始めます。タブを開いたときと`r`を押したとき、ccamは今のフォルダーで、すべてのアカウントとして同時に`claude mcp list`を実行し（タイムアウトはそれぞれ60秒）、`Needs authentication`と報告されたサーバーを残します。対象は、アカウント自身のサーバー、このフォルダーで承認済みのプロジェクトのサーバー、プラグインのサーバー、claude.aiのコネクターです。デフォルトの`mcp_strategy = "flag"`のグループからしか受け取っていないサーバーは一覧に出ません。ccamはそれらをセッションの起動時にしかClaude Codeに渡さないため、`claude mcp list`や`claude mcp login`からは見えないからです。`mcp_strategy = "sync"`の場合やRemote Controlのためにアカウントの`.claude.json`へコピーされたグループのサーバーは、一覧に出ます（[MCPの共有](/features/mcp#how-it-works)）。
+
+行は、`Checking 3 accounts…`の下に、アカウントが応答した順に現れます。すべてのアカウントが応答すると、ccamは行ごとにそのアカウントとして`claude mcp login <server> --no-browser`を実行します。同時に実行するのは6つまでで、残りの行は空きが出るまで`queued`と表示されます。
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+各リンクはターミナルのハイパーリンクで、たいていのターミナルではCtrl+クリックかCmd+クリックで開けます。`Enter`は選択中のリンクをブラウザーで開き、`o`は確認を求めてから、待機中のリンクをすべて開きます。ccamが自分からブラウザーのタブを開くことはありません。Claude Codeはブラウザーでの操作を5分間待ち、状態の欄にはその残り時間がカウントダウンで表示されます。時間切れになると、ccamはサインインを始め直し、その行には新しいリンクが出ます。これはダッシュボードを開いている間ずっと続きます。
+
+ブラウザーで承認すると、行は`✓ signed in`に変わります。ccamはこれを、サインインがどう終わったかではなく、アカウントに保存されたトークンから判断します。サインインを始めると、そのサーバーの既存のトークンがまず無効になるので、ccamはアカウントにトークンがないサーバーに限ってサインインを始め、始める直前にもう一度それを確かめます。アカウントのサインイン情報を読めない場合は、サインインを始めずにその行を失敗にします。トークンを保存した後でサーバーのアドレスが変わった場合など、ccamがサインインを始める前からアカウントにトークンがあるサーバーには、リンクは出ず、行に`has a token already; sign in again with /mcp in Claude Code`と表示されます。
+
+失敗した行には`✗`と、理由を示す1行が表示されます。開始から2分半もたたずにタイムアウトすることが3回続いた場合も、行はこうして終わります。`x`は次の確認までそのサインインをスキップし、`r`はすべてのアカウントを確認し直して、失敗した行とスキップした行をもう一度始めます。
+
+claude.aiのコネクターはClaudeアカウントに付いているので、同じClaudeアカウントであるアカウント同士は、コネクターの行を1つ共有します。そのリンクは、その時点でブラウザーがログインしているclaude.aiアカウントをサインインさせるため、行にはどのアカウントを使うかが表示されます（`sign in to claude.ai as me@work.example first`）。また、`o`はコネクターのリンクを対象外にするので、1つずつ`Enter`で開いてください。ccamにはコネクターのサインインが終わったかどうかがわかりません。`Enter`で開くと状態は`open link`から`opened`に変わり、サインイン済みのコネクターは次の確認で一覧から消え、次にClaude Codeを起動したときから使えます。
+
+SSHで接続したマシンでは、ブラウザーは別のコンピューターで動いています。承認するとブラウザーは`http://localhost:…/callback?code=…&state=…`というアドレスに移りますが、このページは読み込まれません。タブには`On a remote machine, press p and paste the address from the browser after approving.`と表示されます。`p`はそのアドレスを受け取り、待機中のサインインに渡します。ccamはまず、そのアドレスが選択中の行の現在のリンクのものかを確かめ、ほかの行のものや期限切れのリンクのものは`this redirect URL belongs to another sign-in or an expired link`と表示して受け付けません。コネクターには貼り付けるアドレスがありません。
+
+ほかのタブを見ている間も、サインインは動き続けます。止まるのはダッシュボードを閉じたときで、アカウントの追加やログインのためにターミナルを明け渡したときも止まります。確認できなかったアカウントについては、一覧の下に`could not check: claude mcp list did not finish within 1m0s`のような行が表示されます。サインインが必要なものがなければ、タブには`Every account is signed in to every MCP server it loads.`と表示されます。
 
 ## グループの変更
 

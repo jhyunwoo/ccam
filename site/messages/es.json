@@ -133,7 +133,7 @@
     "close": "Cerrar"
   },
   "commands": {
-    "ccam": "Abre el panel: cuentas, agentes, grupos, carpetas, extensiones y comprobaciones",
+    "ccam": "Abre el panel: cuentas, agentes, grupos, carpetas, extensiones, inicios de sesión y comprobaciones",
     "name": "Inicia Claude Code con esa cuenta; los argumentos pasan sin cambios",
     "fallback": "Para ejecuciones con -p: al llegar a un límite de uso, vuelve a ejecutar el mismo comando con la cuenta que tiene más margen",
     "add": "Agrega una cuenta: carpeta de configuración, inicio de sesión y, si quieres, un atajo",

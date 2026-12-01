@@ -6,19 +6,17 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"net/http"
 	"net/url"
 	"os"
 	"os/signal"
-	"strings"
 	"sync"
-	"time"
 
 	"github.com/charmbracelet/x/term"
 
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/profile"
+	"github.com/jhyunwoo/ccam/internal/signin"
 )
 
 // Signing in on a remote machine (over SSH) breaks the browser half of
@@ -66,7 +64,7 @@ func runLogin(e *env, cfg *config.Config, prof *config.Profile) error {
 	done, stopped := make(chan struct{}), make(chan struct{})
 	go func() {
 		defer close(stopped)
-		relayLogin(src, stars, toClaude, e.stderr, deliverCallback, done)
+		relayLogin(src, stars, toClaude, e.stderr, signin.Deliver, done)
 	}()
 	err = c.Wait()
 	close(done)
@@ -176,7 +174,7 @@ func relayLogin(src *lineSource, stars io.Writer, toClaude io.WriteCloser, msg i
 			src.pending = nil
 		}
 		line, err := r.line, r.err
-		if u, ok := callbackURL(line); ok {
+		if u, ok := signin.CallbackURL(line); ok {
 			if derr := deliver(u); derr != nil {
 				fmt.Fprintf(msg, "ccam: could not pass the sign-in to Claude Code: %v\n", derr)
 			} else {
@@ -226,48 +224,4 @@ func readLine(in *bufio.Reader, stars io.Writer) (string, error) {
 			fmt.Fprint(stars, "*")
 		}
 	}
-}
-
-// callbackURL recognises the address Claude Code's sign-in redirects to:
-// http://localhost:<port>/callback?code=…&state=… (also 127.0.0.1 or [::1],
-// with or without http://). Nothing else is ever requested, so a pasted line
-// cannot make ccam contact another host.
-func callbackURL(line string) (*url.URL, bool) {
-	s := strings.TrimSpace(line)
-	if !strings.Contains(s, "://") {
-		s = "http://" + s
-	}
-	u, err := url.Parse(s)
-	if err != nil || u.Scheme != "http" || u.Port() == "" || u.Path != "/callback" || u.User != nil {
-		return nil, false
-	}
-	switch u.Hostname() {
-	case "localhost", "127.0.0.1", "::1":
-	default:
-		return nil, false
-	}
-	q := u.Query()
-	if q.Get("code") == "" || q.Get("state") == "" {
-		return nil, false
-	}
-	return u, true
-}
-
-// deliverCallback requests the callback address the way the browser would
-// have. Claude Code answers with a redirect to a "signed in" page, which is
-// not followed.
-func deliverCallback(u *url.URL) error {
-	client := &http.Client{
-		Timeout:       10 * time.Second,
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-	}
-	resp, err := client.Get(u.String())
-	if err != nil {
-		return fmt.Errorf("%v (is the login still waiting? Start it again if it ended)", err)
-	}
-	resp.Body.Close()
-	if resp.StatusCode >= 400 {
-		return fmt.Errorf("the sign-in was answered with HTTP %d; the code may have expired, so start the login again", resp.StatusCode)
-	}
-	return nil
 }

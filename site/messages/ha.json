@@ -133,7 +133,7 @@
     "close": "Rufe"
   },
   "commands": {
-    "ccam": "Buɗe dashboard: asusai, agents, rukunoni, foldoji, extensions da dubawar lafiya",
+    "ccam": "Buɗe dashboard: asusai, agents, rukunoni, foldoji, extensions, shigar sabobin MCP da dubawar lafiya",
     "name": "Fara Claude Code da wannan asusun; arguments suna wucewa ba tare da canji ba",
     "fallback": "Don gudun -p: a iyakar amfani, sake gudanar da umarnin da asusun da ya fi sarari",
     "add": "Ƙara asusu: foldar saituna, shiga, da gajeren umarni idan kana so",

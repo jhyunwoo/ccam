@@ -133,7 +133,7 @@
     "close": "Funga"
   },
   "commands": {
-    "ccam": "Fungua dashibodi: akaunti, agents, vikundi, folda, viendelezi na afya",
+    "ccam": "Fungua dashibodi: akaunti, agents, vikundi, folda, viendelezi, kuingia kwenye seva za MCP na afya",
     "name": "Anzisha Claude Code kama akaunti hiyo; hoja hupitishwa bila kubadilishwa",
     "fallback": "Kwa uendeshaji wa -p: kikomo cha matumizi kikifikiwa, endesha amri ile ile tena kama akaunti yenye nafasi kubwa zaidi",
     "add": "Ongeza akaunti: folda ya usanidi, kuingia na njia fupi ya hiari",

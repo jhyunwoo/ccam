@@ -133,7 +133,7 @@
     "close": "Zamknij"
   },
   "commands": {
-    "ccam": "Otwiera panel: konta, agenci, grupy, foldery, rozszerzenia i stan instalacji",
+    "ccam": "Otwiera panel: konta, agenci, grupy, foldery, rozszerzenia, logowania do serwerów MCP i stan instalacji",
     "name": "Uruchamia Claude Code jako to konto; argumenty przekazuje bez zmian",
     "fallback": "W przebiegach -p: po osiągnięciu limitu użycia uruchamia to samo polecenie ponownie jako konto z największym zapasem",
     "add": "Dodaje konto: folder konfiguracji, logowanie i opcjonalny skrót",

@@ -1,18 +1,18 @@
 ---
 title: "لوحة التحكم"
 description: "يفتح ccam في الطرفية لوحة تحكم بملء الشاشة تضم الحسابات والمجموعات وقواعد المجلدات والإضافات والفحوص، ويعرض خطة كل تغيير قبل تنفيذه."
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "c916510b4317"
 ---
 
 إذا شغّلت `ccam` دون وسائط وكان الإدخال القياسي والمخرج القياسي متصلين بطرفية، فتح لوحة تحكم بملء الشاشة؛ وإلا طبع ما يطبعه `ccam list`. تعرض اللوحة كل حساب مع استخدامه ومجموعاته، وتؤدي عمل الأوامر نفسها: التشغيل، والإضافة، وتسجيل الدخول، وتغيير المجموعات، وضبط قواعد المجلدات، وعرض الجلسات الخلفية، والفحص والإصلاح. وتُغلق اللوحة حين تشغّل حسابًا أو تتصل بجلسة خلفية، أما إضافة حساب أو تسجيل الدخول فيستعيران الطرفية لحظةً ثم تعود اللوحة.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ sourceHash: "6892c905c43c"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-يشرح السطر الذي تحت أسماء التبويبات، في جملة واحدة، الغرض من التبويب الحالي. وفي الطرفية الأعرض يعرض تبويب Accounts البريد الإلكتروني لكل حساب أيضًا. وفي آخر سطر التبويبات ترى، أيًّا كان التبويب، هل [`auto_switch`](/features/auto-switch) مفعّل (على Linux وmacOS؛ أما Windows فيتجاهله). وحين يكون مفعّلًا، يسرد تبويب Health ما ينقصه بعد: Claude Code 2.1.214 أو أحدث، والمكوّن الإضافي لـ ccam مفعّلًا في كل حساب يسجّل الدخول باشتراك Claude.
+يشرح السطر الذي تحت أسماء التبويبات، في جملة واحدة، الغرض من التبويب الحالي. وفي الطرفية الأعرض يعرض تبويب Accounts البريد الإلكتروني لكل حساب أيضًا. وإذا بلغ عرض الطرفية نحو 90 عمودًا أو أكثر، ترى في آخر سطر التبويبات، أيًّا كان التبويب، هل [`auto_switch`](/features/auto-switch) مفعّل (على Linux وmacOS؛ أما Windows فيتجاهله). وحين يكون مفعّلًا، يسرد تبويب Health ما ينقصه بعد: Claude Code 2.1.214 أو أحدث، والمكوّن الإضافي لـ ccam مفعّلًا في كل حساب يسجّل الدخول باشتراك Claude.
 
 وفي كل مرة تُفتح فيها اللوحة، تسأل GitHub في الخلفية هل يوجد إصدار أحدث من ccam. ولا ينتظر الإطار الأول الجواب أبدًا، وإن لم تكن متصلًا بالإنترنت فلا يظهر شيء. وإذا وُجد إصدار أحدث، أوصى به سطر تحت العنوان:
 
@@ -44,9 +44,10 @@ sourceHash: "6892c905c43c"
 | Groups | كل مجموعة وما تشاركه وحساباتها، والحسابات التي لا تنتمي إلى أي مجموعة | `enter` للتعديل، و`n` لمجموعة جديدة، و`e` لإعادة التسمية، و`x` للإزالة |
 | Folders | قواعد [`ccam folder`](/features/folder) والقاعدة السارية هنا، حتى لو وصلت إلى المجلد عبر رابط رمزي (تُحفظ القواعد الجديدة بمساراتها الحقيقية بعد حلّ الروابط) | `n` لاستخدام حساب هنا، و`enter` للتغيير، و`x` للإزالة |
 | Extensions | ما يعرضه [`ccam ext`](/features/ext): كل إضافة مرة واحدة مع المجموعات التي تأتي منها، و`off:` للحسابات التي لم يُفعَّل فيها مكوّن إضافي ما، وخوادم الحساب الخاصة التي تسري على هذا المجلد وحده، و`This folder's project`، والمشكلات التي لا تخص أي حساب | `r` لإعادة التحميل |
+| Sign-ins | خوادم MCP التي ما زال على كل حساب أن يسجّل الدخول إليها، مع رابط تسجيل الدخول وحالته (انظر أدناه) | `enter` لفتح الرابط، و`o` لفتح كل الروابط المنتظِرة، و`p` للصق عنوان إعادة التوجيه، و`x` للتخطي، و`r` لإعادة الفحص |
 | Health | ما يُبلغ عنه [`ccam doctor`](/features/doctor)، في مربع لكل حساب (انظر أدناه) | `f` لإصلاح المربع المحدد، و`F` لإصلاح الكل (`doctor --fix`)، و`↑`/`↓` للتنقل بين المربعات |
 
-تنتقل بين التبويبات بـ `←`/`→` أو `Tab`، ويسرد `?` مفاتيح التبويب الحالي. ويحدّث `r` أرقام الاستخدام متجاوزًا الذاكرة المؤقتة القصيرة ومجدّدًا رموز الوصول المنتهية، ويعيد تحميل تبويبات Agents وExtensions وHealth. ويُخرجك `q` أو `Esc` من اللوحة، لكن الخروج ينتظر أي تجديد أُرسل بالفعل: فربما استبدل الخادم رمز التحديث، ولا يحمل تسجيل الدخول الجديد إلا ردّه.
+تنتقل بين التبويبات بـ `←`/`→` أو `Tab`، ويسرد `?` مفاتيح التبويب الحالي. ويحدّث `r` أرقام الاستخدام متجاوزًا الذاكرة المؤقتة القصيرة ومجدّدًا رموز الوصول المنتهية، ويعيد تحميل تبويبات Agents وExtensions وSign-ins وHealth. ويُخرجك `q` أو `Esc` من اللوحة، لكن الخروج ينتظر أي تجديد أُرسل بالفعل: فربما استبدل الخادم رمز التحديث، ولا يحمل تسجيل الدخول الجديد إلا ردّه.
 
 ## مفاتيح تبويب Accounts
 
@@ -100,7 +101,7 @@ sourceHash: "6892c905c43c"
 يعرض تبويب Agents ما يطبعه [`ccam agents`](/features/agents): الجلسات الخلفية والجلسات المفتوحة لكل الحسابات، مع الحساب الذي تتبعه كل جلسة. ويسأل Claude Code في كل الحسابات دفعة واحدة (`claude agents --json`، بمهلة 15 ثانية لكل حساب) عند أول فتح للتبويب، وعند الضغط على `r`، وبعد إيقاف جلسة، وبعد أي تغيير في الإعدادات، ويعرض `Asking every account's Claude Code for its sessions…` حتى تردّ كلها.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,38 @@ sourceHash: "6892c905c43c"
 يبيّن العمود `State` حالة الجلسة الخلفية وما تفعله عمليتها، أو `open` للجلسة التفاعلية، كما في `ccam agents`. وإذا تعذّر الاستعلام من حساب، ظهر تحت القائمة سطر `✘` ينقل ما قاله Claude Code، مثل `lab` أعلاه الذي عُطّل فيه عرض الوكلاء. ولا تظهر الجلسات الخلفية المنتهية (يسردها `ccam agents --all`)، وإذا ردّت كل الحسابات ولم تكن لأي منها جلسة، عرض التبويب ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` وفي الطرفية الضيقة يُسقط التبويب `Started` ثم `Name` ثم `Folder`، ويقتطع مسارات المجلدات الطويلة من اليسار.
 
 إذا ضغطت `Enter` على جلسة خلفية، أُغلقت لوحة التحكم وفُتحت الجلسة في هذه الطرفية بحسابها، كما يفعل `ccam attach <id>`، ولا تعود اللوحة بعدها (في Claude Code ينقلك `←` إلى عرض الوكلاء، و`Ctrl+Z` إلى الصدفة). أما الجلسة المفتوحة فليس لها معرّف، لذا يكتفي `Enter` و`x` معها بالتنبيه إلى أن المطلوب جلسة خلفية. ويسألك `x` أولًا، والخيار `No, keep it` محدد: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` فإن وافقت، شغّل ccam الأمر `claude stop <id>` بذلك الحساب، وعرض ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` أو سبب تعذّر الإيقاف، ثم قرأ القائمة من جديد.
+
+## تبويب Sign-ins
+
+لكل حساب تسجيلات دخوله الخاصة إلى خوادم MCP، فالخادم الذي تحمّله خمسة حسابات يحتاج إلى خمسة تسجيلات دخول. ويجمعها تبويب Sign-ins كلها في شاشة واحدة ويبدؤها نيابةً عنك. فحين تفتح التبويب، وعند الضغط على `r`، يشغّل ccam الأمر `claude mcp list` بكل الحسابات دفعة واحدة في المجلد الحالي، بمهلة 60 ثانية لكل حساب، ويحتفظ بالخوادم التي يُبلغ عنها بالحالة `Needs authentication`: خوادم الحساب الخاصة، وخوادم المشروع المعتمدة في المجلد، وخوادم المكوّنات الإضافية، وموصلات claude.ai. أما الخوادم التي لا يحصل عليها الحساب إلا من مجموعة بالإعداد الافتراضي `mcp_strategy = "flag"` فلا تظهر في القائمة، لأن ccam لا يسلّمها إلى Claude Code إلا عند تشغيل جلسة، فلا يراها `claude mcp list` ولا `claude mcp login`. وفي المقابل تظهر في القائمة خوادم المجموعة المنسوخة إلى ملف `.claude.json` الخاص بالحساب، مع `mcp_strategy = "sync"` أو من أجل Remote Control ([مشاركة MCP](/features/mcp#how-it-works)).
+
+تظهر الصفوف كلما ردّ حساب، تحت `Checking 3 accounts…`. وحين تردّ كل الحسابات، يشغّل ccam الأمر `claude mcp login <server> --no-browser` بحساب كل صف، ستة في وقت واحد؛ ويظهر على البقية `queued` حتى يفرغ مكان.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+كل رابط هنا رابط تشعبي في الطرفية، تفتحه معظم الطرفيات بـ Ctrl+click أو Cmd+click. ويفتح `Enter` الرابط المحدد في المتصفح، أما `o` فيسألك أولًا ثم يفتح كل الروابط المنتظِرة؛ ولا يفتح ccam أي علامة تبويب في المتصفح من تلقاء نفسه. وينتظر Claude Code المتصفح خمس دقائق، وتعدّ الحالة هذا الوقت تنازليًا. فإذا انقضى، بدأ ccam تسجيل الدخول من جديد وحصل الصف على رابط جديد، ما دامت اللوحة مفتوحة.
+
+بعد أن توافق في المتصفح، يتحول الصف إلى `✓ signed in`. ويعرف ccam ذلك من الرمز الذي خزّنه الحساب، لا من الطريقة التي انتهى بها تسجيل الدخول. ولأن تسجيل الدخول يُلغي أولًا الرمز الموجود لدى الخادم، لا يبدؤه ccam إلا لخادم ليس للحساب رمز له، ويتحقق من ذلك مجددًا قبيل كل بدء؛ وإذا تعذّرت عليه قراءة تسجيلات دخول الحساب، فشل الصف بدلًا من ذلك. أما الخادم الذي يملك الحساب رمزًا له قبل أن يبدأ ccam أي تسجيل دخول إليه، كأن يكون عنوان الخادم قد تغيّر منذ تخزين الرمز، فلا يحصل على رابط، بل يعرض صفه: `has a token already; sign in again with /mcp in Claude Code`.
+
+يعرض الصف الفاشل `✗` وسطرًا واحدًا يذكر السبب. وينتهي الصف بالطريقة نفسها بعد ثلاث مرات متتالية تنتهي فيها المهلة، كل منها بعد أقل من دقيقتين ونصف من بدئها. ويتخطى `x` تسجيل الدخول حتى الفحص التالي، ويعيد `r` فحص كل الحسابات ويبدأ الصفوف الفاشلة والمتخطاة من جديد.
+
+يأتي موصل claude.ai مع حساب Claude، لذا تتشارك الحسابات التي هي حساب Claude نفسه صفًا واحدًا للموصل. ويسجّل رابطه الدخول بأي حساب claude.ai يكون المتصفح مسجّلًا الدخول به في تلك اللحظة، لذا يذكر الصف الحساب الذي ينبغي استخدامه (`sign in to claude.ai as me@work.example first`)، ولا يفتح `o` روابط الموصلات: افتح كلًّا منها بـ `Enter`. ولا يستطيع ccam أن يرى اكتمال تسجيل الدخول إلى موصل. فتتغير الحالة من `open link` إلى `opened` بعد أن يفتحه `Enter`، ولا يسرد الفحص التالي الموصل الذي سُجّل الدخول إليه، ويعمل الموصل بدءًا من التشغيل التالي لـ Claude Code.
+
+على جهاز تصل إليه عبر SSH، يعمل المتصفح على حاسوب آخر. فبعد أن توافق، ينتقل المتصفح إلى عنوان `http://localhost:…/callback?code=…&state=…` لا يُحمَّل، ويعرض التبويب `On a remote machine, press p and paste the address from the browser after approving.` فيأخذ `p` ذلك العنوان ويمرّره إلى تسجيل الدخول المنتظِر. ويتحقق ccam أولًا من أن العنوان يخص الرابط الحالي للصف المحدد، ويرفض العنوان الآتي من صف آخر أو من رابط منتهي الصلاحية بالرسالة `this redirect URL belongs to another sign-in or an expired link`. وليس للموصل عنوان يُلصق.
+
+تستمر تسجيلات الدخول في العمل وأنت تنظر في التبويبات الأخرى. وتتوقف حين تُغلق اللوحة، وكذلك حين تسلّم الطرفية لإضافة حساب أو لتسجيل الدخول. والحساب الذي تعذّر فحصه يظهر له سطر تحت القائمة، مثل `could not check: claude mcp list did not finish within 1m0s`. وإذا لم يكن هناك ما يحتاج إلى تسجيل دخول، عرض التبويب `Every account is signed in to every MCP server it loads.`
 
 ## تغيير المجموعات
 

@@ -1,0 +1,8 @@
+Checking MCP server health…
+
+sentry: https://mcp.sentry.dev/mcp (HTTP) - ! Needs authentication
+linear: https://mcp.linear.app/mcp (HTTP) - ! Needs authentication
+broken: /nonexistent/bin  - ✗ Failed to connect — ENOENT: no such file or directory, posix_spawn '/nonexistent/bin'
+open-docs: https://mcp.context7.com/mcp (HTTP) - ✓ Connected
+plugin:sentry:sentry: https://mcp.sentry.dev/mcp (HTTP) - ! Needs authentication
+claude.ai ElevenLabs (2): https://mcp.elevenlabs.io/mcp - ! Needs authentication

@@ -133,7 +133,7 @@
     "close": "Đóng"
   },
   "commands": {
-    "ccam": "Mở bảng điều khiển: tài khoản, agent, nhóm, thư mục, tiện ích mở rộng và tình trạng",
+    "ccam": "Mở bảng điều khiển: tài khoản, agent, nhóm, thư mục, tiện ích mở rộng, đăng nhập MCP và tình trạng",
     "name": "Khởi động Claude Code bằng tài khoản đó; đối số được chuyển nguyên vẹn",
     "fallback": "Dành cho lần chạy -p: khi chạm giới hạn sử dụng, chạy lại đúng lệnh đó bằng tài khoản còn nhiều hạn mức nhất",
     "add": "Thêm tài khoản: thư mục cấu hình, đăng nhập và lệnh tắt nếu bạn muốn",

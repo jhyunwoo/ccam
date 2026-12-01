@@ -23,6 +23,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/profile"
 	"github.com/jhyunwoo/ccam/internal/session"
 	"github.com/jhyunwoo/ccam/internal/shim"
+	"github.com/jhyunwoo/ccam/internal/signin"
 	"github.com/jhyunwoo/ccam/internal/tui"
 	"github.com/jhyunwoo/ccam/internal/update"
 	"github.com/jhyunwoo/ccam/internal/usage"
@@ -55,7 +56,9 @@ func runHome(e *env) error {
 		quiet := *e
 		quiet.stdout, quiet.stderr = io.Discard, io.Discard
 		renew := newRenewals()
-		dash := tui.NewDashboard(backend{e: &quiet, renew: renew}, cfg, cwd, version())
+		be := backend{e: &quiet, renew: renew}
+		be.signins = signin.NewManager(be.launchSignIn, be.signedIn)
+		dash := tui.NewDashboard(be, cfg, cwd, version())
 		dash.KeepInstalled(installed)
 		prog := tea.NewProgram(dash, tea.WithInput(os.Stdin), tea.WithOutput(os.Stdout), tea.WithFPS(dashFPS))
 		// The times to a reset count down while the dashboard is left open.
@@ -74,6 +77,7 @@ func runHome(e *env) error {
 		clock.Stop()
 		close(closed)
 		renew.end()
+		be.signins.Close() // kills the sign-ins still running
 		if err != nil {
 			return err
 		}
@@ -135,8 +139,9 @@ func addFromAnswers(e *env, a tui.AddAnswers) error {
 // backend carries out what the dashboard asks for, with the same code as
 // the commands.
 type backend struct {
-	e     *env
-	renew *renewals // nil: r renews no login
+	e       *env
+	renew   *renewals       // nil: r renews no login
+	signins *signin.Manager // nil: the Sign-ins tab signs in to nothing
 }
 
 // renewals are the lookups the dashboard's r makes, which renew an expired

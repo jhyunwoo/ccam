@@ -1,18 +1,18 @@
 ---
 title: "仪表盘"
 description: "在终端中运行 ccam 会打开全屏仪表盘，显示账号、组、文件夹规则、扩展和检查结果；每次更改都会先显示计划。"
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "c916510b4317"
 ---
 
 不带参数运行 `ccam` 时，如果标准输入和标准输出都是终端，就会打开全屏仪表盘；否则输出 `ccam list` 的内容。仪表盘列出每个账号及其用量和所在的组，命令能做的事它也都能做：启动、添加账号、登录、更改组、设置文件夹规则、列出后台会话、检查和修复。启动账号或连接后台会话时，仪表盘会关闭；添加账号或登录时，它会把终端暂时交出去，完成后再回到仪表盘。
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ sourceHash: "6892c905c43c"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-选项卡名称下面那一行用一句话说明当前选项卡的用途。终端较宽时，Accounts 选项卡还会显示每个账号的邮箱。无论在哪个选项卡，选项卡那一行的末尾都会显示 [`auto_switch`](/features/auto-switch) 是否开启（Linux 和 macOS；Windows 会忽略它）。开启时，Health 选项卡会列出它还缺什么：Claude Code 2.1.214 或更高版本，以及在每个用 Claude 订阅登录的账号中启用 ccam 插件。
+选项卡名称下面那一行用一句话说明当前选项卡的用途。终端较宽时，Accounts 选项卡还会显示每个账号的邮箱。终端宽度约 90 列或更宽时，无论在哪个选项卡，选项卡那一行的末尾都会显示 [`auto_switch`](/features/auto-switch) 是否开启（Linux 和 macOS；Windows 会忽略它）。开启时，Health 选项卡会列出它还缺什么：Claude Code 2.1.214 或更高版本，以及在每个用 Claude 订阅登录的账号中启用 ccam 插件。
 
 仪表盘每次打开时，都会在后台向 GitHub 查询有没有更新的 ccam 版本；第一帧从不等待查询结果，离线时则什么也不显示。有新版本时，标题下方会多出一行推荐它：
 
@@ -44,9 +44,10 @@ sourceHash: "6892c905c43c"
 | Groups | 每个组共享的内容和其中的账号，以及不在任何组里的账号 | `enter` 编辑，`n` 新建，`e` 重命名，`x` 删除 |
 | Folders | [`ccam folder`](/features/folder) 的规则，以及在当前位置生效的那一条；即使你是通过符号链接进入这个文件夹的也一样（新规则会以解析链接后的路径保存） | `n` 在此处使用某个账号，`enter` 更改，`x` 删除 |
 | Extensions | [`ccam ext`](/features/ext) 显示的内容：每个扩展只列一次，并注明来自哪些组；`off:` 列出没有启用某个插件的账号；账号自己的、只对当前文件夹有效的服务器；`This folder's project`；以及不属于任何账号的问题 | `r` 重新加载 |
+| Sign-ins | 每个账号还需要登录的 MCP 服务器，以及登录链接和它的状态（见下文） | `enter` 打开链接，`o` 打开所有等待中的链接，`p` 粘贴重定向 URL，`x` 跳过，`r` 重新检查 |
 | Health | [`ccam doctor`](/features/doctor) 报告的内容，每个账号一个框（见下文） | `f` 修复选中的框，`F` 全部修复（`doctor --fix`），`↑`/`↓` 在框之间移动 |
 
-`←`/`→` 或 `Tab` 切换选项卡，`?` 列出当前选项卡的按键，`r` 刷新用量（绕过短时缓存，并为过期的访问令牌续期），同时重新加载 Agents、Extensions 和 Health 选项卡，`q` 或 `Esc` 退出。如果续期请求已经发出，退出时会等它完成：服务器可能已经换掉了刷新令牌，只有它的响应里才有新的登录信息。
+`←`/`→` 或 `Tab` 切换选项卡，`?` 列出当前选项卡的按键，`r` 刷新用量（绕过短时缓存，并为过期的访问令牌续期），同时重新加载 Agents、Extensions、Sign-ins 和 Health 选项卡，`q` 或 `Esc` 退出。如果续期请求已经发出，退出时会等它完成：服务器可能已经换掉了刷新令牌，只有它的响应里才有新的登录信息。
 
 ## Accounts 选项卡的按键
 
@@ -100,7 +101,7 @@ sourceHash: "6892c905c43c"
 Agents 选项卡显示 [`ccam agents`](/features/agents) 输出的内容：每个账号的后台会话和打开的会话，以及各自所属的账号。第一次打开这个选项卡、按 `r`、停止会话之后以及配置变更之后，它会同时询问每个账号的 Claude Code（`claude agents --json`，每个超时 15 秒），在所有账号都回答之前显示 `Asking every account's Claude Code for its sessions…`。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,38 @@ Agents 选项卡显示 [`ccam agents`](/features/agents) 输出的内容：每�
 `State` 是后台会话的状态以及它的进程正在做什么；交互式会话则显示 `open`，与 `ccam agents` 一致。如果某个账号查询失败，列表下方会多一行 `✘`，显示 Claude Code 的回答，比如上面的 `lab`，它关闭了代理视图。已结束的后台会话不显示（`ccam agents --all` 会列出它们）；如果所有账号都回答了却都没有会话，选项卡会显示 ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` 终端较窄时，选项卡会依次去掉 `Started`、`Name`、`Folder` 列，并从左边截短过长的文件夹路径。
 
 在后台会话上按 `Enter`，会关闭仪表盘，并以会话所属的账号在当前终端打开它，效果同 `ccam attach <id>`；仪表盘不会再回来（在 Claude Code 中，`←` 进入它的代理视图，`Ctrl+Z` 回到 shell）。打开的会话没有 ID，所以对它按 `Enter` 和 `x` 只会提示需要后台会话。`x` 会先询问，默认选中 `No, keep it`：``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` 确认停止后，ccam 会以这个账号运行 `claude stop <id>`，显示 ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` 或无法停止的原因，然后重新读取列表。
+
+## Sign-ins 选项卡
+
+每个账号各自保存对 MCP 服务器的登录，所以五个账号都加载的服务器需要登录五次。Sign-ins 选项卡把这些登录集中列在一个屏幕上，并替你启动它们。打开这个选项卡时以及按 `r` 时，ccam 会在当前文件夹中以每个账号同时运行 `claude mcp list`（每个超时 60 秒），留下报告为 `Needs authentication` 的服务器：账号自己的服务器、这个文件夹中已批准的项目服务器、插件服务器和 claude.ai 连接器。账号只从使用默认 `mcp_strategy = "flag"` 的组得到的服务器不会列出，因为 ccam 只在启动会话时才把这些服务器交给 Claude Code，`claude mcp list` 和 `claude mcp login` 都看不到它们。因 `mcp_strategy = "sync"` 或为了 Remote Control 而复制到账号 `.claude.json` 中的组服务器会列出（[MCP 共享](/features/mcp#how-it-works)）。
+
+每个账号回答后，它的行就出现在 `Checking 3 accounts…` 下面。所有账号都回答后，ccam 会为每一行以对应账号运行 `claude mcp login <server> --no-browser`，一次最多六个；其余的行显示 `queued`，直到有空位。
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+每个链接都是终端超链接，大多数终端用 Ctrl+点击或 Cmd+点击即可打开。`Enter` 在浏览器中打开选中的链接，`o` 先询问，再打开所有等待中的链接；ccam 从不自行打开浏览器标签页。Claude Code 会等浏览器 5 分钟，状态一栏会倒数这段时间。时间用完后，ccam 会重新开始登录，这一行会得到新的链接；只要仪表盘开着，就会一直这样。
+
+在浏览器中批准后，这一行会变成 `✓ signed in`。ccam 根据账号已保存的令牌判断这一点，而不是看登录是怎样结束的。登录会先吊销这个服务器现有的令牌，所以 ccam 只为账号还没有令牌的服务器启动登录，并在每次启动前再检查一遍；如果读不到账号的登录信息，这一行会直接失败。如果在 ccam 为某个服务器启动任何登录之前，账号就已经有它的令牌，例如令牌保存之后服务器地址变了，这个服务器就不会得到链接，它的行显示 `has a token already; sign in again with /mcp in Claude Code`。
+
+失败的行显示 `✗` 和一行原因。如果连续三次超时，且每次都在启动后不到两分半钟，这一行也会这样结束。`x` 跳过一个登录，直到下次检查；`r` 重新检查每个账号，并重新启动失败和跳过的行。
+
+claude.ai 连接器跟随 Claude 账号，所以属于同一个 Claude 账号的几个账号共用一行连接器。它的链接会让浏览器当时登录的那个 claude.ai 账号完成登录，所以这一行会说明该用哪个账号（`sign in to claude.ai as me@work.example first`），而且 `o` 不会打开连接器链接：请用 `Enter` 逐个打开。ccam 看不到连接器登录何时完成。用 `Enter` 打开后，状态会从 `open link` 变为 `opened`；已登录的连接器在下次检查时不再列出，并从下次启动 Claude Code 起生效。
+
+在通过 SSH 访问的机器上，浏览器运行在另一台电脑上。批准后，浏览器会跳到一个打不开的 `http://localhost:…/callback?code=…&state=…` 地址，选项卡上会显示 `On a remote machine, press p and paste the address from the browser after approving.` 按 `p` 粘贴这个地址，ccam 会把它交给等待中的登录。ccam 会先检查这个地址是否属于选中行的当前链接；如果它来自另一行或已过期的链接，就以 `this redirect URL belongs to another sign-in or an expired link` 拒绝。连接器没有需要粘贴的地址。
+
+查看其他选项卡时，登录仍在继续。仪表盘关闭时登录会停止，为添加账号或登录而把终端交出去时也会停止。无法检查的账号会在列表下方多一行，比如 `could not check: claude mcp list did not finish within 1m0s`。如果没有需要登录的服务器，选项卡会显示 `Every account is signed in to every MCP server it loads.`
 
 ## 更改组
 

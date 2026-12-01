@@ -133,7 +133,7 @@
     "close": "Chiudi"
   },
   "commands": {
-    "ccam": "Apre la dashboard: account, agenti, gruppi, cartelle, estensioni e controlli",
+    "ccam": "Apre la dashboard: account, agenti, gruppi, cartelle, estensioni, accessi e controlli",
     "name": "Avvia Claude Code con quell'account e gli passa gli argomenti così come sono",
     "fallback": "Per le esecuzioni -p: al limite di utilizzo, riesegue lo stesso comando con l'account che ha più margine",
     "add": "Aggiunge un account: cartella di configurazione, login e, se vuoi, una scorciatoia",

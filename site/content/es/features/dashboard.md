@@ -1,18 +1,18 @@
 ---
 title: "El panel"
 description: "En una terminal, ccam abre un panel a pantalla completa con cuentas, grupos, reglas de carpeta, extensiones y comprobaciones; cada cambio muestra antes su plan."
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "c916510b4317"
 ---
 
 Si la entrada y la salida estándar son una terminal, `ccam` sin argumentos abre un panel a pantalla completa; si no, imprime `ccam list`. El panel muestra todas las cuentas con su uso y sus grupos, y hace lo mismo que los comandos: iniciar Claude Code, agregar cuentas, iniciar sesión, cambiar grupos, definir reglas de carpeta, listar sesiones en segundo plano, comprobar y reparar. Al iniciar una cuenta o abrir una sesión en segundo plano, el panel se cierra; al agregar una cuenta o iniciar sesión, te cede la terminal un momento y después vuelve.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ Si la entrada y la salida estándar son una terminal, `ccam` sin argumentos abre
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-La línea que hay debajo de los nombres de las pestañas explica en una frase para qué sirve la pestaña actual. En una terminal más ancha, la pestaña Accounts muestra también el correo electrónico de cada cuenta. En todas las pestañas, el final de la línea de pestañas indica si [`auto_switch`](/features/auto-switch) está activado (Linux y macOS; Windows lo ignora). Cuando lo está, la pestaña Health indica lo que todavía le falta: Claude Code 2.1.214 o posterior, y el plugin de ccam activado en todas las cuentas que inician sesión con una suscripción de Claude.
+La línea que hay debajo de los nombres de las pestañas explica en una frase para qué sirve la pestaña actual. En una terminal más ancha, la pestaña Accounts muestra también el correo electrónico de cada cuenta. En una terminal de unas 90 columnas o más, el final de la línea de pestañas indica en todas las pestañas si [`auto_switch`](/features/auto-switch) está activado (Linux y macOS; Windows lo ignora). Cuando lo está, la pestaña Health indica lo que todavía le falta: Claude Code 2.1.214 o posterior, y el plugin de ccam activado en todas las cuentas que inician sesión con una suscripción de Claude.
 
 Cada vez que se abre, el panel le pregunta a GitHub en segundo plano si hay una versión más reciente de ccam. La primera pantalla nunca espera esa respuesta y, si no tienes conexión, no se muestra nada. Si hay una versión nueva, una línea bajo el título la recomienda:
 
@@ -44,9 +44,10 @@ La primera pantalla se dibuja solo con `config.toml`, en bastante menos de 100 m
 | Groups | cada grupo, lo que comparte y sus cuentas, y las cuentas que no están en ningún grupo | `enter` editar, `n` nuevo, `e` renombrar, `x` quitar |
 | Folders | las reglas de [`ccam folder`](/features/folder) y la que rige aquí, aunque hayas llegado a la carpeta por un enlace simbólico (las reglas nuevas se guardan con los enlaces resueltos) | `n` usar una cuenta aquí, `enter` cambiar, `x` quitar |
 | Extensions | lo que muestra [`ccam ext`](/features/ext): cada extensión una sola vez con los grupos de los que viene, `off:` con las cuentas en las que un plugin no está activado, los servidores propios de la cuenta que solo valen para esta carpeta, `This folder's project` y los problemas que no son de ninguna cuenta | `r` recargar |
+| Sign-ins | los servidores MCP en los que cada cuenta aún tiene que iniciar sesión, con un enlace de inicio de sesión y su estado (más abajo) | `enter` abrir el enlace, `o` abrir todos los enlaces en espera, `p` pegar la URL de redirección, `x` omitir, `r` volver a comprobar |
 | Health | lo que informa [`ccam doctor`](/features/doctor), en un recuadro por cuenta (más abajo) | `f` reparar el recuadro seleccionado, `F` reparar todo (`doctor --fix`), `↑`/`↓` pasar de un recuadro a otro |
 
-Con `←`/`→` o `Tab` cambias de pestaña, y `?` muestra las teclas de la pestaña actual. `r` actualiza el uso sin pasar por la caché corta, renueva los tokens de acceso vencidos y vuelve a cargar las pestañas Agents, Extensions y Health. `q` o `Esc` cierran el panel. Si ya se envió una renovación, el panel espera a que termine antes de cerrarse: puede que el servidor ya haya reemplazado el token de actualización, y solo su respuesta trae el inicio de sesión vigente.
+Con `←`/`→` o `Tab` cambias de pestaña, y `?` muestra las teclas de la pestaña actual. `r` actualiza el uso sin pasar por la caché corta, renueva los tokens de acceso vencidos y vuelve a cargar las pestañas Agents, Extensions, Sign-ins y Health. `q` o `Esc` cierran el panel. Si ya se envió una renovación, el panel espera a que termine antes de cerrarse: puede que el servidor ya haya reemplazado el token de actualización, y solo su respuesta trae el inicio de sesión vigente.
 
 ## Teclas de la pestaña Accounts
 
@@ -100,7 +101,7 @@ Con `↑`/`↓` pasas de un recuadro a otro, y el seleccionado tiene el borde de
 La pestaña Agents muestra lo mismo que imprime [`ccam agents`](/features/agents): las sesiones en segundo plano y las sesiones abiertas de todas las cuentas, cada una con la cuenta a la que pertenece. Consulta a la vez el Claude Code de cada cuenta (`claude agents --json`, con un tiempo de espera de 15 segundos cada uno) la primera vez que abres la pestaña, al pulsar `r`, después de detener una sesión y después de un cambio en la configuración. Hasta que todas responden, muestra `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,38 @@ La pestaña Agents muestra lo mismo que imprime [`ccam agents`](/features/agents
 `State` es el estado de una sesión en segundo plano y lo que está haciendo su proceso, o `open` si es una sesión interactiva, igual que en `ccam agents`. Si no se puede consultar una cuenta, una línea `✘` debajo de la lista muestra lo que respondió Claude Code; es lo que pasa arriba con `lab`, que tiene desactivada la vista de agentes. Las sesiones en segundo plano terminadas no aparecen (`ccam agents --all` las lista), y si todas las cuentas respondieron y ninguna tiene sesiones, la pestaña dice ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` En una terminal estrecha, la pestaña quita primero `Started`, luego `Name` y luego `Folder`, y recorta por la izquierda las rutas de carpeta largas.
 
 `Enter` sobre una sesión en segundo plano cierra el panel y abre la sesión en esta terminal con su cuenta, como hace `ccam attach <id>`. El panel ya no vuelve (en Claude Code, `←` lleva a su vista de agentes y `Ctrl+Z` al shell). Una sesión abierta no tiene ID, así que `Enter` y `x` solo te avisan de que hace falta una sesión en segundo plano. `x` pregunta antes, con `No, keep it` seleccionado: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Si respondes que sí, ccam ejecuta `claude stop <id>` con esa cuenta, muestra ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` o el motivo por el que no pudo, y vuelve a leer la lista.
+
+## La pestaña Sign-ins
+
+Cada cuenta guarda sus propios inicios de sesión en servidores MCP, así que un servidor que cargan cinco cuentas necesita cinco inicios de sesión. La pestaña Sign-ins los reúne todos en una sola pantalla y los inicia por ti. Al abrir la pestaña y al pulsar `r`, ccam ejecuta `claude mcp list` con todas las cuentas a la vez en la carpeta actual, con un tiempo de espera de 60 segundos cada una, y se queda con los servidores que aparecen como `Needs authentication`: los servidores propios de la cuenta, los servidores de proyecto aprobados de la carpeta, los servidores de plugins y los conectores de claude.ai. Los servidores que una cuenta recibe solo de un grupo con el valor predeterminado `mcp_strategy = "flag"` no aparecen, porque ccam se los pasa a Claude Code solo al iniciar una sesión, y `claude mcp list` y `claude mcp login` no los ven. Los servidores de grupo copiados en el `.claude.json` de la cuenta, con `mcp_strategy = "sync"` o para Remote Control, sí aparecen ([el uso compartido de MCP](/features/mcp#how-it-works)).
+
+Las filas aparecen bajo `Checking 3 accounts…` a medida que responde cada cuenta. Cuando todas han respondido, ccam ejecuta `claude mcp login <server> --no-browser` con la cuenta de cada fila, seis a la vez; las demás muestran `queued` hasta que se libera un hueco.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+Cada enlace es un hipervínculo de terminal, que la mayoría de las terminales abren con Ctrl+clic o Cmd+clic. `Enter` abre el enlace seleccionado en el navegador, y `o` pregunta primero y luego abre todos los enlaces en espera; ccam nunca abre una pestaña del navegador por su cuenta. Claude Code espera cinco minutos al navegador, y el estado muestra la cuenta atrás de ese tiempo. Cuando se agota, ccam reinicia el inicio de sesión y la fila recibe un enlace nuevo, mientras el panel siga abierto.
+
+Después de que apruebes en el navegador, la fila pasa a `✓ signed in`. ccam lo sabe por el token que guardó la cuenta, no por cómo terminó el inicio de sesión. Un inicio de sesión primero revoca el token que ya tenía el servidor, así que ccam solo lo inicia para un servidor del que la cuenta no tiene token, y lo vuelve a comprobar justo antes de lanzar cada uno; si no puede leer los inicios de sesión de la cuenta, la fila falla en su lugar. Un servidor para el que la cuenta ya tiene token antes de que ccam lance ningún inicio de sesión para él, como cuando la dirección del servidor ha cambiado desde que se guardó el token, no recibe enlace: su fila dice `has a token already; sign in again with /mcp in Claude Code`.
+
+Una fila fallida muestra `✗` y una línea con el motivo. Tres tiempos de espera agotados seguidos, cada uno menos de dos minutos y medio después de empezar, también terminan la fila así. `x` omite un inicio de sesión hasta la siguiente comprobación, y `r` vuelve a comprobar todas las cuentas y reinicia las filas fallidas y omitidas.
+
+Un conector de claude.ai va con la cuenta de Claude, así que las cuentas que son la misma cuenta de Claude comparten una sola fila de conector. Su enlace conecta la cuenta de claude.ai con la que el navegador tenga la sesión iniciada en ese momento, por eso la fila indica cuál usar (`sign in to claude.ai as me@work.example first`), y `o` deja fuera los enlaces de conectores: ábrelos uno a uno con `Enter`. ccam no puede ver cuándo termina el inicio de sesión de un conector. El estado cambia de `open link` a `opened` en cuanto `Enter` lo abre, la siguiente comprobación ya no muestra un conector con la sesión iniciada, y el conector funciona desde el siguiente inicio de Claude Code.
+
+En una máquina a la que accedes por SSH, el navegador se ejecuta en otra computadora. Después de aprobar, va a una dirección `http://localhost:…/callback?code=…&state=…` que no carga, y la pestaña dice `On a remote machine, press p and paste the address from the browser after approving.` `p` toma esa dirección y se la pasa al inicio de sesión en espera. ccam comprueba primero que la dirección corresponde al enlace actual de la fila seleccionada, y rechaza una de otra fila o de un enlace vencido con `this redirect URL belongs to another sign-in or an expired link`. Un conector no tiene dirección que pegar.
+
+Los inicios de sesión siguen en marcha mientras miras otras pestañas. Se detienen cuando se cierra el panel, también cuando cede la terminal para agregar una cuenta o iniciar sesión. Una cuenta que no se pudo comprobar recibe una línea bajo la lista, como `could not check: claude mcp list did not finish within 1m0s`. Cuando nada necesita un inicio de sesión, la pestaña dice `Every account is signed in to every MCP server it loads.`
 
 ## Cambiar grupos
 

@@ -1,18 +1,18 @@
 ---
 title: "Kontrol paneli"
 description: "ccam terminalde hesaplar, gruplar, klasör kuralları, uzantılar ve denetimler için tam ekran bir kontrol paneli açar; her değişiklikten önce planı görürsünüz."
-updated: 2026-11-29
+updated: 2026-12-01
 order: 10
 translation: machine
-sourceHash: "6892c905c43c"
+sourceHash: "c916510b4317"
 ---
 
 `ccam` komutunu argümansız çalıştırdığınızda, standart girdi ve çıktı bir terminale bağlıysa tam ekran bir kontrol paneli açılır; değilse `ccam list` çıktısı yazdırılır. Panel her hesabı kullanımı ve gruplarıyla birlikte gösterir; komutların yaptığı işleri de yapar: başlatma, hesap ekleme, giriş yapma, grupları değiştirme, klasör kuralı belirleme, arka plan oturumlarını listeleme, denetleme ve onarma. Bir hesabı başlattığınızda ya da bir arka plan oturumuna bağlandığınızda panel kapanır. Hesap ekleme ve giriş ise terminali kısa bir süreliğine devralır, ardından kontrol paneli geri gelir.
 
 ```console
- ccam v0.14.0 · 3 accounts · 2 groups      ✔ default · ▸ this folder · • running
+ ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
     # Account       5-hour        Weekly        Fable         Last  Groups
@@ -23,7 +23,7 @@ sourceHash: "6892c905c43c"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sekme adlarının altındaki satır, açık sekmenin ne işe yaradığını tek cümleyle anlatır. Daha geniş bir terminalde Accounts sekmesi her hesabın e-posta adresini de gösterir. Hangi sekmede olursanız olun, sekme satırının sonunda [`auto_switch`](/features/auto-switch) ayarının açık olup olmadığı görünür (Linux ve macOS; Windows bu ayarı yok sayar). Ayar açıksa Health sekmesi, ayarın çalışması için hâlâ eksik olanları listeler: Claude Code 2.1.214 veya üstü ve Claude aboneliğiyle giriş yapan her hesapta ccam eklentisinin açık olması.
+Sekme adlarının altındaki satır, açık sekmenin ne işe yaradığını tek cümleyle anlatır. Daha geniş bir terminalde Accounts sekmesi her hesabın e-posta adresini de gösterir. Terminal yaklaşık 90 sütun veya daha genişse, hangi sekmede olursanız olun sekme satırının sonunda [`auto_switch`](/features/auto-switch) ayarının açık olup olmadığı görünür (Linux ve macOS; Windows bu ayarı yok sayar). Ayar açıksa Health sekmesi, ayarın çalışması için hâlâ eksik olanları listeler: Claude Code 2.1.214 veya üstü ve Claude aboneliğiyle giriş yapan her hesapta ccam eklentisinin açık olması.
 
 Kontrol paneli her açılışta arka planda GitHub'a daha yeni bir ccam sürümü olup olmadığını sorar. İlk kare bu yanıtı beklemez; çevrimdışıysanız hiçbir şey gösterilmez. Yeni sürüm varsa başlığın altındaki bir satır güncellemeyi önerir:
 
@@ -44,9 +44,10 @@ Kontrol paneli her açılışta arka planda GitHub'a daha yeni bir ccam sürüm�
 | Groups | her grup, neleri paylaştığı ve hesapları; ayrıca hiçbir grupta olmayan hesaplar | `enter` düzenler, `n` yeni grup oluşturur, `e` yeniden adlandırır, `x` kaldırır |
 | Folders | [`ccam folder`](/features/folder) kuralları ve burada geçerli olan kural; klasöre sembolik bağlantı üzerinden gelmiş olsanız bile (yeni kurallar, bağlantılar çözülerek saklanır) | `n` bu klasöre bir hesap atar, `enter` değiştirir, `x` kaldırır |
 | Extensions | [`ccam ext`](/features/ext) komutunun gösterdikleri: her uzantı bir kez ve geldiği gruplarla; `off:` ile bir eklentinin açık olmadığı hesaplar, hesabın yalnızca bu klasörde geçerli kendi sunucuları, `This folder's project` ve hiçbir hesaba ait olmayan sorunlar | `r` yeniden yükler |
+| Sign-ins | her hesabın hâlâ giriş yapması gereken MCP sunucuları; giriş bağlantısı ve durumuyla (aşağıda) | `enter` bağlantıyı açar, `o` bekleyen tüm bağlantıları açar, `p` yönlendirme URL'sini yapıştırır, `x` atlar, `r` yeniden denetler |
 | Health | [`ccam doctor`](/features/doctor) komutunun bildirdikleri, her hesap için bir kutuda (aşağıda) | `f` seçili kutuyu onarır, `F` hepsini onarır (`doctor --fix`), `↑`/`↓` kutular arasında gezinir |
 
-`←`/`→` veya `Tab` sekmeler arasında geçer, `?` açık sekmenin tuşlarını listeler. `r` kısa süreli önbelleği atlayıp süresi dolmuş erişim tokenlarını yenileyerek kullanımı tazeler; Agents, Extensions ve Health sekmelerini de yeniden yükler. `q` veya `Esc` panelden çıkar. Gönderilmiş bir yenileme isteği varsa çıkış onu bekler: sunucu yenileme tokenını değiştirmiş olabilir ve girişi yalnızca sunucunun yanıtı taşır.
+`←`/`→` veya `Tab` sekmeler arasında geçer, `?` açık sekmenin tuşlarını listeler. `r` kısa süreli önbelleği atlayıp süresi dolmuş erişim tokenlarını yenileyerek kullanımı tazeler; Agents, Extensions, Sign-ins ve Health sekmelerini de yeniden yükler. `q` veya `Esc` panelden çıkar. Gönderilmiş bir yenileme isteği varsa çıkış onu bekler: sunucu yenileme tokenını değiştirmiş olabilir ve girişi yalnızca sunucunun yanıtı taşır.
 
 ## Accounts sekmesindeki tuşlar
 
@@ -100,7 +101,7 @@ Health sekmesi, açtığınızda [`ccam doctor`](/features/doctor) denetimlerini
 Agents sekmesi, [`ccam agents`](/features/agents) komutunun yazdırdıklarını gösterir: tüm hesapların arka plan oturumlarını ve açık oturumlarını, her birinin ait olduğu hesapla birlikte. Sekmeyi ilk açtığınızda, `r` tuşuna bastığınızda, bir oturum durdurulduktan sonra ve yapılandırma değiştiğinde tüm hesapların Claude Code'una aynı anda sorar (`claude agents --json`, her biri için 15 saniyelik zaman aşımıyla). Hepsi yanıt verene kadar `Asking every account's Claude Code for its sessions…` yazar.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Health    auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -116,6 +117,38 @@ Agents sekmesi, [`ccam agents`](/features/agents) komutunun yazdırdıklarını 
 `State`, `ccam agents` çıktısında olduğu gibi arka plan oturumunun durumunu ve sürecinin o an ne yaptığını gösterir; etkileşimli bir oturumda `open` yazar. Bir hesap sorgulanamazsa listenin altındaki `✘` satırı Claude Code'un ne dediğini gösterir (yukarıdaki örnekte ajan görünümü kapalı olan `lab` hesabı gibi). Biten arka plan oturumları listelenmez (`ccam agents --all` onları da listeler). Tüm hesaplar yanıt verdiği hâlde hiçbirinde oturum yoksa sekmede ``No sessions. Start one in the background with `ccam <account> --bg "…"`.`` yazar. Dar bir terminalde sekme önce `Started`, sonra `Name`, sonra `Folder` sütununu gizler ve uzun klasör yollarını soldan kısaltır.
 
 Bir arka plan oturumunda `Enter`, kontrol panelini kapatır ve oturumu `ccam attach <id>` gibi kendi hesabıyla bu terminalde açar; panel geri gelmez (Claude Code'da `←` ajan görünümüne, `Ctrl+Z` kabuğa götürür). Açık oturumların kimliği olmadığından `Enter` ve `x` bunlarda yalnızca bir arka plan oturumu gerektiğini söyler. `x` önce sorar ve `No, keep it` seçili gelir: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Evet derseniz ccam o hesapla `claude stop <id>` komutunu çalıştırır, ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` ya da neden durduramadığını yazar ve listeyi yeniden okur.
+
+## Sign-ins sekmesi
+
+Her hesabın MCP girişleri kendine aittir; bu yüzden beş hesabın yüklediği bir sunucu beş ayrı giriş ister. Sign-ins sekmesi bu girişlerin hepsini tek ekranda listeler ve sizin yerinize başlatır. Sekmeyi açtığınızda ve `r` tuşuna bastığınızda ccam, geçerli klasörde her hesap olarak aynı anda `claude mcp list` komutunu çalıştırır (her biri için 60 saniyelik zaman aşımıyla) ve komutun `Needs authentication` olarak bildirdiği sunucuları tutar: hesabın kendi sunucuları, klasörün onaylanmış proje sunucuları, eklenti sunucuları ve claude.ai bağlayıcıları. Bir hesabın yalnızca varsayılan `mcp_strategy = "flag"` ayarlı bir gruptan aldığı sunucular listelenmez; çünkü ccam bunları Claude Code'a yalnızca bir oturum başlatırken verir, `claude mcp list` ve `claude mcp login` komutları da onları görmez. `mcp_strategy = "sync"` ayarıyla ya da Remote Control için hesabın `.claude.json` dosyasına kopyalanan grup sunucuları ise listelenir ([MCP paylaşımı](/features/mcp#how-it-works)).
+
+Satırlar her hesap yanıt verdikçe `Checking 3 accounts…` satırının altında belirir. Tüm hesaplar yanıt verince ccam her satır için o satırın hesabı olarak `claude mcp login <server> --no-browser` komutunu çalıştırır, aynı anda en fazla altı tane; diğerleri yer açılana kadar `queued` gösterir.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+ MCP servers each account still has to sign in to; open the links to sign in.
+
+ ❯  personal  linear                                                          ✓ signed in
+    personal  plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 3:41
+    side      linear                ✗ the login ended without storing a token
+    work      claude.ai Gmail       https://claude.ai/api/organizations/x/m…  open link
+              sign in to claude.ai as me@work.example first
+    work      plugin:sentry:sentry  https://mcp.sentry.dev/oauth/authorize?…  waiting 4:11
+
+ enter open link · o open all · p paste redirect URL · x skip · r check again
+```
+
+Her bağlantı bir terminal köprüsüdür; çoğu terminal bunu Ctrl+tıklama veya Cmd+tıklama ile açar. `Enter` seçili bağlantıyı tarayıcıda açar, `o` ise önce sorar, sonra bekleyen tüm bağlantıları açar; ccam kendiliğinden hiçbir tarayıcı sekmesi açmaz. Claude Code tarayıcıyı beş dakika bekler ve durum bu süreyi geri sayar. Süre dolunca ccam girişi yeniden başlatır ve satır yeni bir bağlantı alır; bu, kontrol paneli açık kaldığı sürece devam eder.
+
+Tarayıcıda onay verdikten sonra satır `✓ signed in` durumuna geçer. ccam bunu girişin nasıl bittiğinden değil, hesabın kaydettiği tokendan anlar. Bir giriş önce sunucunun mevcut tokenını iptal eder; bu yüzden ccam girişi yalnızca hesabın tokenı olmayan bir sunucu için başlatır ve her başlatmadan hemen önce bunu yeniden denetler. Hesabın girişlerini okuyamazsa satır bunun yerine başarısız olur. ccam bir sunucu için herhangi bir giriş başlatmadan önce hesabın o sunucu için zaten tokenı varsa, örneğin sunucunun adresi token kaydedildikten sonra değiştiyse, sunucu bağlantı almaz; satırında `has a token already; sign in again with /mcp in Claude Code` yazar.
+
+Başarısız bir satır `✗` ve nedenini anlatan tek bir satır gösterir. Her biri kendi başlangıcından iki buçuk dakikadan kısa süre sonra gelen art arda üç zaman aşımı da satırı bu şekilde sonlandırır. `x` bir girişi bir sonraki denetime kadar atlar; `r` tüm hesapları yeniden denetler, başarısız ve atlanmış satırları yeniden başlatır.
+
+Bir claude.ai bağlayıcısı Claude hesabına bağlıdır; bu yüzden aynı Claude hesabı olan hesaplar tek bir bağlayıcı satırını paylaşır. Bağlayıcının bağlantısı, tarayıcı o anda hangi claude.ai hesabıyla oturum açmışsa o hesapla giriş yapar; bu nedenle satır hangisinin kullanılacağını söyler (`sign in to claude.ai as me@work.example first`) ve `o` bağlayıcı bağlantılarını dışarıda bırakır: her birini `Enter` ile açın. ccam bir bağlayıcı girişinin bittiğini göremez. `Enter` bağlantıyı açınca durum `open link` değerinden `opened` değerine geçer; bir sonraki denetim, girişi yapılmış bir bağlayıcıyı artık listelemez ve bağlayıcı Claude Code'un bir sonraki başlatılışından itibaren çalışır.
+
+SSH ile bağlandığınız bir makinede tarayıcı başka bir bilgisayarda çalışır. Onay verdikten sonra tarayıcı açılmayan bir `http://localhost:…/callback?code=…&state=…` adresine gider ve sekme `On a remote machine, press p and paste the address from the browser after approving.` iletisini gösterir. `p` bu adresi alır ve bekleyen girişe iletir. ccam önce adresin seçili satırın geçerli bağlantısına ait olduğunu denetler; başka bir satırın ya da süresi dolmuş bir bağlantının adresini `this redirect URL belongs to another sign-in or an expired link` iletisiyle reddeder. Bağlayıcıda yapıştırılacak bir adres yoktur.
+
+Girişler siz başka sekmelere bakarken de sürer. Kontrol paneli kapanınca durur; bir hesap eklemek ya da giriş yapmak için terminali devrettiğinde de durur. Denetlenemeyen bir hesap için listenin altına `could not check: claude mcp list did not finish within 1m0s` gibi bir satır eklenir. Hiçbir girişe gerek yoksa sekme `Every account is signed in to every MCP server it loads.` iletisini gösterir.
 
 ## Grupları değiştirme
 

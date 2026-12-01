@@ -1,7 +1,12 @@
 package e2e
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -66,5 +71,52 @@ func TestNoTextTemplate(t *testing.T) {
 	}
 	if strings.Contains(string(out), " text/template.(*state).evalCall") {
 		t.Fatal("text/template is linked in; avoid cobra templates (SetVersionTemplate, SetUsageTemplate, …)")
+	}
+}
+
+// TestNoRegexpCompiledAtInit keeps regexp compiling out of package init,
+// which every ccam process runs, the launch path included: a package-level
+// regexp is made with sync.OnceValue (as in internal/creds) instead.
+func TestNoRegexpCompiledAtInit(t *testing.T) {
+	root := repoRoot()
+	var bad []string
+	for _, dir := range []string{"cmd", "internal"} {
+		err := filepath.WalkDir(filepath.Join(root, dir), func(path string, d os.DirEntry, err error) error {
+			if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+				return err
+			}
+			fset := token.NewFileSet()
+			f, err := parser.ParseFile(fset, path, nil, 0)
+			if err != nil {
+				return err
+			}
+			for _, decl := range f.Decls {
+				g, ok := decl.(*ast.GenDecl)
+				if !ok || g.Tok != token.VAR {
+					continue
+				}
+				// A function literal runs later, when called; anything else
+				// in a package-level var runs at init.
+				ast.Inspect(g, func(n ast.Node) bool {
+					switch n := n.(type) {
+					case *ast.FuncLit:
+						return false
+					case *ast.SelectorExpr:
+						if x, ok := n.X.(*ast.Ident); ok && x.Name == "regexp" && strings.HasPrefix(n.Sel.Name, "MustCompile") {
+							rel, _ := filepath.Rel(root, path)
+							bad = append(bad, rel+":"+strconv.Itoa(fset.Position(n.Pos()).Line))
+						}
+					}
+					return true
+				})
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(bad) > 0 {
+		t.Fatalf("regexp compiled at package init (wrap it in sync.OnceValue):\n%s", strings.Join(bad, "\n"))
 	}
 }
