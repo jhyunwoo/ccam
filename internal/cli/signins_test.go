@@ -184,6 +184,26 @@ func TestSignInLaunchRunsMcpLogin(t *testing.T) {
 	}
 }
 
+// Every login of an account would want one callback port if the port
+// were fixed, so a port set where ccam runs does not reach the login.
+func TestSignInLaunchDropsCallbackPort(t *testing.T) {
+	c := newTestCLI(t, nil)
+	dir := fakeMCP(t, c, `echo "${MCP_OAUTH_CALLBACK_PORT-unset}" > "$out.port"`)
+	t.Setenv("MCP_OAUTH_CALLBACK_PORT", "5555")
+	e, _ := c.env()
+	p, err := (backend{e: e}).launchSignIn(context.Background(), signin.Key{Account: "work", Server: "sentry"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	io.ReadAll(p.Output())
+	if err := p.Wait(); err != nil {
+		t.Fatal(err)
+	}
+	if port := readTrim(t, filepath.Join(dir, "work.port")); port != "unset" {
+		t.Errorf("MCP_OAUTH_CALLBACK_PORT=%s reached the login", port)
+	}
+}
+
 // signedIn reads the account's login when asked and says when it cannot.
 func TestSignInSignedIn(t *testing.T) {
 	c := newTestCLI(t, map[string]int{"work": 10})

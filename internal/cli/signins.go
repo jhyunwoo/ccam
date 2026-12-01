@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 	"time"
 
@@ -103,7 +104,13 @@ func (b backend) launchSignIn(ctx context.Context, k signin.Key) (signin.Proc, e
 	if err != nil {
 		return nil, err
 	}
-	c.Env = launcher.ProfileEnv(b.e.paths, os.Environ(), profile.Dir(b.e.paths, p), p.Name)
+	// A fixed callback port would make every login of the account want the
+	// same port; without one, Claude Code picks a free one.
+	environ := slices.DeleteFunc(os.Environ(), func(kv string) bool {
+		k, _, _ := strings.Cut(kv, "=")
+		return strings.EqualFold(k, "MCP_OAUTH_CALLBACK_PORT")
+	})
+	c.Env = launcher.ProfileEnv(b.e.paths, environ, profile.Dir(b.e.paths, p), p.Name)
 	// On Windows exec ignores ctx: StartPTY's ends the login.
 	return signin.StartPTY(ctx, c)
 }
