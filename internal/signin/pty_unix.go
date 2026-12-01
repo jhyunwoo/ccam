@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"syscall"
+	"time"
 
 	"github.com/charmbracelet/x/xpty"
 )
@@ -56,6 +57,8 @@ func startPTY(ctx context.Context, c *exec.Cmd) (Proc, error) {
 		}
 		// The master stays open until now: closing it would hang up c.
 		pt.Master().Close()
+		// What c started may hold the pipe open; Output ends anyway.
+		time.AfterFunc(outputGrace, func() { r.Close() })
 		p.err = err
 		close(p.done)
 	}()

@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"runtime"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -23,15 +24,18 @@ import (
 // terminals, starts a copy of itself that shares its stdout if
 // SIGNIN_HELPER_SPAWN is set, sleeps for SIGNIN_HELPER_SLEEP if set, and
 // exits with code 3. The copy ignores the hangup that ending the session
-// sends, says "child-ready" and sleeps, so only a kill of the whole process
-// group ends it.
+// sends, says "child-ready <pid>" and sleeps, so only a kill of the whole
+// process group ends it.
 func TestHelperProcess(t *testing.T) {
 	if os.Getenv("SIGNIN_HELPER") != "1" {
 		return
 	}
 	if os.Getenv("SIGNIN_HELPER_CHILD") == "1" {
 		signal.Ignore(syscall.SIGHUP)
-		fmt.Println("child-ready")
+		fmt.Printf("child-ready %d\n", os.Getpid())
+		if runtime.GOOS != "windows" {
+			os.NewFile(3, "ready").Close() // the parent may exit now
+		}
 		time.Sleep(time.Minute)
 		os.Exit(0)
 	}
@@ -40,8 +44,22 @@ func TestHelperProcess(t *testing.T) {
 	if os.Getenv("SIGNIN_HELPER_SPAWN") == "1" {
 		c := helperCommand("SIGNIN_HELPER_CHILD=1")
 		c.Stdout = os.Stdout
+		// On Unix the copy must ignore the hangup before this process (the
+		// session leader) exits; it closes its end of ready once it does.
+		var ready *os.File
+		if runtime.GOOS != "windows" {
+			r, w, err := os.Pipe()
+			if err != nil {
+				os.Exit(4)
+			}
+			c.ExtraFiles, ready = []*os.File{w}, r
+		}
 		if err := c.Start(); err != nil {
 			os.Exit(4)
+		}
+		if ready != nil {
+			c.ExtraFiles[0].Close()
+			_, _ = io.ReadAll(ready)
 		}
 	}
 	if d, err := time.ParseDuration(os.Getenv("SIGNIN_HELPER_SLEEP")); err == nil {
@@ -85,7 +103,8 @@ func readAll(t *testing.T, r io.Reader, d time.Duration) string {
 }
 
 // startedChild reads the helper's output up to its child's "child-ready"
-// line and returns a reader of the rest.
+// line and returns a reader of the rest. The child is killed when the test
+// ends.
 func startedChild(t *testing.T, p Proc) io.Reader {
 	t.Helper()
 	r := bufio.NewReader(p.Output())
@@ -94,7 +113,14 @@ func startedChild(t *testing.T, p Proc) io.Reader {
 		if err != nil {
 			t.Fatalf("output ended before the helper's child started: %v", err)
 		}
-		if strings.Contains(line, "child-ready") {
+		if _, pid, ok := strings.Cut(strings.TrimSpace(line), "child-ready "); ok {
+			if n, err := strconv.Atoi(pid); err == nil {
+				t.Cleanup(func() {
+					if c, err := os.FindProcess(n); err == nil {
+						_ = c.Kill()
+					}
+				})
+			}
 			return r
 		}
 	}
@@ -176,4 +202,31 @@ func TestStartPTYCommandContextKills(t *testing.T) {
 		t.Error("Wait = nil, want an error after the command's context ended")
 	}
 	readAll(t, rest, 5*time.Second)
+}
+
+// A process the login started may keep the output pipe open after the
+// login has ended (here one that ignores the hangup and outlives it). The
+// output still ends soon after the login is reaped, so a reader of it to
+// the end (the Manager, and through it Close) is not held up.
+func TestStartPTYOutputEndsAfterExit(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the output ends with the pseudo-console, closed when the login is reaped")
+	}
+	orig := outputGrace
+	outputGrace = 200 * time.Millisecond
+	t.Cleanup(func() { outputGrace = orig })
+	p, err := StartPTY(context.Background(), helperCommand("SIGNIN_HELPER_SPAWN=1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rest := startedChild(t, p)
+	var ee *exec.ExitError
+	if err := wait(t, p, 5*time.Second); !errors.As(err, &ee) || ee.ExitCode() != 3 {
+		t.Errorf("Wait = %v, want exit code 3", err)
+	}
+	start := time.Now()
+	readAll(t, rest, outputGrace+3*time.Second)
+	if took := time.Since(start); took < outputGrace/2 {
+		t.Errorf("output ended %v after the exit, before the grace of %v", took, outputGrace)
+	}
 }
