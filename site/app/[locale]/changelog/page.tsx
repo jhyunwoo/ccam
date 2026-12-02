@@ -6,6 +6,7 @@ import { getMessages, hasMessages } from "../../../lib/i18n";
 import { webPageLd } from "../../../lib/jsonld";
 import { abs, REPO } from "../../../lib/paths";
 import { ogPath, pageTitle, seo } from "../../../lib/seo";
+import { safeNotes } from "../../../lib/trusted";
 import releases from "../../../data/changelog.json";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -40,7 +41,7 @@ export default async function Changelog({ params }: Props) {
                   <a href={r.url} dir="ltr">{r.tag}</a>
                 </h2>
                 <p className="meta">{r.date}</p>
-                <div dir="ltr" lang="en" dangerouslySetInnerHTML={{ __html: r.notes }} />
+                <div dir="ltr" lang="en" dangerouslySetInnerHTML={{ __html: safeNotes(r.notes) }} />
               </section>
             ))
           )}

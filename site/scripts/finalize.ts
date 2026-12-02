@@ -6,9 +6,12 @@ import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
 import { locales, localeAliases } from "../i18n/locales.ts";
 import { moved } from "../lib/moved.ts";
+import { SPECULATION, THEME_INIT } from "../lib/trusted.ts";
 
 export const OUT = "dist/client";
 const INLINE_CSS_LIMIT = 15 * 1024; // gzip bytes (docs/WEBSITE_PLAN.md 6.2)
+// Every way a page may open a script once the React runtime is stripped.
+const SCRIPT_TAGS = ["<script>", '<script type="speculationrules">', '<script type="application/ld+json">'];
 
 export async function walk(dir: string): Promise<string[]> {
   const out: string[] = [];
@@ -34,7 +37,6 @@ async function main() {
 
   let cssHref = "";
   let css = "";
-  const inlineScripts = new Set<string>();
   const styleHashes = new Set<string>();
 
   for (const file of htmlFiles) {
@@ -42,14 +44,17 @@ async function main() {
     // React client runtime: module scripts, modulepreloads and RSC bootstrap/payload scripts.
     html = html.replace(/<link rel="modulepreload"[^>]*\/?>/g, "");
     html = html.replace(/<script[^>]*\bsrc="\/_next\/[^"]*"[^>]*><\/script>/g, "");
-    for (const [, rules] of html.matchAll(/<script type="speculationrules">([\s\S]*?)<\/script>/g)) inlineScripts.add(rules);
-    html = html.replace(/<script>([\s\S]*?)<\/script>/g, (whole, body: string) => {
-      if (body.startsWith("try{var t=localStorage")) {
-        inlineScripts.add(body);
-        return whole;
-      }
-      return ""; // vinext navigation runtime and RSC payload
-    });
+    // The CSP allows two inline scripts, by the hash of what Shell writes and
+    // never of what a page holds: text that reached a page as markup (release
+    // notes, a translated page) cannot get itself allowed.
+    for (const [, rules] of html.matchAll(/<script type="speculationrules">([\s\S]*?)<\/script>/g)) {
+      if (rules !== SPECULATION) throw new Error(`${file}: speculation rules that Shell did not write`);
+    }
+    // Everything else inline is the vinext navigation runtime and RSC payload.
+    html = html.replace(/<script>([\s\S]*?)<\/script>/g, (whole, body: string) => (body === THEME_INIT ? whole : ""));
+    for (const [tag] of html.matchAll(/<script\b[^>]*>/gi)) {
+      if (!SCRIPT_TAGS.includes(tag)) throw new Error(`${file}: unexpected ${tag}`);
+    }
 
     const pageStyles = new Set<string>();
     let inline = false;
@@ -89,7 +94,7 @@ async function main() {
   await rm(join(OUT, "vinext-client-entry-manifest.json"), { force: true });
   if (styleHashes.size) await rm(join(OUT, cssHref), { force: true });
 
-  const scriptHashes = [...inlineScripts].map((s) => `'sha256-${sha256(s)}'`).join(" ");
+  const scriptHashes = [THEME_INIT, SPECULATION].map((s) => `'sha256-${sha256(s)}'`).join(" ");
   const csp = [
     "default-src 'self'",
     // Cloudflare Web Analytics, injected at the edge (plan section 9); it reports to same-origin /cdn-cgi/rum.
@@ -112,7 +117,9 @@ async function main() {
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: interest-cohort=(), browsing-topics=()
+  Permissions-Policy: accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), interest-cohort=(), magnetometer=(), microphone=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Frame-Options: DENY
   Cache-Control: public, max-age=0, s-maxage=86400, stale-while-revalidate=604800
   Link: </fonts/newsreader.woff2>; rel=preload; as=font; type=font/woff2; crossorigin
 

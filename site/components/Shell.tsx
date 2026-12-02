@@ -4,13 +4,10 @@ import { getLocale, locales, nativeName } from "../i18n/locales";
 import { format, getMessages, hasMessages } from "../lib/i18n";
 import { homePath, pagePath, REPO } from "../lib/paths";
 import { websiteLd } from "../lib/jsonld";
+import { SPECULATION, THEME_INIT } from "../lib/trusted";
 import { BrandMark, GlobeIcon, MenuIcon, SearchIcon, ThemeIcon } from "./Icons";
 import { JsonLd } from "./JsonLd";
 
-// Applies the saved theme before first paint; hashed into the CSP at build.
-export const THEME_INIT = `try{var t=localStorage.getItem("ccam-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
-
-const SPECULATION = JSON.stringify({ prerender: [{ where: { href_matches: "/*" }, eagerness: "moderate" }] });
 
 type Props = {
   locale: string;
