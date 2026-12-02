@@ -62,7 +62,10 @@ func nextCmd(e *env) *cobra.Command {
 				// (confirmSwitch).
 				t, ok := handoff.LoadFile(e.paths.State, noteFile)
 				if ok {
-					_, ok = cfg.Find(t.Account)
+					var p *config.Profile
+					if p, ok = cfg.Find(t.Account); ok {
+						ok = ownTranscript(e, p, t.SessionID, t.Transcript)
+					}
 				}
 				if !ok || !t.Good(time.Now()) {
 					return errors.New("this session's note is gone; run `ccam next --continue` to choose the conversation")

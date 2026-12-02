@@ -164,9 +164,16 @@ func claudeProbe(e *env, cfg *config.Config) func(context.Context, usage.Account
 		if err != nil {
 			return nil, err
 		}
-		// Its own login only, from a folder that is not a project.
+		// Its own login only, from a folder that is not a project: an empty
+		// one of ccam's own. In the system's temporary folder, which others
+		// on the machine can write to, a .claude/settings.json of theirs
+		// would be this run's project settings.
+		dir := filepath.Join(e.paths.State, "probe")
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return nil, err
+		}
 		c.Env = launcher.ProfileEnv(e.paths, launcher.WithoutAuth(os.Environ()), a.Dir, a.Name)
-		c.Dir = os.TempDir()
+		c.Dir = dir
 		c.Stdin = strings.NewReader(usage.ProbeRequest)
 		// A probe given up (its time is over, Ctrl+C in --watch) asks Claude
 		// Code to end rather than kills it: on SIGTERM it finishes a token
@@ -341,6 +348,9 @@ func runStatusline(e *env, wrap string) error {
 		return err
 	}
 	name := os.Getenv("CCAM_PROFILE")
+	if config.ValidateName(name) != nil {
+		name = "" // it becomes a file name: nothing but an account's name will do
+	}
 	if name == "" {
 		name = profileByConfigDir(e, os.Getenv("CLAUDE_CONFIG_DIR"))
 	}

@@ -11,6 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/jhyunwoo/ccam/internal/clean"
 	"github.com/jhyunwoo/ccam/internal/fsutil"
 	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/transcript"
@@ -74,7 +75,7 @@ func briefArgs(e *env, conv *conversation, args []string) ([]string, string, err
 	folder := filepath.Join(e.paths.State, "brief")
 	file := filepath.Join(folder, transcript.ID(conv.path)+".md")
 	if e.dryRun {
-		fmt.Fprintln(e.stdout, text)
+		fmt.Fprintln(e.stdout, clean.Lines(text))
 	} else {
 		pruneBriefs(folder, clock())
 		if err := fsutil.AtomicWrite(file, []byte(text), 0o600); err != nil {

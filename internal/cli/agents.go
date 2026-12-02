@@ -18,6 +18,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/jhyunwoo/ccam/internal/clean"
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/profile"
@@ -200,7 +201,8 @@ func printAgents(e *env, list []agentEntry) {
 		if a.StartedAt > 0 {
 			started = Ago(time.Since(time.UnixMilli(a.StartedAt)))
 		}
-		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", a.Account, cmp.Or(a.ID, "-"), cmp.Or(a.Name, "-"), a.stateText(), tildeDir(a.Cwd, home), started)
+		// A session's name and state are text the conversation can set.
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", a.Account, clean.Text(cmp.Or(a.ID, "-")), clean.Text(cmp.Or(a.Name, "-")), clean.Text(a.stateText()), clean.Text(tildeDir(a.Cwd, home)), started)
 	}
 	_ = tw.Flush()
 	e.printf("Open a background session with `ccam attach <id>`.\n")

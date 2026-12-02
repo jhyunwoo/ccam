@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"time"
+
+	"github.com/jhyunwoo/ccam/internal/clean"
 )
 
 // Window is one rate-limit window.
@@ -100,7 +102,7 @@ func ParseLive(body []byte) (Limits, error) {
 		case "weekly_scoped":
 			name := "per-model"
 			if lim.Scope != nil && lim.Scope.Model != nil {
-				name = lim.Scope.Model.DisplayName
+				name = clean.Text(lim.Scope.Model.DisplayName)
 			}
 			l.Scoped = append(l.Scoped, Scoped{Name: name, Window: w})
 		}

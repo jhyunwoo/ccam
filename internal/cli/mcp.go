@@ -14,6 +14,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/jhyunwoo/ccam/internal/clean"
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/ext"
 	"github.com/jhyunwoo/ccam/internal/fsutil"
@@ -138,11 +139,12 @@ func mcpListCmd(e *env) *cobra.Command {
 			// The project's servers load in every account that trusts the folder.
 			if cwd, err := os.Getwd(); err == nil {
 				if store, err := mcp.Load(filepath.Join(cwd, ".mcp.json")); err == nil && len(store.Servers) > 0 {
-					e.printf("this folder's .mcp.json: %s\n", strings.Join(store.Names(), ", "))
+					// Whoever wrote the project chose these names.
+					e.printf("this folder's .mcp.json: %s\n", clean.Text(strings.Join(store.Names(), ", ")))
 					for i := range cfg.Profiles {
 						p := &cfg.Profiles[i]
 						if w := ext.Waiting(profile.Dir(e.paths, p), cwd, store.Names()); len(w) > 0 {
-							e.printf("  waiting for approval in account %s, which has not trusted the folder: %s\n", p.Name, strings.Join(w, ", "))
+							e.printf("  waiting for approval in account %s, which has not trusted the folder: %s\n", p.Name, clean.Text(strings.Join(w, ", ")))
 						}
 					}
 				}

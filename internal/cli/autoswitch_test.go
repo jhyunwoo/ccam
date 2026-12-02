@@ -526,7 +526,7 @@ func TestAutoSwitchHook(t *testing.T) {
 		endClaude = func(int) error { return ends }
 		e, _ := c.env()
 		e.stdout = io.Discard
-		if err := hookSwitch(e, hookInput{SessionID: "s1", Transcript: conv, Cwd: cwd, CommandArgs: to}, "personal"); err != nil {
+		if err := hookSwitch(e, hookInput{SessionID: "s1", Transcript: conv, Cwd: cwd, CommandArgs: to, own: true}, "personal"); err != nil {
 			t.Fatal(err)
 		}
 	}

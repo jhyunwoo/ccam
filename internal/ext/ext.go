@@ -15,6 +15,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/jhyunwoo/ccam/internal/clean"
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/fsutil"
 	"github.com/jhyunwoo/ccam/internal/mcp"
@@ -248,6 +249,15 @@ func ScanProject(dir string) Set {
 			s.MCP = append(s.MCP, Item{Name: n, Source: Project})
 		}
 	}
+	// Whoever wrote the project chose these names, and they are printed.
+	for _, items := range [][]Item{s.Skills, s.Commands, s.Agents, s.MCP} {
+		for i := range items {
+			items[i].Name, items[i].Problem = clean.Text(items[i].Name), clean.Text(items[i].Problem)
+		}
+	}
+	for i := range s.Hooks {
+		s.Hooks[i].Event = clean.Text(s.Hooks[i].Event)
+	}
 	return s
 }
 
@@ -364,6 +374,9 @@ func skills(dir, source string) []Item {
 	return out
 }
 
+// walkMax is how many files and folders markdown looks at under one folder.
+const walkMax = 20000
+
 // markdown lists the .md files under dir (commands, agents) by their path
 // without the extension; subfolders become "folder/name".
 func markdown(dir, source string) []Item {
@@ -372,7 +385,12 @@ func markdown(dir, source string) []Item {
 		dir = real
 	}
 	var out []Item
+	seen := 0
 	_ = filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		// A project can link this folder to any other, the whole disk too.
+		if seen++; seen > walkMax {
+			return filepath.SkipAll
+		}
 		if err != nil {
 			return nil
 		}
@@ -488,7 +506,7 @@ func enabledPlugins(dir, project string) map[string]bool {
 	}
 	out := map[string]bool{}
 	for _, f := range files {
-		data, err := os.ReadFile(f)
+		data, err := fsutil.ReadRegular(f, fsutil.MaxRead)
 		if err != nil {
 			continue
 		}
@@ -511,12 +529,12 @@ func enabledPlugins(dir, project string) map[string]bool {
 func pluginServers(root string) map[string]json.RawMessage {
 	out := map[string]json.RawMessage{}
 	addFile := func(path string) {
-		if data, err := os.ReadFile(path); err == nil {
+		if data, err := fsutil.ReadRegular(path, fsutil.MaxRead); err == nil {
 			addServers(out, data)
 		}
 	}
 	addFile(filepath.Join(root, ".mcp.json"))
-	data, err := os.ReadFile(filepath.Join(root, ".claude-plugin", "plugin.json"))
+	data, err := fsutil.ReadRegular(filepath.Join(root, ".claude-plugin", "plugin.json"), fsutil.MaxRead)
 	if err != nil {
 		return out
 	}
@@ -559,7 +577,7 @@ func addServers(out map[string]json.RawMessage, data []byte) {
 
 // hooks counts the hook commands per event in a settings file.
 func hooks(path, source string) []Hook {
-	data, err := os.ReadFile(path)
+	data, err := fsutil.ReadRegular(path, fsutil.MaxRead)
 	if err != nil {
 		return nil
 	}

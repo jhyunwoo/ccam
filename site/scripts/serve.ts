@@ -40,7 +40,13 @@ async function file(path: string) {
 
 createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://x");
-  const p = decodeURIComponent(url.pathname);
+  let p: string;
+  try {
+    p = decodeURIComponent(url.pathname);
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
   for (const [re, to] of redirects) {
     const m = re.exec(p);
     if (m) {
@@ -59,4 +65,4 @@ createServer(async (req, res) => {
   target ??= join(root, "404.html");
   res.writeHead(status, { ...headers, "Content-Type": types[extname(target)] ?? "application/octet-stream" });
   res.end(await readFile(target));
-}).listen(port, () => console.log(`http://localhost:${port}`));
+}).listen(port, "localhost", () => console.log(`http://localhost:${port}`)); // this machine only

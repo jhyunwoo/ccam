@@ -384,3 +384,13 @@ func TestTwoAccountsCannotHaveOneFolder(t *testing.T) {
 		}
 	}
 }
+
+// Limits, notes and caches are filed under the account's name, so two
+// accounts of one name would read each other's.
+func TestTwoAccountsCannotHaveOneName(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	os.WriteFile(path, []byte("[[profile]]\nname = \"a\"\nslot = 1\n\n[[profile]]\nname = \"a\"\nslot = 2\nfolder = \"b\"\n"), 0o600)
+	if _, err := Load(path); err == nil || !strings.Contains(err.Error(), "two accounts are named a") {
+		t.Errorf("Load = %v", err)
+	}
+}

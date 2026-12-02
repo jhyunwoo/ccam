@@ -14,6 +14,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/jhyunwoo/ccam/internal/clean"
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/creds"
 	"github.com/jhyunwoo/ccam/internal/fsutil"
@@ -286,6 +287,11 @@ func (a *agentRun) resume(id, task string) error {
 	if _, err := os.Stat(rec.Transcript); err != nil {
 		return fmt.Errorf("the conversation of agent %s is gone (%s)", id, rec.Transcript)
 	}
+	// A conversation stays in the organization it ran in, as a new one
+	// stays in the caller's: resuming it copies it to the account that goes on.
+	if ran, ok := a.cfg.Find(rec.Account); ok && a.caller != nil && !a.org.cross && !config.SamePool(a.org.of(a.caller), a.org.of(ran)) {
+		return fmt.Errorf("agent %s ran as %s, outside %s's organization; --cross-org continues it from here", id, ran.Name, a.caller.Name)
+	}
 	if err := os.Chdir(rec.Cwd); err != nil {
 		return fmt.Errorf("the folder of agent %s: %w", id, err)
 	}
@@ -460,11 +466,12 @@ func (a *agentRun) finish(prof *config.Profile, id string, accounts []string, re
 		data, _ := json.MarshalIndent(o, "", "  ")
 		e.printf("%s\n", data)
 	case ok && res.Result != "":
-		e.printf("%s\n", strings.TrimRight(res.Result, "\n"))
+		// The reply is a model's text: it must not drive the terminal.
+		e.printf("%s\n", clean.Lines(strings.TrimRight(res.Result, "\n")))
 	case ok:
 		fmt.Fprintf(e.stderr, "ccam: the agent gave no reply (%s)\n", res.Subtype)
 	default:
-		_, _ = e.stdout.Write(out)
+		_, _ = io.WriteString(e.stdout, clean.Lines(string(out)))
 	}
 	follow := fmt.Sprintf("ccam agent --resume %s \"…\"", id)
 	if !failed {

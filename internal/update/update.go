@@ -83,7 +83,7 @@ func New(current, exe, goos, goarch string) *Updater {
 		Exe:          exe,
 		GOOS:         goos,
 		GOARCH:       goarch,
-		Client:       &http.Client{Transport: tr},
+		Client:       &http.Client{Transport: tr, CheckRedirect: noDowngrade},
 		SystemDirs:   []string{"/usr/bin", "/bin", "/usr/sbin", "/sbin"},
 		PackageOwned: dpkgOwned,
 	}
@@ -91,6 +91,41 @@ func New(current, exe, goos, goarch string) *Updater {
 		u.SystemDirs, u.PackageOwned = nil, nil
 	}
 	return u
+}
+
+// checkSource refuses a releases URL that is not HTTPS. The archive and the
+// checksums it is checked against come from the same place, so over plain
+// HTTP anyone on the network path could swap both. Loopback stays allowed
+// for tests and local mirrors.
+func (u *Updater) checkSource() error {
+	p, err := url.Parse(u.Releases)
+	if err != nil || p.Host == "" {
+		return fmt.Errorf("the releases URL %q is not a URL (check CCAM_RELEASES_URL)", u.Releases)
+	}
+	if p.Scheme == "https" || p.Scheme == "http" && loopback(p.Hostname()) {
+		return nil
+	}
+	return fmt.Errorf("refusing to use %s: ccam only downloads releases over https:// (check CCAM_RELEASES_URL)", u.Releases)
+}
+
+func loopback(host string) bool {
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+// noDowngrade stops a redirect that leaves HTTPS, which the default policy
+// would follow.
+func noDowngrade(req *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return errors.New("stopped after 10 redirects")
+	}
+	if via[len(via)-1].URL.Scheme == "https" && req.URL.Scheme != "https" {
+		return fmt.Errorf("refusing a redirect from HTTPS to %s://%s", req.URL.Scheme, req.URL.Host)
+	}
+	return nil
 }
 
 // Asset is the release archive for one platform (.goreleaser.yaml).
@@ -189,6 +224,9 @@ func (u *Updater) Newer(ctx context.Context) (string, error) {
 // Latest asks the releases page which tag is the latest. GitHub answers
 // with a redirect to /tag/<tag>, which avoids the API's rate limit.
 func (u *Updater) Latest(ctx context.Context) (string, error) {
+	if err := u.checkSource(); err != nil {
+		return "", err
+	}
 	ctx, cancel := context.WithTimeout(ctx, lookupTimeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.Releases+"/latest", nil)
@@ -220,6 +258,9 @@ func (u *Updater) Latest(ctx context.Context) (string, error) {
 // Fetch downloads the archive and checksums.txt of tag in parallel, checks
 // the archive's SHA-256 and returns the ccam binary inside it.
 func (u *Updater) Fetch(ctx context.Context, tag string) ([]byte, error) {
+	if err := u.checkSource(); err != nil {
+		return nil, err
+	}
 	ctx, cancel := context.WithTimeout(ctx, downloadTimeout)
 	defer cancel()
 	base := u.Releases + "/download/" + tag + "/"

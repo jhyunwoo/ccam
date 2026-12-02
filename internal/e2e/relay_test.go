@@ -259,8 +259,7 @@ func TestRelayOldProtocol(t *testing.T) {
 	}
 	h := newHarness(t)
 	h.addAccounts()
-	conv := filepath.Join(h.home, "s1.jsonl")
-	os.WriteFile(conv, []byte("{}\n"), 0o600)
+	conv := h.conversation("personal", h.home, "s1")
 	in := fmt.Sprintf(`{"session_id":"s1","transcript_path":%q,"cwd":%q,"command_args":"work"}`, conv, h.home)
 	for _, c := range []struct {
 		relay string

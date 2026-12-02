@@ -2,6 +2,7 @@ package launcher
 
 import (
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -161,5 +162,37 @@ func TestTakePrompt(t *testing.T) {
 	}
 	if prompt, rest := TakePrompt([]string{"", "--verbose"}); prompt != "" || !reflect.DeepEqual(rest, []string{"--verbose"}) {
 		t.Fatalf("%q %q", prompt, rest)
+	}
+}
+
+// The mode comes from the conversation file, which the session itself can
+// write to: a hop never turns bypass on for a session whose person did not
+// start it with bypass or allow it.
+func TestHopArgsCarryBypassOnlyWhenThePersonAllowedIt(t *testing.T) {
+	for _, started := range [][]string{nil, {"--permission-mode", "acceptEdits"}, {"--add-dir", "x", "--", "--dangerously-skip-permissions"}} {
+		args, dropped := hopArgs(started, "bypassPermissions", "high")
+		if slices.Contains(args, "bypassPermissions") || slices.Contains(args, "--allow-dangerously-skip-permissions") || slices.Contains(args, "--dangerously-skip-permissions") {
+			t.Fatalf("%v became %v", started, args)
+		}
+		if len(dropped) != 1 || !strings.Contains(dropped[0], "bypassPermissions") {
+			t.Fatalf("%v: dropped %v", started, dropped)
+		}
+		if !slices.Contains(args, "high") {
+			t.Fatalf("%v: effort lost in %v", started, args)
+		}
+	}
+	// What the person started with stays, as before.
+	if args, _ := hopArgs([]string{"--permission-mode", "acceptEdits"}, "bypassPermissions", ""); !reflect.DeepEqual(args, []string{"--permission-mode", "acceptEdits"}) {
+		t.Fatalf("%v", args)
+	}
+	for _, started := range [][]string{{"--dangerously-skip-permissions"}, {"--allow-dangerously-skip-permissions"}, {"--permission-mode", "bypassPermissions"}, {"--permission-mode=bypassPermissions"}} {
+		args, dropped := hopArgs(started, "bypassPermissions", "")
+		if !reflect.DeepEqual(args, []string{"--permission-mode", "bypassPermissions", "--allow-dangerously-skip-permissions"}) || len(dropped) != 0 {
+			t.Fatalf("%v became %v (dropped %v)", started, args, dropped)
+		}
+	}
+	// Other modes are carried on as the conversation says.
+	if args, dropped := hopArgs(nil, "acceptEdits", ""); !reflect.DeepEqual(args, []string{"--permission-mode", "acceptEdits"}) || len(dropped) != 0 {
+		t.Fatalf("%v %v", args, dropped)
 	}
 }

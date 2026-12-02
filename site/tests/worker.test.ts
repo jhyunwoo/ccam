@@ -33,6 +33,14 @@ test("install.sh failure is a 502, not an HTML page piped into sh", async () => 
   assert.equal(res.status, 502);
 });
 
+test("a fetch that throws is a 502 too", async () => {
+  const res = await installScript((async () => {
+    throw new Error("network");
+  }) as typeof fetch);
+  assert.equal(res.status, 502);
+  assert.match(await res.text(), /temporarily unavailable/);
+});
+
 test("latest redirects", () => {
   assert.equal(latest("/latest").headers.get("Location"), "https://github.com/jhyunwoo/ccam/releases/latest");
   assert.equal(latest("/latest/ccam_linux_amd64.tar.gz").headers.get("Location"), "https://github.com/jhyunwoo/ccam/releases/latest/download/ccam_linux_amd64.tar.gz");

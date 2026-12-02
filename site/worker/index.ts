@@ -14,8 +14,10 @@ const SCRIPTS: Record<string, string> = {
 export async function installScript(fetcher: typeof fetch = fetch, name = "install.sh"): Promise<Response> {
   // The script attached to the latest release; main's copy until a release exists.
   for (const url of [`${RELEASES}/latest/download/${name}`, `https://raw.githubusercontent.com/${REPO}/main/${name}`]) {
-    const res = await fetcher(url, { cf: { cacheTtl: 3600, cacheEverything: true } } as RequestInit);
-    if (res.ok) {
+    // A fetch that throws must end in the plain 502 below, never in an HTML
+    // error page piped into a shell.
+    const res = await fetcher(url, { cf: { cacheTtl: 3600, cacheEverything: true } } as RequestInit).catch(() => null);
+    if (res?.ok) {
       return new Response(res.body, {
         headers: {
           "Content-Type": SCRIPTS[name],

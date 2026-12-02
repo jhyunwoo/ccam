@@ -6,6 +6,7 @@ import { headingIds, slugify } from "./headings";
 import { nav, type GroupKey } from "./nav";
 import { locales, type Locale } from "../i18n/locales";
 import { pagePath } from "./paths";
+import { attr } from "./trusted";
 
 export type Section = "docs" | "guides" | "features" | "compare" | "blog";
 export const sections: Section[] = ["docs", "guides", "features", "compare", "blog"];
@@ -97,12 +98,19 @@ export function renderMarkdown(page: Pick<Page, "locale" | "markdown" | "section
       code({ text, lang }: Tokens.Code) {
         const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const copy = lang === "sh" || lang === "bash" || lang === "console";
-        return `<div class="code"><pre dir="ltr" tabindex="0"><code${lang ? ` data-lang="${lang}"` : ""}>${escaped}</code></pre>${copy ? `<button type="button" class="copy" data-copy data-copied="${labels.copied}" hidden>${labels.copy}</button>` : ""}</div>\n`;
+        return `<div class="code"><pre dir="ltr" tabindex="0"><code${lang ? ` data-lang="${attr(lang)}"` : ""}>${escaped}</code></pre>${copy ? `<button type="button" class="copy" data-copy data-copied="${attr(labels.copied)}" hidden>${attr(labels.copy)}</button>` : ""}</div>\n`;
       },
       codespan({ text }: Tokens.Codespan) {
         // marked passes inline code unescaped: "ccam <name>" must not become a tag.
         const escaped = text.replace(/&(?![a-z]+;|#\d+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         return `<code dir="ltr">${escaped}</code>`;
+      },
+      html({ text }: Tokens.HTML | Tokens.Tag) {
+        // Pages are Markdown only. Raw HTML in a page or its translation is
+        // refused, so a page cannot carry a tag, a link or a script that the
+        // checks against the English page would not see.
+        if (!/^<!-- (commands|motion:[a-z0-9-]+) -->\s*$/.test(text)) throw new Error(`${page.locale}/${page.section}/${page.slug}: raw HTML is not allowed in a page: ${text.trim().slice(0, 80)}`);
+        return text;
       },
       link({ href, title, tokens }: Tokens.Link) {
         const text = this.parser.parseInline(tokens);
@@ -114,7 +122,7 @@ export function renderMarkdown(page: Pick<Page, "locale" | "markdown" | "section
           target = pagePath(locale, section, slug) + hash;
         }
         const ext = /^https?:/.test(target);
-        return `<a href="${target}"${title ? ` title="${title}"` : ""}${ext ? ' rel="noopener"' : ""}>${text}</a>`;
+        return `<a href="${attr(target)}"${title ? ` title="${attr(title)}"` : ""}${ext ? ' rel="noopener"' : ""}>${text}</a>`;
       },
     },
   });

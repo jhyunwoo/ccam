@@ -1,6 +1,7 @@
 package signin
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -43,6 +44,11 @@ func Deliver(u *url.URL) error {
 	}
 	resp, err := client.Get(u.String())
 	if err != nil {
+		// A url.Error quotes the address, and with it the sign-in code.
+		var ue *url.Error
+		if errors.As(err, &ue) {
+			err = ue.Err
+		}
 		return fmt.Errorf("%v (is the login still waiting? Start it again if it ended)", err)
 	}
 	resp.Body.Close()

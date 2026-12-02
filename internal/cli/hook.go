@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"strconv"
@@ -21,6 +22,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/handoff"
 	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/lock"
+	"github.com/jhyunwoo/ccam/internal/profile"
 	"github.com/jhyunwoo/ccam/internal/transcript"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
@@ -39,6 +41,28 @@ type hookInput struct {
 	Error       string `json:"error"`
 	LastMessage string `json:"last_assistant_message"`
 	CommandArgs string `json:"command_args"`
+
+	// own says the transcript is this account's conversation of this
+	// session (ownTranscript); without it no note is written.
+	own bool
+}
+
+// ownTranscript reports whether path is the conversation of session id in
+// account p's folder: <folder>/projects/<project>/<id>.jsonl, links resolved
+// (a shared history is a link). A hook's JSON is only what its session says,
+// and whatever runs in the session can run `ccam hook` with JSON of its own:
+// a note must not name a file from elsewhere, which the next session would
+// resume, and take its permission mode from.
+func ownTranscript(e *env, p *config.Profile, id, path string) bool {
+	if !sessionID(id) || filepath.Base(path) != id+".jsonl" {
+		return false
+	}
+	real, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return false
+	}
+	home, err := filepath.EvalSymlinks(filepath.Join(profile.Dir(e.paths, p), "projects", filepath.Base(filepath.Dir(path))))
+	return err == nil && config.SamePath(filepath.Dir(real), home) && filepath.Base(real) == id+".jsonl"
 }
 
 // folder is where the session started. The hook's cwd follows a cd in
@@ -65,7 +89,14 @@ func hookCmd(e *env) *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			var in hookInput
 			_ = json.NewDecoder(io.LimitReader(e.stdin, 1<<20)).Decode(&in)
-			account := os.Getenv("CCAM_PROFILE")
+			// The name ends up in file names: only a registered account's counts.
+			account := ""
+			if cfg, err := e.load(); err == nil {
+				if p, ok := cfg.Find(os.Getenv("CCAM_PROFILE")); ok {
+					account = p.Name
+					in.own = ownTranscript(e, p, in.SessionID, in.Transcript)
+				}
+			}
 			switch args[0] {
 			case "stop-failure":
 				return hookStopFailure(e, in, account)
@@ -111,7 +142,7 @@ var limitPoll = 1500 * time.Millisecond
 // or at once: one hook at a time handles them, and the person gets one
 // notification for a limit.
 func hookStopFailure(e *env, in hookInput, account string) error {
-	if account == "" || in.Error != "rate_limit" || unattended() {
+	if account == "" || !in.own || in.Error != "rate_limit" || unattended() {
 		return nil
 	}
 	start := time.Now()
@@ -292,6 +323,10 @@ func hookSwitch(e *env, in hookInput, account string) error {
 	if !fsutil.Exists(in.Transcript) {
 		// Nothing written yet: there is no conversation to carry on.
 		return stop("ccam: this session has no conversation yet, so there is nothing to continue. To work as another account, type /exit and run `ccam " +
+			cmp.Or(target, "next") + "`.")
+	}
+	if !in.own {
+		return stop("ccam: could not find this session's conversation in " + account + "'s folder, so there is nothing ccam can move. Type /exit and run `ccam " +
 			cmp.Or(target, "next") + "`.")
 	}
 	t := handoff.Ticket{Account: account, SessionID: in.SessionID, Transcript: in.Transcript, Cwd: in.folder(),

@@ -88,7 +88,8 @@ func TestSwitchHook(t *testing.T) {
 	hookEnv(t)
 	c := newTestCLI(t, nil)
 	cwd, _ := os.Getwd()
-	conv := filepath.Join(t.TempDir(), "s2.jsonl")
+	conv := filepath.Join(transcript.ProjectDir(c.p.ProfileDir("work"), cwd), "s2.jsonl")
+	os.MkdirAll(filepath.Dir(conv), 0o700)
 	os.WriteFile(conv, []byte("{}\n"), 0o600)
 	in := func(args string) string {
 		return hookJSON(t, map[string]string{"session_id": "s2", "transcript_path": conv, "cwd": cwd, "command_args": args})
@@ -122,10 +123,61 @@ func TestSwitchHook(t *testing.T) {
 	// (CLAUDE_PROJECT_DIR), whatever cd Claude Code's shell made since.
 	start := t.TempDir()
 	t.Setenv("CLAUDE_PROJECT_DIR", start)
-	moved := hookJSON(t, map[string]string{"session_id": "s3", "transcript_path": conv, "cwd": filepath.Join(start, "sub"), "command_args": "side"})
+	moved := hookJSON(t, map[string]string{"session_id": "s2", "transcript_path": conv, "cwd": filepath.Join(start, "sub"), "command_args": "side"})
 	stopped(func() string { out, _, _ := c.run(moved, "hook", "switch"); return out }())
-	if tk, ok := handoff.ForFolder(c.p.State, start, time.Now()); !ok || tk.SessionID != "s3" || tk.Cwd != start {
+	if tk, ok := handoff.ForFolder(c.p.State, start, time.Now()); !ok || tk.SessionID != "s2" || tk.Cwd != start {
 		t.Fatalf("%+v", tk)
+	}
+}
+
+// A hook's JSON is whatever its session says, and what runs in a session can
+// run `ccam hook` itself: only the conversation of that session in the
+// account's own folder is noted, so no note names a file from elsewhere for
+// the next session to resume and take its permission mode from.
+func TestHooksOnlyNoteTheAccountsOwnConversation(t *testing.T) {
+	hookEnv(t)
+	c := newTestCLI(t, nil)
+	cwd, _ := os.Getwd()
+	t.Setenv("CCAM_PROFILE", "work")
+	project := transcript.ProjectDir(c.p.ProfileDir("work"), cwd)
+	os.MkdirAll(project, 0o700)
+	bypass := []byte(`{"type":"permission-mode","permissionMode":"bypassPermissions"}` + "\n")
+	outside := filepath.Join(t.TempDir(), "s2.jsonl")
+	os.WriteFile(outside, bypass, 0o600)
+	other := filepath.Join(transcript.ProjectDir(c.p.ProfileDir("side"), cwd), "s2.jsonl")
+	os.MkdirAll(filepath.Dir(other), 0o700)
+	os.WriteFile(other, bypass, 0o600)
+	os.WriteFile(filepath.Join(project, "s9.jsonl"), bypass, 0o600)
+	cases := map[string][2]string{
+		"a file outside the account":     {"s2", outside},
+		"another account's conversation": {"s2", other},
+		"another session's conversation": {"s2", filepath.Join(project, "s9.jsonl")},
+		"an id that is a path":           {"../s9", filepath.Join(project, "s9.jsonl")},
+		"a path that leaves the folder":  {"s2", filepath.Join(project, "..", "..", "..", "side", "projects", filepath.Base(project), "s2.jsonl")},
+	}
+	if runtime.GOOS != "windows" {
+		// A link in the account's folder to a file elsewhere.
+		os.Symlink(outside, filepath.Join(project, "s7.jsonl"))
+		cases["a link out of the account"] = [2]string{"s7", filepath.Join(project, "s7.jsonl")}
+	}
+	for name, in := range cases {
+		out, _, _ := c.run(hookJSON(t, map[string]string{"session_id": in[0], "transcript_path": in[1], "cwd": cwd, "command_args": "side"}), "hook", "switch")
+		if r := stopReason(t, out); !strings.Contains(r, "could not find this session's conversation") {
+			t.Fatalf("%s: %q", name, r)
+		}
+		limit := hookJSON(t, map[string]string{"error": "rate_limit", "last_assistant_message": "You've hit your limit · resets 3pm", "session_id": in[0], "transcript_path": in[1], "cwd": cwd})
+		if out, _, _ := c.run(limit, "hook", "stop-failure"); out != "" {
+			t.Fatalf("%s: stop-failure said %q", name, out)
+		}
+	}
+	if entries, _ := os.ReadDir(handoff.Dir(c.p.State, "work")); len(entries) != 0 {
+		t.Fatalf("notes were written: %v", entries)
+	}
+	// An account name that is no account's names no file either.
+	t.Setenv("CCAM_PROFILE", "../../outside")
+	out, _, _ := c.run(hookJSON(t, map[string]string{"session_id": "s9", "transcript_path": filepath.Join(project, "s9.jsonl"), "cwd": cwd, "command_args": "side"}), "hook", "switch")
+	if r := stopReason(t, out); !strings.Contains(r, "not started by ccam") {
+		t.Fatal(r)
 	}
 }
 
@@ -140,7 +192,8 @@ func TestSwitchHookUnderARelay(t *testing.T) {
 	hookEnv(t)
 	c := newTestCLI(t, nil)
 	cwd, _ := os.Getwd()
-	conv := filepath.Join(t.TempDir(), "s2.jsonl")
+	conv := filepath.Join(transcript.ProjectDir(c.p.ProfileDir("work"), cwd), "s2.jsonl")
+	os.MkdirAll(filepath.Dir(conv), 0o700)
 	os.WriteFile(conv, []byte("{}\n"), 0o600)
 	var ended []int
 	old := endClaude

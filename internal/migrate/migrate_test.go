@@ -687,3 +687,55 @@ func TestMigrateKeepsAServerAddedMeanwhile(t *testing.T) {
 		t.Fatalf("the group's server was replaced:\n%s", got)
 	}
 }
+
+// A link under a shareable name that leads to the login is refused, and a
+// pipe or device in the source is skipped instead of read without end.
+func TestLinksToTheLoginAndPipesAreNotCopied(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("file links need Developer Mode on Windows; no pipes in folders")
+	}
+	for name, plant := range map[string]func(src string) error{
+		"a file link": func(src string) error { return os.Symlink(".credentials.json", filepath.Join(src, "CLAUDE.md")) },
+		"a hard link": func(src string) error {
+			return os.Link(filepath.Join(src, ".credentials.json"), filepath.Join(src, "CLAUDE.md"))
+		},
+		"a folder link": func(src string) error { return os.Symlink(".", filepath.Join(src, "commands")) },
+		"a link inside a folder": func(src string) error {
+			return os.Symlink("../.credentials.json", filepath.Join(src, "skills", "x.md"))
+		},
+	} {
+		f := newFixture(t, map[string]string{".claude/.credentials.json": `{"token":"secret"}`, ".claude/settings.json": "{}", ".claude/skills/a.md": "a"})
+		if err := plant(f.src); err != nil {
+			t.Fatal(err)
+		}
+		pl, err := Build(Options{Source: f.src, Home: f.home, GroupsRoot: f.groups, Group: "default", Items: []string{"settings", "memory", "extensions"}})
+		if err == nil {
+			err = pl.Apply()
+		}
+		if err == nil || !strings.Contains(err.Error(), "a login is never shared") {
+			t.Fatalf("%s: copied anyway: %v", name, err)
+		}
+		filepath.WalkDir(f.groups, func(p string, d fs.DirEntry, _ error) error {
+			if data, err := os.ReadFile(p); err == nil && strings.Contains(string(data), "secret") {
+				t.Errorf("%s: %s holds the login", name, p)
+			}
+			return nil
+		})
+	}
+
+	f := newFixture(t, map[string]string{".claude/settings.json": "{}", ".claude/skills/a.md": "a"})
+	if err := mkfifo(filepath.Join(f.src, "skills", "pipe")); err != nil {
+		t.Skip("no named pipes here:", err)
+	}
+	os.Symlink("/dev/zero", filepath.Join(f.src, "CLAUDE.md"))
+	f.migrate(t, "settings", "memory", "extensions")
+	if read(t, filepath.Join(f.group, "skills", "a.md")) != "a" {
+		t.Fatal("skills not copied")
+	}
+	if _, err := os.Lstat(filepath.Join(f.group, "skills", "pipe")); err == nil {
+		t.Fatal("the pipe was copied")
+	}
+	if _, err := os.Lstat(filepath.Join(f.group, "CLAUDE.md")); err == nil {
+		t.Fatal("a device was copied as CLAUDE.md")
+	}
+}

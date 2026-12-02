@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/jhyunwoo/ccam/internal/clean"
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/fsutil"
 	"github.com/jhyunwoo/ccam/internal/paths"
@@ -154,7 +155,7 @@ func ReadEmail(dir string) (string, error) {
 	if _, err := DecodeFileKey(filepath.Join(dir, ".claude.json"), "oauthAccount", &acct); err != nil {
 		return "", err
 	}
-	return acct.EmailAddress, nil
+	return clean.Text(acct.EmailAddress), nil
 }
 
 // ReadIdentity reads who dir is logged in as from its .claude.json. A
@@ -174,8 +175,9 @@ func ReadIdentity(dir string) (*config.Identity, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &config.Identity{AccountUUID: acct.AccountUUID, Email: acct.EmailAddress, OrgUUID: acct.OrganizationUUID,
-		OrgName: acct.OrganizationName, OrgType: acct.OrganizationType}, nil
+	// The names are printed, and an organization's is whatever its admin typed.
+	return &config.Identity{AccountUUID: acct.AccountUUID, Email: clean.Text(acct.EmailAddress), OrgUUID: acct.OrganizationUUID,
+		OrgName: clean.Text(acct.OrganizationName), OrgType: acct.OrganizationType}, nil
 }
 
 // LoggedInAs is who prof is logged in as: what its .claude.json says now
@@ -232,7 +234,7 @@ func HoldsReset(dir string, now time.Time) bool {
 
 // DecodeFileKey decodes one top-level key of a JSON file into v.
 func DecodeFileKey(path, key string, v any) (bool, error) {
-	data, err := os.ReadFile(path)
+	data, err := fsutil.ReadRegular(path, fsutil.MaxRead)
 	if err != nil {
 		return false, err
 	}

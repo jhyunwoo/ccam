@@ -215,6 +215,11 @@ func Build(dir, groupsRoot string, current, target config.Share, opt Options) (*
 			if isLink && linkTarget == grp {
 				continue
 			}
+			if exists {
+				if err := Leak(dir, mine); err != nil {
+					return nil, err
+				}
+			}
 			foreign := isLink && !strings.HasPrefix(linkTarget, groupsRoot+string(filepath.Separator))
 			resolved, rerr := filepath.EvalSymlinks(mine)
 			switch {
@@ -478,6 +483,12 @@ func (pl *Plan) DescribeUnder(w io.Writer, base string) {
 // copies of files the group holds byte for byte.
 func (pl *Plan) Apply() error {
 	for _, s := range pl.Steps {
+		// Again, for what changed since the plan was made.
+		if s.Op == OpAdopt || s.Op == OpMergeDir || s.Op == OpCopyToGroup || s.Op == OpWriteGroup {
+			if err := Leak(pl.Dir, s.From); err != nil {
+				return err
+			}
+		}
 		if err := apply(s); err != nil {
 			return fmt.Errorf("%s: %w", s.Entry.Name, err)
 		}

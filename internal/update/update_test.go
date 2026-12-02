@@ -499,3 +499,50 @@ func TestNewer(t *testing.T) {
 		t.Fatalf("dev: %q %v %v", tag, err, f.requests())
 	}
 }
+
+// The archive and its checksums come from one place, so a plain-HTTP source
+// (other than loopback) is refused before any request.
+func TestPlainHTTPSourceRefused(t *testing.T) {
+	f := release()
+	u := setup(t, "0.2.0", f)
+	for _, bad := range []string{"http://example.com/releases", "ftp://example.com/releases", "file:///tmp/releases", "example.com/releases", ""} {
+		u.Releases = bad
+		if _, err := run(t, u, Options{}); err == nil || !strings.Contains(err.Error(), "CCAM_RELEASES_URL") {
+			t.Fatalf("%q: %v", bad, err)
+		}
+		if _, err := u.Fetch(context.Background(), "v0.3.0"); err == nil {
+			t.Fatalf("%q: Fetch went ahead", bad)
+		}
+	}
+	if got, _ := binary(t, u); got != "old" || len(f.requests()) != 0 {
+		t.Fatalf("binary %q, requests %v", got, f.requests())
+	}
+	for _, ok := range []string{"https://example.com/releases", "http://localhost:8080", "http://127.0.0.1:1", "http://[::1]:1"} {
+		u.Releases = ok
+		if err := u.checkSource(); err != nil {
+			t.Fatalf("%q: %v", ok, err)
+		}
+	}
+}
+
+// A download that starts on HTTPS never follows a redirect to plain HTTP.
+func TestRedirectOffHTTPSRefused(t *testing.T) {
+	plain := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Error("the plain-HTTP server was asked for " + r.URL.Path)
+	}))
+	t.Cleanup(plain.Close)
+	secure := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, plain.URL+r.URL.Path, http.StatusFound)
+	}))
+	t.Cleanup(secure.Close)
+	u := setup(t, "0.2.0", release())
+	u.Releases = secure.URL
+	u.Client = secure.Client()
+	u.Client.CheckRedirect = noDowngrade
+	if _, err := u.Fetch(context.Background(), "v0.3.0"); err == nil || !strings.Contains(err.Error(), "refusing a redirect") {
+		t.Fatalf("err %v", err)
+	}
+	if got, _ := binary(t, u); got != "old" {
+		t.Fatalf("binary %q", got)
+	}
+}

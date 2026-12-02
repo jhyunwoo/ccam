@@ -337,6 +337,10 @@ func Load(path string) (*Config, error) {
 			return nil, fmt.Errorf("%s: account %s has an invalid folder %q", path, p.Name, p.Folder)
 		}
 		for _, q := range c.Profiles[:i] {
+			// The name is the account's key in state files, notes and limits.
+			if p.Name == q.Name {
+				return nil, fmt.Errorf("%s: two accounts are named %s; rename one of them", path, p.Name)
+			}
 			if p.Dir == "" && q.Dir == "" && cmp.Or(p.Folder, p.Name) == cmp.Or(q.Folder, q.Name) {
 				return nil, fmt.Errorf("%s: accounts %s and %s use the same folder %q; give one of them a folder of its own", path, q.Name, p.Name, cmp.Or(p.Folder, p.Name))
 			}
