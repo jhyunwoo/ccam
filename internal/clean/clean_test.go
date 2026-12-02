@@ -13,8 +13,8 @@ func TestTextDropsWhatATerminalWouldAct(t *testing.T) {
 		"line\r\x1b[1Aover":          "line[1Aover",
 		"one\ntwo\tthree":            "onetwothree",
 		"a\x7fb\x00c":                "abc",
-		"user‮gpj.exe":               "usergpj.exe",
-		"a⁦b⁩c‏d":                    "abcd",
+		"user\u202egpj.exe":          "usergpj.exe",
+		"a\u2066b\u2069c\u200fd":     "abcd",
 		"bad \xff utf8 \x1b[31m end": "bad � utf8 [31m end",
 	} {
 		if got := Text(in); got != want {

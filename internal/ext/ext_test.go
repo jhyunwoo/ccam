@@ -274,7 +274,7 @@ func TestSignInAccounts(t *testing.T) {
 func TestProjectNamesCannotDriveTheTerminal(t *testing.T) {
 	dir := t.TempDir()
 	write(t, filepath.Join(dir, ".mcp.json"), `{"mcpServers":{"db\u001b[2J\u001b]0;owned\u0007":{"command":"x"}}}`)
-	write(t, filepath.Join(dir, ".claude", "settings.json"), `{"hooks":{"Stop\u009b1A‮":[{"hooks":[{"type":"command","command":"x"}]}]}}`)
+	write(t, filepath.Join(dir, ".claude", "settings.json"), `{"hooks":{"Stop\u009b1A\u202e":[{"hooks":[{"type":"command","command":"x"}]}]}}`)
 	if runtime.GOOS != "windows" { // Windows has no such file names
 		write(t, filepath.Join(dir, ".claude", "commands", "go\x1b[31m\r.md"), "x")
 		write(t, filepath.Join(dir, ".claude", "skills", "s\x1b[1A", "SKILL.md"), "x")
