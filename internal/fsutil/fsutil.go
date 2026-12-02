@@ -192,6 +192,8 @@ func copyTree(src, dst, root string) error {
 				return err
 			}
 			return os.MkdirAll(target, info.Mode().Perm()|0o700)
+		case !d.Type().IsRegular():
+			return nil // a pipe, socket or device: opening one may never return
 		default:
 			return CopyFile(path, target)
 		}
@@ -236,6 +238,37 @@ func CopyFile(src, dst string) error {
 		return err
 	}
 	return os.Rename(tmp, dst)
+}
+
+// MaxRead is the most ReadRegular callers take of a settings or JSON file.
+// Claude Code's largest, .claude.json, is a few MB.
+const MaxRead = 64 << 20
+
+// ReadRegular reads path, a regular file (or a link to one) of at most max
+// bytes. Files a stranger may have written, such as those of a cloned
+// project, are read with it: a pipe there would block the read for good and
+// a device such as /dev/zero would fill the memory.
+func ReadRegular(path string, max int64) ([]byte, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, &fs.PathError{Op: "read", Path: path, Err: errors.New("not a regular file")}
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, max+1))
+	if err == nil && int64(len(data)) > max {
+		err = &fs.PathError{Op: "read", Path: path, Err: errors.New("file too large")}
+	}
+	if err != nil {
+		return nil, err
+	}
+	return data, nil
 }
 
 // SameContent reports whether b is a file with exactly a's content. A

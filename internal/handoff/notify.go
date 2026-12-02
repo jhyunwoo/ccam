@@ -49,7 +49,7 @@ func HitLimit(account, label, reset string) string {
 // Warp, OSC 9 for the rest (iTerm2, WezTerm, Windows Terminal …).
 func Notification(msg string) string {
 	msg = strings.Map(func(r rune) rune {
-		if r < 0x20 || r == 0x7f {
+		if r < 0x20 || r >= 0x7f && r <= 0x9f { // C1 controls end the sequence too
 			return ' '
 		}
 		return r

@@ -180,3 +180,31 @@ func TestListShowsOrganizationsWhenThereAreSeveral(t *testing.T) {
 		t.Fatal(out)
 	}
 }
+
+// An agent conversation is continued inside the organization it ran in:
+// resuming it from a session of another organization would copy it there.
+func TestAgentResumeStaysInTheOrganization(t *testing.T) {
+	c := newTestCLI(t, map[string]int{"personal": 50, "work": 30, "side": 10})
+	logIn(t, c.p.ProfileDir("personal"), "u1", "acme", "claude_team")
+	logIn(t, c.p.ProfileDir("work"), "u2", "acme", "claude_team")
+	logIn(t, c.p.ProfileDir("side"), "u3", "home", "claude_max")
+	e, _ := c.env()
+	conv := filepath.Join(t.TempDir(), "conv.jsonl")
+	os.WriteFile(conv, []byte("{}\n"), 0o600)
+	id := "11111111-1111-4111-8111-111111111111"
+	if err := saveAgentRecord(e, id, agentRecord{Account: "side", Cwd: t.TempDir(), Transcript: conv, Caller: "side", At: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("CCAM_PROFILE", "personal")
+	if _, errOut, code := c.run("", "--dry-run", "agent", "--resume", id, "go on"); code == 0 || !strings.Contains(errOut, "ran as side, outside personal's organization") {
+		t.Fatalf("resumed across organizations: %d %s", code, errOut)
+	}
+	// pick follows the session that asks, not the folder's account.
+	if out, _, _ := c.run("", "--dry-run", "pick"); strings.TrimSpace(out) != "work" {
+		t.Fatalf("pick inside personal's session: %q", out)
+	}
+	t.Setenv("CCAM_PROFILE", "side")
+	if out, _, _ := c.run("", "--dry-run", "pick"); strings.TrimSpace(out) != "side" {
+		t.Fatalf("pick inside side's session: %q", out)
+	}
+}

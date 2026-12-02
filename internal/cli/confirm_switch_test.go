@@ -106,7 +106,8 @@ func TestSwitchHookLeavesClaudeCodeRunningOutsideThePool(t *testing.T) {
 	logIn(t, c.p.ProfileDir("work"), "u2", "acme", "claude_team")
 	logIn(t, c.p.ProfileDir("side"), "u3", "home", "claude_max")
 	cwd, _ := os.Getwd()
-	conv := filepath.Join(t.TempDir(), "s2.jsonl")
+	conv := filepath.Join(transcript.ProjectDir(c.p.ProfileDir("work"), cwd), "s2.jsonl")
+	os.MkdirAll(filepath.Dir(conv), 0o700)
 	os.WriteFile(conv, []byte("{}\n"), 0o600)
 	var ended []int
 	old := endClaude

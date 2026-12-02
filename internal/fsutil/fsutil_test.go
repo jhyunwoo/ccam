@@ -1,6 +1,8 @@
 package fsutil
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -228,5 +230,36 @@ func TestMoveAsideDeletesOnlyItsOwnNames(t *testing.T) {
 	}
 	if data, _ := os.ReadFile(filepath.Join(dir, "ccam.exe.old")); string(data) != "ccam.exe" {
 		t.Errorf("ccam.exe.old holds %q", data)
+	}
+}
+
+func TestReadRegularTakesOnlyBoundedRegularFiles(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "f.json")
+	if err := os.WriteFile(file, []byte("12345678"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if data, err := ReadRegular(file, 8); err != nil || string(data) != "12345678" {
+		t.Fatalf("a file of the size allowed: %q, %v", data, err)
+	}
+	if _, err := ReadRegular(file, 7); err == nil {
+		t.Error("a file over the size allowed was read")
+	}
+	if _, err := ReadRegular(dir, 8); err == nil {
+		t.Error("a folder was read")
+	}
+	if _, err := ReadRegular(filepath.Join(dir, "none"), 8); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("a missing file: %v, want fs.ErrNotExist", err)
+	}
+	if runtime.GOOS == "windows" {
+		return
+	}
+	// A device never ends: reading it must fail at once, not fill the memory.
+	link := filepath.Join(dir, "zero.json")
+	if err := os.Symlink("/dev/zero", link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadRegular(link, 8); err == nil {
+		t.Error("a link to a device was read")
 	}
 }

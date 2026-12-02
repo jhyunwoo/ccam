@@ -275,8 +275,12 @@ func buildEntry(pl *Plan, item string, e share.Entry) (*Entry, error) {
 		return en, nil // missing, or a dangling link
 	}
 	info, err := os.Stat(resolved)
-	if err != nil || info.IsDir() != e.Dir {
+	// Neither a folder nor a regular file (a pipe, a device) is nothing to copy.
+	if err != nil || info.IsDir() != e.Dir || !e.Dir && !info.Mode().IsRegular() {
 		return en, nil
+	}
+	if err := share.Leak(pl.Source, en.Source); err != nil {
+		return nil, err
 	}
 	en.From = resolved
 	if g, err := filepath.EvalSymlinks(en.To); err == nil && g == resolved {
@@ -674,6 +678,8 @@ func copyMissing(src, dst string) error {
 				return err
 			}
 			return fsutil.CopyLink(fsutil.PortableLink(path, link, src), target)
+		case !d.Type().IsRegular():
+			return nil // a pipe, socket or device: opening one may never return
 		default:
 			return fsutil.CopyFile(path, target)
 		}

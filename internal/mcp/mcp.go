@@ -44,7 +44,7 @@ func Path(groupDir string) string { return filepath.Join(groupDir, "mcp.json") }
 
 func Load(path string) (*Store, error) {
 	s := &Store{Servers: map[string]json.RawMessage{}}
-	data, err := os.ReadFile(path)
+	data, err := fsutil.ReadRegular(path, fsutil.MaxRead)
 	if errors.Is(err, fs.ErrNotExist) {
 		return s, nil
 	}

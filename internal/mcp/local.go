@@ -145,12 +145,15 @@ func gitFolder(dir string) (string, bool) {
 	}
 }
 
+// gitFileMax bounds a worktree's .git file and commondir, each one path.
+const gitFileMax = 64 << 10
+
 // mainWorktree is the top folder of the main worktree when top is another
 // worktree of a repository (its .git is a file naming the worktree's git
 // folder, whose commondir names the main .git), or the folder of a bare
 // repository top is a worktree of.
 func mainWorktree(top string) (string, bool) {
-	data, err := os.ReadFile(filepath.Join(top, ".git"))
+	data, err := fsutil.ReadRegular(filepath.Join(top, ".git"), gitFileMax)
 	if err != nil {
 		return "", false // a folder, the main worktree itself
 	}
@@ -159,7 +162,7 @@ func mainWorktree(top string) (string, bool) {
 		return "", false
 	}
 	gitdir = filepath.Clean(abs(top, strings.TrimSpace(gitdir)))
-	common, err := os.ReadFile(filepath.Join(gitdir, "commondir"))
+	common, err := fsutil.ReadRegular(filepath.Join(gitdir, "commondir"), gitFileMax)
 	if err != nil {
 		return "", false
 	}

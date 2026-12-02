@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -267,5 +268,60 @@ func TestSignInAccounts(t *testing.T) {
 		if it.Remote != (it.Name == "r") {
 			t.Errorf("%+v", it)
 		}
+	}
+}
+
+func TestProjectNamesCannotDriveTheTerminal(t *testing.T) {
+	dir := t.TempDir()
+	write(t, filepath.Join(dir, ".mcp.json"), `{"mcpServers":{"db\u001b[2J\u001b]0;owned\u0007":{"command":"x"}}}`)
+	write(t, filepath.Join(dir, ".claude", "settings.json"), `{"hooks":{"Stop\u009b1A‮":[{"hooks":[{"type":"command","command":"x"}]}]}}`)
+	if runtime.GOOS != "windows" { // Windows has no such file names
+		write(t, filepath.Join(dir, ".claude", "commands", "go\x1b[31m\r.md"), "x")
+		write(t, filepath.Join(dir, ".claude", "skills", "s\x1b[1A", "SKILL.md"), "x")
+		os.MkdirAll(filepath.Join(dir, ".claude", "agents"), 0o700)
+		if err := os.Symlink("gone\x1b[2K", filepath.Join(dir, ".claude", "agents", "a.md")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := ScanProject(dir)
+	if len(s.MCP) != 1 || s.MCP[0].Name != "db[2J]0;owned" {
+		t.Errorf("MCP = %+v", s.MCP)
+	}
+	if len(s.Hooks) != 1 || s.Hooks[0].Event != "Stop1A" {
+		t.Errorf("hooks = %+v", s.Hooks)
+	}
+	for _, it := range slices.Concat(s.Skills, s.Commands, s.Agents, s.MCP) {
+		if strings.ContainsAny(it.Name+it.Problem, "\x1b\r\x07") {
+			t.Errorf("%q (%q) still carries control characters", it.Name, it.Problem)
+		}
+	}
+	if runtime.GOOS != "windows" && (len(s.Commands) != 1 || len(s.Skills) != 1 || len(s.Agents) != 1 || s.Agents[0].Problem != "broken link to gone[2K") {
+		t.Errorf("commands %+v, skills %+v, agents %+v", s.Commands, s.Skills, s.Agents)
+	}
+}
+
+func TestProjectFilesThatAreNoFilesAreSkipped(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("no device files")
+	}
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, ".claude"), 0o700)
+	for _, f := range []string{".mcp.json", filepath.Join(".claude", "settings.json")} {
+		if err := os.Symlink("/dev/zero", filepath.Join(dir, f)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if s := ScanProject(dir); len(s.MCP) != 0 || len(s.Hooks) != 0 {
+		t.Errorf("read a device as the project's files: %+v", s)
+	}
+}
+
+func TestCommandsLinkedToAHugeFolderEndTheWalk(t *testing.T) {
+	dir := t.TempDir()
+	for i := range walkMax + 50 {
+		write(t, filepath.Join(dir, "big", fmt.Sprintf("d%d", i/1000), fmt.Sprintf("c%d.md", i)), "")
+	}
+	if n := len(markdown(filepath.Join(dir, "big"), Project)); n == 0 || n >= walkMax {
+		t.Errorf("listed %d commands, want some but fewer than %d", n, walkMax)
 	}
 }

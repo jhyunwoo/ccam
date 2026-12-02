@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/jhyunwoo/ccam/internal/clean"
 	"github.com/jhyunwoo/ccam/internal/creds"
 )
 
@@ -57,7 +58,7 @@ func ParseProbe(out []byte) (l Limits, ok bool, err error) {
 			continue
 		}
 		if m.Response.Subtype != "success" {
-			return Limits{}, false, fmt.Errorf("the usage request failed in Claude Code: %s", cmp.Or(m.Response.Error, m.Response.Subtype))
+			return Limits{}, false, fmt.Errorf("the usage request failed in Claude Code: %s", clean.Text(cmp.Or(m.Response.Error, m.Response.Subtype)))
 		}
 		resp := m.Response.Response
 		if resp == nil || resp.Available != nil && !*resp.Available {
@@ -89,7 +90,7 @@ func ParseProbe(out []byte) (l Limits, ok bool, err error) {
 			}
 			if json.Unmarshal(raw, &s) == nil {
 				if w := fromOld(&s.apiWindow); w.Known && cmp.Or(s.DisplayName, s.Name) != "" {
-					l.Scoped = append(l.Scoped, Scoped{Name: cmp.Or(s.DisplayName, s.Name), Window: w})
+					l.Scoped = append(l.Scoped, Scoped{Name: clean.Text(cmp.Or(s.DisplayName, s.Name)), Window: w})
 				}
 			}
 		}

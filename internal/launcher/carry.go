@@ -193,6 +193,33 @@ func AgentArg(args []string) string {
 	return agent
 }
 
+// hopArgs are the claude args the session after a hop gets: those the
+// session before it started with (userArgs, by CarryArgs) and its state
+// (WithState), where mode is the one its conversation was last in.
+//
+// The conversation says so, and what runs in a session can write files:
+// bypass is carried on only when the person started the session with it or
+// allowed it. Otherwise the next session starts in the mode its own
+// settings give, and dropped says so.
+func hopArgs(userArgs []string, mode, effort string) (args, dropped []string) {
+	args, dropped = CarryArgs(userArgs)
+	if mode == "bypassPermissions" && !allowsBypass(userArgs) {
+		mode = ""
+		dropped = append(dropped, "--permission-mode bypassPermissions (this session was not started with it)")
+	}
+	args, more := WithState(args, mode, effort)
+	return args, append(dropped, more...)
+}
+
+// allowsBypass reports whether claude args start in bypass mode or let the
+// session turn it on.
+func allowsBypass(args []string) bool {
+	if end := slices.Index(args, "--"); end >= 0 {
+		args = args[:end]
+	}
+	return startedIn(args, "bypassPermissions") || slices.Contains(args, "--dangerously-skip-permissions") || slices.Contains(args, "--allow-dangerously-skip-permissions")
+}
+
 // startedIn reports whether args give --permission-mode mode.
 func startedIn(args []string, mode string) bool {
 	for i, a := range args {

@@ -63,7 +63,8 @@ func lastConversation(e *env, cfg *config.Config, cands []next.Candidate, cwd st
 		t, ok = handoff.ForFolder(e.paths.State, cwd, time.Now())
 	}
 	if ok {
-		if p, found := cfg.Find(t.Account); found && (note != nil || best == nil || !at.After(t.At.Add(2*time.Minute))) {
+		// A note is followed only to its own account's conversation.
+		if p, found := cfg.Find(t.Account); found && ownTranscript(e, p, t.SessionID, t.Transcript) && (note != nil || best == nil || !at.After(t.At.Add(2*time.Minute))) {
 			path := t.Transcript
 			if real, err := filepath.EvalSymlinks(path); err == nil {
 				path = real

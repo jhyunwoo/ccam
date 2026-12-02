@@ -13,7 +13,6 @@ import (
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/creds"
 	"github.com/jhyunwoo/ccam/internal/fsutil"
-	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/lock"
 	"github.com/jhyunwoo/ccam/internal/profile"
 	"github.com/jhyunwoo/ccam/internal/usage"
@@ -68,9 +67,9 @@ func pickCmd(e *env) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			// Workers stay in the organization of the account this folder
-			// would start.
-			base, _ := launcher.HereProfile(cfg)
+			// Workers stay in the organization of the session that asks,
+			// else of the account this folder would start.
+			base := callerProfile(e, cfg)
 			org := newOrgs(e, cfg, choice.crossOrg)
 			var profs []*config.Profile
 			for i := range cfg.Profiles {
