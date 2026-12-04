@@ -20,6 +20,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/fsutil"
 	"github.com/jhyunwoo/ccam/internal/handoff"
 	"github.com/jhyunwoo/ccam/internal/launcher"
+	"github.com/jhyunwoo/ccam/internal/lock"
 	"github.com/jhyunwoo/ccam/internal/profile"
 	"github.com/jhyunwoo/ccam/internal/transcript"
 	"github.com/jhyunwoo/ccam/internal/usage"
@@ -34,15 +35,35 @@ const agentEnv = "CCAM_AGENT"
 // agentKeep is how long a record of an agent's conversation is kept.
 const agentKeep = 30 * 24 * time.Hour
 
+// How an agent conversation stands. A record holds waiting, done, failed,
+// moved or stopped; a conversation that is running has no state yet, and
+// holds its lock file (agentLockPath).
+const (
+	agentRunning = "running"
+	agentWaiting = "waiting" // at its limit, waiting for an account to reset
+	agentDone    = "done"
+	agentFailed  = "failed"
+	agentMoved   = "moved" // went on as another account
+	agentStopped = "stopped"
+)
+
+// agentTitleMax is how many characters of the task a record keeps as its title.
+const agentTitleMax = 80
+
 // agentRecord is what ccam keeps of each conversation an agent ran, in
 // state/agent/<session id>.json: ccam agent --resume continues it from
 // there, and ccam next --continue leaves it out.
 type agentRecord struct {
-	Account    string    `json:"account"`
-	Cwd        string    `json:"cwd"`
-	Transcript string    `json:"transcript"`
-	Caller     string    `json:"caller,omitempty"` // the account that ran ccam agent
-	At         time.Time `json:"at"`
+	Account       string    `json:"account"`
+	Cwd           string    `json:"cwd"`
+	Transcript    string    `json:"transcript"`
+	Caller        string    `json:"caller,omitempty"`         // the account that ran ccam agent
+	Title         string    `json:"title,omitempty"`          // the first line of the task
+	CallerSession string    `json:"caller_session,omitempty"` // the Claude Code session that ran ccam agent
+	State         string    `json:"state,omitempty"`          // how it stands, see agentDone and the others
+	MovedTo       string    `json:"moved_to,omitempty"`       // the account it went on as, when moved
+	At            time.Time `json:"at"`
+	Ended         time.Time `json:"ended,omitzero"`
 }
 
 // agentOutput is what --json prints.
@@ -114,6 +135,10 @@ func agentCmd(e *env) *cobra.Command {
 			}
 			a := &agentRun{e: e, cfg: cfg, policy: p, wait: wait, org: newOrgs(e, cfg, choice.crossOrg), json: asJSON}
 			a.caller = callerProfile(e, cfg)
+			a.title = agentTitle(task)
+			if id := os.Getenv("CLAUDE_CODE_SESSION_ID"); sessionID(id) {
+				a.callerSession = id
+			}
 			base := []string{"-p", "--output-format", "json"}
 			if model != "" {
 				base = append(base, "--model", model)
@@ -153,6 +178,27 @@ type agentRun struct {
 	caller *config.Profile // nil when ccam agent knows of none
 	base   []string        // claude args before the session's
 	json   bool
+
+	title         string // what the records call the task
+	callerSession string // the Claude Code session that ran ccam agent, "" for none
+}
+
+// agentTitle is the first line of task that says anything, cleaned for a
+// terminal and cut to agentTitleMax characters.
+func agentTitle(task string) string {
+	for _, line := range strings.Split(task, "\n") {
+		// clean.Text drops tabs, so they are spaces before it, and the
+		// control character it drops may leave two spaces together.
+		line = strings.Join(strings.Fields(clean.Text(strings.Join(strings.Fields(line), " "))), " ")
+		if line == "" {
+			continue
+		}
+		if r := []rune(line); len(r) > agentTitleMax {
+			return string(r[:agentTitleMax]) + "…"
+		}
+		return line
+	}
+	return ""
 }
 
 // callerProfile is the account ccam agent is called from: the one of the
@@ -360,12 +406,16 @@ func (a *agentRun) run(prof *config.Profile, why, cwd, from, task string) error 
 		pl.Env = append(pl.Env, agentEnv+"=1")
 		pl.PassInterrupt = true
 		path := filepath.Join(transcript.ProjectDir(profile.Dir(e.paths, prof), cwd), id+".jsonl")
-		rec := agentRecord{Account: prof.Name, Cwd: cwd, Transcript: path, At: clock().UTC()}
+		rec := agentRecord{Account: prof.Name, Cwd: cwd, Transcript: path, Title: a.title, CallerSession: a.callerSession, At: clock().UTC()}
 		if a.caller != nil {
 			rec.Caller = a.caller.Name
 		}
+		// The lock says the conversation is running; without one the
+		// agent goes on all the same.
+		lk, _ := lock.TryFlock(agentLockPath(e, id))
 		if err := saveAgentRecord(e, id, rec); err != nil {
 			pl.Done()
+			releaseAgentLock(e, id, lk)
 			return err
 		}
 		if why != "" {
@@ -379,18 +429,30 @@ func (a *agentRun) run(prof *config.Profile, why, cwd, from, task string) error 
 		code, err := pl.Run(e.paths, bytes.NewReader(nil), &out, io.MultiWriter(e.stderr, errTail))
 		pl.Done()
 		if err != nil {
+			a.end(id, rec, agentFailed, "", lk)
 			return err
 		}
 		res, ok := agentResult(out.Bytes())
 		failed := code != 0 || res.IsError
+		stopped := code > 128 || pl.Signaled()
 		// A run stopped by a signal was asked to end, not refused.
-		if !failed || code > 128 || pl.Signaled() || !limited(e, a.cfg, prof, a.policy, out.Bytes(), errTail.buf) {
+		if !failed || stopped || !limited(e, a.cfg, prof, a.policy, out.Bytes(), errTail.buf) {
+			state := agentDone
+			switch {
+			case stopped:
+				state = agentStopped
+			case failed || !ok:
+				state = agentFailed
+			}
+			a.end(id, rec, state, "", lk)
 			return a.finish(prof, id, accounts, res, ok, out.Bytes(), code)
 		}
 		recordAgentLimit(e, prof, path, start)
 		next, _ := targetIn(e, a.cfg, a.org, prof, tried, nil, a.policy)
 		if next == nil && left > 0 {
 			fmt.Fprintf(e.stderr, "ccam: %s reached its usage limit, and no other account the agent may use has room left\n", prof.Name)
+			rec.State = agentWaiting
+			_ = saveAgentRecord(e, id, rec)
 			// The first look only finds out how long to wait (as for
 			// --fallback): saved usage may still show room in an account
 			// that just reached its limit.
@@ -409,16 +471,19 @@ func (a *agentRun) run(prof *config.Profile, why, cwd, from, task string) error 
 			})
 			left -= clock().Sub(began)
 			if err != nil {
+				a.end(id, rec, agentFailed, "", lk)
 				_ = a.finish(prof, id, accounts, res, ok, out.Bytes(), code)
 				return err
 			}
 			tried, waited = again, true
 		}
 		if next == nil {
+			a.end(id, rec, agentFailed, "", lk)
 			_ = a.finish(prof, id, accounts, res, ok, out.Bytes(), code)
 			fmt.Fprintf(e.stderr, "ccam: %s reached its usage limit, and no other account the agent may use has room left\n", prof.Name)
 			return launcher.ExitCode(exitNoRoom)
 		}
+		a.end(id, rec, agentMoved, next.Name, lk)
 		if waited {
 			fmt.Fprintf(e.stderr, "ccam: the agent goes on as %s\n", next.Name)
 			waited = false
@@ -426,6 +491,24 @@ func (a *agentRun) run(prof *config.Profile, why, cwd, from, task string) error 
 			fmt.Fprintf(e.stderr, "ccam: %s reached its usage limit; the agent goes on as %s\n", prof.Name, next.Name)
 		}
 		prof, why, from, task = next, "", path, handoff.ContinuePrompt
+	}
+}
+
+// end writes how the conversation id ended into its record, then lets go of
+// its lock and removes the file. The run goes on whether or not the record
+// can be written: it was saved once already.
+func (a *agentRun) end(id string, rec agentRecord, state, movedTo string, lk *lock.Flock) {
+	rec.State, rec.MovedTo, rec.Ended = state, movedTo, clock().UTC()
+	_ = saveAgentRecord(a.e, id, rec)
+	releaseAgentLock(a.e, id, lk)
+}
+
+// releaseAgentLock lets go of the lock on conversation id (nil when there
+// is none) and removes its file.
+func releaseAgentLock(e *env, id string, lk *lock.Flock) {
+	if lk != nil {
+		lk.Unlock()
+		_ = os.Remove(agentLockPath(e, id))
 	}
 }
 
@@ -499,6 +582,9 @@ func recordAgentLimit(e *env, prof *config.Profile, path string, start time.Time
 }
 
 func agentDir(e *env) string { return filepath.Join(e.paths.State, "agent") }
+
+// agentLockPath is the file an agent conversation holds a lock on while it runs.
+func agentLockPath(e *env, id string) string { return filepath.Join(agentDir(e), id+".lock") }
 
 // saveAgentRecord writes the record of the agent conversation id, and
 // drops records older than agentKeep.

@@ -64,3 +64,18 @@ func TestAgentFinishFails(t *testing.T) {
 		t.Fatalf("error result: %v", err)
 	}
 }
+
+func TestAgentTitle(t *testing.T) {
+	long := strings.Repeat("é", 100)
+	for task, want := range map[string]string{
+		"fix the parser\nmore detail":    "fix the parser",
+		"\n\n  Task 3:\tadd   tests  \n": "Task 3: add tests",
+		"\x1b[31mred\x1b[0m title":       "[31mred[0m title",
+		long:                             strings.Repeat("é", 80) + "…",
+		"   \n\t\n":                      "",
+	} {
+		if got := agentTitle(task); got != want {
+			t.Errorf("agentTitle(%q) = %q, want %q", task, got, want)
+		}
+	}
+}
