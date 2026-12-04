@@ -76,11 +76,12 @@ type agentOutput struct {
 }
 
 func agentCmd(e *env) *cobra.Command {
-	var asJSON bool
+	var asJSON, list bool
 	var model, resume string
+	var sessions []string
 	var choice choiceFlags
 	cmd := &cobra.Command{
-		Use:   "agent [--model <model>] [--resume <id>] [--json] [--] <task>",
+		Use:   "agent [--model <model>] [--resume <id>] [--json] [--] <task> | agent --list [--session <id>] [--json]",
 		Short: "Run a task as another account, so it uses that account's usage",
 		Long: "Runs the task with claude -p in this folder as another logged-in account and prints\n" +
 			"Claude's last reply. Claude Code calls it like a subagent that uses another account's\n" +
@@ -97,15 +98,32 @@ func agentCmd(e *env) *cobra.Command {
 			"The task comes from the arguments, or from standard input when there are none.\n" +
 			"stderr names the agent's session; --resume <id> continues that conversation with a\n" +
 			"follow-up task. An agent cannot start agents of its own.\n\n" +
+			"--list shows the agents of the last 24 hours instead (or, with --session, those that\n" +
+			"Claude Code session called): account, state and task, as JSON with --json.\n\n" +
 			"Not to be confused with `ccam agents`, which lists sessions, and `ccam attach`.",
 		Example: "  ccam agent \"find why TestParse fails and fix it; reply with what changed\"\n" +
 			"  ccam agent --model opus -- \"-v breaks the parser: find out why\"\n" +
 			"  ccam agent --resume 7f3c9a2e-… \"now add a test for it\"\n" +
-			"  ccam agent --json < task.md",
+			"  ccam agent --json < task.md\n" +
+			"  ccam agent --list --session \"$CLAUDE_CODE_SESSION_ID\"",
 		Args: func(cmd *cobra.Command, args []string) error {
 			return spacedValue(cmd, args, "wait", DefaultWait)
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if !list && len(sessions) > 0 {
+				return errors.New("--session goes with --list")
+			}
+			if list {
+				if len(args) > 0 || resume != "" {
+					return errors.New("--list takes no task and no --resume")
+				}
+				for _, id := range sessions {
+					if !sessionID(id) {
+						return fmt.Errorf("--session %q is not a session id", id)
+					}
+				}
+				return runAgentList(e, sessions, asJSON)
+			}
 			if os.Getenv(agentEnv) != "" {
 				return errors.New("ccam agent runs inside an agent here, which cannot start agents of its own; do the task yourself")
 			}
@@ -162,7 +180,9 @@ func agentCmd(e *env) *cobra.Command {
 	}
 	cmd.Flags().StringVar(&model, "model", "", "the model the agent uses (its weekly limit counts too), e.g. opus")
 	cmd.Flags().StringVar(&resume, "resume", "", "continue the conversation of an earlier agent (the session id it printed)")
-	cmd.Flags().BoolVar(&asJSON, "json", false, "print the account, session and reply as JSON")
+	cmd.Flags().BoolVar(&asJSON, "json", false, "print the account, session and reply (with --list, the agents) as JSON")
+	cmd.Flags().BoolVar(&list, "list", false, "list the agents of the last 24 hours: account, state and task")
+	cmd.Flags().StringArrayVar(&sessions, "session", nil, "with --list, only the agents this Claude Code session called, whatever their age (repeatable)")
 	choice.add(cmd)
 	return cmd
 }
