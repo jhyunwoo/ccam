@@ -39,8 +39,10 @@ func startSleepingAgent(t *testing.T, h *harness) (*exec.Cmd, int) {
 				}
 			}
 		}
-		if list := agentListOf(t, h); len(list) == 1 && list[0]["state"] == "running" {
-			if list[0]["ended_at"] != "" || worker == 0 {
+		// The list shows running as soon as the run holds its lock, before
+		// the fake claude lists itself: keep polling until both are there.
+		if list := agentListOf(t, h); len(list) == 1 && list[0]["state"] == "running" && worker > 0 {
+			if list[0]["ended_at"] != "" {
 				t.Fatalf("running entry: %v (worker %d)", list[0], worker)
 			}
 			return cmd, worker
