@@ -84,7 +84,7 @@ export function UsageBoard({ locale, m }: { locale: Locale; m: Messages }) {
             <span className="ps">&gt;</span> {ASK}
           </p>
           <p className="cc-status" data-seq="0">
-            [work] · Opus · 5h 8% · 7d 19% <span className="caret" aria-hidden="true" />
+            {"[work] Opus  5h ▋░░░░░░░ 8% ↻3h12m  7d █▌░░░░░░ 19% ↻4d3h"}<span className="caret" aria-hidden="true" />
           </p>
         </div>
       </div>

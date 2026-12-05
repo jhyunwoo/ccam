@@ -1,7 +1,7 @@
 ---
 title: Use multiple Claude Code accounts on one computer
 description: Run several Claude Code accounts side by side with CLAUDE_CONFIG_DIR, by hand with shell aliases or automatically with ccam, and switch between them.
-updated: 2026-11-29
+updated: 2026-12-05
 published: 2026-10-19
 order: 1
 translation: source
@@ -57,7 +57,7 @@ If you already use `~/.claude`, run `ccam import` instead of adding that account
 
 ## How do I know which account is running?
 
-Inside Claude Code, `/status` shows the account you are signed in to. With ccam, run `ccam statusline install` once and the status line shows the account name and its usage all the time, for example `[work] · Opus · 5h 24% · 7d 41%`.
+Inside Claude Code, `/status` shows the account you are signed in to. With ccam, run `ccam statusline install` once and the status line shows the account name and its usage all the time, for example `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
 
 ## Does this work on Windows and WSL?
 

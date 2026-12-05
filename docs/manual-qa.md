@@ -92,6 +92,7 @@
 - [ ] `ccam agent --resume <id> "…"`가 같은 계정에서(여유가 있으면) 앞 대화를 기억한 채 이어 감
 - [ ] 백그라운드 작업자가 도는 동안 Bash 작업을 멈추면(Claude Code에서 그 작업 중지) 작업자 claude도 끝남(`ccam agents`에서 사라짐)
 - [ ] 작업자가 돈 폴더에서 `ccam next --continue`가 사람의 대화를 이어 감
+- [ ] `claude --plugin-dir plugins/ccam-agents`로 띄운 실제 세션에서 패널(0.2.0): Claude Code 하위 에이전트(Agent 도구)와 `ccam agent` 실행이 한 트리에 시작 순서대로 나타나고, 끝난 실행은 어둡게 보이며, 실행 중인 것이 없으면 다시 그리기가 멈춤(`ccam agent`가 한도에서 옮겨 가면 `↪` 아래에 `after limit` 행이 이어지고, `/clear` 뒤에도 하위 에이전트 행이 남음)
 
 ## 공유
 
@@ -105,7 +106,7 @@
 ## 사용량
 
 - [ ] `ccam usage`가 claude.ai 설정 화면의 사용률과 일치
-- [ ] `ccam statusline install` 후 상태줄에 `[account] · model · 5h N%`
+- [ ] `ccam statusline install` 후 상태줄에 `[account] model  5h <막대> N% ↻남은시간  7d …  Fable …`: 8칸 막대가 퍼센트와 맞고(70% 미만 초록, 70%대 노랑, 90% 이상 빨강), `↻`가 claude.ai 설정 화면의 리셋 시각과 맞고, Fable은 `ccam usage`로 저장된 값이 1시간 넘게 오래되면 어둡게 보임. `NO_COLOR=1`이면 색은 없고 오래된 Fable의 어둡게만 남음
 - [ ] 네트워크를 끊고 `ccam usage` → 캐시 값과 "(cached)" 표시
 
 ## 점검

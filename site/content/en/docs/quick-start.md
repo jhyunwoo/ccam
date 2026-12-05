@@ -2,7 +2,7 @@
 title: First setup
 metaTitle: "First setup: add and switch Claude Code accounts"
 description: "Set up ccam from the start: add your Claude Code accounts, bring over your settings, give each a shortcut such as ccwork, turn on the plugin and check usage."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: source
 ---
@@ -102,7 +102,7 @@ Then put the account name and its usage in Claude Code's status line:
 ccam statusline install
 ```
 
-The status line now reads, for example, `[work] · Opus · 5h 24% · 7d 41%`, so a limit does not come as a surprise.
+The status line now reads, for example, `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` (a bar and the time to reset for each limit), so a limit does not come as a surprise.
 
 ## 6. Choose what to share
 
