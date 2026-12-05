@@ -217,7 +217,7 @@ const ago = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString()
 
 // Each line's bar column, from where the axis starts; the axis itself.
 const barsOf = (lines: string[]) => {
-  const axis = lines.find(line => line.trimStart().startsWith('├─')) ?? ''
+  const axis = lines.find(line => /^ +├─.*┤$/.test(line)) ?? ''
   const col = axis.indexOf('├')
 
   return { axis: axis.slice(col), bar: (line: string) => line.slice(col) }
