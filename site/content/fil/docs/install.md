@@ -2,10 +2,10 @@
 title: "I-install ang ccam"
 metaTitle: "I-install ang ccam sa Linux, macOS at Windows"
 description: "I-install ang ccam sa Linux, macOS o Windows sa isang command, .deb package o go install, at i-update ito sa ccam update. Kailangan munang may Claude Code."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 Sinisimulan ng ccam ang Claude Code para sa iyo, kaya i-install muna ang [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) at tiyaking gumagana ang `claude --version`.
@@ -96,13 +96,13 @@ Pinapatakbo ng mga hook ang `ccam`, kaya dapat nasa `PATH` na nakikita ng Claude
 
 ## Pane ng mga agent
 
-Nagdadagdag ang `ccam-agents` plugin ng pane sa tabi ng usapan na naglilista ng mga [`ccam agent`](/features/agent#watching-agents) run na sinimulan ng session na ito: ang state ng bawat isa, ang account na pinagpapatakbuhan nito, kung gaano na ito katagal tumatakbo at ang task nito. Kapag nagpatuloy bilang ibang account ang isang run dahil sa usage limit, `moved` ang ipinapakita sa unang bahagi nito, kasama ang `→ <account>`, at pinadilim ang mga natapos na run. Ipinapakita ng status line ang `ccam: <n> agent(s) running` habang may tumatakbo. I-install ito sa loob ng Claude Code:
+Nagdadagdag ang `ccam-agents` plugin ng pane sa tabi ng usapan na nagpapakita kung sino ang nagtatrabaho para sa session na ito, bilang isang tree sa pagkakasunod-sunod ng pagsisimula ng mga run. Ang unang linya ay ang pangunahing session, kasama ang account nito kapag pinangalanan ito ng isang [`ccam agent`](/features/agent#watching-agents) run, ang `working` o `idle`, at ang bilang ng mga run ayon sa state. Sa ilalim nito ang mga `ccam agent` run na sinimulan ng session na ito at ang sariling mga subagent ng Claude Code (ang Agent tool), bawat isa ay may state nito (spinner habang tumatakbo, pagkatapos ay `✓` done, `✗` failed, `■` stopped), ang account kung ccam agent, kung gaano na ito katagal tumatakbo at ang task nito. Ang run na nagpapatuloy pagkatapos ng isa, bilang ibang account sa usage limit o sa pamamagitan ng `--resume`, ay nakasabit sa ilalim ng run na sinusundan nito. Ang run na nagpatuloy sa limit ay may `↪`, at ang continuation nito ay may title na `after limit` kasama ang bagong account; may markang `↻` ang resume. Sa malapad na pane, may time bar din ang bawat row sa shared na axis. Kapag mas marami na ang natapos na run kaysa sa mga row, pinagsasama-sama ang pinakaluma sa `… <n> earlier finished`. Ipinapakita ng status line ang `ccam: <n> agent(s) running` habang may tumatakbong run na alinman sa dalawang uri. I-install ito sa loob ng Claude Code:
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-Kailangan nito ng bersyon ng Claude Code na nagpapatakbo ng mga mod (nasubukan sa 2.1.336) at ng `ccam` sa `PATH`; kapag mas lumang ccam ang gamit, sinasabi ng pane ang `This needs a newer ccam: run ccam update.`, at kapag walang `ccam` sa `PATH`, `ccam was not found on the PATH.` ang sinasabi nito. Kusang bumubukas ang pane nang isang beses, sa unang agent ng session na ito, at kapag hindi bababa sa 144 column lang ang lapad ng terminal. Binubuksan ito ng `/ccam-agents` sa anumang lapad. Mga agent lang ng session na ito ang ipinapakita nito: hindi lumalabas ang mga agent ng session na lumipat sa ibang process, gaya ng ginagawa ng [`auto_switch`](/features/auto-switch) at relay.
+Kailangan nito ng bersyon ng Claude Code na nagpapatakbo ng mga mod (nasubukan sa 2.1.336) at ng `ccam` sa `PATH`; kapag mas lumang ccam ang gamit, sinasabi ng pane ang `This needs a newer ccam: run ccam update.`, at kapag walang `ccam` sa `PATH`, `ccam was not found on the PATH.` ang sinasabi nito. Kusang bumubukas ang pane nang isang beses, sa unang run ng alinmang uri sa session na ito, at kapag hindi bababa sa 144 column lang ang lapad ng terminal. Binubuksan ito ng `/ccam-agents` sa anumang lapad. Mga run lang ng session na ito ang ipinapakita nito: hindi lumalabas ang mga agent ng session na lumipat sa ibang process, gaya ng ginagawa ng [`auto_switch`](/features/auto-switch) at relay, at hindi rin lumalabas ang mga teammate o workflow agent. Tumatagal ang row ng subagent ng Claude Code hangga't tumatakbo ang process ng Claude Code, kaya pinapanatili ito ng `/clear`, at nawawala ito kapag nag-restart ang Claude Code.
 
 ## Suriin ang installation
 

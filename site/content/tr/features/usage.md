@@ -1,10 +1,10 @@
 ---
 title: "Tüm hesapların kullanımı"
 description: "ccam usage tüm Claude Code hesaplarının 5 saatlik, haftalık ve model limitlerini aynı anda gösterir; ccam statusline hesabı ve kullanımını Claude Code'a ekler."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "831ad44a1ca7"
+sourceHash: "2867ae40bfbf"
 ---
 
 `ccam usage`, tüm hesaplarda her limitin ne kadarının kullanıldığını tek seferde gösterir: 5 saatlik limit, haftalık limit ve her modelin kendi haftalık limiti (Fable gibi). Uzun bir işe başlamadan önce ya da Claude Code bir limitin yaklaştığını söylediğinde hangi hesapta pay kaldığını görmek için kullanın. `ccam statusline` ise siz çalışırken hesap adını ve kullanımını Claude Code'un durum satırında gösterir. Kullanımın ardındaki tokenları ve tahmini maliyetleri görmek isterseniz `ccam ccusage`, [ccusage](https://ccusage.com) aracını tüm hesapların konuşmaları üzerinde çalıştırır ([aşağıda](#tokens-and-costs-ccam-ccusage)).
@@ -106,7 +106,13 @@ ccam usage --refresh
 ccam statusline install
 ```
 
-Bundan sonra Claude Code durum satırında hesap adını ve kullanımını gösterir, örneğin `[work] · Opus · 5h 24% · 7d 41%`. Kullanım %90'a ulaşınca satır ayrıca `→ ccam next --auto --continue` önerir; kendi durum satırı komutunuzu sarmalıyorsa önermez. Bir hesabın zaten bir durum satırı komutu varsa ccam onu korur ve önüne hesap adını ekler. Durum satırı sayılarını da kaydeder; uç nokta yanıt vermediğinde `ccam usage` bu sayıları kullanır ([durum satırı toplayıcısı](#the-status-line-collector)).
+Bundan sonra Claude Code durum satırında hesap adını ve kullanımını gösterir, örneğin:
+
+```text
+[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h
+```
+
+Her pencerenin 8 hücrelik, hücrenin sekizlik dilimleriyle dolan bir çubuğu vardır; ardından yüzdesi ve `↻` işaretinden sonra sıfırlanmasına kalan süre (`42m`, `1h52m`, `4d3h`) gelir. Çubuk ve yüzde %70'in altında yeşil, %70'ten itibaren sarı, %90'dan itibaren kırmızıdır; `NO_COLOR` ayarlıysa renksizdir. `Fable`, hesabın Fable haftalık limitidir. Değeri, ccam'in hesap için kaydettiği sayılardan alınır (durum satırı kullanım uç noktasına hiç sormaz) ve yalnızca bu sayılar onu içeriyorsa ve sıfırlanma zamanı geçmemişse görünür. Bu sayılar bir saatten eskiyse ccam Fable değerini soluk gösterir; [limit kaydı](#the-limit-record) onu %100'de tutuyorsa soluk göstermez. Soluk görünüm `NO_COLOR` altında da kalır; böylece eski bir sayı güncelmiş gibi görünmez. Kullanım %90'a ulaşınca satır ayrıca `→ ccam next --auto --continue` önerir; kendi durum satırı komutunuzu sarmalıyorsa önermez. Bir hesabın zaten bir durum satırı komutu varsa ccam onu korur ve önüne hesap adını ekler. Durum satırı sayılarını da kaydeder; uç nokta yanıt vermediğinde `ccam usage` bu sayıları kullanır ([durum satırı toplayıcısı](#the-status-line-collector)).
 
 `ccam statusline install` seçenek almaz; her hesabın `settings.json` dosyasına `ccam statusline` komutunu yazar. Bu komut, Claude Code'un durum satırı JSON'unu standart girdiden okur. Komutun tek seçeneği `--wrap <command>`: ilk çıktı satırının başına hesap adı eklenecek, var olan bir durum satırı komutunu belirtir. İki komut da `--dry-run` seçeneğini `` --dry-run is not supported by `ccam statusline`; nothing was changed `` mesajıyla reddeder.
 
@@ -200,8 +206,8 @@ Claude Code durum satırı komutunu çalıştırır ve ona boruyla bir JSON belg
 1. ccam hesabı, Claude Code'u başlatırken kendisinin ayarladığı `CCAM_PROFILE` değişkeninden bulur; bu değişken yoksa `CLAUDE_CONFIG_DIR` değerini hesap klasörleriyle eşleştirir.
 2. ccam `rate_limits.five_hour` ve `rate_limits.seven_day` değerlerini okur. API anahtarlı hesaplarda ya da oturumun ilk yanıtından önce JSON'da limit bilgisi bulunmaz; bu durumda hiçbir şey kaydedilmez.
 3. ccam `~/.local/state/ccam/usage/<name>.statusline.json` dosyasını yazar. Uç nokta yanıt vermediğinde `ccam usage` bu dosyayı kullanır.
-4. ccam `[name] · model · 5h N% · 7d N%` yazdırır. `--wrap` verildiyse komutunuzu aynı girdiyle `sh -c` üzerinden çalıştırır ve çıktısını Claude Code'un bir durum satırını gösterdiği gibi yazdırır: boş olmayan her satırı yazar ve ilk satırın başına `[name]` ekler. Başarısız olan bir komutta yalnızca hesap adı görünür. Windows'ta komutu Claude Code'un yaptığı gibi çalıştırır: Git Bash kuruluysa onunla, değilse PowerShell ile.
-5. 5 saatlik ya da haftalık kullanım %90 veya üzerindeyse ve başka bir hesap varsa satır `→ ccam next --auto --continue` ile biter, örneğin `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. Sarmalanan bir komutun çıktısına bu ipucu eklenmez.
+4. ccam `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>` yazdırır. Model bilinmiyorsa yazılmaz, kullanımı bilinmeyen pencere de yazılmaz; kaydedilen sayılarda Fable penceresi varsa (sıfırlanma zamanı geçmemişse) `Fable <bar> N% ↻<left>` bunların ardından gelir. Bir pencerenin ileride bilinen bir sıfırlanma zamanı yoksa `↻` kısmı yazılmaz. `--wrap` verildiyse komutunuzu aynı girdiyle `sh -c` üzerinden çalıştırır ve çıktısını Claude Code'un bir durum satırını gösterdiği gibi yazdırır: boş olmayan her satırı yazar ve ilk satırın başına `[name]` ekler. Başarısız olan bir komutta yalnızca hesap adı görünür. Windows'ta komutu Claude Code'un yaptığı gibi çalıştırır: Git Bash kuruluysa onunla, değilse PowerShell ile.
+5. 5 saatlik ya da haftalık kullanım %90 veya üzerindeyse ve başka bir hesap varsa satır `→ ccam next --auto --continue` ile biter, örneğin `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. Sarmalanan bir komutun çıktısına bu ipucu eklenmez.
 
 Sarmalanan komutun kendine ait bir süre sınırı yoktur: Claude Code bir durum satırı komutuna 10 dakika tanır ve daha yeni bir güncelleme başladığında çalışmakta olanı durdurur; böylece yavaş bir komut ccam olmadan nasıl görünecekse öyle görünür. Claude Code ccam'i sonlandırdığında komut da sona erer (Linux ve macOS'ta başlattığı tüm süreçlerle birlikte).
 

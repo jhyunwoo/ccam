@@ -1,10 +1,10 @@
 ---
 title: "Akaunti kadhaa za Claude Code kwenye kompyuta moja"
 description: "Endesha akaunti kadhaa za Claude Code sambamba kwa CLAUDE_CONFIG_DIR, kwa mkono kupitia alias za shell au kiotomatiki kwa ccam, na ubadili kati yao."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 Ipe kila akaunti folda yake ya usanidi. Claude Code husoma folda hiyo kutoka kwenye kigezo cha mazingira `CLAUDE_CONFIG_DIR`, na kila folda huhifadhi taarifa zake za kuingia, mipangilio na historia. Kwa hiyo kila akaunti hubaki imeingia, na unaweza kuziendesha zote kwa wakati mmoja. Unaweza kusanidi hili kwa mkono kwa alias ya shell, au kuiachia ccam ikufanyie.
@@ -57,7 +57,7 @@ Ikiwa tayari unatumia `~/.claude`, endesha `ccam import` badala ya kuiongeza aka
 
 ## Nitajuaje akaunti ipi inaendeshwa?
 
-Ndani ya Claude Code, `/status` huonyesha akaunti uliyoingia nayo. Ukiwa na ccam, endesha `ccam statusline install` mara moja tu, na mstari wa hali (status line) utaonyesha jina la akaunti na matumizi yake muda wote, kwa mfano `[work] · Opus · 5h 24% · 7d 41%`.
+Ndani ya Claude Code, `/status` huonyesha akaunti uliyoingia nayo. Ukiwa na ccam, endesha `ccam statusline install` mara moja tu, na mstari wa hali (status line) utaonyesha jina la akaunti na matumizi yake muda wote, kwa mfano `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
 
 ## Je, hii inafanya kazi kwenye Windows na WSL?
 

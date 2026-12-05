@@ -1,10 +1,10 @@
 ---
 title: "Subagen di akun lain"
 description: "ccam agent menjalankan sebagian tugas Claude Code sebagai akun lain Anda dan mengembalikan balasan Claude, jadi satu tugas panjang memakai kuota beberapa akun."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: machine
-sourceHash: "d53780d88639"
+sourceHash: "94f5f6eb73bb"
 ---
 
 Subagen bawaan Claude Code berjalan sebagai akun sesi yang memulainya, jadi subagen itu memakai kuota akun tersebut. `ccam agent "<task>"` menjalankan sebuah tugas dengan `claude -p` di folder yang sama sebagai salah satu akun Anda yang lain, lalu mencetak balasan terakhir Claude. Jika dipanggil dari sesi Claude Code, perintah ini bekerja seperti subagen yang memakai kuota akun lain, sehingga satu tugas panjang tetap bisa berlanjut setelah akun sesi itu sendiri seharusnya sudah kehabisan kuota.
@@ -106,7 +106,7 @@ Status yang ada:
 - `moved`: akunnya mencapai batas penggunaan dan percakapan dilanjutkan sebagai akun lain. Kolom tugas diakhiri `→ <account>`, dan proses yang melanjutkan menjadi baris tersendiri, seperti baris `work` kedua di atas.
 - `stopped`: proses dihentikan di tengah jalan, atau `ccam agent` yang menjalankannya dimatikan.
 
-`--session <id>` membatasi daftar pada agen yang dimulai oleh sesi Claude Code itu, sekalipun sudah lama, dan bisa diberikan lebih dari sekali; `$CLAUDE_CODE_SESSION_ID` adalah ID sesi yang menjalankan perintah ini. Jika tidak ada agen, perintah ini mencetak `No agents for this session.`, dan tanpa `--session`, `No agents in the last 24 hours.` `--json` mencetak daftar objek (`[]` jika kosong) dengan kunci `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at`, dan `ended_at` (kosong selama agen berjalan atau menunggu, atau jika agen dimatikan):
+`--session <id>` membatasi daftar pada agen yang dimulai oleh sesi Claude Code itu, sekalipun sudah lama, dan bisa diberikan lebih dari sekali; `$CLAUDE_CODE_SESSION_ID` adalah ID sesi yang menjalankan perintah ini. Jika tidak ada agen, perintah ini mencetak `No agents for this session.`, dan tanpa `--session`, `No agents in the last 24 hours.` `--json` mencetak daftar objek (`[]` jika kosong) dengan kunci `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at`, dan `ended_at` (kosong selama agen berjalan atau menunggu, atau jika agen dimatikan). `follows` adalah ID sesi proses yang dilanjutkan oleh proses ini: proses asal sebelum pindah saat batas penggunaan tercapai, atau proses yang disebut `--resume`; nilainya kosong untuk proses pertama:
 
 ```json
 [
@@ -119,13 +119,14 @@ Status yang ada:
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-Di dalam Claude Code, plugin `ccam-agents` menampilkan daftar yang sama untuk sesi ini di panel di samping percakapan, dan jumlah agen yang berjalan di status line; lihat [Panel agen](/docs/install#agents-pane).
+Di dalam Claude Code, plugin `ccam-agents` menampilkan daftar ini untuk sesi ini di panel di samping percakapan, sebagai pohon bersama subagen bawaan Claude Code dan dengan setiap proses yang melanjutkan proses lain di bawahnya, serta jumlah agen yang berjalan di status line; lihat [Panel agen](/docs/install#agents-pane).
 
 ## Cara kerjanya
 
@@ -133,7 +134,7 @@ Di dalam Claude Code, plugin `ccam-agents` menampilkan daftar yang sama untuk se
 2. **Pemilihannya seperti `ccam pick`.** Penggunaan dicek dengan cara yang sama seperti [`ccam pick`](/features/pick), dan agen yang dimulai dalam selang 2 menit satu sama lain mendapat akun yang berbeda selama masih cukup akun yang punya sisa kuota.
 3. **Agen berjalan dengan izin sesi itu, tidak pernah lebih.** Di `claude -p` tidak ada orang yang bisa menyetujui pemakaian alat, jadi agen mendapat mode izin dan tingkat effort dari sesi yang memanggilnya. Jika dijalankan dari terminal, yang berlaku adalah mode default Claude Code dan aturan izin di pengaturan Anda. `ccam agent` tidak punya opsi yang memberi izin lebih.
 4. **Saat batas penggunaan tercapai, percakapan berlanjut.** Saat akun agen mencapai batasnya, ccam mencatat batas itu seperti yang dilakukan [hook plugin](/features/usage#the-limit-record) dan melanjutkan percakapan yang sama sebagai akun dengan sisa kuota terbanyak: Claude Code menyalinnya ke sana (`--resume <file> --fork-session`), dengan pesan pertama "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Setiap akun dicoba sekali.
-5. **Setiap percakapan agen dicatat** di `~/.local/state/ccam/agent/<session id>.json` (30 hari): akun, folder, judul tugas, akun dan sesi Claude Code yang memanggilnya, statusnya, serta kapan dimulai dan berakhir. Selama agen berjalan, `ccam agent` miliknya memegang file lock, `<session id>.lock`, di samping catatan itu; dengan itulah `--list` membedakan agen yang masih berjalan dari agen yang dimatikan, dan tidak membaca output agen. `--resume <id>` melanjutkan percakapan di foldernya, sebagai akun yang menjalankannya jika akun itu masih punya sisa kuota, atau sebagai akun lain jika tidak. [`ccam next --continue`](/features/next) tidak mengikutkan percakapan agen, sehingga perintah itu tetap melanjutkan percakapan Anda sendiri.
+5. **Setiap percakapan agen dicatat** di `~/.local/state/ccam/agent/<session id>.json` (30 hari): akun, folder, judul tugas, akun dan sesi Claude Code yang memanggilnya, statusnya, sesi yang dilanjutkannya (`follows`, jika berlanjut dari proses lain), serta kapan dimulai dan berakhir. Selama agen berjalan, `ccam agent` miliknya memegang file lock, `<session id>.lock`, di samping catatan itu; dengan itulah `--list` membedakan agen yang masih berjalan dari agen yang dimatikan, dan tidak membaca output agen. `--resume <id>` melanjutkan percakapan di foldernya, sebagai akun yang menjalankannya jika akun itu masih punya sisa kuota, atau sebagai akun lain jika tidak. [`ccam next --continue`](/features/next) tidak mengikutkan percakapan agen, sehingga perintah itu tetap melanjutkan percakapan Anda sendiri.
 
 ## Keamanan dan kasus khusus
 

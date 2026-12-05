@@ -2,10 +2,10 @@
 title: "Ersteinrichtung"
 metaTitle: "Einrichtung: Claude Code-Konten anlegen und wechseln"
 description: "ccam einrichten: Claude Code-Konten hinzufügen, Einstellungen übernehmen, Kurzbefehle wie ccwork anlegen, das Plugin einschalten und die Nutzung prüfen."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 Diese Seite führt dich von der frischen Installation bis zu Konten, zwischen denen du mit einem einzigen Wort wechselst. [Installiere zuerst ccam](/docs/install). ccam setzt Claude Code voraus. Nutzt du Claude Code schon, lies vor dem Start den Abschnitt [Du nutzt schon ~/.claude?](#already-using-claude) am Ende dieser Seite.
@@ -103,7 +103,7 @@ Zeig dann den Kontonamen und seine Nutzung in der Statuszeile von Claude Code an
 ccam statusline install
 ```
 
-Die Statuszeile zeigt jetzt zum Beispiel `[work] · Opus · 5h 24% · 7d 41%`, und ein Limit kommt nicht mehr überraschend.
+Die Statuszeile zeigt jetzt zum Beispiel `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` (einen Balken und die Zeit bis zum Reset für jedes Limit), und ein Limit kommt nicht mehr überraschend.
 
 ## 6. Festlegen, was geteilt wird
 

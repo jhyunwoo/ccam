@@ -1,10 +1,10 @@
 ---
 title: "Kilka kont Claude Code na jednym komputerze"
 description: "Uruchamiaj kilka kont Claude Code równolegle dzięki CLAUDE_CONFIG_DIR, ręcznie z aliasami powłoki albo automatycznie z ccam, i przełączaj się między nimi."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 Daj każdemu kontu osobny folder konfiguracji. Claude Code odczytuje ścieżkę folderu ze zmiennej środowiskowej `CLAUDE_CONFIG_DIR`, a każdy folder ma własny login, ustawienia i historię, więc wszystkie konta pozostają zalogowane i mogą działać jednocześnie. Możesz to skonfigurować ręcznie, aliasem powłoki, albo zostawić to ccam.
@@ -57,7 +57,7 @@ Jeśli już korzystasz z `~/.claude`, zamiast dodawać to konto od nowa, uruchom
 
 ## Jak sprawdzić, które konto działa?
 
-W Claude Code `/status` pokazuje, z jakiego konta korzystasz. Z ccam wystarczy raz uruchomić `ccam statusline install`, a pasek stanu będzie stale pokazywał nazwę konta i jego użycie, na przykład `[work] · Opus · 5h 24% · 7d 41%`.
+W Claude Code `/status` pokazuje, z jakiego konta korzystasz. Z ccam wystarczy raz uruchomić `ccam statusline install`, a pasek stanu będzie stale pokazywał nazwę konta i jego użycie, na przykład `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
 
 ## Czy to działa w systemie Windows i w WSL?
 

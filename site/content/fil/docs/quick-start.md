@@ -2,10 +2,10 @@
 title: "Unang setup"
 metaTitle: "Unang setup: magdagdag at mag-switch ng account"
 description: "Unang setup ng ccam: idagdag ang mga Claude Code account, dalhin ang settings mo, bigyan sila ng shortcut gaya ng ccwork, i-on ang plugin at tingnan ang usage."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 Gagabayan ka ng pahinang ito mula sa bagong install hanggang sa makapag-switch ka na sa pagitan ng mga account mo gamit ang isang salita lang. Una, [i-install ang ccam](/docs/install); kailangan nito ang Claude Code. Kung gumagamit ka na ng Claude Code, basahin ang [Gumagamit ka na ba ng ~/.claude?](#already-using-claude) sa dulo ng pahinang ito bago ka magsimula.
@@ -103,7 +103,7 @@ Pagkatapos, ilagay ang pangalan ng account at ang usage nito sa status line ng C
 ccam statusline install
 ```
 
-Ganito na ang makikita mo sa status line, halimbawa `[work] · Opus · 5h 24% · 7d 41%`, kaya hindi ka na mabibigla sa limit.
+Ganito na ang makikita mo sa status line, halimbawa `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` (may bar at oras bago mag-reset ang bawat limit), kaya hindi ka na mabibigla sa limit.
 
 ## 6. Piliin kung ano ang ishe-share
 

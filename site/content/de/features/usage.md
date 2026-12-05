@@ -1,10 +1,10 @@
 ---
 title: "Nutzung aller Konten"
 description: "ccam usage zeigt die 5-Stunden-, Wochen- und Modelllimits aller Claude Code-Konten auf einmal, und ccam statusline bringt Konto und Nutzung in Claude Code."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "831ad44a1ca7"
+sourceHash: "2867ae40bfbf"
 ---
 
 `ccam usage` zeigt für alle Konten auf einmal, wie viel von jedem Limit verbraucht ist: vom 5-Stunden-Limit, vom Wochenlimit und vom eigenen Wochenlimit jedes Modells (etwa Fable). Ruf den Befehl auf, bevor du eine lange Aufgabe beginnst oder wenn Claude Code meldet, dass ein Limit naht. So siehst du, welches Konto noch Spielraum hat. `ccam statusline` zeigt den Kontonamen und seine Nutzung in der Statuszeile von Claude Code, während du arbeitest. Für die Tokens und geschätzten Kosten hinter der Nutzung wertet `ccam ccusage` mit [ccusage](https://ccusage.com) die Gespräche aller Konten aus ([siehe unten](#tokens-and-costs-ccam-ccusage)).
@@ -106,7 +106,13 @@ ccam usage --refresh
 ccam statusline install
 ```
 
-Danach zeigt Claude Code den Kontonamen und seine Nutzung in der Statuszeile, zum Beispiel `[work] · Opus · 5h 24% · 7d 41%`. Ab 90 % schlägt die Zeile außerdem `→ ccam next --auto --continue` vor, außer sie umschließt einen eigenen Statuszeilenbefehl von dir. Hat ein Konto schon einen Statuszeilenbefehl, behält ccam ihn und stellt den Kontonamen voran. Die Statuszeile speichert außerdem ihre Zahlen, und `ccam usage` greift darauf zurück, wenn der Endpunkt nicht antwortet ([der Statuszeilen-Sammler](#the-status-line-collector)).
+Danach zeigt Claude Code den Kontonamen und seine Nutzung in der Statuszeile, zum Beispiel:
+
+```text
+[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h
+```
+
+Jedes Fenster hat einen Balken aus 8 Zellen, der in Achteln einer Zelle gefüllt wird, dann seinen Prozentwert und nach `↻` die Zeit bis zum Reset (`42m`, `1h52m`, `4d3h`). Balken und Prozentwert sind unter 70 % grün, ab 70 % gelb und ab 90 % rot; ist `NO_COLOR` gesetzt, haben sie keine Farbe. `Fable` ist das Fable-Wochenlimit des Kontos. Es stammt aus den Zahlen, die ccam für das Konto gespeichert hat (die Statuszeile fragt den Nutzungsendpunkt nie ab), und erscheint nur, wenn diese Zahlen es enthalten und sein Reset noch nicht vorbei ist. ccam dimmt es, wenn die Zahlen älter als eine Stunde sind, außer der [Limit-Eintrag](#the-limit-record) hält es bei 100 %. Unter `NO_COLOR` bleibt das Dimmen bestehen, damit eine alte Zahl nicht aktuell aussieht. Ab 90 % schlägt die Zeile außerdem `→ ccam next --auto --continue` vor, außer sie umschließt einen eigenen Statuszeilenbefehl von dir. Hat ein Konto schon einen Statuszeilenbefehl, behält ccam ihn und stellt den Kontonamen voran. Die Statuszeile speichert außerdem ihre Zahlen, und `ccam usage` greift darauf zurück, wenn der Endpunkt nicht antwortet ([der Statuszeilen-Sammler](#the-status-line-collector)).
 
 `ccam statusline install` hat keine Optionen. Er schreibt den Befehl `ccam statusline` in die `settings.json` jedes Kontos. Dieser Befehl liest das Statuszeilen-JSON von Claude Code aus der Standardeingabe, und seine einzige Option ist `--wrap <command>`: ein vorhandener Statuszeilenbefehl, vor dessen erste Ausgabezeile ccam den Kontonamen setzt. Beide lehnen `--dry-run` mit `` --dry-run is not supported by `ccam statusline`; nothing was changed `` ab.
 
@@ -200,8 +206,8 @@ Claude Code führt den Statuszeilenbefehl aus und übergibt ihm per Pipe ein JSO
 1. ccam erkennt das Konto an `CCAM_PROFILE`, das ccam beim Start von Claude Code setzt, oder sonst, indem es `CLAUDE_CONFIG_DIR` mit den Kontoordnern vergleicht.
 2. ccam liest `rate_limits.five_hour` und `rate_limits.seven_day`. Bei API-Schlüssel-Konten oder vor der ersten Antwort der Sitzung enthält das JSON keine Ratenlimits. Dann speichert ccam nichts.
 3. ccam schreibt `~/.local/state/ccam/usage/<name>.statusline.json`. `ccam usage` verwendet die Datei, wenn der Endpunkt nicht antwortet.
-4. ccam gibt `[name] · model · 5h N% · 7d N%` aus. Mit `--wrap` führt es deinen Befehl über `sh -c` mit derselben Eingabe aus und gibt dessen Ausgabe so aus, wie Claude Code eine Statuszeile zeigt: jede nicht leere Zeile, mit `[name]` vor der ersten. Schlägt der Befehl fehl, erscheint nur der Kontoname. Unter Windows führt ccam den Befehl so aus wie Claude Code: mit Git Bash, wenn es installiert ist, sonst mit PowerShell.
-5. Liegt die 5-Stunden- oder Wochennutzung bei 90 % oder mehr und gibt es ein weiteres Konto, endet die Zeile mit `→ ccam next --auto --continue`, zum Beispiel `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. Die Ausgabe eines umschlossenen Befehls bekommt keinen solchen Hinweis.
+4. ccam gibt `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>` aus. Das Modell entfällt, wenn es unbekannt ist, und ein Fenster entfällt, wenn seine Nutzung unbekannt ist. Danach folgt `Fable <bar> N% ↻<left>`, wenn die gespeicherten Zahlen dieses Fenster haben (mit einem Reset, der noch nicht vorbei ist). Der Teil mit `↻` entfällt, wenn ein Fenster keinen bekannten Reset in der Zukunft hat. Mit `--wrap` führt es deinen Befehl über `sh -c` mit derselben Eingabe aus und gibt dessen Ausgabe so aus, wie Claude Code eine Statuszeile zeigt: jede nicht leere Zeile, mit `[name]` vor der ersten. Schlägt der Befehl fehl, erscheint nur der Kontoname. Unter Windows führt ccam den Befehl so aus wie Claude Code: mit Git Bash, wenn es installiert ist, sonst mit PowerShell.
+5. Liegt die 5-Stunden- oder Wochennutzung bei 90 % oder mehr und gibt es ein weiteres Konto, endet die Zeile mit `→ ccam next --auto --continue`, zum Beispiel `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. Die Ausgabe eines umschlossenen Befehls bekommt keinen solchen Hinweis.
 
 Der umschlossene Befehl hat kein eigenes Zeitlimit: Claude Code gibt einem Statuszeilenbefehl 10 Minuten und bricht ihn ab, sobald eine neuere Aktualisierung beginnt. Ein langsamer Befehl verhält sich also so wie ohne ccam. Beendet Claude Code ccam, endet auch der Befehl (unter Linux und macOS samt allen Prozessen, die er gestartet hat).
 

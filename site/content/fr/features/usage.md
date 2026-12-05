@@ -1,10 +1,10 @@
 ---
 title: "Utilisation de tous les comptes"
 description: "ccam usage affiche les limites sur 5 heures, hebdomadaires et par modèle de tous vos comptes Claude Code ; ccam statusline montre le compte et son utilisation."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "831ad44a1ca7"
+sourceHash: "2867ae40bfbf"
 ---
 
 `ccam usage` indique, pour tous les comptes à la fois, quelle part de chaque limite est consommée : la limite sur 5 heures, la limite hebdomadaire et la limite hebdomadaire propre à chaque modèle (comme Fable). Consultez-le avant de lancer une longue tâche, ou quand Claude Code annonce qu'une limite approche, pour voir quel compte a encore de la marge. Pendant que vous travaillez, `ccam statusline` affiche le nom du compte et son utilisation dans la ligne d'état de Claude Code. Pour connaître les jetons et les coûts estimés derrière cette utilisation, `ccam ccusage` exécute [ccusage](https://ccusage.com) sur les conversations de tous les comptes ([voir plus bas](#tokens-and-costs-ccam-ccusage)).
@@ -106,7 +106,13 @@ ccam usage --refresh
 ccam statusline install
 ```
 
-Claude Code affiche alors le nom du compte et son utilisation dans la ligne d'état, par exemple `[work] · Opus · 5h 24% · 7d 41%`. À partir de 90 %, la ligne suggère aussi `→ ccam next --auto --continue`, sauf si elle enveloppe votre propre commande de ligne d'état. Si un compte a déjà une commande de ligne d'état, ccam la conserve et place le nom du compte devant. La ligne d'état enregistre aussi ses chiffres, que `ccam usage` utilise quand le point de terminaison ne répond pas ([le collecteur de la ligne d'état](#the-status-line-collector)).
+Claude Code affiche alors le nom du compte et son utilisation dans la ligne d'état, par exemple :
+
+```text
+[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h
+```
+
+Chaque fenêtre a une barre de 8 cases, remplies par huitièmes de case, puis son pourcentage et, après `↻`, le temps restant avant sa réinitialisation (`42m`, `1h52m`, `4d3h`). La barre et le pourcentage sont verts sous 70 %, jaunes à partir de 70 % et rouges à partir de 90 % ; avec `NO_COLOR` défini, ils n'ont pas de couleur. `Fable` est la limite hebdomadaire Fable du compte, lue dans les chiffres que ccam a enregistrés pour ce compte (la ligne d'état n'interroge jamais le point de terminaison d'utilisation) ; elle n'apparaît que si ces chiffres l'incluent et que sa réinitialisation n'est pas passée. ccam l'estompe quand ces chiffres datent de plus d'une heure, sauf si le [relevé de limite](#the-limit-record) la maintient à 100 % ; l'atténuation reste sous `NO_COLOR`, pour qu'un vieux chiffre ne passe pas pour récent. À partir de 90 %, la ligne suggère aussi `→ ccam next --auto --continue`, sauf si elle enveloppe votre propre commande de ligne d'état. Si un compte a déjà une commande de ligne d'état, ccam la conserve et place le nom du compte devant. La ligne d'état enregistre aussi ses chiffres, que `ccam usage` utilise quand le point de terminaison ne répond pas ([le collecteur de la ligne d'état](#the-status-line-collector)).
 
 `ccam statusline install` n'accepte aucune option ; elle inscrit la commande `ccam statusline` dans le `settings.json` de chaque compte. Celle-ci lit sur l'entrée standard le JSON de ligne d'état de Claude Code, et sa seule option est `--wrap <command>` : une commande de ligne d'état existante, dont la première ligne de sortie reçoit le nom du compte en tête. Les deux refusent `--dry-run` avec `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
 
@@ -200,8 +206,8 @@ Claude Code exécute la commande de ligne d'état et lui envoie un document JSON
 1. ccam trouve le compte grâce à `CCAM_PROFILE`, qu'il définit quand il lance Claude Code, ou sinon en comparant `CLAUDE_CONFIG_DIR` aux dossiers des comptes.
 2. ccam lit `rate_limits.five_hour` et `rate_limits.seven_day`. Le JSON ne contient pas de limites pour les comptes à clé d'API, ni avant la première réponse de la session ; rien n'est alors enregistré.
 3. ccam écrit `~/.local/state/ccam/usage/<name>.statusline.json`, que `ccam usage` utilise quand le point de terminaison ne répond pas.
-4. ccam affiche `[name] · model · 5h N% · 7d N%`. Avec `--wrap`, il exécute votre commande par `sh -c` avec la même entrée et affiche sa sortie comme Claude Code affiche une ligne d'état : chaque ligne non vide, avec `[name]` devant la première. Si la commande échoue, seul le nom du compte s'affiche. Sous Windows, ccam exécute la commande comme le fait Claude Code : avec Git Bash s'il est installé, sinon avec PowerShell.
-5. Quand l'utilisation sur 5 heures ou sur la semaine atteint 90 % ou plus et qu'il existe un autre compte, la ligne se termine par `→ ccam next --auto --continue`, par exemple `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. La sortie d'une commande enveloppée ne reçoit pas cette suggestion.
+4. ccam affiche `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`. Le modèle est omis quand il est inconnu, et une fenêtre est omise quand son utilisation est inconnue ; `Fable <bar> N% ↻<left>` les suit quand les chiffres enregistrés ont cette fenêtre (avec une réinitialisation non passée), et la partie `↻` est omise quand une fenêtre n'a pas de réinitialisation connue à venir. Avec `--wrap`, il exécute votre commande par `sh -c` avec la même entrée et affiche sa sortie comme Claude Code affiche une ligne d'état : chaque ligne non vide, avec `[name]` devant la première. Si la commande échoue, seul le nom du compte s'affiche. Sous Windows, ccam exécute la commande comme le fait Claude Code : avec Git Bash s'il est installé, sinon avec PowerShell.
+5. Quand l'utilisation sur 5 heures ou sur la semaine atteint 90 % ou plus et qu'il existe un autre compte, la ligne se termine par `→ ccam next --auto --continue`, par exemple `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. La sortie d'une commande enveloppée ne reçoit pas cette suggestion.
 
 La commande enveloppée n'a pas de limite de temps propre : Claude Code accorde 10 minutes à une commande de ligne d'état et arrête une exécution quand une mise à jour plus récente commence, si bien qu'une commande lente s'affiche comme elle le ferait sans ccam. Quand Claude Code met fin à ccam, la commande s'arrête aussi (sous Linux et macOS, avec tous les processus qu'elle a lancés).
 

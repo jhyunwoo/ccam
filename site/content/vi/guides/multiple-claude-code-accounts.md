@@ -1,10 +1,10 @@
 ---
 title: "Dùng nhiều tài khoản Claude Code trên một máy tính"
 description: "Chạy song song nhiều tài khoản Claude Code bằng CLAUDE_CONFIG_DIR, tự làm bằng alias của shell hoặc tự động bằng ccam, và đổi qua lại giữa các tài khoản."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 Hãy cho mỗi tài khoản một thư mục cấu hình riêng. Claude Code đọc đường dẫn thư mục từ biến môi trường `CLAUDE_CONFIG_DIR`. Mỗi thư mục giữ thông tin đăng nhập, cài đặt và lịch sử riêng, nên tài khoản nào cũng luôn ở trạng thái đăng nhập và bạn có thể chạy nhiều tài khoản cùng lúc. Bạn có thể tự thiết lập bằng một alias của shell, hoặc để ccam làm việc đó.
@@ -57,7 +57,7 @@ Nếu bạn đang dùng `~/.claude`, hãy chạy `ccam import` thay vì thêm l�
 
 ## Làm sao biết tài khoản nào đang chạy?
 
-Trong Claude Code, `/status` cho biết bạn đang đăng nhập bằng tài khoản nào. Với ccam, chỉ cần chạy `ccam statusline install` một lần là dòng trạng thái luôn hiện tên tài khoản và mức sử dụng của tài khoản đó, ví dụ `[work] · Opus · 5h 24% · 7d 41%`.
+Trong Claude Code, `/status` cho biết bạn đang đăng nhập bằng tài khoản nào. Với ccam, chỉ cần chạy `ccam statusline install` một lần là dòng trạng thái luôn hiện tên tài khoản và mức sử dụng của tài khoản đó, ví dụ `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
 
 ## Cách này có dùng được trên Windows và WSL không?
 

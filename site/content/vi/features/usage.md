@@ -1,10 +1,10 @@
 ---
 title: "Mức sử dụng của mọi tài khoản"
 description: "ccam usage hiện cùng lúc giới hạn 5 giờ, hàng tuần và theo mô hình của mọi tài khoản Claude Code. ccam statusline đưa tài khoản và mức sử dụng vào Claude Code."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "831ad44a1ca7"
+sourceHash: "2867ae40bfbf"
 ---
 
 `ccam usage` cho bạn thấy cùng lúc mọi tài khoản đã dùng bao nhiêu trong từng giới hạn: giới hạn 5 giờ, giới hạn hàng tuần và giới hạn hàng tuần riêng của từng mô hình (như Fable). Hãy xem trước khi bắt đầu một tác vụ dài, hoặc khi Claude Code báo sắp chạm giới hạn, để biết tài khoản nào còn hạn mức. `ccam statusline` đưa tên tài khoản và mức sử dụng của tài khoản đó lên dòng trạng thái của Claude Code trong lúc bạn làm việc. Muốn xem số token và chi phí ước tính đằng sau mức sử dụng, hãy dùng `ccam ccusage`: lệnh này chạy [ccusage](https://ccusage.com) trên các cuộc hội thoại của mọi tài khoản ([xem bên dưới](#tokens-and-costs-ccam-ccusage)).
@@ -106,7 +106,13 @@ ccam usage --refresh
 ccam statusline install
 ```
 
-Sau đó, Claude Code hiện tên tài khoản và mức sử dụng trên dòng trạng thái, ví dụ `[work] · Opus · 5h 24% · 7d 41%`. Từ 90% trở lên, dòng này còn gợi ý `→ ccam next --auto --continue`, trừ khi dòng trạng thái đang bọc một lệnh của riêng bạn. Nếu tài khoản đã có lệnh dòng trạng thái, ccam giữ lệnh đó và thêm tên tài khoản vào phía trước. Dòng trạng thái cũng lưu lại các con số, và `ccam usage` dùng chúng khi endpoint không phản hồi ([bộ thu thập từ dòng trạng thái](#the-status-line-collector)).
+Sau đó, Claude Code hiện tên tài khoản và mức sử dụng trên dòng trạng thái, ví dụ:
+
+```text
+[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h
+```
+
+Mỗi giới hạn có một thanh 8 ô, tô theo từng phần tám ô, rồi đến phần trăm và, sau `↻`, thời gian còn lại cho đến khi đặt lại (`42m`, `1h52m`, `4d3h`). Thanh và phần trăm màu xanh lá dưới 70%, vàng từ 70% và đỏ từ 90%; khi đặt `NO_COLOR` thì không có màu. `Fable` là giới hạn hàng tuần Fable của tài khoản, lấy từ các con số ccam đã lưu cho tài khoản (dòng trạng thái không bao giờ hỏi endpoint mức sử dụng), và chỉ hiện khi các con số đó có giới hạn này và lần đặt lại của nó chưa qua. ccam làm mờ dòng này khi các con số đã cũ hơn một giờ, trừ khi [bản ghi giới hạn](#the-limit-record) giữ nó ở 100%; phần làm mờ vẫn còn khi đặt `NO_COLOR`, để một con số cũ không trông như còn mới. Từ 90% trở lên, dòng này còn gợi ý `→ ccam next --auto --continue`, trừ khi dòng trạng thái đang bọc một lệnh của riêng bạn. Nếu tài khoản đã có lệnh dòng trạng thái, ccam giữ lệnh đó và thêm tên tài khoản vào phía trước. Dòng trạng thái cũng lưu lại các con số, và `ccam usage` dùng chúng khi endpoint không phản hồi ([bộ thu thập từ dòng trạng thái](#the-status-line-collector)).
 
 `ccam statusline install` không nhận tùy chọn nào. Lệnh này ghi lệnh `ccam statusline` vào `settings.json` của mọi tài khoản. Lệnh được ghi vào đó đọc JSON dòng trạng thái của Claude Code từ đầu vào chuẩn và chỉ có một tùy chọn là `--wrap <command>`, dùng để bọc một lệnh dòng trạng thái có sẵn: ccam thêm tên tài khoản vào trước dòng đầu tiên mà lệnh đó in ra. Cả hai lệnh đều từ chối `--dry-run` với thông báo `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
 
@@ -200,8 +206,8 @@ Claude Code chạy lệnh dòng trạng thái và truyền cho lệnh này một
 1. ccam xác định tài khoản qua `CCAM_PROFILE`, biến mà ccam đặt khi khởi động Claude Code; nếu không có biến này, ccam so khớp `CLAUDE_CONFIG_DIR` với các thư mục tài khoản.
 2. ccam đọc `rate_limits.five_hour` và `rate_limits.seven_day`. JSON không có thông tin giới hạn với tài khoản API key, hoặc trước phản hồi đầu tiên của phiên; khi đó ccam không lưu gì.
 3. ccam ghi `~/.local/state/ccam/usage/<name>.statusline.json`. `ccam usage` dùng tệp này khi endpoint không phản hồi.
-4. ccam in ra `[name] · model · 5h N% · 7d N%`. Với `--wrap`, ccam chạy lệnh của bạn qua `sh -c` với cùng đầu vào, rồi in đầu ra theo cách Claude Code hiển thị dòng trạng thái: mọi dòng không trống, với `[name]` đứng trước dòng đầu tiên. Nếu lệnh thất bại, dòng trạng thái chỉ hiện tên tài khoản. Trên Windows, ccam chạy lệnh giống như Claude Code: bằng Git Bash nếu đã cài, nếu không thì bằng PowerShell.
-5. Khi mức sử dụng 5 giờ hoặc hàng tuần từ 90% trở lên và còn tài khoản khác, dòng trạng thái kết thúc bằng `→ ccam next --auto --continue`, ví dụ `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. Đầu ra của lệnh được bọc không có gợi ý này.
+4. ccam in ra `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`. Mô hình bị bỏ khi chưa biết, và một giới hạn bị bỏ khi chưa biết mức sử dụng của nó; `Fable <bar> N% ↻<left>` đi sau các giới hạn này khi các con số đã lưu có giới hạn đó (với lần đặt lại chưa qua), và phần `↻` bị bỏ khi một giới hạn không có lần đặt lại nào đã biết phía trước. Với `--wrap`, ccam chạy lệnh của bạn qua `sh -c` với cùng đầu vào, rồi in đầu ra theo cách Claude Code hiển thị dòng trạng thái: mọi dòng không trống, với `[name]` đứng trước dòng đầu tiên. Nếu lệnh thất bại, dòng trạng thái chỉ hiện tên tài khoản. Trên Windows, ccam chạy lệnh giống như Claude Code: bằng Git Bash nếu đã cài, nếu không thì bằng PowerShell.
+5. Khi mức sử dụng 5 giờ hoặc hàng tuần từ 90% trở lên và còn tài khoản khác, dòng trạng thái kết thúc bằng `→ ccam next --auto --continue`, ví dụ `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. Đầu ra của lệnh được bọc không có gợi ý này.
 
 Lệnh được bọc không có giới hạn thời gian riêng: Claude Code cho lệnh dòng trạng thái 10 phút và dừng một lần chạy khi lần cập nhật mới hơn bắt đầu, nên lệnh chậm vẫn hiển thị như khi không có ccam. Khi Claude Code kết thúc ccam, lệnh được bọc cũng kết thúc theo (trên Linux và macOS là cùng mọi tiến trình mà lệnh đó đã khởi động).
 

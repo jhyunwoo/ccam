@@ -1,10 +1,10 @@
 ---
 title: "Amfanin kowane asusu"
 description: "ccam usage yana nuna iyakokin awa 5, na mako da na model na kowane asusun Claude Code a lokaci ɗaya; ccam statusline yana saka asusu da amfaninsa a Claude Code."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "831ad44a1ca7"
+sourceHash: "2867ae40bfbf"
 ---
 
 `ccam usage` yana nuna yawan abin da kowane asusu ya yi amfani da shi daga kowace iyaka, ga dukan asusai a lokaci ɗaya: iyakar awa 5, iyakar mako, da iyakar mako ta kowane model (kamar Fable). Ka duba shi kafin ka fara dogon aiki, ko idan Claude Code ya ce wata iyaka ta kusa, don ka ga asusun da ke da sauran sarari. `ccam statusline` kuma yana saka sunan asusun da amfaninsa a layin matsayi na Claude Code yayin da kake aiki. Idan kana son ganin tokens da ƙiyasin kuɗin da ke bayan wannan amfanin, `ccam ccusage` yana gudanar da [ccusage](https://ccusage.com) a kan tattaunawar kowane asusu ([a ƙasa](#tokens-and-costs-ccam-ccusage)).
@@ -106,7 +106,13 @@ ccam usage --refresh
 ccam statusline install
 ```
 
-Daga nan Claude Code yana nuna sunan asusun da amfaninsa a layin matsayi, misali `[work] · Opus · 5h 24% · 7d 41%`. Daga 90% zuwa sama, layin yana kuma ba da shawarar `→ ccam next --auto --continue`, sai dai idan yana naɗe umarnin layin matsayi naka. Idan asusu yana da umarnin layin matsayi tuni, ccam yana riƙe shi, ya saka sunan asusun a gabansa. Layin matsayi yana kuma ajiye lambobinsa, waɗanda `ccam usage` ke amfani da su idan endpoint ɗin bai amsa ba ([mai tattara layin matsayi](#the-status-line-collector)).
+Daga nan Claude Code yana nuna sunan asusun da amfaninsa a layin matsayi, misali:
+
+```text
+[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h
+```
+
+Kowace taga tana da sanda mai ɗakuna 8, da ake cika da kashi takwas na ɗaki, sannan kashin amfaninta da, bayan `↻`, lokacin da ya rage kafin sake saitinta (`42m`, `1h52m`, `4d3h`). Sandar da kashin kore ne ƙasa da 70%, rawaya daga 70%, ja kuma daga 90%; idan an saita `NO_COLOR`, ba su da launi. `Fable` shi ne iyakar mako ta Fable ta asusun, ana ɗauka daga lambobin da ccam ya ajiye wa asusun (layin matsayi ba ya tambayar endpoint na amfani), kuma yana fitowa ne kawai idan lambobin sun ƙunshe shi kuma lokacin sake saitinsa bai wuce ba. ccam yana dusashe shi idan lambobin sun fi awa ɗaya, sai dai idan [rikodin iyaka](#the-limit-record) yana riƙe shi a 100%; dusashewar tana nan ko da an saita `NO_COLOR`, don tsohuwar lamba kada ta yi kama da sabuwa. Daga 90% zuwa sama, layin yana kuma ba da shawarar `→ ccam next --auto --continue`, sai dai idan yana naɗe umarnin layin matsayi naka. Idan asusu yana da umarnin layin matsayi tuni, ccam yana riƙe shi, ya saka sunan asusun a gabansa. Layin matsayi yana kuma ajiye lambobinsa, waɗanda `ccam usage` ke amfani da su idan endpoint ɗin bai amsa ba ([mai tattara layin matsayi](#the-status-line-collector)).
 
 `ccam statusline install` ba ya karɓar zaɓuɓɓuka. Yana rubuta umarnin `ccam statusline` a cikin `settings.json` na kowane asusu. Wannan umarnin yana karanta JSON na layin matsayi na Claude Code daga standard input, kuma zaɓinsa ɗaya tilo shi ne `--wrap <command>`: umarnin layin matsayi da ke akwai, wanda layin farko da ya buga ke samun sunan asusun a gabansa. Dukansu biyu suna ƙin `--dry-run` da `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
 
@@ -200,8 +206,8 @@ Claude Code yana gudanar da umarnin layin matsayi, sannan ya tura masa takardar 
 1. ccam yana gane asusun ta `CCAM_PROFILE`, wanda ccam ke saitawa idan ya fara Claude Code; in ba haka ba, ta kwatanta `CLAUDE_CONFIG_DIR` da foldojin asusai.
 2. ccam yana karanta `rate_limits.five_hour` da `rate_limits.seven_day`. JSON ɗin ba shi da iyakokin amfani ga asusan API key, ko kafin amsar farko ta zaman; a irin wannan yanayi, ccam ba ya ajiye komai.
 3. ccam yana rubuta `~/.local/state/ccam/usage/<name>.statusline.json`. `ccam usage` yana amfani da shi idan endpoint ɗin bai amsa ba.
-4. ccam yana buga `[name] · model · 5h N% · 7d N%`. Da `--wrap`, yana gudanar da umarninka ta `sh -c` da shigarwa iri ɗaya, sannan ya buga abin da umarnin ya fitar kamar yadda Claude Code ke nuna layin matsayi: kowane layi da ba fanko ba, tare da `[name]` a gaban na farko. Idan umarnin ya gaza, ccam yana nuna sunan asusun kaɗai. A Windows, yana gudanar da umarnin kamar yadda Claude Code ke yi: da Git Bash idan an girka shi, in ba haka ba da PowerShell.
-5. Idan amfanin awa 5 ko na mako ya kai 90% ko fiye, kuma akwai wani asusu, layin yana ƙarewa da `→ ccam next --auto --continue`, misali `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. Abin da umarnin da aka naɗe ya fitar ba ya samun irin wannan shawara.
+4. ccam yana buga `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`. Ana barin model idan ba a san shi ba, kuma ana barin taga idan ba a san amfaninta ba; `Fable <bar> N% ↻<left>` yana biye da su idan lambobin da aka ajiye suna da wannan tagar (da sake saiti da bai wuce ba), kuma ana barin ɓangaren `↻` idan taga ba ta da sake saiti da aka sani a gaba. Da `--wrap`, yana gudanar da umarninka ta `sh -c` da shigarwa iri ɗaya, sannan ya buga abin da umarnin ya fitar kamar yadda Claude Code ke nuna layin matsayi: kowane layi da ba fanko ba, tare da `[name]` a gaban na farko. Idan umarnin ya gaza, ccam yana nuna sunan asusun kaɗai. A Windows, yana gudanar da umarnin kamar yadda Claude Code ke yi: da Git Bash idan an girka shi, in ba haka ba da PowerShell.
+5. Idan amfanin awa 5 ko na mako ya kai 90% ko fiye, kuma akwai wani asusu, layin yana ƙarewa da `→ ccam next --auto --continue`, misali `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. Abin da umarnin da aka naɗe ya fitar ba ya samun irin wannan shawara.
 
 Umarnin da aka naɗe ba shi da wata iyakar lokaci ta daban: Claude Code yana ba umarnin layin matsayi minti 10, kuma yana dakatar da gudu idan sabon sabuntawa ya fara, don haka umarni mai jinkiri yana bayyana kamar yadda zai bayyana ba tare da ccam ba. Idan Claude Code ya dakatar da ccam, umarnin ma yana tsayawa (a Linux da macOS, tare da kowane process da ya fara).
 

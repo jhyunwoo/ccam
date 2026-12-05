@@ -1,10 +1,10 @@
 ---
 title: "Mga subagent sa ibang account"
 description: "Pinapatakbo ng ccam agent sa ibang account mo ang bahagi ng Claude Code task at ibinabalik ang sagot ni Claude, kaya ilang account ang gamit ng mahabang task."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: machine
-sourceHash: "d53780d88639"
+sourceHash: "94f5f6eb73bb"
 ---
 
 Tumatakbo ang sariling mga subagent ng Claude Code bilang account ng session na nagsimula sa kanila, kaya usage ng account na iyon ang nauubos nila. Pinapatakbo naman ng `ccam agent "<task>"` ang isang task gamit ang `claude -p` sa parehong folder, bilang ibang account mo, at ipi-print nito ang huling sagot ni Claude. Kapag tinawag mula sa isang Claude Code session, para itong subagent na gumagamit ng usage ng ibang account, kaya puwedeng magtuloy-tuloy ang isang mahabang task kahit naubusan na sana ng usage ang sariling account ng session.
@@ -106,7 +106,7 @@ Ito ang mga state:
 - `moved`: naabot ng account nito ang usage limit at nagpatuloy ang usapan bilang ibang account. Nagtatapos sa `→ <account>` ang column ng task, at sariling row ang run na nagpapatuloy, gaya ng ikalawang row ng `work` sa itaas.
 - `stopped`: naantala ang run, o napatay ang `ccam agent` nito.
 
-Nililimitahan ng `--session <id>` ang listahan sa mga agent na sinimulan ng Claude Code session na iyon, gaano man katagal na, at puwede itong ibigay nang higit sa isang beses; ang `$CLAUDE_CODE_SESSION_ID` ang id ng session na nagpapatakbo ng command. Ipi-print nito ang `No agents for this session.` kapag wala, at kapag walang `--session`, ang `No agents in the last 24 hours.` Ipi-print ng `--json` ang listahan ng mga object (`[]` kapag wala) na may mga key na `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` at `ended_at` (walang laman habang tumatakbo o naghihintay ang agent, o kapag napatay ito):
+Nililimitahan ng `--session <id>` ang listahan sa mga agent na sinimulan ng Claude Code session na iyon, gaano man katagal na, at puwede itong ibigay nang higit sa isang beses; ang `$CLAUDE_CODE_SESSION_ID` ang id ng session na nagpapatakbo ng command. Ipi-print nito ang `No agents for this session.` kapag wala, at kapag walang `--session`, ang `No agents in the last 24 hours.` Ipi-print ng `--json` ang listahan ng mga object (`[]` kapag wala) na may mga key na `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at` at `ended_at` (walang laman habang tumatakbo o naghihintay ang agent, o kapag napatay ito). Ang `follows` ang session id ng run na ipinagpapatuloy nito: ang run na pinanggalingan nito sa usage limit, o ang pinangalanan ng `--resume`; walang laman ito sa unang run:
 
 ```json
 [
@@ -119,13 +119,14 @@ Nililimitahan ng `--session <id>` ang listahan sa mga agent na sinimulan ng Clau
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-Sa loob ng Claude Code, ipinapakita ng `ccam-agents` plugin ang parehong listahan para sa session na ito sa isang pane sa tabi ng usapan, at ang bilang ng mga tumatakbong agent sa status line; tingnan ang [Pane ng mga agent](/docs/install#agents-pane).
+Sa loob ng Claude Code, ipinapakita ng `ccam-agents` plugin ang listahang ito para sa session na ito sa isang pane sa tabi ng usapan, bilang tree na kasama ang sariling mga subagent ng Claude Code, at nasa ilalim ng sinusundan nito ang bawat run na nagpapatuloy sa iba, at ang bilang ng mga tumatakbong agent sa status line; tingnan ang [Pane ng mga agent](/docs/install#agents-pane).
 
 ## Paano ito gumagana
 
@@ -133,7 +134,7 @@ Sa loob ng Claude Code, ipinapakita ng `ccam-agents` plugin ang parehong listaha
 2. **Pumipili ito gaya ng `ccam pick`.** Tinitingnan ang usage sa paraan ng [`ccam pick`](/features/pick), at magkakaibang account ang napupunta sa mga agent na sinimulan nang wala pang 2 minuto ang pagitan, hangga't may sapat na account na may natitira.
 3. **Tumatakbo ito gamit ang mga permission ng session, hindi hihigit doon.** Walang taong nandoon para mag-allow ng tool sa `claude -p`, kaya nakukuha ng agent ang permission mode at effort ng session na tumawag dito. Kapag pinatakbo ito mula sa terminal, ang default mode ng Claude Code at ang mga permission rule sa settings mo ang nalalapat. Walang option ang `ccam agent` na nagbibigay ng higit pa.
 4. **Sa usage limit, nagpapatuloy ang usapan.** Kapag naabot ng account ng agent ang limit nito, itinatala ng ccam ang limit gaya ng gagawin ng [plugin hook](/features/usage#the-limit-record), at itinutuloy nito ang parehong usapan bilang account na may pinakamaraming natitira: kinokopya ito roon ng Claude Code (`--resume <file> --fork-session`), at ito ang unang mensahe: "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Isang beses lang sinusubukan ang bawat account.
-5. **Itinatala ang bawat usapan ng agent** sa `~/.local/state/ccam/agent/<session id>.json` (30 araw): ang account, ang folder, ang title ng task, ang account at Claude Code session na tumawag dito, ang state nito, at kung kailan ito nagsimula at natapos. Habang tumatakbo ang agent, may hawak na lock file ang `ccam agent` nito, ang `<session id>.lock`, sa tabi ng tala; ganito nasasabi ng `--list` ang tumatakbong agent mula sa napatay, at hindi nito binabasa ang output ng agent. Itinutuloy ng `--resume <id>` ang usapan sa folder nito, bilang account na nagpatakbo nito kung may natitira pa iyon, kung wala ay bilang ibang account. Hindi isinasama ng [`ccam next --continue`](/features/next) ang mga usapan ng agent, kaya ang mga usapan mo pa rin ang itinutuloy nito.
+5. **Itinatala ang bawat usapan ng agent** sa `~/.local/state/ccam/agent/<session id>.json` (30 araw): ang account, ang folder, ang title ng task, ang account at Claude Code session na tumawag dito, ang state nito, ang session na ipinagpapatuloy nito (`follows`, kapag nagpapatuloy ito mula sa ibang run), at kung kailan ito nagsimula at natapos. Habang tumatakbo ang agent, may hawak na lock file ang `ccam agent` nito, ang `<session id>.lock`, sa tabi ng tala; ganito nasasabi ng `--list` ang tumatakbong agent mula sa napatay, at hindi nito binabasa ang output ng agent. Itinutuloy ng `--resume <id>` ang usapan sa folder nito, bilang account na nagpatakbo nito kung may natitira pa iyon, kung wala ay bilang ibang account. Hindi isinasama ng [`ccam next --continue`](/features/next) ang mga usapan ng agent, kaya ang mga usapan mo pa rin ang itinutuloy nito.
 
 ## Kaligtasan at mga espesyal na kaso
 

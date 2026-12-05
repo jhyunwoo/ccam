@@ -2,10 +2,10 @@
 title: "Thiết lập ban đầu"
 metaTitle: "Thiết lập ban đầu: thêm và đổi tài khoản Claude Code"
 description: "Thiết lập ccam từ đầu: thêm các tài khoản Claude Code, mang cài đặt cũ sang, đặt cho mỗi tài khoản một lệnh tắt như ccwork, bật plugin và xem mức sử dụng."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 Trang này hướng dẫn bạn từ lúc vừa cài đặt xong cho đến khi đổi tài khoản chỉ bằng một từ. Trước hết, hãy [cài đặt ccam](/docs/install) (ccam cần có Claude Code). Nếu bạn đã dùng Claude Code, hãy đọc phần [Bạn đã dùng ~/.claude?](#already-using-claude) ở cuối trang trước khi bắt đầu.
@@ -103,7 +103,7 @@ Sau đó, đưa tên tài khoản và mức sử dụng của tài khoản đó 
 ccam statusline install
 ```
 
-Từ giờ, dòng trạng thái hiện thông tin như `[work] · Opus · 5h 24% · 7d 41%`, nên bạn không bị bất ngờ khi chạm giới hạn.
+Từ giờ, dòng trạng thái hiện thông tin như `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` (một thanh và thời gian đặt lại cho từng giới hạn), nên bạn không bị bất ngờ khi chạm giới hạn.
 
 ## 6. Chọn những gì dùng chung
 

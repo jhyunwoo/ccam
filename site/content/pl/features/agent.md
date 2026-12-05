@@ -1,10 +1,10 @@
 ---
 title: "Subagenci na innych kontach"
 description: "ccam agent uruchamia część zadania Claude Code jako inne twoje konto i zwraca odpowiedź Claude, więc jedno długie zadanie korzysta z limitów kilku kont."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: machine
-sourceHash: "d53780d88639"
+sourceHash: "94f5f6eb73bb"
 ---
 
 Wbudowani subagenci Claude Code działają jako to samo konto co sesja, która ich uruchomiła, więc zużywają limit użycia tego konta. `ccam agent "<task>"` uruchamia zadanie przez `claude -p` w tym samym folderze, ale jako inne twoje konto, i wypisuje ostatnią odpowiedź Claude. Wywołany z sesji Claude Code działa jak subagent, który zużywa limit innego konta. Dzięki temu jedno długie zadanie może trwać dalej nawet wtedy, gdy kontu samej sesji zabrakłoby już limitu.
@@ -106,7 +106,7 @@ Stany:
 - `moved`: jego konto osiągnęło limit użycia, a rozmowa przeszła na inne konto. Kolumna zadania kończy się na `→ <account>`, a uruchomienie, które działa dalej, jest osobnym wierszem, jak drugi wiersz `work` powyżej;
 - `stopped`: uruchomienie przerwano albo zabito jego `ccam agent`.
 
-`--session <id>` ogranicza listę do agentów uruchomionych przez tę sesję Claude Code, bez względu na to, jak dawno, i można go podać więcej niż raz; `$CLAUDE_CODE_SESSION_ID` to identyfikator sesji, która uruchamia polecenie. Gdy nie ma agentów, wypisuje `No agents for this session.`, a bez `--session` – `No agents in the last 24 hours.` `--json` wypisuje listę obiektów (`[]`, gdy agentów nie ma) z kluczami `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` i `ended_at` (puste, gdy agent działa lub czeka albo gdy go zabito):
+`--session <id>` ogranicza listę do agentów uruchomionych przez tę sesję Claude Code, bez względu na to, jak dawno, i można go podać więcej niż raz; `$CLAUDE_CODE_SESSION_ID` to identyfikator sesji, która uruchamia polecenie. Gdy nie ma agentów, wypisuje `No agents for this session.`, a bez `--session` – `No agents in the last 24 hours.` `--json` wypisuje listę obiektów (`[]`, gdy agentów nie ma) z kluczami `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at` i `ended_at` (puste, gdy agent działa lub czeka albo gdy go zabito). `follows` to identyfikator sesji uruchomienia, które to uruchomienie kontynuuje: tego, z którego przeszło dalej na limicie użycia, albo tego, które wskazało `--resume`; przy pierwszym uruchomieniu jest puste:
 
 ```json
 [
@@ -119,13 +119,14 @@ Stany:
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-W Claude Code plugin `ccam-agents` pokazuje tę samą listę dla bieżącej sesji w panelu obok rozmowy, a liczbę działających agentów na pasku stanu; zobacz [Panel agentów](/docs/install#agents-pane).
+W Claude Code plugin `ccam-agents` pokazuje tę listę dla bieżącej sesji w panelu obok rozmowy, jako drzewo z własnymi subagentami Claude Code i z każdym uruchomieniem, które kontynuuje inne, zawieszonym pod nim, a liczbę działających agentów na pasku stanu; zobacz [Panel agentów](/docs/install#agents-pane).
 
 ## Jak to działa
 
@@ -133,7 +134,7 @@ W Claude Code plugin `ccam-agents` pokazuje tę samą listę dla bieżącej sesj
 2. **Wybór działa jak w `ccam pick`.** ccam sprawdza użycie tak samo jak [`ccam pick`](/features/pick), a agenci uruchomieni w odstępie do 2 minut od siebie dostają różne konta, dopóki wystarczająco wiele kont ma zapas.
 3. **Agent działa z uprawnieniami sesji, nigdy większymi.** W `claude -p` nie ma nikogo, kto zezwoliłby na użycie narzędzia, więc agent dostaje tryb uprawnień i poziom wysiłku sesji, która go wywołała. Gdy uruchomisz go z terminala, obowiązuje domyślny tryb Claude Code i reguły uprawnień z twoich ustawień. `ccam agent` nie ma opcji, która dawałaby więcej uprawnień.
 4. **Na limicie użycia rozmowa przechodzi na inne konto.** Gdy konto agenta osiągnie limit, ccam zapisuje go tak, jak zrobiłby to [hook pluginu](/features/usage#the-limit-record), i kontynuuje tę samą rozmowę jako konto z największym zapasem. Claude Code kopiuje ją tam (`--resume <file> --fork-session`), a pierwsza wiadomość brzmi: „Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.” ccam próbuje każdego konta tylko raz.
-5. **ccam zapisuje każdą rozmowę agenta** w `~/.local/state/ccam/agent/<session id>.json` i przechowuje ją przez 30 dni: konto, folder, tytuł zadania, konto i sesję Claude Code, które go wywołały, stan oraz czas rozpoczęcia i zakończenia. Dopóki agent działa, jego `ccam agent` trzyma obok zapisu plik blokady `<session id>.lock`; dzięki niemu `--list` odróżnia działającego agenta od zabitego i nie czyta wyjścia agenta. `--resume <id>` kontynuuje rozmowę w jej folderze jako konto, które ją prowadziło, jeśli wciąż ma ono zapas, a w przeciwnym razie jako inne. [`ccam next --continue`](/features/next) pomija rozmowy agentów, więc nadal kontynuuje twoje rozmowy.
+5. **ccam zapisuje każdą rozmowę agenta** w `~/.local/state/ccam/agent/<session id>.json` i przechowuje ją przez 30 dni: konto, folder, tytuł zadania, konto i sesję Claude Code, które go wywołały, stan, sesję, którą kontynuuje (`follows`, gdy działa dalej po innym uruchomieniu), oraz czas rozpoczęcia i zakończenia. Dopóki agent działa, jego `ccam agent` trzyma obok zapisu plik blokady `<session id>.lock`; dzięki niemu `--list` odróżnia działającego agenta od zabitego i nie czyta wyjścia agenta. `--resume <id>` kontynuuje rozmowę w jej folderze jako konto, które ją prowadziło, jeśli wciąż ma ono zapas, a w przeciwnym razie jako inne. [`ccam next --continue`](/features/next) pomija rozmowy agentów, więc nadal kontynuuje twoje rozmowy.
 
 ## Bezpieczeństwo i przypadki brzegowe
 

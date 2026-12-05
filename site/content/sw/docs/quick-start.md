@@ -2,10 +2,10 @@
 title: "Usanidi wa kwanza"
 metaTitle: "Kuanza: ongeza na ubadili akaunti za Claude Code"
 description: "Sanidi ccam tangu mwanzo: ongeza akaunti zako za Claude Code, leta mipangilio yako, ipe kila moja njia fupi kama ccwork, washa plugin na uangalie matumizi."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 Ukurasa huu unakuongoza kuanzia usakinishaji mpya hadi pale unapoweza kubadili akaunti kwa neno moja tu. Kwanza [sakinisha ccam](/docs/install); inahitaji Claude Code. Ikiwa tayari unatumia Claude Code, soma [Tayari unatumia ~/.claude?](#already-using-claude) mwishoni mwa ukurasa huu kabla ya kuanza.
@@ -103,7 +103,7 @@ Kisha weka jina la akaunti na matumizi yake kwenye mstari wa hali (status line) 
 ccam statusline install
 ```
 
-Sasa mstari wa hali huonyesha, kwa mfano, `[work] · Opus · 5h 24% · 7d 41%`, hivyo kikomo hakitakushtukiza.
+Sasa mstari wa hali huonyesha, kwa mfano, `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` (upau na muda wa kuanza upya kwa kila kikomo), hivyo kikomo hakitakushtukiza.
 
 ## 6. Chagua cha kushiriki
 

@@ -2,10 +2,10 @@
 title: "Instal ccam"
 metaTitle: "Instal ccam di Linux, macOS, dan Windows"
 description: "Instal ccam di Linux, macOS, atau Windows dengan satu perintah, paket .deb, atau go install, lalu perbarui dengan ccam update. Claude Code harus terpasang dulu."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccam menjalankan Claude Code untuk Anda, jadi instal [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) lebih dulu dan pastikan `claude --version` bisa dijalankan.
@@ -96,13 +96,13 @@ Kedua hook menjalankan `ccam`, jadi perintah itu harus ada di `PATH` yang diliha
 
 ## Panel agen
 
-Plugin `ccam-agents` menambahkan panel di samping percakapan yang mencantumkan proses [`ccam agent`](/features/agent#watching-agents) yang dimulai sesi ini: status masing-masing, akun yang menjalankannya, sudah berapa lama berjalan, dan tugasnya. Proses yang dilanjutkan sebagai akun lain saat batas penggunaan tercapai menampilkan bagian pertamanya sebagai `moved` dengan `→ <account>`, dan proses yang sudah selesai ditampilkan redup. Status line menampilkan `ccam: <n> agent(s) running` selama ada agen yang berjalan. Pasang dari dalam Claude Code:
+Plugin `ccam-agents` menambahkan panel di samping percakapan yang menampilkan siapa saja yang bekerja untuk sesi ini, sebagai satu pohon menurut urutan proses dimulai. Baris pertama adalah sesi utama, dengan akunnya setelah proses [`ccam agent`](/features/agent#watching-agents) menyebutkannya, `working` atau `idle`, dan jumlah proses menurut statusnya. Di bawahnya ada proses `ccam agent` yang dimulai sesi ini dan subagen bawaan Claude Code (alat Agent), masing-masing dengan statusnya (spinner selama berjalan, lalu `✓` selesai, `✗` gagal, `■` dihentikan), akun untuk agen ccam, sudah berapa lama berjalan, dan tugasnya. Proses yang berlanjut setelah proses lain, sebagai akun lain saat batas penggunaan tercapai atau lewat `--resume`, digantung di bawah proses yang dilanjutkannya. Proses yang dilanjutkan karena batas ditandai `↪`, dan lanjutannya berjudul `after limit` dengan akun yang baru; resume ditandai `↻`. Di panel yang lebar, setiap baris juga punya bar waktu pada sumbu yang sama. Jika proses yang sudah selesai lebih banyak daripada baris yang tersedia, yang paling lama diringkas menjadi `… <n> earlier finished`. Status line menampilkan `ccam: <n> agent(s) running` selama ada proses dari kedua jenis itu yang berjalan. Pasang dari dalam Claude Code:
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-Plugin ini butuh Claude Code versi yang menjalankan mod (diuji dengan 2.1.336) dan `ccam` di `PATH`; dengan ccam yang lebih lama, panel menampilkan `This needs a newer ccam: run ccam update.`, dan tanpa `ccam` di `PATH`, panel menampilkan `ccam was not found on the PATH.` Panel terbuka sendiri satu kali, saat agen pertama sesi ini dimulai, dan hanya jika lebar terminal minimal 144 kolom. `/ccam-agents` membukanya di lebar berapa pun. Panel hanya menampilkan agen sesi ini: agen dari sesi yang pindah ke proses lain, seperti pada [`auto_switch`](/features/auto-switch) dan relay, tidak muncul.
+Plugin ini butuh Claude Code versi yang menjalankan mod (diuji dengan 2.1.336) dan `ccam` di `PATH`; dengan ccam yang lebih lama, panel menampilkan `This needs a newer ccam: run ccam update.`, dan tanpa `ccam` di `PATH`, panel menampilkan `ccam was not found on the PATH.` Panel terbuka sendiri satu kali, saat proses pertama sesi ini dari jenis mana pun dimulai, dan hanya jika lebar terminal minimal 144 kolom. `/ccam-agents` membukanya di lebar berapa pun. Panel hanya menampilkan proses sesi ini: agen dari sesi yang pindah ke proses lain, seperti pada [`auto_switch`](/features/auto-switch) dan relay, tidak muncul, begitu pula teammate dan agen workflow. Baris subagen Claude Code bertahan selama proses Claude Code berjalan, jadi `/clear` tidak menghapusnya, dan baris itu hilang saat Claude Code dimulai ulang.
 
 ## Periksa instalasi
 

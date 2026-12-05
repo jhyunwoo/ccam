@@ -1,10 +1,10 @@
 ---
 title: "Subagent trên các tài khoản khác"
 description: "ccam agent chạy một phần tác vụ Claude Code bằng tài khoản khác của bạn và trả về câu trả lời của Claude, để một tác vụ dài dùng hạn mức của nhiều tài khoản."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: machine
-sourceHash: "d53780d88639"
+sourceHash: "94f5f6eb73bb"
 ---
 
 Subagent có sẵn của Claude Code chạy bằng tài khoản của phiên đã khởi động chúng, nên tiêu vào hạn mức của chính tài khoản đó. `ccam agent "<task>"` chạy một tác vụ bằng `claude -p` trong cùng thư mục nhưng với một tài khoản khác của bạn, rồi in câu trả lời cuối cùng của Claude. Khi được gọi từ một phiên Claude Code, lệnh này hoạt động như một subagent tiêu hạn mức của tài khoản khác, nhờ đó một tác vụ dài vẫn chạy tiếp được sau thời điểm tài khoản của phiên lẽ ra đã hết hạn mức.
@@ -106,7 +106,7 @@ Các trạng thái gồm:
 - `moved`: tài khoản của agent chạm giới hạn sử dụng và cuộc hội thoại đã tiếp tục bằng tài khoản khác. Cột tác vụ kết thúc bằng `→ <account>`, và lần chạy tiếp theo là một dòng riêng, như dòng `work` thứ hai ở trên.
 - `stopped`: lần chạy bị ngắt, hoặc `ccam agent` của nó bị kill.
 
-`--session <id>` giới hạn danh sách ở các agent do phiên Claude Code đó khởi động, dù đã từ bao lâu, và có thể dùng nhiều lần; `$CLAUDE_CODE_SESSION_ID` là id của phiên đang chạy lệnh. Khi không có agent nào, lệnh in `No agents for this session.`, còn khi không có `--session` thì in `No agents in the last 24 hours.` `--json` in một danh sách các đối tượng (`[]` khi không có agent nào) với các khóa `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` và `ended_at` (để trống khi agent đang chạy hoặc đang chờ, hoặc khi agent bị kill):
+`--session <id>` giới hạn danh sách ở các agent do phiên Claude Code đó khởi động, dù đã từ bao lâu, và có thể dùng nhiều lần; `$CLAUDE_CODE_SESSION_ID` là id của phiên đang chạy lệnh. Khi không có agent nào, lệnh in `No agents for this session.`, còn khi không có `--session` thì in `No agents in the last 24 hours.` `--json` in một danh sách các đối tượng (`[]` khi không có agent nào) với các khóa `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at` và `ended_at` (để trống khi agent đang chạy hoặc đang chờ, hoặc khi agent bị kill). `follows` là session id của lần chạy mà lần này tiếp nối: lần chạy mà nó đã tiếp tục từ đó khi chạm giới hạn sử dụng, hoặc lần chạy mà `--resume` đã nêu; với lần chạy đầu tiên thì để trống:
 
 ```json
 [
@@ -119,13 +119,14 @@ Các trạng thái gồm:
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-Trong Claude Code, plugin `ccam-agents` hiện cùng danh sách này cho phiên hiện tại trong một pane cạnh cuộc hội thoại, và hiện số agent đang chạy trên dòng trạng thái; xem [Agents pane](/docs/install#agents-pane).
+Trong Claude Code, plugin `ccam-agents` hiện danh sách này cho phiên hiện tại trong một pane cạnh cuộc hội thoại, dưới dạng một cây cùng các subagent của chính Claude Code và với mỗi lần chạy tiếp nối lần khác nằm dưới lần đó, và hiện số agent đang chạy trên dòng trạng thái; xem [Agents pane](/docs/install#agents-pane).
 
 ## Cách hoạt động
 
@@ -133,7 +134,7 @@ Trong Claude Code, plugin `ccam-agents` hiện cùng danh sách này cho phiên 
 2. **Chọn như `ccam pick`.** ccam tra cứu mức sử dụng giống như [`ccam pick`](/features/pick), và các agent khởi động cách nhau không quá 2 phút sẽ nhận các tài khoản khác nhau, miễn là còn đủ tài khoản có hạn mức.
 3. **Chạy với quyền của phiên, không bao giờ hơn.** Trong `claude -p` không có ai để cho phép dùng một công cụ, nên agent nhận chế độ quyền và mức effort của phiên đã gọi nó. Khi chạy từ terminal, chế độ mặc định của Claude Code và các quy tắc quyền trong cài đặt của bạn được áp dụng. `ccam agent` không có tùy chọn nào cấp thêm quyền.
 4. **Khi chạm giới hạn sử dụng, cuộc hội thoại được chuyển tiếp.** Khi tài khoản của agent chạm giới hạn, ccam ghi lại giới hạn giống như [hook của plugin](/features/usage#the-limit-record) và tiếp tục chính cuộc hội thoại đó bằng tài khoản còn nhiều hạn mức nhất: Claude Code sao chép cuộc hội thoại sang tài khoản đó (`--resume <file> --fork-session`), với tin nhắn đầu tiên "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Mỗi tài khoản chỉ được thử một lần.
-5. **Mọi cuộc hội thoại của agent đều được ghi lại** trong `~/.local/state/ccam/agent/<session id>.json` (giữ 30 ngày): tài khoản, thư mục, tiêu đề của tác vụ, tài khoản và phiên Claude Code đã gọi agent, trạng thái, và thời điểm bắt đầu cũng như kết thúc. Khi agent chạy, `ccam agent` của nó giữ một tệp khóa `<session id>.lock` bên cạnh bản ghi; nhờ đó `--list` phân biệt agent đang chạy với agent đã bị kill, và lệnh này không đọc đầu ra của agent. `--resume <id>` tiếp tục cuộc hội thoại trong thư mục mà agent đã chạy, bằng tài khoản đã chạy nếu tài khoản đó vẫn còn hạn mức, nếu không thì bằng tài khoản khác. [`ccam next --continue`](/features/next) bỏ qua các cuộc hội thoại của agent, nên vẫn tiếp tục đúng cuộc hội thoại của bạn.
+5. **Mọi cuộc hội thoại của agent đều được ghi lại** trong `~/.local/state/ccam/agent/<session id>.json` (giữ 30 ngày): tài khoản, thư mục, tiêu đề của tác vụ, tài khoản và phiên Claude Code đã gọi agent, trạng thái, phiên mà nó tiếp nối (`follows`, khi nó tiếp tục từ một lần chạy khác), và thời điểm bắt đầu cũng như kết thúc. Khi agent chạy, `ccam agent` của nó giữ một tệp khóa `<session id>.lock` bên cạnh bản ghi; nhờ đó `--list` phân biệt agent đang chạy với agent đã bị kill, và lệnh này không đọc đầu ra của agent. `--resume <id>` tiếp tục cuộc hội thoại trong thư mục mà agent đã chạy, bằng tài khoản đã chạy nếu tài khoản đó vẫn còn hạn mức, nếu không thì bằng tài khoản khác. [`ccam next --continue`](/features/next) bỏ qua các cuộc hội thoại của agent, nên vẫn tiếp tục đúng cuộc hội thoại của bạn.
 
 ## An toàn và các trường hợp đặc biệt
 

@@ -2,10 +2,10 @@
 title: "الإعداد الأولي"
 metaTitle: "الإعداد الأولي: أضف حسابات Claude Code وبدّل بينها"
 description: "أعدّ ccam من البداية: أضف حسابات Claude Code، وانقل إليها إعداداتك، وامنح كلًّا منها أمرًا مختصرًا مثل ccwork، وفعّل المكوّن الإضافي، وتابع الاستخدام."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 ترافقك هذه الصفحة من التثبيت الأول حتى تصبح لديك حسابات تبدّل بينها بكلمة واحدة. [ثبّت ccam](/docs/install) أولًا، فهو يحتاج إلى Claude Code. وإذا كنت تستخدم Claude Code بالفعل، فاقرأ [هل تستخدم ~/.claude بالفعل؟](#already-using-claude) في آخر هذه الصفحة قبل أن تبدأ.
@@ -103,7 +103,7 @@ cat error.log | ccwork -p "what caused this?"
 ccam statusline install
 ```
 
-يصبح سطر الحالة مثلًا `[work] · Opus · 5h 24% · 7d 41%`، فلا يفاجئك بلوغ الحد.
+يصبح سطر الحالة مثلًا `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` (شريط ووقت إعادة ضبط لكل حد)، فلا يفاجئك بلوغ الحد.
 
 ## 6. اختر ما تتشاركه الحسابات
 

@@ -2,10 +2,10 @@
 title: "ccam kurulumu"
 metaTitle: "Linux, macOS ve Windows'ta ccam kurulumu"
 description: "ccam'i Linux, macOS veya Windows'a tek komutla, .deb paketiyle ya da go install ile kurun, ccam update ile güncelleyin. Önce Claude Code kurulu olmalıdır."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccam, Claude Code'u sizin yerinize başlatır. Bu yüzden önce [Claude Code'u](https://docs.claude.com/en/docs/claude-code/overview) kurun ve `claude --version` komutunun çalıştığından emin olun.
@@ -96,13 +96,13 @@ Hook'lar `ccam` komutunu çalıştırdığı için ccam, Claude Code'un gördü�
 
 ## Ajanlar paneli
 
-`ccam-agents` eklentisi, konuşmanın yanına bir panel ekler. Panel, bu oturumun başlattığı [`ccam agent`](/features/agent#watching-agents) çalıştırmalarını listeler: her birinin durumunu, hangi hesapla çalıştığını, ne kadar süredir çalıştığını ve görevini. Kullanım limitinde başka bir hesapla sürmüş bir çalıştırmanın ilk bölümü `moved` durumunda ve `→ <account>` ile gösterilir; biten çalıştırmalar soluk görünür. Durum satırı, çalışan ajan olduğu sürece `ccam: <n> agent(s) running` yazar. Eklentiyi Claude Code içinde kurun:
+`ccam-agents` eklentisi, konuşmanın yanına bu oturum için kimin çalıştığını gösteren bir panel ekler. Panel, çalıştırmaları başlama sırasına göre tek bir ağaç olarak gösterir. İlk satır ana oturumdur: bir [`ccam agent`](/features/agent#watching-agents) çalıştırması hesabı belirttikten sonra hesabıyla, `working` ya da `idle` durumuyla ve çalıştırmaların duruma göre sayılarıyla yazılır. Altında bu oturumun başlattığı `ccam agent` çalıştırmaları ile Claude Code'un kendi alt ajanları (Agent aracı) yer alır. Her satırda durum (çalışırken bir döner gösterge, sonra bitti için `✓`, başarısız için `✗`, durduruldu için `■`), ccam ajanı için hesap, ne kadar süredir çalıştığı ve görevi bulunur. Başka bir çalıştırmadan sonra devam eden çalıştırma (kullanım limitinde başka bir hesapla ya da `--resume` ile), devam ettiği çalıştırmanın altına asılır. Limitte devam edilen çalıştırmada `↪` görünür, devamının başlığı yeni hesapla birlikte `after limit` olur; devam ettirilen bir çalıştırma `↻` ile işaretlenir. Geniş bir panelde her satırda ortak bir eksen üzerinde bir süre çubuğu da bulunur. Biten çalıştırma sayısı satır sayısını aşınca en eskiler `… <n> earlier finished` satırında toplanır. Durum satırı, iki türden herhangi bir çalıştırma çalıştığı sürece `ccam: <n> agent(s) running` yazar. Eklentiyi Claude Code içinde kurun:
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-Eklenti için mod çalıştırabilen bir Claude Code sürümü (2.1.336 ile denendi) ve `PATH` içinde `ccam` gerekir. ccam eski bir sürümse panel `This needs a newer ccam: run ccam update.` yazar; `PATH` içinde `ccam` yoksa `ccam was not found on the PATH.` yazar. Panel, bu oturumun ilk ajanında yalnızca bir kez ve yalnızca terminal en az 144 sütun genişliğindeyse kendiliğinden açılır. `/ccam-agents` her genişlikte açar. Panel yalnızca bu oturumun ajanlarını gösterir: [`auto_switch`](/features/auto-switch) ve relay gibi başka bir sürece taşınmış bir oturumun ajanları görünmez.
+Eklenti için mod çalıştırabilen bir Claude Code sürümü (2.1.336 ile denendi) ve `PATH` içinde `ccam` gerekir. ccam eski bir sürümse panel `This needs a newer ccam: run ccam update.` yazar; `PATH` içinde `ccam` yoksa `ccam was not found on the PATH.` yazar. Panel, bu oturumun iki türden ilk çalıştırmasında yalnızca bir kez ve yalnızca terminal en az 144 sütun genişliğindeyse kendiliğinden açılır. `/ccam-agents` her genişlikte açar. Panel yalnızca bu oturumun çalıştırmalarını gösterir: [`auto_switch`](/features/auto-switch) ve relay gibi başka bir sürece taşınmış bir oturumun ajanları ile takım arkadaşları (teammates) ve iş akışı ajanları görünmez. Claude Code alt ajanının satırı Claude Code süreci kadar kalır; `/clear` onu korur, Claude Code yeniden başlatılınca kaybolur.
 
 ## Kurulumu denetleme
 

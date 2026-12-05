@@ -2,10 +2,10 @@
 title: ccam 설치
 metaTitle: Linux, macOS, Windows에 ccam 설치
 description: "Linux, macOS, Windows에서 명령 한 줄이나 .deb 패키지, go install로 ccam을 설치하고 ccam update로 업데이트합니다. Claude Code가 먼저 설치되어 있어야 합니다."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccam은 Claude Code를 대신 실행해 주는 도구이므로 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)를 먼저 설치하고 `claude --version`이 동작하는지 확인하세요.
@@ -96,13 +96,13 @@ ccam을 제대로 쓰려면 ccam 플러그인을 설치하세요. 사용량 한�
 
 ## 에이전트 패널
 
-`ccam-agents` 플러그인은 대화 옆에 패널을 추가합니다. 패널에는 이 세션이 시작한 [`ccam agent`](/features/agent#watching-agents) 실행이 목록으로 나옵니다. 각 실행의 상태와 실행 계정, 실행 시간, 작업이 보입니다. 사용량 한도에 걸려 다른 계정으로 이어진 실행은 앞부분이 `moved`와 `→ <account>`로 표시되고, 끝난 실행은 흐리게 보입니다. 에이전트가 실행 중이면 상태 표시줄에 `ccam: <n> agent(s) running`이 나옵니다. Claude Code 안에서 설치합니다.
+`ccam-agents` 플러그인은 대화 옆에 패널을 추가합니다. 패널에는 이 세션을 위해 일하는 실행이 시작된 순서대로 트리 하나로 나옵니다. 첫 줄은 메인 세션으로, [`ccam agent`](/features/agent#watching-agents) 실행이 계정을 지정하면 그 계정이 나오고, `working` 또는 `idle` 상태와 상태별 실행 수가 함께 나옵니다. 그 아래에는 이 세션이 시작한 `ccam agent` 실행과 Claude Code 자체 서브에이전트(Agent 도구)가 있습니다. 각 행에는 상태(실행 중에는 스피너, 이후 완료 `✓`, 실패 `✗`, 중지 `■`), ccam 에이전트의 계정, 실행 시간, 작업이 나옵니다. 다른 실행에 이어지는 실행은 사용량 한도에서 다른 계정으로 넘어갔든 `--resume`으로 이어졌든 앞선 실행 아래에 붙습니다. 한도에서 넘어간 실행에는 `↪`가 표시되고, 이어지는 실행의 제목은 `after limit`과 새 계정입니다. 다시 열어 이어 간 실행은 `↻`로 표시됩니다. 패널이 넓으면 각 행에 공통 축 위의 시간 막대도 나옵니다. 끝난 실행이 행 수보다 많아지면 오래된 것부터 `… <n> earlier finished`로 접힙니다. 어느 종류든 실행 중인 것이 있으면 상태 표시줄에 `ccam: <n> agent(s) running`이 나옵니다. Claude Code 안에서 설치합니다.
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-mod를 실행하는 Claude Code 버전(2.1.336에서 테스트)과 `PATH`의 `ccam`이 필요합니다. 이전 버전 ccam에서는 패널에 `This needs a newer ccam: run ccam update.`가, `PATH`에 `ccam`이 없으면 `ccam was not found on the PATH.`가 나옵니다. 패널은 이 세션의 첫 에이전트가 시작될 때 한 번만 저절로 열리고, 터미널 너비가 144열 이상일 때만 열립니다. `/ccam-agents`는 너비와 관계없이 패널을 엽니다. 패널에는 이 세션의 에이전트만 나옵니다. [`auto_switch`](/features/auto-switch)나 relay처럼 세션이 다른 프로세스로 옮겨 가면 그 세션의 에이전트는 보이지 않습니다.
+mod를 실행하는 Claude Code 버전(2.1.336에서 테스트)과 `PATH`의 `ccam`이 필요합니다. 이전 버전 ccam에서는 패널에 `This needs a newer ccam: run ccam update.`가, `PATH`에 `ccam`이 없으면 `ccam was not found on the PATH.`가 나옵니다. 패널은 이 세션의 첫 실행(어느 종류든)이 시작될 때 한 번만 저절로 열리고, 터미널 너비가 144열 이상일 때만 열립니다. `/ccam-agents`는 너비와 관계없이 패널을 엽니다. 패널에는 이 세션의 실행만 나옵니다. [`auto_switch`](/features/auto-switch)나 relay처럼 세션이 다른 프로세스로 옮겨 가면 그 세션의 에이전트는 보이지 않고, 팀원(teammate)과 워크플로 에이전트도 나오지 않습니다. Claude Code 서브에이전트의 행은 Claude Code 프로세스가 살아 있는 동안 남으므로 `/clear`를 해도 그대로이고, Claude Code를 다시 시작하면 사라집니다.
 
 ## 설치 확인
 

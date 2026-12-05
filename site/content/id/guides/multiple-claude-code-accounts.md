@@ -1,10 +1,10 @@
 ---
 title: "Memakai beberapa akun Claude Code di satu komputer"
 description: "Jalankan beberapa akun Claude Code berdampingan dengan CLAUDE_CONFIG_DIR, secara manual lewat alias shell atau otomatis dengan ccam, lalu beralih antarakun."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 Beri setiap akun folder konfigurasinya sendiri. Claude Code membaca lokasi folder itu dari variabel lingkungan `CLAUDE_CONFIG_DIR`, dan setiap folder menyimpan login, pengaturan, dan riwayatnya sendiri. Dengan begitu, semua akun tetap dalam keadaan login dan bisa dijalankan bersamaan. Anda bisa menyiapkannya secara manual dengan alias shell, atau menyerahkannya kepada ccam.
@@ -57,7 +57,7 @@ Jika Anda sudah memakai `~/.claude`, jalankan `ccam import` alih-alih menambahka
 
 ## Bagaimana saya tahu akun mana yang sedang berjalan?
 
-Di dalam Claude Code, `/status` menampilkan akun yang sedang login. Dengan ccam, cukup jalankan `ccam statusline install` sekali, dan status line selalu menampilkan nama akun beserta penggunaannya, misalnya `[work] · Opus · 5h 24% · 7d 41%`.
+Di dalam Claude Code, `/status` menampilkan akun yang sedang login. Dengan ccam, cukup jalankan `ccam statusline install` sekali, dan status line selalu menampilkan nama akun beserta penggunaannya, misalnya `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
 
 ## Apakah cara ini berfungsi di Windows dan WSL?
 

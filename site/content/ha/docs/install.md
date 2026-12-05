@@ -2,10 +2,10 @@
 title: "Girka ccam"
 metaTitle: "Girka ccam a Linux, macOS da Windows"
 description: "Girka ccam a Linux, macOS ko Windows da umarni ɗaya, kunshin .deb ko go install, sannan ka sabunta shi da ccam update. Ka fara girka Claude Code tukuna."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccam ne ke fara maka Claude Code, don haka ka fara girka [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) kafin komai, ka kuma tabbatar `claude --version` yana aiki.
@@ -96,13 +96,13 @@ Hooks ɗin suna gudanar da `ccam`, saboda haka dole ne ya kasance a cikin `PATH`
 
 ## Agents pane
 
-Plugin ɗin `ccam-agents` yana ƙara taga a gefen tattaunawar da ke lissafa gudun [`ccam agent`](/features/agent#watching-agents) da wannan zaman ya fara: yanayin kowanne, asusun da yake gudana da shi, tsawon lokacin da ya yi yana gudana da aikinsa. Gudun da ya ci gaba da wani asusu a iyakar amfani yana nuna ɓangarensa na farko da `moved` tare da `→ <account>`, kuma gudun da ya ƙare ana dusashe shi. Layin matsayi yana nuna `ccam: <n> agent(s) running` muddin akwai agents da ke gudana. Girka shi a cikin Claude Code:
+Plugin ɗin `ccam-agents` yana ƙara taga a gefen tattaunawar da ke nuna wanda ke yi wa wannan zaman aiki, a matsayin itace ɗaya bisa tsarin farawar gudun. Layin farko shi ne babban zaman, tare da asusunsa da zarar gudun [`ccam agent`](/features/agent#watching-agents) ya ambace shi, da `working` ko `idle`, da adadin gudun bisa yanayi. A ƙasansa akwai gudun `ccam agent` da wannan zaman ya fara da subagents na Claude Code (Agent tool), kowanne da yanayinsa (spinner yayin da yake gudana, sannan `✓` an gama, `✗` ya gaza, `■` an tsayar), asusun idan ccam agent ne, tsawon lokacin da ya yi yana gudana da aikinsa. Gudun da ke ci gaba bayan wani, a matsayin wani asusu a iyakar amfani ko ta `--resume`, yana rataye a ƙarƙashin gudun da yake biyo. Gudun da ya ci gaba a iyaka yana nuna `↪`, kuma ci gabansa an sa masa take `after limit` tare da sabon asusun; ana alamar ci gaba ta resume da `↻`. A taga mai faɗi, kowane layi yana kuma da sandar lokaci a kan layin lokaci da aka raba. Idan gudun da suka ƙare sun fi layukan da ake da su, ana naɗe mafi tsofaffi zuwa `… <n> earlier finished`. Layin matsayi yana nuna `ccam: <n> agent(s) running` muddin kowane gudu na ɗaya daga cikin nau'ikan biyu yana gudana. Girka shi a cikin Claude Code:
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-Yana buƙatar siga ta Claude Code da ke gudanar da mods (an gwada da 2.1.336) da `ccam` a cikin `PATH`; da tsohon ccam, taga tana cewa `This needs a newer ccam: run ccam update.`, kuma idan babu `ccam` a cikin `PATH`, tana cewa `ccam was not found on the PATH.` Taga tana buɗewa da kanta sau ɗaya kawai, a agent na farko na wannan zaman, kuma idan faɗin terminal ya kai aƙalla ginshiƙai 144. `/ccam-agents` yana buɗe ta a kowane faɗi. Tana nuna agents na wannan zaman kaɗai: agents na zaman da ya koma wani process, kamar yadda [`auto_switch`](/features/auto-switch) da relay ke yi, ba sa fitowa.
+Yana buƙatar siga ta Claude Code da ke gudanar da mods (an gwada da 2.1.336) da `ccam` a cikin `PATH`; da tsohon ccam, taga tana cewa `This needs a newer ccam: run ccam update.`, kuma idan babu `ccam` a cikin `PATH`, tana cewa `ccam was not found on the PATH.` Taga tana buɗewa da kanta sau ɗaya kawai, a gudu na farko na wannan zaman, na kowane nau'i, kuma idan faɗin terminal ya kai aƙalla ginshiƙai 144. `/ccam-agents` yana buɗe ta a kowane faɗi. Tana nuna gudun wannan zaman kaɗai: agents na zaman da ya koma wani process, kamar yadda [`auto_switch`](/features/auto-switch) da relay ke yi, ba sa fitowa, haka ma teammates ko workflow agents. Layin subagent na Claude Code yana nan muddin process ɗin Claude Code yana nan, don haka `/clear` yana barin shi, kuma yana ɓacewa idan aka sake fara Claude Code.
 
 ## Duba girkawar
 

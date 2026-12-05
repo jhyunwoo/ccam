@@ -2,10 +2,10 @@
 title: "初期設定"
 metaTitle: "初期設定：Claude Codeアカウントの追加と切り替え"
 description: "ccamを一から設定します。Claude Codeのアカウントを追加して設定を引き継ぎ、ccworkのようなショートカットを付け、プラグインを有効にして使用量を確認します。"
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 このページでは、ccamをインストールした直後の状態から、短いコマンド1つでアカウントを切り替えられるようになるまでを順に説明します。先に[ccamをインストール](/docs/install)してください。ccamを使うにはClaude Codeが必要です。すでにClaude Codeを使っている場合は、始める前にこのページの最後にある[すでに~/.claudeを使っている場合](#already-using-claude)を読んでください。
@@ -103,7 +103,7 @@ cat error.log | ccwork -p "what caused this?"
 ccam statusline install
 ```
 
-これでステータスラインに`[work] · Opus · 5h 24% · 7d 41%`のように表示されるので、気づかないうちに上限に達して驚くことがなくなります。
+これでステータスラインに`[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`のように表示されます（上限ごとにバーとリセットまでの残り時間が付きます）。そのため、気づかないうちに上限に達して驚くことがなくなります。
 
 ## 6. 共有する項目を選ぶ
 

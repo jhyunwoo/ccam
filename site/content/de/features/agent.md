@@ -1,10 +1,10 @@
 ---
 title: "Subagenten mit anderen Konten"
 description: "ccam agent gibt einen Teil einer Claude Code-Aufgabe an ein anderes Konto ab und liefert Claudes Antwort. So teilen sich mehrere Konten eine lange Aufgabe."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: machine
-sourceHash: "d53780d88639"
+sourceHash: "94f5f6eb73bb"
 ---
 
 Die eingebauten Subagenten von Claude Code laufen mit dem Konto der Sitzung, die sie startet, und verbrauchen deshalb dessen Nutzung. `ccam agent "<task>"` dagegen führt eine Aufgabe mit `claude -p` im selben Ordner aus, aber mit einem anderen deiner Konten. Danach gibt der Befehl Claudes letzte Antwort aus. Ruft eine Claude Code-Sitzung den Befehl auf, arbeitet er wie ein Subagent, der die Nutzung eines anderen Kontos verbraucht. So kann eine lange Aufgabe auch dann weitergehen, wenn das Konto der Sitzung selbst schon am Limit wäre.
@@ -106,7 +106,7 @@ Es gibt diese Zustände:
 - `moved`: Sein Konto hat das Nutzungslimit erreicht, und das Gespräch ging mit einem anderen Konto weiter. Die Spalte der Aufgabe endet auf `→ <account>`, und der Lauf, der weitergeht, hat eine eigene Zeile, wie die zweite `work`-Zeile oben.
 - `stopped`: Der Lauf wurde unterbrochen, oder sein `ccam agent` wurde beendet.
 
-`--session <id>` beschränkt die Liste auf die Agenten, die diese Claude Code-Sitzung gestartet hat, egal wie lange das her ist. Die Option lässt sich mehrfach angeben, und `$CLAUDE_CODE_SESSION_ID` ist die ID der Sitzung, die den Befehl ausführt. Gibt es keine Agenten, gibt der Befehl `No agents for this session.` aus, ohne `--session` `No agents in the last 24 hours.` `--json` gibt eine Liste von Objekten aus (`[]`, wenn es keine gibt) mit den Schlüsseln `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` und `ended_at` (leer, solange der Agent läuft oder wartet, oder wenn er beendet wurde):
+`--session <id>` beschränkt die Liste auf die Agenten, die diese Claude Code-Sitzung gestartet hat, egal wie lange das her ist. Die Option lässt sich mehrfach angeben, und `$CLAUDE_CODE_SESSION_ID` ist die ID der Sitzung, die den Befehl ausführt. Gibt es keine Agenten, gibt der Befehl `No agents for this session.` aus, ohne `--session` `No agents in the last 24 hours.` `--json` gibt eine Liste von Objekten aus (`[]`, wenn es keine gibt) mit den Schlüsseln `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at` und `ended_at` (leer, solange der Agent läuft oder wartet, oder wenn er beendet wurde). `follows` ist die Sitzungs-ID des Laufs, den dieser fortsetzt: der Lauf, von dem er an einem Nutzungslimit weitergemacht hat, oder der, den `--resume` genannt hat. Bei einem ersten Lauf ist es leer:
 
 ```json
 [
@@ -119,13 +119,14 @@ Es gibt diese Zustände:
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-In Claude Code zeigt das Plugin `ccam-agents` dieselbe Liste für diese Sitzung in einem Bereich neben dem Gespräch und die Zahl der laufenden Agenten in der Statuszeile; siehe [Agenten-Bereich](/docs/install#agents-pane).
+In Claude Code zeigt das Plugin `ccam-agents` diese Liste für diese Sitzung in einem Bereich neben dem Gespräch, als Baum mit den eigenen Subagenten von Claude Code und mit jedem Lauf, der einen anderen fortsetzt, darunter, dazu die Zahl der laufenden Agenten in der Statuszeile; siehe [Agenten-Bereich](/docs/install#agents-pane).
 
 ## So funktioniert es
 
@@ -133,7 +134,7 @@ In Claude Code zeigt das Plugin `ccam-agents` dieselbe Liste für diese Sitzung 
 2. **Die Wahl läuft wie bei `ccam pick`.** ccam fragt die Nutzung so ab wie [`ccam pick`](/features/pick). Agenten, die im Abstand von weniger als 2 Minuten starten, bekommen verschiedene Konten, solange genug Konten Spielraum haben.
 3. **Der Agent hat die Berechtigungen der Sitzung, nie mehr.** In `claude -p` ist niemand da, der ein Werkzeug erlauben könnte. Deshalb bekommt der Agent den Berechtigungsmodus und die Effort-Stufe der Sitzung, die ihn aufgerufen hat. Rufst du den Befehl direkt in einem Terminal auf, gelten der Standardmodus von Claude Code und die Berechtigungsregeln aus deinen Einstellungen. `ccam agent` hat keine Option, die mehr erlaubt.
 4. **Am Nutzungslimit geht das Gespräch weiter.** Erreicht das Konto des Agenten sein Limit, hält ccam das Limit fest, wie es der [Plugin-Hook](/features/usage#the-limit-record) tun würde, und setzt dasselbe Gespräch mit dem Konto fort, das den meisten Spielraum hat. Claude Code kopiert das Gespräch dorthin (`--resume <file> --fork-session`), und die erste Nachricht dort lautet: „Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.“ Jedes Konto kommt nur einmal an die Reihe.
-5. **ccam speichert jedes Agenten-Gespräch** 30 Tage lang in `~/.local/state/ccam/agent/<session id>.json`: das Konto, den Ordner, den Titel der Aufgabe, das Konto und die Claude Code-Sitzung, die den Agenten aufgerufen haben, seinen Zustand sowie Start und Ende. Solange der Agent läuft, hält sein `ccam agent` neben dem Eintrag eine Sperrdatei, `<session id>.lock`. Daran erkennt `--list` einen laufenden Agenten und unterscheidet ihn von einem, der beendet wurde. Die Ausgabe des Agenten liest es dafür nicht. `--resume <id>` setzt das Gespräch in seinem Ordner fort: mit dem Konto, mit dem es lief, solange dieses noch Spielraum hat, sonst mit einem anderen. [`ccam next --continue`](/features/next) lässt Agenten-Gespräche aus und setzt deshalb weiterhin deine eigenen Gespräche fort.
+5. **ccam speichert jedes Agenten-Gespräch** 30 Tage lang in `~/.local/state/ccam/agent/<session id>.json`: das Konto, den Ordner, den Titel der Aufgabe, das Konto und die Claude Code-Sitzung, die den Agenten aufgerufen haben, seinen Zustand, die Sitzung, die er fortsetzt (`follows`, wenn er von einem anderen Lauf aus weitermacht), sowie Start und Ende. Solange der Agent läuft, hält sein `ccam agent` neben dem Eintrag eine Sperrdatei, `<session id>.lock`. Daran erkennt `--list` einen laufenden Agenten und unterscheidet ihn von einem, der beendet wurde. Die Ausgabe des Agenten liest es dafür nicht. `--resume <id>` setzt das Gespräch in seinem Ordner fort: mit dem Konto, mit dem es lief, solange dieses noch Spielraum hat, sonst mit einem anderen. [`ccam next --continue`](/features/next) lässt Agenten-Gespräche aus und setzt deshalb weiterhin deine eigenen Gespräche fort.
 
 ## Sicherheit und Sonderfälle
 

@@ -2,10 +2,10 @@
 title: "Cài đặt ccam"
 metaTitle: "Cài đặt ccam trên Linux, macOS và Windows"
 description: "Cài ccam trên Linux, macOS hoặc Windows bằng một lệnh, gói .deb hoặc go install, rồi cập nhật bằng ccam update. Bạn cần cài Claude Code trước."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccam khởi động Claude Code cho bạn, vì vậy hãy cài [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) trước và kiểm tra xem lệnh `claude --version` đã chạy được chưa.
@@ -96,13 +96,13 @@ Các hook chạy `ccam`, nên lệnh này phải nằm trong `PATH` mà Claude C
 
 ## Agents pane
 
-Plugin `ccam-agents` thêm một pane cạnh cuộc hội thoại, liệt kê các lần chạy [`ccam agent`](/features/agent#watching-agents) mà phiên này đã khởi động: trạng thái của từng agent, tài khoản chạy nó, thời gian đã chạy và tác vụ của nó. Một lần chạy đã tiếp tục bằng tài khoản khác khi chạm giới hạn sử dụng thì phần đầu của nó hiện `moved` kèm `→ <account>`, còn các lần chạy đã xong được làm mờ. Dòng trạng thái hiện `ccam: <n> agent(s) running` khi còn agent đang chạy. Cài plugin này ngay trong Claude Code:
+Plugin `ccam-agents` thêm một pane cạnh cuộc hội thoại, cho thấy ai đang làm việc cho phiên này dưới dạng một cây, theo thứ tự các lần chạy được khởi động. Dòng đầu là phiên chính, kèm tài khoản của phiên khi một lần chạy [`ccam agent`](/features/agent#watching-agents) nêu tên tài khoản đó, trạng thái `working` hoặc `idle`, và số lần chạy theo từng trạng thái. Bên dưới là các lần chạy `ccam agent` mà phiên này đã khởi động và các subagent của chính Claude Code (công cụ Agent). Mỗi dòng có trạng thái (vòng quay khi đang chạy, rồi `✓` là xong, `✗` là lỗi, `■` là đã dừng), tài khoản với ccam agent, thời gian đã chạy và tác vụ. Một lần chạy tiếp nối lần chạy khác, như bằng tài khoản khác khi chạm giới hạn sử dụng hoặc qua `--resume`, nằm dưới lần chạy mà nó nối tiếp. Lần chạy đã tiếp tục khi chạm giới hạn hiện `↪`, còn phần tiếp nối của nó có tiêu đề `after limit` kèm tài khoản mới; lần làm tiếp bằng resume được đánh dấu `↻`. Trên pane rộng, mỗi dòng còn có một thanh thời gian trên trục chung. Khi số lần chạy đã xong nhiều hơn số dòng, những lần cũ nhất được gộp thành `… <n> earlier finished`. Dòng trạng thái hiện `ccam: <n> agent(s) running` khi còn lần chạy nào thuộc một trong hai loại đang chạy. Cài plugin này ngay trong Claude Code:
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-Plugin cần một phiên bản Claude Code chạy được mod (đã thử với 2.1.336) và `ccam` nằm trong `PATH`; với một phiên bản ccam cũ hơn, pane báo `This needs a newer ccam: run ccam update.`, và nếu `ccam` không có trong `PATH`, pane báo `ccam was not found on the PATH.` Pane tự mở một lần, khi phiên có agent đầu tiên, và chỉ khi terminal rộng ít nhất 144 cột. `/ccam-agents` mở pane ở mọi độ rộng. Pane chỉ hiện các agent của phiên này: agent của một phiên đã chuyển sang tiến trình khác, như [`auto_switch`](/features/auto-switch) và relay làm, thì không xuất hiện.
+Plugin cần một phiên bản Claude Code chạy được mod (đã thử với 2.1.336) và `ccam` nằm trong `PATH`; với một phiên bản ccam cũ hơn, pane báo `This needs a newer ccam: run ccam update.`, và nếu `ccam` không có trong `PATH`, pane báo `ccam was not found on the PATH.` Pane tự mở một lần, ở lần chạy đầu tiên của phiên thuộc một trong hai loại, và chỉ khi terminal rộng ít nhất 144 cột. `/ccam-agents` mở pane ở mọi độ rộng. Pane chỉ hiện các lần chạy của phiên này: agent của một phiên đã chuyển sang tiến trình khác, như [`auto_switch`](/features/auto-switch) và relay làm, thì không xuất hiện, teammate và workflow agent cũng vậy. Dòng của một subagent Claude Code tồn tại bao lâu thì tiến trình Claude Code còn bấy lâu, nên `/clear` vẫn giữ dòng đó, và dòng đó biến mất khi khởi động lại Claude Code.
 
 ## Kiểm tra cài đặt
 

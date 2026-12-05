@@ -1,10 +1,10 @@
 ---
 title: "બીજાં એકાઉન્ટ પર subagents"
 description: "ccam agent Claude Code ના task નો એક ભાગ તમારા બીજા એકાઉન્ટ તરીકે ચલાવીને Claude નો જવાબ આપે છે, જેથી લાંબું task ઘણાં એકાઉન્ટનો વપરાશ વાપરી શકે."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: machine
-sourceHash: "d53780d88639"
+sourceHash: "94f5f6eb73bb"
 ---
 
 Claude Code ના પોતાના subagents તેમને શરૂ કરનાર સેશનના એકાઉન્ટ તરીકે ચાલે છે, તેથી તેઓ એ જ એકાઉન્ટનો વપરાશ ખર્ચે છે. `ccam agent "<task>"` એ જ ફોલ્ડરમાં `claude -p` વડે task ને તમારા બીજા કોઈ એકાઉન્ટ તરીકે ચલાવે છે, અને Claude નો છેલ્લો જવાબ છાપે છે. Claude Code ના સેશનમાંથી બોલાવો, તો તે બીજા એકાઉન્ટનો વપરાશ ખર્ચતા subagent ની જેમ કામ કરે છે. આમ સેશનના પોતાના એકાઉન્ટનો વપરાશ જ્યાં ખૂટી ગયો હોત, ત્યાંથી આગળ પણ લાંબું task ચાલી શકે છે.
@@ -106,7 +106,7 @@ work     failed   1h ago   Task 2: print the agent state in a table
 - `moved`: તેનું એકાઉન્ટ વપરાશ મર્યાદાએ પહોંચ્યું અને વાતચીત બીજા એકાઉન્ટ તરીકે આગળ ચાલી. task કૉલમ `→ <account>` થી પૂરો થાય છે, અને આગળ ચાલતો રન પોતાની જુદી હરોળ છે, જેમ ઉપરની બીજી `work` હરોળ.
 - `stopped`: રન અટકાવી દેવાયો, કે તેનું `ccam agent` kill થઈ ગયું.
 
-`--session <id>` યાદીને એ Claude Code સેશને શરૂ કરેલા agents સુધી મર્યાદિત કરે છે, ગમે તેટલા સમય પહેલાં શરૂ થયા હોય તો પણ, અને તેને એક કરતાં વધુ વાર આપી શકાય છે; `$CLAUDE_CODE_SESSION_ID` એ કમાન્ડ ચલાવતા સેશનનો id છે. કોઈ ન હોય, તો તે `No agents for this session.` છાપે છે, અને `--session` વગર `No agents in the last 24 hours.` છાપે છે. `--json` objects ની યાદી છાપે છે (કોઈ ન હોય તો `[]`), જેમાં આ keys હોય છે: `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` અને `ended_at` (agent ચાલતો કે રાહ જોતો હોય, કે kill થયો હોય ત્યારે ખાલી):
+`--session <id>` યાદીને એ Claude Code સેશને શરૂ કરેલા agents સુધી મર્યાદિત કરે છે, ગમે તેટલા સમય પહેલાં શરૂ થયા હોય તો પણ, અને તેને એક કરતાં વધુ વાર આપી શકાય છે; `$CLAUDE_CODE_SESSION_ID` એ કમાન્ડ ચલાવતા સેશનનો id છે. કોઈ ન હોય, તો તે `No agents for this session.` છાપે છે, અને `--session` વગર `No agents in the last 24 hours.` છાપે છે. `--json` objects ની યાદી છાપે છે (કોઈ ન હોય તો `[]`), જેમાં આ keys હોય છે: `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at` અને `ended_at` (agent ચાલતો કે રાહ જોતો હોય, કે kill થયો હોય ત્યારે ખાલી). `follows` એ રનનો સેશન id છે જેને આ રન આગળ ચલાવે છે: વપરાશ મર્યાદાએ જે રનમાંથી તે આગળ ચાલ્યો, કે જેનું નામ `--resume` એ આપ્યું; પહેલા રન માટે તે ખાલી હોય છે:
 
 ```json
 [
@@ -119,13 +119,14 @@ work     failed   1h ago   Task 2: print the agent state in a table
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-Claude Code ની અંદર, `ccam-agents` plugin આ સેશન માટે એ જ યાદી વાતચીતની બાજુના pane માં, અને ચાલતા agents ની સંખ્યા સ્ટેટસ લાઇનમાં બતાવે છે; [Agents pane](/docs/install#agents-pane) જુઓ.
+Claude Code ની અંદર, `ccam-agents` plugin આ સેશન માટે આ યાદી વાતચીતની બાજુના pane માં, Claude Code ના પોતાના subagents સાથે એક tree તરીકે અને જે રન બીજાને આગળ ચલાવે છે તેને તેની નીચે મૂકીને, અને ચાલતા agents ની સંખ્યા સ્ટેટસ લાઇનમાં બતાવે છે; [Agents pane](/docs/install#agents-pane) જુઓ.
 
 ## કેવી રીતે કામ કરે છે
 
@@ -133,7 +134,7 @@ Claude Code ની અંદર, `ccam-agents` plugin આ સેશન માટ
 2. **તે `ccam pick` ની જેમ પસંદ કરે છે.** ccam વપરાશ [`ccam pick`](/features/pick) ની જેમ જ મેળવે છે, અને પૂરતાં એકાઉન્ટમાં જગ્યા હોય ત્યાં સુધી, એકબીજાથી 2 મિનિટની અંદર શરૂ થયેલા agents ને જુદાં જુદાં એકાઉન્ટ મળે છે.
 3. **તે સેશનની પરવાનગીઓથી જ ચાલે છે, ક્યારેય વધુથી નહીં.** `claude -p` માં કોઈ tool ને મંજૂરી આપવા કોઈ હાજર હોતું નથી, તેથી agent ને તેને બોલાવનાર સેશનનો permission mode અને effort મળે છે. ટર્મિનલમાંથી ચલાવો, તો Claude Code નો ડિફૉલ્ટ mode અને તમારાં સેટિંગ્સના પરવાનગીના નિયમો લાગુ પડે છે. વધુ પરવાનગી આપે એવો કોઈ ઓપ્શન `ccam agent` માં નથી.
 4. **વપરાશ મર્યાદા આવે, તો વાતચીત આગળ ખસે છે.** agent નું એકાઉન્ટ મર્યાદાએ પહોંચે ત્યારે ccam [plugin hook](/features/usage#the-limit-record) ની જેમ જ મર્યાદા નોંધે છે, અને એ જ વાતચીત સૌથી વધુ જગ્યાવાળા એકાઉન્ટ તરીકે આગળ ચલાવે છે: Claude Code વાતચીત ત્યાં કૉપિ કરે છે (`--resume <file> --fork-session`), અને પહેલો સંદેશ આ હોય છે: "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." દરેક એકાઉન્ટ એક જ વાર અજમાવાય છે.
-5. **દરેક agent ની વાતચીત નોંધાય છે.** ccam તેને `~/.local/state/ccam/agent/<session id>.json` માં 30 દિવસ સુધી રાખે છે: એકાઉન્ટ, ફોલ્ડર, task નું title, તેને બોલાવનાર એકાઉન્ટ અને Claude Code સેશન, તેની સ્થિતિ, અને તે ક્યારે શરૂ થયો અને પૂરો થયો. agent ચાલે ત્યાં સુધી તેનું `ccam agent` નોંધની બાજુમાં `<session id>.lock` નામની lock ફાઇલ પકડી રાખે છે; `--list` એના પરથી ઓળખે છે કે agent ચાલે છે કે kill થઈ ગયો છે, અને તે agent નો output વાંચતું નથી. `--resume <id>` વાતચીત તેના જ ફોલ્ડરમાં આગળ ચલાવે છે: જે એકાઉન્ટે તે ચલાવી હતી તેમાં હજી જગ્યા હોય તો એ એકાઉન્ટ તરીકે, નહીં તો બીજા તરીકે. [`ccam next --continue`](/features/next) agent ની વાતચીતો ગણતરીમાં લેતું નથી, તેથી તે તમારી પોતાની વાતચીત જ આગળ ચલાવતું રહે છે.
+5. **દરેક agent ની વાતચીત નોંધાય છે.** ccam તેને `~/.local/state/ccam/agent/<session id>.json` માં 30 દિવસ સુધી રાખે છે: એકાઉન્ટ, ફોલ્ડર, task નું title, તેને બોલાવનાર એકાઉન્ટ અને Claude Code સેશન, તેની સ્થિતિ, તે જે સેશનને આગળ ચલાવે છે (`follows`, જ્યારે તે બીજા રનમાંથી આગળ ચાલે), અને તે ક્યારે શરૂ થયો અને પૂરો થયો. agent ચાલે ત્યાં સુધી તેનું `ccam agent` નોંધની બાજુમાં `<session id>.lock` નામની lock ફાઇલ પકડી રાખે છે; `--list` એના પરથી ઓળખે છે કે agent ચાલે છે કે kill થઈ ગયો છે, અને તે agent નો output વાંચતું નથી. `--resume <id>` વાતચીત તેના જ ફોલ્ડરમાં આગળ ચલાવે છે: જે એકાઉન્ટે તે ચલાવી હતી તેમાં હજી જગ્યા હોય તો એ એકાઉન્ટ તરીકે, નહીં તો બીજા તરીકે. [`ccam next --continue`](/features/next) agent ની વાતચીતો ગણતરીમાં લેતું નથી, તેથી તે તમારી પોતાની વાતચીત જ આગળ ચલાવતું રહે છે.
 
 ## સલામતી અને ખાસ કિસ્સા
 

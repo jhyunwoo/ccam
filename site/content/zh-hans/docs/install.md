@@ -2,10 +2,10 @@
 title: "安装 ccam"
 metaTitle: "在 Linux、macOS 和 Windows 上安装 ccam"
 description: "在 Linux、macOS 或 Windows 上用一条命令、.deb 软件包或 go install 安装 ccam，之后用 ccam update 更新。需要先装好 Claude Code。"
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccam 负责替你启动 Claude Code，所以请先安装 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)，并确认 `claude --version` 能正常运行。
@@ -96,13 +96,13 @@ ccam completion powershell >> $PROFILE
 
 ## Agents 窗格
 
-`ccam-agents` 插件会在对话旁边添加一个窗格，列出这个会话启动的 [`ccam agent`](/features/agent#watching-agents) 运行记录：每个代理的状态、所用账号、已运行多久和任务。如果某次运行在达到用量限制时以另一个账号继续，它的前半段会显示为 `moved`，并带有 `→ <account>`；已结束的运行会变暗。有代理在运行时，状态栏会显示 `ccam: <n> agent(s) running`。在 Claude Code 中安装：
+`ccam-agents` 插件会在对话旁边添加一个窗格，把为这个会话工作的各方按启动顺序排成一棵树。第一行是主会话：一旦有 [`ccam agent`](/features/agent#watching-agents) 运行指明了它的账号，就显示这个账号，并显示 `working` 或 `idle`，以及按状态统计的运行数量。下面是这个会话启动的 `ccam agent` 运行和 Claude Code 自己的子代理（Agent 工具）。每一行有它的状态（运行时是旋转动画，之后 `✓` 表示完成，`✗` 表示失败，`■` 表示已停止）、ccam 代理所用的账号、已运行多久和任务。接在另一次运行之后的运行（在用量限制处换了账号，或者通过 `--resume`）挂在它所接续的那次运行下面。在限额处接着往下做的那次运行显示 `↪`，接续它的那次标题是 `after limit` 并带有新账号；恢复对话则标为 `↻`。窗格较宽时，每一行还有一条时间条，所有行共用同一条时间轴。已结束的运行多于可显示的行数时，最早的几次会折叠成 `… <n> earlier finished`。只要有任何一种运行在进行，状态栏就会显示 `ccam: <n> agent(s) running`。在 Claude Code 中安装：
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-它需要支持 mods 的 Claude Code 版本（在 2.1.336 上测试过），以及 `PATH` 中的 `ccam`；ccam 版本过旧时，窗格会显示 `This needs a newer ccam: run ccam update.`，`PATH` 中没有 `ccam` 时则显示 `ccam was not found on the PATH.` 窗格只会在这个会话的第一个代理出现时自动打开一次，而且只在终端宽度至少 144 列时才会打开。`/ccam-agents` 在任何宽度下都能打开它。窗格只显示这个会话的代理：会话移到另一个进程后（[`auto_switch`](/features/auto-switch) 和 relay 就会这样），那之前的代理不会出现。
+它需要支持 mods 的 Claude Code 版本（在 2.1.336 上测试过），以及 `PATH` 中的 `ccam`；ccam 版本过旧时，窗格会显示 `This needs a newer ccam: run ccam update.`，`PATH` 中没有 `ccam` 时则显示 `ccam was not found on the PATH.` 窗格只会在这个会话的第一次运行（两种运行都算）出现时自动打开一次，而且只在终端宽度至少 144 列时才会打开。`/ccam-agents` 在任何宽度下都能打开它。窗格只显示这个会话的运行：会话移到另一个进程后（[`auto_switch`](/features/auto-switch) 和 relay 就会这样），那之前的代理不会出现，队友和工作流代理也不会出现。Claude Code 子代理的那一行会一直保留到 Claude Code 进程结束，所以 `/clear` 不会清掉它，重启 Claude Code 后它就没有了。
 
 ## 检查安装
 

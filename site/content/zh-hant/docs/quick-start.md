@@ -2,10 +2,10 @@
 title: "初次設定"
 metaTitle: "初次設定：新增和切換 Claude Code 帳號"
 description: "從頭設定 ccam：新增你的 Claude Code 帳號、帶入現有的設定、為每個帳號建立 ccwork 這類快捷指令、開啟外掛，並查看用量。"
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 這一頁從剛安裝好的 ccam 開始，帶你設定到只要輸入一個詞就能切換帳號。請先[安裝 ccam](/docs/install)；ccam 需要搭配 Claude Code 使用。如果你已經在使用 Claude Code，開始之前請先閱讀本頁最後的[已經在使用 ~/.claude？](#already-using-claude)。
@@ -103,7 +103,7 @@ cat error.log | ccwork -p "what caused this?"
 ccam statusline install
 ```
 
-之後狀態列會顯示像 `[work] · Opus · 5h 24% · 7d 41%` 這樣的內容，快到限制時你就不會措手不及。
+之後狀態列會顯示像 `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` 這樣的內容（每項限制都有一條進度條和重設前的剩餘時間），快到限制時你就不會措手不及。
 
 ## 6. 選擇要共用的項目
 

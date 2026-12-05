@@ -1,10 +1,10 @@
 ---
 title: "Tek bilgisayarda birden fazla Claude Code hesabı"
 description: "Birden fazla Claude Code hesabını CLAUDE_CONFIG_DIR ile yan yana çalıştırın: kabuk takma adlarıyla elle ya da ccam ile otomatik kurun, hesaplar arasında geçin."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 Her hesaba kendi yapılandırma klasörünü verin. Claude Code hangi klasörü kullanacağını `CLAUDE_CONFIG_DIR` ortam değişkeninden okur. Her klasör kendi girişini, ayarlarını ve geçmişini tuttuğu için her hesapta giriş açık kalır ve hesapları aynı anda çalıştırabilirsiniz. Bunu bir kabuk takma adıyla (alias) elle kurabilir ya da işi ccam'e bırakabilirsiniz.
@@ -57,7 +57,7 @@ Zaten `~/.claude` kullanıyorsanız o hesabı yeniden eklemek yerine `ccam impor
 
 ## Hangi hesabın çalıştığını nasıl anlarım?
 
-Claude Code içinde `/status`, giriş yaptığınız hesabı gösterir. ccam'de `ccam statusline install` komutunu bir kez çalıştırmanız yeter: durum satırı hesap adını ve kullanımını sürekli gösterir, örneğin `[work] · Opus · 5h 24% · 7d 41%`.
+Claude Code içinde `/status`, giriş yaptığınız hesabı gösterir. ccam'de `ccam statusline install` komutunu bir kez çalıştırmanız yeter: durum satırı hesap adını ve kullanımını sürekli gösterir, örneğin `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
 
 ## Windows ve WSL'de de çalışır mı?
 

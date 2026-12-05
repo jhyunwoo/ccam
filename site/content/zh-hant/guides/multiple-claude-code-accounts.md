@@ -1,10 +1,10 @@
 ---
 title: "在一台電腦上使用多個 Claude Code 帳號"
 description: "用 CLAUDE_CONFIG_DIR 同時執行多個 Claude Code 帳號，並在帳號之間切換：可以用 shell 別名手動設定，也可以交給 ccam 自動處理。"
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 做法是為每個帳號準備獨立的設定資料夾。Claude Code 會從 `CLAUDE_CONFIG_DIR` 環境變數讀取要用的資料夾，每個資料夾各自保存登入資訊、設定和對話記錄，所以每個帳號都會保持登入，也能同時執行。你可以用 shell 別名手動設定，也可以交給 ccam。
@@ -57,7 +57,7 @@ ccam add work --shortcut ccwork
 
 ## 怎麼知道目前用的是哪個帳號？
 
-在 Claude Code 中，`/status` 會顯示目前登入的帳號。使用 ccam 的話，執行一次 `ccam statusline install`，狀態列就會一直顯示帳號名稱和用量，例如 `[work] · Opus · 5h 24% · 7d 41%`。
+在 Claude Code 中，`/status` 會顯示目前登入的帳號。使用 ccam 的話，執行一次 `ccam statusline install`，狀態列就會一直顯示帳號名稱和用量，例如 `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`。
 
 ## 在 Windows 和 WSL 上可以用嗎？
 

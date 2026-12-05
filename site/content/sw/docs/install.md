@@ -2,10 +2,10 @@
 title: "Sakinisha ccam"
 metaTitle: "Sakinisha ccam kwenye Linux, macOS na Windows"
 description: "Sakinisha ccam kwenye Linux, macOS au Windows kwa amri moja, kifurushi cha .deb au go install, na uisasishe kwa ccam update. Sakinisha Claude Code kwanza."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccam huanzisha Claude Code kwa niaba yako, hivyo sakinisha [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) kwanza na uhakikishe kwamba `claude --version` inafanya kazi.
@@ -96,13 +96,13 @@ Hooks huendesha `ccam`, hivyo ccam lazima iwe kwenye `PATH` ambayo Claude Code i
 
 ## Kidirisha cha agents
 
-Plugin ya `ccam-agents` huongeza kidirisha (pane) kando ya mazungumzo kinachoorodhesha uendeshaji wa [`ccam agent`](/features/agent#watching-agents) ulioanzishwa na kipindi hiki: hali ya kila uendeshaji, akaunti inayouendesha, muda ambao umekuwa ukiendeshwa na kazi yake. Uendeshaji uliondelea kama akaunti nyingine kwenye kikomo cha matumizi huonyesha sehemu yake ya kwanza kama `moved` pamoja na `→ <account>`, na uendeshaji uliokamilika hufifishwa. Mstari wa hali (status line) huonyesha `ccam: <n> agent(s) running` wakati wowote kuna agents wanaoendeshwa. Isakinishe ndani ya Claude Code:
+Plugin ya `ccam-agents` huongeza kidirisha (pane) kando ya mazungumzo kinachoonyesha nani anayefanya kazi kwa kipindi hiki, kama mti kwa mpangilio ambao uendeshaji ulianza. Mstari wa kwanza ni kipindi kikuu, pamoja na akaunti yake mara [`ccam agent`](/features/agent#watching-agents) inapoitaja, `working` au `idle`, na idadi ya uendeshaji kwa kila hali. Chini yake kuna uendeshaji wa `ccam agent` ulioanzishwa na kipindi hiki na subagents wa Claude Code wenyewe (zana ya Agent), kila mmoja akiwa na hali yake (kizungushio kinapoendeshwa, kisha `✓` imekamilika, `✗` imeshindwa, `■` imesimamishwa), akaunti kwa ccam agent, muda ambao umekuwa ukiendeshwa na kazi yake. Uendeshaji unaoendelea baada ya mwingine, kama akaunti nyingine kwenye kikomo cha matumizi au kupitia `--resume`, hutundikwa chini ya ule unaoufuata. Uendeshaji uliondelea kwenye kikomo huonyesha `↪`, na mwendelezo wake unaitwa `after limit` pamoja na akaunti mpya; uendeshaji wa kuendeleza mazungumzo (resume) huwekewa alama `↻`. Kwenye kidirisha kipana, kila safu pia ina upau wa muda kwenye mhimili unaoshirikiwa. Uendeshaji uliokamilika ukiwa mwingi kuliko safu, ya zamani zaidi hukunjwa kuwa `… <n> earlier finished`. Mstari wa hali (status line) huonyesha `ccam: <n> agent(s) running` wakati wowote uendeshaji wa aina yoyote kati ya hizo mbili unaendelea. Isakinishe ndani ya Claude Code:
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-Inahitaji toleo la Claude Code linaloendesha mods (limejaribiwa na 2.1.336) na `ccam` kwenye `PATH`; ukiwa na ccam ya zamani, kidirisha husema `This needs a newer ccam: run ccam update.`, na `ccam` isipokuwepo kwenye `PATH`, husema `ccam was not found on the PATH.` Kidirisha hujifungua chenyewe mara moja tu, agent wa kwanza wa kipindi hiki anapoanza, na tu wakati terminal ina upana wa angalau safu 144. `/ccam-agents` hukifungua kwa upana wowote. Kinaonyesha agents wa kipindi hiki pekee: agents wa kipindi kilichohamia mchakato mwingine, kama [`auto_switch`](/features/auto-switch) na relay zinavyofanya, hawaonekani.
+Inahitaji toleo la Claude Code linaloendesha mods (limejaribiwa na 2.1.336) na `ccam` kwenye `PATH`; ukiwa na ccam ya zamani, kidirisha husema `This needs a newer ccam: run ccam update.`, na `ccam` isipokuwepo kwenye `PATH`, husema `ccam was not found on the PATH.` Kidirisha hujifungua chenyewe mara moja tu, uendeshaji wa kwanza wa kipindi hiki wa aina yoyote unapoanza, na tu wakati terminal ina upana wa angalau safu 144. `/ccam-agents` hukifungua kwa upana wowote. Kinaonyesha uendeshaji wa kipindi hiki pekee: agents wa kipindi kilichohamia mchakato mwingine, kama [`auto_switch`](/features/auto-switch) na relay zinavyofanya, hawaonekani, wala teammates au workflow agents. Safu ya subagent wa Claude Code hudumu kwa muda wa mchakato wa Claude Code, hivyo `/clear` huibakiza, na hutoweka Claude Code ikianzishwa upya.
 
 ## Kagua usakinishaji
 

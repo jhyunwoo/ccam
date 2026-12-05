@@ -1,10 +1,10 @@
 ---
 title: "Maraming Claude Code account sa iisang computer"
 description: "Patakbuhin nang sabay ang maraming Claude Code account gamit ang CLAUDE_CONFIG_DIR, mano-mano sa shell alias o awtomatiko sa ccam, at lumipat-lipat sa mga ito."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 Bigyan ng sariling configuration folder ang bawat account. Kinukuha ng Claude Code ang folder mula sa environment variable na `CLAUDE_CONFIG_DIR`, at may sariling login, settings at kasaysayan ang bawat folder. Kaya nananatiling naka-sign in ang bawat account, at puwede mong patakbuhin nang sabay ang mga ito. Puwede mo itong i-set up nang mano-mano gamit ang shell alias, o ipaubaya na lang sa ccam.
@@ -57,7 +57,7 @@ Kung gumagamit ka na ng `~/.claude`, patakbuhin ang `ccam import` sa halip na id
 
 ## Paano ko malalaman kung aling account ang tumatakbo?
 
-Sa loob ng Claude Code, ipinapakita ng `/status` ang account na naka-sign in. Sa ccam, patakbuhin nang isang beses ang `ccam statusline install`, at laging makikita sa status line ang pangalan ng account at ang usage nito, halimbawa `[work] · Opus · 5h 24% · 7d 41%`.
+Sa loob ng Claude Code, ipinapakita ng `/status` ang account na naka-sign in. Sa ccam, patakbuhin nang isang beses ang `ccam statusline install`, at laging makikita sa status line ang pangalan ng account at ang usage nito, halimbawa `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
 
 ## Gumagana ba ito sa Windows at WSL?
 

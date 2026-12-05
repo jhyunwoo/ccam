@@ -1,10 +1,10 @@
 ---
 title: "Plusieurs comptes Claude Code sur un même ordinateur"
 description: "Utilisez plusieurs comptes Claude Code côte à côte avec CLAUDE_CONFIG_DIR, à la main avec des alias shell ou automatiquement avec ccam, et changez de compte."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 Donnez à chaque compte son propre dossier de configuration. Claude Code lit l'emplacement de ce dossier dans la variable d'environnement `CLAUDE_CONFIG_DIR`, et chaque dossier garde sa connexion, ses paramètres et son historique. Tous les comptes restent ainsi connectés, et vous pouvez les lancer en même temps. Mettez cela en place vous-même avec un alias shell, ou laissez ccam s'en charger.
@@ -57,7 +57,7 @@ Si vous utilisez déjà `~/.claude`, lancez `ccam import` plutôt que d'ajouter 
 
 ## Comment savoir quel compte est actif ?
 
-Dans Claude Code, `/status` affiche le compte auquel vous êtes connecté. Avec ccam, exécutez une fois `ccam statusline install` : la ligne d'état affiche alors en permanence le nom du compte et son utilisation, par exemple `[work] · Opus · 5h 24% · 7d 41%`.
+Dans Claude Code, `/status` affiche le compte auquel vous êtes connecté. Avec ccam, exécutez une fois `ccam statusline install` : la ligne d'état affiche alors en permanence le nom du compte et son utilisation, par exemple `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
 
 ## Cela fonctionne-t-il sous Windows et dans WSL ?
 

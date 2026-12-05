@@ -2,10 +2,10 @@
 title: "تثبيت ccam"
 metaTitle: "تثبيت ccam على Linux وmacOS وWindows"
 description: "ثبّت ccam على Linux أو macOS أو Windows بأمر واحد أو بحزمة .deb أو بالأمر go install، وحدّثه بالأمر ccam update. يجب تثبيت Claude Code أولًا."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 يشغّل ccam برنامج Claude Code نيابةً عنك، لذا ثبّت [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) أولًا، وتأكد من أن الأمر `claude --version` يعمل.
@@ -96,13 +96,13 @@ ccam completion powershell >> $PROFILE
 
 ## لوحة الوكلاء
 
-يضيف المكوّن الإضافي `ccam-agents` لوحة بجانب المحادثة تسرد تشغيلات [`ccam agent`](/features/agent#watching-agents) التي بدأتها هذه الجلسة: حالة كل تشغيل، والحساب الذي يعمل به، ومدة تشغيله، ومهمته. والتشغيل الذي تابع بحساب آخر عند بلوغ حد الاستخدام يظهر جزؤه الأول بالحالة `moved` مع `→ <account>`، وتُعتَّم التشغيلات المنتهية. ويعرض سطر الحالة `ccam: <n> agent(s) running` ما دام هناك وكلاء يعملون. ثبّته من داخل Claude Code:
+يضيف المكوّن الإضافي `ccam-agents` لوحة بجانب المحادثة تعرض من يعمل لصالح هذه الجلسة، في شجرة واحدة بترتيب بدء التشغيلات. السطر الأول هو الجلسة الرئيسية، ومعه حسابها بعد أن يسمّيه تشغيل [`ccam agent`](/features/agent#watching-agents)، والحالة `working` أو `idle`، وأعداد التشغيلات بحسب الحالة. وتحته تشغيلات `ccam agent` التي بدأتها هذه الجلسة، والوكلاء الفرعيون في Claude Code نفسه (أداة Agent)، ولكل منها حالته (مؤشر دوّار ما دام يعمل، ثم `✓` للمنتهي و`✗` للفاشل و`■` للمتوقف)، والحساب إذا كان وكيل ccam، ومدة تشغيله، ومهمته. والتشغيل الذي يتابع تشغيلًا آخر، بحساب آخر عند بلوغ حد الاستخدام أو عبر `--resume`، يظهر تحت التشغيل الذي يتابعه. ويظهر `↪` على التشغيل الذي تابع عند بلوغ الحد، ويكون عنوان متابعته `after limit` مع الحساب الجديد؛ ويُعلَّم الاستئناف بـ `↻`. وفي اللوحة العريضة يكون لكل صف أيضًا شريط زمني على محور مشترك. وإذا زاد عدد التشغيلات المنتهية على عدد الصفوف، تُطوى الأقدم منها في `… <n> earlier finished`. ويعرض سطر الحالة `ccam: <n> agent(s) running` ما دام أي تشغيل من النوعين يعمل. ثبّته من داخل Claude Code:
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-يحتاج إلى إصدار من Claude Code يشغّل mods (جُرّب مع 2.1.336) وإلى `ccam` ضمن `PATH`؛ فإذا كان ccam أقدم، تعرض اللوحة `This needs a newer ccam: run ccam update.`، وإذا لم يكن `ccam` ضمن `PATH` تعرض `ccam was not found on the PATH.` وتُفتح اللوحة من تلقاء نفسها مرة واحدة، عند أول وكيل في هذه الجلسة، وفقط إذا كان عرض الطرفية 144 عمودًا على الأقل. ويفتحها `/ccam-agents` بأي عرض. وهي تعرض وكلاء هذه الجلسة وحدها: فلا يظهر وكلاء جلسة انتقلت إلى عملية أخرى، كما يحدث مع [`auto_switch`](/features/auto-switch) والترحيل.
+يحتاج إلى إصدار من Claude Code يشغّل mods (جُرّب مع 2.1.336) وإلى `ccam` ضمن `PATH`؛ فإذا كان ccam أقدم، تعرض اللوحة `This needs a newer ccam: run ccam update.`، وإذا لم يكن `ccam` ضمن `PATH` تعرض `ccam was not found on the PATH.` وتُفتح اللوحة من تلقاء نفسها مرة واحدة، عند أول تشغيل من أي نوع في هذه الجلسة، وفقط إذا كان عرض الطرفية 144 عمودًا على الأقل. ويفتحها `/ccam-agents` بأي عرض. وهي تعرض تشغيلات هذه الجلسة وحدها: فلا يظهر وكلاء جلسة انتقلت إلى عملية أخرى، كما يحدث مع [`auto_switch`](/features/auto-switch) والترحيل، ولا يظهر أعضاء الفريق (teammates) ولا وكلاء سير العمل (workflow agents). ويبقى صف الوكيل الفرعي في Claude Code ما دامت عملية Claude Code قائمة، فيحتفظ به `/clear`، ويزول عند إعادة تشغيل Claude Code.
 
 ## التحقق من التثبيت
 

@@ -2,10 +2,10 @@
 title: "Instalar o ccam"
 metaTitle: "Instalar o ccam no Linux, no macOS e no Windows"
 description: "Instale o ccam no Linux, no macOS ou no Windows com um comando, um pacote .deb ou go install, e atualize com ccam update. Antes, instale o Claude Code."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 O ccam inicia o Claude Code para você, então instale primeiro o [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) e confirme que `claude --version` funciona.
@@ -96,13 +96,13 @@ Os hooks executam o `ccam`, então ele precisa estar no `PATH` que o Claude Code
 
 ## Painel de agentes
 
-O plugin `ccam-agents` adiciona, ao lado da conversa, um painel que lista as execuções do [`ccam agent`](/features/agent#watching-agents) que esta sessão iniciou: o estado de cada uma, a conta em que roda, há quanto tempo está rodando e a tarefa. Uma execução que continuou em outra conta ao atingir um limite de uso mostra a primeira parte como `moved` com `→ <account>`, e as execuções concluídas aparecem esmaecidas. A linha de status mostra `ccam: <n> agent(s) running` enquanto houver agentes rodando. Instale-o dentro do Claude Code:
+O plugin `ccam-agents` adiciona, ao lado da conversa, um painel que mostra quem está trabalhando para esta sessão, como uma única árvore na ordem em que as execuções começaram. A primeira linha é a sessão principal, com a conta dela quando uma execução do [`ccam agent`](/features/agent#watching-agents) a indica e `working` ou `idle`, e com a contagem das execuções por estado. Abaixo dela estão as execuções do `ccam agent` que esta sessão iniciou e os próprios subagentes do Claude Code (a ferramenta Agent), cada um com o estado (um spinner enquanto roda e depois `✓` concluído, `✗` com falha, `■` interrompido), a conta, no caso de um agente do ccam, há quanto tempo está rodando e a tarefa. Uma execução que continua depois de outra, em outra conta ao atingir um limite de uso ou por meio de `--resume`, fica pendurada sob a execução que ela segue. A execução que continuou em um limite mostra `↪`, e a continuação dela tem o título `after limit` com a nova conta; uma retomada é marcada com `↻`. Em um painel largo, cada linha também tem uma barra de tempo em um eixo compartilhado. Quando há mais execuções concluídas do que linhas, as mais antigas são recolhidas em `… <n> earlier finished`. A linha de status mostra `ccam: <n> agent(s) running` enquanto houver alguma execução de qualquer um dos dois tipos. Instale-o dentro do Claude Code:
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-Ele exige uma versão do Claude Code que execute mods (testado com a 2.1.336) e o `ccam` no `PATH`; com um ccam mais antigo, o painel mostra `This needs a newer ccam: run ccam update.`, e sem o `ccam` no `PATH` mostra `ccam was not found on the PATH.` O painel abre sozinho uma única vez, no primeiro agente desta sessão, e somente quando o terminal tem pelo menos 144 colunas de largura. O `/ccam-agents` abre o painel em qualquer largura. Ele mostra só os agentes desta sessão: os agentes de uma sessão que passou para outro processo, como fazem o [`auto_switch`](/features/auto-switch) e o relay, não aparecem.
+Ele exige uma versão do Claude Code que execute mods (testado com a 2.1.336) e o `ccam` no `PATH`; com um ccam mais antigo, o painel mostra `This needs a newer ccam: run ccam update.`, e sem o `ccam` no `PATH` mostra `ccam was not found on the PATH.` O painel abre sozinho uma única vez, na primeira execução de qualquer um dos dois tipos desta sessão, e somente quando o terminal tem pelo menos 144 colunas de largura. O `/ccam-agents` abre o painel em qualquer largura. Ele mostra só as execuções desta sessão: os agentes de uma sessão que passou para outro processo, como fazem o [`auto_switch`](/features/auto-switch) e o relay, não aparecem, e os teammates e os agentes de workflow também não. A linha de um subagente do Claude Code dura enquanto durar o processo do Claude Code, então o `/clear` a mantém, e ela some quando o Claude Code é reiniciado.
 
 ## Verificar a instalação
 

@@ -2,10 +2,10 @@
 title: "安裝 ccam"
 metaTitle: "在 Linux、macOS 和 Windows 上安裝 ccam"
 description: "在 Linux、macOS 或 Windows 上用一行指令、.deb 套件或 go install 安裝 ccam，之後用 ccam update 更新。請先安裝 Claude Code。"
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccam 會替你啟動 Claude Code，所以請先安裝 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)，並確認 `claude --version` 能正常執行。
@@ -96,13 +96,13 @@ ccam completion powershell >> $PROFILE
 
 ## 代理窗格
 
-`ccam-agents` 外掛會在對話旁加入一個窗格，列出這個工作階段啟動的 [`ccam agent`](/features/agent#watching-agents) 執行記錄：每個代理的狀態、執行它的帳號、已執行多久，以及它的任務。如果某次執行在達到用量限制時改以另一個帳號繼續，它的第一段會顯示為 `moved`，並附上 `→ <account>`；已完成的執行則以較淡的顏色顯示。只要有代理在執行，狀態列就會顯示 `ccam: <n> agent(s) running`。請在 Claude Code 中安裝：
+`ccam-agents` 外掛會在對話旁加入一個窗格，以一棵樹依啟動順序顯示替這個工作階段工作的是誰。第一行是主工作階段：[`ccam agent`](/features/agent#watching-agents) 執行指定帳號後會顯示它的帳號，以及 `working` 或 `idle`，後面是依狀態統計的執行次數。下面是這個工作階段啟動的 `ccam agent` 執行，以及 Claude Code 自己的子代理（Agent 工具）；每一列都有狀態（執行中是旋轉動畫，之後是 `✓` 完成、`✗` 失敗、`■` 已停止）、ccam 代理的帳號、已執行多久，以及它的任務。接續另一次執行的執行（在用量限制時改以另一個帳號繼續，或透過 `--resume`）會掛在它所接續的那次執行下面。在限制時繼續下去的那次執行會顯示 `↪`，它的接續執行標題為 `after limit`，並附上新的帳號；用 resume 接續的則標上 `↻`。窗格夠寬時，每一列還有一條位於共同時間軸上的時間條。已完成的執行多過列數時，最舊的會收合成 `… <n> earlier finished`。只要有任何一種執行在進行，狀態列就會顯示 `ccam: <n> agent(s) running`。請在 Claude Code 中安裝：
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-它需要支援 mod 的 Claude Code 版本（以 2.1.336 測試過），而且 `ccam` 必須位於 `PATH` 中；如果 ccam 的版本較舊，窗格會顯示 `This needs a newer ccam: run ccam update.`，`PATH` 中找不到 `ccam` 時則會顯示 `ccam was not found on the PATH.`。窗格只會在這個工作階段的第一個代理啟動時自動開啟一次，而且只有在終端機寬度至少 144 欄時才會開啟。不論寬度多少，都可以用 `/ccam-agents` 開啟。窗格只會顯示這個工作階段的代理：如果工作階段像 [`auto_switch`](/features/auto-switch) 和接力那樣移到另一個行程，它的代理就不會出現。
+它需要支援 mod 的 Claude Code 版本（以 2.1.336 測試過），而且 `ccam` 必須位於 `PATH` 中；如果 ccam 的版本較舊，窗格會顯示 `This needs a newer ccam: run ccam update.`，`PATH` 中找不到 `ccam` 時則會顯示 `ccam was not found on the PATH.`。窗格只會在這個工作階段的第一次執行（兩種執行都算）啟動時自動開啟一次，而且只有在終端機寬度至少 144 欄時才會開啟。不論寬度多少，都可以用 `/ccam-agents` 開啟。窗格只會顯示這個工作階段的執行：如果工作階段像 [`auto_switch`](/features/auto-switch) 和接力那樣移到另一個行程，它的代理就不會出現，teammate 和工作流程代理也不會出現。Claude Code 子代理的那一列會一直保留到 Claude Code 行程結束，所以 `/clear` 之後仍在，重新啟動 Claude Code 後才會消失。
 
 ## 確認安裝
 

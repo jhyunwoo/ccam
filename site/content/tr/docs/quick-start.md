@@ -2,10 +2,10 @@
 title: "İlk kurulum"
 metaTitle: "İlk kurulum: Claude Code hesabı ekleme ve değiştirme"
 description: "ccam'i baştan kurun: Claude Code hesaplarınızı ekleyin, ayarlarınızı taşıyın, her birine ccwork gibi bir kısayol verin, eklentiyi açın ve kullanımı izleyin."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 Bu sayfa sizi yeni bir kurulumdan, aralarında tek kelimeyle geçiş yapabileceğiniz hesaplara kadar götürür. Önce [ccam'i kurun](/docs/install); ccam'in çalışması için Claude Code gerekir. Claude Code'u zaten kullanıyorsanız başlamadan önce bu sayfanın sonundaki [Zaten ~/.claude kullanıyor musunuz?](#already-using-claude) bölümünü okuyun.
@@ -103,7 +103,7 @@ Ardından hesap adını ve kullanımını Claude Code'un durum satırına ekleyi
 ccam statusline install
 ```
 
-Durum satırında artık örneğin `[work] · Opus · 5h 24% · 7d 41%` yazar; böylece limit sizi hazırlıksız yakalamaz.
+Durum satırında artık örneğin `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` yazar (her limit için bir çubuk ve sıfırlanmaya kalan süre); böylece limit sizi hazırlıksız yakalamaz.
 
 ## 6. Neyin paylaşılacağını seçin
 

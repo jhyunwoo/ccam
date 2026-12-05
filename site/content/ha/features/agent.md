@@ -1,10 +1,10 @@
 ---
 title: "Subagents a kan wasu asusai"
 description: "ccam agent yana gudanar da ɓangaren aikin Claude Code da wani asusunka, ya dawo da amsar Claude, don dogon aiki ɗaya ya kashe amfanin asusai da dama."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: machine
-sourceHash: "d53780d88639"
+sourceHash: "94f5f6eb73bb"
 ---
 
 Claude Code yana da nasa subagents, amma suna gudana ne da asusun zaman da ya fara su, shi ya sa amfanin wannan asusun suke kashewa. `ccam agent "<task>"` kuwa yana gudanar da aiki da `claude -p` a cikin wannan foldar, amma da wani daga cikin asusanka, sannan ya buga amsar Claude ta ƙarshe. Idan aka kira shi daga zaman Claude Code, yana aiki kamar subagent da ke kashe amfanin wani asusu dabam, don haka dogon aiki ɗaya zai iya ci gaba har bayan lokacin da amfanin asusun zaman zai ƙare.
@@ -106,7 +106,7 @@ Yanayin su ne:
 - `moved`: asusunsa ya kai iyakar amfani kuma tattaunawar ta ci gaba da wani asusu. Ginshiƙin aikin yana ƙarewa da `→ <account>`, kuma gudun da ke ci gaba layi ne dabam, kamar layin `work` na biyu a sama.
 - `stopped`: an katse gudun, ko an kashe `ccam agent` ɗinsa.
 
-`--session <id>` yana iyakance jerin zuwa agents da wannan zaman Claude Code ya fara, ko da yaushe, kuma ana iya bayar da shi fiye da sau ɗaya; `$CLAUDE_CODE_SESSION_ID` shi ne id na zaman da ke gudanar da umarnin. Yana buga `No agents for this session.` idan babu su, kuma ba tare da `--session` ba, `No agents in the last 24 hours.` `--json` yana buga jerin objects (`[]` idan babu su) masu maɓallan `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` da `ended_at` (babu komai yayin da agent ke gudana ko yake jira, ko lokacin da aka kashe shi):
+`--session <id>` yana iyakance jerin zuwa agents da wannan zaman Claude Code ya fara, ko da yaushe, kuma ana iya bayar da shi fiye da sau ɗaya; `$CLAUDE_CODE_SESSION_ID` shi ne id na zaman da ke gudanar da umarnin. Yana buga `No agents for this session.` idan babu su, kuma ba tare da `--session` ba, `No agents in the last 24 hours.` `--json` yana buga jerin objects (`[]` idan babu su) masu maɓallan `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at` da `ended_at` (babu komai yayin da agent ke gudana ko yake jira, ko lokacin da aka kashe shi). `follows` shi ne session id na gudun da wannan ke ci gaba da shi: gudun da ya ci gaba daga gare shi a iyakar amfani, ko wanda `--resume` ya ambata; babu komai ga gudu na farko:
 
 ```json
 [
@@ -119,13 +119,14 @@ Yanayin su ne:
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-A cikin Claude Code, plugin ɗin `ccam-agents` yana nuna wannan jerin na wannan zaman a taga a gefen tattaunawar, da adadin agents da ke gudana a layin matsayi; duba [Agents pane](/docs/install#agents-pane).
+A cikin Claude Code, plugin ɗin `ccam-agents` yana nuna wannan jerin na wannan zaman a taga a gefen tattaunawar, a matsayin itace tare da subagents na Claude Code da kowane gudu da ke ci gaba da wani a ƙarƙashinsa, da adadin agents da ke gudana a layin matsayi; duba [Agents pane](/docs/install#agents-pane).
 
 ## Yadda yake aiki
 
@@ -133,7 +134,7 @@ A cikin Claude Code, plugin ɗin `ccam-agents` yana nuna wannan jerin na wannan 
 2. **Yana zaɓa kamar `ccam pick`.** ccam yana neman amfani kamar yadda [`ccam pick`](/features/pick) ke yi, kuma agents da aka fara cikin minti 2 da juna suna samun asusai daban-daban muddin isassun asusai suna da sarari.
 3. **Yana aiki da izinin zaman, ba fiye da haka ba.** A `claude -p` babu wanda ke wurin da zai ba da izinin amfani da kayan aiki (tool), don haka agent ɗin yana samun yanayin izini (permission mode) da matakin ƙoƙari (effort) na zaman da ya kira shi. Idan ka gudanar da shi kai tsaye daga terminal, yanayin tsoho na Claude Code da ƙa'idodin izini da ke cikin saitunanka ne ke aiki. `ccam agent` ba shi da wani zaɓi da ke ba da izini fiye da haka.
 4. **A iyakar amfani, tattaunawar tana ci gaba.** Idan asusun agent ɗin ya kai iyakarsa, ccam yana rubuta iyakar kamar yadda [hook na plugin ɗin](/features/usage#the-limit-record) zai yi, sannan ya ci gaba da wannan tattaunawar da asusun da ya fi sarari: Claude Code yana kwafar ta zuwa can (`--resume <file> --fork-session`), da saƙon farko "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." ccam yana gwada kowane asusu sau ɗaya kawai.
-5. **ccam yana rubuta kowace tattaunawar agent** a `~/.local/state/ccam/agent/<session id>.json` (tana nan har kwana 30): asusun, foldar, take na aikin, asusun da zaman Claude Code da suka kira shi, yanayinsa, da lokacin da ya fara da lokacin da ya ƙare. Yayin da agent ke gudana, `ccam agent` ɗinsa yana riƙe da lock file, `<session id>.lock`, kusa da rikodin; da shi ne `--list` ke bambanta agent da ke gudana da wanda aka kashe, kuma ba ya karanta output na agent. `--resume <id>` yana ci gaba da tattaunawar a foldarta, da asusun da ya gudanar da ita idan har yanzu yana da sarari; in ba haka ba, da wani asusu. [`ccam next --continue`](/features/next) yana barin tattaunawar agents a waje, don haka yana ci gaba da tattaunawarka kamar yadda aka saba.
+5. **ccam yana rubuta kowace tattaunawar agent** a `~/.local/state/ccam/agent/<session id>.json` (tana nan har kwana 30): asusun, foldar, take na aikin, asusun da zaman Claude Code da suka kira shi, yanayinsa, zaman da yake ci gaba da shi (`follows`, idan ya ci gaba daga wani gudu), da lokacin da ya fara da lokacin da ya ƙare. Yayin da agent ke gudana, `ccam agent` ɗinsa yana riƙe da lock file, `<session id>.lock`, kusa da rikodin; da shi ne `--list` ke bambanta agent da ke gudana da wanda aka kashe, kuma ba ya karanta output na agent. `--resume <id>` yana ci gaba da tattaunawar a foldarta, da asusun da ya gudanar da ita idan har yanzu yana da sarari; in ba haka ba, da wani asusu. [`ccam next --continue`](/features/next) yana barin tattaunawar agents a waje, don haka yana ci gaba da tattaunawarka kamar yadda aka saba.
 
 ## Tsaro da yanayi na musamman
 

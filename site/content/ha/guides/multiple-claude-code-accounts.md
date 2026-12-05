@@ -1,10 +1,10 @@
 ---
 title: "Amfani da asusun Claude Code da dama a kwamfuta ɗaya"
 description: "Ka gudanar da asusun Claude Code da dama gefe da gefe da CLAUDE_CONFIG_DIR, da hannu ta shell alias ko ta atomatik da ccam, sannan ka sauya tsakaninsu."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 Ka ba kowane asusu foldar saiti daban. Claude Code yana karanta foldar daga environment variable ɗin `CLAUDE_CONFIG_DIR`, kuma kowace folda tana riƙe shigarta, saitunanta da tarihinta. Saboda haka kowane asusu yana nan a shiga, kuma za ka iya gudanar da su a lokaci ɗaya. Za ka iya saita hakan da hannu ta shell alias, ko ka bar ccam ya yi maka.
@@ -57,7 +57,7 @@ Idan kana amfani da `~/.claude` tuni, ka gudanar da `ccam import` maimakon ka sa
 
 ## Ta yaya zan san asusun da ke aiki?
 
-A cikin Claude Code, `/status` yana nuna asusun da ka shiga da shi. Da ccam, ka gudanar da `ccam statusline install` sau ɗaya, sannan layin matsayi zai riƙa nuna sunan asusun da amfaninsa koyaushe, misali `[work] · Opus · 5h 24% · 7d 41%`.
+A cikin Claude Code, `/status` yana nuna asusun da ka shiga da shi. Da ccam, ka gudanar da `ccam statusline install` sau ɗaya, sannan layin matsayi zai riƙa nuna sunan asusun da amfaninsa koyaushe, misali `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
 
 ## Shin wannan yana aiki a Windows da WSL?
 

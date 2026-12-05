@@ -1,10 +1,10 @@
 ---
 title: 다른 계정에 작업 맡기기 (ccam agent)
 description: "ccam agent는 Claude Code 작업의 일부를 내 다른 계정으로 실행하고 Claude의 답을 돌려줍니다. 긴 작업 하나가 여러 계정의 사용량을 나눠 쓸 수 있습니다."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: machine
-sourceHash: "d53780d88639"
+sourceHash: "94f5f6eb73bb"
 ---
 
 Claude Code의 서브에이전트는 자신을 시작한 세션의 계정으로 실행되므로 그 계정의 사용량을 씁니다. `ccam agent "<task>"`는 같은 폴더에서 내 다른 계정으로 `claude -p`를 실행해 작업을 처리하고, Claude의 마지막 답을 출력합니다. Claude Code 세션에서 부르면 다른 계정의 사용량을 쓰는 서브에이전트처럼 동작하므로, 세션 계정의 사용량이 바닥날 시점이 지나도 긴 작업을 계속할 수 있습니다.
@@ -106,7 +106,7 @@ work     failed   1h ago   Task 2: print the agent state in a table
 - `moved`: 에이전트의 계정이 사용량 한도에 걸려 대화가 다른 계정으로 이어졌습니다. 작업 열이 `→ <account>`로 끝나고, 이어지는 실행은 위 표의 두 번째 `work` 행처럼 별도의 행입니다.
 - `stopped`: 실행이 중단됐거나, 그 `ccam agent`가 강제로 종료됐습니다.
 
-`--session <id>`는 목록을 그 Claude Code 세션이 시작한 에이전트로 좁히며, 얼마나 오래됐든 모두 보여 줍니다. 여러 번 줄 수 있고, `$CLAUDE_CODE_SESSION_ID`는 명령을 실행하는 세션의 ID입니다. 에이전트가 없으면 `No agents for this session.`을, `--session` 없이 실행했다면 `No agents in the last 24 hours.`를 출력합니다. `--json`은 객체 목록(없으면 `[]`)을 출력하며, 키는 `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at`, `ended_at`입니다. 마지막 키는 에이전트가 실행 중이거나 기다리는 동안, 또는 강제로 종료됐을 때 비어 있습니다.
+`--session <id>`는 목록을 그 Claude Code 세션이 시작한 에이전트로 좁히며, 얼마나 오래됐든 모두 보여 줍니다. 여러 번 줄 수 있고, `$CLAUDE_CODE_SESSION_ID`는 명령을 실행하는 세션의 ID입니다. 에이전트가 없으면 `No agents for this session.`을, `--session` 없이 실행했다면 `No agents in the last 24 hours.`를 출력합니다. `--json`은 객체 목록(없으면 `[]`)을 출력하며, 키는 `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at`, `ended_at`입니다. 마지막 키는 에이전트가 실행 중이거나 기다리는 동안, 또는 강제로 종료됐을 때 비어 있습니다. `follows`는 이 실행이 이어 가는 실행의 세션 ID입니다. 사용량 한도에서 넘어온 앞선 실행이거나 `--resume`이 가리킨 실행이며, 첫 실행이면 비어 있습니다.
 
 ```json
 [
@@ -119,13 +119,14 @@ work     failed   1h ago   Task 2: print the agent state in a table
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-Claude Code 안에서는 `ccam-agents` 플러그인이 이 세션의 같은 목록을 대화 옆 패널에, 실행 중인 에이전트 수를 상태 표시줄에 보여 줍니다. [에이전트 패널](/docs/install#agents-pane)을 참고하세요.
+Claude Code 안에서는 `ccam-agents` 플러그인이 이 세션의 목록을 대화 옆 패널에, 실행 중인 에이전트 수를 상태 표시줄에 보여 줍니다. 패널에서는 Claude Code 자체 서브에이전트와 함께 트리로 나오고, 다른 실행을 이어 가는 실행은 그 아래에 붙습니다. [에이전트 패널](/docs/install#agents-pane)을 참고하세요.
 
 ## 동작 방식
 
@@ -133,7 +134,7 @@ Claude Code 안에서는 `ccam-agents` 플러그인이 이 세션의 같은 목�
 2. **`ccam pick`처럼 고릅니다.** 사용량은 [`ccam pick`](/features/pick)과 같은 방식으로 조회하고, 2분 안에 잇따라 시작한 에이전트는 여유 있는 계정이 충분하면 서로 다른 계정을 받습니다.
 3. **세션의 권한을 넘지 않습니다.** `claude -p`에서는 도구 사용을 허락해 줄 사람이 없으므로, 에이전트는 자신을 부른 세션의 권한 모드와 effort를 그대로 받습니다. 터미널에서 직접 실행하면 Claude Code의 기본 모드와 설정의 권한 규칙이 적용됩니다. `ccam agent`에는 권한을 더 주는 옵션이 없습니다.
 4. **한도에 걸리면 대화를 다른 계정으로 넘깁니다.** 에이전트의 계정이 한도에 걸리면 ccam은 [플러그인 훅](/features/usage#the-limit-record)처럼 한도를 기록하고, 여유가 가장 많은 계정에서 같은 대화를 이어 갑니다. Claude Code가 대화를 그 계정으로 복사하고(`--resume <file> --fork-session`) 첫 메시지로 "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete."를 보냅니다. 계정마다 한 번씩만 시도합니다.
-5. **에이전트 대화는 모두 기록합니다.** 기록은 `~/.local/state/ccam/agent/<session id>.json`에 30일 동안 남으며, 계정, 폴더, 작업 제목, 부른 계정과 Claude Code 세션, 상태, 시작·종료 시각이 들어 있습니다. 에이전트가 실행되는 동안 그 `ccam agent`는 기록 옆에 잠금 파일 `<session id>.lock`을 잡고 있습니다. `--list`는 이 파일로 실행 중인 에이전트와 강제로 종료된 에이전트를 구분하며, 에이전트의 출력은 읽지 않습니다. `--resume <id>`는 그 대화를 원래 폴더에서 이어 가며, 처음 실행한 계정에 여유가 있으면 그 계정으로, 없으면 다른 계정으로 실행합니다. [`ccam next --continue`](/features/next)는 에이전트 대화를 건너뛰므로 내 대화를 계속 이어 갑니다.
+5. **에이전트 대화는 모두 기록합니다.** 기록은 `~/.local/state/ccam/agent/<session id>.json`에 30일 동안 남으며, 계정, 폴더, 작업 제목, 부른 계정과 Claude Code 세션, 상태, 이어 가는 세션(다른 실행에서 이어진 경우의 `follows`), 시작·종료 시각이 들어 있습니다. 에이전트가 실행되는 동안 그 `ccam agent`는 기록 옆에 잠금 파일 `<session id>.lock`을 잡고 있습니다. `--list`는 이 파일로 실행 중인 에이전트와 강제로 종료된 에이전트를 구분하며, 에이전트의 출력은 읽지 않습니다. `--resume <id>`는 그 대화를 원래 폴더에서 이어 가며, 처음 실행한 계정에 여유가 있으면 그 계정으로, 없으면 다른 계정으로 실행합니다. [`ccam next --continue`](/features/next)는 에이전트 대화를 건너뛰므로 내 대화를 계속 이어 갑니다.
 
 ## 안전장치와 예외 상황
 

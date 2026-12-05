@@ -1,10 +1,10 @@
 ---
 title: "Usare più account Claude Code su un solo computer"
 description: "Usa più account Claude Code in parallelo con CLAUDE_CONFIG_DIR, a mano con gli alias della shell o in automatico con ccam, e passa dall'uno all'altro."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 Dai a ogni account una cartella di configurazione tutta sua. Claude Code legge la cartella dalla variabile d'ambiente `CLAUDE_CONFIG_DIR`, e in ogni cartella login, impostazioni e cronologia restano separati: così ogni account resta connesso e puoi usarli tutti contemporaneamente. Puoi configurare tutto a mano con un alias della shell oppure lasciarlo fare a ccam.
@@ -57,7 +57,7 @@ Se usi già `~/.claude`, invece di aggiungere di nuovo quell'account esegui `cca
 
 ## Come faccio a sapere quale account è in uso?
 
-Dentro Claude Code, `/status` mostra l'account con cui hai fatto l'accesso. Con ccam, esegui una volta `ccam statusline install` e la riga di stato mostra sempre il nome dell'account e il suo utilizzo, per esempio `[work] · Opus · 5h 24% · 7d 41%`.
+Dentro Claude Code, `/status` mostra l'account con cui hai fatto l'accesso. Con ccam, esegui una volta `ccam statusline install` e la riga di stato mostra sempre il nome dell'account e il suo utilizzo, per esempio `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
 
 ## Funziona su Windows e in WSL?
 

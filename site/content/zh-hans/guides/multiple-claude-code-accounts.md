@@ -1,10 +1,10 @@
 ---
 title: "在一台电脑上使用多个 Claude Code 账号"
 description: "用 CLAUDE_CONFIG_DIR 让多个 Claude Code 账号并行运行，并在它们之间切换：既可以用 shell 别名手动设置，也可以交给 ccam 自动完成。"
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 给每个账号单独一个配置文件夹就行。Claude Code 从 `CLAUDE_CONFIG_DIR` 环境变量读取文件夹位置，每个文件夹保存各自的登录信息、设置和对话历史，所以每个账号都能一直保持登录，还可以同时运行。你可以用 shell 别名手动设置，也可以交给 ccam。
@@ -57,7 +57,7 @@ ccam add work --shortcut ccwork
 
 ## 怎么知道当前运行的是哪个账号？
 
-在 Claude Code 里，`/status` 会显示你登录的账号。用 ccam 的话，运行一次 `ccam statusline install`，状态栏就会一直显示账号名和它的用量，例如 `[work] · Opus · 5h 24% · 7d 41%`。
+在 Claude Code 里，`/status` 会显示你登录的账号。用 ccam 的话，运行一次 `ccam statusline install`，状态栏就会一直显示账号名和它的用量，例如 `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`。
 
 ## 在 Windows 和 WSL 上能用吗？
 

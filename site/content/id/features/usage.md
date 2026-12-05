@@ -1,10 +1,10 @@
 ---
 title: "Penggunaan semua akun"
 description: "ccam usage menampilkan batas 5 jam, mingguan, dan per model semua akun Claude Code sekaligus; ccam statusline menampilkan akun dan penggunaannya di Claude Code."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "831ad44a1ca7"
+sourceHash: "2867ae40bfbf"
 ---
 
 `ccam usage` menampilkan seberapa banyak setiap batas sudah terpakai di semua akun sekaligus: batas 5 jam, batas mingguan, dan batas mingguan khusus setiap model (seperti Fable). Pakai perintah ini sebelum memulai tugas yang panjang, atau saat Claude Code memberi tahu bahwa batas sudah dekat, untuk melihat akun mana yang masih punya sisa kuota. `ccam statusline` menampilkan nama akun dan penggunaannya di status line Claude Code selama Anda bekerja. Untuk melihat token dan perkiraan biaya di balik penggunaan itu, `ccam ccusage` menjalankan [ccusage](https://ccusage.com) pada percakapan semua akun ([di bawah](#tokens-and-costs-ccam-ccusage)).
@@ -106,7 +106,13 @@ Dengan `--refresh`, ccam memperbarui sendiri token akses yang kedaluwarsa, tetap
 ccam statusline install
 ```
 
-Setelah itu, Claude Code menampilkan nama akun dan penggunaannya di status line, misalnya `[work] · Opus · 5h 24% · 7d 41%`. Mulai 90%, baris itu juga menyarankan `→ ccam next --auto --continue`, kecuali baris itu membungkus perintah status line Anda sendiri. Jika sebuah akun sudah punya perintah status line, ccam mempertahankannya dan menaruh nama akun di depannya. Status line juga menyimpan angkanya, yang dipakai `ccam usage` saat endpoint tidak menjawab ([pengumpul data status line](#the-status-line-collector)).
+Setelah itu, Claude Code menampilkan nama akun dan penggunaannya di status line, misalnya:
+
+```text
+[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h
+```
+
+Setiap jendela punya bar 8 sel, yang terisi per seperdelapan sel, lalu persentasenya dan, setelah `↻`, sisa waktu sampai di-reset (`42m`, `1h52m`, `4d3h`). Bar dan persentase berwarna hijau di bawah 70%, kuning mulai 70%, dan merah mulai 90%; jika `NO_COLOR` diatur, keduanya tanpa warna. `Fable` adalah batas mingguan Fable akun itu, diambil dari angka yang sudah disimpan ccam untuk akun tersebut (status line tidak pernah menanyakannya ke endpoint penggunaan), dan baris ini hanya muncul jika angka itu memuatnya dan waktu reset-nya belum lewat. ccam meredupkannya jika angka itu sudah lebih dari satu jam, kecuali [catatan batas](#the-limit-record) menahannya di 100%; warna redup tetap ada saat `NO_COLOR` diatur, supaya angka lama tidak terlihat seperti angka terkini. Mulai 90%, baris itu juga menyarankan `→ ccam next --auto --continue`, kecuali baris itu membungkus perintah status line Anda sendiri. Jika sebuah akun sudah punya perintah status line, ccam mempertahankannya dan menaruh nama akun di depannya. Status line juga menyimpan angkanya, yang dipakai `ccam usage` saat endpoint tidak menjawab ([pengumpul data status line](#the-status-line-collector)).
 
 `ccam statusline install` tidak menerima opsi. Perintah ini menulis perintah `ccam statusline` ke `settings.json` setiap akun. Perintah itu membaca JSON status line dari Claude Code lewat input standar, dan satu-satunya opsinya adalah `--wrap <command>`: perintah status line yang sudah ada, yang baris output pertamanya diberi nama akun di depannya. Keduanya menolak `--dry-run` dengan `` --dry-run is not supported by `ccam statusline`; nothing was changed ``.
 
@@ -200,8 +206,8 @@ Claude Code menjalankan perintah status line dan mengalirkan dokumen JSON kepada
 1. ccam menentukan akun dari `CCAM_PROFILE`, yang diatur ccam saat menjalankan Claude Code, atau, jika tidak ada, dengan mencocokkan `CLAUDE_CONFIG_DIR` dengan folder akun.
 2. ccam membaca `rate_limits.five_hour` dan `rate_limits.seven_day`. JSON itu tidak berisi rate limit untuk akun kunci API, atau sebelum respons pertama sesi; dalam kasus itu, tidak ada yang disimpan.
 3. ccam menulis `~/.local/state/ccam/usage/<name>.statusline.json`. `ccam usage` memakainya saat endpoint tidak menjawab.
-4. ccam mencetak `[name] · model · 5h N% · 7d N%`. Jika ada `--wrap`, ccam menjalankan perintah Anda lewat `sh -c` dengan input yang sama dan mencetak output-nya seperti cara Claude Code menampilkan status line: setiap baris yang tidak kosong, dengan `[name]` di depan baris pertama. Perintah yang gagal hanya menampilkan nama akun. Di Windows, ccam menjalankan perintah itu seperti Claude Code: dengan Git Bash jika terinstal, atau dengan PowerShell jika tidak.
-5. Jika penggunaan 5 jam atau mingguan sudah 90% atau lebih dan ada akun lain, baris itu diakhiri dengan `→ ccam next --auto --continue`, misalnya `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`. Output perintah yang dibungkus tidak mendapat petunjuk seperti itu.
+4. ccam mencetak `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`. Model dihilangkan jika tidak diketahui, dan sebuah jendela dihilangkan jika penggunaannya tidak diketahui; `Fable <bar> N% ↻<left>` menyusul setelahnya jika angka tersimpan punya jendela itu (dengan reset yang belum lewat), dan bagian `↻` dihilangkan jika sebuah jendela tidak punya waktu reset yang diketahui di depan. Jika ada `--wrap`, ccam menjalankan perintah Anda lewat `sh -c` dengan input yang sama dan mencetak output-nya seperti cara Claude Code menampilkan status line: setiap baris yang tidak kosong, dengan `[name]` di depan baris pertama. Perintah yang gagal hanya menampilkan nama akun. Di Windows, ccam menjalankan perintah itu seperti Claude Code: dengan Git Bash jika terinstal, atau dengan PowerShell jika tidak.
+5. Jika penggunaan 5 jam atau mingguan sudah 90% atau lebih dan ada akun lain, baris itu diakhiri dengan `→ ccam next --auto --continue`, misalnya `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. Output perintah yang dibungkus tidak mendapat petunjuk seperti itu.
 
 Perintah yang dibungkus tidak punya batas waktu sendiri: Claude Code memberi perintah status line waktu 10 menit dan menghentikan proses yang sedang berjalan saat pembaruan yang lebih baru dimulai, jadi perintah yang lambat tampil sama seperti tanpa ccam. Saat Claude Code mengakhiri ccam, perintah itu juga berakhir (di Linux dan macOS, bersama setiap proses yang dijalankannya).
 

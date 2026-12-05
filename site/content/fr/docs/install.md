@@ -2,10 +2,10 @@
 title: "Installer ccam"
 metaTitle: "Installer ccam sous Linux, macOS et Windows"
 description: "Installez ccam sous Linux, macOS ou Windows en une commande, par paquet .deb ou go install, et mettez-le à jour avec ccam update. Installez d'abord Claude Code."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccam lance Claude Code à votre place : installez donc d'abord [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) et vérifiez que `claude --version` fonctionne.
@@ -96,13 +96,13 @@ Les hooks exécutent `ccam`, qui doit donc se trouver dans le `PATH` que voit Cl
 
 ## Volet des agents
 
-Le plugin `ccam-agents` ajoute à côté de la conversation un volet qui liste les exécutions de [`ccam agent`](/features/agent#watching-agents) lancées par cette session : l'état de chacune, le compte avec lequel elle tourne, sa durée d'exécution et sa tâche. Une exécution qui a continué avec un autre compte à une limite d'utilisation montre sa première partie à l'état `moved`, suivi de `→ <account>`, et les exécutions terminées sont estompées. La ligne d'état affiche `ccam: <n> agent(s) running` tant qu'il y en a. Installez-le depuis Claude Code :
+Le plugin `ccam-agents` ajoute à côté de la conversation un volet qui montre qui travaille pour cette session, sous forme d'un seul arbre, dans l'ordre de lancement des exécutions. La première ligne est la session principale, avec son compte une fois qu'une exécution de [`ccam agent`](/features/agent#watching-agents) le désigne, son état (`working` ou `idle`) et le nombre d'exécutions par état. Dessous viennent les exécutions de `ccam agent` lancées par cette session et les sous-agents propres à Claude Code (l'outil Agent), chacun avec son état (un spinner pendant l'exécution, puis `✓` terminé, `✗` échoué, `■` arrêté), le compte pour un agent ccam, sa durée d'exécution et sa tâche. Une exécution qui en poursuit une autre, avec un autre compte à une limite d'utilisation ou par `--resume`, se place sous celle qu'elle poursuit. L'exécution qui a continué à une limite affiche `↪`, et sa suite est titrée `after limit` avec le nouveau compte ; une reprise est marquée `↻`. Dans un volet large, chaque ligne a aussi une barre de temps sur un axe commun. Quand il y a plus d'exécutions terminées que de lignes, les plus anciennes sont regroupées en `… <n> earlier finished`. La ligne d'état affiche `ccam: <n> agent(s) running` tant qu'une exécution de l'un ou l'autre type est en cours. Installez-le depuis Claude Code :
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-Il demande une version de Claude Code qui exécute les mods (testé avec la 2.1.336) et `ccam` dans le `PATH` ; avec un ccam trop ancien, le volet affiche `This needs a newer ccam: run ccam update.`, et sans `ccam` dans le `PATH`, `ccam was not found on the PATH.` Le volet s'ouvre de lui-même une seule fois, au premier agent de la session, et seulement si le terminal fait au moins 144 colonnes de large. `/ccam-agents` l'ouvre quelle que soit la largeur. Il ne montre que les agents de cette session : ceux d'une session passée dans un autre processus, comme le font [`auto_switch`](/features/auto-switch) et le relais, n'apparaissent pas.
+Il demande une version de Claude Code qui exécute les mods (testé avec la 2.1.336) et `ccam` dans le `PATH` ; avec un ccam trop ancien, le volet affiche `This needs a newer ccam: run ccam update.`, et sans `ccam` dans le `PATH`, `ccam was not found on the PATH.` Le volet s'ouvre de lui-même une seule fois, à la première exécution de l'un ou l'autre type dans la session, et seulement si le terminal fait au moins 144 colonnes de large. `/ccam-agents` l'ouvre quelle que soit la largeur. Il ne montre que les exécutions de cette session : les agents d'une session passée dans un autre processus, comme le font [`auto_switch`](/features/auto-switch) et le relais, n'apparaissent pas, pas plus que les teammates ni les agents de workflow. La ligne d'un sous-agent de Claude Code dure autant que le processus Claude Code : `/clear` la conserve, et elle disparaît au redémarrage de Claude Code.
 
 ## Vérifier l'installation
 

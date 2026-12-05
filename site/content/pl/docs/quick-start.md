@@ -2,10 +2,10 @@
 title: "Pierwsza konfiguracja"
 metaTitle: "Pierwsza konfiguracja: przełączanie kont Claude Code"
 description: "Skonfiguruj ccam od zera: dodaj konta Claude Code, przenieś ustawienia, nadaj kontom skróty takie jak ccwork, włącz plugin i sprawdzaj użycie."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 Ta strona przeprowadzi cię od świeżej instalacji do kont, między którymi przełączasz się jednym słowem. Najpierw [zainstaluj ccam](/docs/install); do działania potrzebuje Claude Code. Jeśli już korzystasz z Claude Code, przed rozpoczęciem przeczytaj sekcję [Używasz już ~/.claude?](#already-using-claude) na końcu tej strony.
@@ -103,7 +103,7 @@ Potem dodaj nazwę konta i jego użycie do paska stanu Claude Code:
 ccam statusline install
 ```
 
-Pasek stanu pokazuje teraz na przykład `[work] · Opus · 5h 24% · 7d 41%`, więc limit cię nie zaskoczy.
+Pasek stanu pokazuje teraz na przykład `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` (pasek i czas do resetu dla każdego limitu), więc limit cię nie zaskoczy.
 
 ## 6. Wybierz, co współdzielić
 

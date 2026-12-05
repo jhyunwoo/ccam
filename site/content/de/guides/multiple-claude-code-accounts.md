@@ -1,10 +1,10 @@
 ---
 title: "Mehrere Claude Code-Konten auf einem Rechner nutzen"
 description: "Mehrere Claude Code-Konten parallel betreiben: mit CLAUDE_CONFIG_DIR, von Hand per Shell-Alias oder automatisch mit ccam, und zwischen ihnen wechseln."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 Gib jedem Konto einen eigenen Konfigurationsordner. Claude Code liest den Ordner aus der Umgebungsvariable `CLAUDE_CONFIG_DIR`, und jeder Ordner hat seine eigene Anmeldung, eigene Einstellungen und einen eigenen Verlauf. So bleibt jedes Konto angemeldet, und du kannst mehrere gleichzeitig nutzen. Einrichten kannst du das von Hand mit einem Shell-Alias, oder du überlässt es ccam.
@@ -57,7 +57,7 @@ Nutzt du schon `~/.claude`, führe `ccam import` aus, statt das Konto noch einma
 
 ## Woran erkenne ich, welches Konto läuft?
 
-In Claude Code zeigt `/status`, mit welchem Konto du angemeldet bist. Mit ccam führst du einmal `ccam statusline install` aus. Danach zeigt die Statuszeile ständig den Kontonamen und seine Nutzung, zum Beispiel `[work] · Opus · 5h 24% · 7d 41%`.
+In Claude Code zeigt `/status`, mit welchem Konto du angemeldet bist. Mit ccam führst du einmal `ccam statusline install` aus. Danach zeigt die Statuszeile ständig den Kontonamen und seine Nutzung, zum Beispiel `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
 
 ## Funktioniert das unter Windows und WSL?
 

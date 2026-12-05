@@ -2,10 +2,10 @@
 title: "ccam इन्स्टॉल करा"
 metaTitle: "Linux, macOS आणि Windows वर ccam इन्स्टॉल करा"
 description: "Linux, macOS किंवा Windows वर ccam एका कमांडने, .deb पॅकेजने किंवा go install ने इन्स्टॉल करा आणि ccam update ने अपडेट करा. आधी Claude Code इन्स्टॉल असावे."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccam Claude Code सुरू करून देते, म्हणून आधी [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) इन्स्टॉल करा आणि `claude --version` चालते का ते तपासा.
@@ -96,13 +96,13 @@ ccam चा पुरेपूर फायदा घेण्यासाठी
 
 ## Agents pane
 
-`ccam-agents` plugin संभाषणाच्या बाजूला एक pane जोडते. या सत्राने सुरू केलेले [`ccam agent`](/features/agent#watching-agents) रन त्यात यादीत दिसतात: प्रत्येकाची स्थिती, तो ज्या खात्याने चालतो ते खाते, तो किती वेळ चालला आणि त्याचे काम. वापर मर्यादेवर जो रन दुसऱ्या खात्याने पुढे गेला, त्याचा पहिला भाग `moved` आणि `→ <account>` सह दिसतो, आणि पूर्ण झालेले रन फिकट दिसतात. कोणतेही agent चालू असताना स्टेटस लाइनमध्ये `ccam: <n> agent(s) running` दिसते. ते Claude Code मध्येच इन्स्टॉल करा:
+`ccam-agents` plugin संभाषणाच्या बाजूला एक pane जोडते, जो या सत्रासाठी कोण काम करत आहे ते एका tree मध्ये दाखवतो, रन जसे सुरू झाले त्या क्रमाने. पहिली ओळ मुख्य सत्राची असते: [`ccam agent`](/features/agent#watching-agents) चा एखादा रन त्याचे खाते सांगतो तेव्हा ते खाते, `working` किंवा `idle`, आणि रन्सची स्थितीनुसार संख्या. त्याखाली या सत्राने सुरू केलेले `ccam agent` रन आणि Claude Code चे स्वतःचे subagents (Agent टूल) असतात, प्रत्येकासमोर त्याची स्थिती (चालू असताना spinner, मग `✓` पूर्ण, `✗` अयशस्वी, `■` थांबवलेले), ccam agent साठी खाते, तो किती वेळ चालला आणि त्याचे काम. जो रन दुसऱ्या रननंतर पुढे जातो, म्हणजे वापर मर्यादेवर दुसऱ्या खात्याने किंवा `--resume` ने, तो ज्या रनला पुढे चालवतो त्याच्या खाली लटकतो. मर्यादेवर जो रन पुढे गेला त्यावर `↪` दिसते, आणि त्याच्या पुढच्या रनचे शीर्षक `after limit` आणि नवीन खाते असे असते; resume ला `↻` चे चिन्ह असते. रुंद pane मध्ये प्रत्येक ओळीला समान अक्षावर एक time bar देखील असतो. पूर्ण झालेले रन ओळींपेक्षा जास्त झाले की सर्वात जुने `… <n> earlier finished` मध्ये आटोपले जातात. दोन्हींपैकी कोणताही रन चालू असताना स्टेटस लाइनमध्ये `ccam: <n> agent(s) running` दिसते. ते Claude Code मध्येच इन्स्टॉल करा:
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-यासाठी mods चालवणारी Claude Code आवृत्ती (2.1.336 वर तपासलेली) आणि `PATH` मध्ये `ccam` लागते. ccam जुने असेल तर pane `This needs a newer ccam: run ccam update.` असे सांगतो, आणि `PATH` मध्ये `ccam` नसेल तर `ccam was not found on the PATH.` असे सांगतो. pane या सत्राच्या पहिल्या agent वेळी एकदाच आपोआप उघडतो, आणि तेही फक्त टर्मिनल किमान 144 columns रुंद असेल तेव्हाच. `/ccam-agents` तो कोणत्याही रुंदीला उघडतो. pane फक्त या सत्राचे agents दाखवतो: [`auto_switch`](/features/auto-switch) आणि relay करतात तसे दुसऱ्या process मध्ये गेलेल्या सत्राचे agents दिसत नाहीत.
+यासाठी mods चालवणारी Claude Code आवृत्ती (2.1.336 वर तपासलेली) आणि `PATH` मध्ये `ccam` लागते. ccam जुने असेल तर pane `This needs a newer ccam: run ccam update.` असे सांगतो, आणि `PATH` मध्ये `ccam` नसेल तर `ccam was not found on the PATH.` असे सांगतो. pane या सत्राच्या पहिल्या रनवेळी (कोणत्याही प्रकारच्या) एकदाच आपोआप उघडतो, आणि तेही फक्त टर्मिनल किमान 144 columns रुंद असेल तेव्हाच. `/ccam-agents` तो कोणत्याही रुंदीला उघडतो. pane फक्त या सत्राचे रन दाखवतो: [`auto_switch`](/features/auto-switch) आणि relay करतात तसे दुसऱ्या process मध्ये गेलेल्या सत्राचे agents दिसत नाहीत, तसेच teammates किंवा workflow agents ही दिसत नाहीत. Claude Code subagent ची ओळ Claude Code process जोपर्यंत चालू असते तोपर्यंत राहते, म्हणून `/clear` ने ती राहते, आणि Claude Code पुन्हा सुरू केल्यावर ती जाते.
 
 ## इन्स्टॉलेशन तपासा
 

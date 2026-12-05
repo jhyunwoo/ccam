@@ -2,10 +2,10 @@
 title: "ccamのインストール"
 metaTitle: "Linux、macOS、Windowsにccamをインストール"
 description: "Linux、macOS、Windowsに、コマンド1つ、.debパッケージ、go installのいずれかでccamをインストールし、ccam updateで更新します。先にClaude Codeが必要です。"
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccamはClaude Codeを起動するツールなので、先に[Claude Code](https://docs.claude.com/en/docs/claude-code/overview)をインストールし、`claude --version`が実行できることを確認してください。
@@ -96,13 +96,13 @@ ccamを十分に活用するには、ccamプラグインをインストールし
 
 ## Agentsペイン
 
-`ccam-agents`プラグインは、会話の横に、このセッションが起動した[`ccam agent`](/features/agent#watching-agents)の実行を一覧するペインを追加します。各エージェントの状態、実行しているアカウント、実行時間、タスクを表示します。使用量の上限で別のアカウントに引き継がれた実行は、最初の部分が`moved`と`→ <account>`で表示され、終了した実行は薄く表示されます。実行中のエージェントがあるあいだは、ステータスラインに`ccam: <n> agent(s) running`と表示されます。Claude Codeの中で、次のようにインストールします。
+`ccam-agents`プラグインは、会話の横に、このセッションのために誰が働いているかを、実行を始めた順に1本のツリーで表示するペインを追加します。1行目はメインセッションです。[`ccam agent`](/features/agent#watching-agents)の実行でアカウントがわかったあとは、そのアカウントと`working`か`idle`、そして実行を状態ごとに数えた件数を表示します。その下に、このセッションが起動した`ccam agent`の実行と、Claude Code自身のサブエージェント（Agentツール）が並びます。各行には、状態（実行中はスピナー、終了後は`✓`が完了、`✗`が失敗、`■`が停止）、ccam agentの場合はアカウント、実行時間、タスクを表示します。別の実行の続きとして動いた実行は、続き元の実行の下に付きます。使用量の上限で別のアカウントに引き継いだ場合や、`--resume`で再開した場合が該当します。上限で引き継がれた実行には`↪`が付き、その続きは`after limit`というタイトルと新しいアカウントで表示されます。再開は`↻`で示します。幅の広いペインでは、各行に共通の時間軸上のバーも表示します。終了した実行が行数より多くなると、古いものから`… <n> earlier finished`にまとめて折りたたみます。どちらの種類でも実行中のものがあるあいだは、ステータスラインに`ccam: <n> agent(s) running`と表示されます。Claude Codeの中で、次のようにインストールします。
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-mod（拡張機能）を実行できるバージョンのClaude Code（2.1.336で動作確認）と、`PATH`上の`ccam`が必要です。古いccamではペインに`This needs a newer ccam: run ccam update.`と表示され、`PATH`に`ccam`がなければ`ccam was not found on the PATH.`と表示されます。ペインは、このセッションの最初のエージェントで1回だけ自動的に開き、それもターミナルの幅が144桁以上のときに限ります。`/ccam-agents`を使うと、どの幅でも開けます。表示されるのはこのセッションのエージェントだけです。[`auto_switch`](/features/auto-switch)やリレーのように、セッションがほかのプロセスに移った場合、そのセッションのエージェントは表示されません。
+mod（拡張機能）を実行できるバージョンのClaude Code（2.1.336で動作確認）と、`PATH`上の`ccam`が必要です。古いccamではペインに`This needs a newer ccam: run ccam update.`と表示され、`PATH`に`ccam`がなければ`ccam was not found on the PATH.`と表示されます。ペインは、このセッションで最初に実行が現れたとき（どちらの種類でも）に1回だけ自動的に開き、それもターミナルの幅が144桁以上のときに限ります。`/ccam-agents`を使うと、どの幅でも開けます。表示されるのはこのセッションの実行だけです。[`auto_switch`](/features/auto-switch)やリレーのように、セッションがほかのプロセスに移った場合、そのセッションのエージェントは表示されません。チームメイトやワークフローのエージェントも表示されません。Claude Codeのサブエージェントの行は、Claude Codeのプロセスが続くあいだ残るので、`/clear`しても消えず、Claude Codeを再起動すると消えます。
 
 ## インストールの確認
 

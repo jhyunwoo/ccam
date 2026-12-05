@@ -1,10 +1,10 @@
 ---
 title: "別のアカウントで動くサブエージェント"
 description: "ccam agentは、Claude Codeのタスクの一部を手持ちの別のアカウントで実行し、Claudeの応答を返します。1つの長いタスクで、複数のアカウントの使用量を使えます。"
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: machine
-sourceHash: "d53780d88639"
+sourceHash: "94f5f6eb73bb"
 ---
 
 Claude Code標準のサブエージェントは、起動元のセッションと同じアカウントで動くので、そのアカウントの使用量を消費します。`ccam agent "<task>"`は、同じフォルダーで、手持ちの別のアカウントを使って`claude -p`でタスクを実行し、Claudeの最後の応答を表示します。Claude Codeのセッションから呼び出すと、別のアカウントの使用量を使うサブエージェントのように働くので、セッション自身のアカウントだけでは使用量が尽きてしまうような長いタスクも続けられます。
@@ -106,7 +106,7 @@ work     failed   1h ago   Task 2: print the agent state in a table
 - `moved`：アカウントが使用量の上限に達し、会話はほかのアカウントに引き継がれた。タスクの列の末尾に`→ <account>`が付き、続きの実行は上の2行目の`work`のように別の行になる。
 - `stopped`：実行が中断された、または`ccam agent`が強制終了された。
 
-`--session <id>`を付けると、そのClaude Codeセッションが起動したエージェントだけを、いつ起動したものでも表示します。複数回指定できます。`$CLAUDE_CODE_SESSION_ID`は、コマンドを実行しているセッションのIDです。該当するエージェントがなければ`No agents for this session.`と表示し、`--session`なしでは`No agents in the last 24 hours.`と表示します。`--json`はオブジェクトの一覧（なければ`[]`）を出力し、キーは`session_id`、`account`、`caller`、`caller_session`、`title`、`cwd`、`state`、`moved_to`、`started_at`、`ended_at`（エージェントが実行中か待機中のあいだ、または強制終了された場合は空）です。
+`--session <id>`を付けると、そのClaude Codeセッションが起動したエージェントだけを、いつ起動したものでも表示します。複数回指定できます。`$CLAUDE_CODE_SESSION_ID`は、コマンドを実行しているセッションのIDです。該当するエージェントがなければ`No agents for this session.`と表示し、`--session`なしでは`No agents in the last 24 hours.`と表示します。`--json`はオブジェクトの一覧（なければ`[]`）を出力し、キーは`session_id`、`account`、`caller`、`caller_session`、`title`、`cwd`、`state`、`moved_to`、`follows`、`started_at`、`ended_at`（エージェントが実行中か待機中のあいだ、または強制終了された場合は空）です。`follows`は、その実行が続きとなる実行のセッションIDです。使用量の上限で引き継いだ元の実行か、`--resume`で指定した実行を指し、最初の実行では空です。
 
 ```json
 [
@@ -119,13 +119,14 @@ work     failed   1h ago   Task 2: print the agent state in a table
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-Claude Codeの中では、`ccam-agents`プラグインが、このセッションの同じ一覧を会話の横のペインに、実行中のエージェント数をステータスラインに表示します。詳しくは[Agentsペイン](/docs/install#agents-pane)を参照してください。
+Claude Codeの中では、`ccam-agents`プラグインが、このセッションのこの一覧を会話の横のペインにツリーで表示します。ツリーにはClaude Code自身のサブエージェントも並び、別の実行の続きとなる実行はその下に付きます。実行中のエージェント数はステータスラインに表示します。詳しくは[Agentsペイン](/docs/install#agents-pane)を参照してください。
 
 ## しくみ
 
@@ -133,7 +134,7 @@ Claude Codeの中では、`ccam-agents`プラグインが、このセッショ�
 2. **`ccam pick`と同じように選びます。** 使用量は[`ccam pick`](/features/pick)と同じ方法で問い合わせます。2分以内に続けて起動したエージェントには、余裕のあるアカウントが足りている限り、別々のアカウントを割り当てます。
 3. **セッションの権限で動き、それ以上の権限は持ちません。** `claude -p`ではツールの使用を許可する人がいないので、エージェントは呼び出したセッションの権限モードとeffortを引き継ぎます。ターミナルから実行した場合は、Claude Codeのデフォルトのモードと、設定にある権限ルールが適用されます。`ccam agent`には、より大きな権限を与えるオプションはありません。
 4. **使用量の上限に達すると、会話を別のアカウントに移します。** エージェントのアカウントが上限に達すると、ccamは[プラグインのフック](/features/usage#the-limit-record)と同じように上限を記録し、最も余裕があるアカウントで同じ会話を続けます。Claude Codeが会話をそのアカウントにコピーし（`--resume <file> --fork-session`）、最初のメッセージは「Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.」です。各アカウントを試すのは1回だけです。
-5. **エージェントの会話はすべて記録します。** 記録先は`~/.local/state/ccam/agent/<session id>.json`です（30日間保持）。アカウント、フォルダー、タスクのタイトル、呼び出したアカウントとClaude Codeセッション、状態、開始と終了の時刻を記録します。エージェントが動いている間は、その`ccam agent`が記録の隣にロックファイル`<session id>.lock`を保持します。`--list`はこれで、実行中のエージェントと強制終了されたエージェントを見分けます。エージェントの出力は読みません。`--resume <id>`は、その会話を元のフォルダーで、実行したアカウントにまだ余裕があればそのアカウントで、なければ別のアカウントで続けます。[`ccam next --continue`](/features/next)はエージェントの会話を対象にしないので、これまでどおり自分の会話を続けられます。
+5. **エージェントの会話はすべて記録します。** 記録先は`~/.local/state/ccam/agent/<session id>.json`です（30日間保持）。アカウント、フォルダー、タスクのタイトル、呼び出したアカウントとClaude Codeセッション、状態、引き継ぎ元のセッション（別の実行から続く場合の`follows`）、開始と終了の時刻を記録します。エージェントが動いている間は、その`ccam agent`が記録の隣にロックファイル`<session id>.lock`を保持します。`--list`はこれで、実行中のエージェントと強制終了されたエージェントを見分けます。エージェントの出力は読みません。`--resume <id>`は、その会話を元のフォルダーで、実行したアカウントにまだ余裕があればそのアカウントで、なければ別のアカウントで続けます。[`ccam next --continue`](/features/next)はエージェントの会話を対象にしないので、これまでどおり自分の会話を続けられます。
 
 ## 安全性と特殊なケース
 

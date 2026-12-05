@@ -1,10 +1,10 @@
 ---
 title: "1台のPCで複数のClaude Codeアカウントを使う"
 description: "CLAUDE_CONFIG_DIRで複数のClaude Codeアカウントを並行して使い、切り替える方法です。シェルエイリアスで手動設定する方法と、ccamで自動化する方法を説明します。"
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 アカウントごとに専用の設定フォルダーを用意します。Claude Codeは`CLAUDE_CONFIG_DIR`環境変数で指定されたフォルダーを使い、ログイン、設定、履歴をフォルダーごとに別々に保存します。そのため、どのアカウントもログインしたままで、同時に実行することもできます。設定はシェルエイリアスを使って手動で行うことも、ccamに任せることもできます。
@@ -57,7 +57,7 @@ ccam add work --shortcut ccwork
 
 ## どのアカウントで動いているかを確かめるには？
 
-Claude Codeの中では、`/status`でログイン中のアカウントを確認できます。ccamを使う場合は、`ccam statusline install`を一度実行しておけば、ステータスラインにアカウント名と使用量が常に表示されます（例：`[work] · Opus · 5h 24% · 7d 41%`）。
+Claude Codeの中では、`/status`でログイン中のアカウントを確認できます。ccamを使う場合は、`ccam statusline install`を一度実行しておけば、ステータスラインにアカウント名と使用量が常に表示されます（例：`[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`）。
 
 ## WindowsやWSLでも使えますか？
 

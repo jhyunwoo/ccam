@@ -2,10 +2,10 @@
 title: 처음 설정하기
 metaTitle: "처음 설정하기: Claude Code 계정 추가와 전환"
 description: "ccam을 처음부터 설정합니다. Claude Code 계정을 추가하고, 기존 설정을 가져오고, ccwork 같은 단축 명령을 만들고, 플러그인을 켜고, 사용량을 확인합니다."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
-translation: reviewed
-sourceHash: "d0fc1a227f98"
+translation: machine
+sourceHash: "7ecd4619bbf0"
 ---
 
 설치를 막 마친 상태에서 시작해, 명령 한 단어로 계정을 바꿔 가며 쓸 수 있을 때까지 안내합니다. 먼저 [ccam을 설치](/docs/install)하세요. Claude Code가 설치되어 있어야 합니다. 이미 Claude Code를 쓰고 있다면 시작하기 전에 이 페이지 끝의 [이미 ~/.claude를 쓰고 있다면](#already-using-claude)을 읽어 보세요.
@@ -103,7 +103,7 @@ cat error.log | ccwork -p "what caused this?"
 ccam statusline install
 ```
 
-이제 상태 표시줄에 `[work] · Opus · 5h 24% · 7d 41%`처럼 표시되므로 한도에 갑자기 걸리는 일이 줄어듭니다.
+이제 상태 표시줄에 `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`처럼(한도마다 막대와 초기화까지 남은 시간이 나옵니다) 표시되므로 한도에 갑자기 걸리는 일이 줄어듭니다.
 
 ## 6. 공유할 항목 고르기
 

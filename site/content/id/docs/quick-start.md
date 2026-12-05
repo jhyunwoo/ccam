@@ -2,10 +2,10 @@
 title: "Penyiapan pertama"
 metaTitle: "Penyiapan pertama: tambah dan ganti akun Claude Code"
 description: "Siapkan ccam dari awal: tambahkan akun Claude Code, bawa pengaturan lama, beri setiap akun pintasan seperti ccwork, aktifkan plugin, dan cek penggunaan."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 Halaman ini memandu Anda mulai dari ccam yang baru terinstal sampai punya beberapa akun yang bisa dipakai bergantian cukup dengan satu kata. [Instal ccam](/docs/install) lebih dulu; ccam memerlukan Claude Code. Jika Anda sudah memakai Claude Code, baca [Sudah memakai ~/.claude?](#already-using-claude) di akhir halaman ini sebelum mulai.
@@ -103,7 +103,7 @@ Lalu tampilkan nama akun dan penggunaannya di status line Claude Code:
 ccam statusline install
 ```
 
-Status line kini menampilkan, misalnya, `[work] · Opus · 5h 24% · 7d 41%`, jadi Anda tidak akan kaget saat batas tercapai.
+Status line kini menampilkan, misalnya, `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` (bar dan waktu sampai di-reset untuk setiap batas), jadi Anda tidak akan kaget saat batas tercapai.
 
 ## 6. Pilih apa yang dibagikan
 

@@ -1,10 +1,10 @@
 ---
 title: "एक कंप्यूटर पर कई Claude Code अकाउंट इस्तेमाल करें"
 description: "CLAUDE_CONFIG_DIR से कई Claude Code अकाउंट साथ-साथ चलाएँ, shell alias से हाथ से या ccam से अपने-आप, और एक अकाउंट से दूसरे पर स्विच करें।"
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "b56767ba44d6"
+sourceHash: "c43b5d54d15c"
 ---
 
 हर अकाउंट को उसका अपना कॉन्फ़िगरेशन फ़ोल्डर दें। Claude Code यह फ़ोल्डर `CLAUDE_CONFIG_DIR` environment variable से लेता है, और हर फ़ोल्डर में उसका अपना लॉगिन, सेटिंग्स और इतिहास रहता है। इसलिए हर अकाउंट साइन इन रहता है और आप सबको एक साथ चला सकते हैं। यह सेटअप आप shell alias से हाथ से कर सकते हैं, या ccam से करवा सकते हैं।
@@ -57,7 +57,7 @@ ccam add work --shortcut ccwork
 
 ## कैसे पता करें कि कौन-सा अकाउंट चल रहा है?
 
-Claude Code के अंदर `/status` बताता है कि आप किस अकाउंट से साइन इन हैं। ccam के साथ एक बार `ccam statusline install` चला दें, फिर स्टेटस लाइन में अकाउंट का नाम और उसका उपयोग हमेशा दिखता रहता है, जैसे `[work] · Opus · 5h 24% · 7d 41%`।
+Claude Code के अंदर `/status` बताता है कि आप किस अकाउंट से साइन इन हैं। ccam के साथ एक बार `ccam statusline install` चला दें, फिर स्टेटस लाइन में अकाउंट का नाम और उसका उपयोग हमेशा दिखता रहता है, जैसे `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`।
 
 ## क्या यह Windows और WSL पर चलता है?
 

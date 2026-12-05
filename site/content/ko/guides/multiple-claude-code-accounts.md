@@ -1,10 +1,10 @@
 ---
 title: 컴퓨터 한 대에서 Claude Code 여러 계정 쓰기
 description: "CLAUDE_CONFIG_DIR로 Claude Code 계정 여러 개를 나란히 실행하고 전환하는 방법입니다. 셸 별칭으로 직접 설정하거나 ccam으로 자동화할 수 있습니다."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 1
-translation: reviewed
-sourceHash: "b56767ba44d6"
+translation: machine
+sourceHash: "c43b5d54d15c"
 ---
 
 계정마다 설정 폴더를 따로 주면 됩니다. Claude Code는 `CLAUDE_CONFIG_DIR` 환경 변수에서 폴더를 읽고, 폴더마다 로그인, 설정, 대화 기록을 따로 둡니다. 그래서 모든 계정이 로그인된 상태를 유지하고, 여러 계정을 동시에 실행할 수 있습니다. 셸 별칭으로 직접 설정해도 되고, ccam에 맡겨도 됩니다.
@@ -57,7 +57,7 @@ ccam add work --shortcut ccwork
 
 ## 지금 어느 계정으로 실행 중인지 어떻게 알 수 있나요?
 
-Claude Code 안에서 `/status`를 입력하면 로그인된 계정이 나옵니다. ccam에서는 `ccam statusline install`을 한 번 실행해 두면 상태 표시줄에 `[work] · Opus · 5h 24% · 7d 41%`처럼 계정 이름과 사용량이 항상 표시됩니다.
+Claude Code 안에서 `/status`를 입력하면 로그인된 계정이 나옵니다. ccam에서는 `ccam statusline install`을 한 번 실행해 두면 상태 표시줄에 `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`처럼 계정 이름과 사용량이 항상 표시됩니다.
 
 ## Windows와 WSL에서도 되나요?
 

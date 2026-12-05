@@ -2,10 +2,10 @@
 title: "Saitin farko"
 metaTitle: "Saitin farko: ƙara da sauya asusun Claude Code"
 description: "Saita ccam tun daga farko: ƙara asusanka na Claude Code, kawo saitunanka, ba kowanne gajeren umarni kamar ccwork, kunna plugin ɗin, ka kuma duba amfani."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 Wannan shafin zai bi da kai tun daga lokacin da ka gama girka ccam har ka kai ga asusan da za ka iya sauyawa tsakaninsu da kalma ɗaya. Ka fara [girka ccam](/docs/install); yana buƙatar Claude Code. Idan kana amfani da Claude Code tuni, ka karanta [Kana amfani da ~/.claude tuni?](#already-using-claude) a ƙarshen shafin kafin ka fara.
@@ -103,7 +103,7 @@ Sannan ka saka sunan asusun da amfaninsa a layin matsayi na Claude Code:
 ccam statusline install
 ```
 
-Yanzu layin matsayi zai nuna wani abu kamar `[work] · Opus · 5h 24% · 7d 41%`, don kada iyaka ta zo maka ba zato.
+Yanzu layin matsayi zai nuna wani abu kamar `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` (sanda da lokacin sake saiti ga kowace iyaka), don kada iyaka ta zo maka ba zato.
 
 ## 6. Zaɓi abin da za a raba
 

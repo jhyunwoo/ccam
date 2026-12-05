@@ -2,10 +2,10 @@
 title: "ccam installieren"
 metaTitle: "ccam unter Linux, macOS und Windows installieren"
 description: "ccam unter Linux, macOS oder Windows per Befehl, .deb-Paket oder go install installieren und mit ccam update aktualisieren. Vorher Claude Code installieren."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 1
 translation: machine
-sourceHash: "c014ef268f76"
+sourceHash: "917d953c0ef5"
 ---
 
 ccam startet Claude Code für dich. Installiere deshalb zuerst [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) und prüfe, ob `claude --version` funktioniert.
@@ -96,13 +96,13 @@ Die Hooks rufen `ccam` auf, deshalb muss ccam in dem `PATH` liegen, den Claude C
 
 ## Agenten-Bereich
 
-Das Plugin `ccam-agents` fügt neben dem Gespräch einen Bereich hinzu, der die [`ccam agent`](/features/agent#watching-agents)-Läufe auflistet, die diese Sitzung gestartet hat: den Zustand, das Konto, mit dem der Lauf arbeitet, wie lange er schon läuft und seine Aufgabe. Ein Lauf, der an einem Nutzungslimit mit einem anderen Konto weitergemacht hat, zeigt seinen ersten Teil als `moved` mit `→ <account>`, und beendete Läufe erscheinen abgedunkelt. Die Statuszeile zeigt `ccam: <n> agent(s) running`, solange Agenten laufen. Installiere das Plugin in Claude Code:
+Das Plugin `ccam-agents` fügt neben dem Gespräch einen Bereich hinzu, der zeigt, wer für diese Sitzung arbeitet: als ein Baum in der Reihenfolge, in der die Läufe gestartet wurden. Die erste Zeile ist die Hauptsitzung, mit ihrem Konto, sobald ein [`ccam agent`](/features/agent#watching-agents)-Lauf es nennt, mit `working` oder `idle` und mit der Zahl der Läufe pro Zustand. Darunter stehen die `ccam agent`-Läufe, die diese Sitzung gestartet hat, und die eigenen Subagenten von Claude Code (das Agent-Tool). Jede Zeile zeigt den Zustand (einen Spinner, solange der Lauf läuft, danach `✓` für erledigt, `✗` für fehlgeschlagen und `■` für gestoppt), bei einem ccam-Agenten das Konto, wie lange der Lauf schon läuft und seine Aufgabe. Ein Lauf, der einen anderen fortsetzt, hängt unter dem Lauf, auf den er folgt. Das gilt für den Wechsel auf ein anderes Konto an einem Nutzungslimit ebenso wie für `--resume`. Der Lauf, der an einem Limit weitergemacht hat, zeigt `↪`, seine Fortsetzung heißt `after limit` und nennt das neue Konto; ein Resume ist mit `↻` markiert. In einem breiten Bereich hat jede Zeile außerdem einen Zeitbalken auf einer gemeinsamen Achse. Gibt es mehr beendete Läufe als Zeilen, werden die ältesten zu `… <n> earlier finished` zusammengefasst. Die Statuszeile zeigt `ccam: <n> agent(s) running`, solange ein Lauf einer der beiden Arten läuft. Installiere das Plugin in Claude Code:
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-Es braucht eine Claude Code-Version, die Mods ausführt (getestet mit 2.1.336), und `ccam` im `PATH`. Mit einem älteren ccam meldet der Bereich `This needs a newer ccam: run ccam update.`, und ohne `ccam` im `PATH` meldet er `ccam was not found on the PATH.` Der Bereich öffnet sich einmal von selbst, beim ersten Agenten dieser Sitzung, und nur, wenn das Terminal mindestens 144 Spalten breit ist. `/ccam-agents` öffnet ihn bei jeder Breite. Er zeigt nur die Agenten dieser Sitzung: Agenten einer Sitzung, die in einen anderen Prozess gewechselt ist, wie es bei [`auto_switch`](/features/auto-switch) und Relay geschieht, erscheinen nicht.
+Es braucht eine Claude Code-Version, die Mods ausführt (getestet mit 2.1.336), und `ccam` im `PATH`. Mit einem älteren ccam meldet der Bereich `This needs a newer ccam: run ccam update.`, und ohne `ccam` im `PATH` meldet er `ccam was not found on the PATH.` Der Bereich öffnet sich einmal von selbst, beim ersten Lauf einer der beiden Arten in dieser Sitzung, und nur, wenn das Terminal mindestens 144 Spalten breit ist. `/ccam-agents` öffnet ihn bei jeder Breite. Er zeigt nur die Läufe dieser Sitzung: Agenten einer Sitzung, die in einen anderen Prozess gewechselt ist, wie es bei [`auto_switch`](/features/auto-switch) und Relay geschieht, erscheinen nicht, ebenso wenig Teammates oder Workflow-Agenten. Die Zeile eines Claude Code-Subagenten bleibt so lange bestehen wie der Claude Code-Prozess: `/clear` behält sie, und wenn Claude Code neu gestartet wird, ist sie weg.
 
 ## Installation prüfen
 

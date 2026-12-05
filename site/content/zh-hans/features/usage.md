@@ -1,10 +1,10 @@
 ---
 title: "所有账号的用量"
 description: "ccam usage 一次显示所有 Claude Code 账号的 5 小时限额、每周限额和模型限额用了多少，ccam statusline 则在 Claude Code 中显示账号和用量。"
-updated: 2026-11-29
+updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "831ad44a1ca7"
+sourceHash: "2867ae40bfbf"
 ---
 
 `ccam usage` 一次列出所有账号各项限额的使用情况：5 小时限额、每周限额，以及各模型自己的每周限额（例如 Fable）。开始长任务之前，或者 Claude Code 提示快到限额时，可以用它看看哪个账号还有余量。`ccam statusline` 则在你工作时把账号名和用量显示在 Claude Code 的状态栏里。如果想看用量背后的 token 数和估算费用，`ccam ccusage` 会对所有账号的对话运行 [ccusage](https://ccusage.com)（[见下文](#tokens-and-costs-ccam-ccusage)）。
@@ -106,7 +106,13 @@ ccam usage --refresh
 ccam statusline install
 ```
 
-之后 Claude Code 会在状态栏中显示账号名和用量，例如 `[work] · Opus · 5h 24% · 7d 41%`。用量达到 90% 起，这一行还会建议 `→ ccam next --auto --continue`，除非它包装的是你自己的状态栏命令。如果账号已经有状态栏命令，ccam 会保留它，并在前面加上账号名。状态栏还会保存自己的数据，用量接口没有响应时，`ccam usage` 会用这些数据（[状态栏收集器](#the-status-line-collector)）。
+之后 Claude Code 会在状态栏中显示账号名和用量，例如：
+
+```text
+[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h
+```
+
+每个窗口有一条 8 格的进度条（按八分之一格填充），后面是百分比，以及 `↻` 之后距离重置还剩多久（`42m`、`1h52m`、`4d3h`）。进度条和百分比在 70% 以下为绿色，70% 起为黄色，90% 起为红色；设置了 `NO_COLOR` 时没有颜色。`Fable` 是账号的 Fable 每周限额，取自 ccam 已为这个账号保存的数据（状态栏从不查询用量接口），只有在这些数据里有它、并且它的重置时间还没过时才会显示。这些数据超过一小时时，ccam 会把它调暗，除非[用量限制记录](#the-limit-record)把它固定在 100%；设置了 `NO_COLOR` 时仍会调暗，免得旧数字看起来像是最新的。用量达到 90% 起，这一行还会建议 `→ ccam next --auto --continue`，除非它包装的是你自己的状态栏命令。如果账号已经有状态栏命令，ccam 会保留它，并在前面加上账号名。状态栏还会保存自己的数据，用量接口没有响应时，`ccam usage` 会用这些数据（[状态栏收集器](#the-status-line-collector)）。
 
 `ccam statusline install` 没有选项。它把 `ccam statusline` 命令写入每个账号的 `settings.json`。这个命令从标准输入读取 Claude Code 的状态栏 JSON，它唯一的选项是 `--wrap <command>`：指定一条现有的状态栏命令，在它输出的第一行前面加上账号名。两个命令都不接受 `--dry-run`，并显示 `` --dry-run is not supported by `ccam statusline`; nothing was changed ``。
 
@@ -200,8 +206,8 @@ Claude Code 运行状态栏命令时，会通过管道传给它一个 JSON 文�
 1. ccam 根据 `CCAM_PROFILE`（ccam 启动 Claude Code 时设置）确定账号；没有这个变量时，就把 `CLAUDE_CONFIG_DIR` 和各账号文件夹逐一比对。
 2. ccam 读取 `rate_limits.five_hour` 和 `rate_limits.seven_day`。API 密钥账号的 JSON 中没有速率限制，会话收到第一次响应之前也没有；这时不保存任何内容。
 3. ccam 写入 `~/.local/state/ccam/usage/<name>.statusline.json`。用量接口没有响应时，`ccam usage` 会用它。
-4. ccam 打印 `[name] · model · 5h N% · 7d N%`。使用 `--wrap` 时，它会用 `sh -c` 以相同的输入运行你的命令，并按 Claude Code 显示状态栏的方式打印输出：每个非空行都打印，第一行前面加上 `[name]`。命令失败时只显示账号名。在 Windows 上，它按 Claude Code 的方式运行命令：装了 Git Bash 就用 Git Bash，否则用 PowerShell。
-5. 5 小时或每周用量达到 90% 或以上、并且还有其他账号时，这一行末尾会加上 `→ ccam next --auto --continue`，例如 `[work] · Opus · 5h 93% · 7d 41% · → ccam next --auto --continue`。被包装命令的输出不会加这个提示。
+4. ccam 打印 `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`。模型未知时省略模型，某个窗口的用量未知时省略该窗口；保存的数据里有 Fable 窗口（并且它的重置时间还没过）时，`Fable <bar> N% ↻<left>` 会接在它们后面；某个窗口没有已知的、还在前方的重置时间时，省略 `↻` 部分。使用 `--wrap` 时，它会用 `sh -c` 以相同的输入运行你的命令，并按 Claude Code 显示状态栏的方式打印输出：每个非空行都打印，第一行前面加上 `[name]`。命令失败时只显示账号名。在 Windows 上，它按 Claude Code 的方式运行命令：装了 Git Bash 就用 Git Bash，否则用 PowerShell。
+5. 5 小时或每周用量达到 90% 或以上、并且还有其他账号时，这一行末尾会加上 `→ ccam next --auto --continue`，例如 `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`。被包装命令的输出不会加这个提示。
 
 被包装的命令没有自己的时间限制：Claude Code 给状态栏命令 10 分钟，新的更新开始时会停止正在进行的运行，所以慢命令的表现和不用 ccam 时一样。Claude Code 结束 ccam 时，这个命令也会结束（在 Linux 和 macOS 上，连同它启动的所有进程）。
 

@@ -1,10 +1,10 @@
 ---
 title: "其他帳號上的子代理"
 description: "ccam agent 會以你的另一個帳號執行 Claude Code 任務的一部分，並傳回 Claude 的回覆，讓一項長時間的任務能分用多個帳號的用量。"
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: machine
-sourceHash: "d53780d88639"
+sourceHash: "94f5f6eb73bb"
 ---
 
 Claude Code 內建的子代理會沿用啟動它們的工作階段所用的帳號，所以花的是那個帳號的用量。`ccam agent "<task>"` 則會在同一個資料夾中，以你的另一個帳號用 `claude -p` 執行任務，並印出 Claude 的最後一則回覆。從 Claude Code 工作階段呼叫時，它就像一個花用另一個帳號用量的子代理，所以即使單靠工作階段本身的帳號早就會用完額度，長時間的任務仍能繼續下去。
@@ -106,7 +106,7 @@ work     failed   1h ago   Task 2: print the agent state in a table
 - `moved`：它的帳號達到用量限制，對話改以另一個帳號繼續。任務欄會以 `→ <account>` 結尾，繼續執行的那一次是獨立的一列，就像上面的第二個 `work` 列。
 - `stopped`：執行被中斷，或是它的 `ccam agent` 被終止。
 
-`--session <id>` 會把清單限定在該 Claude Code 工作階段啟動的代理（不論多久以前），而且可以重複指定；`$CLAUDE_CODE_SESSION_ID` 是執行這個指令的工作階段的 id。沒有代理時，它會印出 `No agents for this session.`；沒有加 `--session` 時則印出 `No agents in the last 24 hours.` `--json` 會印出一個物件清單（沒有代理時為 `[]`），鍵為 `session_id`、`account`、`caller`、`caller_session`、`title`、`cwd`、`state`、`moved_to`、`started_at` 和 `ended_at`（代理執行中或等待中，或被終止時為空）：
+`--session <id>` 會把清單限定在該 Claude Code 工作階段啟動的代理（不論多久以前），而且可以重複指定；`$CLAUDE_CODE_SESSION_ID` 是執行這個指令的工作階段的 id。沒有代理時，它會印出 `No agents for this session.`；沒有加 `--session` 時則印出 `No agents in the last 24 hours.` `--json` 會印出一個物件清單（沒有代理時為 `[]`），鍵為 `session_id`、`account`、`caller`、`caller_session`、`title`、`cwd`、`state`、`moved_to`、`follows`、`started_at` 和 `ended_at`（代理執行中或等待中，或被終止時為空）。`follows` 是這次執行所接續的那次執行的工作階段 id：也就是它在用量限制時從哪一次執行接下去，或是 `--resume` 指定的那一次；第一次執行時為空：
 
 ```json
 [
@@ -119,13 +119,14 @@ work     failed   1h ago   Task 2: print the agent state in a table
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-在 Claude Code 中，`ccam-agents` 外掛會在對話旁的窗格顯示這個工作階段的同一份清單，並在狀態列顯示執行中的代理數量；請參閱[代理窗格](/docs/install#agents-pane)。
+在 Claude Code 中，`ccam-agents` 外掛會在對話旁的窗格顯示這個工作階段的這份清單，以樹狀呈現，其中包含 Claude Code 自己的子代理，接續另一次執行的執行會掛在它的下面；狀態列則顯示執行中的代理數量。請參閱[代理窗格](/docs/install#agents-pane)。
 
 ## 運作方式
 
@@ -133,7 +134,7 @@ work     failed   1h ago   Task 2: print the agent state in a table
 2. **選擇方式和 `ccam pick` 相同。** 查詢用量的方式和 [`ccam pick`](/features/pick) 一樣；只要還有足夠多的帳號有額度，彼此相隔 2 分鐘內啟動的代理就會分到不同的帳號。
 3. **只沿用工作階段的權限，不會更多。** `claude -p` 執行時沒有人可以即時允許工具，所以代理會沿用呼叫它的工作階段的權限模式和推理強度。從終端機執行時，適用 Claude Code 的預設模式和你設定中的權限規則。`ccam agent` 沒有任何能給予更多權限的選項。
 4. **達到用量限制時，對話會換個帳號繼續。** 代理的帳號達到限制時，ccam 會像[外掛的 hook](/features/usage#the-limit-record) 那樣記錄這次限制，再以剩餘額度最多的帳號繼續同一段對話：Claude Code 會把對話複製過去（`--resume <file> --fork-session`），第一則訊息是「Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.」每個帳號只會嘗試一次。
-5. **每段代理對話都會記錄下來**，存放在 `~/.local/state/ccam/agent/<session id>.json`（保留 30 天），內容包括帳號、資料夾、任務標題、呼叫它的帳號和 Claude Code 工作階段、狀態，以及開始和結束時間。代理執行期間，它的 `ccam agent` 會在記錄旁持有一個鎖檔 `<session id>.lock`；`--list` 就是靠它分辨執行中的代理和已被終止的代理，並不會讀取代理的輸出。`--resume <id>` 會在原本的資料夾中接續對話；原本執行的帳號還有額度時就用它，否則改用另一個帳號。[`ccam next --continue`](/features/next) 會略過代理的對話，所以接續的始終是你自己的對話。
+5. **每段代理對話都會記錄下來**，存放在 `~/.local/state/ccam/agent/<session id>.json`（保留 30 天），內容包括帳號、資料夾、任務標題、呼叫它的帳號和 Claude Code 工作階段、狀態、它所接續的工作階段（`follows`，從另一次執行接下去時才有），以及開始和結束時間。代理執行期間，它的 `ccam agent` 會在記錄旁持有一個鎖檔 `<session id>.lock`；`--list` 就是靠它分辨執行中的代理和已被終止的代理，並不會讀取代理的輸出。`--resume <id>` 會在原本的資料夾中接續對話；原本執行的帳號還有額度時就用它，否則改用另一個帳號。[`ccam next --continue`](/features/next) 會略過代理的對話，所以接續的始終是你自己的對話。
 
 ## 安全性和特殊情況
 

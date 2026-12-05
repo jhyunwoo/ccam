@@ -1,10 +1,10 @@
 ---
 title: "इतर खात्यांवरील subagents"
 description: "ccam agent Claude Code च्या कामाचा एक भाग तुमच्या दुसऱ्या खात्याने चालवते आणि Claude चे उत्तर परत देते, त्यामुळे एका लांब कामाला अनेक खात्यांचा वापर मिळतो."
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: machine
-sourceHash: "d53780d88639"
+sourceHash: "94f5f6eb73bb"
 ---
 
 Claude Code चे स्वतःचे subagents त्यांना सुरू करणाऱ्या सत्राच्याच खात्याने चालतात, त्यामुळे ते त्याच खात्याचा वापर खर्च करतात. `ccam agent "<task>"` एखादे काम त्याच फोल्डरमध्ये, तुमच्या दुसऱ्या खात्याने, `claude -p` वापरून चालवते आणि Claude चे शेवटचे उत्तर छापते. Claude Code सत्रातून चालवले तर ते दुसऱ्या खात्याचा वापर खर्च करणाऱ्या subagent सारखे काम करते. त्यामुळे सत्राच्या स्वतःच्या खात्याचा वापर जिथे संपला असता, त्यापुढेही एखादे लांब काम चालू राहू शकते.
@@ -106,7 +106,7 @@ work     failed   1h ago   Task 2: print the agent state in a table
 - `moved`: त्याचे खाते वापर मर्यादेला पोहोचले आणि संभाषण दुसऱ्या खात्याने पुढे गेले. Task स्तंभ `→ <account>` ने संपतो, आणि पुढे चालणारा रन ही स्वतंत्र ओळ असते, जसे वरील दुसऱ्या `work` ओळीत.
 - `stopped`: रन मध्येच थांबवला गेला, किंवा त्याचे `ccam agent` बंद (kill) केले गेले.
 
-`--session <id>` यादी त्या Claude Code सत्राने सुरू केलेल्या agents पुरती मर्यादित करते, कितीही आधी सुरू झाले असले तरी, आणि ते एकापेक्षा जास्त वेळा देता येते; `$CLAUDE_CODE_SESSION_ID` हा ही कमांड चालवणाऱ्या सत्राचा id आहे. एकही agent नसेल तर ते `No agents for this session.` छापते, आणि `--session` शिवाय `No agents in the last 24 hours.` छापते. `--json` objects ची यादी छापते (एकही नसेल तर `[]`), ज्यात `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` आणि `ended_at` या keys असतात (शेवटची key agent चालू असताना किंवा वाट पाहत असताना, किंवा तो kill केला गेला असेल तर रिकामी असते):
+`--session <id>` यादी त्या Claude Code सत्राने सुरू केलेल्या agents पुरती मर्यादित करते, कितीही आधी सुरू झाले असले तरी, आणि ते एकापेक्षा जास्त वेळा देता येते; `$CLAUDE_CODE_SESSION_ID` हा ही कमांड चालवणाऱ्या सत्राचा id आहे. एकही agent नसेल तर ते `No agents for this session.` छापते, आणि `--session` शिवाय `No agents in the last 24 hours.` छापते. `--json` objects ची यादी छापते (एकही नसेल तर `[]`), ज्यात `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at` आणि `ended_at` या keys असतात (शेवटची key agent चालू असताना किंवा वाट पाहत असताना, किंवा तो kill केला गेला असेल तर रिकामी असते). `follows` हा त्या रनचा session id आहे जो हा रन पुढे चालवतो: वापर मर्यादेवर ज्या रनमधून तो पुढे गेला तो, किंवा `--resume` ने सांगितलेला; पहिल्या रनसाठी तो रिकामा असतो:
 
 ```json
 [
@@ -119,13 +119,14 @@ work     failed   1h ago   Task 2: print the agent state in a table
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-Claude Code मध्ये `ccam-agents` plugin या सत्राची तीच यादी संभाषणाच्या बाजूच्या pane मध्ये दाखवते, आणि चालू agents ची संख्या स्टेटस लाइनमध्ये दाखवते; [Agents pane](/docs/install#agents-pane) पाहा.
+Claude Code मध्ये `ccam-agents` plugin या सत्राची ही यादी संभाषणाच्या बाजूच्या pane मध्ये एका tree सारखी दाखवते, ज्यात Claude Code चे स्वतःचे subagents असतात आणि जो रन दुसऱ्याला पुढे चालवतो तो त्याच्या खाली येतो, आणि चालू agents ची संख्या स्टेटस लाइनमध्ये दाखवते; [Agents pane](/docs/install#agents-pane) पाहा.
 
 ## हे कसे काम करते
 
@@ -133,7 +134,7 @@ Claude Code मध्ये `ccam-agents` plugin या सत्राची �
 2. **निवड `ccam pick` सारखीच होते.** ccam [`ccam pick`](/features/pick) प्रमाणेच वापर विचारते, आणि एकमेकांपासून 2 मिनिटांच्या आत सुरू झालेल्या agents ना, जागा असलेली पुरेशी खाती असेपर्यंत, वेगवेगळी खाती मिळतात.
 3. **agent सत्राच्याच परवानग्यांनी चालतो, त्याहून जास्त कधीच नाही.** `claude -p` मध्ये एखाद्या tool ला परवानगी द्यायला कोणीच नसते, म्हणून agent ला बोलावणाऱ्या सत्राचाच permission mode आणि effort मिळतो. टर्मिनलमधून चालवले तर Claude Code चा डीफॉल्ट mode आणि तुमच्या सेटिंग्जमधील परवानगीचे नियम लागू होतात. `ccam agent` मध्ये जास्त परवानगी देणारा कोणताही पर्याय नाही.
 4. **वापर मर्यादा आली तरी संभाषण पुढे जाते.** agent चे खाते मर्यादेला पोहोचले की ccam ती मर्यादा [plugin hook](/features/usage#the-limit-record) नोंदवेल तशीच नोंदवते, आणि तेच संभाषण सर्वात जास्त जागा असलेल्या खात्याने पुढे चालू ठेवते. Claude Code ते संभाषण तिथे कॉपी करते (`--resume <file> --fork-session`), आणि पहिला संदेश असा असतो: "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." ccam प्रत्येक खाते एकदाच वापरून पाहते.
-5. **agent चे प्रत्येक संभाषण नोंदवले जाते** `~/.local/state/ccam/agent/<session id>.json` मध्ये (30 दिवस): खाते, फोल्डर, कामाचे शीर्षक, ते बोलावणारे खाते आणि Claude Code सत्र, त्याची स्थिती, आणि ते केव्हा सुरू झाले व संपले. agent चालू असताना त्याचे `ccam agent` त्या नोंदीच्या शेजारी `<session id>.lock` ही lock फाइल धरून ठेवते; `--list` त्यावरूनच चालू असलेला agent आणि kill केलेला agent वेगळे ओळखते, आणि ते agent चे आउटपुट वाचत नाही. `--resume <id>` ते संभाषण त्याच्या फोल्डरमध्ये पुढे चालू ठेवते: ज्या खात्याने ते चालवले त्यात अजून जागा असेल तर त्याच खात्याने, नाहीतर दुसऱ्या खात्याने. [`ccam next --continue`](/features/next) agent ची संभाषणे वगळते, त्यामुळे ते तुमचीच संभाषणे पुढे चालू ठेवत राहते.
+5. **agent चे प्रत्येक संभाषण नोंदवले जाते** `~/.local/state/ccam/agent/<session id>.json` मध्ये (30 दिवस): खाते, फोल्डर, कामाचे शीर्षक, ते बोलावणारे खाते आणि Claude Code सत्र, त्याची स्थिती, ते ज्या सत्राला पुढे चालवते ते सत्र (`follows`, ते दुसऱ्या रनमधून पुढे जात असेल तर), आणि ते केव्हा सुरू झाले व संपले. agent चालू असताना त्याचे `ccam agent` त्या नोंदीच्या शेजारी `<session id>.lock` ही lock फाइल धरून ठेवते; `--list` त्यावरूनच चालू असलेला agent आणि kill केलेला agent वेगळे ओळखते, आणि ते agent चे आउटपुट वाचत नाही. `--resume <id>` ते संभाषण त्याच्या फोल्डरमध्ये पुढे चालू ठेवते: ज्या खात्याने ते चालवले त्यात अजून जागा असेल तर त्याच खात्याने, नाहीतर दुसऱ्या खात्याने. [`ccam next --continue`](/features/next) agent ची संभाषणे वगळते, त्यामुळे ते तुमचीच संभाषणे पुढे चालू ठेवत राहते.
 
 ## सुरक्षितता आणि अपवादात्मक स्थिती
 

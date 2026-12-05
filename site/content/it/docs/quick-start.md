@@ -2,10 +2,10 @@
 title: "Prima configurazione"
 metaTitle: "Per iniziare: aggiungi e cambia account Claude Code"
 description: "Configura ccam da zero: aggiungi gli account Claude Code, copia le impostazioni, crea scorciatoie come ccwork, attiva il plugin e controlla l'utilizzo."
-updated: 2026-11-29
+updated: 2026-12-05
 order: 2
 translation: machine
-sourceHash: "d0fc1a227f98"
+sourceHash: "7ecd4619bbf0"
 ---
 
 Questa pagina ti porta da un'installazione appena fatta ad account tra cui passare con una sola parola. Prima di tutto [installa ccam](/docs/install), che richiede Claude Code. Se usi già Claude Code, leggi [Usi già ~/.claude?](#already-using-claude) in fondo alla pagina prima di cominciare.
@@ -103,7 +103,7 @@ Poi fai comparire il nome dell'account e il suo utilizzo nella riga di stato di 
 ccam statusline install
 ```
 
-Da qui in poi la riga di stato mostra, per esempio, `[work] · Opus · 5h 24% · 7d 41%`, così un limite non ti coglie di sorpresa.
+Da qui in poi la riga di stato mostra, per esempio, `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h` (una barra e il tempo che manca all'azzeramento per ogni limite), così un limite non ti coglie di sorpresa.
 
 ## 6. Scegli cosa condividere
 
