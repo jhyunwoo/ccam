@@ -2,7 +2,7 @@
 title: Install ccam
 metaTitle: Install ccam on Linux, macOS and Windows
 description: Install ccam on Linux, macOS or Windows with one command, a .deb package or go install, and update it with ccam update. Claude Code must be installed first.
-updated: 2026-11-29
+updated: 2026-12-04
 published: 2026-10-19
 order: 1
 translation: source
@@ -89,9 +89,20 @@ It adds:
 
 - a skill that suggests commands that log in or move files but never runs them;
 - the commands `/ccam:usage`, `/ccam:ext` and `/ccam:switch`;
+- the skill `/ccam:agent-driven-development`, which runs a plan's tasks and their reviews through [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), so the plan's usage lands on your other accounts;
 - two hooks ([details](/features/next#inside-claude-code)). One shows a terminal notification when a session stops at a usage limit; on Linux and macOS, with [`auto_switch`](/features/auto-switch) on, ccam then moves the session to another account with room. The other lets `/ccam:switch [account]` hand the conversation to another account.
 
 The hooks run `ccam`, so it must be on the `PATH` Claude Code sees. Install the plugin once: accounts that share extensions and `settings.json` through a group, as the `default` group does, all load it. `ccam ext` shows which accounts load it.
+
+## Agents pane
+
+The `ccam-agents` plugin adds a pane beside the conversation that lists the [`ccam agent`](/features/agent#watching-agents) runs this session started: the state of each, the account it runs as, how long it has run and its task. A run that went on as another account at a usage limit shows its first part as `moved` with `→ <account>`, and finished runs are dimmed. The status line shows `ccam: <n> agent(s) running` while any are. Install it inside Claude Code:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+It needs a Claude Code version that runs mods (tested with 2.1.336) and `ccam` on the `PATH`; with an older ccam the pane says `This needs a newer ccam: run ccam update.`, and without `ccam` on the `PATH` it says `ccam was not found on the PATH.` The pane opens by itself once, at this session's first agent, and only when the terminal is at least 144 columns wide. `/ccam-agents` opens it at any width. It shows only this session's agents: agents of a session that moved to another process, as [`auto_switch`](/features/auto-switch) and relay do, do not appear.
 
 ## Check the installation
 
