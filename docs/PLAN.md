@@ -965,7 +965,7 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
   - `usage.Saved`: 계정에 ccam이 저장해 둔 사용량(`<이름>.json`·`<이름>.claude.json` 중 새것에 한도 행을 덮은 것)을 조회 없이 읽습니다. 상태 줄의 Fable이 이것을 씁니다(네트워크 호출 없음, 상태 줄 저장값 `<이름>.statusline.json`은 모델 창이 없어 읽지 않음).
   - `ccam statusline`의 막대 행: `[계정] 모델  5h <막대> N% ↻남은시간  7d …  Fable …`. 막대는 8칸, 8분의 1 칸 단위(`█▉▊…░`), 70% 미만 초록·90% 미만 노랑·90% 이상 빨강(`hintAt`과 같은 90), `NO_COLOR`면 색 없음. Fable은 저장값의 마지막 조회가 1시간보다 오래되면 어둡게 표시하되 한도 행이 100%로 잡아 둔 값은 그대로 둡니다. `--wrap`과 힌트는 그대로입니다. 예: `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
   - `ccam-agents` 플러그인 0.2.0 패널: 머리줄(메인 세션과 `ccam agent`가 이름을 알려 주면 그 계정, working/idle, 상태별 개수), `ccam agent`와 Claude Code 하위 에이전트를 시작 순서대로 한 트리에, 이어 간 실행은 이어받은 실행 아래(옮겨 간 실행에 `↪`, 이어 가는 실행은 `after limit`과 새 계정, `--resume`은 `↻`), 상태 글리프(스피너·✓·✗·■·↪), 넓은 패널에서 축이 있는 시간 막대, 가장 오래된 끝난 실행은 `… <n> earlier finished`로 접기, 상태 항목은 두 종류를 함께 셈, 두 종류 중 처음 실행에서 한 번 저절로 열림(144열 하한은 그대로), 하위 에이전트 행은 Claude Code 프로세스 동안 남음(`/clear`는 유지).
-  - 문서: 사이트의 features/usage(예시 행과 막대 설명, 수집기 4·5단계), docs/install(Agents pane), features/agent(`follows`), usage-statusline 도식, README.md·README.ko.md.
+  - 문서: 사이트의 features/usage(예시 행과 막대 설명, 수집기 4·5단계), docs/install(Agents pane), features/agent(`follows`), usage-statusline 도식, docs/quick-start와 guides/multiple-claude-code-accounts의 예시 행, 홈 화면 데모(UsageBoard.tsx와 `.cc-status`의 `white-space`), docs/manual-qa.md(상태 줄 항목과 패널 smoke test 항목), README.md·README.ko.md.
 - 내가 정한 것(소유자가 고칠 수 있음; 설계의 "My calls"):
   - 상태 줄 막대는 mod가 아니라 ccam의 `ccam statusline`(Go)이 그립니다. mod가 설치되지 않은 사용자도 막대를 봅니다.
   - 기록에 필드 하나(`follows`)를 더해 한도 뒤 이어 간 실행과 `--resume`을 이어받은 실행의 연속으로 그립니다.
