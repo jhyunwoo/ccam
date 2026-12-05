@@ -57,7 +57,7 @@ func TestAgentList(t *testing.T) {
 		t.Fatalf("list order: %s", got)
 	}
 	for _, m := range list {
-		if m["state"] != "done" || m["caller"] != "c4" || m["moved_to"] != "" || m["cwd"] == "" || m["session_id"] == "" || m["account"] == "c4" {
+		if m["state"] != "done" || m["caller"] != "c4" || m["moved_to"] != "" || m["follows"] != "" || m["cwd"] == "" || m["session_id"] == "" || m["account"] == "c4" {
 			t.Fatalf("entry: %v", m)
 		}
 		for _, k := range []string{"started_at", "ended_at"} {
@@ -151,7 +151,7 @@ func TestAgentListReadsOldRecords(t *testing.T) {
 		"account": "c2", "cwd": h.home, "transcript": filepath.Join(h.home, "t.jsonl"), "at": time.Now().UTC(),
 	})
 	list := agentListOf(t, h)
-	if len(list) != 1 || list[0]["title"] != "" || list[0]["state"] != "stopped" || list[0]["ended_at"] != "" {
+	if len(list) != 1 || list[0]["title"] != "" || list[0]["follows"] != "" || list[0]["state"] != "stopped" || list[0]["ended_at"] != "" {
 		t.Fatalf("old record: %v", list)
 	}
 	r := h.run("", nil, "ccam", "agent", "--list")
@@ -175,7 +175,8 @@ func TestAgentListShowsMovedAndWaiting(t *testing.T) {
 	for _, m := range list {
 		states[m["state"].(string)] = m
 	}
-	if len(list) != 2 || states["moved"]["moved_to"] != "cj" || states["moved"]["title"] != "long task" || states["done"]["title"] != "long task" || states["done"]["moved_to"] != "" {
+	if len(list) != 2 || states["moved"]["moved_to"] != "cj" || states["moved"]["title"] != "long task" || states["done"]["title"] != "long task" || states["done"]["moved_to"] != "" ||
+		states["done"]["follows"] != states["moved"]["session_id"] || states["moved"]["follows"] != "" {
 		t.Fatalf("list: %v", list)
 	}
 	r := h.run("", nil, "ccam", "agent", "--list")

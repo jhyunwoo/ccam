@@ -31,6 +31,7 @@ type agentListEntry struct {
 	Cwd           string `json:"cwd"`
 	State         string `json:"state"`
 	MovedTo       string `json:"moved_to"`
+	Follows       string `json:"follows"`
 	StartedAt     string `json:"started_at"` // RFC 3339, UTC
 	EndedAt       string `json:"ended_at"`   // "" while running or waiting
 }
@@ -86,7 +87,7 @@ func listAgentRecords(e *env, sessions []string, now time.Time) ([]agentListEntr
 		}
 		ent := agentListEntry{
 			SessionID: id, Account: rec.Account, Caller: rec.Caller, CallerSession: rec.CallerSession,
-			Title: rec.Title, Cwd: rec.Cwd, State: state, MovedTo: rec.MovedTo,
+			Title: rec.Title, Cwd: rec.Cwd, State: state, MovedTo: rec.MovedTo, Follows: rec.Follows,
 			StartedAt: rec.At.UTC().Format(time.RFC3339),
 		}
 		if !rec.Ended.IsZero() {

@@ -221,10 +221,10 @@ func TestAgentGoesOnAtTheLimit(t *testing.T) {
 	if b, err := os.ReadFile(filepath.Join(h.home, "state", "usage", "c3.limit.json")); err != nil || !strings.Contains(string(b), "five_hour") {
 		t.Fatalf("limit record: %s %v", b, err)
 	}
-	if rec := agentRecordOf(t, h, first); rec["state"] != "moved" || rec["moved_to"] != "cj" || rec["title"] != "long task" {
+	if rec := agentRecordOf(t, h, first); rec["state"] != "moved" || rec["moved_to"] != "cj" || rec["title"] != "long task" || rec["follows"] != nil {
 		t.Fatalf("first record: %v", rec)
 	}
-	if rec := agentRecordOf(t, h, second); rec["state"] != "done" || rec["title"] != "long task" {
+	if rec := agentRecordOf(t, h, second); rec["state"] != "done" || rec["title"] != "long task" || rec["follows"] != first {
 		t.Fatalf("second record: %v", rec)
 	}
 	// The copy holds the conversation so far.
@@ -239,8 +239,12 @@ func TestAgentGoesOnAtTheLimit(t *testing.T) {
 	if r.code != 0 || r.stdout != "answer (cj)\n" {
 		t.Fatalf("resume: %+v", r)
 	}
-	if accounts, args := agentRuns(t, log); len(accounts) != 1 || accounts[0] != "cj" || argAfter(args[0], "--resume") != copied {
+	accounts, args = agentRuns(t, log)
+	if len(accounts) != 1 || accounts[0] != "cj" || argAfter(args[0], "--resume") != copied {
 		t.Fatalf("resume ran %v %v", accounts, args)
+	}
+	if rec := agentRecordOf(t, h, argAfter(args[0], "--session-id")); rec["follows"] != second {
+		t.Fatalf("resumed record: %v", rec)
 	}
 	for _, id := range []string{"no-such-session", "../x"} {
 		if r := h.run("", env, "ccam", "agent", "--resume", id, "x"); r.code == 0 || !strings.Contains(r.stderr, "no agent conversation") {

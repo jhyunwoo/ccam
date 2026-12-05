@@ -62,6 +62,7 @@ type agentRecord struct {
 	CallerSession string    `json:"caller_session,omitempty"` // the Claude Code session that ran ccam agent
 	State         string    `json:"state,omitempty"`          // how it stands, see agentDone and the others
 	MovedTo       string    `json:"moved_to,omitempty"`       // the account it went on as, when moved
+	Follows       string    `json:"follows,omitempty"`        // the session id of the run it goes on from
 	At            time.Time `json:"at"`
 	Ended         time.Time `json:"ended,omitzero"`
 }
@@ -339,7 +340,7 @@ func (a *agentRun) start(task string) error {
 	if err != nil {
 		return err
 	}
-	return a.run(prof, a.policy.Use(picked, clock()), cwd, "", task)
+	return a.run(prof, a.policy.Use(picked, clock()), cwd, "", "", task)
 }
 
 // resume continues the conversation of the agent session id with task: as
@@ -388,14 +389,15 @@ func (a *agentRun) resume(id, task string) error {
 		}
 		why = a.policy.Use(picked, clock())
 	}
-	return a.run(prof, why, rec.Cwd, rec.Transcript, task)
+	return a.run(prof, why, rec.Cwd, rec.Transcript, id, task)
 }
 
 // run runs claude -p as prof in cwd, in a new conversation, or in a copy of
 // the conversation at from (--resume <file> --fork-session) when from is
-// set. When the account reaches its usage limit, the conversation goes on
-// the same way as another account, at most once per account.
-func (a *agentRun) run(prof *config.Profile, why, cwd, from, task string) error {
+// set; follows is the session id of the run that conversation is, recorded
+// with each run. When the account reaches its usage limit, the conversation
+// goes on the same way as another account, at most once per account.
+func (a *agentRun) run(prof *config.Profile, why, cwd, from, follows, task string) error {
 	e := a.e
 	tried := map[string]bool{}
 	if a.caller != nil {
@@ -427,7 +429,7 @@ func (a *agentRun) run(prof *config.Profile, why, cwd, from, task string) error 
 		pl.Env = append(pl.Env, agentEnv+"=1")
 		pl.PassInterrupt = true
 		path := filepath.Join(transcript.ProjectDir(profile.Dir(e.paths, prof), cwd), id+".jsonl")
-		rec := agentRecord{Account: prof.Name, Cwd: cwd, Transcript: path, Title: a.title, CallerSession: a.callerSession, At: clock().UTC()}
+		rec := agentRecord{Account: prof.Name, Cwd: cwd, Transcript: path, Title: a.title, CallerSession: a.callerSession, Follows: follows, At: clock().UTC()}
 		if a.caller != nil {
 			rec.Caller = a.caller.Name
 		}
@@ -511,7 +513,7 @@ func (a *agentRun) run(prof *config.Profile, why, cwd, from, task string) error 
 		} else {
 			fmt.Fprintf(e.stderr, "ccam: %s reached its usage limit; the agent goes on as %s\n", prof.Name, next.Name)
 		}
-		prof, why, from, task = next, "", path, handoff.ContinuePrompt
+		prof, why, from, follows, task = next, "", path, id, handoff.ContinuePrompt
 	}
 }
 
