@@ -107,6 +107,7 @@
 
 - [ ] `ccam usage`가 claude.ai 설정 화면의 사용률과 일치
 - [ ] `ccam statusline install` 후 상태줄에 `[account] model  5h <막대> N% ↻남은시간  7d …  Fable …`: 8칸 막대가 퍼센트와 맞고(70% 미만 초록, 70% 이상 90% 미만 노랑, 90% 이상 빨강), `↻`가 claude.ai 설정 화면의 리셋 시각과 맞고, Fable은 `ccam usage`로 저장된 값이 1시간 넘게 오래되면 어둡게 보임. `NO_COLOR=1`이면 색은 없고 오래된 Fable의 어둡게만 남음
+- [ ] 5시간이나 주간 사용률이 90% 이상이고 다른 계정이 있으면 상태줄 행 아래 둘째 줄에 `→ ccam next --auto --continue`가 보이고, 행이 잘리는 좁은 터미널에서도 이 줄은 보임
 - [ ] 네트워크를 끊고 `ccam usage` → 캐시 값과 "(cached)" 표시
 
 ## 점검

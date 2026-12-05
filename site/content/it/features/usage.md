@@ -4,7 +4,7 @@ description: "ccam usage mostra insieme i limiti di 5 ore, settimanali e per mod
 updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "2867ae40bfbf"
+sourceHash: "39646babd15e"
 ---
 
 `ccam usage` mostra, per tutti gli account insieme, quanto hanno già usato di ciascun limite: il limite di 5 ore, il limite settimanale e il limite settimanale proprio di ogni modello (come Fable). Usalo prima di iniziare un'attività lunga, o quando Claude Code avvisa che un limite è vicino, per vedere quale account ha ancora margine. `ccam statusline` mostra il nome dell'account e il suo utilizzo nella riga di stato di Claude Code mentre lavori. Per i token e i costi stimati che stanno dietro all'utilizzo, `ccam ccusage` esegue [ccusage](https://ccusage.com) sulle conversazioni di tutti gli account ([sotto](#tokens-and-costs-ccam-ccusage)).
@@ -207,7 +207,7 @@ Claude Code esegue il comando della riga di stato e gli passa tramite pipe un do
 2. ccam legge `rate_limits.five_hour` e `rate_limits.seven_day`. Il JSON non contiene limiti per gli account con chiave API, né prima della prima risposta della sessione; in quei casi non viene salvato nulla.
 3. ccam scrive `~/.local/state/ccam/usage/<name>.statusline.json`, che `ccam usage` usa quando l'endpoint non risponde.
 4. ccam stampa `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`. Il modello viene omesso quando non è noto, e una finestra viene omessa quando il suo utilizzo non è noto; `Fable <bar> N% ↻<left>` li segue quando i numeri salvati hanno quella finestra (con un azzeramento non ancora passato), e la parte con `↻` viene omessa quando per una finestra non si conosce un azzeramento futuro. Con `--wrap`, esegue il tuo comando tramite `sh -c` con lo stesso input e ne stampa l'output come Claude Code mostra una riga di stato: tutte le righe non vuote, con `[name]` davanti alla prima. Se il comando fallisce, compare solo il nome dell'account. Su Windows esegue il comando come fa Claude Code: con Git Bash se è installato, altrimenti con PowerShell.
-5. Quando l'utilizzo su 5 ore o quello settimanale arriva al 90% o oltre e c'è un altro account, la riga termina con `→ ccam next --auto --continue`, per esempio `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. L'output di un comando incorporato non riceve questo suggerimento.
+5. Quando l'utilizzo su 5 ore o quello settimanale arriva al 90% o oltre e c'è un altro account, una seconda riga sotto la prima mostra `→ ccam next --auto --continue`, per esempio `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`. L'output di un comando incorporato non riceve questo suggerimento.
 
 Il comando incorporato non ha un limite di tempo proprio: Claude Code concede a un comando della riga di stato 10 minuti e interrompe un'esecuzione quando ne inizia una più recente, quindi un comando lento si comporta come farebbe senza ccam. Quando Claude Code termina ccam, termina anche il comando (su Linux e macOS insieme a tutti i processi che ha avviato).
 

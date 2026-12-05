@@ -4,7 +4,7 @@ description: "ccam usage pokazuje naraz limity 5-godzinne, tygodniowe i modeli d
 updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "2867ae40bfbf"
+sourceHash: "39646babd15e"
 ---
 
 `ccam usage` pokazuje naraz dla wszystkich kont, jaka część każdego limitu jest już wykorzystana: 5-godzinnego limitu, tygodniowego limitu i osobnego tygodniowego limitu każdego modelu (na przykład Fable). Przydaje się przed rozpoczęciem długiego zadania albo wtedy, gdy Claude Code ostrzega, że limit jest blisko: od razu widać, które konto ma jeszcze zapas. `ccam statusline` wyświetla podczas pracy nazwę konta i jego użycie na pasku stanu Claude Code. Tokeny i szacowane koszty, z których bierze się to użycie, pokazuje `ccam ccusage`: uruchamia [ccusage](https://ccusage.com) dla rozmów wszystkich kont ([niżej](#tokens-and-costs-ccam-ccusage)).
@@ -207,7 +207,7 @@ Claude Code uruchamia polecenie paska stanu i przekazuje mu potokiem dokument JS
 2. ccam odczytuje `rate_limits.five_hour` i `rate_limits.seven_day`. Dla kont z kluczem API oraz przed pierwszą odpowiedzią w sesji JSON nie zawiera limitów; wtedy ccam niczego nie zapisuje.
 3. ccam zapisuje `~/.local/state/ccam/usage/<name>.statusline.json`. `ccam usage` korzysta z tego pliku, gdy endpoint nie odpowiada.
 4. ccam wypisuje `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`. Model pomija, gdy jest nieznany, a okno – gdy nie zna jego użycia; po nich dopisuje `Fable <bar> N% ↻<left>`, gdy zapisane liczby zawierają to okno (z resetem, który jeszcze nie minął). Część z `↻` znika, gdy okno nie ma znanego resetu w przyszłości. Z `--wrap` uruchamia twoje polecenie przez `sh -c` z tym samym wejściem i wypisuje jego wynik tak, jak Claude Code pokazuje pasek stanu: każdy niepusty wiersz, z `[name]` przed pierwszym. Gdy polecenie zawiedzie, pasek pokazuje samą nazwę konta. W systemie Windows ccam uruchamia polecenie tak jak Claude Code: przez Git Bash, jeśli jest zainstalowany, a w przeciwnym razie przez PowerShell.
-5. Gdy 5-godzinne lub tygodniowe użycie wynosi co najmniej 90% i istnieje inne konto, wiersz kończy się podpowiedzią `→ ccam next --auto --continue`, na przykład `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. Do wyniku opakowanego polecenia ccam takiej podpowiedzi nie dodaje.
+5. Gdy 5-godzinne lub tygodniowe użycie wynosi co najmniej 90% i istnieje inne konto, drugi wiersz, pod pierwszym, pokazuje podpowiedź `→ ccam next --auto --continue`, na przykład `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`. Do wyniku opakowanego polecenia ccam takiej podpowiedzi nie dodaje.
 
 Opakowane polecenie nie ma własnego limitu czasu: Claude Code daje poleceniu paska stanu 10 minut i przerywa przebieg, gdy zaczyna się nowsza aktualizacja, więc wolne polecenie zachowuje się tak samo jak bez ccam. Gdy Claude Code kończy ccam, kończy się też to polecenie (w systemach Linux i macOS razem ze wszystkimi procesami, które uruchomiło).
 

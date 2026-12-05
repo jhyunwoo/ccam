@@ -4,7 +4,7 @@ description: "ccam usage는 모든 Claude Code 계정의 5시간 한도, 주간 
 updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "2867ae40bfbf"
+sourceHash: "39646babd15e"
 ---
 
 `ccam usage`는 모든 계정이 각 한도를 얼마나 썼는지 한 번에 보여 줍니다. 5시간 한도, 주간 한도, 그리고 Fable 같은 모델별 주간 한도입니다. 긴 작업을 시작하기 전이나 Claude Code가 한도가 가깝다고 알려 줄 때, 어느 계정에 여유가 남았는지 확인하세요. `ccam statusline`은 작업하는 동안 Claude Code의 상태 표시줄에 계정 이름과 사용량을 띄웁니다. 사용량 뒤에 있는 토큰 수와 예상 비용은 `ccam ccusage`가 모든 계정의 대화에 [ccusage](https://ccusage.com)를 돌려 보여 줍니다([아래](#tokens-and-costs-ccam-ccusage)).
@@ -207,7 +207,7 @@ Claude Code는 상태 표시줄 명령을 실행하며 JSON 문서를 파이프�
 2. `rate_limits.five_hour`와 `rate_limits.seven_day`를 읽습니다. API 키 계정이거나 세션의 첫 답이 오기 전에는 JSON에 요청 한도 정보가 없으므로 아무것도 저장하지 않습니다.
 3. `~/.local/state/ccam/usage/<name>.statusline.json`을 씁니다. `ccam usage`는 엔드포인트가 답하지 않을 때 이 파일을 씁니다.
 4. `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`를 출력합니다. 모델을 알 수 없으면 모델을, 사용량을 알 수 없는 한도는 그 한도를 뺍니다. 저장된 숫자에 Fable 한도가 있고 초기화 시각이 지나지 않았으면 그 뒤에 `Fable <bar> N% ↻<left>`가 붙습니다. 한도의 앞으로 올 초기화 시각을 알 수 없으면 `↻` 부분을 뺍니다. `--wrap`이 있으면 같은 입력으로 내 명령을 `sh -c`로 실행하고, Claude Code가 상태 표시줄을 보여 주는 방식대로 그 출력을 내보냅니다. 비어 있지 않은 줄을 모두 출력하고 첫 줄 앞에 `[name]`을 붙입니다. 명령이 실패하면 계정 이름만 보여 줍니다. Windows에서는 Claude Code와 같은 방식으로, Git Bash가 있으면 Git Bash로, 없으면 PowerShell로 명령을 실행합니다.
-5. 5시간이나 주간 사용량이 90% 이상이고 다른 계정이 있으면 줄 끝에 `→ ccam next --auto --continue`를 붙입니다. 예를 들면 `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`입니다. 감싼 명령의 출력에는 이 안내를 붙이지 않습니다.
+5. 5시간이나 주간 사용량이 90% 이상이고 다른 계정이 있으면 그 줄 아래 두 번째 줄에 `→ ccam next --auto --continue`를 보여 줍니다. 예를 들면 `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`입니다. 감싼 명령의 출력에는 이 안내를 붙이지 않습니다.
 
 감싼 명령에는 따로 제한 시간이 없습니다. Claude Code가 상태 표시줄 명령에 10분을 주고, 더 새 업데이트가 시작되면 이전 실행을 멈추기 때문에, 느린 명령도 ccam이 없을 때와 똑같이 보입니다. Claude Code가 ccam을 끝내면 감싼 명령도 함께 끝납니다(Linux와 macOS에서는 그 명령이 시작한 모든 프로세스까지).
 

@@ -4,7 +4,7 @@ description: "ccam usage zeigt die 5-Stunden-, Wochen- und Modelllimits aller Cl
 updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "2867ae40bfbf"
+sourceHash: "39646babd15e"
 ---
 
 `ccam usage` zeigt für alle Konten auf einmal, wie viel von jedem Limit verbraucht ist: vom 5-Stunden-Limit, vom Wochenlimit und vom eigenen Wochenlimit jedes Modells (etwa Fable). Ruf den Befehl auf, bevor du eine lange Aufgabe beginnst oder wenn Claude Code meldet, dass ein Limit naht. So siehst du, welches Konto noch Spielraum hat. `ccam statusline` zeigt den Kontonamen und seine Nutzung in der Statuszeile von Claude Code, während du arbeitest. Für die Tokens und geschätzten Kosten hinter der Nutzung wertet `ccam ccusage` mit [ccusage](https://ccusage.com) die Gespräche aller Konten aus ([siehe unten](#tokens-and-costs-ccam-ccusage)).
@@ -207,7 +207,7 @@ Claude Code führt den Statuszeilenbefehl aus und übergibt ihm per Pipe ein JSO
 2. ccam liest `rate_limits.five_hour` und `rate_limits.seven_day`. Bei API-Schlüssel-Konten oder vor der ersten Antwort der Sitzung enthält das JSON keine Ratenlimits. Dann speichert ccam nichts.
 3. ccam schreibt `~/.local/state/ccam/usage/<name>.statusline.json`. `ccam usage` verwendet die Datei, wenn der Endpunkt nicht antwortet.
 4. ccam gibt `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>` aus. Das Modell entfällt, wenn es unbekannt ist, und ein Fenster entfällt, wenn seine Nutzung unbekannt ist. Danach folgt `Fable <bar> N% ↻<left>`, wenn die gespeicherten Zahlen dieses Fenster haben (mit einem Reset, der noch nicht vorbei ist). Der Teil mit `↻` entfällt, wenn ein Fenster keinen bekannten Reset in der Zukunft hat. Mit `--wrap` führt es deinen Befehl über `sh -c` mit derselben Eingabe aus und gibt dessen Ausgabe so aus, wie Claude Code eine Statuszeile zeigt: jede nicht leere Zeile, mit `[name]` vor der ersten. Schlägt der Befehl fehl, erscheint nur der Kontoname. Unter Windows führt ccam den Befehl so aus wie Claude Code: mit Git Bash, wenn es installiert ist, sonst mit PowerShell.
-5. Liegt die 5-Stunden- oder Wochennutzung bei 90 % oder mehr und gibt es ein weiteres Konto, endet die Zeile mit `→ ccam next --auto --continue`, zum Beispiel `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. Die Ausgabe eines umschlossenen Befehls bekommt keinen solchen Hinweis.
+5. Liegt die 5-Stunden- oder Wochennutzung bei 90 % oder mehr und gibt es ein weiteres Konto, zeigt eine zweite Zeile darunter `→ ccam next --auto --continue`, zum Beispiel `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`. Die Ausgabe eines umschlossenen Befehls bekommt keinen solchen Hinweis.
 
 Der umschlossene Befehl hat kein eigenes Zeitlimit: Claude Code gibt einem Statuszeilenbefehl 10 Minuten und bricht ihn ab, sobald eine neuere Aktualisierung beginnt. Ein langsamer Befehl verhält sich also so wie ohne ccam. Beendet Claude Code ccam, endet auch der Befehl (unter Linux und macOS samt allen Prozessen, die er gestartet hat).
 

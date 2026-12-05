@@ -4,7 +4,7 @@ description: "O ccam usage mostra de uma vez os limites de 5 horas, semanal e po
 updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "2867ae40bfbf"
+sourceHash: "39646babd15e"
 ---
 
 O `ccam usage` mostra, para todas as contas de uma vez, quanto de cada limite já foi usado: o limite de 5 horas, o limite semanal e o limite semanal próprio de cada modelo (como o Fable). Use-o antes de começar uma tarefa longa, ou quando o Claude Code avisar que um limite está perto, para ver qual conta ainda tem espaço. O `ccam statusline` coloca o nome da conta e o uso dela na linha de status do Claude Code enquanto você trabalha. Para ver os tokens e os custos estimados por trás desse uso, o `ccam ccusage` executa o [ccusage](https://ccusage.com) sobre as conversas de todas as contas ([veja abaixo](#tokens-and-costs-ccam-ccusage)).
@@ -207,7 +207,7 @@ O Claude Code executa o comando de linha de status e envia a ele, por pipe, um d
 2. O ccam lê `rate_limits.five_hour` e `rate_limits.seven_day`. O JSON não traz limites de taxa para contas com chave de API, nem antes da primeira resposta da sessão; nesses casos, nada é salvo.
 3. O ccam grava `~/.local/state/ccam/usage/<name>.statusline.json`. O `ccam usage` usa esse arquivo quando o endpoint não responde.
 4. O ccam imprime `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`. O modelo é omitido quando não se sabe qual é, e uma janela é omitida quando o uso dela não se sabe; `Fable <bar> N% ↻<left>` vem em seguida quando os números salvos têm essa janela (com um reinício que ainda não passou), e a parte do `↻` é omitida quando uma janela não tem reinício conhecido pela frente. Com `--wrap`, ele executa o seu comando por meio de `sh -c` com a mesma entrada e imprime a saída dele do jeito que o Claude Code mostra uma linha de status: todas as linhas que não estão em branco, com `[name]` na frente da primeira. Um comando que falha mostra só o nome da conta. No Windows, ele executa o comando como o Claude Code faz: com o Git Bash, se estiver instalado, ou com o PowerShell, se não estiver.
-5. Quando o uso de 5 horas ou o semanal está em 90% ou mais e existe outra conta, a linha termina com `→ ccam next --auto --continue`, por exemplo `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. A saída de um comando encapsulado não recebe essa dica.
+5. Quando o uso de 5 horas ou o semanal está em 90% ou mais e existe outra conta, uma segunda linha, abaixo da primeira, mostra `→ ccam next --auto --continue`, por exemplo `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`. A saída de um comando encapsulado não recebe essa dica.
 
 O comando encapsulado não tem limite de tempo próprio: o Claude Code dá 10 minutos a um comando de linha de status e interrompe uma execução quando começa uma atualização mais nova, então um comando lento aparece como apareceria sem o ccam. Quando o Claude Code encerra o ccam, o comando também termina (no Linux e no macOS, junto com todos os processos que ele iniciou).
 

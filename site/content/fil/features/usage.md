@@ -4,7 +4,7 @@ description: "Sabay na ipinapakita ng ccam usage ang 5-oras, lingguhan at model 
 updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "2867ae40bfbf"
+sourceHash: "39646babd15e"
 ---
 
 Ipinapakita ng `ccam usage`, para sa lahat ng account nang sabay-sabay, kung gaano na kalaki ang nagamit sa bawat limit: ang 5-oras na limit, ang lingguhang limit, at ang sariling lingguhang limit ng bawat model (gaya ng Fable). Gamitin ito bago ka magsimula ng mahabang task, o kapag sinabi ng Claude Code na malapit na ang isang limit, para makita kung aling account ang may natitira pa. Inilalagay naman ng `ccam statusline` ang pangalan ng account at ang usage nito sa status line ng Claude Code habang nagtatrabaho ka. Para sa mga token at tinatayang gastos sa likod ng usage, pinapatakbo ng `ccam ccusage` ang [ccusage](https://ccusage.com) sa mga usapan ng bawat account ([sa ibaba](#tokens-and-costs-ccam-ccusage)).
@@ -207,7 +207,7 @@ Pinapatakbo ng Claude Code ang status line command at ipina-pipe dito ang isang 
 2. Binabasa ng ccam ang `rate_limits.five_hour` at `rate_limits.seven_day`. Walang rate limit sa JSON para sa mga API key account, o bago ang unang sagot ng session; sa ganoong kaso, walang sine-save.
 3. Isinusulat ng ccam ang `~/.local/state/ccam/usage/<name>.statusline.json`. Ginagamit ito ng `ccam usage` kapag hindi sumasagot ang endpoint.
 4. Ipi-print ng ccam ang `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`. Inaalis ang model kapag hindi ito alam, at inaalis ang isang window kapag hindi alam ang usage nito; kasunod nila ang `Fable <bar> N% ↻<left>` kapag may window na iyon sa mga naka-save na numero (na may reset na hindi pa lumilipas), at inaalis ang bahaging `↻` kapag walang alam na reset na paparating ang isang window. Sa `--wrap`, pinapatakbo nito ang command mo gamit ang `sh -c` na may parehong input, at ipi-print ang output nito sa paraang ipinapakita ng Claude Code ang isang status line: bawat linyang hindi blangko, na may `[name]` sa unahan ng una. Pangalan lang ng account ang ipinapakita kapag pumalya ang command. Sa Windows, pinapatakbo nito ang command gaya ng ginagawa ng Claude Code: gamit ang Git Bash kapag naka-install ito, kung hindi ay gamit ang PowerShell.
-5. Kapag nasa 90% o higit pa ang 5-oras o lingguhang usage at may iba pang account, nagtatapos ang linya sa `→ ccam next --auto --continue`, halimbawa `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. Walang ganitong pahiwatig sa output ng naka-wrap na command.
+5. Kapag nasa 90% o higit pa ang 5-oras o lingguhang usage at may iba pang account, ipinapakita ng ikalawang linya sa ilalim ng row ang `→ ccam next --auto --continue`, halimbawa `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`. Walang ganitong pahiwatig sa output ng naka-wrap na command.
 
 Walang sariling time limit ang naka-wrap na command: binibigyan ng Claude Code ng 10 minuto ang status line command at pinapahinto nito ang isang run kapag nagsimula ang mas bagong update, kaya ganoon pa rin ang paglabas ng mabagal na command gaya ng kapag walang ccam. Kapag tinapos ng Claude Code ang ccam, natatapos din ang command (sa Linux at macOS, kasama ang bawat process na sinimulan nito).
 

@@ -4,7 +4,7 @@ description: "ccam usage huonyesha vikomo vya saa 5, vya wiki na vya model vya a
 updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "2867ae40bfbf"
+sourceHash: "39646babd15e"
 ---
 
 `ccam usage` huonyesha, kwa akaunti zote kwa pamoja, kiasi kilichotumika cha kila kikomo: kikomo cha saa 5, kikomo cha wiki, na kikomo cha wiki cha kila model (kama Fable). Itumie kabla ya kuanza kazi ndefu, au Claude Code inapokuambia kikomo kinakaribia, ili uone ni akaunti ipi bado ina nafasi. `ccam statusline` huweka jina la akaunti na matumizi yake kwenye mstari wa hali (status line) wa Claude Code unapofanya kazi. Ili kuona tokeni na makadirio ya gharama yanayounda matumizi hayo, `ccam ccusage` huendesha [ccusage](https://ccusage.com) kwenye mazungumzo ya kila akaunti ([tazama hapa chini](#tokens-and-costs-ccam-ccusage)).
@@ -207,7 +207,7 @@ Claude Code huendesha amri ya mstari wa hali na huipitishia hati ya JSON kupitia
 2. ccam husoma `rate_limits.five_hour` na `rate_limits.seven_day`. JSON haina vikomo hivi kwa akaunti za ufunguo wa API, wala kabla ya jibu la kwanza la kipindi; katika hali hizo hakuna kinachohifadhiwa.
 3. ccam huandika `~/.local/state/ccam/usage/<name>.statusline.json`. `ccam usage` huitumia endpoint isipojibu.
 4. ccam huchapisha `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`. Model huachwa isipojulikana, na dirisha huachwa matumizi yake yasipojulikana; `Fable <bar> N% ↻<left>` hufuata namba zilizohifadhiwa zikiwa na dirisha hilo (na muda wa kuanza upya ambao haujapita), na sehemu ya `↻` huachwa dirisha lisipokuwa na muda unaojulikana wa kuanza upya mbele. Kwa `--wrap`, huendesha amri yako kupitia `sh -c` kwa ingizo lile lile na huchapisha matokeo yake jinsi Claude Code inavyoonyesha mstari wa hali: kila mstari usio mtupu, `[name]` ikiwa mbele ya mstari wa kwanza. Amri ikishindwa, huonyesha jina la akaunti peke yake. Kwenye Windows huendesha amri kama Claude Code inavyofanya: kwa Git Bash ikiwa imesakinishwa, vinginevyo kwa PowerShell.
-5. Matumizi ya saa 5 au ya wiki yakifikia 90% au zaidi, na kukiwa na akaunti nyingine, mstari huishia na `→ ccam next --auto --continue`, kwa mfano `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. Matokeo ya amri iliyofunikwa hayapati kidokezo hicho.
+5. Matumizi ya saa 5 au ya wiki yakifikia 90% au zaidi, na kukiwa na akaunti nyingine, mstari wa pili chini ya safu huonyesha `→ ccam next --auto --continue`, kwa mfano `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`. Matokeo ya amri iliyofunikwa hayapati kidokezo hicho.
 
 Amri iliyofunikwa haina kikomo chake cha muda: Claude Code huipa amri ya mstari wa hali dakika 10 na husimamisha uendeshaji wake sasisho jipya linapoanza, hivyo amri ya polepole huonekana kama ambavyo ingeonekana bila ccam. Claude Code inaposimamisha ccam, amri hiyo nayo husimama (kwenye Linux na macOS pamoja na kila mchakato iliouanzisha).
 

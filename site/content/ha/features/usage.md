@@ -4,7 +4,7 @@ description: "ccam usage yana nuna iyakokin awa 5, na mako da na model na kowane
 updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "2867ae40bfbf"
+sourceHash: "39646babd15e"
 ---
 
 `ccam usage` yana nuna yawan abin da kowane asusu ya yi amfani da shi daga kowace iyaka, ga dukan asusai a lokaci ɗaya: iyakar awa 5, iyakar mako, da iyakar mako ta kowane model (kamar Fable). Ka duba shi kafin ka fara dogon aiki, ko idan Claude Code ya ce wata iyaka ta kusa, don ka ga asusun da ke da sauran sarari. `ccam statusline` kuma yana saka sunan asusun da amfaninsa a layin matsayi na Claude Code yayin da kake aiki. Idan kana son ganin tokens da ƙiyasin kuɗin da ke bayan wannan amfanin, `ccam ccusage` yana gudanar da [ccusage](https://ccusage.com) a kan tattaunawar kowane asusu ([a ƙasa](#tokens-and-costs-ccam-ccusage)).
@@ -207,7 +207,7 @@ Claude Code yana gudanar da umarnin layin matsayi, sannan ya tura masa takardar 
 2. ccam yana karanta `rate_limits.five_hour` da `rate_limits.seven_day`. JSON ɗin ba shi da iyakokin amfani ga asusan API key, ko kafin amsar farko ta zaman; a irin wannan yanayi, ccam ba ya ajiye komai.
 3. ccam yana rubuta `~/.local/state/ccam/usage/<name>.statusline.json`. `ccam usage` yana amfani da shi idan endpoint ɗin bai amsa ba.
 4. ccam yana buga `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`. Ana barin model idan ba a san shi ba, kuma ana barin taga idan ba a san amfaninta ba; `Fable <bar> N% ↻<left>` yana biye da su idan lambobin da aka ajiye suna da wannan tagar (da sake saiti da bai wuce ba), kuma ana barin ɓangaren `↻` idan taga ba ta da sake saiti da aka sani a gaba. Da `--wrap`, yana gudanar da umarninka ta `sh -c` da shigarwa iri ɗaya, sannan ya buga abin da umarnin ya fitar kamar yadda Claude Code ke nuna layin matsayi: kowane layi da ba fanko ba, tare da `[name]` a gaban na farko. Idan umarnin ya gaza, ccam yana nuna sunan asusun kaɗai. A Windows, yana gudanar da umarnin kamar yadda Claude Code ke yi: da Git Bash idan an girka shi, in ba haka ba da PowerShell.
-5. Idan amfanin awa 5 ko na mako ya kai 90% ko fiye, kuma akwai wani asusu, layin yana ƙarewa da `→ ccam next --auto --continue`, misali `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`. Abin da umarnin da aka naɗe ya fitar ba ya samun irin wannan shawara.
+5. Idan amfanin awa 5 ko na mako ya kai 90% ko fiye, kuma akwai wani asusu, layi na biyu a ƙarƙashin layin farko yana nuna `→ ccam next --auto --continue`, misali `[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`. Abin da umarnin da aka naɗe ya fitar ba ya samun irin wannan shawara.
 
 Umarnin da aka naɗe ba shi da wata iyakar lokaci ta daban: Claude Code yana ba umarnin layin matsayi minti 10, kuma yana dakatar da gudu idan sabon sabuntawa ya fara, don haka umarni mai jinkiri yana bayyana kamar yadda zai bayyana ba tare da ccam ba. Idan Claude Code ya dakatar da ccam, umarnin ma yana tsayawa (a Linux da macOS, tare da kowane process da ya fara).
 

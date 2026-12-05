@@ -4,7 +4,7 @@ description: "ccam usageは、すべてのClaude Codeアカウントの5時間�
 updated: 2026-12-05
 order: 3
 translation: machine
-sourceHash: "2867ae40bfbf"
+sourceHash: "39646babd15e"
 ---
 
 `ccam usage`は、すべてのアカウントについて、それぞれの上限をどれだけ使ったかを一度に表示します。対象は5時間の上限、週間の上限、そしてFableのようなモデルごとの週間の上限です。長いタスクを始める前や、上限が近いとClaude Codeが知らせてきたときに使えば、どのアカウントに余裕が残っているかがわかります。`ccam statusline`は、作業中のClaude Codeのステータスラインにアカウント名と使用量を表示します。使用量のもとになったトークンと推定コストを知りたいときは、`ccam ccusage`ですべてのアカウントの会話を対象に[ccusage](https://ccusage.com)を実行できます（[後述](#tokens-and-costs-ccam-ccusage)）。
@@ -207,7 +207,7 @@ Claude Codeはステータスラインのコマンドを実行し、JSONドキ�
 2. `rate_limits.five_hour`と`rate_limits.seven_day`を読み取ります。APIキーのアカウントや、セッションの最初の応答より前では、JSONにレート制限の情報がありません。その場合は何も保存しません。
 3. `~/.local/state/ccam/usage/<name>.statusline.json`に書き込みます。エンドポイントが応答しないとき、`ccam usage`はこのファイルを使います。
 4. `[name] model  5h <bar> N% ↻<left>  7d <bar> N% ↻<left>`を出力します。モデル名が不明なときはモデル名を、使用量が不明な枠はその枠を省きます。保存済みの数値にFableの枠がある場合（リセット時刻をまだ過ぎていないもの）は、その後ろに`Fable <bar> N% ↻<left>`が続きます。また、この先のリセット時刻がわからない枠では、`↻`の部分を省きます。`--wrap`を付けた場合は、同じ入力で指定したコマンドを`sh -c`で実行し、Claude Codeがステータスラインを表示するのと同じ形で出力します。空でないすべての行を表示し、最初の行の先頭に`[name]`を付けます。コマンドが失敗した場合は、アカウント名だけを表示します。Windowsでは、Claude Codeと同じ方法でコマンドを実行します。Git Bashがインストールされていればそれを使い、なければPowerShellを使います。
-5. 5時間または週間の使用量が90%以上で、ほかにもアカウントがある場合は、行の最後に`→ ccam next --auto --continue`を付けます（例：`[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h  → ccam next --auto --continue`）。ラップしたコマンドの出力には、この案内は付きません。
+5. 5時間または週間の使用量が90%以上で、ほかにもアカウントがある場合は、行の下の2行目に`→ ccam next --auto --continue`を表示します（例：`[work] Opus  5h ███████▌ 93% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`）。ラップしたコマンドの出力には、この案内は付きません。
 
 ラップしたコマンドには、ccam独自の制限時間はありません。Claude Codeはステータスラインのコマンドに10分の猶予を与え、新しい更新が始まると実行中のものを止めるので、遅いコマンドもccamなしの場合と同じように表示されます。Claude Codeがccamを終了させると、コマンドも終了します（LinuxとmacOSでは、そのコマンドが起動したすべてのプロセスも終了します）。
 
