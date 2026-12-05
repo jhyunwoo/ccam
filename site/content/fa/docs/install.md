@@ -2,10 +2,10 @@
 title: "نصب ccam"
 metaTitle: "نصب ccam روی Linux، macOS و Windows"
 description: "ccam را روی Linux، macOS یا Windows با یک فرمان، بسته .deb یا go install نصب کنید و با ccam update به‌روز نگه دارید. پیش از آن Claude Code را نصب کنید."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam خودش Claude Code را برایتان اجرا می‌کند؛ پس اول [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) را نصب کنید و مطمئن شوید `claude --version` کار می‌کند.
@@ -89,9 +89,20 @@ ccam completion powershell >> $PROFILE
 
 - مهارتی که فرمان‌های ورود به حساب یا جابه‌جایی فایل‌ها را پیشنهاد می‌دهد، اما هرگز خودش اجرایشان نمی‌کند؛
 - فرمان‌های `/ccam:usage`، `/ccam:ext` و `/ccam:switch`؛
+- مهارت `/ccam:agent-driven-development` که کارهای یک طرح و بازبینی‌های آن‌ها را با [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) اجرا می‌کند تا مصرف طرح روی حساب‌های دیگرتان بیفتد (اگر پلاگین را از قبل دارید، با `/plugin update` به‌روزش کنید)؛
 - دو هوک ([جزئیات](/features/next#inside-claude-code)). اولی وقتی نشستی در سقف مصرف متوقف شود، در ترمینال اعلان نشان می‌دهد؛ در Linux و macOS، اگر [`auto_switch`](/features/auto-switch) روشن باشد، ccam پس از آن نشست را به حساب دیگری که ظرفیت دارد منتقل می‌کند. با هوک دوم، `/ccam:switch [account]` می‌تواند گفتگو را به حساب دیگری بسپارد.
 
 هوک‌ها `ccam` را اجرا می‌کنند؛ پس Claude Code باید آن را در `PATH` خودش پیدا کند. پلاگین را فقط یک بار نصب کنید: همه حساب‌هایی که افزونه‌ها و `settings.json` را در یک گروه به اشتراک می‌گذارند (مثل گروه `default`) آن را بارگذاری می‌کنند. `ccam ext` نشان می‌دهد کدام حساب‌ها آن را بارگذاری می‌کنند.
+
+## پنل عامل‌ها
+
+پلاگین `ccam-agents` کنار گفتگو پنلی اضافه می‌کند که اجراهای [`ccam agent`](/features/agent#watching-agents) را که این نشست راه انداخته فهرست می‌کند: وضعیت هر کدام، حسابی که با آن اجرا می‌شود، مدت اجرا و کارش. اجرایی که در سقف مصرف با حساب دیگری ادامه پیدا کرده، بخش اولش را با `moved` و `→ <account>` نشان می‌دهد و اجراهای تمام‌شده کم‌رنگ می‌شوند. تا وقتی عاملی در حال اجراست، خط وضعیت `ccam: <n> agent(s) running` را نشان می‌دهد. آن را درون Claude Code نصب کنید:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+این پلاگین به نسخه‌ای از Claude Code نیاز دارد که mod اجرا کند (با 2.1.336 آزمایش شده) و به `ccam` در `PATH`. اگر ccam قدیمی باشد، پنل می‌گوید `This needs a newer ccam: run ccam update.` و اگر `ccam` در `PATH` نباشد، می‌گوید `ccam was not found on the PATH.` پنل فقط یک بار و خودکار، هنگام نخستین عامل این نشست، باز می‌شود و آن هم فقط وقتی که عرض ترمینال دست‌کم ۱۴۴ ستون باشد. `/ccam-agents` آن را در هر عرضی باز می‌کند. پنل فقط عامل‌های همین نشست را نشان می‌دهد: عامل‌های نشستی که به فرایند دیگری منتقل شده باشد، مثل [`auto_switch`](/features/auto-switch) و relay، نمایش داده نمی‌شوند.
 
 ## بررسی نصب
 

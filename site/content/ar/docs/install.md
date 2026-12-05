@@ -2,10 +2,10 @@
 title: "تثبيت ccam"
 metaTitle: "تثبيت ccam على Linux وmacOS وWindows"
 description: "ثبّت ccam على Linux أو macOS أو Windows بأمر واحد أو بحزمة .deb أو بالأمر go install، وحدّثه بالأمر ccam update. يجب تثبيت Claude Code أولًا."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 يشغّل ccam برنامج Claude Code نيابةً عنك، لذا ثبّت [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) أولًا، وتأكد من أن الأمر `claude --version` يعمل.
@@ -89,9 +89,20 @@ ccam completion powershell >> $PROFILE
 
 - مهارة تقترح الأوامر التي تسجّل الدخول أو تنقل الملفات، لكنها لا تشغّلها أبدًا؛
 - الأوامر `/ccam:usage` و`/ccam:ext` و`/ccam:switch`؛
+- المهارة `/ccam:agent-driven-development` التي تشغّل مهام الخطة ومراجعاتها عبر [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts)، فيقع استخدام الخطة على حساباتك الأخرى (وإذا كان المكوّن مثبّتًا لديك، فحدّثه بالأمر `/plugin update`)؛
 - خطافين ([التفاصيل](/features/next#inside-claude-code)). يعرض الأول إشعارًا في الطرفية عندما تتوقف جلسة عند حد الاستخدام؛ وعلى Linux وmacOS، إذا كان [`auto_switch`](/features/auto-switch) مفعّلًا، ينقل ccam بعدها الجلسة إلى حساب آخر لديه هامش. ويتيح الثاني للأمر `/ccam:switch [account]` أن يسلّم المحادثة إلى حساب آخر.
 
 تشغّل الخطافات الأمر `ccam`، لذا يجب أن يكون ضمن `PATH` الذي يراه Claude Code. ويكفي أن تثبّت المكوّن مرة واحدة: فكل الحسابات التي تتشارك الإضافات و`settings.json` عبر مجموعة، كما في المجموعة `default`، تحمّله. ويعرض `ccam ext` الحسابات التي تحمّله.
+
+## لوحة الوكلاء
+
+يضيف المكوّن الإضافي `ccam-agents` لوحة بجانب المحادثة تسرد تشغيلات [`ccam agent`](/features/agent#watching-agents) التي بدأتها هذه الجلسة: حالة كل تشغيل، والحساب الذي يعمل به، ومدة تشغيله، ومهمته. والتشغيل الذي تابع بحساب آخر عند بلوغ حد الاستخدام يظهر جزؤه الأول بالحالة `moved` مع `→ <account>`، وتُعتَّم التشغيلات المنتهية. ويعرض سطر الحالة `ccam: <n> agent(s) running` ما دام هناك وكلاء يعملون. ثبّته من داخل Claude Code:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+يحتاج إلى إصدار من Claude Code يشغّل mods (جُرّب مع 2.1.336) وإلى `ccam` ضمن `PATH`؛ فإذا كان ccam أقدم، تعرض اللوحة `This needs a newer ccam: run ccam update.`، وإذا لم يكن `ccam` ضمن `PATH` تعرض `ccam was not found on the PATH.` وتُفتح اللوحة من تلقاء نفسها مرة واحدة، عند أول وكيل في هذه الجلسة، وفقط إذا كان عرض الطرفية 144 عمودًا على الأقل. ويفتحها `/ccam-agents` بأي عرض. وهي تعرض وكلاء هذه الجلسة وحدها: فلا يظهر وكلاء جلسة انتقلت إلى عملية أخرى، كما يحدث مع [`auto_switch`](/features/auto-switch) والترحيل.
 
 ## التحقق من التثبيت
 

@@ -2,10 +2,10 @@
 title: "ccam انسٹال کریں"
 metaTitle: "ccam کو Linux، macOS اور Windows پر انسٹال کریں"
 description: "ccam کو Linux، macOS یا Windows پر ایک کمانڈ، .deb پیکیج یا go install سے انسٹال کریں اور ccam update سے اپ ڈیٹ کریں۔ پہلے Claude Code انسٹال ہونا ضروری ہے۔"
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam آپ کے لیے Claude Code شروع کرتا ہے، اس لیے پہلے [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) انسٹال کریں اور دیکھ لیں کہ `claude --version` چلتا ہے۔
@@ -89,9 +89,20 @@ ccam سے پورا فائدہ اٹھانے کے لیے ccam پلگ اِن انس
 
 - ایک اسکل، جو لاگ اِن کرنے یا فائلیں منتقل کرنے والی کمانڈز تجویز تو کرتی ہے مگر خود کبھی نہیں چلاتی؛
 - کمانڈز `/ccam:usage`، `/ccam:ext` اور `/ccam:switch`؛
+- اسکل `/ccam:agent-driven-development`، جو پلان کے کام اور ان کے جائزے [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) سے چلاتی ہے، تاکہ پلان کا استعمال آپ کے دوسرے اکاؤنٹس پر پڑے (اگر آپ کے پاس پلگ اِن پہلے سے ہے تو اسے `/plugin update` سے اپ ڈیٹ کریں)؛
 - دو ہُکس ([تفصیل](/features/next#inside-claude-code))۔ جب کوئی سیشن استعمال کی حد پر رک جائے تو پہلا ہُک ٹرمینل میں اطلاع دکھاتا ہے؛ اگر Linux یا macOS پر [`auto_switch`](/features/auto-switch) آن ہو تو ccam پھر اس سیشن کو کسی ایسے دوسرے اکاؤنٹ پر لے جاتا ہے جس میں گنجائش ہو۔ دوسرے ہُک کی بدولت `/ccam:switch [account]` گفتگو کسی دوسرے اکاؤنٹ کے حوالے کر سکتا ہے۔
 
 ہُکس `ccam` چلاتے ہیں، اس لیے اسے اس `PATH` میں ہونا چاہیے جو Claude Code کو نظر آتا ہے۔ پلگ اِن ایک بار انسٹال کرنا کافی ہے: جو اکاؤنٹس کسی گروپ کے ذریعے ایکسٹینشنز اور `settings.json` شیئر کرتے ہیں، جیسے `default` گروپ کے اکاؤنٹس، وہ سب اسے لوڈ کر لیتے ہیں۔ کون سے اکاؤنٹس اسے لوڈ کرتے ہیں، یہ `ccam ext` دکھاتا ہے۔
+
+## ایجنٹس پین
+
+`ccam-agents` پلگ اِن گفتگو کے ساتھ ایک پین شامل کرتا ہے۔ یہ پین ان [`ccam agent`](/features/agent#watching-agents) رنز کی فہرست دکھاتا ہے جو اس سیشن نے شروع کیے: ہر رن کی حالت، وہ کس اکاؤنٹ سے چل رہا ہے، کتنی دیر سے چل رہا ہے اور اس کا کام۔ جو رن استعمال کی حد پر کسی دوسرے اکاؤنٹ سے آگے بڑھا، اس کا پہلا حصہ `moved` اور `→ <account>` کے ساتھ دکھایا جاتا ہے، اور ختم ہو چکے رنز مدھم نظر آتے ہیں۔ جب تک کوئی ایجنٹ چل رہا ہو، اسٹیٹس لائن میں `ccam: <n> agent(s) running` لکھا ہوتا ہے۔ اسے Claude Code کے اندر انسٹال کریں:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+اس کے لیے ایسا Claude Code ورژن چاہیے جو mods چلاتا ہو (2.1.336 کے ساتھ آزمایا گیا) اور `PATH` میں `ccam` ہونا چاہیے۔ ccam پرانا ہو تو پین `This needs a newer ccam: run ccam update.` کہتا ہے، اور `PATH` میں `ccam` نہ ہو تو `ccam was not found on the PATH.` کہتا ہے۔ پین اس سیشن کے پہلے ایجنٹ پر ایک بار خود کھلتا ہے، اور صرف تب جب ٹرمینل کم از کم 144 کالم چوڑا ہو۔ `/ccam-agents` اسے کسی بھی چوڑائی پر کھول دیتا ہے۔ یہ صرف اس سیشن کے ایجنٹس دکھاتا ہے: جو سیشن کسی دوسرے پروسیس میں چلا گیا، جیسا [`auto_switch`](/features/auto-switch) اور relay کرتے ہیں، اس کے ایجنٹس نظر نہیں آتے۔
 
 ## انسٹالیشن جانچیں
 
