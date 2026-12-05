@@ -140,7 +140,17 @@ func TestStatuslineSuggestsTheNextAccountNearTheLimit(t *testing.T) {
 		hint       bool
 	}{{89, 10, false}, {90, 10, true}, {20, 95, true}} {
 		out, _, _ := c.run(fmt.Sprintf(input, tc.five, tc.week), "statusline")
-		if got := strings.Contains(out, "→ ccam next --auto --continue"); got != tc.hint {
+		// The hint has a line of its own under the row, so a narrow
+		// terminal that clips the row still shows it.
+		lines := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
+		if !strings.HasPrefix(lines[0], "[work] Opus  5h ") || strings.Contains(lines[0], "→") {
+			t.Errorf("5h %v 7d %v: the row: %q", tc.five, tc.week, out)
+		}
+		want := 1
+		if tc.hint {
+			want = 2
+		}
+		if len(lines) != want || tc.hint && lines[1] != "→ ccam next --auto --continue" {
 			t.Errorf("5h %v 7d %v: %q", tc.five, tc.week, out)
 		}
 	}

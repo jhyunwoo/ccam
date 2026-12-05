@@ -399,8 +399,10 @@ func runStatusline(e *env, wrap string) error {
 			row += "  " + usageSegment("Fable", w, now, color, dim)
 		}
 	}
+	// On a line of its own: last on the row, it is the first thing a
+	// narrow terminal clips, just when it matters.
 	if nearLimit(limits) && hasOtherAccount(e) {
-		row += "  → ccam next --auto --continue"
+		row += "\n→ ccam next --auto --continue"
 	}
 	e.printf("%s\n", row)
 	return nil
