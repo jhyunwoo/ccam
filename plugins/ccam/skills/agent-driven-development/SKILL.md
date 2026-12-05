@@ -63,7 +63,7 @@ or this process with your own subagents in place of `ccam agent`.
 - Fresh agent per task (no context pollution) instead of one context doing every task
 - Review after each task (spec compliance + code quality) instead of only at the end
 - Costs a fresh context per task and per review; inline costs one context plus one final reviewer
-- Both run in this session, share the same plan workspace and ledger, and never pause between tasks
+- Both run in this session and never pause between tasks. This skill's ledger is under `.ccam/add/` and is not shared with superpowers' executing-plans
 
 ## The Process
 
@@ -151,12 +151,29 @@ and run the conflict scan it describes. Its table and rulings go in the
 ledger.
 
 Agents work in this session's permission mode, never more, and in the
-default mode they may not edit files or run commands. Before dispatching
-Task 1, if this session's permission mode is not `acceptEdits`, `auto` or
-`bypassPermissions`, stop and ask your human partner whether to change it:
-it is the security-sensitive stop of the four above. If a dispatch's output
-holds ccam's line `could not tell this session's permission mode`, stop and
-ask the same.
+default mode they may not edit files or run commands. In `acceptEdits` a
+headless agent can edit files, run the basic file commands (mkdir, touch,
+rm, rmdir, mv, cp, sed) and read-only commands, and nothing else: any other
+shell command, such as `go test` or `git commit`, runs only if the agent
+account's `permissions.allow` rules permit it, because nobody is there to
+answer a prompt. With ccam these rules can be shared to every account
+through a share group's `settings.json`. In `auto` and `bypassPermissions`
+agents run what the mode allows.
+
+Before dispatching Task 1, if this session's permission mode is not
+`acceptEdits`, `auto` or `bypassPermissions`, stop and ask your human
+partner whether to change it: it is the security-sensitive stop of the four
+above. In `acceptEdits`, check that the agent accounts' `permissions.allow`
+rules cover the plan's test and commit commands; if they do not, ask your
+human partner to switch this session to `auto` or `bypassPermissions`, or to
+add the rules. This skill only asks: it never changes the mode or the rules
+itself. If a dispatch's output holds ccam's line `could not tell this
+session's permission mode`, stop and ask the same.
+
+To see the mode before any real dispatch, run `ccam --dry-run agent "probe"`:
+it prints the command the agent would run, with the `--permission-mode` it
+would get, and starts nothing. It prints the `could not tell this session's
+permission mode` line too when the mode cannot be read.
 
 ## Model Selection
 

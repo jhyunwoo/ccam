@@ -17,7 +17,7 @@
   },
   {
     "key": "agent",
-    "usage": "ccam agent [--model <model>] [--resume <id>] [--json] [--] <task> | agent --list [--session <id>] [--json]"
+    "usage": "ccam agent [--model <model>] [--resume <id>] [--json] [--] <task> | ccam agent --list [--session <id>] [--json]"
   },
   {
     "key": "agents",
