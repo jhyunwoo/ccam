@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing'
-import type { On } from 'claude-code'
+import type { On, RenderSurface } from 'claude-code'
 
 import type { CcamAgent } from '../types'
 
@@ -49,6 +49,7 @@ const engine = (on: On) => {
   const clock = mock.clock(on, { now: Date.parse('2026-12-05T09:59:58Z') })
   const world = {
     transcriptPath: '/home/me/.claude/projects/-repo/s-1.jsonl',
+    surfaces: ['terminal'] as RenderSurface[],
     answer: listing([]),
     lateMs: 0,
     runs: [] as (readonly string[])[],
@@ -58,6 +59,7 @@ const engine = (on: On) => {
   }
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('command.register', (_, e) => ({ value: { command: e.name } }))
+  on('session.surfaces', () => ({ value: world.surfaces }))
   on('session.info', () => ({
     value: { transcriptPath: world.transcriptPath },
   }))
@@ -354,4 +356,16 @@ test('skips a poll while one is still running', async ($, on) => {
   world.lateMs = 0
   await clock.advance(2000)
   expect(world.runs).toHaveLength(2)
+})
+
+test('a headless run never asks ccam, a surface that attaches later does', async ($, on) => {
+  const { clock, world } = engine(on)
+  world.surfaces = []
+  await $.session.start({ cwd: '/repo', surface: null, isInteractive: false })
+  await clock.advance(10_000)
+  expect(world.runs).toEqual([])
+
+  world.surfaces = ['desktop']
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(1)
 })

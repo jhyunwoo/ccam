@@ -91,6 +91,11 @@ const poll = async ($: EngineInterface) => {
 // Asks ccam for this session's agents and answers the wait until the next
 // look.
 const look = async ($: EngineInterface): Promise<number> => {
+  // A headless claude -p draws nowhere, and a desktop session may attach a
+  // surface later, so every look asks again.
+  if ((await $.session.surfaces()).length === 0) {
+    return PERIOD
+  }
   const { transcriptPath } = await $.session.info()
   const id = (transcriptPath.split(/[\\/]/).pop() ?? '').replace(/\.jsonl$/, '')
   if (id === '') {
