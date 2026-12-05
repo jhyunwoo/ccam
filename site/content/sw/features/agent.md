@@ -1,10 +1,10 @@
 ---
 title: "Subagents kwenye akaunti nyingine"
 description: "ccam agent huendesha sehemu ya kazi ya Claude Code kama akaunti yako nyingine na hurudisha jibu la Claude, ili kazi ndefu itumie matumizi ya akaunti kadhaa."
-updated: 2026-11-30
+updated: 2026-12-04
 order: 6
 translation: machine
-sourceHash: "889c7793c9ba"
+sourceHash: "d53780d88639"
 ---
 
 Subagents wa Claude Code yenyewe huendeshwa kama akaunti ya kipindi kinachowaanzisha, hivyo hutumia matumizi ya akaunti hiyo. `ccam agent "<task>"` huendesha kazi kwa `claude -p` katika folda ile ile, lakini kama akaunti yako nyingine, kisha huchapisha jibu la mwisho la Claude. Ikiitwa kutoka kwenye kipindi cha Claude Code, huwa kama subagent anayetumia matumizi ya akaunti nyingine. Hivyo kazi moja ndefu inaweza kuendelea hata pale ambapo akaunti ya kipindi chenyewe ingekuwa imefikia kikomo chake.
@@ -73,13 +73,67 @@ ccam --dry-run agent "…"
 
 `--dry-run` huchapisha akaunti ambayo ccam ingechagua na amri ambayo ingeendesha, bila kuiendesha.
 
+### Kuendesha mpango mzima kwenye akaunti nyingine
+
+Skill `/ccam:agent-driven-development` ya plugin ya ccam huendesha mpango wa utekelezaji kama subagent-driven development ya superpowers: mtekelezaji kwa kila kazi, mapitio baada ya kila kazi na mapitio mapana mwishoni. Tofauti ni kwamba huanzisha kila mmoja wao kwa `ccam agent`, hivyo matumizi ya mpango huo hugawanywa kwenye akaunti zako nyingine badala ya akaunti ya kipindi chenyewe. Ili kurekebisha kile ambacho mapitio yanagundua, humfuatilia agent yule yule kwa `--resume`, ili agent adumishe mazungumzo yake. Ikiwa hakuna akaunti yenye nafasi (msimbo wa kutoka 75), hufanya kazi hiyo moja kwa subagent wa kipindi chenyewe. Sakinisha plugin kama ilivyoelezwa katika [Plugin ya Claude Code](/docs/install#claude-code-plugin), au endesha `/plugin update` ikiwa tayari unayo.
+
+### Kufuatilia agents
+
+```sh
+ccam agent --list
+ccam agent --list --session "$CLAUDE_CODE_SESSION_ID"
+ccam agent --list --json
+```
+
+`ccam agent --list` huonyesha agents wa saa 24 zilizopita, pamoja na yeyote ambaye bado anaendeshwa hata kama alianza zamani kiasi gani, wa karibuni zaidi kwanza: akaunti, hali, wakati alipoanza na kazi yake, ambayo ni mstari wa kwanza wa kazi uliyompa, ukikatwa hadi herufi 80.
+
+```console
+$ ccam agent --list
+Account  State    Started  Task
+work     running  3m ago   Task 4: add the --list flag to ccam agent
+work     running  8m ago   Review task 3: spec compliance and code quality
+side     moved    12m ago  Review task 3: spec compliance and code quality → work
+side     done     42m ago  Task 3: record the title and the caller session
+work     failed   1h ago   Task 2: print the agent state in a table
+```
+
+Hali ni hizi:
+
+- `running`: agent anafanya kazi.
+- `waiting`: akaunti yake imefikia kikomo cha matumizi na hakuna nyingine yenye nafasi, kwa hiyo anasubiri moja ianze upya (`--wait`).
+- `done`: amemaliza.
+- `failed`: ameishia kwa hitilafu, au hakubaki akaunti ya kuendelea nayo.
+- `moved`: akaunti yake imefikia kikomo cha matumizi na mazungumzo yakaendelea kama akaunti nyingine. Safu ya kazi huishia na `→ <account>`, na uendeshaji unaoendelea ni safu yake yenyewe, kama safu ya pili ya `work` hapo juu.
+- `stopped`: uendeshaji ulikatizwa, au `ccam agent` yake iliuawa.
+
+`--session <id>` hupunguza orodha kuwa agents walioanzishwa na kipindi hicho cha Claude Code, hata kama ni zamani kiasi gani, na inaweza kutolewa mara kadhaa; `$CLAUDE_CODE_SESSION_ID` ni id ya kipindi kinachoendesha amri. Ikiwa hakuna agents, huchapisha `No agents for this session.`, na bila `--session`, huchapisha `No agents in the last 24 hours.` `--json` huchapisha orodha ya vitu (`[]` ikiwa hakuna) vyenye funguo `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` na `ended_at` (tupu wakati agent anaendeshwa au anasubiri, au alipouawa):
+
+```json
+[
+  {
+    "session_id": "7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f",
+    "account": "work",
+    "caller": "main",
+    "caller_session": "c0ffee00-1111-4222-8333-444455556666",
+    "title": "Task 4: add the --list flag to ccam agent",
+    "cwd": "/home/me/project",
+    "state": "running",
+    "moved_to": "",
+    "started_at": "2026-12-05T00:27:10Z",
+    "ended_at": ""
+  }
+]
+```
+
+Ndani ya Claude Code, plugin ya `ccam-agents` huonyesha orodha hiyo hiyo ya kipindi hiki kwenye kidirisha (pane) kando ya mazungumzo, na idadi ya agents wanaoendeshwa kwenye mstari wa hali; tazama [Kidirisha cha agents](/docs/install#agents-pane).
+
 ## Jinsi inavyofanya kazi
 
 1. **Akaunti inayoita huachwa nje.** Akaunti inayoiita `ccam agent` (ile ya kipindi ambacho ccam ilianzisha, la sivyo ile ambayo `CLAUDE_CONFIG_DIR` hutaja folda yake, la sivyo ile ambayo folda hii huanzisha) haimwendeshi agent kamwe. Folda nyingine iliyoingia kwenye akaunti ile ile ya Claude nayo haimwendeshi, kwa sababu inashiriki vikomo vya akaunti hiyo. Agent hubaki ndani ya [shirika](/docs/account-selection#staying-in-one-organization) la akaunti inayoita, isipokuwa `--cross-org` iseme vinginevyo.
 2. **Huchagua kama `ccam pick`.** ccam hukagua matumizi kwa njia ile ile ya [`ccam pick`](/features/pick), na agents wanaoanzishwa ndani ya dakika 2 mmoja baada ya mwingine hupata akaunti tofauti maadamu akaunti za kutosha zina nafasi.
 3. **Huendeshwa kwa ruhusa za kipindi, kamwe si zaidi.** Katika `claude -p` hakuna mtu wa kuruhusu zana, hivyo agent hupata hali ya ruhusa na kiwango cha juhudi (effort) cha kipindi kilichomwita. Ukiiendesha kutoka terminal, hali chaguo-msingi ya Claude Code na kanuni za ruhusa katika mipangilio yako ndizo hutumika. `ccam agent` haina chaguo lolote linalotoa ruhusa zaidi.
 4. **Kikomo cha matumizi kikifikiwa, mazungumzo huendelea kwenye akaunti nyingine.** Akaunti ya agent inapofikia kikomo chake, ccam hurekodi kikomo jinsi [hook ya plugin](/features/usage#the-limit-record) ingefanya, kisha huendeleza mazungumzo yale yale kwenye akaunti yenye nafasi kubwa zaidi. Claude Code huyanakili huko (`--resume <file> --fork-session`), na ujumbe wa kwanza huwa "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Kila akaunti hujaribiwa mara moja tu.
-5. **Kila mazungumzo ya agent hurekodiwa** katika `~/.local/state/ccam/agent/<session id>.json` (kwa siku 30). `--resume <id>` huyaendeleza katika folda yake, kwenye akaunti iliyoyaendesha ikiwa bado ina nafasi; vinginevyo, kwenye akaunti nyingine. [`ccam next --continue`](/features/next) huyaruka mazungumzo ya agents, hivyo huendeleza mazungumzo yako, si yao.
+5. **Kila mazungumzo ya agent hurekodiwa** katika `~/.local/state/ccam/agent/<session id>.json` (kwa siku 30): akaunti, folda, kichwa cha kazi, akaunti na kipindi cha Claude Code kilichomwita, hali yake, na wakati alipoanza na kuisha. Agent anapoendeshwa, `ccam agent` yake hushikilia faili ya kufuli, `<session id>.lock`, kando ya rekodi; ndivyo `--list` inavyotofautisha agent anayeendeshwa na yule aliyeuawa, na haisomi matokeo ya agent. `--resume <id>` huendeleza mazungumzo katika folda yake, kwenye akaunti iliyoyaendesha ikiwa bado ina nafasi; vinginevyo, kwenye akaunti nyingine. [`ccam next --continue`](/features/next) huyaruka mazungumzo ya agents, hivyo huendeleza mazungumzo yako, si yao.
 
 ## Usalama na hali maalum
 

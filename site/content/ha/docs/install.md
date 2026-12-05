@@ -2,10 +2,10 @@
 title: "Girka ccam"
 metaTitle: "Girka ccam a Linux, macOS da Windows"
 description: "Girka ccam a Linux, macOS ko Windows da umarni ɗaya, kunshin .deb ko go install, sannan ka sabunta shi da ccam update. Ka fara girka Claude Code tukuna."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam ne ke fara maka Claude Code, don haka ka fara girka [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) kafin komai, ka kuma tabbatar `claude --version` yana aiki.
@@ -89,9 +89,20 @@ Yana ƙara waɗannan:
 
 - skill da ke ba da shawarar umarnan da ke shigar da asusu ko matsar da fayiloli, amma ba ya taɓa gudanar da su da kansa;
 - umarnan `/ccam:usage`, `/ccam:ext` da `/ccam:switch`;
+- skill `/ccam:agent-driven-development`, wanda yake gudanar da ayyukan wani shiri da bita-bitansu ta [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), don amfanin shirin ya faɗa kan sauran asusanka (idan kana da plugin ɗin tuni, ka sabunta shi da `/plugin update`);
 - hooks guda biyu ([cikakken bayani](/features/next#inside-claude-code)). Ɗaya yana nuna sanarwa a terminal idan zama ya tsaya a iyakar amfani; a Linux da macOS, idan [`auto_switch`](/features/auto-switch) yana kunne, sai ccam ya matsar da zaman zuwa wani asusu mai sarari. Ɗayan kuma yana ba `/ccam:switch [account]` damar miƙa tattaunawar ga wani asusu.
 
 Hooks ɗin suna gudanar da `ccam`, saboda haka dole ne ya kasance a cikin `PATH` da Claude Code ke gani. Sau ɗaya kawai za ka girka plugin ɗin: duk asusan da ke raba extensions da `settings.json` ta rukuni, kamar yadda rukunin `default` ke yi, za su loda shi. `ccam ext` yana nuna asusan da ke loda shi.
+
+## Agents pane
+
+Plugin ɗin `ccam-agents` yana ƙara taga a gefen tattaunawar da ke lissafa gudun [`ccam agent`](/features/agent#watching-agents) da wannan zaman ya fara: yanayin kowanne, asusun da yake gudana da shi, tsawon lokacin da ya yi yana gudana da aikinsa. Gudun da ya ci gaba da wani asusu a iyakar amfani yana nuna ɓangarensa na farko da `moved` tare da `→ <account>`, kuma gudun da ya ƙare ana dusashe shi. Layin matsayi yana nuna `ccam: <n> agent(s) running` muddin akwai agents da ke gudana. Girka shi a cikin Claude Code:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+Yana buƙatar siga ta Claude Code da ke gudanar da mods (an gwada da 2.1.336) da `ccam` a cikin `PATH`; da tsohon ccam, taga tana cewa `This needs a newer ccam: run ccam update.`, kuma idan babu `ccam` a cikin `PATH`, tana cewa `ccam was not found on the PATH.` Taga tana buɗewa da kanta sau ɗaya kawai, a agent na farko na wannan zaman, kuma idan faɗin terminal ya kai aƙalla ginshiƙai 144. `/ccam-agents` yana buɗe ta a kowane faɗi. Tana nuna agents na wannan zaman kaɗai: agents na zaman da ya koma wani process, kamar yadda [`auto_switch`](/features/auto-switch) da relay ke yi, ba sa fitowa.
 
 ## Duba girkawar
 

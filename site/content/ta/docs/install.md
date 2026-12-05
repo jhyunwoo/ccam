@@ -2,10 +2,10 @@
 title: "ccam-ஐ நிறுவுதல்"
 metaTitle: "Linux, macOS, Windows-இல் ccam-ஐ நிறுவுதல்"
 description: "Linux, macOS, Windows-இல் ccam-ஐ ஒரே கட்டளை, .deb தொகுப்பு அல்லது go install மூலம் நிறுவி, ccam update-ஆல் புதுப்பியுங்கள். முதலில் Claude Code தேவை."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam, Claude Code-ஐத் தொடங்கி வைக்கும் கருவி. அதனால் முதலில் [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)-ஐ நிறுவி, `claude --version` வேலை செய்கிறதா என்று பாருங்கள்.
@@ -89,9 +89,20 @@ ccam-ஐ முழுமையாகப் பயன்படுத்த ccam p
 
 - உள்நுழையும் அல்லது கோப்புகளை நகர்த்தும் கட்டளைகளைப் பரிந்துரைக்கும், ஆனால் அவற்றைத் தானே இயக்காத ஒரு skill;
 - `/ccam:usage`, `/ccam:ext`, `/ccam:switch` கட்டளைகள்;
+- `/ccam:agent-driven-development` skill: இது ஒரு திட்டத்தின் பணிகளையும் அவற்றின் மதிப்பாய்வுகளையும் [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) வழியாக இயக்கும்; அதனால் திட்டத்தின் பயன்பாடு உங்கள் மற்ற கணக்குகளில் விழும் (plugin ஏற்கெனவே இருந்தால், `/plugin update` கொண்டு புதுப்பியுங்கள்);
 - இரண்டு hooks ([விவரம்](/features/next#inside-claude-code)). ஓர் அமர்வு பயன்பாட்டு வரம்பில் நின்றால், முதல் hook டெர்மினலில் அறிவிப்பைக் காட்டும்; Linux, macOS-இல் [`auto_switch`](/features/auto-switch) இயக்கத்தில் இருந்தால், அதன் பிறகு ccam அந்த அமர்வை இடம் உள்ள வேறொரு கணக்குக்கு நகர்த்தும். இரண்டாவது hook, `/ccam:switch [account]` மூலம் உரையாடலை வேறொரு கணக்கிடம் ஒப்படைக்க உதவும்.
 
 இந்த hooks `ccam`-ஐ இயக்குவதால், Claude Code பார்க்கும் `PATH`-இல் ccam இருக்க வேண்டும். plugin-ஐ ஒருமுறை நிறுவினால் போதும்: `default` குழுவைப் போல, ஒரு குழு வழியாக நீட்டிப்புகளையும் `settings.json`-ஐயும் பகிரும் எல்லாக் கணக்குகளும் அதை ஏற்றும். எந்தெந்தக் கணக்குகள் அதை ஏற்றுகின்றன என்று `ccam ext` காட்டும்.
+
+## Agents pane
+
+`ccam-agents` plugin, உரையாடலின் பக்கத்தில் ஒரு pane-ஐச் சேர்க்கும். இந்த அமர்வு தொடங்கிய [`ccam agent`](/features/agent#watching-agents) இயக்கங்களை அது பட்டியலிடும்: ஒவ்வொன்றின் நிலை, அது இயங்கும் கணக்கு, எவ்வளவு நேரமாக இயங்குகிறது, அதன் பணி. பயன்பாட்டு வரம்பில் வேறொரு கணக்காகத் தொடர்ந்த இயக்கத்தின் முதல் பகுதி `moved` என்றும் `→ <account>` என்றும் காட்டப்படும்; முடிந்த இயக்கங்கள் மங்கலாகத் தெரியும். எந்த agent இயங்கிக்கொண்டிருந்தாலும் நிலை வரியில் `ccam: <n> agent(s) running` என்று தெரியும். Claude Code-க்குள் இதை நிறுவுங்கள்:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+இதற்கு mods-ஐ இயக்கும் Claude Code பதிப்பும் (2.1.336-இல் சோதிக்கப்பட்டது) `PATH`-இல் `ccam`-உம் தேவை. பழைய ccam இருந்தால் pane `This needs a newer ccam: run ccam update.` என்று சொல்லும்; `PATH`-இல் `ccam` இல்லையென்றால் `ccam was not found on the PATH.` என்று சொல்லும். இந்த அமர்வின் முதல் agent-இன்போது மட்டும், டெர்மினல் குறைந்தது 144 columns அகலமாக இருந்தால், pane தானாகத் திறக்கும். எந்த அகலத்திலும் `/ccam-agents` அதைத் திறக்கும். இந்த அமர்வின் agents-ஐ மட்டுமே அது காட்டும்: [`auto_switch`](/features/auto-switch), relay போல வேறொரு process-க்கு நகர்ந்த அமர்வின் agents தெரியாது.
 
 ## நிறுவலைச் சரிபார்த்தல்
 
