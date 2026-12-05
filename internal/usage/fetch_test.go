@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -491,5 +492,37 @@ func TestStatusLineAddsToTheSavedLookup(t *testing.T) {
 		if r = e.f.Fetch(ctx, a, tc.opt); r.Source != "cache" || r.Limits.FiveHour.Percent != 5 {
 			t.Fatalf("%s: older status line: %+v %+v", name, r, r.Limits)
 		}
+	}
+}
+
+// Saved is the newer of ccam's and Claude Code's saved lookups with the
+// limit record on top; it never reads the status line's values.
+func TestSaved(t *testing.T) {
+	now := time.Now()
+	reset := now.Add(48 * time.Hour)
+	fable := func(p float64) *Limits {
+		return &Limits{FiveHour: window(10, now.Add(time.Hour)), Scoped: []Scoped{{Name: "Fable", Window: window(p, reset)}}}
+	}
+	dir := t.TempDir()
+	f := &Fetcher{StateDir: dir, Now: func() time.Time { return now }}
+	f.writeCache("work", "live", cached{At: now.Add(-2 * time.Hour), Limits: fable(30)})
+	f.writeCache("work", "claude", cached{At: now.Add(-30 * time.Minute), Limits: fable(40)})
+	f.writeCache("work", "statusline", cached{At: now, Limits: &Limits{FiveHour: window(99, now.Add(time.Hour))}})
+	r := Saved(dir, "work", now)
+	if r.Limits == nil || len(r.Limits.Scoped) != 1 || r.Limits.Scoped[0].Window.Percent != 40 || !r.At.Equal(now.Add(-30*time.Minute)) {
+		t.Fatalf("the newer lookup: %+v %+v", r, r.Limits)
+	}
+	if r.Limits.FiveHour.Percent != 10 {
+		t.Fatalf("the status line's 5h leaked in: %+v", r.Limits.FiveHour)
+	}
+	if err := SaveLimit(dir, "work", "seven_day_overage_included", now.Add(24*time.Hour), now.Add(-time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	r = Saved(dir, "work", now)
+	if w := r.Limits.Scoped[0].Window; w.Percent != 100 || !w.ResetsAt.Equal(now.Add(24*time.Hour)) || !slices.Equal(r.LimitedWindows, []string{"Fable"}) {
+		t.Fatalf("the limit record: %+v %v", r.Limits.Scoped, r.LimitedWindows)
+	}
+	if r := Saved(t.TempDir(), "work", now); r.Limits != nil {
+		t.Fatalf("nothing saved: %+v", r.Limits)
 	}
 }

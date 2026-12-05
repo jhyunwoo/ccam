@@ -332,6 +332,29 @@ func (f *Fetcher) fallback(a Account, r Report, status Status, errMsg string) Re
 	return r
 }
 
+// Saved is what ccam has saved of account name, without a lookup: the newer
+// of its own and Claude Code's lookups of the usage endpoint (lapsed windows
+// reset) with the limit record laid over. At is that lookup's time (the
+// record's when only it exists) and Limits is nil when nothing is saved.
+// The status line's values are not read: they have no model windows.
+func Saved(stateDir, name string, now time.Time) Report {
+	f := &Fetcher{StateDir: stateDir, Now: func() time.Time { return now }}
+	r := Report{Name: name}
+	var base cached
+	found := false
+	for _, src := range []string{"live", "claude"} {
+		if c, ok := f.readCache(name, src); ok && (!found || c.At.After(base.At)) {
+			base, found = c, true
+		}
+	}
+	if found {
+		r.Limits, r.At, r.Source, r.lookup = base.Limits, base.At, "cache", base
+	}
+	r = f.withLimit(Account{Name: name}, r)
+	r.lookup = cached{}
+	return r
+}
+
 type cached struct {
 	At     time.Time `json:"at"`
 	Limits *Limits   `json:"limits"`

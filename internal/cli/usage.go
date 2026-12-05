@@ -382,20 +382,27 @@ func runStatusline(e *env, wrap string) error {
 		e.printf("%s\n", strings.Join(rows, "\n"))
 		return nil
 	}
-	parts := []string{"[" + label + "]"}
+	now := time.Now()
+	color := os.Getenv("NO_COLOR") == ""
+	row := "[" + label + "]"
 	if model != "" {
-		parts = append(parts, model)
+		row += " " + model
 	}
 	if limits.FiveHour.Known {
-		parts = append(parts, fmt.Sprintf("5h %.0f%%", limits.FiveHour.Percent))
+		row += "  " + usageSegment("5h", limits.FiveHour, now, color, false)
 	}
 	if limits.Weekly.Known {
-		parts = append(parts, fmt.Sprintf("7d %.0f%%", limits.Weekly.Percent))
+		row += "  " + usageSegment("7d", limits.Weekly, now, color, false)
+	}
+	if name != "" {
+		if w, dim, ok := savedFable(e, name, now); ok {
+			row += "  " + usageSegment("Fable", w, now, color, dim)
+		}
 	}
 	if nearLimit(limits) && hasOtherAccount(e) {
-		parts = append(parts, "→ ccam next --auto --continue")
+		row += "  → ccam next --auto --continue"
 	}
-	e.printf("%s\n", strings.Join(parts, " · "))
+	e.printf("%s\n", row)
 	return nil
 }
 
