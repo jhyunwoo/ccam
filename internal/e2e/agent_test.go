@@ -1,6 +1,7 @@
 package e2e
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -24,6 +25,20 @@ func agentRuns(t *testing.T, path string) (accounts []string, args [][]string) {
 		args = append(args, strings.Split(a, " "))
 	}
 	return accounts, args
+}
+
+// agentRecordOf reads state/agent/<id>.json.
+func agentRecordOf(t *testing.T, h *harness, id string) map[string]any {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(h.home, "state", "agent", id+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
+	}
+	return m
 }
 
 // argAfter is the argument after flag in args ("" for none).
@@ -76,6 +91,13 @@ func TestAgentRunsAsAnotherAccount(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(h.home, "state", "agent", m[1]+".json")); err != nil {
 		t.Fatalf("no record: %v", err)
 	}
+	rec := agentRecordOf(t, h, m[1])
+	if rec["title"] != "fix the tests" || rec["state"] != "done" || rec["ended"] == nil || rec["caller_session"] != nil {
+		t.Fatalf("record: %v", rec)
+	}
+	if _, err := os.Stat(filepath.Join(h.home, "state", "agent", m[1]+".lock")); !os.IsNotExist(err) {
+		t.Fatalf("lock left behind: %v", err)
+	}
 
 	// Picked a moment ago, c3 goes last: the next agent gets cj; --json says so.
 	r = h.run("", env, "ccam", "agent", "--json", "second task")
@@ -109,6 +131,13 @@ func TestAgentRunsAsAnotherAccount(t *testing.T) {
 	}
 	if accounts, _ := agentRuns(t, log); len(accounts) != 0 {
 		t.Fatalf("dry run ran %v", accounts)
+	}
+
+	// The record names the session that called.
+	r = h.run("", append(env, "CLAUDE_CODE_SESSION_ID=caller-1"), "ccam", "agent", "with caller")
+	id := sessionLine.FindStringSubmatch(r.stderr)[1]
+	if rec := agentRecordOf(t, h, id); rec["caller_session"] != "caller-1" {
+		t.Fatalf("caller_session: %v", rec)
 	}
 }
 
@@ -192,6 +221,12 @@ func TestAgentGoesOnAtTheLimit(t *testing.T) {
 	if b, err := os.ReadFile(filepath.Join(h.home, "state", "usage", "c3.limit.json")); err != nil || !strings.Contains(string(b), "five_hour") {
 		t.Fatalf("limit record: %s %v", b, err)
 	}
+	if rec := agentRecordOf(t, h, first); rec["state"] != "moved" || rec["moved_to"] != "cj" || rec["title"] != "long task" {
+		t.Fatalf("first record: %v", rec)
+	}
+	if rec := agentRecordOf(t, h, second); rec["state"] != "done" || rec["title"] != "long task" {
+		t.Fatalf("second record: %v", rec)
+	}
 	// The copy holds the conversation so far.
 	real, _ := filepath.EvalSymlinks(mustGetwd(t))
 	copied := filepath.Join(h.profileDir("cj"), "projects", slugOf(real), second+".jsonl")
@@ -218,8 +253,12 @@ func TestAgentGoesOnAtTheLimit(t *testing.T) {
 	if r.code != 75 || !strings.Contains(r.stdout, "hit your session limit") || !strings.Contains(r.stderr, "no other account the agent may use has room left") {
 		t.Fatalf("all limited: %+v", r)
 	}
-	if accounts, _ := agentRuns(t, log); strings.Contains(strings.Join(accounts, ","), "c4") {
+	accounts, args = agentRuns(t, log)
+	if strings.Contains(strings.Join(accounts, ","), "c4") {
 		t.Fatalf("ran as the caller: %v", accounts)
+	}
+	if rec := agentRecordOf(t, h, argAfter(args[len(args)-1], "--session-id")); rec["state"] != "failed" {
+		t.Fatalf("last record: %v (%v)", rec, accounts)
 	}
 }
 

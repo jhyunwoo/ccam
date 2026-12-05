@@ -1,10 +1,10 @@
 ---
 title: "Subagent trên các tài khoản khác"
 description: "ccam agent chạy một phần tác vụ Claude Code bằng tài khoản khác của bạn và trả về câu trả lời của Claude, để một tác vụ dài dùng hạn mức của nhiều tài khoản."
-updated: 2026-11-30
+updated: 2026-12-04
 order: 6
 translation: machine
-sourceHash: "889c7793c9ba"
+sourceHash: "d53780d88639"
 ---
 
 Subagent có sẵn của Claude Code chạy bằng tài khoản của phiên đã khởi động chúng, nên tiêu vào hạn mức của chính tài khoản đó. `ccam agent "<task>"` chạy một tác vụ bằng `claude -p` trong cùng thư mục nhưng với một tài khoản khác của bạn, rồi in câu trả lời cuối cùng của Claude. Khi được gọi từ một phiên Claude Code, lệnh này hoạt động như một subagent tiêu hạn mức của tài khoản khác, nhờ đó một tác vụ dài vẫn chạy tiếp được sau thời điểm tài khoản của phiên lẽ ra đã hết hạn mức.
@@ -73,13 +73,67 @@ ccam --dry-run agent "…"
 
 `--dry-run` in tài khoản ccam sẽ chọn và lệnh sẽ chạy, nhưng không chạy lệnh đó.
 
+### Chạy cả một kế hoạch trên các tài khoản khác
+
+Skill `/ccam:agent-driven-development` của plugin ccam chạy một kế hoạch triển khai giống như subagent-driven development của superpowers, với một agent triển khai cho mỗi tác vụ, một lần review sau mỗi tác vụ và một lần review tổng thể ở cuối, nhưng khởi động từng agent bằng `ccam agent`, nên mức sử dụng của kế hoạch được rải ra các tài khoản khác của bạn thay vì dồn vào tài khoản của phiên. Để sửa những gì lần review tìm ra, skill làm tiếp với chính agent đó bằng `--resume`, nên agent giữ nguyên cuộc hội thoại của nó. Khi không tài khoản nào còn hạn mức (mã thoát 75), skill giao việc đó cho subagent của chính phiên. Cài plugin theo hướng dẫn ở [Plugin cho Claude Code](/docs/install#claude-code-plugin), hoặc chạy `/plugin update` nếu bạn đã có plugin.
+
+### Xem các agent
+
+```sh
+ccam agent --list
+ccam agent --list --session "$CLAUDE_CODE_SESSION_ID"
+ccam agent --list --json
+```
+
+`ccam agent --list` hiện các agent trong 24 giờ qua, cùng mọi agent còn đang chạy dù đã khởi động từ bao lâu, mới nhất trước: tài khoản, trạng thái, thời điểm khởi động và tác vụ, tức dòng đầu của tác vụ bạn đã giao, cắt còn 80 ký tự.
+
+```console
+$ ccam agent --list
+Account  State    Started  Task
+work     running  3m ago   Task 4: add the --list flag to ccam agent
+work     running  8m ago   Review task 3: spec compliance and code quality
+side     moved    12m ago  Review task 3: spec compliance and code quality → work
+side     done     42m ago  Task 3: record the title and the caller session
+work     failed   1h ago   Task 2: print the agent state in a table
+```
+
+Các trạng thái gồm:
+
+- `running`: agent đang làm việc.
+- `waiting`: tài khoản của agent chạm giới hạn sử dụng và không tài khoản nào khác còn hạn mức, nên agent chờ một tài khoản đặt lại (`--wait`).
+- `done`: agent đã xong.
+- `failed`: agent kết thúc với lỗi, hoặc không còn tài khoản nào để chạy tiếp.
+- `moved`: tài khoản của agent chạm giới hạn sử dụng và cuộc hội thoại đã tiếp tục bằng tài khoản khác. Cột tác vụ kết thúc bằng `→ <account>`, và lần chạy tiếp theo là một dòng riêng, như dòng `work` thứ hai ở trên.
+- `stopped`: lần chạy bị ngắt, hoặc `ccam agent` của nó bị kill.
+
+`--session <id>` giới hạn danh sách ở các agent do phiên Claude Code đó khởi động, dù đã từ bao lâu, và có thể dùng nhiều lần; `$CLAUDE_CODE_SESSION_ID` là id của phiên đang chạy lệnh. Khi không có agent nào, lệnh in `No agents for this session.`, còn khi không có `--session` thì in `No agents in the last 24 hours.` `--json` in một danh sách các đối tượng (`[]` khi không có agent nào) với các khóa `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` và `ended_at` (để trống khi agent đang chạy hoặc đang chờ, hoặc khi agent bị kill):
+
+```json
+[
+  {
+    "session_id": "7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f",
+    "account": "work",
+    "caller": "main",
+    "caller_session": "c0ffee00-1111-4222-8333-444455556666",
+    "title": "Task 4: add the --list flag to ccam agent",
+    "cwd": "/home/me/project",
+    "state": "running",
+    "moved_to": "",
+    "started_at": "2026-12-05T00:27:10Z",
+    "ended_at": ""
+  }
+]
+```
+
+Trong Claude Code, plugin `ccam-agents` hiện cùng danh sách này cho phiên hiện tại trong một pane cạnh cuộc hội thoại, và hiện số agent đang chạy trên dòng trạng thái; xem [Agents pane](/docs/install#agents-pane).
+
 ## Cách hoạt động
 
 1. **Tài khoản gọi lệnh bị loại ra.** Tài khoản gọi `ccam agent` (tài khoản của phiên do ccam khởi động, nếu không thì tài khoản có thư mục do `CLAUDE_CONFIG_DIR` chỉ định, nếu vẫn không có thì tài khoản mà thư mục này khởi động) không bao giờ chạy agent; một thư mục khác đăng nhập vào cùng tài khoản Claude, vốn dùng chung giới hạn, cũng vậy. Agent chỉ chạy trong [tổ chức](/docs/account-selection#staying-in-one-organization) của tài khoản gọi lệnh, trừ khi có `--cross-org`.
 2. **Chọn như `ccam pick`.** ccam tra cứu mức sử dụng giống như [`ccam pick`](/features/pick), và các agent khởi động cách nhau không quá 2 phút sẽ nhận các tài khoản khác nhau, miễn là còn đủ tài khoản có hạn mức.
 3. **Chạy với quyền của phiên, không bao giờ hơn.** Trong `claude -p` không có ai để cho phép dùng một công cụ, nên agent nhận chế độ quyền và mức effort của phiên đã gọi nó. Khi chạy từ terminal, chế độ mặc định của Claude Code và các quy tắc quyền trong cài đặt của bạn được áp dụng. `ccam agent` không có tùy chọn nào cấp thêm quyền.
 4. **Khi chạm giới hạn sử dụng, cuộc hội thoại được chuyển tiếp.** Khi tài khoản của agent chạm giới hạn, ccam ghi lại giới hạn giống như [hook của plugin](/features/usage#the-limit-record) và tiếp tục chính cuộc hội thoại đó bằng tài khoản còn nhiều hạn mức nhất: Claude Code sao chép cuộc hội thoại sang tài khoản đó (`--resume <file> --fork-session`), với tin nhắn đầu tiên "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Mỗi tài khoản chỉ được thử một lần.
-5. **Mọi cuộc hội thoại của agent đều được ghi lại** trong `~/.local/state/ccam/agent/<session id>.json` (giữ 30 ngày). `--resume <id>` tiếp tục cuộc hội thoại trong thư mục mà agent đã chạy, bằng tài khoản đã chạy nếu tài khoản đó vẫn còn hạn mức, nếu không thì bằng tài khoản khác. [`ccam next --continue`](/features/next) bỏ qua các cuộc hội thoại của agent, nên vẫn tiếp tục đúng cuộc hội thoại của bạn.
+5. **Mọi cuộc hội thoại của agent đều được ghi lại** trong `~/.local/state/ccam/agent/<session id>.json` (giữ 30 ngày): tài khoản, thư mục, tiêu đề của tác vụ, tài khoản và phiên Claude Code đã gọi agent, trạng thái, và thời điểm bắt đầu cũng như kết thúc. Khi agent chạy, `ccam agent` của nó giữ một tệp khóa `<session id>.lock` bên cạnh bản ghi; nhờ đó `--list` phân biệt agent đang chạy với agent đã bị kill, và lệnh này không đọc đầu ra của agent. `--resume <id>` tiếp tục cuộc hội thoại trong thư mục mà agent đã chạy, bằng tài khoản đã chạy nếu tài khoản đó vẫn còn hạn mức, nếu không thì bằng tài khoản khác. [`ccam next --continue`](/features/next) bỏ qua các cuộc hội thoại của agent, nên vẫn tiếp tục đúng cuộc hội thoại của bạn.
 
 ## An toàn và các trường hợp đặc biệt
 

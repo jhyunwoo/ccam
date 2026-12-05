@@ -2,10 +2,10 @@
 title: "Sakinisha ccam"
 metaTitle: "Sakinisha ccam kwenye Linux, macOS na Windows"
 description: "Sakinisha ccam kwenye Linux, macOS au Windows kwa amri moja, kifurushi cha .deb au go install, na uisasishe kwa ccam update. Sakinisha Claude Code kwanza."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam huanzisha Claude Code kwa niaba yako, hivyo sakinisha [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) kwanza na uhakikishe kwamba `claude --version` inafanya kazi.
@@ -89,9 +89,20 @@ Plugin huongeza:
 
 - skill inayopendekeza amri zinazoingia kwenye akaunti au zinazohamisha faili, lakini haiziendeshi kamwe;
 - amri `/ccam:usage`, `/ccam:ext` na `/ccam:switch`;
+- skill `/ccam:agent-driven-development`, inayoendesha kazi za mpango na mapitio yake kupitia [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), ili matumizi ya mpango huo yaangukie kwenye akaunti zako nyingine (ikiwa tayari unayo plugin, isasishe kwa `/plugin update`);
 - hooks mbili ([maelezo zaidi](/features/next#inside-claude-code)). Moja huonyesha arifa kwenye terminal kipindi kinaposimama kwenye kikomo cha matumizi; kwenye Linux na macOS, [`auto_switch`](/features/auto-switch) ikiwa imewashwa, ccam kisha huhamishia kipindi hicho kwenye akaunti nyingine yenye nafasi. Nyingine huiwezesha `/ccam:switch [account]` kukabidhi mazungumzo kwa akaunti nyingine.
 
 Hooks huendesha `ccam`, hivyo ccam lazima iwe kwenye `PATH` ambayo Claude Code inaiona. Inatosha kusakinisha plugin mara moja: akaunti zote zinazoshiriki viendelezi na `settings.json` kupitia kikundi, kama kikundi cha `default` kinavyofanya, huipakia. `ccam ext` huonyesha akaunti zinazoipakia.
+
+## Kidirisha cha agents
+
+Plugin ya `ccam-agents` huongeza kidirisha (pane) kando ya mazungumzo kinachoorodhesha uendeshaji wa [`ccam agent`](/features/agent#watching-agents) ulioanzishwa na kipindi hiki: hali ya kila uendeshaji, akaunti inayouendesha, muda ambao umekuwa ukiendeshwa na kazi yake. Uendeshaji uliondelea kama akaunti nyingine kwenye kikomo cha matumizi huonyesha sehemu yake ya kwanza kama `moved` pamoja na `→ <account>`, na uendeshaji uliokamilika hufifishwa. Mstari wa hali (status line) huonyesha `ccam: <n> agent(s) running` wakati wowote kuna agents wanaoendeshwa. Isakinishe ndani ya Claude Code:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+Inahitaji toleo la Claude Code linaloendesha mods (limejaribiwa na 2.1.336) na `ccam` kwenye `PATH`; ukiwa na ccam ya zamani, kidirisha husema `This needs a newer ccam: run ccam update.`, na `ccam` isipokuwepo kwenye `PATH`, husema `ccam was not found on the PATH.` Kidirisha hujifungua chenyewe mara moja tu, agent wa kwanza wa kipindi hiki anapoanza, na tu wakati terminal ina upana wa angalau safu 144. `/ccam-agents` hukifungua kwa upana wowote. Kinaonyesha agents wa kipindi hiki pekee: agents wa kipindi kilichohamia mchakato mwingine, kama [`auto_switch`](/features/auto-switch) na relay zinavyofanya, hawaonekani.
 
 ## Kagua usakinishaji
 

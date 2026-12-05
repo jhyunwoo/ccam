@@ -935,3 +935,23 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - 테스트: transcript `TestLatestSkipsSessionsWithoutAConversation`의 skip 줄, launcher `TestHistoryQuestionArgs`(새 줄 4개), cli `TestSessionID`·`TestAgentResult`, e2e `TestAgentRunsAsAnotherAccount`(부른 계정·같은 Claude 계정·다른 조직 제외, `--cross-org`, 분산, `--json`, 표준 입력 작업, `CCAM_AGENT`, relay 변수 없음, dry-run), `TestAgentCarriesTheSessionModeAndEffort`(하위 폴더에서 id로 찾기, `../` id 거절, 중첩 거절), `TestAgentGoesOnAtTheLimit`(한도 기록, fork 인자와 첫 메시지, 복사본, `--resume`, 모두 가득이면 75), `TestNextContinueLeavesAgentConversationsOut`(skip을 빼면 실패함을 확인), `TestAgentEndsWithCcam`(Unix: SIGINT·SIGTERM에 작업자가 끝남). fakeclaude는 `--session-id`가 있는 `-p --output-format json`을 흉내 냅니다(testdata/fakeclaude/print.go).
 - 독립 검토 뒤(2026-11-19): (1) 모드를 모르면 `--permission-mode default`를 명시(위 A2). (2) 결과 없이 0으로 끝난 실행은 1. (3) 부른 세션의 모드를 `transcript.LastPermissionMode`로 찾습니다: `PermissionMode`는 끝 1 MiB만 읽는데, 이 기계의 큰 대화 9개 중 4개는 마지막 모드 행이 그보다 앞에 있었습니다(모드 행 사이가 최대 4-80 MB, 긴 턴 하나가 프롬프트 뒤로 그만큼 이어짐). 이 대화들에서 새 함수는 0.7초 안에 `bypassPermissions`를 찾았습니다. 끝에서부터 1 MiB씩 거꾸로 읽고, 16 MiB보다 긴 행(도구 출력)은 잇지 않습니다. 세션 안에서 모드를 끝내 모르면 stderr에 알립니다. relay의 hop은 시작 인자가 바탕이라 `PermissionMode` 그대로 둡니다. (4) 실제 2.1.328이 `-p --permission-mode bypassPermissions --allow-dangerously-skip-permissions --effort xhigh`를 받아들이고 프롬프트 행에 `bypassPermissions`를 남김을 확인했습니다.
 - 남김: 로그인된 계정으로는 돌려 보지 않았습니다(실제 ~/.local/share/ccam을 건드리지 않는 규칙). 실제 한도에서 `-p`의 결과 줄과 작업자 대화의 한도 행, 플러그인 스킬이 실제로 `run_in_background`로 띄우는지는 fakeclaude로만 확인했습니다. docs/manual-qa.md의 "다른 계정의 작업자"에 적었습니다.
+
+## 2026-12-04: 계획을 다른 계정에서 실행하는 스킬과 에이전트 패널
+
+- 소유자 요청: `superpowers:subagent-driven-development`(superpowers 7.0.2, MIT)처럼 계획을 작업 단위로 나눠 실행하되 작업자와 검토자를 `ccam agent`로 다른 계정에서 돌리기. 그러면 일을 넘긴 뒤 어느 계정이 무엇을 하는지 보이지 않으므로(`ccam agent`는 백그라운드 Bash로 돌고 계정 이름은 그 출력 파일의 `ccam:` 줄에만 있음) 이 세션이 띄운 `ccam agent`마다 계정·작업·상태·경과를 패널로 보여 주기. 설계는 docs/superpowers/specs/2026-12-04-ccam-agent-skill-and-pane-design.md.
+- 소유자가 고른 것: 패널 범위는 A, 이 세션이 띄운 `ccam agent`만. 데이터 경로는 접근 1, ccam이 기록을 늘리고 `--list` 명령을 추가(mod가 Bash 출력을 해석하는 2는 출력 문구가 바뀌면 깨지고, `state/agent/*.json`을 직접 읽는 3은 경로 규칙을 mod에 한 번 더 만들어야 하며 작업·상태를 알려면 결국 Go 변경이 필요해 버림).
+- 추가:
+  - 기록(`state/agent/<세션 id>.json`)에 `title`(작업의 첫 줄, 80자), `caller_session`(부른 `CLAUDE_CODE_SESSION_ID`), `state`·`moved_to`, `ended`를 더했습니다. 실행 중인지는 기록이 아니라 `<세션 id>.lock` 파일 잠금으로 압니다: 실행 중이면 `ccam agent`가 잠금을 쥐고, 기록이 끝나지 않았는데 잠금이 풀려 있으면(강제 종료) `stopped`입니다. 없는 잠금 파일을 시험하면 만들게 되므로 `--list`는 파일이 없으면 시험하지 않고 `stopped`로 보며, 아무것도 쓰지 않습니다.
+  - `ccam agent --list [--session <id>]... [--json]`: 상태는 `running`·`waiting`·`done`·`failed`·`moved`·`stopped`. 기본 범위는 최근 24시간에 시작했거나 아직 실행 중인 것, `--session`(여러 번 가능)은 그 세션이 띄운 것만 기간 없이. 한도에서 이어 간 실행은 두 줄(`moved`에 `→ <계정>`, 이어 가는 실행은 따로)입니다. JSON 키는 `session_id, account, caller, caller_session, title, cwd, state, moved_to, started_at, ended_at`.
+  - 스킬 `/ccam:agent-driven-development`(`ccam` 플러그인 0.5.0): 계획의 작업, 작업 검토, 마지막 검토를 `ccam agent`로 돌리고 고칠 때는 같은 에이전트 대화를 `--resume`으로 이어 갑니다. 방이 없으면(종료 코드 75) 그 작업만 이 세션의 하위 에이전트로 대신합니다.
+  - mod 플러그인 `ccam-agents` 0.1.0: 패널 `ccam agents`, 상태 줄 `ccam: <n> agent(s) running`, 명령 `/ccam-agents`. `ccam agent --list --session … --json`을 2초마다 부릅니다. 첫 에이전트에서 한 번 저절로 열리며 부르지 않은 패널은 144열 이상에서만 자리를 잡고, `/ccam-agents`는 어느 너비에서나 엽니다.
+  - 문서: 사이트의 docs/install(Agents pane 절)과 features/agent, README.md·README.ko.md의 플러그인 줄.
+- 내가 정한 것(소유자가 고칠 수 있음):
+  - mod는 별도 플러그인 `ccam-agents`로 두고 스킬은 기존 `ccam` 플러그인에 넣습니다.
+  - 사이트의 바뀐 두 페이지(docs/install, features/agent)는 29개 언어 모두로 옮깁니다. 처음에는 영어·한국어만 하려 했으나, 영어 쪽에 제목·코드 블록·링크가 늘면 다른 언어 번역과의 구조 차이로 CI의 `i18n-check`와 `check-links`가 실패하고(오래된 sourceHash만 경고), 이 저장소는 언제나 같은 변경에서 모든 언어를 옮겨 왔기 때문입니다.
+  - 실행 중 판단은 파일 잠금, 조회 주기는 2초(ccam이 `--list`를 모르는 옛 버전이면 패널이 `This needs a newer ccam: run ccam update.`를 보이고 60초마다 다시 봄).
+  - 한도 뒤 기다림은 `waiting` 상태, 한도 뒤 이어 간 실행은 두 줄.
+  - mod는 프로세스 안에서 본 세션 id를 모아 함께 조회합니다. 프로세스가 바뀌는 relay·auto_switch 이동의 에이전트는 다루지 않습니다.
+  - 릴리스는 하지 않습니다(옛 ccam에서는 패널이 `ccam update`를 안내).
+  - 제목은 작업의 첫 줄 80자, `--list` 기본 범위는 24시간, 스킬 작업 폴더 이름은 `.ccam/add/`.
+- 남김: 릴리스와 태그, 대시보드의 Agents 탭에 `ccam agent` 실행을 넣는 것(패널은 이 세션의 것만 보이는 범위 A), relay·auto_switch로 프로세스가 바뀐 세션의 에이전트 표시. 패널은 Claude Code 2.1.336에서만 확인했습니다.

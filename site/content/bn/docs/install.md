@@ -2,10 +2,10 @@
 title: "ccam ইনস্টল করুন"
 metaTitle: "Linux, macOS ও Windows-এ ccam ইনস্টল করুন"
 description: "Linux, macOS বা Windows-এ একটি কমান্ডে, .deb প্যাকেজ বা go install দিয়ে ccam ইনস্টল করুন, আর ccam update দিয়ে আপডেট করুন। আগে Claude Code ইনস্টল থাকতে হবে।"
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam আপনার হয়ে Claude Code চালু করে, তাই আগে [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ইনস্টল করে নিন, আর দেখে নিন `claude --version` কাজ করছে কি না।
@@ -89,9 +89,20 @@ ccam-এর পুরো সুবিধা পেতে ccam প্লাগই
 
 - একটি স্কিল, যা লগইন করার বা ফাইল সরানোর কমান্ড প্রস্তাব করে, কিন্তু নিজে কখনও চালায় না;
 - `/ccam:usage`, `/ccam:ext` ও `/ccam:switch` কমান্ড;
+- স্কিল `/ccam:agent-driven-development`, যা কোনো ইমপ্লিমেন্টেশন পরিকল্পনার কাজগুলো আর সেগুলোর রিভিউ [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) দিয়ে চালায়, ফলে পরিকল্পনার ব্যবহার আপনার অন্য অ্যাকাউন্টগুলোতে গিয়ে পড়ে (প্লাগইন আগে থেকে থাকলে `/plugin update` দিয়ে আপডেট করুন);
 - দুটি হুক ([বিস্তারিত](/features/next#inside-claude-code))। প্রথমটি কোনো সেশন ব্যবহারের সীমায় থেমে গেলে টার্মিনালে নোটিফিকেশন দেখায়; Linux ও macOS-এ [`auto_switch`](/features/auto-switch) চালু থাকলে এরপর ccam সেশনটি জায়গা আছে এমন অন্য অ্যাকাউন্টে সরিয়ে নেয়। দ্বিতীয়টির সাহায্যে `/ccam:switch [account]` কথোপকথনটি অন্য অ্যাকাউন্টের হাতে তুলে দেয়।
 
 হুকগুলো `ccam` চালায়, তাই Claude Code যে `PATH` দেখে, তাতে ccam থাকতে হবে। প্লাগইনটি একবার ইনস্টল করলেই চলে: যেসব অ্যাকাউন্ট গ্রুপের মাধ্যমে এক্সটেনশন ও `settings.json` শেয়ার করে (যেমন `default` গ্রুপের অ্যাকাউন্টগুলো), সেগুলোর প্রতিটিই এটি লোড করে। কোন কোন অ্যাকাউন্ট এটি লোড করে, তা দেখায় `ccam ext`।
+
+## এজেন্ট প্যানেল
+
+`ccam-agents` প্লাগইন কথোপকথনের পাশে একটি প্যানেল যোগ করে। এতে এই সেশনে চালু হওয়া [`ccam agent`](/features/agent#watching-agents) রানগুলোর তালিকা থাকে: প্রতিটির অবস্থা, কোন অ্যাকাউন্ট হিসেবে চলছে, কতক্ষণ ধরে চলছে আর কাজটি কী। ব্যবহারের সীমায় পৌঁছে যে রান অন্য অ্যাকাউন্ট হিসেবে চলতে থেকেছে, তার প্রথম অংশ দেখায় `moved` আর `→ <account>` দিয়ে, আর শেষ হওয়া রানগুলো ম্লান করে দেখায়। কোনো এজেন্ট চললে স্ট্যাটাস লাইনে দেখায় `ccam: <n> agent(s) running`। Claude Code-এর ভেতরে ইনস্টল করুন:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+এর জন্য এমন Claude Code সংস্করণ লাগে যা mods চালায় (2.1.336 দিয়ে পরীক্ষা করা), আর `PATH`-এ `ccam` থাকতে হয়। ccam পুরোনো হলে প্যানেলে লেখা আসে `This needs a newer ccam: run ccam update.`, আর `PATH`-এ `ccam` না থাকলে `ccam was not found on the PATH.` প্যানেলটি নিজে থেকে একবারই খোলে, এই সেশনের প্রথম এজেন্টের সময়, আর তা-ও শুধু টার্মিনাল অন্তত ১৪৪ কলাম চওড়া হলে। `/ccam-agents` যেকোনো প্রস্থে সেটি খোলে। প্যানেলে শুধু এই সেশনের এজেন্ট দেখায়: যে সেশন অন্য প্রসেসে সরে গেছে, যেমন [`auto_switch`](/features/auto-switch) ও relay-এর বেলায় হয়, তার এজেন্ট দেখায় না।
 
 ## ইনস্টলেশন যাচাই করুন
 

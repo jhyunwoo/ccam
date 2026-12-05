@@ -42,7 +42,7 @@ curl -fsSL https://ccam.dev/install.sh | sh
 
 Claude Code(`claude`)가 먼저 설치되어 있어야 합니다.
 
-Claude Code 플러그인(Claude Code 2.1.275 이상): `/plugin install ccam --marketplace jhyunwoo/ccam`. 한도에서의 알림과 한도 기록, `/ccam:switch`, `auto_switch`, Claude의 `ccam agent` 사용은 이 플러그인이 있어야 합니다. 플러그인을 설치하면 Claude Code가 사용량을 확인하고, `ccam agent`로 작업의 일부를 다른 계정의 에이전트에 맡기고, `ccam pick`으로 다른 계정에서 작업자를 띄우고, `ccam ext`로 빠진 스킬의 원인을 설명합니다.
+Claude Code 플러그인(Claude Code 2.1.275 이상): `/plugin install ccam --marketplace jhyunwoo/ccam`. 한도에서의 알림과 한도 기록, `/ccam:switch`, `auto_switch`, Claude의 `ccam agent` 사용은 이 플러그인이 있어야 합니다. 플러그인을 설치하면 Claude Code가 사용량을 확인하고, `ccam agent`로 작업의 일부를 다른 계정의 에이전트에 맡기고, `ccam pick`으로 다른 계정에서 작업자를 띄우고, `ccam ext`로 빠진 스킬의 원인을 설명합니다. 플러그인의 스킬 `/ccam:agent-driven-development`는 구현 계획의 작업과 검토를 `ccam agent`로 다른 계정에서 돌립니다. 두 번째 플러그인 `/plugin install ccam-agents --marketplace jhyunwoo/ccam`은 이 세션이 띄운 `ccam agent`마다 어느 계정이 돌리는지 패널과 상태 줄에 보여 줍니다(mod를 돌리는 Claude Code가 필요). 터미널에서는 `ccam agent --list`가 에이전트 목록을 보여 주고, `--session <id>`는 그 세션의 것만 보여 줍니다.
 
 ## 업데이트
 

@@ -2,10 +2,10 @@
 title: "Cài đặt ccam"
 metaTitle: "Cài đặt ccam trên Linux, macOS và Windows"
 description: "Cài ccam trên Linux, macOS hoặc Windows bằng một lệnh, gói .deb hoặc go install, rồi cập nhật bằng ccam update. Bạn cần cài Claude Code trước."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam khởi động Claude Code cho bạn, vì vậy hãy cài [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) trước và kiểm tra xem lệnh `claude --version` đã chạy được chưa.
@@ -89,9 +89,20 @@ Plugin thêm vào:
 
 - một skill gợi ý các lệnh đăng nhập hoặc di chuyển tệp, nhưng không bao giờ tự chạy chúng;
 - các lệnh `/ccam:usage`, `/ccam:ext` và `/ccam:switch`;
+- skill `/ccam:agent-driven-development`, chạy các tác vụ của một kế hoạch cùng các lần review của chúng qua [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), để mức sử dụng của kế hoạch rơi vào các tài khoản khác của bạn (nếu đã có plugin, hãy cập nhật bằng `/plugin update`);
 - hai hook ([chi tiết](/features/next#inside-claude-code)). Hook thứ nhất hiện thông báo trên terminal khi một phiên dừng lại vì chạm giới hạn sử dụng; trên Linux và macOS, nếu bật [`auto_switch`](/features/auto-switch), sau đó ccam chuyển phiên đó sang một tài khoản khác còn hạn mức. Hook thứ hai cho phép `/ccam:switch [account]` chuyển cuộc hội thoại sang một tài khoản khác.
 
 Các hook chạy `ccam`, nên lệnh này phải nằm trong `PATH` mà Claude Code thấy được. Bạn chỉ cần cài plugin một lần: mọi tài khoản dùng chung tiện ích mở rộng và `settings.json` qua một nhóm, như nhóm `default`, đều nạp plugin. `ccam ext` cho biết tài khoản nào nạp plugin.
+
+## Agents pane
+
+Plugin `ccam-agents` thêm một pane cạnh cuộc hội thoại, liệt kê các lần chạy [`ccam agent`](/features/agent#watching-agents) mà phiên này đã khởi động: trạng thái của từng agent, tài khoản chạy nó, thời gian đã chạy và tác vụ của nó. Một lần chạy đã tiếp tục bằng tài khoản khác khi chạm giới hạn sử dụng thì phần đầu của nó hiện `moved` kèm `→ <account>`, còn các lần chạy đã xong được làm mờ. Dòng trạng thái hiện `ccam: <n> agent(s) running` khi còn agent đang chạy. Cài plugin này ngay trong Claude Code:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+Plugin cần một phiên bản Claude Code chạy được mod (đã thử với 2.1.336) và `ccam` nằm trong `PATH`; với một phiên bản ccam cũ hơn, pane báo `This needs a newer ccam: run ccam update.`, và nếu `ccam` không có trong `PATH`, pane báo `ccam was not found on the PATH.` Pane tự mở một lần, khi phiên có agent đầu tiên, và chỉ khi terminal rộng ít nhất 144 cột. `/ccam-agents` mở pane ở mọi độ rộng. Pane chỉ hiện các agent của phiên này: agent của một phiên đã chuyển sang tiến trình khác, như [`auto_switch`](/features/auto-switch) và relay làm, thì không xuất hiện.
 
 ## Kiểm tra cài đặt
 

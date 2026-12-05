@@ -2,10 +2,10 @@
 title: "ccam kurulumu"
 metaTitle: "Linux, macOS ve Windows'ta ccam kurulumu"
 description: "ccam'i Linux, macOS veya Windows'a tek komutla, .deb paketiyle ya da go install ile kurun, ccam update ile güncelleyin. Önce Claude Code kurulu olmalıdır."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam, Claude Code'u sizin yerinize başlatır. Bu yüzden önce [Claude Code'u](https://docs.claude.com/en/docs/claude-code/overview) kurun ve `claude --version` komutunun çalıştığından emin olun.
@@ -89,9 +89,20 @@ Eklentinin ekledikleri:
 
 - giriş yapan veya dosya taşıyan komutları öneren ama bunları hiçbir zaman kendisi çalıştırmayan bir beceri;
 - `/ccam:usage`, `/ccam:ext` ve `/ccam:switch` komutları;
+- `/ccam:agent-driven-development` becerisi: bir planın görevlerini ve incelemelerini [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) ile çalıştırır; böylece planın kullanımı diğer hesaplarınıza düşer (eklenti zaten kuruluysa `/plugin update` ile güncelleyin);
 - iki hook ([ayrıntılar](/features/next#inside-claude-code)). Biri, bir oturum kullanım limitinde durduğunda terminalde bildirim gösterir; Linux ve macOS'ta [`auto_switch`](/features/auto-switch) açıksa ccam ardından oturumu payı kalan başka bir hesaba taşır. Diğeri sayesinde `/ccam:switch [account]` konuşmayı başka bir hesaba devredebilir.
 
 Hook'lar `ccam` komutunu çalıştırdığı için ccam, Claude Code'un gördüğü `PATH` içinde olmalıdır. Eklentiyi bir kez kurmanız yeterlidir: `default` grubundaki gibi uzantıları ve `settings.json` dosyasını bir grup üzerinden paylaşan hesapların hepsi eklentiyi yükler. Hangi hesapların yüklediğini `ccam ext` gösterir.
+
+## Ajanlar paneli
+
+`ccam-agents` eklentisi, konuşmanın yanına bir panel ekler. Panel, bu oturumun başlattığı [`ccam agent`](/features/agent#watching-agents) çalıştırmalarını listeler: her birinin durumunu, hangi hesapla çalıştığını, ne kadar süredir çalıştığını ve görevini. Kullanım limitinde başka bir hesapla sürmüş bir çalıştırmanın ilk bölümü `moved` durumunda ve `→ <account>` ile gösterilir; biten çalıştırmalar soluk görünür. Durum satırı, çalışan ajan olduğu sürece `ccam: <n> agent(s) running` yazar. Eklentiyi Claude Code içinde kurun:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+Eklenti için mod çalıştırabilen bir Claude Code sürümü (2.1.336 ile denendi) ve `PATH` içinde `ccam` gerekir. ccam eski bir sürümse panel `This needs a newer ccam: run ccam update.` yazar; `PATH` içinde `ccam` yoksa `ccam was not found on the PATH.` yazar. Panel, bu oturumun ilk ajanında yalnızca bir kez ve yalnızca terminal en az 144 sütun genişliğindeyse kendiliğinden açılır. `/ccam-agents` her genişlikte açar. Panel yalnızca bu oturumun ajanlarını gösterir: [`auto_switch`](/features/auto-switch) ve relay gibi başka bir sürece taşınmış bir oturumun ajanları görünmez.
 
 ## Kurulumu denetleme
 

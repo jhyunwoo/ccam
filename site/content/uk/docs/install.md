@@ -2,10 +2,10 @@
 title: "Встановлення ccam"
 metaTitle: "Встановлення ccam на Linux, macOS і Windows"
 description: "Встановіть ccam на Linux, macOS або Windows однією командою, з пакета .deb чи через go install, а оновлюйте командою ccam update. Спершу потрібен Claude Code."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam сам запускає Claude Code, тому спершу встановіть [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) і переконайтеся, що команда `claude --version` працює.
@@ -89,9 +89,20 @@ ccam completion powershell >> $PROFILE
 
 - навичку, яка пропонує команди для входу чи переміщення файлів, але ніколи не виконує їх сама;
 - команди `/ccam:usage`, `/ccam:ext` і `/ccam:switch`;
+- навичку `/ccam:agent-driven-development`, яка виконує завдання плану та їхні перевірки через [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), тож використання за планом лягає на ваші інші облікові записи (якщо плагін у вас уже є, оновіть його командою `/plugin update`);
 - два хуки ([докладніше](/features/next#inside-claude-code)). Перший показує сповіщення в терміналі, коли сеанс зупиняється на ліміті використання; на Linux і macOS з увімкненим [`auto_switch`](/features/auto-switch) ccam після цього переносить сеанс в інший обліковий запис, де є запас. Другий дає змогу передати розмову іншому обліковому запису командою `/ccam:switch [account]`.
 
 Хуки викликають `ccam`, тому він має бути в `PATH`, який бачить Claude Code. Плагін достатньо встановити один раз: його завантажують усі облікові записи, що спільно використовують розширення й `settings.json` через групу, як це робить група `default`. Які саме облікові записи його завантажують, показує `ccam ext`.
+
+## Панель агентів
+
+Плагін `ccam-agents` додає поруч із розмовою панель, що перелічує запуски [`ccam agent`](/features/agent#watching-agents), які почав цей сеанс: стан кожного, обліковий запис, від імені якого він працює, тривалість роботи та завдання. Запуск, який на ліміті використання продовжився від імені іншого облікового запису, показує свою першу частину зі станом `moved` і `→ <account>`, а завершені запуски затемнено. Поки працює хоч один агент, рядок стану показує `ccam: <n> agent(s) running`. Встановіть плагін всередині Claude Code:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+Потрібна версія Claude Code, що підтримує mods (перевірено на 2.1.336), і `ccam` у `PATH`; зі старішим ccam панель показує `This needs a newer ccam: run ccam update.`, а без `ccam` у `PATH` — `ccam was not found on the PATH.` Панель відкривається сама один раз, на першому агентові цього сеансу, і лише коли термінал завширшки щонайменше 144 стовпці. `/ccam-agents` відкриває її за будь-якої ширини. Вона показує лише агентів цього сеансу: агенти сеансу, що перейшов в інший процес, як це роблять [`auto_switch`](/features/auto-switch) і ретранслятор, не відображаються.
 
 ## Перевірка встановлення
 

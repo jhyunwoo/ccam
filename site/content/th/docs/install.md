@@ -2,10 +2,10 @@
 title: "ติดตั้ง ccam"
 metaTitle: "ติดตั้ง ccam บน Linux, macOS และ Windows"
 description: "ติดตั้ง ccam บน Linux, macOS หรือ Windows ด้วยคำสั่งเดียว แพ็กเกจ .deb หรือ go install แล้วอัปเดตด้วย ccam update โดยต้องติดตั้ง Claude Code ไว้ก่อน"
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam เป็นตัวเปิด Claude Code ให้คุณ จึงต้องติดตั้ง [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ก่อน แล้วลองรัน `claude --version` ให้แน่ใจว่าใช้งานได้
@@ -89,9 +89,20 @@ ccam completion powershell >> $PROFILE
 
 - skill ที่แนะนำคำสั่งสำหรับเข้าสู่ระบบหรือย้ายไฟล์ แต่ไม่รันคำสั่งเหล่านั้นเอง
 - คำสั่ง `/ccam:usage`, `/ccam:ext` และ `/ccam:switch`
+- skill `/ccam:agent-driven-development` ซึ่งรันงานแต่ละงานของแผนและการรีวิวผ่าน [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) การใช้งานของแผนจึงไปตกที่บัญชีอื่นของคุณ (ถ้ามีปลั๊กอินอยู่แล้ว ให้อัปเดตด้วย `/plugin update`)
 - hook สองตัว ([รายละเอียด](/features/next#inside-claude-code)) ตัวแรกแสดงการแจ้งเตือนในเทอร์มินัลเมื่อเซสชันหยุดเพราะถึงขีดจำกัดการใช้งาน และบน Linux กับ macOS ถ้าเปิด [`auto_switch`](/features/auto-switch) ไว้ ccam จะย้ายเซสชันไปยังบัญชีอื่นที่ยังเหลือโควตาต่อให้ ส่วนอีกตัวทำให้ `/ccam:switch [account]` ส่งต่อการสนทนาไปยังบัญชีอื่นได้
 
 hook เหล่านี้เรียก `ccam` จึงต้องมี ccam อยู่ใน `PATH` ที่ Claude Code มองเห็น ติดตั้งปลั๊กอินครั้งเดียวก็พอ เพราะทุกบัญชีที่ใช้ส่วนขยายและ `settings.json` ร่วมกันผ่านกลุ่ม (อย่างที่กลุ่ม `default` ทำ) จะโหลดปลั๊กอินนี้ทั้งหมด ดูได้ด้วย `ccam ext` ว่าบัญชีไหนโหลดปลั๊กอินแล้วบ้าง
+
+## แผงเอเจนต์
+
+ปลั๊กอิน `ccam-agents` เพิ่มแผงข้างการสนทนา แสดงรายการการรัน [`ccam agent`](/features/agent#watching-agents) ที่เซสชันนี้เริ่มไว้ โดยบอกสถานะของแต่ละตัว บัญชีที่รัน เวลาที่รันมาแล้ว และงานที่ได้รับ การรันที่ไปต่อด้วยบัญชีอื่นเมื่อถึงขีดจำกัดการใช้งานจะแสดงส่วนแรกเป็น `moved` พร้อม `→ <account>` ส่วนการรันที่จบแล้วจะแสดงเป็นสีจาง แถบสถานะจะแสดง `ccam: <n> agent(s) running` ตราบใดที่ยังมีเอเจนต์รันอยู่ ติดตั้งจากภายใน Claude Code:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+ต้องใช้ Claude Code เวอร์ชันที่รัน mod ได้ (ทดสอบกับ 2.1.336) และต้องมี `ccam` อยู่ใน `PATH` ถ้า ccam เก่าเกินไป แผงจะแสดง `This needs a newer ccam: run ccam update.` และถ้าไม่มี `ccam` ใน `PATH` จะแสดง `ccam was not found on the PATH.` แผงจะเปิดเองครั้งเดียว เมื่อเอเจนต์ตัวแรกของเซสชันนี้เริ่มทำงาน และเฉพาะเมื่อเทอร์มินัลกว้างอย่างน้อย 144 คอลัมน์ ส่วน `/ccam-agents` เปิดแผงได้ทุกความกว้าง แผงแสดงเฉพาะเอเจนต์ของเซสชันนี้ เอเจนต์ของเซสชันที่ย้ายไปอยู่ในโปรเซสอื่นจะไม่แสดง อย่างที่ [`auto_switch`](/features/auto-switch) และการส่งต่อ (relay) ทำ
 
 ## ตรวจสอบการติดตั้ง
 

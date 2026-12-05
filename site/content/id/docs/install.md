@@ -2,10 +2,10 @@
 title: "Instal ccam"
 metaTitle: "Instal ccam di Linux, macOS, dan Windows"
 description: "Instal ccam di Linux, macOS, atau Windows dengan satu perintah, paket .deb, atau go install, lalu perbarui dengan ccam update. Claude Code harus terpasang dulu."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam menjalankan Claude Code untuk Anda, jadi instal [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) lebih dulu dan pastikan `claude --version` bisa dijalankan.
@@ -89,9 +89,20 @@ Plugin ini menambahkan:
 
 - skill yang menyarankan perintah untuk login atau memindahkan file, tetapi tidak pernah menjalankannya sendiri;
 - perintah `/ccam:usage`, `/ccam:ext`, dan `/ccam:switch`;
+- skill `/ccam:agent-driven-development`, yang menjalankan tugas-tugas dalam sebuah rencana beserta review-nya lewat [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), sehingga penggunaan rencana itu jatuh ke akun Anda yang lain (jika plugin sudah terpasang, perbarui dengan `/plugin update`);
 - dua hook ([detail](/features/next#inside-claude-code)). Hook pertama menampilkan notifikasi di terminal saat sesi berhenti karena batas penggunaan; di Linux dan macOS, jika [`auto_switch`](/features/auto-switch) aktif, ccam lalu memindahkan sesi itu ke akun lain yang masih punya sisa kuota. Hook kedua memungkinkan `/ccam:switch [account]` menyerahkan percakapan ke akun lain.
 
 Kedua hook menjalankan `ccam`, jadi perintah itu harus ada di `PATH` yang dilihat Claude Code. Plugin cukup dipasang sekali: semua akun yang berbagi ekstensi dan `settings.json` lewat grup, seperti grup `default`, ikut memuatnya. `ccam ext` menunjukkan akun mana saja yang memuatnya.
+
+## Panel agen
+
+Plugin `ccam-agents` menambahkan panel di samping percakapan yang mencantumkan proses [`ccam agent`](/features/agent#watching-agents) yang dimulai sesi ini: status masing-masing, akun yang menjalankannya, sudah berapa lama berjalan, dan tugasnya. Proses yang dilanjutkan sebagai akun lain saat batas penggunaan tercapai menampilkan bagian pertamanya sebagai `moved` dengan `→ <account>`, dan proses yang sudah selesai ditampilkan redup. Status line menampilkan `ccam: <n> agent(s) running` selama ada agen yang berjalan. Pasang dari dalam Claude Code:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+Plugin ini butuh Claude Code versi yang menjalankan mod (diuji dengan 2.1.336) dan `ccam` di `PATH`; dengan ccam yang lebih lama, panel menampilkan `This needs a newer ccam: run ccam update.`, dan tanpa `ccam` di `PATH`, panel menampilkan `ccam was not found on the PATH.` Panel terbuka sendiri satu kali, saat agen pertama sesi ini dimulai, dan hanya jika lebar terminal minimal 144 kolom. `/ccam-agents` membukanya di lebar berapa pun. Panel hanya menampilkan agen sesi ini: agen dari sesi yang pindah ke proses lain, seperti pada [`auto_switch`](/features/auto-switch) dan relay, tidak muncul.
 
 ## Periksa instalasi
 

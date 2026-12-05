@@ -1,10 +1,10 @@
 ---
 title: "Diğer hesaplarda alt ajanlar"
 description: "ccam agent, Claude Code görevinin bir kısmını başka bir hesabınızla çalıştırıp Claude'un yanıtını getirir; böylece uzun görev birkaç hesabın kullanımını harcar."
-updated: 2026-11-30
+updated: 2026-12-04
 order: 6
 translation: machine
-sourceHash: "889c7793c9ba"
+sourceHash: "d53780d88639"
 ---
 
 Claude Code'un kendi alt ajanları, onları başlatan oturumun hesabıyla çalışır ve o hesabın kullanımını harcar. `ccam agent "<task>"` ise bir görevi aynı klasörde diğer hesaplarınızdan biriyle `claude -p` üzerinden çalıştırır ve Claude'un son yanıtını yazdırır. Claude Code içinden çağrıldığında, başka bir hesabın kullanımını harcayan bir alt ajan gibi çalışır; böylece uzun bir görev, oturumun kendi hesabının limiti dolduktan sonra da sürebilir.
@@ -73,13 +73,67 @@ ccam --dry-run agent "…"
 
 `--dry-run` hiçbir şey çalıştırmadan, ccam'in seçeceği hesabı ve çalıştıracağı komutu yazdırır.
 
+### Bir planın tamamını diğer hesaplarda çalıştırma
+
+ccam eklentisinin `/ccam:agent-driven-development` becerisi, bir uygulama planını superpowers'ın alt ajanlı geliştirmesi gibi çalıştırır: her görev için bir uygulayıcı, her görevden sonra bir inceleme ve sonda kapsamlı bir inceleme. Fark şudur: hepsini `ccam agent` ile başlatır; böylece planın kullanımı oturumun kendi hesabına değil, diğer hesaplarınıza dağılır. Bir incelemenin bulduklarını düzeltmek için aynı ajana `--resume` ile devam görevi verir; ajan konuşmasını korur. Hiçbir hesapta pay kalmadığında (çıkış kodu 75) o işi oturumun kendi alt ajanıyla yapar. Eklentiyi [Claude Code eklentisi](/docs/install#claude-code-plugin) bölümündeki gibi kurun; zaten kuruluysa `/plugin update` çalıştırın.
+
+### Ajanları izleme
+
+```sh
+ccam agent --list
+ccam agent --list --session "$CLAUDE_CODE_SESSION_ID"
+ccam agent --list --json
+```
+
+`ccam agent --list` son 24 saatin ajanlarını, ne kadar önce başlamış olursa olsun hâlâ çalışan ajanları da, en yeniden en eskiye doğru gösterir: hesabı, durumu, başlama zamanını ve görevini. Görev sütunu, verdiğiniz görevin ilk satırıdır ve 80 karakterde kesilir.
+
+```console
+$ ccam agent --list
+Account  State    Started  Task
+work     running  3m ago   Task 4: add the --list flag to ccam agent
+work     running  8m ago   Review task 3: spec compliance and code quality
+side     moved    12m ago  Review task 3: spec compliance and code quality → work
+side     done     42m ago  Task 3: record the title and the caller session
+work     failed   1h ago   Task 2: print the agent state in a table
+```
+
+Durumlar şunlardır:
+
+- `running`: ajan çalışıyor.
+- `waiting`: hesabı kullanım limitine ulaştı ve başka hiçbir hesapta pay yok; bir hesabın sıfırlanmasını bekliyor (`--wait`).
+- `done`: ajan bitti.
+- `failed`: ajan bir hatayla bitti ya da sürdürebileceği hiçbir hesap kalmadı.
+- `moved`: hesabı kullanım limitine ulaştı ve konuşma başka bir hesapla sürdü. Görev sütunu `→ <account>` ile biter; sürdürülen çalıştırma, yukarıdaki ikinci `work` satırı gibi ayrı bir satırdır.
+- `stopped`: çalıştırma yarıda kesildi ya da `ccam agent` süreci sonlandırıldı.
+
+`--session <id>`, listeyi o Claude Code oturumunun başlattığı ajanlarla sınırlar (ne kadar önce başlamış olursa olsun) ve birden çok kez verilebilir; `$CLAUDE_CODE_SESSION_ID`, komutu çalıştıran oturumun kimliğidir. Ajan yoksa `No agents for this session.`, `--session` verilmemişse `No agents in the last 24 hours.` yazdırır. `--json`, nesnelerden oluşan bir liste yazdırır (ajan yoksa `[]`); anahtarlar `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` ve `ended_at` olur (ajan çalışırken ya da beklerken ve süreci sonlandırıldığında bu alan boştur):
+
+```json
+[
+  {
+    "session_id": "7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f",
+    "account": "work",
+    "caller": "main",
+    "caller_session": "c0ffee00-1111-4222-8333-444455556666",
+    "title": "Task 4: add the --list flag to ccam agent",
+    "cwd": "/home/me/project",
+    "state": "running",
+    "moved_to": "",
+    "started_at": "2026-12-05T00:27:10Z",
+    "ended_at": ""
+  }
+]
+```
+
+Claude Code içinde `ccam-agents` eklentisi, bu oturum için aynı listeyi konuşmanın yanındaki bir panelde, çalışan ajan sayısını da durum satırında gösterir; bkz. [Ajanlar paneli](/docs/install#agents-pane).
+
 ## Nasıl çalışır
 
 1. **Çağıran hesap dışarıda kalır.** `ccam agent` komutunun çağrıldığı hesap (ccam'in başlattığı oturumun hesabı, böyle bir oturum yoksa `CLAUDE_CONFIG_DIR` değişkeninin gösterdiği klasörün hesabı, o da yoksa bu klasörün başlattığı hesap) ajanı asla çalıştırmaz. Aynı Claude hesabına giriş yapmış, dolayısıyla limitleri ortak olan başka bir klasör de çalıştırmaz. `--cross-org` aksini söylemedikçe ajan, çağıran hesabın [kuruluşunda](/docs/account-selection#staying-in-one-organization) kalır.
 2. **`ccam pick` gibi seçer.** Kullanım [`ccam pick`](/features/pick) gibi sorgulanır; birbirinden en fazla 2 dakika arayla başlatılan ajanlar, yeterince hesapta pay olduğu sürece farklı hesaplar alır.
 3. **Oturumun izinleriyle çalışır, fazlasını almaz.** `claude -p` içinde bir araca izin verecek kimse yoktur; bu yüzden ajan, onu çağıran oturumun izin modunu ve efor düzeyini alır. Komut bir terminalden çalıştırıldığında Claude Code'un varsayılan modu ve ayarlarınızdaki izin kuralları geçerlidir. `ccam agent` komutunun daha fazla izin veren bir seçeneği yoktur.
 4. **Kullanım limitinde konuşma başka hesapta sürer.** Ajanın hesabı limitine ulaştığında ccam limiti [eklentinin hook'unun](/features/usage#the-limit-record) yapacağı gibi kaydeder ve aynı konuşmayı en çok payı kalan hesapla sürdürür: Claude Code konuşmayı oraya kopyalar (`--resume <file> --fork-session`) ve ilk mesaj şu olur: "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Her hesap bir kez denenir.
-5. **Her ajan konuşması kaydedilir.** Kayıt `~/.local/state/ccam/agent/<session id>.json` dosyasında 30 gün tutulur. `--resume <id>` konuşmayı kendi klasöründe sürdürür: onu çalıştıran hesapta hâlâ pay varsa o hesapla, yoksa başka bir hesapla. [`ccam next --continue`](/features/next) ajan konuşmalarını dışarıda bırakır; böylece sizin konuşmanızı bulmaya devam eder.
+5. **Her ajan konuşması kaydedilir.** Kayıt `~/.local/state/ccam/agent/<session id>.json` dosyasında 30 gün tutulur: hesap, klasör, görevin başlığı, ajanı çağıran hesap ve Claude Code oturumu, durum ile başlama ve bitiş zamanı. Ajan çalışırken `ccam agent` süreci, kaydın yanında `<session id>.lock` adlı bir kilit dosyası tutar; `--list` çalışan bir ajanı sonlandırılmış olandan böyle ayırır ve ajanın çıktısını okumaz. `--resume <id>` konuşmayı kendi klasöründe sürdürür: onu çalıştıran hesapta hâlâ pay varsa o hesapla, yoksa başka bir hesapla. [`ccam next --continue`](/features/next) ajan konuşmalarını dışarıda bırakır; böylece sizin konuşmanızı bulmaya devam eder.
 
 ## Güvenlik ve uç durumlar
 

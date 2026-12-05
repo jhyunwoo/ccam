@@ -1,10 +1,10 @@
 ---
 title: "別のアカウントで動くサブエージェント"
 description: "ccam agentは、Claude Codeのタスクの一部を手持ちの別のアカウントで実行し、Claudeの応答を返します。1つの長いタスクで、複数のアカウントの使用量を使えます。"
-updated: 2026-11-30
+updated: 2026-12-04
 order: 6
 translation: machine
-sourceHash: "889c7793c9ba"
+sourceHash: "d53780d88639"
 ---
 
 Claude Code標準のサブエージェントは、起動元のセッションと同じアカウントで動くので、そのアカウントの使用量を消費します。`ccam agent "<task>"`は、同じフォルダーで、手持ちの別のアカウントを使って`claude -p`でタスクを実行し、Claudeの最後の応答を表示します。Claude Codeのセッションから呼び出すと、別のアカウントの使用量を使うサブエージェントのように働くので、セッション自身のアカウントだけでは使用量が尽きてしまうような長いタスクも続けられます。
@@ -73,13 +73,67 @@ ccam --dry-run agent "…"
 
 `--dry-run`は、ccamが選ぶはずのアカウントと実行するはずのコマンドを、実行せずに表示します。
 
+### 計画全体を別のアカウントで実行する
+
+ccamプラグインのスキル`/ccam:agent-driven-development`は、superpowersのsubagent-driven developmentと同じ流れで実装計画を実行します。タスクごとに実装担当、タスクごとにレビュー、最後に全体のレビューを置きますが、そのすべてを`ccam agent`で起動するので、計画の使用量はセッション自身のアカウントではなく、ほかのアカウントに分散します。レビューの指摘を直すときは、同じエージェントに`--resume`で続きを頼むので、エージェントは会話を保ったままです。余裕のあるアカウントがないとき（終了コード75）は、その1件だけセッション自身のサブエージェントで実行します。プラグインは[Claude Codeプラグイン](/docs/install#claude-code-plugin)の手順でインストールします。すでに入れている場合は、`/plugin update`を実行してください。
+
+### エージェントの状況を見る
+
+```sh
+ccam agent --list
+ccam agent --list --session "$CLAUDE_CODE_SESSION_ID"
+ccam agent --list --json
+```
+
+`ccam agent --list`は、過去24時間のエージェントと、開始がそれより前でもまだ実行中のエージェントを、新しい順に表示します。表示するのは、アカウント、状態、開始時刻、タスクです。タスクは、渡したタスクの1行目を80文字で切ったものです。
+
+```console
+$ ccam agent --list
+Account  State    Started  Task
+work     running  3m ago   Task 4: add the --list flag to ccam agent
+work     running  8m ago   Review task 3: spec compliance and code quality
+side     moved    12m ago  Review task 3: spec compliance and code quality → work
+side     done     42m ago  Task 3: record the title and the caller session
+work     failed   1h ago   Task 2: print the agent state in a table
+```
+
+状態は次のとおりです。
+
+- `running`：エージェントが作業中。
+- `waiting`：アカウントが使用量の上限に達し、ほかに余裕のあるアカウントもないので、いずれかがリセットされるのを待っている（`--wait`）。
+- `done`：終了した。
+- `failed`：エラーで終了した、または引き継ぐアカウントが残っていなかった。
+- `moved`：アカウントが使用量の上限に達し、会話はほかのアカウントに引き継がれた。タスクの列の末尾に`→ <account>`が付き、続きの実行は上の2行目の`work`のように別の行になる。
+- `stopped`：実行が中断された、または`ccam agent`が強制終了された。
+
+`--session <id>`を付けると、そのClaude Codeセッションが起動したエージェントだけを、いつ起動したものでも表示します。複数回指定できます。`$CLAUDE_CODE_SESSION_ID`は、コマンドを実行しているセッションのIDです。該当するエージェントがなければ`No agents for this session.`と表示し、`--session`なしでは`No agents in the last 24 hours.`と表示します。`--json`はオブジェクトの一覧（なければ`[]`）を出力し、キーは`session_id`、`account`、`caller`、`caller_session`、`title`、`cwd`、`state`、`moved_to`、`started_at`、`ended_at`（エージェントが実行中か待機中のあいだ、または強制終了された場合は空）です。
+
+```json
+[
+  {
+    "session_id": "7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f",
+    "account": "work",
+    "caller": "main",
+    "caller_session": "c0ffee00-1111-4222-8333-444455556666",
+    "title": "Task 4: add the --list flag to ccam agent",
+    "cwd": "/home/me/project",
+    "state": "running",
+    "moved_to": "",
+    "started_at": "2026-12-05T00:27:10Z",
+    "ended_at": ""
+  }
+]
+```
+
+Claude Codeの中では、`ccam-agents`プラグインが、このセッションの同じ一覧を会話の横のペインに、実行中のエージェント数をステータスラインに表示します。詳しくは[Agentsペイン](/docs/install#agents-pane)を参照してください。
+
 ## しくみ
 
 1. **呼び出し元は使いません。** `ccam agent`を呼び出したアカウント（ccamが起動したセッションのアカウント、なければ`CLAUDE_CONFIG_DIR`で指定したフォルダーのアカウント、それもなければこのフォルダーで起動するアカウント）がエージェントを実行することはありません。同じClaudeアカウントにログインしている別のフォルダーも、上限を共有しているので使いません。`--cross-org`を指定しない限り、エージェントは呼び出し元と同じ[組織](/docs/account-selection#staying-in-one-organization)の中で動きます。
 2. **`ccam pick`と同じように選びます。** 使用量は[`ccam pick`](/features/pick)と同じ方法で問い合わせます。2分以内に続けて起動したエージェントには、余裕のあるアカウントが足りている限り、別々のアカウントを割り当てます。
 3. **セッションの権限で動き、それ以上の権限は持ちません。** `claude -p`ではツールの使用を許可する人がいないので、エージェントは呼び出したセッションの権限モードとeffortを引き継ぎます。ターミナルから実行した場合は、Claude Codeのデフォルトのモードと、設定にある権限ルールが適用されます。`ccam agent`には、より大きな権限を与えるオプションはありません。
 4. **使用量の上限に達すると、会話を別のアカウントに移します。** エージェントのアカウントが上限に達すると、ccamは[プラグインのフック](/features/usage#the-limit-record)と同じように上限を記録し、最も余裕があるアカウントで同じ会話を続けます。Claude Codeが会話をそのアカウントにコピーし（`--resume <file> --fork-session`）、最初のメッセージは「Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.」です。各アカウントを試すのは1回だけです。
-5. **エージェントの会話はすべて記録します。** 記録先は`~/.local/state/ccam/agent/<session id>.json`です（30日間保持）。`--resume <id>`は、その会話を元のフォルダーで、実行したアカウントにまだ余裕があればそのアカウントで、なければ別のアカウントで続けます。[`ccam next --continue`](/features/next)はエージェントの会話を対象にしないので、これまでどおり自分の会話を続けられます。
+5. **エージェントの会話はすべて記録します。** 記録先は`~/.local/state/ccam/agent/<session id>.json`です（30日間保持）。アカウント、フォルダー、タスクのタイトル、呼び出したアカウントとClaude Codeセッション、状態、開始と終了の時刻を記録します。エージェントが動いている間は、その`ccam agent`が記録の隣にロックファイル`<session id>.lock`を保持します。`--list`はこれで、実行中のエージェントと強制終了されたエージェントを見分けます。エージェントの出力は読みません。`--resume <id>`は、その会話を元のフォルダーで、実行したアカウントにまだ余裕があればそのアカウントで、なければ別のアカウントで続けます。[`ccam next --continue`](/features/next)はエージェントの会話を対象にしないので、これまでどおり自分の会話を続けられます。
 
 ## 安全性と特殊なケース
 

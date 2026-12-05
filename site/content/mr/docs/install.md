@@ -2,10 +2,10 @@
 title: "ccam इन्स्टॉल करा"
 metaTitle: "Linux, macOS आणि Windows वर ccam इन्स्टॉल करा"
 description: "Linux, macOS किंवा Windows वर ccam एका कमांडने, .deb पॅकेजने किंवा go install ने इन्स्टॉल करा आणि ccam update ने अपडेट करा. आधी Claude Code इन्स्टॉल असावे."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam Claude Code सुरू करून देते, म्हणून आधी [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) इन्स्टॉल करा आणि `claude --version` चालते का ते तपासा.
@@ -89,9 +89,20 @@ ccam चा पुरेपूर फायदा घेण्यासाठी
 
 - एक skill: ते लॉग इन करणाऱ्या किंवा फाइल्स हलवणाऱ्या कमांड सुचवते, पण त्या कधीच स्वतः चालवत नाही;
 - `/ccam:usage`, `/ccam:ext` आणि `/ccam:switch` या कमांड;
+- `/ccam:agent-driven-development` हे skill: ते योजनेतील कामे आणि त्यांचे रिव्ह्यू [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) मधून चालवते, त्यामुळे योजनेचा वापर तुमच्या इतर खात्यांवर जातो (plugin आधीपासून असेल तर `/plugin update` ने अपडेट करा);
 - दोन hooks ([तपशील](/features/next#inside-claude-code)). सत्र वापर मर्यादेवर थांबले की पहिला hook टर्मिनलमध्ये सूचना दाखवतो; Linux आणि macOS वर [`auto_switch`](/features/auto-switch) चालू असेल, तर त्यानंतर ccam ते सत्र जागा असलेल्या दुसऱ्या खात्यावर हलवते. दुसऱ्या hook मुळे `/ccam:switch [account]` ने संभाषण दुसऱ्या खात्याकडे सोपवता येते.
 
 हे hooks `ccam` चालवतात, म्हणून Claude Code ला दिसणाऱ्या `PATH` मध्ये ccam असायला हवे. plugin एकदाच इन्स्टॉल करा: एक्स्टेंशन्स आणि `settings.json` गटामार्फत शेअर करणारी सर्व खाती ते लोड करतात, आणि `default` गट नेमके हेच शेअर करतो. plugin कोणती खाती लोड करतात ते `ccam ext` दाखवते.
+
+## Agents pane
+
+`ccam-agents` plugin संभाषणाच्या बाजूला एक pane जोडते. या सत्राने सुरू केलेले [`ccam agent`](/features/agent#watching-agents) रन त्यात यादीत दिसतात: प्रत्येकाची स्थिती, तो ज्या खात्याने चालतो ते खाते, तो किती वेळ चालला आणि त्याचे काम. वापर मर्यादेवर जो रन दुसऱ्या खात्याने पुढे गेला, त्याचा पहिला भाग `moved` आणि `→ <account>` सह दिसतो, आणि पूर्ण झालेले रन फिकट दिसतात. कोणतेही agent चालू असताना स्टेटस लाइनमध्ये `ccam: <n> agent(s) running` दिसते. ते Claude Code मध्येच इन्स्टॉल करा:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+यासाठी mods चालवणारी Claude Code आवृत्ती (2.1.336 वर तपासलेली) आणि `PATH` मध्ये `ccam` लागते. ccam जुने असेल तर pane `This needs a newer ccam: run ccam update.` असे सांगतो, आणि `PATH` मध्ये `ccam` नसेल तर `ccam was not found on the PATH.` असे सांगतो. pane या सत्राच्या पहिल्या agent वेळी एकदाच आपोआप उघडतो, आणि तेही फक्त टर्मिनल किमान 144 columns रुंद असेल तेव्हाच. `/ccam-agents` तो कोणत्याही रुंदीला उघडतो. pane फक्त या सत्राचे agents दाखवतो: [`auto_switch`](/features/auto-switch) आणि relay करतात तसे दुसऱ्या process मध्ये गेलेल्या सत्राचे agents दिसत नाहीत.
 
 ## इन्स्टॉलेशन तपासा
 
