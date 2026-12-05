@@ -42,7 +42,7 @@ curl -fsSL https://ccam.dev/install.sh | sh
 
 Claude Code(`claude`)가 먼저 설치되어 있어야 합니다.
 
-Claude Code 플러그인(Claude Code 2.1.275 이상): `/plugin install ccam --marketplace jhyunwoo/ccam`. 한도에서의 알림과 한도 기록, `/ccam:switch`, `auto_switch`, Claude의 `ccam agent` 사용은 이 플러그인이 있어야 합니다. 플러그인을 설치하면 Claude Code가 사용량을 확인하고, `ccam agent`로 작업의 일부를 다른 계정의 에이전트에 맡기고, `ccam pick`으로 다른 계정에서 작업자를 띄우고, `ccam ext`로 빠진 스킬의 원인을 설명합니다. 플러그인의 스킬 `/ccam:agent-driven-development`는 구현 계획의 작업과 검토를 `ccam agent`로 다른 계정에서 돌립니다. 두 번째 플러그인 `/plugin install ccam-agents --marketplace jhyunwoo/ccam`은 이 세션이 띄운 `ccam agent`마다 어느 계정이 돌리는지 패널과 상태 줄에 보여 줍니다(mod를 돌리는 Claude Code가 필요). 터미널에서는 `ccam agent --list`가 에이전트 목록을 보여 주고, `--session <id>`는 그 세션의 것만 보여 줍니다.
+Claude Code 플러그인(Claude Code 2.1.275 이상): `/plugin install ccam --marketplace jhyunwoo/ccam`. 한도에서의 알림과 한도 기록, `/ccam:switch`, `auto_switch`, Claude의 `ccam agent` 사용은 이 플러그인이 있어야 합니다. 플러그인을 설치하면 Claude Code가 사용량을 확인하고, `ccam agent`로 작업의 일부를 다른 계정의 에이전트에 맡기고, `ccam pick`으로 다른 계정에서 작업자를 띄우고, `ccam ext`로 빠진 스킬의 원인을 설명합니다. 플러그인의 스킬 `/ccam:agent-driven-development`는 구현 계획의 작업과 검토를 `ccam agent`로 다른 계정에서 돌립니다. 두 번째 플러그인 `/plugin install ccam-agents --marketplace jhyunwoo/ccam`은 이 세션이 띄운 `ccam agent`(돌리는 계정과 함께)와 Claude Code 자체의 하위 에이전트를 트리로 패널과 상태 줄에 보여 주고, 한도에서 또는 `--resume`으로 이어 간 실행은 이어받은 실행 아래에 둡니다(mod를 돌리는 Claude Code가 필요). 터미널에서는 `ccam agent --list`가 에이전트 목록을 보여 주고, `--session <id>`는 그 세션의 것만 보여 줍니다.
 
 ## 업데이트
 
@@ -105,7 +105,7 @@ SSH로 접속한 원격 서버에서 로그인할 때는 내 컴퓨터의 브라
 | `ccam import [폴더]` | 기존 폴더 등록 |
 | `ccam migrate [폴더]` | 기존 설정(기본 `~/.claude`)을 공유 그룹으로 복사. 원본은 바꾸지 않음. `--group`, 항목 옵션, `--history`, `--yes` |
 | `ccam doctor [--fix]` | 링크·권한·로그인·버전·사용량 형식 점검과 수리 |
-| `ccam statusline install` | Claude Code 상태줄에 `[account] · model · 5h N%` 표시 |
+| `ccam statusline install` | Claude Code 상태줄에 계정과 사용량 막대(5h, 7d, Fable) 표시 |
 | `ccam update [--check] [--version vX.Y.Z]` | 최신(또는 지정한) 릴리스로 업데이트, 체크섬 확인 |
 | `ccam uninstall` | 모든 계정(먼저 로그아웃), 단축 명령, ccam 폴더, ccam 자신을 지움. 가져온 폴더는 그대로 |
 | `ccam shims install` | 단축 명령 링크를 다시 만듦 (ccam을 옮긴 뒤 등) |

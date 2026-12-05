@@ -1,7 +1,7 @@
 ---
 title: Subagents on other accounts
 description: ccam agent runs part of a Claude Code task as another of your accounts and returns Claude's reply, so one long task uses the usage of several accounts.
-updated: 2026-12-04
+updated: 2026-12-05
 order: 6
 translation: source
 ---
@@ -105,7 +105,7 @@ The states are:
 - `moved`: its account reached the usage limit and the conversation went on as another account. The task column ends in `→ <account>`, and the run that goes on is a row of its own, as the second `work` row above.
 - `stopped`: the run was interrupted, or its `ccam agent` was killed.
 
-`--session <id>` limits the list to the agents that Claude Code session started, however long ago, and can be given more than once; `$CLAUDE_CODE_SESSION_ID` is the id of the session that runs the command. It prints `No agents for this session.` when there are none, and without `--session`, `No agents in the last 24 hours.` `--json` prints a list of objects (`[]` when there are none) with the keys `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` and `ended_at` (empty while the agent runs or waits, or when it was killed):
+`--session <id>` limits the list to the agents that Claude Code session started, however long ago, and can be given more than once; `$CLAUDE_CODE_SESSION_ID` is the id of the session that runs the command. It prints `No agents for this session.` when there are none, and without `--session`, `No agents in the last 24 hours.` `--json` prints a list of objects (`[]` when there are none) with the keys `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at` and `ended_at` (empty while the agent runs or waits, or when it was killed). `follows` is the session id of the run this one continues: the run it went on from at a usage limit, or the one `--resume` named; it is empty for a first run:
 
 ```json
 [
@@ -118,13 +118,14 @@ The states are:
     "cwd": "/home/me/project",
     "state": "running",
     "moved_to": "",
+    "follows": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
 ]
 ```
 
-Inside Claude Code, the `ccam-agents` plugin shows the same list for this session in a pane beside the conversation and the number of running agents in the status line; see [Agents pane](/docs/install#agents-pane).
+Inside Claude Code, the `ccam-agents` plugin shows this list for this session in a pane beside the conversation, as a tree with Claude Code's own subagents and with each run that continues another under it, and the number of running agents in the status line; see [Agents pane](/docs/install#agents-pane).
 
 ## How it works
 
@@ -132,7 +133,7 @@ Inside Claude Code, the `ccam-agents` plugin shows the same list for this sessio
 2. **It picks like `ccam pick`.** Usage is looked up the way [`ccam pick`](/features/pick) does, and agents started within 2 minutes of each other get different accounts while enough have room.
 3. **It runs with the session's permissions, never more.** Nobody is there to allow a tool in `claude -p`, so the agent gets the permission mode and effort of the session that called it. Run from a terminal, Claude Code's default mode and your settings' permission rules apply. `ccam agent` has no option that grants more.
 4. **At a usage limit, the conversation moves on.** When the agent's account reaches its limit, ccam records the limit as the [plugin hook](/features/usage#the-limit-record) would and continues the same conversation as the account with the most room: Claude Code copies it there (`--resume <file> --fork-session`), with the first message "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Each account is tried once.
-5. **Every agent conversation is recorded** in `~/.local/state/ccam/agent/<session id>.json` (30 days): the account, the folder, the task's title, the account and Claude Code session that called it, its state, and when it started and ended. While the agent runs, its `ccam agent` holds a lock file, `<session id>.lock`, next to the record; that is how `--list` tells a running agent from one that was killed, and it does not read the agent's output. `--resume <id>` continues the conversation in its folder, as the account that ran it when that one still has room, otherwise as another. [`ccam next --continue`](/features/next) leaves agent conversations out, so it keeps continuing yours.
+5. **Every agent conversation is recorded** in `~/.local/state/ccam/agent/<session id>.json` (30 days): the account, the folder, the task's title, the account and Claude Code session that called it, its state, the session it continues (`follows`, when it goes on from another run), and when it started and ended. While the agent runs, its `ccam agent` holds a lock file, `<session id>.lock`, next to the record; that is how `--list` tells a running agent from one that was killed, and it does not read the agent's output. `--resume <id>` continues the conversation in its folder, as the account that ran it when that one still has room, otherwise as another. [`ccam next --continue`](/features/next) leaves agent conversations out, so it keeps continuing yours.
 
 ## Safety and edge cases
 

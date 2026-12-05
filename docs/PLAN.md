@@ -955,3 +955,21 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
   - 릴리스는 하지 않습니다(옛 ccam에서는 패널이 `ccam update`를 안내).
   - 제목은 작업의 첫 줄 80자, `--list` 기본 범위는 24시간, 스킬 작업 폴더 이름은 `.ccam/add/`.
 - 남김: 릴리스와 태그, 대시보드의 Agents 탭에 `ccam agent` 실행을 넣는 것(패널은 이 세션의 것만 보이는 범위 A), relay·auto_switch로 프로세스가 바뀐 세션의 에이전트 표시. 패널은 Claude Code 2.1.336에서만 확인했습니다.
+
+## 2026-12-05: 상태 줄 사용량 막대와 에이전트 패널의 트리
+
+- 소유자 요청: v0.17.0의 `ccam-agents` 패널이 돌아가기는 하지만 메인 세션과 하위 에이전트가 서로 어떻게 이어져 있는지 보이지 않으니, 옆 패널에서 연결을 아름답게 보여 주기. 또 상태 줄이 계정의 퍼센트만 보여 직관적이지 않으니 5시간·주간·Fable 사용량을 막대와 리셋까지 남은 시간으로 보여 주기. 설계는 docs/superpowers/specs/2026-12-05-agents-flow-pane-and-usage-bars-design.md, 계획은 docs/superpowers/plans/2026-12-05-agents-flow-pane-and-usage-bars.md.
+- 소유자가 고른 것: B(`ccam agent` 실행과 Claude Code 자체 하위 에이전트(Agent 도구)를 한 트리에), 배치 1(행마다 시간 막대가 붙은 트리; 레인 타임라인과 카드는 버림).
+- 추가:
+  - 기록과 `ccam agent --list --json`에 `follows`(이 실행이 이어 가는 실행의 세션 id: 한도에서 옮겨 온 실행, 또는 `--resume`이 가리킨 실행; 첫 실행은 빈 값. JSON에서는 `moved_to` 다음에 늘 있음). 패널이 이어 간 실행을 이어받은 실행 아래에 그리는 데 씁니다.
+  - `usage.Saved`: 계정에 ccam이 저장해 둔 사용량(`<이름>.json`·`<이름>.claude.json` 중 새것에 한도 행을 덮은 것)을 조회 없이 읽습니다. 상태 줄의 Fable이 이것을 씁니다(네트워크 호출 없음, 상태 줄 저장값 `<이름>.statusline.json`은 모델 창이 없어 읽지 않음).
+  - `ccam statusline`의 막대 행: `[계정] 모델  5h <막대> N% ↻남은시간  7d …  Fable …`. 막대는 8칸, 8분의 1 칸 단위(`█▉▊…░`), 70% 미만 초록·90% 미만 노랑·90% 이상 빨강(`hintAt`과 같은 90), `NO_COLOR`면 색 없음. Fable은 저장값의 마지막 조회가 1시간보다 오래되면 어둡게 표시하되 한도 행이 100%로 잡아 둔 값은 그대로 둡니다. `--wrap`과 힌트는 그대로입니다. 예: `[work] Opus  5h █▉░░░░░░ 24% ↻1h52m  7d ███▎░░░░ 41% ↻3d3h  Fable ▊░░░░░░░ 9% ↻3d3h`.
+  - `ccam-agents` 플러그인 0.2.0 패널: 머리줄(메인 세션과 `ccam agent`가 이름을 알려 주면 그 계정, working/idle, 상태별 개수), `ccam agent`와 Claude Code 하위 에이전트를 시작 순서대로 한 트리에, 이어 간 실행은 이어받은 실행 아래(옮겨 간 실행에 `↪`, 이어 가는 실행은 `after limit`과 새 계정, `--resume`은 `↻`), 상태 글리프(스피너·✓·✗·■·↪), 넓은 패널에서 축이 있는 시간 막대, 가장 오래된 끝난 실행은 `… <n> earlier finished`로 접기, 상태 항목은 두 종류를 함께 셈, 두 종류 중 처음 실행에서 한 번 저절로 열림(144열 하한은 그대로), 하위 에이전트 행은 Claude Code 프로세스 동안 남음(`/clear`는 유지).
+  - 문서: 사이트의 features/usage(예시 행과 막대 설명, 수집기 4·5단계), docs/install(Agents pane), features/agent(`follows`), usage-statusline 도식, README.md·README.ko.md.
+- 내가 정한 것(소유자가 고칠 수 있음; 설계의 "My calls"):
+  - 상태 줄 막대는 mod가 아니라 ccam의 `ccam statusline`(Go)이 그립니다. mod가 설치되지 않은 사용자도 막대를 봅니다.
+  - 기록에 필드 하나(`follows`)를 더해 한도 뒤 이어 간 실행과 `--resume`을 이어받은 실행의 연속으로 그립니다.
+  - 바뀐 사이트 페이지는 같은 변경에서 다른 29개 언어로도 옮깁니다(CI의 `pnpm check`가 언어 사이의 구조 차이를 오류로 보기 때문).
+  - 계획의 Rulings: `turn.abort`는 이벤트가 아니라 `$`의 호출이라 메인 세션의 구간은 `turn.complete`에서 끝남(중단된 턴에도 옴); 팀원(`isTeammate`)과 워크플로 에이전트(`workflow`)는 행을 만들지 않음(`$.agent.list()`가 워크플로 에이전트를 싣지 않아 조정 때 바로 끝나 버리고, 팀원은 끝나지 않고 턴 사이에 쉼); 네이티브 재개는 `agentId`를 유지하므로 행 키는 `<agentId>#<n>`; 조정은 `$.agent.list()`에서 없음·`killed`→`stopped`, `failed`→`failed`, `completed`→`done`, 나머지는 실행 중으로 두고 뒤늦은 `agent.report`가 상태를 덮되 끝 시각은 유지; 옮겨 간 행은 옛 `→ <계정>` 접미사를 버리고 이어 가는 행이 새 계정을 가짐; 상태 줄은 한 줄(Claude Code가 너비를 주지 않음); `NO_COLOR`에서도 오래된 Fable의 어둡게 표시는 유지(`NO_COLOR`는 색조에 대한 것이고, 어둡게를 없애면 오래된 값이 새 값처럼 보임).
+- 성능: `BenchmarkStatusline`(`go test -run '^$' -bench BenchmarkStatusline -count 10 ./internal/cli/`, 프로세스 안) 249.6 µs → 324.5 µs(+30%). 늘어난 약 75 µs는 계정의 저장된 사용량을 읽는 값입니다(파일 최대 3개, 네트워크 없음). benchstat 표는 상태 줄 커밋 메시지에 있습니다.
+- 남김: 설계의 Non-goals: 레인 타임라인·카드, 다른 세션이나 프로세스가 바뀐 세션의 에이전트, `ccam agent`를 그것을 띄운 Claude Code 하위 에이전트 아래에 붙이는 것(루트 아래에 둠), `--wrap`의 막대, mod가 그리는 상태 줄(`StatusLine` 렌더 훅), 패널의 동작(중지·재개·대화 열기), 세션이 끝난 뒤 하위 에이전트 실행 보존. 릴리스·태그·버전 올림은 하지 않았습니다. mod를 실제 Claude Code 세션에서 돌려 본 확인(smoke test)은 아직 하지 않았습니다. 패널은 fake 호스트의 단위 테스트와 `claude plugin validate`·`claude plugin test`로만 확인했습니다.

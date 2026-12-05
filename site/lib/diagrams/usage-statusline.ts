@@ -19,7 +19,7 @@ export default function usageStatusline(): string {
     box(lx, y.mid, cw, h, "work.statusline.json", { kind: "file", sub: "SaveStatusLine()" }),
     box(rx, y.mid, cw, h, "--wrap <cmd>", { kind: "group", sub: "runShell() · sh -c" }),
     box(lx, y.end, cw, h, "ccam usage", { sub: "fallback()" }),
-    box(rx, y.end, cw, h, "[work] · Opus", { kind: "file", sub: "5h 24% · 7d 41%" }),
+    box(rx, y.end, cw, h, "[work] Opus", { kind: "file", sub: "5h █▉░░░░░░ 24% ↻1h52m" }),
   ];
   parts.push(
     glow(x, y.claude, w, h, 0),

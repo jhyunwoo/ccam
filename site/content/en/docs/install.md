@@ -2,7 +2,7 @@
 title: Install ccam
 metaTitle: Install ccam on Linux, macOS and Windows
 description: Install ccam on Linux, macOS or Windows with one command, a .deb package or go install, and update it with ccam update. Claude Code must be installed first.
-updated: 2026-12-04
+updated: 2026-12-05
 published: 2026-10-19
 order: 1
 translation: source
@@ -96,13 +96,13 @@ The hooks run `ccam`, so it must be on the `PATH` Claude Code sees. Install the 
 
 ## Agents pane
 
-The `ccam-agents` plugin adds a pane beside the conversation that lists the [`ccam agent`](/features/agent#watching-agents) runs this session started: the state of each, the account it runs as, how long it has run and its task. A run that went on as another account at a usage limit shows its first part as `moved` with `→ <account>`, and finished runs are dimmed. The status line shows `ccam: <n> agent(s) running` while any are. Install it inside Claude Code:
+The `ccam-agents` plugin adds a pane beside the conversation that shows who is working for this session, as one tree in the order the runs started. The first line is the main session, with its account once a [`ccam agent`](/features/agent#watching-agents) run names it and `working` or `idle`, and counts of the runs by state. Below it are the [`ccam agent`](/features/agent#watching-agents) runs this session started and Claude Code's own subagents (the Agent tool), each with its state (a spinner while it runs, then `✓` done, `✗` failed, `■` stopped), the account for a ccam agent, how long it has run and its task. A run that goes on after another, as another account at a usage limit or through `--resume`, hangs under the run it follows. The run that went on at a limit shows `↪`, and its continuation is titled `after limit` with the new account; a resume is marked `↻`. On a wide pane each row also has a time bar on a shared axis. Once there are more finished runs than rows, the oldest are collapsed into `… <n> earlier finished`. The status line shows `ccam: <n> agent(s) running` while any run of either kind is. Install it inside Claude Code:
 
 ```text
 /plugin install ccam-agents --marketplace jhyunwoo/ccam
 ```
 
-It needs a Claude Code version that runs mods (tested with 2.1.336) and `ccam` on the `PATH`; with an older ccam the pane says `This needs a newer ccam: run ccam update.`, and without `ccam` on the `PATH` it says `ccam was not found on the PATH.` The pane opens by itself once, at this session's first agent, and only when the terminal is at least 144 columns wide. `/ccam-agents` opens it at any width. It shows only this session's agents: agents of a session that moved to another process, as [`auto_switch`](/features/auto-switch) and relay do, do not appear.
+It needs a Claude Code version that runs mods (tested with 2.1.336) and `ccam` on the `PATH`; with an older ccam the pane says `This needs a newer ccam: run ccam update.`, and without `ccam` on the `PATH` it says `ccam was not found on the PATH.` The pane opens by itself once, at this session's first run of either kind, and only when the terminal is at least 144 columns wide. `/ccam-agents` opens it at any width. It shows only this session's runs: agents of a session that moved to another process, as [`auto_switch`](/features/auto-switch) and relay do, do not appear, and neither do teammates or workflow agents. A Claude Code subagent's row lasts as long as the Claude Code process, so `/clear` keeps it, and it is gone when Claude Code is restarted.
 
 ## Check the installation
 
