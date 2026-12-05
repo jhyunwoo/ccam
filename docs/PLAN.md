@@ -948,10 +948,10 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
   - 문서: 사이트의 docs/install(Agents pane 절)과 features/agent, README.md·README.ko.md의 플러그인 줄.
 - 내가 정한 것(소유자가 고칠 수 있음):
   - mod는 별도 플러그인 `ccam-agents`로 두고 스킬은 기존 `ccam` 플러그인에 넣습니다.
-  - 번역은 영어·한국어만.
+  - 사이트의 바뀐 두 페이지(docs/install, features/agent)는 29개 언어 모두로 옮깁니다. 처음에는 영어·한국어만 하려 했으나, 영어 쪽에 제목·코드 블록·링크가 늘면 다른 언어 번역과의 구조 차이로 CI의 `i18n-check`와 `check-links`가 실패하고(오래된 sourceHash만 경고), 이 저장소는 언제나 같은 변경에서 모든 언어를 옮겨 왔기 때문입니다.
   - 실행 중 판단은 파일 잠금, 조회 주기는 2초(ccam이 `--list`를 모르는 옛 버전이면 패널이 `This needs a newer ccam: run ccam update.`를 보이고 60초마다 다시 봄).
   - 한도 뒤 기다림은 `waiting` 상태, 한도 뒤 이어 간 실행은 두 줄.
   - mod는 프로세스 안에서 본 세션 id를 모아 함께 조회합니다. 프로세스가 바뀌는 relay·auto_switch 이동의 에이전트는 다루지 않습니다.
   - 릴리스는 하지 않습니다(옛 ccam에서는 패널이 `ccam update`를 안내).
   - 제목은 작업의 첫 줄 80자, `--list` 기본 범위는 24시간, 스킬 작업 폴더 이름은 `.ccam/add/`.
-- 남김: 릴리스와 태그, 나머지 28개 언어의 사이트 번역(한국어 두 페이지는 따로 다시 옮김), 대시보드의 Agents 탭에 `ccam agent` 실행을 넣는 것(패널은 이 세션의 것만 보이는 범위 A), relay·auto_switch로 프로세스가 바뀐 세션의 에이전트 표시. 패널은 Claude Code 2.1.336에서만 확인했습니다.
+- 남김: 릴리스와 태그, 대시보드의 Agents 탭에 `ccam agent` 실행을 넣는 것(패널은 이 세션의 것만 보이는 범위 A), relay·auto_switch로 프로세스가 바뀐 세션의 에이전트 표시. 패널은 Claude Code 2.1.336에서만 확인했습니다.

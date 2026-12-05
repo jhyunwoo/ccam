@@ -105,24 +105,26 @@ The states are:
 - `moved`: its account reached the usage limit and the conversation went on as another account. The task column ends in `→ <account>`, and the run that goes on is a row of its own, as the second `work` row above.
 - `stopped`: the run was interrupted, or its `ccam agent` was killed.
 
-`--session <id>` limits the list to the agents that Claude Code session started, however long ago, and can be given more than once; `$CLAUDE_CODE_SESSION_ID` is the id of the session that runs the command. It prints `No agents for this session.` when there are none, and without `--session`, `No agents in the last 24 hours.` `--json` prints a list of objects with the keys `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` and `ended_at` (an empty string until the agent ends):
+`--session <id>` limits the list to the agents that Claude Code session started, however long ago, and can be given more than once; `$CLAUDE_CODE_SESSION_ID` is the id of the session that runs the command. It prints `No agents for this session.` when there are none, and without `--session`, `No agents in the last 24 hours.` `--json` prints a list of objects (`[]` when there are none) with the keys `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at` and `ended_at` (empty while the agent runs or waits, or when it was killed):
 
 ```json
-{
-  "session_id": "7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f",
-  "account": "work",
-  "caller": "main",
-  "caller_session": "c0ffee00-1111-4222-8333-444455556666",
-  "title": "Task 4: add the --list flag to ccam agent",
-  "cwd": "/home/me/project",
-  "state": "running",
-  "moved_to": "",
-  "started_at": "2026-12-05T00:27:10Z",
-  "ended_at": ""
-}
+[
+  {
+    "session_id": "7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f",
+    "account": "work",
+    "caller": "main",
+    "caller_session": "c0ffee00-1111-4222-8333-444455556666",
+    "title": "Task 4: add the --list flag to ccam agent",
+    "cwd": "/home/me/project",
+    "state": "running",
+    "moved_to": "",
+    "started_at": "2026-12-05T00:27:10Z",
+    "ended_at": ""
+  }
+]
 ```
 
-Inside Claude Code, the `ccam-agents` plugin shows the same list in a pane beside the conversation and the number of running agents in the status line; see [Agents pane](/docs/install#agents-pane).
+Inside Claude Code, the `ccam-agents` plugin shows the same list for this session in a pane beside the conversation and the number of running agents in the status line; see [Agents pane](/docs/install#agents-pane).
 
 ## How it works
 

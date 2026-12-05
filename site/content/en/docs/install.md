@@ -89,7 +89,7 @@ It adds:
 
 - a skill that suggests commands that log in or move files but never runs them;
 - the commands `/ccam:usage`, `/ccam:ext` and `/ccam:switch`;
-- the skill `/ccam:agent-driven-development`, which runs a plan's tasks and their reviews through [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), so the plan's usage lands on your other accounts;
+- the skill `/ccam:agent-driven-development`, which runs a plan's tasks and their reviews through [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), so the plan's usage lands on your other accounts (if you already have the plugin, update it with `/plugin update`);
 - two hooks ([details](/features/next#inside-claude-code)). One shows a terminal notification when a session stops at a usage limit; on Linux and macOS, with [`auto_switch`](/features/auto-switch) on, ccam then moves the session to another account with room. The other lets `/ccam:switch [account]` hand the conversation to another account.
 
 The hooks run `ccam`, so it must be on the `PATH` Claude Code sees. Install the plugin once: accounts that share extensions and `settings.json` through a group, as the `default` group does, all load it. `ccam ext` shows which accounts load it.
