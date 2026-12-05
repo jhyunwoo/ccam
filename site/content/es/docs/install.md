@@ -2,10 +2,10 @@
 title: "Instalar ccam"
 metaTitle: "Instalar ccam en Linux, macOS y Windows"
 description: "Instala ccam en Linux, macOS o Windows con un comando, un paquete .deb o go install, y actualízalo con ccam update. Antes debes tener instalado Claude Code."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam inicia Claude Code por ti, así que primero instala [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) y comprueba que `claude --version` funciona.
@@ -89,9 +89,20 @@ El plugin agrega:
 
 - un skill que sugiere los comandos que inician sesión o mueven archivos, pero nunca los ejecuta;
 - los comandos `/ccam:usage`, `/ccam:ext` y `/ccam:switch`;
+- el skill `/ccam:agent-driven-development`, que ejecuta las tareas de un plan y sus revisiones con [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), de modo que el uso del plan recaiga en tus otras cuentas (si ya tienes el plugin, actualízalo con `/plugin update`);
 - dos hooks ([detalles](/features/next#inside-claude-code)). Uno muestra una notificación en la terminal cuando una sesión se detiene por un límite de uso; en Linux y macOS, con [`auto_switch`](/features/auto-switch) activado, ccam mueve entonces la sesión a otra cuenta con margen. El otro permite que `/ccam:switch [account]` pase la conversación a otra cuenta.
 
 Los hooks ejecutan `ccam`, así que tiene que estar en el `PATH` que ve Claude Code. Basta con instalar el plugin una vez: lo cargan todas las cuentas que comparten las extensiones y `settings.json` a través de un grupo, como hace el grupo `default`. `ccam ext` muestra qué cuentas lo cargan.
+
+## Panel de agentes
+
+El plugin `ccam-agents` agrega un panel junto a la conversación que enumera las ejecuciones de [`ccam agent`](/features/agent#watching-agents) que inició esta sesión: el estado de cada una, la cuenta con la que se ejecuta, cuánto tiempo lleva en marcha y su tarea. Una ejecución que siguió con otra cuenta al llegar a un límite de uso muestra su primera parte como `moved` con `→ <account>`, y las ejecuciones terminadas se atenúan. La línea de estado muestra `ccam: <n> agent(s) running` mientras haya agentes en ejecución. Instálalo desde Claude Code:
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+Necesita una versión de Claude Code que ejecute mods (probado con la 2.1.336) y `ccam` en el `PATH`; con un ccam más antiguo, el panel dice `This needs a newer ccam: run ccam update.`, y sin `ccam` en el `PATH`, dice `ccam was not found on the PATH.` El panel se abre solo una vez, con el primer agente de esta sesión, y únicamente si la terminal tiene al menos 144 columnas de ancho. `/ccam-agents` lo abre con cualquier ancho. Solo muestra los agentes de esta sesión: los agentes de una sesión que pasó a otro proceso, como hacen [`auto_switch`](/features/auto-switch) y el relevo, no aparecen.
 
 ## Comprobar la instalación
 

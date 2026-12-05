@@ -2,10 +2,10 @@
 title: ccam 설치
 metaTitle: Linux, macOS, Windows에 ccam 설치
 description: "Linux, macOS, Windows에서 명령 한 줄이나 .deb 패키지, go install로 ccam을 설치하고 ccam update로 업데이트합니다. Claude Code가 먼저 설치되어 있어야 합니다."
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
-translation: reviewed
-sourceHash: "6bf05e468171"
+translation: machine
+sourceHash: "c014ef268f76"
 ---
 
 ccam은 Claude Code를 대신 실행해 주는 도구이므로 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)를 먼저 설치하고 `claude --version`이 동작하는지 확인하세요.
@@ -89,9 +89,20 @@ ccam을 제대로 쓰려면 ccam 플러그인을 설치하세요. 사용량 한�
 
 - 스킬: 로그인하거나 파일을 옮기는 명령은 제안만 하고 직접 실행하지 않습니다.
 - 명령: `/ccam:usage`, `/ccam:ext`, `/ccam:switch`.
+- 스킬 `/ccam:agent-driven-development`: 계획의 작업과 리뷰를 [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts)로 실행해, 계획의 사용량이 내 다른 계정에 쌓이게 합니다. 이미 플러그인이 있다면 `/plugin update`로 업데이트하세요.
 - 훅 두 개([자세히](/features/next#inside-claude-code)). 하나는 세션이 사용량 한도에 걸리면 터미널 알림을 띄웁니다. Linux와 macOS에서 [`auto_switch`](/features/auto-switch)를 켜 두었다면 ccam이 이어서 세션을 여유 있는 다른 계정으로 옮깁니다. 다른 하나는 `/ccam:switch [account]`로 대화를 다른 계정에 넘길 수 있게 합니다.
 
 훅이 `ccam`을 실행하므로 Claude Code가 보는 `PATH`에 ccam이 있어야 합니다. 플러그인은 한 번만 설치하면 됩니다. `default` 그룹처럼 확장 기능과 `settings.json`을 그룹으로 공유하는 계정은 모두 플러그인을 불러옵니다. 어느 계정이 플러그인을 불러오는지는 `ccam ext`로 확인합니다.
+
+## 에이전트 패널
+
+`ccam-agents` 플러그인은 대화 옆에 패널을 추가합니다. 패널에는 이 세션이 시작한 [`ccam agent`](/features/agent#watching-agents) 실행이 목록으로 나옵니다. 각 실행의 상태와 실행 계정, 실행 시간, 작업이 보입니다. 사용량 한도에 걸려 다른 계정으로 이어진 실행은 앞부분이 `moved`와 `→ <account>`로 표시되고, 끝난 실행은 흐리게 보입니다. 에이전트가 실행 중이면 상태 표시줄에 `ccam: <n> agent(s) running`이 나옵니다. Claude Code 안에서 설치합니다.
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+mod를 실행하는 Claude Code 버전(2.1.336에서 테스트)과 `PATH`의 `ccam`이 필요합니다. 이전 버전 ccam에서는 패널에 `This needs a newer ccam: run ccam update.`가, `PATH`에 `ccam`이 없으면 `ccam was not found on the PATH.`가 나옵니다. 패널은 이 세션의 첫 에이전트가 시작될 때 한 번만 저절로 열리고, 터미널 너비가 144열 이상일 때만 열립니다. `/ccam-agents`는 너비와 관계없이 패널을 엽니다. 패널에는 이 세션의 에이전트만 나옵니다. [`auto_switch`](/features/auto-switch)나 relay처럼 세션이 다른 프로세스로 옮겨 가면 그 세션의 에이전트는 보이지 않습니다.
 
 ## 설치 확인
 

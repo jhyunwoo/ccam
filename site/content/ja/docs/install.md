@@ -2,10 +2,10 @@
 title: "ccamのインストール"
 metaTitle: "Linux、macOS、Windowsにccamをインストール"
 description: "Linux、macOS、Windowsに、コマンド1つ、.debパッケージ、go installのいずれかでccamをインストールし、ccam updateで更新します。先にClaude Codeが必要です。"
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccamはClaude Codeを起動するツールなので、先に[Claude Code](https://docs.claude.com/en/docs/claude-code/overview)をインストールし、`claude --version`が実行できることを確認してください。
@@ -89,9 +89,20 @@ ccamを十分に活用するには、ccamプラグインをインストールし
 
 - ログインやファイルの移動を伴うコマンドを提案するだけで、自分では実行しないスキル
 - `/ccam:usage`、`/ccam:ext`、`/ccam:switch`の各コマンド
+- スキル`/ccam:agent-driven-development`。計画のタスクとそのレビューを[`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts)で実行するので、計画の使用量はほかのアカウントにかかります（すでにプラグインを入れている場合は、`/plugin update`で更新してください）
 - 2つのフック（[詳細](/features/next#inside-claude-code)）。1つは、セッションが使用量の上限で止まったときにターミナルに通知を表示します。LinuxとmacOSで[`auto_switch`](/features/auto-switch)を有効にしていれば、続いてccamがそのセッションを余裕のある別のアカウントに移します。もう1つは、`/ccam:switch [account]`で会話を別のアカウントに引き渡せるようにします。
 
 フックは`ccam`を実行するので、ccamはClaude Codeから見える`PATH`上に置く必要があります。プラグインのインストールは1回で済みます。`default`グループのように、グループで拡張機能と`settings.json`を共有しているアカウントは、どれもこのプラグインを読み込むからです。どのアカウントが読み込んでいるかは`ccam ext`で確認できます。
+
+## Agentsペイン
+
+`ccam-agents`プラグインは、会話の横に、このセッションが起動した[`ccam agent`](/features/agent#watching-agents)の実行を一覧するペインを追加します。各エージェントの状態、実行しているアカウント、実行時間、タスクを表示します。使用量の上限で別のアカウントに引き継がれた実行は、最初の部分が`moved`と`→ <account>`で表示され、終了した実行は薄く表示されます。実行中のエージェントがあるあいだは、ステータスラインに`ccam: <n> agent(s) running`と表示されます。Claude Codeの中で、次のようにインストールします。
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+mod（拡張機能）を実行できるバージョンのClaude Code（2.1.336で動作確認）と、`PATH`上の`ccam`が必要です。古いccamではペインに`This needs a newer ccam: run ccam update.`と表示され、`PATH`に`ccam`がなければ`ccam was not found on the PATH.`と表示されます。ペインは、このセッションの最初のエージェントで1回だけ自動的に開き、それもターミナルの幅が144桁以上のときに限ります。`/ccam-agents`を使うと、どの幅でも開けます。表示されるのはこのセッションのエージェントだけです。[`auto_switch`](/features/auto-switch)やリレーのように、セッションがほかのプロセスに移った場合、そのセッションのエージェントは表示されません。
 
 ## インストールの確認
 

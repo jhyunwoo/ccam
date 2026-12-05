@@ -1,10 +1,10 @@
 ---
 title: 다른 계정에 작업 맡기기 (ccam agent)
 description: "ccam agent는 Claude Code 작업의 일부를 내 다른 계정으로 실행하고 Claude의 답을 돌려줍니다. 긴 작업 하나가 여러 계정의 사용량을 나눠 쓸 수 있습니다."
-updated: 2026-11-30
+updated: 2026-12-04
 order: 6
-translation: reviewed
-sourceHash: "889c7793c9ba"
+translation: machine
+sourceHash: "d53780d88639"
 ---
 
 Claude Code의 서브에이전트는 자신을 시작한 세션의 계정으로 실행되므로 그 계정의 사용량을 씁니다. `ccam agent "<task>"`는 같은 폴더에서 내 다른 계정으로 `claude -p`를 실행해 작업을 처리하고, Claude의 마지막 답을 출력합니다. Claude Code 세션에서 부르면 다른 계정의 사용량을 쓰는 서브에이전트처럼 동작하므로, 세션 계정의 사용량이 바닥날 시점이 지나도 긴 작업을 계속할 수 있습니다.
@@ -73,13 +73,67 @@ ccam --dry-run agent "…"
 
 `--dry-run`은 고를 계정과 실행할 명령을 출력만 하고 실행하지는 않습니다.
 
+### 계획 전체를 다른 계정에서 실행하기
+
+ccam 플러그인의 스킬 `/ccam:agent-driven-development`는 superpowers의 서브에이전트 기반 개발처럼 구현 계획을 실행합니다. 작업마다 구현자를 두고, 작업이 끝날 때마다 리뷰하고, 마지막에 전체 리뷰를 합니다. 다만 이 모두를 `ccam agent`로 시작하므로 계획의 사용량이 세션 계정이 아니라 내 다른 계정에 나뉩니다. 리뷰에서 나온 문제를 고칠 때는 같은 에이전트에 `--resume`으로 후속 작업을 맡겨 에이전트가 대화를 그대로 유지합니다. 여유 있는 계정이 없으면(종료 코드 75) 그 작업만 세션 자신의 서브에이전트가 처리합니다. 플러그인은 [Claude Code 플러그인](/docs/install#claude-code-plugin)에 나온 대로 설치하고, 이미 있다면 `/plugin update`를 실행하세요.
+
+### 에이전트 확인하기
+
+```sh
+ccam agent --list
+ccam agent --list --session "$CLAUDE_CODE_SESSION_ID"
+ccam agent --list --json
+```
+
+`ccam agent --list`는 최근 24시간 동안의 에이전트와, 시작한 지 오래됐어도 아직 실행 중인 에이전트를 최신순으로 보여 줍니다. 계정, 상태, 시작 시각, 작업이 나오며, 작업은 맡긴 작업의 첫 줄을 80자까지 자른 것입니다.
+
+```console
+$ ccam agent --list
+Account  State    Started  Task
+work     running  3m ago   Task 4: add the --list flag to ccam agent
+work     running  8m ago   Review task 3: spec compliance and code quality
+side     moved    12m ago  Review task 3: spec compliance and code quality → work
+side     done     42m ago  Task 3: record the title and the caller session
+work     failed   1h ago   Task 2: print the agent state in a table
+```
+
+상태는 다음과 같습니다.
+
+- `running`: 에이전트가 작업 중입니다.
+- `waiting`: 에이전트의 계정이 사용량 한도에 걸렸고 여유 있는 다른 계정도 없어서, 계정 하나가 초기화되기를 기다립니다(`--wait`).
+- `done`: 끝났습니다.
+- `failed`: 오류로 끝났거나, 이어서 실행할 계정이 남지 않았습니다.
+- `moved`: 에이전트의 계정이 사용량 한도에 걸려 대화가 다른 계정으로 이어졌습니다. 작업 열이 `→ <account>`로 끝나고, 이어지는 실행은 위 표의 두 번째 `work` 행처럼 별도의 행입니다.
+- `stopped`: 실행이 중단됐거나, 그 `ccam agent`가 강제로 종료됐습니다.
+
+`--session <id>`는 목록을 그 Claude Code 세션이 시작한 에이전트로 좁히며, 얼마나 오래됐든 모두 보여 줍니다. 여러 번 줄 수 있고, `$CLAUDE_CODE_SESSION_ID`는 명령을 실행하는 세션의 ID입니다. 에이전트가 없으면 `No agents for this session.`을, `--session` 없이 실행했다면 `No agents in the last 24 hours.`를 출력합니다. `--json`은 객체 목록(없으면 `[]`)을 출력하며, 키는 `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `started_at`, `ended_at`입니다. 마지막 키는 에이전트가 실행 중이거나 기다리는 동안, 또는 강제로 종료됐을 때 비어 있습니다.
+
+```json
+[
+  {
+    "session_id": "7f3c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f",
+    "account": "work",
+    "caller": "main",
+    "caller_session": "c0ffee00-1111-4222-8333-444455556666",
+    "title": "Task 4: add the --list flag to ccam agent",
+    "cwd": "/home/me/project",
+    "state": "running",
+    "moved_to": "",
+    "started_at": "2026-12-05T00:27:10Z",
+    "ended_at": ""
+  }
+]
+```
+
+Claude Code 안에서는 `ccam-agents` 플러그인이 이 세션의 같은 목록을 대화 옆 패널에, 실행 중인 에이전트 수를 상태 표시줄에 보여 줍니다. [에이전트 패널](/docs/install#agents-pane)을 참고하세요.
+
 ## 동작 방식
 
 1. **부른 계정은 제외합니다.** `ccam agent`를 부른 계정(ccam이 시작한 세션의 계정, 없으면 `CLAUDE_CONFIG_DIR`이 가리키는 폴더의 계정, 둘 다 없으면 이 폴더에서 시작되는 계정)은 에이전트를 실행하지 않습니다. 같은 Claude 계정에 로그인된 다른 폴더도 한도를 함께 쓰므로 제외합니다. `--cross-org`를 주지 않으면 에이전트는 부른 계정과 같은 [조직](/docs/account-selection#staying-in-one-organization) 안에서만 실행합니다.
 2. **`ccam pick`처럼 고릅니다.** 사용량은 [`ccam pick`](/features/pick)과 같은 방식으로 조회하고, 2분 안에 잇따라 시작한 에이전트는 여유 있는 계정이 충분하면 서로 다른 계정을 받습니다.
 3. **세션의 권한을 넘지 않습니다.** `claude -p`에서는 도구 사용을 허락해 줄 사람이 없으므로, 에이전트는 자신을 부른 세션의 권한 모드와 effort를 그대로 받습니다. 터미널에서 직접 실행하면 Claude Code의 기본 모드와 설정의 권한 규칙이 적용됩니다. `ccam agent`에는 권한을 더 주는 옵션이 없습니다.
 4. **한도에 걸리면 대화를 다른 계정으로 넘깁니다.** 에이전트의 계정이 한도에 걸리면 ccam은 [플러그인 훅](/features/usage#the-limit-record)처럼 한도를 기록하고, 여유가 가장 많은 계정에서 같은 대화를 이어 갑니다. Claude Code가 대화를 그 계정으로 복사하고(`--resume <file> --fork-session`) 첫 메시지로 "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete."를 보냅니다. 계정마다 한 번씩만 시도합니다.
-5. **에이전트 대화는 모두 기록합니다.** 기록은 `~/.local/state/ccam/agent/<session id>.json`에 30일 동안 남습니다. `--resume <id>`는 그 대화를 원래 폴더에서 이어 가며, 처음 실행한 계정에 여유가 있으면 그 계정으로, 없으면 다른 계정으로 실행합니다. [`ccam next --continue`](/features/next)는 에이전트 대화를 건너뛰므로 내 대화를 계속 이어 갑니다.
+5. **에이전트 대화는 모두 기록합니다.** 기록은 `~/.local/state/ccam/agent/<session id>.json`에 30일 동안 남으며, 계정, 폴더, 작업 제목, 부른 계정과 Claude Code 세션, 상태, 시작·종료 시각이 들어 있습니다. 에이전트가 실행되는 동안 그 `ccam agent`는 기록 옆에 잠금 파일 `<session id>.lock`을 잡고 있습니다. `--list`는 이 파일로 실행 중인 에이전트와 강제로 종료된 에이전트를 구분하며, 에이전트의 출력은 읽지 않습니다. `--resume <id>`는 그 대화를 원래 폴더에서 이어 가며, 처음 실행한 계정에 여유가 있으면 그 계정으로, 없으면 다른 계정으로 실행합니다. [`ccam next --continue`](/features/next)는 에이전트 대화를 건너뛰므로 내 대화를 계속 이어 갑니다.
 
 ## 안전장치와 예외 상황
 

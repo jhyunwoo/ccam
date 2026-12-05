@@ -2,10 +2,10 @@
 title: "安裝 ccam"
 metaTitle: "在 Linux、macOS 和 Windows 上安裝 ccam"
 description: "在 Linux、macOS 或 Windows 上用一行指令、.deb 套件或 go install 安裝 ccam，之後用 ccam update 更新。請先安裝 Claude Code。"
-updated: 2026-11-29
+updated: 2026-12-04
 order: 1
 translation: machine
-sourceHash: "6bf05e468171"
+sourceHash: "c014ef268f76"
 ---
 
 ccam 會替你啟動 Claude Code，所以請先安裝 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)，並確認 `claude --version` 能正常執行。
@@ -89,9 +89,20 @@ ccam completion powershell >> $PROFILE
 
 - 一個技能：會建議登入或移動檔案的指令，但從不自己執行；
 - `/ccam:usage`、`/ccam:ext` 和 `/ccam:switch` 這幾個指令；
+- 技能 `/ccam:agent-driven-development`：它會透過 [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) 執行計畫中的各項任務和審查，讓計畫的用量落在你的其他帳號上（如果已經安裝外掛，請用 `/plugin update` 更新）；
 - 兩個 hook（[詳細說明](/features/next#inside-claude-code)）。第一個會在工作階段因用量限制而停止時顯示終端機通知；在 Linux 和 macOS 上開啟 [`auto_switch`](/features/auto-switch) 時，ccam 接著會把工作階段移到另一個還有額度的帳號。第二個讓 `/ccam:switch [account]` 能把對話交給另一個帳號。
 
 這些 hook 會執行 `ccam`，所以 ccam 必須位於 Claude Code 看得到的 `PATH` 中。外掛只需安裝一次：透過群組共用擴充功能和 `settings.json` 的帳號（`default` 群組就是如此）都會載入它。`ccam ext` 會列出哪些帳號載入了外掛。
+
+## 代理窗格
+
+`ccam-agents` 外掛會在對話旁加入一個窗格，列出這個工作階段啟動的 [`ccam agent`](/features/agent#watching-agents) 執行記錄：每個代理的狀態、執行它的帳號、已執行多久，以及它的任務。如果某次執行在達到用量限制時改以另一個帳號繼續，它的第一段會顯示為 `moved`，並附上 `→ <account>`；已完成的執行則以較淡的顏色顯示。只要有代理在執行，狀態列就會顯示 `ccam: <n> agent(s) running`。請在 Claude Code 中安裝：
+
+```text
+/plugin install ccam-agents --marketplace jhyunwoo/ccam
+```
+
+它需要支援 mod 的 Claude Code 版本（以 2.1.336 測試過），而且 `ccam` 必須位於 `PATH` 中；如果 ccam 的版本較舊，窗格會顯示 `This needs a newer ccam: run ccam update.`，`PATH` 中找不到 `ccam` 時則會顯示 `ccam was not found on the PATH.`。窗格只會在這個工作階段的第一個代理啟動時自動開啟一次，而且只有在終端機寬度至少 144 欄時才會開啟。不論寬度多少，都可以用 `/ccam-agents` 開啟。窗格只會顯示這個工作階段的代理：如果工作階段像 [`auto_switch`](/features/auto-switch) 和接力那樣移到另一個行程，它的代理就不會出現。
 
 ## 確認安裝
 
