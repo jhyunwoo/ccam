@@ -1,7 +1,11 @@
 import { expect, mock, test } from 'claude-code/testing'
-import type { On, RenderSurface } from 'claude-code'
+import type { Mounted } from 'claude-code/testing'
+import type {
+  AgentInfo, AgentReportInput, AgentSpawnInput, On, RenderSurface,
+} from 'claude-code'
 
 import type { CcamAgent } from '../types'
+import { cells } from './flow'
 
 const SURFACES = ['terminal', 'desktop'] as const
 const START = { cwd: '/repo', surface: 'terminal', isInteractive: true } as const
@@ -38,10 +42,39 @@ const agent = (fields: Partial<CcamAgent>): CcamAgent => ({
   cwd: '/repo',
   state: 'running',
   moved_to: '',
+  follows: '',
   started_at: '2026-12-05T09:57:50Z',
   ended_at: '',
   ...fields,
 })
+
+const ENGINE = { plugin: 'engine', tier: 'core' } as const
+
+// An Agent tool call from the main loop, as the engine raises it.
+const spawn = (fields: Partial<AgentSpawnInput> = {}): AgentSpawnInput => ({
+  tool_use_id: 'tu-1',
+  prompt: 'Find the usages.',
+  description: 'usages',
+  subagentType: 'Explore',
+  provider: ENGINE,
+  parentModel: 'opus',
+  background: false,
+  fork: false,
+  ...fields,
+})
+
+const report = (fields: Partial<AgentReportInput> = {}): AgentReportInput => ({
+  agentId: 'n-1',
+  subagentType: 'Explore',
+  provider: ENGINE,
+  status: 'completed',
+  text: 'Found three.',
+  ...fields,
+})
+
+// The layout's lines as the pane draws them, one mono Text each.
+const linesOf = async (ui: Pick<Mounted, 'findAll'>) =>
+  (await ui.findAll({ type: 'Text' })).filter(text => text.props.mono === true).map(text => text.text)
 
 // The engine beneath the plugin, and the ccam it runs. The first poll comes
 // at 10:00:00, so an agent started at 09:57:50 has run 2m10s by then.
@@ -56,6 +89,10 @@ const engine = (on: On) => {
     opens: [] as string[],
     statuses: [] as (string | undefined)[],
     noise: [] as string[],
+    nextId: 'n-1',
+    agents: [] as AgentInfo[],
+    placed: true,
+    invalidations: 0,
   }
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('command.register', (_, e) => ({ value: { command: e.name } }))
@@ -97,6 +134,47 @@ const engine = (on: On) => {
 
     return { value: undefined }
   })
+  // A started subagent runs until a test says otherwise.
+  on('agent.spawn', (_, e) => {
+    const agentId = world.nextId
+    world.agents = [
+      ...world.agents.filter(one => one.id !== agentId),
+      {
+        id: agentId,
+        description: e.description,
+        type: e.subagentType,
+        status: 'running',
+        kind: 'local_agent',
+        taskStatus: 'running',
+        label: e.description,
+        startTime: clock.now(),
+        cwd: '/repo',
+        tokenCount: 0,
+        tokenSamples: [],
+        hasRow: true,
+      },
+    ]
+
+    return { model: 'm', agentId }
+  })
+  on('agent.report', (_, e) => ({ text: e.text }))
+  on('agent.list', () => ({ value: world.agents }))
+  on('ui.panes', () => ({
+    value: [{
+      id: 'ccam-agents',
+      title: 'ccam agents',
+      isShown: true,
+      isFocused: false,
+      isPlaced: world.placed,
+    }],
+  }))
+  on('ui.invalidate', () => {
+    world.invalidations++
+
+    return { value: undefined }
+  })
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
 
   return { clock, world }
 }
@@ -112,11 +190,9 @@ test("lists this session's agents on every surface", async ($, on) => {
   ])
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    const row = await ui.find({
-      type: 'Text',
-      text: /running.*work.*Task 3: add parser tests/,
-    })
-    expect(row?.text).toBe('running  work  2m10s  Task 3: add parser tests')
+    const rows = (await linesOf(ui)).filter(line => line.includes('Task 3'))
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatch(/└─. Task 3: add parser tests +work +2m10s/)
     await ui.unmount()
   }
 })
@@ -233,8 +309,15 @@ test('moved agents name the next account', async ($, on) => {
     agent({
       title: 'Task 1: scaffold',
       state: 'moved',
-      moved_to: 'lab',
+      moved_to: 'cj',
       ended_at: '2026-12-05T09:59:20Z',
+    }),
+    agent({
+      session_id: 'a-2',
+      account: 'cj',
+      title: 'Task 1: scaffold',
+      follows: 'a-1',
+      started_at: '2026-12-05T09:59:20Z',
     }),
   ])
   await $.session.start(START)
@@ -242,8 +325,11 @@ test('moved agents name the next account', async ($, on) => {
 
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    const row = await ui.find({ type: 'Text', text: /moved.*→ lab/ })
-    expect(row?.text).toBe('moved  work  1m30s  Task 1: scaffold → lab')
+    const rows = (await linesOf(ui)).filter(line => /Task 1|after limit/.test(line))
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toMatch(/^└─↪ Task 1: scaffold +work +1m30s /)
+    expect(rows[0]).not.toContain('→')
+    expect(rows[1]).toMatch(/^  └─. after limit +cj +40s /)
     await ui.unmount()
   }
 })
@@ -262,16 +348,20 @@ test('/ccam-agents opens the pane', async ($, on) => {
   expect(answer.text).toBe('Opened the ccam agents pane.')
 })
 
-test('draws the newest first, dims finished rows and fits the pane', async ($, on) => {
+test('draws oldest first and fits the pane', async ($, on) => {
   const { clock, world } = engine(on)
   await $.session.start(START)
 
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    const lines = await ui.findAll({ type: 'Text' })
-    expect(lines.map(line => line.text)).toEqual([
-      'No ccam agents in this session yet.',
-    ])
+    const empty = await ui.find({ type: 'Text', text: 'No agents in this session yet.' })
+    expect(empty?.props.dimColor).toBe(true)
+    // Right under the header.
+    const shown = (await ui.findAll({ type: 'Text' }))
+      .filter(text => text.props.mono === true || text.text === empty?.text)
+      .map(text => text.text)
+    expect(shown[0]).toMatch(/^◆ main  idle/)
+    expect(shown[1]).toBe('No agents in this session yet.')
     await ui.unmount()
   }
 
@@ -297,21 +387,27 @@ test('draws the newest first, dims finished rows and fits the pane', async ($, o
   await clock.advance(2000)
 
   for (const surface of SURFACES) {
-    // Seven rows leave room for three.
-    const short = await $.ui.mount({ ...PANE, surface, viewport: { columns: 120, rows: 7 } })
-    const lines = await short.findAll({ type: 'Text' })
-    expect(lines.map(line => line.text)).toEqual([
-      'running  work  2m10s  Task 3',
-      'failed   work  1m00s  Task 2',
-      'done     lab   4m02s  Task 1',
-    ])
-    expect(lines.map(line => line.props.dimColor === true)).toEqual([false, true, true])
+    // Ten rows leave six lines: the header, the axis, the root and three.
+    const short = await $.ui.mount({ ...PANE, surface, viewport: { columns: 120, rows: 10 } })
+    const lines = await linesOf(short)
+    expect(lines).toHaveLength(6)
+    expect(lines[3]).toBe('├─… 2 earlier finished')
+    expect(lines[4]).toMatch(/^├─✗ Task 2 +work +1m00s /)
+    expect(lines[5]).toMatch(/^└─. Task 3 +work +2m10s /)
+    expect(await short.find({ type: 'Text', text: 'No agents in this session yet.' })).toBeUndefined()
     await short.unmount()
 
     // A stopped agent that never wrote its end has no time to show.
     const tall = await $.ui.mount({ ...PANE, surface })
-    const last = (await tall.findAll({ type: 'Text' })).at(-1)
-    expect(last?.text).toBe('stopped  work  -      Task 0')
+    const all = await linesOf(tall)
+    expect(all.slice(3)).toHaveLength(4)
+    expect(all[3]).toMatch(/^├─■ Task 0 +work +- /)
+    expect(all[4]).toMatch(/^├─✓ Task 1 +lab +4m02s /)
+    expect(all[5]).toMatch(/^├─✗ Task 2 +work +1m00s /)
+    expect(all[6]).toMatch(/^└─. Task 3 +work +2m10s /)
+    for (const line of all) {
+      expect(cells(line)).toBeLessThanOrEqual(PANE.props.bodyColumns)
+    }
     await tall.unmount()
   }
 })
@@ -326,11 +422,11 @@ test('a failed listing keeps the last list under the error', async ($, on) => {
   await clock.advance(2000)
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    const lines = await ui.findAll({ type: 'Text' })
-    expect(lines.map(line => line.text)).toEqual([
-      'ccam agent --list failed: ccam: [31mbad config',
-      'running  work  2m12s  Task 3: add parser tests',
-    ])
+    const first = await ui.find({ type: 'Text' })
+    expect(first?.text).toBe('ccam agent --list failed: ccam: [31mbad config')
+    expect(first?.props.color).toBe('warning')
+    const rows = (await linesOf(ui)).filter(line => line.includes('Task 3'))
+    expect(rows[0]).toMatch(/└─. Task 3: add parser tests +work +2m12s/)
     await ui.unmount()
   }
 
@@ -368,4 +464,241 @@ test('a headless run never asks ccam, a surface that attaches later does', async
   world.surfaces = ['desktop']
   await clock.advance(2000)
   expect(world.runs).toHaveLength(1)
+})
+
+test('shows Claude Code subagents under the run that started them', async ($, on) => {
+  const { clock, world } = engine(on)
+  await $.session.start(START)
+  await $.agent.spawn(spawn())
+  await clock.settle()
+  world.nextId = 'n-2'
+  await $.agent.spawn(spawn({
+    subagentType: 'general-purpose',
+    description: 'deep look',
+    parentAgentId: 'n-1',
+  }))
+  await clock.settle()
+
+  // A subagent opens the pane as a ccam agent does.
+  expect(world.opens).toEqual(['ccam-agents'])
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    const lines = await linesOf(ui)
+    expect(lines.slice(3)).toHaveLength(2)
+    expect(lines[3]).toMatch(/^└─. Explore: usages +· /)
+    expect(lines[4]).toMatch(/^  └─. general-purpose: deep look +· /)
+    await ui.unmount()
+  }
+})
+
+test('a report ends the row with its state', async ($, on) => {
+  const { clock } = engine(on)
+  await $.session.start(START)
+  await $.agent.spawn(spawn())
+  await clock.settle()
+  await clock.advance(1000)
+  await $.agent.report(report({ status: 'failed' }))
+  await clock.advance(4000)
+
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    expect((await linesOf(ui))[3]).toMatch(/^└─✗ Explore: usages +· +1s /)
+    await ui.unmount()
+  }
+})
+
+test('a subagent that vanishes ends as stopped', async ($, on) => {
+  const { clock, world } = engine(on)
+  await $.session.start(START)
+  await $.agent.spawn(spawn())
+  await clock.settle()
+  world.agents = []
+  await clock.advance(2000)
+
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    expect((await linesOf(ui))[3]).toMatch(/^└─■ Explore: usages +· +2s /)
+    await ui.unmount()
+  }
+  expect(world.statuses).toEqual(['ccam: 1 agent running', undefined])
+  // Nothing is live any more, so nothing redraws.
+  world.invalidations = 0
+  await clock.advance(5000)
+  expect(world.invalidations).toBe(0)
+})
+
+test('a resumed subagent gets a new row under its earlier run', async ($, on) => {
+  const { clock } = engine(on)
+  await $.session.start(START)
+  await $.agent.spawn(spawn())
+  await clock.settle()
+  await $.agent.report(report())
+  await clock.advance(1000)
+  const resumed = await $.agent.spawn(spawn({ prompt: 'And the tests?', resume: { agentId: 'n-1' } }))
+  await clock.settle()
+
+  expect(resumed).toEqual({ model: 'm', agentId: 'n-1' })
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    const lines = await linesOf(ui)
+    expect(lines.slice(3)).toHaveLength(2)
+    expect(lines[3]).toMatch(/^└─✓ Explore: usages +· /)
+    expect(lines[4]).toMatch(/^  └─. ↻ Explore: usages +· /)
+    await ui.unmount()
+  }
+})
+
+test('hooks only observe', async ($, on) => {
+  const { clock } = engine(on)
+  await $.session.start(START)
+
+  expect(await $.agent.spawn(spawn())).toEqual({ model: 'm', agentId: 'n-1' })
+  await clock.settle()
+  expect(await $.agent.report(report({ text: 'Done: 3 files.' }))).toEqual({ text: 'Done: 3 files.' })
+  await $.agent.spawn(spawn({ isTeammate: true, description: 'teammate' }))
+  await $.agent.spawn(spawn({ workflow: { runId: 'wf_1', agentIndex: 1 }, description: 'workflow' }))
+  await clock.settle()
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  const rows = (await linesOf(ui)).slice(3)
+  expect(rows).toHaveLength(1)
+  expect(rows[0]).toMatch(/^└─✓ Explore: usages /)
+  await ui.unmount()
+})
+
+test("follows the main session's turns", async ($, on) => {
+  const { clock } = engine(on)
+  await $.session.start(START)
+  const header = async () => {
+    const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    const line = (await linesOf(ui))[0]
+    await ui.unmount()
+
+    return line
+  }
+  expect(await header()).toMatch(/^◆ main  idle/)
+
+  await $.turn.start({ text: 'go', turnId: 't-1' })
+  await clock.settle()
+  expect(await header()).toMatch(/^◆ main  working/)
+
+  // A subagent's turns are its own.
+  await $.turn.complete({
+    turnId: 't-2', agentId: 'n-1', answer: '', durationMs: 5, isAborted: false, reason: 'answer',
+  })
+  await clock.settle()
+  expect(await header()).toMatch(/^◆ main  working/)
+
+  await $.turn.complete({
+    turnId: 't-1', answer: 'ok', durationMs: 5, isAborted: false, reason: 'answer',
+  })
+  await clock.settle()
+  expect(await header()).toMatch(/^◆ main  idle/)
+
+  await $.turn.start({ text: '', turnId: 't-3', agentId: 'n-1' })
+  await clock.settle()
+  expect(await header()).toMatch(/^◆ main  idle/)
+})
+
+test('status counts both kinds', async ($, on) => {
+  const { clock, world } = engine(on)
+  world.answer = listing([agent({})])
+  await $.session.start(START)
+  await $.agent.spawn(spawn())
+  await clock.advance(2000)
+
+  expect(world.statuses.at(-1)).toBe('ccam: 2 agents running')
+})
+
+test('redraws once a second only while a run is live and the pane is placed', async ($, on) => {
+  const { clock, world } = engine(on)
+  await $.session.start(START)
+  await $.agent.spawn(spawn())
+  await clock.settle()
+  await clock.advance(3000)
+  expect(world.invalidations).toBe(3)
+
+  await $.agent.report(report())
+  await clock.settle()
+  world.invalidations = 0
+  await clock.advance(5000)
+  expect(world.invalidations).toBe(0)
+
+  world.placed = false
+  world.nextId = 'n-2'
+  await $.agent.spawn(spawn())
+  await clock.advance(5000)
+  expect(world.invalidations).toBe(0)
+
+  // Placed at the next poll, then the surface goes: nothing draws.
+  world.placed = true
+  await clock.advance(2000)
+  expect(world.invalidations).toBeGreaterThan(0)
+  world.surfaces = []
+  await clock.advance(2000)
+  world.invalidations = 0
+  await clock.advance(5000)
+  expect(world.invalidations).toBe(0)
+})
+
+test('keeps at most 100 subagent runs', async ($, on) => {
+  const { clock, world } = engine(on)
+  await $.session.start(START)
+  for (let n = 1; n <= 101; n++) {
+    world.nextId = `n-${n}`
+    await $.agent.spawn(spawn({ description: `run ${n}` }))
+    await clock.settle()
+  }
+
+  // Room for every row: the first spawn's is gone.
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal', viewport: { columns: 120, rows: 200 } })
+  const rows = (await linesOf(ui)).slice(3)
+  expect(rows).toHaveLength(100)
+  expect(rows[0]).toMatch(/^├─. Explore: run 2 /)
+  expect(rows.at(-1)).toMatch(/^└─. Explore: run 101 /)
+  await ui.unmount()
+})
+
+test('names the account once a ccam agent does', async ($, on) => {
+  const { clock, world } = engine(on)
+  await $.session.start(START)
+  await clock.advance(2000)
+  const header = async () => {
+    const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    const line = (await linesOf(ui))[0]
+    await ui.unmount()
+
+    return line
+  }
+  expect(await header()).toMatch(/^◆ main  idle/)
+
+  // The newest agent that names its caller.
+  world.answer = listing([
+    agent({ caller: 'home' }),
+    agent({ session_id: 'a-2', caller: '', started_at: '2026-12-05T09:59:00Z' }),
+  ])
+  await clock.advance(2000)
+  expect(await header()).toMatch(/^◆ main · home  idle/)
+})
+
+test('an older ccam without follows still draws', async ($, on) => {
+  const { clock, world } = engine(on)
+  const old = listing(
+    [agent({}), agent({ session_id: 'a-2', title: 'Task 4', started_at: '2026-12-05T09:58:00Z' })]
+      .map(({ follows: _, ...rest }) => rest),
+  )
+  expect(JSON.stringify(old)).not.toContain('follows')
+  world.answer = old
+  await $.session.start(START)
+  await clock.advance(2000)
+
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    const lines = await linesOf(ui)
+    expect((await ui.find({ type: 'Text' }))?.text).toBe(lines[0])
+    expect(lines.slice(3)).toHaveLength(2)
+    expect(lines[3]).toMatch(/^├─. Task 3: add parser tests /)
+    expect(lines[4]).toMatch(/^└─. Task 4 /)
+    await ui.unmount()
+  }
 })

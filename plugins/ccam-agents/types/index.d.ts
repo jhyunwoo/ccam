@@ -44,6 +44,10 @@ declare module 'claude-code' {
       sessions: string[]
       error: string
       autoOpened: boolean
+      // The Claude Code subagent runs, at most the 100 newest.
+      runs: NativeRun[]
+      // The main session's turns, at most the 200 newest.
+      spans: Span[]
     }
   }
 }
