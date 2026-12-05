@@ -1,0 +1,405 @@
+import type { CcamAgent, NativeRun, Span } from '../types'
+
+// The theme keys the pane draws with.
+export type Tone =
+  | 'success' | 'error' | 'warning' | 'inactive' | 'claude'
+  | 'suggestion' | 'permission' | 'planMode' | 'autoAccept' | 'ide' | 'merged' | 'remember'
+
+export type Piece = { text: string; color?: Tone; dim?: boolean }
+export type Line = Piece[]
+
+export type Flow = {
+  ccam: CcamAgent[]
+  runs: NativeRun[]
+  spans: Span[]
+  // The session's account, '' until known.
+  account: string
+  now: number
+  columns: number
+  // The line budget.
+  rows: number
+}
+
+export const PALETTE: readonly Tone[] = [
+  'suggestion', 'claude', 'permission', 'planMode', 'autoAccept', 'ide', 'merged', 'remember',
+]
+
+const TITLE_MAX = 28
+const BAR_MIN = 12
+// The narrowest title that keeps the elapsed column.
+const TITLE_MIN = 8
+const SPINNER = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
+const EIGHTHS = '▏▎▍▌▋▊▉'
+
+// Code points drawn two cells wide: CJK, Hangul and fullwidth forms.
+const WIDE: readonly (readonly [number, number])[] = [
+  [0x1100, 0x115f], [0x2e80, 0x303e], [0x3041, 0x33ff], [0x3400, 0x4dbf],
+  [0x4e00, 0x9fff], [0xa000, 0xa4cf], [0xa960, 0xa97f], [0xac00, 0xd7a3],
+  [0xf900, 0xfaff], [0xfe30, 0xfe4f], [0xff00, 0xff60], [0xffe0, 0xffe6],
+  [0x20000, 0x3fffd],
+]
+
+const widthOf = (char: string) => {
+  const code = char.codePointAt(0) ?? 0
+  if (code < 0x20 || (code >= 0x7f && code < 0xa0)) {
+    return 0
+  }
+
+  return WIDE.some(([low, high]) => code >= low && code <= high) ? 2 : 1
+}
+
+export const cells = (text: string) => {
+  let total = 0
+  for (const char of text) {
+    total += widthOf(char)
+  }
+
+  return total
+}
+
+// text cut to width cells, ending in … when cut.
+export const clip = (text: string, width: number) => {
+  if (cells(text) <= width) {
+    return text
+  }
+  let out = ''
+  let used = 0
+  for (const char of text) {
+    const next = widthOf(char)
+    if (used + next > width - 1) {
+      break
+    }
+    out += char
+    used += next
+  }
+
+  return width > 0 ? `${out}…` : ''
+}
+
+export const accountColor = (name: string): Tone => {
+  let hash = 0
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0
+  }
+
+  return PALETTE[hash % PALETTE.length] ?? 'claude'
+}
+
+export const isLive = (state: string) => state === 'running' || state === 'waiting'
+
+type Kind = 'running' | 'done' | 'failed' | 'moved' | 'stopped'
+const KINDS: readonly Kind[] = ['running', 'done', 'failed', 'moved', 'stopped']
+
+const kindOf = (state: string): Kind =>
+  isLive(state)
+    ? 'running'
+    : state === 'done' || state === 'failed' || state === 'moved'
+      ? state
+      : 'stopped'
+
+const GLYPH: Record<Exclude<Kind, 'running'>, Piece> = {
+  done: { text: '✓', color: 'success' },
+  failed: { text: '✗', color: 'error' },
+  moved: { text: '↪', color: 'warning' },
+  stopped: { text: '■', color: 'inactive' },
+}
+
+// Record text without control characters, so no line carries an escape.
+const clean = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').trim()
+
+const twoDigits = (n: number) => String(n).padStart(2, '0')
+
+// As 42s, 2m10s or 1h05m; "-" when not known.
+const duration = (ms: number) => {
+  const seconds = Math.max(0, Math.floor(ms / 1000))
+  if (Number.isNaN(seconds)) {
+    return '-'
+  }
+  if (seconds < 60) {
+    return `${seconds}s`
+  }
+  if (seconds < 3600) {
+    return `${Math.floor(seconds / 60)}m${twoDigits(seconds % 60)}s`
+  }
+
+  return `${Math.floor(seconds / 3600)}h${twoDigits(Math.floor(seconds / 60) % 60)}m`
+}
+
+const pad = (text: string, width: number) => text + ' '.repeat(Math.max(0, width - cells(text)))
+const widthOfLine = (line: Line) => line.reduce((sum, piece) => sum + cells(piece.text), 0)
+
+type Row = {
+  key: string
+  // The key of the row it hangs under; one not shown means the root.
+  parent: string
+  start: number
+  // Now while it runs, NaN when not known.
+  end: number
+  kind: Kind
+  title: string
+  badge: string
+  color: Tone
+  children: Row[]
+}
+
+const rowsOf = (flow: Flow, home: Tone): Row[] => {
+  const listed = new Map(flow.ccam.map(one => [one.session_id, one]))
+  const ccam = flow.ccam.map((one): Row => {
+    const follows = one.follows ?? ''
+    const title = clean(one.title) || '-'
+    const account = clean(one.account)
+    const afterMove = listed.get(follows)?.state === 'moved'
+
+    return {
+      key: `c:${one.session_id}`,
+      parent: follows === '' ? '' : `c:${follows}`,
+      start: Date.parse(one.started_at),
+      end: one.ended_at !== '' ? Date.parse(one.ended_at) : isLive(one.state) ? flow.now : NaN,
+      kind: kindOf(one.state),
+      title: afterMove ? 'after limit' : follows === '' ? title : `↻ ${title}`,
+      badge: account,
+      color: accountColor(account),
+      children: [],
+    }
+  })
+  const native = flow.runs.map((run): Row => {
+    const title =
+      [clean(run.type), clean(run.description)].filter(part => part !== '').join(': ') || '-'
+
+    return {
+      key: `n:${run.key}`,
+      parent: run.parentKey === '' ? '' : `n:${run.parentKey}`,
+      start: run.startedAt,
+      end: run.endedAt > 0 ? run.endedAt : isLive(run.state) ? flow.now : NaN,
+      kind: kindOf(run.state),
+      title: run.resumed ? `↻ ${title}` : title,
+      badge: '·',
+      color: home,
+      children: [],
+    }
+  })
+
+  return [...ccam, ...native]
+}
+
+// The top-level rows, each holding its children, siblings oldest first.
+const treeOf = (rows: Row[]): Row[] => {
+  const byKey = new Map(rows.map(row => [row.key, row]))
+  const top: Row[] = []
+  for (const row of rows) {
+    ;(byKey.get(row.parent)?.children ?? top).push(row)
+  }
+  const order = (list: Row[]) => {
+    list.sort((a, b) => a.start - b.start)
+    list.forEach(row => order(row.children))
+  }
+  order(top)
+
+  return top
+}
+
+type Entry = { row: Row; lead: string }
+
+const walk = (list: Row[], above = ''): Entry[] =>
+  list.flatMap((row, i) => {
+    const last = i === list.length - 1
+
+    return [
+      { row, lead: above + (last ? '└─' : '├─') },
+      ...walk(row.children, above + (last ? '  ' : '│ ')),
+    ]
+  })
+
+const size = (row: Row): number => row.children.reduce((sum, child) => sum + size(child), 1)
+const anyLive = (row: Row): boolean => row.kind === 'running' || row.children.some(anyLive)
+
+// Hides the oldest finished top-level subtrees until the rows and the line
+// that counts them fit the budget; live ones always stay.
+const collapse = (top: Row[], budget: number) => {
+  let count = top.reduce((sum, row) => sum + size(row), 0)
+  let hidden = 0
+  const kept = top.filter(row => {
+    if (count + (hidden > 0 ? 1 : 0) <= budget || anyLive(row)) {
+      return true
+    }
+    hidden += size(row)
+    count -= size(row)
+
+    return false
+  })
+
+  return { kept, hidden }
+}
+
+// Fills a bar from cell x0 to x1 (fractions of a cell) in eighths, or to its
+// last cell with a ▶ head while live.
+const paint = (bar: string[], x0: number, x1: number, live: boolean) => {
+  if (!Number.isFinite(x0)) {
+    return
+  }
+  const from = Math.min(Math.max(Math.floor(x0), 0), bar.length - 1)
+  if (live) {
+    bar.fill('█', from, bar.length - 1)
+    bar[bar.length - 1] = '▶'
+    return
+  }
+  const stop = Number.isFinite(x1) ? x1 : x0
+  const eighths = Math.min(Math.max(1, Math.round((stop - from) * 8)), (bar.length - from) * 8)
+  const full = Math.floor(eighths / 8)
+  bar.fill('█', from, from + full)
+  if (eighths % 8 > 0) {
+    bar[from + full] = EIGHTHS.charAt((eighths % 8) - 1)
+  }
+}
+
+// Bar cells split into colored runs, trailing blanks dropped.
+const barPieces = (bar: string[], color: Tone): Line =>
+  [...bar.join('').trimEnd().matchAll(/ +|[^ ]+/g)].map(([run]) =>
+    run.startsWith(' ') ? { text: run } : { text: run, color },
+  )
+
+// ◆ main, then the account after gap when known.
+const mainPieces = (account: string, home: Tone, gap: string): Line =>
+  account === ''
+    ? [{ text: '◆', color: home }, { text: ' main' }]
+    : [{ text: '◆', color: home }, { text: ' main' }, { text: gap }, { text: account, color: home }]
+
+// The first line: the session, working or idle, and as many state counts as
+// fit, right-aligned.
+const header = (main: Line, rows: Row[], spans: Span[], columns: number): Line => {
+  const last = spans.at(-1)
+  const head: Line = [
+    ...main,
+    { text: '  ' },
+    last !== undefined && last.end === 0
+      ? { text: 'working', color: 'claude' }
+      : { text: 'idle', color: 'inactive' },
+  ]
+  const counts = KINDS.flatMap((kind): Line => {
+    const n = rows.filter(row => row.kind === kind).length
+    const color = kind === 'running' ? undefined : GLYPH[kind].color
+
+    return n === 0 ? [] : [{ text: `${n} ${kind}`, ...(color && { color }) }]
+  })
+  for (let n = counts.length; n > 0; n--) {
+    const tail = counts
+      .slice(0, n)
+      .flatMap((piece, i): Line => (i === 0 ? [piece] : [{ text: ' · ' }, piece]))
+    const gap = columns - widthOfLine(head) - widthOfLine(tail)
+    if (gap >= 2) {
+      return [...head, { text: ' '.repeat(gap) }, ...tail]
+    }
+  }
+
+  return head
+}
+
+// The line cut to width cells.
+const fit = (line: Line, width: number): Line => {
+  const out: Line = []
+  let used = 0
+  for (const piece of line) {
+    const next = cells(piece.text)
+    if (used + next <= width) {
+      out.push(piece)
+      used += next
+      continue
+    }
+    const text = clip(piece.text, width - used)
+    if (text !== '') {
+      out.push({ ...piece, text })
+    }
+    break
+  }
+
+  return out
+}
+
+export const layout = (flow: Flow): Line[] => {
+  const { columns, now } = flow
+  const account = clean(flow.account)
+  const home: Tone = account === '' ? 'claude' : accountColor(account)
+  const all = rowsOf(flow, home)
+  const top = treeOf(all)
+  const entries = walk(top)
+  const root = mainPieces(account, home, '  ')
+
+  // Bars need BAR_MIN cells beside the tree (titles up to TITLE_MAX), the
+  // badge and the elapsed column; else they go, then the elapsed column.
+  const times = new Map(all.map(row => [row, duration(row.end - row.start)]))
+  const badgeW = Math.max(0, ...all.map(row => cells(row.badge)))
+  const timeW = Math.max(0, ...[...times.values()].map(cells))
+  const leadW = Math.max(0, ...entries.map(entry => cells(entry.lead) + 2))
+  const treeW = Math.max(
+    0,
+    ...entries.map(entry => cells(entry.lead) + 2 + Math.min(cells(entry.row.title), TITLE_MAX)),
+  )
+  const leftW = Math.max(widthOfLine(root), treeW + 2 + badgeW + timeW)
+  const barW = columns - leftW - 1
+  const wide = barW >= BAR_MIN
+  const showTime = wide || columns - leadW - 2 - badgeW - timeW >= TITLE_MIN
+
+  const { kept, hidden } = collapse(top, flow.rows - (wide ? 3 : 1))
+  const shown = walk(kept)
+
+  // The shared time axis, from the earliest shown start to now.
+  const starts = [...shown.map(entry => entry.row.start), ...flow.spans.map(span => span.start)]
+  const t0 = Math.min(now - 60_000, ...starts.filter(Number.isFinite))
+  const at = (t: number) => ((t - t0) / (now - t0)) * barW
+  const blank = () => new Array<string>(barW).fill(' ')
+
+  const lines: Line[] = [header(mainPieces(account, home, ' · '), all, flow.spans, columns)]
+  if (wide) {
+    const label = ` ${duration(now - t0)} `
+    const dashes = barW - 2 - cells(label)
+    const axis =
+      dashes >= 2
+        ? `├${'─'.repeat(Math.floor(dashes / 2))}${label}${'─'.repeat(Math.ceil(dashes / 2))}┤`
+        : `├${'─'.repeat(barW - 2)}┤`
+    lines.push([{ text: ' '.repeat(leftW + 1) }, { text: axis, dim: true }])
+
+    const bar = blank()
+    for (const span of flow.spans) {
+      paint(bar, at(span.start), at(span.end), span.end === 0)
+    }
+    const pieces = barPieces(bar, home)
+    lines.push(
+      pieces.length === 0
+        ? root
+        : [...root, { text: ' '.repeat(leftW - widthOfLine(root) + 1) }, ...pieces],
+    )
+  }
+  if (hidden > 0) {
+    lines.push([
+      { text: kept.length > 0 ? '├─' : '└─', dim: true },
+      { text: `… ${hidden} earlier finished`, dim: true },
+    ])
+  }
+
+  const spinner = SPINNER.charAt(Math.floor(now / 1000) % SPINNER.length)
+  for (const { row, lead } of shown) {
+    const live = row.kind === 'running'
+    const glyph: Piece =
+      row.kind === 'running' ? { text: spinner, color: row.color } : GLYPH[row.kind]
+    const time = (times.get(row) ?? '-').padStart(timeW)
+    const room = wide
+      ? leftW - 2 - badgeW - timeW - cells(lead) - 2
+      : columns - cells(lead) - 3 - badgeW - (showTime ? 1 + timeW : 0)
+    const line: Line = [
+      { text: lead },
+      glyph,
+      { text: ` ${pad(clip(row.title, wide ? Math.min(room, TITLE_MAX) : room), room)}` },
+      { text: ` ${pad(row.badge, badgeW)}`, color: row.color },
+    ]
+    if (wide) {
+      const bar = blank()
+      paint(bar, at(row.start), at(row.end), live)
+      line.push({ text: ` ${time} ` }, ...barPieces(bar, row.color))
+    } else if (showTime) {
+      line.push({ text: ` ${time}` })
+    }
+    lines.push(live ? line : line.map(piece => (piece === glyph ? piece : { ...piece, dim: true })))
+  }
+
+  return lines.map(line => fit(line, columns))
+}
