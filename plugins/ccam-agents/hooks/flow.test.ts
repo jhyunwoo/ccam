@@ -135,6 +135,36 @@ test('a resumed run shows ↻ and its own title', () => {
   expect(lines[4]).toMatch(/^  └─. ↻ Explore: usages/)
 })
 
+test('only the first run after a move is after limit; a later resume keeps its title', () => {
+  const lines = texts({
+    ccam: [
+      ccam({ state: 'moved', moved_to: 'c4', ended_at: '2026-12-05T10:00:00Z' }),
+      // Listed before the continuation it came after.
+      ccam({
+        session_id: 'a-3',
+        title: 'Task 3: review',
+        follows: 'a-1',
+        started_at: '2026-12-05T10:00:30Z',
+      }),
+      ccam({
+        session_id: 'a-2',
+        account: 'c4',
+        follows: 'a-1',
+        state: 'done',
+        started_at: '2026-12-05T10:00:00Z',
+        ended_at: '2026-12-05T10:00:20Z',
+      }),
+    ],
+  })
+
+  const rows = lines.filter(line => /Task 3|after limit/.test(line))
+
+  expect(rows).toHaveLength(3)
+  expect(rows[0]).toMatch(/^└─↪ Task 3: parser +c2 /)
+  expect(rows[1]).toMatch(/^  ├─✓ after limit +c4 /)
+  expect(rows[2]).toMatch(/^  └─. ↻ Task 3: review +c2 /)
+})
+
 test('a follows that names no listed run hangs under the root', () => {
   const lines = texts({
     ccam: [
@@ -167,6 +197,7 @@ test('root bar shows working spans', () => {
   const lines = layout(
     flow({
       columns: 80,
+      ccam: [ccam({ started_at: new Date(NOW - 600_000).toISOString() })],
       spans: [
         { start: NOW - 600_000, end: NOW - 300_000 },
         { start: NOW - 60_000, end: 0 },
@@ -179,6 +210,90 @@ test('root bar shows working spans', () => {
   expect(bars.length).toBeGreaterThanOrEqual(2)
   expect(bars.every(piece => piece.color === accountColor('home'))).toBe(true)
   expect(bars.at(-1)?.text).toEndWith('▶')
+})
+
+// The time minutes before NOW, as a record writes it.
+const ago = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString()
+
+// Each line's bar column, from where the axis starts; the axis itself.
+const barsOf = (lines: string[]) => {
+  const axis = lines.find(line => line.trimStart().startsWith('├─')) ?? ''
+  const col = axis.indexOf('├')
+
+  return { axis: axis.slice(col), bar: (line: string) => line.slice(col) }
+}
+
+// Six-letter titles, two-letter badges and six-cell times leave a 40-cell bar
+// column at 61 columns: one cell a minute on a 40-minute axis.
+const AXIS40 = 61
+
+test('a bar sits on the axis by its start and end', () => {
+  const lines = texts({
+    columns: AXIS40,
+    ccam: [
+      ccam({ session_id: 'a-1', title: 'Task A', state: 'done', started_at: ago(40), ended_at: ago(20) }),
+      ccam({ session_id: 'a-2', title: 'Task B', state: 'done', started_at: ago(10), ended_at: ago(4.75) }),
+      ccam({ session_id: 'a-3', title: 'Task C', started_at: ago(20.5) }),
+    ],
+  })
+  const { axis, bar } = barsOf(lines)
+  const row = (title: string) => bar(lines.find(line => line.includes(title)) ?? '')
+
+  expect(cells(axis)).toBe(40)
+  expect(axis).toContain(' 40m00s ')
+  expect(row('Task A')).toBe('█'.repeat(20))
+  expect(row('Task B')).toBe(`${' '.repeat(30)}█████▎`)
+  expect(row('Task C')).toBe(`${' '.repeat(19)}${'█'.repeat(20)}▶`)
+})
+
+test('old turns do not squeeze the bars: the axis starts at the first shown run', () => {
+  const lines = texts({
+    columns: AXIS40,
+    ccam: [ccam({ title: 'Task A', started_at: ago(10) })],
+    spans: [
+      { start: NOW - 5 * 3_600_000, end: NOW - 4 * 3_600_000 },
+      { start: NOW - 15 * 60_000, end: NOW - 5 * 60_000 },
+      { start: NOW - 2 * 60_000, end: 0 },
+    ],
+  })
+  const { axis, bar } = barsOf(lines)
+
+  expect(cells(axis)).toBe(40)
+  expect(axis).toContain(' 10m00s ')
+  expect(bar(lines.find(line => line.includes('Task A')) ?? '')).toBe(`${'█'.repeat(39)}▶`)
+  // The turn hours ago draws nothing; the one that began before the axis is
+  // cut at its start.
+  expect(bar(lines.find(line => line.startsWith('◆ main  home')) ?? '')).toBe(
+    `${'█'.repeat(20)}${' '.repeat(12)}${'█'.repeat(7)}▶`,
+  )
+})
+
+test('equal durations draw equal lengths wherever they start', () => {
+  const lines = texts({
+    columns: AXIS40,
+    ccam: [
+      ccam({ session_id: 'a-1', title: 'Task A', state: 'done', started_at: ago(40), ended_at: ago(30) }),
+      ccam({ session_id: 'a-2', title: 'Task B', state: 'done', started_at: ago(38), ended_at: ago(36.5) }),
+      ccam({ session_id: 'a-3', title: 'Task C', state: 'done', started_at: ago(29.25), ended_at: ago(27.75) }),
+      // Stopped without an end time.
+      ccam({ session_id: 'a-4', title: 'Task D', state: 'stopped', started_at: ago(19.5) }),
+    ],
+  })
+  const { bar } = barsOf(lines)
+  const row = (title: string) => bar(lines.find(line => line.includes(title)) ?? '')
+
+  expect(row('Task B')).toBe(`${' '.repeat(2)}█▌`)
+  expect(row('Task C')).toBe(`${' '.repeat(10)}█▌`)
+  expect(row('Task D')).toBe(`${' '.repeat(20)}▏`)
+})
+
+test('with no runs there is no axis and no root row', () => {
+  for (const columns of [40, 80]) {
+    const lines = texts({ columns })
+
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatch(/^◆ main · home  working$/)
+  }
 })
 
 test('every line fits the pane, wide titles included', () => {
@@ -302,6 +417,21 @@ test('a title cannot carry escapes', () => {
     for (const line of texts({ ...fields, columns })) {
       expect(line).not.toMatch(/[\u0000-\u001f\u007f-\u009f]/)
     }
+  }
+})
+
+test('a title cannot carry line separators or bidi controls', () => {
+  const fields: Partial<Flow> = {
+    ccam: [ccam({ title: 'Task\u202e 3\u2028parser\u2066x\u2069\u200e', account: 'c\u202d2' })],
+    runs: [native({ description: 'bad\u200f\u2029text\u202a\u202c' })],
+  }
+  for (const columns of [40, 80]) {
+    const lines = texts({ ...fields, columns })
+    for (const line of lines) {
+      expect(line).not.toMatch(/[\u2028\u2029\u200e\u200f\u202a-\u202e\u2066-\u2069]/)
+    }
+    expect(lines.some(line => line.includes('Task 3 parserx'))).toBe(true)
+    expect(lines.some(line => line.includes('Explore: bad text'))).toBe(true)
   }
 })
 

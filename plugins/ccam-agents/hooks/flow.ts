@@ -123,8 +123,13 @@ const GLYPH: Record<Exclude<Kind, 'running'>, Piece> = {
   stopped: { text: '■', color: 'inactive' },
 }
 
-// Record text without control characters, so no line carries an escape.
-const clean = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').trim()
+// Record text without control characters, line separators or bidi
+// controls, so no line carries an escape or turns the text around.
+const clean = (text: string) =>
+  text
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
+    .trim()
 
 const twoDigits = (n: number) => String(n).padStart(2, '0')
 
@@ -163,11 +168,24 @@ type Row = {
 
 const rowsOf = (flow: Flow, home: Tone): Row[] => {
   const listed = new Map(flow.ccam.map(one => [one.session_id, one]))
+  // The earliest run that follows a moved one goes on with its task; a later
+  // one is a resume.
+  const firstAfter = new Map<string, CcamAgent>()
+  for (const one of flow.ccam) {
+    const follows = one.follows ?? ''
+    const was = firstAfter.get(follows)
+    if (
+      listed.get(follows)?.state === 'moved' &&
+      (was === undefined || Date.parse(one.started_at) < Date.parse(was.started_at))
+    ) {
+      firstAfter.set(follows, one)
+    }
+  }
   const ccam = flow.ccam.map((one): Row => {
     const follows = one.follows ?? ''
     const title = clean(one.title) || '-'
     const account = clean(one.account)
-    const afterMove = listed.get(follows)?.state === 'moved'
+    const afterMove = firstAfter.get(follows) === one
 
     return {
       key: `c:${one.session_id}`,
@@ -250,20 +268,23 @@ const collapse = (top: Row[], budget: number) => {
   return { kept, hidden }
 }
 
-// Fills a bar from cell x0 to x1 (fractions of a cell) in eighths, or to its
-// last cell with a ▶ head while live.
+// Fills a bar from cell x0 to x1 (fractions of a cell, cut at cell 0) in
+// eighths, or to its last cell with a ▶ head while live. The length counts
+// from the true start, so equal times draw equal lengths; a run that ended
+// with no end time draws one eighth.
 const paint = (bar: string[], x0: number, x1: number, live: boolean) => {
   if (!Number.isFinite(x0)) {
     return
   }
-  const from = Math.min(Math.max(Math.floor(x0), 0), bar.length - 1)
+  const start = Math.max(x0, 0)
+  const from = Math.min(Math.floor(start), bar.length - 1)
   if (live) {
     bar.fill('█', from, bar.length - 1)
     bar[bar.length - 1] = '▶'
     return
   }
-  const stop = Number.isFinite(x1) ? x1 : x0
-  const eighths = Math.min(Math.max(1, Math.round((stop - from) * 8)), (bar.length - from) * 8)
+  const length = Number.isFinite(x1) ? Math.max(1, Math.round((x1 - start) * 8)) : 1
+  const eighths = Math.min(length, (bar.length - from) * 8)
   const full = Math.floor(eighths / 8)
   bar.fill('█', from, from + full)
   if (eighths % 8 > 0) {
@@ -339,6 +360,11 @@ export const layout = (flow: Flow): Line[] => {
   const account = clean(flow.account)
   const home: Tone = account === '' ? 'claude' : accountColor(account)
   const all = rowsOf(flow, home)
+  const head = header(mainPieces(account, home, ' · '), all, flow.spans, columns)
+  // Nothing ran yet: no axis and no root row under the header.
+  if (all.length === 0) {
+    return [fit(head, columns)]
+  }
   const top = treeOf(all)
   const entries = walk(top)
   const root = mainPieces(account, home, '  ')
@@ -361,13 +387,17 @@ export const layout = (flow: Flow): Line[] => {
   const { kept, hidden } = collapse(top, flow.rows - (wide ? 3 : 1))
   const shown = walk(kept)
 
-  // The shared time axis, from the earliest shown start to now.
-  const starts = [...shown.map(entry => entry.row.start), ...flow.spans.map(span => span.start)]
-  const t0 = Math.min(now - 60_000, ...starts.filter(Number.isFinite))
+  // The shared time axis, from the earliest shown start to now, so turns
+  // hours earlier do not squeeze the bars; the turns only when no row shows.
+  const starts = shown.map(entry => entry.row.start).filter(Number.isFinite)
+  const t0 = Math.min(
+    now - 60_000,
+    ...(starts.length > 0 ? starts : flow.spans.map(span => span.start)),
+  )
   const at = (t: number) => ((t - t0) / (now - t0)) * barW
   const blank = () => new Array<string>(barW).fill(' ')
 
-  const lines: Line[] = [header(mainPieces(account, home, ' · '), all, flow.spans, columns)]
+  const lines: Line[] = [head]
   if (wide) {
     const label = ` ${duration(now - t0)} `
     const dashes = barW - 2 - cells(label)
@@ -378,8 +408,12 @@ export const layout = (flow: Flow): Line[] => {
     lines.push([{ text: ' '.repeat(leftW + 1) }, { text: axis, dim: true }])
 
     const bar = blank()
+    // A turn that began before the axis is cut at its start; one that
+    // ended before it draws nothing.
     for (const span of flow.spans) {
-      paint(bar, at(span.start), at(span.end), span.end === 0)
+      if (span.end === 0 || span.end >= t0) {
+        paint(bar, at(span.start), at(span.end), span.end === 0)
+      }
     }
     const pieces = barPieces(bar, home)
     lines.push(
