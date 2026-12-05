@@ -18,7 +18,7 @@
     {
       "name": "ccam-agents",
       "source": "./plugins/ccam-agents",
-      "description": "Shows this session's ccam agents and Claude Code subagents as a tree with time bars, and counts the running ones in the status line.",
+      "description": "Shows this session's ccam agents and Claude Code subagents as a tree with time bars, and counts the running ones in the status line (needs a Claude Code with mods).",
       "category": "productivity"
     }
   ]

@@ -92,6 +92,7 @@ const engine = (on: On) => {
     nextId: 'n-1',
     agents: [] as AgentInfo[],
     placed: true,
+    panesFail: false,
     invalidations: 0,
   }
   on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -159,15 +160,21 @@ const engine = (on: On) => {
   })
   on('agent.report', (_, e) => ({ text: e.text }))
   on('agent.list', () => ({ value: world.agents }))
-  on('ui.panes', () => ({
-    value: [{
-      id: 'ccam-agents',
-      title: 'ccam agents',
-      isShown: true,
-      isFocused: false,
-      isPlaced: world.placed,
-    }],
-  }))
+  on('ui.panes', () => {
+    if (world.panesFail) {
+      throw new Error('the panes are gone')
+    }
+
+    return {
+      value: [{
+        id: 'ccam-agents',
+        title: 'ccam agents',
+        isShown: true,
+        isFocused: false,
+        isPlaced: world.placed,
+      }],
+    }
+  })
   on('ui.invalidate', () => {
     world.invalidations++
 
@@ -360,6 +367,7 @@ test('draws oldest first and fits the pane', async ($, on) => {
     const shown = (await ui.findAll({ type: 'Text' }))
       .filter(text => text.props.mono === true || text.text === empty?.text)
       .map(text => text.text)
+    expect(shown).toHaveLength(2)
     expect(shown[0]).toMatch(/^◆ main  idle/)
     expect(shown[1]).toBe('No agents in this session yet.')
     await ui.unmount()
@@ -387,8 +395,12 @@ test('draws oldest first and fits the pane', async ($, on) => {
   await clock.advance(2000)
 
   for (const surface of SURFACES) {
-    // Ten rows leave six lines: the header, the axis, the root and three.
-    const short = await $.ui.mount({ ...PANE, surface, viewport: { columns: 120, rows: 10 } })
+    // Six body rows hold six lines: the header, the axis, the root and three.
+    const short = await $.ui.mount({
+      ...PANE,
+      surface,
+      props: { ...PANE.props, scroll: { offset: 0, bodyRows: 6 } },
+    })
     const lines = await linesOf(short)
     expect(lines).toHaveLength(6)
     expect(lines[3]).toBe('├─… 2 earlier finished')
@@ -396,6 +408,17 @@ test('draws oldest first and fits the pane', async ($, on) => {
     expect(lines[5]).toMatch(/^└─. Task 3 +work +2m10s /)
     expect(await short.find({ type: 'Text', text: 'No agents in this session yet.' })).toBeUndefined()
     await short.unmount()
+
+    // Where the body's rows are not given, the viewport's less four.
+    const { scroll: _, ...unsized } = PANE.props
+    const old = await $.ui.mount({
+      ...PANE,
+      surface,
+      props: unsized as typeof PANE.props,
+      viewport: { columns: 120, rows: 10 },
+    })
+    expect(await linesOf(old)).toHaveLength(6)
+    await old.unmount()
 
     // A stopped agent that never wrote its end has no time to show.
     const tall = await $.ui.mount({ ...PANE, surface })
@@ -548,6 +571,51 @@ test('a resumed subagent gets a new row under its earlier run', async ($, on) =>
   }
 })
 
+test('a resume stays live while the agent list still has the earlier run', async ($, on) => {
+  const { clock, world } = engine(on)
+  await $.session.start(START)
+  await $.agent.spawn(spawn())
+  await clock.settle()
+  await $.agent.report(report())
+  await clock.advance(1000)
+  await $.agent.spawn(spawn({ prompt: 'And the tests?', resume: { agentId: 'n-1' } }))
+  await clock.settle()
+  // The list still says how the earlier run ended.
+  world.agents = world.agents.map(one => ({ ...one, status: 'completed' }))
+  const resumed = async () => {
+    const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    const line = (await linesOf(ui))[4]
+    await ui.unmount()
+
+    return line
+  }
+
+  // The poll a second after the resume leaves it running.
+  await clock.advance(1000)
+  expect(await resumed()).toMatch(/^  └─[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] ↻ Explore: usages /)
+
+  // A poll later, the list stands.
+  await clock.advance(2000)
+  expect(await resumed()).toMatch(/^  └─✓ ↻ Explore: usages /)
+})
+
+test('a failing refresh in the poll still sets the next wait', async ($, on) => {
+  const { clock, world } = engine(on)
+  world.answer = 'missing'
+  await $.session.start(START)
+  await $.agent.spawn(spawn())
+  await clock.settle()
+  world.panesFail = true
+
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(1)
+  // ccam is missing: the next look is a minute later.
+  await clock.advance(58_000)
+  expect(world.runs).toHaveLength(1)
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(2)
+})
+
 test('hooks only observe', async ($, on) => {
   const { clock } = engine(on)
   await $.session.start(START)
@@ -651,7 +719,11 @@ test('keeps at most 100 subagent runs', async ($, on) => {
   }
 
   // Room for every row: the first spawn's is gone.
-  const ui = await $.ui.mount({ ...PANE, surface: 'terminal', viewport: { columns: 120, rows: 200 } })
+  const ui = await $.ui.mount({
+    ...PANE,
+    surface: 'terminal',
+    props: { ...PANE.props, scroll: { offset: 0, bodyRows: 200 } },
+  })
   const rows = (await linesOf(ui)).slice(3)
   expect(rows).toHaveLength(100)
   expect(rows[0]).toMatch(/^├─. Explore: run 2 /)

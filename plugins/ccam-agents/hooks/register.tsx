@@ -185,8 +185,13 @@ const turned = async ($: EngineInterface, isStart: boolean) => {
 // Ends the live runs whose agent ended without a report (an interrupt, a
 // killed background agent, a reload mid-run), so none stays live forever.
 const reconcile = async ($: EngineInterface) => {
+  const now = await $.clock.now()
   // Read before the list is asked for, so a run recorded meanwhile is left.
-  const live = (await read($, runs)).filter(run => isLive(run.state))
+  // A run younger than a poll is left too: a resume keeps its agentId, and
+  // the list may still say how the earlier run ended.
+  const live = (await read($, runs)).filter(
+    run => isLive(run.state) && now - run.startedAt >= PERIOD,
+  )
   if (live.length === 0) {
     return
   }
@@ -201,7 +206,6 @@ const reconcile = async ($: EngineInterface) => {
   if (ends.size === 0) {
     return
   }
-  const now = await $.clock.now()
   await update($, runs, list =>
     list.map(run => {
       const state = ends.get(run.key)
@@ -242,12 +246,13 @@ const look = async ($: EngineInterface): Promise<number> => {
     stopRedraw()
     return PERIOD
   }
-  // A failed check waits for the next look; ccam is still asked.
+  // A failed check or refresh waits for the next look; ccam is still asked
+  // and its answer still sets the wait.
   await reconcile($).catch(() => undefined)
   try {
     return await askCcam($)
   } finally {
-    await refresh($)
+    await refresh($).catch(() => undefined)
   }
 }
 
@@ -369,7 +374,12 @@ export const register: Register = on => {
       account: accountOf(ccam),
       now,
       columns: e.props.bodyColumns,
-      rows: Math.max(1, (e.viewport?.rows ?? 24) - 4 - (problem === '' ? 0 : 1)),
+      // The body's room; an engine that does not give it, the viewport's
+      // rows less the frame's.
+      rows: Math.max(
+        1,
+        (e.props.scroll?.bodyRows ?? (e.viewport?.rows ?? 24) - 4) - (problem === '' ? 0 : 1),
+      ),
     }).map(line => (
       <Text wrap="truncate-end" mono>
         {line.map(piece => (
