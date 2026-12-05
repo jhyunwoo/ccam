@@ -14,6 +14,12 @@
       "source": "./plugins/ccam",
       "description": "See every account's usage, get a notification and continue on another account at a usage limit (/ccam:switch, or automatically with auto_switch), hand parts of a task to agents on other accounts (ccam agent) or run a whole plan on them (/ccam:agent-driven-development), pick an account with room for parallel workers, and diagnose extensions, with ccam.",
       "category": "productivity"
+    },
+    {
+      "name": "ccam-agents",
+      "source": "./plugins/ccam-agents",
+      "description": "A pane and a status line entry that show which account runs each ccam agent this session started (needs a Claude Code with mods).",
+      "category": "productivity"
     }
   ]
 }

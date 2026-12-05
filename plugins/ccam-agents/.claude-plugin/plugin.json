@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "ccam-agents",
+  "version": "0.1.0",
+  "description": "Shows which account runs each ccam agent this session started, in a pane and the status line.",
+  "author": {
+    "name": "jhyunwoo",
+    "url": "https://github.com/jhyunwoo"
+  },
+  "homepage": "https://ccam.dev",
+  "repository": "https://github.com/jhyunwoo/ccam",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}
