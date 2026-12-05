@@ -10,6 +10,11 @@ const NOW = at('10:01:02')
 const WIDE = '\u6f22\u5b57'
 const ELAPSED = /\d+(s|m\d{2}s|h\d{2}m)\b/
 const BLOCKS = /^[█▉▊▋▌▍▎▏▶]+$/
+// A UTF-16 surrogate without its other half.
+const LONE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
+const ROCKET = '\u{1F680}'
+// A check, a family of three joined into one emoji, and a star.
+const EMOJI = '\u2705 ok \u{1F468}\u200D\u{1F469}\u200D\u{1F467} \u2B50\uFE0F'
 
 const ccam = (fields: Partial<CcamAgent>): CcamAgent => ({
   session_id: 'a-1',
@@ -38,6 +43,18 @@ const native = (fields: Partial<NativeRun>): NativeRun => ({
   endedAt: 0,
   ...fields,
 })
+
+// count finished top-level runs, a minute apart from 09:00.
+const finished = (count: number) =>
+  Array.from({ length: count }, (_, i) =>
+    ccam({
+      session_id: `d-${i}`,
+      title: `Task ${i}`,
+      state: 'done',
+      started_at: new Date(at('09:00:00') + i * 60_000).toISOString(),
+      ended_at: new Date(at('09:00:30') + i * 60_000).toISOString(),
+    }),
+  )
 
 const flow = (fields: Partial<Flow>): Flow => ({
   ccam: [],
@@ -168,6 +185,8 @@ test('every line fits the pane, wide titles included', () => {
   const fields: Partial<Flow> = {
     ccam: [
       ccam({ title: WIDE.repeat(40) }),
+      ccam({ session_id: 'a-3', title: ROCKET.repeat(60) }),
+      ccam({ session_id: 'a-4', title: EMOJI.repeat(10) }),
       ccam({
         session_id: 'a-2',
         title: 'x'.repeat(200),
@@ -180,12 +199,14 @@ test('every line fits the pane, wide titles included', () => {
     runs: [
       native({ description: WIDE.repeat(40) }),
       native({ key: 'n-2#1', parentKey: 'n-1#1', description: 'x'.repeat(200) }),
+      native({ key: 'n-3#1', description: `${ROCKET}x`.repeat(40) }),
     ],
   }
   for (const columns of [16, 24, 40, 80, 120]) {
     const lines = texts({ ...fields, columns })
     for (const line of lines) {
       expect(cells(line)).toBeLessThanOrEqual(columns)
+      expect(line).not.toMatch(LONE)
     }
   }
 
@@ -194,19 +215,10 @@ test('every line fits the pane, wide titles included', () => {
 })
 
 test('collapses the oldest finished runs and never a live one', () => {
-  const finished = Array.from({ length: 30 }, (_, i) =>
-    ccam({
-      session_id: `d-${i}`,
-      title: `Task ${i}`,
-      state: 'done',
-      started_at: new Date(at('09:00:00') + i * 60_000).toISOString(),
-      ended_at: new Date(at('09:00:30') + i * 60_000).toISOString(),
-    }),
-  )
   // The oldest run of all is the live one.
   const live = ccam({ session_id: 'l-1', title: 'Live task', started_at: '2026-12-05T08:59:00Z' })
   for (const columns of [40, 80]) {
-    const lines = texts({ ccam: [live, ...finished], columns, rows: 10 })
+    const lines = texts({ ccam: [live, ...finished(30)], columns, rows: 10 })
     const marks = lines.filter(line => /… \d+ earlier finished$/.test(line))
 
     expect(marks).toHaveLength(1)
@@ -225,6 +237,21 @@ test('collapses the oldest finished runs and never a live one', () => {
   for (let i = 0; i < 12; i++) {
     expect(lines.some(line => line.includes(`Live ${i} `))).toBe(true)
   }
+})
+
+test('a failed run that collapsed is still counted in the header', () => {
+  const failed = ccam({
+    session_id: 'f-1',
+    title: 'Failed task',
+    state: 'failed',
+    started_at: '2026-12-05T08:00:00Z',
+    ended_at: '2026-12-05T08:01:00Z',
+  })
+  const live = ccam({ session_id: 'l-1', title: 'Live task' })
+  const lines = texts({ ccam: [failed, ...finished(30), live], columns: 40, rows: 10 })
+
+  expect(lines.some(line => line.includes('Failed task'))).toBe(false)
+  expect(lines[0]).toMatch(/^◆ main · home  working +1 failed$/)
 })
 
 test('finished rows dim and glyphs color by state', () => {
@@ -282,7 +309,15 @@ test('cells counts wide characters as two and clip ends in an ellipsis', () => {
   expect(cells(`${WIDE}x`)).toBe(5)
   expect(cells('\uff21')).toBe(2)
   expect(cells('a\u0007b')).toBe(2)
+  expect(cells(ROCKET)).toBe(2)
+  expect(cells('\u2705')).toBe(2)
+  expect(cells('\u{1F468}\u200D\u{1F469}')).toBe(4)
+  expect(cells('\u2B50\uFE0F')).toBe(2)
+  // The pane's own glyphs stay one cell each.
+  expect(cells('\u2713\u2717\u25A0\u25C6\u21AA\u21BB\u2500\u2588\u25B6\u280B')).toBe(10)
   expect(clip('abcdef', 4)).toBe('abc…')
   expect(clip('abc', 3)).toBe('abc')
   expect(clip(`${WIDE}${WIDE}`, 4)).toBe('\u6f22…')
+  expect(clip(ROCKET.repeat(3), 4)).toBe(`${ROCKET}…`)
+  expect(clip(ROCKET.repeat(3), 5)).toBe(`${ROCKET}${ROCKET}…`)
 })

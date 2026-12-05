@@ -31,18 +31,34 @@ const TITLE_MIN = 8
 const SPINNER = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
 const EIGHTHS = '▏▎▍▌▋▊▉'
 
-// Code points drawn two cells wide: CJK, Hangul and fullwidth forms.
+// Code points drawn two cells wide: CJK, Hangul and fullwidth forms, then
+// emoji (U+1F000-U+1FAFF and the BMP ones shown as emoji by default).
 const WIDE: readonly (readonly [number, number])[] = [
   [0x1100, 0x115f], [0x2e80, 0x303e], [0x3041, 0x33ff], [0x3400, 0x4dbf],
   [0x4e00, 0x9fff], [0xa000, 0xa4cf], [0xa960, 0xa97f], [0xac00, 0xd7a3],
   [0xf900, 0xfaff], [0xfe30, 0xfe4f], [0xff00, 0xff60], [0xffe0, 0xffe6],
   [0x20000, 0x3fffd],
+  [0x1f000, 0x1faff],
+  [0x231a, 0x231b], [0x23e9, 0x23ec], [0x23f0, 0x23f0], [0x23f3, 0x23f3],
+  [0x25fd, 0x25fe], [0x2614, 0x2615], [0x2648, 0x2653], [0x267f, 0x267f],
+  [0x2693, 0x2693], [0x26a1, 0x26a1], [0x26aa, 0x26ab], [0x26bd, 0x26be],
+  [0x26c4, 0x26c5], [0x26ce, 0x26ce], [0x26d4, 0x26d4], [0x26ea, 0x26ea],
+  [0x26f2, 0x26f3], [0x26f5, 0x26f5], [0x26fa, 0x26fa], [0x26fd, 0x26fd],
+  [0x2705, 0x2705], [0x270a, 0x270b], [0x2728, 0x2728], [0x274c, 0x274c],
+  [0x274e, 0x274e], [0x2753, 0x2755], [0x2757, 0x2757], [0x2795, 0x2797],
+  [0x27b0, 0x27b0], [0x27bf, 0x27bf], [0x2b1b, 0x2b1c], [0x2b50, 0x2b50],
+  [0x2b55, 0x2b55],
 ]
 
 const widthOf = (char: string) => {
   const code = char.codePointAt(0) ?? 0
-  if (code < 0x20 || (code >= 0x7f && code < 0xa0)) {
+  // Control characters, the zero-width joiner and variation selector 16.
+  if (code < 0x20 || (code >= 0x7f && code < 0xa0) || code === 0x200d || code === 0xfe0f) {
     return 0
+  }
+  // Nothing below U+1100 is wide.
+  if (code < 0x1100) {
+    return 1
   }
 
   return WIDE.some(([low, high]) => code >= low && code <= high) ? 2 : 1
@@ -89,6 +105,9 @@ export const isLive = (state: string) => state === 'running' || state === 'waiti
 
 type Kind = 'running' | 'done' | 'failed' | 'moved' | 'stopped'
 const KINDS: readonly Kind[] = ['running', 'done', 'failed', 'moved', 'stopped']
+// The order counts leave a narrow header in: a failed or stopped run, which
+// may be collapsed out of the tree, is counted the longest.
+const DROP: readonly Kind[] = ['done', 'moved', 'running', 'stopped', 'failed']
 
 const kindOf = (state: string): Kind =>
   isLive(state)
@@ -264,8 +283,8 @@ const mainPieces = (account: string, home: Tone, gap: string): Line =>
     ? [{ text: '◆', color: home }, { text: ' main' }]
     : [{ text: '◆', color: home }, { text: ' main' }, { text: gap }, { text: account, color: home }]
 
-// The first line: the session, working or idle, and as many state counts as
-// fit, right-aligned.
+// The first line: the session, working or idle, and the state counts that
+// fit, right-aligned, dropped in DROP order.
 const header = (main: Line, rows: Row[], spans: Span[], columns: number): Line => {
   const last = spans.at(-1)
   const head: Line = [
@@ -275,20 +294,20 @@ const header = (main: Line, rows: Row[], spans: Span[], columns: number): Line =
       ? { text: 'working', color: 'claude' }
       : { text: 'idle', color: 'inactive' },
   ]
-  const counts = KINDS.flatMap((kind): Line => {
-    const n = rows.filter(row => row.kind === kind).length
-    const color = kind === 'running' ? undefined : GLYPH[kind].color
+  let kinds = KINDS.filter(kind => rows.some(row => row.kind === kind))
+  for (const drop of DROP) {
+    const tail = kinds.flatMap((kind, i): Line => {
+      const n = rows.filter(row => row.kind === kind).length
+      const color = kind === 'running' ? undefined : GLYPH[kind].color
+      const piece: Piece = { text: `${n} ${kind}`, ...(color && { color }) }
 
-    return n === 0 ? [] : [{ text: `${n} ${kind}`, ...(color && { color }) }]
-  })
-  for (let n = counts.length; n > 0; n--) {
-    const tail = counts
-      .slice(0, n)
-      .flatMap((piece, i): Line => (i === 0 ? [piece] : [{ text: ' · ' }, piece]))
+      return i === 0 ? [piece] : [{ text: ' · ' }, piece]
+    })
     const gap = columns - widthOfLine(head) - widthOfLine(tail)
-    if (gap >= 2) {
+    if (tail.length > 0 && gap >= 2) {
       return [...head, { text: ' '.repeat(gap) }, ...tail]
     }
+    kinds = kinds.filter(kind => kind !== drop)
   }
 
   return head
