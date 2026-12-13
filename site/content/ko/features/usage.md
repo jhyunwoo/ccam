@@ -1,10 +1,10 @@
 ---
 title: 모든 계정 사용량 보기
 description: "ccam usage는 모든 Claude Code 계정의 5시간 한도, 주간 한도, 모델별 한도를 한 번에 보여 주고, ccam statusline은 Claude Code에 계정과 사용량을 표시합니다."
-updated: 2026-12-05
+updated: 2026-12-13
 order: 3
 translation: machine
-sourceHash: "39646babd15e"
+sourceHash: "3824ebbf36f2"
 ---
 
 `ccam usage`는 모든 계정이 각 한도를 얼마나 썼는지 한 번에 보여 줍니다. 5시간 한도, 주간 한도, 그리고 Fable 같은 모델별 주간 한도입니다. 긴 작업을 시작하기 전이나 Claude Code가 한도가 가깝다고 알려 줄 때, 어느 계정에 여유가 남았는지 확인하세요. `ccam statusline`은 작업하는 동안 Claude Code의 상태 표시줄에 계정 이름과 사용량을 띄웁니다. 사용량 뒤에 있는 토큰 수와 예상 비용은 `ccam ccusage`가 모든 계정의 대화에 [ccusage](https://ccusage.com)를 돌려 보여 줍니다([아래](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ Claude Code가 한도가 가득 차 요청을 거부했다면, 그 한도는 초
 
 로그인되지 않은 계정은 `not logged in → ccam login <name>`, API 키 계정은 `no limits (API)`로 표시됩니다. 만료된 로그인은 [아래](#expired-logins)에서 다룹니다.
 
-마지막 줄은 계정이 둘 이상일 때만 나오며, [`ccam next --auto`](/features/next)가 열 계정을 거의 같은 규칙으로 알려 줍니다. `auto_max_usage`, `auto_strategy`, 실행 중인 세션, 마지막으로 쓴 계정의 조직을 따지며, 한도 중 하나라도 100%인 계정은 알려 주지 않습니다([계정 선택 방식](/docs/account-selection#choosing-by-usage)). 다만 `ccam next --auto`와 달리 로그인은 확인하지 않으므로 로그인이 만료된 계정을 알려 줄 수도 있습니다. 기본 전략인 `headroom`에서는 `→ Most headroom: <name>`으로 나오고, `expiring`이나 `balance`에서는 `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`처럼 이유를 함께 보여 줍니다. 한도에 걸렸을 때 그 계정으로 이어 가는 방법은 [한도에 걸렸을 때 이어 가기](/features/next)와 [한도 도달 시 계정 자동 전환](/features/auto-switch)을 참고하세요.
+마지막 줄은 계정이 둘 이상일 때만 나오며, [`ccam next --auto`](/features/next)가 열 계정을 거의 같은 규칙으로 알려 줍니다. `auto_max_usage`, `auto_strategy`, `use_priority = true`일 때의 [우선순위](/docs/account-selection#priority), 실행 중인 세션, 마지막으로 쓴 계정의 조직을 따지며, 한도 중 하나라도 100%인 계정은 알려 주지 않습니다([계정 선택 방식](/docs/account-selection#choosing-by-usage)). 다만 `ccam next --auto`와 달리 로그인은 확인하지 않으므로 로그인이 만료된 계정을 알려 줄 수도 있습니다. 기본 전략인 `headroom`에서는 `→ Most headroom: <name>`으로 나오고, `expiring`이나 `balance`일 때, 또는 우선순위가 계정을 정했을 때는 `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`처럼 이유를 함께 보여 줍니다. 한도에 걸렸을 때 그 계정으로 이어 가는 방법은 [한도에 걸렸을 때 이어 가기](/features/next)와 [한도 도달 시 계정 자동 전환](/features/auto-switch)을 참고하세요.
 
 ### 계속 지켜보기
 

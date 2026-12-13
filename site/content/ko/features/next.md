@@ -1,10 +1,10 @@
 ---
 title: 한도에 걸렸을 때 이어 가기
 description: "계정이 사용량 한도에 걸리면 ccam next --continue로 대화를 다른 계정에서 이어 가고, /ccam:switch로 대화를 넘기고, --fallback으로 -p 작업을 다시 실행합니다."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: reviewed
-sourceHash: "e469291c97a1"
+sourceHash: "89dd80e74b86"
 ---
 
 사용량 한도 때문에 Claude Code가 멈추면 초기화를 기다려도 되고, 내 다른 계정으로 바로 이어 가도 됩니다. ccam으로 이어 가는 방법은 네 가지입니다.
@@ -22,7 +22,7 @@ sourceHash: "e469291c97a1"
 ccam next
 ```
 
-`ccam next`는 다음 계정으로 새 Claude Code 세션을 시작합니다. 다음 계정은 마지막으로 쓴 계정 다음 번호의 로그인된 계정입니다. ccam은 전환 내용을 표준 오류에 `→ <from> → <to>`로 출력한 뒤 `ccam <name>`과 같은 방식으로 새 계정의 Claude Code를 시작합니다. `<from>`은 마지막으로 쓴 계정이고, `--continue`를 쓰면 대화가 있는 계정입니다.
+`ccam next`는 다음 계정으로 새 Claude Code 세션을 시작합니다. 다음 계정은 마지막으로 쓴 계정 다음 번호의 로그인된 계정입니다. `use_priority = true`이면 번호 대신 [우선순위](/docs/account-selection#priority) 순서를 따릅니다. ccam은 전환 내용을 표준 오류에 `→ <from> → <to>`로 출력한 뒤 `ccam <name>`과 같은 방식으로 새 계정의 Claude Code를 시작합니다. `<from>`은 마지막으로 쓴 계정이고, `--continue`를 쓰면 대화가 있는 계정입니다.
 
 **Team·Enterprise 시트.** 자동 계정 선택(`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, 대시보드의 `n`, 그리고 켜 두었을 때의 [`auto_switch`](/features/auto-switch))은 같은 Claude Team이나 Enterprise 조직의 시트 사이에서도 계정을 바꾸며, 이는 Anthropic의 약관 위반일 수 있습니다. 이 기능에 기대기 전에 [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)를 읽고 소속 조직과 Anthropic에 확인하세요.
 
@@ -89,11 +89,11 @@ CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /u
 ccam으로 실행할 때마다 그 시각을 `~/.local/state/ccam/last-used/<name>`에 적어 두고, `ccam next`는 이 파일들을 읽어 마지막으로 쓴 계정을 압니다.
 
 1. 쓸 수 있는 로그인이 있는 계정을 모읍니다. `.credentials.json`(macOS에서는 키체인)에 있는 Claude 로그인으로, 완전히 만료되지 않았고 Claude Code가 지우지도 않은 것이어야 합니다. API 키를 쓰는 계정은 요금제 한도가 없으므로 고르지 않습니다.
-2. `--auto`가 없으면 순서대로 돕니다. 마지막으로 쓴 계정 다음부터 번호 순서로 다음 로그인된 계정을 고릅니다. `--continue`를 주면 대화가 있는 계정에서 출발하고, `cross_org = true`가 아니면 그 계정의 조직 안에 머뭅니다.
-3. `--auto`를 주면 `ccam usage`처럼 모든 계정의 사용량을 한꺼번에 조회해 여유가 가장 많은 계정을 고릅니다. 100%인 계정, 다른 조직의 계정(`--cross-org`가 없을 때), 같은 Claude 계정에 로그인된 폴더는 뺍니다.
+2. `--auto`가 없으면 순서대로 돕니다. 마지막으로 쓴 계정 다음부터 번호 순서로 다음 로그인된 계정을 고릅니다. `use_priority = true`이면 우선순위 순서로, 우선순위가 같으면 번호 순서로 고릅니다. `--continue`를 주면 대화가 있는 계정에서 출발하고, `cross_org = true`가 아니면 그 계정의 조직 안에 머뭅니다.
+3. `--auto`를 주면 `ccam usage`처럼 모든 계정의 사용량을 한꺼번에 조회해 여유가 가장 많은 계정을 고릅니다. `use_priority = true`이면 여유가 남은 계정 중 우선순위 번호가 가장 낮은 계정만 후보가 됩니다. 100%인 계정, 다른 조직의 계정(`--cross-org`가 없을 때), 같은 Claude 계정에 로그인된 폴더는 뺍니다.
 4. 그다음 `ccam <name>`과 똑같이 고른 계정을 시작합니다. 계정의 링크를 확인하고, MCP 공유를 적용하고, 세션을 기록한 뒤, 자신을 Claude Code로 바꿉니다([계정 전환](/features/launch)).
 
-두 규칙의 자세한 단계와 이를 바꾸는 설정(`auto_max_usage`, `auto_strategy`, `cross_org`), 여유 있는 계정이 없을 때 어떻게 되는지는 [계정 선택 방식](/docs/account-selection)에 있습니다. 여유 있는 계정이 없으면 ccam은 코드 75로 끝나며, `--wait`을 주면 첫 초기화까지 기다립니다.
+두 규칙의 자세한 단계와 이를 바꾸는 설정(`auto_max_usage`, `auto_strategy`, `cross_org`, `use_priority`), 여유 있는 계정이 없을 때 어떻게 되는지는 [계정 선택 방식](/docs/account-selection)에 있습니다. 여유 있는 계정이 없으면 ccam은 코드 75로 끝나며, `--wait`을 주면 첫 초기화까지 기다립니다.
 
 ### --continue
 
@@ -188,7 +188,7 @@ Summary: …
 3. `claude`를 `exec` 대신 자식 프로세스로 시작해 표준 출력은 붙잡아 두고, 표준 오류는 나오는 대로 넘깁니다.
 4. `claude`가 0으로 끝나거나 다른 이유로 실패하면, 붙잡아 둔 출력과 종료 코드를 그대로 넘깁니다. 시그널로 끝난 실행(128보다 큰 종료 코드)도 마찬가지입니다. 멈추라는 요청을 받은 것이므로 다시 실행하지 않습니다.
 5. Claude Code의 메시지가 한도라고 말할 때 실패를 사용량 한도로 봅니다. [훅](#inside-claude-code)이 아는 사용량 한도 메시지라면 무엇이든 해당하며, `--output-format json`이나 `stream-json` 출력 안에 있어도 됩니다. 계정의 사용량에서 5시간, 주간, `--model` 한도가 100%로 보일 때(한도 기록 포함)도 마찬가지입니다.
-6. 그러면 그 시도의 출력을 버리고, 로그인된 다른 계정으로 같은 명령을 실행합니다. `--auto`가 고를 계정을 먼저([고르는 방식](/docs/account-selection#choosing-by-usage)), 그다음 사용량을 조회할 수 없는 계정을 번호순으로 시도합니다. 100%인 계정은 건너뛰고, API 키 로그인 계정은 시도하지 않으며, 계정마다 한 번만 시도합니다.
+6. 그러면 그 시도의 출력을 버리고, 로그인된 다른 계정으로 같은 명령을 실행합니다. `--auto`가 고를 계정을 먼저([고르는 방식](/docs/account-selection#choosing-by-usage)), 그다음 사용량을 조회할 수 없는 계정을 번호순으로(`use_priority = true`이면 우선순위 순서가 먼저) 시도합니다. 100%인 계정은 건너뛰고, API 키 로그인 계정은 시도하지 않으며, 계정마다 한 번만 시도합니다.
 7. 인자에 `-c`, `--continue`, `-r`, `--resume`이 있으면 대화를 찾을 수 있도록 같은 대화 기록 그룹의 계정만 시도합니다.
 8. `--auto`처럼 같은 조직의 계정만 시도합니다(`cross_org = true`면 이 제한이 없어집니다).
 
