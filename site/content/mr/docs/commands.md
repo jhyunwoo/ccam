@@ -2,10 +2,10 @@
 title: "कमांड संदर्भ"
 metaTitle: "ccam कमांड संदर्भ"
 description: "ccam add आणि ccam <name> पासून ccam usage, ccam next आणि ccam doctor पर्यंत, ccam च्या सगळ्या कमांड्स आणि त्यांचे पर्याय."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 5
 translation: machine
-sourceHash: "1df3db5181cf"
+sourceHash: "14d011f4e1fe"
 ---
 
 कमांड प्रत्यक्ष न चालवता ती काय करेल ते पाहायचे असेल, तर कमांडच्या आधी `--dry-run` लिहा, उदाहरणार्थ `ccam --dry-run work`. Claude Code सुरू करताना (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) आणि `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` आणि `doctor --fix` सोबत हे चालते. `list`, `usage`, `share` आणि `ext` सारख्या फक्त वाचणाऱ्या कमांड्स हा पर्याय स्वीकारतात, आणि तशाही त्या काहीच बदलत नाहीत. `group rename` सह बाकीच्या कमांड्स हा पर्याय दिला तर चालत नाहीत, तो नाकारतात.
@@ -73,7 +73,7 @@ sourceHash: "1df3db5181cf"
 
 **Team आणि Enterprise सीट्स.** ccam आपोआप खाते निवडते तेव्हा (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, डॅशबोर्डमधील `n` आणि तुम्ही चालू केल्यानंतर [`auto_switch`](/features/auto-switch)) एकाच Claude Team किंवा Enterprise संस्थेतील एका सीटवरून दुसऱ्या सीटवरही जाते. यामुळे Anthropic च्या अटींचे उल्लंघन होऊ शकते. यावर अवलंबून राहण्याआधी [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) वाचा आणि तुमच्या संस्थेकडे व Anthropic कडे खात्री करून घ्या.
 
-- `next --auto`, `--fallback`, `ccam pick` आणि `ccam agent` एकाच पद्धतीने खाते निवडतात ([ccam खाते कसे निवडते](/docs/account-selection)): आधी `auto_max_usage` (`config.toml`, डीफॉल्ट 100) पेक्षा कमी वापर असलेली खाती, `auto_strategy` (`headroom`, `expiring` किंवा `balance`) नुसार, आणि `--model` ची साप्ताहिक window सुद्धा मोजून. 100% वर असलेले खाते (Claude Code ने भरलेली म्हणून नोंदवलेली window रीसेट होईपर्यंत 100% धरली जाते) किंवा API key लॉगिन या कमांड्स कधीच निवडत नाहीत, आणि ज्या खात्यावरून सुरुवात केली त्याच्याच संस्थेत राहतात (त्यापलीकडे पाहायचे असेल तर `--cross-org` किंवा `cross_org = true`).
+- `next --auto`, `--fallback`, `ccam pick` आणि `ccam agent` एकाच पद्धतीने खाते निवडतात ([ccam खाते कसे निवडते](/docs/account-selection)): आधी `auto_max_usage` (`config.toml`, डीफॉल्ट 100) पेक्षा कमी वापर असलेली खाती, `auto_strategy` (`headroom`, `expiring` किंवा `balance`) नुसार, आणि `--model` ची साप्ताहिक window सुद्धा मोजून. 100% वर असलेले खाते (Claude Code ने भरलेली म्हणून नोंदवलेली window रीसेट होईपर्यंत 100% धरली जाते) किंवा API key लॉगिन या कमांड्स कधीच निवडत नाहीत, आणि ज्या खात्यावरून सुरुवात केली त्याच्याच संस्थेत राहतात (त्यापलीकडे पाहायचे असेल तर `--cross-org` किंवा `cross_org = true`). `use_priority = true` असेल तर, जागा असलेल्या खात्यांपैकी सर्वात कमी `priority` संख्या असलेली खाती आधी येतात ([प्राधान्य](/docs/account-selection#priority)).
 - `--wait` चे मूल्य `=` नंतर लिहा (`--wait=2h`); मध्ये जागा सोडून लिहिले तर ccam सूचना देऊन ते नाकारते. एकही खाते निवडता येत नसेल तर या कमांड्स 75 कोडने बाहेर पडतात, किंवा `--wait` असेल तर पहिले खाते रीसेट होईपर्यंत वाट पाहतात.
 - इतिहास शेअर न करणाऱ्या खात्यांमध्येही `ccam next --continue` संभाषण पुढे नेते: अशा वेळी Claude Code ते नव्या खात्यात कॉपी करते. `--brief` दिले तर नवे खाते त्याऐवजी शेवटच्या संभाषणाच्या सारांशावरून नवे संभाषण सुरू करते; हा सारांश ccam मॉडेल न वापरता लिहिते ([`--brief`](/features/next#brief)).
 - `ccam <name>` च्या उलट, `ccam next` स्वतःचे पर्याय वाचते, म्हणून Claude Code चे पर्याय `--` नंतर लिहा; असे न लिहिल्यास ccam `unknown flag` असे सांगून थांबते.
