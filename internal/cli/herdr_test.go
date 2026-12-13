@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -51,6 +52,8 @@ func TestHerdrResumeArgv(t *testing.T) {
 			want: with("--permission-mode", "plan", "--effort", "low"), wantOK: true},
 		{name: "the fallback keeps an allowed bypass", userArgs: []string{"--dangerously-skip-permissions", "--append-system-prompt", "don't"}, mode: "bypassPermissions",
 			want: with("--permission-mode", "bypassPermissions", "--allow-dangerously-skip-permissions"), wantOK: true},
+		{name: "the fallback keeps an allowance in another mode", userArgs: []string{"--allow-dangerously-skip-permissions", "--append-system-prompt", "don't"}, mode: "acceptEdits",
+			want: with("--permission-mode", "acceptEdits", "--allow-dangerously-skip-permissions"), wantOK: true},
 		{name: "the fallback drops a bypass nobody allowed", userArgs: []string{"--append-system-prompt", "don't"}, mode: "bypassPermissions",
 			want: base, wantOK: true},
 		{name: "a quote in the effort", userArgs: nil, effort: "x'y", wantOK: false},
@@ -223,6 +226,26 @@ func TestHookHerdrReportsLabelAndResume(t *testing.T) {
 		"--", "ccam", "run", "work", "--resume", "s1", "--permission-mode", "acceptEdits", "--effort", "high"}
 	if !slices.Equal(restore, wantRestore) {
 		t.Errorf("restore call %q, want %q", restore, wantRestore)
+	}
+}
+
+// The effort Claude Code gives the hook in its input is the session's own
+// now; CLAUDE_EFFORT is what it started with.
+func TestHookHerdrEffortFromInputWins(t *testing.T) {
+	c, rec, conv := herdrHook(t)
+	t.Setenv("CLAUDE_EFFORT", "high")
+	writeModeRows(t, conv, `{"type":"permission-mode","permissionMode":"default"}`)
+	in, err := json.Marshal(map[string]any{"session_id": "s1", "transcript_path": conv, "effort": map[string]string{"level": "low"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.run(string(in), "hook", "herdr")
+	restore := rec.call("report-agent-session")
+	if restore == nil {
+		t.Fatalf("no restore call in %q", rec.calls())
+	}
+	if i := slices.Index(restore, "--effort"); i < 0 || restore[i+1] != "low" || slices.Contains(restore, "high") {
+		t.Fatalf("want --effort low alone, got %q", restore)
 	}
 }
 

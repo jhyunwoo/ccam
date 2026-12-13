@@ -151,6 +151,32 @@ func TestHerdrHookForgedBypassStaysOut(t *testing.T) {
 	}
 }
 
+// The --mcp-config that `ccam run` puts in front of claude's arguments for the
+// account's share group is ccam's own, and the restore command goes through
+// ccam again, which adds it again: it is not in the command.
+func TestHerdrHookRestoreLeavesOutCcamsMCPConfig(t *testing.T) {
+	s := newHerdrSetup(t)
+	s.h.ok("ccam", "mcp", "add-json", "Z", `{"type":"stdio","command":"z-mcp"}`)
+	groupMCP := filepath.Join(s.h.home, "data", "groups", "default", "mcp.json")
+	extra := t.TempDir()
+	r := s.run([]string{"FAKE_HOOK_MODE=default", "FAKE_EFFORT=high"}, "--add-dir", extra)
+	if r.code != 0 || r.stdout != "" {
+		t.Fatalf("%+v", r)
+	}
+	if _, args := s.h.called(); !slices.Contains(args, "--mcp-config="+groupMCP) {
+		t.Fatalf("ccam did not give claude its group's mcp.json: %q", args)
+	}
+	got := restoreArgs(t, s.calls()[1:])
+	for _, a := range got {
+		if strings.HasPrefix(a, "--mcp-config") {
+			t.Fatalf("the restore command has ccam's own --mcp-config: %q", got)
+		}
+	}
+	if runtime.GOOS != "windows" && !slices.Contains(got, extra) {
+		t.Fatalf("the restore command lost the session's own arguments: %q", got)
+	}
+}
+
 // Outside herdr, for an unattended session and for a ccam agent's worker,
 // the hook tells herdr nothing.
 func TestHerdrHookNoCallsOutsideHerdrOrInWorkers(t *testing.T) {

@@ -11,6 +11,10 @@ import (
 
 func argsSupported() bool { return runtime.GOOS == "darwin" || runtime.GOOS == "linux" }
 
+// parentSupported is where Parent knows the process that started another
+// (parent_*.go); elsewhere it is a stub and IsAncestor is always false.
+func parentSupported() bool { return argsSupported() || runtime.GOOS == "windows" }
+
 func TestHelperSleep(t *testing.T) {
 	if os.Getenv("CCAM_TEST_HELPER_SLEEP") != "1" {
 		return
@@ -64,8 +68,8 @@ func TestArgsOfBadPid(t *testing.T) {
 }
 
 func TestIsAncestor(t *testing.T) {
-	if !IsAncestor(os.Getppid()) {
-		t.Fatal("parent is not an ancestor")
+	if got := IsAncestor(os.Getppid()); got != parentSupported() {
+		t.Fatalf("IsAncestor(parent) = %v on %s, want %v", got, runtime.GOOS, parentSupported())
 	}
 	if IsAncestor(os.Getpid()) {
 		t.Fatal("self is an ancestor")

@@ -73,8 +73,8 @@ func (in hookInput) folder() string { return cmp.Or(os.Getenv("CLAUDE_PROJECT_DI
 func hookCmd(e *env) *cobra.Command {
 	return &cobra.Command{
 		Use:   "hook stop-failure|switch|herdr",
-		Short: "Run by the ccam plugin's hooks inside Claude Code (reads the hook's JSON on stdin)",
-		Long: "The ccam plugin for Claude Code runs these; you do not need to.\n\n" +
+		Short: "Run by the ccam and ccam-herdr plugins' hooks inside Claude Code (reads the hook's JSON on stdin)",
+		Long: "The ccam and ccam-herdr plugins for Claude Code run these; you do not need to.\n\n" +
 			"  stop-failure  a turn stopped at a usage limit: note the conversation, count the\n" +
 			"                account as full until the limit resets, and show a terminal\n" +
 			"                notification, so `ccam next --continue` can continue it\n" +

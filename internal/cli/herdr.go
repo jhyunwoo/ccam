@@ -54,18 +54,21 @@ func herdrArgvOK(argv []string) bool {
 // effort; bypass only when the session started with it or allowed it).
 //
 // When those args break herdr's rules (a ' in a system prompt, too many
-// flags) it falls back to the state alone, the mode and effort, and says no
-// when even that breaks them.
+// flags) it falls back to the state alone, the mode and effort (and the
+// bypass the original args allowed), and says no when even that breaks them.
 func herdrResumeArgv(account, id string, userArgs []string, mode, effort string) ([]string, bool) {
 	base := []string{"ccam", "run", account, "--resume", id}
 	args, _ := launcher.HopArgs(userArgs, mode, effort)
 	if argv := append(slices.Clone(base), args...); herdrArgvOK(argv) {
 		return argv, true
 	}
-	if mode == "bypassPermissions" && !launcher.AllowsBypass(userArgs) {
+	var allow []string
+	if launcher.AllowsBypass(userArgs) {
+		allow = []string{"--allow-dangerously-skip-permissions"}
+	} else if mode == "bypassPermissions" {
 		mode = ""
 	}
-	state, _ := launcher.WithState(nil, mode, effort)
+	state, _ := launcher.WithState(allow, mode, effort)
 	if argv := append(base, state...); herdrArgvOK(argv) {
 		return argv, true
 	}
