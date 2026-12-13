@@ -145,6 +145,41 @@ func TestReadDigestReply(t *testing.T) {
 	}
 }
 
+// An interrupt (Esc) is a user row that comes after Claude's reply and is no
+// prompt; the next reply of Claude's ends it.
+func TestDigestInterrupted(t *testing.T) {
+	prompt := `{"isSidechain":false,"type":"user","message":{"role":"user","content":"(go)"},"origin":{"kind":"human"}}`
+	reply := func(id, text string) string {
+		return `{"isSidechain":false,"type":"assistant","message":{"id":"` + id + `","model":"claude-opus-5-5","role":"assistant","content":[{"type":"text","text":"` + text + `"}]}}`
+	}
+	esc := func(text string) string {
+		return `{"isSidechain":false,"type":"user","message":{"role":"user","content":[{"type":"text","text":"` + text + `"}]}}`
+	}
+	for _, c := range []struct {
+		name        string
+		rows        []string
+		answer      string
+		interrupted bool
+		unanswered  bool
+	}{
+		{"Esc after a reply", []string{prompt, reply("m1", "half"), esc("[Request interrupted by user]")}, "half", true, false},
+		{"a reply after Esc", []string{prompt, reply("m1", "half"), esc("[Request interrupted by user]"), reply("m2", "done")}, "done", false, false},
+		{"Esc during a tool", []string{prompt, reply("m1", "half"), esc("[Request interrupted by user for tool use]")}, "half", true, false},
+		{"Esc as a plain string", []string{prompt, reply("m1", "half"), `{"isSidechain":false,"type":"user","message":{"role":"user","content":"[Request interrupted by user]"}}`}, "half", true, false},
+		{"Esc after a tool's result", []string{prompt, reply("m1", "half"), use("t1", "Bash", `{"command":"ls"}`), result("t1", `"(files)"`), esc("[Request interrupted by user]")}, "half", true, false},
+		{"a prompt after Esc", []string{prompt, reply("m1", "half"), esc("[Request interrupted by user]"), prompt}, "half", false, true},
+		{"a queued prompt after Esc", []string{prompt, reply("m1", "half"), esc("[Request interrupted by user]"), `{"isSidechain":false,"attachment":{"type":"queued_command","prompt":"(also this)","origin":{"kind":"human"}},"type":"attachment"}`}, "half", false, true},
+		{"Esc before any reply", []string{prompt, esc("[Request interrupted by user]")}, "", true, true},
+		{"a subagent's Esc", []string{prompt, reply("m1", "half"), strings.Replace(esc("[Request interrupted by user]"), `"isSidechain":false`, `"isSidechain":true`, 1)}, "half", false, false},
+		{"a finished turn", []string{prompt, reply("m1", "done")}, "done", false, false},
+	} {
+		d := digestOf(t, c.rows...)
+		if d.Answer != c.answer || d.Interrupted != c.interrupted || d.Unanswered != c.unanswered {
+			t.Errorf("%s: answer %q, interrupted %v, unanswered %v", c.name, d.Answer, d.Interrupted, d.Unanswered)
+		}
+	}
+}
+
 // use is an assistant row that calls tool name with input (JSON).
 func use(id, name, input string) string {
 	return `{"isSidechain":false,"type":"assistant","message":{"id":"m` + id + `","model":"claude-opus-5-5","role":"assistant","content":[{"type":"tool_use","id":"` + id + `","name":"` + name + `","input":` + input + `}]}}`

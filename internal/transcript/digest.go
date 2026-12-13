@@ -16,13 +16,14 @@ import (
 // shapes it does not know are skipped, so a field stays empty when Claude
 // Code writes it differently.
 type Digest struct {
-	Title      string   // as Title: the /rename name, else Claude Code's ai-title
-	Prompts    []string // the prompts a person sent, oldest first (entry.prompt)
-	Answer     string   // the text of Claude's last reply (its text blocks, a blank line between)
-	Unanswered bool     // a prompt came after that reply
-	Summary    string   // what Claude Code wrote at its last compaction, without the lines it puts around it
-	Files      []string // files Claude changed (Edit, Write, MultiEdit, NotebookEdit), least recently changed first, each once
-	Todos      []Todo   // Claude's todo list as it last stood
+	Title       string   // as Title: the /rename name, else Claude Code's ai-title
+	Prompts     []string // the prompts a person sent, oldest first (entry.prompt)
+	Answer      string   // the text of Claude's last reply (its text blocks, a blank line between)
+	Unanswered  bool     // a prompt came after that reply
+	Interrupted bool     // the person pressed Esc after that reply or prompt, and nothing came since
+	Summary     string   // what Claude Code wrote at its last compaction, without the lines it puts around it
+	Files       []string // files Claude changed (Edit, Write, MultiEdit, NotebookEdit), least recently changed first, each once
+	Todos       []Todo   // Claude's todo list as it last stood
 }
 
 // Todo is an item of Claude's todo list: a task (TaskCreate, TaskUpdate) or
@@ -82,7 +83,9 @@ func ReadDigest(path string) (Digest, error) {
 				text, _ := contentText(e.Message.Content)
 				d.Summary = cleanSummary(text)
 			} else if text, ok := e.prompt(); ok {
-				d.Prompts, d.Unanswered = append(d.Prompts, text), true
+				d.Prompts, d.Unanswered, d.Interrupted = append(d.Prompts, text), true, false
+			} else if interrupts(e.Message.Content) {
+				d.Interrupted = true
 			} else if len(d.waiting) > 0 {
 				d.results(e.Message.Content)
 			}
@@ -93,7 +96,7 @@ func ReadDigest(path string) (Digest, error) {
 			if a.Type == "queued_command" && !a.Meta && a.Origin != nil && a.Origin.Kind == "human" {
 				if text, tool := contentText(a.Prompt); !tool {
 					if text, ok := personText(text); ok {
-						d.Prompts, d.Unanswered = append(d.Prompts, text), true
+						d.Prompts, d.Unanswered, d.Interrupted = append(d.Prompts, text), true, false
 					}
 				}
 			}
@@ -192,7 +195,16 @@ func (d *digest) reply(id string, content json.RawMessage) {
 	} else {
 		d.Answer = text
 	}
-	d.last, d.Unanswered = id, false
+	d.last, d.Unanswered, d.Interrupted = id, false, false
+}
+
+// interrupts reports whether the content of a user row is what Claude Code
+// (2.1.303-2.1.310) writes when the person presses Esc: "[Request
+// interrupted by user]", or "... for tool use". personText does not count
+// it as a prompt.
+func interrupts(content json.RawMessage) bool {
+	text, _ := contentText(content)
+	return strings.HasPrefix(strings.TrimSpace(text), "[Request interrupted by user")
 }
 
 // call reads Claude's call (id) of tool name with input: the file it
