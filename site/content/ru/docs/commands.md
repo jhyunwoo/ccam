@@ -2,10 +2,10 @@
 title: "Справочник команд"
 metaTitle: "Справочник команд ccam"
 description: "Все команды и параметры ccam: от ccam add и ccam <name> до ccam usage, ccam next и ccam doctor."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 5
 translation: machine
-sourceHash: "1df3db5181cf"
+sourceHash: "14d011f4e1fe"
 ---
 
 Чтобы посмотреть, что сделает команда, не выполняя её, поставьте перед ней `--dry-run`, например `ccam --dry-run work`. Это работает при запуске Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) и с командами `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` и `doctor --fix`. Команды, которые только читают, например `list`, `usage`, `share` и `ext`, этот параметр принимают, но они и так ничего не меняют. Остальные команды, в том числе `group rename`, с ним отказываются выполняться.
@@ -73,7 +73,7 @@ sourceHash: "1df3db5181cf"
 
 **Места в тарифах Team и Enterprise.** Автоматический выбор аккаунта (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, клавиша `n` на панели и, если вы его включите, [`auto_switch`](/features/auto-switch)) переключает и между местами одной организации Claude Team или Enterprise, а это может нарушать условия Anthropic. Прежде чем на это полагаться, прочитайте [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) и уточните вопрос у своей организации и у Anthropic.
 
-- `next --auto`, `--fallback`, `ccam pick` и `ccam agent` выбирают одинаково ([Как ccam выбирает аккаунт](/docs/account-selection)): сначала среди аккаунтов ниже `auto_max_usage` (`config.toml`, по умолчанию 100), по стратегии `auto_strategy` (`headroom`, `expiring` или `balance`) и с учётом недельного окна модели из `--model`. Аккаунт на 100% (окно, о заполнении которого сообщил Claude Code, до сброса считается заполненным на 100%) и аккаунт со входом по ключу API они не выбирают никогда. Кроме того, они не выходят за пределы организации того аккаунта, с которого начинают; чтобы искать шире, есть `--cross-org` и `cross_org = true`.
+- `next --auto`, `--fallback`, `ccam pick` и `ccam agent` выбирают одинаково ([Как ccam выбирает аккаунт](/docs/account-selection)): сначала среди аккаунтов ниже `auto_max_usage` (`config.toml`, по умолчанию 100), по стратегии `auto_strategy` (`headroom`, `expiring` или `balance`) и с учётом недельного окна модели из `--model`. Аккаунт на 100% (окно, о заполнении которого сообщил Claude Code, до сброса считается заполненным на 100%) и аккаунт со входом по ключу API они не выбирают никогда. Кроме того, они не выходят за пределы организации того аккаунта, с которого начинают; чтобы искать шире, есть `--cross-org` и `cross_org = true`. При `use_priority = true` первыми идут аккаунты с наименьшим номером `priority`, у которых ещё есть запас ([Приоритет](/docs/account-selection#priority)).
 - Значение `--wait` пишется после `=` (`--wait=2h`); через пробел оно не принимается, и ccam выводит подсказку. Если выбрать некого, эти команды завершаются с кодом 75, а с `--wait` ждут ближайшего сброса.
 - `ccam next --continue` переносит разговор даже между аккаунтами без общей истории: тогда Claude Code копирует его в новый аккаунт. С `--brief` новый аккаунт вместо этого начинает новый разговор со сводки последнего, которую ccam составляет без помощи модели ([`--brief`](/features/next#brief)).
 - В отличие от `ccam <name>`, `ccam next` сам разбирает свои параметры, поэтому параметры Claude Code ставятся после `--`; без него ccam останавливается с ошибкой `unknown flag`.
