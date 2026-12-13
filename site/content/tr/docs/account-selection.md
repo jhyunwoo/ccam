@@ -1,13 +1,13 @@
 ---
 title: "ccam hesabı nasıl seçer"
 description: "Hesap adı vermediğinizde ccam klasöre, sıraya ya da kullanıma göre bir hesap seçer. ccam next, --fallback, ccam pick, ccam agent ve auto_switch'in kuralları."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-Bir hesabın adını verdiğinizde (örneğin `ccam work` ile ya da `ccwork` gibi bir kısayolla) ccam o hesabı başlatır. Diğer tüm başlatmalarda hesabı ccam sizin yerinize üç kuraldan biriyle seçer: bulunduğunuz klasöre göre, sırayla ya da her hesabın limitlerinin ne kadarını kullandığına göre. Bu sayfa üç kuralı, hangi komutun hangisini kullandığını ve hangi hesapların hiç seçilmediğini anlatır.
+Bir hesabın adını verdiğinizde (örneğin `ccam work` ile ya da `ccwork` gibi bir kısayolla) ccam o hesabı başlatır. Diğer tüm başlatmalarda hesabı ccam sizin yerinize üç kuraldan biriyle seçer: bulunduğunuz klasöre göre, sırayla ya da her hesabın limitlerinin ne kadarını kullandığına göre. Bu sayfa üç kuralı, hangi komutun hangisini kullandığını, hesaplara verebileceğiniz öncelikleri ve hangi hesapların hiç seçilmediğini anlatır.
 
 ## Hangi komutlar sizin yerinize seçer
 
@@ -48,6 +48,7 @@ En son `work` başlatıldığı için tarama ondan sonra başlar. `side` hesabı
 - Kullanıma bakmadığı için limitine ulaşmış bir hesaba denk gelebilir. `--auto` bunu önler.
 - `--continue` ile tarama konuşmanın bulunduğu hesaptan başlar ve `cross_org = true` değilse başka kuruluşların hesaplarını atlar ([aşağıda](#staying-in-one-organization)).
 - Kuru çalıştırma (`ccam --dry-run next`) başlatma kaydetmediği için sırayı ilerletmez.
+- [Öncelikler](#priority) açıkken tarama önce önceliğe, aynı önceliğe sahip hesaplar arasında numaraya göre ilerler.
 
 ## Kullanıma göre seçme
 
@@ -74,6 +75,31 @@ Sayılar `ccam usage` kurallarına uyar: 60 saniyeden eski olmayan sayılar yeni
 Claude Code'un bir isteği reddettiği pencere, sayılar ne derse desin sıfırlanana kadar %100 sayılır: limiti [ccam eklentisi](/docs/install#claude-code-plugin) kaydeder ([limit kaydı](/features/usage#the-limit-record)). Böylece limitine yeni ulaşmış bir hesap, kayıtlı sayıları eski olsa bile sıfırlanmadan önce yeniden seçilmez. Bu durumu daha erken yalnızca limitten en az 5 dakika sonra yapılan ve o pencerede pay gösteren bir kullanım sorgusu bitirir; örneğin bir limit sıfırlama hakkı kullandıktan sonra (Claude Code'da `/limit-reset`).
 
 Sırayla seçmeden farklı olarak `--auto`, en çok pay hâlâ en son kullandığınız hesaptaysa o hesabı da seçebilir.
+
+## Öncelik
+
+ccam'e hangi hesapları önce kullanacağını söyleyebilirsiniz. Bir hesaba öncelik verin: 1 veya daha büyük bir tam sayı; küçük sayı önce kullanılır. Öncelikler yalnızca `use_priority = true` iken geçerlidir; böylece onları kaybetmeden kapatabilirsiniz. [Kontrol panelinde](/features/dashboard) `p` tuşu seçili hesabın önceliğini ayarlar, `P` tuşu öncelikleri açıp kapatır; ya da `config.toml` dosyasını düzenleyin:
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **Kullanıma göre seçme**: payı kalan hesaplar (%100'ün altında, 5 saatlik kullanımı bilinen) arasından yalnızca en düşük öncelik numarasına sahip olanlar dikkate alınır. Bir hesap, `auto_max_usage` değerini aşsa bile dolana kadar kullanılır; ardından `auto_max_usage` ve strateji, yukarıdaki gibi aynı önceliğe sahip hesaplar arasından seçer. En düşük numaralı bütün hesaplar doluysa bir sonraki numaraya geçilir.
+- **Sırayla seçme**: yalın `ccam next` hesapları öncelik sırasıyla, ardından numara sırasıyla dolaşır.
+- Önceliği olmayan hesaplar, önceliği olan bütün hesapların arkasına gelir.
+- Seçime öncelik karar verdiyse gerekçe bunu söyler: `priority 1; 60% of its 5 hours used, the least`.
+- `--fallback`, kullanımı bilinmeyen hesapları aynı sırayla en son dener.
+- Paralel işleri dağıtma yine geçerlidir: son 2 dakika içinde seçilen hesap, önceliği ne olursa olsun en sona gider.
 
 ## Hiç seçilmeyen hesaplar
 
@@ -135,6 +161,7 @@ Tüm hesaplar için geçerli ayarlar `config.toml` dosyasının en üstüne, ilk
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | Ayar | Tek bir komut için | Varsayılan |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | yok | `false` |
 
 ## İlgili
 
