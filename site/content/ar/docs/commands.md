@@ -2,10 +2,10 @@
 title: "مرجع الأوامر"
 metaTitle: "مرجع أوامر ccam"
 description: "كل أوامر ccam وخياراتها، من ccam add وccam <name> إلى ccam usage وccam next وccam doctor."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 5
 translation: machine
-sourceHash: "1df3db5181cf"
+sourceHash: "14d011f4e1fe"
 ---
 
 ضع `--dry-run` قبل أي أمر لترى ما سيفعله دون أن يفعله، مثل `ccam --dry-run work`. ويعمل ذلك عند تشغيل Claude Code (`ccam <name>` و`ccam run` و`ccam next` و`ccam agent` و`ccam attach` و`ccam ccusage`)، ومع `group` و`migrate` و`folder` و`shortcut` و`pick` و`update` و`uninstall` و`doctor --fix`. أما الأوامر التي تقرأ فقط، مثل `list` و`usage` و`share` و`ext`، فتقبله ولا تغيّر شيئًا في كل الأحوال. وترفضه بقية الأوامر بدلًا من أن تعمل، ومنها `group rename`.
@@ -73,7 +73,7 @@ sourceHash: "1df3db5181cf"
 
 **مقاعد Team وEnterprise.** يتنقّل الاختيار التلقائي للحساب (`ccam next` و`--fallback` و`ccam pick` و`ccam agent` والمفتاح `n` في لوحة التحكم، و[`auto_switch`](/features/auto-switch) بعد أن تفعّله) أيضًا بين مقاعد المؤسسة نفسها في Claude Team أو Enterprise، وقد يخالف ذلك شروط Anthropic. اقرأ [الأسئلة الشائعة](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)، وتحقّق من الأمر مع مؤسستك ومع Anthropic قبل أن تعتمد عليه.
 
-- تختار `next --auto` و`--fallback` و`ccam pick` و`ccam agent` بالطريقة نفسها ([كيف يختار ccam الحساب](/docs/account-selection)): الحسابات التي تحت `auto_max_usage` أولًا (`config.toml`، والقيمة الافتراضية 100)، وفق `auto_strategy` (`headroom` أو `expiring` أو `balance`)، مع احتساب النافذة الأسبوعية للنموذج المحدد في `--model`. ولا تختار أبدًا حسابًا بلغ 100% (والنافذة التي أبلغ Claude Code بامتلائها تُحتسب 100% حتى إعادة ضبطها) ولا تسجيل دخول بمفتاح API، وتبقى داخل مؤسسة الحساب الذي تبدأ منه (استخدم `--cross-org` أو `cross_org = true` لتبحث أبعد من ذلك).
+- تختار `next --auto` و`--fallback` و`ccam pick` و`ccam agent` بالطريقة نفسها ([كيف يختار ccam الحساب](/docs/account-selection)): الحسابات التي تحت `auto_max_usage` أولًا (`config.toml`، والقيمة الافتراضية 100)، وفق `auto_strategy` (`headroom` أو `expiring` أو `balance`)، مع احتساب النافذة الأسبوعية للنموذج المحدد في `--model`. ولا تختار أبدًا حسابًا بلغ 100% (والنافذة التي أبلغ Claude Code بامتلائها تُحتسب 100% حتى إعادة ضبطها) ولا تسجيل دخول بمفتاح API، وتبقى داخل مؤسسة الحساب الذي تبدأ منه (استخدم `--cross-org` أو `cross_org = true` لتبحث أبعد من ذلك). ومع `use_priority = true` تأتي أولًا الحسابات ذات أدنى رقم `priority` ما دام لها هامش ([الأولوية](/docs/account-selection#priority)).
 - يأخذ `--wait` قيمته بعد `=` (`--wait=2h`)؛ وإذا كتبته بمسافة رُفض مع تلميح. وإذا لم يكن هناك حساب يمكن اختياره، خرجت هذه الأوامر بالرمز 75، أو انتظرت، مع `--wait`، أول حساب يُعاد ضبطه.
 - ينقل `ccam next --continue` المحادثة حتى بين حسابات لا تتشارك السجل: إذ ينسخها Claude Code حينها إلى الحساب الجديد. ومع `--brief` يبدأ الحساب الجديد محادثة جديدة بدلًا من ذلك، من ملخص يكتبه ccam للمحادثة الأخيرة دون الاستعانة بنموذج ([`--brief`](/features/next#brief)).
 - خلافًا لـ `ccam <name>`، يقرأ `ccam next` خياراته بنفسه، فتأتي خيارات Claude Code بعد `--`؛ ودونها يتوقف ccam بالرسالة `unknown flag`.
