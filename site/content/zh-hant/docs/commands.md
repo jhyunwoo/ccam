@@ -2,10 +2,10 @@
 title: "指令參考"
 metaTitle: "ccam 指令參考"
 description: "ccam 所有指令和選項的說明，從 ccam add、ccam <name> 到 ccam usage、ccam next 和 ccam doctor。"
-updated: 2026-11-30
+updated: 2026-12-13
 order: 5
 translation: machine
-sourceHash: "1df3db5181cf"
+sourceHash: "14d011f4e1fe"
 ---
 
 在指令前加上 `--dry-run`，可以看到它會做什麼，但不會真的執行，例如 `ccam --dry-run work`。啟動 Claude Code 時（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）可以用，`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 也可以。只讀取資料的指令（例如 `list`、`usage`、`share` 和 `ext`）也接受這個選項，只是它們本來就不會變更任何東西。其餘指令遇到它會拒絕執行，`group rename` 也是。
@@ -73,7 +73,7 @@ Claude Code 正以某個帳號執行時（不論是怎麼啟動的，背景工�
 
 **Team 和 Enterprise 席位。** 自動選擇帳號（`ccam next`、`--fallback`、`ccam pick`、`ccam agent`、儀表板的 `n`，以及你開啟後的 [`auto_switch`](/features/auto-switch)）也會在同一個 Claude Team 或 Enterprise 組織的席位之間切換，這可能違反 Anthropic 的條款。依賴這項功能之前，請先閱讀[常見問題](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)，並向你所屬的組織和 Anthropic 確認。
 
-- `next --auto`、`--fallback`、`ccam pick` 和 `ccam agent` 的選擇方式相同（[ccam 如何選擇帳號](/docs/account-selection)）：優先選用量低於 `auto_max_usage`（`config.toml`，預設 100）的帳號，再依 `auto_strategy`（`headroom`、`expiring` 或 `balance`）選擇，並把 `--model` 的每週區間算進去。它們絕不選用量已達 100% 的帳號（Claude Code 回報已滿的區間，在重設前都算 100%），也不選用 API 金鑰登入的帳號，而且只在起始帳號所屬的組織內選擇（加上 `--cross-org` 或設定 `cross_org = true` 才會擴大範圍）。
+- `next --auto`、`--fallback`、`ccam pick` 和 `ccam agent` 的選擇方式相同（[ccam 如何選擇帳號](/docs/account-selection)）：優先選用量低於 `auto_max_usage`（`config.toml`，預設 100）的帳號，再依 `auto_strategy`（`headroom`、`expiring` 或 `balance`）選擇，並把 `--model` 的每週區間算進去。它們絕不選用量已達 100% 的帳號（Claude Code 回報已滿的區間，在重設前都算 100%），也不選用 API 金鑰登入的帳號，而且只在起始帳號所屬的組織內選擇（加上 `--cross-org` 或設定 `cross_org = true` 才會擴大範圍）。設定 `use_priority = true` 後，`priority` 數字最小且仍有額度的帳號會排在最前（[優先順序](/docs/account-selection#priority)）。
 - `--wait` 的值要寫在 `=` 後面（`--wait=2h`）；用空格隔開的話，ccam 會拒絕並附上提示。沒有帳號可選時，它們會以代碼 75 結束；加上 `--wait` 的話，則等第一個帳號重設。
 - 即使帳號之間沒有共用對話記錄，`ccam next --continue` 也能把對話帶過去：這時 Claude Code 會把對話複製到新帳號。加上 `--brief` 時，新帳號則會從 ccam 為上一段對話寫的摘要開始一段新對話，這份摘要不經模型產生（[`--brief`](/features/next#brief)）。
 - 和 `ccam <name>` 不同，`ccam next` 會解讀自己的選項，所以 Claude Code 的選項要放在 `--` 後面；少了它，ccam 會以 `unknown flag` 停止。

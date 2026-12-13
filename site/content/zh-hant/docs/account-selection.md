@@ -1,13 +1,13 @@
 ---
 title: "ccam 如何選擇帳號"
 description: "沒有指定帳號時，ccam 會依資料夾、輪流順序或用量選擇帳號。本頁說明 ccam next、--fallback、ccam pick、ccam agent 和 auto_switch 背後的規則。"
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-指定帳號時，例如 `ccam work` 或 `ccwork` 這類快捷指令，ccam 就啟動那個帳號。其他啟動方式則由 ccam 依三種規則之一替你選擇：你所在的資料夾、輪流，或各帳號的限制已經用掉多少。本頁說明這三種規則、哪個指令用哪一種，以及哪些帳號絕不會被選中。
+指定帳號時，例如 `ccam work` 或 `ccwork` 這類快捷指令，ccam 就啟動那個帳號。其他啟動方式則由 ccam 依三種規則之一替你選擇：你所在的資料夾、輪流，或各帳號的限制已經用掉多少。本頁說明這三種規則、哪個指令用哪一種、可以替帳號設定的優先順序，以及哪些帳號絕不會被選中。
 
 ## 哪些指令會替你選擇
 
@@ -48,6 +48,7 @@ sourceHash: "6ef9ebcab683"
 - 它不看用量，所以可能選到已經達到限制的帳號。`--auto` 可以避免這種情況。
 - 加上 `--continue` 時，會從對話所屬的帳號開始找，並略過其他組織的帳號，除非設定了 `cross_org = true`（[見下文](#staying-in-one-organization)）。
 - 試執行（`ccam --dry-run next`）不會記錄啟動，所以輪流的順序不會往前推進。
+- 開啟[優先順序](#priority)後，會先依優先順序輪流，優先順序相同的帳號之間再依編號輪流。
 
 ## 依用量選擇
 
@@ -74,6 +75,31 @@ ccam 把帳號分成三個等級：
 Claude Code 曾經拒絕請求的區間，在重設前一律算作 100%，不論數字怎麼顯示，因為 [ccam 外掛](/docs/install#claude-code-plugin)會記錄這次達到的限制（[上限記錄](/features/usage#the-limit-record)）。所以剛達到限制的帳號，即使已儲存的數字早已過時，重設前也不會再被選中。只有在達到限制 5 分鐘以上之後查詢的用量顯示該區間又有額度，這個狀態才會提前解除，例如在限制重設之後（Claude Code 中的 `/limit-reset`）。
 
 和輪流選擇不同，如果你上次用的帳號仍然剩餘額度最多，`--auto` 也可能選它。
+
+## 優先順序
+
+你可以告訴 ccam 要先用哪些帳號。替帳號設定一個優先順序，也就是 1 或更大的整數：數字越小，越先使用。只有在 `use_priority = true` 時優先順序才會生效，所以關閉它不會遺失已設定的值。在[儀表板](/features/dashboard)中，`p` 會設定所選帳號的優先順序，`P` 會開啟或關閉優先順序；也可以直接編輯 `config.toml`：
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **依用量選擇**：在還有額度的帳號（低於 100%，且已知 5 小時用量）中，只考慮優先順序數字最小的帳號。一個帳號會一直用到已滿，即使超過了 `auto_max_usage`；接著由 `auto_max_usage` 和策略，如前所述，在優先順序相同的帳號中選擇。數字最小的帳號都已滿時，就改用下一個數字。
+- **輪流選擇**：單純的 `ccam next` 會依優先順序走訪帳號，再依編號。
+- 沒有優先順序的帳號，排在所有有優先順序的帳號之後。
+- 如果是優先順序決定了選擇，理由中會寫明：`priority 1; 60% of its 5 hours used, the least`。
+- `--fallback` 會依同樣的順序，把用量未知的帳號放在最後嘗試。
+- 分散平行工作的規則仍然適用：最近 2 分鐘內選過的帳號會排在最後，不論它的優先順序為何。
 
 ## 絕不會選中的帳號
 
@@ -135,6 +161,7 @@ Claude Code 曾經拒絕請求的區間，在重設前一律算作 100%，不論
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | 設定 | 單一指令的選項 | 預設值 |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | 無 | `false` |
 
 ## 相關內容
 
