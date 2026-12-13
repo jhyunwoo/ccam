@@ -6,7 +6,7 @@ order: 5
 translation: source
 ---
 
-[herdr](https://github.com/ogulcancelik/herdr) is a terminal multiplexer for coding agents. If you run Claude Code in several herdr panes, each as a different ccam account, two things go wrong without help. The sidebar shows every pane as `claude`, so you cannot tell which account a pane uses. And when herdr restarts, it reopens each pane with a plain `claude --resume <id>`, which uses `~/.claude` instead of the account's folder, so the conversation is not found or opens under the wrong account.
+[herdr](https://github.com/ogulcancelik/herdr) is a terminal multiplexer for coding agents. If you run Claude Code in several herdr panes, each as a different ccam account, two things go wrong without help. The sidebar shows every pane as `claude`, so you cannot tell which account a pane uses. And when herdr restarts with its Claude Code integration installed, it reopens each pane with a plain `claude --resume <id>`, which uses `~/.claude` instead of the account's folder, so the conversation is not found or opens under the wrong account.
 
 The `ccam-herdr` plugin fixes both. It tells herdr the account each pane runs as (the sidebar shows `claude · work`) and the command that reopens the conversation as that account.
 
@@ -44,7 +44,7 @@ The conversation opens as `work`, and the session comes back as it was:
 
 - **Permission mode and effort.** The mode the session was in when the turn ended, including one you changed with Shift+Tab, and its effort level. `default` is written out too, so the account's `permissions.defaultMode` setting does not give the restored session another mode.
 - **Start flags that `--resume` does not bring back.** The flags you gave when you started the session, such as `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` and the tool and system prompt flags. The prompt, `--worktree` and the flags that choose a conversation are left out. The shared MCP servers need no flag in the command, because `ccam run` adds them again.
-- **Bypass mode only when the session could enter it.** It comes back if the session started in `bypassPermissions` mode (`--dangerously-skip-permissions` or `--permission-mode bypassPermissions`) or with `--allow-dangerously-skip-permissions`. A session that started without them is restored without bypass, whatever the conversation file says. ccam reads this from the start flags of the Claude Code process itself, which nothing inside the session can change.
+- **Bypass mode only when the session could enter it.** It comes back if the session started in `bypassPermissions` mode (`--dangerously-skip-permissions` or `--permission-mode bypassPermissions`) or with `--allow-dangerously-skip-permissions`. A session that started without them is restored without bypass, whatever the conversation file says. ccam reads this from the start flags of the Claude Code process itself, not from the hook's input, its environment variables or the conversation file, which a command running in the session could forge or edit.
 - **Windows brings back less.** ccam cannot read another process's start flags there, so the command carries the permission mode and effort but no start flags and never bypass.
 
 ccam builds the command the way it does for a hop to another account (`relay`, `auto_switch`), so a restore and a hop treat the same flags the same way. If a flag breaks herdr's limits for a restore command (a `'` in a system prompt, or more than 64 arguments), the command keeps only the mode and effort.
@@ -56,7 +56,7 @@ ccam builds the command the way it does for a hop to another account (`relay`, `
 - **A pane where Claude Code exited before.** herdr may drop the sidebar name sent when a new session starts in such a pane. The name shows after the first turn ends.
 - **A session opened with `--resume` or `--continue`.** ccam sends the command at the start, but herdr may not have noticed Claude Code yet and refuses it. The end of the first turn sends it again. A restart before that does not restore the pane.
 - **`claude -w` sessions.** Claude Code stores the conversation under the worktree, and herdr runs the restore command in the pane's folder, so `--resume` may not find it. The `--worktree` flag is not carried over.
-- **Older herdr.** Before 0.9.2, herdr ignores the restore command; the sidebar name still works.
+- **Older herdr.** Before 0.9.2, herdr ignores the restore command.
 
 These follow herdr 0.9.5's documentation and source. herdr may change how it takes reports.
 
