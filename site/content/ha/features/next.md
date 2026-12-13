@@ -1,10 +1,10 @@
 ---
 title: "Ci gaba idan an kai iyaka"
 description: "Idan asusu ya kai iyakar amfani, ccam next --continue yana kai tattaunawar wani asusu, /ccam:switch yana miƙa ta, --fallback kuma yana maimaita ayyukan -p."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "e469291c97a1"
+sourceHash: "89dd80e74b86"
 ---
 
 Idan iyakar amfani ta dakatar da Claude Code, za ka iya jira har ta sake saitawa, ko ka ci gaba nan take da wani daga cikin asusanka. ccam yana ba ka hanyoyi huɗu na ci gaba:
@@ -22,7 +22,7 @@ Idan iyakar amfani ta dakatar da Claude Code, za ka iya jira har ta sake saitawa
 ccam next
 ```
 
-`ccam next` yana fara sabon zaman Claude Code da asusu na gaba: bisa tsarin lambobi, shi ne asusu na farko mai shiga bayan wanda ka yi amfani da shi na ƙarshe. ccam yana buga sauyawar kamar haka, `→ <from> → <to>`, a standard error, sannan ya fara Claude Code da sabon asusun kamar yadda `ccam <name>` ke yi. `<from>` shi ne asusun da ka yi amfani da shi na ƙarshe, ko kuma, da `--continue`, asusun da tattaunawar ke cikinsa.
+`ccam next` yana fara sabon zaman Claude Code da asusu na gaba: bisa tsarin lambobi, ko kuma bisa tsarin [fifiko](/docs/account-selection#priority) idan `use_priority = true`, shi ne asusu na farko mai shiga bayan wanda ka yi amfani da shi na ƙarshe. ccam yana buga sauyawar kamar haka, `→ <from> → <to>`, a standard error, sannan ya fara Claude Code da sabon asusun kamar yadda `ccam <name>` ke yi. `<from>` shi ne asusun da ka yi amfani da shi na ƙarshe, ko kuma, da `--continue`, asusun da tattaunawar ke cikinsa.
 
 **Kujerun Team da Enterprise.** Zaɓin asusu na atomatik (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, `n` a dashboard, da kuma [`auto_switch`](/features/auto-switch) da zarar ka kunna shi) yana kuma sauyawa tsakanin kujerun ƙungiyar Claude Team ko Enterprise ɗaya, abin da zai iya saɓa wa sharuɗɗan Anthropic. Ka karanta [Tambayoyin da ake yawan yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts), kuma ka tuntuɓi ƙungiyarka da Anthropic kafin ka dogara da shi.
 
@@ -89,11 +89,11 @@ CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /u
 Kowace farawa ta ccam tana rubuta lokacinta a `~/.local/state/ccam/last-used/<name>`, kuma `ccam next` yana karanta waɗannan fayiloli don sanin asusun da ka yi amfani da shi na ƙarshe.
 
 1. ccam yana lissafa asusan da ke da shiga mai aiki: shigar Claude a `.credentials.json`, ko a Keychain a macOS, wadda ba ta ƙare gaba ɗaya ba, kuma Claude Code bai share ta ba. Asusan da ke amfani da API key ba su da iyakokin tsarin biyan kuɗi, don haka ccam ba ya taɓa zaɓar su.
-2. Ba tare da `--auto` ba, ccam yana bin asusai bi da bi: yana farawa bayan asusun da ka yi amfani da shi na ƙarshe, ya ɗauki asusu na gaba mai shiga bisa tsarin lambobi. Da `--continue`, yana farawa daga asusun da ke riƙe da tattaunawar, kuma yana zama a cikin ƙungiyarsa, sai dai idan `cross_org = true`.
-3. Da `--auto`, ccam yana neman amfanin dukan asusai a lokaci ɗaya, kamar yadda `ccam usage` ke yi, sannan ya ɗauki wanda ya fi sarari. Yana barin asusan da suka kai 100%, asusan wata ƙungiya (sai da `--cross-org`), da foldojin da aka shiga da asusun Claude ɗin da kake barinsa.
+2. Ba tare da `--auto` ba, ccam yana bin asusai bi da bi: yana farawa bayan asusun da ka yi amfani da shi na ƙarshe, ya ɗauki asusu na gaba mai shiga bisa tsarin lambobi; idan `use_priority = true`, bisa tsarin fifiko, sannan bisa lambobi. Da `--continue`, yana farawa daga asusun da ke riƙe da tattaunawar, kuma yana zama a cikin ƙungiyarsa, sai dai idan `cross_org = true`.
+3. Da `--auto`, ccam yana neman amfanin dukan asusai a lokaci ɗaya, kamar yadda `ccam usage` ke yi, sannan ya ɗauki wanda ya fi sarari; idan `use_priority = true`, asusan da suka fi ƙarancin lambar fifiko kuma suke da sarari ne kawai ake la'akari da su. Yana barin asusan da suka kai 100%, asusan wata ƙungiya (sai da `--cross-org`), da foldojin da aka shiga da asusun Claude ɗin da kake barinsa.
 4. Sannan ccam yana fara asusun da ya zaɓa daidai kamar yadda `ccam <name>` zai yi: yana duba mahaɗan asusun, ya aiwatar da rabawar MCP, ya rubuta zaman, sannan ya maye gurbin kansa da Claude Code ([Sauya asusai](/features/launch)).
 
-[Yadda ccam ke zaɓar asusu](/docs/account-selection) yana bayyana ƙa'idodin biyu mataki-mataki, tare da saitunan da ke canza su (`auto_max_usage`, `auto_strategy`, `cross_org`), da abin da ke faruwa idan babu asusun da ke da sarari: ccam yana fita da lamba 75, ko kuma, da `--wait`, yana jiran sake saiti na farko.
+[Yadda ccam ke zaɓar asusu](/docs/account-selection) yana bayyana ƙa'idodin biyu mataki-mataki, tare da saitunan da ke canza su (`auto_max_usage`, `auto_strategy`, `cross_org`, `use_priority`), da abin da ke faruwa idan babu asusun da ke da sarari: ccam yana fita da lamba 75, ko kuma, da `--wait`, yana jiran sake saiti na farko.
 
 ### --continue
 
@@ -188,7 +188,7 @@ Summary: …
 3. ccam yana fara `claude` a matsayin child process maimakon `exec`. Yana riƙe standard output ɗinsa, amma yana miƙa standard error kamar yadda yake zuwa.
 4. Idan `claude` ya fita da 0, ko ya gaza saboda wani dalili dabam, ccam yana miƙa output ɗin da ya riƙe da lambar fitar ba tare da canji ba. Haka ma gudun da signal ya dakatar (lambar fita sama da 128): an nemi ya tsaya ne, don haka ccam ba ya sake gudanar da shi.
 5. Gazawa tana ƙirguwa a matsayin iyakar amfani idan saƙon Claude Code ya faɗi haka (kowane daga cikin saƙonnin iyakar amfani da [hook ɗin](#inside-claude-code) ya sani, har cikin output na `--output-format json` ko `stream-json`), ko idan amfanin asusun ya nuna tagarsa ta awa 5, ta mako ko ta `--model` a 100% (har da rikodin iyaka).
-6. Sannan ccam yana watsar da output na wannan yunƙurin, ya gudanar da wannan umarnin da wani asusu mai shiga: wanda `--auto` zai zaɓa ([yadda yake zaɓa](/docs/account-selection#choosing-by-usage)), sannan asusan da ba a iya neman amfaninsu ba, bisa tsarin lambobi. Yana tsallake asusan da suka kai 100%, ba ya taɓa gwada asusan da ke da shigar API key, kuma yana gwada kowane asusu sau ɗaya a mafi yawa.
+6. Sannan ccam yana watsar da output na wannan yunƙurin, ya gudanar da wannan umarnin da wani asusu mai shiga: wanda `--auto` zai zaɓa ([yadda yake zaɓa](/docs/account-selection#choosing-by-usage)), sannan asusan da ba a iya neman amfaninsu ba, bisa tsarin lambobi (da fifiko tukuna idan `use_priority = true`). Yana tsallake asusan da suka kai 100%, ba ya taɓa gwada asusan da ke da shigar API key, kuma yana gwada kowane asusu sau ɗaya a mafi yawa.
 7. Idan akwai `-c`, `--continue`, `-r` ko `--resume` a cikin arguments, asusan da ke rukunin tarihi ɗaya kaɗai ccam yake gwadawa, don a iya samun tattaunawar.
 8. Asusan ƙungiya ɗaya kaɗai ccam yake gwadawa, kamar da `--auto` (`cross_org = true` yana ɗage wannan ƙa'idar).
 
