@@ -1,10 +1,10 @@
 ---
 title: 대시보드
 description: "터미널에서 ccam을 실행하면 계정, 그룹, 폴더 규칙, 확장 기능, 점검 결과를 보여 주는 전체 화면 대시보드가 열립니다. 모든 변경은 계획을 먼저 보여 줍니다."
-updated: 2026-12-01
+updated: 2026-12-13
 order: 10
 translation: reviewed
-sourceHash: "c916510b4317"
+sourceHash: "60e4a5b2d3b1"
 ---
 
 표준 입력과 출력이 터미널이면 인자 없는 `ccam`은 전체 화면 대시보드를 열고, 아니면 `ccam list`를 출력합니다. 대시보드는 모든 계정의 사용량과 그룹을 보여 주고, 명령으로 하는 일을 그대로 할 수 있습니다. 실행, 계정 추가, 로그인, 그룹 변경, 폴더 규칙 설정, 백그라운드 세션 목록, 점검과 복구까지 됩니다. 계정을 실행하거나 백그라운드 세션에 붙으면 대시보드가 닫히고, 계정을 추가하거나 로그인할 때는 잠시 터미널을 넘겼다가 대시보드로 돌아옵니다.
@@ -23,7 +23,7 @@ sourceHash: "c916510b4317"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-탭 이름 아래 줄은 지금 탭이 무엇을 하는지 한 문장으로 알려 줍니다. 터미널이 넓으면 Accounts 탭에 계정마다 이메일도 나옵니다. 터미널이 약 90열 이상이면 모든 탭에서 탭 줄 끝에 [`auto_switch`](/features/auto-switch)가 켜져 있는지 표시됩니다(Linux와 macOS. Windows에서는 무시합니다). 켜져 있으면 Health 탭이 아직 필요한 것을 알려 줍니다. Claude Code 2.1.214 이상, 그리고 Claude 구독으로 로그인하는 모든 계정에서 켠 ccam 플러그인입니다.
+탭 이름 아래 줄은 지금 탭이 무엇을 하는지 한 문장으로 알려 줍니다. 터미널이 넓으면 Accounts 탭에 계정마다 이메일도 나옵니다. 터미널이 약 90열 이상이면 모든 탭에서 탭 줄 끝에 [`auto_switch`](/features/auto-switch)가 켜져 있는지 표시됩니다(Linux와 macOS. Windows에서는 무시합니다). 켜져 있으면 Health 탭이 아직 필요한 것을 알려 줍니다. Claude Code 2.1.214 이상, 그리고 Claude 구독으로 로그인하는 모든 계정에서 켠 ccam 플러그인입니다. [우선순위](/docs/account-selection#priority)가 켜져 있는 동안에는 탭 줄에 자리가 있으면 `priority on`도 표시되고, Accounts 탭에는 `Prio` 열이 추가됩니다(없으면 `-`).
 
 대시보드는 열릴 때마다 백그라운드에서 GitHub에 새 ccam 릴리스가 있는지 물어봅니다. 첫 화면은 이 답을 기다리지 않으며, 오프라인이면 아무것도 표시하지 않습니다. 새 릴리스가 있으면 제목 아래 줄에서 권합니다.
 
@@ -66,6 +66,8 @@ sourceHash: "c916510b4317"
 | `f` | 현재 폴더에서 이 계정 쓰기 |
 | `e` | 이름 변경 |
 | `c` | 단축 명령 정하기 또는 지우기 |
+| `p` | [우선순위](/docs/account-selection#priority) 정하기: 1 이상, 번호가 낮을수록 먼저 씀, 비우면 없음 |
+| `P` | 우선순위 켜고 끄기(`use_priority`) |
 | `x` | 삭제(먼저 묻고, No가 선택된 상태) |
 
 ## Health 탭

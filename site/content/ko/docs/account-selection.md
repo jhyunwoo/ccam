@@ -1,13 +1,13 @@
 ---
 title: 계정 선택 방식
 description: "계정 이름을 주지 않으면 ccam이 폴더, 순서, 사용량 중 하나로 계정을 고릅니다. ccam next, --fallback, ccam pick, ccam agent, auto_switch의 선택 규칙을 설명합니다."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: reviewed
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-`ccam work`나 `ccwork` 같은 단축 명령처럼 계정을 직접 지정하면 ccam은 그 계정을 시작합니다. 그 밖의 실행에서는 ccam이 세 가지 규칙 중 하나로 계정을 대신 고릅니다. 지금 있는 폴더, 순서대로 돌기, 각 계정이 한도를 얼마나 썼는지입니다. 이 페이지는 세 규칙이 어떻게 동작하는지, 어떤 명령이 어떤 규칙을 쓰는지, 어떤 계정은 절대 고르지 않는지를 설명합니다.
+`ccam work`나 `ccwork` 같은 단축 명령처럼 계정을 직접 지정하면 ccam은 그 계정을 시작합니다. 그 밖의 실행에서는 ccam이 세 가지 규칙 중 하나로 계정을 대신 고릅니다. 지금 있는 폴더, 순서대로 돌기, 각 계정이 한도를 얼마나 썼는지입니다. 이 페이지는 세 규칙이 어떻게 동작하는지, 어떤 명령이 어떤 규칙을 쓰는지, 계정에 줄 수 있는 우선순위, 어떤 계정은 절대 고르지 않는지를 설명합니다.
 
 ## 명령별 선택 방식
 
@@ -48,6 +48,7 @@ sourceHash: "6ef9ebcab683"
 - 사용량은 보지 않으므로 한도에 걸린 계정을 고를 수도 있습니다. 이를 피하려면 `--auto`를 쓰세요.
 - `--continue`를 주면 대화가 있는 계정에서 출발하고, `cross_org = true`가 아니면 다른 조직의 계정은 건너뜁니다([아래](#staying-in-one-organization)).
 - 미리 보기(`ccam --dry-run next`)는 실행을 기록하지 않으므로 순서가 넘어가지 않습니다.
+- [우선순위](#priority)를 켜 두면 우선순위를 먼저 따라 돌고, 우선순위가 같은 계정끼리는 번호 순서로 돕니다.
 
 ## 사용량으로 고르기
 
@@ -74,6 +75,31 @@ ccam은 계정을 세 단계로 나눕니다.
 Claude Code가 요청을 거부한 한도는 숫자가 어떻든 초기화될 때까지 100%로 칩니다. [ccam 플러그인](/docs/install#claude-code-plugin)이 그 한도를 기록하기 때문입니다([한도 기록](/features/usage#the-limit-record)). 그래서 방금 한도에 걸린 계정은 저장된 숫자가 오래됐더라도 초기화 전에는 다시 고르지 않습니다. 한도 초기화권을 쓴 경우(Claude Code의 `/limit-reset`)처럼, 한도에 걸린 지 5분 이상 지나 조회한 사용량에서 그 한도에 여유가 보일 때만 일찍 풀립니다.
 
 순서대로 돌기와 달리 `--auto`는 마지막으로 쓴 계정이라도 여유가 가장 많으면 다시 고를 수 있습니다.
+
+## 우선순위
+
+어떤 계정을 먼저 쓸지 ccam에 알려 줄 수 있습니다. 계정에 1 이상의 정수인 우선순위를 주면 번호가 낮은 계정을 먼저 씁니다. 우선순위는 `use_priority = true`일 때만 적용되므로, 값을 지우지 않고 기능만 끌 수 있습니다. [대시보드](/features/dashboard)에서는 `p`로 선택한 계정의 우선순위를 정하고 `P`로 우선순위를 켜고 끕니다. `config.toml`을 직접 고쳐도 됩니다.
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **사용량으로 고르기**: 여유가 있는 계정(100% 미만이고 5시간 사용량을 아는 계정) 중에서 우선순위 번호가 가장 낮은 계정만 후보가 됩니다. 계정은 가득 찰 때까지, `auto_max_usage`를 넘어서도 계속 씁니다. 그다음 `auto_max_usage`와 전략이 위에서 설명한 대로 우선순위가 같은 계정끼리 고릅니다. 가장 낮은 번호의 계정이 모두 가득 차면 다음 번호를 씁니다.
+- **순서대로 돌기**: 옵션 없는 `ccam next`는 우선순위 순서로, 그다음 번호 순서로 계정을 돕니다.
+- 우선순위가 없는 계정은 우선순위가 있는 모든 계정 뒤에 옵니다.
+- 우선순위가 선택을 결정했다면 이유에 그렇게 나옵니다. `priority 1; 60% of its 5 hours used, the least`.
+- `--fallback`은 사용량을 알 수 없는 계정을 같은 순서로 마지막에 시도합니다.
+- 작업 나누기 규칙은 그대로 적용됩니다. 최근 2분 안에 고른 계정은 우선순위와 관계없이 뒤로 미룹니다.
 
 ## 고르지 않는 계정
 
@@ -135,6 +161,7 @@ Claude Code가 요청을 거부한 한도는 숫자가 어떻든 초기화될 �
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | 설정 | 명령 하나에만 쓸 때 | 기본값 |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | 없음 | `false` |
 
 ## 관련 문서
 
