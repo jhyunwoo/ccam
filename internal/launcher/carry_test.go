@@ -170,7 +170,7 @@ func TestTakePrompt(t *testing.T) {
 // start it with bypass or allow it.
 func TestHopArgsCarryBypassOnlyWhenThePersonAllowedIt(t *testing.T) {
 	for _, started := range [][]string{nil, {"--permission-mode", "acceptEdits"}, {"--add-dir", "x", "--", "--dangerously-skip-permissions"}} {
-		args, dropped := hopArgs(started, "bypassPermissions", "high")
+		args, dropped := HopArgs(started, "bypassPermissions", "high")
 		if slices.Contains(args, "bypassPermissions") || slices.Contains(args, "--allow-dangerously-skip-permissions") || slices.Contains(args, "--dangerously-skip-permissions") {
 			t.Fatalf("%v became %v", started, args)
 		}
@@ -182,17 +182,17 @@ func TestHopArgsCarryBypassOnlyWhenThePersonAllowedIt(t *testing.T) {
 		}
 	}
 	// What the person started with stays, as before.
-	if args, _ := hopArgs([]string{"--permission-mode", "acceptEdits"}, "bypassPermissions", ""); !reflect.DeepEqual(args, []string{"--permission-mode", "acceptEdits"}) {
+	if args, _ := HopArgs([]string{"--permission-mode", "acceptEdits"}, "bypassPermissions", ""); !reflect.DeepEqual(args, []string{"--permission-mode", "acceptEdits"}) {
 		t.Fatalf("%v", args)
 	}
 	for _, started := range [][]string{{"--dangerously-skip-permissions"}, {"--allow-dangerously-skip-permissions"}, {"--permission-mode", "bypassPermissions"}, {"--permission-mode=bypassPermissions"}} {
-		args, dropped := hopArgs(started, "bypassPermissions", "")
+		args, dropped := HopArgs(started, "bypassPermissions", "")
 		if !reflect.DeepEqual(args, []string{"--permission-mode", "bypassPermissions", "--allow-dangerously-skip-permissions"}) || len(dropped) != 0 {
 			t.Fatalf("%v became %v (dropped %v)", started, args, dropped)
 		}
 	}
 	// Other modes are carried on as the conversation says.
-	if args, dropped := hopArgs(nil, "acceptEdits", ""); !reflect.DeepEqual(args, []string{"--permission-mode", "acceptEdits"}) || len(dropped) != 0 {
+	if args, dropped := HopArgs(nil, "acceptEdits", ""); !reflect.DeepEqual(args, []string{"--permission-mode", "acceptEdits"}) || len(dropped) != 0 {
 		t.Fatalf("%v %v", args, dropped)
 	}
 }

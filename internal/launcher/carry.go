@@ -193,7 +193,7 @@ func AgentArg(args []string) string {
 	return agent
 }
 
-// hopArgs are the claude args the session after a hop gets: those the
+// HopArgs are the claude args the session after a hop gets: those the
 // session before it started with (userArgs, by CarryArgs) and its state
 // (WithState), where mode is the one its conversation was last in.
 //
@@ -201,9 +201,9 @@ func AgentArg(args []string) string {
 // bypass is carried on only when the person started the session with it or
 // allowed it. Otherwise the next session starts in the mode its own
 // settings give, and dropped says so.
-func hopArgs(userArgs []string, mode, effort string) (args, dropped []string) {
+func HopArgs(userArgs []string, mode, effort string) (args, dropped []string) {
 	args, dropped = CarryArgs(userArgs)
-	if mode == "bypassPermissions" && !allowsBypass(userArgs) {
+	if mode == "bypassPermissions" && !AllowsBypass(userArgs) {
 		mode = ""
 		dropped = append(dropped, "--permission-mode bypassPermissions (this session was not started with it)")
 	}
@@ -211,9 +211,9 @@ func hopArgs(userArgs []string, mode, effort string) (args, dropped []string) {
 	return args, append(dropped, more...)
 }
 
-// allowsBypass reports whether claude args start in bypass mode or let the
+// AllowsBypass reports whether claude args start in bypass mode or let the
 // session turn it on.
-func allowsBypass(args []string) bool {
+func AllowsBypass(args []string) bool {
 	if end := slices.Index(args, "--"); end >= 0 {
 		args = args[:end]
 	}

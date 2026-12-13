@@ -154,7 +154,7 @@ func (pl *Plan) hop(t *handoff.Ticket) error {
 	if err != nil {
 		return err
 	}
-	args, dropped := hopArgs(pl.UserArgs, transcript.PermissionMode(t.Transcript), t.Effort)
+	args, dropped := HopArgs(pl.UserArgs, transcript.PermissionMode(t.Transcript), t.Effort)
 	if len(dropped) > 0 {
 		fmt.Fprintf(os.Stderr, "ccam: not carried over: %s\n", strings.Join(dropped, ", "))
 	}
