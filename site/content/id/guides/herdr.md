@@ -4,7 +4,7 @@ description: "Lihat akun ccam yang dipakai setiap panel herdr, dan buka kembali 
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) adalah multiplexer terminal untuk agen coding. Jika Anda menjalankan Claude Code di beberapa panel herdr, masing-masing sebagai akun ccam yang berbeda, ada dua hal yang bermasalah tanpa bantuan. Sidebar menampilkan setiap panel sebagai `claude`, jadi Anda tidak bisa tahu akun mana yang dipakai sebuah panel. Lalu, saat herdr dimulai ulang dan integrasi Claude Code-nya terpasang, herdr membuka kembali setiap panel dengan perintah `claude --resume <id>` biasa. Perintah itu memakai `~/.claude`, bukan folder akun, sehingga percakapan tidak ditemukan atau terbuka di akun yang salah.
@@ -65,14 +65,18 @@ Poin-poin ini mengikuti dokumentasi dan kode sumber herdr 0.9.5. herdr bisa meng
 
 Dengan ccam Anda tidak butuh `herdr integration install claude`, dan sebaiknya tidak dijalankan. Keduanya akan membuka kembali panel, dengan perintah ccam lebih dulu. Tetapi panel yang belum dilaporkan ccam, misalnya panel yang masih menunggu giliran pertamanya selesai, akan kembali ke `claude --resume` bawaan herdr, yang memakai `~/.claude`, mungkin sebagai akun yang salah.
 
-`herdr agent start --kind claude` mengetik `claude` di shell panel, jadi tidak lewat ccam: panel itu tidak punya akun, nama sidebar, maupun perintah pemulihan dari ccam. Sebagai gantinya, buka panel lalu jalankan `ccam <name>` di shell panel itu.
+`herdr agent start --kind claude` mengetik `claude` di shell panel, jadi tidak lewat ccam: panel itu tidak punya akun, nama sidebar, maupun perintah pemulihan dari ccam. Sebagai gantinya, buka panel lalu jalankan `ccam <name>` di shell panel itu. Untuk menyerahkan tugas ke akun lain di sebuah panel, pakai `ccam agent --pane` ([di bawah](#agents-on-other-accounts-in-a-pane)).
+
+## Agen di akun lain dalam sebuah panel
+
+Dari sesi Claude Code di panel herdr, `ccam agent --pane "<task>"` menjalankan tugas sebagai Claude Code interaktif di panel baru di samping panel Anda, sebagai salah satu akun Anda, termasuk akun sesi itu sendiri. Sidebar menamai panel itu `claude · <account> · agent`, Anda menjawab prompt izin agen di panel itu, dan herdr menampilkan notifikasi saat agen menunggu Anda. Untuk ini cukup herdr dan ccam, tanpa plugin `ccam-herdr`. ccam tidak memberi herdr perintah pemulihan untuk panel ini: setelah herdr dimulai ulang, `ccam agent --pane --resume <id>` melanjutkan percakapan. [Di herdr](/features/agent#in-herdr) menjelaskan cara kerjanya.
 
 ## Yang dilakukan ccam
 
 `ccam hook herdr` berjalan saat sesi dimulai dan di akhir setiap giliran:
 
 1. Memeriksa apakah hook berjalan di panel herdr (`HERDR_ENV=1`, `HERDR_PANE_ID`, dan `HERDR_BIN_PATH` terisi). Di luar herdr, hook berhenti sebelum membaca apa pun.
-2. Berhenti untuk sesi tanpa pengawasan (`claude -p`, sesi latar belakang), untuk worker `ccam agent`, untuk giliran subagen, dan untuk sesi yang tidak dimulai oleh ccam.
+2. Berhenti untuk sesi tanpa pengawasan (`claude -p`, sesi latar belakang), untuk worker `ccam agent` (`ccam agent --pane` mengatur sendiri nama sidebar panelnya), untuk giliran subagen, dan untuk sesi yang tidak dimulai oleh ccam.
 3. Melaporkan nama panel ke herdr: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Jika file percakapan ada dan milik akun itu, menyusun perintah pemulihan dari mode izin sesi, tingkat effort-nya, dan flag awal proses Claude Code, lalu melaporkannya: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ Perintah memuat flag yang dipakai saat proses Claude Code dimulai. Flag yang And
 ## Terkait
 
 - [Berpindah akun](/features/launch)
+- [Subagen di akun lain: di herdr](/features/agent#in-herdr)
 - [Memilih akun untuk skrip](/features/pick)
 - [Melanjutkan saat batas tercapai](/features/next)
 - [Instal ccam](/docs/install)

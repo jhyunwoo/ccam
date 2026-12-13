@@ -2,10 +2,10 @@
 title: "指令參考"
 metaTitle: "ccam 指令參考"
 description: "ccam 所有指令和選項的說明，從 ccam add、ccam <name> 到 ccam usage、ccam next 和 ccam doctor。"
-updated: 2026-12-13
+updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "14d011f4e1fe"
+sourceHash: "4480464e7f4a"
 ---
 
 在指令前加上 `--dry-run`，可以看到它會做什麼，但不會真的執行，例如 `ccam --dry-run work`。啟動 Claude Code 時（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）可以用，`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 也可以。只讀取資料的指令（例如 `list`、`usage`、`share` 和 `ext`）也接受這個選項，只是它們本來就不會變更任何東西。其餘指令遇到它會拒絕執行，`group rename` 也是。
@@ -77,7 +77,7 @@ Claude Code 正以某個帳號執行時（不論是怎麼啟動的，背景工�
 - `--wait` 的值要寫在 `=` 後面（`--wait=2h`）；用空格隔開的話，ccam 會拒絕並附上提示。沒有帳號可選時，它們會以代碼 75 結束；加上 `--wait` 的話，則等第一個帳號重設。
 - 即使帳號之間沒有共用對話記錄，`ccam next --continue` 也能把對話帶過去：這時 Claude Code 會把對話複製到新帳號。加上 `--brief` 時，新帳號則會從 ccam 為上一段對話寫的摘要開始一段新對話，這份摘要不經模型產生（[`--brief`](/features/next#brief)）。
 - 和 `ccam <name>` 不同，`ccam next` 會解讀自己的選項，所以 Claude Code 的選項要放在 `--` 後面；少了它，ccam 會以 `unknown flag` 停止。
-- `ccam agent` 會在這個資料夾中用 `claude -p`，以呼叫端以外的另一個帳號執行任務，沿用呼叫它的工作階段的權限模式和推理強度，並印出 Claude 的最後一則回覆。那個帳號達到限制時，對話會換到另一個帳號繼續（[其他帳號上的子代理](/features/agent)）。
+- `ccam agent` 會在這個資料夾中用 `claude -p`，以呼叫端以外的另一個帳號執行任務，沿用呼叫它的工作階段的權限模式和推理強度，並印出 Claude 的最後一則回覆。那個帳號達到限制時，對話會換到另一個帳號繼續（[其他帳號上的子代理](/features/agent)）。在 herdr 中，`--pane` 會改為在新窗格中以互動式 Claude Code 執行任務，也可以使用呼叫端的帳號（[在 herdr 中](/features/agent#in-herdr)）。
 - 在 Claude Code 中，外掛的 `/ccam:switch [account]` 會把對話交接出去；`ccam hook` 則是外掛的 hook 會執行的指令。
 - 在 `config.toml` 設定 `auto_switch = true`（Linux 和 macOS；預設關閉）時，處理用量限制的 hook 還會結束由 ccam 啟動的互動式工作階段，並在另一個還有額度的帳號接續，但只限同類的帳號：同一個組織的另一個席位，或另一個個人方案（[`auto_switch`](/features/auto-switch)）。
 

@@ -2,10 +2,10 @@
 title: "Bayanin umarnai"
 metaTitle: "Bayanin umarnan ccam"
 description: "Kowane umarni da zaɓi na ccam, tun daga ccam add da ccam <name> har zuwa ccam usage, ccam next da ccam doctor."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "14d011f4e1fe"
+sourceHash: "4480464e7f4a"
 ---
 
 Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi ba, misali `ccam --dry-run work`. Yana aiki wajen fara Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), da kuma tare da `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` da `doctor --fix`. Umarnan da karatu kawai suke yi, kamar `list`, `usage`, `share` da `ext`, suna karɓar sa, amma dama ba sa canza komai. Sauran suna ƙin sa maimakon su gudana, har da `group rename`.
@@ -77,7 +77,7 @@ Sunaye suna amfani da haruffan a-z, 0-9, `.`, `-` da `_`. Suna ba zai iya zama u
 - `--wait` yana karɓar ƙimarsa bayan `=` (`--wait=2h`); idan ka raba su da tazara, ccam yana ƙin sa tare da shawara. Idan babu asusun da za a iya zaɓa, suna fita da lamba 75, ko kuma, da `--wait`, suna jiran asusu na farko ya sake saitawa.
 - `ccam next --continue` yana kai tattaunawa wani asusu har ma tsakanin asusan da ba sa raba tarihi: a lokacin, Claude Code yana kwafar ta zuwa sabon asusun. Da `--brief`, sabon asusun yana fara sabuwar tattaunawa maimakon haka, daga taƙaitawar da ccam ke rubutawa game da ta ƙarshe ba tare da model ba ([`--brief`](/features/next#brief)).
 - Ba kamar `ccam <name>` ba, `ccam next` yana karanta zaɓuɓɓukansa da kansa, don haka zaɓuɓɓukan Claude Code suna zuwa bayan `--`; idan babu shi, ccam yana tsayawa da `unknown flag`.
-- `ccam agent` yana gudanar da aiki da `claude -p` a wannan foldar, da wani asusu ba wanda aka kira shi daga cikinsa ba, a yanayin izini da matakin ƙoƙari na zaman da ya kira shi, sannan ya buga amsar Claude ta ƙarshe. Idan wannan asusun ya kai iyakarsa, tattaunawar tana ci gaba da wani asusu ([Subagents a kan wasu asusai](/features/agent)).
+- `ccam agent` yana gudanar da aiki da `claude -p` a wannan foldar, da wani asusu ba wanda aka kira shi daga cikinsa ba, a yanayin izini da matakin ƙoƙari na zaman da ya kira shi, sannan ya buga amsar Claude ta ƙarshe. Idan wannan asusun ya kai iyakarsa, tattaunawar tana ci gaba da wani asusu ([Subagents a kan wasu asusai](/features/agent)). A cikin herdr, `--pane` yana gudanar da aikin a matsayin Claude Code na mu'amala a sabon pane maimakon haka, kuma yana iya amfani da asusun da ya kira shi ma ([A cikin herdr](/features/agent#in-herdr)).
 - A cikin Claude Code, `/ccam:switch [account]` na plugin ɗin yana miƙa tattaunawa ga wani asusu, `ccam hook` kuma shi ne abin da hooks ɗinsa ke gudanarwa.
 - Da `auto_switch = true` a `config.toml` (Linux da macOS; a kashe yake ta tsohuwa), hook na iyaka yana kuma rufe zaman mu'amala da ccam ya fara, ya ci gaba da shi a wani asusu mai sarari, amma sai asusu irin nasa: wata kujera ta wannan ƙungiyar, ko wani tsarin kai ([`auto_switch`](/features/auto-switch)).
 

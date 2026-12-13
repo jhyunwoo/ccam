@@ -2,10 +2,10 @@
 title: 명령어 레퍼런스
 metaTitle: ccam 명령어 레퍼런스
 description: "ccam add와 ccam <name>부터 ccam usage, ccam next, ccam doctor까지 ccam의 모든 명령과 옵션을 정리했습니다."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 5
 translation: reviewed
-sourceHash: "14d011f4e1fe"
+sourceHash: "4480464e7f4a"
 ---
 
 명령이 실제로 무엇을 할지 실행하지 않고 보려면 명령 앞에 `--dry-run`을 붙이세요. 예를 들면 `ccam --dry-run work`입니다. Claude Code를 시작하는 명령(`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`)과 `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix`에서 동작합니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이지만 어차피 아무것도 바꾸지 않습니다. 나머지 명령은 `group rename`을 포함해 실행하지 않고 거부합니다.
@@ -77,7 +77,7 @@ sourceHash: "14d011f4e1fe"
 - `--wait`의 값은 `=` 뒤에 씁니다(`--wait=2h`). 띄어 쓰면 안내와 함께 거부합니다. 고를 계정이 없으면 코드 75로 끝나며, `--wait`을 주면 첫 계정이 초기화될 때까지 기다립니다.
 - `ccam next --continue`는 대화 기록을 공유하지 않는 계정 사이에서도 대화를 넘깁니다. 이때 Claude Code가 대화를 새 계정에 복사합니다. `--brief`를 주면 새 계정은 대신 새 대화를 시작하며, ccam이 모델 없이 직접 쓴 이전 대화의 요약에서 출발합니다([`--brief`](/features/next#brief)).
 - `ccam <name>`과 달리 `ccam next`는 자기 옵션을 직접 읽으므로 Claude Code의 옵션은 `--` 뒤에 씁니다. 없으면 `unknown flag`로 멈춥니다.
-- `ccam agent`는 자신을 부른 계정이 아닌 다른 계정으로, 부른 세션의 권한 모드와 effort를 그대로 써서 이 폴더에서 `claude -p`로 작업을 실행하고 Claude의 마지막 답을 출력합니다. 그 계정이 한도에 걸리면 다른 계정에서 대화를 이어 갑니다([다른 계정에 작업 맡기기](/features/agent)).
+- `ccam agent`는 자신을 부른 계정이 아닌 다른 계정으로, 부른 세션의 권한 모드와 effort를 그대로 써서 이 폴더에서 `claude -p`로 작업을 실행하고 Claude의 마지막 답을 출력합니다. 그 계정이 한도에 걸리면 다른 계정에서 대화를 이어 갑니다([다른 계정에 작업 맡기기](/features/agent)). herdr 안에서 `--pane`을 주면 대신 새 패널에서 대화형 Claude Code로 작업을 실행하며, 부른 계정도 쓸 수 있습니다([herdr에서](/features/agent#in-herdr)).
 - Claude Code 안에서는 플러그인의 `/ccam:switch [account]`로 대화를 넘기며, 플러그인의 훅이 실행하는 것은 `ccam hook`입니다.
 - `config.toml`에 `auto_switch = true`를 두면(Linux와 macOS, 기본값 꺼짐), 한도 훅이 ccam으로 시작한 대화형 세션을 끝내고 여유 있는 다른 계정에서 이어 갑니다. 다만 같은 종류의 계정, 즉 같은 조직의 다른 시트나 다른 개인 요금제로만 옮깁니다([`auto_switch`](/features/auto-switch)).
 

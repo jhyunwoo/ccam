@@ -1,10 +1,10 @@
 ---
 title: "Cómo elige ccam una cuenta"
 description: "Si no nombras ninguna cuenta, ccam elige una por carpeta, por turnos o por uso. Así deciden ccam next, --fallback, ccam pick, ccam agent y auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Cuando nombras una cuenta, como en `ccam work` o con un atajo como `ccwork`, ccam inicia esa cuenta. En cualquier otro inicio, ccam la elige por ti con una de tres reglas: la carpeta en la que estás, ir por turnos o cuánto ha usado cada cuenta de sus límites. Esta página explica las tres reglas, qué regla usa cada comando, qué prioridades puedes dar a las cuentas y qué cuentas no se eligen nunca.
@@ -18,7 +18,7 @@ Cuando nombras una cuenta, como en `ccam work` o con un atajo como `ccwork`, cca
 | `ccam next --auto`, la tecla `n` del panel | La cuenta con más margen ([por uso](#choosing-by-usage)) | Solo con `--cross-org` o `cross_org = true` |
 | `ccam --fallback` | La cuenta que nombras o la de la carpeta; al llegar a su límite, la siguiente por uso ([detalles](/features/next#run-again-at-the-limit)) | Solo con `cross_org = true` |
 | `ccam pick` | Por uso, y los workers que se inician a la vez reciben cuentas distintas ([detalles](#spreading-parallel-work)) | Solo con `--cross-org` o `cross_org = true` |
-| `ccam agent` | Por uso, nunca la cuenta que lo llama | Solo con `--cross-org` o `cross_org = true` |
+| `ccam agent` | Por uso, nunca la cuenta que lo llama, salvo con `--pane` ([En herdr](/features/agent#in-herdr)) | Solo con `--cross-org` o `cross_org = true` |
 | [`auto_switch`](/features/auto-switch) | Por uso, con más condiciones ([detalles](#when-auto-switch-chooses)) | Nunca |
 | `/ccam:switch` con `relay = true` | La cuenta que nombras o, si no nombras ninguna, por uso | Te pregunta antes |
 
@@ -108,7 +108,7 @@ priority = 2
 - las cuentas sin un inicio de sesión válido: las que nunca iniciaron sesión, las que la cerraron o las que tienen un inicio de sesión que venció del todo (`ccam login <name>` lo soluciona);
 - las cuentas que usan una clave de API, incluidos los inicios de sesión de Console, porque no tienen límites de plan ([Cuentas con clave de API](/features/api));
 - en las elecciones por uso, las cuentas al 100 % y las cuentas cuyo uso de 5 horas se desconoce (con la excepción que se indica más arriba para las cuentas llenas);
-- en `ccam agent`, la cuenta que lo llama.
+- en `ccam agent`, la cuenta que lo llama, salvo con `--pane` ([En herdr](/features/agent#in-herdr)).
 
 La tecla `n` del panel y la última línea de `ccam usage` miran solo las cifras de uso y no comprueban el inicio de sesión, así que pueden nombrar una cuenta cuyo inicio de sesión ha vencido. `ccam next --auto` se la salta.
 

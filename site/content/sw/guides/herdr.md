@@ -4,7 +4,7 @@ description: "Kwa plugin ya ccam-herdr, ona kila kidirisha cha herdr kinatumia a
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) ni multiplexer ya terminal kwa ajili ya agents wanaoandika msimbo. Ukiendesha Claude Code katika vidirisha (pane) kadhaa vya herdr, kila kimoja kama akaunti tofauti ya ccam, matatizo mawili hutokea bila msaada. Upau wa kando (sidebar) huonyesha kila kidirisha kama `claude`, kwa hiyo huwezi kujua kidirisha kinatumia akaunti gani. Na herdr ikianza upya wakati muunganisho wake wa Claude Code umesakinishwa, hufungua kila kidirisha kwa `claude --resume <id>` ya kawaida, ambayo hutumia `~/.claude` badala ya folda ya akaunti, hivyo mazungumzo hayapatikani au hufunguka chini ya akaunti isiyo sahihi.
@@ -65,14 +65,18 @@ Haya yanafuata nyaraka na msimbo chanzo wa herdr 0.9.5. herdr inaweza kubadilish
 
 Huhitaji `herdr integration install claude` ukiwa na ccam, na ni bora kuiacha. Vyote viwili vingefungua tena kidirisha, amri ya ccam ikiwa ya kwanza. Lakini kidirisha ambacho ccam haijakiripoti bado, kama kile kinachosubiri zamu yake ya kwanza iishe, kingerudi kwenye `claude --resume` ya herdr yenyewe, ambayo hufungua chini ya `~/.claude`, pengine kama akaunti isiyo sahihi.
 
-`herdr agent start --kind claude` huandika `claude` kwenye shell ya kidirisha, kwa hiyo haipitii ccam: kidirisha hicho hakina akaunti, jina la upau wa kando wala amri ya kurejesha kutoka ccam. Badala yake fungua kidirisha na uendeshe `ccam <name>` kwenye shell yake.
+`herdr agent start --kind claude` huandika `claude` kwenye shell ya kidirisha, kwa hiyo haipitii ccam: kidirisha hicho hakina akaunti, jina la upau wa kando wala amri ya kurejesha kutoka ccam. Badala yake fungua kidirisha na uendeshe `ccam <name>` kwenye shell yake. Ili kuipa akaunti nyingine kazi kwenye kidirisha, tumia `ccam agent --pane` ([hapa chini](#agents-on-other-accounts-in-a-pane)).
+
+## Agents kwenye akaunti nyingine ndani ya kidirisha
+
+Kutoka kwenye kipindi cha Claude Code kwenye kidirisha cha herdr, `ccam agent --pane "<task>"` huendesha kazi kama Claude Code shirikishi kwenye kidirisha kipya kando ya chako, kama mojawapo ya akaunti zako, ikiwemo akaunti ya kipindi chenyewe. Upau wa kando hukiita kidirisha hicho `claude · <account> · agent`, unajibu maombi ya ruhusa ya agent kwenye kidirisha, na herdr huonyesha arifa anapokusubiri. Hii inahitaji herdr na ccam tu, si plugin ya `ccam-herdr`. ccam haipi herdr amri ya kurejesha kwa vidirisha hivi: baada ya herdr kuanza upya, `ccam agent --pane --resume <id>` huendeleza mazungumzo. Sehemu ya [Katika herdr](/features/agent#in-herdr) inaeleza jinsi inavyofanya kazi.
 
 ## ccam hufanya nini
 
 `ccam hook herdr` huendeshwa mwanzoni mwa kipindi na mwishoni mwa kila zamu:
 
 1. Huangalia kama inaendeshwa kwenye kidirisha cha herdr (`HERDR_ENV=1`, `HERDR_PANE_ID` na `HERDR_BIN_PATH` zimewekwa). Nje ya herdr husimama kabla ya kusoma chochote.
-2. Husimama kwa kipindi kisicho na mtu anayekifuatilia (`claude -p`, vipindi vya chinichini), kwa workers wa `ccam agent`, kwa zamu ya subagent, na kwa kipindi ambacho ccam haikukianzisha.
+2. Husimama kwa kipindi kisicho na mtu anayekifuatilia (`claude -p`, vipindi vya chinichini), kwa workers wa `ccam agent` (`ccam agent --pane` huweka yenyewe jina la upau wa kando la kidirisha chake), kwa zamu ya subagent, na kwa kipindi ambacho ccam haikukianzisha.
 3. Huiripotia herdr jina la kidirisha: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Ikiwa faili ya mazungumzo ipo na ni ya akaunti, huunda amri ya kurejesha kutoka kwenye hali ya ruhusa ya kipindi, effort yake na chaguo za kuanza za mchakato wa Claude Code, kisha huiripoti: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ Amri hubeba chaguo ambazo mchakato wa Claude Code ulianzishwa nazo. Chaguo ulilo
 ## Zinazohusiana
 
 - [Kubadili akaunti](/features/launch)
+- [Subagents kwenye akaunti nyingine: katika herdr](/features/agent#in-herdr)
 - [Kuchagua akaunti kwa ajili ya script](/features/pick)
 - [Kuendelea kikomo kikifikiwa](/features/next)
 - [Sakinisha ccam](/docs/install)

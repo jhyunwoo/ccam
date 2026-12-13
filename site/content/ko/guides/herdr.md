@@ -4,7 +4,7 @@ description: "ccam-herdr 플러그인으로 herdr 패널마다 어떤 ccam 계�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr)는 코딩 에이전트용 터미널 멀티플렉서입니다. herdr 패널 여러 개에서 Claude Code를 각각 다른 ccam 계정으로 실행하면, 도움 없이는 두 가지가 어긋납니다. 사이드바에는 모든 패널이 `claude`로 표시되어 패널이 어느 계정을 쓰는지 알 수 없습니다. 또 Claude Code 연동이 설치된 상태로 herdr가 재시작되면 패널마다 평범한 `claude --resume <id>`로 다시 여는데, 이 명령은 계정 폴더가 아니라 `~/.claude`를 쓰므로 대화를 찾지 못하거나 엉뚱한 계정으로 열립니다.
@@ -65,14 +65,18 @@ ccam은 다른 계정으로 옮길 때(`relay`, `auto_switch`)와 같은 방식�
 
 ccam과 함께 쓸 때는 `herdr integration install claude`가 필요 없으며, 설치하지 않는 편이 낫습니다. 둘 다 패널을 다시 열 수 있고, ccam의 명령이 먼저 쓰입니다. 하지만 ccam이 아직 보고하지 않은 패널(예: 첫 턴이 끝나기를 기다리는 패널)은 herdr 자체의 `claude --resume`으로 돌아가는데, 이 명령은 `~/.claude`로 열리므로 엉뚱한 계정일 수 있습니다.
 
-`herdr agent start --kind claude`는 패널의 셸에 `claude`를 입력하므로 ccam을 거치지 않습니다. 그 패널에는 ccam이 준 계정도, 사이드바 이름도, 복원 명령도 없습니다. 대신 패널을 열고 그 셸에서 `ccam <name>`을 실행하세요.
+`herdr agent start --kind claude`는 패널의 셸에 `claude`를 입력하므로 ccam을 거치지 않습니다. 그 패널에는 ccam이 준 계정도, 사이드바 이름도, 복원 명령도 없습니다. 대신 패널을 열고 그 셸에서 `ccam <name>`을 실행하세요. 패널에서 다른 계정에 작업을 맡기려면 `ccam agent --pane`을 쓰세요([아래](#agents-on-other-accounts-in-a-pane)).
+
+## 패널에서 다른 계정의 에이전트 쓰기
+
+herdr 패널의 Claude Code 세션에서 `ccam agent --pane "<task>"`를 실행하면 내 패널 옆의 새 패널에서 작업을 대화형 Claude Code로, 내 계정 중 하나(세션 자신의 계정 포함)로 실행합니다. 사이드바에는 그 패널이 `claude · <account> · agent`로 표시되고, 에이전트의 권한 프롬프트에는 그 패널에서 직접 답하며, 에이전트가 기다리면 herdr가 알림을 띄웁니다. 필요한 것은 herdr와 ccam뿐이고 `ccam-herdr` 플러그인은 필요하지 않습니다. ccam은 이런 패널의 복원 명령을 herdr에 알리지 않으므로, herdr를 재시작한 뒤에는 `ccam agent --pane --resume <id>`로 대화를 이어 갑니다. 동작 방식은 [herdr에서](/features/agent#in-herdr)에 있습니다.
 
 ## ccam이 하는 일
 
 `ccam hook herdr`는 세션을 시작할 때와 매 턴이 끝날 때 실행됩니다.
 
 1. herdr 패널 안에서 실행 중인지 확인합니다(`HERDR_ENV=1`, `HERDR_PANE_ID`, `HERDR_BIN_PATH`가 설정됨). herdr 밖에서는 아무것도 읽기 전에 멈춥니다.
-2. 사람이 앉아 있지 않은 세션(`claude -p`, 백그라운드 세션), `ccam agent` 작업자, 서브에이전트의 턴, ccam이 시작하지 않은 세션에서는 멈춥니다.
+2. 사람이 앉아 있지 않은 세션(`claude -p`, 백그라운드 세션), `ccam agent` 작업자(`ccam agent --pane`은 자기 패널의 사이드바 이름을 직접 정합니다), 서브에이전트의 턴, ccam이 시작하지 않은 세션에서는 멈춥니다.
 3. 패널 이름을 herdr에 보고합니다(`herdr pane report-metadata … --display-agent "claude · work"`).
 4. 대화 파일이 있고 그 계정의 것이면, 세션의 모드와 effort 수준, Claude Code 프로세스의 시작 옵션으로 복원 명령을 만들어 보고합니다(`herdr pane report-agent-session … -- ccam run work --resume <id> …`).
 
@@ -99,6 +103,7 @@ herdr와는 `herdr` 프로그램으로만 통신하고, 호출마다 2초를 주
 ## 관련 문서
 
 - [계정 전환](/features/launch)
+- [다른 계정에 작업 맡기기: herdr에서](/features/agent#in-herdr)
 - [스크립트용 계정 고르기](/features/pick)
 - [한도에 걸렸을 때 이어 가기](/features/next)
 - [ccam 설치](/docs/install)

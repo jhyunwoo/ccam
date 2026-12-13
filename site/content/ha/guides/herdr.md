@@ -4,7 +4,7 @@ description: "Duba asusun ccam da kowane pane na herdr ke gudana da shi, ka sake
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) terminal multiplexer ne don agents na coding. Idan kana gudanar da Claude Code a cikin panes da yawa na herdr, kowanne da asusun ccam daban, abubuwa biyu suna lalacewa idan babu taimako. Sidebar yana nuna kowane pane a matsayin `claude`, don haka ba za ka iya sanin asusun da pane yake amfani da shi ba. Kuma idan herdr ya sake farawa tare da haɗin Claude Code da aka girka, yana sake buɗe kowane pane da `claude --resume <id>` na yau da kullum, wanda yake amfani da `~/.claude` maimakon foldar asusun, don haka ba a samun tattaunawar, ko kuma ta buɗe a ƙarƙashin asusun da bai dace ba.
@@ -65,14 +65,18 @@ Waɗannan suna bin takardun herdr 0.9.5 da source ɗinsa. herdr na iya canza yad
 
 Ba ka buƙatar `herdr integration install claude` tare da ccam, kuma ya fi kyau a bar shi. Dukansu za su sake buɗe pane, umarnin ccam shi ne na farko. Amma pane da ccam bai riga ya ba da rahotonsa ba, kamar wanda har yanzu yake jiran amsarsa ta farko ta ƙare, zai koma ga `claude --resume` na herdr kansa, wanda yake buɗewa a ƙarƙashin `~/.claude`, mai yiwuwa da asusun da bai dace ba.
 
-`herdr agent start --kind claude` yana rubuta `claude` a cikin shell ɗin pane, don haka ba ya wucewa ta ccam: wannan pane ba shi da asusu, ba shi da suna a sidebar kuma ba shi da umarnin mayarwa daga ccam. Maimakon haka, ka buɗe pane ka gudanar da `ccam <name>` a cikin shell ɗinsa.
+`herdr agent start --kind claude` yana rubuta `claude` a cikin shell ɗin pane, don haka ba ya wucewa ta ccam: wannan pane ba shi da asusu, ba shi da suna a sidebar kuma ba shi da umarnin mayarwa daga ccam. Maimakon haka, ka buɗe pane ka gudanar da `ccam <name>` a cikin shell ɗinsa. Don ba wani asusu aiki a pane, yi amfani da `ccam agent --pane` ([a ƙasa](#agents-on-other-accounts-in-a-pane)).
+
+## Agents a kan wasu asusai a cikin pane
+
+Daga zaman Claude Code a cikin pane na herdr, `ccam agent --pane "<task>"` yana gudanar da aikin a matsayin Claude Code na mu'amala a sabon pane kusa da naka, da ɗaya daga cikin asusanka, har da na zaman da kansa. Sidebar yana ba pane ɗin suna `claude · <account> · agent`, kai ne ke amsa tambayoyin izinin agent a pane ɗin, kuma herdr yana nuna sanarwa idan yana jiranka. Wannan yana buƙatar herdr da ccam kawai, ba plugin ɗin `ccam-herdr` ba. ccam ba ya ba herdr umarnin mayarwa ga waɗannan panes: bayan herdr ya sake farawa, `ccam agent --pane --resume <id>` yana ci gaba da tattaunawar. [A cikin herdr](/features/agent#in-herdr) yana bayyana yadda yake aiki.
 
 ## Abin da ccam ke yi
 
 `ccam hook herdr` yana gudana a farkon zama da kuma a ƙarshen kowace amsa:
 
 1. Yana duba ko yana gudana a cikin pane na herdr (`HERDR_ENV=1`, `HERDR_PANE_ID` da `HERDR_BIN_PATH` an saita su). A wajen herdr, yana tsayawa kafin ya karanta komai.
-2. Yana tsayawa ga zaman da babu wanda yake zaune a gabansa (`claude -p`, zaman bayan fage), ga workers na `ccam agent`, ga amsar subagent, da kuma ga zaman da ba ccam ya fara ba.
+2. Yana tsayawa ga zaman da babu wanda yake zaune a gabansa (`claude -p`, zaman bayan fage), ga workers na `ccam agent` (`ccam agent --pane` yana saita sunan pane ɗinsa a sidebar da kansa), ga amsar subagent, da kuma ga zaman da ba ccam ya fara ba.
 3. Yana ba herdr sunan pane: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Idan fayil ɗin tattaunawa yana nan kuma na asusun ne, yana gina umarnin mayarwa daga yanayin zaman, matakin ƙoƙarinsa da zaɓuɓɓukan farawa na process ɗin Claude Code, sannan ya ba da rahotonsa: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ Umarnin yana ɗauke da zaɓuɓɓukan da aka fara process ɗin Claude Code da su.
 ## Masu alaƙa
 
 - [Sauya asusai](/features/launch)
+- [Subagents a kan wasu asusai: a cikin herdr](/features/agent#in-herdr)
 - [Zaɓar asusu don rubutun umarni](/features/pick)
 - [Ci gaba idan an kai iyaka](/features/next)
 - [Girka ccam](/docs/install)

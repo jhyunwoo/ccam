@@ -1,10 +1,10 @@
 ---
 title: "Comment ccam choisit un compte"
 description: "Sans nom de compte, ccam choisit selon le dossier, le tour de rôle ou l'utilisation. Les règles de ccam next, --fallback, ccam pick, ccam agent et auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Quand vous nommez un compte, par exemple avec `ccam work` ou avec un raccourci comme `ccwork`, ccam lance ce compte. Pour tous les autres lancements, ccam en choisit un pour vous selon l'une de ces trois règles : le dossier où vous êtes, le tour de rôle, ou la part de ses limites que chaque compte a déjà consommée. Cette page présente ces trois règles, indique quelle commande applique laquelle, présente les priorités que vous pouvez donner aux comptes et dit quels comptes ne sont jamais choisis.
@@ -18,7 +18,7 @@ Quand vous nommez un compte, par exemple avec `ccam work` ou avec un raccourci c
 | `ccam next --auto`, la touche `n` du tableau de bord | Le compte qui a le plus de marge ([selon l'utilisation](#choosing-by-usage)) | Seulement avec `--cross-org` ou `cross_org = true` |
 | `ccam --fallback` | Le compte que vous nommez, ou celui du dossier ; une fois sa limite atteinte, le suivant selon l'utilisation ([détails](/features/next#run-again-at-the-limit)) | Seulement si `cross_org = true` |
 | `ccam pick` | Selon l'utilisation, et les workers lancés ensemble reçoivent des comptes différents ([détails](#spreading-parallel-work)) | Seulement avec `--cross-org` ou `cross_org = true` |
-| `ccam agent` | Selon l'utilisation, jamais le compte qui l'appelle | Seulement avec `--cross-org` ou `cross_org = true` |
+| `ccam agent` | Selon l'utilisation, jamais le compte qui l'appelle, sauf avec `--pane` ([Dans herdr](/features/agent#in-herdr)) | Seulement avec `--cross-org` ou `cross_org = true` |
 | [`auto_switch`](/features/auto-switch) | Selon l'utilisation, avec des conditions supplémentaires ([détails](#when-auto-switch-chooses)) | Jamais |
 | `/ccam:switch` avec `relay = true` | Le compte que vous nommez, sinon selon l'utilisation | Vous pose d'abord la question |
 
@@ -108,7 +108,7 @@ priority = 2
 - les comptes sans connexion valide : jamais connectés, déconnectés, ou dont la connexion a entièrement expiré (`ccam login <name>` y remédie) ;
 - les comptes qui utilisent une clé d'API, connexions Console comprises, puisqu'ils n'ont pas de limites d'offre ([Comptes à clé d'API](/features/api)) ;
 - pour les choix selon l'utilisation, les comptes à 100 % et ceux dont l'utilisation sur 5 heures est inconnue (voir toutefois le niveau Plein plus haut) ;
-- pour `ccam agent`, le compte qui l'appelle.
+- pour `ccam agent`, le compte qui l'appelle, sauf avec `--pane` ([Dans herdr](/features/agent#in-herdr)).
 
 La touche `n` du tableau de bord et la dernière ligne de `ccam usage` ne regardent que les chiffres d'utilisation, sans vérifier la connexion : elles peuvent donc nommer un compte dont la connexion a expiré. `ccam next --auto`, lui, l'écarte.
 

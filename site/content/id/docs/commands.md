@@ -2,10 +2,10 @@
 title: "Referensi perintah"
 metaTitle: "Referensi perintah ccam"
 description: "Semua perintah dan opsi ccam, dari ccam add dan ccam <name> sampai ccam usage, ccam next, dan ccam doctor."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "14d011f4e1fe"
+sourceHash: "4480464e7f4a"
 ---
 
 Tulis `--dry-run` sebelum perintah untuk melihat apa yang akan dilakukannya tanpa benar-benar menjalankannya, misalnya `ccam --dry-run work`. Opsi ini berlaku saat menjalankan Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) dan untuk `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, serta `doctor --fix`. Perintah yang hanya membaca, seperti `list`, `usage`, `share`, dan `ext`, menerimanya dan memang tidak mengubah apa pun. Perintah lainnya menolak berjalan jika diberi opsi ini, termasuk `group rename`.
@@ -77,7 +77,7 @@ Nama pintasan memakai karakter a-z, 0-9, `.`, `-`, dan `_`. Nama itu tidak boleh
 - Nilai `--wait` ditulis setelah `=` (`--wait=2h`); jika ditulis dengan spasi, opsi ini ditolak disertai petunjuk. Jika tidak ada akun yang bisa dipilih, keempat perintah ini keluar dengan kode 75, atau, dengan `--wait`, menunggu sampai ada akun yang di-reset.
 - `ccam next --continue` tetap bisa membawa percakapan ke akun lain meskipun kedua akun tidak berbagi riwayat: Claude Code lalu menyalin percakapan itu ke akun baru. Dengan `--brief`, akun baru justru memulai percakapan baru dari ringkasan percakapan terakhir yang ditulis ccam tanpa memakai model ([`--brief`](/features/next#brief)).
 - Tidak seperti `ccam <name>`, `ccam next` membaca opsinya sendiri, jadi opsi Claude Code ditulis setelah `--`. Tanpa pemisah itu, ccam berhenti dengan `unknown flag`.
-- `ccam agent` menjalankan tugas dengan `claude -p` di folder ini sebagai akun lain selain akun pemanggilnya, dengan mode izin dan tingkat effort sesi pemanggil, lalu mencetak balasan terakhir Claude. Jika akun itu mencapai batasnya, percakapan dilanjutkan sebagai akun lain ([Subagen di akun lain](/features/agent)).
+- `ccam agent` menjalankan tugas dengan `claude -p` di folder ini sebagai akun lain selain akun pemanggilnya, dengan mode izin dan tingkat effort sesi pemanggil, lalu mencetak balasan terakhir Claude. Jika akun itu mencapai batasnya, percakapan dilanjutkan sebagai akun lain ([Subagen di akun lain](/features/agent)). Di dalam herdr, `--pane` menjalankan tugas sebagai Claude Code interaktif di panel baru sebagai gantinya, dan bisa memakai akun pemanggil juga ([Di herdr](/features/agent#in-herdr)).
 - Di dalam Claude Code, `/ccam:switch [account]` dari plugin ccam meneruskan percakapan ke akun lain, dan `ccam hook` adalah perintah yang dijalankan hook plugin itu.
 - Jika `auto_switch = true` di `config.toml` (Linux dan macOS; nonaktif secara default), hook batas juga mengakhiri sesi interaktif yang dimulai ccam dan melanjutkannya di akun lain yang masih punya sisa kuota, tetapi hanya akun yang sejenis: kursi lain dari organisasi yang sama, atau paket pribadi lain ([`auto_switch`](/features/auto-switch)).
 

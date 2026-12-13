@@ -1,10 +1,10 @@
 ---
 title: "Jinsi ccam inavyochagua akaunti"
 description: "Usipotaja akaunti, ccam huchagua moja kwa folda, kwa zamu au kwa matumizi. Hizi ndizo kanuni za ccam next, --fallback, ccam pick, ccam agent na auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Ukitaja akaunti, kama katika `ccam work` au kwa njia fupi kama `ccwork`, ccam huanzisha akaunti hiyo. Katika kila uanzishaji mwingine, ccam hukuchagulia akaunti kwa mojawapo ya kanuni tatu: kwa folda uliyomo, kwa zamu, au kwa kiasi ambacho kila akaunti imekwisha kutumia katika vikomo vyake. Ukurasa huu unaeleza kanuni hizo tatu, amri ipi hutumia kanuni ipi, vipaumbele unavyoweza kuzipa akaunti, na akaunti zipi hazichaguliwi kamwe.
@@ -18,7 +18,7 @@ Ukitaja akaunti, kama katika `ccam work` au kwa njia fupi kama `ccwork`, ccam hu
 | `ccam next --auto`, kitufe `n` cha dashibodi | Akaunti yenye nafasi kubwa zaidi ([kwa matumizi](#choosing-by-usage)) | Kwa `--cross-org` au `cross_org = true` tu |
 | `ccam --fallback` | Akaunti unayoitaja, au ya folda; ikifikia kikomo chake, inayofuata kwa matumizi ([maelezo zaidi](/features/next#run-again-at-the-limit)) | Kwa `cross_org = true` tu |
 | `ccam pick` | Kwa matumizi, na workers wanaoanzishwa pamoja hupata akaunti tofauti ([maelezo zaidi](#spreading-parallel-work)) | Kwa `--cross-org` au `cross_org = true` tu |
-| `ccam agent` | Kwa matumizi, kamwe si akaunti inayoiita | Kwa `--cross-org` au `cross_org = true` tu |
+| `ccam agent` | Kwa matumizi, kamwe si akaunti inayoiita, isipokuwa kwa `--pane` ([Katika herdr](/features/agent#in-herdr)) | Kwa `--cross-org` au `cross_org = true` tu |
 | [`auto_switch`](/features/auto-switch) | Kwa matumizi, pamoja na masharti zaidi ([maelezo zaidi](#when-auto-switch-chooses)) | Kamwe |
 | `/ccam:switch` ikiwa `relay = true` | Akaunti unayoitaja, la sivyo kwa matumizi | Hukuuliza kwanza |
 
@@ -108,7 +108,7 @@ priority = 2
 - akaunti zisizo na taarifa halali za kuingia: ambazo hazijawahi kuingia, ambazo umetoka, au ambazo taarifa zake za kuingia zimeisha muda kabisa (`ccam login <name>` hurekebisha hilo);
 - akaunti zinazotumia ufunguo wa API, zikiwemo zilizoingia kupitia Console, kwa kuwa hazina vikomo vya mpango ([Akaunti za ufunguo wa API](/features/api));
 - katika uchaguzi kwa matumizi, akaunti zilizo kwenye 100% na akaunti ambazo matumizi yake ya saa 5 hayajulikani (lakini tazama daraja la Imejaa hapo juu);
-- kwa `ccam agent`, akaunti inayoiita.
+- kwa `ccam agent`, akaunti inayoiita, isipokuwa kwa `--pane` ([Katika herdr](/features/agent#in-herdr)).
 
 Kitufe `n` cha dashibodi na mstari wa mwisho wa `ccam usage` huangalia namba za matumizi pekee na havikagui taarifa za kuingia, hivyo vinaweza kutaja akaunti ambayo taarifa zake za kuingia zimeisha muda. `ccam next --auto` huiruka akaunti kama hiyo.
 

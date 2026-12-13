@@ -1,10 +1,10 @@
 ---
 title: "Jak ccam wybiera konto"
 description: "Gdy nie podasz konta, ccam wybiera je według folderu, po kolei albo według użycia. Zasady ccam next, --fallback, ccam pick, ccam agent i auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Gdy podasz konto, jak w `ccam work`, albo użyjesz skrótu takiego jak `ccwork`, ccam uruchamia właśnie to konto. Przy każdym innym uruchomieniu ccam wybiera konto za ciebie według jednej z trzech zasad: folderu, w którym jesteś, kolejności albo tego, jaką część swoich limitów zużyło każde konto. Ta strona opisuje te trzy zasady, pokazuje, które polecenie stosuje którą, wyjaśnia priorytety, jakie możesz nadać kontom, i wymienia konta, których ccam nigdy nie wybiera.
@@ -18,7 +18,7 @@ Gdy podasz konto, jak w `ccam work`, albo użyjesz skrótu takiego jak `ccwork`,
 | `ccam next --auto`, klawisz `n` w panelu | Konto z największym zapasem ([według użycia](#choosing-by-usage)) | Tylko z `--cross-org` lub przy `cross_org = true` |
 | `ccam --fallback` | Podane konto albo konto folderu; gdy osiągnie limit, następne według użycia ([szczegóły](/features/next#run-again-at-the-limit)) | Tylko przy `cross_org = true` |
 | `ccam pick` | Według użycia; workery uruchomione razem dostają różne konta ([szczegóły](#spreading-parallel-work)) | Tylko z `--cross-org` lub przy `cross_org = true` |
-| `ccam agent` | Według użycia, nigdy konto, które go wywołuje | Tylko z `--cross-org` lub przy `cross_org = true` |
+| `ccam agent` | Według użycia, nigdy konto, które go wywołuje, z wyjątkiem `--pane` ([W herdr](/features/agent#in-herdr)) | Tylko z `--cross-org` lub przy `cross_org = true` |
 | [`auto_switch`](/features/auto-switch) | Według użycia, z dodatkowymi warunkami ([szczegóły](#when-auto-switch-chooses)) | Nigdy |
 | `/ccam:switch` przy `relay = true` | Podane konto, a bez niego według użycia | Najpierw pyta |
 
@@ -108,7 +108,7 @@ priority = 2
 - konta bez działającego loginu: nigdy niezalogowane, wylogowane albo z loginem, który całkowicie wygasł (naprawi to `ccam login <name>`);
 - konta, które używają klucza API, w tym loginy Console, bo nie mają limitów planu ([Konta z kluczem API](/features/api));
 - przy wyborze według użycia konta na poziomie 100% i konta z nieznanym użyciem 5-godzinnym (ale zobacz wyżej poziom „Pełne”);
-- w przypadku `ccam agent` konto, które go wywołuje.
+- w przypadku `ccam agent` konto, które go wywołuje, z wyjątkiem `--pane` ([W herdr](/features/agent#in-herdr)).
 
 Klawisz `n` w panelu i ostatni wiersz `ccam usage` biorą pod uwagę tylko liczby użycia i nie sprawdzają loginu, więc mogą wskazać konto z wygasłym loginem. `ccam next --auto` takie konto pomija.
 

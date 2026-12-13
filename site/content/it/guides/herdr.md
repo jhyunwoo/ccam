@@ -4,7 +4,7 @@ description: "Vedi con quale account gira ogni pannello di herdr e riapri la sua
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) è un multiplexer di terminale per agenti di programmazione. Se esegui Claude Code in più pannelli di herdr, ciascuno con un account ccam diverso, senza aiuto vanno storte due cose. La barra laterale mostra ogni pannello come `claude`, quindi non capisci quale account usi in un pannello. E quando herdr si riavvia con la sua integrazione per Claude Code installata, riapre ogni pannello con un semplice `claude --resume <id>`, che usa `~/.claude` invece della cartella dell'account: la conversazione non viene trovata oppure si apre con l'account sbagliato.
@@ -65,14 +65,18 @@ Questi limiti seguono la documentazione e il sorgente di herdr 0.9.5. herdr potr
 
 Con ccam non ti serve `herdr integration install claude`, ed è meglio non installarla. Entrambe riaprirebbero un pannello, prima quella di ccam. Ma un pannello che ccam non ha ancora segnalato, per esempio uno che aspetta ancora la fine del primo turno, ricadrebbe sul `claude --resume` di herdr, che apre con `~/.claude`, forse con l'account sbagliato.
 
-`herdr agent start --kind claude` scrive `claude` nella shell del pannello, quindi non passa da ccam: quel pannello non ha nessun account, nessun nome nella barra laterale e nessun comando di ripristino da ccam. Apri invece un pannello ed esegui `ccam <name>` nella sua shell.
+`herdr agent start --kind claude` scrive `claude` nella shell del pannello, quindi non passa da ccam: quel pannello non ha nessun account, nessun nome nella barra laterale e nessun comando di ripristino da ccam. Apri invece un pannello ed esegui `ccam <name>` nella sua shell. Per dare un'attività a un altro account in un pannello, usa `ccam agent --pane` ([sotto](#agents-on-other-accounts-in-a-pane)).
+
+## Agenti su altri account in un pannello
+
+Da una sessione di Claude Code in un pannello di herdr, `ccam agent --pane "<task>"` esegue l'attività come un Claude Code interattivo in un nuovo pannello accanto al tuo, con uno dei tuoi account, compreso quello della sessione stessa. La barra laterale chiama il pannello `claude · <account> · agent`, rispondi alle richieste di permesso dell'agente nel pannello e herdr mostra una notifica quando aspetta te. Servono solo herdr e ccam, non il plugin `ccam-herdr`. ccam non dà a herdr nessun comando di ripristino per questi pannelli: dopo un riavvio di herdr, `ccam agent --pane --resume <id>` continua la conversazione. [In herdr](/features/agent#in-herdr) descrive come funziona.
 
 ## Cosa fa ccam
 
 `ccam hook herdr` viene eseguito all'avvio di una sessione e alla fine di ogni turno:
 
 1. Controlla di essere eseguito in un pannello di herdr (`HERDR_ENV=1`, `HERDR_PANE_ID` e `HERDR_BIN_PATH` impostati). Fuori da herdr si ferma prima di leggere qualsiasi cosa.
-2. Si ferma per una sessione davanti a cui non siede nessuno (`claude -p`, sessioni in background), per i worker di `ccam agent`, per il turno di un subagente e per una sessione che non è stata avviata da ccam.
+2. Si ferma per una sessione davanti a cui non siede nessuno (`claude -p`, sessioni in background), per i worker di `ccam agent` (`ccam agent --pane` imposta da solo il nome del suo pannello nella barra laterale), per il turno di un subagente e per una sessione che non è stata avviata da ccam.
 3. Segnala a herdr il nome del pannello: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Se il file della conversazione esiste e appartiene all'account, costruisce il comando di ripristino dalla modalità della sessione, dal suo effort e dalle opzioni di avvio del processo di Claude Code, e lo segnala: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ Il comando contiene le opzioni con cui è stato avviato il processo di Claude Co
 ## Pagine correlate
 
 - [Cambiare account](/features/launch)
+- [Subagenti su altri account: in herdr](/features/agent#in-herdr)
 - [Scegliere un account per gli script](/features/pick)
 - [Continuare al limite](/features/next)
 - [Installare ccam](/docs/install)

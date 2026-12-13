@@ -4,7 +4,7 @@ description: "Her herdr panelinin hangi ccam hesabıyla çalıştığını gör�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr), kodlama ajanları için bir terminal çoklayıcısıdır. Claude Code'u birkaç herdr panelinde, her birini farklı bir ccam hesabıyla çalıştırıyorsanız, yardım olmadan iki şey ters gider. Kenar çubuğu her paneli `claude` olarak gösterir; bu yüzden bir panelin hangi hesabı kullandığını anlayamazsınız. Ayrıca herdr, Claude Code entegrasyonu kuruluyken yeniden başladığında her paneli düz bir `claude --resume <id>` ile açar. Bu komut hesabın klasörü yerine `~/.claude` klasörünü kullanır; bu yüzden konuşma bulunamaz ya da yanlış hesapla açılır.
@@ -65,14 +65,18 @@ Bunlar herdr 0.9.5 sürümünün belgelerine ve kaynak koduna dayanır. herdr ra
 
 ccam ile `herdr integration install claude` komutuna gerek yoktur ve onu kurmamak daha iyidir. İkisi de bir paneli yeniden açardı; ccam'in komutu önce gelir. Ama ccam'in henüz bildirmediği bir panel, örneğin ilk turunun bitmesini hâlâ bekleyen bir panel, herdr programının kendi `claude --resume` komutuna düşer. Bu komut `~/.claude` ile açar, belki yanlış hesapla.
 
-`herdr agent start --kind claude` komutu panelin kabuğuna `claude` yazar; bu yüzden ccam üzerinden geçmez: o panelin ccam'den gelen bir hesabı, kenar çubuğu adı ve geri yükleme komutu olmaz. Bunun yerine bir panel açın ve kabuğunda `ccam <name>` çalıştırın.
+`herdr agent start --kind claude` komutu panelin kabuğuna `claude` yazar; bu yüzden ccam üzerinden geçmez: o panelin ccam'den gelen bir hesabı, kenar çubuğu adı ve geri yükleme komutu olmaz. Bunun yerine bir panel açın ve kabuğunda `ccam <name>` çalıştırın. Bir görevi bir panelde başka bir hesaba vermek için `ccam agent --pane` komutunu kullanın ([aşağıda](#agents-on-other-accounts-in-a-pane)).
+
+## Bir panelde diğer hesaplarda çalışan ajanlar
+
+Bir herdr panelindeki Claude Code oturumundan `ccam agent --pane "<task>"`, görevi sizin panelinizin yanında yeni bir panelde etkileşimli bir Claude Code olarak, hesaplarınızdan biriyle çalıştırır; oturumun kendi hesabı da buna dahildir. Kenar çubuğu paneli `claude · <account> · agent` diye adlandırır, ajanın izin istemlerini panelde yanıtlarsınız ve ajan sizi beklerken herdr bir bildirim gösterir. Bunun için yalnızca herdr ve ccam gerekir, `ccam-herdr` eklentisi gerekmez. ccam bu paneller için herdr programına geri yükleme komutu vermez: herdr yeniden başladıktan sonra `ccam agent --pane --resume <id>` konuşmayı sürdürür. Nasıl çalıştığı [herdr içinde](/features/agent#in-herdr) bölümünde anlatılır.
 
 ## ccam ne yapar
 
 `ccam hook herdr`, bir oturumun başında ve her turun sonunda çalışır:
 
 1. Bir herdr panelinde çalıştığını denetler (`HERDR_ENV=1`, `HERDR_PANE_ID` ve `HERDR_BIN_PATH` ayarlı). herdr dışında hiçbir şey okumadan durur.
-2. Başında kimsenin olmadığı bir oturumda (`claude -p`, arka plan oturumları), `ccam agent` işlerinde, bir alt ajanın turunda ve ccam'in başlatmadığı bir oturumda durur.
+2. Başında kimsenin olmadığı bir oturumda (`claude -p`, arka plan oturumları), `ccam agent` işlerinde (`ccam agent --pane` panelinin kenar çubuğu adını kendisi ayarlar), bir alt ajanın turunda ve ccam'in başlatmadığı bir oturumda durur.
 3. Panelin adını herdr programına bildirir: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Konuşma dosyası varsa ve hesaba aitse, geri yükleme komutunu oturumun modundan, eforundan ve Claude Code sürecinin başlatma seçeneklerinden kurar ve bildirir: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ Komut, Claude Code sürecinin başlatıldığı seçenekleri taşır. Sonradan, 
 ## İlgili
 
 - [Hesap değiştirme](/features/launch)
+- [Diğer hesaplarda alt ajanlar: herdr içinde](/features/agent#in-herdr)
 - [Betikler için hesap seçme](/features/pick)
 - [Limit dolduğunda devam etme](/features/next)
 - [ccam kurulumu](/docs/install)

@@ -4,7 +4,7 @@ description: "Alamin ang account ng bawat herdr pane, at buksan ulit ang usapan 
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 Ang [herdr](https://github.com/ogulcancelik/herdr) ay terminal multiplexer para sa mga coding agent. Kapag nagpapatakbo ka ng Claude Code sa ilang herdr pane, bawat isa ay iba-ibang account ng ccam, dalawang bagay ang nagiging problema kung walang tulong. Nakikita sa sidebar na `claude` ang bawat pane, kaya hindi mo masasabi kung anong account ang gamit ng isang pane. At kapag nag-restart ang herdr na naka-install ang Claude Code integration nito, binubuksan nito ang bawat pane gamit ang payak na `claude --resume <id>`, na gumagamit ng `~/.claude` sa halip na ng folder ng account, kaya hindi makita ang usapan o nabubuksan ito sa maling account.
@@ -65,14 +65,18 @@ Batay ang mga ito sa dokumentasyon at source ng herdr 0.9.5. Posibleng baguhin n
 
 Hindi mo kailangan ang `herdr integration install claude` kasama ng ccam, at mas mabuting huwag na itong i-install. Parehong magbubukas ulit ng pane ang dalawa, at nauuna ang command ng ccam. Pero ang pane na hindi pa naiuulat ng ccam, gaya ng isang naghihintay pa sa pagtatapos ng unang turn, ay babalik sa sariling `claude --resume` ng herdr, na nagbubukas sa ilalim ng `~/.claude`, posibleng bilang maling account.
 
-Tina-type ng `herdr agent start --kind claude` ang `claude` sa shell ng pane, kaya hindi ito dumadaan sa ccam: walang account, walang pangalan sa sidebar at walang restore command mula sa ccam ang pane na iyon. Magbukas na lang ng pane at patakbuhin ang `ccam <name>` sa shell nito.
+Tina-type ng `herdr agent start --kind claude` ang `claude` sa shell ng pane, kaya hindi ito dumadaan sa ccam: walang account, walang pangalan sa sidebar at walang restore command mula sa ccam ang pane na iyon. Magbukas na lang ng pane at patakbuhin ang `ccam <name>` sa shell nito. Para ipasa ang task sa ibang account sa isang pane, gamitin ang `ccam agent --pane` ([sa ibaba](#agents-on-other-accounts-in-a-pane)).
+
+## Mga agent sa ibang account sa isang pane
+
+Mula sa Claude Code session sa herdr pane, pinapatakbo ng `ccam agent --pane "<task>"` ang task bilang interactive na Claude Code sa bagong pane sa tabi ng pane mo, bilang isa sa mga account mo, kasama ang sariling account ng session. Pinapangalanan ng sidebar ang pane na `claude · <account> · agent`, sa pane mo sinasagot ang mga permission prompt ng agent, at nagpapakita ang herdr ng notification kapag naghihintay ito sa iyo. Ang kailangan lang ay herdr at ccam, hindi ang `ccam-herdr` plugin. Walang restore command na ibinibigay ang ccam sa herdr para sa mga pane na ito: pagkatapos mag-restart ng herdr, itinutuloy ng `ccam agent --pane --resume <id>` ang usapan. Inilalarawan ng [Sa herdr](/features/agent#in-herdr) kung paano ito gumagana.
 
 ## Ang ginagawa ng ccam
 
 Tumatakbo ang `ccam hook herdr` sa simula ng session at sa pagtatapos ng bawat turn:
 
 1. Sinusuri nito kung tumatakbo ito sa herdr pane (nakatakda ang `HERDR_ENV=1`, `HERDR_PANE_ID` at `HERDR_BIN_PATH`). Sa labas ng herdr, humihinto ito bago magbasa ng anuman.
-2. Humihinto ito para sa session na walang nakaupo (`claude -p`, mga background session), para sa mga worker ng `ccam agent`, para sa turn ng isang subagent, at para sa session na hindi sinimulan ng ccam.
+2. Humihinto ito para sa session na walang nakaupo (`claude -p`, mga background session), para sa mga worker ng `ccam agent` (ang `ccam agent --pane` mismo ang nagtatakda ng pangalan ng pane nito sa sidebar), para sa turn ng isang subagent, at para sa session na hindi sinimulan ng ccam.
 3. Iniuulat nito sa herdr ang pangalan ng pane: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Kung umiiral ang conversation file at kabilang ito sa account, binubuo nito ang restore command mula sa mode ng session, sa effort nito at sa mga start flag ng process ng Claude Code, at iniuulat ito: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ Dala ng command ang mga flag na ginamit sa pagsisimula ng process ng Claude Code
 ## Kaugnay
 
 - [Pag-switch ng account](/features/launch)
+- [Mga subagent sa ibang account: sa herdr](/features/agent#in-herdr)
 - [Pagpili ng account para sa mga script](/features/pick)
 - [Pagpapatuloy sa limit](/features/next)
 - [I-install ang ccam](/docs/install)

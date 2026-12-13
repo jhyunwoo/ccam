@@ -2,10 +2,10 @@
 title: "Referencia de comandos"
 metaTitle: "Referencia de comandos de ccam"
 description: "Todos los comandos y opciones de ccam, desde ccam add y ccam <name> hasta ccam usage, ccam next y ccam doctor."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "14d011f4e1fe"
+sourceHash: "4480464e7f4a"
 ---
 
 Pon `--dry-run` delante de un comando para ver lo que haría sin hacerlo, por ejemplo `ccam --dry-run work`. Funciona al iniciar Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) y con `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` y `doctor --fix`. Los comandos que solo leen, como `list`, `usage`, `share` y `ext`, lo aceptan, aunque de todos modos no cambian nada. Los demás lo rechazan en lugar de ejecutarse, `group rename` incluido.
@@ -77,7 +77,7 @@ Los nombres usan los caracteres a-z, 0-9, `.`, `-` y `_`. Un nombre no puede ser
 - `--wait` lleva su valor después de `=` (`--wait=2h`); si lo escribes con un espacio, se rechaza con una sugerencia. Cuando no pueden elegir ninguna cuenta, salen con el código 75 o, con `--wait`, esperan a que se restablezca la primera.
 - `ccam next --continue` lleva una conversación a otra cuenta aunque las dos no compartan el historial: en ese caso, Claude Code la copia en la cuenta nueva. Con `--brief`, la cuenta nueva empieza, en cambio, una conversación nueva a partir de un resumen de la anterior que ccam escribe sin usar ningún modelo ([`--brief`](/features/next#brief)).
 - A diferencia de `ccam <name>`, `ccam next` lee sus propias opciones, así que las de Claude Code van después de `--`; sin él, ccam se detiene con `unknown flag`.
-- `ccam agent` ejecuta una tarea con `claude -p` en esta carpeta. Lo hace con una cuenta distinta de la que usa la sesión que lo invoca, pero con el modo de permisos y el nivel de esfuerzo de esa sesión, y después imprime la última respuesta de Claude. Si esa cuenta llega a su límite, la conversación continúa con otra ([Subagentes en otras cuentas](/features/agent)).
+- `ccam agent` ejecuta una tarea con `claude -p` en esta carpeta. Lo hace con una cuenta distinta de la que usa la sesión que lo invoca, pero con el modo de permisos y el nivel de esfuerzo de esa sesión, y después imprime la última respuesta de Claude. Si esa cuenta llega a su límite, la conversación continúa con otra ([Subagentes en otras cuentas](/features/agent)). Dentro de herdr, `--pane` ejecuta en cambio la tarea como un Claude Code interactivo en un panel nuevo, y puede usar también la cuenta que lo llama ([En herdr](/features/agent#in-herdr)).
 - Dentro de Claude Code, `/ccam:switch [account]`, del plugin, pasa una conversación a otra cuenta, y `ccam hook` es lo que ejecutan sus hooks.
 - Con `auto_switch = true` en `config.toml` (Linux y macOS; desactivado de forma predeterminada), el hook de límite también termina una sesión interactiva que inició ccam y la continúa en otra cuenta con margen, pero solo si es del mismo tipo: otro asiento de la misma organización u otro plan personal ([`auto_switch`](/features/auto-switch)).
 

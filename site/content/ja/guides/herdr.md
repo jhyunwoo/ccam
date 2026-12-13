@@ -4,7 +4,7 @@ description: "ccam-herdrプラグインで、herdrの各ペインがどのccam�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr)は、コーディングエージェント向けのターミナルマルチプレクサーです。複数のherdrのペインでClaude Codeを動かし、それぞれ別のccamアカウントを使っている場合、何も手を加えないと問題が2つ起こります。1つ目は、サイドバーがどのペインも`claude`と表示するため、ペインがどのアカウントを使っているかわからないことです。2つ目は、Claude Codeとの連携をインストールした状態でherdrを再起動すると、各ペインが単なる`claude --resume <id>`で開き直されることです。これはアカウントのフォルダーではなく`~/.claude`を使うので、会話が見つからないか、間違ったアカウントで開きます。
@@ -65,14 +65,18 @@ ccamは、別のアカウントへの引き継ぎ（`relay`、`auto_switch`）�
 
 ccamを使う場合、`herdr integration install claude`は必要なく、入れないほうがよいです。どちらもペインを開き直しますが、先に使われるのはccamのコマンドです。しかし、ccamがまだ報告していないペイン（最初のターンの終了を待っているペインなど）では、herdr自身の`claude --resume`にフォールバックします。これは`~/.claude`で開くので、間違ったアカウントになるおそれがあります。
 
-`herdr agent start --kind claude`は、ペインのシェルに`claude`と入力します。ccamを通らないため、そのペインにはアカウントも、サイドバーの名前も、ccamの復元コマンドもありません。代わりに、ペインを開いてそのシェルで`ccam <name>`を実行してください。
+`herdr agent start --kind claude`は、ペインのシェルに`claude`と入力します。ccamを通らないため、そのペインにはアカウントも、サイドバーの名前も、ccamの復元コマンドもありません。代わりに、ペインを開いてそのシェルで`ccam <name>`を実行してください。別のアカウントにペインでタスクを任せるには、`ccam agent --pane`を使います（[後述](#agents-on-other-accounts-in-a-pane)）。
+
+## 別のアカウントのエージェントをペインで動かす
+
+herdrのペインにあるClaude Codeセッションから、`ccam agent --pane "<task>"`でタスクを実行できます。タスクは、自分のペインの隣の新しいペインで、対話型のClaude Codeとして、セッション自身のアカウントを含む手持ちのアカウントのどれかで動きます。サイドバーにはペインが`claude · <account> · agent`という名前で表示され、エージェントの権限プロンプトにはペインの中で答えます。エージェントが待っているときは、herdrが通知を表示します。必要なのはherdrとccamだけで、`ccam-herdr`プラグインは要りません。ccamは、これらのペインの復元コマンドをherdrに渡しません。herdrを再起動したあとは、`ccam agent --pane --resume <id>`で会話を続けます。しくみは[herdrで使う](/features/agent#in-herdr)に書いてあります。
 
 ## ccamが行うこと
 
 `ccam hook herdr`は、セッションの開始時と各ターンの終了時に実行されます。処理は次のとおりです。
 
 1. herdrのペイン内で実行されていることを確認します（`HERDR_ENV=1`、`HERDR_PANE_ID`、`HERDR_BIN_PATH`が設定されていること）。herdrの外では、何も読み取る前に処理を止めます。
-2. 誰も操作していないセッション（`claude -p`、バックグラウンドセッション）、`ccam agent`のワーカー、サブエージェントのターン、ccamが起動していないセッションでは、処理を止めます。
+2. 誰も操作していないセッション（`claude -p`、バックグラウンドセッション）、`ccam agent`のワーカー（`ccam agent --pane`は、そのペインのサイドバーの名前を自分で設定します）、サブエージェントのターン、ccamが起動していないセッションでは、処理を止めます。
 3. ペインの名前を`herdr pane report-metadata … --display-agent "claude · work"`でherdrに報告します。
 4. 会話ファイルが存在し、アカウントに属している場合は、セッションのモード、effortレベル、Claude Codeプロセスの起動オプションから復元コマンドを作り、`herdr pane report-agent-session … -- ccam run work --resume <id> …`でherdrに報告します。
 
@@ -99,6 +103,7 @@ herdrとのやり取りは`herdr`プログラムだけを通して行い、各�
 ## 関連項目
 
 - [アカウントの切り替え](/features/launch)
+- [別のアカウントで動くサブエージェント：herdrで使う](/features/agent#in-herdr)
 - [スクリプト用のアカウント選び](/features/pick)
 - [上限に達したときの続け方](/features/next)
 - [ccamのインストール](/docs/install)

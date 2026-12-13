@@ -2,10 +2,10 @@
 title: "مرجع الأوامر"
 metaTitle: "مرجع أوامر ccam"
 description: "كل أوامر ccam وخياراتها، من ccam add وccam <name> إلى ccam usage وccam next وccam doctor."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "14d011f4e1fe"
+sourceHash: "4480464e7f4a"
 ---
 
 ضع `--dry-run` قبل أي أمر لترى ما سيفعله دون أن يفعله، مثل `ccam --dry-run work`. ويعمل ذلك عند تشغيل Claude Code (`ccam <name>` و`ccam run` و`ccam next` و`ccam agent` و`ccam attach` و`ccam ccusage`)، ومع `group` و`migrate` و`folder` و`shortcut` و`pick` و`update` و`uninstall` و`doctor --fix`. أما الأوامر التي تقرأ فقط، مثل `list` و`usage` و`share` و`ext`، فتقبله ولا تغيّر شيئًا في كل الأحوال. وترفضه بقية الأوامر بدلًا من أن تعمل، ومنها `group rename`.
@@ -77,7 +77,7 @@ sourceHash: "14d011f4e1fe"
 - يأخذ `--wait` قيمته بعد `=` (`--wait=2h`)؛ وإذا كتبته بمسافة رُفض مع تلميح. وإذا لم يكن هناك حساب يمكن اختياره، خرجت هذه الأوامر بالرمز 75، أو انتظرت، مع `--wait`، أول حساب يُعاد ضبطه.
 - ينقل `ccam next --continue` المحادثة حتى بين حسابات لا تتشارك السجل: إذ ينسخها Claude Code حينها إلى الحساب الجديد. ومع `--brief` يبدأ الحساب الجديد محادثة جديدة بدلًا من ذلك، من ملخص يكتبه ccam للمحادثة الأخيرة دون الاستعانة بنموذج ([`--brief`](/features/next#brief)).
 - خلافًا لـ `ccam <name>`، يقرأ `ccam next` خياراته بنفسه، فتأتي خيارات Claude Code بعد `--`؛ ودونها يتوقف ccam بالرسالة `unknown flag`.
-- يشغّل `ccam agent` مهمة بـ `claude -p` في هذا المجلد بحساب غير الذي استُدعي منه، بوضع الأذونات ومستوى الجهد اللذين تستخدمهما الجلسة المستدعية، ويطبع آخر رد لـ Claude. وإذا بلغ ذلك الحساب حده، استمرت المحادثة بحساب آخر ([وكلاء فرعيون على حسابات أخرى](/features/agent)).
+- يشغّل `ccam agent` مهمة بـ `claude -p` في هذا المجلد بحساب غير الذي استُدعي منه، بوضع الأذونات ومستوى الجهد اللذين تستخدمهما الجلسة المستدعية، ويطبع آخر رد لـ Claude. وإذا بلغ ذلك الحساب حده، استمرت المحادثة بحساب آخر ([وكلاء فرعيون على حسابات أخرى](/features/agent)). وداخل herdr، يشغّل `--pane` المهمة بدلًا من ذلك بوصفها Claude Code تفاعليًا في لوح جديد، ويجوز أن يستخدم الحساب المستدعي أيضًا ([في herdr](/features/agent#in-herdr)).
 - داخل Claude Code، يسلّم الأمر `/ccam:switch [account]` من المكوّن الإضافي المحادثةَ إلى حساب آخر، و`ccam hook` هو ما تشغّله خطافاته.
 - إذا ضبطت `auto_switch = true` في `config.toml` (على Linux وmacOS؛ معطّل افتراضيًا)، أنهى خطاف الحد أيضًا الجلسة التفاعلية التي شغّلها ccam وتابعها على حساب آخر لديه هامش، لكن من النوع نفسه فقط: مقعد آخر في المؤسسة نفسها، أو خطة شخصية أخرى ([`auto_switch`](/features/auto-switch)).
 

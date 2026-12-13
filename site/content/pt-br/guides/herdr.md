@@ -4,7 +4,7 @@ description: "Veja com qual conta cada painel do herdr roda e reabra a conversa 
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 O [herdr](https://github.com/ogulcancelik/herdr) é um multiplexador de terminal para agentes de programação. Se você roda o Claude Code em vários painéis do herdr, cada um com uma conta diferente do ccam, duas coisas dão errado sem ajuda. A barra lateral mostra todos os painéis como `claude`, então você não sabe qual conta cada painel usa. E quando o herdr reinicia com a integração dele com o Claude Code instalada, ele reabre cada painel com um simples `claude --resume <id>`, que usa `~/.claude` em vez da pasta da conta: a conversa não é encontrada ou abre com a conta errada.
@@ -65,14 +65,18 @@ Esses limites seguem a documentação e o código-fonte do herdr 0.9.5. O herdr 
 
 Você não precisa do `herdr integration install claude` com o ccam, e é melhor não usá-lo. Os dois reabririam um painel, o comando do ccam primeiro. Mas um painel que o ccam ainda não informou, como um que ainda espera o primeiro turno terminar, voltaria ao `claude --resume` do próprio herdr, que abre com `~/.claude`, possivelmente com a conta errada.
 
-O `herdr agent start --kind claude` digita `claude` no shell do painel, então não passa pelo ccam: esse painel não tem conta, nem nome na barra lateral, nem comando de restauração vindo do ccam. Abra um painel e execute `ccam <name>` no shell dele.
+O `herdr agent start --kind claude` digita `claude` no shell do painel, então não passa pelo ccam: esse painel não tem conta, nem nome na barra lateral, nem comando de restauração vindo do ccam. Abra um painel e execute `ccam <name>` no shell dele. Para passar uma tarefa a outra conta em um painel, use o `ccam agent --pane` ([abaixo](#agents-on-other-accounts-in-a-pane)).
+
+## Agentes em outras contas em um painel
+
+A partir de uma sessão do Claude Code em um painel do herdr, o `ccam agent --pane "<task>"` executa a tarefa como um Claude Code interativo em um novo painel ao lado do seu, como uma das suas contas, inclusive a da própria sessão. A barra lateral chama o painel de `claude · <account> · agent`, você responde às solicitações de permissão do agente no painel, e o herdr mostra uma notificação quando ele espera por você. Isso precisa só do herdr e do ccam, não do plugin `ccam-herdr`. O ccam não dá ao herdr nenhum comando de restauração para esses painéis: depois que o herdr reinicia, o `ccam agent --pane --resume <id>` continua a conversa. Como isso funciona está descrito em [No herdr](/features/agent#in-herdr).
 
 ## O que o ccam faz
 
 O `ccam hook herdr` é executado no início de uma sessão e no fim de cada turno:
 
 1. Verifica se está rodando em um painel do herdr (`HERDR_ENV=1`, `HERDR_PANE_ID` e `HERDR_BIN_PATH` definidos). Fora do herdr, ele para antes de ler qualquer coisa.
-2. Para em uma sessão em que ninguém está sentado (`claude -p`, sessões em segundo plano), nos workers do `ccam agent`, no turno de um subagente e em uma sessão que não foi iniciada pelo ccam.
+2. Para em uma sessão em que ninguém está sentado (`claude -p`, sessões em segundo plano), nos workers do `ccam agent` (o `ccam agent --pane` define sozinho o nome do painel dele na barra lateral), no turno de um subagente e em uma sessão que não foi iniciada pelo ccam.
 3. Informa ao herdr o nome do painel: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Se o arquivo da conversa existe e pertence à conta, monta o comando de restauração a partir do modo da sessão, do esforço dela e das opções de inicialização do processo do Claude Code, e o informa: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ O comando leva as opções com que o processo do Claude Code foi iniciado. Uma o
 ## Relacionados
 
 - [Trocar de conta](/features/launch)
+- [Subagentes em outras contas: no herdr](/features/agent#in-herdr)
 - [Escolher uma conta para scripts](/features/pick)
 - [Continuar ao atingir o limite](/features/next)
 - [Instalar o ccam](/docs/install)

@@ -1,13 +1,13 @@
 ---
 title: "Subagenten mit anderen Konten"
 description: "ccam agent gibt einen Teil einer Claude Code-Aufgabe an ein anderes Konto ab und liefert Claudes Antwort. So teilen sich mehrere Konten eine lange Aufgabe."
-updated: 2026-12-05
+updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "94f5f6eb73bb"
+sourceHash: "fb98d0184bd4"
 ---
 
-Die eingebauten Subagenten von Claude Code laufen mit dem Konto der Sitzung, die sie startet, und verbrauchen deshalb dessen Nutzung. `ccam agent "<task>"` dagegen führt eine Aufgabe mit `claude -p` im selben Ordner aus, aber mit einem anderen deiner Konten. Danach gibt der Befehl Claudes letzte Antwort aus. Ruft eine Claude Code-Sitzung den Befehl auf, arbeitet er wie ein Subagent, der die Nutzung eines anderen Kontos verbraucht. So kann eine lange Aufgabe auch dann weitergehen, wenn das Konto der Sitzung selbst schon am Limit wäre.
+Die eingebauten Subagenten von Claude Code laufen mit dem Konto der Sitzung, die sie startet, und verbrauchen deshalb dessen Nutzung. `ccam agent "<task>"` dagegen führt eine Aufgabe mit `claude -p` im selben Ordner aus, aber mit einem anderen deiner Konten. Danach gibt der Befehl Claudes letzte Antwort aus. Ruft eine Claude Code-Sitzung den Befehl auf, arbeitet er wie ein Subagent, der die Nutzung eines anderen Kontos verbraucht. So kann eine lange Aufgabe auch dann weitergehen, wenn das Konto der Sitzung selbst schon am Limit wäre. In [herdr](/guides/herdr) kann er stattdessen in einem Pane neben deinem laufen, wo du ihm zusiehst und seine Berechtigungsabfragen beantwortest ([In herdr](#in-herdr)).
 
 ## Verwendung
 
@@ -31,7 +31,7 @@ ccam: agent finished as work; follow up with: ccam agent --resume 7f3c9a2e-5b1d-
 
 Mit `--json` gibt der Befehl stattdessen `{account, session_id, result, is_error, accounts}` aus. Dabei listet `accounts` jedes Konto auf, mit dem die Aufgabe gelaufen ist.
 
-Exit-Codes: der eigene Exit-Code von claude (`0`, wenn der Agent fertig geworden ist), `75` (`EX_TEMPFAIL`), wenn kein Konto außer dem aufrufenden Spielraum hat, und `1` bei anderen Fehlern, etwa wenn ein Agent einen weiteren Agenten starten will.
+Exit-Codes: der eigene Exit-Code von claude (`0`, wenn der Agent fertig geworden ist), `75` (`EX_TEMPFAIL`), wenn kein Konto außer dem aufrufenden Spielraum hat (mit `--pane`, wenn überhaupt kein Konto welchen hat), und `1` bei anderen Fehlern, etwa wenn ein Agent einen weiteren Agenten starten will.
 
 **Team- und Enterprise-Plätze.** `ccam agent` wählt das Konto selbst. Innerhalb einer Claude Team- oder Enterprise-Organisation führt der Befehl die Aufgabe auf einem anderen Platz aus, was gegen die Bedingungen von Anthropic verstoßen kann. Lies die [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) und kläre das mit deiner Organisation und mit Anthropic ab, bevor du dich darauf verlässt.
 
@@ -89,24 +89,25 @@ ccam agent --list --json
 
 ```console
 $ ccam agent --list
-Account  State    Started  Task
-work     running  3m ago   Task 4: add the --list flag to ccam agent
-work     running  8m ago   Review task 3: spec compliance and code quality
-side     moved    12m ago  Review task 3: spec compliance and code quality → work
-side     done     42m ago  Task 3: record the title and the caller session
-work     failed   1h ago   Task 2: print the agent state in a table
+Account  State               Started  Task
+work     running pane w1:p4  3m ago   Task 4: add the --list flag to ccam agent
+work     running             8m ago   Review task 3: spec compliance and code quality
+side     moved               12m ago  Review task 3: spec compliance and code quality → work
+side     done                42m ago  Task 3: record the title and the caller session
+work     failed              1h ago   Task 2: print the agent state in a table
 ```
 
 Es gibt diese Zustände:
 
-- `running`: Der Agent arbeitet.
+- `starting`: Ein Agent, der mit `--pane` gestartet wurde, öffnet gerade seine Claude Code-Sitzung im Pane und hat die Aufgabe noch nicht übernommen.
+- `running`: Der Agent arbeitet. Bei einem Agenten in einem herdr-Pane steht nach dem Zustand `pane <id>`, wie in der ersten Zeile oben.
 - `waiting`: Sein Konto hat das Nutzungslimit erreicht und kein anderes hat Spielraum, deshalb wartet er auf den Reset eines Kontos (`--wait`).
 - `done`: Er ist fertig geworden.
 - `failed`: Er ist mit einem Fehler beendet worden, oder es war kein Konto mehr übrig, mit dem er weitermachen konnte.
 - `moved`: Sein Konto hat das Nutzungslimit erreicht, und das Gespräch ging mit einem anderen Konto weiter. Die Spalte der Aufgabe endet auf `→ <account>`, und der Lauf, der weitergeht, hat eine eigene Zeile, wie die zweite `work`-Zeile oben.
 - `stopped`: Der Lauf wurde unterbrochen, oder sein `ccam agent` wurde beendet.
 
-`--session <id>` beschränkt die Liste auf die Agenten, die diese Claude Code-Sitzung gestartet hat, egal wie lange das her ist. Die Option lässt sich mehrfach angeben, und `$CLAUDE_CODE_SESSION_ID` ist die ID der Sitzung, die den Befehl ausführt. Gibt es keine Agenten, gibt der Befehl `No agents for this session.` aus, ohne `--session` `No agents in the last 24 hours.` `--json` gibt eine Liste von Objekten aus (`[]`, wenn es keine gibt) mit den Schlüsseln `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at` und `ended_at` (leer, solange der Agent läuft oder wartet, oder wenn er beendet wurde). `follows` ist die Sitzungs-ID des Laufs, den dieser fortsetzt: der Lauf, von dem er an einem Nutzungslimit weitergemacht hat, oder der, den `--resume` genannt hat. Bei einem ersten Lauf ist es leer:
+`--session <id>` beschränkt die Liste auf die Agenten, die diese Claude Code-Sitzung gestartet hat, egal wie lange das her ist. Die Option lässt sich mehrfach angeben, und `$CLAUDE_CODE_SESSION_ID` ist die ID der Sitzung, die den Befehl ausführt. Gibt es keine Agenten, gibt der Befehl `No agents for this session.` aus, ohne `--session` `No agents in the last 24 hours.` `--json` gibt eine Liste von Objekten aus (`[]`, wenn es keine gibt) mit den Schlüsseln `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `pane`, `started_at` und `ended_at` (leer, solange der Agent läuft oder wartet, oder wenn er beendet wurde). `follows` ist die Sitzungs-ID des Laufs, den dieser fortsetzt: der Lauf, von dem er an einem Nutzungslimit weitergemacht hat, oder der, den `--resume` genannt hat. Bei einem ersten Lauf ist es leer. `pane` ist das herdr-Pane eines Agenten, der mit `--pane` gestartet wurde, und bei jedem anderen leer:
 
 ```json
 [
@@ -120,6 +121,7 @@ Es gibt diese Zustände:
     "state": "running",
     "moved_to": "",
     "follows": "",
+    "pane": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
@@ -128,18 +130,50 @@ Es gibt diese Zustände:
 
 In Claude Code zeigt das Plugin `ccam-agents` diese Liste für diese Sitzung in einem Bereich neben dem Gespräch, als Baum mit den eigenen Subagenten von Claude Code und mit jedem Lauf, der einen anderen fortsetzt, darunter, dazu die Zahl der laufenden Agenten in der Statuszeile; siehe [Agenten-Bereich](/docs/install#agents-pane).
 
+## In herdr
+
+[herdr](https://github.com/ogulcancelik/herdr) ist ein Terminal-Multiplexer für Coding-Agenten ([herdr mit ccam nutzen](/guides/herdr)). Aus einer Claude Code-Sitzung in einem herdr-Pane führt `--pane` den Agenten als interaktive Claude Code-Sitzung in einem neuen Pane neben deinem aus, sodass du ihm bei der Arbeit zusehen und seine Berechtigungsabfragen beantworten kannst:
+
+```sh
+ccam agent --pane "review the parser change; reply with what is wrong"
+ccam agent --pane --json < task.md
+```
+
+Das Pane öffnet sich, ohne den Fokus zu übernehmen, und die Seitenleiste von herdr nennt es `claude · <account> · agent`; dafür ist das [ccam-herdr-Plugin](/guides/herdr) nicht nötig. Weitere Agenten derselben Sitzung stapeln sich unter dem neuesten offenen Agenten-Pane, sodass dein eigenes Pane nur einmal schmaler wird. Die Zeilen auf der Standardfehlerausgabe nennen das Pane:
+
+```console
+$ ccam agent --pane "review the parser change"
+ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
+ccam: the agent in pane w1:p4 is waiting for you
+The change drops the last token of every line …
+ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+```
+
+Die zweite Zeile erscheint, wenn der Agent wegen einer Berechtigungsabfrage anhält, und die dritte ist die letzte Antwort des Agenten.
+
+- **Das Konto.** ccam wählt es wie [`ccam pick`](/features/pick), mit denselben Optionen wie oben, und auch das Konto der aufrufenden Sitzung kommt infrage. Ist es das gewählte, steht auf der Standardfehlerausgabe `(this session's account)`. Andere Ordner, die beim selben Claude-Konto angemeldet sind, bleiben weiterhin außen vor, ebenso andere Organisationen, solange du nicht `--cross-org` angibst. Ohne `--pane` läuft `ccam agent` weiterhin nie mit dem aufrufenden Konto. Der Agent bekommt den Berechtigungsmodus und die Effort-Stufe der aufrufenden Sitzung und nichts darüber hinaus, wie [unten](#how-it-works) beschrieben.
+- **Berechtigungsabfragen.** Du beantwortest sie im Pane. Hält der Agent für eine an, zeigt herdr die Benachrichtigung `ccam: agent on <account> needs you`, und ccam gibt `ccam: the agent in pane <pane> is waiting for you` aus. Die Claude Code-Sitzung, die den Agenten aufgerufen hat, antwortet nicht an deiner Stelle.
+- **Fragen zur Aufgabe.** Der Agent läuft ohne das Werkzeug AskUserQuestion und schreibt eine solche Frage deshalb in seine Antwort, die als Ergebnis an die aufrufende Sitzung zurückgeht. Diese Sitzung antwortet mit `--resume`.
+- **Wenn er endet.** ccam wartet, bis die Runde des Agenten endet, und beendet dann die Claude Code-Sitzung des Agenten. Esc im Pane zu drücken, um den Agenten zu unterbrechen, ist kein Ende, ccam wartet also weiter auf seine nächste Antwort. Das Pane bleibt offen und zeigt eine Zeile von ccam dazu, wie der Agent geendet hat, danach die letzte Antwort des Agenten. Die Ausgabe ist dieselbe wie ohne `--pane`, und `--json` ergänzt das Pane: `{account, session_id, result, is_error, accounts, pane}`.
+- **Eine Folgeaufgabe geben.** `ccam agent --pane --resume <id> "<follow-up>"` öffnet das Gespräch im selben Pane wieder, solange es noch offen ist, sonst in einem neuen Pane. ccam schließt kein Pane, wenn der Agent endet. Schließe eines mit `herdr pane close <pane>`, wenn du damit fertig bist; ccam kümmert sich nur um Panes, die es selbst geöffnet hat.
+- **Am Nutzungslimit** geht das Gespräch im selben Pane mit einem anderen Konto weiter, wie es auch ohne `--pane` geschieht.
+- **Wenn das Pane ccam nicht starten kann.** ccam startet den Agenten, indem es einen kurzen `ccam`-Befehl in die Shell des Panes tippt, also muss `ccam` im `PATH` dieser Shell liegen. Startet das Pane ihn nicht, schließt ccam das Pane, das es für diesen Lauf geöffnet hat (ein Pane, das `--resume` wiederverwendet hat, bleibt offen), nennt den Grund auf der Standardfehlerausgabe und führt die Aufgabe stattdessen im Hintergrund aus. Hat der Agent gestartet, erkennt herdr ihn aber nicht, beendet ccam ihn, schließt das Pane und endet mit `1`.
+- **Außerhalb von herdr und unter Windows.** `--pane` außerhalb eines herdr-Panes endet mit `2`. Unter Windows führt es den Agenten im Hintergrund aus und sagt das auf der Standardfehlerausgabe, weil sich Claude Code dort nur durch Abbrechen des Prozesses beenden lässt.
+
+Ist das [ccam-Plugin](/docs/install#claude-code-plugin) installiert, ergänzen sein Skill und `/ccam:agent-driven-development` bei den Agenten, die sie starten, `--pane`, sobald Claude Code in herdr läuft, und schließen die Panes, die sie geöffnet haben, wenn sie damit fertig sind. Führe `/plugin update` aus, wenn du das Plugin schon hast.
+
 ## So funktioniert es
 
-1. **Das aufrufende Konto bleibt außen vor.** Das Konto, aus dem `ccam agent` aufgerufen wird (das Konto der Sitzung, die ccam gestartet hat, sonst das Konto, dessen Ordner `CLAUDE_CONFIG_DIR` nennt, sonst das Konto, das ccam in diesem Ordner starten würde), führt den Agenten nie aus. Dasselbe gilt für einen anderen Ordner, der beim selben Claude-Konto angemeldet ist und damit dieselben Limits hat. Der Agent bleibt in der [Organisation](/docs/account-selection#staying-in-one-organization) des aufrufenden Kontos, sofern `--cross-org` nichts anderes festlegt.
+1. **Das aufrufende Konto bleibt außen vor.** Das Konto, aus dem `ccam agent` aufgerufen wird (das Konto der Sitzung, die ccam gestartet hat, sonst das Konto, dessen Ordner `CLAUDE_CONFIG_DIR` nennt, sonst das Konto, das ccam in diesem Ordner starten würde), führt den Agenten nie aus, außer mit [`--pane`](#in-herdr). Auch ein anderer Ordner, der beim selben Claude-Konto angemeldet ist und damit dieselben Limits hat, führt ihn nie aus. Der Agent bleibt in der [Organisation](/docs/account-selection#staying-in-one-organization) des aufrufenden Kontos, sofern `--cross-org` nichts anderes festlegt.
 2. **Die Wahl läuft wie bei `ccam pick`.** ccam fragt die Nutzung so ab wie [`ccam pick`](/features/pick). Agenten, die im Abstand von weniger als 2 Minuten starten, bekommen verschiedene Konten, solange genug Konten Spielraum haben.
 3. **Der Agent hat die Berechtigungen der Sitzung, nie mehr.** In `claude -p` ist niemand da, der ein Werkzeug erlauben könnte. Deshalb bekommt der Agent den Berechtigungsmodus und die Effort-Stufe der Sitzung, die ihn aufgerufen hat. Rufst du den Befehl direkt in einem Terminal auf, gelten der Standardmodus von Claude Code und die Berechtigungsregeln aus deinen Einstellungen. `ccam agent` hat keine Option, die mehr erlaubt.
 4. **Am Nutzungslimit geht das Gespräch weiter.** Erreicht das Konto des Agenten sein Limit, hält ccam das Limit fest, wie es der [Plugin-Hook](/features/usage#the-limit-record) tun würde, und setzt dasselbe Gespräch mit dem Konto fort, das den meisten Spielraum hat. Claude Code kopiert das Gespräch dorthin (`--resume <file> --fork-session`), und die erste Nachricht dort lautet: „Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.“ Jedes Konto kommt nur einmal an die Reihe.
-5. **ccam speichert jedes Agenten-Gespräch** 30 Tage lang in `~/.local/state/ccam/agent/<session id>.json`: das Konto, den Ordner, den Titel der Aufgabe, das Konto und die Claude Code-Sitzung, die den Agenten aufgerufen haben, seinen Zustand, die Sitzung, die er fortsetzt (`follows`, wenn er von einem anderen Lauf aus weitermacht), sowie Start und Ende. Solange der Agent läuft, hält sein `ccam agent` neben dem Eintrag eine Sperrdatei, `<session id>.lock`. Daran erkennt `--list` einen laufenden Agenten und unterscheidet ihn von einem, der beendet wurde. Die Ausgabe des Agenten liest es dafür nicht. `--resume <id>` setzt das Gespräch in seinem Ordner fort: mit dem Konto, mit dem es lief, solange dieses noch Spielraum hat, sonst mit einem anderen. [`ccam next --continue`](/features/next) lässt Agenten-Gespräche aus und setzt deshalb weiterhin deine eigenen Gespräche fort.
+5. **ccam speichert jedes Agenten-Gespräch** 30 Tage lang in `~/.local/state/ccam/agent/<session id>.json`: das Konto, den Ordner, den Titel der Aufgabe, das Konto und die Claude Code-Sitzung, die den Agenten aufgerufen haben, seinen Zustand, die Sitzung, die er fortsetzt (`follows`, wenn er von einem anderen Lauf aus weitermacht), das herdr-Pane, in dem er läuft (`--pane`), sowie Start und Ende. Solange der Agent läuft, hält sein `ccam agent` neben dem Eintrag eine Sperrdatei, `<session id>.lock`. Daran erkennt `--list` einen laufenden Agenten und unterscheidet ihn von einem, der beendet wurde. Die Ausgabe des Agenten liest es dafür nicht. `--resume <id>` setzt das Gespräch in seinem Ordner fort: mit dem Konto, mit dem es lief, solange dieses noch Spielraum hat, sonst mit einem anderen. [`ccam next --continue`](/features/next) lässt Agenten-Gespräche aus und setzt deshalb weiterhin deine eigenen Gespräche fort.
 
 ## Sicherheit und Sonderfälle
 
 - Ein Agent kann keine eigenen Agenten starten: ccam kennzeichnet ihn mit `CCAM_AGENT=1`, und dort lehnt `ccam agent` jeden Aufruf ab.
-- Bricht `ccam agent` ab, ob durch Ctrl+C, ein Signal oder weil Claude Code den Befehl unterbricht, endet auch der Agent.
+- Bricht `ccam agent` ab, ob durch Ctrl+C, ein Signal oder weil Claude Code den Befehl unterbricht, endet auch der Agent. Mit `--pane` beendet das die Claude Code-Sitzung des Agenten und lässt sein Pane offen.
 - Der Agent sieht nicht das Gespräch, aus dem er aufgerufen wurde, sondern nur seine Aufgabe.
 - Agenten, die gleichzeitig dieselben Dateien bearbeiten, überschreiben sich gegenseitig die Arbeit. Gib jedem einen eigenen Teil der Aufgabe oder einen eigenen git-Worktree.
 - Wechselt die aufrufende Sitzung zu einem anderen Konto ([`auto_switch`](/features/auto-switch)), enden die Agenten, die sie gestartet hat, mit ihr. Ihre Gespräche bleiben erhalten: `--resume <id>` setzt sie fort.

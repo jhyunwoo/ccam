@@ -1,10 +1,10 @@
 ---
 title: "Come ccam sceglie un account"
 description: "Se non indichi un account, ccam ne sceglie uno per cartella, a turno o per utilizzo. Le regole di ccam next, --fallback, ccam pick, ccam agent e auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Quando indichi un account, come in `ccam work` o con una scorciatoia come `ccwork`, ccam avvia quell'account. In tutti gli altri avvii è ccam a sceglierne uno per te, con una di tre regole: la cartella in cui ti trovi, la rotazione a turno oppure quanta parte dei propri limiti ha già usato ogni account. Questa pagina spiega le tre regole, quale comando usa quale regola, le priorità che puoi dare agli account e quali account non vengono mai scelti.
@@ -18,7 +18,7 @@ Quando indichi un account, come in `ccam work` o con una scorciatoia come `ccwor
 | `ccam next --auto`, il tasto `n` della dashboard | L'account con più margine ([in base all'utilizzo](#choosing-by-usage)) | Solo con `--cross-org` o `cross_org = true` |
 | `ccam --fallback` | L'account che indichi, o quello della cartella; al suo limite, il successivo in base all'utilizzo ([dettagli](/features/next#run-again-at-the-limit)) | Solo con `cross_org = true` |
 | `ccam pick` | In base all'utilizzo, e i worker avviati insieme ricevono account diversi ([dettagli](#spreading-parallel-work)) | Solo con `--cross-org` o `cross_org = true` |
-| `ccam agent` | In base all'utilizzo, mai l'account che lo chiama | Solo con `--cross-org` o `cross_org = true` |
+| `ccam agent` | In base all'utilizzo, mai l'account che lo chiama, tranne con `--pane` ([In herdr](/features/agent#in-herdr)) | Solo con `--cross-org` o `cross_org = true` |
 | [`auto_switch`](/features/auto-switch) | In base all'utilizzo, con altre condizioni ([dettagli](#when-auto-switch-chooses)) | Mai |
 | `/ccam:switch` con `relay = true` | L'account che indichi, altrimenti in base all'utilizzo | Prima te lo chiede |
 
@@ -108,7 +108,7 @@ priority = 2
 - gli account senza un login funzionante: quelli che non hanno mai fatto il login, quelli disconnessi e quelli con un login scaduto del tutto (si risolve con `ccam login <name>`);
 - gli account che usano una chiave API, compresi i login della Console, perché non hanno limiti di piano ([Account con chiave API](/features/api));
 - nelle scelte in base all'utilizzo, gli account al 100% e quelli il cui utilizzo su 5 ore è sconosciuto (ma vedi il livello Pieni qui sopra);
-- per `ccam agent`, l'account che lo chiama.
+- per `ccam agent`, l'account che lo chiama, tranne con `--pane` ([In herdr](/features/agent#in-herdr)).
 
 Il tasto `n` della dashboard e l'ultima riga di `ccam usage` guardano solo i numeri dell'utilizzo e non controllano il login, quindi possono indicare un account il cui login è scaduto. `ccam next --auto` lo salta.
 

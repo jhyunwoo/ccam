@@ -2,10 +2,10 @@
 title: "Tham chiếu lệnh"
 metaTitle: "Tham chiếu lệnh ccam"
 description: "Mọi lệnh và tùy chọn của ccam, từ ccam add và ccam <name> đến ccam usage, ccam next và ccam doctor."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "14d011f4e1fe"
+sourceHash: "4480464e7f4a"
 ---
 
 Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
@@ -77,7 +77,7 @@ Tên chỉ dùng các ký tự a-z, 0-9, `.`, `-` và `_`. Tên không được 
 - `--wait` nhận giá trị sau dấu `=` (`--wait=2h`); nếu tách bằng dấu cách, ccam từ chối và đưa ra gợi ý. Khi không chọn được tài khoản nào, các lệnh này thoát với mã 75, hoặc nếu có `--wait` thì chờ đến khi tài khoản đầu tiên đặt lại giới hạn.
 - `ccam next --continue` mang được cuộc hội thoại sang cả giữa các tài khoản không dùng chung lịch sử: khi đó Claude Code sao chép cuộc hội thoại vào tài khoản mới. Với `--brief` thì khác: tài khoản mới bắt đầu một cuộc hội thoại mới từ bản tóm tắt cuộc hội thoại trước, do ccam tự viết mà không cần mô hình nào ([`--brief`](/features/next#brief)).
 - Khác với `ccam <name>`, `ccam next` tự đọc các tùy chọn của mình, nên tùy chọn của Claude Code phải đặt sau `--`; nếu thiếu dấu này, ccam dừng với lỗi `unknown flag`.
-- `ccam agent` chạy một tác vụ bằng `claude -p` trong thư mục này, bằng một tài khoản khác với tài khoản đang gọi lệnh, theo chế độ quyền và mức effort của phiên gọi, rồi in câu trả lời cuối cùng của Claude. Khi tài khoản đó chạm giới hạn, cuộc hội thoại tiếp tục trên một tài khoản khác ([Subagent trên các tài khoản khác](/features/agent)).
+- `ccam agent` chạy một tác vụ bằng `claude -p` trong thư mục này, bằng một tài khoản khác với tài khoản đang gọi lệnh, theo chế độ quyền và mức effort của phiên gọi, rồi in câu trả lời cuối cùng của Claude. Khi tài khoản đó chạm giới hạn, cuộc hội thoại tiếp tục trên một tài khoản khác ([Subagent trên các tài khoản khác](/features/agent)). Trong herdr, `--pane` chạy tác vụ như một Claude Code tương tác trong một pane mới thay vào đó, và có thể dùng cả tài khoản gọi lệnh ([Trong herdr](/features/agent#in-herdr)).
 - Bên trong Claude Code, `/ccam:switch [account]` của plugin chuyển cuộc hội thoại sang tài khoản khác, còn `ccam hook` là lệnh mà các hook của plugin gọi.
 - Với `auto_switch = true` trong `config.toml` (Linux và macOS; mặc định tắt), hook giới hạn còn kết thúc phiên tương tác do ccam khởi động và làm tiếp phiên đó trên một tài khoản khác còn hạn mức, nhưng chỉ với tài khoản cùng loại: một seat khác của cùng tổ chức, hoặc một gói cá nhân khác ([`auto_switch`](/features/auto-switch)).
 

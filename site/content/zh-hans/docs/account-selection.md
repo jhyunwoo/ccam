@@ -1,10 +1,10 @@
 ---
 title: "ccam 如何选择账号"
 description: "不指定账号时，ccam 会按文件夹、轮流顺序或用量选出一个账号。本页说明 ccam next、--fallback、ccam pick、ccam agent 和 auto_switch 背后的规则。"
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 如果你指定了账号，例如运行 `ccam work`，或者用 `ccwork` 这样的快捷命令，ccam 就启动那个账号。其他启动都由 ccam 按三条规则之一替你选择：看你所在的文件夹、轮流使用，或者看每个账号已经用掉了多少限额。本页说明这三条规则、哪个命令用哪条规则、可以给账号设置的优先级，以及哪些账号永远不会入选。
@@ -18,7 +18,7 @@ sourceHash: "fe8fe6beb786"
 | `ccam next --auto`、仪表盘中的 `n` | 余量最多的账号（[按用量选择](#choosing-by-usage)） | 只有使用 `--cross-org` 或设置 `cross_org = true` 时才会 |
 | `ccam --fallback` | 你指定的账号或文件夹的账号；它达到限额时，按用量选下一个（[详情](/features/next#run-again-at-the-limit)） | 只有设置 `cross_org = true` 时才会 |
 | `ccam pick` | 按用量选择，同时启动的任务会分到不同的账号（[详情](#spreading-parallel-work)） | 只有使用 `--cross-org` 或设置 `cross_org = true` 时才会 |
-| `ccam agent` | 按用量选择，但从不选调用它的账号 | 只有使用 `--cross-org` 或设置 `cross_org = true` 时才会 |
+| `ccam agent` | 按用量选择，但从不选调用它的账号，使用 `--pane` 时除外（[在 herdr 中](/features/agent#in-herdr)） | 只有使用 `--cross-org` 或设置 `cross_org = true` 时才会 |
 | [`auto_switch`](/features/auto-switch) | 按用量选择，另有更多条件（[详情](#when-auto-switch-chooses)） | 从不 |
 | 设置 `relay = true` 时的 `/ccam:switch` | 你指定的账号，否则按用量选择 | 先询问你 |
 
@@ -108,7 +108,7 @@ priority = 2
 - 登录信息不可用的账号：从未登录、已退出登录，或者登录已完全过期（用 `ccam login <name>` 解决）；
 - 使用 API 密钥的账号，包括 Console 登录，因为它们没有套餐限额（[API 密钥账号](/features/api)）；
 - 按用量选择时，用量已达 100% 的账号和 5 小时用量未知的账号（例外见上面的“已满”档）；
-- 对于 `ccam agent`，调用它的那个账号。
+- 对于 `ccam agent`，调用它的那个账号，使用 `--pane` 时除外（[在 herdr 中](/features/agent#in-herdr)）。
 
 仪表盘中的 `n` 和 `ccam usage` 的最后一行只看用量数据，不检查登录，所以给出的可能是登录已过期的账号。`ccam next --auto` 会跳过这样的账号。
 

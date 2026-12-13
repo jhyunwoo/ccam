@@ -4,7 +4,7 @@ description: "ccam-herdr plugin மூலம் ஒவ்வொரு pane-உ�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr), coding agents-க்கான ஒரு டெர்மினல் multiplexer. நீங்கள் பல herdr panes-இல் Claude Code-ஐ, ஒவ்வொன்றிலும் வெவ்வேறு ccam கணக்குடன் இயக்கினால், உதவி இல்லாமல் இரண்டு சிக்கல்கள் வரும். sidebar எல்லா panes-ஐயும் `claude` என்றே காட்டும், அதனால் ஒரு pane எந்தக் கணக்கைப் பயன்படுத்துகிறது என்று தெரியாது. மேலும், Claude Code integration நிறுவப்பட்ட நிலையில் herdr மீண்டும் தொடங்கும்போது, ஒவ்வொரு pane-ஐயும் சாதாரண `claude --resume <id>` கொண்டு திறக்கும். இது கணக்கின் கோப்புறைக்குப் பதிலாக `~/.claude`-ஐப் பயன்படுத்துவதால், உரையாடல் கிடைக்காது அல்லது தவறான கணக்கில் திறக்கும்.
@@ -65,14 +65,18 @@ ccam, வேறொரு கணக்குக்கு மாறும்போ
 
 ccam-உடன் `herdr integration install claude` தேவையில்லை; அதை நிறுவாமல் இருப்பதே நல்லது. இரண்டும் pane-ஐ மீண்டும் திறக்கும்; ccam-இன் கட்டளை முதலில் வரும். ஆனால் ccam இன்னும் தெரிவிக்காத ஒரு pane (எடுத்துக்காட்டாக, முதல் turn முடிவதற்காக இன்னும் காத்திருப்பது), herdr-இன் சொந்த `claude --resume`-க்குத் திரும்பிவிடும்; அது `~/.claude`-இன் கீழ்த் திறக்கும், ஒருவேளை தவறான கணக்கில்.
 
-`herdr agent start --kind claude`, pane-இன் shell-இல் `claude` என்று தட்டச்சு செய்யும்; எனவே அது ccam வழியாகப் போகாது: அந்த pane-க்கு ccam தரும் கணக்கு, sidebar பெயர், மீட்டெடுக்கும் கட்டளை எதுவும் இருக்காது. அதற்குப் பதிலாக ஒரு pane-ஐத் திறந்து அதன் shell-இல் `ccam <name>`-ஐ இயக்குங்கள்.
+`herdr agent start --kind claude`, pane-இன் shell-இல் `claude` என்று தட்டச்சு செய்யும்; எனவே அது ccam வழியாகப் போகாது: அந்த pane-க்கு ccam தரும் கணக்கு, sidebar பெயர், மீட்டெடுக்கும் கட்டளை எதுவும் இருக்காது. அதற்குப் பதிலாக ஒரு pane-ஐத் திறந்து அதன் shell-இல் `ccam <name>`-ஐ இயக்குங்கள். ஒரு pane-இல் வேறொரு கணக்குக்குப் பணி கொடுக்க `ccam agent --pane`-ஐப் பயன்படுத்துங்கள் ([கீழே](#agents-on-other-accounts-in-a-pane)).
+
+## pane-இல் பிற கணக்குகளில் agents
+
+herdr pane-இல் உள்ள Claude Code அமர்விலிருந்து, `ccam agent --pane "<task>"` பணியை உங்கள் pane-க்குப் பக்கத்தில் ஒரு புதிய pane-இல், interactive Claude Code ஆக, உங்கள் கணக்குகளில் ஒன்றில் இயக்கும்; அமர்வின் சொந்தக் கணக்கும் அதில் அடங்கும். sidebar அந்த pane-ஐ `claude · <account> · agent` என்று பெயரிடும்; agent-இன் permission prompts-க்கு pane-இலேயே பதில் சொல்வீர்கள்; அது உங்களுக்காகக் காத்திருக்கும்போது herdr ஓர் அறிவிப்பைக் காட்டும். இதற்கு herdr-உம் ccam-உம் மட்டுமே தேவை; `ccam-herdr` plugin தேவையில்லை. இந்த panes-க்கு ccam, herdr-க்கு மீட்டெடுக்கும் கட்டளை எதையும் தராது: herdr மீண்டும் தொடங்கிய பிறகு `ccam agent --pane --resume <id>` உரையாடலைத் தொடரும். இது எப்படி வேலை செய்கிறது என்பதை [herdr-இல்](/features/agent#in-herdr) விவரிக்கிறது.
 
 ## ccam என்ன செய்கிறது
 
 `ccam hook herdr` அமர்வு தொடங்கும்போதும் ஒவ்வொரு turn முடியும்போதும் இயங்கும்:
 
 1. அது herdr pane-இல் இயங்குகிறதா என்று சரிபார்க்கும் (`HERDR_ENV=1`, `HERDR_PANE_ID`, `HERDR_BIN_PATH` அமைக்கப்பட்டிருக்கும்). herdr-க்கு வெளியே எதையும் படிக்கும் முன்பே நின்றுவிடும்.
-2. கவனிப்பின்றி இயங்கும் அமர்வு (`claude -p`, பின்னணி அமர்வுகள்), `ccam agent` இயக்கும் workers, subagent-இன் turn, ccam தொடங்காத அமர்வு ஆகியவற்றில் நின்றுவிடும்.
+2. கவனிப்பின்றி இயங்கும் அமர்வு (`claude -p`, பின்னணி அமர்வுகள்), `ccam agent` இயக்கும் workers (`ccam agent --pane` தன் pane-இன் sidebar பெயரைத் தானே அமைக்கும்), subagent-இன் turn, ccam தொடங்காத அமர்வு ஆகியவற்றில் நின்றுவிடும்.
 3. pane-இன் பெயரை herdr-க்குத் தெரிவிக்கும்: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. உரையாடல் கோப்பு இருந்து, அது கணக்குக்குச் சொந்தமாக இருந்தால், அமர்வின் mode, effort நிலை, Claude Code process-இன் தொடக்க flags ஆகியவற்றிலிருந்து மீட்டெடுக்கும் கட்டளையை உருவாக்கி, அதைத் தெரிவிக்கும்: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ Claude Code process தொடங்கிய flags-ஐக் கட்டளை 
 ## தொடர்புடைய பக்கங்கள்
 
 - [கணக்குகளுக்கு இடையே மாறுதல்](/features/launch)
+- [பிற கணக்குகளில் subagents: herdr-இல்](/features/agent#in-herdr)
 - [ஸ்கிரிப்டுகளுக்குக் கணக்கைத் தேர்ந்தெடுத்தல்](/features/pick)
 - [வரம்பை எட்டியதும் தொடர்தல்](/features/next)
 - [ccam-ஐ நிறுவுதல்](/docs/install)

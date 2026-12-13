@@ -4,7 +4,7 @@ description: "Ve con qué cuenta de ccam se ejecuta cada panel de herdr y reabre
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) es un multiplexor de terminal para agentes de programación. Si ejecutas Claude Code en varios paneles de herdr, cada uno con una cuenta de ccam distinta, sin ayuda fallan dos cosas. La barra lateral muestra todos los paneles como `claude`, así que no puedes saber qué cuenta usa cada uno. Y cuando herdr se reinicia con su integración de Claude Code instalada, reabre cada panel con un simple `claude --resume <id>`, que usa `~/.claude` en lugar de la carpeta de la cuenta, de modo que la conversación no se encuentra o se abre con la cuenta equivocada.
@@ -65,14 +65,18 @@ Esto sigue la documentación y el código fuente de herdr 0.9.5. herdr puede cam
 
 Con ccam no necesitas `herdr integration install claude`, y es mejor no instalarla. Las dos reabrirían un panel, con el comando de ccam primero. Pero un panel del que ccam todavía no ha informado, como uno que sigue esperando a que termine su primer turno, recurriría al `claude --resume` propio de herdr, que abre con `~/.claude`, posiblemente con la cuenta equivocada.
 
-`herdr agent start --kind claude` escribe `claude` en el shell del panel, así que no pasa por ccam: ese panel no tiene cuenta, ni nombre en la barra lateral ni comando de restauración de ccam. En su lugar, abre un panel y ejecuta `ccam <name>` en su shell.
+`herdr agent start --kind claude` escribe `claude` en el shell del panel, así que no pasa por ccam: ese panel no tiene cuenta, ni nombre en la barra lateral ni comando de restauración de ccam. En su lugar, abre un panel y ejecuta `ccam <name>` en su shell. Para encargar una tarea a otra cuenta en un panel, usa `ccam agent --pane` ([más abajo](#agents-on-other-accounts-in-a-pane)).
+
+## Agentes en otras cuentas dentro de un panel
+
+Desde una sesión de Claude Code en un panel de herdr, `ccam agent --pane "<task>"` ejecuta la tarea como un Claude Code interactivo en un panel nuevo junto al tuyo, con una de tus cuentas, incluida la de la propia sesión. La barra lateral nombra el panel `claude · <account> · agent`, respondes a las solicitudes de permiso del agente en el panel y herdr muestra una notificación cuando te espera. Para esto basta con herdr y ccam; no hace falta el plugin `ccam-herdr`. ccam no le da a herdr ningún comando de restauración para estos paneles: después de reiniciar herdr, `ccam agent --pane --resume <id>` continúa la conversación. [En herdr](/features/agent#in-herdr) describe cómo funciona.
 
 ## Qué hace ccam
 
 `ccam hook herdr` se ejecuta al empezar una sesión y al terminar cada turno:
 
 1. Comprueba que se ejecuta en un panel de herdr (`HERDR_ENV=1`, `HERDR_PANE_ID` y `HERDR_BIN_PATH` definidos). Fuera de herdr, se detiene antes de leer nada.
-2. Se detiene si la sesión es desatendida (`claude -p`, sesiones en segundo plano), si es un worker de `ccam agent`, si es el turno de un subagente o si ccam no inició la sesión.
+2. Se detiene si la sesión es desatendida (`claude -p`, sesiones en segundo plano), si es un worker de `ccam agent` (`ccam agent --pane` define por sí mismo el nombre de su panel en la barra lateral), si es el turno de un subagente o si ccam no inició la sesión.
 3. Le comunica a herdr el nombre del panel: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Si el archivo de la conversación existe y pertenece a la cuenta, construye el comando de restauración a partir del modo de la sesión, su esfuerzo y las opciones de inicio del proceso de Claude Code, y se lo comunica a herdr: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ El comando lleva las opciones con las que se inició el proceso de Claude Code. 
 ## Páginas relacionadas
 
 - [Cambiar de cuenta](/features/launch)
+- [Subagentes en otras cuentas: en herdr](/features/agent#in-herdr)
 - [Elegir una cuenta para scripts](/features/pick)
 - [Continuar al llegar al límite](/features/next)
 - [Instalar ccam](/docs/install)

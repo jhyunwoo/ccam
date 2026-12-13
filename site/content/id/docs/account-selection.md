@@ -1,10 +1,10 @@
 ---
 title: "Cara ccam memilih akun"
 description: "Tanpa nama akun, ccam memilih menurut folder, giliran, atau penggunaan. Inilah aturan di balik ccam next, --fallback, ccam pick, ccam agent, dan auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Jika Anda menyebutkan akun, seperti pada `ccam work` atau lewat pintasan seperti `ccwork`, ccam menjalankan akun itu. Pada peluncuran lainnya, ccam memilihkan akun untuk Anda dengan salah satu dari tiga aturan: menurut folder tempat Anda berada, secara bergiliran, atau menurut seberapa banyak batas setiap akun sudah terpakai. Halaman ini menjelaskan ketiga aturan itu, perintah mana memakai aturan yang mana, prioritas yang bisa Anda berikan ke akun, dan akun mana yang tidak pernah dipilih.
@@ -18,7 +18,7 @@ Jika Anda menyebutkan akun, seperti pada `ccam work` atau lewat pintasan seperti
 | `ccam next --auto`, tombol `n` di dasbor | Akun dengan sisa kuota terbanyak ([menurut penggunaan](#choosing-by-usage)) | Hanya dengan `--cross-org` atau `cross_org = true` |
 | `ccam --fallback` | Akun yang Anda sebutkan, atau akun folder; saat akun itu mencapai batasnya, akun berikutnya menurut penggunaan ([detail](/features/next#run-again-at-the-limit)) | Hanya dengan `cross_org = true` |
 | `ccam pick` | Menurut penggunaan, dan worker yang dimulai bersamaan mendapat akun yang berbeda ([detail](#spreading-parallel-work)) | Hanya dengan `--cross-org` atau `cross_org = true` |
-| `ccam agent` | Menurut penggunaan, tidak pernah akun yang memanggilnya | Hanya dengan `--cross-org` atau `cross_org = true` |
+| `ccam agent` | Menurut penggunaan, tidak pernah akun yang memanggilnya, kecuali dengan `--pane` ([Di herdr](/features/agent#in-herdr)) | Hanya dengan `--cross-org` atau `cross_org = true` |
 | [`auto_switch`](/features/auto-switch) | Menurut penggunaan, dengan syarat tambahan ([detail](#when-auto-switch-chooses)) | Tidak pernah |
 | `/ccam:switch` dengan `relay = true` | Akun yang Anda sebutkan, atau menurut penggunaan jika tidak ada | Bertanya dulu kepada Anda |
 
@@ -108,7 +108,7 @@ priority = 2
 - akun tanpa login yang berfungsi: belum pernah login, sudah logout, atau login-nya sudah kedaluwarsa sepenuhnya (`ccam login <name>` memperbaikinya);
 - akun yang memakai kunci API, termasuk login Console, karena akun seperti ini tidak punya batas paket ([Akun kunci API](/features/api));
 - untuk pilihan menurut penggunaan, akun yang sudah 100% dan akun yang penggunaan 5 jamnya tidak diketahui (tetapi lihat tingkat Penuh di atas);
-- untuk `ccam agent`, akun yang memanggilnya.
+- untuk `ccam agent`, akun yang memanggilnya, kecuali dengan `--pane` ([Di herdr](/features/agent#in-herdr)).
 
 Tombol `n` di dasbor dan baris terakhir `ccam usage` hanya melihat angka penggunaan dan tidak memeriksa login, jadi keduanya bisa menyebut akun yang login-nya sudah kedaluwarsa. `ccam next --auto` melewati akun seperti itu.
 

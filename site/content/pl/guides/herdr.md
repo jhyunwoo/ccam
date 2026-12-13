@@ -4,7 +4,7 @@ description: "Zobacz, jako które konto ccam działa każdy panel herdr, i otwó
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) to multiplekser terminala dla agentów kodujących. Jeśli uruchamiasz Claude Code w kilku panelach herdr, każdy jako inne konto ccam, bez pomocy pojawiają się dwa problemy. Pasek boczny pokazuje każdy panel jako `claude`, więc nie wiesz, którego konta używa dany panel. A gdy herdr uruchamia się ponownie z zainstalowaną integracją z Claude Code, otwiera każdy panel zwykłym poleceniem `claude --resume <id>`. To polecenie używa `~/.claude` zamiast folderu konta, więc rozmowa nie zostaje znaleziona albo otwiera się na złym koncie.
@@ -65,14 +65,18 @@ Opisane zachowanie wynika z dokumentacji i kodu źródłowego herdr 0.9.5. herdr
 
 Z ccam nie potrzebujesz polecenia `herdr integration install claude` i lepiej je pominąć. Oba otwierają panel ponownie, najpierw z poleceniem ccam. Ale panel, którego ccam jeszcze nie zgłosił, na przykład taki, który wciąż czeka na koniec pierwszej tury, wraca do własnego polecenia herdr, `claude --resume`, które otwiera rozmowę pod `~/.claude`, być może jako złe konto.
 
-`herdr agent start --kind claude` wpisuje `claude` w powłoce panelu, więc nie przechodzi przez ccam: taki panel nie ma od ccam konta, nazwy na pasku bocznym ani polecenia przywracania. Zamiast tego otwórz panel i uruchom w jego powłoce `ccam <name>`.
+`herdr agent start --kind claude` wpisuje `claude` w powłoce panelu, więc nie przechodzi przez ccam: taki panel nie ma od ccam konta, nazwy na pasku bocznym ani polecenia przywracania. Zamiast tego otwórz panel i uruchom w jego powłoce `ccam <name>`. Aby przekazać zadanie innemu kontu w panelu, użyj `ccam agent --pane` ([niżej](#agents-on-other-accounts-in-a-pane)).
+
+## Agenci na innych kontach w panelu
+
+Z sesji Claude Code w panelu herdr `ccam agent --pane "<task>"` uruchamia zadanie jako interaktywną sesję Claude Code w nowym panelu obok twojego, jako jedno z twoich kont, w tym konto samej sesji. Pasek boczny nazywa ten panel `claude · <account> · agent`, na prompty uprawnień agenta odpowiadasz w tym panelu, a herdr pokazuje powiadomienie, gdy agent czeka na ciebie. Potrzebne są do tego tylko herdr i ccam, bez pluginu `ccam-herdr`. ccam nie daje herdr polecenia przywracania dla tych paneli: po ponownym uruchomieniu herdr rozmowę kontynuuje `ccam agent --pane --resume <id>`. [W herdr](/features/agent#in-herdr) opisuje, jak to działa.
 
 ## Co robi ccam
 
 `ccam hook herdr` działa na początku sesji i na końcu każdej tury:
 
 1. Sprawdza, czy działa w panelu herdr (ustawione `HERDR_ENV=1`, `HERDR_PANE_ID` i `HERDR_BIN_PATH`). Poza herdr kończy działanie, zanim cokolwiek odczyta.
-2. Kończy działanie dla sesji nienadzorowanych (`claude -p`, sesje w tle), dla workerów `ccam agent`, dla tury subagenta i dla sesji, której nie uruchomił ccam.
+2. Kończy działanie dla sesji nienadzorowanych (`claude -p`, sesje w tle), dla workerów `ccam agent` (`ccam agent --pane` sam ustawia nazwę swojego panelu na pasku bocznym), dla tury subagenta i dla sesji, której nie uruchomił ccam.
 3. Zgłasza herdr nazwę panelu: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Jeśli plik rozmowy istnieje i należy do konta, buduje polecenie przywracania z trybu sesji, jej poziomu wysiłku i opcji startowych procesu Claude Code, po czym je zgłasza: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ Polecenie zawiera opcje, z którymi uruchomiono proces Claude Code. Opcja ustawi
 ## Powiązane
 
 - [Przełączanie kont](/features/launch)
+- [Subagenci na innych kontach: w herdr](/features/agent#in-herdr)
 - [Wybór konta dla skryptów](/features/pick)
 - [Kontynuacja po osiągnięciu limitu](/features/next)
 - [Instalacja ccam](/docs/install)

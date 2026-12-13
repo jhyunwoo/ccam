@@ -4,7 +4,7 @@ description: "用 ccam-herdr 外掛查看每個 herdr 窗格以哪個 ccam 帳�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) 是供寫程式的代理使用的終端機多工器。如果你在多個 herdr 窗格中執行 Claude Code，而且每個窗格使用不同的 ccam 帳號，沒有輔助的話會出兩個問題。側邊欄把每個窗格都顯示成 `claude`，所以你分不出窗格用的是哪個帳號。另外，如果 herdr 已安裝 Claude Code 整合，它重新啟動時會用單純的 `claude --resume <id>` 重新開啟每個窗格。這個指令使用的是 `~/.claude`，而不是帳號的資料夾，所以找不到對話，或是對話在錯誤的帳號下開啟。
@@ -65,14 +65,18 @@ ccam 建立這個指令的方式，和換到另一個帳號時（`relay`、`auto
 
 搭配 ccam 時不需要 `herdr integration install claude`，最好不要裝。兩者都會重新開啟窗格，ccam 的指令優先。但是 ccam 還沒回報過的窗格（例如還在等第一輪結束的窗格），會退回 herdr 自己的 `claude --resume`，它在 `~/.claude` 下開啟，可能是錯誤的帳號。
 
-`herdr agent start --kind claude` 會把 `claude` 輸入窗格的 shell，所以不會經過 ccam：這種窗格沒有 ccam 提供的帳號、側邊欄名稱和還原指令。改為開啟窗格，再在它的 shell 中執行 `ccam <name>`。
+`herdr agent start --kind claude` 會把 `claude` 輸入窗格的 shell，所以不會經過 ccam：這種窗格沒有 ccam 提供的帳號、側邊欄名稱和還原指令。改為開啟窗格，再在它的 shell 中執行 `ccam <name>`。要在窗格中把任務交給另一個帳號，請用 `ccam agent --pane`（見[下方](#agents-on-other-accounts-in-a-pane)）。
+
+## 窗格中其他帳號上的代理
+
+從 herdr 窗格中的 Claude Code 工作階段，`ccam agent --pane "<task>"` 會以你的某個帳號（也包括工作階段本身的帳號），在你旁邊的新窗格以互動式 Claude Code 執行任務。側邊欄會把窗格命名為 `claude · <account> · agent`，你在窗格中回應代理的權限提示，代理在等你時 herdr 會顯示通知。這只需要 herdr 和 ccam，不需要 `ccam-herdr` 外掛。ccam 不會為這些窗格給 herdr 還原指令：herdr 重新啟動後，用 `ccam agent --pane --resume <id>` 接續對話。[在 herdr 中](/features/agent#in-herdr)說明了它如何運作。
 
 ## ccam 做了什麼
 
 `ccam hook herdr` 會在工作階段開始時，以及每一輪結束時執行：
 
 1. 它會檢查自己是否在 herdr 窗格中執行（有設定 `HERDR_ENV=1`、`HERDR_PANE_ID` 和 `HERDR_BIN_PATH`）。在 herdr 之外，它會在讀取任何東西之前就停下來。
-2. 遇到沒有人操作的工作階段（`claude -p`、背景工作階段）、`ccam agent` 的工作程序、子代理的那一輪，以及不是由 ccam 啟動的工作階段，它也會停下來。
+2. 遇到沒有人操作的工作階段（`claude -p`、背景工作階段）、`ccam agent` 的工作程序（`ccam agent --pane` 會自己設定它窗格的側邊欄名稱）、子代理的那一輪，以及不是由 ccam 啟動的工作階段，它也會停下來。
 3. 它會向 herdr 回報窗格名稱：`herdr pane report-metadata … --display-agent "claude · work"`。
 4. 如果對話記錄檔存在而且屬於這個帳號，它會依工作階段的模式、推理強度，以及 Claude Code 行程的啟動旗標建立還原指令，並回報：`herdr pane report-agent-session … -- ccam run work --resume <id> …`。
 
@@ -99,6 +103,7 @@ ccam 建立這個指令的方式，和換到另一個帳號時（`relay`、`auto
 ## 相關內容
 
 - [切換帳號](/features/launch)
+- [其他帳號上的子代理：在 herdr 中](/features/agent#in-herdr)
 - [為腳本選擇帳號](/features/pick)
 - [達到限制時繼續工作](/features/next)
 - [安裝 ccam](/docs/install)

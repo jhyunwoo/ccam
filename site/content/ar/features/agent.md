@@ -1,13 +1,13 @@
 ---
 title: "وكلاء فرعيون على حسابات أخرى"
 description: "يشغّل ccam agent جزءًا من مهمة Claude Code بحساب آخر من حساباتك ويعيد إليك ردّ Claude، فتستهلك المهمة الطويلة الواحدة من استخدام عدة حسابات."
-updated: 2026-12-05
+updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "94f5f6eb73bb"
+sourceHash: "fb98d0184bd4"
 ---
 
-يعمل الوكلاء الفرعيون في Claude Code نفسه بحساب الجلسة التي تشغّلهم، فيُحتسب ما يستهلكونه من استخدام ذلك الحساب. أما `ccam agent "<task>"` فيشغّل المهمة عبر `claude -p` في المجلد نفسه، لكن بحساب آخر من حساباتك، ثم يطبع آخر رد من Claude. وحين يُستدعى من جلسة Claude Code، يصبح بمنزلة وكيل فرعي يستهلك من استخدام حساب آخر، فتمضي المهمة الطويلة الواحدة أبعد مما يتيحه حساب الجلسة وحده.
+يعمل الوكلاء الفرعيون في Claude Code نفسه بحساب الجلسة التي تشغّلهم، فيُحتسب ما يستهلكونه من استخدام ذلك الحساب. أما `ccam agent "<task>"` فيشغّل المهمة عبر `claude -p` في المجلد نفسه، لكن بحساب آخر من حساباتك، ثم يطبع آخر رد من Claude. وحين يُستدعى من جلسة Claude Code، يصبح بمنزلة وكيل فرعي يستهلك من استخدام حساب آخر، فتمضي المهمة الطويلة الواحدة أبعد مما يتيحه حساب الجلسة وحده. وداخل [herdr](/guides/herdr) يمكنه أن يعمل بدلًا من ذلك في لوح بجانب لوحك، فتراقبه وتجيب عن طلبات الأذونات فيه ([في herdr](#in-herdr)).
 
 ## طريقة الاستخدام
 
@@ -31,7 +31,7 @@ ccam: agent finished as work; follow up with: ccam agent --resume 7f3c9a2e-5b1d-
 
 أما `--json` فيطبع بدلًا من ذلك `{account, session_id, result, is_error, accounts}`، ويضم الحقل `accounts` كل حساب عملت به المهمة.
 
-ورموز الخروج هي: رمز claude نفسه (`0` إذا أنهى الوكيل عمله)، و`75` (`EX_TEMPFAIL`) إذا لم يكن لدى أي حساب غير الحساب المستدعي هامش، و`1` للأخطاء الأخرى، كأن يحاول وكيلٌ تشغيل وكيل آخر.
+ورموز الخروج هي: رمز claude نفسه (`0` إذا أنهى الوكيل عمله)، و`75` (`EX_TEMPFAIL`) إذا لم يكن لدى أي حساب غير الحساب المستدعي هامش (ومع `--pane`، إذا لم يكن لدى أي حساب هامش على الإطلاق)، و`1` للأخطاء الأخرى، كأن يحاول وكيلٌ تشغيل وكيل آخر.
 
 **مقاعد Team وEnterprise.** يختار `ccam agent` الحساب بنفسه، وداخل مؤسسة واحدة في Claude Team أو Enterprise يشغّل المهمة على مقعد آخر من مقاعدها، وقد يخالف ذلك شروط Anthropic. اقرأ [الأسئلة الشائعة](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)، وتحقّق من الأمر مع مؤسستك ومع Anthropic قبل أن تعتمد عليه.
 
@@ -89,24 +89,25 @@ ccam agent --list --json
 
 ```console
 $ ccam agent --list
-Account  State    Started  Task
-work     running  3m ago   Task 4: add the --list flag to ccam agent
-work     running  8m ago   Review task 3: spec compliance and code quality
-side     moved    12m ago  Review task 3: spec compliance and code quality → work
-side     done     42m ago  Task 3: record the title and the caller session
-work     failed   1h ago   Task 2: print the agent state in a table
+Account  State               Started  Task
+work     running pane w1:p4  3m ago   Task 4: add the --list flag to ccam agent
+work     running             8m ago   Review task 3: spec compliance and code quality
+side     moved               12m ago  Review task 3: spec compliance and code quality → work
+side     done                42m ago  Task 3: record the title and the caller session
+work     failed              1h ago   Task 2: print the agent state in a table
 ```
 
 الحالات هي:
 
-- `running`: الوكيل يعمل.
+- `starting`: وكيل بدأ بـ `--pane` يفتح Claude Code الخاص به في اللوح ولم يتسلّم المهمة بعد.
+- `running`: الوكيل يعمل. ويعرض الوكيل الذي في لوح من herdr العبارة `pane <id>` بعد الحالة، كما في الصف الأول أعلاه.
 - `waiting`: بلغ حسابه حد الاستخدام وليس لدى حساب آخر هامش، فينتظر حتى يُعاد ضبط أحدها (`--wait`).
 - `done`: أنهى عمله.
 - `failed`: انتهى بخطأ، أو لم يبقَ حساب يمكن أن يتابع به.
 - `moved`: بلغ حسابه حد الاستخدام وتابعت المحادثة بحساب آخر. ويُختم عمود المهمة بـ `→ <account>`، ويظهر التشغيل المتابع في صف مستقل، كصف `work` الثاني أعلاه.
 - `stopped`: قوطع التشغيل، أو أُنهي `ccam agent` الذي يشغّله.
 
-يقصر `--session <id>` القائمة على الوكلاء الذين بدأتهم جلسة Claude Code تلك، مهما مضى على بدئهم، ويمكن تكراره؛ و`$CLAUDE_CODE_SESSION_ID` هو معرّف الجلسة التي تشغّل الأمر. ويطبع `No agents for this session.` إذا لم يوجد وكلاء، ودون `--session` يطبع `No agents in the last 24 hours.` ويطبع `--json` قائمة كائنات (`[]` إذا لم يوجد وكلاء) بالمفاتيح `session_id` و`account` و`caller` و`caller_session` و`title` و`cwd` و`state` و`moved_to` و`follows` و`started_at` و`ended_at` (وهذا الأخير فارغ ما دام الوكيل يعمل أو ينتظر، أو إذا أُنهي). و`follows` هو معرّف جلسة التشغيل الذي يتابعه هذا التشغيل: التشغيل الذي تابع منه عند بلوغ حد الاستخدام، أو الذي سمّاه `--resume`؛ وهو فارغ في التشغيل الأول:
+يقصر `--session <id>` القائمة على الوكلاء الذين بدأتهم جلسة Claude Code تلك، مهما مضى على بدئهم، ويمكن تكراره؛ و`$CLAUDE_CODE_SESSION_ID` هو معرّف الجلسة التي تشغّل الأمر. ويطبع `No agents for this session.` إذا لم يوجد وكلاء، ودون `--session` يطبع `No agents in the last 24 hours.` ويطبع `--json` قائمة كائنات (`[]` إذا لم يوجد وكلاء) بالمفاتيح `session_id` و`account` و`caller` و`caller_session` و`title` و`cwd` و`state` و`moved_to` و`follows` و`pane` و`started_at` و`ended_at` (وهذا الأخير فارغ ما دام الوكيل يعمل أو ينتظر، أو إذا أُنهي). و`follows` هو معرّف جلسة التشغيل الذي يتابعه هذا التشغيل: التشغيل الذي تابع منه عند بلوغ حد الاستخدام، أو الذي سمّاه `--resume`؛ وهو فارغ في التشغيل الأول. و`pane` هو لوح herdr الذي يعمل فيه وكيل بدأ بـ `--pane`، وهو فارغ في أي وكيل آخر:
 
 ```json
 [
@@ -120,6 +121,7 @@ work     failed   1h ago   Task 2: print the agent state in a table
     "state": "running",
     "moved_to": "",
     "follows": "",
+    "pane": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
@@ -128,18 +130,50 @@ work     failed   1h ago   Task 2: print the agent state in a table
 
 داخل Claude Code، يعرض المكوّن الإضافي `ccam-agents` هذه القائمة لهذه الجلسة في لوحة بجانب المحادثة، على شكل شجرة تضم الوكلاء الفرعيين في Claude Code نفسه، ويظهر تحت كل تشغيل التشغيلُ الذي يتابعه، ويعرض عدد الوكلاء العاملين في سطر الحالة؛ راجع [لوحة الوكلاء](/docs/install#agents-pane).
 
+## في herdr
+
+[herdr](https://github.com/ogulcancelik/herdr) مُضاعِف طرفيات مخصّص لوكلاء البرمجة ([استخدام herdr مع ccam](/guides/herdr)). ومن جلسة Claude Code في لوح من herdr، يشغّل `--pane` الوكيل بوصفه Claude Code تفاعليًا في لوح جديد بجانب لوحك، فتراقبه وهو يعمل وتجيب عن طلبات الأذونات فيه:
+
+```sh
+ccam agent --pane "review the parser change; reply with what is wrong"
+ccam agent --pane --json < task.md
+```
+
+يُفتح اللوح دون أن ينتقل إليه التركيز، ويسمّيه الشريط الجانبي في herdr `claude · <account> · agent`؛ ولا حاجة إلى [المكوّن الإضافي ccam-herdr](/guides/herdr) لذلك. وتتراكم ألواح الوكلاء الإضافية من الجلسة نفسها تحت أحدث لوح وكيل مفتوح، فيضيق لوحك أنت مرة واحدة فقط. وتذكر أسطر الخطأ القياسي اللوح:
+
+```console
+$ ccam agent --pane "review the parser change"
+ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
+ccam: the agent in pane w1:p4 is waiting for you
+The change drops the last token of every line …
+ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+```
+
+يظهر السطر الثاني حين يتوقف الوكيل عند طلب إذن، والثالث هو آخر إجابة للوكيل.
+
+- **الحساب.** يختاره ccam كما يفعل [`ccam pick`](/features/pick)، بالخيارات نفسها المذكورة أعلاه، ويكون حساب الجلسة التي استدعته مرشحًا أيضًا. وإذا وقع الاختيار عليه، كتب الخطأ القياسي `(this session's account)`. وتظل المجلدات الأخرى المسجَّل دخولها إلى حساب Claude نفسه مستبعدة، وكذلك المؤسسات الأخرى ما لم تعطِ `--cross-org`. ودون `--pane` لا يعمل `ccam agent` أبدًا بالحساب الذي استدعاه. ولا يحصل الوكيل إلا على وضع الأذونات ومستوى الجهد في الجلسة المستدعية، كما هو موضح [أدناه](#how-it-works).
+- **طلبات الأذونات.** تجيب عنها أنت في اللوح. وحين يتوقف الوكيل عند أحدها، يعرض herdr الإشعار `ccam: agent on <account> needs you`، ويطبع ccam `ccam: the agent in pane <pane> is waiting for you`. ولا يجيب Claude Code الذي استدعى الوكيل نيابةً عنك.
+- **أسئلة عن المهمة.** يعمل الوكيل دون أداة AskUserQuestion، فيكتب السؤال في إجابته، وتعود الإجابة إلى الجلسة المستدعية بوصفها النتيجة. وتجيب تلك الجلسة بـ `--resume`.
+- **عند الانتهاء.** ينتظر ccam حتى ينتهي دور الوكيل، ثم ينهي Claude Code الخاص بالوكيل؛ أما الضغط على Esc في اللوح لمقاطعة الوكيل فليس نهاية، فيواصل ccam انتظار إجابته التالية. ويبقى اللوح مفتوحًا ويعرض سطرًا من ccam عن كيفية انتهاء الوكيل، ثم آخر إجابة له. والمخرجات هي نفسها دون `--pane`، ويضيف `--json` اللوح: `{account, session_id, result, is_error, accounts, pane}`.
+- **المتابعة.** يفتح `ccam agent --pane --resume <id> "<follow-up>"` المحادثة من جديد في اللوح نفسه ما دام مفتوحًا، وإلا ففي لوح جديد. ولا يغلق ccam اللوح حين ينتهي الوكيل. أغلقه بـ `herdr pane close <pane>` حين تنتهي منه؛ ولا يتعامل ccam إلا مع الألواح التي فتحها.
+- **عند بلوغ حد الاستخدام،** تتواصل المحادثة بحساب آخر في اللوح نفسه، كما يحدث دون `--pane`.
+- **حين يعجز اللوح عن تشغيل ccam.** يبدأ ccam الوكيل بكتابة أمر `ccam` قصير في صدفة اللوح، لذا يجب أن يكون `ccam` ضمن `PATH` في تلك الصدفة. فإذا لم يبدأه اللوح، أغلق ccam اللوح الذي فتحه لهذا التشغيل (أما اللوح الذي أعاد `--resume` استخدامه فيبقى مفتوحًا)، وذكر السبب في الخطأ القياسي، وشغّل المهمة في الخلفية بدلًا من ذلك. وإذا بدأ الوكيل لكن herdr لم يتعرف عليه، أوقفه ccam وأغلق اللوح وخرج بالرمز `1`.
+- **خارج herdr وعلى Windows.** يخرج `--pane` خارج لوح herdr بالرمز `2`. وعلى Windows يشغّل الوكيل في الخلفية ويذكر ذلك في الخطأ القياسي، لأن Claude Code هناك لا يمكن إنهاؤه إلا بقتله.
+
+إذا كان [المكوّن الإضافي لـ ccam](/docs/install#claude-code-plugin) مثبّتًا، فإن مهارته و`/ccam:agent-driven-development` تضيفان `--pane` إلى الوكلاء الذين تبدآنهم كلما عمل Claude Code داخل herdr، وتغلقان الألواح التي فتحتاها بعد أن تنتهيا منها. وإذا كان المكوّن مثبّتًا لديك من قبل، فشغّل `/plugin update`.
+
 ## كيف يعمل
 
-1. **يُستبعد الحساب المستدعي.** لا يعمل الوكيل أبدًا بالحساب الذي يُستدعى منه `ccam agent` (حساب الجلسة إن كان ccam هو من شغّلها، وإلا فالحساب الذي يشير `CLAUDE_CONFIG_DIR` إلى مجلده، وإلا فالحساب الذي يشغّله ccam في هذا المجلد)، ولا بمجلد حساب آخر مسجَّل الدخول إلى حساب Claude نفسه، لأن الاثنين يتشاركان الحدود. ويبقى الوكيل في [مؤسسة](/docs/account-selection#staying-in-one-organization) الحساب المستدعي ما لم يقرر `--cross-org` غير ذلك.
+1. **يُستبعد الحساب المستدعي.** لا يعمل الوكيل أبدًا بالحساب الذي يُستدعى منه `ccam agent` (حساب الجلسة إن كان ccam هو من شغّلها، وإلا فالحساب الذي يشير `CLAUDE_CONFIG_DIR` إلى مجلده، وإلا فالحساب الذي يشغّله ccam في هذا المجلد)، إلا مع [`--pane`](#in-herdr)، ولا بمجلد حساب آخر مسجَّل الدخول إلى حساب Claude نفسه، لأن الاثنين يتشاركان الحدود. ويبقى الوكيل في [مؤسسة](/docs/account-selection#staying-in-one-organization) الحساب المستدعي ما لم يقرر `--cross-org` غير ذلك.
 2. **يختار كما يختار `ccam pick`.** يستعلم عن الاستخدام كما يفعل [`ccam pick`](/features/pick)، ويحصل الوكلاء الذين يبدؤون بفارق لا يزيد على دقيقتين على حسابات مختلفة، ما دام لدى عدد كافٍ من الحسابات هامش.
 3. **يعمل بأذونات الجلسة، ولا يتجاوزها أبدًا.** لا يوجد في `claude -p` أحد يأذن باستخدام أداة، لذلك يأخذ الوكيل وضع الأذونات ومستوى الجهد من الجلسة التي استدعته. وإذا شغّلته من طرفية، يسري الوضع الافتراضي لـ Claude Code وقواعد الأذونات في إعداداتك. وليس في `ccam agent` أي خيار يمنح أذونات أوسع.
 4. **عند بلوغ حد الاستخدام، تتواصل المحادثة على حساب آخر.** إذا بلغ حساب الوكيل حده، يسجّل ccam الحد كما كان سيفعل [خطاف المكوّن الإضافي](/features/usage#the-limit-record)، ثم يتابع المحادثة نفسها بالحساب صاحب أكبر هامش: ينسخها Claude Code إلى ذلك الحساب (`--resume <file> --fork-session`)، وتكون أول رسالة فيها «Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.» ويُجرَّب كل حساب مرة واحدة.
-5. **تُدوَّن كل محادثة وكيل** في `~/.local/state/ccam/agent/<session id>.json` (وتبقى 30 يومًا): الحساب، والمجلد، وعنوان المهمة، والحساب وجلسة Claude Code اللذان استدعياه، وحالته، والجلسة التي يتابعها (`follows`، حين يكمل من تشغيل آخر)، ووقت بدئه وانتهائه. وما دام الوكيل يعمل، يحتفظ `ccam agent` الخاص به بملف قفل، `<session id>.lock`، بجوار السجل؛ وبه يميّز `--list` الوكيل العامل من الذي أُنهي، ولا يقرأ مخرجات الوكيل. ويتابع `--resume <id>` المحادثة في مجلدها، بالحساب الذي شغّلها إن كان لا يزال لديه هامش، وإلا فبحساب آخر. ويستبعد [`ccam next --continue`](/features/next) محادثات الوكلاء، فيظل يتابع محادثاتك أنت.
+5. **تُدوَّن كل محادثة وكيل** في `~/.local/state/ccam/agent/<session id>.json` (وتبقى 30 يومًا): الحساب، والمجلد، وعنوان المهمة، والحساب وجلسة Claude Code اللذان استدعياه، وحالته، والجلسة التي يتابعها (`follows`، حين يكمل من تشغيل آخر)، ولوح herdr الذي يعمل فيه (`--pane`)، ووقت بدئه وانتهائه. وما دام الوكيل يعمل، يحتفظ `ccam agent` الخاص به بملف قفل، `<session id>.lock`، بجوار السجل؛ وبه يميّز `--list` الوكيل العامل من الذي أُنهي، ولا يقرأ مخرجات الوكيل. ويتابع `--resume <id>` المحادثة في مجلدها، بالحساب الذي شغّلها إن كان لا يزال لديه هامش، وإلا فبحساب آخر. ويستبعد [`ccam next --continue`](/features/next) محادثات الوكلاء، فيظل يتابع محادثاتك أنت.
 
 ## الأمان والحالات الخاصة
 
 - لا يستطيع الوكيل أن يشغّل بدوره وكلاء آخرين: يميّزه ccam بالمتغير `CCAM_AGENT=1`، ويرفض `ccam agent` أن يعمل داخله.
-- حين يتوقف `ccam agent` (بـ Ctrl+C، أو بإشارة، أو لأن Claude Code قاطع الأمر)، يتوقف الوكيل معه.
+- حين يتوقف `ccam agent` (بـ Ctrl+C، أو بإشارة، أو لأن Claude Code قاطع الأمر)، يتوقف الوكيل معه. ومع `--pane` يُنهي ذلك Claude Code الخاص بالوكيل ويترك لوحه مفتوحًا.
 - لا يرى الوكيل المحادثة التي استدعته، بل يرى مهمته وحدها.
 - إذا عدّل عدة وكلاء الملفات نفسها في وقت واحد، كتب كل منهم فوق عمل الآخر. فأعطِ كل وكيل جزءًا منفصلًا من المهمة، أو شجرة عمل git منفصلة.
 - إذا انتقلت الجلسة المستدعية إلى حساب آخر ([`auto_switch`](/features/auto-switch))، توقف معها الوكلاء الذين شغّلتهم. لكن محادثاتهم تبقى، ويتابعها `--resume <id>`.

@@ -1,10 +1,10 @@
 ---
 title: "Wie ccam ein Konto wählt"
 description: "Nennst du kein Konto, wählt ccam eines nach Ordner, reihum oder nach Nutzung. Die Regeln hinter ccam next, --fallback, ccam pick, ccam agent und auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Nennst du ein Konto, etwa mit `ccam work` oder einem Kurzbefehl wie `ccwork`, startet ccam genau dieses Konto. Bei jedem anderen Start wählt ccam für dich, und zwar nach einer von drei Regeln: nach dem Ordner, in dem du bist, reihum oder danach, wie viel jedes Konto von seinen Limits schon verbraucht hat. Diese Seite erklärt die drei Regeln, welcher Befehl welche Regel verwendet, welche Prioritäten du Konten geben kannst und welche Konten nie gewählt werden.
@@ -18,7 +18,7 @@ Nennst du ein Konto, etwa mit `ccam work` oder einem Kurzbefehl wie `ccwork`, st
 | `ccam next --auto`, `n` im Dashboard | Das Konto mit dem meisten Spielraum ([nach Nutzung](#choosing-by-usage)) | Nur mit `--cross-org` oder `cross_org = true` |
 | `ccam --fallback` | Das Konto, das du nennst, oder das des Ordners; erreicht es sein Limit, das nächste nach Nutzung ([Details](/features/next#run-again-at-the-limit)) | Nur mit `cross_org = true` |
 | `ccam pick` | Nach Nutzung; gleichzeitig gestartete Worker bekommen verschiedene Konten ([Details](#spreading-parallel-work)) | Nur mit `--cross-org` oder `cross_org = true` |
-| `ccam agent` | Nach Nutzung, nie das aufrufende Konto | Nur mit `--cross-org` oder `cross_org = true` |
+| `ccam agent` | Nach Nutzung, nie das aufrufende Konto, außer mit `--pane` ([In herdr](/features/agent#in-herdr)) | Nur mit `--cross-org` oder `cross_org = true` |
 | [`auto_switch`](/features/auto-switch) | Nach Nutzung, mit weiteren Bedingungen ([Details](#when-auto-switch-chooses)) | Nie |
 | `/ccam:switch` mit `relay = true` | Das Konto, das du nennst, sonst nach Nutzung | Fragt dich vorher |
 
@@ -108,7 +108,7 @@ priority = 2
 - Konten ohne funktionierende Anmeldung: nie angemeldet, abgemeldet oder mit einer vollständig abgelaufenen Anmeldung (das behebt `ccam login <name>`);
 - Konten mit API-Schlüssel, auch Console-Anmeldungen, weil sie keine Tariflimits haben ([API-Schlüssel-Konten](/features/api));
 - bei der Wahl nach Nutzung Konten bei 100 % und Konten, deren 5-Stunden-Nutzung unbekannt ist (siehe aber die Stufe „Voll“ oben);
-- bei `ccam agent` das aufrufende Konto.
+- bei `ccam agent` das aufrufende Konto, außer mit `--pane` ([In herdr](/features/agent#in-herdr)).
 
 `n` im Dashboard und die letzte Zeile von `ccam usage` schauen nur auf die Nutzungszahlen und prüfen die Anmeldung nicht. Sie können also ein Konto nennen, dessen Anmeldung abgelaufen ist. `ccam next --auto` überspringt es.
 

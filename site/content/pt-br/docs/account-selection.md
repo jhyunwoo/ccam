@@ -1,10 +1,10 @@
 ---
 title: "Como o ccam escolhe uma conta"
 description: "Sem um nome de conta, o ccam escolhe uma pela pasta, por revezamento ou pelo uso. Veja as regras de ccam next, --fallback, ccam pick, ccam agent e auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Quando você informa uma conta, por exemplo em `ccam work` ou com um atalho como `ccwork`, o ccam inicia essa conta. Em qualquer outra inicialização, ele escolhe uma por você seguindo uma de três regras: a pasta em que você está, o revezamento entre as contas ou quanto cada conta já usou dos próprios limites. Esta página explica as três regras, qual comando usa cada uma, as prioridades que você pode dar às contas e quais contas nunca são escolhidas.
@@ -18,7 +18,7 @@ Quando você informa uma conta, por exemplo em `ccam work` ou com um atalho como
 | `ccam next --auto`, a tecla `n` do painel | A conta com mais espaço ([pelo uso](#choosing-by-usage)) | Só com `--cross-org` ou `cross_org = true` |
 | `ccam --fallback` | A conta que você informar, ou a da pasta; quando ela atinge o limite, a próxima pelo uso ([detalhes](/features/next#run-again-at-the-limit)) | Só com `cross_org = true` |
 | `ccam pick` | Pelo uso, e workers iniciados juntos recebem contas diferentes ([detalhes](#spreading-parallel-work)) | Só com `--cross-org` ou `cross_org = true` |
-| `ccam agent` | Pelo uso, nunca a conta que o chama | Só com `--cross-org` ou `cross_org = true` |
+| `ccam agent` | Pelo uso, nunca a conta que o chama, exceto com `--pane` ([No herdr](/features/agent#in-herdr)) | Só com `--cross-org` ou `cross_org = true` |
 | [`auto_switch`](/features/auto-switch) | Pelo uso, com mais condições ([detalhes](#when-auto-switch-chooses)) | Nunca |
 | `/ccam:switch` com `relay = true` | A conta que você informar ou, se não houver, pelo uso | Pergunta a você antes |
 
@@ -108,7 +108,7 @@ O `ccam next`, o `--auto`, o `--fallback`, o `ccam pick`, o `ccam agent` e o `au
 - contas sem um login que funcione: que nunca fizeram login, que fizeram logout ou cujo login expirou por completo (o `ccam login <name>` resolve isso);
 - contas que usam uma chave de API, inclusive logins do Console, já que elas não têm limites de plano ([Contas com chave de API](/features/api));
 - nas escolhas pelo uso, contas em 100% e contas cujo uso de 5 horas é desconhecido (mas veja a faixa Cheia, acima);
-- no `ccam agent`, a conta que o chama.
+- no `ccam agent`, a conta que o chama, exceto com `--pane` ([No herdr](/features/agent#in-herdr)).
 
 A tecla `n` do painel e a última linha do `ccam usage` olham só para os números de uso e não verificam o login, então podem indicar uma conta com o login expirado. O `ccam next --auto` pula essa conta.
 

@@ -2,10 +2,10 @@
 title: "Komut başvurusu"
 metaTitle: "ccam komut başvurusu"
 description: "ccam'in bütün komutları ve seçenekleri bir arada: ccam add ve ccam <name> ile başlayıp ccam usage, ccam next ve ccam doctor'a kadar."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "14d011f4e1fe"
+sourceHash: "4480464e7f4a"
 ---
 
 Bir komutun ne yapacağını, o işi gerçekten yapmadan görmek için önüne `--dry-run` yazın; örneğin `ccam --dry-run work`. Bu seçenek Claude Code'u başlatan komutlarda (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) ve `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ile `doctor --fix` komutlarında çalışır. `list`, `usage`, `share` ve `ext` gibi yalnızca okuyan komutlar seçeneği kabul eder; zaten hiçbir şeyi değiştirmezler. Geri kalan komutlar ise çalışmak yerine seçeneği reddeder; `group rename` de bunlardan biridir.
@@ -77,7 +77,7 @@ Kısayol adlarında a-z, 0-9, `.`, `-` ve `_` karakterleri kullanılabilir. Ad b
 - `--wait` değerini `=` işaretinden sonra alır (`--wait=2h`); boşlukla yazılırsa bir ipucuyla reddedilir. Seçilebilecek hesap yoksa bu komutlar 75 koduyla çıkar; `--wait` verilmişse ilk sıfırlanacak hesabı bekler.
 - `ccam next --continue` bir konuşmayı geçmiş paylaşmayan hesaplar arasında bile taşır; bu durumda Claude Code konuşmayı yeni hesaba kopyalar. `--brief` ile ise yeni hesap yeni bir konuşma başlatır: başlangıç noktası, ccam'in son konuşmadan hiçbir model kullanmadan çıkardığı özettir ([`--brief`](/features/next#brief)).
 - `ccam <name>` komutundan farklı olarak `ccam next` kendi seçeneklerini okur; bu yüzden Claude Code'un seçenekleri `--` işaretinden sonra yazılır. Bu işaret olmadan ccam `unknown flag` hatasıyla durur.
-- `ccam agent` bir görevi bu klasörde, çağrıldığı hesaptan farklı bir hesapla `claude -p` üzerinden çalıştırır. Çağıran oturumun izin modunu ve efor düzeyini kullanır, sonunda Claude'un son yanıtını yazdırır. O hesap limitine ulaşırsa konuşma başka bir hesapla sürer ([Diğer hesaplarda alt ajanlar](/features/agent)).
+- `ccam agent` bir görevi bu klasörde, çağrıldığı hesaptan farklı bir hesapla `claude -p` üzerinden çalıştırır. Çağıran oturumun izin modunu ve efor düzeyini kullanır, sonunda Claude'un son yanıtını yazdırır. O hesap limitine ulaşırsa konuşma başka bir hesapla sürer ([Diğer hesaplarda alt ajanlar](/features/agent)). herdr içinde `--pane` görevi bunun yerine yeni bir panelde etkileşimli bir Claude Code olarak çalıştırır ve çağıran hesabı da kullanabilir ([herdr içinde](/features/agent#in-herdr)).
 - Claude Code içinde eklentinin `/ccam:switch [account]` komutu konuşmayı başka bir hesaba devreder; eklentinin hook'ları da `ccam hook` komutunu çalıştırır.
 - `config.toml` içinde `auto_switch = true` ayarlıysa (Linux ve macOS; varsayılan olarak kapalı), limit hook'u ccam'in başlattığı etkileşimli bir oturumu da sonlandırır ve konuşmayı payı kalan başka bir hesapta sürdürür. Bu hesap yalnızca aynı türden olabilir: aynı kuruluşun başka bir koltuğu ya da başka bir kişisel plan ([`auto_switch`](/features/auto-switch)).
 

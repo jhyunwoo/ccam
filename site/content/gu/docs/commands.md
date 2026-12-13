@@ -2,10 +2,10 @@
 title: "કમાન્ડ સંદર્ભ"
 metaTitle: "ccam કમાન્ડ સંદર્ભ"
 description: "ccam નો દરેક કમાન્ડ અને ઓપ્શન, ccam add અને ccam <name> થી લઈને ccam usage, ccam next અને ccam doctor સુધી."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "14d011f4e1fe"
+sourceHash: "4480464e7f4a"
 ---
 
 કોઈ કમાન્ડ ખરેખર ચલાવ્યા વગર તે શું કરશે તે જોવું હોય, તો `ccam --dry-run work` ની જેમ તેની આગળ `--dry-run` મૂકો. Claude Code શરૂ કરતા કમાન્ડ (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) સાથે તે ચાલે છે, અને `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` તથા `doctor --fix` સાથે પણ. `list`, `usage`, `share` અને `ext` જેવા ફક્ત વાંચતા કમાન્ડ તેને સ્વીકારે છે, અને આમેય કંઈ બદલતા નથી. `group rename` સહિત બાકીના કમાન્ડ ચાલવાને બદલે તેને નકારે છે.
@@ -77,7 +77,7 @@ Claude Code કોઈ એકાઉન્ટ તરીકે ચાલતું �
 - `--wait` નું મૂલ્ય `=` પછી જ લખાય છે (`--wait=2h`); space સાથે લખો તો સૂચના સાથે નકારાય છે. કોઈ એકાઉન્ટ પસંદ ન થઈ શકે ત્યારે આ કમાન્ડ code 75 સાથે બહાર નીકળે છે, કે `--wait` હોય તો પહેલું એકાઉન્ટ રીસેટ થાય તેની રાહ જુએ છે.
 - `ccam next --continue` ઇતિહાસ શેર ન કરતાં એકાઉન્ટ વચ્ચે પણ વાતચીત લઈ જાય છે: ત્યારે Claude Code તેને નવા એકાઉન્ટમાં કૉપિ કરે છે. `--brief` સાથે નવું એકાઉન્ટ એને બદલે નવી વાતચીત શરૂ કરે છે, જેની શરૂઆત ccam એ મૉડલ વગર લખેલા છેલ્લી વાતચીતના સારાંશથી થાય છે ([`--brief`](/features/next#brief)).
 - `ccam <name>` થી ઊલટું, `ccam next` પોતાના ઓપ્શન વાંચે છે, તેથી Claude Code ના ઓપ્શન `--` પછી આવે છે; તેના વગર ccam `unknown flag` સાથે અટકી જાય છે.
-- `ccam agent` આ ફોલ્ડરમાં `claude -p` વડે task ચલાવે છે: જે એકાઉન્ટમાંથી તેને બોલાવ્યું હોય તે સિવાયના એકાઉન્ટ તરીકે, અને બોલાવનાર સેશનના permission mode અને effort સાથે. પછી તે Claude નો છેલ્લો જવાબ છાપે છે. એ એકાઉન્ટની મર્યાદા આવે, તો વાતચીત બીજા એકાઉન્ટ તરીકે આગળ ચાલે છે ([બીજાં એકાઉન્ટ પર subagents](/features/agent)).
+- `ccam agent` આ ફોલ્ડરમાં `claude -p` વડે task ચલાવે છે: જે એકાઉન્ટમાંથી તેને બોલાવ્યું હોય તે સિવાયના એકાઉન્ટ તરીકે, અને બોલાવનાર સેશનના permission mode અને effort સાથે. પછી તે Claude નો છેલ્લો જવાબ છાપે છે. એ એકાઉન્ટની મર્યાદા આવે, તો વાતચીત બીજા એકાઉન્ટ તરીકે આગળ ચાલે છે ([બીજાં એકાઉન્ટ પર subagents](/features/agent)). herdr ની અંદર `--pane` task ને એને બદલે નવા pane માં interactive Claude Code તરીકે ચલાવે છે, અને બોલાવનાર એકાઉન્ટ પણ વાપરી શકે છે ([herdr માં](/features/agent#in-herdr)).
 - Claude Code ની અંદર plugin નું `/ccam:switch [account]` વાતચીત બીજા એકાઉન્ટને સોંપે છે, અને plugin ના hooks `ccam hook` ચલાવે છે.
 - `config.toml` માં `auto_switch = true` હોય (Linux અને macOS; ડિફૉલ્ટ રીતે બંધ), તો મર્યાદાનો hook ccam એ શરૂ કરેલું interactive સેશન પણ પૂરું કરે છે અને તેને જગ્યાવાળા બીજા એકાઉન્ટ પર ચાલુ કરે છે, પણ ફક્ત એ જ પ્રકારના એકાઉન્ટ પર: એ જ સંસ્થાની બીજી સીટ, કે બીજો અંગત પ્લાન ([`auto_switch`](/features/auto-switch)).
 

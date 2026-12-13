@@ -1,10 +1,10 @@
 ---
 title: 계정 선택 방식
 description: "계정 이름을 주지 않으면 ccam이 폴더, 순서, 사용량 중 하나로 계정을 고릅니다. ccam next, --fallback, ccam pick, ccam agent, auto_switch의 선택 규칙을 설명합니다."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: reviewed
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 `ccam work`나 `ccwork` 같은 단축 명령처럼 계정을 직접 지정하면 ccam은 그 계정을 시작합니다. 그 밖의 실행에서는 ccam이 세 가지 규칙 중 하나로 계정을 대신 고릅니다. 지금 있는 폴더, 순서대로 돌기, 각 계정이 한도를 얼마나 썼는지입니다. 이 페이지는 세 규칙이 어떻게 동작하는지, 어떤 명령이 어떤 규칙을 쓰는지, 계정에 줄 수 있는 우선순위, 어떤 계정은 절대 고르지 않는지를 설명합니다.
@@ -18,7 +18,7 @@ sourceHash: "fe8fe6beb786"
 | `ccam next --auto`, 대시보드의 `n` | 여유가 가장 많은 계정([사용량으로 고르기](#choosing-by-usage)) | `--cross-org`나 `cross_org = true`일 때만 |
 | `ccam --fallback` | 지정한 계정이나 폴더의 계정. 그 계정이 한도에 걸리면 사용량으로 다음 계정([자세히](/features/next#run-again-at-the-limit)) | `cross_org = true`일 때만 |
 | `ccam pick` | 사용량으로 고르며, 함께 시작한 작업에는 서로 다른 계정을 줌([자세히](#spreading-parallel-work)) | `--cross-org`나 `cross_org = true`일 때만 |
-| `ccam agent` | 사용량으로 고르며, 자신을 부른 계정은 절대 고르지 않음 | `--cross-org`나 `cross_org = true`일 때만 |
+| `ccam agent` | 사용량으로 고르며, 자신을 부른 계정은 절대 고르지 않음(`--pane`은 예외, [herdr에서](/features/agent#in-herdr)) | `--cross-org`나 `cross_org = true`일 때만 |
 | [`auto_switch`](/features/auto-switch) | 사용량으로 고르며, 조건이 더 붙음([자세히](#when-auto-switch-chooses)) | 절대 고르지 않음 |
 | `relay = true`일 때의 `/ccam:switch` | 지정한 계정, 없으면 사용량으로 | 먼저 물어봄 |
 
@@ -108,7 +108,7 @@ priority = 2
 - 쓸 수 있는 로그인이 없는 계정: 한 번도 로그인하지 않았거나, 로그아웃했거나, 로그인이 완전히 만료된 계정(`ccam login <name>`으로 해결합니다)
 - Console 로그인을 포함해 API 키를 쓰는 계정. 요금제 한도가 없기 때문입니다([API 키 계정](/features/api)).
 - 사용량으로 고를 때는 100%인 계정과 5시간 사용량을 알 수 없는 계정(위의 '가득 참' 단계의 예외 참고)
-- `ccam agent`라면 자신을 부른 계정
+- `ccam agent`라면 자신을 부른 계정(`--pane`은 예외, [herdr에서](/features/agent#in-herdr))
 
 대시보드의 `n`과 `ccam usage`의 마지막 줄은 사용량 숫자만 보고 로그인은 확인하지 않습니다. 그래서 로그인이 만료된 계정을 가리킬 수도 있습니다. `ccam next --auto`는 그런 계정을 건너뜁니다.
 

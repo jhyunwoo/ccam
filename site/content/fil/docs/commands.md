@@ -2,10 +2,10 @@
 title: "Sanggunian ng mga command"
 metaTitle: "Sanggunian ng mga command ng ccam"
 description: "Bawat command at option ng ccam, mula sa ccam add at ccam <name> hanggang sa ccam usage, ccam next at ccam doctor."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "14d011f4e1fe"
+sourceHash: "4480464e7f4a"
 ---
 
 Ilagay ang `--dry-run` bago ang command para makita ang gagawin nito nang hindi talaga ito ginagawa, halimbawa `ccam --dry-run work`. Gumagana ito sa pagsisimula ng Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) at sa `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` at `doctor --fix`. Tinatanggap ito ng mga command na nagbabasa lang, gaya ng `list`, `usage`, `share` at `ext`, at wala rin namang binabago ang mga ito. Tinatanggihan ito ng iba sa halip na tumakbo, kasama ang `group rename`.
@@ -77,7 +77,7 @@ Hindi binabago ng `ccam rename` ang pangalan ng shortcut, at binubura ng `ccam r
 - Inilalagay ang value ng `--wait` pagkatapos ng `=` (`--wait=2h`); kapag may espasyo, tinatanggihan ito kasama ang isang pahiwatig. Kapag walang mapipili, lumalabas ang mga ito na may code 75, o kapag may `--wait`, hinihintay nilang mag-reset ang unang account.
 - Dinadala ng `ccam next --continue` ang usapan kahit sa pagitan ng mga account na hindi nagshe-share ng kasaysayan: sa ganoong kaso, kinokopya ito ng Claude Code sa bagong account. Sa `--brief`, bagong usapan ang sinisimulan ng bagong account, mula sa buod ng huling usapan na isinulat ng ccam nang walang model ([`--brief`](/features/next#brief)).
 - Hindi gaya ng `ccam <name>`, binabasa ng `ccam next` ang sarili nitong mga option, kaya inilalagay pagkatapos ng `--` ang mga option ng Claude Code; kapag wala ito, humihinto ang ccam na may `unknown flag`.
-- Nagpapatakbo ang `ccam agent` ng task gamit ang `claude -p` sa folder na ito bilang account na iba sa tumawag dito, sa permission mode at effort ng tumawag na session, at ipi-print nito ang huling sagot ni Claude. Kapag naabot ng account na iyon ang limit nito, nagpapatuloy ang usapan bilang ibang account ([Mga subagent sa ibang account](/features/agent)).
+- Nagpapatakbo ang `ccam agent` ng task gamit ang `claude -p` sa folder na ito bilang account na iba sa tumawag dito, sa permission mode at effort ng tumawag na session, at ipi-print nito ang huling sagot ni Claude. Kapag naabot ng account na iyon ang limit nito, nagpapatuloy ang usapan bilang ibang account ([Mga subagent sa ibang account](/features/agent)). Sa loob ng herdr, pinapatakbo naman ng `--pane` ang task bilang interactive na Claude Code sa bagong pane, at puwede ring gamitin ang tumawag na account ([Sa herdr](/features/agent#in-herdr)).
 - Sa loob ng Claude Code, ipinapasa ng `/ccam:switch [account]` ng plugin ang usapan, at `ccam hook` ang pinapatakbo ng mga hook nito.
 - Kapag may `auto_switch = true` sa `config.toml` (Linux at macOS; naka-off bilang default), tinatapos din ng limit hook ang interactive session na sinimulan ng ccam at itinutuloy ito sa ibang account na may natitira, pero sa kauri lang nito: ibang seat ng parehong organisasyon, o ibang personal na plan ([`auto_switch`](/features/auto-switch)).
 

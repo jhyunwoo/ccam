@@ -1,10 +1,10 @@
 ---
 title: "Paano pumipili ng account ang ccam"
 description: "Kapag walang pangalan ng account, pumipili ang ccam ayon sa folder, salitan o usage: patakaran ng ccam next, --fallback, ccam pick, ccam agent at auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Kapag binanggit mo ang pangalan ng account, gaya ng sa `ccam work`, o gumamit ka ng shortcut gaya ng `ccwork`, ang account na iyon ang sinisimulan ng ccam. Sa lahat ng iba pang pagsisimula, ccam ang pumipili para sa iyo, ayon sa isa sa tatlong patakaran: ang folder na kinaroroonan mo, ang pagsasalitan ng mga account, o kung gaano na kalaki ang nagamit ng bawat account sa mga limit nito. Ipinapaliwanag ng pahinang ito ang tatlong patakaran, kung aling command ang gumagamit ng alin, ang mga priority na puwede mong ibigay sa mga account, at kung aling mga account ang hindi kailanman pinipili.
@@ -18,7 +18,7 @@ Kapag binanggit mo ang pangalan ng account, gaya ng sa `ccam work`, o gumamit ka
 | `ccam next --auto`, ang `n` sa dashboard | Ang account na may pinakamaraming natitira ([ayon sa usage](#choosing-by-usage)) | Kapag may `--cross-org` o `cross_org = true` lang |
 | `ccam --fallback` | Ang account na tinukoy mo, o ang sa folder; pagdating nito sa limit, ang susunod ayon sa usage ([detalye](/features/next#run-again-at-the-limit)) | Kapag may `cross_org = true` lang |
 | `ccam pick` | Ayon sa usage, at magkakaibang account ang napupunta sa mga worker na sabay-sabay na sinimulan ([detalye](#spreading-parallel-work)) | Kapag may `--cross-org` o `cross_org = true` lang |
-| `ccam agent` | Ayon sa usage, pero hindi kailanman ang account na tumawag dito | Kapag may `--cross-org` o `cross_org = true` lang |
+| `ccam agent` | Ayon sa usage, pero hindi kailanman ang account na tumawag dito, maliban sa `--pane` ([Sa herdr](/features/agent#in-herdr)) | Kapag may `--cross-org` o `cross_org = true` lang |
 | [`auto_switch`](/features/auto-switch) | Ayon sa usage, na may dagdag na mga kondisyon ([detalye](#when-auto-switch-chooses)) | Hindi kailanman |
 | `/ccam:switch` na may `relay = true` | Ang account na tinukoy mo, kung wala ay ayon sa usage | Nagtatanong muna sa iyo |
 
@@ -108,7 +108,7 @@ Hindi isinasama ng `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent
 - mga account na walang gumaganang login: hindi pa naka-log in kahit kailan, naka-log out, o may login na tuluyan nang nag-expire (naaayos iyon ng `ccam login <name>`);
 - mga account na gumagamit ng API key, pati ang mga Console login, dahil wala silang plan limit ([Mga API key account](/features/api));
 - sa pagpili ayon sa usage, ang mga account na nasa 100% at ang mga hindi alam ang 5-oras na usage (pero tingnan ang antas na Puno sa itaas);
-- sa `ccam agent`, ang account na tumawag dito.
+- sa `ccam agent`, ang account na tumawag dito, maliban sa `--pane` ([Sa herdr](/features/agent#in-herdr)).
 
 Sa mga numero ng usage lang tumitingin ang `n` sa dashboard at ang huling linya ng `ccam usage`, at hindi nila tinitingnan ang login, kaya puwede nilang ituro ang account na nag-expire na ang login. Nilalaktawan iyon ng `ccam next --auto`.
 

@@ -4,7 +4,7 @@ description: "Voyez avec quel compte ccam tourne chaque volet herdr et rouvrez s
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) est un multiplexeur de terminal (terminal multiplexer) pour agents de code. Si vous lancez Claude Code dans plusieurs volets (panes) herdr, chacun avec un compte ccam différent, deux choses se passent mal sans aide. La barre latérale affiche chaque volet comme `claude`, et vous ne savez pas quel compte un volet utilise. Et quand herdr redémarre avec son intégration de Claude Code installée, il rouvre chaque volet avec un simple `claude --resume <id>`, qui utilise `~/.claude` au lieu du dossier du compte : la conversation reste introuvable ou s'ouvre sous le mauvais compte.
@@ -65,14 +65,18 @@ Ces points suivent la documentation et le code source de herdr 0.9.5. herdr peut
 
 Avec ccam, vous n'avez pas besoin de `herdr integration install claude`, et mieux vaut ne pas l'utiliser. Les deux rouvriraient un volet, la commande de ccam en premier. Mais un volet que ccam n'a pas encore signalé, comme un volet qui attend la fin de son premier tour, retomberait sur le `claude --resume` propre à herdr, qui s'ouvre sous `~/.claude`, peut-être avec le mauvais compte.
 
-La commande `herdr agent start --kind claude` tape `claude` dans le shell du volet, donc elle ne passe pas par ccam : ce volet n'a ni compte, ni nom dans la barre latérale, ni commande de restauration de ccam. Ouvrez plutôt un volet et lancez `ccam <name>` dans son shell.
+La commande `herdr agent start --kind claude` tape `claude` dans le shell du volet, donc elle ne passe pas par ccam : ce volet n'a ni compte, ni nom dans la barre latérale, ni commande de restauration de ccam. Ouvrez plutôt un volet et lancez `ccam <name>` dans son shell. Pour confier une tâche à un autre compte dans un volet, utilisez `ccam agent --pane` ([ci-dessous](#agents-on-other-accounts-in-a-pane)).
+
+## Agents sur d'autres comptes dans un volet
+
+Depuis une session Claude Code dans un volet herdr, `ccam agent --pane "<task>"` exécute la tâche comme un Claude Code interactif dans un nouveau volet à côté du vôtre, avec l'un de vos comptes, y compris celui de la session. La barre latérale nomme le volet `claude · <account> · agent`, vous répondez dans le volet aux demandes de permission de l'agent, et herdr affiche une notification quand il vous attend. Il ne faut que herdr et ccam, pas le plugin `ccam-herdr`. ccam ne donne à herdr aucune commande de restauration pour ces volets : après un redémarrage de herdr, `ccam agent --pane --resume <id>` poursuit la conversation. [Dans herdr](/features/agent#in-herdr) en décrit le fonctionnement.
 
 ## Ce que fait ccam
 
 La commande `ccam hook herdr` s'exécute au début d'une session et à la fin de chaque tour :
 
 1. Le hook vérifie qu'il s'exécute dans un volet herdr (`HERDR_ENV=1`, `HERDR_PANE_ID` et `HERDR_BIN_PATH` définis). Hors de herdr, il s'arrête avant de lire quoi que ce soit.
-2. Il s'arrête pour une session devant laquelle personne n'est assis (`claude -p`, sessions en arrière-plan), pour les workers de `ccam agent`, pour le tour d'un sous-agent et pour une session que ccam n'a pas lancée.
+2. Il s'arrête pour une session devant laquelle personne n'est assis (`claude -p`, sessions en arrière-plan), pour les workers de `ccam agent` (`ccam agent --pane` définit lui-même le nom de son volet dans la barre latérale), pour le tour d'un sous-agent et pour une session que ccam n'a pas lancée.
 3. Il signale le nom du volet à herdr : `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Si le fichier de conversation existe et appartient au compte, il construit la commande de restauration à partir du mode de la session, de son niveau d'effort et des options de démarrage du processus Claude Code, puis la signale : `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ La commande porte les options avec lesquelles le processus Claude Code a été d
 ## Voir aussi
 
 - [Changer de compte](/features/launch)
+- [Sous-agents sur d'autres comptes : dans herdr](/features/agent#in-herdr)
 - [Choisir un compte pour les scripts](/features/pick)
 - [Continuer quand la limite est atteinte](/features/next)
 - [Installer ccam](/docs/install)

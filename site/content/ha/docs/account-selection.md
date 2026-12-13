@@ -1,10 +1,10 @@
 ---
 title: "Yadda ccam ke zaɓar asusu"
 description: "Idan ba ka ambaci asusu ba, ccam yana zaɓar ɗaya bisa folda, bi da bi ko bisa amfani. Ga ƙa'idodin ccam next, --fallback, ccam pick, ccam agent da auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Idan ka ambaci asusu, kamar a `ccam work` ko da gajeren umarni kamar `ccwork`, ccam yana fara wannan asusun. A duk sauran farawa, ccam ne ke zaɓa maka asusu bisa ɗaya daga cikin ƙa'idodi uku: foldar da kake ciki, bi da bi, ko yawan abin da kowane asusu ya yi amfani da shi daga iyakokinsa. Wannan shafin yana bayyana ƙa'idodin uku, wace ƙa'ida kowane umarni ke bi, fifikon da za ka iya ba asusai, da asusan da ba a taɓa zaɓa ba.
@@ -18,7 +18,7 @@ Idan ka ambaci asusu, kamar a `ccam work` ko da gajeren umarni kamar `ccwork`, c
 | `ccam next --auto`, `n` a dashboard | Asusun da ya fi sarari ([bisa amfani](#choosing-by-usage)) | Sai da `--cross-org` ko `cross_org = true` |
 | `ccam --fallback` | Asusun da ka ambata, ko na foldar; idan ya kai iyakarsa, na gaba bisa amfani ([cikakken bayani](/features/next#run-again-at-the-limit)) | Sai da `cross_org = true` |
 | `ccam pick` | Bisa amfani, kuma workers da aka fara tare suna samun asusai daban-daban ([cikakken bayani](#spreading-parallel-work)) | Sai da `--cross-org` ko `cross_org = true` |
-| `ccam agent` | Bisa amfani, amma ba ya zaɓar asusun da ya kira shi | Sai da `--cross-org` ko `cross_org = true` |
+| `ccam agent` | Bisa amfani, amma ba ya zaɓar asusun da ya kira shi, ban da idan an yi amfani da `--pane` ([A cikin herdr](/features/agent#in-herdr)) | Sai da `--cross-org` ko `cross_org = true` |
 | [`auto_switch`](/features/auto-switch) | Bisa amfani, tare da ƙarin sharuɗɗa ([cikakken bayani](#when-auto-switch-chooses)) | Ba ko kaɗan |
 | `/ccam:switch` da `relay = true` | Asusun da ka ambata, in ba haka ba bisa amfani | Yana fara tambayarka |
 
@@ -108,7 +108,7 @@ priority = 2
 - asusan da ba su da shiga mai aiki: ba a taɓa shiga da su ba, an fitar da su daga shiga, ko shigarsu ta ƙare gaba ɗaya (`ccam login <name>` yana gyara hakan);
 - asusan da ke amfani da API key, har da shigar Console, domin ba su da iyakokin tsarin biyan kuɗi ([Asusan API key](/features/api));
 - a zaɓi bisa amfani, asusan da suka kai 100% da asusan da ba a san amfaninsu na awa 5 ba (amma duba matakin "Ya cika" a sama);
-- ga `ccam agent`, asusun da ya kira shi.
+- ga `ccam agent`, asusun da ya kira shi, ban da idan an yi amfani da `--pane` ([A cikin herdr](/features/agent#in-herdr)).
 
 `n` a dashboard da layin ƙarshe na `ccam usage` suna kallon lambobin amfani ne kawai, kuma ba sa duba bayanan shiga, don haka za su iya ambaton asusun da shigarsa ta ƙare. `ccam next --auto` kuwa yana tsallake shi.
 

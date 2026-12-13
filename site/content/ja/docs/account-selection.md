@@ -1,10 +1,10 @@
 ---
 title: "ccamがアカウントを選ぶしくみ"
 description: "アカウント名がないとき、ccamはフォルダー、順番、使用量のいずれかで選びます。ccam next、--fallback、ccam pick、ccam agent、auto_switchの選択規則を解説します。"
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 `ccam work`と入力するか、`ccwork`のようなショートカットを使ってアカウントを指定すれば、ccamはそのアカウントを起動します。それ以外の起動では、今いるフォルダー、順番に回す方法、各アカウントが上限をどれだけ使ったか、という3つの規則のいずれかでccamがアカウントを選びます。このページでは、それぞれの規則の内容、どのコマンドがどの規則を使うか、アカウントに付けられる優先順位、選ばれることのないアカウントはどれかを説明します。
@@ -18,7 +18,7 @@ sourceHash: "fe8fe6beb786"
 | `ccam next --auto`、ダッシュボードの`n` | 最も余裕があるアカウント（[使用量で選ぶ](#choosing-by-usage)） | `--cross-org`か`cross_org = true`のときだけ |
 | `ccam --fallback` | 指定したアカウントか、フォルダーのアカウント。上限に達したら、使用量で次のアカウント（[詳細](/features/next#run-again-at-the-limit)） | `cross_org = true`のときだけ |
 | `ccam pick` | 使用量で選び、同時に起動したワーカーには別々のアカウントを渡す（[詳細](#spreading-parallel-work)） | `--cross-org`か`cross_org = true`のときだけ |
-| `ccam agent` | 使用量で選ぶ。呼び出し元のアカウントは選ばない | `--cross-org`か`cross_org = true`のときだけ |
+| `ccam agent` | 使用量で選ぶ。呼び出し元のアカウントは選ばない（`--pane`を付けたときを除く。[herdrで使う](/features/agent#in-herdr)） | `--cross-org`か`cross_org = true`のときだけ |
 | [`auto_switch`](/features/auto-switch) | 使用量で選ぶ。さらに条件が加わる（[詳細](#when-auto-switch-chooses)） | 対象外 |
 | `relay = true`のときの`/ccam:switch` | 指定したアカウント、なければ使用量で選ぶ | 先に確認する |
 
@@ -108,7 +108,7 @@ priority = 2
 - 有効なログインがないアカウント。一度もログインしていない、ログアウトした、ログインの期限が完全に切れた、のいずれかに当たるもの（`ccam login <name>`で直せます）
 - Consoleのログインを含め、APIキーを使うアカウント。プランの上限がないためです（[APIキーのアカウント](/features/api)）
 - 使用量で選ぶ場合は、100%のアカウントと、5時間の使用量がわからないアカウント（ただし、上の「いっぱい」の段階で説明した例外があります）
-- `ccam agent`では、呼び出し元のアカウント
+- `ccam agent`では、呼び出し元のアカウント（`--pane`を付けたときを除く。[herdrで使う](/features/agent#in-herdr)）
 
 ダッシュボードの`n`と`ccam usage`の最後の行は、使用量の数値だけを見て、ログインは確認しません。そのため、ログインの期限が切れたアカウントを示すことがあります。`ccam next --auto`はそのアカウントを飛ばします。
 

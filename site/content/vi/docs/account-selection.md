@@ -1,10 +1,10 @@
 ---
 title: "Cách ccam chọn tài khoản"
 description: "Khi không nêu tên tài khoản, ccam chọn theo thư mục, luân phiên hoặc theo mức sử dụng. Quy tắc của ccam next, --fallback, ccam pick, ccam agent và auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Khi bạn nêu tên tài khoản, như trong `ccam work`, hoặc dùng lệnh tắt như `ccwork`, ccam khởi động đúng tài khoản đó. Mọi lần khởi động khác đều để ccam tự chọn theo một trong ba quy tắc: thư mục bạn đang ở, luân phiên, hoặc mỗi tài khoản đã dùng bao nhiêu phần giới hạn của mình. Trang này giải thích ba quy tắc đó, lệnh nào dùng quy tắc nào, mức ưu tiên bạn có thể đặt cho tài khoản, và những tài khoản nào không bao giờ được chọn.
@@ -18,7 +18,7 @@ Khi bạn nêu tên tài khoản, như trong `ccam work`, hoặc dùng lệnh t�
 | `ccam next --auto`, phím `n` trên bảng điều khiển | Tài khoản còn nhiều hạn mức nhất ([theo mức sử dụng](#choosing-by-usage)) | Chỉ với `--cross-org` hoặc `cross_org = true` |
 | `ccam --fallback` | Tài khoản bạn nêu tên, hoặc tài khoản của thư mục; khi tài khoản đó chạm giới hạn thì lấy tài khoản kế tiếp theo mức sử dụng ([chi tiết](/features/next#run-again-at-the-limit)) | Chỉ với `cross_org = true` |
 | `ccam pick` | Theo mức sử dụng, và các worker khởi động cùng lúc nhận những tài khoản khác nhau ([chi tiết](#spreading-parallel-work)) | Chỉ với `--cross-org` hoặc `cross_org = true` |
-| `ccam agent` | Theo mức sử dụng, không bao giờ lấy tài khoản gọi lệnh | Chỉ với `--cross-org` hoặc `cross_org = true` |
+| `ccam agent` | Theo mức sử dụng, không bao giờ lấy tài khoản gọi lệnh, trừ khi dùng `--pane` ([Trong herdr](/features/agent#in-herdr)) | Chỉ với `--cross-org` hoặc `cross_org = true` |
 | [`auto_switch`](/features/auto-switch) | Theo mức sử dụng, kèm thêm điều kiện ([chi tiết](#when-auto-switch-chooses)) | Không bao giờ |
 | `/ccam:switch` với `relay = true` | Tài khoản bạn nêu tên, nếu không có thì theo mức sử dụng | Hỏi bạn trước |
 
@@ -108,7 +108,7 @@ priority = 2
 - tài khoản không có thông tin đăng nhập dùng được: chưa từng đăng nhập, đã đăng xuất, hoặc có thông tin đăng nhập đã hết hạn hoàn toàn (`ccam login <name>` khắc phục trường hợp này);
 - tài khoản dùng API key, kể cả tài khoản đăng nhập bằng Console, vì chúng không có giới hạn của gói ([Tài khoản API key](/features/api));
 - với các lựa chọn theo mức sử dụng, tài khoản đã ở 100% và tài khoản chưa rõ mức sử dụng 5 giờ (nhưng hãy xem lại bậc Đầy ở trên);
-- với `ccam agent`, chính tài khoản gọi lệnh.
+- với `ccam agent`, chính tài khoản gọi lệnh, trừ khi dùng `--pane` ([Trong herdr](/features/agent#in-herdr)).
 
 Phím `n` trên bảng điều khiển và dòng cuối của `ccam usage` chỉ nhìn vào số liệu mức sử dụng và không kiểm tra thông tin đăng nhập, nên có thể nêu tên một tài khoản đã hết hạn đăng nhập. `ccam next --auto` thì bỏ qua tài khoản đó.
 

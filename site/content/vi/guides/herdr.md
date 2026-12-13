@@ -4,7 +4,7 @@ description: "Xem mỗi pane herdr chạy bằng tài khoản ccam nào, và m�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) là một terminal multiplexer dành cho các agent lập trình. Nếu bạn chạy Claude Code trong nhiều pane herdr, mỗi pane một tài khoản ccam khác nhau, thì khi không có công cụ hỗ trợ sẽ nảy sinh hai vấn đề. Thanh bên hiển thị mọi pane là `claude`, nên bạn không biết pane nào đang dùng tài khoản nào. Và khi herdr khởi động lại với tích hợp Claude Code đã cài, herdr mở lại từng pane bằng một lệnh `claude --resume <id>` thông thường. Lệnh này dùng `~/.claude` thay vì thư mục của tài khoản, nên không tìm thấy cuộc hội thoại hoặc mở nó dưới tài khoản sai.
@@ -65,14 +65,18 @@ Những điều này theo tài liệu và mã nguồn của herdr 0.9.5. herdr c
 
 Với ccam, bạn không cần `herdr integration install claude`, và tốt hơn là không cài. Cả hai đều có thể mở lại pane, và lệnh của ccam được thử trước. Nhưng một pane mà ccam chưa báo cáo, chẳng hạn pane còn đang đợi lượt đầu tiên kết thúc, sẽ quay về `claude --resume` riêng của herdr, lệnh này mở dưới `~/.claude`, có thể là tài khoản sai.
 
-`herdr agent start --kind claude` gõ `claude` vào shell của pane, nên không đi qua ccam: pane đó không có tài khoản, không có tên trên thanh bên và không có lệnh khôi phục nào từ ccam. Thay vào đó, hãy mở một pane và chạy `ccam <name>` trong shell của pane.
+`herdr agent start --kind claude` gõ `claude` vào shell của pane, nên không đi qua ccam: pane đó không có tài khoản, không có tên trên thanh bên và không có lệnh khôi phục nào từ ccam. Thay vào đó, hãy mở một pane và chạy `ccam <name>` trong shell của pane. Để giao một tác vụ cho tài khoản khác trong một pane, hãy dùng `ccam agent --pane` ([bên dưới](#agents-on-other-accounts-in-a-pane)).
+
+## Agent trên các tài khoản khác trong một pane
+
+Từ một phiên Claude Code trong pane herdr, `ccam agent --pane "<task>"` chạy tác vụ như một Claude Code tương tác trong một pane mới cạnh pane của bạn, bằng một trong các tài khoản của bạn, kể cả tài khoản của chính phiên. Thanh bên đặt tên pane là `claude · <account> · agent`, bạn trả lời các lời nhắc cấp quyền của agent ngay trong pane, và herdr hiện thông báo khi agent chờ bạn. Việc này chỉ cần herdr và ccam, không cần plugin `ccam-herdr`. ccam không đưa lệnh khôi phục nào cho herdr với các pane này: sau khi herdr khởi động lại, `ccam agent --pane --resume <id>` tiếp tục cuộc hội thoại. [Trong herdr](/features/agent#in-herdr) mô tả cách việc này hoạt động.
 
 ## ccam làm gì
 
 `ccam hook herdr` chạy khi phiên bắt đầu và khi mỗi lượt kết thúc:
 
 1. Hook kiểm tra xem có đang chạy trong pane herdr không (`HERDR_ENV=1`, `HERDR_PANE_ID` và `HERDR_BIN_PATH` được đặt). Bên ngoài herdr, hook dừng trước khi đọc bất cứ thứ gì.
-2. Hook dừng ở phiên không có ai ngồi trước (`claude -p`, phiên chạy nền), ở worker `ccam agent`, ở lượt của subagent và ở phiên không do ccam khởi động.
+2. Hook dừng ở phiên không có ai ngồi trước (`claude -p`, phiên chạy nền), ở worker `ccam agent` (`ccam agent --pane` tự đặt tên thanh bên cho pane của nó), ở lượt của subagent và ở phiên không do ccam khởi động.
 3. Hook báo tên pane cho herdr: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Nếu tệp hội thoại tồn tại và thuộc về tài khoản, hook dựng lệnh khôi phục từ chế độ của phiên, mức effort và các cờ khởi động của tiến trình Claude Code, rồi báo lệnh đó: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ Lệnh mang theo các cờ mà tiến trình Claude Code đã được khởi đ
 ## Liên quan
 
 - [Đổi tài khoản](/features/launch)
+- [Subagent trên các tài khoản khác: trong herdr](/features/agent#in-herdr)
 - [Chọn tài khoản cho script](/features/pick)
 - [Tiếp tục khi chạm giới hạn](/features/next)
 - [Cài đặt ccam](/docs/install)

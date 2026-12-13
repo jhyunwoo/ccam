@@ -1,10 +1,10 @@
 ---
 title: "ccam hesabı nasıl seçer"
 description: "Hesap adı vermediğinizde ccam klasöre, sıraya ya da kullanıma göre bir hesap seçer. ccam next, --fallback, ccam pick, ccam agent ve auto_switch'in kuralları."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "fe8fe6beb786"
+sourceHash: "997eeef42afc"
 ---
 
 Bir hesabın adını verdiğinizde (örneğin `ccam work` ile ya da `ccwork` gibi bir kısayolla) ccam o hesabı başlatır. Diğer tüm başlatmalarda hesabı ccam sizin yerinize üç kuraldan biriyle seçer: bulunduğunuz klasöre göre, sırayla ya da her hesabın limitlerinin ne kadarını kullandığına göre. Bu sayfa üç kuralı, hangi komutun hangisini kullandığını, hesaplara verebileceğiniz öncelikleri ve hangi hesapların hiç seçilmediğini anlatır.
@@ -18,7 +18,7 @@ Bir hesabın adını verdiğinizde (örneğin `ccam work` ile ya da `ccwork` gib
 | `ccam next --auto`, kontrol panelindeki `n` | En çok payı kalan hesap ([kullanıma göre](#choosing-by-usage)) | Yalnızca `--cross-org` veya `cross_org = true` ile |
 | `ccam --fallback` | Adını verdiğiniz hesap ya da klasörün hesabı; limit dolunca kullanıma göre sıradaki hesap ([ayrıntılar](/features/next#run-again-at-the-limit)) | Yalnızca `cross_org = true` ile |
 | `ccam pick` | Kullanıma göre; birlikte başlatılan işler farklı hesaplar alır ([ayrıntılar](#spreading-parallel-work)) | Yalnızca `--cross-org` veya `cross_org = true` ile |
-| `ccam agent` | Kullanıma göre; onu çağıran hesap asla seçilmez | Yalnızca `--cross-org` veya `cross_org = true` ile |
+| `ccam agent` | Kullanıma göre; `--pane` dışında onu çağıran hesap asla seçilmez ([herdr içinde](/features/agent#in-herdr)) | Yalnızca `--cross-org` veya `cross_org = true` ile |
 | [`auto_switch`](/features/auto-switch) | Kullanıma göre, ek koşullarla ([ayrıntılar](#when-auto-switch-chooses)) | Asla |
 | `relay = true` iken `/ccam:switch` | Adını verdiğiniz hesap, yoksa kullanıma göre | Önce size sorar |
 
@@ -108,7 +108,7 @@ priority = 2
 - geçerli bir girişi olmayan hesaplar: hiç giriş yapılmamış, çıkış yapılmış ya da girişinin süresi tamamen dolmuş hesaplar (`ccam login <name>` bunu düzeltir);
 - Console girişleri dahil, API anahtarı kullanan hesaplar; bunların plan limiti yoktur ([API anahtarlı hesaplar](/features/api));
 - kullanıma göre seçimlerde, %100'deki hesaplar ve 5 saatlik kullanımı bilinmeyen hesaplar (yukarıdaki Dolu kademesindeki istisnaya da bakın);
-- `ccam agent` için, onu çağıran hesap.
+- `ccam agent` için, onu çağıran hesap; `--pane` bunun dışındadır ([herdr içinde](/features/agent#in-herdr)).
 
 Kontrol panelindeki `n` ve `ccam usage` çıktısının son satırı yalnızca kullanım sayılarına bakar, girişi denetlemez; bu yüzden girişinin süresi dolmuş bir hesabı önerebilirler. `ccam next --auto` ise böyle bir hesabı atlar.
 

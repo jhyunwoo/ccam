@@ -1,13 +1,13 @@
 ---
 title: "Subagentes em outras contas"
 description: "O ccam agent executa parte de uma tarefa do Claude Code em outra conta sua e devolve a resposta do Claude: uma tarefa longa aproveita o uso de várias contas."
-updated: 2026-12-05
+updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "94f5f6eb73bb"
+sourceHash: "fb98d0184bd4"
 ---
 
-Os subagentes do próprio Claude Code rodam como a conta da sessão que os inicia e, por isso, gastam o uso dessa conta. O `ccam agent "<task>"` executa uma tarefa com `claude -p` na mesma pasta, mas como outra das suas contas, e imprime a última resposta do Claude. Chamado de dentro de uma sessão do Claude Code, ele funciona como um subagente que gasta o uso de outra conta. Assim, uma tarefa longa pode continuar além do ponto em que a conta da própria sessão já teria esgotado o uso.
+Os subagentes do próprio Claude Code rodam como a conta da sessão que os inicia e, por isso, gastam o uso dessa conta. O `ccam agent "<task>"` executa uma tarefa com `claude -p` na mesma pasta, mas como outra das suas contas, e imprime a última resposta do Claude. Chamado de dentro de uma sessão do Claude Code, ele funciona como um subagente que gasta o uso de outra conta. Assim, uma tarefa longa pode continuar além do ponto em que a conta da própria sessão já teria esgotado o uso. Dentro do [herdr](/guides/herdr), ele pode rodar em vez disso em um painel ao lado do seu, onde você o acompanha e responde às solicitações de permissão dele ([No herdr](#in-herdr)).
 
 ## Uso
 
@@ -31,7 +31,7 @@ ccam: agent finished as work; follow up with: ccam agent --resume 7f3c9a2e-5b1d-
 
 Com `--json`, o comando imprime `{account, session_id, result, is_error, accounts}` no lugar disso, e `accounts` lista todas as contas em que a tarefa rodou.
 
-Códigos de saída: o do próprio claude (`0` quando o agente terminou), `75` (`EX_TEMPFAIL`) quando nenhuma conta além da que chamou tem espaço e `1` para outros erros, como um agente tentando iniciar outro.
+Códigos de saída: o do próprio claude (`0` quando o agente terminou), `75` (`EX_TEMPFAIL`) quando nenhuma conta além da que chamou tem espaço (com `--pane`, quando nenhuma conta tem) e `1` para outros erros, como um agente tentando iniciar outro.
 
 **Assentos dos planos Team e Enterprise.** O `ccam agent` escolhe a conta sozinho. Dentro de uma mesma organização Claude Team ou Enterprise, ele executa a tarefa em outro assento, o que pode violar os termos da Anthropic. Leia as [perguntas frequentes](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) e consulte a sua organização e a Anthropic antes de contar com ele.
 
@@ -89,24 +89,25 @@ O `ccam agent --list` mostra os agentes das últimas 24 horas, mais os que ainda
 
 ```console
 $ ccam agent --list
-Account  State    Started  Task
-work     running  3m ago   Task 4: add the --list flag to ccam agent
-work     running  8m ago   Review task 3: spec compliance and code quality
-side     moved    12m ago  Review task 3: spec compliance and code quality → work
-side     done     42m ago  Task 3: record the title and the caller session
-work     failed   1h ago   Task 2: print the agent state in a table
+Account  State               Started  Task
+work     running pane w1:p4  3m ago   Task 4: add the --list flag to ccam agent
+work     running             8m ago   Review task 3: spec compliance and code quality
+side     moved               12m ago  Review task 3: spec compliance and code quality → work
+side     done                42m ago  Task 3: record the title and the caller session
+work     failed              1h ago   Task 2: print the agent state in a table
 ```
 
 Os estados são:
 
-- `running`: o agente está trabalhando.
+- `starting`: um agente iniciado com `--pane` está abrindo o Claude Code dele no painel e ainda não assumiu a tarefa.
+- `running`: o agente está trabalhando. Um agente em um painel do herdr mostra `pane <id>` depois do estado, como na primeira linha acima.
 - `waiting`: a conta dele atingiu o limite de uso e nenhuma outra tem espaço, então ele espera uma reiniciar (`--wait`).
 - `done`: terminou.
 - `failed`: terminou com um erro, ou não restou nenhuma conta para continuar.
 - `moved`: a conta dele atingiu o limite de uso e a conversa continuou em outra conta. A coluna da tarefa termina em `→ <account>`, e a execução que continua é uma linha própria, como a segunda linha `work` acima.
 - `stopped`: a execução foi interrompida, ou o `ccam agent` dela foi encerrado à força.
 
-O `--session <id>` limita a lista aos agentes que aquela sessão do Claude Code iniciou, não importa há quanto tempo, e pode ser repetido; o `$CLAUDE_CODE_SESSION_ID` é o id da sessão que executa o comando. Sem agentes, o comando imprime `No agents for this session.` e, sem `--session`, `No agents in the last 24 hours.` O `--json` imprime uma lista de objetos (`[]` quando não há nenhum) com as chaves `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at` e `ended_at` (vazio enquanto o agente roda ou espera, ou quando ele foi encerrado à força). O `follows` é o id da sessão da execução que esta continua: aquela da qual ela seguiu em um limite de uso ou a que o `--resume` indicou; fica vazio em uma primeira execução:
+O `--session <id>` limita a lista aos agentes que aquela sessão do Claude Code iniciou, não importa há quanto tempo, e pode ser repetido; o `$CLAUDE_CODE_SESSION_ID` é o id da sessão que executa o comando. Sem agentes, o comando imprime `No agents for this session.` e, sem `--session`, `No agents in the last 24 hours.` O `--json` imprime uma lista de objetos (`[]` quando não há nenhum) com as chaves `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `pane`, `started_at` e `ended_at` (vazio enquanto o agente roda ou espera, ou quando ele foi encerrado à força). O `follows` é o id da sessão da execução que esta continua: aquela da qual ela seguiu em um limite de uso ou a que o `--resume` indicou; fica vazio em uma primeira execução. O `pane` é o painel do herdr de um agente iniciado com `--pane`, e fica vazio em qualquer outro:
 
 ```json
 [
@@ -120,6 +121,7 @@ O `--session <id>` limita a lista aos agentes que aquela sessão do Claude Code 
     "state": "running",
     "moved_to": "",
     "follows": "",
+    "pane": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
@@ -128,18 +130,50 @@ O `--session <id>` limita a lista aos agentes que aquela sessão do Claude Code 
 
 Dentro do Claude Code, o plugin `ccam-agents` mostra essa lista, para esta sessão, em um painel ao lado da conversa, como uma árvore com os próprios subagentes do Claude Code e com cada execução que continua outra logo abaixo dela, e o número de agentes rodando na linha de status; consulte [Painel de agentes](/docs/install#agents-pane).
 
+## No herdr
+
+O [herdr](https://github.com/ogulcancelik/herdr) é um multiplexador de terminal para agentes de programação ([Usar o herdr com o ccam](/guides/herdr)). A partir de uma sessão do Claude Code em um painel do herdr, o `--pane` executa o agente como um Claude Code interativo em um novo painel ao lado do seu, para você acompanhar o trabalho dele e responder às solicitações de permissão:
+
+```sh
+ccam agent --pane "review the parser change; reply with what is wrong"
+ccam agent --pane --json < task.md
+```
+
+O painel abre sem tomar o foco, e a barra lateral do herdr o chama de `claude · <account> · agent`; o [plugin ccam-herdr](/guides/herdr) não é necessário para isso. Outros agentes da mesma sessão se empilham abaixo do painel de agente aberto mais recente, então o seu próprio painel estreita uma vez. As linhas da saída de erro padrão indicam o painel:
+
+```console
+$ ccam agent --pane "review the parser change"
+ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
+ccam: the agent in pane w1:p4 is waiting for you
+The change drops the last token of every line …
+ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+```
+
+A segunda linha aparece quando o agente para em uma solicitação de permissão, e a terceira é a última resposta do agente.
+
+- **A conta.** O ccam a escolhe como o [`ccam pick`](/features/pick), com as mesmas opções de acima, e a conta da sessão que o chamou também é uma candidata. Quando é ela, a saída de erro padrão diz `(this session's account)`. Outras pastas logadas na mesma conta do Claude continuam de fora, e outras organizações também, a menos que você use `--cross-org`. Sem `--pane`, o `ccam agent` continua nunca rodando como a conta que o chamou. O agente recebe o modo de permissão e o nível de esforço da sessão que o chamou e nada além disso, como [abaixo](#how-it-works).
+- **Solicitações de permissão.** Você as responde no painel. Quando o agente para em uma, o herdr mostra a notificação `ccam: agent on <account> needs you`, e o ccam imprime `ccam: the agent in pane <pane> is waiting for you`. O Claude Code que chamou o agente não responde por você.
+- **Perguntas sobre a tarefa.** O agente roda sem a ferramenta AskUserQuestion, então escreve uma pergunta assim na resposta dele, que volta para a sessão que o chamou como resultado. Essa sessão responde com `--resume`.
+- **Quando termina.** O ccam espera o turno do agente terminar e então encerra o Claude Code do agente; apertar Esc no painel para interromper o agente não é um fim, então o ccam continua esperando a próxima resposta dele. O painel continua aberto e mostra uma linha do ccam sobre como o agente terminou, depois a última resposta do agente. A saída é a mesma de quando não se usa `--pane`, e o `--json` acrescenta o painel: `{account, session_id, result, is_error, accounts, pane}`.
+- **Continuar a conversa.** O `ccam agent --pane --resume <id> "<follow-up>"` reabre a conversa no mesmo painel enquanto ele ainda estiver aberto e, caso contrário, em um novo painel. O ccam não fecha um painel quando o agente termina. Feche um com `herdr pane close <pane>` quando terminar de usá-lo; o ccam só mexe nos painéis que ele abriu.
+- **No limite de uso,** a conversa continua em outra conta no mesmo painel, como acontece sem `--pane`.
+- **Quando o painel não consegue iniciar o ccam.** O ccam inicia o agente digitando um comando `ccam` curto no shell do painel, então o `ccam` precisa estar no `PATH` desse shell. Quando o painel não o inicia, o ccam fecha o painel que abriu para esta execução (um painel que o `--resume` reaproveitou continua aberto), explica o motivo na saída de erro padrão e executa a tarefa em segundo plano. Quando o agente iniciou mas o herdr não o reconhece, o ccam o encerra, fecha o painel e sai com `1`.
+- **Fora do herdr e no Windows.** O `--pane` fora de um painel do herdr sai com `2`. No Windows, ele executa o agente em segundo plano e avisa isso na saída de erro padrão, já que lá um Claude Code só pode ser encerrado à força.
+
+Com o [plugin do ccam](/docs/install#claude-code-plugin) instalado, a skill dele e o `/ccam:agent-driven-development` acrescentam `--pane` aos agentes que iniciam sempre que o Claude Code roda dentro do herdr, e fecham os painéis que abriram quando terminam de usá-los. Execute `/plugin update` se você já tem o plugin.
+
 ## Como funciona
 
-1. **A conta que chama fica de fora.** A conta da qual o `ccam agent` é chamado (a da sessão que o ccam iniciou ou, se não houver, a da pasta que `CLAUDE_CONFIG_DIR` indica ou, em último caso, a que esta pasta inicia) nunca executa o agente, nem outra pasta logada na mesma conta do Claude, que compartilha os limites dela. O agente fica na [organização](/docs/account-selection#staying-in-one-organization) da conta que chama, a menos que o `--cross-org` diga o contrário.
+1. **A conta que chama fica de fora.** A conta da qual o `ccam agent` é chamado (a da sessão que o ccam iniciou ou, se não houver, a da pasta que `CLAUDE_CONFIG_DIR` indica ou, em último caso, a que esta pasta inicia) nunca executa o agente, exceto com [`--pane`](#in-herdr), nem outra pasta logada na mesma conta do Claude, que compartilha os limites dela. O agente fica na [organização](/docs/account-selection#staying-in-one-organization) da conta que chama, a menos que o `--cross-org` diga o contrário.
 2. **A escolha segue o `ccam pick`.** O uso é consultado do mesmo jeito que no [`ccam pick`](/features/pick), e agentes iniciados com até 2 minutos de diferença entre si recebem contas diferentes enquanto houver contas suficientes com espaço.
 3. **O agente roda com as permissões da sessão, nunca com mais.** Em um `claude -p`, não há ninguém para autorizar o uso de uma ferramenta; por isso, o agente recebe o modo de permissão e o nível de esforço da sessão que o chamou. Quando o comando é executado direto em um terminal, valem o modo padrão do Claude Code e as regras de permissão das suas configurações. O `ccam agent` não tem nenhuma opção que conceda mais permissões.
 4. **No limite de uso, a conversa continua em outra conta.** Quando a conta do agente atinge o limite, o ccam registra o limite como o [hook do plugin](/features/usage#the-limit-record) faria e continua a mesma conversa como a conta com mais espaço: o Claude Code copia a conversa para lá (`--resume <file> --fork-session`), com a primeira mensagem "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Cada conta é tentada uma vez.
-5. **Toda conversa de agente fica registrada** em `~/.local/state/ccam/agent/<session id>.json` (por 30 dias): a conta, a pasta, o título da tarefa, a conta e a sessão do Claude Code que o chamaram, o estado, a sessão que ela continua (`follows`, quando segue de outra execução), e quando começou e terminou. Enquanto o agente roda, o `ccam agent` dele mantém um arquivo de bloqueio, `<session id>.lock`, ao lado do registro; é assim que o `--list` distingue um agente em execução de um que foi encerrado à força, e ele não lê a saída do agente. O `--resume <id>` continua a conversa na pasta dela, como a conta que a executou, se essa conta ainda tiver espaço, ou então como outra. O [`ccam next --continue`](/features/next) deixa de fora as conversas de agentes e, assim, continua retomando as suas.
+5. **Toda conversa de agente fica registrada** em `~/.local/state/ccam/agent/<session id>.json` (por 30 dias): a conta, a pasta, o título da tarefa, a conta e a sessão do Claude Code que o chamaram, o estado, a sessão que ela continua (`follows`, quando segue de outra execução), o painel do herdr em que ele roda (`--pane`), e quando começou e terminou. Enquanto o agente roda, o `ccam agent` dele mantém um arquivo de bloqueio, `<session id>.lock`, ao lado do registro; é assim que o `--list` distingue um agente em execução de um que foi encerrado à força, e ele não lê a saída do agente. O `--resume <id>` continua a conversa na pasta dela, como a conta que a executou, se essa conta ainda tiver espaço, ou então como outra. O [`ccam next --continue`](/features/next) deixa de fora as conversas de agentes e, assim, continua retomando as suas.
 
 ## Segurança e casos especiais
 
 - Um agente não pode iniciar agentes próprios: o ccam o marca com `CCAM_AGENT=1`, e o `ccam agent` se recusa a rodar ali.
-- Parar o `ccam agent` (com Ctrl+C, com um sinal ou quando o Claude Code interrompe o comando) também para o agente.
+- Parar o `ccam agent` (com Ctrl+C, com um sinal ou quando o Claude Code interrompe o comando) também para o agente. Com `--pane`, isso encerra o Claude Code do agente e deixa o painel dele aberto.
 - O agente não vê a conversa que o chamou, só a própria tarefa.
 - Agentes que editam os mesmos arquivos ao mesmo tempo sobrescrevem o trabalho um do outro. Dê a cada um uma parte própria da tarefa ou um git worktree próprio.
 - Quando a sessão que chamou os agentes passa para outra conta ([`auto_switch`](/features/auto-switch)), os agentes que ela iniciou param junto com ela. As conversas deles continuam guardadas: o `--resume <id>` as retoma.

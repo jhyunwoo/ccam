@@ -4,7 +4,7 @@ description: "देखें कि हर herdr pane किस ccam अका�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) coding agents के लिए एक टर्मिनल multiplexer है। अगर आप कई herdr pane में Claude Code चलाते हैं, हर एक अलग ccam अकाउंट से, तो बिना मदद के दो चीज़ें बिगड़ती हैं। sidebar हर pane को `claude` दिखाता है, इसलिए पता नहीं चलता कि कौन-सा pane किस अकाउंट से चल रहा है। और जब herdr अपने Claude Code integration के इंस्टॉल रहते दोबारा शुरू होता है, तो वह हर pane को सादे `claude --resume <id>` से खोलता है। यह अकाउंट के फ़ोल्डर की जगह `~/.claude` इस्तेमाल करता है, इसलिए बातचीत मिलती नहीं या ग़लत अकाउंट से खुलती है।
@@ -65,14 +65,18 @@ ccam कमांड उसी तरह बनाता है जैसे द
 
 ccam के साथ `herdr integration install claude` की ज़रूरत नहीं है, और उसे न रखना ही बेहतर है। दोनों pane को फिर खोलेंगे, पहले ccam की कमांड। लेकिन जिस pane की जानकारी ccam ने अभी herdr को नहीं दी, जैसे वह pane जो अभी अपने पहले turn के ख़त्म होने का इंतज़ार कर रहा है, वह herdr के अपने `claude --resume` पर लौट जाएगा, जो `~/.claude` के तहत खुलता है, हो सकता है ग़लत अकाउंट से।
 
-`herdr agent start --kind claude` pane के shell में `claude` टाइप करता है, इसलिए वह ccam से होकर नहीं गुज़रता: उस pane में ccam की ओर से न कोई अकाउंट होता है, न sidebar का नाम, न वापस लाने की कमांड। इसके बजाय एक pane खोलें और उसके shell में `ccam <name>` चलाएँ।
+`herdr agent start --kind claude` pane के shell में `claude` टाइप करता है, इसलिए वह ccam से होकर नहीं गुज़रता: उस pane में ccam की ओर से न कोई अकाउंट होता है, न sidebar का नाम, न वापस लाने की कमांड। इसके बजाय एक pane खोलें और उसके shell में `ccam <name>` चलाएँ। किसी pane में काम दूसरे अकाउंट को देने के लिए `ccam agent --pane` इस्तेमाल करें ([नीचे](#agents-on-other-accounts-in-a-pane))।
+
+## pane में दूसरे अकाउंट्स पर agents
+
+herdr के pane में चल रहे Claude Code session से `ccam agent --pane "<task>"` काम को आपके pane के बगल में नए pane में interactive Claude Code के रूप में चलाता है, आपके किसी अकाउंट से, session का अपना अकाउंट भी इसमें शामिल है। sidebar pane का नाम `claude · <account> · agent` रखता है, agent के permission prompts का जवाब आप pane में देते हैं, और जब वह आपका इंतज़ार करता है तो herdr notification दिखाता है। इसके लिए सिर्फ़ herdr और ccam चाहिए, `ccam-herdr` plugin नहीं। ccam इन pane के लिए herdr को कोई वापस लाने की कमांड नहीं देता: herdr दोबारा शुरू होने के बाद `ccam agent --pane --resume <id>` बातचीत को जारी रखता है। यह कैसे काम करता है, यह [herdr में](/features/agent#in-herdr) बताया गया है।
 
 ## ccam क्या करता है
 
 `ccam hook herdr` session की शुरुआत में और हर turn के अंत में चलता है:
 
 1. यह जाँचता है कि वह herdr के pane में चल रहा है (`HERDR_ENV=1`, `HERDR_PANE_ID` और `HERDR_BIN_PATH` सेट हैं)। herdr के बाहर वह कुछ भी पढ़ने से पहले रुक जाता है।
-2. जिस session के सामने कोई नहीं बैठा (`claude -p`, background sessions), `ccam agent` के workers, subagent के turn, और ccam के शुरू न किए गए session के लिए यह रुक जाता है।
+2. जिस session के सामने कोई नहीं बैठा (`claude -p`, background sessions), `ccam agent` के workers (`ccam agent --pane` अपने pane का sidebar नाम ख़ुद तय करता है), subagent के turn, और ccam के शुरू न किए गए session के लिए यह रुक जाता है।
 3. यह pane का नाम herdr को बताता है: `herdr pane report-metadata … --display-agent "claude · work"`।
 4. अगर बातचीत की फ़ाइल मौजूद है और अकाउंट की है, तो यह session के mode, उसके effort और Claude Code process के शुरू करने के flags से वापस लाने की कमांड बनाता है, और उसे herdr को बता देता है: `herdr pane report-agent-session … -- ccam run work --resume <id> …`।
 
@@ -99,6 +103,7 @@ plugin आपके ccam से नया है, जो अभी `ccam hook he
 ## संबंधित
 
 - [अकाउंट स्विच करना](/features/launch)
+- [दूसरे अकाउंट्स पर subagents: herdr में](/features/agent#in-herdr)
 - [स्क्रिप्ट के लिए अकाउंट चुनना](/features/pick)
 - [सीमा पर काम जारी रखना](/features/next)
 - [ccam इंस्टॉल करें](/docs/install)

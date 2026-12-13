@@ -4,7 +4,7 @@ description: "Mit dem Plugin ccam-herdr siehst du, unter welchem ccam-Konto jede
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "494ca6953bc5"
+sourceHash: "cc8eb04e59d7"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) ist ein Terminal-Multiplexer für Coding-Agenten. Wenn du Claude Code in mehreren herdr-Panes ausführst, jeweils mit einem anderen ccam-Konto, gehen ohne Hilfe zwei Dinge schief. Die Seitenleiste zeigt jedes Pane als `claude`, du erkennst also nicht, welches Konto ein Pane verwendet. Und wenn herdr mit installierter Claude Code-Integration neu startet, öffnet es jedes Pane mit einem einfachen `claude --resume <id>`. Das nutzt `~/.claude` statt des Kontoordners, sodass das Gespräch nicht gefunden wird oder sich unter dem falschen Konto öffnet.
@@ -65,14 +65,18 @@ Das entspricht der Dokumentation und dem Quellcode von herdr 0.9.5. herdr kann �
 
 Mit ccam brauchst du `herdr integration install claude` nicht, und es bleibt besser weg. Beide würden ein Pane wieder öffnen, wobei der Befehl von ccam zuerst greift. Ein Pane, das ccam noch nicht gemeldet hat, etwa eines, das noch auf das Ende seiner ersten Runde wartet, würde aber auf den eigenen `claude --resume` von herdr zurückfallen. Der öffnet unter `~/.claude`, womöglich mit dem falschen Konto.
 
-`herdr agent start --kind claude` tippt `claude` in die Shell des Panes, läuft also nicht über ccam: Dieses Pane hat von ccam kein Konto, keinen Namen in der Seitenleiste und keinen Wiederherstellungsbefehl. Öffne stattdessen ein Pane und führe `ccam <name>` in dessen Shell aus.
+`herdr agent start --kind claude` tippt `claude` in die Shell des Panes, läuft also nicht über ccam: Dieses Pane hat von ccam kein Konto, keinen Namen in der Seitenleiste und keinen Wiederherstellungsbefehl. Öffne stattdessen ein Pane und führe `ccam <name>` in dessen Shell aus. Um in einem Pane eine Aufgabe an ein anderes Konto abzugeben, nutze `ccam agent --pane` ([unten](#agents-on-other-accounts-in-a-pane)).
+
+## Agenten mit anderen Konten in einem Pane
+
+Aus einer Claude Code-Sitzung in einem herdr-Pane führt `ccam agent --pane "<task>"` die Aufgabe als interaktive Claude Code-Sitzung in einem neuen Pane neben deinem aus, mit einem deiner Konten, auch dem der Sitzung selbst. Die Seitenleiste nennt das Pane `claude · <account> · agent`, die Berechtigungsabfragen des Agenten beantwortest du im Pane, und herdr zeigt eine Benachrichtigung, wenn er auf dich wartet. Dafür brauchst du nur herdr und ccam, nicht das Plugin `ccam-herdr`. ccam gibt herdr für diese Panes keinen Wiederherstellungsbefehl: Nach einem herdr-Neustart setzt `ccam agent --pane --resume <id>` das Gespräch fort. [In herdr](/features/agent#in-herdr) beschreibt, wie das funktioniert.
 
 ## Was ccam tut
 
 `ccam hook herdr` läuft beim Start einer Sitzung und am Ende jeder Runde:
 
 1. Es prüft, ob es in einem herdr-Pane läuft (`HERDR_ENV=1`, `HERDR_PANE_ID` und `HERDR_BIN_PATH` gesetzt). Außerhalb von herdr bricht es ab, bevor es etwas liest.
-2. Es bricht ab bei einer Sitzung, vor der niemand sitzt (`claude -p`, Hintergrundsitzungen), bei `ccam agent`-Workern, bei der Runde eines Subagenten und bei einer Sitzung, die nicht von ccam gestartet wurde.
+2. Es bricht ab bei einer Sitzung, vor der niemand sitzt (`claude -p`, Hintergrundsitzungen), bei `ccam agent`-Workern (`ccam agent --pane` setzt den Namen seines Panes in der Seitenleiste selbst), bei der Runde eines Subagenten und bei einer Sitzung, die nicht von ccam gestartet wurde.
 3. Es meldet herdr den Namen des Panes: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. Existiert die Gesprächsdatei und gehört sie zum Konto, baut es den Wiederherstellungsbefehl aus dem Modus der Sitzung, ihrer Effort-Stufe und den Startoptionen des Claude Code-Prozesses und meldet ihn: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -99,6 +103,7 @@ Der Befehl enthält die Optionen, mit denen der Claude Code-Prozess gestartet wu
 ## Siehe auch
 
 - [Konten wechseln](/features/launch)
+- [Subagenten mit anderen Konten: in herdr](/features/agent#in-herdr)
 - [Ein Konto für Skripte wählen](/features/pick)
 - [Am Limit weitermachen](/features/next)
 - [ccam installieren](/docs/install)

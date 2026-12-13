@@ -1,13 +1,13 @@
 ---
 title: "બીજાં એકાઉન્ટ પર subagents"
 description: "ccam agent Claude Code ના task નો એક ભાગ તમારા બીજા એકાઉન્ટ તરીકે ચલાવીને Claude નો જવાબ આપે છે, જેથી લાંબું task ઘણાં એકાઉન્ટનો વપરાશ વાપરી શકે."
-updated: 2026-12-05
+updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "94f5f6eb73bb"
+sourceHash: "fb98d0184bd4"
 ---
 
-Claude Code ના પોતાના subagents તેમને શરૂ કરનાર સેશનના એકાઉન્ટ તરીકે ચાલે છે, તેથી તેઓ એ જ એકાઉન્ટનો વપરાશ ખર્ચે છે. `ccam agent "<task>"` એ જ ફોલ્ડરમાં `claude -p` વડે task ને તમારા બીજા કોઈ એકાઉન્ટ તરીકે ચલાવે છે, અને Claude નો છેલ્લો જવાબ છાપે છે. Claude Code ના સેશનમાંથી બોલાવો, તો તે બીજા એકાઉન્ટનો વપરાશ ખર્ચતા subagent ની જેમ કામ કરે છે. આમ સેશનના પોતાના એકાઉન્ટનો વપરાશ જ્યાં ખૂટી ગયો હોત, ત્યાંથી આગળ પણ લાંબું task ચાલી શકે છે.
+Claude Code ના પોતાના subagents તેમને શરૂ કરનાર સેશનના એકાઉન્ટ તરીકે ચાલે છે, તેથી તેઓ એ જ એકાઉન્ટનો વપરાશ ખર્ચે છે. `ccam agent "<task>"` એ જ ફોલ્ડરમાં `claude -p` વડે task ને તમારા બીજા કોઈ એકાઉન્ટ તરીકે ચલાવે છે, અને Claude નો છેલ્લો જવાબ છાપે છે. Claude Code ના સેશનમાંથી બોલાવો, તો તે બીજા એકાઉન્ટનો વપરાશ ખર્ચતા subagent ની જેમ કામ કરે છે. આમ સેશનના પોતાના એકાઉન્ટનો વપરાશ જ્યાં ખૂટી ગયો હોત, ત્યાંથી આગળ પણ લાંબું task ચાલી શકે છે. [herdr](/guides/herdr) ની અંદર તે એને બદલે તમારા pane ની બાજુના pane માં ચાલી શકે છે, જ્યાં તમે તેને કામ કરતો જુઓ છો અને તેના permission prompt ના જવાબ આપો છો ([herdr માં](#in-herdr)).
 
 ## ઉપયોગ
 
@@ -31,7 +31,7 @@ ccam: agent finished as work; follow up with: ccam agent --resume 7f3c9a2e-5b1d-
 
 `--json` એને બદલે `{account, session_id, result, is_error, accounts}` છાપે છે. તેમાંની `accounts` યાદીમાં, task જે જે એકાઉન્ટ તરીકે ચાલ્યું તે બધાં એકાઉન્ટ હોય છે.
 
-Exit code: claude નો પોતાનો code (agent પૂરો થાય ત્યારે `0`); બોલાવનાર સિવાય કોઈ એકાઉન્ટમાં જગ્યા ન હોય ત્યારે `75` (`EX_TEMPFAIL`); અને કોઈ agent બીજો agent શરૂ કરવાનો પ્રયત્ન કરે એવી બીજી ભૂલો માટે `1`.
+Exit code: claude નો પોતાનો code (agent પૂરો થાય ત્યારે `0`); બોલાવનાર સિવાય કોઈ એકાઉન્ટમાં જગ્યા ન હોય ત્યારે `75` (`EX_TEMPFAIL`; `--pane` સાથે, કોઈ પણ એકાઉન્ટમાં જગ્યા ન હોય ત્યારે); અને કોઈ agent બીજો agent શરૂ કરવાનો પ્રયત્ન કરે એવી બીજી ભૂલો માટે `1`.
 
 **Team અને Enterprise સીટ.** `ccam agent` એકાઉન્ટ જાતે પસંદ કરે છે. એક જ Claude Team કે Enterprise સંસ્થાની અંદર તે task બીજી સીટ પર ચલાવે છે, અને એનાથી Anthropic ની શરતોનો ભંગ થઈ શકે છે. એના પર આધાર રાખતાં પહેલાં [વારંવાર પૂછાતા પ્રશ્નો](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) વાંચો અને તમારી સંસ્થા તથા Anthropic પાસેથી ખાતરી કરી લો.
 
@@ -89,24 +89,25 @@ ccam agent --list --json
 
 ```console
 $ ccam agent --list
-Account  State    Started  Task
-work     running  3m ago   Task 4: add the --list flag to ccam agent
-work     running  8m ago   Review task 3: spec compliance and code quality
-side     moved    12m ago  Review task 3: spec compliance and code quality → work
-side     done     42m ago  Task 3: record the title and the caller session
-work     failed   1h ago   Task 2: print the agent state in a table
+Account  State               Started  Task
+work     running pane w1:p4  3m ago   Task 4: add the --list flag to ccam agent
+work     running             8m ago   Review task 3: spec compliance and code quality
+side     moved               12m ago  Review task 3: spec compliance and code quality → work
+side     done                42m ago  Task 3: record the title and the caller session
+work     failed              1h ago   Task 2: print the agent state in a table
 ```
 
 સ્થિતિઓ આ છે:
 
-- `running`: agent કામ કરી રહ્યો છે.
+- `starting`: `--pane` થી શરૂ કરેલો agent pane માં પોતાનું Claude Code ખોલી રહ્યો છે અને હજી task હાથમાં લીધું નથી.
+- `running`: agent કામ કરી રહ્યો છે. herdr ના pane માં ચાલતો agent સ્થિતિ પછી `pane <id>` બતાવે છે, જેમ ઉપરની પહેલી હરોળ.
 - `waiting`: તેનું એકાઉન્ટ વપરાશ મર્યાદાએ પહોંચ્યું છે અને બીજા કોઈમાં જગ્યા નથી, તેથી તે કોઈ એકાઉન્ટ રીસેટ થાય તેની રાહ જુએ છે (`--wait`).
 - `done`: તે પૂરો થયો.
 - `failed`: તે ભૂલ સાથે પૂરો થયો, કે આગળ ચલાવવા માટે કોઈ એકાઉન્ટ બચ્યું નહીં.
 - `moved`: તેનું એકાઉન્ટ વપરાશ મર્યાદાએ પહોંચ્યું અને વાતચીત બીજા એકાઉન્ટ તરીકે આગળ ચાલી. task કૉલમ `→ <account>` થી પૂરો થાય છે, અને આગળ ચાલતો રન પોતાની જુદી હરોળ છે, જેમ ઉપરની બીજી `work` હરોળ.
 - `stopped`: રન અટકાવી દેવાયો, કે તેનું `ccam agent` kill થઈ ગયું.
 
-`--session <id>` યાદીને એ Claude Code સેશને શરૂ કરેલા agents સુધી મર્યાદિત કરે છે, ગમે તેટલા સમય પહેલાં શરૂ થયા હોય તો પણ, અને તેને એક કરતાં વધુ વાર આપી શકાય છે; `$CLAUDE_CODE_SESSION_ID` એ કમાન્ડ ચલાવતા સેશનનો id છે. કોઈ ન હોય, તો તે `No agents for this session.` છાપે છે, અને `--session` વગર `No agents in the last 24 hours.` છાપે છે. `--json` objects ની યાદી છાપે છે (કોઈ ન હોય તો `[]`), જેમાં આ keys હોય છે: `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `started_at` અને `ended_at` (agent ચાલતો કે રાહ જોતો હોય, કે kill થયો હોય ત્યારે ખાલી). `follows` એ રનનો સેશન id છે જેને આ રન આગળ ચલાવે છે: વપરાશ મર્યાદાએ જે રનમાંથી તે આગળ ચાલ્યો, કે જેનું નામ `--resume` એ આપ્યું; પહેલા રન માટે તે ખાલી હોય છે:
+`--session <id>` યાદીને એ Claude Code સેશને શરૂ કરેલા agents સુધી મર્યાદિત કરે છે, ગમે તેટલા સમય પહેલાં શરૂ થયા હોય તો પણ, અને તેને એક કરતાં વધુ વાર આપી શકાય છે; `$CLAUDE_CODE_SESSION_ID` એ કમાન્ડ ચલાવતા સેશનનો id છે. કોઈ ન હોય, તો તે `No agents for this session.` છાપે છે, અને `--session` વગર `No agents in the last 24 hours.` છાપે છે. `--json` objects ની યાદી છાપે છે (કોઈ ન હોય તો `[]`), જેમાં આ keys હોય છે: `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `pane`, `started_at` અને `ended_at` (agent ચાલતો કે રાહ જોતો હોય, કે kill થયો હોય ત્યારે ખાલી). `follows` એ રનનો સેશન id છે જેને આ રન આગળ ચલાવે છે: વપરાશ મર્યાદાએ જે રનમાંથી તે આગળ ચાલ્યો, કે જેનું નામ `--resume` એ આપ્યું; પહેલા રન માટે તે ખાલી હોય છે. `pane` એ `--pane` થી શરૂ કરેલા agent નો herdr pane છે, અને બીજા બધા માટે ખાલી હોય છે:
 
 ```json
 [
@@ -120,6 +121,7 @@ work     failed   1h ago   Task 2: print the agent state in a table
     "state": "running",
     "moved_to": "",
     "follows": "",
+    "pane": "",
     "started_at": "2026-12-05T00:27:10Z",
     "ended_at": ""
   }
@@ -128,18 +130,50 @@ work     failed   1h ago   Task 2: print the agent state in a table
 
 Claude Code ની અંદર, `ccam-agents` plugin આ સેશન માટે આ યાદી વાતચીતની બાજુના pane માં, Claude Code ના પોતાના subagents સાથે એક tree તરીકે અને જે રન બીજાને આગળ ચલાવે છે તેને તેની નીચે મૂકીને, અને ચાલતા agents ની સંખ્યા સ્ટેટસ લાઇનમાં બતાવે છે; [Agents pane](/docs/install#agents-pane) જુઓ.
 
+## herdr માં
+
+[herdr](https://github.com/ogulcancelik/herdr) કોડિંગ agents માટેનું ટર્મિનલ મલ્ટિપ્લેક્સર છે ([ccam સાથે herdr વાપરવું](/guides/herdr)). herdr ના pane માંના Claude Code સેશનમાંથી `--pane` agent ને તમારા pane ની બાજુમાં નવા pane માં interactive Claude Code તરીકે ચલાવે છે, જેથી તમે તેને કામ કરતો જોઈ શકો અને તેના permission prompt ના જવાબ આપી શકો:
+
+```sh
+ccam agent --pane "review the parser change; reply with what is wrong"
+ccam agent --pane --json < task.md
+```
+
+pane ફોકસ લીધા વગર ખૂલે છે, અને herdr ના સાઇડબારમાં તેનું નામ `claude · <account> · agent` હોય છે; એ માટે [ccam-herdr plugin](/guides/herdr) ની જરૂર નથી. એ જ સેશનના વધુ agents સૌથી નવા ખુલ્લા agent pane ની નીચે ગોઠવાય છે, એટલે તમારો પોતાનો pane એક જ વાર સાંકડો થાય છે. standard error ની લાઇનો pane નું નામ જણાવે છે:
+
+```console
+$ ccam agent --pane "review the parser change"
+ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
+ccam: the agent in pane w1:p4 is waiting for you
+The change drops the last token of every line …
+ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+```
+
+બીજી લાઇન agent permission prompt પર અટકે ત્યારે આવે છે, અને ત્રીજી agent નો છેલ્લો જવાબ છે.
+
+- **એકાઉન્ટ.** ccam તેને [`ccam pick`](/features/pick) ની જેમ પસંદ કરે છે, ઉપરના જ ઓપ્શન સાથે, અને તેને બોલાવનાર સેશનનું એકાઉન્ટ પણ ઉમેદવાર છે. એ જ પસંદ થાય, ત્યારે standard error માં `(this session's account)` લખેલું હોય છે. એ જ Claude એકાઉન્ટમાં લૉગિન થયેલાં બીજાં ફોલ્ડર હજી પણ બાકાત રહે છે, અને `--cross-org` ન આપો ત્યાં સુધી બીજી સંસ્થાઓ પણ. `--pane` વગર `ccam agent` હજી પણ બોલાવનાર એકાઉન્ટ તરીકે ક્યારેય ચાલતું નથી. agent ને બોલાવનાર સેશનનો permission mode અને effort મળે છે, તેનાથી વધુ કંઈ નહીં, [નીચે](#how-it-works) જણાવ્યા પ્રમાણે.
+- **Permission prompt.** તમે તેમના જવાબ pane માં જ આપો છો. agent તેના માટે અટકે, ત્યારે herdr નોટિફિકેશન `ccam: agent on <account> needs you` બતાવે છે, અને ccam `ccam: the agent in pane <pane> is waiting for you` છાપે છે. agent ને બોલાવનાર Claude Code તમારા વતી જવાબ આપતું નથી.
+- **task વિશેના પ્રશ્નો.** agent AskUserQuestion tool વગર ચાલે છે, એટલે એવો પ્રશ્ન તે પોતાના જવાબમાં લખે છે, અને એ જવાબ પરિણામ તરીકે બોલાવનાર સેશન પાસે પાછો જાય છે. એ સેશન `--resume` વડે જવાબ આપે છે.
+- **પૂરું થાય ત્યારે.** ccam agent નો turn પૂરો થાય તેની રાહ જુએ છે, પછી agent નું Claude Code બંધ કરે છે; agent ને અટકાવવા pane માં Esc દબાવવું એ અંત નથી, એટલે ccam તેના આગલા જવાબની રાહ જોતું રહે છે. pane ખુલ્લો રહે છે અને તેમાં ccam ની એક લાઇન દેખાય છે કે agent કેવી રીતે પૂરો થયો, પછી agent નો છેલ્લો જવાબ. output `--pane` વગર જેવો જ હોય છે, અને `--json` pane ઉમેરે છે: `{account, session_id, result, is_error, accounts, pane}`.
+- **આગળનું કામ.** `ccam agent --pane --resume <id> "<follow-up>"` વાતચીતને એ જ pane માં ફરી ખોલે છે જો તે હજી ખુલ્લો હોય, નહીં તો નવા pane માં. agent પૂરો થાય ત્યારે ccam કોઈ pane બંધ કરતું નથી. કામ પૂરું થયે `herdr pane close <pane>` થી pane બંધ કરો; ccam ફક્ત પોતે ખોલેલા pane જ સંભાળે છે.
+- **વપરાશ મર્યાદાએ,** `--pane` વગરની જેમ જ વાતચીત એ જ pane માં બીજા એકાઉન્ટ તરીકે આગળ ચાલે છે.
+- **જ્યારે pane ccam શરૂ ન કરી શકે.** ccam pane ના શેલમાં ટૂંકો `ccam` કમાન્ડ ટાઇપ કરીને agent શરૂ કરે છે, એટલે એ શેલના `PATH` માં `ccam` હોવું જોઈએ. pane તેને શરૂ ન કરે, તો ccam આ રન માટે પોતે ખોલેલો pane બંધ કરે છે (`--resume` એ ફરી વાપરેલો pane ખુલ્લો રહે છે), કારણ standard error પર જણાવે છે અને તેને બદલે task બૅકગ્રાઉન્ડમાં ચલાવે છે. agent શરૂ થયો હોય પણ herdr તેને ઓળખે નહીં, તો ccam તેને અટકાવે છે, pane બંધ કરે છે અને code `1` સાથે બહાર નીકળે છે.
+- **herdr ની બહાર અને Windows પર.** herdr ના pane ની બહાર `--pane` code `2` સાથે બહાર નીકળે છે. Windows પર તે agent ને બૅકગ્રાઉન્ડમાં ચલાવે છે અને standard error પર એમ જણાવે છે, કારણ કે ત્યાં Claude Code ને kill કરીને જ પૂરું કરી શકાય છે.
+
+[ccam plugin](/docs/install#claude-code-plugin) ઇન્સ્ટૉલ હોય, તો તેનું skill અને `/ccam:agent-driven-development` Claude Code herdr ની અંદર ચાલતું હોય ત્યારે જે agents શરૂ કરે તેમાં `--pane` ઉમેરે છે, અને પોતે ખોલેલા pane કામ પૂરું થયે બંધ કરે છે. plugin પહેલેથી હોય, તો `/plugin update` ચલાવો.
+
 ## કેવી રીતે કામ કરે છે
 
-1. **બોલાવનાર એકાઉન્ટ બાકાત રહે છે.** `ccam agent` જે એકાઉન્ટમાંથી બોલાવાય છે (ccam એ શરૂ કરેલા સેશનનું એકાઉન્ટ, નહીં તો `CLAUDE_CONFIG_DIR` જે ફોલ્ડર જણાવે તેનું એકાઉન્ટ, એ પણ ન હોય તો આ ફોલ્ડરમાં ccam જે એકાઉન્ટ શરૂ કરે તે), તે ક્યારેય agent ચલાવતું નથી. એ જ Claude એકાઉન્ટમાં લૉગિન થયેલું બીજું ફોલ્ડર પણ નહીં, કારણ કે બંનેની મર્યાદા એક જ છે. `--cross-org` ન આપો, તો agent બોલાવનારની [સંસ્થા](/docs/account-selection#staying-in-one-organization) માં જ રહે છે.
+1. **બોલાવનાર એકાઉન્ટ બાકાત રહે છે.** `ccam agent` જે એકાઉન્ટમાંથી બોલાવાય છે (ccam એ શરૂ કરેલા સેશનનું એકાઉન્ટ, નહીં તો `CLAUDE_CONFIG_DIR` જે ફોલ્ડર જણાવે તેનું એકાઉન્ટ, એ પણ ન હોય તો આ ફોલ્ડરમાં ccam જે એકાઉન્ટ શરૂ કરે તે), તે ક્યારેય agent ચલાવતું નથી, [`--pane`](#in-herdr) સાથે સિવાય. એ જ Claude એકાઉન્ટમાં લૉગિન થયેલું બીજું ફોલ્ડર પણ નહીં, કારણ કે બંનેની મર્યાદા એક જ છે. `--cross-org` ન આપો, તો agent બોલાવનારની [સંસ્થા](/docs/account-selection#staying-in-one-organization) માં જ રહે છે.
 2. **તે `ccam pick` ની જેમ પસંદ કરે છે.** ccam વપરાશ [`ccam pick`](/features/pick) ની જેમ જ મેળવે છે, અને પૂરતાં એકાઉન્ટમાં જગ્યા હોય ત્યાં સુધી, એકબીજાથી 2 મિનિટની અંદર શરૂ થયેલા agents ને જુદાં જુદાં એકાઉન્ટ મળે છે.
 3. **તે સેશનની પરવાનગીઓથી જ ચાલે છે, ક્યારેય વધુથી નહીં.** `claude -p` માં કોઈ tool ને મંજૂરી આપવા કોઈ હાજર હોતું નથી, તેથી agent ને તેને બોલાવનાર સેશનનો permission mode અને effort મળે છે. ટર્મિનલમાંથી ચલાવો, તો Claude Code નો ડિફૉલ્ટ mode અને તમારાં સેટિંગ્સના પરવાનગીના નિયમો લાગુ પડે છે. વધુ પરવાનગી આપે એવો કોઈ ઓપ્શન `ccam agent` માં નથી.
 4. **વપરાશ મર્યાદા આવે, તો વાતચીત આગળ ખસે છે.** agent નું એકાઉન્ટ મર્યાદાએ પહોંચે ત્યારે ccam [plugin hook](/features/usage#the-limit-record) ની જેમ જ મર્યાદા નોંધે છે, અને એ જ વાતચીત સૌથી વધુ જગ્યાવાળા એકાઉન્ટ તરીકે આગળ ચલાવે છે: Claude Code વાતચીત ત્યાં કૉપિ કરે છે (`--resume <file> --fork-session`), અને પહેલો સંદેશ આ હોય છે: "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." દરેક એકાઉન્ટ એક જ વાર અજમાવાય છે.
-5. **દરેક agent ની વાતચીત નોંધાય છે.** ccam તેને `~/.local/state/ccam/agent/<session id>.json` માં 30 દિવસ સુધી રાખે છે: એકાઉન્ટ, ફોલ્ડર, task નું title, તેને બોલાવનાર એકાઉન્ટ અને Claude Code સેશન, તેની સ્થિતિ, તે જે સેશનને આગળ ચલાવે છે (`follows`, જ્યારે તે બીજા રનમાંથી આગળ ચાલે), અને તે ક્યારે શરૂ થયો અને પૂરો થયો. agent ચાલે ત્યાં સુધી તેનું `ccam agent` નોંધની બાજુમાં `<session id>.lock` નામની lock ફાઇલ પકડી રાખે છે; `--list` એના પરથી ઓળખે છે કે agent ચાલે છે કે kill થઈ ગયો છે, અને તે agent નો output વાંચતું નથી. `--resume <id>` વાતચીત તેના જ ફોલ્ડરમાં આગળ ચલાવે છે: જે એકાઉન્ટે તે ચલાવી હતી તેમાં હજી જગ્યા હોય તો એ એકાઉન્ટ તરીકે, નહીં તો બીજા તરીકે. [`ccam next --continue`](/features/next) agent ની વાતચીતો ગણતરીમાં લેતું નથી, તેથી તે તમારી પોતાની વાતચીત જ આગળ ચલાવતું રહે છે.
+5. **દરેક agent ની વાતચીત નોંધાય છે.** ccam તેને `~/.local/state/ccam/agent/<session id>.json` માં 30 દિવસ સુધી રાખે છે: એકાઉન્ટ, ફોલ્ડર, task નું title, તેને બોલાવનાર એકાઉન્ટ અને Claude Code સેશન, તેની સ્થિતિ, તે જે સેશનને આગળ ચલાવે છે (`follows`, જ્યારે તે બીજા રનમાંથી આગળ ચાલે), તે જે herdr pane માં ચાલે છે (`--pane`), અને તે ક્યારે શરૂ થયો અને પૂરો થયો. agent ચાલે ત્યાં સુધી તેનું `ccam agent` નોંધની બાજુમાં `<session id>.lock` નામની lock ફાઇલ પકડી રાખે છે; `--list` એના પરથી ઓળખે છે કે agent ચાલે છે કે kill થઈ ગયો છે, અને તે agent નો output વાંચતું નથી. `--resume <id>` વાતચીત તેના જ ફોલ્ડરમાં આગળ ચલાવે છે: જે એકાઉન્ટે તે ચલાવી હતી તેમાં હજી જગ્યા હોય તો એ એકાઉન્ટ તરીકે, નહીં તો બીજા તરીકે. [`ccam next --continue`](/features/next) agent ની વાતચીતો ગણતરીમાં લેતું નથી, તેથી તે તમારી પોતાની વાતચીત જ આગળ ચલાવતું રહે છે.
 
 ## સલામતી અને ખાસ કિસ્સા
 
 - agent પોતાના agents શરૂ કરી શકતો નથી: ccam તેના પર `CCAM_AGENT=1` નું નિશાન મૂકે છે, અને ત્યાં `ccam agent` ચાલવાની ના પાડે છે.
-- `ccam agent` ને અટકાવો (Ctrl+C થી, signal થી, કે Claude Code કમાન્ડ અટકાવે), તો agent પણ અટકી જાય છે.
+- `ccam agent` ને અટકાવો (Ctrl+C થી, signal થી, કે Claude Code કમાન્ડ અટકાવે), તો agent પણ અટકી જાય છે. `--pane` સાથે એનાથી agent નું Claude Code પૂરું થાય છે અને તેનો pane ખુલ્લો રહે છે.
 - agent ને બોલાવનાર વાતચીત દેખાતી નથી; તેને ફક્ત પોતાનું task દેખાય છે.
 - એકસાથે એ જ ફાઇલો બદલતા agents એકબીજાનું કામ ભૂંસી નાખે છે. દરેકને task નો પોતાનો અલગ ભાગ, કે પોતાનું git worktree આપો.
 - બોલાવનાર સેશન બીજા એકાઉન્ટ પર ખસે ([`auto_switch`](/features/auto-switch)), તો તેણે શરૂ કરેલા agents પણ તેની સાથે અટકી જાય છે. તેમની વાતચીતો રહે છે: `--resume <id>` તેમને આગળ ચલાવે છે.
