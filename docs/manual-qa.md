@@ -115,7 +115,8 @@ herdr 0.9.5 이상, ccam 플러그인 0.6.0(`/plugin update`), ccam-agents 0.2.1
 
 - [ ] herdr pane의 Claude Code에서 작업 두 개짜리 작은 계획을 `/ccam:agent-driven-development`로 실행: 구현자와 리뷰어가 차례로 부른 pane 오른쪽 한 열에 쌓이는 새 pane에서 다른 계정의 대화형 Claude Code로 뜨고(포커스는 그대로), 사이드바에 `claude · <계정> · agent`로 보이며(ccam-herdr 없이도), 부르는 쪽이 지금처럼 JSON(`pane` 포함)을 받아 계획이 이어짐. 구현자 pane은 수정 루프 뒤, 리뷰어 pane은 리뷰를 읽은 뒤 스킬이 `herdr pane close`로 닫음
 - [ ] 권한 질문(spec 7, herdr가 대화형 Claude Code의 `idle`·`blocked`를 화면으로 얼마나 정확히 가르는지): 부른 세션이 기본 모드일 때 작업자가 편집 권한을 물으면 사이드바가 `blocked`가 되고, herdr 알림 `ccam: agent on <계정> needs you`(소리 `request`)와 stderr의 `the agent in pane <pane> is waiting for you`가 한 번씩만 나옴. pane에서 답하면 일이 이어지고 부르는 쪽 Claude는 대신 답하지 않음. `blocked`를 놓치면 알림만 빠지고, `idle`이 일찍 와도 턴이 끝난 것으로 치지 않아야 함(답은 대화 파일에서 읽음)
-- [ ] "이 폴더를 믿는가"(spec 7): 그 계정이 처음 여는 폴더에서 `ccam agent --pane`을 돌려 이 질문이 herdr 사이드바에 `blocked`로 보이는지, 그래서 알림이 가는지 확인. 안 보이면 작업자가 첫 턴을 시작하지 않은 채 머무는 모습(ccam은 이 경우를 가르는 규칙이 없고 stderr에도 안내하지 않음)을 적어 두고 규칙이 필요한지 정함
+- [ ] 한 턴에 권한 질문이 여러 번(예: 파일 두 개를 차례로 고치며 편집 권한을 두 번 물음): 질문마다 사이드바가 `blocked` → 답한 뒤 `working` → 다시 `blocked`로 바뀌고, herdr 알림과 stderr의 `the agent in pane <pane> is waiting for you`가 질문마다 한 번씩 나옴(두 번째 질문이 조용히 묻히지 않음)
+- [ ] "이 폴더를 믿는가"(spec 7): 그 계정이 처음 여는 폴더에서 `ccam agent --pane`을 돌려 이 질문 동안 herdr 사이드바의 상태(`blocked`, `idle` 등)를 적어 둠. `blocked`면 곧바로 알림이 가고, `idle`이면 작업 프롬프트가 아직 대화에 없는 채로 20초쯤 지난 뒤 ccam이 같은 알림과 stderr 줄을 한 번 냄. bypass 모드 작업자가 처음 받는 bypass 확인 질문도 같은지 확인
 - [ ] 턴이 끝난 뒤 pane에 무엇이 남는지: ccam이 작업자 Claude Code를 끝내면 Claude의 화면이 그대로 남는지, 아니면 ccam의 줄(`ccam: agent done as <계정>; session <id>`)과 작업자의 마지막 답만 보이는지(Claude Code는 alternate screen에 그려서 화면이 사라질 수 있음). 어느 쪽이든 마지막 답이 pane에서 읽히는지
 - [ ] 작업자를 Esc로 끊고 바로잡는 말을 하면 ccam이 끝내지 않고 다음 답까지 기다림. 끊기만 하고 두면 계속 기다림
 - [ ] `ccam agent --pane --resume <id> "…"`: pane이 열려 있으면 같은 pane에서 새 세션 id로 대화가 다시 열리고 후속 지시가 첫 프롬프트. `herdr pane close <pane>` 뒤에는 새 pane
