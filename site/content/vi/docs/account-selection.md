@@ -1,13 +1,13 @@
 ---
 title: "Cách ccam chọn tài khoản"
 description: "Khi không nêu tên tài khoản, ccam chọn theo thư mục, luân phiên hoặc theo mức sử dụng. Quy tắc của ccam next, --fallback, ccam pick, ccam agent và auto_switch."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-Khi bạn nêu tên tài khoản, như trong `ccam work`, hoặc dùng lệnh tắt như `ccwork`, ccam khởi động đúng tài khoản đó. Mọi lần khởi động khác đều để ccam tự chọn theo một trong ba quy tắc: thư mục bạn đang ở, luân phiên, hoặc mỗi tài khoản đã dùng bao nhiêu phần giới hạn của mình. Trang này giải thích ba quy tắc đó, lệnh nào dùng quy tắc nào, và những tài khoản nào không bao giờ được chọn.
+Khi bạn nêu tên tài khoản, như trong `ccam work`, hoặc dùng lệnh tắt như `ccwork`, ccam khởi động đúng tài khoản đó. Mọi lần khởi động khác đều để ccam tự chọn theo một trong ba quy tắc: thư mục bạn đang ở, luân phiên, hoặc mỗi tài khoản đã dùng bao nhiêu phần giới hạn của mình. Trang này giải thích ba quy tắc đó, lệnh nào dùng quy tắc nào, mức ưu tiên bạn có thể đặt cho tài khoản, và những tài khoản nào không bao giờ được chọn.
 
 ## Lệnh nào tự chọn tài khoản
 
@@ -48,6 +48,7 @@ Khi không kèm tùy chọn, `ccam next` chọn luân phiên theo thứ tự s�
 - Cách này không xét mức sử dụng, nên có thể rơi vào một tài khoản đã chạm giới hạn. `--auto` tránh được chuyện đó.
 - Với `--continue`, lượt duyệt bắt đầu từ tài khoản đang giữ cuộc hội thoại và bỏ qua các tài khoản thuộc tổ chức khác, trừ khi `cross_org = true` ([bên dưới](#staying-in-one-organization)).
 - Chạy thử (`ccam --dry-run next`) không ghi lại lần khởi động nào, nên không làm lượt luân phiên tiến lên.
+- Khi [mức ưu tiên](#priority) đang bật, lượt duyệt đi theo mức ưu tiên trước, rồi theo số thứ tự giữa các tài khoản cùng mức ưu tiên.
 
 ## Chọn theo mức sử dụng
 
@@ -74,6 +75,31 @@ Các con số theo đúng quy tắc của `ccam usage`: số liệu chưa quá 6
 Nếu Claude Code đã từ chối một yêu cầu vì một giới hạn, giới hạn đó được tính là 100% cho đến khi đặt lại, bất kể các con số nói gì: [plugin ccam](/docs/install#claude-code-plugin) ghi lại giới hạn này ([bản ghi giới hạn](/features/usage#the-limit-record)). Vì vậy, tài khoản vừa chạm giới hạn không được chọn lại trước lần đặt lại, kể cả khi số liệu đã lưu đã cũ. Chỉ một lượt tra cứu mức sử dụng diễn ra từ 5 phút trở lên sau lúc chạm giới hạn và cho thấy giới hạn đó còn hạn mức mới kết thúc tình trạng này sớm hơn, chẳng hạn sau một lượt đặt lại giới hạn (`/limit-reset` trong Claude Code).
 
 Khác với luân phiên, `--auto` có thể chọn lại tài khoản bạn dùng gần nhất nếu tài khoản đó vẫn còn nhiều hạn mức nhất.
+
+## Mức ưu tiên
+
+Bạn có thể cho ccam biết nên dùng tài khoản nào trước. Hãy đặt cho tài khoản một mức ưu tiên, là số nguyên từ 1 trở lên: số nhỏ hơn được dùng trước. Mức ưu tiên chỉ có tác dụng khi `use_priority = true`, nên bạn có thể tắt chúng mà không mất giá trị đã đặt. Trong [bảng điều khiển](/features/dashboard), phím `p` đặt mức ưu tiên cho tài khoản đang chọn và phím `P` bật hoặc tắt mức ưu tiên; hoặc sửa `config.toml`:
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **Chọn theo mức sử dụng**: trong các tài khoản còn hạn mức (dưới 100%, và đã biết mức sử dụng 5 giờ), chỉ những tài khoản có số ưu tiên thấp nhất được xét. Một tài khoản được dùng cho đến khi đầy, kể cả vượt `auto_max_usage`; sau đó `auto_max_usage` và chiến lược chọn giữa các tài khoản cùng mức ưu tiên, như ở trên. Khi mọi tài khoản có số thấp nhất đều đã đầy, ccam dùng số kế tiếp.
+- **Luân phiên**: `ccam next` thông thường duyệt các tài khoản theo thứ tự ưu tiên, rồi theo số thứ tự.
+- Tài khoản không có mức ưu tiên đứng sau mọi tài khoản có mức ưu tiên.
+- Khi mức ưu tiên quyết định lựa chọn, lý do sẽ nói rõ điều đó: `priority 1; 60% of its 5 hours used, the least`.
+- `--fallback` thử các tài khoản chưa rõ mức sử dụng sau cùng, theo cùng thứ tự.
+- Việc chia việc chạy song song vẫn áp dụng: tài khoản được chọn trong 2 phút gần nhất đứng cuối, bất kể mức ưu tiên.
 
 ## Những tài khoản không bao giờ được chọn
 
@@ -135,6 +161,7 @@ Cài đặt chung cho mọi tài khoản nằm ở đầu `config.toml`, phía t
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | Cài đặt | Cho riêng một lệnh | Mặc định |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | không có | `false` |
 
 ## Liên quan
 
