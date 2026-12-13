@@ -198,6 +198,7 @@ func usageAccounts(e *env, cfg *config.Config) []usage.Account {
 			SessionDir: launcher.SessionDir(e.paths, p.Name),
 			Imported:   p.Dir != "",
 			API:        p.API != nil,
+			Priority:   cfg.PriorityOf(p.Name),
 		})
 	}
 	return out
@@ -263,7 +264,7 @@ func showUsage(ctx context.Context, e *env, f *usage.Fetcher, cfg *config.Config
 		}
 	}
 	if best := p.Choose(pool, time.Now()); best != nil && len(view) > 1 {
-		if p.Strategy == "" || p.Strategy == usage.Headroom {
+		if (p.Strategy == "" || p.Strategy == usage.Headroom) && !usage.Ranked(pool) {
 			e.printf("→ Most headroom: %s   (open it with ccam next --auto)\n", best.Name)
 		} else {
 			e.printf("→ next --auto picks %s: %s\n", best.Name, p.Why(best, pool, time.Now()))

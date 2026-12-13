@@ -2,10 +2,14 @@ package cli
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 func TestPickSpreadsWorkersOverAccounts(t *testing.T) {
@@ -98,5 +102,41 @@ func TestPickJSONReasonAfterARecentPick(t *testing.T) {
 	var r pickResult
 	if json.Unmarshal([]byte(out), &r) != nil || r.Name != "work" || r.Reason != "10% of its 5 hours used, the least" {
 		t.Fatalf("every account picked: %s", out)
+	}
+}
+
+// With use_priority on, pick takes the lowest priority number with room
+// and says so; plain next takes turns in priority order.
+func TestPriorityFromConfig(t *testing.T) {
+	c := newTestCLI(t, map[string]int{"personal": 30, "work": 10, "side": 50})
+	cfg := c.cfg()
+	cfg.ClaudeBin = stubClaude
+	cfg.UsePriority = true
+	cfg.Profiles[0].Priority, cfg.Profiles[2].Priority = 1, 2 // personal, side, then work
+	if err := cfg.Save(c.p.ConfigFile()); err != nil {
+		t.Fatal(err)
+	}
+	out, _, code := c.run("", "--dry-run", "pick", "--json")
+	var r pickResult
+	if code != 0 || json.Unmarshal([]byte(out), &r) != nil || r.Name != "personal" || r.Reason != "priority 1; 30% of its 5 hours used, the least" {
+		t.Fatalf("%d %s", code, out)
+	}
+	// Turns go personal, side, then work, which has no priority; by number
+	// they would go personal, work, side.
+	for i, k := range []struct{ from, want string }{{"personal", "side"}, {"side", "work"}, {"work", "personal"}} {
+		at := strconv.FormatInt(time.Now().Add(time.Duration(i)*time.Hour).Unix(), 10) // the latest launch
+		os.MkdirAll(filepath.Join(c.p.State, "last-used"), 0o700)
+		os.WriteFile(filepath.Join(c.p.State, "last-used", k.from), []byte(at), 0o600)
+		out, errOut, code := c.run("", "--dry-run", "next")
+		if code != 0 || !strings.Contains(out, "profiles/"+k.want) && !strings.Contains(out, `profiles\`+k.want) {
+			t.Errorf("after %s: %d %q %q, want %s", k.from, code, out, errOut, k.want)
+		}
+	}
+	cfg.UsePriority = false
+	if err := cfg.Save(c.p.ConfigFile()); err != nil {
+		t.Fatal(err)
+	}
+	if out, _, _ := c.run("", "--dry-run", "pick"); strings.TrimSpace(out) != "work" {
+		t.Fatalf("priority off: %q", out)
 	}
 }

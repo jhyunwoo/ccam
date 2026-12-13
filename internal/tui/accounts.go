@@ -70,19 +70,27 @@ func (d *Dashboard) accountsView(w int) ([]string, int) {
 		slotW = max(slotW, len(strconv.Itoa(p.Slot))+1)
 	}
 	nameW, emailW = min(nameW, 20), min(emailW, 24)
+	// The Prio column, while use_priority is on.
+	prioW := 0
+	if d.cfg.UsePriority {
+		prioW = len("Prio") + 2
+	}
 	const groupsMin = 12
 	// 5-hour, weekly and Fable. Each cell always says when it resets; its
 	// bar needs a wide terminal.
 	cw := cellBarW + 1 + cellW
-	bars := 1+2+slotW+1+nameW+5+3*cw+4+2+groupsMin <= w
+	bars := 1+2+slotW+1+nameW+5+prioW+3*cw+4+2+groupsMin <= w
 	if !bars {
 		cw = cellW
 	}
 	usageW := 3*cw + 4
-	fixed := 1 + 2 + slotW + 1 + nameW + 5 + usageW + 2
+	fixed := 1 + 2 + slotW + 1 + nameW + 5 + prioW + usageW + 2
 	showEmail := fixed+emailW+2+lastW+2+groupsMin <= w
 	showLast := fixed+lastW+2+groupsMin <= w || showEmail
 	head := " " + strings.Repeat(" ", 2+slotW-1) + "# " + padRight("Account", nameW) + "      "
+	if prioW > 0 {
+		head += padRight("Prio", prioW)
+	}
 	if showEmail {
 		head += padRight("Email", emailW) + "  "
 	}
@@ -115,6 +123,13 @@ func (d *Dashboard) accountsView(w int) ([]string, int) {
 			}
 		}
 		line := " " + cur + t.dim().Render(padLeft(strconv.Itoa(p.Slot)+".", slotW)) + " " + name + " " + marks + " "
+		if prioW > 0 {
+			prio := "-"
+			if p.Priority > 0 {
+				prio = strconv.Itoa(p.Priority)
+			}
+			line += padRight(prio, prioW)
+		}
 		if showEmail {
 			line += t.dim().Render(padRight(ansi.Truncate(emailOf(p), emailW, symMore), emailW)) + "  "
 		}
@@ -231,6 +246,16 @@ func (d *Dashboard) accountsKey(k tea.KeyPressMsg) tea.Cmd {
 		return d.quit(Result{Action: Launch, Profile: p.Name})
 	case "n":
 		return d.mostRoom()
+	case "p":
+		d.dlg = d.priorityDialog(p)
+	case "P":
+		on := !d.cfg.UsePriority
+		cfg, err := d.be.SetUsePriority(on)
+		msg := "priority is off: accounts are chosen by usage alone"
+		if on {
+			msg = "priority is on: the lowest number with room goes first"
+		}
+		d.after(cfg, err, msg)
 	case "o":
 		d.dlg = d.launchOptions(p.Name)
 	case "u":
@@ -317,6 +342,41 @@ func (d *Dashboard) accountsKey(k tea.KeyPressMsg) tea.Cmd {
 	return nil
 }
 
+// priorityDialog asks for p's priority: a number of 1 or more, or nothing.
+func (d *Dashboard) priorityDialog(p *config.Profile) dialog {
+	name, now := p.Name, p.Priority
+	value := ""
+	if now > 0 {
+		value = strconv.Itoa(now)
+	}
+	hint := "1 or more, a lower number first, while priority is on (P); leave it empty for none"
+	return newInputDialog("Priority of "+name, hint, value, "", func(d *Dashboard, v string) (tea.Cmd, error) {
+		n := 0
+		if v != "" {
+			var err error
+			if n, err = strconv.Atoi(v); err != nil || n < 1 {
+				return nil, fmt.Errorf("the priority must be a whole number of 1 or more, or empty for none")
+			}
+		}
+		if n == now {
+			return nil, nil
+		}
+		cfg, err := d.be.SetPriority(name, n)
+		if err != nil {
+			return nil, err
+		}
+		msg := fmt.Sprintf("%s has priority %d", name, n)
+		if n == 0 {
+			msg = name + " has no priority now"
+		}
+		if !cfg.UsePriority {
+			msg += "; press P to turn priority on"
+		}
+		d.after(cfg, nil, msg)
+		return nil, nil
+	})
+}
+
 // after shows the outcome of a quick change made in place.
 func (d *Dashboard) after(cfg *config.Config, err error, ok string) {
 	if err != nil {
@@ -377,6 +437,7 @@ func (d *Dashboard) mostRoom() tea.Cmd {
 		}
 		c := *r
 		c.Sessions = d.be.Sessions(name)
+		c.Priority = d.cfg.PriorityOf(name) // the usage may predate a change
 		reports = append(reports, &c)
 	}
 	pol := usage.Policy{MaxUsage: d.cfg.AutoMaxUsage, Strategy: d.cfg.AutoStrategy}

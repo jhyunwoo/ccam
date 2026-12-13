@@ -51,6 +51,7 @@ type Account struct {
 	SessionDir string // markers of running sessions started by ccam
 	Imported   bool   // registered in place; plain `claude` may use it without ccam's lock
 	API        bool   // an API key account (ccam add --api): no subscription limits
+	Priority   int    // the account's priority when use_priority is on (0: none)
 }
 
 // Report is one account's result.
@@ -73,6 +74,9 @@ type Report struct {
 	// Sessions is how many ccam sessions of the account run now; the
 	// caller fills it in for the balance strategy.
 	Sessions int `json:"sessions,omitempty"`
+	// Priority is the account's priority when use_priority is on: a lower
+	// number is chosen first (Policy.Choose); 0 is none, after the others.
+	Priority int `json:"priority,omitempty"`
 	// HoldsReset means the account holds an unused limit reset, as Claude
 	// Code last saw it (profile.HoldsReset); the dashboard fills it in.
 	HoldsReset bool `json:"holds_reset,omitempty"`
@@ -165,7 +169,7 @@ func (f *Fetcher) Fetch(ctx context.Context, a Account, opt Options) Report {
 }
 
 func (f *Fetcher) fetch(ctx context.Context, a Account, opt Options) Report {
-	r := Report{Name: a.Name, Slot: a.Slot}
+	r := Report{Name: a.Name, Slot: a.Slot, Priority: a.Priority}
 	if a.API {
 		r.Status = StatusAPI
 		return r

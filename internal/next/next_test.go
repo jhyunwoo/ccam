@@ -49,3 +49,16 @@ func TestRotateErrors(t *testing.T) {
 		t.Fatal("single account has no next")
 	}
 }
+
+// With priorities the turns go by priority, then by number; accounts
+// without one (0) come after the others.
+func TestRotatePriority(t *testing.T) {
+	now := time.Now()
+	cs := cands(now)
+	cs[0].Priority, cs[1].Priority, cs[2].Priority = 2, 0, 1 // order c, a, b
+	for _, k := range []struct{ from, want string }{{"c", "a"}, {"a", "b"}, {"b", "c"}} {
+		if _, to, err := Rotate(cs, k.from, nil); err != nil || to.Name != k.want {
+			t.Errorf("from %s: got %v %v, want %s", k.from, to, err, k.want)
+		}
+	}
+}

@@ -106,7 +106,7 @@ func ParseProbe(out []byte) (l Limits, ok bool, err error) {
 // "claude"). It takes longer (a Claude Code start per account) but leaves
 // the login to Claude Code alone.
 func (f *Fetcher) fetchClaude(ctx context.Context, a Account, opt Options) Report {
-	r := Report{Name: a.Name, Slot: a.Slot}
+	r := Report{Name: a.Name, Slot: a.Slot, Priority: a.Priority}
 	if !opt.NoCache {
 		if c, ok := f.readCache(a.Name, "claude"); ok && fresh(c.At, f.Now()) {
 			r.Status, r.Limits, r.Source, r.At, r.lookup = StatusOK, c.Limits, "claude", c.At, c

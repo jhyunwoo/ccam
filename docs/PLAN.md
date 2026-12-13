@@ -974,3 +974,10 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - 성능: `BenchmarkStatusline`(`go test -run '^$' -bench BenchmarkStatusline -count 10 ./internal/cli/`, 프로세스 안) 249.6 µs → 324.5 µs(+30%). 늘어난 약 75 µs는 계정의 저장된 사용량을 읽는 값입니다(파일 최대 3개, 네트워크 없음). benchstat 표는 상태 줄 커밋 메시지에 있습니다.
 - 브랜치 전체 리뷰 뒤 결정: 다음 계정 힌트(`→ ccam next --auto --continue`)는 행 끝이 아니라 행 아래 둘째 줄에 씁니다. 막대로 행이 약 114칸이 되어, 힌트가 가장 필요한 90% 이상일 때 좁은 터미널에서 힌트부터 잘렸기 때문입니다. 힌트가 없을 때의 출력은 한 줄 그대로입니다. 패널의 시간 축은 저장된 모든 턴(최대 200개)이 아니라 보이는 행 중 가장 이른 시작부터이고(보이는 행이 없을 때만 턴을 씀), 끝난 막대의 길이는 실제 시작부터 8분의 1 칸 단위로 잽니다.
 - 남김: 설계의 Non-goals: 레인 타임라인·카드, 다른 세션이나 프로세스가 바뀐 세션의 에이전트, `ccam agent`를 그것을 띄운 Claude Code 하위 에이전트 아래에 붙이는 것(루트 아래에 둠), `--wrap`의 막대, mod가 그리는 상태 줄(`StatusLine` 렌더 훅), 패널의 동작(중지·재개·대화 열기), 세션이 끝난 뒤 하위 에이전트 실행 보존. 릴리스·태그·버전 올림은 하지 않았습니다. mod를 실제 Claude Code 세션에서 돌려 본 확인(smoke test)은 아직 하지 않았습니다. 패널은 fake 호스트의 단위 테스트와 `claude plugin validate`·`claude plugin test`로만 확인했습니다.
+
+## 2026-12-13: 계정 우선순위(use_priority, priority)
+
+- 소유자 요청: 먼저 쓸 계정의 우선순위를 숫자로 정하고, 숫자가 낮을수록 먼저 쓰며, 같은 숫자끼리는 기존 규칙으로 고르기. 대시보드에서 고치고 기능을 켜고 끌 수 있게.
+- 소유자가 고른 것: 우선순위가 `auto_max_usage`보다 먼저(계정은 100%가 될 때까지 쓰고, `auto_max_usage`와 전략은 같은 우선순위 안에서만), 우선순위가 없는 계정은 있는 계정 모두의 뒤, 그냥 `ccam next`의 차례도 우선순위 순서, 설정은 대시보드 TUI(`p` 우선순위, `P` 켜고 끄기).
+- 구현: `config.toml` 맨 위 `use_priority`(기본 끔)와 계정의 `priority`(1 이상, 0·없음은 우선순위 없음, 음수는 Load가 거부). `Config.PriorityOf`는 꺼져 있으면 0. `usage.Account`·`Report.Priority`를 `usageAccounts`가 채우고, `Policy.Choose`는 고를 수 있는 계정(사용량을 알고 100% 미만) 중 가장 낮은 번호만 남긴 뒤(`ranked`) 기존 pool·전략을 씁니다. 따라서 auto_switch·pick·agent·--fallback·대시보드 n·`ccam usage` 끝줄이 모두 같은 규칙을 따릅니다. `Why`는 우선순위가 고른 경우 `priority N; …`을 앞에 붙이고, `ccam usage` 끝줄은 그때 "Most headroom" 대신 이유를 씁니다. `next.Rotate`는 (우선순위, slot) 순서로 돌고, `--fallback`의 사용량 모르는 계정도 같은 순서. 대시보드는 켜져 있을 때 `Prio` 열과 탭 줄의 `priority on`을 보이고, n은 열어 둔 사용량의 우선순위를 지금 설정으로 덮어 씁니다.
+- 내가 정한 것: 2분 안에 고른 계정을 뒤로 보내는 spread는 우선순위보다 먼저 둡니다(병렬 작업자 분산이 목적). 실행 경로(`ccam <이름>`)는 바뀌지 않아 벤치마크는 돌리지 않았습니다.

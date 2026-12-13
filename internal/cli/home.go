@@ -258,6 +258,23 @@ func (b backend) SetDefault(name string) (*config.Config, error) {
 	})
 }
 
+func (b backend) SetPriority(account string, n int) (*config.Config, error) {
+	return b.update(func(c *config.Config) error {
+		p, err := c.MustFind(account)
+		if err == nil {
+			p.Priority = n
+		}
+		return err
+	})
+}
+
+func (b backend) SetUsePriority(on bool) (*config.Config, error) {
+	return b.update(func(c *config.Config) error {
+		c.UsePriority = on
+		return nil
+	})
+}
+
 func (b backend) SetFolder(dir, account string) (*config.Config, error) {
 	return b.update(func(c *config.Config) error {
 		p, err := c.MustFind(account)

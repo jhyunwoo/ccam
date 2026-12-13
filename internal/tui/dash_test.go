@@ -159,6 +159,12 @@ func (f *fake) Rename(o, n string) (*config.Config, error) {
 func (f *fake) SetShortcut(a, s string) (*config.Config, error) {
 	return f.change("shortcut "+a+" "+s, func(c *config.Config) error { p, _ := c.Find(a); p.Shortcut = s; return nil })
 }
+func (f *fake) SetPriority(a string, n int) (*config.Config, error) {
+	return f.change(fmt.Sprint("priority ", a, " ", n), func(c *config.Config) error { p, _ := c.Find(a); p.Priority = n; return nil })
+}
+func (f *fake) SetUsePriority(on bool) (*config.Config, error) {
+	return f.change(fmt.Sprint("use priority ", on), func(c *config.Config) error { c.UsePriority = on; return nil })
+}
 func (f *fake) SameLogin(name string) string { return f.same[name] }
 func (f *fake) Remove(name string) (*config.Config, string, error) {
 	cfg, err := f.change("remove "+name, func(c *config.Config) error { c.Remove(name); return nil })
@@ -1067,5 +1073,58 @@ func TestTabLineSaysWhetherAutoSwitchIsOn(t *testing.T) {
 		if plain, _ := tabLine(d); !strings.HasSuffix(plain, tc.label) || ansi.StringWidth(plain) != d.width-1 {
 			t.Fatalf("%d columns: %q", d.width, plain)
 		}
+	}
+}
+
+// P turns use_priority on and off, p sets the selected account's priority,
+// and n then takes the lowest number with room.
+func TestPriority(t *testing.T) {
+	f := newFake(t)
+	w := func(p float64) usage.Window { return usage.Window{Percent: p, Known: true} }
+	f.usage["personal"] = usage.Report{Name: "personal", Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: w(70), Weekly: w(10)}}
+	f.usage["work"] = usage.Report{Name: "work", Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: w(20), Weekly: w(100)}}
+	f.usage["side"] = usage.Report{Name: "side", Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: w(40), Weekly: w(30)}}
+	d := dash(f)
+	m := drain(d, d.Init())
+	m = press(t, m, "p")
+	m = typeText(t, m, "x")
+	m = press(t, m, "enter")
+	if !strings.Contains(screen(m), "a whole number") || f.cfg.Profiles[0].Priority != 0 {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	m = press(t, m, "backspace")
+	m = typeText(t, m, "1")
+	m = press(t, m, "enter")
+	if f.cfg.Profiles[0].Priority != 1 || !strings.Contains(screen(m), "personal has priority 1") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	// Off, the priority is kept but not used: side has the most room.
+	if strings.Contains(screen(m), "Prio") {
+		t.Fatal(screen(m))
+	}
+	press(t, m, "down", "n") // from work, which n never takes itself
+	if r := d.Result(); r.Profile != "side" {
+		t.Fatalf("priority off: %+v", r)
+	}
+	d = dash(f)
+	d.Update(tea.WindowSizeMsg{Width: 120, Height: 24}) // room for "priority on" in the tab line
+	m = drain(d, d.Init())
+	m = press(t, m, "P")
+	if !f.cfg.UsePriority || !strings.Contains(screen(m), "priority on") || !strings.Contains(screen(m), "Prio") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	press(t, m, "down", "n")
+	if r := d.Result(); r.Profile != "personal" {
+		t.Fatalf("priority on: %+v", r)
+	}
+	d = dash(f)
+	m = drain(d, d.Init())
+	m = press(t, m, "p", "backspace", "enter") // empty: no priority
+	if f.cfg.Profiles[0].Priority != 0 || !strings.Contains(screen(m), "personal has no priority") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	m = press(t, m, "P")
+	if f.cfg.UsePriority || strings.Contains(screen(m), "priority on") || strings.Contains(screen(m), "Prio") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
 	}
 }

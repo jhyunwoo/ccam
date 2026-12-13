@@ -2,6 +2,7 @@ package usage
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 )
@@ -95,10 +96,12 @@ func (p Policy) Full(r *Report) bool {
 }
 
 // Choose returns the account to use, or nil when every account is full or
-// its usage is unknown. Below MaxUsage the strategy decides; when every
-// account is at or over it, the one headroom would choose is taken.
+// its usage is unknown. Of the accounts with room, those with the lowest
+// priority number come first (ranked); among them, below MaxUsage the
+// strategy decides, and when every one is at or over it, the one headroom
+// would choose is taken.
 func (p Policy) Choose(reports []*Report, now time.Time) *Report {
-	rs, over := p.pool(reports)
+	rs, over := p.pool(p.ranked(reports))
 	if over {
 		return Policy{}.best(rs, now)
 	}
@@ -125,6 +128,48 @@ func (p Policy) pool(reports []*Report) (rs []*Report, over bool) {
 		return free, false
 	}
 	return overs, true
+}
+
+// Rank orders priorities: a lower number first, none (0) after every number.
+func Rank(r *Report) int {
+	if r.Priority <= 0 {
+		return math.MaxInt
+	}
+	return r.Priority
+}
+
+// open reports whether r could be chosen: usage known and below 100%.
+func (p Policy) open(r *Report) bool { return usable(r) && p.peak(r) < 100 }
+
+// ranked keeps the accounts of reports with the best priority among those
+// that could be chosen; the others are only taken when these are full.
+func (p Policy) ranked(reports []*Report) []*Report {
+	best := math.MaxInt
+	for _, r := range reports {
+		if p.open(r) {
+			best = min(best, Rank(r))
+		}
+	}
+	var out []*Report
+	for _, r := range reports {
+		if p.open(r) && Rank(r) == best {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// Ranked reports whether priorities narrow the choice among reports: some
+// account that could be chosen is left out for one with a lower number.
+func Ranked(reports []*Report) bool {
+	var p Policy
+	n := 0
+	for _, r := range reports {
+		if p.open(r) {
+			n++
+		}
+	}
+	return len(p.ranked(reports)) < n
 }
 
 // nearFive is how many points of 5-hour usage headroom counts as about the
@@ -224,12 +269,20 @@ func (p Policy) Why(r *Report, reports []*Report, now time.Time) string {
 	if r == nil || !usable(r) {
 		return ""
 	}
+	if p.Full(r) || !Ranked(reports) {
+		return p.why(r, reports, now, "every account")
+	}
+	return fmt.Sprintf("priority %d; %s", r.Priority, p.why(r, p.ranked(reports), now, "every account of that priority"))
+}
+
+// why is Why among reports; every names them where all are at MaxUsage.
+func (p Policy) why(r *Report, reports []*Report, now time.Time, every string) string {
 	five := fmt.Sprintf("%.0f%% of its 5 hours used", r.Limits.FiveHour.Percent)
 	if top := p.peak(r); top >= p.max() {
 		if near := p.nearWhy(r, reports, five); near != "" {
-			return fmt.Sprintf("every account is at %.0f%% or more; %s", p.max(), near)
+			return fmt.Sprintf("%s is at %.0f%% or more; %s", every, p.max(), near)
 		}
-		return fmt.Sprintf("every account is at %.0f%% or more; it has the lowest use, %s", p.max(), five)
+		return fmt.Sprintf("%s is at %.0f%% or more; it has the lowest use, %s", every, p.max(), five)
 	}
 	if p.headroom() {
 		if near := p.nearWhy(r, reports, five); near != "" {

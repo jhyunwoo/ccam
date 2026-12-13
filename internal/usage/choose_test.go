@@ -185,3 +185,64 @@ func TestPolicyFull(t *testing.T) {
 		}
 	}
 }
+
+func prio(r *Report, n int) *Report {
+	r.Priority = n
+	return r
+}
+
+// The lowest priority number with room goes first, ahead of auto_max_usage
+// and the strategy; accounts without a priority (0) go after the others.
+func TestChoosePriority(t *testing.T) {
+	cases := []struct {
+		name   string
+		policy Policy
+		in     []*Report
+		want   string
+	}{
+		{"lower number first", Policy{}, []*Report{prio(rep("a", 10, time.Hour, 10), 2), prio(rep("b", 60, time.Hour, 60), 1)}, "b"},
+		{"before auto_max_usage", Policy{MaxUsage: 50}, []*Report{prio(rep("a", 10, time.Hour, 10), 2), prio(rep("b", 60, time.Hour, 60), 1)}, "b"},
+		{"full skipped", Policy{}, []*Report{prio(rep("a", 10, time.Hour, 10), 2), prio(rep("b", 100, time.Hour, 60), 1)}, "a"},
+		{"unknown skipped", Policy{}, []*Report{prio(rep("a", 10, time.Hour, 10), 2), prio(rep("b", -1, 0, -1), 1)}, "a"},
+		{"unset last", Policy{}, []*Report{rep("a", 0, time.Hour, 0), prio(rep("b", 90, time.Hour, 90), 3)}, "b"},
+		{"tie uses strategy", Policy{}, []*Report{prio(rep("a", 40, time.Hour, 10), 1), prio(rep("b", 20, time.Hour, 10), 1), prio(rep("c", 0, time.Hour, 0), 2)}, "b"},
+		{"tie uses auto_max_usage", Policy{MaxUsage: 50}, []*Report{prio(rep("a", 20, time.Hour, 60), 1), prio(rep("b", 40, time.Hour, 10), 1)}, "b"},
+		{"none set", Policy{}, []*Report{rep("a", 40, time.Hour, 10), rep("b", 20, time.Hour, 10)}, "b"},
+	}
+	for _, c := range cases {
+		got := c.policy.Choose(c.in, fixedNow)
+		if got == nil || got.Name != c.want {
+			t.Errorf("%s: got %v, want %s", c.name, got, c.want)
+		}
+	}
+}
+
+func TestPolicyWhyPriority(t *testing.T) {
+	a, b := prio(rep("a", 60, time.Hour, 60), 1), prio(rep("b", 10, time.Hour, 10), 2)
+	c := rep("c", 10, time.Hour, 10)
+	full := prio(rep("f", 100, time.Hour, 60), 1)
+	cases := []struct {
+		policy Policy
+		in     *Report
+		from   []*Report
+		want   string
+	}{
+		{Policy{}, a, []*Report{a, b}, "priority 1; 60% of its 5 hours used, the least"},
+		{Policy{MaxUsage: 50}, a, []*Report{a, b}, "priority 1; every account of that priority is at 50% or more; it has the lowest use, 60% of its 5 hours used"},
+		{Policy{}, c, []*Report{full, c}, "10% of its 5 hours used, the least"}, // the full one was never a choice
+		{Policy{}, b, []*Report{b, prio(rep("d", 20, time.Hour, 10), 2)}, "10% of its 5 hours used, the least"},
+	}
+	for _, k := range cases {
+		if got := k.policy.Why(k.in, k.from, fixedNow); got != k.want {
+			t.Errorf("%+v for %s: got %q, want %q", k.policy, k.in.Name, got, k.want)
+		}
+	}
+	for _, k := range []struct {
+		in   []*Report
+		want bool
+	}{{[]*Report{a, b}, true}, {[]*Report{b, c}, true}, {[]*Report{c, rep("e", 1, time.Hour, 1)}, false}} {
+		if got := Ranked(k.in); got != k.want {
+			t.Errorf("Ranked(%s, %s) = %v, want %v", k.in[0].Name, k.in[1].Name, got, k.want)
+		}
+	}
+}

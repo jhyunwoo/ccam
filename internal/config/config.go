@@ -50,6 +50,9 @@ type Config struct {
 	// limit on as another account with room by itself (Linux, macOS: it
 	// implies Relay there; Windows ignores it).
 	AutoSwitch bool `toml:"auto_switch,omitempty"`
+	// UsePriority makes choices by usage and plain `ccam next` go by each
+	// account's Priority first (PriorityOf).
+	UsePriority bool `toml:"use_priority,omitempty"`
 	// Theme picks the colors of ccam's screens: auto (from the terminal's
 	// background, the default), dark, light, dark-daltonized,
 	// light-daltonized, dark-ansi or light-ansi.
@@ -98,6 +101,9 @@ type Profile struct {
 	API *API `toml:"api,omitempty"`
 	// Login is who the account logged in as, recorded by ccam login.
 	Login *Identity `toml:"login,omitempty"`
+	// Priority orders automatic choices while use_priority is on: a lower
+	// number first, 0 (none) after every number.
+	Priority int `toml:"priority,omitempty"`
 }
 
 // API is an account that reaches an Anthropic-compatible endpoint with a key.
@@ -357,6 +363,9 @@ func Load(path string) (*Config, error) {
 				}
 			}
 		}
+		if p.Priority < 0 {
+			return nil, fmt.Errorf("%s: account %s has priority %d; use 1 or more, or leave it out", path, p.Name, p.Priority)
+		}
 		if p.API != nil {
 			if err := p.API.Check(); err != nil {
 				return nil, fmt.Errorf("%s: account %s: %w", path, p.Name, err)
@@ -468,6 +477,20 @@ func (c *Config) Save(path string) error {
 	}
 	c.legacy = false
 	return nil
+}
+
+// PriorityOf is the priority of the account named name while use_priority
+// is on, else 0 (none).
+func (c *Config) PriorityOf(name string) int {
+	if !c.UsePriority {
+		return 0
+	}
+	for i := range c.Profiles {
+		if c.Profiles[i].Name == name {
+			return c.Profiles[i].Priority
+		}
+	}
+	return 0
 }
 
 // Find resolves a profile by name or slot number.

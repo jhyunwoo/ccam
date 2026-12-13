@@ -1,13 +1,13 @@
 ---
 title: How ccam picks an account
 description: "When you name no account, ccam chooses one by folder, by turn or by usage. The rules behind ccam next, --fallback, ccam pick, ccam agent and auto_switch."
-updated: 2026-11-30
+updated: 2026-12-13
 published: 2026-11-29
 order: 4
 translation: source
 ---
 
-When you name an account, as in `ccam work` or with a shortcut such as `ccwork`, ccam starts that account. Every other launch chooses one for you by one of three rules: the folder you are in, taking turns or how much of its limits each account has used. This page explains the three rules, which command uses which, and which accounts are never chosen.
+When you name an account, as in `ccam work` or with a shortcut such as `ccwork`, ccam starts that account. Every other launch chooses one for you by one of three rules: the folder you are in, taking turns or how much of its limits each account has used. This page explains the three rules, which command uses which, the priorities you can give accounts, and which accounts are never chosen.
 
 ## Which commands choose for you
 
@@ -48,6 +48,7 @@ Plain `ccam next` takes turns in number order. Every launch through ccam writes 
 - It does not look at usage, so it can land on an account that has reached its limit. `--auto` avoids that.
 - With `--continue`, the walk starts at the account that holds the conversation and skips accounts of another organization, unless `cross_org = true` ([below](#staying-in-one-organization)).
 - A dry run (`ccam --dry-run next`) records no launch, so it does not move the turn forward.
+- With [priorities](#priority) on, the walk goes by priority first and by number among accounts of the same priority.
 
 ## Choosing by usage
 
@@ -74,6 +75,31 @@ The numbers follow the rules of `ccam usage`: numbers less than 60 seconds old a
 A window where Claude Code refused a request counts as 100% until its reset, whatever the numbers say: the [ccam plugin](/docs/install#claude-code-plugin) records the limit ([the limit record](/features/usage#the-limit-record)). So an account that has just hit its limit is not chosen again before its reset, even when its saved numbers are old. Only a usage lookup made 5 minutes or more after the limit that shows room in that window ends it sooner, as after a limit reset (`/limit-reset` in Claude Code).
 
 Unlike taking turns, `--auto` can choose the account you used last if it still has the most room.
+
+## Priority
+
+You can tell ccam which accounts to use first. Give an account a priority, a whole number of 1 or more: a lower number is used first. Priorities only count while `use_priority = true`, so you can turn them off without losing them. In the [dashboard](/features/dashboard), `p` sets the selected account's priority and `P` turns priorities on and off; or edit `config.toml`:
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **Choosing by usage**: of the accounts with room (below 100%, with known 5-hour usage), only those with the lowest priority number are considered. An account is used until it is full, even past `auto_max_usage`; `auto_max_usage` and the strategy then choose among accounts of the same priority, as above. When every account of the lowest number is full, the next number is used.
+- **Taking turns**: plain `ccam next` walks the accounts in priority order, then by number.
+- Accounts without a priority come after every account that has one.
+- When the priority decided the choice, the reason says so: `priority 1; 60% of its 5 hours used, the least`.
+- `--fallback` tries accounts whose usage is unknown last in the same order.
+- Spreading parallel work still applies: an account picked in the last 2 minutes goes last, whatever its priority.
 
 ## Accounts that are never chosen
 
@@ -135,6 +161,7 @@ Settings for all accounts go at the top of `config.toml`, above the first `[[gro
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | Setting | For one command | Default |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | none | `false` |
 
 ## Related
 

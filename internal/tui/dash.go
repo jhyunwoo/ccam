@@ -40,6 +40,10 @@ type Backend interface {
 	SetShortcut(account, shortcut string) (*config.Config, error)
 	SuggestShortcut(account string) string
 	CheckShortcut(account, shortcut string) error
+	// SetPriority gives account priority n (0: none); SetUsePriority turns
+	// use_priority on or off.
+	SetPriority(account string, n int) (*config.Config, error)
+	SetUsePriority(on bool) (*config.Config, error)
 	Remove(name string) (*config.Config, string, error)
 	// SameLogin names another account (or plain claude) whose folder holds
 	// the account's login, which Remove therefore does not log out; or "".
@@ -681,9 +685,15 @@ func (d *Dashboard) render() string {
 		}
 	}
 	tabLine := " " + strings.Join(tabs, " ")
-	if label := d.autoSwitchLabel(); label != "" {
-		if gap := w - ansi.StringWidth(tabLine) - ansi.StringWidth(label) - 1; gap > 1 {
+	// With use_priority on, "priority on" goes first where there is room.
+	labels := []string{d.autoSwitchLabel()}
+	if d.cfg.UsePriority {
+		labels = slices.Insert(labels, 0, strings.TrimSuffix(t.accent().Render("priority on")+symDot+labels[0], symDot))
+	}
+	for _, label := range labels {
+		if gap := w - ansi.StringWidth(tabLine) - ansi.StringWidth(label) - 1; label != "" && gap > 1 {
 			tabLine += strings.Repeat(" ", gap) + label
+			break
 		}
 	}
 	top = append(top, tabLine, " "+t.dim().Render(tabAbout[d.tab]), "")
@@ -868,6 +878,7 @@ func (d *Dashboard) helpView(w int) []string {
 			{"u", "usage details"}, {"a", "add an account"}, {"l", "log in again"}, {"s", "the account's groups"},
 			{"d", "make it the default"}, {"f", "use it in this folder"},
 			{"e", "rename"}, {"c", "shortcut command"}, {"x", "remove"},
+			{"p", "priority (lower first)"}, {"P", "turn priority on or off"},
 		}...)
 	case tabAgents:
 		rows = append(rows, [][2]string{{"enter", "attach the background session"}, {"x", "stop the background session"}}...)

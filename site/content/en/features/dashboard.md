@@ -1,7 +1,7 @@
 ---
 title: The dashboard
 description: ccam on a terminal opens a full-screen dashboard of accounts, groups, folder rules, extensions and checks; every change shows its plan first.
-updated: 2026-12-01
+updated: 2026-12-13
 order: 10
 translation: source
 ---
@@ -22,7 +22,7 @@ translation: source
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On a terminal about 90 columns or wider, the end of the tab line shows on every tab whether [`auto_switch`](/features/auto-switch) is on (Linux and macOS; Windows ignores it). When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription.
+The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On a terminal about 90 columns or wider, the end of the tab line shows on every tab whether [`auto_switch`](/features/auto-switch) is on (Linux and macOS; Windows ignores it). When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription. While [priorities](/docs/account-selection#priority) are on, the tab line also says `priority on` where there is room, and the Accounts tab adds a `Prio` column (`-` for none).
 
 Each time it opens, the dashboard asks GitHub in the background whether a newer ccam release exists; the first frame never waits for it, and when you are offline, nothing is shown. When there is one, a line under the title recommends it:
 
@@ -65,6 +65,8 @@ The first frame draws from `config.toml` alone, in well under 100 ms; usage fill
 | `f` | Use it in the current folder |
 | `e` | Rename it |
 | `c` | Set or remove its shortcut command |
+| `p` | Set its [priority](/docs/account-selection#priority): 1 or more, a lower number used first; empty for none |
+| `P` | Turn priorities on or off (`use_priority`) |
 | `x` | Remove it (asks first, with No selected) |
 
 ## The Health tab

@@ -322,7 +322,8 @@ func limitMessage(b []byte) bool {
 // folder of its Claude account shares), sharing history when the args
 // resume a conversation. p chooses among those with known usage (full ones
 // never); accounts whose usage is unknown (offline, lookup refused) come
-// after them in number order. It also returns the reports, for waiting.
+// after them by priority, then in number order. It also returns the
+// reports, for waiting.
 func fallbackTarget(e *env, cfg *config.Config, from *config.Profile, tried map[string]bool, args []string, p usage.Policy) (*config.Profile, []*usage.Report) {
 	return targetIn(e, cfg, newOrgs(e, cfg, false), from, tried, args, p)
 }
@@ -369,7 +370,9 @@ func targetIn(e *env, cfg *config.Config, org *orgs, from *config.Profile, tried
 	if len(unknown) == 0 {
 		return nil, reports
 	}
-	slices.SortFunc(unknown, func(a, b *usage.Report) int { return cmp.Compare(a.Slot, b.Slot) })
+	slices.SortFunc(unknown, func(a, b *usage.Report) int {
+		return cmp.Or(cmp.Compare(usage.Rank(a), usage.Rank(b)), cmp.Compare(a.Slot, b.Slot))
+	})
 	prof, _ := cfg.Find(unknown[0].Name)
 	return prof, reports
 }

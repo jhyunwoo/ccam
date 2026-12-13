@@ -2,7 +2,7 @@
 title: Command reference
 metaTitle: ccam command reference
 description: Every ccam command and option, from ccam add and ccam <name> to ccam usage, ccam next and ccam doctor.
-updated: 2026-11-30
+updated: 2026-12-13
 published: 2026-10-19
 order: 5
 translation: source
@@ -73,7 +73,7 @@ Names use the characters a-z, 0-9, `.`, `-` and `_`. A name cannot be a ccam com
 
 **Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
 
-- `next --auto`, `--fallback`, `ccam pick` and `ccam agent` choose the same way ([How ccam picks an account](/docs/account-selection)): below `auto_max_usage` (`config.toml`, default 100) first, by `auto_strategy` (`headroom`, `expiring` or `balance`), counting the `--model` weekly window. They never choose an account at 100% (a window Claude Code reported full counts as 100% until its reset) or an API key login, and they stay within the organization of the account they start from (`--cross-org` or `cross_org = true` to look further).
+- `next --auto`, `--fallback`, `ccam pick` and `ccam agent` choose the same way ([How ccam picks an account](/docs/account-selection)): below `auto_max_usage` (`config.toml`, default 100) first, by `auto_strategy` (`headroom`, `expiring` or `balance`), counting the `--model` weekly window. They never choose an account at 100% (a window Claude Code reported full counts as 100% until its reset) or an API key login, and they stay within the organization of the account they start from (`--cross-org` or `cross_org = true` to look further). With `use_priority = true`, the accounts with the lowest `priority` number that still have room come first ([Priority](/docs/account-selection#priority)).
 - `--wait` takes its value after `=` (`--wait=2h`); written with a space it is refused with a hint. When none can be chosen they exit with code 75, or, with `--wait`, wait for the first account to reset.
 - `ccam next --continue` carries a conversation over even between accounts that do not share history: Claude Code then copies it into the new account. With `--brief`, the new account starts a new conversation instead, from a summary ccam writes of the last one without a model ([`--brief`](/features/next#brief)).
 - Unlike `ccam <name>`, `ccam next` reads its own options, so Claude Code's options go after `--`; without it ccam stops with `unknown flag`.

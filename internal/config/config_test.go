@@ -394,3 +394,34 @@ func TestTwoAccountsCannotHaveOneName(t *testing.T) {
 		t.Errorf("Load = %v", err)
 	}
 }
+
+// use_priority turns per-account priorities on; PriorityOf is 0 while it is
+// off, and Load refuses a priority below 0.
+func TestPriority(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	os.WriteFile(path, []byte("use_priority = true\n\n[[profile]]\nname = \"work\"\nslot = 1\npriority = 2\n\n[[profile]]\nname = \"side\"\nslot = 2\n"), 0o600)
+	c, err := Load(path)
+	if err != nil || len(c.Unknown()) != 0 || !c.UsePriority {
+		t.Fatalf("%v %q %+v", err, c.Unknown(), c)
+	}
+	if got := c.PriorityOf("work"); got != 2 {
+		t.Errorf("PriorityOf(work) = %d, want 2", got)
+	}
+	if got := c.PriorityOf("side"); got != 0 {
+		t.Errorf("PriorityOf(side) = %d, want 0", got)
+	}
+	c.UsePriority = false
+	if got := c.PriorityOf("work"); got != 0 {
+		t.Errorf("PriorityOf(work) while off = %d, want 0", got)
+	}
+	if err := c.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	if raw, _ := os.ReadFile(path); !strings.Contains(string(raw), "priority = 2") || strings.Contains(string(raw), "use_priority") {
+		t.Errorf("saved:\n%s", raw)
+	}
+	os.WriteFile(path, []byte("[[profile]]\nname = \"work\"\nslot = 1\npriority = -1\n"), 0o600)
+	if _, err := Load(path); err == nil {
+		t.Error("accepted priority = -1")
+	}
+}
