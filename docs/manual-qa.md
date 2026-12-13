@@ -119,8 +119,8 @@ herdr 0.9.5 이상, ccam 플러그인 0.6.0(`/plugin update`), ccam-agents 0.2.1
 - [ ] "이 폴더를 믿는가"(spec 7): 그 계정이 처음 여는 폴더에서 `ccam agent --pane`을 돌려 이 질문 동안 herdr 사이드바의 상태(`blocked`, `idle` 등)를 적어 둠. `blocked`면 곧바로 알림이 가고, `idle`이면 작업 프롬프트가 아직 대화에 없는 채로 20초쯤 지난 뒤 ccam이 같은 알림과 stderr 줄을 한 번 냄. bypass 모드 작업자가 처음 받는 bypass 확인 질문도 같은지 확인
 - [ ] 턴이 끝난 뒤 pane에 무엇이 남는지: ccam이 작업자 Claude Code를 끝내면 Claude의 화면이 그대로 남는지, 아니면 ccam의 줄(`ccam: agent done as <계정>; session <id>`)과 작업자의 마지막 답만 보이는지(Claude Code는 alternate screen에 그려서 화면이 사라질 수 있음). 어느 쪽이든 마지막 답이 pane에서 읽히는지
 - [ ] 작업자를 Esc로 끊고 바로잡는 말을 하면 ccam이 끝내지 않고 다음 답까지 기다림. 끊기만 하고 두면 계속 기다림
-- [ ] `ccam agent --pane --resume <id> "…"`: pane이 열려 있으면 같은 pane에서 새 세션 id로 대화가 다시 열리고 후속 지시가 첫 프롬프트. `herdr pane close <pane>` 뒤에는 새 pane
-- [ ] 작업자 계정이 실제로 한도에 걸릴 때: 같은 pane에서 다음 계정으로 이어지고(앞 기록은 `moved`, 사이드바 이름이 새 계정으로 바뀜), 방이 없으면 종료 코드 75
+- [ ] `ccam agent --pane --resume <id> "…"`: pane이 열려 있고 그 셸이 프롬프트에 있으면 같은 pane에서 새 세션 id로 대화가 다시 열리고 후속 지시가 첫 프롬프트. `herdr pane close <pane>` 뒤, 또는 그 pane에서 다른 프로그램(vim 등)을 띄워 둔 동안에는 새 pane이 열리고 그 프로그램에는 아무것도 입력되지 않음
+- [ ] 작업자 계정이 실제로 한도에 걸릴 때: 셸이 프롬프트로 돌아오면 같은 pane에서 다음 계정으로 이어지고(앞 기록은 `moved`, 사이드바 이름이 새 계정으로 바뀜), 방이 없으면 종료 코드 75. `--wait`로 계정이 풀리기를 기다린 뒤에는 새 pane에서 이어짐
 - [ ] 부른 계정이 후보: 부른 계정의 여유가 가장 많을 때 stderr에 `(this session's account)`가 붙고 같은 계정의 작업자가 뜸. `--pane` 없는 `ccam agent`는 여전히 부른 계정으로 돌지 않음. 함께 시작한 pane 작업자는 서로 다른 계정을 받음
 - [ ] `ccam`이 pane 셸의 PATH에 없을 때(셸 설정이 PATH를 덮어쓰는 환경): 30초쯤 뒤 pane이 닫히고 경고 한 줄과 함께 같은 작업이 백그라운드로 돎(두 번 돌지 않음)
 - [ ] 부른 Claude Code의 Bash 작업을 멈추거나 부른 `ccam agent`를 `kill -9`하면 작업자 Claude가 끝나고 기록이 `stopped`, pane은 남음. 작업자 pane에서 ccam-herdr 훅이 사이드바 이름이나 복원 명령을 덮지 않음(`CCAM_AGENT`)
