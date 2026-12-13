@@ -1,10 +1,10 @@
 ---
 title: "استخدام كل الحسابات"
 description: "يعرض ccam usage حد الخمس ساعات والحد الأسبوعي وحدود النماذج لكل حسابات Claude Code دفعة واحدة، ويضع ccam statusline الحساب واستخدامه داخل Claude Code."
-updated: 2026-12-05
+updated: 2026-12-13
 order: 3
 translation: machine
-sourceHash: "39646babd15e"
+sourceHash: "3824ebbf36f2"
 ---
 
 يعرض `ccam usage` مقدار ما استُهلك من كل حد في كل حساباتك دفعة واحدة: حد الخمس ساعات، والحد الأسبوعي، والحد الأسبوعي الخاص بكل نموذج (مثل Fable). استخدمه قبل أن تبدأ مهمة طويلة، أو حين يخبرك Claude Code أن حدًّا ما يقترب، لترى أي حساب لا يزال لديه هامش. ويضع `ccam statusline` اسم الحساب واستخدامه في سطر الحالة في Claude Code وأنت تعمل. ولمعرفة الرموز (tokens) والتكاليف التقديرية التي وراء هذا الاستخدام، يشغّل `ccam ccusage` أداة [ccusage](https://ccusage.com) على محادثات كل الحسابات ([انظر أدناه](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ $ ccam usage
 
 ويظهر الحساب غير المسجَّل دخوله بالرسالة `not logged in → ccam login <name>`، وحساب مفتاح API بالرسالة `no limits (API)`. أما تسجيلات الدخول المنتهية فتجد شرحها [أدناه](#expired-logins).
 
-وإذا كان لديك أكثر من حساب، يظهر سطر أخير يذكر الحساب الذي كان [`ccam next --auto`](/features/next) سيفتحه، وفق القواعد نفسها تقريبًا: `auto_max_usage`، و`auto_strategy`، والجلسات العاملة، ومؤسسة آخر حساب استخدمته، ولا يذكر أبدًا حسابًا بلغت إحدى نوافذه 100% ([كيف يختار ccam الحساب](/docs/account-selection#choosing-by-usage)). لكنه، بخلاف `ccam next --auto`، لا يتحقق من تسجيل الدخول، فقد يذكر حسابًا انتهى تسجيل دخوله. ومع الاستراتيجية الافتراضية `headroom` يكون نصه `→ Most headroom: <name>`، ومع `expiring` أو `balance` يذكر السبب، مثل `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. ولتتابع العمل بذلك الحساب عند بلوغ الحد، راجع [المتابعة عند بلوغ الحد](/features/next) و[التبديل التلقائي](/features/auto-switch).
+وإذا كان لديك أكثر من حساب، يظهر سطر أخير يذكر الحساب الذي كان [`ccam next --auto`](/features/next) سيفتحه، وفق القواعد نفسها تقريبًا: `auto_max_usage`، و`auto_strategy`، و[الأولويات](/docs/account-selection#priority) حين يكون `use_priority = true`، والجلسات العاملة، ومؤسسة آخر حساب استخدمته، ولا يذكر أبدًا حسابًا بلغت إحدى نوافذه 100% ([كيف يختار ccam الحساب](/docs/account-selection#choosing-by-usage)). لكنه، بخلاف `ccam next --auto`، لا يتحقق من تسجيل الدخول، فقد يذكر حسابًا انتهى تسجيل دخوله. ومع الاستراتيجية الافتراضية `headroom` يكون نصه `→ Most headroom: <name>`، ومع `expiring` أو `balance`، أو حين تحسم إحدى الأولويات الاختيار، يذكر السبب، مثل `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. ولتتابع العمل بذلك الحساب عند بلوغ الحد، راجع [المتابعة عند بلوغ الحد](/features/next) و[التبديل التلقائي](/features/auto-switch).
 
 ### متابعة الأرقام باستمرار
 
