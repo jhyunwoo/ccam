@@ -5,7 +5,9 @@
 // The other FAKE_* variables make it misbehave on purpose. Like Claude
 // Code, it ends with 143 on SIGTERM, and with FAKE_RECORD it lists itself
 // in its config folder while it runs (sessions/<pid>.json). With FAKE_HOOK
-// it stops a turn at a usage limit and runs the real ccam hook (hook.go).
+// it stops a turn at a usage limit and runs the real ccam hook (hook.go), or
+// with FAKE_HOOK=herdr plays a session start and a turn end. Run by the
+// name herdr, it stands in for herdr instead and records its calls.
 package main
 
 import (
@@ -34,6 +36,10 @@ import (
 )
 
 func main() {
+	if strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe") == "herdr" {
+		fakeHerdr()
+		return
+	}
 	unlist := func() {}
 	if kind := os.Getenv("FAKE_RECORD"); kind != "" {
 		unlist = listSelf(os.Getenv("CLAUDE_CONFIG_DIR"), kind)
@@ -239,7 +245,9 @@ func main() {
 		must(err)
 		must(os.WriteFile(path, data, 0o600))
 	}
-	if os.Getenv("FAKE_HOOK") != "" && profile != "" && slices.Contains(strings.Split(os.Getenv("FAKE_HOOK_FROM"), ","), profile) {
+	if os.Getenv("FAKE_HOOK") == "herdr" {
+		herdrSession()
+	} else if os.Getenv("FAKE_HOOK") != "" && profile != "" && slices.Contains(strings.Split(os.Getenv("FAKE_HOOK_FROM"), ","), profile) {
 		stopFailure()
 	}
 	if s := os.Getenv("FAKE_SLEEP"); s != "" {

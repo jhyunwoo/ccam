@@ -1,0 +1,7 @@
+{
+  "description": "ccam-herdr: tell herdr which ccam account a Claude Code pane runs as, and how to reopen it after a herdr restart",
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "ccam hook herdr", "timeout": 10 }] }],
+    "Stop":         [{ "hooks": [{ "type": "command", "command": "ccam hook herdr", "timeout": 10 }] }]
+  }
+}

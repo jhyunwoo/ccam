@@ -119,6 +119,84 @@ func stopFailure() {
 	time.Sleep(hookGrace)
 }
 
+// herdrSession plays what Claude Code does for the ccam-herdr plugin: its
+// SessionStart hook as the session opens, then a first turn, which is when
+// the conversation first gets a file (one prompt row), then its Stop hook.
+// Each runs the real `ccam hook herdr` at FAKE_CCAM with the input and
+// environment Claude Code gives a hook. Unlike Claude Code it fails when the
+// hook does, and passes on what it prints: the hook must do neither.
+//
+// The conversation is FAKE_SWITCH_TRANSCRIPT, of session FAKE_SWITCH_SESSION
+// (by default the file's name). FAKE_HOOK_MODE is the permission mode the
+// input gives, FAKE_EFFORT the session's effort level, and
+// FAKE_HOOK_ENTRYPOINT the entrypoint that replaces cli (sdk-cli: an
+// unattended session). FAKE_HOOK_TIMES lists each hook's wall time in ms.
+func herdrSession() {
+	ccam := os.Getenv("FAKE_CCAM")
+	if ccam == "" {
+		fmt.Fprintln(os.Stderr, "fakeclaude: FAKE_HOOK needs FAKE_CCAM, the ccam the hook runs")
+		os.Exit(2)
+	}
+	conv := os.Getenv("FAKE_SWITCH_TRANSCRIPT")
+	session := cmp.Or(os.Getenv("FAKE_SWITCH_SESSION"), strings.TrimSuffix(filepath.Base(conv), ".jsonl"))
+	cwd, _ := os.Getwd()
+	effort := os.Getenv("FAKE_EFFORT")
+	hook := func(event string) {
+		in := map[string]any{"session_id": session, "transcript_path": conv, "cwd": cwd, "hook_event_name": event}
+		if mode := os.Getenv("FAKE_HOOK_MODE"); mode != "" {
+			in["permission_mode"] = mode
+		}
+		if effort != "" {
+			in["effort"] = map[string]string{"level": effort}
+		}
+		input, err := json.Marshal(in)
+		must(err)
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second) // the plugin's timeout
+		defer cancel()
+		cmd := exec.CommandContext(ctx, ccam, "hook", "herdr")
+		cmd.Stdin, cmd.Stdout, cmd.Stderr = bytes.NewReader(input), os.Stdout, os.Stderr
+		// Later entries win, so what the developer's own Claude Code exported
+		// does not reach the hook.
+		cmd.Env = append(os.Environ(), "CLAUDE_PID="+strconv.Itoa(os.Getpid()), "CLAUDE_CODE_SESSION_ATTENDED=1",
+			"CLAUDE_CODE_ENTRYPOINT="+cmp.Or(os.Getenv("FAKE_HOOK_ENTRYPOINT"), "cli"), "CLAUDE_PROJECT_DIR="+cwd, "CLAUDE_EFFORT="+effort)
+		start := time.Now()
+		err = cmd.Run()
+		if path := os.Getenv("FAKE_HOOK_TIMES"); path != "" {
+			f, ferr := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+			must(ferr)
+			fmt.Fprintln(f, time.Since(start).Milliseconds())
+			f.Close()
+		}
+		must(err)
+	}
+	hook("SessionStart")
+	appendRows(conv, []string{fmt.Sprintf(`{"type":"user","message":{"role":"user","content":"Fix the tests"},"timestamp":%s,"sessionId":%s}`,
+		js(time.Now().UTC().Format(time.RFC3339Nano)), js(session))})
+	hook("Stop")
+}
+
+// fakeHerdr is this program run by the name herdr, the program the ccam-herdr
+// hook calls: it appends its arguments (NUL separated, one line per call) to
+// FAKE_HERDR_LOG, sleeps FAKE_HERDR_SLEEP (a Go duration) if set, and ends
+// with FAKE_HERDR_EXIT (default 0).
+func fakeHerdr() {
+	if path := os.Getenv("FAKE_HERDR_LOG"); path != "" {
+		f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+		must(err)
+		// One write, so that calls at the same time do not mix their lines.
+		_, err = f.WriteString(strings.Join(os.Args[1:], "\x00") + "\n")
+		must(err)
+		f.Close()
+	}
+	if s := os.Getenv("FAKE_HERDR_SLEEP"); s != "" {
+		d, err := time.ParseDuration(s)
+		must(err)
+		time.Sleep(d)
+	}
+	code, _ := strconv.Atoi(os.Getenv("FAKE_HERDR_EXIT"))
+	os.Exit(code)
+}
+
 // appendRows adds rows, if any, to the conversation at path.
 func appendRows(path string, rows []string) {
 	if len(rows) == 0 {

@@ -20,6 +20,12 @@
       "source": "./plugins/ccam-agents",
       "description": "Shows this session's ccam agents and Claude Code subagents as a tree with time bars, and counts the running ones in the status line (needs a Claude Code with mods).",
       "category": "productivity"
+    },
+    {
+      "name": "ccam-herdr",
+      "source": "./plugins/ccam-herdr",
+      "description": "Tells herdr which ccam account a Claude Code pane runs as, and how to reopen its conversation after a herdr restart (needs a ccam release with `ccam hook herdr`).",
+      "category": "productivity"
     }
   ]
 }
