@@ -1,13 +1,13 @@
 ---
 title: "ccamがアカウントを選ぶしくみ"
 description: "アカウント名がないとき、ccamはフォルダー、順番、使用量のいずれかで選びます。ccam next、--fallback、ccam pick、ccam agent、auto_switchの選択規則を解説します。"
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-`ccam work`と入力するか、`ccwork`のようなショートカットを使ってアカウントを指定すれば、ccamはそのアカウントを起動します。それ以外の起動では、今いるフォルダー、順番に回す方法、各アカウントが上限をどれだけ使ったか、という3つの規則のいずれかでccamがアカウントを選びます。このページでは、それぞれの規則の内容、どのコマンドがどの規則を使うか、選ばれることのないアカウントはどれかを説明します。
+`ccam work`と入力するか、`ccwork`のようなショートカットを使ってアカウントを指定すれば、ccamはそのアカウントを起動します。それ以外の起動では、今いるフォルダー、順番に回す方法、各アカウントが上限をどれだけ使ったか、という3つの規則のいずれかでccamがアカウントを選びます。このページでは、それぞれの規則の内容、どのコマンドがどの規則を使うか、アカウントに付けられる優先順位、選ばれることのないアカウントはどれかを説明します。
 
 ## アカウントを選ぶコマンド
 
@@ -48,6 +48,7 @@ sourceHash: "6ef9ebcab683"
 - 使用量を見ないので、上限に達したアカウントを選ぶこともあります。それを避けるには`--auto`を使います。
 - `--continue`を付けると、会話があるアカウントから探し始め、`cross_org = true`でない限り、ほかの組織のアカウントは飛ばします（[後述](#staying-in-one-organization)）。
 - ドライラン（`ccam --dry-run next`）は起動を記録しないので、順番は進みません。
+- [優先順位](#priority)が有効なときは、まず優先順位の順に回り、優先順位が同じアカウントの間では番号順に回ります。
 
 ## 使用量で選ぶ
 
@@ -74,6 +75,31 @@ ccamはアカウントを3つの段階に分けます。
 Claude Codeがリクエストを拒否した枠は、数値にかかわらず、リセットまで100%と数えます。[ccamプラグイン](/docs/install#claude-code-plugin)がその上限を記録するからです（[上限の記録](/features/usage#the-limit-record)）。そのため、上限に達したばかりのアカウントは、保存済みの数値が古くても、リセット前に再び選ばれることはありません。この扱いがリセットより早く終わるのは、上限に達してから5分以上たって問い合わせた使用量で、その枠に余裕があるとわかった場合だけです。上限リセット（Claude Codeの`/limit-reset`）を使ったあとなどがこれに当たります。
 
 順番に回す方法と違い、`--auto`は、最後に使ったアカウントでもまだ最も余裕があれば、そのアカウントを選ぶことがあります。
+
+## 優先順位
+
+どのアカウントを先に使うか、ccamに伝えられます。アカウントに1以上の整数の優先順位を付けると、番号が小さいアカウントから使います。優先順位は`use_priority = true`のときだけ働くので、値を消さずに無効にできます。[ダッシュボード](/features/dashboard)では、`p`で選択中のアカウントの優先順位を設定し、`P`で優先順位のオンとオフを切り替えます。`config.toml`を直接編集してもかまいません。
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **使用量で選ぶ**：余裕のあるアカウント（100%未満で、5時間の使用量がわかっているもの）のうち、優先順位の番号が最も小さいものだけが候補になります。アカウントは、`auto_max_usage`を超えても、上限に達するまで使い続けます。そのあと、`auto_max_usage`と戦略が、上で説明したとおり、優先順位が同じアカウントの中から選びます。最も小さい番号のアカウントがすべて上限に達したら、次の番号を使います。
+- **順番に回す**：オプションなしの`ccam next`は、優先順位の順に、そのあと番号順にアカウントを回ります。
+- 優先順位のないアカウントは、優先順位のあるすべてのアカウントのあとに回ります。
+- 優先順位が選択を決めたときは、理由にそう表示されます：`priority 1; 60% of its 5 hours used, the least`。
+- `--fallback`は、使用量がわからないアカウントを、同じ順序で最後に試します。
+- 並行作業の分散も、そのまま働きます。直近2分以内に選ばれたアカウントは、優先順位にかかわらず最後に回ります。
 
 ## 選ばれないアカウント
 
@@ -135,6 +161,7 @@ Claude Codeがリクエストを拒否した枠は、数値にかかわらず、
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | 設定 | 1回のコマンドだけで指定 | デフォルト |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | なし | `false` |
 
 ## 関連項目
 
