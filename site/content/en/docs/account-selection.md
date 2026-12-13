@@ -1,7 +1,7 @@
 ---
 title: How ccam picks an account
 description: "When you name no account, ccam chooses one by folder, by turn or by usage. The rules behind ccam next, --fallback, ccam pick, ccam agent and auto_switch."
-updated: 2026-12-13
+updated: 2026-12-14
 published: 2026-11-29
 order: 4
 translation: source
@@ -18,7 +18,7 @@ When you name an account, as in `ccam work` or with a shortcut such as `ccwork`,
 | `ccam next --auto`, the dashboard's `n` | The account with the most room ([by usage](#choosing-by-usage)) | Only with `--cross-org` or `cross_org = true` |
 | `ccam --fallback` | The account you name, or the folder's; at its limit, the next one by usage ([details](/features/next#run-again-at-the-limit)) | Only with `cross_org = true` |
 | `ccam pick` | By usage, and workers started together get different accounts ([details](#spreading-parallel-work)) | Only with `--cross-org` or `cross_org = true` |
-| `ccam agent` | By usage, never the account that calls it | Only with `--cross-org` or `cross_org = true` |
+| `ccam agent` | By usage, never the account that calls it, except with `--pane` ([In herdr](/features/agent#in-herdr)) | Only with `--cross-org` or `cross_org = true` |
 | [`auto_switch`](/features/auto-switch) | By usage, with more conditions ([details](#when-auto-switch-chooses)) | Never |
 | `/ccam:switch` with `relay = true` | The account you name, else by usage | Asks you first |
 
@@ -108,7 +108,7 @@ priority = 2
 - accounts without a working login: never logged in, logged out, or with a login that has fully expired (`ccam login <name>` fixes that);
 - accounts that use an API key, including Console logins, since they have no plan limits ([API key accounts](/features/api));
 - for choices by usage, accounts at 100% and accounts whose 5-hour usage is unknown (but see the Full tier above);
-- for `ccam agent`, the account that calls it.
+- for `ccam agent`, the account that calls it, except with `--pane` ([In herdr](/features/agent#in-herdr)).
 
 The dashboard's `n` and the last line of `ccam usage` look at the usage numbers only and do not check the login, so they can name an account whose login has expired. `ccam next --auto` skips it.
 

@@ -91,7 +91,7 @@ SSH로 접속한 원격 서버에서 로그인할 때는 내 컴퓨터의 브라
 | `ccam --fallback [이름] -p …` | 계정이 사용량 한도에 걸리면 여유가 가장 많은 계정으로 다시 실행 (`-p` 실행만) |
 | `ccam next [--auto] [--continue [--brief]] [-- claude 인자]` | 다음 계정으로. `--auto`는 사용량으로 고르고 이유를 알려 줌 (`--max-usage`, `--strategy headroom\|expiring\|balance`, `--wait`). `--continue --brief`는 마지막 대화의 요약으로 새 대화를 시작함. claude 옵션은 `--` 뒤에: `ccam next -c --auto -- --dangerously-skip-permissions` |
 | `ccam pick [--json] [--model m] [--wait]` | 스크립트용으로 여유가 가장 많은 계정 이름 출력. 함께 시작한 작업자는 서로 다른 계정, 없으면 종료 코드 75 |
-| `ccam agent [--pane] [--model m] [--resume id] [--json] <작업>` | 이 폴더에서 다른 계정(부른 계정은 제외, 단 `--pane`은 herdr pane에서 띄우며 부른 계정도 후보)으로 `claude -p`를 부른 세션의 권한 모드·effort로 실행하고 Claude의 마지막 답을 출력. 그 계정이 한도에 걸리면 다른 계정에서 대화를 이어 감. `--resume`은 에이전트의 대화를 이어 감, 여유 있는 계정이 없으면 종료 코드 75 |
+| `ccam agent [--pane] [--model m] [--resume id] [--json] <작업>` | 이 폴더에서 다른 계정(부른 계정은 제외)으로 `claude -p`를 부른 세션의 권한 모드·effort로 실행하고 Claude의 마지막 답을 출력. herdr 안에서 `--pane`을 주면 대신 새 pane의 대화형 Claude Code로 띄우고 부른 계정도 후보가 됨. 그 계정이 한도에 걸리면 다른 계정에서 대화를 이어 감. `--resume`은 에이전트의 대화를 이어 감, 여유 있는 계정이 없으면 종료 코드 75 |
 | `ccam agents [--all] [--json]` | 모든 계정의 백그라운드 세션과 열린 세션을 한 목록으로. `--all`은 끝난 세션도 포함 |
 | `ccam attach <id\|이름> [claude 인자]` | 백그라운드 세션을 그 세션을 시작한 계정으로 열기 (겹치지 않는 id 앞부분이나 이름 일부로도 됨) |
 | `ccam ext [이름] [--json]` | 계정마다 로드되는 스킬·명령·플러그인·MCP 서버·훅과 그 출처, 문제 |

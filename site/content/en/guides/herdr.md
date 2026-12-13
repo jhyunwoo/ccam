@@ -75,7 +75,7 @@ From a Claude Code session in a herdr pane, `ccam agent --pane "<task>"` runs th
 `ccam hook herdr` runs at the start of a session and at the end of every turn:
 
 1. It checks that it runs in a herdr pane (`HERDR_ENV=1`, `HERDR_PANE_ID` and `HERDR_BIN_PATH` set). Outside herdr it stops before it reads anything.
-2. It stops for a session nobody sits at (`claude -p`, background sessions), for `ccam agent` workers (a `--pane` worker names its own pane), for a subagent's turn, and for a session that was not started by ccam.
+2. It stops for a session nobody sits at (`claude -p`, background sessions), for `ccam agent` workers (`ccam agent --pane` sets the sidebar name of its pane itself), for a subagent's turn, and for a session that was not started by ccam.
 3. It reports the pane's name to herdr: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. If the conversation file exists and belongs to the account, it builds the restore command from the session's mode, its effort and the start flags of the Claude Code process, and reports it: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 

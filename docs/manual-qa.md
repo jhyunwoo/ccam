@@ -86,7 +86,7 @@
 
 ## 다른 계정의 작업자(`ccam agent`)
 
-- [ ] 플러그인 0.6.0을 설치한 계정의 세션에서 "이 작업의 일부는 내 다른 계정들로 처리해 줘" → Claude Code가 `ccam agent "…"`를 Bash의 `run_in_background`로 띄우고, 끝난 뒤 출력의 답을 읽어 이어 감
+- [ ] 플러그인 0.6.0을 설치한 계정의 세션에서 "이 작업의 일부는 내 다른 계정들로 처리해 줘" → herdr 밖에서는 Claude Code가 `ccam agent "…"`를 Bash의 `run_in_background`로 띄우고, 끝난 뒤 출력의 답을 읽어 이어 감(herdr 안에서는 아래 "herdr에서 `ccam agent --pane`" 항목)
 - [ ] 부른 세션이 bypassPermissions·acceptEdits·기본 모드일 때 작업자가 각각 같은 모드로 돎(기본 모드면 편집이 거절되고 답에 그렇게 나옴). 긴 턴 중간(대화 파일 끝 1 MB에 모드 행이 없음)에서도 같음
 - [ ] 작업자 계정이 실제로 한도에 걸릴 때: `-p --output-format json`의 결과 줄이 한도 문장이고, 작업자 대화에 한도 행이 남아 `state/usage/<이름>.limit.json`이 기록되며, `ccam: <이름> reached its usage limit; the agent goes on as <다음>` 뒤 다음 계정에서 같은 대화가 이어짐
 - [ ] `ccam agent --resume <id> "…"`가 같은 계정에서(여유가 있으면) 앞 대화를 기억한 채 이어 감
