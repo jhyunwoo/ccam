@@ -1,13 +1,13 @@
 ---
 title: "Paano pumipili ng account ang ccam"
 description: "Kapag walang pangalan ng account, pumipili ang ccam ayon sa folder, salitan o usage: patakaran ng ccam next, --fallback, ccam pick, ccam agent at auto_switch."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-Kapag binanggit mo ang pangalan ng account, gaya ng sa `ccam work`, o gumamit ka ng shortcut gaya ng `ccwork`, ang account na iyon ang sinisimulan ng ccam. Sa lahat ng iba pang pagsisimula, ccam ang pumipili para sa iyo, ayon sa isa sa tatlong patakaran: ang folder na kinaroroonan mo, ang pagsasalitan ng mga account, o kung gaano na kalaki ang nagamit ng bawat account sa mga limit nito. Ipinapaliwanag ng pahinang ito ang tatlong patakaran, kung aling command ang gumagamit ng alin, at kung aling mga account ang hindi kailanman pinipili.
+Kapag binanggit mo ang pangalan ng account, gaya ng sa `ccam work`, o gumamit ka ng shortcut gaya ng `ccwork`, ang account na iyon ang sinisimulan ng ccam. Sa lahat ng iba pang pagsisimula, ccam ang pumipili para sa iyo, ayon sa isa sa tatlong patakaran: ang folder na kinaroroonan mo, ang pagsasalitan ng mga account, o kung gaano na kalaki ang nagamit ng bawat account sa mga limit nito. Ipinapaliwanag ng pahinang ito ang tatlong patakaran, kung aling command ang gumagamit ng alin, ang mga priority na puwede mong ibigay sa mga account, at kung aling mga account ang hindi kailanman pinipili.
 
 ## Aling mga command ang pumipili para sa iyo
 
@@ -48,6 +48,7 @@ Ang `work` ang pinakahuling sinimulan, kaya sa kasunod nito nagsisimula ang pagh
 - Hindi nito tinitingnan ang usage, kaya puwede itong mapunta sa account na naabot na ang limit. Iyan ang iniiwasan ng `--auto`.
 - Sa `--continue`, nagsisimula ang paghahanap sa account na may hawak ng usapan at nilalaktawan ang mga account ng ibang organisasyon, maliban kung `cross_org = true` ([sa ibaba](#staying-in-one-organization)).
 - Walang itinatalang pagsisimula ang dry run (`ccam --dry-run next`), kaya hindi nito inuusad ang salitan.
+- Kapag naka-on ang [mga priority](#priority), priority muna ang sinusundan ng paghahanap, at saka ang numero sa mga account na pareho ang priority.
 
 ## Pagpili ayon sa usage
 
@@ -74,6 +75,31 @@ Pareho ng sa `ccam usage` ang mga patakaran sa mga numero: muling ginagamit ang 
 Kapag tumanggi ang Claude Code sa isang request dahil sa limit ng isang window, 100% na ang turing sa window na iyon hanggang sa reset nito, anuman ang sabihin ng mga numero: itinatala ng [ccam plugin](/docs/install#claude-code-plugin) ang limit ([ang tala ng limit](/features/usage#the-limit-record)). Kaya hindi pinipili ulit bago mag-reset ang account na kaaabot lang sa limit nito, kahit luma na ang mga naka-save nitong numero. Mas maaga lang itong natatapos sa isang kaso: kapag ang usage lookup na ginawa 5 minuto o higit pa pagkatapos ng limit ay nagpapakitang may natitira na ulit sa window na iyon, gaya pagkatapos ng limit reset (`/limit-reset` sa Claude Code).
 
 Hindi tulad ng salitan, puwedeng piliin ng `--auto` ang account na huli mong ginamit kung ito pa rin ang may pinakamaraming natitira.
+
+## Priority
+
+Puwede mong sabihin sa ccam kung aling mga account ang gagamitin muna. Bigyan ng priority ang isang account, isang buong numero na 1 o higit pa: ang mas mababang numero ang unang gagamitin. Binibilang lang ang mga priority habang `use_priority = true`, kaya puwede mo silang i-off nang hindi nawawala ang mga ito. Sa [dashboard](/features/dashboard), itinatakda ng `p` ang priority ng napiling account at ino-on o ino-off ng `P` ang mga priority; o i-edit ang `config.toml`:
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **Pagpili ayon sa usage**: sa mga account na may natitira (mas mababa sa 100%, at kilala ang 5-oras na usage), ang mga may pinakamababang numero ng priority lang ang isinasaalang-alang. Ginagamit ang isang account hanggang mapuno ito, kahit lampas sa `auto_max_usage`; ang `auto_max_usage` at ang strategy ang pipili sa mga account na pareho ang priority, gaya ng nasa itaas. Kapag puno na ang lahat ng account na may pinakamababang numero, ang susunod na numero ang gagamitin.
+- **Pagsasalitan**: sinusundan ng karaniwang `ccam next` ang mga account ayon sa priority, at saka ayon sa numero.
+- Ang mga account na walang priority ay nasa hulihan ng lahat ng account na mayroon nito.
+- Kapag ang priority ang nagpasya sa pagpili, sinasabi iyon ng dahilan: `priority 1; 60% of its 5 hours used, the least`.
+- Sinusubukan ng `--fallback` sa hulihan ang mga account na hindi kilala ang usage, sa parehong ayos.
+- Umiiral pa rin ang pagpapakalat ng parallel na trabaho: ang account na napili sa nakalipas na 2 minuto ay napupunta sa dulo, anuman ang priority nito.
 
 ## Mga account na hindi kailanman pinipili
 
@@ -135,6 +161,7 @@ Sa itaas ng `config.toml` inilalagay ang settings para sa lahat ng account, bago
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | Setting | Para sa iisang command | Default |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | wala | `false` |
 
 ## Kaugnay
 

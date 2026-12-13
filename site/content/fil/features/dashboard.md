@@ -1,10 +1,10 @@
 ---
 title: "Ang dashboard"
 description: "Sa terminal, nagbubukas ang ccam ng full-screen dashboard ng mga account, group, patakaran sa folder, extension at pagsusuri. Bawat pagbabago, may plano muna."
-updated: 2026-12-01
+updated: 2026-12-13
 order: 10
 translation: machine
-sourceHash: "c916510b4317"
+sourceHash: "60e4a5b2d3b1"
 ---
 
 Kapag pinatakbo mo ang `ccam` nang walang argument at terminal ang standard input at output, magbubukas ito ng full-screen dashboard; kung hindi terminal ang mga ito, ipi-print nito ang `ccam list`. Makikita sa dashboard ang bawat account kasama ang usage at mga group nito, at magagawa mo rito ang ginagawa ng mga command: magsimula ng account, magdagdag, mag-log in, mag-edit ng mga group, magtakda ng patakaran sa folder, maglista ng mga background session, magsuri at mag-ayos. Nagsasara ang dashboard kapag nagsimula ka ng account o nag-attach sa isang background session. Kapag nagdagdag ka naman ng account o nag-log in, sandaling ipinapaubaya ang terminal sa hakbang na iyon, saka bumabalik ang dashboard.
@@ -23,7 +23,7 @@ Kapag pinatakbo mo ang `ccam` nang walang argument at terminal ang standard inpu
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sinasabi ng linya sa ilalim ng mga pangalan ng tab, sa isang pangungusap, kung para saan ang kasalukuyang tab. Kapag mas malapad ang terminal, ipinapakita rin ng tab na Accounts ang email ng bawat account. Sa terminal na mga 90 column o mas malapad, makikita sa dulo ng linya ng mga tab, sa alinmang tab, kung naka-on ang [`auto_switch`](/features/auto-switch) (Linux at macOS; hindi ito pinapansin sa Windows). Kapag naka-on ito, inililista ng tab na Health ang kulang pa para gumana ito: Claude Code 2.1.214 o mas bago, at naka-on na ccam plugin sa bawat account na nagsa-sign in gamit ang Claude subscription.
+Sinasabi ng linya sa ilalim ng mga pangalan ng tab, sa isang pangungusap, kung para saan ang kasalukuyang tab. Kapag mas malapad ang terminal, ipinapakita rin ng tab na Accounts ang email ng bawat account. Sa terminal na mga 90 column o mas malapad, makikita sa dulo ng linya ng mga tab, sa alinmang tab, kung naka-on ang [`auto_switch`](/features/auto-switch) (Linux at macOS; hindi ito pinapansin sa Windows). Kapag naka-on ito, inililista ng tab na Health ang kulang pa para gumana ito: Claude Code 2.1.214 o mas bago, at naka-on na ccam plugin sa bawat account na nagsa-sign in gamit ang Claude subscription. Habang naka-on ang [mga priority](/docs/account-selection#priority), sinasabi rin ng linya ng mga tab ang `priority on` kapag may espasyo, at nagdaragdag ang tab na Accounts ng column na `Prio` (`-` kung wala).
 
 Tuwing bubukas ang dashboard, tinitingnan nito sa background kung may mas bagong release ng ccam sa GitHub. Hindi ito hinihintay ng unang frame, at walang lalabas kapag offline ka. Kapag may bago, may linya sa ilalim ng pamagat na nagrerekomenda nito:
 
@@ -66,6 +66,8 @@ Lumilipat ng tab ang `←`/`→` o `Tab`, at inililista ng `?` ang mga key ng ka
 | `f` | Gamitin ito sa kasalukuyang folder |
 | `e` | Palitan ang pangalan nito |
 | `c` | Magtakda o mag-alis ng shortcut command nito |
+| `p` | Itakda ang [priority](/docs/account-selection#priority) nito: 1 o higit pa, ang mas mababang numero ang unang gagamitin; iwanang walang laman kung wala |
+| `P` | I-on o i-off ang mga priority (`use_priority`) |
 | `x` | Alisin ito (nagtatanong muna, at No ang nakapili) |
 
 ## Ang tab na Health
