@@ -1,10 +1,10 @@
 ---
 title: "Tiếp tục khi chạm giới hạn"
 description: "Khi tài khoản chạm giới hạn sử dụng, ccam next --continue hoặc /ccam:switch đưa cuộc hội thoại sang tài khoản khác, còn --fallback chạy lại tác vụ -p."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "e469291c97a1"
+sourceHash: "89dd80e74b86"
 ---
 
 Khi giới hạn sử dụng làm Claude Code dừng lại, bạn có thể chờ đến lúc đặt lại, hoặc làm tiếp ngay bằng một tài khoản khác của mình. ccam có bốn cách để làm tiếp:
@@ -22,7 +22,7 @@ Khi giới hạn sử dụng làm Claude Code dừng lại, bạn có thể ch�
 ccam next
 ```
 
-`ccam next` khởi động một phiên Claude Code mới bằng tài khoản kế tiếp, tức là tài khoản đã đăng nhập đứng sau tài khoản bạn dùng gần nhất, theo thứ tự số. ccam in lần chuyển dưới dạng `→ <from> → <to>` ra đầu ra lỗi chuẩn, rồi khởi động Claude Code bằng tài khoản mới theo cùng cách với `ccam <name>`. `<from>` là tài khoản bạn dùng gần nhất, hoặc khi có `--continue` thì là tài khoản sở hữu cuộc hội thoại.
+`ccam next` khởi động một phiên Claude Code mới bằng tài khoản kế tiếp, tức là tài khoản đã đăng nhập đứng sau tài khoản bạn dùng gần nhất, theo thứ tự số, hoặc theo thứ tự [mức ưu tiên](/docs/account-selection#priority) khi `use_priority = true`. ccam in lần chuyển dưới dạng `→ <from> → <to>` ra đầu ra lỗi chuẩn, rồi khởi động Claude Code bằng tài khoản mới theo cùng cách với `ccam <name>`. `<from>` là tài khoản bạn dùng gần nhất, hoặc khi có `--continue` thì là tài khoản sở hữu cuộc hội thoại.
 
 **Seat của gói Team và Enterprise.** Tính năng tự động chọn tài khoản (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, phím `n` trên bảng điều khiển, và cả [`auto_switch`](/features/auto-switch) khi bạn bật) cũng chuyển qua lại giữa các seat của cùng một tổ chức Claude Team hoặc Enterprise. Việc này có thể vi phạm điều khoản của Anthropic. Hãy đọc [Câu hỏi thường gặp](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) và xác nhận lại với tổ chức của bạn cũng như với Anthropic trước khi dựa vào tính năng này.
 
@@ -89,11 +89,11 @@ CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /u
 Mỗi lần khởi động qua ccam đều ghi thời điểm vào `~/.local/state/ccam/last-used/<name>`, và `ccam next` đọc các tệp này để biết bạn dùng tài khoản nào gần nhất.
 
 1. ccam liệt kê các tài khoản có thông tin đăng nhập dùng được: thông tin đăng nhập Claude trong `.credentials.json`, hoặc trong Chuỗi khóa (Keychain) trên macOS, chưa hết hạn hoàn toàn và chưa bị Claude Code xóa. Tài khoản dùng API key không có giới hạn của gói nên không bao giờ được chọn.
-2. Nếu không có `--auto`, ccam chọn luân phiên: bắt đầu từ sau tài khoản bạn dùng gần nhất và lấy tài khoản đã đăng nhập kế tiếp theo thứ tự số. Khi có `--continue`, ccam bắt đầu từ tài khoản chứa cuộc hội thoại và chỉ chọn trong tổ chức của tài khoản đó, trừ khi đặt `cross_org = true`.
-3. Khi có `--auto`, ccam tra cứu cùng lúc mức sử dụng của mọi tài khoản, như `ccam usage`, rồi lấy tài khoản còn nhiều hạn mức nhất. ccam loại các tài khoản đã ở mức 100%, tài khoản thuộc tổ chức khác (trừ khi có `--cross-org`) và các thư mục đăng nhập vào cùng tài khoản Claude.
+2. Nếu không có `--auto`, ccam chọn luân phiên: bắt đầu từ sau tài khoản bạn dùng gần nhất và lấy tài khoản đã đăng nhập kế tiếp theo thứ tự số; khi `use_priority = true`, theo thứ tự mức ưu tiên, rồi đến số. Khi có `--continue`, ccam bắt đầu từ tài khoản chứa cuộc hội thoại và chỉ chọn trong tổ chức của tài khoản đó, trừ khi đặt `cross_org = true`.
+3. Khi có `--auto`, ccam tra cứu cùng lúc mức sử dụng của mọi tài khoản, như `ccam usage`, rồi lấy tài khoản còn nhiều hạn mức nhất; khi `use_priority = true`, chỉ xét các tài khoản có số ưu tiên thấp nhất mà vẫn còn hạn mức. ccam loại các tài khoản đã ở mức 100%, tài khoản thuộc tổ chức khác (trừ khi có `--cross-org`) và các thư mục đăng nhập vào cùng tài khoản Claude.
 4. Sau đó, ccam khởi động tài khoản được chọn đúng như `ccam <name>`: kiểm tra liên kết của tài khoản, áp dụng máy chủ MCP dùng chung, ghi lại phiên và tự thay thế mình bằng Claude Code ([Đổi tài khoản](/features/launch)).
 
-Trang [Cách ccam chọn tài khoản](/docs/account-selection) giải thích từng bước của cả hai quy tắc, cùng các thiết lập làm thay đổi chúng (`auto_max_usage`, `auto_strategy`, `cross_org`) và điều xảy ra khi không tài khoản nào còn hạn mức: ccam thoát với mã 75, hoặc với `--wait` thì chờ lần đặt lại đầu tiên.
+Trang [Cách ccam chọn tài khoản](/docs/account-selection) giải thích từng bước của cả hai quy tắc, cùng các thiết lập làm thay đổi chúng (`auto_max_usage`, `auto_strategy`, `cross_org`, `use_priority`) và điều xảy ra khi không tài khoản nào còn hạn mức: ccam thoát với mã 75, hoặc với `--wait` thì chờ lần đặt lại đầu tiên.
 
 ### --continue
 
@@ -188,7 +188,7 @@ Summary: …
 3. ccam khởi động `claude` như một tiến trình con thay vì `exec`, giữ lại đầu ra chuẩn, còn đầu ra lỗi chuẩn thì chuyển qua ngay khi có.
 4. Khi `claude` thoát với mã 0, hoặc thất bại vì lý do khác, ccam chuyển ra nguyên vẹn đầu ra đang giữ và mã thoát. Lần chạy bị dừng bằng tín hiệu (mã thoát lớn hơn 128) cũng vậy: lần chạy đó đã được yêu cầu dừng, nên không chạy lại.
 5. Lần thất bại được tính là do giới hạn sử dụng khi thông báo của Claude Code nói vậy (bất kỳ thông báo giới hạn sử dụng nào mà [hook](#inside-claude-code) nhận ra, kể cả bên trong đầu ra `--output-format json` hoặc `stream-json`), hoặc khi mức sử dụng của tài khoản cho thấy giới hạn 5 giờ, hàng tuần hoặc của mô hình trong `--model` đã ở mức 100% (tính cả bản ghi giới hạn).
-6. Khi đó, ccam bỏ đầu ra của lần thử ấy và chạy lại cùng lệnh bằng một tài khoản đã đăng nhập khác: trước hết là tài khoản mà `--auto` sẽ chọn ([cách chọn](/docs/account-selection#choosing-by-usage)), sau đó đến các tài khoản không tra cứu được mức sử dụng, theo thứ tự số. Tài khoản đã ở mức 100% bị bỏ qua, tài khoản đăng nhập bằng API key không bao giờ được thử, và mỗi tài khoản chỉ được thử tối đa một lần.
+6. Khi đó, ccam bỏ đầu ra của lần thử ấy và chạy lại cùng lệnh bằng một tài khoản đã đăng nhập khác: trước hết là tài khoản mà `--auto` sẽ chọn ([cách chọn](/docs/account-selection#choosing-by-usage)), sau đó đến các tài khoản không tra cứu được mức sử dụng, theo thứ tự số (khi `use_priority = true` thì xét mức ưu tiên trước). Tài khoản đã ở mức 100% bị bỏ qua, tài khoản đăng nhập bằng API key không bao giờ được thử, và mỗi tài khoản chỉ được thử tối đa một lần.
 7. Khi đối số có `-c`, `--continue`, `-r` hoặc `--resume`, ccam chỉ thử các tài khoản trong cùng nhóm lịch sử, để tìm được cuộc hội thoại.
 8. ccam chỉ thử tài khoản thuộc cùng tổ chức, như với `--auto` (`cross_org = true` bỏ hạn chế này).
 
