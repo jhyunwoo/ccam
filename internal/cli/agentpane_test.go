@@ -6,6 +6,9 @@ import (
 	"reflect"
 	"strconv"
 	"testing"
+	"time"
+
+	"github.com/jhyunwoo/ccam/internal/transcript"
 )
 
 // stubHerdr replaces herdrRun with one that records every call (the args
@@ -222,6 +225,219 @@ func TestPaneSplitTarget(t *testing.T) {
 			target, direction := paneSplitTarget("w1:p1", tt.open)
 			if target != tt.wantTarget || direction != tt.wantDirection {
 				t.Fatalf("got %q %q, want %q %q", target, direction, tt.wantTarget, tt.wantDirection)
+			}
+		})
+	}
+}
+
+// paneStep is what the scripted paneWatch shows after one Wait: the status or
+// error Wait returns, and what Digest, Alive and Limited say from then on.
+type paneStep struct {
+	status    string
+	err       error // Wait's error, instead of status
+	digest    transcript.Digest
+	digestErr error
+	dead      bool // Alive is false
+	limited   bool
+}
+
+// scriptedPane is a paneWatch that plays steps in order, one per Wait, and
+// fails the test when waitTurn waits past the end of the script.
+type scriptedPane struct {
+	t       *testing.T
+	steps   []paneStep
+	next    int
+	waits   [][]string // the statuses each Wait was given
+	blocked int        // calls of Blocked
+}
+
+func (p *scriptedPane) step() paneStep { return p.steps[p.next-1] }
+
+func (p *scriptedPane) Wait(until ...string) (string, error) {
+	p.waits = append(p.waits, until)
+	if p.next >= len(p.steps) {
+		p.t.Fatalf("waitTurn waited %d times, the script has %d steps", len(p.waits), len(p.steps))
+	}
+	p.next++
+	s := p.step()
+	return s.status, s.err
+}
+
+func (p *scriptedPane) Digest() (transcript.Digest, error) {
+	return p.step().digest, p.step().digestErr
+}
+func (p *scriptedPane) Alive() bool   { return !p.step().dead }
+func (p *scriptedPane) Limited() bool { return p.step().limited }
+func (p *scriptedPane) Blocked()      { p.blocked++ }
+
+// stubPaneSleep replaces the pause of waitTurn with a recorder, so a test
+// neither sleeps nor loses sight of how long waitTurn would have.
+func stubPaneSleep(t *testing.T) *[]time.Duration {
+	t.Helper()
+	var got []time.Duration
+	old := paneSleep
+	paneSleep = func(d time.Duration) { got = append(got, d) }
+	t.Cleanup(func() { paneSleep = old })
+	return &got
+}
+
+func TestWaitTurn(t *testing.T) {
+	answered := func(answer string) transcript.Digest { return transcript.Digest{Answer: answer} }
+	unanswered := transcript.Digest{Answer: "old", Unanswered: true}
+	interrupted := transcript.Digest{Answer: "half", Interrupted: true}
+	boom := errors.New("herdr wait: exit status 1")
+	both := []string{"idle", "done"}
+	for _, tt := range []struct {
+		name        string
+		steps       []paneStep
+		want        string
+		wantBlocked int
+		wantWaits   [][]string
+		wantSleeps  []time.Duration
+	}{
+		{
+			name:      "an answer ends the turn",
+			steps:     []paneStep{{status: "idle", digest: answered("ok")}},
+			want:      "ok",
+			wantWaits: [][]string{nil},
+		},
+		{
+			name:      "done counts like idle",
+			steps:     []paneStep{{status: "done", digest: answered("ok")}},
+			want:      "ok",
+			wantWaits: [][]string{nil},
+		},
+		{
+			// herdr's idle before the worker took the prompt up.
+			name: "idle before the answer is not the end",
+			steps: []paneStep{
+				{status: "idle", digest: unanswered},
+				{status: "idle", digest: answered("ok")},
+			},
+			want:       "ok",
+			wantWaits:  [][]string{nil, nil},
+			wantSleeps: []time.Duration{500 * time.Millisecond},
+		},
+		{
+			name: "blocked is told once per spell",
+			steps: []paneStep{
+				{status: "blocked"},
+				{status: "blocked"},
+				{status: "idle", digest: answered("ok")},
+			},
+			want:        "ok",
+			wantBlocked: 1,
+			wantWaits:   [][]string{nil, both, both},
+		},
+		{
+			name: "each blocked spell is told",
+			steps: []paneStep{
+				{status: "blocked"},
+				{status: "idle", digest: unanswered},
+				{status: "blocked"},
+				{status: "idle", digest: answered("ok")},
+			},
+			want:        "ok",
+			wantBlocked: 2,
+			wantWaits:   [][]string{nil, both, nil, both},
+			wantSleeps:  []time.Duration{500 * time.Millisecond},
+		},
+		{
+			name: "an interrupted turn goes on waiting",
+			steps: []paneStep{
+				{status: "idle", digest: interrupted},
+				{status: "idle", digest: answered("fixed")},
+			},
+			want:       "fixed",
+			wantWaits:  [][]string{nil, nil},
+			wantSleeps: []time.Duration{500 * time.Millisecond},
+		},
+		{
+			name:      "a worker that is gone gives its last answer",
+			steps:     []paneStep{{status: "idle", digest: unanswered, dead: true}},
+			want:      "old",
+			wantWaits: [][]string{nil},
+		},
+		{
+			name:      "a worker that is gone before any answer gives none",
+			steps:     []paneStep{{status: "blocked", digest: transcript.Digest{}, dead: true}},
+			want:      "",
+			wantWaits: [][]string{nil},
+		},
+		{
+			// A turn that hit a usage limit ends with a row the digest does
+			// not take for an answer.
+			name:      "a limit ends the turn",
+			steps:     []paneStep{{status: "idle", digest: unanswered, limited: true}},
+			want:      "old",
+			wantWaits: [][]string{nil},
+		},
+		{
+			name:      "a limit ends the turn with no answer at all",
+			steps:     []paneStep{{status: "idle", limited: true}},
+			want:      "",
+			wantWaits: [][]string{nil},
+		},
+		{
+			// The conversation file is not there before the worker's first row.
+			name: "an unreadable conversation is not the end",
+			steps: []paneStep{
+				{status: "idle", digestErr: errors.New("no such file")},
+				{status: "idle", digest: answered("ok")},
+			},
+			want:       "ok",
+			wantWaits:  [][]string{nil, nil},
+			wantSleeps: []time.Duration{500 * time.Millisecond},
+		},
+		{
+			name: "a wait that fails is retried after a second",
+			steps: []paneStep{
+				{err: boom},
+				{err: boom},
+				{status: "idle", digest: answered("ok")},
+			},
+			want:       "ok",
+			wantWaits:  [][]string{nil, nil, nil},
+			wantSleeps: []time.Duration{time.Second, time.Second},
+		},
+		{
+			name: "a wait that fails keeps the blocked spell",
+			steps: []paneStep{
+				{status: "blocked"},
+				{err: boom},
+				{status: "blocked"},
+				{status: "idle", digest: answered("ok")},
+			},
+			want:        "ok",
+			wantBlocked: 1,
+			wantWaits:   [][]string{nil, both, both, both},
+			wantSleeps:  []time.Duration{time.Second},
+		},
+		{
+			name:      "a wait that fails on a worker that is gone gives its last answer",
+			steps:     []paneStep{{err: boom, digest: answered("last"), dead: true}},
+			want:      "last",
+			wantWaits: [][]string{nil},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			sleeps := stubPaneSleep(t)
+			p := &scriptedPane{t: t, steps: tt.steps}
+			got, err := waitTurn(p)
+			if err != nil || got != tt.want {
+				t.Fatalf("got %q, %v, want %q", got, err, tt.want)
+			}
+			if p.blocked != tt.wantBlocked {
+				t.Errorf("Blocked called %d times, want %d", p.blocked, tt.wantBlocked)
+			}
+			if !reflect.DeepEqual(p.waits, tt.wantWaits) {
+				t.Errorf("waited for %q, want %q", p.waits, tt.wantWaits)
+			}
+			if !reflect.DeepEqual(*sleeps, tt.wantSleeps) {
+				t.Errorf("paused %v, want %v", *sleeps, tt.wantSleeps)
+			}
+			if p.next != len(p.steps) {
+				t.Errorf("played %d of %d steps", p.next, len(p.steps))
 			}
 		})
 	}

@@ -6,6 +6,8 @@ import (
 	"errors"
 	"strconv"
 	"time"
+
+	"github.com/jhyunwoo/ccam/internal/transcript"
 )
 
 // The calls below are what `ccam agent --pane` asks herdr, each a thin
@@ -130,4 +132,71 @@ func paneSplitTarget(callerPane string, open []string) (target, direction string
 		return callerPane, "right"
 	}
 	return open[len(open)-1], "down"
+}
+
+// paneWatch is what waitTurn watches: a worker Claude Code in a herdr pane.
+type paneWatch interface {
+	// Wait returns when the worker has one of the statuses until (idle, done
+	// or blocked when there is none), and returns that status.
+	Wait(until ...string) (string, error)
+	// Digest reads the conversation the worker writes.
+	Digest() (transcript.Digest, error)
+	// Alive reports whether the worker's claude still runs.
+	Alive() bool
+	// Blocked tells the person the worker waits for them.
+	Blocked()
+	// Limited reports whether the turn ended on a usage limit.
+	Limited() bool
+}
+
+const (
+	// paneRecheckPause is how long waitTurn waits before it asks herdr again
+	// after an idle that is not a turn's end: herdr's wait returns at once when
+	// the worker already has the status it waits for.
+	paneRecheckPause = 500 * time.Millisecond
+	// paneRetryPause is how long waitTurn waits after herdr's wait fails.
+	paneRetryPause = time.Second
+)
+
+// paneSleep is how waitTurn pauses; tests replace it.
+var paneSleep = time.Sleep
+
+// waitTurn waits until the worker's turn has ended and returns its last
+// answer. herdr's idle or done is not enough (it shows idle before the worker
+// has taken the prompt up, and while the person has interrupted it), so the
+// conversation has the last word: the turn has ended when Claude has answered
+// the last prompt and the person has not interrupted since, or when the turn
+// ended on a usage limit, which leaves no answer. A worker that is gone ends it
+// too, with the last answer it gave, if any. The error is always nil: there is
+// nothing in a turn that waiting longer does not mend.
+func waitTurn(w paneWatch) (string, error) {
+	var until []string
+	blocked := false
+	for {
+		status, err := w.Wait(until...)
+		if !w.Alive() {
+			d, _ := w.Digest() // unreadable: no answer
+			return d.Answer, nil
+		}
+		if err != nil {
+			paneSleep(paneRetryPause)
+			continue
+		}
+		if status == "blocked" {
+			if !blocked {
+				blocked = true
+				w.Blocked()
+			}
+			until = []string{"idle", "done"}
+			continue
+		}
+		blocked, until = false, nil
+		if status == "idle" || status == "done" {
+			d, err := w.Digest()
+			if err == nil && (d.Answer != "" && !d.Unanswered && !d.Interrupted || w.Limited()) {
+				return d.Answer, nil
+			}
+		}
+		paneSleep(paneRecheckPause)
+	}
 }
