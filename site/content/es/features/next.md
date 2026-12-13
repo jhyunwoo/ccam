@@ -1,10 +1,10 @@
 ---
 title: "Continuar al llegar al límite"
 description: "Si una cuenta llega a su límite de uso, ccam next --continue lleva la conversación a otra cuenta, /ccam:switch la traspasa y --fallback repite los trabajos -p."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "e469291c97a1"
+sourceHash: "89dd80e74b86"
 ---
 
 Cuando un límite de uso detiene Claude Code, puedes esperar al restablecimiento o seguir de inmediato con otra de tus cuentas. ccam te ofrece cuatro formas de seguir:
@@ -22,7 +22,7 @@ Cuando un límite de uso detiene Claude Code, puedes esperar al restablecimiento
 ccam next
 ```
 
-`ccam next` inicia una sesión nueva de Claude Code con la siguiente cuenta: la primera cuenta con la sesión iniciada que viene después de la última que usaste, por orden de número. ccam imprime el cambio como `→ <from> → <to>` en la salida de error estándar y después inicia Claude Code con la cuenta nueva igual que `ccam <name>`. `<from>` es la última cuenta que usaste o, con `--continue`, la cuenta a la que pertenece la conversación.
+`ccam next` inicia una sesión nueva de Claude Code con la siguiente cuenta: la primera cuenta con la sesión iniciada que viene después de la última que usaste, por orden de número o, con `use_priority = true`, por orden de [prioridad](/docs/account-selection#priority). ccam imprime el cambio como `→ <from> → <to>` en la salida de error estándar y después inicia Claude Code con la cuenta nueva igual que `ccam <name>`. `<from>` es la última cuenta que usaste o, con `--continue`, la cuenta a la que pertenece la conversación.
 
 **Asientos de Team y Enterprise.** La selección automática de cuenta (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, la tecla `n` del panel y, si lo activas, [`auto_switch`](/features/auto-switch)) también cambia entre asientos de una misma organización de Claude Team o Enterprise, lo que puede infringir los términos de Anthropic. Lee las [preguntas frecuentes](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) y consúltalo con tu organización y con Anthropic antes de confiar en ella.
 
@@ -89,11 +89,11 @@ CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /u
 Cada inicio con ccam escribe su hora en `~/.local/state/ccam/last-used/<name>`, y `ccam next` lee esos archivos para saber qué cuenta usaste por última vez.
 
 1. ccam reúne las cuentas que tienen un inicio de sesión válido: un inicio de sesión de Claude en `.credentials.json`, o en el Llavero en macOS, que no haya vencido del todo ni lo haya borrado Claude Code. Las cuentas que usan una clave de API no tienen límites de plan y nunca se eligen.
-2. Sin `--auto`, ccam va por turnos: empieza después de la última cuenta que usaste y toma la siguiente cuenta con la sesión iniciada por orden de número. Con `--continue`, empieza en la cuenta que tiene la conversación y se queda en su organización, salvo que `cross_org = true`.
-3. Con `--auto`, ccam consulta a la vez el uso de todas las cuentas, igual que `ccam usage`, y toma la que tiene más margen. Quedan fuera las cuentas al 100 %, las de otra organización (salvo con `--cross-org`) y las carpetas con la sesión iniciada en la misma cuenta de Claude.
+2. Sin `--auto`, ccam va por turnos: empieza después de la última cuenta que usaste y toma la siguiente cuenta con la sesión iniciada por orden de número; con `use_priority = true`, por orden de prioridad y luego por número. Con `--continue`, empieza en la cuenta que tiene la conversación y se queda en su organización, salvo que `cross_org = true`.
+3. Con `--auto`, ccam consulta a la vez el uso de todas las cuentas, igual que `ccam usage`, y toma la que tiene más margen; con `use_priority = true`, solo se consideran las cuentas con el número de prioridad más bajo que aún tengan margen. Quedan fuera las cuentas al 100 %, las de otra organización (salvo con `--cross-org`) y las carpetas con la sesión iniciada en la misma cuenta de Claude.
 4. Después, ccam inicia la cuenta elegida exactamente como lo haría `ccam <name>`: comprueba los enlaces de la cuenta, aplica el uso compartido de MCP, registra la sesión y se reemplaza a sí mismo por Claude Code ([Cambiar de cuenta](/features/launch)).
 
-[Cómo elige ccam una cuenta](/docs/account-selection) explica las dos reglas paso a paso, con los ajustes que las cambian (`auto_max_usage`, `auto_strategy`, `cross_org`) y lo que pasa cuando ninguna cuenta tiene margen: ccam sale con el código 75 o, con `--wait`, espera al primer restablecimiento.
+[Cómo elige ccam una cuenta](/docs/account-selection) explica las dos reglas paso a paso, con los ajustes que las cambian (`auto_max_usage`, `auto_strategy`, `cross_org`, `use_priority`) y lo que pasa cuando ninguna cuenta tiene margen: ccam sale con el código 75 o, con `--wait`, espera al primer restablecimiento.
 
 ### --continue
 
@@ -188,7 +188,7 @@ Summary: …
 3. ccam inicia `claude` como proceso hijo en lugar de usar `exec`, retiene su salida estándar y deja pasar la salida de error estándar a medida que llega.
 4. Si `claude` sale con 0, o falla por otro motivo, la salida retenida y el código de salida se transmiten sin cambios. Lo mismo ocurre con una ejecución terminada por una señal (un código de salida mayor que 128): se le pidió que se detuviera, así que no se vuelve a ejecutar.
 5. Un fallo cuenta como límite de uso si el mensaje de Claude Code lo indica, con cualquiera de los mensajes de límite de uso que reconoce el [hook](#inside-claude-code), también dentro de la salida de `--output-format json` o `stream-json`, o si el uso de la cuenta muestra su ventana de 5 horas, semanal o de `--model` al 100 % (incluido un registro de límite).
-6. En ese caso, se descarta la salida de ese intento y el mismo comando se ejecuta con otra cuenta con la sesión iniciada: la que elegiría `--auto` ([cómo](/docs/account-selection#choosing-by-usage)) y después las cuentas cuyo uso no se puede consultar, por orden de número. Las cuentas al 100 % se omiten, las que inician sesión con una clave de API nunca se prueban, y cada cuenta se prueba como máximo una vez.
+6. En ese caso, se descarta la salida de ese intento y el mismo comando se ejecuta con otra cuenta con la sesión iniciada: la que elegiría `--auto` ([cómo](/docs/account-selection#choosing-by-usage)) y después las cuentas cuyo uso no se puede consultar, por orden de número (con `use_priority = true`, primero por prioridad). Las cuentas al 100 % se omiten, las que inician sesión con una clave de API nunca se prueban, y cada cuenta se prueba como máximo una vez.
 7. Si entre los argumentos están `-c`, `--continue`, `-r` o `--resume`, solo se prueban las cuentas del mismo grupo de historial, para que la conversación se pueda encontrar.
 8. Solo se prueban cuentas de la misma organización, igual que con `--auto` (`cross_org = true` quita esta restricción).
 
