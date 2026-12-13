@@ -1,13 +1,13 @@
 ---
 title: "Jinsi ccam inavyochagua akaunti"
 description: "Usipotaja akaunti, ccam huchagua moja kwa folda, kwa zamu au kwa matumizi. Hizi ndizo kanuni za ccam next, --fallback, ccam pick, ccam agent na auto_switch."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-Ukitaja akaunti, kama katika `ccam work` au kwa njia fupi kama `ccwork`, ccam huanzisha akaunti hiyo. Katika kila uanzishaji mwingine, ccam hukuchagulia akaunti kwa mojawapo ya kanuni tatu: kwa folda uliyomo, kwa zamu, au kwa kiasi ambacho kila akaunti imekwisha kutumia katika vikomo vyake. Ukurasa huu unaeleza kanuni hizo tatu, amri ipi hutumia kanuni ipi, na akaunti zipi hazichaguliwi kamwe.
+Ukitaja akaunti, kama katika `ccam work` au kwa njia fupi kama `ccwork`, ccam huanzisha akaunti hiyo. Katika kila uanzishaji mwingine, ccam hukuchagulia akaunti kwa mojawapo ya kanuni tatu: kwa folda uliyomo, kwa zamu, au kwa kiasi ambacho kila akaunti imekwisha kutumia katika vikomo vyake. Ukurasa huu unaeleza kanuni hizo tatu, amri ipi hutumia kanuni ipi, vipaumbele unavyoweza kuzipa akaunti, na akaunti zipi hazichaguliwi kamwe.
 
 ## Amri zinazokuchagulia akaunti
 
@@ -48,6 +48,7 @@ Uanzishaji ufuatao hautaji akaunti: `ccam -p "…"` na uanzishaji mwingine wowot
 - Hauangalii matumizi, hivyo unaweza kukupeleka kwenye akaunti iliyofikia kikomo chake. `--auto` huepuka hilo.
 - Kwa `--continue`, mzunguko huanzia kwenye akaunti yenye mazungumzo na huruka akaunti za shirika jingine, isipokuwa `cross_org = true` ([hapa chini](#staying-in-one-organization)).
 - Uendeshaji wa majaribio (`ccam --dry-run next`) haurekodi uanzishaji, hivyo hausogezi zamu.
+- [Vipaumbele](#priority) vikiwa vimewashwa, mzunguko hufuata kipaumbele kwanza, kisha namba kati ya akaunti zenye kipaumbele sawa.
 
 ## Kuchagua kwa matumizi
 
@@ -74,6 +75,31 @@ Namba hufuata kanuni za `ccam usage`: namba zilizopatikana chini ya sekunde 60 z
 Dirisha ambamo Claude Code ilikataa ombi huhesabiwa kuwa 100% hadi lianze upya, bila kujali namba zinasema nini: [plugin ya ccam](/docs/install#claude-code-plugin) hurekodi kikomo ([rekodi ya kikomo](/features/usage#the-limit-record)). Hivyo akaunti iliyofikia kikomo chake punde tu haichaguliwi tena kabla dirisha halijaanza upya, hata kama namba zake zilizohifadhiwa ni za zamani. Hali hii huisha mapema tu ikiwa ukaguzi wa matumizi uliofanywa dakika 5 au zaidi baada ya kikomo unaonyesha nafasi katika dirisha hilo, kama baada ya uwekaji upya wa kikomo (`/limit-reset` ndani ya Claude Code).
 
 Tofauti na kuchagua kwa zamu, `--auto` inaweza kuchagua akaunti uliyotumia mwisho ikiwa bado ndiyo yenye nafasi kubwa zaidi.
+
+## Kipaumbele
+
+Unaweza kuiambia ccam ni akaunti zipi zitumike kwanza. Ipe akaunti kipaumbele, namba nzima ya 1 au zaidi: namba ndogo hutumika kwanza. Vipaumbele huhesabiwa tu wakati `use_priority = true`, hivyo unaweza kuvizima bila kuvipoteza. Kwenye [dashibodi](/features/dashboard), `p` huweka kipaumbele cha akaunti iliyochaguliwa na `P` huwasha au kuzima vipaumbele; au hariri `config.toml`:
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **Kuchagua kwa matumizi**: kati ya akaunti zenye nafasi (chini ya 100%, na matumizi ya saa 5 yanajulikana), ni zile tu zenye namba ya chini zaidi ya kipaumbele huzingatiwa. Akaunti hutumika hadi ijae, hata kupita `auto_max_usage`; kisha `auto_max_usage` na mkakati huchagua kati ya akaunti zenye kipaumbele sawa, kama ilivyo hapo juu. Akaunti zote zenye namba ya chini zaidi zikijaa, namba inayofuata hutumika.
+- **Kwa zamu**: `ccam next` ya kawaida hupitia akaunti kwa mpangilio wa kipaumbele, kisha kwa namba.
+- Akaunti zisizo na kipaumbele huja baada ya kila akaunti yenye kipaumbele.
+- Kipaumbele kikiamua uchaguzi, sababu hutaja hilo: `priority 1; 60% of its 5 hours used, the least`.
+- `--fallback` hujaribu mwisho akaunti ambazo matumizi yake hayajulikani, kwa mpangilio uleule.
+- Kusambaza kazi sambamba bado kunatumika: akaunti iliyochaguliwa katika dakika 2 zilizopita huwekwa mwisho, kipaumbele chake kiwe chochote.
 
 ## Akaunti ambazo hazichaguliwi kamwe
 
@@ -135,6 +161,7 @@ Mipangilio ya akaunti zote huwekwa juu kabisa ya `config.toml`, kabla ya `[[grou
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | Mpangilio | Kwa amri moja | Chaguo-msingi |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | hakuna | `false` |
 
 ## Zinazohusiana
 
