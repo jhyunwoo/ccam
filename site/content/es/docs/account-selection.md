@@ -1,13 +1,13 @@
 ---
 title: "Cómo elige ccam una cuenta"
 description: "Si no nombras ninguna cuenta, ccam elige una por carpeta, por turnos o por uso. Así deciden ccam next, --fallback, ccam pick, ccam agent y auto_switch."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-Cuando nombras una cuenta, como en `ccam work` o con un atajo como `ccwork`, ccam inicia esa cuenta. En cualquier otro inicio, ccam la elige por ti con una de tres reglas: la carpeta en la que estás, ir por turnos o cuánto ha usado cada cuenta de sus límites. Esta página explica las tres reglas, qué regla usa cada comando y qué cuentas no se eligen nunca.
+Cuando nombras una cuenta, como en `ccam work` o con un atajo como `ccwork`, ccam inicia esa cuenta. En cualquier otro inicio, ccam la elige por ti con una de tres reglas: la carpeta en la que estás, ir por turnos o cuánto ha usado cada cuenta de sus límites. Esta página explica las tres reglas, qué regla usa cada comando, qué prioridades puedes dar a las cuentas y qué cuentas no se eligen nunca.
 
 ## Qué comandos eligen por ti
 
@@ -48,6 +48,7 @@ Como `work` fue la última cuenta iniciada, el recorrido empieza después de ell
 - Como no mira el uso, puede caer en una cuenta que ya llegó a su límite. `--auto` lo evita.
 - Con `--continue`, el recorrido empieza en la cuenta que tiene la conversación y se salta las cuentas de otra organización, salvo que `cross_org = true` ([más abajo](#staying-in-one-organization)).
 - Una ejecución de prueba (`ccam --dry-run next`) no registra ningún inicio, así que no hace avanzar el turno.
+- Con las [prioridades](#priority) activadas, el recorrido va primero por prioridad y, entre cuentas con la misma prioridad, por número.
 
 ## Elegir por uso
 
@@ -74,6 +75,31 @@ Las cifras siguen las reglas de `ccam usage`: las de hace menos de 60 segundos s
 Una ventana en la que Claude Code rechazó una solicitud cuenta como 100 % hasta su restablecimiento, digan lo que digan las cifras, porque el [plugin de ccam](/docs/install#claude-code-plugin) registra el límite ([el registro de límite](/features/usage#the-limit-record)). Así, una cuenta que acaba de llegar a su límite no se vuelve a elegir antes de que se restablezca, aunque sus cifras guardadas sean antiguas. La ventana solo deja de contar como llena antes de tiempo si una consulta de uso hecha 5 minutos o más después del límite muestra margen en esa ventana, como ocurre tras un restablecimiento de límite (`/limit-reset` en Claude Code).
 
 A diferencia de ir por turnos, `--auto` puede elegir la última cuenta que usaste si sigue siendo la que tiene más margen.
+
+## Prioridad
+
+Puedes indicar a ccam qué cuentas usar primero. Da a una cuenta una prioridad, un número entero de 1 o más: se usa primero el número más bajo. Las prioridades solo cuentan mientras `use_priority = true`, así que puedes desactivarlas sin perderlas. En el [panel](/features/dashboard), `p` define la prioridad de la cuenta seleccionada y `P` activa y desactiva las prioridades; o edita `config.toml`:
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **Elegir por uso**: entre las cuentas con margen (por debajo del 100 %, con el uso de 5 horas conocido), solo se consideran las que tienen el número de prioridad más bajo. Una cuenta se usa hasta que se llena, incluso más allá de `auto_max_usage`; `auto_max_usage` y la estrategia eligen entonces entre las cuentas de la misma prioridad, como se explicó arriba. Cuando todas las cuentas del número más bajo están llenas, se usa el número siguiente.
+- **Por turnos**: `ccam next` a secas recorre las cuentas por orden de prioridad y luego por número.
+- Las cuentas sin prioridad van después de todas las que la tienen.
+- Cuando la prioridad decidió la elección, el motivo lo dice: `priority 1; 60% of its 5 hours used, the least`.
+- `--fallback` prueba al final, en el mismo orden, las cuentas cuyo uso se desconoce.
+- El reparto del trabajo en paralelo sigue aplicándose: una cuenta elegida en los últimos 2 minutos va la última, sea cual sea su prioridad.
 
 ## Cuentas que nunca se eligen
 
@@ -135,6 +161,7 @@ Los ajustes que valen para todas las cuentas van al principio de `config.toml`, 
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | Ajuste | Para un solo comando | Valor predeterminado |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | ninguna | `false` |
 
 ## Páginas relacionadas
 
