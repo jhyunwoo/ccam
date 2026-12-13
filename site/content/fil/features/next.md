@@ -1,10 +1,10 @@
 ---
 title: "Pagpapatuloy sa limit"
 description: "Sa usage limit, dinadala ng ccam next --continue ang usapan sa ibang account, ipinapasa ito ng /ccam:switch, at inuulit ng --fallback ang mga -p job."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "e469291c97a1"
+sourceHash: "89dd80e74b86"
 ---
 
 Kapag pinahinto ng usage limit ang Claude Code, puwede kang maghintay ng reset o magpatuloy agad bilang isa pa sa mga account mo. Apat na paraan ang ibinibigay ng ccam para makapagpatuloy:
@@ -22,7 +22,7 @@ Kapag pinahinto ng usage limit ang Claude Code, puwede kang maghintay ng reset o
 ccam next
 ```
 
-Nagsisimula ang `ccam next` ng bagong Claude Code session bilang susunod na account: ang naka-log in na account na kasunod ng huli mong ginamit, ayon sa pagkakasunod-sunod ng numero. Ipi-print ng ccam ang paglipat bilang `→ <from> → <to>` sa standard error, saka nito sisimulan ang Claude Code bilang bagong account, sa parehong paraan ng `ccam <name>`. Tumutukoy ang `<from>` sa account na huli mong ginamit, o, kapag may `--continue`, sa account na may-ari ng usapan.
+Nagsisimula ang `ccam next` ng bagong Claude Code session bilang susunod na account: ang naka-log in na account na kasunod ng huli mong ginamit, ayon sa pagkakasunod-sunod ng numero, o ayon sa pagkakasunod-sunod ng [priority](/docs/account-selection#priority) kapag `use_priority = true`. Ipi-print ng ccam ang paglipat bilang `→ <from> → <to>` sa standard error, saka nito sisimulan ang Claude Code bilang bagong account, sa parehong paraan ng `ccam <name>`. Tumutukoy ang `<from>` sa account na huli mong ginamit, o, kapag may `--continue`, sa account na may-ari ng usapan.
 
 **Mga seat ng Team at Enterprise.** Lumilipat din ang awtomatikong pagpili ng account (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, ang `n` sa dashboard at, kapag in-on mo na, ang [`auto_switch`](/features/auto-switch)) sa pagitan ng mga seat ng iisang Claude Team o Enterprise na organisasyon, at maaaring labag ito sa terms ng Anthropic. Basahin ang [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) at magtanong muna sa organisasyon mo at sa Anthropic bago ka umasa rito.
 
@@ -89,11 +89,11 @@ CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /u
 Isinusulat ng bawat pagsisimula sa ccam ang oras nito sa `~/.local/state/ccam/last-used/<name>`, at binabasa ng `ccam next` ang mga file na ito para malaman kung aling account ang huli mong ginamit.
 
 1. Inililista ng ccam ang mga account na may gumaganang login: Claude login sa `.credentials.json`, o sa Keychain sa macOS, na hindi pa tuluyang nag-expire o binura ng Claude Code. Walang plan limit ang mga account na gumagamit ng API key, at hindi kailanman pinipili ang mga iyon.
-2. Kapag walang `--auto`, nagsasalitan ang mga account: nagsisimula ang ccam pagkatapos ng huli mong ginamit na account at kinukuha ang susunod na naka-log in na account ayon sa numero. Sa `--continue`, nagsisimula ito sa account na may hawak ng usapan at nananatili sa organisasyon nito, maliban kung may `cross_org = true`.
-3. Sa `--auto`, sabay-sabay na hinahanap ng ccam ang usage ng bawat account, gaya ng ginagawa ng `ccam usage`, at kinukuha ang may pinakamaraming natitira. Hindi isinasama ang mga account na nasa 100%, ang mga account ng ibang organisasyon (maliban kung may `--cross-org`) at ang mga folder na naka-log in sa parehong Claude account.
+2. Kapag walang `--auto`, nagsasalitan ang mga account: nagsisimula ang ccam pagkatapos ng huli mong ginamit na account at kinukuha ang susunod na naka-log in na account ayon sa numero; kapag `use_priority = true`, ayon sa priority, saka sa numero. Sa `--continue`, nagsisimula ito sa account na may hawak ng usapan at nananatili sa organisasyon nito, maliban kung may `cross_org = true`.
+3. Sa `--auto`, sabay-sabay na hinahanap ng ccam ang usage ng bawat account, gaya ng ginagawa ng `ccam usage`, at kinukuha ang may pinakamaraming natitira; kapag `use_priority = true`, ang mga account lang na may pinakamababang numero ng priority na may natitira pa ang isinasaalang-alang. Hindi isinasama ang mga account na nasa 100%, ang mga account ng ibang organisasyon (maliban kung may `--cross-org`) at ang mga folder na naka-log in sa parehong Claude account.
 4. Saka sinisimulan ng ccam ang napiling account nang eksaktong gaya ng `ccam <name>`: sinusuri nito ang mga link ng account, inilalapat ang pag-share ng MCP, itinatala ang session, at pinapalitan ang sarili nito ng Claude Code ([Pag-switch ng account](/features/launch)).
 
-Hakbang-hakbang na ipinapaliwanag ng [Paano pumipili ng account ang ccam](/docs/account-selection) ang dalawang patakaran, kasama ang mga setting na nagbabago sa mga ito (`auto_max_usage`, `auto_strategy`, `cross_org`) at kung ano ang nangyayari kapag walang account na may natitira: lumalabas ang ccam na may code 75, o sa `--wait`, hinihintay nito ang unang reset.
+Hakbang-hakbang na ipinapaliwanag ng [Paano pumipili ng account ang ccam](/docs/account-selection) ang dalawang patakaran, kasama ang mga setting na nagbabago sa mga ito (`auto_max_usage`, `auto_strategy`, `cross_org`, `use_priority`) at kung ano ang nangyayari kapag walang account na may natitira: lumalabas ang ccam na may code 75, o sa `--wait`, hinihintay nito ang unang reset.
 
 ### --continue
 
@@ -188,7 +188,7 @@ Summary: …
 3. Sinisimulan ng ccam ang `claude` bilang child process sa halip na gamitin ang `exec`, pinipigil ang standard output nito, at ipinapasa ang standard error habang dumarating ito.
 4. Kapag lumabas ang `claude` na may 0, o pumalya dahil sa ibang dahilan, ipinapasa nang walang pagbabago ang pinigil na output at ang exit code. Ganoon din sa run na tinapos ng signal (exit code na higit sa 128): hiniling itong huminto, kaya hindi na ito pinapatakbo ulit.
 5. Itinuturing na usage limit ang pagpalya kapag iyon ang sinasabi ng mensahe ng Claude Code (alinman sa mga mensahe ng usage limit na kilala ng [hook](#inside-claude-code), kahit nasa loob ng output na `--output-format json` o `stream-json`), o kapag ipinapakita ng usage ng account na nasa 100% ang 5-oras, lingguhan o `--model` na window nito (kasama ang tala ng limit).
-6. Saka itinatapon ang output ng subok na iyon at pinapatakbo ang parehong command bilang ibang naka-log in na account: ang pipiliin ng `--auto` ([paano](/docs/account-selection#choosing-by-usage)), saka ang mga account na hindi matingnan ang usage, ayon sa numero. Nilalaktawan ang mga account na nasa 100%, hindi kailanman sinusubukan ang mga account na may API key login, at hanggang isang beses lang sinusubukan ang bawat account.
+6. Saka itinatapon ang output ng subok na iyon at pinapatakbo ang parehong command bilang ibang naka-log in na account: ang pipiliin ng `--auto` ([paano](/docs/account-selection#choosing-by-usage)), saka ang mga account na hindi matingnan ang usage, ayon sa numero (kapag `use_priority = true`, ayon muna sa priority). Nilalaktawan ang mga account na nasa 100%, hindi kailanman sinusubukan ang mga account na may API key login, at hanggang isang beses lang sinusubukan ang bawat account.
 7. Kapag kasama sa mga argument ang `-c`, `--continue`, `-r` o `--resume`, ang mga account lang sa parehong history group ang sinusubukan, para mahanap ang usapan.
 8. Ang mga account lang ng parehong organisasyon ang sinusubukan, gaya sa `--auto` (inaalis ito ng `cross_org = true`).
 

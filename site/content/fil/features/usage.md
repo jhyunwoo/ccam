@@ -1,10 +1,10 @@
 ---
 title: "Usage ng bawat account"
 description: "Sabay na ipinapakita ng ccam usage ang 5-oras, lingguhan at model na limit ng bawat account; inilalagay ng ccam statusline ang account at usage sa Claude Code."
-updated: 2026-12-05
+updated: 2026-12-13
 order: 3
 translation: machine
-sourceHash: "39646babd15e"
+sourceHash: "3824ebbf36f2"
 ---
 
 Ipinapakita ng `ccam usage`, para sa lahat ng account nang sabay-sabay, kung gaano na kalaki ang nagamit sa bawat limit: ang 5-oras na limit, ang lingguhang limit, at ang sariling lingguhang limit ng bawat model (gaya ng Fable). Gamitin ito bago ka magsimula ng mahabang task, o kapag sinabi ng Claude Code na malapit na ang isang limit, para makita kung aling account ang may natitira pa. Inilalagay naman ng `ccam statusline` ang pangalan ng account at ang usage nito sa status line ng Claude Code habang nagtatrabaho ka. Para sa mga token at tinatayang gastos sa likod ng usage, pinapatakbo ng `ccam ccusage` ang [ccusage](https://ccusage.com) sa mga usapan ng bawat account ([sa ibaba](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ Kung tinanggihan ng Claude Code ang isang request dahil puno ang isang window, 1
 
 `not logged in → ccam login <name>` ang ipinapakita ng account na hindi naka-log in, at `no limits (API)` naman ang sa API key account. Nasa [ibaba](#expired-logins) ang tungkol sa mga expired na login.
 
-Lumalabas lang ang huling linya kapag mahigit sa isa ang account mo. Binabanggit nito ang account na bubuksan ng [`ccam next --auto`](/features/next), ayon sa halos parehong mga patakaran: `auto_max_usage`, `auto_strategy`, ang mga tumatakbong session at ang organisasyon ng huli mong ginamit na account. Hindi rin nito kailanman binabanggit ang account na may window na nasa 100% ([Paano pumipili ng account ang ccam](/docs/account-selection#choosing-by-usage)). Hindi tulad ng `ccam next --auto`, hindi nito sinusuri ang login, kaya puwede nitong banggitin ang account na nag-expire na ang login. Sa default na `headroom` strategy, `→ Most headroom: <name>` ang nakasulat; sa `expiring` o `balance`, ibinibigay nito ang dahilan, gaya ng `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Para magpatuloy bilang account na iyon kapag naabot ang limit, tingnan ang [Pagpapatuloy sa limit](/features/next) at ang [Awtomatikong pag-switch](/features/auto-switch).
+Lumalabas lang ang huling linya kapag mahigit sa isa ang account mo. Binabanggit nito ang account na bubuksan ng [`ccam next --auto`](/features/next), ayon sa halos parehong mga patakaran: `auto_max_usage`, `auto_strategy`, ang [mga priority](/docs/account-selection#priority) kapag `use_priority = true`, ang mga tumatakbong session at ang organisasyon ng huli mong ginamit na account. Hindi rin nito kailanman binabanggit ang account na may window na nasa 100% ([Paano pumipili ng account ang ccam](/docs/account-selection#choosing-by-usage)). Hindi tulad ng `ccam next --auto`, hindi nito sinusuri ang login, kaya puwede nitong banggitin ang account na nag-expire na ang login. Sa default na `headroom` strategy, `→ Most headroom: <name>` ang nakasulat; sa `expiring` o `balance`, o kapag priority ang nagpasya sa pinili, ibinibigay nito ang dahilan, gaya ng `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Para magpatuloy bilang account na iyon kapag naabot ang limit, tingnan ang [Pagpapatuloy sa limit](/features/next) at ang [Awtomatikong pag-switch](/features/auto-switch).
 
 ### Pagbabantay sa mga numero
 
