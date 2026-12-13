@@ -1,10 +1,10 @@
 ---
 title: "Kuendelea kikomo kikifikiwa"
 description: "Akaunti ikifikia kikomo cha matumizi, ccam next --continue huhamisha mazungumzo kwa akaunti nyingine, /ccam:switch huyakabidhi na --fallback hurudia kazi za -p."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "e469291c97a1"
+sourceHash: "89dd80e74b86"
 ---
 
 Kikomo cha matumizi kinaposimamisha Claude Code, unaweza kusubiri hadi kianze upya, au kuendelea papo hapo kama akaunti yako nyingine. ccam inakupa njia nne za kuendelea:
@@ -22,7 +22,7 @@ Kikomo cha matumizi kinaposimamisha Claude Code, unaweza kusubiri hadi kianze up
 ccam next
 ```
 
-`ccam next` huanzisha kipindi kipya cha Claude Code kwenye akaunti inayofuata, yaani akaunti iliyoingia inayofuata ile uliyotumia mwisho, kwa mpangilio wa namba. ccam huchapisha ubadilishaji huo kama `→ <from> → <to>` kwenye standard error, kisha huanzisha Claude Code kama akaunti mpya kwa njia ile ile ya `ccam <name>`. `<from>` ni akaunti uliyotumia mwisho, au, kwa `--continue`, akaunti yenye mazungumzo hayo.
+`ccam next` huanzisha kipindi kipya cha Claude Code kwenye akaunti inayofuata, yaani akaunti iliyoingia inayofuata ile uliyotumia mwisho, kwa mpangilio wa namba, au kwa mpangilio wa [kipaumbele](/docs/account-selection#priority) wakati `use_priority = true`. ccam huchapisha ubadilishaji huo kama `→ <from> → <to>` kwenye standard error, kisha huanzisha Claude Code kama akaunti mpya kwa njia ile ile ya `ccam <name>`. `<from>` ni akaunti uliyotumia mwisho, au, kwa `--continue`, akaunti yenye mazungumzo hayo.
 
 **Viti vya Team na Enterprise.** Akaunti zinapochaguliwa kiotomatiki (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, kitufe `n` cha dashibodi na, ukishaiwasha, [`auto_switch`](/features/auto-switch)), ccam hubadili pia kati ya viti vya shirika lile lile la Claude Team au Enterprise, jambo linaloweza kukiuka masharti ya Anthropic. Soma [maswali yanayoulizwa mara kwa mara](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts), kisha wasiliana na shirika lako na Anthropic kabla ya kulitegemea.
 
@@ -89,11 +89,11 @@ CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /u
 Kila uanzishaji kupitia ccam huandika muda wake katika `~/.local/state/ccam/last-used/<name>`, na `ccam next` husoma faili hizi ili kujua akaunti uliyotumia mwisho.
 
 1. ccam huorodhesha akaunti zenye taarifa halali za kuingia: taarifa za kuingia za Claude katika `.credentials.json`, au kwenye macOS katika Keychain, ambazo hazijaisha muda kabisa wala hazijafutwa na Claude Code. Akaunti zinazotumia ufunguo wa API hazina vikomo vya mpango na hazichaguliwi kamwe.
-2. Bila `--auto`, ccam huchagua kwa zamu: huanzia baada ya akaunti uliyotumia mwisho na huchukua akaunti iliyoingia inayofuata kwa mpangilio wa namba. Kwa `--continue`, huanzia kwenye akaunti yenye mazungumzo na hubaki ndani ya shirika lake, isipokuwa `cross_org = true`.
-3. Kwa `--auto`, ccam hukagua matumizi ya akaunti zote kwa wakati mmoja, kama `ccam usage` inavyofanya, na huchukua ile yenye nafasi kubwa zaidi. Akaunti zilizofikia 100%, akaunti za shirika jingine (isipokuwa kwa `--cross-org`) na folda zilizoingia kwenye akaunti ile ile ya Claude huachwa nje.
+2. Bila `--auto`, ccam huchagua kwa zamu: huanzia baada ya akaunti uliyotumia mwisho na huchukua akaunti iliyoingia inayofuata kwa mpangilio wa namba; kukiwa na `use_priority = true`, kwa mpangilio wa kipaumbele, kisha kwa namba. Kwa `--continue`, huanzia kwenye akaunti yenye mazungumzo na hubaki ndani ya shirika lake, isipokuwa `cross_org = true`.
+3. Kwa `--auto`, ccam hukagua matumizi ya akaunti zote kwa wakati mmoja, kama `ccam usage` inavyofanya, na huchukua ile yenye nafasi kubwa zaidi; kukiwa na `use_priority = true`, ni akaunti zenye namba ya chini zaidi ya kipaumbele ambazo bado zina nafasi tu ndizo huzingatiwa. Akaunti zilizofikia 100%, akaunti za shirika jingine (isipokuwa kwa `--cross-org`) na folda zilizoingia kwenye akaunti ile ile ya Claude huachwa nje.
 4. Kisha ccam huanzisha akaunti iliyochaguliwa sawasawa na `ccam <name>`: hukagua viungo vya akaunti, hutumia mipangilio ya kushiriki seva za MCP, husajili kipindi na hujibadilisha kuwa Claude Code ([Kubadili akaunti](/features/launch)).
 
-[Jinsi ccam inavyochagua akaunti](/docs/account-selection) hueleza kanuni zote mbili hatua kwa hatua, pamoja na mipangilio inayozibadilisha (`auto_max_usage`, `auto_strategy`, `cross_org`) na kinachotokea pale hakuna akaunti yenye nafasi: ccam hutoka kwa msimbo 75, au, kwa `--wait`, husubiri dirisha la kwanza lianze upya.
+[Jinsi ccam inavyochagua akaunti](/docs/account-selection) hueleza kanuni zote mbili hatua kwa hatua, pamoja na mipangilio inayozibadilisha (`auto_max_usage`, `auto_strategy`, `cross_org`, `use_priority`) na kinachotokea pale hakuna akaunti yenye nafasi: ccam hutoka kwa msimbo 75, au, kwa `--wait`, husubiri dirisha la kwanza lianze upya.
 
 ### --continue
 
@@ -188,7 +188,7 @@ Summary: …
 3. ccam huanzisha `claude` kama mchakato mtoto badala ya `exec`, hushikilia standard output yake, na hupitisha standard error jinsi inavyokuja.
 4. `claude` ikitoka kwa 0, au ikishindwa kwa sababu nyingine, matokeo yaliyoshikiliwa, pamoja na msimbo wa kutoka, hupitishwa bila kubadilishwa. Ndivyo ilivyo pia kwa uendeshaji uliokomeshwa na ishara (msimbo wa kutoka ulio juu ya 128): uliombwa kusimama, hivyo hauendeshwi tena.
 5. Kushindwa huhesabiwa kuwa kikomo cha matumizi ujumbe wa Claude Code unaposema hivyo, yaani ujumbe wowote wa kikomo cha matumizi ambao [hook](#inside-claude-code) inaujua, hata ndani ya matokeo ya `--output-format json` au `stream-json`, au matumizi ya akaunti yanapoonyesha dirisha lake la saa 5, la wiki au la `--model` likiwa 100% (rekodi ya kikomo ikihesabiwa pia).
-6. Hapo matokeo ya jaribio hilo hutupwa, na amri ile ile huendeshwa kama akaunti nyingine iliyoingia: ile ambayo `--auto` ingechagua ([jinsi inavyochagua](/docs/account-selection#choosing-by-usage)), kisha akaunti ambazo matumizi yake hayawezi kukaguliwa, kwa mpangilio wa namba. Akaunti zilizofikia 100% hurukwa, akaunti zinazoingia kwa ufunguo wa API hazijaribiwi kamwe, na kila akaunti hujaribiwa si zaidi ya mara moja.
+6. Hapo matokeo ya jaribio hilo hutupwa, na amri ile ile huendeshwa kama akaunti nyingine iliyoingia: ile ambayo `--auto` ingechagua ([jinsi inavyochagua](/docs/account-selection#choosing-by-usage)), kisha akaunti ambazo matumizi yake hayawezi kukaguliwa, kwa mpangilio wa namba (kukiwa na `use_priority = true`, kwa kipaumbele kwanza). Akaunti zilizofikia 100% hurukwa, akaunti zinazoingia kwa ufunguo wa API hazijaribiwi kamwe, na kila akaunti hujaribiwa si zaidi ya mara moja.
 7. Kukiwa na `-c`, `--continue`, `-r` au `--resume` miongoni mwa hoja, ni akaunti za kikundi kile kile cha historia pekee zinazojaribiwa, ili mazungumzo yaweze kupatikana.
 8. Ni akaunti za shirika lile lile pekee zinazojaribiwa, kama ilivyo kwa `--auto` (`cross_org = true` huondoa sharti hili).
 

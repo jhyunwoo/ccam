@@ -1,10 +1,10 @@
 ---
 title: "Matumizi ya kila akaunti"
 description: "ccam usage huonyesha vikomo vya saa 5, vya wiki na vya model vya akaunti zote za Claude Code; ccam statusline huweka akaunti na matumizi ndani ya Claude Code."
-updated: 2026-12-05
+updated: 2026-12-13
 order: 3
 translation: machine
-sourceHash: "39646babd15e"
+sourceHash: "3824ebbf36f2"
 ---
 
 `ccam usage` huonyesha, kwa akaunti zote kwa pamoja, kiasi kilichotumika cha kila kikomo: kikomo cha saa 5, kikomo cha wiki, na kikomo cha wiki cha kila model (kama Fable). Itumie kabla ya kuanza kazi ndefu, au Claude Code inapokuambia kikomo kinakaribia, ili uone ni akaunti ipi bado ina nafasi. `ccam statusline` huweka jina la akaunti na matumizi yake kwenye mstari wa hali (status line) wa Claude Code unapofanya kazi. Ili kuona tokeni na makadirio ya gharama yanayounda matumizi hayo, `ccam ccusage` huendesha [ccusage](https://ccusage.com) kwenye mazungumzo ya kila akaunti ([tazama hapa chini](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ Ikiwa Claude Code ilikataa ombi kwa sababu dirisha lilikuwa limejaa, dirisha hil
 
 Akaunti ambayo haijaingia huonyesha `not logged in → ccam login <name>`, na akaunti ya ufunguo wa API huonyesha `no limits (API)`. Taarifa za kuingia zilizoisha muda zimeelezwa [hapa chini](#expired-logins).
 
-Mstari wa mwisho, unaoonekana tu ukiwa na akaunti zaidi ya moja, hutaja akaunti ambayo [`ccam next --auto`](/features/next) ingefungua, kwa kanuni karibu zile zile: huzingatia `auto_max_usage`, `auto_strategy`, vipindi vinavyoendeshwa, pamoja na shirika la akaunti uliyotumia mwisho, na haitaji kamwe akaunti yenye dirisha lililofikia 100% ([Jinsi ccam inavyochagua akaunti](/docs/account-selection#choosing-by-usage)). Tofauti na `ccam next --auto`, mstari huu haukagui taarifa za kuingia, hivyo akaunti inayotajwa humo inaweza kuwa na taarifa za kuingia zilizoisha muda. Kwa mkakati chaguo-msingi wa `headroom`, husomeka `→ Most headroom: <name>`; kwa `expiring` au `balance` hutoa sababu, kama `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Ili kuendelea kama akaunti hiyo kikomo kikifikiwa, tazama [Kuendelea kikomo kikifikiwa](/features/next) na [Kubadili akaunti kiotomatiki](/features/auto-switch).
+Mstari wa mwisho, unaoonekana tu ukiwa na akaunti zaidi ya moja, hutaja akaunti ambayo [`ccam next --auto`](/features/next) ingefungua, kwa kanuni karibu zile zile: huzingatia `auto_max_usage`, `auto_strategy`, [vipaumbele](/docs/account-selection#priority) wakati `use_priority = true`, vipindi vinavyoendeshwa, pamoja na shirika la akaunti uliyotumia mwisho, na haitaji kamwe akaunti yenye dirisha lililofikia 100% ([Jinsi ccam inavyochagua akaunti](/docs/account-selection#choosing-by-usage)). Tofauti na `ccam next --auto`, mstari huu haukagui taarifa za kuingia, hivyo akaunti inayotajwa humo inaweza kuwa na taarifa za kuingia zilizoisha muda. Kwa mkakati chaguo-msingi wa `headroom`, husomeka `→ Most headroom: <name>`; kwa `expiring` au `balance`, au kipaumbele kinapoamua uchaguzi, hutoa sababu, kama `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Ili kuendelea kama akaunti hiyo kikomo kikifikiwa, tazama [Kuendelea kikomo kikifikiwa](/features/next) na [Kubadili akaunti kiotomatiki](/features/auto-switch).
 
 ### Kufuatilia namba
 
