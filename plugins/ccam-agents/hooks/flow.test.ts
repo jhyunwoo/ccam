@@ -402,6 +402,17 @@ test('finished rows dim and glyphs color by state', () => {
   expect(spinner?.color).toBe(accountColor('c5'))
 })
 
+test('a pane agent that is starting is live, not stopped', () => {
+  const lines = layout(
+    flow({ columns: 80, ccam: [ccam({ title: 'Starting one', state: 'starting', account: 'c5' })] }),
+  )
+  const row = lines.find(line => text(line).includes('Starting one')) ?? []
+
+  expect(row.some(piece => piece.text === '■')).toBe(false)
+  expect(row.some(piece => piece.dim === true)).toBe(false)
+  expect(row.find(piece => /^[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]$/.test(piece.text))?.color).toBe(accountColor('c5'))
+})
+
 test('account colors are stable', () => {
   expect(accountColor('c2')).toBe(accountColor('c2'))
   expect(PALETTE).toContain(accountColor('c2'))

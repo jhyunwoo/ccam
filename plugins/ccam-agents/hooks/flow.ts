@@ -101,7 +101,8 @@ export const accountColor = (name: string): Tone => {
   return PALETTE[hash % PALETTE.length] ?? 'claude'
 }
 
-export const isLive = (state: string) => state === 'running' || state === 'waiting'
+// A pane agent is starting until its Claude Code has taken the task up.
+export const isLive = (state: string) => state === 'starting' || state === 'running' || state === 'waiting'
 
 type Kind = 'running' | 'done' | 'failed' | 'moved' | 'stopped'
 const KINDS: readonly Kind[] = ['running', 'done', 'failed', 'moved', 'stopped']
