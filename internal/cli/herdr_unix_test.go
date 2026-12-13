@@ -3,12 +3,15 @@
 package cli
 
 import (
+	"context"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // TestHelperClaudeStart is the process the tests below start. As mid it
@@ -83,5 +86,24 @@ func TestClaudeStartArgs(t *testing.T) {
 	}
 	if _, ok := claudeStartArgs(os.Getpid()); ok {
 		t.Error("this process is read")
+	}
+}
+
+// The default herdrRun gives the program its arguments, returns what it
+// printed and not what it said on stderr, and does not wait for a child that
+// holds the pipes after the program exits.
+func TestHerdrRunWaitsOnlyForTheProgram(t *testing.T) {
+	bin := filepath.Join(t.TempDir(), "herdr")
+	script := "#!/bin/sh\necho \"$1 $2\"\necho noise >&2\nsleep 2 &\n"
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	out, _ := herdrRun(context.Background(), bin, "pane", "report-metadata")
+	if string(out) != "pane report-metadata\n" {
+		t.Errorf("stdout %q", out)
+	}
+	if d := time.Since(start); d > time.Second {
+		t.Errorf("waited %v for a child that holds the pipes", d)
 	}
 }

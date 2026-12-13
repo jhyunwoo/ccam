@@ -38,9 +38,10 @@ type hookInput struct {
 	Effort struct {
 		Level string `json:"level"`
 	} `json:"effort"`
-	Error       string `json:"error"`
-	LastMessage string `json:"last_assistant_message"`
-	CommandArgs string `json:"command_args"`
+	Error          string `json:"error"`
+	LastMessage    string `json:"last_assistant_message"`
+	CommandArgs    string `json:"command_args"`
+	PermissionMode string `json:"permission_mode"`
 
 	// own says the transcript is this account's conversation of this
 	// session (ownTranscript); without it no note is written.
@@ -71,13 +72,16 @@ func (in hookInput) folder() string { return cmp.Or(os.Getenv("CLAUDE_PROJECT_DI
 
 func hookCmd(e *env) *cobra.Command {
 	return &cobra.Command{
-		Use:   "hook stop-failure|switch",
+		Use:   "hook stop-failure|switch|herdr",
 		Short: "Run by the ccam plugin's hooks inside Claude Code (reads the hook's JSON on stdin)",
 		Long: "The ccam plugin for Claude Code runs these; you do not need to.\n\n" +
 			"  stop-failure  a turn stopped at a usage limit: note the conversation, count the\n" +
 			"                account as full until the limit resets, and show a terminal\n" +
 			"                notification, so `ccam next --continue` can continue it\n" +
-			"  switch        /ccam:switch [account]: note the conversation and end the turn\n\n" +
+			"  switch        /ccam:switch [account]: note the conversation and end the turn\n" +
+			"  herdr         inside a herdr pane (the ccam-herdr plugin): tell herdr the\n" +
+			"                pane's account and how to reopen the conversation after a\n" +
+			"                herdr restart\n\n" +
 			"In a session that ccam did not start, stop-failure does nothing and switch says why it cannot move it.\n" +
 			"A subagent that stops at a usage limit counts as its session's stop. stop-failure does nothing for an\n" +
 			"unattended session (-p, background).\n\n" +
@@ -85,10 +89,26 @@ func hookCmd(e *env) *cobra.Command {
 			"account like this one has room (a seat of the same Team or Enterprise organization, or another personal\n" +
 			"plan), and the ccam process running alongside the session continues the conversation there.",
 		Args:      cobra.ExactArgs(1),
-		ValidArgs: []string{"stop-failure", "switch"},
+		ValidArgs: []string{"stop-failure", "switch", "herdr"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			herdr := args[0] == "herdr"
+			if herdr {
+				// Outside herdr, and in a session nobody sits at or a worker
+				// of ccam agent, there is nothing to say: leave before
+				// stdin and the config are read.
+				if _, _, ok := herdrBin(); !ok || unattended() || os.Getenv(agentEnv) != "" {
+					return nil
+				}
+			}
 			var in hookInput
 			_ = json.NewDecoder(io.LimitReader(e.stdin, 1<<20)).Decode(&in)
+			if herdr {
+				cfg, err := e.load()
+				if err != nil {
+					return nil
+				}
+				return hookHerdr(e, in, cfg)
+			}
 			// The name ends up in file names: only a registered account's counts.
 			account := ""
 			if cfg, err := e.load(); err == nil {

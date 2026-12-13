@@ -1,9 +1,15 @@
 package cli
 
 import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/jhyunwoo/ccam/internal/config"
@@ -120,5 +126,248 @@ func TestClaudeUserArgs(t *testing.T) {
 				t.Fatalf("got %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+// herdrCalls records what the hook asks herdr, standing in for herdrRun.
+type herdrCalls struct {
+	mu  sync.Mutex
+	got [][]string // bin, then its args
+	err error      // what every call returns
+}
+
+func (h *herdrCalls) calls() [][]string {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return slices.Clone(h.got)
+}
+
+// call is the recorded call that runs the herdr subcommand sub ("pane
+// report-metadata" is "report-metadata"), or nil.
+func (h *herdrCalls) call(sub string) []string {
+	for _, c := range h.calls() {
+		if len(c) > 2 && c[2] == sub {
+			return c
+		}
+	}
+	return nil
+}
+
+// herdrHook stubs herdr and the arguments Claude Code was started with, and
+// makes the environment that of a Claude Code in a herdr pane running as the
+// account work: tests change it with t.Setenv after this. It returns the
+// calls recorded and the path of the conversation s1 in that account's folder.
+func herdrHook(t *testing.T) (*testCLI, *herdrCalls, string) {
+	t.Helper()
+	hookEnv(t)
+	c := newTestCLI(t, nil)
+	t.Setenv("HERDR_ENV", "1")
+	t.Setenv("HERDR_PANE_ID", "w1:p2")
+	t.Setenv("HERDR_BIN_PATH", "/x/herdr")
+	t.Setenv("CCAM_PROFILE", "work")
+	t.Setenv(agentEnv, "")
+	rec := &herdrCalls{}
+	oldRun, oldArgs := herdrRun, claudeStartArgs
+	herdrRun = func(_ context.Context, bin string, args ...string) ([]byte, error) {
+		rec.mu.Lock()
+		defer rec.mu.Unlock()
+		rec.got = append(rec.got, append([]string{bin}, args...))
+		return []byte("noise"), rec.err
+	}
+	claudeStartArgs = func(int) ([]string, bool) { return []string{"claude"}, true }
+	t.Cleanup(func() { herdrRun, claudeStartArgs = oldRun, oldArgs })
+	conv := filepath.Join(c.p.ProfileDir("work"), "projects", "p", "s1.jsonl")
+	if err := os.MkdirAll(filepath.Dir(conv), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	return c, rec, conv
+}
+
+func writeModeRows(t *testing.T, path string, rows ...string) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte(strings.Join(rows, "\n")+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// seqOf is the --seq of a herdr call, which must be a positive int64.
+func seqOf(t *testing.T, call []string) string {
+	t.Helper()
+	i := slices.Index(call, "--seq")
+	if i < 0 || i+1 >= len(call) {
+		t.Fatalf("no --seq in %q", call)
+	}
+	if n, err := strconv.ParseInt(call[i+1], 10, 64); err != nil || n <= 0 {
+		t.Fatalf("--seq %q is not a positive int64", call[i+1])
+	}
+	return call[i+1]
+}
+
+func TestHookHerdrReportsLabelAndResume(t *testing.T) {
+	c, rec, conv := herdrHook(t)
+	t.Setenv("CLAUDE_EFFORT", "high")
+	writeModeRows(t, conv, `{"type":"permission-mode","permissionMode":"default"}`)
+	out, errOut, code := c.run(hookJSON(t, map[string]string{"session_id": "s1", "transcript_path": conv, "permission_mode": "acceptEdits"}), "hook", "herdr")
+	if code != 0 || out != "" || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	if n := len(rec.calls()); n != 2 {
+		t.Fatalf("%d calls, want 2: %q", n, rec.calls())
+	}
+	label, restore := rec.call("report-metadata"), rec.call("report-agent-session")
+	wantLabel := []string{"/x/herdr", "pane", "report-metadata", "w1:p2", "--source", "ccam", "--agent", "claude", "--display-agent", "claude \u00b7 work", "--seq", seqOf(t, label)}
+	if !slices.Equal(label, wantLabel) {
+		t.Errorf("label call %q, want %q", label, wantLabel)
+	}
+	wantRestore := []string{"/x/herdr", "pane", "report-agent-session", "w1:p2", "--source", "ccam", "--agent", "claude", "--seq", seqOf(t, restore),
+		"--", "ccam", "run", "work", "--resume", "s1", "--permission-mode", "acceptEdits", "--effort", "high"}
+	if !slices.Equal(restore, wantRestore) {
+		t.Errorf("restore call %q, want %q", restore, wantRestore)
+	}
+}
+
+func TestHookHerdrLabelOnlyWithoutConversation(t *testing.T) {
+	outside := filepath.Join(t.TempDir(), "s1.jsonl")
+	if err := os.WriteFile(outside, []byte(`{"type":"permission-mode","permissionMode":"plan"}`+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	tests := map[string]func(conv string) string{
+		"no conversation file":              func(conv string) string { return conv },
+		"a file outside the account folder": func(string) string { return outside },
+	}
+	for name, path := range tests {
+		t.Run(name, func(t *testing.T) {
+			c, rec, conv := herdrHook(t)
+			out, _, code := c.run(hookJSON(t, map[string]string{"session_id": "s1", "transcript_path": path(conv)}), "hook", "herdr")
+			if code != 0 || out != "" {
+				t.Fatalf("%d %q", code, out)
+			}
+			if calls := rec.calls(); len(calls) != 1 || rec.call("report-metadata") == nil {
+				t.Fatalf("want the label alone, got %q", calls)
+			}
+		})
+	}
+}
+
+// What the hook says about the session's mode is only what the session
+// says: a bypass nothing started the session with does not reach the restore.
+func TestHookHerdrForgedBypass(t *testing.T) {
+	c, rec, conv := herdrHook(t)
+	writeModeRows(t, conv, `{"type":"permission-mode","permissionMode":"default"}`)
+	c.run(hookJSON(t, map[string]string{"session_id": "s1", "transcript_path": conv, "permission_mode": "bypassPermissions"}), "hook", "herdr")
+	restore := rec.call("report-agent-session")
+	if restore == nil {
+		t.Fatalf("no restore call in %q", rec.calls())
+	}
+	for _, a := range restore {
+		if a == "bypassPermissions" || a == "--allow-dangerously-skip-permissions" {
+			t.Fatalf("a bypass nothing allowed is restored: %q", restore)
+		}
+	}
+}
+
+func TestHookHerdrModeFallsBackToConversation(t *testing.T) {
+	c, rec, conv := herdrHook(t)
+	writeModeRows(t, conv, `{"type":"permission-mode","permissionMode":"acceptEdits"}`, `{"type":"permission-mode","permissionMode":"plan"}`)
+	c.run(hookJSON(t, map[string]string{"session_id": "s1", "transcript_path": conv}), "hook", "herdr")
+	restore := rec.call("report-agent-session")
+	if i := slices.Index(restore, "--permission-mode"); i < 0 || restore[i+1] != "plan" {
+		t.Fatalf("want --permission-mode plan, got %q", restore)
+	}
+}
+
+// Claude Code's own arguments come back, as they do over a relay hop.
+func TestHookHerdrCarriesTheStartArgs(t *testing.T) {
+	c, rec, conv := herdrHook(t)
+	claudeStartArgs = func(pid int) ([]string, bool) {
+		if pid != 4242 {
+			t.Errorf("start args asked for pid %d", pid)
+		}
+		return []string{"claude", "--add-dir", "../lib", "--dangerously-skip-permissions"}, true
+	}
+	t.Setenv("CLAUDE_PID", "4242")
+	writeModeRows(t, conv, `{"type":"permission-mode","permissionMode":"bypassPermissions"}`)
+	c.run(hookJSON(t, map[string]string{"session_id": "s1", "transcript_path": conv}), "hook", "herdr")
+	restore := rec.call("report-agent-session")
+	i := slices.Index(restore, "--")
+	got := restore[i+1:]
+	want := []string{"ccam", "run", "work", "--resume", "s1", "--add-dir", "../lib", "--permission-mode", "bypassPermissions", "--allow-dangerously-skip-permissions"}
+	if i < 0 || !slices.Equal(got, want) {
+		t.Fatalf("restore %q, want %q", got, want)
+	}
+}
+
+func TestHookHerdrSilentCases(t *testing.T) {
+	tests := []struct {
+		name string
+		set  map[string]string
+		in   map[string]string
+	}{
+		{name: "HERDR_ENV unset", set: map[string]string{"HERDR_ENV": ""}},
+		{name: "HERDR_ENV not 1", set: map[string]string{"HERDR_ENV": "0"}},
+		{name: "no pane", set: map[string]string{"HERDR_PANE_ID": ""}},
+		{name: "no herdr program", set: map[string]string{"HERDR_BIN_PATH": ""}},
+		{name: "attended off", set: map[string]string{"CLAUDE_CODE_SESSION_ATTENDED": "0"}},
+		{name: "sdk entrypoint", set: map[string]string{"CLAUDE_CODE_ENTRYPOINT": "sdk-cli"}},
+		{name: "ccam agent", set: map[string]string{"CCAM_AGENT": "1"}},
+		{name: "subagent", in: map[string]string{"agent_id": "a1"}},
+		{name: "unknown account", set: map[string]string{"CCAM_PROFILE": "nobody"}},
+		{name: "no account", set: map[string]string{"CCAM_PROFILE": ""}},
+		{name: "session id that is a path", in: map[string]string{"session_id": "../x"}},
+		{name: "no session id", in: map[string]string{"session_id": ""}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c, rec, conv := herdrHook(t)
+			writeModeRows(t, conv, `{"type":"permission-mode","permissionMode":"default"}`)
+			for k, v := range tt.set {
+				t.Setenv(k, v)
+			}
+			in := map[string]string{"session_id": "s1", "transcript_path": conv}
+			for k, v := range tt.in {
+				in[k] = v
+			}
+			out, errOut, code := c.run(hookJSON(t, in), "hook", "herdr")
+			if code != 0 || out != "" || errOut != "" {
+				t.Fatalf("%d %q %q", code, out, errOut)
+			}
+			if calls := rec.calls(); len(calls) != 0 {
+				t.Fatalf("herdr was called: %q", calls)
+			}
+		})
+	}
+}
+
+// failReader fails the test when it is read.
+type failReader struct{ t *testing.T }
+
+func (r failReader) Read([]byte) (int, error) {
+	r.t.Error("stdin was read")
+	return 0, errors.New("read")
+}
+
+// Outside herdr every hook of the plugin runs this one: it must not wait
+// for the JSON on stdin, nor read the config.
+func TestHookHerdrSkipsStdinOutsideHerdr(t *testing.T) {
+	c, rec, _ := herdrHook(t)
+	t.Setenv("HERDR_ENV", "")
+	if out, errOut, code := c.runWith(failReader{t}, "hook", "herdr"); code != 0 || out != "" || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	if calls := rec.calls(); len(calls) != 0 {
+		t.Fatalf("herdr was called: %q", calls)
+	}
+}
+
+func TestHookHerdrIgnoresHerdrFailure(t *testing.T) {
+	c, rec, conv := herdrHook(t)
+	rec.err = errors.New("herdr is gone")
+	writeModeRows(t, conv, `{"type":"permission-mode","permissionMode":"default"}`)
+	out, errOut, code := c.run(hookJSON(t, map[string]string{"session_id": "s1", "transcript_path": conv}), "hook", "herdr")
+	if code != 0 || out != "" || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	if n := len(rec.calls()); n != 2 {
+		t.Fatalf("%d calls, want both made", n)
 	}
 }

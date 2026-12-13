@@ -1,13 +1,22 @@
 package cli
 
 import (
+	"bytes"
+	"cmp"
+	"context"
+	"io"
 	"os"
+	"os/exec"
 	"slices"
+	"strconv"
+	"sync"
+	"time"
 
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/mcp"
 	"github.com/jhyunwoo/ccam/internal/session"
+	"github.com/jhyunwoo/ccam/internal/transcript"
 )
 
 // herdr takes a restore command as an argv it quotes into a shell line, so
@@ -109,4 +118,77 @@ func sameProgram(a, b int) bool {
 	fa, err1 := os.Stat(pa)
 	fb, err2 := os.Stat(pb)
 	return err1 == nil && err2 == nil && os.SameFile(fa, fb)
+}
+
+// herdrBin is the herdr program and the pane the process runs in, from the
+// environment herdr gives a pane's processes: HERDR_ENV is "1" and both
+// HERDR_BIN_PATH and HERDR_PANE_ID are set.
+func herdrBin() (bin, pane string, ok bool) {
+	bin, pane = os.Getenv("HERDR_BIN_PATH"), os.Getenv("HERDR_PANE_ID")
+	return bin, pane, os.Getenv("HERDR_ENV") == "1" && bin != "" && pane != ""
+}
+
+// herdrTimeout is how long each call to herdr may take; a hook must not
+// wait on a herdr that does not answer.
+const herdrTimeout = 2 * time.Second
+
+// herdrRun runs bin with args, in this environment, and returns what it
+// printed. What it says on stderr is dropped, and a child that holds on to
+// its pipes after the context ends does not keep this waiting (WaitDelay).
+// A variable so tests can stand in for herdr.
+var herdrRun = func(ctx context.Context, bin string, args ...string) ([]byte, error) {
+	cmd := exec.CommandContext(ctx, bin, args...)
+	var out bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &out, io.Discard
+	cmd.WaitDelay = 100 * time.Millisecond
+	err := cmd.Run()
+	return out.Bytes(), err
+}
+
+// hookHerdr tells herdr, about the pane this Claude Code runs in, which
+// account it is (the label shown for the agent, "claude · work", as the
+// terminal title says it) and how to reopen the conversation after herdr
+// restarts (`ccam run <account> --resume <id>` with the state of the session,
+// herdrResumeArgv). The label goes out for any session of a registered
+// account; the restore command only for a conversation that is the account's
+// own (ownTranscript). A subagent's stop is not the session's. herdr failing
+// to answer is not the hook's failure: it never returns an error.
+func hookHerdr(e *env, in hookInput, cfg *config.Config) error {
+	bin, pane, ok := herdrBin()
+	if !ok || in.AgentID != "" || !sessionID(in.SessionID) {
+		return nil
+	}
+	p, ok := cfg.Find(os.Getenv("CCAM_PROFILE"))
+	if !ok {
+		return nil
+	}
+	// Each report carries the time as its sequence, so that herdr takes the
+	// later of two reports from the same source.
+	seq := func() string { return strconv.FormatInt(time.Now().UnixNano(), 10) }
+	calls := [][]string{{"pane", "report-metadata", pane, "--source", "ccam", "--agent", "claude",
+		"--display-agent", "claude \u00b7 " + p.Name, "--seq", seq()}}
+	if ownTranscript(e, p, in.SessionID, in.Transcript) {
+		mode := in.PermissionMode
+		if mode == "" {
+			mode = transcript.LastPermissionMode(in.Transcript)
+		}
+		var userArgs []string
+		pid, _ := strconv.Atoi(os.Getenv("CLAUDE_PID"))
+		if argv, ok := claudeStartArgs(pid); ok {
+			userArgs = claudeUserArgs(e, cfg, p, argv)
+		}
+		if argv, ok := herdrResumeArgv(p.Name, in.SessionID, userArgs, mode, cmp.Or(in.Effort.Level, os.Getenv("CLAUDE_EFFORT"))); ok {
+			calls = append(calls, append([]string{"pane", "report-agent-session", pane, "--source", "ccam", "--agent", "claude", "--seq", seq(), "--"}, argv...))
+		}
+	}
+	var wg sync.WaitGroup
+	for _, args := range calls {
+		wg.Go(func() {
+			ctx, cancel := context.WithTimeout(context.Background(), herdrTimeout)
+			defer cancel()
+			_, _ = herdrRun(ctx, bin, args...)
+		})
+	}
+	wg.Wait()
+	return nil
 }
