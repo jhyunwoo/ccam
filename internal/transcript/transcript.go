@@ -563,9 +563,10 @@ type entry struct {
 	Hidden    bool    `json:"isVisibleInTranscriptOnly"`
 	Origin    *origin `json:"origin"`
 	Message   struct {
-		ID      string          `json:"id"`
-		Model   string          `json:"model"`
-		Content json.RawMessage `json:"content"`
+		ID         string          `json:"id"`
+		Model      string          `json:"model"`
+		StopReason string          `json:"stop_reason"`
+		Content    json.RawMessage `json:"content"`
 	} `json:"message"`
 }
 

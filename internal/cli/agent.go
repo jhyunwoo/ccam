@@ -632,6 +632,9 @@ func (a *agentRun) finish(prof *config.Profile, id string, accounts []string, re
 		_, _ = io.WriteString(e.stdout, clean.Lines(string(out)))
 	}
 	follow := fmt.Sprintf("ccam agent --resume %s \"…\"", id)
+	if a.paneID != "" {
+		follow = fmt.Sprintf("ccam agent --pane --resume %s \"…\"", id)
+	}
 	if !failed {
 		fmt.Fprintf(e.stderr, "ccam: agent finished as %s; follow up with: %s\n", prof.Name, follow)
 		return nil

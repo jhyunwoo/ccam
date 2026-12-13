@@ -211,7 +211,9 @@ func fakeHerdr() {
 // get` and `agent wait` (every 20 ms, until one of its --until statuses:
 // idle, done or blocked by default) read the status the worker writes to
 // <pane>.status, and fail as herdr does when the pane has no agent; `pane
-// process-info --pane <pane>` fails once `pane close <pane>` has closed it.
+// process-info --pane <pane>` shows the pane's shell at its prompt, or vim in
+// front of it for a pane in FAKE_HERDR_BUSY (comma list), and fails once
+// `pane close <pane>` has closed it.
 func herdrPanes(state string, args []string) (code int, ok bool) {
 	at := func(i int) string {
 		if i < len(args) {
@@ -239,10 +241,17 @@ func herdrPanes(state string, args []string) (code int, ok bool) {
 		}
 		paneRun(state, at(2), at(3))
 	case "pane process-info":
-		if closed(after(args, "--pane")) {
+		pane := after(args, "--pane")
+		if closed(pane) {
 			fmt.Fprintln(os.Stderr, `{"error":{"code":"pane_not_found","message":"pane not found"}}`)
 			return 1, true
 		}
+		front, name := 4000, "zsh"
+		if slices.Contains(strings.Split(os.Getenv("FAKE_HERDR_BUSY"), ","), pane) {
+			front, name = 4100, "vim"
+		}
+		fmt.Printf(`{"id":"1","result":{"type":"pane_process_info","process_info":{"pane_id":%s,"shell_pid":4000,"foreground_process_group_id":%d,`+
+			`"tty":"/dev/ttys004","foreground_processes":[{"pid":%d,"name":%s,"argv":[%s]}]}}}`+"\n", js(pane), front, front, js(name), js(name))
 	case "pane close":
 		must(os.WriteFile(filepath.Join(state, at(2)+".closed"), nil, 0o600))
 	case "agent get", "agent wait":
@@ -352,7 +361,7 @@ func paneWorker(args []string, dir, profile, status string) {
 	}
 	now := func() string { return js(time.Now().UTC().Format(time.RFC3339Nano)) }
 	reply := func(text string) string {
-		return fmt.Sprintf(`{"isSidechain":false,"type":"assistant","timestamp":%s,"message":{"model":"claude-opus-5-5","role":"assistant","content":[{"type":"text","text":%s}]},"sessionId":%s}`,
+		return fmt.Sprintf(`{"isSidechain":false,"type":"assistant","timestamp":%s,"message":{"model":"claude-opus-5-5","role":"assistant","stop_reason":"end_turn","content":[{"type":"text","text":%s}]},"sessionId":%s}`,
 			now(), js(text), js(id))
 	}
 	appendRows(conv, []string{fmt.Sprintf(`{"type":"user","message":{"role":"user","content":%s},"permissionMode":%s,"sessionId":%s,"timestamp":%s}`,

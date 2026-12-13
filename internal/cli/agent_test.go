@@ -71,6 +71,23 @@ func TestAgentFinishFails(t *testing.T) {
 	}
 }
 
+// The follow-up a pane run suggests goes on in a pane too.
+func TestAgentFinishPaneHint(t *testing.T) {
+	prof := &config.Profile{Name: "work"}
+	for _, tt := range []struct {
+		pane, want string
+	}{
+		{"", "ccam: agent finished as work; follow up with: ccam agent --resume id \"…\"\n"},
+		{"w1:p2", "ccam: agent finished as work; follow up with: ccam agent --pane --resume id \"…\"\n"},
+	} {
+		var out, errb bytes.Buffer
+		a := &agentRun{e: &env{stdout: &out, stderr: &errb}, paneID: tt.pane}
+		if err := a.finish(prof, "id", []string{"work"}, claudeResult{Type: "result", Result: "done"}, true, nil, 0); err != nil || errb.String() != tt.want {
+			t.Errorf("pane %q: %v %q, want %q", tt.pane, err, errb.String(), tt.want)
+		}
+	}
+}
+
 func TestAgentTitle(t *testing.T) {
 	long := strings.Repeat("é", 100)
 	for task, want := range map[string]string{

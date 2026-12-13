@@ -7,6 +7,8 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"strings"
 	"syscall"
 	"testing"
 	"time"
@@ -110,6 +112,59 @@ func TestInPaneLeavesAWorkerThatHasADispatcher(t *testing.T) {
 			}
 			if *ended != 0 || w.record(t).State != tt.wantState {
 				t.Fatalf("claude ended with signal %v, record %+v", *ended, w.record(t))
+			}
+		})
+	}
+}
+
+// A dispatcher that did not see the entry take the record in time gives the
+// run up: it removes the record and lets go of the lock, and runs the task in
+// the background. A worker whose record is gone gets TERM, when claude starts
+// (with the lock still held, only that can end it) or later, once the lock is
+// free; the entry leaves the record gone and says the run was given up.
+func TestInPaneEndsAWorkerGivenUp(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		while bool // the record goes while claude runs, not before it starts
+	}{
+		{"before claude starts", false},
+		{"while claude runs", true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			w := newPaneWorker(t)
+			release := w.holdLock(t)
+			stubPaneTick(t, 10*time.Millisecond)
+			record := filepath.Join(agentDir(w.e), w.id+".json")
+			gone := make(chan struct{}) // the record is gone and the lock free
+			ended := stubClaudeProcess(t, "30", func() {
+				if !tt.while {
+					if err := os.Remove(record); err != nil {
+						t.Error(err)
+					}
+					close(gone)
+					return
+				}
+				go func() {
+					defer close(gone)
+					for rec, _ := loadAgentRecord(w.e, w.id); rec.ClaudePID == 0; rec, _ = loadAgentRecord(w.e, w.id) {
+						time.Sleep(5 * time.Millisecond)
+					}
+					if err := os.Remove(record); err != nil {
+						t.Error(err)
+					}
+					release()
+				}()
+			})
+			err := runInPane(w.e, w.id)
+			<-gone
+			if err == nil || !strings.Contains(err.Error(), "given up") {
+				t.Fatalf("got %v", err)
+			}
+			if *ended != syscall.SIGTERM {
+				t.Fatalf("claude ended with signal %v, want TERM", *ended)
+			}
+			if _, err := os.Stat(record); !os.IsNotExist(err) {
+				t.Fatalf("the record is back: %v", err)
 			}
 		})
 	}

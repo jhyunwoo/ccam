@@ -19,6 +19,7 @@ type Digest struct {
 	Title       string   // as Title: the /rename name, else Claude Code's ai-title
 	Prompts     []string // the prompts a person sent, oldest first (entry.prompt)
 	Answer      string   // the text of Claude's last reply (its text blocks, a blank line between)
+	StopReason  string   // why the model stopped at that reply's last row: "end_turn", "tool_use" (a call follows) …; "" when the row says none
 	Unanswered  bool     // a prompt came after that reply
 	Interrupted bool     // the person pressed Esc after that reply or prompt, and nothing came since
 	Summary     string   // what Claude Code wrote at its last compaction, without the lines it puts around it
@@ -76,7 +77,7 @@ func ReadDigest(path string) (Digest, error) {
 		switch e.Type {
 		case "assistant":
 			if !e.APIError && e.Message.Model != synthetic {
-				d.reply(e.Message.ID, e.Message.Content)
+				d.reply(e.Message.ID, e.Message.StopReason, e.Message.Content)
 			}
 		case "user":
 			if e.Compact {
@@ -161,10 +162,10 @@ type task struct {
 	Todo
 }
 
-// reply reads the content of a row of Claude's reply with message id: its
-// text, and the tool calls that change files or the todo list. The rows of
-// one message share its id, one block each.
-func (d *digest) reply(id string, content json.RawMessage) {
+// reply reads the content of a row of Claude's reply with message id and
+// stop reason: its text, and the tool calls that change files or the todo
+// list. The rows of one message share its id, one block each.
+func (d *digest) reply(id, stop string, content json.RawMessage) {
 	var blocks []struct {
 		Type  string          `json:"type"`
 		Text  string          `json:"text"`
@@ -195,7 +196,7 @@ func (d *digest) reply(id string, content json.RawMessage) {
 	} else {
 		d.Answer = text
 	}
-	d.last, d.Unanswered, d.Interrupted = id, false, false
+	d.last, d.StopReason, d.Unanswered, d.Interrupted = id, stop, false, false
 }
 
 // interrupts reports whether the content of a user row is what Claude Code

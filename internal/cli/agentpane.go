@@ -75,6 +75,29 @@ func herdrPaneExists(ctx context.Context, bin, pane string) bool {
 	return err == nil
 }
 
+// herdrShellFree reports whether the shell of the pane has the terminal: a
+// shell at its prompt is its own foreground process group. Anything else (a
+// program in the foreground, an answer without the two, an error) is false.
+func herdrShellFree(ctx context.Context, bin, pane string) bool {
+	out, err := herdrRun(ctx, bin, "pane", "process-info", "--pane", pane)
+	if err != nil {
+		return false
+	}
+	var res struct {
+		Result struct {
+			Info struct {
+				Shell      int `json:"shell_pid"`
+				Foreground int `json:"foreground_process_group_id"`
+			} `json:"process_info"`
+		} `json:"result"`
+	}
+	if json.Unmarshal(out, &res) != nil {
+		return false
+	}
+	i := res.Result.Info
+	return i.Shell > 0 && i.Foreground == i.Shell
+}
+
 // claudeStatus is the status of the Claude Code in the output of `agent get`
 // and `agent wait`, and false for anything else: a pane with another agent in
 // it, or no status.
@@ -165,6 +188,8 @@ type paneWatch interface {
 	Blocked()
 	// Limited reports whether the turn ended on a usage limit.
 	Limited() bool
+	// Prompted reports whether this run's prompt has reached the conversation.
+	Prompted() bool
 }
 
 const (
@@ -174,6 +199,11 @@ const (
 	paneRecheckPause = 500 * time.Millisecond
 	// paneRetryPause is how long waitTurn waits after herdr's wait fails.
 	paneRetryPause = time.Second
+	// paneAskWait is how long a worker that herdr shows idle may go without
+	// this run's prompt in its conversation before the person is told: Claude
+	// Code asks a first-run question (whether to trust the folder) before it
+	// takes the prompt up, and herdr may show that as idle.
+	paneAskWait = 20 * time.Second
 )
 
 // paneSleep is how waitTurn pauses; tests replace it.
@@ -183,13 +213,18 @@ var paneSleep = time.Sleep
 // answer. herdr's idle or done is not enough (it shows idle before the worker
 // has taken the prompt up, and while the person has interrupted it), so the
 // conversation has the last word: the turn has ended when Claude has answered
-// the last prompt and the person has not interrupted since, or when the turn
-// ended on a usage limit, which leaves no answer. A worker that is gone ends it
-// too, with the last answer it gave, if any. The error is always nil: there is
-// nothing in a turn that waiting longer does not mend.
+// the last prompt with a reply that does not go on to call a tool, and the
+// person has not interrupted since, or when the turn ended on a usage limit,
+// which leaves no answer. A worker that is gone ends it too, with the last
+// answer it gave, if any. The person is told each time the worker waits for
+// them (blocked, until it works again), and once when it has shown idle
+// paneAskWait after waitTurn began without having taken the prompt up. The
+// error is always nil: there is nothing in a turn that waiting longer does not
+// mend.
 func waitTurn(w paneWatch) (string, error) {
 	var until []string
-	blocked := false
+	blocked, asked := false, false
+	began := clock()
 	for {
 		status, err := w.Wait(until...)
 		if !w.Alive() {
@@ -200,19 +235,28 @@ func waitTurn(w paneWatch) (string, error) {
 			paneSleep(paneRetryPause)
 			continue
 		}
-		if status == "blocked" {
+		switch status {
+		case "blocked":
 			if !blocked {
 				blocked = true
 				w.Blocked()
 			}
-			until = []string{"idle", "done"}
+			// Once the person has answered it works again, and may ask again.
+			until = []string{"working", "idle", "done"}
+			continue
+		case "working":
+			blocked, until = false, nil
 			continue
 		}
 		blocked, until = false, nil
 		if status == "idle" || status == "done" {
 			d, err := w.Digest()
-			if err == nil && (d.Answer != "" && !d.Unanswered && !d.Interrupted || w.Limited()) {
+			if err == nil && (d.Answer != "" && !d.Unanswered && !d.Interrupted && d.StopReason != "tool_use" || w.Limited()) {
 				return d.Answer, nil
+			}
+			if !asked && clock().Sub(began) >= paneAskWait && !w.Prompted() {
+				asked = true
+				w.Blocked()
 			}
 		}
 		paneSleep(paneRecheckPause)
@@ -280,13 +324,25 @@ func runInPane(e *env, id string) error {
 		return paneFail(e, id, rec, err)
 	}
 	defer pl.Done()
+	// The dispatcher gives up a run it did not see the entry take in time, and
+	// removes its record: a run that is not this entry's does not start, and
+	// one given up meanwhile ends at once.
+	givenUp := fmt.Errorf("agent %s was given up by the ccam agent that started it", id)
+	if cur, ok := loadAgentRecord(e, id); !ok || cur.State != agentRunning || cur.PID != os.Getpid() {
+		return givenUp
+	}
 	stop := make(chan struct{})
 	var watcher sync.WaitGroup
 	pl.OnStart = func(pid int) {
-		if cur, ok := loadAgentRecord(e, id); ok {
-			cur.ClaudePID = pid
-			_ = saveAgentRecord(e, id, cur)
+		cur, ok := loadAgentRecord(e, id)
+		if !ok {
+			if p, err := os.FindProcess(pid); err == nil {
+				_ = p.Signal(syscall.SIGTERM)
+			}
+			return
 		}
+		cur.ClaudePID = pid
+		_ = saveAgentRecord(e, id, cur)
 		watcher.Add(1)
 		go func() {
 			defer watcher.Done()
@@ -299,9 +355,11 @@ func runInPane(e *env, id string) error {
 	if err != nil {
 		return paneFail(e, id, rec, err)
 	}
-	if cur, ok := loadAgentRecord(e, id); ok {
-		rec = cur
+	cur, ok := loadAgentRecord(e, id)
+	if !ok {
+		return givenUp
 	}
+	rec = cur
 	e.printf("ccam: agent %s as %s; session %s\n", rec.State, rec.Account, id)
 	// Claude Code draws in the alternate screen, so its own output may be gone.
 	if d, err := transcript.ReadDigest(rec.Transcript); err == nil && d.Answer != "" {
@@ -358,9 +416,10 @@ func paneFail(e *env, id string, rec agentRecord, cause error) error {
 // watchDispatcher looks every paneTick whether the dispatcher, which holds the
 // lock of conversation id while it waits for the worker, is still there. When
 // the lock is free and the record has not ended, the dispatcher has gone
-// (Claude Code killed the session that ran it, say): the worker gets TERM and
-// the record is saved as stopped, so that it does not go on alone. It returns
-// at that, or when stop is closed.
+// (Claude Code killed the session that ran it, say), and when the lock is free
+// and the record is gone, the dispatcher gave the run up: either way the worker
+// gets TERM, and a record is saved as stopped, so that it does not go on alone.
+// It returns at that, or when stop is closed.
 func watchDispatcher(e *env, id string, claudePID int, stop <-chan struct{}) {
 	tick := time.NewTicker(paneTick)
 	defer tick.Stop()
@@ -376,14 +435,16 @@ func watchDispatcher(e *env, id string, claudePID int, stop <-chan struct{}) {
 		}
 		lk.Unlock()
 		rec, ok := loadAgentRecord(e, id)
-		if !ok || !paneOpen(rec.State) {
+		if ok && !paneOpen(rec.State) {
 			continue
 		}
 		if p, err := os.FindProcess(claudePID); err == nil {
 			_ = p.Signal(syscall.SIGTERM)
 		}
-		rec.State, rec.Ended = agentStopped, clock().UTC()
-		_ = saveAgentRecord(e, id, rec)
+		if ok {
+			rec.State, rec.Ended = agentStopped, clock().UTC()
+			_ = saveAgentRecord(e, id, rec)
+		}
 		return
 	}
 }
@@ -400,6 +461,9 @@ const (
 	paneEndWait = 10 * time.Second
 	// paneWaitSpan is how long one herdr wait runs before it is asked again.
 	paneWaitSpan = 5 * time.Minute
+	// paneShellWait is how long the pane's shell has to take the terminal
+	// back once the entry has ended, for the next run to go into the pane.
+	paneShellWait = 2 * time.Second
 	// panePoll is how often the dispatcher looks while it waits for the pane.
 	panePoll = 100 * time.Millisecond
 )
@@ -472,15 +536,21 @@ func (a *agentRun) runPane(prof *config.Profile, why, cwd, from, follows, task s
 			return a.inBackground(prof, why, cwd, from, follows, task)
 		}
 		if err != nil {
+			if a.json {
+				// As finish prints it, without a follow-up: the conversation
+				// may not have begun.
+				data, _ := json.MarshalIndent(agentOutput{Account: prof.Name, SessionID: id, Result: err.Error(), IsError: true, Accounts: accounts, Pane: a.paneID}, "", "  ")
+				e.printf("%s\n", data)
+			}
 			return err
 		}
-		pane = w.pane
 
 		lim, limited := transcript.LastLimit(rec.Transcript, w.start)
 		if !limited {
 			// A worker that ended before it answered this turn leaves the
-			// answer of an earlier one (a follow-up's conversation holds it).
-			if d, err := w.Digest(); err != nil || d.Unanswered {
+			// answer of an earlier one (a follow-up's conversation holds it),
+			// or a text it wrote on the way, before a tool call.
+			if d, err := w.Digest(); err != nil || d.Unanswered || d.StopReason == "tool_use" {
 				answer = ""
 			}
 			state := agentDone
@@ -522,6 +592,13 @@ func (a *agentRun) runPane(prof *config.Profile, why, cwd, from, follows, task s
 			return launcher.ExitCode(exitNoRoom)
 		}
 		w.end(agentMoved, next.Name)
+		// The next run goes into this pane once its shell is back at its
+		// prompt; else, and always after a wait (the person may have used the
+		// pane meanwhile), into a new one.
+		pane = ""
+		if !waited && paneShellBack(bin, w.pane, paneShellWait) {
+			pane = w.pane
+		}
 		if waited {
 			fmt.Fprintf(e.stderr, "ccam: the agent goes on as %s\n", next.Name)
 			waited = false
@@ -547,20 +624,30 @@ func (a *agentRun) inBackground(prof *config.Profile, why, cwd, from, follows, t
 }
 
 // followedPane is the pane that the run follows (that --resume continues) ran
-// in, when ccam may type into it again: herdr still has it, and no entry runs
-// in it any more (that run's, or that of a run it went on as). "" when there
-// is none.
+// in, when ccam may type into it again: no entry runs in it any more (that
+// run's, or that of a run it went on as), and herdr shows its shell at its
+// prompt, with nothing the person started since in the foreground. "" when
+// there is none.
 func followedPane(e *env, bin, follows string) string {
 	rec, ok := loadAgentRecord(e, follows)
-	if !ok || rec.Pane == "" || paneBusy(e, rec.Pane) {
-		return ""
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), herdrTimeout)
-	defer cancel()
-	if !herdrPaneExists(ctx, bin, rec.Pane) {
+	if !ok || rec.Pane == "" || paneBusy(e, rec.Pane) || !paneShellBack(bin, rec.Pane, 0) {
 		return ""
 	}
 	return rec.Pane
+}
+
+// paneShellBack reports whether herdr shows the shell of pane at its prompt
+// within d (once for 0): a shell takes the terminal back a moment after the
+// program it ran has ended.
+func paneShellBack(bin, pane string, d time.Duration) bool {
+	for end := time.Now().Add(d); ; time.Sleep(panePoll) {
+		ctx, cancel := context.WithTimeout(context.Background(), herdrTimeout)
+		free := herdrShellFree(ctx, bin, pane)
+		cancel()
+		if free || !time.Now().Before(end) {
+			return free
+		}
+	}
 }
 
 // paneBusy reports whether the entry of some agent run still runs in pane.
@@ -691,7 +778,13 @@ func (w *herdrWorker) open(callerPane string, args []string) error {
 			return w.ctx.Err()
 		}
 		// It may have begun the task: it does not run again in the background.
+		rec, _ := loadAgentRecord(e, w.id)
 		w.end(agentFailed, "")
+		if rec.State == agentFailed {
+			// The entry failed before claude ran (claude not found, the
+			// folder gone), and said why in the pane, which stays open.
+			return fmt.Errorf("the agent's ccam in pane %s failed; see the pane", w.pane)
+		}
 		ctx, cancel := context.WithTimeout(context.Background(), herdrTimeout)
 		_ = herdrPaneClose(ctx, w.bin, w.pane)
 		cancel()
@@ -901,6 +994,13 @@ func (w *herdrWorker) Blocked() {
 	herdrNotify(ctx, w.bin, "ccam: agent on "+w.rec.Account+" needs you", "pane "+w.pane)
 	cancel()
 	fmt.Fprintf(w.a.e.stderr, "ccam: the agent in pane %s is waiting for you\n", w.pane)
+}
+
+// Prompted counts the prompts of the conversation: a copy of another (a
+// follow-up's) holds that one's.
+func (w *herdrWorker) Prompted() bool {
+	d, err := transcript.ReadDigest(w.rec.Transcript)
+	return err == nil && len(d.Prompts) > w.prompts
 }
 
 // Limited looks at this turn alone: the conversation of a follow-up holds the

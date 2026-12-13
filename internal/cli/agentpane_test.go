@@ -190,6 +190,39 @@ func TestHerdrPaneCalls(t *testing.T) {
 	})
 }
 
+// A pane is free for the next run only when herdr shows its shell as the
+// foreground process group (herdr 0.9.5's PaneProcessInfo); a program the
+// person started there, an answer without the pids, or an error is not free.
+func TestHerdrShellFree(t *testing.T) {
+	info := func(fields string) string {
+		return `{"id":"1","result":{"type":"pane_process_info","process_info":{"pane_id":"w1:p4"` + fields + `}}}`
+	}
+	for _, tt := range []struct {
+		name string
+		out  string
+		err  error
+		want bool
+	}{
+		{"shell at its prompt", info(`,"shell_pid":4000,"foreground_process_group_id":4000,"tty":"/dev/ttys004","foreground_processes":[{"pid":4000,"name":"zsh","argv":["-zsh"]}]`), nil, true},
+		{"vim in the foreground", info(`,"shell_pid":4000,"foreground_process_group_id":4100,"foreground_processes":[{"pid":4100,"name":"vim","argv":["vim"]}]`), nil, false},
+		{"no foreground group", info(`,"shell_pid":4000`), nil, false},
+		{"no shell pid", info(`,"foreground_process_group_id":4000`), nil, false},
+		{"neither", info(``), nil, false},
+		{"not json", `noise`, nil, false},
+		{"herdr fails", info(`,"shell_pid":4000,"foreground_process_group_id":4000`), errors.New("exit status 1"), false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			got := stubHerdr(t, tt.out, tt.err)
+			if free := herdrShellFree(context.Background(), "/x/herdr", "w1:p4"); free != tt.want {
+				t.Fatalf("got %v, want %v", free, tt.want)
+			}
+			if want := [][]string{{"/x/herdr", "pane", "process-info", "--pane", "w1:p4"}}; !reflect.DeepEqual(*got, want) {
+				t.Fatalf("calls %q, want %q", *got, want)
+			}
+		})
+	}
+}
+
 func TestHerdrNotify(t *testing.T) {
 	got := stubHerdr(t, "", errors.New("exit status 1")) // a failure is not reported
 	herdrNotify(context.Background(), "/x/herdr", "ccam: agent on work needs you", "pane w1:p4")
@@ -240,14 +273,17 @@ func TestPaneSplitTarget(t *testing.T) {
 }
 
 // paneStep is what the scripted paneWatch shows after one Wait: the status or
-// error Wait returns, and what Digest, Alive and Limited say from then on.
+// error Wait returns, what Digest, Alive, Limited and Prompted say from then
+// on, and how long after waitTurn began it is.
 type paneStep struct {
-	status    string
-	err       error // Wait's error, instead of status
-	digest    transcript.Digest
-	digestErr error
-	dead      bool // Alive is false
-	limited   bool
+	status     string
+	err        error // Wait's error, instead of status
+	digest     transcript.Digest
+	digestErr  error
+	dead       bool // Alive is false
+	limited    bool
+	unprompted bool // Prompted is false
+	at         time.Duration
 }
 
 // scriptedPane is a paneWatch that plays steps in order, one per Wait, and
@@ -275,9 +311,18 @@ func (p *scriptedPane) Wait(until ...string) (string, error) {
 func (p *scriptedPane) Digest() (transcript.Digest, error) {
 	return p.step().digest, p.step().digestErr
 }
-func (p *scriptedPane) Alive() bool   { return !p.step().dead }
-func (p *scriptedPane) Limited() bool { return p.step().limited }
-func (p *scriptedPane) Blocked()      { p.blocked++ }
+func (p *scriptedPane) Alive() bool    { return !p.step().dead }
+func (p *scriptedPane) Limited() bool  { return p.step().limited }
+func (p *scriptedPane) Prompted() bool { return !p.step().unprompted }
+func (p *scriptedPane) Blocked()       { p.blocked++ }
+
+// now is the time of the step played last: 0 before the first.
+func (p *scriptedPane) now() time.Duration {
+	if p.next == 0 {
+		return 0
+	}
+	return p.step().at
+}
 
 // stubPaneSleep replaces the pause of waitTurn with a recorder, so a test
 // neither sleeps nor loses sight of how long waitTurn would have.
@@ -295,7 +340,8 @@ func TestWaitTurn(t *testing.T) {
 	unanswered := transcript.Digest{Answer: "old", Unanswered: true}
 	interrupted := transcript.Digest{Answer: "half", Interrupted: true}
 	boom := errors.New("herdr wait: exit status 1")
-	both := []string{"idle", "done"}
+	afterBlocked := []string{"working", "idle", "done"}
+	pause := 500 * time.Millisecond
 	for _, tt := range []struct {
 		name        string
 		steps       []paneStep
@@ -325,7 +371,18 @@ func TestWaitTurn(t *testing.T) {
 			},
 			want:       "ok",
 			wantWaits:  [][]string{nil, nil},
-			wantSleeps: []time.Duration{500 * time.Millisecond},
+			wantSleeps: []time.Duration{pause},
+		},
+		{
+			// A text the reply goes on from to call a tool.
+			name: "a text before a tool call is not the end",
+			steps: []paneStep{
+				{status: "idle", digest: transcript.Digest{Answer: "Let me look at the parser first", StopReason: "tool_use"}},
+				{status: "idle", digest: transcript.Digest{Answer: "fixed", StopReason: "end_turn"}},
+			},
+			want:       "fixed",
+			wantWaits:  [][]string{nil, nil},
+			wantSleeps: []time.Duration{pause},
 		},
 		{
 			name: "blocked is told once per spell",
@@ -336,7 +393,7 @@ func TestWaitTurn(t *testing.T) {
 			},
 			want:        "ok",
 			wantBlocked: 1,
-			wantWaits:   [][]string{nil, both, both},
+			wantWaits:   [][]string{nil, afterBlocked, afterBlocked},
 		},
 		{
 			name: "each blocked spell is told",
@@ -348,8 +405,47 @@ func TestWaitTurn(t *testing.T) {
 			},
 			want:        "ok",
 			wantBlocked: 2,
-			wantWaits:   [][]string{nil, both, nil, both},
-			wantSleeps:  []time.Duration{500 * time.Millisecond},
+			wantWaits:   [][]string{nil, afterBlocked, nil, afterBlocked},
+			wantSleeps:  []time.Duration{pause},
+		},
+		{
+			// Two permission prompts in one turn, with work between them.
+			name: "a second prompt after work is told too",
+			steps: []paneStep{
+				{status: "blocked"},
+				{status: "working"},
+				{status: "blocked"},
+				{status: "idle", digest: answered("ok")},
+			},
+			want:        "ok",
+			wantBlocked: 2,
+			wantWaits:   [][]string{nil, afterBlocked, nil, afterBlocked},
+		},
+		{
+			// A first-run question (trust this folder?) holds the prompt back,
+			// and herdr shows idle.
+			name: "idle without the prompt is told once, after 20 s",
+			steps: []paneStep{
+				{status: "idle", digest: unanswered, unprompted: true, at: 10 * time.Second},
+				{status: "idle", digest: unanswered, unprompted: true, at: 19 * time.Second},
+				{status: "idle", digest: unanswered, unprompted: true, at: 20 * time.Second},
+				{status: "idle", digest: unanswered, unprompted: true, at: 40 * time.Second},
+				{status: "idle", digest: answered("ok"), at: 41 * time.Second},
+			},
+			want:        "ok",
+			wantBlocked: 1,
+			wantWaits:   [][]string{nil, nil, nil, nil, nil},
+			wantSleeps:  []time.Duration{pause, pause, pause, pause},
+		},
+		{
+			name: "idle with the prompt taken up is not told",
+			steps: []paneStep{
+				{status: "idle", digest: unanswered, at: 30 * time.Second},
+				{status: "idle", digest: answered("ok"), at: 31 * time.Second},
+			},
+			want:       "ok",
+			wantWaits:  [][]string{nil, nil},
+			wantSleeps: []time.Duration{pause},
 		},
 		{
 			name: "an interrupted turn goes on waiting",
@@ -359,7 +455,7 @@ func TestWaitTurn(t *testing.T) {
 			},
 			want:       "fixed",
 			wantWaits:  [][]string{nil, nil},
-			wantSleeps: []time.Duration{500 * time.Millisecond},
+			wantSleeps: []time.Duration{pause},
 		},
 		{
 			name:      "a worker that is gone gives its last answer",
@@ -396,7 +492,7 @@ func TestWaitTurn(t *testing.T) {
 			},
 			want:       "ok",
 			wantWaits:  [][]string{nil, nil},
-			wantSleeps: []time.Duration{500 * time.Millisecond},
+			wantSleeps: []time.Duration{pause},
 		},
 		{
 			name: "a wait that fails is retried after a second",
@@ -419,7 +515,7 @@ func TestWaitTurn(t *testing.T) {
 			},
 			want:        "ok",
 			wantBlocked: 1,
-			wantWaits:   [][]string{nil, both, both, both},
+			wantWaits:   [][]string{nil, afterBlocked, afterBlocked, afterBlocked},
 			wantSleeps:  []time.Duration{time.Second},
 		},
 		{
@@ -432,6 +528,10 @@ func TestWaitTurn(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			sleeps := stubPaneSleep(t)
 			p := &scriptedPane{t: t, steps: tt.steps}
+			began := time.Now()
+			old := clock
+			clock = func() time.Time { return began.Add(p.now()) }
+			t.Cleanup(func() { clock = old })
 			got, err := waitTurn(p)
 			if err != nil || got != tt.want {
 				t.Fatalf("got %q, %v, want %q", got, err, tt.want)

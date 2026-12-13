@@ -180,6 +180,31 @@ func TestDigestInterrupted(t *testing.T) {
 	}
 }
 
+// The stop reason is that of the last row with text of Claude's: a text
+// written before a tool call says tool_use, a turn's last reply end_turn.
+func TestDigestStopReason(t *testing.T) {
+	prompt := `{"isSidechain":false,"type":"user","message":{"role":"user","content":"(go)"},"origin":{"kind":"human"}}`
+	reply := func(id, stop, text string) string {
+		return `{"isSidechain":false,"type":"assistant","message":{"id":"` + id + `","model":"claude-opus-5-5","role":"assistant"` + stop +
+			`,"content":[{"type":"text","text":"` + text + `"}]}}`
+	}
+	calls := []string{prompt, reply("m1", `,"stop_reason":"tool_use"`, "(let me look first)"), use("t1", "Bash", `{"command":"ls"}`)}
+	for _, c := range []struct {
+		name         string
+		rows         []string
+		answer, stop string
+	}{
+		{"a text before a tool call", calls, "(let me look first)", "tool_use"},
+		{"the turn's last reply", append(slices.Clone(calls), result("t1", `"(files)"`), reply("m2", `,"stop_reason":"end_turn"`, "(done)")), "(done)", "end_turn"},
+		{"no stop reason", []string{prompt, reply("m1", "", "(done)")}, "(done)", ""},
+		{"a null stop reason", []string{prompt, reply("m1", `,"stop_reason":null`, "(done)")}, "(done)", ""},
+	} {
+		if d := digestOf(t, c.rows...); d.Answer != c.answer || d.StopReason != c.stop {
+			t.Errorf("%s: answer %q, stop reason %q", c.name, d.Answer, d.StopReason)
+		}
+	}
+}
+
 // use is an assistant row that calls tool name with input (JSON).
 func use(id, name, input string) string {
 	return `{"isSidechain":false,"type":"assistant","message":{"id":"m` + id + `","model":"claude-opus-5-5","role":"assistant","content":[{"type":"tool_use","id":"` + id + `","name":"` + name + `","input":` + input + `}]}}`

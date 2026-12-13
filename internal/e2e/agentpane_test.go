@@ -358,6 +358,39 @@ func TestAgentPaneNoCcamInPaneFallsBack(t *testing.T) {
 	}
 }
 
+// When the ccam typed into the pane fails before claude starts (here
+// claude_bin is gone), the agent fails with that said, --json says so too,
+// and the pane stays open with the entry's own error in it. The task does not
+// run in the background: claude could still have started.
+func TestAgentPaneEntryFails(t *testing.T) {
+	paneOnly(t)
+	s := newPaneSetup(t, map[string]int{"personal": 50, "work": 10})
+	config := filepath.Join(s.h.home, "config", "config.toml")
+	data, err := os.ReadFile(config)
+	if err != nil || !strings.Contains(string(data), fakeBin) {
+		t.Fatalf("config %q: %v", data, err)
+	}
+	os.WriteFile(config, []byte(strings.ReplaceAll(string(data), fakeBin, filepath.Join(s.h.home, "no-claude"))), 0o600)
+	r := s.run("", nil, "agent", "--pane", "--json", "fix it")
+	const why = "the agent's ccam in pane w1:p2 failed; see the pane"
+	o := parseOut(t, r)
+	if r.code != 1 || !o.IsError || o.Result != why || o.Pane != "w1:p2" || o.Account != "work" || r.stderr != "ccam: "+why+"\n" {
+		t.Fatalf("%+v", r)
+	}
+	if calls := s.calls(); with(calls, "pane", "close") {
+		t.Fatalf("herdr calls: %q", calls)
+	}
+	if b, _ := os.ReadFile(filepath.Join(s.state, "w1:p2.out")); !strings.Contains(string(b), "claude_bin") {
+		t.Fatalf("pane shows %q", b)
+	}
+	if rec := agentRecordOf(t, s.h, o.SessionID); rec["state"] != "failed" {
+		t.Fatalf("record: %v", rec)
+	}
+	if accounts, _ := agentRuns(t, s.agentLog); len(accounts) != 0 {
+		t.Fatalf("ran as %v", accounts)
+	}
+}
+
 // A follow-up opens the conversation again in the pane the agent ran in;
 // once that pane is closed, in a new one.
 func TestAgentPaneResumeReusesPane(t *testing.T) {
@@ -391,6 +424,36 @@ func TestAgentPaneResumeReusesPane(t *testing.T) {
 	}
 	if calls := s.calls(); !with(calls, "pane", "split", "w1:p1", "--direction", "right") || !with(calls, "pane", "run", "w1:p3") {
 		t.Fatalf("herdr calls: %q", calls)
+	}
+}
+
+// A pane where something else has the terminal (vim the person started there)
+// is never typed into: a follow-up, and the run after a usage limit, open a
+// new pane below it instead.
+func TestAgentPaneBusyPaneSplits(t *testing.T) {
+	paneOnly(t)
+	busy := []string{"FAKE_HERDR_BUSY=w1:p2"}
+	s := newPaneSetup(t, map[string]int{"personal": 50, "work": 10})
+	first := parseOut(t, s.run("", nil, "agent", "--pane", "--json", "fix it"))
+	s.calls()
+	r := s.run("", busy, "agent", "--pane", "--resume", first.SessionID, "--json", "again")
+	if o := parseOut(t, r); r.code != 0 || o.Pane != "w1:p3" || o.Result != "done: again" {
+		t.Fatalf("follow-up: %+v", r)
+	}
+	if calls := s.calls(); with(calls, "pane", "run", "w1:p2") || !with(calls, "pane", "split", "w1:p2", "--direction", "down") || !with(calls, "pane", "run", "w1:p3") {
+		t.Fatalf("follow-up herdr calls: %q", calls)
+	}
+
+	s = newPaneSetup(t, map[string]int{"personal": 50, "work": 10, "third": 30})
+	r = s.run("", append([]string{"FAKE_WORKER_LIMIT=work"}, busy...), "agent", "--pane", "--json", "long task")
+	o := parseOut(t, r)
+	if r.code != 0 || o.Pane != "w1:p3" || !slices.Equal(o.Accounts, []string{"work", "third"}) || o.IsError {
+		t.Fatalf("limit move: %+v", r)
+	}
+	calls := s.calls()
+	if count(calls, "pane", "run", "w1:p2") != 1 || !with(calls, "pane", "split", "w1:p2", "--direction", "down") ||
+		!with(calls, "pane", "run", "w1:p3", "ccam agent --in-pane "+o.SessionID) {
+		t.Fatalf("limit move herdr calls: %q", calls)
 	}
 }
 
