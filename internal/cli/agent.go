@@ -94,14 +94,14 @@ func agentCmd(e *env) *cobra.Command {
 			"Claude's last reply. Claude Code calls it like a subagent that uses another account's\n" +
 			"usage, so one task can go on longer than the current account's limits allow.\n\n" +
 			"It never runs as the account it is called from (CCAM_PROFILE in a session ccam started,\n" +
-			"else the account of this folder), nor as another folder of that Claude account, and it\n" +
-			"stays among that account's Team or Enterprise organization, or personal plans\n" +
-			"(--cross-org also takes the others). It picks by usage as `ccam pick` does, and agents\n" +
-			"started together get different accounts. The agent works in the permission mode and\n" +
-			"effort of the session that calls it, never more: run from a terminal, Claude Code's\n" +
-			"default mode applies. When the agent's account reaches its usage limit, its\n" +
-			"conversation goes on as another account. With no account to run as, ccam exits with\n" +
-			"code 75; --wait waits for one to reset.\n\n" +
+			"else the account of this folder; --pane below is the exception), nor as another folder\n" +
+			"of that Claude account, and it stays among that account's Team or Enterprise\n" +
+			"organization, or personal plans (--cross-org also takes the others). It picks by usage\n" +
+			"as `ccam pick` does, and agents started together get different accounts. The agent\n" +
+			"works in the permission mode and effort of the session that calls it, never more: run\n" +
+			"from a terminal, Claude Code's default mode applies. When the agent's account reaches\n" +
+			"its usage limit, its conversation goes on as another account. With no account to run\n" +
+			"as, ccam exits with code 75; --wait waits for one to reset.\n\n" +
 			"The task comes from the arguments, or from standard input when there are none.\n" +
 			"stderr names the agent's session; --resume <id> continues that conversation with a\n" +
 			"follow-up task. An agent cannot start agents of its own.\n\n" +

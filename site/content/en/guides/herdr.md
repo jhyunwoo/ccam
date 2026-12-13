@@ -64,14 +64,18 @@ These follow herdr 0.9.5's documentation and source. herdr may change how it tak
 
 You do not need `herdr integration install claude` with ccam, and it is better left out. Both would reopen a pane, ccam's command first. But a pane that ccam has not reported yet, such as one still waiting for its first turn to end, would fall back to herdr's own `claude --resume`, which opens under `~/.claude`, possibly as the wrong account.
 
-`herdr agent start --kind claude` types `claude` into the pane's shell, so it does not go through ccam: that pane has no account, no sidebar name and no restore command from ccam. Open a pane and run `ccam <name>` in its shell instead.
+`herdr agent start --kind claude` types `claude` into the pane's shell, so it does not go through ccam: that pane has no account, no sidebar name and no restore command from ccam. Open a pane and run `ccam <name>` in its shell instead. To hand a task to another account in a pane, use `ccam agent --pane` ([below](#agents-on-other-accounts-in-a-pane)).
+
+## Agents on other accounts in a pane
+
+From a Claude Code session in a herdr pane, `ccam agent --pane "<task>"` runs the task as an interactive Claude Code in a new pane beside yours, as one of your accounts, the session's own included. The sidebar names the pane `claude · <account> · agent`, you answer the agent's permission prompts in the pane, and herdr shows a notification when it waits for you. This needs herdr and ccam only, not the `ccam-herdr` plugin. ccam gives herdr no restore command for these panes: after a herdr restart, `ccam agent --pane --resume <id>` continues the conversation. [In herdr](/features/agent#in-herdr) describes how it works.
 
 ## What ccam does
 
 `ccam hook herdr` runs at the start of a session and at the end of every turn:
 
 1. It checks that it runs in a herdr pane (`HERDR_ENV=1`, `HERDR_PANE_ID` and `HERDR_BIN_PATH` set). Outside herdr it stops before it reads anything.
-2. It stops for a session nobody sits at (`claude -p`, background sessions), for `ccam agent` workers, for a subagent's turn, and for a session that was not started by ccam.
+2. It stops for a session nobody sits at (`claude -p`, background sessions), for `ccam agent` workers (a `--pane` worker names its own pane), for a subagent's turn, and for a session that was not started by ccam.
 3. It reports the pane's name to herdr: `herdr pane report-metadata … --display-agent "claude · work"`.
 4. If the conversation file exists and belongs to the account, it builds the restore command from the session's mode, its effort and the start flags of the Claude Code process, and reports it: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
 
@@ -98,6 +102,7 @@ The command carries the flags that the Claude Code process was started with. A f
 ## Related
 
 - [Switching accounts](/features/launch)
+- [Subagents on other accounts: in herdr](/features/agent#in-herdr)
 - [Picking an account for scripts](/features/pick)
 - [Continuing at the limit](/features/next)
 - [Install ccam](/docs/install)

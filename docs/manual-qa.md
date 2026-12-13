@@ -86,13 +86,13 @@
 
 ## 다른 계정의 작업자(`ccam agent`)
 
-- [ ] 플러그인 0.4.0을 설치한 계정의 세션에서 "이 작업의 일부는 내 다른 계정들로 처리해 줘" → Claude Code가 `ccam agent "…"`를 Bash의 `run_in_background`로 띄우고, 끝난 뒤 출력의 답을 읽어 이어 감
+- [ ] 플러그인 0.6.0을 설치한 계정의 세션에서 "이 작업의 일부는 내 다른 계정들로 처리해 줘" → Claude Code가 `ccam agent "…"`를 Bash의 `run_in_background`로 띄우고, 끝난 뒤 출력의 답을 읽어 이어 감
 - [ ] 부른 세션이 bypassPermissions·acceptEdits·기본 모드일 때 작업자가 각각 같은 모드로 돎(기본 모드면 편집이 거절되고 답에 그렇게 나옴). 긴 턴 중간(대화 파일 끝 1 MB에 모드 행이 없음)에서도 같음
 - [ ] 작업자 계정이 실제로 한도에 걸릴 때: `-p --output-format json`의 결과 줄이 한도 문장이고, 작업자 대화에 한도 행이 남아 `state/usage/<이름>.limit.json`이 기록되며, `ccam: <이름> reached its usage limit; the agent goes on as <다음>` 뒤 다음 계정에서 같은 대화가 이어짐
 - [ ] `ccam agent --resume <id> "…"`가 같은 계정에서(여유가 있으면) 앞 대화를 기억한 채 이어 감
 - [ ] 백그라운드 작업자가 도는 동안 Bash 작업을 멈추면(Claude Code에서 그 작업 중지) 작업자 claude도 끝남(`ccam agents`에서 사라짐)
 - [ ] 작업자가 돈 폴더에서 `ccam next --continue`가 사람의 대화를 이어 감
-- [ ] `claude --plugin-dir plugins/ccam-agents`로 띄운 실제 세션에서 패널(0.2.0): Claude Code 하위 에이전트(Agent 도구)와 `ccam agent` 실행이 한 트리에 시작 순서대로 나타나고, 끝난 실행은 어둡게 보이며, 실행 중인 것이 없으면 다시 그리기가 멈춤(`ccam agent`가 한도에서 옮겨 가면 `↪` 아래에 `after limit` 행이 이어지고, `/clear` 뒤에도 하위 에이전트 행이 남음)
+- [ ] `claude --plugin-dir plugins/ccam-agents`로 띄운 실제 세션에서 패널(0.2.1): Claude Code 하위 에이전트(Agent 도구)와 `ccam agent` 실행이 한 트리에 시작 순서대로 나타나고, 끝난 실행은 어둡게 보이며, 실행 중인 것이 없으면 다시 그리기가 멈춤(`ccam agent`가 한도에서 옮겨 가면 `↪` 아래에 `after limit` 행이 이어지고, `/clear` 뒤에도 하위 에이전트 행이 남음)
 
 ## herdr(`ccam-herdr` 플러그인)
 
@@ -108,6 +108,23 @@ herdr 0.9.2 이상(`report-agent-session`을 아는 버전)과 이 기능이 든
 - [ ] 훅 입력(미확인, docs/claude-layout.md): `claude --settings <스크래치 파일>`로 열고 그 파일의 `SessionStart`·`Stop` 훅이 표준 입력과 `env | grep -E '^CLAUDE_(PID|EFFORT)='`를 스크래치 파일에 덧붙이게 함(계정 자신의 settings는 건드리지 않음). `permission_mode`와 `effort.level`이 SessionStart와 Stop 입력에 있는지, `CLAUDE_PID`가 두 훅 환경에 있고 Claude Code 프로세스의 pid인지 확인해 claude-layout.md의 표를 고침. `permission_mode`·`effort`가 SessionStart에 없으면 복원 명령은 대화 파일의 모드와 `CLAUDE_EFFORT`를 씀(`--resume`으로 연 세션). `CLAUDE_PID`가 없으면 복원 명령에 시작 플래그와 bypass가 빠지는 것을 확인
 - [ ] Linux(미확인): `ccam work --add-dir /tmp`로 띄운 뒤 `tr '\0' ' ' < /proc/<claude pid>/cmdline`이 원래 인자(`--add-dir /tmp` 포함)를 보여 주는지. 바뀌어 있으면 복원 명령에 `--add-dir`와 bypass가 빠지는 것을 확인(대화는 같은 계정으로 열림). macOS는 `ps`에서 전체 인자가 보이는 것을 2.1.346에서 확인함
 - [ ] Windows: 복원 명령에 모드와 effort만 있고 시작 플래그와 bypass는 없음
+
+## herdr에서 `ccam agent --pane`
+
+herdr 0.9.5 이상, ccam 플러그인 0.6.0(`/plugin update`), ccam-agents 0.2.1과 이 기능이 든 ccam이 필요합니다. 설계는 docs/superpowers/specs/2026-12-14-ccam-agent-herdr-pane-design.md(7절의 확인 못 한 사실이 아래 항목). 실제 herdr로 돌려 본 적이 없습니다.
+
+- [ ] herdr pane의 Claude Code에서 작업 두 개짜리 작은 계획을 `/ccam:agent-driven-development`로 실행: 구현자와 리뷰어가 차례로 부른 pane 오른쪽 한 열에 쌓이는 새 pane에서 다른 계정의 대화형 Claude Code로 뜨고(포커스는 그대로), 사이드바에 `claude · <계정> · agent`로 보이며(ccam-herdr 없이도), 부르는 쪽이 지금처럼 JSON(`pane` 포함)을 받아 계획이 이어짐. 구현자 pane은 수정 루프 뒤, 리뷰어 pane은 리뷰를 읽은 뒤 스킬이 `herdr pane close`로 닫음
+- [ ] 권한 질문(spec 7, herdr가 대화형 Claude Code의 `idle`·`blocked`를 화면으로 얼마나 정확히 가르는지): 부른 세션이 기본 모드일 때 작업자가 편집 권한을 물으면 사이드바가 `blocked`가 되고, herdr 알림 `ccam: agent on <계정> needs you`(소리 `request`)와 stderr의 `the agent in pane <pane> is waiting for you`가 한 번씩만 나옴. pane에서 답하면 일이 이어지고 부르는 쪽 Claude는 대신 답하지 않음. `blocked`를 놓치면 알림만 빠지고, `idle`이 일찍 와도 턴이 끝난 것으로 치지 않아야 함(답은 대화 파일에서 읽음)
+- [ ] "이 폴더를 믿는가"(spec 7): 그 계정이 처음 여는 폴더에서 `ccam agent --pane`을 돌려 이 질문이 herdr 사이드바에 `blocked`로 보이는지, 그래서 알림이 가는지 확인. 안 보이면 작업자가 첫 턴을 시작하지 않은 채 머무는 모습(ccam은 이 경우를 가르는 규칙이 없고 stderr에도 안내하지 않음)을 적어 두고 규칙이 필요한지 정함
+- [ ] 턴이 끝난 뒤 pane에 무엇이 남는지: ccam이 작업자 Claude Code를 끝내면 Claude의 화면이 그대로 남는지, 아니면 ccam의 줄(`ccam: agent done as <계정>; session <id>`)과 작업자의 마지막 답만 보이는지(Claude Code는 alternate screen에 그려서 화면이 사라질 수 있음). 어느 쪽이든 마지막 답이 pane에서 읽히는지
+- [ ] 작업자를 Esc로 끊고 바로잡는 말을 하면 ccam이 끝내지 않고 다음 답까지 기다림. 끊기만 하고 두면 계속 기다림
+- [ ] `ccam agent --pane --resume <id> "…"`: pane이 열려 있으면 같은 pane에서 새 세션 id로 대화가 다시 열리고 후속 지시가 첫 프롬프트. `herdr pane close <pane>` 뒤에는 새 pane
+- [ ] 작업자 계정이 실제로 한도에 걸릴 때: 같은 pane에서 다음 계정으로 이어지고(앞 기록은 `moved`, 사이드바 이름이 새 계정으로 바뀜), 방이 없으면 종료 코드 75
+- [ ] 부른 계정이 후보: 부른 계정의 여유가 가장 많을 때 stderr에 `(this session's account)`가 붙고 같은 계정의 작업자가 뜸. `--pane` 없는 `ccam agent`는 여전히 부른 계정으로 돌지 않음. 함께 시작한 pane 작업자는 서로 다른 계정을 받음
+- [ ] `ccam`이 pane 셸의 PATH에 없을 때(셸 설정이 PATH를 덮어쓰는 환경): 30초쯤 뒤 pane이 닫히고 경고 한 줄과 함께 같은 작업이 백그라운드로 돎(두 번 돌지 않음)
+- [ ] 부른 Claude Code의 Bash 작업을 멈추거나 부른 `ccam agent`를 `kill -9`하면 작업자 Claude가 끝나고 기록이 `stopped`, pane은 남음. 작업자 pane에서 ccam-herdr 훅이 사이드바 이름이나 복원 명령을 덮지 않음(`CCAM_AGENT`)
+- [ ] 작은따옴표·여러 줄·수 KB의 작업 내용이 그대로 작업자의 첫 프롬프트가 됨(macOS 터미널의 한 줄 길이 제한에 걸리지 않음). `ccam agent --list`에 `running pane <id>`가 보이고 ccam-agents 패널이 시작 중인 pane 작업자를 실행 중으로 셈
+- [ ] herdr 밖에서 `ccam agent --pane`은 종료 코드 2. Windows(herdr 베타)에서는 백그라운드로 돌고 `--pane is not supported on Windows` 한 줄이 나옴
 
 ## 공유
 

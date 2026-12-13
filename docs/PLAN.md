@@ -1015,3 +1015,45 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
   - `scripts/site.sh`: `pnpm install --frozen-lockfile`, build, check, 단위 테스트, `wrangler deploy`(사이트와 www 리다이렉트), IndexNow. 배포는 main이 깨끗하고 push된 상태에서만. `--full`이 브라우저 테스트와 Lighthouse를, `--no-deploy`가 검사만.
 - 잃은 것: 우분투 22.04·24.04, 데비안·알파인·페도라·아치 컨테이너, windows-latest의 테스트(이제 Linux·Windows는 vet로 빌드만 확인, Windows는 WSL에서 `scripts/windows-test.sh`), arm64 Linux와 Intel macOS·PowerShell·.deb 설치 확인, PR 미리보기(`wrangler versions upload`), lychee 외부 링크 검사(실패시키지 않던 것), PR의 benchstat 비교(실행 경로를 바꿀 때 `scripts/bench-compare.sh`는 그대로).
 - 내가 정한 것: 브라우저 테스트와 Lighthouse는 기본에서 빼고 `--full`로(느린 원인이 그것). push 때 자동으로 도는 git 훅은 두지 않았습니다(push마다 race 테스트 몇 분). 저장소 secret(`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`)은 소유자 요청으로 같은 날 지웠고(저장소에 secret·variable이 남지 않음), 로컬 배포는 `wrangler login`의 OAuth를 씁니다. `INDEXNOW_KEY`는 GitHub secret에도 없었으므로 잃은 것은 없습니다.
+
+## 2026-12-14: `ccam agent --pane`, herdr pane에서 도는 작업자
+
+- 소유자 요청: herdr 안의 Claude Code가 ccam 스킬로 일부 작업을 다른 계정에 맡길 때, 작업자가 보이지 않는 백그라운드 `claude -p`라 무엇을 하는지 볼 수도, 권한 질문에 답할 수도 없음. 작업자를 옆 pane의 대화형 Claude Code로 띄우게. 설계는 docs/superpowers/specs/2026-12-14-ccam-agent-herdr-pane-design.md, 계획은 docs/superpowers/plans/2026-12-14-ccam-agent-herdr-pane.md.
+- 소유자가 정한 것:
+  - ccam 스킬이 herdr 안에서 작업자를 보이는 대화형 pane으로 띄운다(백그라운드 `-p` 대신).
+  - pane은 ccam이 직접 연다. pane 작업자도 `ccam agent`의 권한·표시·기록·한도 규칙을 그대로 받는다.
+  - pane 작업자의 계정 후보에 지금 계정도 넣는다.
+  - 작업자가 답하면 ccam이 그 Claude Code를 끝내고 pane은 남긴다. 후속 지시는 같은 pane에서 대화를 다시 연다.
+  - 작업자의 일에 관한 질문은 사용자가 아니라 부르는 쪽 Claude가 답한다. 사용자는 권한 질문에만 답한다.
+  - herdr 안에서 Claude Code를 pane으로 띄우는 요청은 스킬 규칙으로 ccam을 거치게 한다.
+- 구현:
+  - `ccam agent --pane [--resume <id>]`(`internal/cli/agent.go`, 새 `internal/cli/agentpane.go`): `herdr pane split --no-focus`로 부른 pane 옆을 열고(세션의 열린 작업자 pane이 없으면 부른 pane의 오른쪽, 있으면 가장 최근 작업자 pane의 아래), 새 pane의 셸에 `ccam agent --in-pane <세션 id>`만 입력합니다. 작업 내용과 claude 인자는 기록 옆 파일로 넘겨 셸을 거치지 않습니다. `--in-pane`은 도움말에 나오지 않는 내부 입구로, 기록이 `starting`이고 60초 안이고 `CCAM_AGENT`가 없을 때 한 번만 돌며, claude를 자식 프로세스로 띄우고(`launcher.Plan.Run`, `OnStart`로 PID를 기록에 적음) 부른 `ccam agent`의 잠금이 풀리면 claude에 TERM을 보내 `stopped`로 합니다. 사이드바 이름은 `herdr pane report-metadata … --source ccam-agent --display-agent "claude · <계정> · agent"`(herdr가 claude를 알아본 뒤)이고 상태 판단 권한(`report-agent`)은 잡지 않습니다.
+  - 작업자는 `--disallowedTools=AskUserQuestion`(한 인자 형식)으로 돌아 일에 관한 질문을 답에 담습니다. 권한 모드와 effort는 지금 `ccam agent`와 같고 `CCAM_AGENT=1`을 받습니다.
+  - 기다리기: `herdr agent wait`로 `idle`·`done`·`blocked`를 보고, 턴 끝은 대화 파일로 한 번 더 확인합니다(`transcript.Digest`의 `Answer`, `Unanswered`, 새 `Interrupted`: 사용자가 Esc로 끊은 뒤에는 다음 답까지 기다림, 한도 행이 있는 턴도 끝). 포크한 대화(`--resume`, 한도 이동)는 복사된 앞 대화의 답을 이번 턴의 답으로 읽지 않도록, 이번 실행의 프롬프트가 들어온 뒤에야 답을 셉니다(`priorPrompts`). `blocked`가 되면 `herdr notification show`("ccam: agent on <계정> needs you", 소리 `request`)와 stderr 한 줄. 턴이 끝나면 한도 확인과 기록을 먼저 하고 claude에 TERM을 보내 끝내며, pane에는 `ccam: agent done as <계정>; session <id>`와 마지막 답이 남습니다.
+  - 계정: 후보에 부른 계정을 더하되(같은 Claude 계정의 다른 폴더는 그대로 뺌, `--cross-org` 규칙도 그대로) 고르는 기준은 `ccam pick`과 같습니다. 부른 계정이 골리면 stderr가 `(this session's account)`라고 합니다. 한도에 걸리면 같은 pane에서 다음 계정으로 잇고(앞 기록 `moved`), `--resume`은 앞 pane이 열려 있고 그 pane의 입구가 끝났으면 그 pane에서, 아니면 새 pane에서 엽니다.
+  - 기록(`agentRecord`)에 `pane`, `pid`, `claude_pid`와 상태 `starting`. `--json`에 `pane`, `ccam agent --list`(사람이 읽는 출력과 `--json`)에 pane. ccam-agents 플러그인은 `starting`을 실행 중으로 셉니다(0.2.1).
+  - 실패: 입구가 뜨지 않으면(셸이 안 뜸, PATH에 `ccam`이 없음, 30초) pane을 닫고 같은 작업을 백그라운드로 돌립니다. 입구는 떴는데 herdr가 15초 안에 claude를 알아보지 못하면 claude를 멈추고 pane을 닫고 `failed`로 1로 끝납니다. herdr 밖에서는 2로 끝나고(`--list`와 함께 써도 오류), Windows에서는 백그라운드로 돌고 한 줄을 냅니다.
+  - 스킬(플러그인 `ccam` 0.6.0): ccam 스킬이 herdr 안(`HERDR_ENV=1`)에서 `--pane`을 쓰고(권한 질문에 `herdr agent send-keys`·`agent prompt`·`pane run`으로 대신 답하지 않음, 끝나면 `herdr pane close`, 옛 ccam이 "unknown flag"를 내면 `--pane` 없이 다시), 새 절 "Claude Code in a herdr pane"이 herdr의 `agent start --kind claude`·`pane run claude` 대신 일이 있으면 `ccam agent --pane`, 빈 Claude Code면 `ccam $(ccam pick)`을 쓰게 합니다. `/ccam:agent-driven-development`는 모든 dispatch와 `--resume`에 `--pane`을 붙이고 원장에 pane을 적고 구현자·리뷰어 pane을 닫으며, 세 프롬프트 템플릿에 "Do not ask the user; put any question in your report."를 더했습니다. `ccam-agents` 플러그인은 0.2.1.
+  - 문서: 사이트 `features/agent`의 "In herdr" 절과 `guides/herdr`(모든 언어), README.md·README.ko.md, `ccam agent` 도움말 첫 문단에 `--pane` 예외, CLAUDE.md의 `ccam agent` 규칙 줄과 exec 예외 줄, docs/manual-qa.md의 "herdr에서 `ccam agent --pane`".
+- 내가 정한 것(소유자가 고칠 수 있음):
+  - 동작 방식
+    - `--pane`은 턴이 끝날 때까지 기다리고 지금과 같은 JSON을 냅니다. 처음 제안(pane을 열고 바로 돌아옴)에서 바꿨습니다. 리뷰어 템플릿과 한도 처리를 스킬로 옮기지 않아도 되고, 답을 화면이 아니라 대화 파일에서 읽어 정확합니다.
+    - 답은 대화 파일에서 읽고, 턴 끝은 herdr 상태와 대화 파일을 함께 보고 정합니다.
+    - 작업 내용은 기록 옆 파일로 넘기고 셸에는 `ccam agent --in-pane <id>`만 넣습니다. 이 입구는 한 번만, 60초 안에, 작업자 밖에서만 돕니다.
+  - pane 다루기
+    - 작업자 pane은 오른쪽 한 열에 쌓습니다. 작업이 끝나도 ccam은 닫지 않고 스킬이 닫습니다. ccam은 자기가 연 pane만 다루고, 사용자의 pane에는 아무것도 입력하지 않습니다.
+    - 한도 이동은 같은 pane에서 합니다.
+    - 부모가 멈추면 작업자도 멈추고 pane은 남깁니다.
+  - 감시와 Windows
+    - 내부 입구는 exec하지 않고 claude를 자식으로 띄워 부모를 지켜봅니다. 부모가 잡을 수 없는 신호로 죽어도 작업자가 남지 않게 하려는 것입니다. CLAUDE.md의 exec 규칙에 예외를 하나 더했습니다.
+    - 사용자가 작업자를 끊으면(Esc, Ctrl+C) 턴이 끝난 것으로 보지 않고 다음 답을 기다립니다.
+    - Windows에서 `--pane`은 백그라운드로 돕니다. Windows에서는 대화형 claude를 끝낼 방법이 강제 종료뿐이고 이 저장소는 그것을 피해 왔으며(auto_switch는 Windows에서 무시, relay는 `/exit`를 기다림), herdr의 Windows 지원도 베타입니다.
+  - 실패
+    - 작업자가 뜨기 전에 실패하면 백그라운드로 돌리고(작업자 claude가 뜨지 않았으므로 두 번 돌지 않음), 뜬 뒤에 herdr가 알아보지 못하면 실패로 끝냅니다.
+    - 셸이 PATH의 `ccam`을 찾는다고 가정하고 부모와 같은 바이너리인지는 보지 않습니다. 부모의 절대 경로를 넣으면 셸마다 따옴표 규칙이 달라집니다.
+  - 표시와 범위
+    - 표시 이름은 `claude · <계정> · agent`, source는 `ccam-agent`입니다. `ccam-herdr` 훅은 `CCAM_AGENT`가 있으면 아무것도 알리지 않으므로 겹치지 않습니다. 작업자 pane은 herdr 복원 대상이 아닙니다.
+    - 지금 계정 포함은 `--pane`에만 적용합니다. 백그라운드 `ccam agent`는 지금처럼 부른 계정을 뺍니다(같은 계정의 백그라운드 작업자는 Claude Code 자체 하위 에이전트와 다를 것이 없고, `/ccam:agent-driven-development`가 herdr 밖에서 "다른 계정에 사용량을 나눈다"는 목적을 지킴). 같은 Claude 계정의 다른 폴더는 계속 뺍니다(부른 계정이 그 사용량을 이미 대표함).
+    - 일 없이 빈 Claude Code pane을 열 때는 `ccam pick`으로 고른 계정의 사용자 세션으로 엽니다. 작업자가 아니므로 `CCAM_AGENT`, 권한 상한, 기록은 붙이지 않습니다. `ccam "$(ccam pick)" -p …`로 사람이 짜는 작업은 pane으로 옮기지 않고 스킬에 "herdr 안에서 지켜볼 일이면 `ccam agent --pane`"이라는 한 줄만 더했습니다. 켜고 끄는 설정은 두지 않습니다(스킬이 herdr 안에서 `--pane`을 붙이는 것이 켜는 것).
+- 확인하지 않은 것(docs/manual-qa.md "herdr에서 `ccam agent --pane`"): herdr(문서 0.9.5, 소스 `fc0f99a`를 읽기만 하고 돌려 보지 않음)가 대화형 Claude Code의 `idle`·`blocked`를 화면으로 얼마나 정확히 가르는지(턴 끝은 대화 파일로 한 번 더 확인하므로 `idle`이 일찍 와도 잘못 끝나지 않고, `blocked`를 놓치면 알림만 빠짐), "이 폴더를 믿는가" 질문이 `blocked`로 보이는지(안 보이면 작업자가 첫 턴 없이 머무는 것을 가르는 규칙이 없음), 턴이 끝난 뒤 pane이 Claude의 화면을 남기는지. 실제 herdr에서 `/ccam:agent-driven-development`로 작은 계획 하나를 돌려 pane 열림, 알림, 한도 이동, pane 닫기를 봅니다.
+- 실행 경로(`ccam <이름>`)는 바뀌지 않아 벤치마크는 돌리지 않았습니다.
