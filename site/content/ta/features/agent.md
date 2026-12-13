@@ -139,7 +139,7 @@ ccam agent --pane "review the parser change; reply with what is wrong"
 ccam agent --pane --json < task.md
 ```
 
-pane focus-ஐப் பெறாமல் திறக்கும்; herdr-இன் sidebar அதை `claude · <account> · agent` என்று பெயரிடும். இதற்கு [ccam-herdr plugin](/guides/herdr) தேவையில்லை. ஒரே அமர்வின் கூடுதல் agents, புதிதாகத் திறந்த agent pane-இன் கீழே அடுக்கப்படும்; அதனால் உங்கள் சொந்த pane ஒருமுறை மட்டுமே குறுகும். standard error வரிகள் pane-ஐக் குறிப்பிடும்:
+pane focus-ஐப் பெறாமல் திறக்கும்; herdr-இன் sidebar அதை `claude · <account> · agent` என்று பெயரிடும். இதற்கு [ccam-herdr plugin](/guides/herdr) தேவையில்லை. ஒரே அமர்வின் கூடுதல் agents, இன்னும் திறந்திருக்கும் மிகப் புதிய agent pane-இன் கீழே அடுக்கப்படும்; அதனால் உங்கள் சொந்த pane ஒருமுறை மட்டுமே குறுகும். standard error வரிகள் pane-ஐக் குறிப்பிடும்:
 
 ```console
 $ ccam agent --pane "review the parser change"

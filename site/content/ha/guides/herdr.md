@@ -55,7 +55,7 @@ ccam yana gina umarnin kamar yadda yake yi wajen sauya zuwa wani asusu (`relay`,
 - **Kafin amsa ta farko ta ƙare.** Claude Code yana rubuta fayil ɗin tattaunawa bayan prompt ɗinka na farko, kuma tattaunawar da babu ba za a iya ci gaba da ita ba. Sake farawar herdr kafin hakan ba ya mayar da pane. Sunan da ke sidebar ya riga ya kasance.
 - **Nan da nan bayan `/clear`.** Sabon zaman ba shi da fayil ɗin tattaunawa tukuna, don haka herdr yana riƙe umarnin tattaunawar kafin `/clear` har sai amsa ta gaba ta ƙare. Sake farawa a tsakanin yana buɗe tsohuwar tattaunawar.
 - **Pane da Claude Code ya fita a cikinsa a baya.** herdr na iya watsar da sunan sidebar da ake aika lokacin da sabon zama ya fara a irin wannan pane. Sunan yana bayyana bayan amsa ta farko ta ƙare.
-- **Zaman da aka buɗe da `--resume` ko `--continue`.** ccam yana aika umarnin a farko, amma herdr bai riga ya lura da Claude Code ba, don haka yana ƙi shi. Ƙarshen amsa ta farko yana sake aika shi. Sake farawa kafin hakan ba ya mayar da pane.
+- **Zaman da aka buɗe da `--resume` ko `--continue`.** ccam yana aika umarnin a farko, amma ƙila herdr bai riga ya lura da Claude Code ba, sai ya ƙi shi. Ƙarshen amsa ta farko yana sake aika shi. Sake farawa kafin hakan ba ya mayar da pane.
 - **Zaman `claude -w`.** Claude Code yana ajiye tattaunawar a ƙarƙashin worktree, herdr kuma yana gudanar da umarnin mayarwa a foldar pane, don haka `--resume` na iya rasa samunta. Ba a ɗauki zaɓin `--worktree` ba.
 - **Tsohon herdr.** Kafin 0.9.2, herdr yana yin watsi da umarnin mayarwa.
 
