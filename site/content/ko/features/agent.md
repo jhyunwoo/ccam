@@ -4,7 +4,7 @@ description: "ccam agent는 Claude Code 작업의 일부를 내 다른 계정으
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "fb98d0184bd4"
+sourceHash: "bcda67cf8cdb"
 ---
 
 Claude Code의 서브에이전트는 자신을 시작한 세션의 계정으로 실행되므로 그 계정의 사용량을 씁니다. `ccam agent "<task>"`는 같은 폴더에서 내 다른 계정으로 `claude -p`를 실행해 작업을 처리하고, Claude의 마지막 답을 출력합니다. Claude Code 세션에서 부르면 다른 계정의 사용량을 쓰는 서브에이전트처럼 동작하므로, 세션 계정의 사용량이 바닥날 시점이 지나도 긴 작업을 계속할 수 있습니다. [herdr](/guides/herdr) 안에서는 대신 내 패널 옆의 패널에서 에이전트를 실행해, 작업하는 모습을 지켜보고 권한 프롬프트에 직접 답할 수도 있습니다([herdr에서](#in-herdr)).
@@ -146,7 +146,7 @@ $ ccam agent --pane "review the parser change"
 ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
 ccam: the agent in pane w1:p4 is waiting for you
 The change drops the last token of every line …
-ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
 두 번째 줄은 에이전트가 권한 프롬프트 때문에 멈췄을 때 나오고, 세 번째 줄은 에이전트의 마지막 답입니다.
@@ -155,9 +155,9 @@ ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-
 - **권한 프롬프트.** 권한 프롬프트에는 패널에서 직접 답합니다. 에이전트가 권한 프롬프트 때문에 멈추면 herdr가 `ccam: agent on <account> needs you` 알림을 띄우고, ccam이 `ccam: the agent in pane <pane> is waiting for you`를 출력합니다. 에이전트를 부른 Claude Code 세션이 대신 답하지는 않습니다.
 - **작업에 관한 질문.** 에이전트는 AskUserQuestion 도구 없이 실행되므로 그런 질문을 답에 적고, 그 답이 결과로 부른 세션에 돌아갑니다. 그 세션은 `--resume`으로 답합니다.
 - **끝나는 방식.** ccam은 에이전트의 턴이 끝나기를 기다렸다가 에이전트의 Claude Code를 끝냅니다. 패널에서 Esc를 눌러 에이전트를 중단하는 것은 끝난 것으로 보지 않으므로 ccam은 다음 답을 계속 기다립니다. 패널은 열린 채로 남아 에이전트가 어떻게 끝났는지 알리는 ccam의 한 줄과 에이전트의 마지막 답을 보여 줍니다. 출력은 `--pane`이 없을 때와 같고, `--json`에는 패널이 더해져 `{account, session_id, result, is_error, accounts, pane}` 형태가 됩니다.
-- **후속 작업.** `ccam agent --pane --resume <id> "<follow-up>"`은 같은 패널이 아직 열려 있으면 그 패널에서, 아니면 새 패널에서 대화를 다시 엽니다. 에이전트가 끝나도 ccam은 패널을 닫지 않습니다. 다 쓴 패널은 `herdr pane close <pane>`으로 닫으세요. ccam은 자기가 연 패널만 다룹니다.
-- **사용량 한도에 걸리면** 대화가 같은 패널에서 다른 계정으로 이어집니다. `--pane`이 없을 때와 같습니다.
-- **패널이 ccam을 시작하지 못할 때.** ccam은 패널의 셸에 짧은 `ccam` 명령을 입력해 에이전트를 시작하므로, 그 셸의 `PATH`에 `ccam`이 있어야 합니다. 패널이 시작하지 못하면 ccam은 이번 실행을 위해 연 패널을 닫고(`--resume`이 다시 쓴 패널은 열어 둡니다) 이유를 표준 오류에 출력한 뒤 작업을 대신 백그라운드에서 실행합니다. 에이전트가 시작됐는데 herdr가 인식하지 못하면 ccam은 에이전트를 멈추고 패널을 닫은 다음 `1`로 끝납니다.
+- **후속 작업.** `ccam agent --pane --resume <id> "<follow-up>"`은 같은 패널이 아직 열려 있고 그 셸이 프롬프트 상태이면 그 패널에서 대화를 다시 엽니다. 패널을 닫았거나 그 안에서 다른 프로그램을 시작했다면 ccam이 새 패널을 엽니다. 에이전트가 끝나도 ccam은 패널을 닫지 않습니다. 다 쓴 패널은 `herdr pane close <pane>`으로 닫으세요. ccam은 자기가 연 패널만 다룹니다.
+- **사용량 한도에 걸리면** 대화가 다른 계정으로 이어집니다. `--pane`이 없을 때와 같습니다. 패널의 셸이 프롬프트로 돌아와 있으면 같은 패널에서, 아니면 새 패널에서 이어 갑니다. `--wait`으로 계정이 초기화되기를 기다린 뒤에는 그동안 이전 패널을 썼을 수 있으므로 항상 새 패널에서 이어 갑니다.
+- **패널이 ccam을 시작하지 못할 때.** ccam은 패널의 셸에 짧은 `ccam` 명령을 입력해 에이전트를 시작하므로, 그 셸의 `PATH`에 `ccam`이 있어야 합니다. 패널이 시작하지 못하면 ccam은 이번 실행을 위해 연 패널을 닫고(`--resume`이 다시 쓴 패널은 열어 둡니다) 이유를 표준 오류에 출력한 뒤 작업을 대신 백그라운드에서 실행합니다. 패널에서 ccam은 시작됐는데 herdr가 에이전트의 Claude Code를 인식하지 못하면 ccam은 에이전트를 멈추고 패널을 닫은 다음 `1`로 끝납니다. 패널 안의 ccam이 Claude Code를 실행하기 전에 실패하면(예: `claude`를 찾지 못한 경우) 패널은 그 오류를 보여 준 채 열려 있고, ccam은 `1`로 끝납니다.
 - **herdr 밖과 Windows.** herdr 패널 밖에서 `--pane`을 쓰면 `2`로 끝납니다. Windows에서는 에이전트를 백그라운드에서 실행하고 표준 오류에 그렇게 알립니다. Windows의 Claude Code는 강제로 종료하는 방법으로만 끝낼 수 있기 때문입니다.
 
 [ccam 플러그인](/docs/install#claude-code-plugin)을 설치했다면 플러그인의 스킬과 `/ccam:agent-driven-development`는 Claude Code가 herdr 안에서 실행될 때마다 자기가 시작하는 에이전트에 `--pane`을 붙이고, 일을 마친 뒤에는 자기가 연 패널을 닫습니다. 이미 플러그인이 있다면 `/plugin update`를 실행하세요.

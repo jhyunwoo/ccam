@@ -4,7 +4,7 @@ description: "ccam agent Claude Code च्या कामाचा एक भ�
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "fb98d0184bd4"
+sourceHash: "bcda67cf8cdb"
 ---
 
 Claude Code चे स्वतःचे subagents त्यांना सुरू करणाऱ्या सत्राच्याच खात्याने चालतात, त्यामुळे ते त्याच खात्याचा वापर खर्च करतात. `ccam agent "<task>"` एखादे काम त्याच फोल्डरमध्ये, तुमच्या दुसऱ्या खात्याने, `claude -p` वापरून चालवते आणि Claude चे शेवटचे उत्तर छापते. Claude Code सत्रातून चालवले तर ते दुसऱ्या खात्याचा वापर खर्च करणाऱ्या subagent सारखे काम करते. त्यामुळे सत्राच्या स्वतःच्या खात्याचा वापर जिथे संपला असता, त्यापुढेही एखादे लांब काम चालू राहू शकते. [herdr](/guides/herdr) मध्ये ते त्याऐवजी तुमच्या pane शेजारच्या pane मध्ये चालू शकते, जिथे तुम्ही त्याला काम करताना पाहता आणि त्याच्या permission prompts ना उत्तर देता ([herdr मध्ये](#in-herdr)).
@@ -146,7 +146,7 @@ $ ccam agent --pane "review the parser change"
 ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
 ccam: the agent in pane w1:p4 is waiting for you
 The change drops the last token of every line …
-ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
 दुसरी ओळ तेव्हा येते जेव्हा agent एखाद्या permission prompt साठी थांबतो, आणि तिसरी ओळ agent चे शेवटचे उत्तर आहे.
@@ -155,9 +155,9 @@ ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-
 - **Permission prompts.** त्यांना तुम्ही pane मध्ये उत्तर देता. agent एखाद्यासाठी थांबला की herdr `ccam: agent on <account> needs you` ही सूचना दाखवते, आणि ccam `ccam: the agent in pane <pane> is waiting for you` छापते. agent ला बोलावणारे Claude Code तुमच्याऐवजी उत्तर देत नाही.
 - **कामाबद्दलचे प्रश्न.** agent AskUserQuestion tool शिवाय चालतो, त्यामुळे असा प्रश्न तो आपल्या उत्तरात लिहितो, आणि ते उत्तर निकाल म्हणून बोलावणाऱ्या सत्राकडे परत जाते. ते सत्र `--resume` ने उत्तर देते.
 - **तो संपतो तेव्हा.** ccam agent चे उत्तर पूर्ण होण्याची वाट पाहते, मग agent चे Claude Code बंद करते; agent ला थांबवण्यासाठी pane मध्ये Esc दाबणे हा शेवट नाही, त्यामुळे ccam त्याच्या पुढच्या उत्तराची वाट पाहत राहते. pane उघडा राहतो आणि त्यात agent कसा संपला याबद्दल ccam ची एक ओळ दिसते, मग agent चे शेवटचे उत्तर. आउटपुट `--pane` शिवायसारखेच असते, आणि `--json` pane ही जोडतो: `{account, session_id, result, is_error, accounts, pane}`.
-- **पुढचे काम सांगणे.** `ccam agent --pane --resume <id> "<follow-up>"` संभाषण त्याच pane मध्ये पुन्हा उघडते, तो अजून उघडा असेल तर; नाहीतर नव्या pane मध्ये. agent संपल्यावर ccam pane बंद करत नाही. काम झाल्यावर pane `herdr pane close <pane>` ने बंद करा; ccam फक्त स्वतः उघडलेले pane हाताळते.
-- **वापर मर्यादेवर** संभाषण त्याच pane मध्ये दुसऱ्या खात्याने पुढे जाते, `--pane` शिवाय जसे जाते तसेच.
-- **pane ccam सुरू करू शकत नाही तेव्हा.** ccam agent सुरू करण्यासाठी pane च्या शेलमध्ये एक छोटी `ccam` कमांड टाइप करते, त्यामुळे त्या शेलच्या `PATH` मध्ये `ccam` असणे आवश्यक आहे. pane ते सुरू करत नसेल, तर ccam या रनसाठी उघडलेला pane बंद करते (`--resume` ने पुन्हा वापरलेला pane उघडा राहतो), असे का झाले ते standard error वर सांगते आणि काम त्याऐवजी पार्श्वभूमीत चालवते. agent सुरू झाला पण herdr त्याला ओळखत नसेल, तर ccam त्याला थांबवते, pane बंद करते आणि `1` ने बाहेर पडते.
+- **पुढचे काम सांगणे.** `ccam agent --pane --resume <id> "<follow-up>"` संभाषण त्याच pane मध्ये पुन्हा उघडते, तो अजून उघडा असेल आणि त्याचा शेल prompt वर असेल तर. तुम्ही pane बंद केला असेल किंवा त्यात दुसरा प्रोग्राम सुरू केला असेल, तर ccam त्याऐवजी नवा pane उघडते. agent संपल्यावर ccam pane बंद करत नाही. काम झाल्यावर pane `herdr pane close <pane>` ने बंद करा; ccam फक्त स्वतः उघडलेले pane हाताळते.
+- **वापर मर्यादेवर** संभाषण दुसऱ्या खात्याने पुढे जाते, `--pane` शिवाय जसे जाते तसेच: pane चा शेल पुन्हा prompt वर आला असेल तर त्याच pane मध्ये, नाहीतर नव्या pane मध्ये. `--wait` ने एखाद्या खात्याच्या रीसेटची वाट पाहिल्यानंतर संभाषण नेहमी नव्या pane मध्ये पुढे जाते, कारण तोपर्यंत तुम्ही जुना pane वापरला असू शकतो.
+- **pane ccam सुरू करू शकत नाही तेव्हा.** ccam agent सुरू करण्यासाठी pane च्या शेलमध्ये एक छोटी `ccam` कमांड टाइप करते, त्यामुळे त्या शेलच्या `PATH` मध्ये `ccam` असणे आवश्यक आहे. pane ते सुरू करत नसेल, तर ccam या रनसाठी उघडलेला pane बंद करते (`--resume` ने पुन्हा वापरलेला pane उघडा राहतो), असे का झाले ते standard error वर सांगते आणि काम त्याऐवजी पार्श्वभूमीत चालवते. ccam pane मध्ये सुरू झाले पण herdr ला agent चे Claude Code ओळखता येत नसेल, तर ccam ते थांबवते, pane बंद करते आणि `1` ने बाहेर पडते. pane मधील ccam Claude Code चालण्यापूर्वी अयशस्वी झाले असेल, उदाहरणार्थ `claude` सापडले नसेल, तर pane त्या त्रुटीसह उघडा राहतो आणि ccam `1` ने बाहेर पडते.
 - **herdr च्या बाहेर आणि Windows वर.** herdr च्या pane च्या बाहेर `--pane` `2` ने बाहेर पडते. Windows वर ते agent पार्श्वभूमीत चालवते आणि हे standard error वर सांगते, कारण तिथे Claude Code फक्त kill करूनच संपवता येते.
 
 [ccam plugin](/docs/install#claude-code-plugin) इन्स्टॉल असेल, तर त्याचे skill आणि `/ccam:agent-driven-development` Claude Code herdr मध्ये चालत असेल तेव्हा ते सुरू करत असलेल्या agents ना `--pane` जोडतात, आणि काम झाल्यावर स्वतः उघडलेले pane बंद करतात. plugin आधीपासून असेल तर `/plugin update` चालवा.

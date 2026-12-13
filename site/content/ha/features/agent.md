@@ -4,7 +4,7 @@ description: "ccam agent yana gudanar da ɓangaren aikin Claude Code da wani asu
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "fb98d0184bd4"
+sourceHash: "bcda67cf8cdb"
 ---
 
 Claude Code yana da nasa subagents, amma suna gudana ne da asusun zaman da ya fara su, shi ya sa amfanin wannan asusun suke kashewa. `ccam agent "<task>"` kuwa yana gudanar da aiki da `claude -p` a cikin wannan foldar, amma da wani daga cikin asusanka, sannan ya buga amsar Claude ta ƙarshe. Idan aka kira shi daga zaman Claude Code, yana aiki kamar subagent da ke kashe amfanin wani asusu dabam, don haka dogon aiki ɗaya zai iya ci gaba har bayan lokacin da amfanin asusun zaman zai ƙare. A cikin [herdr](/guides/herdr), yana iya gudana a cikin pane kusa da naka maimakon haka, inda kake kallon aikinsa kuma ka amsa tambayoyin izininsa ([A cikin herdr](#in-herdr)).
@@ -146,7 +146,7 @@ $ ccam agent --pane "review the parser change"
 ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
 ccam: the agent in pane w1:p4 is waiting for you
 The change drops the last token of every line …
-ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
 Layi na biyu yana bayyana idan agent ya tsaya don tambayar izini, na uku kuma shi ne amsar agent ta ƙarshe.
@@ -155,9 +155,9 @@ Layi na biyu yana bayyana idan agent ya tsaya don tambayar izini, na uku kuma sh
 - **Tambayoyin izini.** Kai ne ke amsa su a pane. Idan agent ya tsaya don ɗaya, herdr yana nuna sanarwar `ccam: agent on <account> needs you`, ccam kuma yana buga `ccam: the agent in pane <pane> is waiting for you`. Zaman Claude Code da ya kira agent ɗin ba ya amsawa a madadinka.
 - **Tambayoyi game da aikin.** Agent yana gudana ba tare da kayan aikin AskUserQuestion ba, don haka yana rubuta irin wannan tambaya a cikin amsarsa, wadda take komawa ga zaman da ya kira shi a matsayin sakamako. Wannan zaman yana amsawa da `--resume`.
 - **Idan ya ƙare.** ccam yana jira har amsar agent ta ƙare, sannan ya kawo ƙarshen Claude Code ɗin agent ɗin; danna Esc a pane don katse agent ɗin ba ƙarshe ba ne, don haka ccam yana ci gaba da jiran amsarsa ta gaba. Pane ɗin yana nan a buɗe kuma yana nuna layi daga ccam game da yadda agent ɗin ya ƙare, sannan amsar agent ta ƙarshe. Output iri ɗaya ne da na ba tare da `--pane` ba, kuma `--json` yana ƙara pane: `{account, session_id, result, is_error, accounts, pane}`.
-- **Ba da ƙarin aiki.** `ccam agent --pane --resume <id> "<follow-up>"` yana sake buɗe tattaunawar a pane ɗaya idan har yana buɗe, in ba haka ba a sabon pane. ccam ba ya rufe pane idan agent ya ƙare. Ka rufe ɗaya da `herdr pane close <pane>` idan ka gama da shi; ccam yana sarrafa panes da ya buɗe kawai.
-- **A iyakar amfani,** tattaunawar tana ci gaba da wani asusu a pane ɗaya, kamar yadda take yi ba tare da `--pane` ba.
-- **Idan pane ya kasa fara ccam.** ccam yana fara agent ɗin ta hanyar rubuta gajeren umarni na `ccam` a shell na pane, don haka dole ne `ccam` ya kasance a `PATH` na wannan shell ɗin. Idan pane bai fara shi ba, ccam yana rufe pane da ya buɗe don wannan gudun (pane da `--resume` ya sake amfani da shi yana nan a buɗe), yana faɗin dalili a standard error, sannan ya gudanar da aikin a bayan fage maimakon haka. Idan agent ya fara amma herdr bai gane shi ba, ccam yana dakatar da shi, ya rufe pane, ya kuma fita da `1`.
+- **Ba da ƙarin aiki.** `ccam agent --pane --resume <id> "<follow-up>"` yana sake buɗe tattaunawar a pane ɗaya idan har yana buɗe kuma shell ɗinsa yana kan prompt. Idan ka rufe pane ɗin, ko ka fara wata manhaja dabam a ciki, ccam yana buɗe sabon pane maimakon haka. ccam ba ya rufe pane idan agent ya ƙare. Ka rufe ɗaya da `herdr pane close <pane>` idan ka gama da shi; ccam yana sarrafa panes da ya buɗe kawai.
+- **A iyakar amfani,** tattaunawar tana ci gaba da wani asusu, kamar yadda take yi ba tare da `--pane` ba: a pane ɗaya da zarar shell ɗinsa ya dawo kan prompt, in ba haka ba a sabon pane. Bayan `--wait` ya jira wani asusu ya sake saiti, tattaunawar kullum tana ci gaba a sabon pane, domin ƙila ka yi amfani da tsohon pane a lokacin.
+- **Idan pane ya kasa fara ccam.** ccam yana fara agent ɗin ta hanyar rubuta gajeren umarni na `ccam` a shell na pane, don haka dole ne `ccam` ya kasance a `PATH` na wannan shell ɗin. Idan pane bai fara shi ba, ccam yana rufe pane da ya buɗe don wannan gudun (pane da `--resume` ya sake amfani da shi yana nan a buɗe), yana faɗin dalili a standard error, sannan ya gudanar da aikin a bayan fage maimakon haka. Idan ccam ya fara a pane amma herdr bai gane Claude Code ɗin agent ɗin ba, ccam yana dakatar da shi, ya rufe pane, ya kuma fita da `1`. Idan ccam da ke pane ɗin ya gaza kafin Claude Code ya gudana, misali saboda ba a samu `claude` ba, pane ɗin yana nan a buɗe tare da wannan kuskure, ccam kuma yana fita da `1`.
 - **A wajen herdr da kan Windows.** `--pane` a wajen pane na herdr yana fita da `2`. A kan Windows yana gudanar da agent a bayan fage yana faɗin hakan a standard error, domin Claude Code a can ba za a iya kawo ƙarshensa ba sai ta kashe shi.
 
 Idan [plugin ɗin ccam](/docs/install#claude-code-plugin) yana nan, skill ɗinsa da `/ccam:agent-driven-development` suna ƙara `--pane` ga agents da suke fara duk lokacin da Claude Code ke gudana a cikin herdr, kuma suna rufe panes da suka buɗe da zarar sun gama da su. Ka gudanar da `/plugin update` idan kana da plugin ɗin tuni.

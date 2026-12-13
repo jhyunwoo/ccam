@@ -4,7 +4,7 @@ description: "ccam agentは、Claude Codeのタスクの一部を手持ちの別
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "fb98d0184bd4"
+sourceHash: "bcda67cf8cdb"
 ---
 
 Claude Code標準のサブエージェントは、起動元のセッションと同じアカウントで動くので、そのアカウントの使用量を消費します。`ccam agent "<task>"`は、同じフォルダーで、手持ちの別のアカウントを使って`claude -p`でタスクを実行し、Claudeの最後の応答を表示します。Claude Codeのセッションから呼び出すと、別のアカウントの使用量を使うサブエージェントのように働くので、セッション自身のアカウントだけでは使用量が尽きてしまうような長いタスクも続けられます。[herdr](/guides/herdr)の中では、代わりに自分のペインの隣のペインで実行でき、その様子を見ながら権限プロンプトに答えられます（[herdrで使う](#in-herdr)）。
@@ -146,7 +146,7 @@ $ ccam agent --pane "review the parser change"
 ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
 ccam: the agent in pane w1:p4 is waiting for you
 The change drops the last token of every line …
-ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
 2行目はエージェントが権限プロンプトで止まったときに表示され、3行目はエージェントの最後の回答です。
@@ -155,9 +155,9 @@ ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-
 - **権限プロンプト。** 答えるのはペインの中です。エージェントが権限プロンプトで止まると、herdrは`ccam: agent on <account> needs you`という通知を表示し、ccamは`ccam: the agent in pane <pane> is waiting for you`と出力します。エージェントを呼び出したClaude Codeが、代わりに答えることはありません。
 - **タスクについての質問。** エージェントはAskUserQuestionツールを使わずに動くので、質問は回答の中に書きます。その回答は結果として、呼び出したセッションに戻ります。そのセッションは`--resume`で答えます。
 - **終わるとき。** ccamはエージェントのターンが終わるのを待ち、そのあとでエージェントのClaude Codeを終了します。ペインでEscキーを押してエージェントを中断しても、それは終了ではないので、ccamは次の回答を待ち続けます。ペインは開いたままで、エージェントがどのように終わったかを示すccamの行と、エージェントの最後の回答が表示されます。出力は`--pane`なしと同じで、`--json`ではペインが加わり、`{account, session_id, result, is_error, accounts, pane}`を出力します。
-- **続きを頼む。** `ccam agent --pane --resume <id> "<follow-up>"`は、そのペインがまだ開いているあいだは同じペインで、そうでなければ新しいペインで、会話をもう一度開きます。エージェントが終了しても、ccamはペインを閉じません。不要になったペインは`herdr pane close <pane>`で閉じてください。ccamが扱うのは、自分で開いたペインだけです。
-- **使用量の上限に達したとき**は、`--pane`なしのときと同じように、会話は同じペインのまま別のアカウントに引き継がれます。
-- **ペインがccamを起動できないとき。** ccamは、ペインのシェルに短い`ccam`コマンドを入力してエージェントを起動します。そのため、そのシェルの`PATH`に`ccam`が必要です。ペインがccamを起動しなかった場合、ccamはこの実行のために開いたペインを閉じ（`--resume`が再利用したペインは開いたままです）、理由を標準エラー出力に出して、代わりにタスクをバックグラウンドで実行します。エージェントは起動したのにherdrが認識しない場合は、ccamはエージェントを止め、ペインを閉じて、終了コード`1`で終了します。
+- **続きを頼む。** `ccam agent --pane --resume <id> "<follow-up>"`は、そのペインがまだ開いていて、シェルがプロンプトで待っているときは、同じペインで会話をもう一度開きます。ペインを閉じたときや、ペインで別のプログラムを起動したときは、ccamが新しいペインを開きます。エージェントが終了しても、ccamはペインを閉じません。不要になったペインは`herdr pane close <pane>`で閉じてください。ccamが扱うのは、自分で開いたペインだけです。
+- **使用量の上限に達したとき**は、`--pane`なしのときと同じように、会話は別のアカウントに引き継がれます。ペインのシェルがプロンプトに戻っているときは同じペインで、そうでないときは新しいペインで続きます。`--wait`でアカウントのリセットを待ったあとは、そのあいだに古いペインを使っていることがあるため、必ず新しいペインで続きます。
+- **ペインがccamを起動できないとき。** ccamは、ペインのシェルに短い`ccam`コマンドを入力してエージェントを起動します。そのため、そのシェルの`PATH`に`ccam`が必要です。ペインがccamを起動しなかった場合、ccamはこの実行のために開いたペインを閉じ（`--resume`が再利用したペインは開いたままです）、理由を標準エラー出力に出して、代わりにタスクをバックグラウンドで実行します。ペインでccamは起動したのに、herdrがエージェントのClaude Codeを認識しない場合は、ccamはエージェントを止め、ペインを閉じて、終了コード`1`で終了します。ペインの中のccamがClaude Codeを起動する前に失敗した場合（たとえば`claude`が見つからないとき）は、ペインはそのエラーを表示した状態で開いたままになり、ccamは終了コード`1`で終了します。
 - **herdrの外とWindows。** herdrのペインの外で`--pane`を使うと、終了コード`2`で終了します。Windowsでは、エージェントをバックグラウンドで実行し、その旨を標準エラー出力に出します。Windowsでは、Claude Codeを終了する方法が強制終了しかないためです。
 
 [ccamプラグイン](/docs/install#claude-code-plugin)をインストールしていると、そのスキルと`/ccam:agent-driven-development`は、Claude Codeがherdrの中で動いているときは常に、起動するエージェントに`--pane`を付けます。また、自分で開いたペインは、用が済んだら閉じます。すでにプラグインを入れている場合は、`/plugin update`を実行してください。

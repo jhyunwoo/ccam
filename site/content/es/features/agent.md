@@ -4,7 +4,7 @@ description: "ccam agent ejecuta parte de una tarea de Claude Code con otra cuen
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "fb98d0184bd4"
+sourceHash: "bcda67cf8cdb"
 ---
 
 Los subagentes del propio Claude Code se ejecutan con la cuenta de la sesión que los inicia, por lo que consumen el uso de esa cuenta. `ccam agent "<task>"` ejecuta una tarea con `claude -p` en la misma carpeta, pero con otra de tus cuentas, e imprime la última respuesta de Claude. Si lo llamas desde una sesión de Claude Code, funciona como un subagente que consume el uso de otra cuenta, así que una tarea larga puede seguir adelante cuando la cuenta de la sesión ya se habría quedado sin uso. Dentro de [herdr](/guides/herdr), puede ejecutarse en cambio en un panel junto al tuyo, donde lo ves trabajar y respondes a sus solicitudes de permiso ([En herdr](#in-herdr)).
@@ -146,7 +146,7 @@ $ ccam agent --pane "review the parser change"
 ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
 ccam: the agent in pane w1:p4 is waiting for you
 The change drops the last token of every line …
-ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
 La segunda línea aparece cuando el agente se detiene por una solicitud de permiso, y la tercera es la última respuesta del agente.
@@ -155,9 +155,9 @@ La segunda línea aparece cuando el agente se detiene por una solicitud de permi
 - **Solicitudes de permiso.** Las respondes en el panel. Cuando el agente se detiene por una, herdr muestra la notificación `ccam: agent on <account> needs you`, y ccam imprime `ccam: the agent in pane <pane> is waiting for you`. El Claude Code que llamó al agente no responde por ti.
 - **Preguntas sobre la tarea.** El agente se ejecuta sin la herramienta AskUserQuestion, así que escribe esa pregunta en su respuesta, que vuelve a la sesión que lo llamó como resultado. Esa sesión responde con `--resume`.
 - **Cuando termina.** ccam espera a que termine el turno del agente y luego finaliza la sesión de Claude Code del agente; pulsar Esc en el panel para interrumpir al agente no es un final, así que ccam sigue esperando su próxima respuesta. El panel queda abierto y muestra una línea de ccam sobre cómo terminó el agente y después la última respuesta del agente. La salida es la misma que sin `--pane`, y `--json` agrega el panel: `{account, session_id, result, is_error, accounts, pane}`.
-- **Seguimiento.** `ccam agent --pane --resume <id> "<follow-up>"` vuelve a abrir la conversación en el mismo panel mientras siga abierto y, si no, en un panel nuevo. ccam no cierra un panel cuando el agente termina. Ciérralo con `herdr pane close <pane>` cuando acabes con él; ccam solo maneja los paneles que abrió.
-- **Al llegar a un límite de uso,** la conversación sigue en otra cuenta en el mismo panel, como ocurre sin `--pane`.
-- **Cuando el panel no puede iniciar ccam.** ccam inicia el agente escribiendo un comando `ccam` corto en el shell del panel, así que `ccam` tiene que estar en el `PATH` de ese shell. Si el panel no lo inicia, ccam cierra el panel que abrió para esta ejecución (un panel que reutilizó `--resume` queda abierto), explica el motivo en la salida de error y ejecuta la tarea en segundo plano. Si el agente se inició pero herdr no lo reconoce, ccam lo detiene, cierra el panel y sale con `1`.
+- **Seguimiento.** `ccam agent --pane --resume <id> "<follow-up>"` vuelve a abrir la conversación en el mismo panel cuando ese panel sigue abierto y su shell está en el prompt. Si cerraste el panel o iniciaste otro programa en él, ccam abre un panel nuevo en su lugar. ccam no cierra un panel cuando el agente termina. Ciérralo con `herdr pane close <pane>` cuando acabes con él; ccam solo maneja los paneles que abrió.
+- **Al llegar a un límite de uso,** la conversación sigue en otra cuenta, como ocurre sin `--pane`: en el mismo panel cuando su shell vuelve a estar en el prompt y, si no, en un panel nuevo. Cuando `--wait` ha esperado a que se restablezca una cuenta, la conversación sigue siempre en un panel nuevo, porque puede que hayas usado el anterior mientras tanto.
+- **Cuando el panel no puede iniciar ccam.** ccam inicia el agente escribiendo un comando `ccam` corto en el shell del panel, así que `ccam` tiene que estar en el `PATH` de ese shell. Si el panel no lo inicia, ccam cierra el panel que abrió para esta ejecución (un panel que reutilizó `--resume` queda abierto), explica el motivo en la salida de error y ejecuta la tarea en segundo plano. Si ccam se inició en el panel pero herdr no reconoce el Claude Code del agente, ccam lo detiene, cierra el panel y sale con `1`. Si ccam falló en el panel antes de que se ejecutara Claude Code, por ejemplo porque no se encontró `claude`, el panel queda abierto con ese error y ccam sale con `1`.
 - **Fuera de herdr y en Windows.** `--pane` fuera de un panel de herdr sale con `2`. En Windows ejecuta el agente en segundo plano y lo dice en la salida de error, porque allí Claude Code solo se puede finalizar terminando su proceso.
 
 Con el [plugin de ccam](/docs/install#claude-code-plugin) instalado, su skill y `/ccam:agent-driven-development` agregan `--pane` a los agentes que inician siempre que Claude Code se ejecuta dentro de herdr, y cierran los paneles que abrieron cuando terminan con ellos. Ejecuta `/plugin update` si ya tienes el plugin.

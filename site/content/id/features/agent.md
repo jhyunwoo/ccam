@@ -4,7 +4,7 @@ description: "ccam agent menjalankan sebagian tugas Claude Code sebagai akun lai
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "fb98d0184bd4"
+sourceHash: "bcda67cf8cdb"
 ---
 
 Subagen bawaan Claude Code berjalan sebagai akun sesi yang memulainya, jadi subagen itu memakai kuota akun tersebut. `ccam agent "<task>"` menjalankan sebuah tugas dengan `claude -p` di folder yang sama sebagai salah satu akun Anda yang lain, lalu mencetak balasan terakhir Claude. Jika dipanggil dari sesi Claude Code, perintah ini bekerja seperti subagen yang memakai kuota akun lain, sehingga satu tugas panjang tetap bisa berlanjut setelah akun sesi itu sendiri seharusnya sudah kehabisan kuota. Di dalam [herdr](/guides/herdr), agen bisa berjalan di panel di samping panel Anda, sehingga Anda bisa memantaunya dan menjawab prompt izinnya ([Di herdr](#in-herdr)).
@@ -146,7 +146,7 @@ $ ccam agent --pane "review the parser change"
 ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
 ccam: the agent in pane w1:p4 is waiting for you
 The change drops the last token of every line …
-ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
 Baris kedua muncul saat agen berhenti untuk prompt izin, dan baris ketiga adalah jawaban terakhir agen.
@@ -155,9 +155,9 @@ Baris kedua muncul saat agen berhenti untuk prompt izin, dan baris ketiga adalah
 - **Prompt izin.** Anda menjawabnya di panel. Saat agen berhenti untuk salah satunya, herdr menampilkan notifikasi `ccam: agent on <account> needs you`, dan ccam mencetak `ccam: the agent in pane <pane> is waiting for you`. Sesi Claude Code yang memanggil agen tidak menjawab untuk Anda.
 - **Pertanyaan tentang tugas.** Agen berjalan tanpa alat AskUserQuestion, jadi pertanyaan semacam itu ditulis agen di jawabannya, yang kembali ke sesi pemanggil sebagai hasil. Sesi itu menjawab dengan `--resume`.
 - **Saat selesai.** ccam menunggu giliran agen selesai, lalu mengakhiri Claude Code milik agen; menekan Esc di panel untuk menyela agen bukan akhir, jadi ccam terus menunggu jawaban berikutnya. Panel tetap terbuka dan menampilkan satu baris dari ccam tentang cara agen berakhir, lalu jawaban terakhir agen. Output-nya sama seperti tanpa `--pane`, dan `--json` menambahkan panel: `{account, session_id, result, is_error, accounts, pane}`.
-- **Menindaklanjuti.** `ccam agent --pane --resume <id> "<follow-up>"` membuka kembali percakapan di panel yang sama selama panel itu masih terbuka, atau di panel baru jika sudah tidak. ccam tidak menutup panel saat agen berakhir. Tutup dengan `herdr pane close <pane>` jika Anda sudah selesai dengannya; ccam hanya menangani panel yang dibukanya sendiri.
-- **Saat batas penggunaan tercapai,** percakapan berlanjut sebagai akun lain di panel yang sama, seperti tanpa `--pane`.
-- **Saat panel tidak bisa menjalankan ccam.** ccam memulai agen dengan mengetik perintah `ccam` yang pendek di shell panel, jadi `ccam` harus ada di `PATH` shell itu. Jika panel tidak menjalankannya, ccam menutup panel yang dibukanya untuk proses ini (panel yang dipakai ulang oleh `--resume` tetap terbuka), menyebutkan alasannya di error standar, dan menjalankan tugas di latar belakang sebagai gantinya. Jika agen sudah dimulai tetapi herdr tidak mengenalinya, ccam menghentikannya, menutup panel, lalu keluar dengan kode `1`.
+- **Menindaklanjuti.** `ccam agent --pane --resume <id> "<follow-up>"` membuka kembali percakapan di panel yang sama selama panel itu masih terbuka dan shell-nya berada di prompt. Jika Anda sudah menutup panel itu, atau menjalankan program lain di dalamnya, ccam membuka panel baru sebagai gantinya. ccam tidak menutup panel saat agen berakhir. Tutup dengan `herdr pane close <pane>` jika Anda sudah selesai dengannya; ccam hanya menangani panel yang dibukanya sendiri.
+- **Saat batas penggunaan tercapai,** percakapan berlanjut sebagai akun lain, seperti tanpa `--pane`: di panel yang sama setelah shell-nya kembali ke prompt, jika tidak, di panel baru. Setelah `--wait` menunggu sebuah akun di-reset, percakapan selalu berlanjut di panel baru, karena Anda mungkin sudah memakai panel lama di sela waktu itu.
+- **Saat panel tidak bisa menjalankan ccam.** ccam memulai agen dengan mengetik perintah `ccam` yang pendek di shell panel, jadi `ccam` harus ada di `PATH` shell itu. Jika panel tidak menjalankannya, ccam menutup panel yang dibukanya untuk proses ini (panel yang dipakai ulang oleh `--resume` tetap terbuka), menyebutkan alasannya di error standar, dan menjalankan tugas di latar belakang sebagai gantinya. Jika ccam sudah berjalan di panel tetapi herdr tidak mengenali Claude Code milik agen, ccam menghentikannya, menutup panel, lalu keluar dengan kode `1`. Jika ccam di panel gagal sebelum Claude Code berjalan, misalnya karena `claude` tidak ditemukan, panel tetap terbuka dengan error itu, dan ccam keluar dengan kode `1`.
 - **Di luar herdr dan di Windows.** `--pane` di luar panel herdr keluar dengan kode `2`. Di Windows, agen dijalankan di latar belakang dan hal itu disebutkan di error standar, karena Claude Code di sana hanya bisa diakhiri dengan mematikannya.
 
 Jika [plugin ccam](/docs/install#claude-code-plugin) terpasang, skill-nya dan `/ccam:agent-driven-development` menambahkan `--pane` ke agen yang mereka mulai setiap kali Claude Code berjalan di dalam herdr, dan menutup panel yang mereka buka setelah selesai. Jalankan `/plugin update` jika Anda sudah memasang plugin itu.

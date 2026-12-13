@@ -4,7 +4,7 @@ description: "ccam agent chạy một phần tác vụ Claude Code bằng tài k
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "fb98d0184bd4"
+sourceHash: "bcda67cf8cdb"
 ---
 
 Subagent có sẵn của Claude Code chạy bằng tài khoản của phiên đã khởi động chúng, nên tiêu vào hạn mức của chính tài khoản đó. `ccam agent "<task>"` chạy một tác vụ bằng `claude -p` trong cùng thư mục nhưng với một tài khoản khác của bạn, rồi in câu trả lời cuối cùng của Claude. Khi được gọi từ một phiên Claude Code, lệnh này hoạt động như một subagent tiêu hạn mức của tài khoản khác, nhờ đó một tác vụ dài vẫn chạy tiếp được sau thời điểm tài khoản của phiên lẽ ra đã hết hạn mức. Trong [herdr](/guides/herdr), agent có thể chạy trong một pane cạnh pane của bạn, nơi bạn theo dõi nó làm việc và trả lời các lời nhắc cấp quyền của nó ([Trong herdr](#in-herdr)).
@@ -146,7 +146,7 @@ $ ccam agent --pane "review the parser change"
 ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
 ccam: the agent in pane w1:p4 is waiting for you
 The change drops the last token of every line …
-ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
 Dòng thứ hai xuất hiện khi agent dừng lại ở một lời nhắc cấp quyền, và dòng thứ ba là câu trả lời cuối cùng của agent.
@@ -155,9 +155,9 @@ Dòng thứ hai xuất hiện khi agent dừng lại ở một lời nhắc cấ
 - **Lời nhắc cấp quyền.** Bạn trả lời chúng trong pane. Khi agent dừng lại ở một lời nhắc, herdr hiện thông báo `ccam: agent on <account> needs you`, và ccam in `ccam: the agent in pane <pane> is waiting for you`. Phiên Claude Code đã gọi agent không trả lời thay bạn.
 - **Câu hỏi về tác vụ.** Agent chạy không có công cụ AskUserQuestion, nên nó viết câu hỏi như vậy vào câu trả lời, và câu trả lời quay về phiên gọi lệnh làm kết quả. Phiên đó trả lời bằng `--resume`.
 - **Khi agent kết thúc.** ccam chờ đến khi lượt của agent kết thúc, rồi kết thúc Claude Code của agent; nhấn Esc trong pane để ngắt agent không phải là kết thúc, nên ccam tiếp tục chờ câu trả lời kế tiếp của nó. Pane vẫn mở và hiện một dòng từ ccam về cách agent kết thúc, rồi đến câu trả lời cuối cùng của agent. Đầu ra giống như khi không có `--pane`, và `--json` thêm pane: `{account, session_id, result, is_error, accounts, pane}`.
-- **Giao việc tiếp theo.** `ccam agent --pane --resume <id> "<follow-up>"` mở lại cuộc hội thoại trong cùng pane khi pane đó còn mở, nếu không thì trong một pane mới. ccam không đóng pane khi agent kết thúc. Hãy đóng pane bằng `herdr pane close <pane>` khi bạn xong việc với nó; ccam chỉ xử lý các pane do chính nó mở.
-- **Khi chạm giới hạn sử dụng,** cuộc hội thoại tiếp tục bằng tài khoản khác trong cùng pane, như khi không có `--pane`.
-- **Khi pane không khởi động được ccam.** ccam khởi động agent bằng cách gõ một lệnh `ccam` ngắn vào shell của pane, nên `ccam` phải có trong `PATH` của shell đó. Khi pane không khởi động nó, ccam đóng pane mà nó đã mở cho lần chạy này (pane do `--resume` dùng lại thì vẫn mở), nêu lý do ở đầu ra lỗi chuẩn và chạy tác vụ ở chế độ nền thay vào đó. Khi agent đã khởi động nhưng herdr không nhận ra nó, ccam dừng agent, đóng pane và thoát với mã `1`.
+- **Giao việc tiếp theo.** `ccam agent --pane --resume <id> "<follow-up>"` mở lại cuộc hội thoại trong cùng pane khi pane đó còn mở và shell của nó đang ở prompt. Khi bạn đã đóng pane, hoặc đã chạy chương trình khác trong đó, ccam mở một pane mới thay vào đó. ccam không đóng pane khi agent kết thúc. Hãy đóng pane bằng `herdr pane close <pane>` khi bạn xong việc với nó; ccam chỉ xử lý các pane do chính nó mở.
+- **Khi chạm giới hạn sử dụng,** cuộc hội thoại tiếp tục bằng tài khoản khác, như khi không có `--pane`: trong cùng pane khi shell của nó đã trở lại prompt, nếu không thì trong một pane mới. Sau khi `--wait` đã chờ một tài khoản đặt lại, cuộc hội thoại luôn tiếp tục trong một pane mới, vì bạn có thể đã dùng pane cũ trong lúc đó.
+- **Khi pane không khởi động được ccam.** ccam khởi động agent bằng cách gõ một lệnh `ccam` ngắn vào shell của pane, nên `ccam` phải có trong `PATH` của shell đó. Khi pane không khởi động nó, ccam đóng pane mà nó đã mở cho lần chạy này (pane do `--resume` dùng lại thì vẫn mở), nêu lý do ở đầu ra lỗi chuẩn và chạy tác vụ ở chế độ nền thay vào đó. Khi ccam đã khởi động trong pane nhưng herdr không nhận ra Claude Code của agent, ccam dừng agent, đóng pane và thoát với mã `1`. Khi ccam trong pane thất bại trước khi Claude Code chạy, chẳng hạn vì không tìm thấy `claude`, pane vẫn mở cùng lỗi đó, và ccam thoát với mã `1`.
 - **Ngoài herdr và trên Windows.** `--pane` ngoài pane herdr thoát với mã `2`. Trên Windows, lệnh chạy agent ở chế độ nền và nói rõ điều đó ở đầu ra lỗi chuẩn, vì Claude Code ở đó chỉ có thể kết thúc bằng cách kill tiến trình.
 
 Khi đã cài [plugin ccam](/docs/install#claude-code-plugin), skill của plugin và `/ccam:agent-driven-development` thêm `--pane` vào các agent mà chúng khởi động mỗi khi Claude Code chạy trong herdr, và đóng các pane chúng đã mở khi xong việc. Hãy chạy `/plugin update` nếu bạn đã có plugin.

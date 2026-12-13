@@ -4,7 +4,7 @@ description: "ccam agent huendesha sehemu ya kazi ya Claude Code kama akaunti ya
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "fb98d0184bd4"
+sourceHash: "bcda67cf8cdb"
 ---
 
 Subagents wa Claude Code yenyewe huendeshwa kama akaunti ya kipindi kinachowaanzisha, hivyo hutumia matumizi ya akaunti hiyo. `ccam agent "<task>"` huendesha kazi kwa `claude -p` katika folda ile ile, lakini kama akaunti yako nyingine, kisha huchapisha jibu la mwisho la Claude. Ikiitwa kutoka kwenye kipindi cha Claude Code, huwa kama subagent anayetumia matumizi ya akaunti nyingine. Hivyo kazi moja ndefu inaweza kuendelea hata pale ambapo akaunti ya kipindi chenyewe ingekuwa imefikia kikomo chake. Ndani ya [herdr](/guides/herdr), agent anaweza badala yake kuendeshwa kwenye kidirisha (pane) kando ya chako, ambapo unamtazama akifanya kazi na kujibu maombi yake ya ruhusa ([Katika herdr](#in-herdr)).
@@ -146,7 +146,7 @@ $ ccam agent --pane "review the parser change"
 ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
 ccam: the agent in pane w1:p4 is waiting for you
 The change drops the last token of every line …
-ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
 Mstari wa pili huonekana agent anaposimama kwa ombi la ruhusa, na wa tatu ni jibu la mwisho la agent.
@@ -155,9 +155,9 @@ Mstari wa pili huonekana agent anaposimama kwa ombi la ruhusa, na wa tatu ni jib
 - **Maombi ya ruhusa.** Unayajibu kwenye kidirisha. Agent anaposimama kwa moja, herdr huonyesha arifa `ccam: agent on <account> needs you`, na ccam huchapisha `ccam: the agent in pane <pane> is waiting for you`. Claude Code iliyomwita agent haijibu kwa niaba yako.
 - **Maswali kuhusu kazi.** Agent huendeshwa bila zana ya AskUserQuestion, kwa hiyo huandika swali la aina hiyo katika jibu lake, ambalo hurudi kwenye kipindi kilichomwita kama matokeo. Kipindi hicho hujibu kwa `--resume`.
 - **Inapoisha.** ccam husubiri zamu ya agent iishe, kisha huimaliza Claude Code ya agent; kubonyeza Esc kwenye kidirisha ili kumkatiza agent si mwisho, kwa hiyo ccam huendelea kusubiri jibu lake linalofuata. Kidirisha hubaki wazi na kuonyesha mstari kutoka ccam kuhusu jinsi agent alivyoisha, kisha jibu la mwisho la agent. Matokeo ni yale yale kama bila `--pane`, na `--json` huongeza kidirisha: `{account, session_id, result, is_error, accounts, pane}`.
-- **Kazi ya nyongeza.** `ccam agent --pane --resume <id> "<follow-up>"` hufungua mazungumzo tena kwenye kidirisha kile kile kikiwa bado wazi, vinginevyo kwenye kidirisha kipya. ccam haifungi kidirisha agent anapoisha. Funga kidirisha kwa `herdr pane close <pane>` ukimaliza nacho; ccam hushughulikia tu vidirisha vilivyofunguliwa na ccam yenyewe.
-- **Kikomo cha matumizi kikifikiwa,** mazungumzo huendelea kama akaunti nyingine kwenye kidirisha kile kile, kama inavyofanyika bila `--pane`.
-- **Kidirisha kisipoweza kuanzisha ccam.** ccam humwanzisha agent kwa kuandika amri fupi ya `ccam` kwenye shell ya kidirisha, kwa hiyo `ccam` lazima iwe kwenye `PATH` ya shell hiyo. Kidirisha kisipoianzisha, ccam hufunga kidirisha ilichofungua kwa uendeshaji huu (kidirisha ambacho `--resume` ilikitumia tena hubaki wazi), hueleza sababu kwenye standard error, na badala yake huendesha kazi chinichini. Agent akianza lakini herdr isipomtambua, ccam humsimamisha, hufunga kidirisha na hutoka kwa msimbo `1`.
+- **Kazi ya nyongeza.** `ccam agent --pane --resume <id> "<follow-up>"` hufungua mazungumzo tena kwenye kidirisha kile kile kikiwa bado wazi na shell yake ikiwa kwenye prompt. Ukikifunga kidirisha hicho au kuanzisha programu nyingine ndani yake, ccam hufungua kidirisha kipya badala yake. ccam haifungi kidirisha agent anapoisha. Funga kidirisha kwa `herdr pane close <pane>` ukimaliza nacho; ccam hushughulikia tu vidirisha vilivyofunguliwa na ccam yenyewe.
+- **Kikomo cha matumizi kikifikiwa,** mazungumzo huendelea kama akaunti nyingine, kama inavyofanyika bila `--pane`: kwenye kidirisha kile kile shell yake ikirudi kwenye prompt, vinginevyo kwenye kidirisha kipya. Baada ya `--wait` kusubiri akaunti ianze upya, mazungumzo huendelea daima kwenye kidirisha kipya, kwa kuwa huenda umekitumia kidirisha cha zamani wakati huo.
+- **Kidirisha kisipoweza kuanzisha ccam.** ccam humwanzisha agent kwa kuandika amri fupi ya `ccam` kwenye shell ya kidirisha, kwa hiyo `ccam` lazima iwe kwenye `PATH` ya shell hiyo. Kidirisha kisipoianzisha, ccam hufunga kidirisha ilichofungua kwa uendeshaji huu (kidirisha ambacho `--resume` ilikitumia tena hubaki wazi), hueleza sababu kwenye standard error, na badala yake huendesha kazi chinichini. ccam ikianza kwenye kidirisha lakini herdr isipoitambua Claude Code ya agent, ccam huisimamisha, hufunga kidirisha na hutoka kwa msimbo `1`. ccam ikishindwa kwenye kidirisha kabla Claude Code haijaendeshwa, kwa mfano `claude` isipopatikana, kidirisha hubaki wazi na hitilafu hiyo, na ccam hutoka kwa msimbo `1`.
 - **Nje ya herdr na kwenye Windows.** `--pane` nje ya kidirisha cha herdr hutoka kwa msimbo `2`. Kwenye Windows huendesha agent chinichini na kusema hivyo kwenye standard error, kwa kuwa Claude Code huko inaweza kumalizwa kwa kuiua tu.
 
 Ukiwa umesakinisha [plugin ya ccam](/docs/install#claude-code-plugin), skill yake na `/ccam:agent-driven-development` huongeza `--pane` kwa agents wanaoanzishwa nazo kila Claude Code inapoendeshwa ndani ya herdr, na hufunga vidirisha vilivyofunguliwa nazo mara zinapomaliza navyo. Endesha `/plugin update` ikiwa tayari unayo plugin hiyo.

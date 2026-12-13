@@ -4,7 +4,7 @@ description: "ccam agent 會以你的另一個帳號執行 Claude Code 任務的
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "fb98d0184bd4"
+sourceHash: "bcda67cf8cdb"
 ---
 
 Claude Code 內建的子代理會沿用啟動它們的工作階段所用的帳號，所以花的是那個帳號的用量。`ccam agent "<task>"` 則會在同一個資料夾中，以你的另一個帳號用 `claude -p` 執行任務，並印出 Claude 的最後一則回覆。從 Claude Code 工作階段呼叫時，它就像一個花用另一個帳號用量的子代理，所以即使單靠工作階段本身的帳號早就會用完額度，長時間的任務仍能繼續下去。在 [herdr](/guides/herdr) 中，它也可以改在你旁邊的窗格執行，讓你可以看著它工作，並回應它的權限提示（[在 herdr 中](#in-herdr)）。
@@ -146,7 +146,7 @@ $ ccam agent --pane "review the parser change"
 ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
 ccam: the agent in pane w1:p4 is waiting for you
 The change drops the last token of every line …
-ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
 第二行會在代理因權限提示而停下來時出現，第三行是代理的最後一則回覆。
@@ -155,9 +155,9 @@ ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-
 - **權限提示。** 你在窗格中回應它們。代理因權限提示而停下時，herdr 會顯示通知 `ccam: agent on <account> needs you`，ccam 會印出 `ccam: the agent in pane <pane> is waiting for you`。呼叫代理的 Claude Code 工作階段不會替你回應。
 - **關於任務的問題。** 代理執行時沒有 AskUserQuestion 工具，所以它會把這類問題寫在回覆裡，這則回覆會作為結果回到呼叫端的工作階段。那個工作階段再用 `--resume` 回答。
 - **結束時。** ccam 會等代理的這一輪結束，然後結束代理的 Claude Code；在窗格中按 Esc 中斷代理不算結束，所以 ccam 會繼續等它的下一則回覆。窗格會保持開啟，顯示一行 ccam 說明代理如何結束的訊息，接著是代理的最後一則回覆。輸出和沒有 `--pane` 時相同，`--json` 則多了窗格：`{account, session_id, result, is_error, accounts, pane}`。
-- **後續任務。** `ccam agent --pane --resume <id> "<follow-up>"` 會在同一個窗格中重新開啟這段對話（只要它還開著），否則開在新窗格。代理結束時 ccam 不會關閉窗格。不再需要窗格時，用 `herdr pane close <pane>` 關閉它；ccam 只處理自己開啟的窗格。
-- **達到用量限制時，**對話會改以另一個帳號在同一個窗格中繼續，和沒有 `--pane` 時一樣。
-- **窗格無法啟動 ccam 時。** ccam 是把一行簡短的 `ccam` 指令輸入窗格的 shell 來啟動代理，所以 `ccam` 必須在那個 shell 的 `PATH` 中。窗格沒有執行它時，ccam 會關閉這次執行開啟的窗格（`--resume` 重用的窗格會保持開啟），在標準錯誤說明原因，改在背景執行任務。代理已啟動但 herdr 認不出它時，ccam 會停止它、關閉窗格，並以代碼 `1` 結束。
+- **後續任務。** `ccam agent --pane --resume <id> "<follow-up>"` 會在同一個窗格仍然開著、而且其中的 shell 停在提示符號處時，在同一個窗格中重新開啟這段對話。如果你關閉了該窗格，或在裡面啟動了別的程式，ccam 會改開新窗格。代理結束時 ccam 不會關閉窗格。不再需要窗格時，用 `herdr pane close <pane>` 關閉它；ccam 只處理自己開啟的窗格。
+- **達到用量限制時，**對話會改以另一個帳號繼續，和沒有 `--pane` 時一樣：如果窗格中的 shell 已回到提示符號處，就在同一個窗格中繼續，否則在新窗格中繼續。用 `--wait` 等帳號重設之後，對話一律在新窗格中繼續，因為這段期間你可能已經用過舊窗格了。
+- **窗格無法啟動 ccam 時。** ccam 是把一行簡短的 `ccam` 指令輸入窗格的 shell 來啟動代理，所以 `ccam` 必須在那個 shell 的 `PATH` 中。窗格沒有執行它時，ccam 會關閉這次執行開啟的窗格（`--resume` 重用的窗格會保持開啟），在標準錯誤說明原因，改在背景執行任務。ccam 已在窗格中啟動，但 herdr 認不出代理的 Claude Code 時，ccam 會停止它、關閉窗格，並以代碼 `1` 結束。窗格中的 ccam 在 Claude Code 執行之前就失敗時（例如找不到 `claude`），窗格會帶著該錯誤保持開啟，ccam 以代碼 `1` 結束。
 - **在 herdr 之外和 Windows 上。** 在 herdr 窗格之外使用 `--pane` 會以代碼 `2` 結束。在 Windows 上，它會在背景執行代理，並在標準錯誤說明，因為那裡的 Claude Code 只能靠終止行程來結束。
 
 安裝 [ccam 外掛](/docs/install#claude-code-plugin)後，只要 Claude Code 在 herdr 中執行，外掛的技能和 `/ccam:agent-driven-development` 啟動的代理就會加上 `--pane`，並在用完後關閉它們開啟的窗格。如果已經安裝外掛，請執行 `/plugin update`。

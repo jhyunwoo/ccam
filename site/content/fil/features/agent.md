@@ -4,7 +4,7 @@ description: "Pinapatakbo ng ccam agent sa ibang account mo ang bahagi ng Claude
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "fb98d0184bd4"
+sourceHash: "bcda67cf8cdb"
 ---
 
 Tumatakbo ang sariling mga subagent ng Claude Code bilang account ng session na nagsimula sa kanila, kaya usage ng account na iyon ang nauubos nila. Pinapatakbo naman ng `ccam agent "<task>"` ang isang task gamit ang `claude -p` sa parehong folder, bilang ibang account mo, at ipi-print nito ang huling sagot ni Claude. Kapag tinawag mula sa isang Claude Code session, para itong subagent na gumagamit ng usage ng ibang account, kaya puwedeng magtuloy-tuloy ang isang mahabang task kahit naubusan na sana ng usage ang sariling account ng session. Sa loob ng [herdr](/guides/herdr), puwede itong patakbuhin sa halip sa pane sa tabi ng pane mo, kung saan mo ito mapapanood at masasagot ang mga permission prompt nito ([Sa herdr](#in-herdr)).
@@ -146,7 +146,7 @@ $ ccam agent --pane "review the parser change"
 ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
 ccam: the agent in pane w1:p4 is waiting for you
 The change drops the last token of every line …
-ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
 Lumalabas ang ikalawang linya kapag huminto ang agent para sa permission prompt, at ang ikatlo ang huling sagot ng agent.
@@ -155,9 +155,9 @@ Lumalabas ang ikalawang linya kapag huminto ang agent para sa permission prompt,
 - **Mga permission prompt.** Sa pane sinasagot ang mga ito. Kapag huminto ang agent para sa isa, ipinapakita ng herdr ang notification na `ccam: agent on <account> needs you`, at ipi-print ng ccam ang `ccam: the agent in pane <pane> is waiting for you`. Hindi sumasagot para sa iyo ang Claude Code na tumawag sa agent.
 - **Mga tanong tungkol sa task.** Tumatakbo ang agent nang walang AskUserQuestion tool, kaya isinusulat nito ang ganoong tanong sa sagot nito, na bumabalik sa tumawag na session bilang result. Sumasagot ang session na iyon gamit ang `--resume`.
 - **Kapag natapos ito.** Hinihintay ng ccam na matapos ang turn ng agent, saka nito tinatapos ang Claude Code ng agent; hindi pagtatapos ang pagpindot ng Esc sa pane para i-interrupt ang agent, kaya patuloy na naghihintay ang ccam sa susunod nitong sagot. Nananatiling bukas ang pane at nagpapakita ng isang linya mula sa ccam tungkol sa kung paano natapos ang agent, saka ang huling sagot ng agent. Pareho ang output sa kapag walang `--pane`, at idinaragdag ng `--json` ang pane: `{account, session_id, result, is_error, accounts, pane}`.
-- **Pag-follow up.** Binubuksan ulit ng `ccam agent --pane --resume <id> "<follow-up>"` ang usapan sa parehong pane kung bukas pa ito, kung hindi ay sa bagong pane. Hindi nagsasara ng pane ang ccam kapag natapos ang agent. Isara ang isa gamit ang `herdr pane close <pane>` kapag tapos ka na rito; mga pane lang na binuksan nito ang hinahawakan ng ccam.
-- **Sa usage limit,** nagpapatuloy ang usapan bilang ibang account sa parehong pane, gaya kapag walang `--pane`.
-- **Kapag hindi masimulan ng pane ang ccam.** Sinisimulan ng ccam ang agent sa pamamagitan ng pagta-type ng maikling `ccam` command sa shell ng pane, kaya dapat nasa `PATH` ng shell na iyon ang `ccam`. Kapag hindi ito nasimulan ng pane, isinasara ng ccam ang pane na binuksan nito para sa run na ito (nananatiling bukas ang pane na ginamit ulit ng `--resume`), sinasabi sa stderr kung bakit, at pinapatakbo na lang ang task sa background. Kapag nagsimula ang agent pero hindi ito nakikilala ng herdr, pinahihinto ito ng ccam, isinasara ang pane at lumalabas na may `1`.
+- **Pag-follow up.** Binubuksan ulit ng `ccam agent --pane --resume <id> "<follow-up>"` ang usapan sa parehong pane kapag bukas pa ito at nasa prompt ang shell nito. Kapag isinara mo ang pane, o nagsimula ka ng ibang program dito, bagong pane ang bubuksan ng ccam. Hindi nagsasara ng pane ang ccam kapag natapos ang agent. Isara ang isa gamit ang `herdr pane close <pane>` kapag tapos ka na rito; mga pane lang na binuksan nito ang hinahawakan ng ccam.
+- **Sa usage limit,** nagpapatuloy ang usapan bilang ibang account, gaya kapag walang `--pane`: sa parehong pane kapag nakabalik na sa prompt ang shell nito, at kung hindi, sa bagong pane. Pagkatapos maghintay ng `--wait` na mag-reset ang isang account, palagi nang sa bagong pane nagpapatuloy ang usapan, dahil baka nagamit mo na ang luma samantala.
+- **Kapag hindi masimulan ng pane ang ccam.** Sinisimulan ng ccam ang agent sa pamamagitan ng pagta-type ng maikling `ccam` command sa shell ng pane, kaya dapat nasa `PATH` ng shell na iyon ang `ccam`. Kapag hindi ito nasimulan ng pane, isinasara ng ccam ang pane na binuksan nito para sa run na ito (nananatiling bukas ang pane na ginamit ulit ng `--resume`), sinasabi sa stderr kung bakit, at pinapatakbo na lang ang task sa background. Kapag nagsimula ang ccam sa pane pero hindi nakikilala ng herdr ang Claude Code ng agent, pinahihinto ito ng ccam, isinasara ang pane at lumalabas na may `1`. Kapag nag-fail ang ccam sa pane bago tumakbo ang Claude Code, halimbawa dahil hindi nahanap ang `claude`, nananatiling bukas ang pane kasama ang error na iyon, at lumalabas ang ccam na may `1`.
 - **Sa labas ng herdr at sa Windows.** Lumalabas na may `2` ang `--pane` sa labas ng herdr pane. Sa Windows, pinapatakbo nito ang agent sa background at sinasabi iyon sa stderr, dahil sa pamamagitan lang ng pagpatay rito matatapos ang Claude Code doon.
 
 Kapag naka-install ang [ccam plugin](/docs/install#claude-code-plugin), idinaragdag ng skill nito at ng `/ccam:agent-driven-development` ang `--pane` sa mga agent na sinisimulan nila kapag tumatakbo ang Claude Code sa loob ng herdr, at isinasara nila ang mga pane na binuksan nila kapag tapos na sila rito. Patakbuhin ang `/plugin update` kung mayroon ka na ng plugin.

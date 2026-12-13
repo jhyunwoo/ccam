@@ -4,7 +4,7 @@ description: "ccam agent confie une partie d'une tâche Claude Code à un autre 
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "fb98d0184bd4"
+sourceHash: "bcda67cf8cdb"
 ---
 
 Les sous-agents de Claude Code tournent avec le compte de la session qui les lance : ils consomment donc l'utilisation de ce compte. `ccam agent "<task>"` exécute une tâche avec `claude -p`, dans le même dossier mais avec un autre de vos comptes, puis affiche la dernière réponse de Claude. Appelé depuis une session Claude Code, il se comporte comme un sous-agent qui consomme l'utilisation d'un autre compte : une longue tâche peut ainsi se poursuivre au-delà du moment où le compte de la session aurait épuisé son utilisation. Dans [herdr](/guides/herdr), il peut à la place tourner dans un volet à côté du vôtre, où vous le regardez travailler et répondez à ses demandes de permission ([Dans herdr](#in-herdr)).
@@ -146,7 +146,7 @@ $ ccam agent --pane "review the parser change"
 ccam: agent runs as side in herdr pane w1:p4; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
 ccam: the agent in pane w1:p4 is waiting for you
 The change drops the last token of every line …
-ccam: agent finished as side; follow up with: ccam agent --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
 La deuxième ligne apparaît quand l'agent s'arrête sur une demande de permission, et la troisième est la dernière réponse de l'agent.
@@ -155,9 +155,9 @@ La deuxième ligne apparaît quand l'agent s'arrête sur une demande de permissi
 - **Les demandes de permission.** Vous y répondez dans le volet. Quand l'agent s'arrête sur l'une d'elles, herdr affiche la notification `ccam: agent on <account> needs you`, et ccam affiche `ccam: the agent in pane <pane> is waiting for you`. Le Claude Code qui a appelé l'agent ne répond pas à votre place.
 - **Les questions sur la tâche.** L'agent tourne sans l'outil AskUserQuestion : il écrit donc une telle question dans sa réponse, qui revient à la session appelante comme résultat. Cette session répond avec `--resume`.
 - **La fin.** ccam attend la fin du tour de l'agent, puis termine le Claude Code de l'agent ; appuyer sur Échap dans le volet pour interrompre l'agent n'est pas une fin, donc ccam continue d'attendre sa réponse suivante. Le volet reste ouvert et montre une ligne de ccam sur la façon dont l'agent s'est terminé, puis la dernière réponse de l'agent. La sortie est la même que sans `--pane`, et `--json` ajoute le volet : `{account, session_id, result, is_error, accounts, pane}`.
-- **Donner une suite.** `ccam agent --pane --resume <id> "<follow-up>"` rouvre la conversation dans le même volet tant qu'il est ouvert, sinon dans un nouveau volet. ccam ne ferme pas un volet quand l'agent se termine. Fermez-en un avec `herdr pane close <pane>` quand vous n'en avez plus besoin ; ccam ne s'occupe que des volets qu'il a ouverts.
-- **À une limite d'utilisation,** la conversation continue avec un autre compte dans le même volet, comme sans `--pane`.
-- **Quand le volet ne peut pas lancer ccam.** ccam démarre l'agent en tapant une courte commande `ccam` dans le shell du volet : `ccam` doit donc se trouver dans le `PATH` de ce shell. Si le volet ne lance pas ccam, ccam ferme le volet qu'il a ouvert pour cette exécution (un volet que `--resume` a réutilisé reste ouvert), en donne la raison sur stderr et exécute la tâche en arrière-plan à la place. Si l'agent a démarré mais que herdr ne le reconnaît pas, ccam l'arrête, ferme le volet et quitte avec le code `1`.
+- **Donner une suite.** `ccam agent --pane --resume <id> "<follow-up>"` rouvre la conversation dans le même volet quand ce volet est encore ouvert et que son shell est à l'invite. Si vous avez fermé le volet, ou si vous y avez lancé un autre programme, ccam ouvre à la place un nouveau volet. ccam ne ferme pas un volet quand l'agent se termine. Fermez-en un avec `herdr pane close <pane>` quand vous n'en avez plus besoin ; ccam ne s'occupe que des volets qu'il a ouverts.
+- **À une limite d'utilisation,** la conversation continue avec un autre compte, comme sans `--pane` : dans le même volet une fois que son shell est revenu à l'invite, sinon dans un nouveau volet. Quand `--wait` a attendu la réinitialisation d'un compte, elle continue toujours dans un nouveau volet, car vous avez pu utiliser l'ancien entre-temps.
+- **Quand le volet ne peut pas lancer ccam.** ccam démarre l'agent en tapant une courte commande `ccam` dans le shell du volet : `ccam` doit donc se trouver dans le `PATH` de ce shell. Si le volet ne lance pas ccam, ccam ferme le volet qu'il a ouvert pour cette exécution (un volet que `--resume` a réutilisé reste ouvert), en donne la raison sur stderr et exécute la tâche en arrière-plan à la place. Si ccam a démarré dans le volet mais que herdr ne reconnaît pas le Claude Code de l'agent, ccam l'arrête, ferme le volet et quitte avec le code `1`. Si ccam a échoué dans le volet avant l'exécution de Claude Code, par exemple parce que `claude` est introuvable, le volet reste ouvert avec cette erreur, et ccam quitte avec le code `1`.
 - **Hors de herdr et sous Windows.** `--pane` hors d'un volet herdr quitte avec le code `2`. Sous Windows, il exécute l'agent en arrière-plan et le dit sur stderr, car un Claude Code ne s'y termine qu'en le tuant.
 
 Avec le [plugin ccam](/docs/install#claude-code-plugin) installé, son skill et `/ccam:agent-driven-development` ajoutent `--pane` aux agents qu'ils lancent chaque fois que Claude Code tourne dans herdr, et ferment les volets qu'ils ont ouverts une fois qu'ils n'en ont plus besoin. Lancez `/plugin update` si vous avez déjà le plugin.
