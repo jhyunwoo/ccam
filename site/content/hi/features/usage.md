@@ -1,10 +1,10 @@
 ---
 title: "हर अकाउंट का उपयोग"
 description: "ccam usage हर Claude Code अकाउंट की 5 घंटे की, साप्ताहिक और मॉडल वाली सीमाएँ एक साथ दिखाता है; ccam statusline अकाउंट और उसका उपयोग Claude Code में दिखाता है।"
-updated: 2026-12-05
+updated: 2026-12-13
 order: 3
 translation: machine
-sourceHash: "39646babd15e"
+sourceHash: "3824ebbf36f2"
 ---
 
 `ccam usage` सभी अकाउंट्स के लिए एक साथ दिखाता है कि हर सीमा का कितना हिस्सा इस्तेमाल हो चुका है: 5 घंटे की सीमा, साप्ताहिक सीमा और हर मॉडल की अपनी साप्ताहिक सीमा (जैसे Fable)। कोई लंबा काम शुरू करने से पहले, या जब Claude Code बताए कि कोई सीमा पास है, इसे चलाकर देख लें कि किस अकाउंट में गुंजाइश बची है। `ccam statusline` काम करते समय Claude Code की स्टेटस लाइन में अकाउंट का नाम और उसका उपयोग दिखाता है। इस उपयोग के पीछे के tokens और अनुमानित लागत जानने के लिए `ccam ccusage` हर अकाउंट की बातचीत पर [ccusage](https://ccusage.com) चलाता है ([नीचे देखें](#tokens-and-costs-ccam-ccusage))।
@@ -40,7 +40,7 @@ $ ccam usage
 
 जो अकाउंट लॉग इन नहीं है, उस पर `not logged in → ccam login <name>` दिखता है, और API key वाले अकाउंट पर `no limits (API)`। एक्सपायर हुए लॉगिन के बारे में [नीचे](#expired-logins) पढ़ें।
 
-आख़िरी लाइन सिर्फ़ तब दिखती है जब आपके पास एक से ज़्यादा अकाउंट हों। उसमें उस अकाउंट का नाम होता है जिसे [`ccam next --auto`](/features/next) खोलता, और यह अकाउंट लगभग उन्हीं नियमों से चुना जाता है: `auto_max_usage`, `auto_strategy`, चल रहे sessions और पिछली बार इस्तेमाल हुए अकाउंट का संगठन। जिस अकाउंट की कोई विंडो 100% पर हो, उसका नाम यहाँ कभी नहीं आता ([ccam अकाउंट कैसे चुनता है](/docs/account-selection#choosing-by-usage))। `ccam next --auto` से उलट, यह लाइन लॉगिन नहीं जाँचती, इसलिए इसमें ऐसे अकाउंट का नाम भी आ सकता है जिसका लॉगिन एक्सपायर हो चुका है। डिफ़ॉल्ट `headroom` strategy में यह लाइन `→ Most headroom: <name>` होती है; `expiring` या `balance` में यह कारण भी बताती है, जैसे `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`। सीमा आने पर उस अकाउंट से काम आगे बढ़ाने के लिए [सीमा पर काम जारी रखना](/features/next) और [अकाउंट का अपने-आप स्विच होना](/features/auto-switch) देखें।
+आख़िरी लाइन सिर्फ़ तब दिखती है जब आपके पास एक से ज़्यादा अकाउंट हों। उसमें उस अकाउंट का नाम होता है जिसे [`ccam next --auto`](/features/next) खोलता, और यह अकाउंट लगभग उन्हीं नियमों से चुना जाता है: `auto_max_usage`, `auto_strategy`, `use_priority = true` हो तो [प्राथमिकताएँ](/docs/account-selection#priority), चल रहे sessions और पिछली बार इस्तेमाल हुए अकाउंट का संगठन। जिस अकाउंट की कोई विंडो 100% पर हो, उसका नाम यहाँ कभी नहीं आता ([ccam अकाउंट कैसे चुनता है](/docs/account-selection#choosing-by-usage))। `ccam next --auto` से उलट, यह लाइन लॉगिन नहीं जाँचती, इसलिए इसमें ऐसे अकाउंट का नाम भी आ सकता है जिसका लॉगिन एक्सपायर हो चुका है। डिफ़ॉल्ट `headroom` strategy में यह लाइन `→ Most headroom: <name>` होती है; `expiring` या `balance` में, या जब किसी प्राथमिकता ने चुनाव तय किया हो, यह कारण भी बताती है, जैसे `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`। सीमा आने पर उस अकाउंट से काम आगे बढ़ाने के लिए [सीमा पर काम जारी रखना](/features/next) और [अकाउंट का अपने-आप स्विच होना](/features/auto-switch) देखें।
 
 ### संख्याओं पर नज़र रखना
 
