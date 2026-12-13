@@ -1,13 +1,13 @@
 ---
 title: "Jak ccam wybiera konto"
 description: "Gdy nie podasz konta, ccam wybiera je według folderu, po kolei albo według użycia. Zasady ccam next, --fallback, ccam pick, ccam agent i auto_switch."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-Gdy podasz konto, jak w `ccam work`, albo użyjesz skrótu takiego jak `ccwork`, ccam uruchamia właśnie to konto. Przy każdym innym uruchomieniu ccam wybiera konto za ciebie według jednej z trzech zasad: folderu, w którym jesteś, kolejności albo tego, jaką część swoich limitów zużyło każde konto. Ta strona opisuje te trzy zasady, pokazuje, które polecenie stosuje którą, i wymienia konta, których ccam nigdy nie wybiera.
+Gdy podasz konto, jak w `ccam work`, albo użyjesz skrótu takiego jak `ccwork`, ccam uruchamia właśnie to konto. Przy każdym innym uruchomieniu ccam wybiera konto za ciebie według jednej z trzech zasad: folderu, w którym jesteś, kolejności albo tego, jaką część swoich limitów zużyło każde konto. Ta strona opisuje te trzy zasady, pokazuje, które polecenie stosuje którą, wyjaśnia priorytety, jakie możesz nadać kontom, i wymienia konta, których ccam nigdy nie wybiera.
 
 ## Które polecenia wybierają za ciebie
 
@@ -48,6 +48,7 @@ Samo `ccam next` wybiera konta po kolei, według numerów. Przy każdym uruchomi
 - Nie bierze pod uwagę użycia, więc może trafić na konto, które osiągnęło limit. `--auto` tego unika.
 - Z `--continue` przejście zaczyna się od konta, na którym jest rozmowa, i pomija konta innej organizacji, chyba że ustawisz `cross_org = true` ([niżej](#staying-in-one-organization)).
 - Próbne uruchomienie (`ccam --dry-run next`) nie zapisuje uruchomienia, więc nie przesuwa kolejki.
+- Gdy [priorytety](#priority) są włączone, przejście idzie najpierw według priorytetu, a wśród kont o tym samym priorytecie według numeru.
 
 ## Wybór według użycia
 
@@ -74,6 +75,31 @@ Liczby podlegają tym samym zasadom co w `ccam usage`: ccam używa ponownie licz
 Okno, w którym Claude Code odrzucił żądanie, liczy się jako 100% aż do resetu, bez względu na liczby: [plugin ccam](/docs/install#claude-code-plugin) zapisuje limit ([zapis limitu](/features/usage#the-limit-record)). Dzięki temu konto, które właśnie osiągnęło limit, nie zostanie wybrane ponownie przed resetem, nawet gdy jego zapisane liczby są stare. Wcześniej ten stan może się skończyć tylko wtedy, gdy sprawdzenie użycia wykonane co najmniej 5 minut po limicie pokaże zapas w tym oknie, jak po resecie limitu (`/limit-reset` w Claude Code).
 
 W przeciwieństwie do wyboru po kolei `--auto` może wybrać ostatnio używane konto, jeśli nadal ma największy zapas.
+
+## Priorytet
+
+Możesz wskazać ccam, których kont używać najpierw. Nadaj kontu priorytet, liczbę całkowitą 1 lub większą: konto z niższą liczbą jest używane wcześniej. Priorytety liczą się tylko przy `use_priority = true`, więc można je wyłączyć, nie tracąc ich. W [panelu](/features/dashboard) klawisz `p` ustawia priorytet wybranego konta, a `P` włącza i wyłącza priorytety; możesz też edytować `config.toml`:
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **Wybór według użycia**: spośród kont z zapasem (poniżej 100%, ze znanym użyciem 5-godzinnym) brane są pod uwagę tylko te z najniższym numerem priorytetu. Konto jest używane, dopóki nie będzie pełne, nawet powyżej `auto_max_usage`; `auto_max_usage` i strategia wybierają potem spośród kont o tym samym priorytecie, jak wyżej. Gdy każde konto o najniższym numerze jest pełne, używany jest następny numer.
+- **Wybór po kolei**: samo `ccam next` przechodzi po kontach w kolejności priorytetów, a potem według numerów.
+- Konta bez priorytetu idą za każdym kontem, które go ma.
+- Gdy o wyborze zdecydował priorytet, mówi o tym podany powód: `priority 1; 60% of its 5 hours used, the least`.
+- `--fallback` próbuje kont z nieznanym użyciem na końcu, w tej samej kolejności.
+- Rozkładanie równoległej pracy nadal działa: konto wybrane w ciągu ostatnich 2 minut trafia na koniec, bez względu na priorytet.
 
 ## Konta, których ccam nigdy nie wybiera
 
@@ -135,6 +161,7 @@ Ustawienia dla wszystkich kont umieszcza się na początku `config.toml`, przed 
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | Ustawienie | Dla jednego polecenia | Domyślnie |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | brak | `false` |
 
 ## Powiązane
 

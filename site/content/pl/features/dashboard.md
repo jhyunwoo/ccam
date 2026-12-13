@@ -1,10 +1,10 @@
 ---
 title: "Panel"
 description: "ccam w terminalu otwiera pełnoekranowy panel z kontami, grupami, regułami folderów, rozszerzeniami i sprawdzeniami; każda zmiana najpierw pokazuje plan."
-updated: 2026-12-01
+updated: 2026-12-13
 order: 10
 translation: machine
-sourceHash: "c916510b4317"
+sourceHash: "60e4a5b2d3b1"
 ---
 
 Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe wejście i wyjście są podłączone do terminala; w przeciwnym razie wypisuje to samo co `ccam list`. Panel pokazuje użycie i grupy każdego konta, a przy tym robi to samo co polecenia: uruchamia konta, dodaje je i loguje, zmienia grupy, ustawia reguły folderów, wyświetla sesje w tle, sprawdza i naprawia. Uruchomienie konta albo podłączenie się do sesji w tle zamyka panel. Przy dodawaniu konta lub logowaniu panel na chwilę oddaje terminal, a potem do niego wraca.
@@ -23,7 +23,7 @@ Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Wiersz pod nazwami kart jednym zdaniem wyjaśnia, do czego służy bieżąca karta. W szerszym terminalu karta Accounts pokazuje też adres e-mail każdego konta. W terminalu o szerokości około 90 kolumn lub większej koniec wiersza z kartami pokazuje na każdej karcie, czy włączone jest [`auto_switch`](/features/auto-switch) (Linux i macOS; Windows je ignoruje). Gdy jest włączone, karta Health wymienia, czego mu jeszcze brakuje: Claude Code 2.1.214 lub nowszego oraz pluginu ccam włączonego na każdym koncie, które loguje się subskrypcją Claude.
+Wiersz pod nazwami kart jednym zdaniem wyjaśnia, do czego służy bieżąca karta. W szerszym terminalu karta Accounts pokazuje też adres e-mail każdego konta. W terminalu o szerokości około 90 kolumn lub większej koniec wiersza z kartami pokazuje na każdej karcie, czy włączone jest [`auto_switch`](/features/auto-switch) (Linux i macOS; Windows je ignoruje). Gdy jest włączone, karta Health wymienia, czego mu jeszcze brakuje: Claude Code 2.1.214 lub nowszego oraz pluginu ccam włączonego na każdym koncie, które loguje się subskrypcją Claude. Gdy [priorytety](/docs/account-selection#priority) są włączone, wiersz z kartami mówi też `priority on`, jeśli jest na to miejsce, a karta Accounts dodaje kolumnę `Prio` (`-` oznacza brak).
 
 Przy każdym otwarciu panel sprawdza w tle na GitHub, czy jest nowsze wydanie ccam. Pierwszy ekran nigdy na to nie czeka, a bez dostępu do sieci nic się nie pojawia. Gdy nowsze wydanie jest dostępne, poleca je wiersz pod tytułem:
 
@@ -66,6 +66,8 @@ Pierwszy ekran panel rysuje na podstawie samego `config.toml` w czasie znacznie 
 | `f` | Przypisuje konto do bieżącego folderu |
 | `e` | Zmienia nazwę konta |
 | `c` | Ustawia lub usuwa polecenie skrótu konta |
+| `p` | Ustawia [priorytet](/docs/account-selection#priority) konta: 1 lub więcej, niższa liczba jest używana wcześniej; puste oznacza brak |
+| `P` | Włącza lub wyłącza priorytety (`use_priority`) |
 | `x` | Usuwa konto (najpierw pyta, z zaznaczonym No) |
 
 ## Karta Health
