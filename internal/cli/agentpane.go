@@ -452,7 +452,7 @@ func (a *agentRun) runPane(prof *config.Profile, why, cwd, from, follows, task s
 		if a.caller != nil {
 			rec.Caller = a.caller.Name
 		}
-		w := &herdrWorker{a: a, bin: bin, pane: pane, id: id, rec: rec}
+		w := &herdrWorker{a: a, bin: bin, pane: pane, id: id, rec: rec, prompts: priorPrompts(from)}
 		unlisten := w.listen()
 		err := w.open(callerPane, args)
 		var answer string
@@ -480,7 +480,7 @@ func (a *agentRun) runPane(prof *config.Profile, why, cwd, from, follows, task s
 		if !limited {
 			// A worker that ended before it answered this turn leaves the
 			// answer of an earlier one (a follow-up's conversation holds it).
-			if d, err := transcript.ReadDigest(rec.Transcript); err != nil || d.Unanswered {
+			if d, err := w.Digest(); err != nil || d.Unanswered {
 				answer = ""
 			}
 			state := agentDone
@@ -576,6 +576,16 @@ func paneBusy(e *env, pane string) bool {
 	return false
 }
 
+// priorPrompts is how many prompts the conversation at from holds, which a
+// copy of it (--resume from --fork-session) starts with; 0 for none.
+func priorPrompts(from string) int {
+	if from == "" {
+		return 0
+	}
+	d, _ := transcript.ReadDigest(from)
+	return len(d.Prompts)
+}
+
 // processRuns reports whether process pid runs; one that has ended and that
 // its parent has not reaped yet does not.
 func processRuns(pid int) bool {
@@ -594,6 +604,9 @@ type herdrWorker struct {
 	rec    agentRecord // as this run makes it; the entry adds its pids to the saved one
 	lk     *lock.Flock
 	start  time.Time // when the pane was told to start the worker: the turn's start
+	// prompts is how many prompts the conversation holds before this run's:
+	// those of the conversation it was copied from (--fork-session).
+	prompts int
 
 	ctx context.Context // ends when the dispatcher gets a signal
 	sig atomic.Int32    // that signal
@@ -855,8 +868,15 @@ func (w *herdrWorker) Wait(until ...string) (string, error) {
 	return herdrAgentWait(ctx, w.bin, w.pane, until...)
 }
 
+// Digest reads the conversation as far as this run goes: until it holds this
+// run's prompt, all it holds is the copy of the conversation the run goes on
+// from, whose answer is an earlier turn's, so it has no answer yet.
 func (w *herdrWorker) Digest() (transcript.Digest, error) {
-	return transcript.ReadDigest(w.rec.Transcript)
+	d, err := transcript.ReadDigest(w.rec.Transcript)
+	if err == nil && len(d.Prompts) <= w.prompts {
+		d.Answer, d.Unanswered, d.Interrupted = "", true, false
+	}
+	return d, err
 }
 
 // Alive is false once a signal came or the worker's claude has ended; true

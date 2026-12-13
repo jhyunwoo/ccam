@@ -747,3 +747,55 @@ func TestPaneBusy(t *testing.T) {
 		t.Fatal("a running entry does not make its pane busy, or another one")
 	}
 }
+
+// A run that goes on from another conversation starts with a copy of it,
+// which ends in the earlier turn's answer: that is no answer of this run's,
+// whether the worker goes on to answer its own prompt or ends first.
+func TestHerdrWorkerCopiedHistory(t *testing.T) {
+	w := newPaneWorker(t)
+	rec := w.record(t)
+	prompt := func(text string) string {
+		return `{"type":"user","message":{"role":"user","content":"` + text + `"},"timestamp":"2026-12-14T10:00:00Z"}`
+	}
+	reply := func(text string) string {
+		return `{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"` + text + `"}]},"timestamp":"2026-12-14T10:00:01Z"}`
+	}
+	history := prompt("first") + "\n" + reply("old answer") + "\n"
+	from := filepath.Join(t.TempDir(), "from.jsonl")
+	for _, path := range []string{from, rec.Transcript} {
+		if err := os.WriteFile(path, []byte(history), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stubHerdr(t, `{"result":{"agent":{"agent":"claude","agent_status":"idle"}}}`, nil)
+	worker := func(ctx context.Context) *herdrWorker {
+		return &herdrWorker{a: &agentRun{e: w.e}, id: w.id, rec: rec, ctx: ctx, prompts: priorPrompts(from)}
+	}
+
+	if d, err := worker(context.Background()).Digest(); err != nil || d.Answer != "" || !d.Unanswered {
+		t.Fatalf("the copied history reads as an answer: %+v %v", d, err)
+	}
+	// Ended before it wrote its prompt: no answer.
+	ended, cancel := context.WithCancel(context.Background())
+	cancel()
+	if got, _ := waitTurn(worker(ended)); got != "" {
+		t.Fatalf("a worker that ended first answered %q", got)
+	}
+	// Idle before it wrote its prompt, then it answers it: that answer.
+	old := paneSleep
+	t.Cleanup(func() { paneSleep = old })
+	paneSleep = func(time.Duration) {
+		f, err := os.OpenFile(rec.Transcript, os.O_APPEND|os.O_WRONLY, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close()
+		if _, err := f.WriteString(prompt("again") + "\n" + reply("new answer") + "\n"); err != nil {
+			t.Fatal(err)
+		}
+		paneSleep = func(time.Duration) {}
+	}
+	if got, _ := waitTurn(worker(context.Background())); got != "new answer" {
+		t.Fatalf("got %q, want this run's answer", got)
+	}
+}
