@@ -2,10 +2,10 @@
 title: "કમાન્ડ સંદર્ભ"
 metaTitle: "ccam કમાન્ડ સંદર્ભ"
 description: "ccam નો દરેક કમાન્ડ અને ઓપ્શન, ccam add અને ccam <name> થી લઈને ccam usage, ccam next અને ccam doctor સુધી."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 5
 translation: machine
-sourceHash: "1df3db5181cf"
+sourceHash: "14d011f4e1fe"
 ---
 
 કોઈ કમાન્ડ ખરેખર ચલાવ્યા વગર તે શું કરશે તે જોવું હોય, તો `ccam --dry-run work` ની જેમ તેની આગળ `--dry-run` મૂકો. Claude Code શરૂ કરતા કમાન્ડ (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) સાથે તે ચાલે છે, અને `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` તથા `doctor --fix` સાથે પણ. `list`, `usage`, `share` અને `ext` જેવા ફક્ત વાંચતા કમાન્ડ તેને સ્વીકારે છે, અને આમેય કંઈ બદલતા નથી. `group rename` સહિત બાકીના કમાન્ડ ચાલવાને બદલે તેને નકારે છે.
@@ -73,7 +73,7 @@ Claude Code કોઈ એકાઉન્ટ તરીકે ચાલતું �
 
 **Team અને Enterprise સીટ.** આપમેળે થતી એકાઉન્ટ પસંદગી (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, ડેશબોર્ડની `n` કી, અને તમે ચાલુ કરો તો [`auto_switch`](/features/auto-switch)) એક જ Claude Team કે Enterprise સંસ્થાની સીટો વચ્ચે પણ સ્વિચ કરે છે, અને એનાથી Anthropic ની શરતોનો ભંગ થઈ શકે છે. એના પર આધાર રાખતાં પહેલાં [વારંવાર પૂછાતા પ્રશ્નો](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) વાંચો અને તમારી સંસ્થા તથા Anthropic પાસેથી ખાતરી કરી લો.
 
-- `next --auto`, `--fallback`, `ccam pick` અને `ccam agent` એક જ રીતે પસંદ કરે છે ([ccam એકાઉન્ટ કેવી રીતે પસંદ કરે છે](/docs/account-selection)). પહેલાં `auto_max_usage` (`config.toml`, ડિફૉલ્ટ 100) થી નીચેનાં એકાઉન્ટમાંથી `auto_strategy` (`headroom`, `expiring` કે `balance`) પ્રમાણે પસંદગી થાય છે, અને `--model` ની સાપ્તાહિક વિન્ડો પણ ગણાય છે. 100% પરનું એકાઉન્ટ (Claude Code એ ભરાઈ ગઈ હોવાનું જણાવેલી વિન્ડો તેના રીસેટ સુધી 100% ગણાય છે) કે API key લૉગિન ક્યારેય પસંદ થતું નથી, અને પસંદગી જે એકાઉન્ટથી શરૂ થાય છે તેની સંસ્થાની અંદર જ રહે છે (આગળ જોવું હોય તો `--cross-org` કે `cross_org = true`).
+- `next --auto`, `--fallback`, `ccam pick` અને `ccam agent` એક જ રીતે પસંદ કરે છે ([ccam એકાઉન્ટ કેવી રીતે પસંદ કરે છે](/docs/account-selection)). પહેલાં `auto_max_usage` (`config.toml`, ડિફૉલ્ટ 100) થી નીચેનાં એકાઉન્ટમાંથી `auto_strategy` (`headroom`, `expiring` કે `balance`) પ્રમાણે પસંદગી થાય છે, અને `--model` ની સાપ્તાહિક વિન્ડો પણ ગણાય છે. 100% પરનું એકાઉન્ટ (Claude Code એ ભરાઈ ગઈ હોવાનું જણાવેલી વિન્ડો તેના રીસેટ સુધી 100% ગણાય છે) કે API key લૉગિન ક્યારેય પસંદ થતું નથી, અને પસંદગી જે એકાઉન્ટથી શરૂ થાય છે તેની સંસ્થાની અંદર જ રહે છે (આગળ જોવું હોય તો `--cross-org` કે `cross_org = true`). `use_priority = true` હોય ત્યારે, જગ્યા ધરાવતાં એકાઉન્ટમાંથી સૌથી નાના `priority` નંબરવાળાં પહેલાં આવે છે ([પ્રાથમિકતા](/docs/account-selection#priority)).
 - `--wait` નું મૂલ્ય `=` પછી જ લખાય છે (`--wait=2h`); space સાથે લખો તો સૂચના સાથે નકારાય છે. કોઈ એકાઉન્ટ પસંદ ન થઈ શકે ત્યારે આ કમાન્ડ code 75 સાથે બહાર નીકળે છે, કે `--wait` હોય તો પહેલું એકાઉન્ટ રીસેટ થાય તેની રાહ જુએ છે.
 - `ccam next --continue` ઇતિહાસ શેર ન કરતાં એકાઉન્ટ વચ્ચે પણ વાતચીત લઈ જાય છે: ત્યારે Claude Code તેને નવા એકાઉન્ટમાં કૉપિ કરે છે. `--brief` સાથે નવું એકાઉન્ટ એને બદલે નવી વાતચીત શરૂ કરે છે, જેની શરૂઆત ccam એ મૉડલ વગર લખેલા છેલ્લી વાતચીતના સારાંશથી થાય છે ([`--brief`](/features/next#brief)).
 - `ccam <name>` થી ઊલટું, `ccam next` પોતાના ઓપ્શન વાંચે છે, તેથી Claude Code ના ઓપ્શન `--` પછી આવે છે; તેના વગર ccam `unknown flag` સાથે અટકી જાય છે.
