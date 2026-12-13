@@ -65,3 +65,43 @@ func TestSwitchIsThePersonsCommand(t *testing.T) {
 		t.Fatalf("switch.md's frontmatter lets the model invoke it:\n%s", data)
 	}
 }
+
+// Inside herdr the skills run workers in panes: the ccam skill says how, and
+// that this comes before herdr's own way of starting Claude (which types a
+// plain `claude` and so bypasses ccam); the plan-running skill passes --pane
+// on every dispatch; and no worker is told it may ask the person anything,
+// because its questions travel back in its report.
+func TestSkillsUsePanesInHerdr(t *testing.T) {
+	read := func(path string) string {
+		t.Helper()
+		data, err := os.ReadFile(filepath.Join(repoRoot(), "plugins", "ccam", path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	skill := read(filepath.Join("skills", "ccam", "SKILL.md"))
+	for _, want := range []string{"ccam agent --pane", "herdr pane close", "herdr agent start", "ccam $(ccam pick)"} {
+		if !strings.Contains(skill, want) {
+			t.Errorf("ccam SKILL.md lacks %q", want)
+		}
+	}
+	if desc, _, _ := strings.Cut(skill, "\n---\n"); !strings.Contains(desc, "herdr pane") {
+		t.Errorf("ccam SKILL.md description does not name a herdr pane as a trigger:\n%s", desc)
+	}
+	adSkill := filepath.Join("skills", "agent-driven-development")
+	if !strings.Contains(read(filepath.Join(adSkill, "SKILL.md")), "--pane") {
+		t.Error("agent-driven-development SKILL.md does not pass --pane")
+	}
+	for _, tmpl := range []string{"implementer-prompt.md", "task-reviewer-prompt.md", "re-review-prompt.md"} {
+		if !strings.Contains(read(filepath.Join(adSkill, tmpl)), "Do not ask the user; put any question in your report.") {
+			t.Errorf("%s does not tell the worker to put questions in its report", tmpl)
+		}
+	}
+	// Installed copies only update on a version change.
+	for plugin, version := range map[string]string{"ccam": "0.6.0", "ccam-agents": "0.2.1"} {
+		if manifest := read(filepath.Join("..", plugin, ".claude-plugin", "plugin.json")); !strings.Contains(manifest, `"version": "`+version+`"`) {
+			t.Errorf("%s plugin.json is not version %s:\n%s", plugin, version, manifest)
+		}
+	}
+}

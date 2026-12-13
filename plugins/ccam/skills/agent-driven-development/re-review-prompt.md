@@ -49,6 +49,8 @@ If the diff file is missing, fetch the diff yourself:
 Your review is read-only on this checkout. Do not mutate the working
 tree, the index, HEAD, or branch state in any way.
 
+Do not ask the user; put any question in your report.
+
 ## You Do Not Dispatch Subagents
 
 Do all of this review yourself. Never spawn a subagent to review part

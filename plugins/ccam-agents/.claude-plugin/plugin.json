@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "ccam-agents",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Shows this session's ccam agents and Claude Code subagents as a tree with time bars, and counts the running ones in the status line.",
   "author": {
     "name": "jhyunwoo",

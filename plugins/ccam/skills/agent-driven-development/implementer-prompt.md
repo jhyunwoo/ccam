@@ -36,6 +36,7 @@ If you have questions about:
 - Anything unclear in the task description
 
 **Ask them now.** Raise any concerns before starting work.
+Do not ask the user; put any question in your report.
 
 ## Your Job
 
