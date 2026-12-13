@@ -1,10 +1,10 @@
 ---
 title: "Das Dashboard"
 description: "ccam öffnet im Terminal ein Dashboard im Vollbild mit Konten, Gruppen, Ordnerregeln, Erweiterungen und Prüfungen. Jede Änderung zeigt zuerst ihren Plan."
-updated: 2026-12-01
+updated: 2026-12-13
 order: 10
 translation: machine
-sourceHash: "c916510b4317"
+sourceHash: "60e4a5b2d3b1"
 ---
 
 Rufst du `ccam` ohne Argumente auf und sind Standardein- und -ausgabe ein Terminal, öffnet sich ein Dashboard im Vollbild. Andernfalls gibt ccam die Liste von `ccam list` aus. Das Dashboard zeigt alle Konten mit ihrer Nutzung und ihren Gruppen und kann, was auch die Befehle können: Claude Code starten, Konten hinzufügen, anmelden, Gruppen ändern, Ordnerregeln festlegen, Hintergrundsitzungen auflisten, prüfen und reparieren. Startest du ein Konto oder verbindest du dich mit einer Hintergrundsitzung, schließt sich das Dashboard. Beim Hinzufügen eines Kontos und bei der Anmeldung gibt es das Terminal kurz ab und kehrt danach zurück.
@@ -23,7 +23,7 @@ Rufst du `ccam` ohne Argumente auf und sind Standardein- und -ausgabe ein Termin
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Unter den Tab-Namen steht in einem Satz, wofür der aktuelle Tab da ist. In einem breiteren Terminal zeigt der Tab Accounts außerdem die E-Mail-Adresse jedes Kontos. Ist das Terminal etwa 90 Spalten breit oder breiter, siehst du am Ende der Tab-Zeile auf jedem Tab, ob [`auto_switch`](/features/auto-switch) eingeschaltet ist (Linux und macOS; Windows ignoriert die Einstellung). Ist es eingeschaltet, listet der Tab Health auf, was dafür noch fehlt: Claude Code 2.1.214 oder neuer und das eingeschaltete ccam-Plugin in jedem Konto, das sich mit einem Claude-Abo anmeldet.
+Unter den Tab-Namen steht in einem Satz, wofür der aktuelle Tab da ist. In einem breiteren Terminal zeigt der Tab Accounts außerdem die E-Mail-Adresse jedes Kontos. Ist das Terminal etwa 90 Spalten breit oder breiter, siehst du am Ende der Tab-Zeile auf jedem Tab, ob [`auto_switch`](/features/auto-switch) eingeschaltet ist (Linux und macOS; Windows ignoriert die Einstellung). Ist es eingeschaltet, listet der Tab Health auf, was dafür noch fehlt: Claude Code 2.1.214 oder neuer und das eingeschaltete ccam-Plugin in jedem Konto, das sich mit einem Claude-Abo anmeldet. Solange [Prioritäten](/docs/account-selection#priority) eingeschaltet sind, steht in der Tab-Zeile außerdem `priority on`, wo Platz ist, und der Tab Accounts hat eine Spalte `Prio` (`-` für keine).
 
 Bei jedem Öffnen fragt das Dashboard im Hintergrund bei GitHub nach, ob es ein neueres ccam-Release gibt. Das erste Bild wartet nie auf die Antwort, und ohne Internetverbindung erscheint einfach nichts. Gibt es eines, weist eine Zeile unter dem Titel darauf hin:
 
@@ -66,6 +66,8 @@ Mit `←`/`→` oder `Tab` wechselst du den Tab, und `?` listet die Tasten des a
 | `f` | Im aktuellen Ordner verwenden |
 | `e` | Umbenennen |
 | `c` | Kurzbefehl festlegen oder entfernen |
+| `p` | [Priorität](/docs/account-selection#priority) festlegen: 1 oder mehr, eine niedrigere Zahl wird zuerst verwendet; leer für keine |
+| `P` | Prioritäten ein- oder ausschalten (`use_priority`) |
 | `x` | Entfernen (fragt vorher nach, No ist vorausgewählt) |
 
 ## Der Tab Health

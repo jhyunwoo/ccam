@@ -1,13 +1,13 @@
 ---
 title: "Wie ccam ein Konto wählt"
 description: "Nennst du kein Konto, wählt ccam eines nach Ordner, reihum oder nach Nutzung. Die Regeln hinter ccam next, --fallback, ccam pick, ccam agent und auto_switch."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-Nennst du ein Konto, etwa mit `ccam work` oder einem Kurzbefehl wie `ccwork`, startet ccam genau dieses Konto. Bei jedem anderen Start wählt ccam für dich, und zwar nach einer von drei Regeln: nach dem Ordner, in dem du bist, reihum oder danach, wie viel jedes Konto von seinen Limits schon verbraucht hat. Diese Seite erklärt die drei Regeln, welcher Befehl welche Regel verwendet und welche Konten nie gewählt werden.
+Nennst du ein Konto, etwa mit `ccam work` oder einem Kurzbefehl wie `ccwork`, startet ccam genau dieses Konto. Bei jedem anderen Start wählt ccam für dich, und zwar nach einer von drei Regeln: nach dem Ordner, in dem du bist, reihum oder danach, wie viel jedes Konto von seinen Limits schon verbraucht hat. Diese Seite erklärt die drei Regeln, welcher Befehl welche Regel verwendet, welche Prioritäten du Konten geben kannst und welche Konten nie gewählt werden.
 
 ## Welche Befehle für dich wählen
 
@@ -48,6 +48,7 @@ Einfaches `ccam next` geht die Konten reihum in der Reihenfolge ihrer Nummern du
 - Die Nutzung spielt dabei keine Rolle, daher kann die Wahl auf ein Konto fallen, das sein Limit schon erreicht hat. `--auto` vermeidet das.
 - Mit `--continue` beginnt die Suche bei dem Konto, dem das Gespräch gehört, und überspringt Konten einer anderen Organisation, außer bei `cross_org = true` ([unten](#staying-in-one-organization)).
 - Ein Probelauf (`ccam --dry-run next`) vermerkt keinen Start und rückt die Reihenfolge daher nicht weiter.
+- Sind [Prioritäten](#priority) eingeschaltet, geht die Suche zuerst nach Priorität und unter Konten gleicher Priorität nach Nummer.
 
 ## Wahl nach Nutzung
 
@@ -74,6 +75,31 @@ Für die Zahlen gelten die Regeln von `ccam usage`: ccam verwendet Zahlen wieder
 Ein Fenster, in dem Claude Code eine Anfrage abgelehnt hat, zählt bis zu seinem Reset als 100 %, egal, was die Zahlen zeigen: Das [ccam-Plugin](/docs/install#claude-code-plugin) hält das Limit fest ([der Limit-Eintrag](/features/usage#the-limit-record)). Ein Konto, das gerade sein Limit erreicht hat, wird also vor dem Reset nicht wieder gewählt, auch wenn seine gespeicherten Zahlen alt sind. Früher endet das nur, wenn eine Nutzungsabfrage mindestens 5 Minuten nach dem Limit in diesem Fenster wieder Spielraum zeigt, etwa nach einem Limit-Reset (`/limit-reset` in Claude Code).
 
 Anders als die Wahl reihum kann `--auto` das zuletzt verwendete Konto wählen, wenn es noch den meisten Spielraum hat.
+
+## Priorität
+
+Du kannst ccam sagen, welche Konten zuerst verwendet werden sollen. Gib einem Konto eine Priorität, eine ganze Zahl ab 1: Eine niedrigere Zahl wird zuerst verwendet. Prioritäten zählen nur, solange `use_priority = true` gilt, du kannst sie also ausschalten, ohne sie zu verlieren. Im [Dashboard](/features/dashboard) legt `p` die Priorität des ausgewählten Kontos fest und `P` schaltet Prioritäten ein und aus; oder bearbeite `config.toml`:
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **Wahl nach Nutzung**: Von den Konten mit Spielraum (unter 100 %, mit bekannter 5-Stunden-Nutzung) kommen nur die mit der niedrigsten Prioritätszahl in Frage. Ein Konto wird verwendet, bis es voll ist, auch über `auto_max_usage` hinaus; `auto_max_usage` und die Strategie wählen dann unter Konten gleicher Priorität, wie oben. Sind alle Konten mit der niedrigsten Zahl voll, kommt die nächste Zahl an die Reihe.
+- **Reihum**: Einfaches `ccam next` geht die Konten in der Reihenfolge ihrer Priorität durch, dann nach Nummer.
+- Konten ohne Priorität kommen nach allen Konten, die eine haben.
+- Hat die Priorität die Wahl entschieden, nennt die Begründung das: `priority 1; 60% of its 5 hours used, the least`.
+- `--fallback` probiert Konten mit unbekannter Nutzung in derselben Reihenfolge als letzte aus.
+- Parallele Arbeit wird weiterhin verteilt: Ein Konto, das in den letzten 2 Minuten gewählt wurde, kommt zuletzt, egal, welche Priorität es hat.
 
 ## Konten, die nie gewählt werden
 
@@ -135,6 +161,7 @@ Einstellungen für alle Konten gehören an den Anfang von `config.toml`, vor das
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | Einstellung | Für einen einzelnen Befehl | Standard |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | keine | `false` |
 
 ## Siehe auch
 
