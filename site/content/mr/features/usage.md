@@ -1,10 +1,10 @@
 ---
 title: "प्रत्येक खात्याचा वापर"
 description: "ccam usage सर्व Claude Code खात्यांच्या 5 तासांच्या, साप्ताहिक आणि मॉडेलच्या मर्यादा एकत्र दाखवते, आणि ccam statusline खाते व वापर Claude Code मध्ये दाखवते."
-updated: 2026-12-05
+updated: 2026-12-13
 order: 3
 translation: machine
-sourceHash: "39646babd15e"
+sourceHash: "3824ebbf36f2"
 ---
 
 `ccam usage` सगळ्या खात्यांचा वापर एकाच वेळी दाखवते: प्रत्येक खात्याने प्रत्येक मर्यादेपैकी किती वापरले आहे, म्हणजे 5 तासांची मर्यादा, साप्ताहिक मर्यादा आणि प्रत्येक मॉडेलची स्वतःची साप्ताहिक मर्यादा (उदाहरणार्थ Fable). मोठे काम सुरू करण्यापूर्वी, किंवा मर्यादा जवळ आल्याचे Claude Code सांगेल तेव्हा, कोणत्या खात्यात जागा उरली आहे ते पाहण्यासाठी हे वापरा. तुम्ही काम करत असताना `ccam statusline` खात्याचे नाव आणि त्याचा वापर Claude Code च्या स्टेटस लाइनमध्ये दाखवते. या वापरामागचे token आणि अंदाजे खर्च पाहायचे असतील, तर `ccam ccusage` प्रत्येक खात्याच्या संभाषणांवर [ccusage](https://ccusage.com) चालवते ([खाली](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ window भरल्यामुळे Claude Code ने एखादी वि�
 
 लॉग इन नसलेल्या खात्यासाठी `not logged in → ccam login <name>` आणि API key खात्यासाठी `no limits (API)` दिसते. कालबाह्य लॉगिनबद्दल [खाली](#expired-logins) सांगितले आहे.
 
-शेवटची ओळ तुमच्याकडे एकापेक्षा जास्त खाती असतील तेव्हाच दिसते. [`ccam next --auto`](/features/next) जे खाते उघडेल त्याचे नाव त्यात असते, आणि ते जवळपास त्याच नियमांनी ठरते: `auto_max_usage`, `auto_strategy`, चालू सत्रे आणि तुम्ही शेवटी वापरलेल्या खात्याची संस्था. ज्या खात्याची एखादी window 100% वर आहे त्याचे नाव त्यात कधीच येत नाही ([ccam खाते कसे निवडते](/docs/account-selection#choosing-by-usage)). `ccam next --auto` च्या उलट, ही ओळ लॉगिन तपासत नाही, त्यामुळे लॉगिन कालबाह्य झालेल्या खात्याचे नावही त्यात येऊ शकते. डीफॉल्ट `headroom` पद्धतीत ओळ `→ Most headroom: <name>` अशी असते; `expiring` किंवा `balance` पद्धतीत ती कारणही सांगते, उदाहरणार्थ `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. मर्यादा आल्यावर त्या खात्याने पुढे काम करण्यासाठी [मर्यादेवर पुढे चालू ठेवणे](/features/next) आणि [आपोआप खाते बदलणे](/features/auto-switch) पाहा.
+शेवटची ओळ तुमच्याकडे एकापेक्षा जास्त खाती असतील तेव्हाच दिसते. [`ccam next --auto`](/features/next) जे खाते उघडेल त्याचे नाव त्यात असते, आणि ते जवळपास त्याच नियमांनी ठरते: `auto_max_usage`, `auto_strategy`, `use_priority = true` असेल तर [प्राधान्ये](/docs/account-selection#priority), चालू सत्रे आणि तुम्ही शेवटी वापरलेल्या खात्याची संस्था. ज्या खात्याची एखादी window 100% वर आहे त्याचे नाव त्यात कधीच येत नाही ([ccam खाते कसे निवडते](/docs/account-selection#choosing-by-usage)). `ccam next --auto` च्या उलट, ही ओळ लॉगिन तपासत नाही, त्यामुळे लॉगिन कालबाह्य झालेल्या खात्याचे नावही त्यात येऊ शकते. डीफॉल्ट `headroom` पद्धतीत ओळ `→ Most headroom: <name>` अशी असते; `expiring` किंवा `balance` पद्धतीत, किंवा निवड प्राधान्यामुळे ठरली असेल तर, ती कारणही सांगते, उदाहरणार्थ `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. मर्यादा आल्यावर त्या खात्याने पुढे काम करण्यासाठी [मर्यादेवर पुढे चालू ठेवणे](/features/next) आणि [आपोआप खाते बदलणे](/features/auto-switch) पाहा.
 
 ### आकड्यांवर लक्ष ठेवणे
 
