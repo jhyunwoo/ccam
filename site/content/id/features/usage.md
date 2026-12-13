@@ -1,10 +1,10 @@
 ---
 title: "Penggunaan semua akun"
 description: "ccam usage menampilkan batas 5 jam, mingguan, dan per model semua akun Claude Code sekaligus; ccam statusline menampilkan akun dan penggunaannya di Claude Code."
-updated: 2026-12-05
+updated: 2026-12-13
 order: 3
 translation: machine
-sourceHash: "39646babd15e"
+sourceHash: "3824ebbf36f2"
 ---
 
 `ccam usage` menampilkan seberapa banyak setiap batas sudah terpakai di semua akun sekaligus: batas 5 jam, batas mingguan, dan batas mingguan khusus setiap model (seperti Fable). Pakai perintah ini sebelum memulai tugas yang panjang, atau saat Claude Code memberi tahu bahwa batas sudah dekat, untuk melihat akun mana yang masih punya sisa kuota. `ccam statusline` menampilkan nama akun dan penggunaannya di status line Claude Code selama Anda bekerja. Untuk melihat token dan perkiraan biaya di balik penggunaan itu, `ccam ccusage` menjalankan [ccusage](https://ccusage.com) pada percakapan semua akun ([di bawah](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ Jika Claude Code menolak permintaan karena sebuah jendela sudah penuh, jendela i
 
 Akun yang belum login menampilkan `not logged in → ccam login <name>`, dan akun kunci API menampilkan `no limits (API)`. Login yang kedaluwarsa dibahas [di bawah](#expired-logins).
 
-Baris terakhir, yang hanya muncul jika Anda punya lebih dari satu akun, menyebutkan akun yang akan dibuka [`ccam next --auto`](/features/next), dengan aturan yang hampir sama: `auto_max_usage`, `auto_strategy`, sesi yang sedang berjalan, dan organisasi akun yang terakhir Anda pakai, serta tidak pernah menyebut akun yang punya jendela di 100% ([Cara ccam memilih akun](/docs/account-selection#choosing-by-usage)). Berbeda dengan `ccam next --auto`, baris ini tidak memeriksa login, jadi bisa saja menyebut akun yang login-nya sudah kedaluwarsa. Dengan strategi default `headroom`, baris itu berbunyi `→ Most headroom: <name>`; dengan `expiring` atau `balance`, baris itu menyertakan alasannya, seperti `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Untuk melanjutkan sebagai akun itu saat batas tercapai, lihat [Melanjutkan saat batas tercapai](/features/next) dan [Perpindahan akun otomatis](/features/auto-switch).
+Baris terakhir, yang hanya muncul jika Anda punya lebih dari satu akun, menyebutkan akun yang akan dibuka [`ccam next --auto`](/features/next), dengan aturan yang hampir sama: `auto_max_usage`, `auto_strategy`, [prioritas](/docs/account-selection#priority) jika `use_priority = true`, sesi yang sedang berjalan, dan organisasi akun yang terakhir Anda pakai, serta tidak pernah menyebut akun yang punya jendela di 100% ([Cara ccam memilih akun](/docs/account-selection#choosing-by-usage)). Berbeda dengan `ccam next --auto`, baris ini tidak memeriksa login, jadi bisa saja menyebut akun yang login-nya sudah kedaluwarsa. Dengan strategi default `headroom`, baris itu berbunyi `→ Most headroom: <name>`; dengan `expiring` atau `balance`, atau ketika prioritas yang menentukan pilihan, baris itu menyertakan alasannya, seperti `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Untuk melanjutkan sebagai akun itu saat batas tercapai, lihat [Melanjutkan saat batas tercapai](/features/next) dan [Perpindahan akun otomatis](/features/auto-switch).
 
 ### Memantau angka
 

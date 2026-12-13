@@ -1,10 +1,10 @@
 ---
 title: "Melanjutkan saat batas tercapai"
 description: "Saat akun mencapai batas penggunaan, ccam next --continue membawa percakapan ke akun lain, /ccam:switch menyerahkannya, dan --fallback mengulang tugas -p."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "e469291c97a1"
+sourceHash: "89dd80e74b86"
 ---
 
 Saat batas penggunaan menghentikan Claude Code, Anda bisa menunggu reset atau langsung lanjut sebagai salah satu akun Anda yang lain. ccam menyediakan empat cara untuk melanjutkan:
@@ -22,7 +22,7 @@ Saat batas penggunaan menghentikan Claude Code, Anda bisa menunggu reset atau la
 ccam next
 ```
 
-`ccam next` memulai sesi Claude Code baru sebagai akun berikutnya, yaitu akun berikutnya yang sudah login, menurut urutan nomor, setelah akun yang terakhir Anda pakai. ccam menampilkan perpindahannya sebagai `→ <from> → <to>` di error standar, lalu menjalankan Claude Code sebagai akun baru dengan cara yang sama seperti `ccam <name>`. `<from>` adalah akun yang terakhir Anda pakai, atau, dengan `--continue`, akun pemilik percakapan.
+`ccam next` memulai sesi Claude Code baru sebagai akun berikutnya, yaitu akun berikutnya yang sudah login, menurut urutan nomor atau, jika `use_priority = true`, menurut urutan [prioritas](/docs/account-selection#priority), setelah akun yang terakhir Anda pakai. ccam menampilkan perpindahannya sebagai `→ <from> → <to>` di error standar, lalu menjalankan Claude Code sebagai akun baru dengan cara yang sama seperti `ccam <name>`. `<from>` adalah akun yang terakhir Anda pakai, atau, dengan `--continue`, akun pemilik percakapan.
 
 **Kursi Team dan Enterprise.** Pemilihan akun otomatis (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, tombol `n` di dasbor, dan [`auto_switch`](/features/auto-switch) jika Anda mengaktifkannya) juga berpindah antarkursi dalam organisasi Claude Team atau Enterprise yang sama, dan hal ini bisa melanggar ketentuan Anthropic. Baca [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) dan tanyakan dulu kepada organisasi Anda dan Anthropic sebelum mengandalkannya.
 
@@ -89,11 +89,11 @@ CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /u
 Setiap peluncuran lewat ccam menulis waktunya ke `~/.local/state/ccam/last-used/<name>`, dan `ccam next` membaca file-file ini untuk mengetahui akun mana yang terakhir Anda pakai.
 
 1. ccam mendata akun yang login-nya masih berfungsi: login Claude di `.credentials.json`, atau di macOS di Rantai Kunci (Keychain), yang belum kedaluwarsa sepenuhnya atau dihapus Claude Code. Akun yang memakai kunci API tidak punya batas paket dan tidak pernah dipilih.
-2. Tanpa `--auto`, ccam memilih secara bergiliran: mulai dari akun setelah akun yang terakhir Anda pakai, ccam mengambil akun berikutnya yang sudah login menurut urutan nomor. Dengan `--continue`, ccam mulai dari akun pemilik percakapan dan tetap di organisasinya, kecuali `cross_org = true`.
-3. Jika `--auto` dipakai, ccam mengecek penggunaan semua akun sekaligus, seperti `ccam usage`, dan mengambil akun dengan sisa kuota terbanyak. Akun yang sudah 100%, akun dari organisasi lain (kecuali dengan `--cross-org`), dan folder yang login ke akun Claude yang sama tidak diikutkan.
+2. Tanpa `--auto`, ccam memilih secara bergiliran: mulai dari akun setelah akun yang terakhir Anda pakai, ccam mengambil akun berikutnya yang sudah login menurut urutan nomor; dengan `use_priority = true`, menurut urutan prioritas, lalu menurut nomor. Dengan `--continue`, ccam mulai dari akun pemilik percakapan dan tetap di organisasinya, kecuali `cross_org = true`.
+3. Jika `--auto` dipakai, ccam mengecek penggunaan semua akun sekaligus, seperti `ccam usage`, dan mengambil akun dengan sisa kuota terbanyak; dengan `use_priority = true`, hanya akun dengan nomor prioritas terendah yang masih punya sisa kuota yang dipertimbangkan. Akun yang sudah 100%, akun dari organisasi lain (kecuali dengan `--cross-org`), dan folder yang login ke akun Claude yang sama tidak diikutkan.
 4. ccam lalu menjalankan akun yang dipilih persis seperti `ccam <name>`: memeriksa tautan akun, menerapkan pembagian MCP, mendaftarkan sesi, dan menggantikan dirinya dengan Claude Code ([Berpindah akun](/features/launch)).
 
-[Cara ccam memilih akun](/docs/account-selection) menjelaskan kedua aturan itu langkah demi langkah, beserta pengaturan yang mengubahnya (`auto_max_usage`, `auto_strategy`, `cross_org`) dan apa yang terjadi jika tidak ada akun yang punya sisa kuota: ccam keluar dengan kode 75, atau, dengan `--wait`, menunggu reset pertama.
+[Cara ccam memilih akun](/docs/account-selection) menjelaskan kedua aturan itu langkah demi langkah, beserta pengaturan yang mengubahnya (`auto_max_usage`, `auto_strategy`, `cross_org`, `use_priority`) dan apa yang terjadi jika tidak ada akun yang punya sisa kuota: ccam keluar dengan kode 75, atau, dengan `--wait`, menunggu reset pertama.
 
 ### --continue
 
@@ -188,7 +188,7 @@ Summary: …
 3. ccam menjalankan `claude` sebagai proses anak alih-alih `exec`, menahan output standarnya, dan meneruskan error standar begitu muncul.
 4. Jika `claude` keluar dengan 0, atau gagal karena alasan lain, output yang ditahan dan kode keluarnya diteruskan tanpa diubah. Begitu pula proses yang diakhiri sinyal (kode keluar di atas 128): proses itu memang diminta berhenti, jadi tidak dijalankan lagi.
 5. Sebuah kegagalan dianggap batas penggunaan jika pesan Claude Code menyatakannya, yaitu salah satu pesan batas penggunaan yang dikenali [hook](#inside-claude-code), termasuk di dalam output `--output-format json` atau `stream-json`, atau jika penggunaan akun menunjukkan jendela 5 jam, mingguan, atau `--model`-nya di 100% (termasuk catatan batas).
-6. Lalu output percobaan itu dibuang, dan perintah yang sama dijalankan sebagai akun lain yang sudah login: akun yang akan dipilih `--auto` ([caranya](/docs/account-selection#choosing-by-usage)), lalu akun yang penggunaannya tidak bisa dicek, menurut urutan nomor. Akun yang sudah 100% dilewati, akun dengan login kunci API tidak pernah dicoba, dan setiap akun dicoba paling banyak sekali.
+6. Lalu output percobaan itu dibuang, dan perintah yang sama dijalankan sebagai akun lain yang sudah login: akun yang akan dipilih `--auto` ([caranya](/docs/account-selection#choosing-by-usage)), lalu akun yang penggunaannya tidak bisa dicek, menurut urutan nomor (dengan `use_priority = true`, menurut prioritas lebih dulu). Akun yang sudah 100% dilewati, akun dengan login kunci API tidak pernah dicoba, dan setiap akun dicoba paling banyak sekali.
 7. Jika ada `-c`, `--continue`, `-r`, atau `--resume` di antara argumen, hanya akun dalam grup riwayat yang sama yang dicoba, agar percakapannya bisa ditemukan.
 8. Hanya akun dari organisasi yang sama yang dicoba, seperti pada `--auto` (`cross_org = true` mencabut aturan ini).
 
