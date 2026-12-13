@@ -1,7 +1,7 @@
 ---
 title: Continuing at the limit
 description: "When an account hits its usage limit, ccam next --continue carries the conversation to another account, /ccam:switch hands it on and --fallback reruns -p jobs."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: source
 ---
@@ -21,7 +21,7 @@ When a usage limit stops Claude Code, you can wait for the reset or go on right 
 ccam next
 ```
 
-`ccam next` starts a new Claude Code session as the next account: the logged-in account after the one you used last, in number order. ccam prints the switch as `→ <from> → <to>` on standard error, then starts Claude Code as the new account the same way `ccam <name>` does. `<from>` is the account you used last, or with `--continue` the account the conversation belongs to.
+`ccam next` starts a new Claude Code session as the next account: the logged-in account after the one you used last, in number order, or in [priority](/docs/account-selection#priority) order when `use_priority = true`. ccam prints the switch as `→ <from> → <to>` on standard error, then starts Claude Code as the new account the same way `ccam <name>` does. `<from>` is the account you used last, or with `--continue` the account the conversation belongs to.
 
 **Team and Enterprise seats.** Automatic account selection (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, the dashboard's `n` and, once you turn it on, [`auto_switch`](/features/auto-switch)) also switches between seats of the same Claude Team or Enterprise organization, which may violate Anthropic's terms. Read the [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) and check with your organization and Anthropic before you rely on it.
 
@@ -88,11 +88,11 @@ CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /u
 Every launch through ccam writes its time to `~/.local/state/ccam/last-used/<name>`, and `ccam next` reads these files to know which account you used last.
 
 1. ccam lists the accounts that have a working login: a Claude login in `.credentials.json`, or on macOS in the Keychain, that has not fully expired or been cleared by Claude Code. Accounts that use an API key have no plan limits and are never chosen.
-2. Without `--auto`, ccam takes turns: it starts after the account you used last and takes the next logged-in account in number order. With `--continue`, it starts at the account that holds the conversation and stays in its organization, unless `cross_org = true`.
-3. With `--auto`, ccam looks up every account's usage at once, as `ccam usage` does, and takes the one with the most room. Accounts at 100%, accounts of another organization (unless `--cross-org`) and folders logged in to the same Claude account are left out.
+2. Without `--auto`, ccam takes turns: it starts after the account you used last and takes the next logged-in account in number order; with `use_priority = true`, in priority order, then by number. With `--continue`, it starts at the account that holds the conversation and stays in its organization, unless `cross_org = true`.
+3. With `--auto`, ccam looks up every account's usage at once, as `ccam usage` does, and takes the one with the most room; with `use_priority = true`, only accounts with the lowest priority number that still have room are considered. Accounts at 100%, accounts of another organization (unless `--cross-org`) and folders logged in to the same Claude account are left out.
 4. ccam then starts the chosen account exactly as `ccam <name>` would: it checks the account's links, applies MCP sharing, registers the session and replaces itself with Claude Code ([Switching accounts](/features/launch)).
 
-[How ccam picks an account](/docs/account-selection) explains both rules step by step, with the settings that change them (`auto_max_usage`, `auto_strategy`, `cross_org`) and what happens when no account has room: ccam exits with code 75, or with `--wait` waits for the first reset.
+[How ccam picks an account](/docs/account-selection) explains both rules step by step, with the settings that change them (`auto_max_usage`, `auto_strategy`, `cross_org`, `use_priority`) and what happens when no account has room: ccam exits with code 75, or with `--wait` waits for the first reset.
 
 ### --continue
 
@@ -187,7 +187,7 @@ Summary: …
 3. ccam starts `claude` as a child process instead of `exec`, holds its standard output back, and passes standard error through as it comes.
 4. When `claude` exits with 0, or fails for another reason, the held output and the exit code are passed on unchanged. So is a run ended by a signal (an exit code above 128): it was asked to stop, and is not run again.
 5. A failure counts as the usage limit when Claude Code's message says so, any of the usage-limit messages the [hook](#inside-claude-code) knows, also inside `--output-format json` or `stream-json` output, or when the account's usage shows its 5-hour, weekly or `--model` window at 100% (a limit record included).
-6. Then the output of that attempt is dropped and the same command runs as another logged-in account: the one `--auto` would choose ([how](/docs/account-selection#choosing-by-usage)), then accounts whose usage cannot be looked up, in number order. Accounts at 100% are skipped, accounts with an API key login are never tried, and each account is tried at most once.
+6. Then the output of that attempt is dropped and the same command runs as another logged-in account: the one `--auto` would choose ([how](/docs/account-selection#choosing-by-usage)), then accounts whose usage cannot be looked up, in number order (by priority first when `use_priority = true`). Accounts at 100% are skipped, accounts with an API key login are never tried, and each account is tried at most once.
 7. With `-c`, `--continue`, `-r` or `--resume` among the arguments, only accounts in the same history group are tried, so the conversation can be found.
 8. Only accounts of the same organization are tried, as with `--auto` (`cross_org = true` lifts this).
 
