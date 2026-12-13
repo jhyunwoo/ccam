@@ -1,10 +1,10 @@
 ---
 title: "Uso de todas as contas"
 description: "O ccam usage mostra de uma vez os limites de 5 horas, semanal e por modelo das contas do Claude Code, e o ccam statusline põe a conta e o uso no Claude Code."
-updated: 2026-12-05
+updated: 2026-12-13
 order: 3
 translation: machine
-sourceHash: "39646babd15e"
+sourceHash: "3824ebbf36f2"
 ---
 
 O `ccam usage` mostra, para todas as contas de uma vez, quanto de cada limite já foi usado: o limite de 5 horas, o limite semanal e o limite semanal próprio de cada modelo (como o Fable). Use-o antes de começar uma tarefa longa, ou quando o Claude Code avisar que um limite está perto, para ver qual conta ainda tem espaço. O `ccam statusline` coloca o nome da conta e o uso dela na linha de status do Claude Code enquanto você trabalha. Para ver os tokens e os custos estimados por trás desse uso, o `ccam ccusage` executa o [ccusage](https://ccusage.com) sobre as conversas de todas as contas ([veja abaixo](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ Se o Claude Code recusou uma solicitação porque uma janela estava cheia, essa 
 
 Uma conta sem login mostra `not logged in → ccam login <name>`, e uma conta com chave de API mostra `no limits (API)`. Os logins expirados são explicados [mais abaixo](#expired-logins).
 
-A última linha, que só aparece quando você tem mais de uma conta, indica a conta que o [`ccam next --auto`](/features/next) abriria, seguindo quase as mesmas regras: `auto_max_usage`, `auto_strategy`, as sessões em execução e a organização da última conta usada, e nunca uma conta com alguma janela em 100% ([Como o ccam escolhe uma conta](/docs/account-selection#choosing-by-usage)). Diferente do `ccam next --auto`, ela não verifica o login, então pode indicar uma conta cujo login expirou. Com a estratégia padrão `headroom`, a linha diz `→ Most headroom: <name>`; com `expiring` ou `balance`, ela dá o motivo, como `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Para continuar o trabalho nessa conta ao atingir um limite, consulte [Continuar ao atingir o limite](/features/next) e [Troca automática de conta](/features/auto-switch).
+A última linha, que só aparece quando você tem mais de uma conta, indica a conta que o [`ccam next --auto`](/features/next) abriria, seguindo quase as mesmas regras: `auto_max_usage`, `auto_strategy`, as [prioridades](/docs/account-selection#priority) com `use_priority = true`, as sessões em execução e a organização da última conta usada, e nunca uma conta com alguma janela em 100% ([Como o ccam escolhe uma conta](/docs/account-selection#choosing-by-usage)). Diferente do `ccam next --auto`, ela não verifica o login, então pode indicar uma conta cujo login expirou. Com a estratégia padrão `headroom`, a linha diz `→ Most headroom: <name>`; com `expiring` ou `balance`, ou quando uma prioridade decidiu a escolha, ela dá o motivo, como `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Para continuar o trabalho nessa conta ao atingir um limite, consulte [Continuar ao atingir o limite](/features/next) e [Troca automática de conta](/features/auto-switch).
 
 ### Acompanhar os números
 
