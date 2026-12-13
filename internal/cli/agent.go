@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -77,16 +78,17 @@ type agentOutput struct {
 	SessionID string   `json:"session_id"`
 	Result    string   `json:"result"`
 	IsError   bool     `json:"is_error"`
-	Accounts  []string `json:"accounts"` // every account the task ran as, in order
+	Accounts  []string `json:"accounts"`       // every account the task ran as, in order
+	Pane      string   `json:"pane,omitempty"` // the herdr pane it ran in (--pane)
 }
 
 func agentCmd(e *env) *cobra.Command {
-	var asJSON, list bool
+	var asJSON, list, pane bool
 	var model, resume, inPane string
 	var sessions []string
 	var choice choiceFlags
 	cmd := &cobra.Command{
-		Use:   "agent [--model <model>] [--resume <id>] [--json] [--] <task> | ccam agent --list [--session <id>] [--json]",
+		Use:   "agent [--pane] [--model <model>] [--resume <id>] [--json] [--] <task> | ccam agent --list [--session <id>] [--json]",
 		Short: "Run a task as another account, so it uses that account's usage",
 		Long: "Runs the task with claude -p in this folder as another logged-in account and prints\n" +
 			"Claude's last reply. Claude Code calls it like a subagent that uses another account's\n" +
@@ -103,6 +105,12 @@ func agentCmd(e *env) *cobra.Command {
 			"The task comes from the arguments, or from standard input when there are none.\n" +
 			"stderr names the agent's session; --resume <id> continues that conversation with a\n" +
 			"follow-up task. An agent cannot start agents of its own.\n\n" +
+			"--pane, from a Claude Code session in a herdr pane, runs the agent as an interactive\n" +
+			"Claude Code in a new pane beside it instead, where you can watch it and answer its\n" +
+			"permission prompts; it may then run as the calling account too. ccam waits for the\n" +
+			"agent's turn to end, prints its reply as above (--json adds the pane), and ends that\n" +
+			"Claude Code; the pane stays open, and --pane --resume continues in it. On Windows the\n" +
+			"agent runs in the background.\n\n" +
 			"--list shows the agents of the last 24 hours or still running instead (or, with\n" +
 			"--session, those that Claude Code session called): account, state and task, as JSON\n" +
 			"with --json.\n\n" +
@@ -111,6 +119,7 @@ func agentCmd(e *env) *cobra.Command {
 			"  ccam agent --model opus -- \"-v breaks the parser: find out why\"\n" +
 			"  ccam agent --resume 7f3c9a2e-… \"now add a test for it\"\n" +
 			"  ccam agent --json < task.md\n" +
+			"  ccam agent --pane --json < task.md\n" +
 			"  ccam agent --list --session \"$CLAUDE_CODE_SESSION_ID\"",
 		Args: func(cmd *cobra.Command, args []string) error {
 			return spacedValue(cmd, args, "wait", DefaultWait)
@@ -126,6 +135,9 @@ func agentCmd(e *env) *cobra.Command {
 				return errors.New("--session goes with --list")
 			}
 			if list {
+				if pane {
+					return errors.New("--pane does not go with --list")
+				}
 				if len(args) > 0 || resume != "" {
 					return errors.New("--list takes no task and no --resume")
 				}
@@ -138,6 +150,16 @@ func agentCmd(e *env) *cobra.Command {
 			}
 			if os.Getenv(agentEnv) != "" {
 				return errors.New("ccam agent runs inside an agent here, which cannot start agents of its own; do the task yourself")
+			}
+			if pane {
+				if _, _, ok := herdrBin(); !ok {
+					return codedError{2, "--pane needs herdr: run ccam agent from a Claude Code session inside a herdr pane"}
+				}
+				// Only killing it would end an interactive claude there.
+				if runtime.GOOS == "windows" {
+					fmt.Fprintln(e.stderr, "ccam: --pane is not supported on Windows; the agent runs in the background")
+					pane = false
+				}
 			}
 			task := strings.TrimSpace(strings.Join(args, " "))
 			if task == "" && !isTerminal(e.stdin) {
@@ -163,18 +185,19 @@ func agentCmd(e *env) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			a := &agentRun{e: e, cfg: cfg, policy: p, wait: wait, org: newOrgs(e, cfg, choice.crossOrg), json: asJSON}
+			a := &agentRun{e: e, cfg: cfg, policy: p, wait: wait, org: newOrgs(e, cfg, choice.crossOrg), json: asJSON, pane: pane}
 			a.caller = callerProfile(e, cfg)
 			a.title = agentTitle(task)
 			if id := os.Getenv("CLAUDE_CODE_SESSION_ID"); sessionID(id) {
 				a.callerSession = id
 			}
-			base := []string{"-p", "--output-format", "json"}
+			var base []string
 			if model != "" {
 				base = append(base, "--model", model)
 			}
 			// The calling session's permission mode and effort, which a -p
-			// run needs to use tools at all: nobody is there to allow them.
+			// run needs to use tools at all: nobody is there to allow them
+			// (and a pane agent gets no more than a background one).
 			// A mode ccam cannot tell, or one Claude Code would refuse, is
 			// the default one, named so that the agent account's own
 			// settings cannot give it more.
@@ -193,6 +216,7 @@ func agentCmd(e *env) *cobra.Command {
 	cmd.Flags().StringVar(&model, "model", "", "the model the agent uses (its weekly limit counts too), e.g. opus")
 	cmd.Flags().StringVar(&resume, "resume", "", "continue the conversation of an earlier agent (the session id it printed)")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print the account, session and reply (with --list, the agents) as JSON")
+	cmd.Flags().BoolVar(&pane, "pane", false, "run the agent as an interactive Claude Code in a new herdr pane beside this one")
 	cmd.Flags().BoolVar(&list, "list", false, "list the agents of the last 24 hours or still running: account, state and task")
 	cmd.Flags().StringArrayVar(&sessions, "session", nil, "with --list, only the agents this Claude Code session called, whatever their age (repeatable)")
 	choice.add(cmd)
@@ -211,9 +235,10 @@ type agentRun struct {
 	wait   time.Duration
 	org    *orgs
 	caller *config.Profile // nil when ccam agent knows of none
-	base   []string        // claude args before the session's
+	base   []string        // claude args before the session's, shared by run (after -p) and runPane
 	json   bool
-	pane   bool // the agent runs interactively in a herdr pane, and may run as the caller
+	pane   bool   // the agent runs interactively in a herdr pane, and may run as the caller
+	paneID string // the pane it ran in, for --json
 
 	title         string // what the records call the task
 	callerSession string // the Claude Code session that ran ccam agent, "" for none
@@ -333,14 +358,18 @@ func (a *agentRun) none(msg string) string {
 	if a.caller == nil {
 		return msg
 	}
-	return a.org.none(a.caller, msg+" other than "+a.caller.Name)
+	if !a.pane {
+		msg += " other than " + a.caller.Name
+	}
+	return a.org.none(a.caller, msg)
 }
 
-// start runs task in a new conversation as the account with the most room.
-func (a *agentRun) start(task string) error {
+// pick chooses the candidate with the most room, waiting for one as --wait
+// says, and says why it was chosen.
+func (a *agentRun) pick() (*config.Profile, string, error) {
 	profs := a.candidates()
 	if len(profs) == 0 {
-		return noRoom(a.none("no logged-in account to run the agent as"))
+		return nil, "", noRoom(a.none("no logged-in account to run the agent as"))
 	}
 	var picked *usage.Report
 	prof, err := untilRoom(a.e, a.policy, a.wait, a.none("no account with known usage and headroom to run the agent as"), func() (*config.Profile, []*usage.Report, error) {
@@ -349,13 +378,22 @@ func (a *agentRun) start(task string) error {
 		return prof, reports, err
 	})
 	if err != nil {
+		return nil, "", err
+	}
+	return prof, a.policy.Use(picked, clock()), nil
+}
+
+// start runs task in a new conversation as the account with the most room.
+func (a *agentRun) start(task string) error {
+	prof, why, err := a.pick()
+	if err != nil {
 		return err
 	}
 	cwd, err := os.Getwd()
 	if err != nil {
 		return err
 	}
-	return a.run(prof, a.policy.Use(picked, clock()), cwd, "", "", task)
+	return a.run(prof, why, cwd, "", "", task)
 }
 
 // resume continues the conversation of the agent session id with task: as
@@ -388,21 +426,10 @@ func (a *agentRun) resume(id, task string) error {
 		}
 	}
 	if prof == nil {
-		profs := a.candidates()
-		if len(profs) == 0 {
-			return noRoom(a.none("no logged-in account to run the agent as"))
-		}
-		var picked *usage.Report
 		var err error
-		prof, err = untilRoom(a.e, a.policy, a.wait, a.none("no account with known usage and headroom to run the agent as"), func() (*config.Profile, []*usage.Report, error) {
-			prof, r, reports, err := pickOnce(a.e, a.cfg, profs, a.policy)
-			picked = r
-			return prof, reports, err
-		})
-		if err != nil {
+		if prof, why, err = a.pick(); err != nil {
 			return err
 		}
-		why = a.policy.Use(picked, clock())
 	}
 	return a.run(prof, why, rec.Cwd, rec.Transcript, id, task)
 }
@@ -411,8 +438,12 @@ func (a *agentRun) resume(id, task string) error {
 // the conversation at from (--resume <file> --fork-session) when from is
 // set; follows is the session id of the run that conversation is, recorded
 // with each run. When the account reaches its usage limit, the conversation
-// goes on the same way as another account, at most once per account.
+// goes on the same way as another account, at most once per account. A pane
+// agent runs in a herdr pane instead (runPane).
 func (a *agentRun) run(prof *config.Profile, why, cwd, from, follows, task string) error {
+	if a.pane {
+		return a.runPane(prof, why, cwd, from, follows, task)
+	}
 	e := a.e
 	tried := map[string]bool{}
 	if a.caller != nil {
@@ -424,7 +455,7 @@ func (a *agentRun) run(prof *config.Profile, why, cwd, from, follows, task strin
 		tried[prof.Name] = true
 		accounts = append(accounts, prof.Name)
 		id := newSessionID()
-		args := append([]string{}, a.base...)
+		args := append([]string{"-p", "--output-format", "json"}, a.base...)
 		args = append(args, "--session-id", id)
 		if from != "" {
 			args = append(args, "--resume", from, "--fork-session")
@@ -491,22 +522,12 @@ func (a *agentRun) run(prof *config.Profile, why, cwd, from, follows, task strin
 			fmt.Fprintf(e.stderr, "ccam: %s reached its usage limit, and no other account the agent may use has room left\n", prof.Name)
 			rec.State = agentWaiting
 			_ = saveAgentRecord(e, id, rec)
-			// The first look only finds out how long to wait (as for
-			// --fallback): saved usage may still show room in an account
-			// that just reached its limit.
-			first, began := true, clock()
+			began := clock()
 			again := map[string]bool{}
 			if a.caller != nil {
 				again[a.caller.Name] = true
 			}
-			next, err = untilRoom(e, a.policy, left, a.none("no account has room left to run the agent as"), func() (*config.Profile, []*usage.Report, error) {
-				p, reports := targetIn(e, a.cfg, a.org, prof, again, nil, a.policy)
-				if first {
-					first = false
-					return nil, reports, nil
-				}
-				return p, reports, nil
-			})
+			next, err = a.waitAccount(prof, again, left)
 			left -= clock().Sub(began)
 			if err != nil {
 				a.end(id, rec, agentFailed, "", lk)
@@ -530,6 +551,22 @@ func (a *agentRun) run(prof *config.Profile, why, cwd, from, follows, task strin
 		}
 		prof, why, from, follows, task = next, "", path, id, handoff.ContinuePrompt
 	}
+}
+
+// waitAccount waits, at most left, for an account to have room that the
+// conversation may go on as (targetIn from from, leaving out again). The
+// first look only finds out how long to wait (as for --fallback): saved usage
+// may still show room in an account that just reached its limit.
+func (a *agentRun) waitAccount(from *config.Profile, again map[string]bool, left time.Duration) (*config.Profile, error) {
+	first := true
+	return untilRoom(a.e, a.policy, left, a.none("no account has room left to run the agent as"), func() (*config.Profile, []*usage.Report, error) {
+		p, reports := targetIn(a.e, a.cfg, a.org, from, again, nil, a.policy)
+		if first {
+			first = false
+			return nil, reports, nil
+		}
+		return p, reports, nil
+	})
 }
 
 // end writes how the conversation id ended into its record, then lets go of
@@ -580,7 +617,7 @@ func (a *agentRun) finish(prof *config.Profile, id string, accounts []string, re
 	failed := code != 0 || res.IsError || !ok
 	switch {
 	case a.json:
-		o := agentOutput{Account: prof.Name, SessionID: id, Result: res.Result, IsError: failed, Accounts: accounts}
+		o := agentOutput{Account: prof.Name, SessionID: id, Result: res.Result, IsError: failed, Accounts: accounts, Pane: a.paneID}
 		if !ok {
 			o.Result = strings.TrimSpace(string(out))
 		}

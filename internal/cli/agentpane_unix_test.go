@@ -3,7 +3,9 @@
 package cli
 
 import (
+	"context"
 	"errors"
+	"os"
 	"os/exec"
 	"syscall"
 	"testing"
@@ -110,5 +112,37 @@ func TestInPaneLeavesAWorkerThatHasADispatcher(t *testing.T) {
 				t.Fatalf("claude ended with signal %v, record %+v", *ended, w.record(t))
 			}
 		})
+	}
+}
+
+// The dispatcher's worker is alive while the entry has not said which process
+// claude is, then as long as that process runs, and not once a signal came.
+func TestHerdrWorkerAlive(t *testing.T) {
+	w := newPaneWorker(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	hw := &herdrWorker{a: &agentRun{e: w.e}, id: w.id, rec: w.record(t), ctx: ctx}
+	if !hw.Alive() {
+		t.Fatal("not alive before claude's pid is known")
+	}
+	ended := exec.Command("true")
+	if err := ended.Run(); err != nil {
+		t.Skip("no true:", err)
+	}
+	rec := w.record(t)
+	rec.ClaudePID = ended.Process.Pid
+	w.save(t, rec)
+	if hw.Alive() {
+		t.Fatal("alive after claude ended")
+	}
+	rec.ClaudePID = os.Getpid()
+	w.save(t, rec)
+	hw = &herdrWorker{a: &agentRun{e: w.e}, id: w.id, rec: rec, ctx: ctx}
+	if !hw.Alive() {
+		t.Fatal("not alive while claude runs")
+	}
+	cancel()
+	if hw.Alive() {
+		t.Fatal("alive after a signal")
 	}
 }

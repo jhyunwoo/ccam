@@ -6,8 +6,9 @@
 // Code, it ends with 143 on SIGTERM, and with FAKE_RECORD it lists itself
 // in its config folder while it runs (sessions/<pid>.json). With FAKE_HOOK
 // it stops a turn at a usage limit and runs the real ccam hook (hook.go), or
-// with FAKE_HOOK=herdr plays a session start and a turn end. Run by the
-// name herdr, it stands in for herdr instead and records its calls.
+// with FAKE_HOOK=herdr plays a session start and a turn end. As an agent in
+// a herdr pane it plays an interactive worker (paneWorker). Run by the name
+// herdr, it stands in for herdr instead and records its calls.
 package main
 
 import (
@@ -49,10 +50,19 @@ func main() {
 		unlist()
 		return
 	}
+	args := ucrtArgs()
+	// A worker in a herdr pane (paneWorker) shows herdr its status there.
+	status := ""
+	if os.Getenv("CCAM_AGENT") == "1" && os.Getenv("HERDR_PANE_ID") != "" && os.Getenv("FAKE_HERDR_STATE") != "" && !slices.Contains(args, "-p") {
+		status = filepath.Join(os.Getenv("FAKE_HERDR_STATE"), os.Getenv("HERDR_PANE_ID")+".status")
+	}
 	term := make(chan os.Signal, 1)
 	signal.Notify(term, syscall.SIGTERM)
 	go func() {
 		<-term
+		if status != "" {
+			os.Remove(status) // herdr no longer sees a Claude Code in the pane
+		}
 		if path := os.Getenv("FAKE_TERMS"); path != "" {
 			// The accounts whose runs SIGTERM ended, in order.
 			if f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil {
@@ -62,7 +72,6 @@ func main() {
 		}
 		os.Exit(143)
 	}()
-	args := ucrtArgs()
 	dir := os.Getenv("CLAUDE_CONFIG_DIR")
 	profile := os.Getenv("CCAM_PROFILE")
 	var log strings.Builder
@@ -111,6 +120,9 @@ func main() {
 		must(err)
 		fmt.Fprintln(f, profile)
 		f.Close()
+	}
+	if status != "" {
+		paneWorker(args, dir, profile, status)
 	}
 	stopped := false
 	if from := os.Getenv("FAKE_SWITCH_FROM"); from != "" && from == profile {

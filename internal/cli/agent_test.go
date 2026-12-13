@@ -142,3 +142,19 @@ func TestAgentListShowsPane(t *testing.T) {
 		t.Fatalf("json list: %d %q %s", code, out, errOut)
 	}
 }
+
+// With no account to run as, a background agent says it looked at those other
+// than the caller; a pane agent, which may run as the caller, does not.
+func TestAgentNoneWithPane(t *testing.T) {
+	t.Setenv("CCAM_HOME", t.TempDir())
+	e := &env{paths: paths.FromEnv(), stdout: os.Stdout, stderr: os.Stderr}
+	cfg := &config.Config{Profiles: []config.Profile{{Name: "main", Slot: 1}}}
+	a := &agentRun{e: e, cfg: cfg, org: newOrgs(e, cfg, false), caller: &cfg.Profiles[0]}
+	if got := a.none("no account"); got != "no account other than main" {
+		t.Fatalf("background agent: %q", got)
+	}
+	a.pane = true
+	if got := a.none("no account"); got != "no account" {
+		t.Fatalf("pane agent: %q", got)
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -704,5 +705,45 @@ func TestInPaneFlag(t *testing.T) {
 	calls := stubPaneLaunch(t, func(*launcher.Plan) (int, error) { return 0, nil })
 	if _, errOut, code := c.run("", "agent", "--in-pane", id); code != 1 || !strings.Contains(errOut, agentEnv) || *calls != 0 {
 		t.Fatalf("inside an agent: %d %q, %d launches", code, errOut, *calls)
+	}
+}
+
+// A usage limit ends the dispatcher's turn only when it came in that turn: the
+// conversation of a follow-up holds the limits of earlier ones.
+func TestHerdrWorkerLimited(t *testing.T) {
+	w := newPaneWorker(t)
+	rec := w.record(t)
+	at := time.Now().UTC()
+	row := fmt.Sprintf(`{"isSidechain":false,"type":"assistant","timestamp":%q,"message":{"model":"<synthetic>","role":"assistant","type":"message",`+
+		`"content":[{"type":"text","text":"You've hit your session limit"}]},"apiError":"usage_limit_reached","apiErrorParams":{"rate_limit_info":`+
+		`{"status":"rejected","resetsAt":%d,"rateLimitType":"five_hour"}},"error":"rate_limit","isApiErrorMessage":true,"apiErrorStatus":429}`,
+		at.Format(time.RFC3339Nano), at.Add(time.Hour).Unix())
+	if err := os.WriteFile(rec.Transcript, []byte(row+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	hw := &herdrWorker{a: &agentRun{e: w.e}, id: w.id, rec: rec, start: at.Add(-time.Second)}
+	if !hw.Limited() {
+		t.Fatal("a limit of this turn does not count")
+	}
+	hw.start = at.Add(time.Millisecond)
+	if hw.Limited() {
+		t.Fatal("a limit of an earlier turn counts")
+	}
+}
+
+// A pane is busy while the entry of any run in it still runs, whichever run
+// the follow-up names.
+func TestPaneBusy(t *testing.T) {
+	w := newPaneWorker(t)
+	rec := w.record(t) // in w1:p4, with no entry yet
+	if paneBusy(w.e, "w1:p4") {
+		t.Fatal("busy with no entry")
+	}
+	rec.State, rec.PID = agentRunning, os.Getpid()
+	if err := saveAgentRecord(w.e, newSessionID(), rec); err != nil {
+		t.Fatal(err)
+	}
+	if !paneBusy(w.e, "w1:p4") || paneBusy(w.e, "w1:p5") {
+		t.Fatal("a running entry does not make its pane busy, or another one")
 	}
 }
