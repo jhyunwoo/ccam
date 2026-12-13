@@ -32,6 +32,7 @@ type agentListEntry struct {
 	State         string `json:"state"`
 	MovedTo       string `json:"moved_to"`
 	Follows       string `json:"follows"`
+	Pane          string `json:"pane"`       // the herdr pane an interactive agent runs in, "" for none
 	StartedAt     string `json:"started_at"` // RFC 3339, UTC
 	EndedAt       string `json:"ended_at"`   // "" while running or waiting
 }
@@ -88,7 +89,7 @@ func listAgentRecords(e *env, sessions []string, now time.Time) ([]agentListEntr
 		ent := agentListEntry{
 			SessionID: id, Account: rec.Account, Caller: rec.Caller, CallerSession: rec.CallerSession,
 			Title: rec.Title, Cwd: rec.Cwd, State: state, MovedTo: rec.MovedTo, Follows: rec.Follows,
-			StartedAt: rec.At.UTC().Format(time.RFC3339),
+			Pane: rec.Pane, StartedAt: rec.At.UTC().Format(time.RFC3339),
 		}
 		if !rec.Ended.IsZero() {
 			ent.EndedAt = rec.Ended.UTC().Format(time.RFC3339)
@@ -151,7 +152,11 @@ func printAgentList(e *env, list []agentListEntry, bySession bool) {
 		if a.State == agentMoved && a.MovedTo != "" {
 			task += " → " + clean.Text(a.MovedTo)
 		}
-		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", clean.Text(a.Account), a.State, started, task)
+		state := a.State
+		if a.Pane != "" {
+			state += " pane " + clean.Text(a.Pane)
+		}
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", clean.Text(a.Account), state, started, task)
 	}
 	_ = tw.Flush()
 }

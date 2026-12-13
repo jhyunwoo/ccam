@@ -35,16 +35,17 @@ const agentEnv = "CCAM_AGENT"
 // agentKeep is how long a record of an agent's conversation is kept.
 const agentKeep = 30 * 24 * time.Hour
 
-// How an agent conversation stands. A record holds waiting, done, failed,
-// moved or stopped; a conversation that is running has no state yet, and
-// holds its lock file (agentLockPath).
+// How an agent conversation stands. A record holds starting, waiting, done,
+// failed, moved or stopped; a conversation that is running has no state yet,
+// and holds its lock file (agentLockPath).
 const (
-	agentRunning = "running"
-	agentWaiting = "waiting" // at its limit, waiting for an account to reset
-	agentDone    = "done"
-	agentFailed  = "failed"
-	agentMoved   = "moved" // went on as another account
-	agentStopped = "stopped"
+	agentRunning  = "running"
+	agentStarting = "starting" // in a pane, not yet working on the task
+	agentWaiting  = "waiting"  // at its limit, waiting for an account to reset
+	agentDone     = "done"
+	agentFailed   = "failed"
+	agentMoved    = "moved" // went on as another account
+	agentStopped  = "stopped"
 )
 
 // agentTitleMax is how many characters of the task a record keeps as its title.
@@ -63,6 +64,9 @@ type agentRecord struct {
 	State         string    `json:"state,omitempty"`          // how it stands, see agentDone and the others
 	MovedTo       string    `json:"moved_to,omitempty"`       // the account it went on as, when moved
 	Follows       string    `json:"follows,omitempty"`        // the session id of the run it goes on from
+	Pane          string    `json:"pane,omitempty"`           // the herdr pane an interactive agent runs in
+	PID           int       `json:"pid,omitempty"`            // the ccam process in that pane
+	ClaudePID     int       `json:"claude_pid,omitempty"`     // the claude process it runs
 	At            time.Time `json:"at"`
 	Ended         time.Time `json:"ended,omitzero"`
 }
@@ -200,6 +204,7 @@ type agentRun struct {
 	caller *config.Profile // nil when ccam agent knows of none
 	base   []string        // claude args before the session's
 	json   bool
+	pane   bool // the agent runs interactively in a herdr pane, and may run as the caller
 
 	title         string // what the records call the task
 	callerSession string // the Claude Code session that ran ccam agent, "" for none
@@ -298,12 +303,13 @@ func newSessionID() string {
 }
 
 // candidates are the accounts an agent may run as: logged in, not the
-// caller, and fitting the caller (not its Claude account, its pool).
+// caller unless the agent runs in a pane, and fitting the caller (not its
+// Claude account, its pool).
 func (a *agentRun) candidates() []*config.Profile {
 	var out []*config.Profile
 	for i := range a.cfg.Profiles {
 		prof := &a.cfg.Profiles[i]
-		if a.caller != nil && prof.Name == a.caller.Name {
+		if !a.pane && a.caller != nil && prof.Name == a.caller.Name {
 			continue
 		}
 		if creds.Has(profile.Dir(a.e.paths, prof), a.e.paths.Home) && a.org.fits(a.caller, prof) {

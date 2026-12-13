@@ -3,12 +3,18 @@ package cli
 import (
 	"bytes"
 	"errors"
+	"os"
+	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/launcher"
+	"github.com/jhyunwoo/ccam/internal/paths"
+	"github.com/jhyunwoo/ccam/internal/profile"
 )
 
 func TestSessionID(t *testing.T) {
@@ -77,5 +83,62 @@ func TestAgentTitle(t *testing.T) {
 		if got := agentTitle(task); got != want {
 			t.Errorf("agentTitle(%q) = %q, want %q", task, got, want)
 		}
+	}
+}
+
+// A --pane agent may run as the account that called it; a background agent
+// never does. Another folder of the caller's Claude account stays out either way.
+func TestAgentCandidatesPaneIncludesCaller(t *testing.T) {
+	t.Setenv("CCAM_HOME", t.TempDir())
+	e := &env{paths: paths.FromEnv(), stdout: os.Stdout, stderr: os.Stderr}
+	cfg := &config.Config{}
+	for i, name := range []string{"main", "side", "twin"} {
+		cfg.Profiles = append(cfg.Profiles, config.Profile{Name: name, Slot: i + 1})
+		dir := profile.Dir(e.paths, &cfg.Profiles[i])
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		cred := `{"claudeAiOauth":{"accessToken":"t","expiresAt":4102444800000}}`
+		if err := os.WriteFile(filepath.Join(dir, ".credentials.json"), []byte(cred), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// twin is another folder of main's Claude account; side is another account in the same pool.
+	logIn(t, profile.Dir(e.paths, &cfg.Profiles[0]), "u1", "acme", "claude_team")
+	logIn(t, profile.Dir(e.paths, &cfg.Profiles[1]), "u2", "acme", "claude_team")
+	logIn(t, profile.Dir(e.paths, &cfg.Profiles[2]), "u1", "acme", "claude_team")
+
+	names := func(pane bool) []string {
+		a := &agentRun{e: e, cfg: cfg, org: newOrgs(e, cfg, false), caller: &cfg.Profiles[0], pane: pane}
+		var out []string
+		for _, p := range a.candidates() {
+			out = append(out, p.Name)
+		}
+		return out
+	}
+	if got := names(false); !slices.Equal(got, []string{"side"}) {
+		t.Fatalf("background agent: %v", got)
+	}
+	if got := names(true); !slices.Equal(got, []string{"main", "side"}) {
+		t.Fatalf("pane agent: %v", got)
+	}
+}
+
+// ccam agent --list shows the pane a record ran in, in the table and in the JSON.
+func TestAgentListShowsPane(t *testing.T) {
+	c := newTestCLI(t, nil)
+	e, _ := c.env()
+	id := "22222222-2222-4222-8222-222222222222"
+	rec := agentRecord{Account: "work", Cwd: t.TempDir(), Transcript: "/x.jsonl", Title: "fix it", Pane: "w1:p4", State: agentDone, At: time.Now()}
+	if err := saveAgentRecord(e, id, rec); err != nil {
+		t.Fatal(err)
+	}
+	out, errOut, code := c.run("", "agent", "--list")
+	if code != 0 || !strings.Contains(out, "pane w1:p4") {
+		t.Fatalf("human list: %d %q %s", code, out, errOut)
+	}
+	out, errOut, code = c.run("", "agent", "--list", "--json")
+	if code != 0 || !strings.Contains(out, `"pane": "w1:p4"`) {
+		t.Fatalf("json list: %d %q %s", code, out, errOut)
 	}
 }

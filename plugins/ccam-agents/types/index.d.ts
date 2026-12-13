@@ -6,11 +6,13 @@ export type CcamAgent = {
   caller_session: string
   title: string
   cwd: string
-  // running, waiting, done, failed, moved or stopped
+  // starting, running, waiting, done, failed, moved or stopped
   state: string
   moved_to: string
   // The session id of the run this one goes on from; absent from ccam 0.17.0.
   follows?: string
+  // The herdr pane an interactive agent runs in, e.g. "w1:p4"; "" for a background agent, absent from older ccam.
+  pane?: string
   // RFC 3339, UTC
   started_at: string
   // "" while running or waiting
