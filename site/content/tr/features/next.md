@@ -1,10 +1,10 @@
 ---
 title: "Limit dolduğunda devam etme"
 description: "Hesap kullanım limitine ulaşınca ccam next --continue konuşmayı başka bir hesaba taşır, /ccam:switch onu devreder, --fallback -p işlerini yeniden çalıştırır."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "e469291c97a1"
+sourceHash: "89dd80e74b86"
 ---
 
 Kullanım limiti Claude Code'u durdurduğunda sıfırlanmayı bekleyebilir ya da hemen başka bir hesabınızla devam edebilirsiniz. ccam devam etmeniz için dört yol sunar:
@@ -22,7 +22,7 @@ Kullanım limiti Claude Code'u durdurduğunda sıfırlanmayı bekleyebilir ya da
 ccam next
 ```
 
-`ccam next`, sıradaki hesapla yeni bir Claude Code oturumu başlatır. Sıradaki hesap, numara sırasına göre en son kullandığınız hesaptan sonra gelen ve giriş yapılmış ilk hesaptır. ccam geçişi standart hataya `→ <from> → <to>` olarak yazdırır, ardından Claude Code'u yeni hesapla `ccam <name>` gibi başlatır. `<from>`, en son kullandığınız hesaptır; `--continue` ile ise konuşmanın ait olduğu hesaptır.
+`ccam next`, sıradaki hesapla yeni bir Claude Code oturumu başlatır. Sıradaki hesap, numara sırasına göre, `use_priority = true` iken [öncelik](/docs/account-selection#priority) sırasına göre en son kullandığınız hesaptan sonra gelen ve giriş yapılmış ilk hesaptır. ccam geçişi standart hataya `→ <from> → <to>` olarak yazdırır, ardından Claude Code'u yeni hesapla `ccam <name>` gibi başlatır. `<from>`, en son kullandığınız hesaptır; `--continue` ile ise konuşmanın ait olduğu hesaptır.
 
 **Team ve Enterprise koltukları.** Otomatik hesap seçimi (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, kontrol panelindeki `n` tuşu ve açtığınızda [`auto_switch`](/features/auto-switch)) aynı Claude Team veya Enterprise kuruluşunun koltukları arasında da geçiş yapar; bu da Anthropic'in koşullarını ihlal edebilir. Buna güvenmeden önce [SSS'yi](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) okuyun, kuruluşunuza ve Anthropic'e danışın.
 
@@ -89,11 +89,11 @@ CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /u
 ccam üzerinden yapılan her başlatma, zamanını `~/.local/state/ccam/last-used/<name>` dosyasına yazar; `ccam next` de en son hangi hesabı kullandığınızı bu dosyalardan öğrenir.
 
 1. ccam, geçerli bir girişi olan hesapları listeler: `.credentials.json` içinde (macOS'ta Anahtar Zinciri'nde) duran, süresi tamamen dolmamış ve Claude Code'un silmediği bir Claude girişi. API anahtarı kullanan hesapların plan limitleri yoktur ve bu hesaplar hiçbir zaman seçilmez.
-2. `--auto` yoksa ccam hesapları sırayla dolaşır: en son kullandığınız hesaptan sonra başlar ve numara sırasına göre giriş yapılmış ilk hesabı alır. `--continue` ile konuşmayı tutan hesaptan başlar ve `cross_org = true` değilse o hesabın kuruluşu içinde kalır.
-3. `--auto` ile ccam tüm hesapların kullanımını `ccam usage` gibi aynı anda sorgular ve en çok payı kalanı alır. %100'deki hesaplar, başka bir kuruluşun hesapları (`--cross-org` verilmedikçe) ve aynı Claude hesabına giriş yapmış klasörler dışarıda kalır.
+2. `--auto` yoksa ccam hesapları sırayla dolaşır: en son kullandığınız hesaptan sonra başlar ve numara sırasına göre giriş yapılmış ilk hesabı alır; `use_priority = true` iken önce öncelik sırasına, sonra numaraya göre. `--continue` ile konuşmayı tutan hesaptan başlar ve `cross_org = true` değilse o hesabın kuruluşu içinde kalır.
+3. `--auto` ile ccam tüm hesapların kullanımını `ccam usage` gibi aynı anda sorgular ve en çok payı kalanı alır; `use_priority = true` iken yalnızca payı hâlâ olan, en düşük öncelik numaralı hesaplar dikkate alınır. %100'deki hesaplar, başka bir kuruluşun hesapları (`--cross-org` verilmedikçe) ve aynı Claude hesabına giriş yapmış klasörler dışarıda kalır.
 4. Ardından ccam seçilen hesabı tam olarak `ccam <name>` gibi başlatır: hesabın bağlantılarını denetler, MCP paylaşımını uygular, oturumu kaydeder ve kendini Claude Code ile değiştirir ([Hesap değiştirme](/features/launch)).
 
-İki kuralı da, bunları değiştiren ayarlarla (`auto_max_usage`, `auto_strategy`, `cross_org`) birlikte [ccam hesabı nasıl seçer](/docs/account-selection) sayfası adım adım anlatır. Hiçbir hesapta pay kalmadığında ne olacağı da orada anlatılır: ccam 75 koduyla çıkar ya da `--wait` verilmişse ilk sıfırlanmayı bekler.
+İki kuralı da, bunları değiştiren ayarlarla (`auto_max_usage`, `auto_strategy`, `cross_org`, `use_priority`) birlikte [ccam hesabı nasıl seçer](/docs/account-selection) sayfası adım adım anlatır. Hiçbir hesapta pay kalmadığında ne olacağı da orada anlatılır: ccam 75 koduyla çıkar ya da `--wait` verilmişse ilk sıfırlanmayı bekler.
 
 ### --continue
 
@@ -188,7 +188,7 @@ Summary: …
 3. ccam, `claude` komutunu `exec` yerine bir alt süreç olarak başlatır, standart çıktısını bekletir ve standart hatayı geldikçe iletir.
 4. `claude` 0 ile çıkarsa ya da başka bir nedenle başarısız olursa bekletilen çıktı ve çıkış kodu olduğu gibi iletilir. Bir sinyalle sonlandırılan çalıştırmada da (128'in üzerinde bir çıkış kodu) durum aynıdır: çalıştırmadan durması istenmiştir ve yeniden çalıştırılmaz.
 5. Bir hata şu durumlarda kullanım limiti sayılır: Claude Code'un mesajı bunu söylüyorsa, yani [hook'un](#inside-claude-code) tanıdığı kullanım limiti mesajlarından biri geliyorsa (`--output-format json` veya `stream-json` çıktısının içinde de), ya da hesabın kullanımı 5 saatlik, haftalık veya `--model` penceresini %100 gösteriyorsa (limit kaydı dahil).
-6. Bu durumda o denemenin çıktısı atılır ve aynı komut giriş yapılmış başka bir hesapla çalışır: önce `--auto` ile seçilecek hesap ([nasıl seçildiği](/docs/account-selection#choosing-by-usage)), ardından numara sırasıyla kullanımı sorgulanamayan hesaplar. %100'deki hesaplar atlanır, API anahtarıyla giriş yapan hesaplar hiç denenmez ve her hesap en fazla bir kez denenir.
+6. Bu durumda o denemenin çıktısı atılır ve aynı komut giriş yapılmış başka bir hesapla çalışır: önce `--auto` ile seçilecek hesap ([nasıl seçildiği](/docs/account-selection#choosing-by-usage)), ardından numara sırasıyla (`use_priority = true` iken önce önceliğe göre) kullanımı sorgulanamayan hesaplar. %100'deki hesaplar atlanır, API anahtarıyla giriş yapan hesaplar hiç denenmez ve her hesap en fazla bir kez denenir.
 7. Argümanlar arasında `-c`, `--continue`, `-r` veya `--resume` varsa konuşma bulunabilsin diye yalnızca aynı geçmiş grubundaki hesaplar denenir.
 8. `--auto` ile olduğu gibi yalnızca aynı kuruluşun hesapları denenir (`cross_org = true` bu sınırı kaldırır).
 
