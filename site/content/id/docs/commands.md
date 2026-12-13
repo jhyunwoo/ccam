@@ -2,10 +2,10 @@
 title: "Referensi perintah"
 metaTitle: "Referensi perintah ccam"
 description: "Semua perintah dan opsi ccam, dari ccam add dan ccam <name> sampai ccam usage, ccam next, dan ccam doctor."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 5
 translation: machine
-sourceHash: "1df3db5181cf"
+sourceHash: "14d011f4e1fe"
 ---
 
 Tulis `--dry-run` sebelum perintah untuk melihat apa yang akan dilakukannya tanpa benar-benar menjalankannya, misalnya `ccam --dry-run work`. Opsi ini berlaku saat menjalankan Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) dan untuk `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, serta `doctor --fix`. Perintah yang hanya membaca, seperti `list`, `usage`, `share`, dan `ext`, menerimanya dan memang tidak mengubah apa pun. Perintah lainnya menolak berjalan jika diberi opsi ini, termasuk `group rename`.
@@ -73,7 +73,7 @@ Nama pintasan memakai karakter a-z, 0-9, `.`, `-`, dan `_`. Nama itu tidak boleh
 
 **Kursi Team dan Enterprise.** Pemilihan akun otomatis (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, tombol `n` di dasbor, dan [`auto_switch`](/features/auto-switch) jika Anda mengaktifkannya) juga berpindah antarkursi dalam organisasi Claude Team atau Enterprise yang sama, dan hal ini bisa melanggar ketentuan Anthropic. Baca [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) dan tanyakan dulu kepada organisasi Anda dan Anthropic sebelum mengandalkannya.
 
-- `next --auto`, `--fallback`, `ccam pick`, dan `ccam agent` memilih dengan cara yang sama ([Cara ccam memilih akun](/docs/account-selection)): akun di bawah `auto_max_usage` (`config.toml`, default 100) didahulukan, lalu dipilih menurut `auto_strategy` (`headroom`, `expiring`, atau `balance`), dengan memperhitungkan jendela mingguan model dari `--model`. Keempatnya tidak pernah memilih akun yang sudah 100% (jendela yang menurut Claude Code sudah penuh dihitung 100% sampai di-reset) atau login kunci API, dan tetap berada di organisasi akun asal (`--cross-org` atau `cross_org = true` untuk mencari lebih luas).
+- `next --auto`, `--fallback`, `ccam pick`, dan `ccam agent` memilih dengan cara yang sama ([Cara ccam memilih akun](/docs/account-selection)): akun di bawah `auto_max_usage` (`config.toml`, default 100) didahulukan, lalu dipilih menurut `auto_strategy` (`headroom`, `expiring`, atau `balance`), dengan memperhitungkan jendela mingguan model dari `--model`. Keempatnya tidak pernah memilih akun yang sudah 100% (jendela yang menurut Claude Code sudah penuh dihitung 100% sampai di-reset) atau login kunci API, dan tetap berada di organisasi akun asal (`--cross-org` atau `cross_org = true` untuk mencari lebih luas). Dengan `use_priority = true`, akun dengan nomor `priority` terendah yang masih punya sisa kuota didahulukan ([Prioritas](/docs/account-selection#priority)).
 - Nilai `--wait` ditulis setelah `=` (`--wait=2h`); jika ditulis dengan spasi, opsi ini ditolak disertai petunjuk. Jika tidak ada akun yang bisa dipilih, keempat perintah ini keluar dengan kode 75, atau, dengan `--wait`, menunggu sampai ada akun yang di-reset.
 - `ccam next --continue` tetap bisa membawa percakapan ke akun lain meskipun kedua akun tidak berbagi riwayat: Claude Code lalu menyalin percakapan itu ke akun baru. Dengan `--brief`, akun baru justru memulai percakapan baru dari ringkasan percakapan terakhir yang ditulis ccam tanpa memakai model ([`--brief`](/features/next#brief)).
 - Tidak seperti `ccam <name>`, `ccam next` membaca opsinya sendiri, jadi opsi Claude Code ditulis setelah `--`. Tanpa pemisah itu, ccam berhenti dengan `unknown flag`.

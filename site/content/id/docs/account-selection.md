@@ -1,13 +1,13 @@
 ---
 title: "Cara ccam memilih akun"
 description: "Tanpa nama akun, ccam memilih menurut folder, giliran, atau penggunaan. Inilah aturan di balik ccam next, --fallback, ccam pick, ccam agent, dan auto_switch."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-Jika Anda menyebutkan akun, seperti pada `ccam work` atau lewat pintasan seperti `ccwork`, ccam menjalankan akun itu. Pada peluncuran lainnya, ccam memilihkan akun untuk Anda dengan salah satu dari tiga aturan: menurut folder tempat Anda berada, secara bergiliran, atau menurut seberapa banyak batas setiap akun sudah terpakai. Halaman ini menjelaskan ketiga aturan itu, perintah mana memakai aturan yang mana, dan akun mana yang tidak pernah dipilih.
+Jika Anda menyebutkan akun, seperti pada `ccam work` atau lewat pintasan seperti `ccwork`, ccam menjalankan akun itu. Pada peluncuran lainnya, ccam memilihkan akun untuk Anda dengan salah satu dari tiga aturan: menurut folder tempat Anda berada, secara bergiliran, atau menurut seberapa banyak batas setiap akun sudah terpakai. Halaman ini menjelaskan ketiga aturan itu, perintah mana memakai aturan yang mana, prioritas yang bisa Anda berikan ke akun, dan akun mana yang tidak pernah dipilih.
 
 ## Perintah yang memilihkan akun
 
@@ -48,6 +48,7 @@ Peluncuran berikut tidak menyebutkan akun: `ccam -p "…"` dan peluncuran lain y
 - Cara ini tidak melihat penggunaan, jadi bisa jatuh ke akun yang sudah mencapai batasnya. `--auto` menghindari hal itu.
 - Dengan `--continue`, penelusuran dimulai dari akun pemilik percakapan dan melewati akun dari organisasi lain, kecuali `cross_org = true` ([di bawah](#staying-in-one-organization)).
 - Dry run (`ccam --dry-run next`) tidak mencatat peluncuran, jadi giliran tidak bergeser.
+- Jika [prioritas](#priority) aktif, penelusuran mengikuti prioritas lebih dulu, lalu nomor di antara akun yang prioritasnya sama.
 
 ## Memilih menurut penggunaan
 
@@ -74,6 +75,31 @@ Angka-angkanya mengikuti aturan `ccam usage`: angka yang berumur kurang dari 60 
 Jika Claude Code menolak permintaan karena sebuah jendela penuh, jendela itu dihitung 100% sampai di-reset, apa pun yang ditunjukkan angkanya, karena [plugin ccam](/docs/install#claude-code-plugin) mencatat batas tersebut ([catatan batas](/features/usage#the-limit-record)). Dengan begitu, akun yang baru saja mencapai batasnya tidak dipilih lagi sebelum di-reset, meskipun angka tersimpannya sudah lama. Catatan itu hanya berakhir lebih cepat jika pengecekan penggunaan yang dilakukan 5 menit atau lebih setelah batas tercapai menunjukkan sisa kuota di jendela itu, misalnya setelah reset batas (`/limit-reset` di Claude Code).
 
 Berbeda dengan cara bergiliran, `--auto` bisa memilih akun yang terakhir Anda pakai jika akun itu masih punya sisa kuota terbanyak.
+
+## Prioritas
+
+Anda bisa memberi tahu ccam akun mana yang dipakai lebih dulu. Beri akun sebuah prioritas, yaitu bilangan bulat 1 atau lebih: angka yang lebih kecil dipakai lebih dulu. Prioritas hanya berlaku selama `use_priority = true`, jadi Anda bisa mematikannya tanpa kehilangan nilainya. Di [dasbor](/features/dashboard), `p` mengatur prioritas akun yang dipilih dan `P` menyalakan atau mematikan prioritas; atau ubah `config.toml`:
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **Memilih menurut penggunaan**: dari akun yang punya sisa kuota (di bawah 100%, dengan penggunaan 5 jam yang diketahui), hanya akun dengan nomor prioritas terendah yang dipertimbangkan. Sebuah akun dipakai sampai penuh, bahkan melewati `auto_max_usage`; `auto_max_usage` dan strategi kemudian memilih di antara akun yang prioritasnya sama, seperti di atas. Jika semua akun dengan nomor terendah sudah penuh, nomor berikutnya dipakai.
+- **Bergiliran**: `ccam next` biasa menelusuri akun menurut urutan prioritas, lalu menurut nomor.
+- Akun tanpa prioritas ditaruh setelah semua akun yang punya prioritas.
+- Jika prioritas yang menentukan pilihan, alasannya menyebutkannya: `priority 1; 60% of its 5 hours used, the least`.
+- `--fallback` mencoba akun yang penggunaannya tidak diketahui paling akhir, dengan urutan yang sama.
+- Penyebaran pekerjaan paralel tetap berlaku: akun yang dipilih dalam 2 menit terakhir ditaruh paling akhir, apa pun prioritasnya.
 
 ## Akun yang tidak pernah dipilih
 
@@ -135,6 +161,7 @@ Pengaturan untuk semua akun ditaruh di bagian atas `config.toml`, di atas `[[gro
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | Pengaturan | Untuk satu perintah | Default |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | tidak ada | `false` |
 
 ## Terkait
 
