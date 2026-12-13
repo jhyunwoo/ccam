@@ -1,10 +1,10 @@
 ---
 title: "Dashboard"
 description: "A terminal, ccam yana buɗe dashboard mai cike allo: asusai, rukunoni, ƙa'idodin foldoji, extensions da dubawa. Kowane canji yana fara nuna shirinsa."
-updated: 2026-12-01
+updated: 2026-12-13
 order: 10
 translation: machine
-sourceHash: "c916510b4317"
+sourceHash: "60e4a5b2d3b1"
 ---
 
 Idan ka gudanar da `ccam` ba tare da arguments ba, kuma standard input da output terminal ne, yana buɗe dashboard mai cike allo. In ba haka ba, sai ya buga jerin `ccam list`. Dashboard yana nuna kowane asusu tare da amfaninsa da rukunoninsa, kuma yana yin abin da umarnan ke yi: fara asusu, ƙara asusu, shiga, canza rukunoni, saita ƙa'idodin foldoji, lissafa zaman bayan fage, dubawa da gyarawa. Idan ka fara asusu, ko ka haɗa da zaman bayan fage, dashboard yana rufewa. Idan kuwa ka ƙara asusu ko ka shiga, dashboard yana miƙa terminal ɗin na ɗan lokaci, sannan ya dawo.
@@ -23,7 +23,7 @@ Idan ka gudanar da `ccam` ba tare da arguments ba, kuma standard input da output
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Layin da ke ƙarƙashin sunayen shafuka yana bayyana a jimla ɗaya abin da shafin da kake ciki yake yi. A terminal mai faɗi, shafin Accounts yana kuma nuna imel ɗin kowane asusu. Idan terminal ɗin ya kai faɗin kusan ginshiƙi 90 ko fiye, ƙarshen layin shafuka yana nuna a kowane shafi ko [`auto_switch`](/features/auto-switch) yana kunne (Linux da macOS; Windows yana watsi da shi). Idan yana kunne, shafin Health yana lissafa abin da ya rage masa kafin ya yi aiki: Claude Code 2.1.214 ko sabo, da plugin ɗin ccam a kunne a kowane asusu da ke shiga da tsarin biyan kuɗi na Claude.
+Layin da ke ƙarƙashin sunayen shafuka yana bayyana a jimla ɗaya abin da shafin da kake ciki yake yi. A terminal mai faɗi, shafin Accounts yana kuma nuna imel ɗin kowane asusu. Idan terminal ɗin ya kai faɗin kusan ginshiƙi 90 ko fiye, ƙarshen layin shafuka yana nuna a kowane shafi ko [`auto_switch`](/features/auto-switch) yana kunne (Linux da macOS; Windows yana watsi da shi). Idan yana kunne, shafin Health yana lissafa abin da ya rage masa kafin ya yi aiki: Claude Code 2.1.214 ko sabo, da plugin ɗin ccam a kunne a kowane asusu da ke shiga da tsarin biyan kuɗi na Claude. Muddin [fifiko](/docs/account-selection#priority) yana kunne, layin shafuka yana kuma nuna `priority on` idan akwai sarari, kuma shafin Accounts yana ƙara ginshiƙin `Prio` (`-` idan babu).
 
 Duk lokacin da dashboard ya buɗe, yana tambayar GitHub a bayan fage ko akwai sabon sakin ccam. Firam na farko ba ya jiran amsar, kuma idan ba ka da intanet, ba ya nuna komai. Idan akwai sabon saki, layin da ke ƙarƙashin taken yana ba ka shawarar girka shi:
 
@@ -66,6 +66,8 @@ Firam na farko yana zana daga `config.toml` kaɗai, cikin ƙasa da 100 ms nesa b
 | `f` | Yi amfani da shi a foldar da kake ciki |
 | `e` | Sauya masa suna |
 | `c` | Saita ko cire gajeren umarninsa |
+| `p` | Saita [fifikonsa](/docs/account-selection#priority): 1 ko fiye, ƙaramar lamba tana zuwa da farko; ka bar shi babu komai idan babu |
+| `P` | Kunna ko kashe fifiko (`use_priority`) |
 | `x` | Cire shi (yana fara tambaya, kuma No ne aka zaɓa) |
 
 ## Shafin Health

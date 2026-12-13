@@ -1,13 +1,13 @@
 ---
 title: "Yadda ccam ke zaɓar asusu"
 description: "Idan ba ka ambaci asusu ba, ccam yana zaɓar ɗaya bisa folda, bi da bi ko bisa amfani. Ga ƙa'idodin ccam next, --fallback, ccam pick, ccam agent da auto_switch."
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-Idan ka ambaci asusu, kamar a `ccam work` ko da gajeren umarni kamar `ccwork`, ccam yana fara wannan asusun. A duk sauran farawa, ccam ne ke zaɓa maka asusu bisa ɗaya daga cikin ƙa'idodi uku: foldar da kake ciki, bi da bi, ko yawan abin da kowane asusu ya yi amfani da shi daga iyakokinsa. Wannan shafin yana bayyana ƙa'idodin uku, wace ƙa'ida kowane umarni ke bi, da asusan da ba a taɓa zaɓa ba.
+Idan ka ambaci asusu, kamar a `ccam work` ko da gajeren umarni kamar `ccwork`, ccam yana fara wannan asusun. A duk sauran farawa, ccam ne ke zaɓa maka asusu bisa ɗaya daga cikin ƙa'idodi uku: foldar da kake ciki, bi da bi, ko yawan abin da kowane asusu ya yi amfani da shi daga iyakokinsa. Wannan shafin yana bayyana ƙa'idodin uku, wace ƙa'ida kowane umarni ke bi, fifikon da za ka iya ba asusai, da asusan da ba a taɓa zaɓa ba.
 
 ## Umarnan da ke zaɓa maka asusu
 
@@ -48,6 +48,7 @@ Waɗannan farawa ba sa ambaton asusu: `ccam -p "…"` da duk wata farawa da argu
 - Ba ya duba amfani, don haka zai iya faɗawa kan asusun da ya kai iyakarsa. `--auto` yana kauce wa hakan.
 - Da `--continue`, tafiyar tana farawa daga asusun da ke riƙe da tattaunawar, kuma tana tsallake asusan wata ƙungiya, sai dai idan `cross_org = true` ([a ƙasa](#staying-in-one-organization)).
 - Dry run (`ccam --dry-run next`) ba ya rubuta farawa, don haka ba ya matsar da juyin zuwa asusu na gaba.
+- Idan [fifiko](#priority) yana kunne, tafiyar tana bin fifiko da farko, sannan lamba a tsakanin asusan da fifikonsu ɗaya.
 
 ## Zaɓi bisa amfani
 
@@ -74,6 +75,31 @@ Lambobin suna bin ƙa'idodin `ccam usage`: ccam yana sake amfani da lambobin da 
 Tagar da Claude Code ya ƙi buƙata a cikinta tana ƙirguwa a 100% har zuwa sake saitinta, ko me lambobin suka ce: [plugin ɗin ccam](/docs/install#claude-code-plugin) yana rubuta iyakar ([rikodin iyaka](/features/usage#the-limit-record)). Saboda haka asusun da ya kai iyakarsa yanzu-yanzu ba za a sake zaɓarsa ba kafin sake saitinsa, ko da lambobinsa da aka ajiye sun tsufa. Abin da kaɗai ke kawo ƙarshen hakan da wuri shi ne neman amfani da aka yi minti 5 ko fiye bayan iyakar, wanda ya nuna sarari a wannan tagar, kamar bayan sake saitin iyaka (`/limit-reset` a Claude Code).
 
 Ba kamar bi da bi ba, `--auto` zai iya zaɓar asusun da ka yi amfani da shi na ƙarshe idan har yanzu shi ne ya fi sarari.
+
+## Fifiko
+
+Za ka iya gaya wa ccam asusan da zai yi amfani da su da farko. Ka ba asusu fifiko, cikakkiyar lamba ta 1 ko fiye: ƙaramar lamba tana zuwa da farko. Ana ƙirga fifiko ne kawai muddin `use_priority = true`, don haka za ka iya kashe shi ba tare da ya ɓace ba. A cikin [dashboard](/features/dashboard), `p` yana saita fifikon asusun da aka zaɓa, kuma `P` yana kunna ko kashe fifiko; ko kuma ka gyara `config.toml`:
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **Zaɓi bisa amfani**: a cikin asusan da ke da sarari (ƙasa da 100%, kuma an san amfaninsu na awa 5), ana la'akari da waɗanda ke da mafi ƙarancin lambar fifiko kawai. Ana amfani da asusu har sai ya cika, ko da ya wuce `auto_max_usage`; sannan `auto_max_usage` da dabarar zaɓi suna zaɓa a tsakanin asusan da fifikonsu ɗaya, kamar yadda aka bayyana a sama. Idan duk asusan da ke da mafi ƙarancin lamba sun cika, ana amfani da lamba ta gaba.
+- **Bi da bi**: `ccam next` na yau da kullum yana bi ta asusai bisa fifiko, sannan bisa lamba.
+- Asusan da ba su da fifiko suna zuwa bayan duk asusan da ke da shi.
+- Idan fifiko ne ya yanke zaɓin, dalilin yana faɗin haka: `priority 1; 60% of its 5 hours used, the least`.
+- `--fallback` yana gwada asusan da ba a san amfaninsu ba a ƙarshe, a tsari ɗaya.
+- Rarraba aikin da ke gudana a lokaci guda yana nan daram: asusun da aka zaɓa cikin minti 2 da suka wuce yana zuwa na ƙarshe, ko menene fifikonsa.
 
 ## Asusan da ba a taɓa zaɓa ba
 
@@ -135,6 +161,7 @@ Saitunan da suka shafi dukan asusai suna zuwa a saman `config.toml`, sama da `[[
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | Saiti | Don umarni ɗaya | Tsoho |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | babu | `false` |
 
 ## Masu alaƙa
 
