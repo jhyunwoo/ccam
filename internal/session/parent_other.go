@@ -7,3 +7,6 @@ func Parent(pid int) (int, bool) { return 0, false }
 
 // Exe is unknown here.
 func Exe(pid int) (string, bool) { return "", false }
+
+// Args is unknown here.
+func Args(pid int) ([]string, bool) { return nil, false }

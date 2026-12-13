@@ -65,3 +65,6 @@ func Exe(pid int) (string, bool) {
 	}
 	return path, true
 }
+
+// Args is unknown here.
+func Args(pid int) ([]string, bool) { return nil, false }
