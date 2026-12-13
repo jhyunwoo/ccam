@@ -1,10 +1,10 @@
 ---
 title: "O painel"
 description: "No terminal, o ccam abre um painel em tela cheia com contas, grupos, regras de pasta, extensões e verificações; toda alteração mostra o plano antes."
-updated: 2026-12-01
+updated: 2026-12-13
 order: 10
 translation: machine
-sourceHash: "c916510b4317"
+sourceHash: "60e4a5b2d3b1"
 ---
 
 Quando a entrada e a saída padrão são um terminal, o `ccam` sem argumentos abre um painel em tela cheia; fora de um terminal, ele imprime a saída do `ccam list`. O painel mostra todas as contas com o uso e os grupos de cada uma e faz o mesmo que os comandos: inicia contas, adiciona contas, faz login, altera grupos, define regras de pasta, lista sessões em segundo plano, verifica e repara. Ao iniciar uma conta ou se conectar a uma sessão em segundo plano, o painel fecha. Ao adicionar uma conta ou fazer login, ele cede o terminal por um momento e depois volta.
@@ -23,7 +23,7 @@ Quando a entrada e a saída padrão são um terminal, o `ccam` sem argumentos ab
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-A linha abaixo dos nomes das abas resume em uma frase para que serve a aba atual. Em um terminal mais largo, a aba Accounts também mostra o e-mail de cada conta. Em um terminal com cerca de 90 colunas ou mais, o fim da linha de abas indica, em todas as abas, se o [`auto_switch`](/features/auto-switch) está ativado (Linux e macOS; o Windows o ignora). Quando ele está ativado, a aba Health lista o que ainda falta para funcionar: o Claude Code 2.1.214 ou posterior e o plugin do ccam ativado em todas as contas que fazem login com uma assinatura do Claude.
+A linha abaixo dos nomes das abas resume em uma frase para que serve a aba atual. Em um terminal mais largo, a aba Accounts também mostra o e-mail de cada conta. Em um terminal com cerca de 90 colunas ou mais, o fim da linha de abas indica, em todas as abas, se o [`auto_switch`](/features/auto-switch) está ativado (Linux e macOS; o Windows o ignora). Quando ele está ativado, a aba Health lista o que ainda falta para funcionar: o Claude Code 2.1.214 ou posterior e o plugin do ccam ativado em todas as contas que fazem login com uma assinatura do Claude. Enquanto as [prioridades](/docs/account-selection#priority) estão ativadas, a linha das abas também mostra `priority on` quando há espaço, e a aba Accounts ganha uma coluna `Prio` (`-` para nenhuma).
 
 Sempre que abre, o painel consulta o GitHub em segundo plano para saber se existe uma versão mais recente do ccam. O primeiro quadro nunca espera essa resposta, e nada aparece quando você está sem conexão. Se houver uma versão nova, uma linha abaixo do título a recomenda:
 
@@ -66,6 +66,8 @@ O painel desenha o primeiro quadro só com o `config.toml`, em bem menos de 100 
 | `f` | Usa a conta na pasta atual |
 | `e` | Renomeia a conta |
 | `c` | Define ou remove o comando de atalho da conta |
+| `p` | Define a [prioridade](/docs/account-selection#priority) da conta: 1 ou mais, o número menor é usado primeiro; vazio para nenhuma |
+| `P` | Ativa ou desativa as prioridades (`use_priority`) |
 | `x` | Remove a conta (pergunta antes, com No selecionado) |
 
 ## A aba Health
