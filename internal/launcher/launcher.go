@@ -46,6 +46,9 @@ type Plan struct {
 	// for a run no terminal shares, such as ccam agent's under a tool that
 	// interrupts only ccam.
 	PassInterrupt bool
+	// OnStart, when set, is called with claude's pid right after Run has
+	// started it, and before Run waits for it.
+	OnStart func(pid int)
 
 	sessions []string // session folders this process is registered in
 	keyVar   string   // dry run of an API account: the key variable, not set,
@@ -329,6 +332,9 @@ func (pl *Plan) Run(p paths.Paths, stdin io.Reader, stdout, stderr io.Writer) (i
 	}
 	MarkUsed(p, pl.Profile.Name)
 	pl.run.child = cmd.Process.Pid
+	if pl.OnStart != nil {
+		pl.OnStart(pl.run.child)
+	}
 	done := make(chan struct{})
 	go func() {
 		for {

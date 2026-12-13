@@ -51,6 +51,22 @@ func TestRunRecordsSignals(t *testing.T) {
 	}
 }
 
+// Run tells OnStart claude's pid while claude still runs.
+func TestRunCallsOnStart(t *testing.T) {
+	p, _ := setup(t)
+	sleep, _ := exec.LookPath("sleep")
+	var pid int
+	var alive bool
+	pl := &Plan{Profile: &config.Profile{Name: "work"}, Bin: sleep, Argv: []string{"sleep", "0.2"}}
+	pl.OnStart = func(n int) { pid, alive = n, syscall.Kill(n, 0) == nil }
+	if _, err := pl.Run(p, nil, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	if pid <= 0 || pid != pl.run.child || !alive {
+		t.Fatalf("OnStart got pid %d (claude %d), alive %v", pid, pl.run.child, alive)
+	}
+}
+
 // A pipe is no terminal: nothing is dropped, and nothing said to be (it
 // counts the bytes waiting in it too).
 func TestDiscardInputLeavesAPipe(t *testing.T) {

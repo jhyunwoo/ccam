@@ -1,13 +1,21 @@
 package cli
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/jhyunwoo/ccam/internal/launcher"
+	"github.com/jhyunwoo/ccam/internal/lock"
+	"github.com/jhyunwoo/ccam/internal/paths"
 	"github.com/jhyunwoo/ccam/internal/transcript"
 )
 
@@ -440,5 +448,261 @@ func TestWaitTurn(t *testing.T) {
 				t.Errorf("played %d of %d steps", p.next, len(p.steps))
 			}
 		})
+	}
+}
+
+// paneWorker is an isolated ccam home with the record of a worker in state
+// starting, made now, and the launch file the dispatcher leaves for it.
+type paneWorker struct {
+	e    *env
+	out  *bytes.Buffer // what the pane shows
+	id   string
+	cwd  string
+	args []string
+}
+
+func newPaneWorker(t *testing.T) *paneWorker {
+	t.Helper()
+	t.Setenv(agentEnv, "") // a test run inside an agent must not refuse them all
+	// The entry changes folder and sets launcher.Unattended for the rest of its process.
+	t.Chdir(t.TempDir())
+	t.Cleanup(func() { launcher.Unattended = false })
+	e, _ := newTestCLI(t, nil).env()
+	w := &paneWorker{e: e, out: &bytes.Buffer{}, id: newSessionID()}
+	e.stdout = w.out
+	w.cwd, _ = filepath.EvalSymlinks(t.TempDir())
+	w.args = []string{"--session-id", w.id, "--", "fix it"}
+	w.save(t, agentRecord{Account: "work", Cwd: w.cwd, Transcript: filepath.Join(t.TempDir(), w.id+".jsonl"),
+		Title: "fix it", Pane: "w1:p4", State: agentStarting, At: time.Now().UTC()})
+	data, _ := json.Marshal(map[string]any{"args": w.args})
+	if err := os.WriteFile(agentLaunchPath(e, w.id), data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return w
+}
+
+func (w *paneWorker) save(t *testing.T, rec agentRecord) {
+	t.Helper()
+	if err := saveAgentRecord(w.e, w.id, rec); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (w *paneWorker) record(t *testing.T) agentRecord {
+	t.Helper()
+	rec, ok := loadAgentRecord(w.e, w.id)
+	if !ok {
+		t.Fatal("no record")
+	}
+	return rec
+}
+
+// holdLock takes the lock of the worker as the dispatcher holds it while it
+// waits; the returned func lets it go.
+func (w *paneWorker) holdLock(t *testing.T) (release func()) {
+	t.Helper()
+	lk, err := lock.TryFlock(agentLockPath(w.e, w.id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(lk.Unlock)
+	return lk.Unlock
+}
+
+// stubPaneLaunch replaces the launch of claude with fn and counts its calls,
+// so that no claude starts. fn calls pl.OnStart where Run would.
+func stubPaneLaunch(t *testing.T, fn func(pl *launcher.Plan) (int, error)) *int {
+	t.Helper()
+	calls := new(int)
+	old := paneLaunch
+	paneLaunch = func(pl *launcher.Plan, _ paths.Paths) (int, error) { *calls++; return fn(pl) }
+	t.Cleanup(func() { paneLaunch = old })
+	return calls
+}
+
+// An entry that is not the one the dispatcher just made is refused with an
+// error, nothing launched, the record and the launch file left as they were.
+func TestInPaneRefusals(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		state string
+		age   time.Duration
+		agent string // CCAM_AGENT
+		want  string
+	}{
+		{"already running", agentRunning, 0, "", "running"},
+		{"ended", agentDone, 0, "", "done"},
+		{"made 61 s ago", agentStarting, 61 * time.Second, "", "ago"},
+		{"inside an agent", agentStarting, 0, "1", agentEnv},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			w := newPaneWorker(t)
+			rec := w.record(t)
+			rec.State, rec.At = tt.state, time.Now().UTC().Add(-tt.age)
+			w.save(t, rec)
+			t.Setenv(agentEnv, tt.agent)
+			calls := stubPaneLaunch(t, func(*launcher.Plan) (int, error) { return 0, nil })
+			err := runInPane(w.e, w.id)
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("got %v, want an error with %q", err, tt.want)
+			}
+			if *calls != 0 {
+				t.Fatal("claude was launched")
+			}
+			if _, err := os.Stat(agentLaunchPath(w.e, w.id)); err != nil {
+				t.Fatalf("the launch file is gone: %v", err)
+			}
+			if got := w.record(t); got.State != tt.state || got.PID != 0 || w.out.Len() != 0 {
+				t.Fatalf("record %+v, output %q", got, w.out.String())
+			}
+		})
+	}
+	t.Run("no record", func(t *testing.T) {
+		w := newPaneWorker(t)
+		calls := stubPaneLaunch(t, func(*launcher.Plan) (int, error) { return 0, nil })
+		if err := runInPane(w.e, newSessionID()); err == nil || *calls != 0 {
+			t.Fatalf("got %v, %d launches", err, *calls)
+		}
+	})
+}
+
+// The entry marks the record running with its own pid before claude starts,
+// and starts the worker as the record's account with the launch file's args,
+// CCAM_AGENT=1, and no question about a session in the folder. The launch
+// file is gone, and claude's pid is in the record once it runs.
+func TestInPaneRunsTheWorker(t *testing.T) {
+	w := newPaneWorker(t)
+	w.holdLock(t)
+	var before agentRecord
+	var plan *launcher.Plan
+	var unattended, launchFileLeft bool
+	var cwd string
+	stubPaneLaunch(t, func(pl *launcher.Plan) (int, error) {
+		before, plan, unattended = w.record(t), pl, launcher.Unattended
+		_, err := os.Stat(agentLaunchPath(w.e, w.id))
+		launchFileLeft = err == nil
+		cwd, _ = os.Getwd()
+		pl.OnStart(4242)
+		return 0, nil
+	})
+	if err := runInPane(w.e, w.id); err != nil {
+		t.Fatal(err)
+	}
+	if before.State != agentRunning || before.PID != os.Getpid() || before.ClaudePID != 0 {
+		t.Fatalf("record at launch: %+v", before)
+	}
+	if plan.Profile.Name != "work" || !reflect.DeepEqual(plan.UserArgs, w.args) {
+		t.Fatalf("plan: %s %q", plan.Profile.Name, plan.UserArgs)
+	}
+	agentEnvSet := false
+	for _, v := range plan.Env {
+		agentEnvSet = agentEnvSet || v == agentEnv+"=1"
+	}
+	if !agentEnvSet || !unattended || launchFileLeft || cwd != w.cwd {
+		t.Fatalf("CCAM_AGENT=1 %v, unattended %v, launch file left %v, folder %q", agentEnvSet, unattended, launchFileLeft, cwd)
+	}
+	if got := w.record(t); got.ClaudePID != 4242 || got.PID != os.Getpid() {
+		t.Fatalf("record after the start: %+v", got)
+	}
+}
+
+// What the pane shows once claude has exited is the state the dispatcher
+// saved, and the conversation's last reply with nothing in it that drives
+// the terminal.
+func TestInPanePrintsTheOutcome(t *testing.T) {
+	w := newPaneWorker(t)
+	w.holdLock(t)
+	rec := w.record(t)
+	row := `{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"fixed it\n\u001b[31mred\u001b[0m\nsecond line"}]}}`
+	if err := os.WriteFile(rec.Transcript, []byte(row+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	stubPaneLaunch(t, func(pl *launcher.Plan) (int, error) {
+		pl.OnStart(4242)
+		done := w.record(t)
+		done.State, done.Ended = agentDone, time.Now().UTC() // the dispatcher ends it before it sends TERM
+		w.save(t, done)
+		return 143, nil
+	})
+	if err := runInPane(w.e, w.id); err != nil {
+		t.Fatal(err)
+	}
+	want := "ccam: agent done as work; session " + w.id + "\nfixed it\n[31mred[0m\nsecond line\n"
+	if got := w.out.String(); got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+// A conversation with no reply shows the state line alone; claude that
+// cannot start ends the record as failed, and the entry says why.
+func TestInPaneWithoutAReplyAndWithoutClaude(t *testing.T) {
+	w := newPaneWorker(t)
+	w.holdLock(t)
+	stubPaneLaunch(t, func(pl *launcher.Plan) (int, error) {
+		pl.OnStart(4242)
+		done := w.record(t)
+		done.State = agentFailed
+		w.save(t, done)
+		return 1, nil
+	})
+	if err := runInPane(w.e, w.id); err != nil {
+		t.Fatal(err)
+	}
+	if want := "ccam: agent failed as work; session " + w.id + "\n"; w.out.String() != want {
+		t.Fatalf("got %q, want %q", w.out.String(), want)
+	}
+
+	w = newPaneWorker(t)
+	w.holdLock(t)
+	boom := errors.New("fork/exec claude: no such file")
+	stubPaneLaunch(t, func(*launcher.Plan) (int, error) { return 0, boom })
+	if err := runInPane(w.e, w.id); !errors.Is(err, boom) {
+		t.Fatalf("got %v", err)
+	}
+	if got := w.record(t); got.State != agentFailed || got.Ended.IsZero() || w.out.Len() != 0 {
+		t.Fatalf("record %+v, output %q", got, w.out.String())
+	}
+}
+
+// The entry for a worker that is not set up (no launch file, an account
+// that is gone) ends its record as failed instead of leaving it running.
+func TestInPaneFailsTheRecordWhenItCannotLaunch(t *testing.T) {
+	calls := stubPaneLaunch(t, func(*launcher.Plan) (int, error) { return 0, nil })
+	w := newPaneWorker(t)
+	if err := os.Remove(agentLaunchPath(w.e, w.id)); err != nil {
+		t.Fatal(err)
+	}
+	if err := runInPane(w.e, w.id); err == nil || w.record(t).State != agentFailed {
+		t.Fatalf("no launch file: %v, %+v", err, w.record(t))
+	}
+	w = newPaneWorker(t)
+	rec := w.record(t)
+	rec.Account = "gone"
+	w.save(t, rec)
+	if err := runInPane(w.e, w.id); err == nil || w.record(t).State != agentFailed {
+		t.Fatalf("no account: %v, %+v", err, w.record(t))
+	}
+	if *calls != 0 {
+		t.Fatal("claude was launched")
+	}
+}
+
+// --in-pane is not in the help, takes no task and no other option, and runs
+// the same entry (so inside an agent it refuses).
+func TestInPaneFlag(t *testing.T) {
+	c := newTestCLI(t, nil)
+	if out, _, code := c.run("", "agent", "--help"); code != 0 || strings.Contains(out, "in-pane") {
+		t.Fatalf("help: %d, in-pane shown: %v", code, strings.Contains(out, "in-pane"))
+	}
+	id := newSessionID()
+	for _, args := range [][]string{{"agent", "--in-pane", id, "a task"}, {"agent", "--in-pane", id, "--model", "opus"}, {"agent", "--in-pane", id, "--list"}} {
+		if _, errOut, code := c.run("", args...); code != 1 || !strings.Contains(errOut, "--in-pane takes nothing else") {
+			t.Fatalf("%q: %d %q", args, code, errOut)
+		}
+	}
+	t.Setenv(agentEnv, "1")
+	calls := stubPaneLaunch(t, func(*launcher.Plan) (int, error) { return 0, nil })
+	if _, errOut, code := c.run("", "agent", "--in-pane", id); code != 1 || !strings.Contains(errOut, agentEnv) || *calls != 0 {
+		t.Fatalf("inside an agent: %d %q, %d launches", code, errOut, *calls)
 	}
 }

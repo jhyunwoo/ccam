@@ -82,7 +82,7 @@ type agentOutput struct {
 
 func agentCmd(e *env) *cobra.Command {
 	var asJSON, list bool
-	var model, resume string
+	var model, resume, inPane string
 	var sessions []string
 	var choice choiceFlags
 	cmd := &cobra.Command{
@@ -116,6 +116,12 @@ func agentCmd(e *env) *cobra.Command {
 			return spacedValue(cmd, args, "wait", DefaultWait)
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if inPane != "" {
+				if len(args) > 0 || cmd.Flags().NFlag() > 1 {
+					return errors.New("--in-pane takes nothing else")
+				}
+				return runInPane(e, inPane)
+			}
 			if !list && len(sessions) > 0 {
 				return errors.New("--session goes with --list")
 			}
@@ -190,6 +196,9 @@ func agentCmd(e *env) *cobra.Command {
 	cmd.Flags().BoolVar(&list, "list", false, "list the agents of the last 24 hours or still running: account, state and task")
 	cmd.Flags().StringArrayVar(&sessions, "session", nil, "with --list, only the agents this Claude Code session called, whatever their age (repeatable)")
 	choice.add(cmd)
+	// The entry that `ccam agent --pane` types into the pane it opens.
+	cmd.Flags().StringVar(&inPane, "in-pane", "", "run the worker of this agent session in this herdr pane (internal)")
+	_ = cmd.Flags().MarkHidden("in-pane")
 	return cmd
 }
 

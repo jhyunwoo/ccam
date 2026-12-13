@@ -4,9 +4,20 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"os"
+	"os/signal"
+	"path/filepath"
 	"strconv"
+	"strings"
+	"sync"
+	"syscall"
 	"time"
 
+	"github.com/jhyunwoo/ccam/internal/clean"
+	"github.com/jhyunwoo/ccam/internal/launcher"
+	"github.com/jhyunwoo/ccam/internal/lock"
+	"github.com/jhyunwoo/ccam/internal/paths"
 	"github.com/jhyunwoo/ccam/internal/transcript"
 )
 
@@ -198,5 +209,174 @@ func waitTurn(w paneWatch) (string, error) {
 			}
 		}
 		paneSleep(paneRecheckPause)
+	}
+}
+
+// paneStartWindow is how old a record in state starting may be for the entry
+// to run: the dispatcher types the command into the pane right after it saves
+// the record.
+const paneStartWindow = 60 * time.Second
+
+// paneTick is how often the entry looks whether its dispatcher is still there;
+// tests replace it.
+var paneTick = time.Second
+
+// paneLaunch runs claude as pl says, with the pane's terminal, and returns its
+// exit code once it has ended; tests replace it so that no claude starts.
+var paneLaunch = func(pl *launcher.Plan, p paths.Paths) (int, error) {
+	return pl.Run(p, os.Stdin, os.Stdout, os.Stderr)
+}
+
+// agentLaunchPath is the file the dispatcher leaves the claude args of a pane
+// worker in, as {"args": [...]}; the entry reads it and removes it.
+func agentLaunchPath(e *env, id string) string { return filepath.Join(agentDir(e), id+".launch.json") }
+
+// paneOpen reports whether a record in state has not ended: it is still
+// starting or running, and nobody has said how it went.
+func paneOpen(state string) bool { return state == agentStarting || state == agentRunning }
+
+// runInPane is `ccam agent --in-pane <id>`, which the dispatcher types into a
+// new herdr pane: it runs the worker's Claude Code there, as a child that this
+// process watches, and tells the pane how it ended. It runs once, within a
+// minute of the record, and never inside an agent; anything else is refused
+// with nothing launched and the record as it was. Once it has taken the record
+// (running, with its pid) a failure ends the record as failed.
+//
+// At the turn's end the dispatcher saves how the record ended before it sends
+// TERM to claude, so what this prints is what it finds in the record. It writes
+// stopped itself only when the dispatcher has gone (watchDispatcher).
+func runInPane(e *env, id string) error {
+	if os.Getenv(agentEnv) != "" {
+		return fmt.Errorf("--in-pane runs outside an agent, and %s is set here", agentEnv)
+	}
+	rec, ok := loadAgentRecord(e, id)
+	if !ok {
+		return fmt.Errorf("no agent conversation %s", id)
+	}
+	if rec.State != agentStarting {
+		return fmt.Errorf("agent %s is %s, not starting", id, rec.State)
+	}
+	if age := clock().Sub(rec.At); age > paneStartWindow || age < -paneStartWindow {
+		return fmt.Errorf("agent %s was made %d s ago; --in-pane runs within %d s of that", id, int(age.Seconds()), int(paneStartWindow.Seconds()))
+	}
+	rec.State, rec.PID = agentRunning, os.Getpid()
+	if err := saveAgentRecord(e, id, rec); err != nil {
+		return err
+	}
+	// Ctrl+C in the pane is claude's.
+	interrupt := make(chan os.Signal, 1)
+	signal.Notify(interrupt, os.Interrupt)
+	defer signal.Stop(interrupt)
+
+	pl, err := paneReady(e, id, rec)
+	if err != nil {
+		return paneFail(e, id, rec, err)
+	}
+	defer pl.Done()
+	stop := make(chan struct{})
+	var watcher sync.WaitGroup
+	pl.OnStart = func(pid int) {
+		if cur, ok := loadAgentRecord(e, id); ok {
+			cur.ClaudePID = pid
+			_ = saveAgentRecord(e, id, cur)
+		}
+		watcher.Add(1)
+		go func() {
+			defer watcher.Done()
+			watchDispatcher(e, id, pid, stop)
+		}()
+	}
+	_, err = paneLaunch(pl, e.paths)
+	close(stop)
+	watcher.Wait() // what it saved is in the record before it is read
+	if err != nil {
+		return paneFail(e, id, rec, err)
+	}
+	if cur, ok := loadAgentRecord(e, id); ok {
+		rec = cur
+	}
+	e.printf("ccam: agent %s as %s; session %s\n", rec.State, rec.Account, id)
+	// Claude Code draws in the alternate screen, so its own output may be gone.
+	if d, err := transcript.ReadDigest(rec.Transcript); err == nil && d.Answer != "" {
+		e.printf("%s\n", clean.Lines(strings.TrimRight(d.Answer, "\n")))
+	}
+	return nil
+}
+
+// paneReady reads the launch file the dispatcher left and removes it, goes to
+// the folder of the conversation and gets claude ready to start as the record's
+// account, with the args of the launch file and CCAM_AGENT=1. It asks nothing:
+// the caller's own session is in this folder too.
+func paneReady(e *env, id string, rec agentRecord) (*launcher.Plan, error) {
+	data, err := os.ReadFile(agentLaunchPath(e, id))
+	if err != nil {
+		return nil, err
+	}
+	_ = os.Remove(agentLaunchPath(e, id))
+	var launch struct {
+		Args []string `json:"args"`
+	}
+	if err := json.Unmarshal(data, &launch); err != nil || len(launch.Args) == 0 {
+		return nil, fmt.Errorf("the launch file of agent %s has no claude args", id)
+	}
+	cfg, err := e.load()
+	if err != nil {
+		return nil, err
+	}
+	if err := os.Chdir(rec.Cwd); err != nil {
+		return nil, fmt.Errorf("the folder of agent %s: %w", id, err)
+	}
+	launcher.Unattended = true
+	pl, err := launcher.Ready(e.paths, cfg, rec.Account, launch.Args, false)
+	if err != nil {
+		return nil, err
+	}
+	pl.Env = append(pl.Env, agentEnv+"=1")
+	return pl, nil
+}
+
+// paneFail ends the record of conversation id as failed, unless the dispatcher
+// has said how it ended, and returns cause.
+func paneFail(e *env, id string, rec agentRecord, cause error) error {
+	if cur, ok := loadAgentRecord(e, id); ok {
+		rec = cur
+	}
+	if paneOpen(rec.State) {
+		rec.State, rec.Ended = agentFailed, clock().UTC()
+		_ = saveAgentRecord(e, id, rec)
+	}
+	return cause
+}
+
+// watchDispatcher looks every paneTick whether the dispatcher, which holds the
+// lock of conversation id while it waits for the worker, is still there. When
+// the lock is free and the record has not ended, the dispatcher has gone
+// (Claude Code killed the session that ran it, say): the worker gets TERM and
+// the record is saved as stopped, so that it does not go on alone. It returns
+// at that, or when stop is closed.
+func watchDispatcher(e *env, id string, claudePID int, stop <-chan struct{}) {
+	tick := time.NewTicker(paneTick)
+	defer tick.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-tick.C:
+		}
+		lk, err := lock.TryFlock(agentLockPath(e, id))
+		if err != nil {
+			continue // held, or not for this process to say
+		}
+		lk.Unlock()
+		rec, ok := loadAgentRecord(e, id)
+		if !ok || !paneOpen(rec.State) {
+			continue
+		}
+		if p, err := os.FindProcess(claudePID); err == nil {
+			_ = p.Signal(syscall.SIGTERM)
+		}
+		rec.State, rec.Ended = agentStopped, clock().UTC()
+		_ = saveAgentRecord(e, id, rec)
+		return
 	}
 }

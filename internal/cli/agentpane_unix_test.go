@@ -1,0 +1,114 @@
+//go:build !windows
+
+package cli
+
+import (
+	"errors"
+	"os/exec"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/jhyunwoo/ccam/internal/launcher"
+	"github.com/jhyunwoo/ccam/internal/lock"
+)
+
+// stubPaneTick makes the entry look at its dispatcher every d.
+func stubPaneTick(t *testing.T, d time.Duration) {
+	t.Helper()
+	old := paneTick
+	paneTick = d
+	t.Cleanup(func() { paneTick = old })
+}
+
+// stubClaudeProcess replaces the launch of claude with a real process that
+// sleeps for seconds, started the way Run starts claude (pl.OnStart gets its
+// pid) after before, if any, has run. The result is the signal that ended the
+// process, or 0 when it ended on its own.
+func stubClaudeProcess(t *testing.T, seconds string, before func()) *syscall.Signal {
+	t.Helper()
+	sleep, err := exec.LookPath("sleep")
+	if err != nil {
+		t.Skip("no sleep:", err)
+	}
+	var ended syscall.Signal
+	stubPaneLaunch(t, func(pl *launcher.Plan) (int, error) {
+		if before != nil {
+			before()
+		}
+		cmd := exec.Command(sleep, seconds)
+		if err := cmd.Start(); err != nil {
+			return 0, err
+		}
+		stop := time.AfterFunc(10*time.Second, func() { _ = cmd.Process.Kill() }) // a watcher that never acts
+		defer stop.Stop()
+		pl.OnStart(cmd.Process.Pid)
+		var ee *exec.ExitError
+		if err := cmd.Wait(); errors.As(err, &ee) {
+			ended = ee.Sys().(syscall.WaitStatus).Signal()
+		}
+		return 0, nil
+	})
+	return &ended
+}
+
+// When the dispatcher's lock is free while the record still says running, the
+// dispatcher is gone: the entry sends TERM to claude and saves the record as
+// stopped, which the pane then shows. The lock is not kept.
+func TestInPaneStopsAWorkerWhoseDispatcherIsGone(t *testing.T) {
+	w := newPaneWorker(t)
+	stubPaneTick(t, 10*time.Millisecond)
+	ended := stubClaudeProcess(t, "30", nil)
+	if err := runInPane(w.e, w.id); err != nil {
+		t.Fatal(err)
+	}
+	if *ended != syscall.SIGTERM {
+		t.Fatalf("claude ended with signal %v, want TERM", *ended)
+	}
+	if got := w.record(t); got.State != agentStopped || got.Ended.IsZero() || got.ClaudePID == 0 {
+		t.Fatalf("record %+v", got)
+	}
+	if want := "ccam: agent stopped as work; session " + w.id + "\n"; w.out.String() != want {
+		t.Fatalf("got %q, want %q", w.out.String(), want)
+	}
+	lk, err := lock.TryFlock(agentLockPath(w.e, w.id))
+	if err != nil {
+		t.Fatalf("the entry keeps the lock: %v", err)
+	}
+	lk.Unlock()
+}
+
+// No TERM while the dispatcher holds its lock, nor once the record has ended
+// (the dispatcher saves that before it lets go of the lock and ends claude).
+func TestInPaneLeavesAWorkerThatHasADispatcher(t *testing.T) {
+	for _, tt := range []struct {
+		name      string
+		holdLock  bool
+		state     string
+		wantState string
+	}{
+		{"the dispatcher waits", true, agentRunning, agentRunning},
+		{"the record has ended", false, agentDone, agentDone},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			w := newPaneWorker(t)
+			if tt.holdLock {
+				w.holdLock(t)
+			}
+			stubPaneTick(t, 10*time.Millisecond)
+			// The entry has marked the record running when claude starts; the
+			// dispatcher's own state comes after that.
+			ended := stubClaudeProcess(t, "0.3", func() {
+				rec := w.record(t)
+				rec.State = tt.state
+				w.save(t, rec)
+			})
+			if err := runInPane(w.e, w.id); err != nil {
+				t.Fatal(err)
+			}
+			if *ended != 0 || w.record(t).State != tt.wantState {
+				t.Fatalf("claude ended with signal %v, record %+v", *ended, w.record(t))
+			}
+		})
+	}
+}
