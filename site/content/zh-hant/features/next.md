@@ -1,10 +1,10 @@
 ---
 title: "達到限制時繼續工作"
 description: "帳號達到用量限制時，ccam next --continue 會把對話帶到另一個帳號，/ccam:switch 會把對話交接出去，--fallback 則會重新執行 -p 工作。"
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "e469291c97a1"
+sourceHash: "89dd80e74b86"
 ---
 
 Claude Code 因用量限制而停止時，你可以等待重設，也可以馬上改用你的另一個帳號繼續。ccam 提供四種繼續的方式：
@@ -22,7 +22,7 @@ Claude Code 因用量限制而停止時，你可以等待重設，也可以馬�
 ccam next
 ```
 
-`ccam next` 會以下一個帳號開啟新的 Claude Code 工作階段，也就是依編號順序，排在你上次使用的帳號之後的已登入帳號。ccam 會在標準錯誤印出 `→ <from> → <to>` 表示這次切換，再用和 `ccam <name>` 相同的方式，以新帳號啟動 Claude Code。`<from>` 是你上次使用的帳號；加上 `--continue` 時，則是這段對話所屬的帳號。
+`ccam next` 會以下一個帳號開啟新的 Claude Code 工作階段，也就是依編號順序，或在 `use_priority = true` 時依[優先順序](/docs/account-selection#priority)，排在你上次使用的帳號之後的已登入帳號。ccam 會在標準錯誤印出 `→ <from> → <to>` 表示這次切換，再用和 `ccam <name>` 相同的方式，以新帳號啟動 Claude Code。`<from>` 是你上次使用的帳號；加上 `--continue` 時，則是這段對話所屬的帳號。
 
 **Team 和 Enterprise 席位。** 自動選擇帳號（`ccam next`、`--fallback`、`ccam pick`、`ccam agent`、儀表板的 `n`，以及你開啟後的 [`auto_switch`](/features/auto-switch)）也會在同一個 Claude Team 或 Enterprise 組織的席位之間切換，這可能違反 Anthropic 的條款。依賴這項功能之前，請先閱讀[常見問題](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)，並向你所屬的組織和 Anthropic 確認。
 
@@ -89,11 +89,11 @@ CLAUDE_CONFIG_DIR=/home/you/.local/share/ccam/profiles/work CCAM_PROFILE=work /u
 每次透過 ccam 啟動，都會把時間寫入 `~/.local/state/ccam/last-used/<name>`；`ccam next` 會讀取這些檔案，得知你上次使用的是哪個帳號。
 
 1. ccam 列出登入資訊仍然有效的帳號：存放在 `.credentials.json`（在 macOS 上則是鑰匙圈）中的 Claude 登入，而且沒有完全過期，也沒有被 Claude Code 清除。使用 API 金鑰的帳號沒有方案限制，所以絕不會被選中。
-2. 沒有 `--auto` 時，ccam 會輪流選擇：從你上次使用的帳號之後開始，依編號順序取下一個已登入的帳號。加上 `--continue` 時，則從持有這段對話的帳號開始，並留在它所屬的組織內，除非設定了 `cross_org = true`。
-3. 加上 `--auto` 時，ccam 會像 `ccam usage` 一樣同時查詢所有帳號的用量，選出剩餘額度最多的帳號。用量已達 100% 的帳號、其他組織的帳號（除非加上 `--cross-org`），以及登入同一個 Claude 帳號的資料夾，都會排除在外。
+2. 沒有 `--auto` 時，ccam 會輪流選擇：從你上次使用的帳號之後開始，依編號順序取下一個已登入的帳號；`use_priority = true` 時則依優先順序，再依編號。加上 `--continue` 時，則從持有這段對話的帳號開始，並留在它所屬的組織內，除非設定了 `cross_org = true`。
+3. 加上 `--auto` 時，ccam 會像 `ccam usage` 一樣同時查詢所有帳號的用量，選出剩餘額度最多的帳號；`use_priority = true` 時，只考慮仍有額度且優先順序數字最小的帳號。用量已達 100% 的帳號、其他組織的帳號（除非加上 `--cross-org`），以及登入同一個 Claude 帳號的資料夾，都會排除在外。
 4. 接著 ccam 會完全照 `ccam <name>` 的方式啟動選中的帳號：檢查帳號的連結、套用 MCP 共用、記錄工作階段，然後以 Claude Code 取代自己（[切換帳號](/features/launch)）。
 
-[ccam 如何選擇帳號](/docs/account-selection)會一步步說明這兩種規則、可以改變規則的設定（`auto_max_usage`、`auto_strategy`、`cross_org`），以及沒有任何帳號還有額度時的情況：ccam 會以代碼 75 結束，或在加上 `--wait` 時等到第一次重設。
+[ccam 如何選擇帳號](/docs/account-selection)會一步步說明這兩種規則、可以改變規則的設定（`auto_max_usage`、`auto_strategy`、`cross_org`、`use_priority`），以及沒有任何帳號還有額度時的情況：ccam 會以代碼 75 結束，或在加上 `--wait` 時等到第一次重設。
 
 ### --continue
 
@@ -188,7 +188,7 @@ Summary: …
 3. ccam 以子行程的方式啟動 `claude`，而不是使用 `exec`；標準輸出會先暫存，標準錯誤則即時傳遞。
 4. `claude` 以 0 結束，或因其他原因失敗時，暫存的輸出和結束代碼會原封不動地傳回。因訊號而結束的執行（結束代碼大於 128）也一樣：那是有人要求它停止，所以不會重新執行。
 5. 以下情況的失敗會視為達到用量限制：Claude Code 的訊息表明是用量限制（[hook](#inside-claude-code) 認得的任何一種用量限制訊息，也包括 `--output-format json` 或 `stream-json` 輸出中的訊息），或帳號的用量顯示 5 小時、每週或 `--model` 區間已達 100%（包括上限記錄）。
-6. 這時會丟棄該次嘗試的輸出，改以另一個已登入的帳號執行同一個指令：先試 `--auto` 會選的帳號（[選擇方式](/docs/account-selection#choosing-by-usage)），再依編號順序試查不到用量的帳號。用量已達 100% 的帳號會略過，以 API 金鑰登入的帳號一律不試，每個帳號最多只試一次。
+6. 這時會丟棄該次嘗試的輸出，改以另一個已登入的帳號執行同一個指令：先試 `--auto` 會選的帳號（[選擇方式](/docs/account-selection#choosing-by-usage)），再依編號順序（`use_priority = true` 時先依優先順序）試查不到用量的帳號。用量已達 100% 的帳號會略過，以 API 金鑰登入的帳號一律不試，每個帳號最多只試一次。
 7. 參數中有 `-c`、`--continue`、`-r` 或 `--resume` 時，只會嘗試同一個對話記錄群組中的帳號，這樣才找得到那段對話。
 8. 和 `--auto` 一樣，只會嘗試同一個組織的帳號（設定 `cross_org = true` 可以解除這個限制）。
 
