@@ -98,6 +98,8 @@
 
 herdr 0.9.2 이상(`report-agent-session`을 아는 버전)과 이 기능이 든 ccam이 필요합니다. 설계는 docs/superpowers/specs/2026-12-13-herdr-restore-and-account-label-design.md, 훅 입력에 대한 사실은 docs/claude-layout.md "The SessionStart and Stop hooks".
 
+2026-12-14 macOS에서 실제 herdr 0.9.5(설정·상태 폴더를 따로 둔 headless 서버)와 가짜 Claude Code로 확인한 것: `claude` 프로세스가 도는 pane에서 그 자식으로 돈 훅이 보낸 표시 이름 `claude · work`를 herdr가 받고, 복원 명령 `ccam run work --resume <id> --add-dir /tmp --permission-mode acceptEdits --allow-dangerously-skip-permissions --effort high`를 세션 파일(`session.json`의 `agent_resume`)에 저장함. 훅이 claude의 자손이 아니면 시작 플래그와 bypass 없이 모드와 effort만 감. 실제 Claude Code의 훅 입력과 재시작 뒤 실제 복원을 포함한 아래 항목은 아직 미확인.
+
 - [ ] herdr pane에서 `/plugin install ccam-herdr --marketplace jhyunwoo/ccam` 뒤 `ccam work --add-dir ../lib --dangerously-skip-permissions`를 새로 열면 몇 초 안에 사이드바의 에이전트 이름이 `claude · work`로 바뀜. 다른 pane에서 다른 계정(`ccam side`)은 `claude · side`
 - [ ] 한 턴(프롬프트 하나)이 끝난 뒤 herdr 서버를 재시작(`herdr session stop` 뒤 다시 열기) → 그 pane이 `ccam run work --resume <id> --add-dir ../lib --permission-mode bypassPermissions --allow-dangerously-skip-permissions --effort <레벨>`로 다시 열리고(herdr가 입력한 줄이나 `ps`로 확인) 같은 대화가 `work` 계정으로 이어짐
 - [ ] bypass 없이 시작한 세션은 Shift+Tab으로 모드를 바꾸지 못하므로 복원 명령에 `bypassPermissions`가 없음. `--permission-mode plan`으로 시작해 acceptEdits로 바꾼 세션은 `acceptEdits`로 돌아옴
@@ -111,7 +113,9 @@ herdr 0.9.2 이상(`report-agent-session`을 아는 버전)과 이 기능이 든
 
 ## herdr에서 `ccam agent --pane`
 
-herdr 0.9.5 이상, ccam 플러그인 0.6.0(`/plugin update`), ccam-agents 0.2.1과 이 기능이 든 ccam이 필요합니다. 설계는 docs/superpowers/specs/2026-12-14-ccam-agent-herdr-pane-design.md(7절의 확인 못 한 사실이 아래 항목). 실제 herdr로 돌려 본 적이 없습니다.
+herdr 0.9.5 이상, ccam 플러그인 0.6.0(`/plugin update`), ccam-agents 0.2.1과 이 기능이 든 ccam이 필요합니다. 설계는 docs/superpowers/specs/2026-12-14-ccam-agent-herdr-pane-design.md(7절의 확인 못 한 사실이 아래 항목).
+
+2026-12-14 macOS에서 실제 herdr 0.9.5와 가짜 Claude Code로 확인한 것: 부른 pane 오른쪽에 포커스 없이 pane이 나뉘고 사이드바에 `claude · work · agent`가 보이며, herdr가 작업자를 `claude`로 알아보고 `idle`이 되면 ccam이 대화 파일에서 답을 읽어 끝내고 pane에 ccam 줄과 답이 남음. 셸이 프롬프트에 있으면 `--resume`이 같은 pane을 다시 쓰고, 다른 프로그램(`sleep`)이 앞에 있으면 새 pane을 엶(`pane process-info`의 실제 출력과 맞음). 실제 Claude Code 화면으로 herdr가 `working`·`blocked`를 가르는 것을 포함한 아래 항목은 아직 미확인.
 
 - [ ] herdr pane의 Claude Code에서 작업 두 개짜리 작은 계획을 `/ccam:agent-driven-development`로 실행: 구현자와 리뷰어가 차례로 부른 pane 오른쪽 한 열에 쌓이는 새 pane에서 다른 계정의 대화형 Claude Code로 뜨고(포커스는 그대로), 사이드바에 `claude · <계정> · agent`로 보이며(ccam-herdr 없이도), 부르는 쪽이 지금처럼 JSON(`pane` 포함)을 받아 계획이 이어짐. 구현자 pane은 수정 루프 뒤, 리뷰어 pane은 리뷰를 읽은 뒤 스킬이 `herdr pane close`로 닫음
 - [ ] 권한 질문(spec 7, herdr가 대화형 Claude Code의 `idle`·`blocked`를 화면으로 얼마나 정확히 가르는지): 부른 세션이 기본 모드일 때 작업자가 편집 권한을 물으면 사이드바가 `blocked`가 되고, herdr 알림 `ccam: agent on <계정> needs you`(소리 `request`)와 stderr의 `the agent in pane <pane> is waiting for you`가 한 번씩만 나옴. pane에서 답하면 일이 이어지고 부르는 쪽 Claude는 대신 답하지 않음. `blocked`를 놓치면 알림만 빠지고, `idle`이 일찍 와도 턴이 끝난 것으로 치지 않아야 함(답은 대화 파일에서 읽음)
