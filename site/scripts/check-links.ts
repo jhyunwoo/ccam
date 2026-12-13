@@ -1,6 +1,6 @@
 // Internal links, assets and #fragments resolve in the build, and every page
-// is listed once in the docs sidebar. External links are checked separately
-// (lychee in CI) to keep this check offline.
+// is listed once in the docs sidebar. External links are not checked, to keep
+// this check offline.
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { nav } from "../lib/nav.ts";

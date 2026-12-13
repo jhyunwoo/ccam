@@ -981,3 +981,14 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - 소유자가 고른 것: 우선순위가 `auto_max_usage`보다 먼저(계정은 100%가 될 때까지 쓰고, `auto_max_usage`와 전략은 같은 우선순위 안에서만), 우선순위가 없는 계정은 있는 계정 모두의 뒤, 그냥 `ccam next`의 차례도 우선순위 순서, 설정은 대시보드 TUI(`p` 우선순위, `P` 켜고 끄기).
 - 구현: `config.toml` 맨 위 `use_priority`(기본 끔)와 계정의 `priority`(1 이상, 0·없음은 우선순위 없음, 음수는 Load가 거부). `Config.PriorityOf`는 꺼져 있으면 0. `usage.Account`·`Report.Priority`를 `usageAccounts`가 채우고, `Policy.Choose`는 고를 수 있는 계정(사용량을 알고 100% 미만) 중 가장 낮은 번호만 남긴 뒤(`ranked`) 기존 pool·전략을 씁니다. 따라서 auto_switch·pick·agent·--fallback·대시보드 n·`ccam usage` 끝줄이 모두 같은 규칙을 따릅니다. `Why`는 우선순위가 고른 경우 `priority N; …`을 앞에 붙이고, `ccam usage` 끝줄은 그때 "Most headroom" 대신 이유를 씁니다. `next.Rotate`는 (우선순위, slot) 순서로 돌고, `--fallback`의 사용량 모르는 계정도 같은 순서. 대시보드는 켜져 있을 때 `Prio` 열과 탭 줄의 `priority on`을 보이고, n은 열어 둔 사용량의 우선순위를 지금 설정으로 덮어 씁니다.
 - 내가 정한 것: 2분 안에 고른 계정을 뒤로 보내는 spread는 우선순위보다 먼저 둡니다(병렬 작업자 분산이 목적). 실행 경로(`ccam <이름>`)는 바뀌지 않아 벤치마크는 돌리지 않았습니다.
+
+## 2026-12-14: GitHub Actions 삭제, 검사·릴리스·배포를 로컬로
+
+- 소유자 요청: 업로드(push 뒤 CI·배포)가 너무 오래 걸리니 GitHub Actions를 모두 지우고 CI/CD를 로컬에서 하기.
+- 원인: 사이트 워크플로의 Playwright 브라우저 테스트가 약 43분(빌드 1분, 검사 30초, 배포 40초), 이어서 Lighthouse 4분.
+- `.github/workflows/`(ci, release, install, site)를 지우고 스크립트 셋으로 바꿨습니다.
+  - `scripts/ci.sh`: `go vet`(이 컴퓨터, `GOOS=linux`, `GOOS=windows`), `go test -race ./...`, `golangci-lint run`, `scripts/perf-check.sh`.
+  - `scripts/release.sh vX.Y.Z [노트.md]`: main이 깨끗하고 origin/main과 같을 때만. ci.sh, 태그 push, 태그를 꺼낸 임시 worktree에서 `goreleaser release --clean`(토큰은 `gh auth token`, 노트는 `--release-header`), 그다음 `curl ccam.dev/install.sh | sh`를 임시 HOME에 설치해 버전과 도움말의 한글 없음을 확인.
+  - `scripts/site.sh`: `pnpm install --frozen-lockfile`, build, check, 단위 테스트, `wrangler deploy`(사이트와 www 리다이렉트), IndexNow. 배포는 main이 깨끗하고 push된 상태에서만. `--full`이 브라우저 테스트와 Lighthouse를, `--no-deploy`가 검사만.
+- 잃은 것: 우분투 22.04·24.04, 데비안·알파인·페도라·아치 컨테이너, windows-latest의 테스트(이제 Linux·Windows는 vet로 빌드만 확인, Windows는 WSL에서 `scripts/windows-test.sh`), arm64 Linux와 Intel macOS·PowerShell·.deb 설치 확인, PR 미리보기(`wrangler versions upload`), lychee 외부 링크 검사(실패시키지 않던 것), PR의 benchstat 비교(실행 경로를 바꿀 때 `scripts/bench-compare.sh`는 그대로).
+- 내가 정한 것: 브라우저 테스트와 Lighthouse는 기본에서 빼고 `--full`로(느린 원인이 그것). push 때 자동으로 도는 git 훅은 두지 않았습니다(push마다 race 테스트 몇 분). 저장소 secret(`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`)은 지우지 않았고, 로컬 배포는 `wrangler login`의 OAuth를 씁니다. `INDEXNOW_KEY`는 GitHub secret에도 없었으므로 잃은 것은 없습니다.

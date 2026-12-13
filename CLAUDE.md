@@ -89,10 +89,14 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ## 명령
 - 빌드: go build ./cmd/ccam
 - 테스트: go test ./...  (internal/e2e는 실제 바이너리를 빌드해 fake claude로 돌린다)
-- Windows 테스트(WSL에서): scripts/windows-test.sh  (교차 컴파일한 테스트를 Windows 호스트에서 실행, CI는 windows-latest)
+- Windows 테스트(WSL에서): scripts/windows-test.sh  (교차 컴파일한 테스트를 Windows 호스트에서 실행)
 - 린트: golangci-lint run
 - 벤치마크: go test -bench=. -benchmem ./...
 - 실행 경로 측정: scripts/perf-check.sh (hyperfine), 회귀 비교: scripts/bench-compare.sh <base>
+- GitHub Actions는 쓰지 않는다(2026-12-14 삭제). 검사·릴리스·배포는 모두 이 컴퓨터에서 한다
+  - push 전: scripts/ci.sh (vet, Linux·Windows용 vet, go test -race, golangci-lint, perf-check)
+  - 릴리스: scripts/release.sh vX.Y.Z [노트.md]  (main이 origin/main과 같을 때. ci.sh → 태그 push → goreleaser → install.sh로 설치 확인. 노트 파일은 커밋 목록 위에 붙는다)
+  - 사이트: scripts/site.sh  (빌드, pnpm check, 단위 테스트, wrangler 배포. --full은 브라우저 테스트와 Lighthouse, --no-deploy는 검사만). 사이트 버전 표시는 릴리스 뒤 site/lib/jsonld.ts의 VERSION을 올리고 커밋·push한 다음 배포한다(changelog는 빌드가 GitHub Releases에서 만든다)
 
 ## 성능 규칙 (docs/PLAN.md의 성능 설계)
 - ccam <이름> 실행 경로는 10 ms 이하. 이 경로에서는 cobra·bubbletea·lipgloss·net/http를 쓰지 않는다

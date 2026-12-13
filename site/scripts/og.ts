@@ -9,7 +9,7 @@ import { builtLocales, messages, OUT, routes, sourcePages } from "./lib.ts";
 
 const FONT_DIR = "node_modules/.cache/og-fonts";
 // A fixed commit, so that the fonts the build reads cannot change under it.
-// A new pin needs a new cache key in .github/workflows/site.yml.
+// Fonts cached under an older pin stay: after changing it, delete FONT_DIR.
 const RAW = "https://github.com/google/fonts/raw/3be84ecb1cb6f259e6766badc72d86fcb28f5232/ofl/";
 const fontFiles: Record<string, string> = {
   display: "newsreader/Newsreader%5Bopsz,wght%5D.ttf",
