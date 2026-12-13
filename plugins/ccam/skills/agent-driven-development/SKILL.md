@@ -178,10 +178,12 @@ permission mode` line too when the mode cannot be read.
 Check `HERDR_ENV` too. When it is `1` (this session runs in a herdr pane),
 every dispatch of this skill, implementer, reviewer and final review, gets
 `--pane`, and so does every `--resume` (answers to questions, fix rounds):
-wherever this skill, its templates or its references show `ccam agent`,
-read `ccam agent --pane`. Each agent then runs as an interactive Claude Code
-in a pane beside this one, where your human partner can watch it. The rest
-of the flow stays as it is.
+wherever this skill, its templates or its references show a `ccam agent`
+command that starts or resumes an agent, add `--pane`. `ccam agent --list`
+does not take it (ccam refuses the pair), and prose that only names
+`ccam agent` stays as it is. Each agent then runs as an interactive Claude
+Code in a pane beside this one, where your human partner can watch it. The
+rest of the flow stays as it is.
 
 ## Model Selection
 
