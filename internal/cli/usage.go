@@ -264,7 +264,7 @@ func showUsage(ctx context.Context, e *env, f *usage.Fetcher, cfg *config.Config
 		}
 	}
 	if best := p.Choose(pool, time.Now()); best != nil && len(view) > 1 {
-		if (p.Strategy == "" || p.Strategy == usage.Headroom) && !usage.Ranked(pool) {
+		if (p.Strategy == "" || p.Strategy == usage.Headroom) && !p.Ranked(pool) {
 			e.printf("→ Most headroom: %s   (open it with ccam next --auto)\n", best.Name)
 		} else {
 			e.printf("→ next --auto picks %s: %s\n", best.Name, p.Why(best, pool, time.Now()))

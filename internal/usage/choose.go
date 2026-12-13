@@ -161,8 +161,7 @@ func (p Policy) ranked(reports []*Report) []*Report {
 
 // Ranked reports whether priorities narrow the choice among reports: some
 // account that could be chosen is left out for one with a lower number.
-func Ranked(reports []*Report) bool {
-	var p Policy
+func (p Policy) Ranked(reports []*Report) bool {
 	n := 0
 	for _, r := range reports {
 		if p.open(r) {
@@ -269,7 +268,7 @@ func (p Policy) Why(r *Report, reports []*Report, now time.Time) string {
 	if r == nil || !usable(r) {
 		return ""
 	}
-	if p.Full(r) || !Ranked(reports) {
+	if p.Full(r) || !p.Ranked(reports) {
 		return p.why(r, reports, now, "every account")
 	}
 	return fmt.Sprintf("priority %d; %s", r.Priority, p.why(r, p.ranked(reports), now, "every account of that priority"))

@@ -31,7 +31,8 @@ func nextCmd(e *env) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "next [--auto] [--continue [--brief]] [-- claude args]",
 		Short: "Run the next account (--continue: pick up the last conversation)",
-		Long: "Opens Claude Code as the account numbered after the last one used.\n" +
+		Long: "Opens Claude Code as the account numbered after the last one used (with use_priority on, by\n" +
+			"priority, then number).\n" +
 			"--continue resumes this folder's last conversation: with claude --resume <id> when the account\n" +
 			"shares its history, otherwise Claude Code copies it over (--resume <file> --fork-session).\n" +
 			"It names the agent the conversation runs as (--agent), which a copy does not bring back.\n" +

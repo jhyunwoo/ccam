@@ -221,12 +221,16 @@ func TestPolicyWhyPriority(t *testing.T) {
 	a, b := prio(rep("a", 60, time.Hour, 60), 1), prio(rep("b", 10, time.Hour, 10), 2)
 	c := rep("c", 10, time.Hour, 10)
 	full := prio(rep("f", 100, time.Hour, 60), 1)
+	// a's Opus window is full, so under the Opus policy it was never a choice.
+	opusFull := prio(rep("o", 10, time.Hour, 10, Scoped{Name: "Opus", Window: Window{Percent: 100, Known: true}}), 1)
+	plain := rep("p", 20, time.Hour, 10)
 	cases := []struct {
 		policy Policy
 		in     *Report
 		from   []*Report
 		want   string
 	}{
+		{Policy{Model: "opus"}, plain, []*Report{opusFull, plain}, "20% of its 5 hours used, the least"},
 		{Policy{}, a, []*Report{a, b}, "priority 1; 60% of its 5 hours used, the least"},
 		{Policy{MaxUsage: 50}, a, []*Report{a, b}, "priority 1; every account of that priority is at 50% or more; it has the lowest use, 60% of its 5 hours used"},
 		{Policy{}, c, []*Report{full, c}, "10% of its 5 hours used, the least"}, // the full one was never a choice
@@ -241,7 +245,7 @@ func TestPolicyWhyPriority(t *testing.T) {
 		in   []*Report
 		want bool
 	}{{[]*Report{a, b}, true}, {[]*Report{b, c}, true}, {[]*Report{c, rep("e", 1, time.Hour, 1)}, false}} {
-		if got := Ranked(k.in); got != k.want {
+		if got := (Policy{}).Ranked(k.in); got != k.want {
 			t.Errorf("Ranked(%s, %s) = %v, want %v", k.in[0].Name, k.in[1].Name, got, k.want)
 		}
 	}
