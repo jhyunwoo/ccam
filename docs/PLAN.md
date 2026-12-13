@@ -982,6 +982,29 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - 구현: `config.toml` 맨 위 `use_priority`(기본 끔)와 계정의 `priority`(1 이상, 0·없음은 우선순위 없음, 음수는 Load가 거부). `Config.PriorityOf`는 꺼져 있으면 0. `usage.Account`·`Report.Priority`를 `usageAccounts`가 채우고, `Policy.Choose`는 고를 수 있는 계정(사용량을 알고 100% 미만) 중 가장 낮은 번호만 남긴 뒤(`ranked`) 기존 pool·전략을 씁니다. 따라서 auto_switch·pick·agent·--fallback·대시보드 n·`ccam usage` 끝줄이 모두 같은 규칙을 따릅니다. `Why`는 우선순위가 고른 경우 `priority N; …`을 앞에 붙이고, `ccam usage` 끝줄은 그때 "Most headroom" 대신 이유를 씁니다. `next.Rotate`는 (우선순위, slot) 순서로 돌고, `--fallback`의 사용량 모르는 계정도 같은 순서. 대시보드는 켜져 있을 때 `Prio` 열과 탭 줄의 `priority on`을 보이고, n은 열어 둔 사용량의 우선순위를 지금 설정으로 덮어 씁니다.
 - 내가 정한 것: 2분 안에 고른 계정을 뒤로 보내는 spread는 우선순위보다 먼저 둡니다(병렬 작업자 분산이 목적). 실행 경로(`ccam <이름>`)는 바뀌지 않아 벤치마크는 돌리지 않았습니다.
 
+## 2026-12-13: herdr 세션 복원과 사이드바 계정 표시 (`ccam-herdr` 플러그인)
+
+- 소유자 요청: herdr(코딩 에이전트용 터미널 멀티플렉서) 안에서 ccam 계정 여러 개를 pane마다 돌리는데, herdr 서버를 재시작하면 pane이 `claude --resume <id>`로 다시 열려 `CLAUDE_CONFIG_DIR`이 없는 `~/.claude`로 가고(대화는 ccam 계정 폴더에 있음), 사이드바에는 모든 pane이 `claude`로만 보임. 설계는 docs/superpowers/specs/2026-12-13-herdr-restore-and-account-label-design.md, 계획은 docs/superpowers/plans/2026-12-14-herdr-restore-and-account-label.md.
+- 소유자가 고른 것: 범위는 세션 복원과 사이드바 계정 표시(사용량 표시는 넣지 않음), 복원된 세션의 권한 모드와 effort는 세션이 쓰던 그대로, 알리는 방법은 Claude Code 훅, 훅을 둘 곳은 별도 플러그인 `ccam-herdr`, 복원의 충실도는 relay 이동과 같게(시작 인자를 읽어 `hopArgs`).
+- 구현:
+  - `ccam hook herdr`(`internal/cli/herdr.go`): herdr pane 안(`HERDR_ENV=1`, `HERDR_PANE_ID`, `HERDR_BIN_PATH`)의, ccam이 띄운 계정의, 사람이 쓰는 세션(무인 세션·`CCAM_AGENT`·하위 에이전트 제외)에서만 `$HERDR_BIN_PATH`로 두 가지를 알립니다. `pane report-metadata … --agent claude --display-agent "claude · <계정>"`(표시 이름, 늘), `pane report-agent-session … -- ccam run <계정> --resume <세션 id> <인자>`(복원 명령, 대화 파일이 이 계정의 이 세션 것일 때만). source는 `ccam`, `--seq`는 나노초 시각, 호출마다 제한 시간 2초, 실패는 모두 무시하고 출력 없이 0으로 끝납니다. herdr의 상태 판단 권한(`pane report-agent`)은 잡지 않습니다.
+  - 복원 인자는 relay hop과 같은 규칙(`launcher.HopArgs`, `AllowsBypass`를 내보냄): 시작 때 준 플래그 중 resume이 되살리지 않는 것, 권한 모드(`default`도 명시)와 effort. bypass는 세션이 bypass로 시작했거나 허락받았을 때만 실립니다.
+  - 시작 인자는 훅 환경의 `CLAUDE_PID` 프로세스의 argv에서 읽되, 그 프로세스가 훅의 조상일 때만(`session.IsAncestor`, 훅은 셸을 거치므로 부모를 16단계까지 거슬러 올라감) 읽습니다(`session.Args`: darwin `kern.procargs2`, linux `/proc/<pid>/cmdline`, Windows는 읽지 않아 모드와 effort만 싣고 bypass는 싣지 않음). ccam이 넣은 `--mcp-config`는 뺍니다. `CLAUDE_PID`가 환경 변수라 꾸밀 수 있어도 조상의 argv는 세션 안에서 바꿀 수 없으므로, 세션 안의 명령이 훅 입력을 꾸며도 bypass를 얻지 못합니다.
+  - herdr의 규칙(작은따옴표·제어 문자 없음, 64개·8 KiB 이하)을 어기면 시작 플래그를 빼고 모드·effort만 붙여 다시 만들고, 그래도 어기면 복원 명령은 알리지 않습니다(표시 이름은 그대로).
+  - 플러그인 `plugins/ccam-herdr`(0.1.0): `SessionStart`(matcher 없음)와 `Stop`이 `ccam hook herdr`를 부름. `.claude-plugin/marketplace.json`에 항목을 더했고 기존 `ccam` 플러그인(0.5.0)은 그대로입니다. 설치는 `/plugin install ccam-herdr --marketplace jhyunwoo/ccam`.
+  - 문서: 사이트 `guides/herdr`("Using herdr with ccam", 모든 언어), README.md·README.ko.md의 플러그인 문단, docs/claude-layout.md의 "The SessionStart and Stop hooks"와 argv 항목, docs/manual-qa.md의 herdr 항목, CLAUDE.md 규칙 한 줄.
+- 내가 정한 것(소유자가 고칠 수 있음):
+  - 알리는 시점과 재시도: `SessionStart`(모든 source)와 `Stop`. 턴마다 다시 알리는 것이 재시도 장치이고 배경 재시도는 두지 않습니다. Claude가 끝났던 pane에서 다시 띄우면 표시 이름이 첫 턴 뒤에 보이는 것도 받아들입니다(herdr가 앞 Claude의 종료를 기록해 두면 `--agent claude` 표시 이름 알림을 버림). 고치려면 훅이 배경 프로세스를 남겨 몇 초 동안 다시 알려야 하는데 이득에 비해 장치가 크고, `--agent` 조건을 빼면 그 pane의 다음 에이전트(예: codex)에 `claude · work`가 남습니다.
+  - 복원 명령은 `ccam <이름>`이 아니라 `ccam run <이름> --resume <id>`(이름이 하위 명령과 겹치는 옛 계정도 열림).
+  - 표시 이름은 `claude · <이름>`(터미널 제목과 같은 형식), 사용자 정의 토큰은 두지 않습니다. herdr와는 소켓이 아니라 CLI(`HERDR_BIN_PATH`)로 말합니다. 켜고 끄는 설정은 없고 플러그인을 설치하는 것이 켜는 것입니다.
+  - Windows는 빼지 않되(herdr의 Windows 지원도 베타) 모드·effort만 싣습니다.
+  - 받아들인 한계(문서에 적음): 첫 턴이 끝나기 전, `/clear` 직후(앞 대화의 복원 명령이 남음), `--resume`으로 연 뒤 첫 턴 전(herdr가 아직 Claude를 알아보지 못해 거절될 수 있음), `claude -w` 세션(대화가 worktree 폴더의 프로젝트에 저장됨).
+  - `ccam-herdr` 0.1.0, plugin.json의 description은 이 기능이 든 ccam이 필요하다고만 적고 버전 숫자는 릴리스 때 소유자가 채웁니다(v0.19.0까지는 `ccam hook herdr`를 몰라 훅 오류가 남).
+  - herdr의 문서(socket-api: custom agent는 `pane.report_agent`로 pane을 먼저 잡아야 함)와 코드(`can_record_reported_resume`: 상태를 보고하는 다른 보고자가 없고 herdr가 화면에서 `claude`를 보고 있고 기록된 종료가 없으면 명령을 받음)가 다릅니다. herdr 자신의 Claude 연동이 쓰는 경로인 코드 쪽에 기대고, herdr가 막으면 복원만 조용히 빠지고 표시 이름은 남습니다.
+- 훅 입력 확인(세션을 돌리지 않고 문서와 설치된 2.1.346 바이너리를 읽기만 함): Stop은 `permission_mode`와 `effort.level`이 문서에 있고, SessionStart는 둘 다 문서의 입력에 없습니다. `CLAUDE_PID`는 문서(env-vars)상 모든 훅 명령의 환경에 있고(2.1.214부터) `CLAUDE_EFFORT`도 그렇습니다. 바이너리는 바이트코드라 훅 환경을 만드는 곳을 읽을 수 없어 실제 입력으로는 확인하지 못했고, 없을 때를 위한 대신 쓸 값(모드는 대화 파일, effort는 `CLAUDE_EFFORT`, 시작 인자·bypass는 없음)이 이미 훅에 들어 있습니다. 확인하지 못한 것은 docs/claude-layout.md와 docs/manual-qa.md에 남겼습니다. macOS는 Claude Code 프로세스가 전체 argv를 유지함을 2.1.346에서 확인했고, Linux의 `/proc/<pid>/cmdline`은 미확인(바뀌어 있으면 복원이 시작 플래그와 bypass만 잃음).
+- 성능: 실행 경로(`ccam <이름>`)는 바뀌지 않아 benchstat은 돌리지 않았습니다. `ccam hook herdr`는 hyperfine(macOS, 50회)으로 herdr 안 8.3 ms ± 1.4 ms(가짜 herdr, 호출 둘), herdr 밖 4.5 ms ± 2.1 ms(`env` 자체 시작 1.7 ms 포함)입니다.
+- 남김: herdr를 실제로 돌려 본 확인은 docs/manual-qa.md의 herdr 항목으로 남겼습니다(herdr 문서와 코드의 차이, 복원 명령이 실제로 쓰이는지 포함). `ccam doctor`가 herdr의 훅 폴더를 아는 것, 알림이 거절됐을 때 배경에서 다시 시도하는 것, `herdr agent start --kind claude`(셸에 `claude`를 그대로 입력하므로 ccam을 거치지 않음), 사이드바의 사용량 표시는 하지 않았습니다. 릴리스·태그·버전 올림도 하지 않았습니다.
+
 ## 2026-12-14: GitHub Actions 삭제, 검사·릴리스·배포를 로컬로
 
 - 소유자 요청: 업로드(push 뒤 CI·배포)가 너무 오래 걸리니 GitHub Actions를 모두 지우고 CI/CD를 로컬에서 하기.

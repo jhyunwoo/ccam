@@ -53,7 +53,7 @@
   },
   {
     "key": "hook",
-    "usage": "ccam hook stop-failure|switch"
+    "usage": "ccam hook stop-failure|switch|herdr"
   },
   {
     "key": "import",

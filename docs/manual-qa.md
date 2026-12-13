@@ -94,6 +94,21 @@
 - [ ] 작업자가 돈 폴더에서 `ccam next --continue`가 사람의 대화를 이어 감
 - [ ] `claude --plugin-dir plugins/ccam-agents`로 띄운 실제 세션에서 패널(0.2.0): Claude Code 하위 에이전트(Agent 도구)와 `ccam agent` 실행이 한 트리에 시작 순서대로 나타나고, 끝난 실행은 어둡게 보이며, 실행 중인 것이 없으면 다시 그리기가 멈춤(`ccam agent`가 한도에서 옮겨 가면 `↪` 아래에 `after limit` 행이 이어지고, `/clear` 뒤에도 하위 에이전트 행이 남음)
 
+## herdr(`ccam-herdr` 플러그인)
+
+herdr 0.9.2 이상(`report-agent-session`을 아는 버전)과 이 기능이 든 ccam이 필요합니다. 설계는 docs/superpowers/specs/2026-12-13-herdr-restore-and-account-label-design.md, 훅 입력에 대한 사실은 docs/claude-layout.md "The SessionStart and Stop hooks".
+
+- [ ] herdr pane에서 `/plugin install ccam-herdr --marketplace jhyunwoo/ccam` 뒤 `ccam work --add-dir ../lib --dangerously-skip-permissions`를 새로 열면 몇 초 안에 사이드바의 에이전트 이름이 `claude · work`로 바뀜. 다른 pane에서 다른 계정(`ccam side`)은 `claude · side`
+- [ ] 한 턴(프롬프트 하나)이 끝난 뒤 herdr 서버를 재시작(`herdr session stop` 뒤 다시 열기) → 그 pane이 `ccam run work --resume <id> --add-dir ../lib --permission-mode bypassPermissions --allow-dangerously-skip-permissions --effort <레벨>`로 다시 열리고(herdr가 입력한 줄이나 `ps`로 확인) 같은 대화가 `work` 계정으로 이어짐
+- [ ] bypass 없이 시작한 세션은 Shift+Tab으로 모드를 바꾸지 못하므로 복원 명령에 `bypassPermissions`가 없음. `--permission-mode plan`으로 시작해 acceptEdits로 바꾼 세션은 `acceptEdits`로 돌아옴
+- [ ] herdr 문서와 코드의 차이(spec 3절): 위 복원에서 `report-agent-session`이 거절되지 않고 ccam의 명령이 쓰이는지. 거절된다면 복원만 빠지고 표시 이름은 남아야 함 (herdr의 `claude --resume`이 엉뚱한 계정으로 열면 이 경우)
+- [ ] 한계: 첫 턴이 끝나기 전에 재시작하면 복원되지 않음 / `/clear` 직후 재시작하면 `/clear` 전 대화가 열림 / Claude가 끝났던 pane에서 다시 띄우면 표시 이름이 첫 턴이 끝난 뒤에 보임 / `claude -w`로 연 세션은 복원 때 대화를 못 찾을 수 있음
+- [ ] 같은 pane의 Claude 안에서 `ccam agent "…"`나 Bash의 `claude -p`를 돌려도 pane의 표시 이름과 복원 명령이 그대로
+- [ ] herdr 밖(HERDR_ENV 없음)의 세션에서는 훅이 아무것도 출력하지 않고 턴 끝이 느려지지 않음. `ccam-herdr`를 설치하고 ccam을 올리지 않은 쪽은 세션 시작과 턴 끝마다 훅 오류(`unknown hook`)가 뜨므로 `ccam update`로 고침
+- [ ] 훅 입력(미확인, docs/claude-layout.md): `claude --settings <스크래치 파일>`로 열고 그 파일의 `SessionStart`·`Stop` 훅이 표준 입력과 `env | grep -E '^CLAUDE_(PID|EFFORT)='`를 스크래치 파일에 덧붙이게 함(계정 자신의 settings는 건드리지 않음). `permission_mode`와 `effort.level`이 SessionStart와 Stop 입력에 있는지, `CLAUDE_PID`가 두 훅 환경에 있고 Claude Code 프로세스의 pid인지 확인해 claude-layout.md의 표를 고침. `permission_mode`·`effort`가 SessionStart에 없으면 복원 명령은 대화 파일의 모드와 `CLAUDE_EFFORT`를 씀(`--resume`으로 연 세션). `CLAUDE_PID`가 없으면 복원 명령에 시작 플래그와 bypass가 빠지는 것을 확인
+- [ ] Linux(미확인): `ccam work --add-dir /tmp`로 띄운 뒤 `tr '\0' ' ' < /proc/<claude pid>/cmdline`이 원래 인자(`--add-dir /tmp` 포함)를 보여 주는지. 바뀌어 있으면 복원 명령에 `--add-dir`와 bypass가 빠지는 것을 확인(대화는 같은 계정으로 열림). macOS는 `ps`에서 전체 인자가 보이는 것을 2.1.346에서 확인함
+- [ ] Windows: 복원 명령에 모드와 effort만 있고 시작 플래그와 bypass는 없음
+
 ## 공유
 
 - [ ] settings 공유: 한 계정에서 `/config` 변경 → 다른 계정에 반영, 링크 유지

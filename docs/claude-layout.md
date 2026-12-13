@@ -385,6 +385,44 @@ The row's `<synthetic>` usage is not a reply, so `transcript.Size` and `transcri
   fraction of a second of each other. ccam's hook reads the subagent's row (`transcript.SubagentPath`,
   `SubagentLimit`) and treats the stop as the session's.
 
+### The SessionStart and Stop hooks (2.1.346)
+
+`ccam hook herdr` (the `ccam-herdr` plugin) runs on both events and needs the session's permission mode, its effort and
+the Claude Code process id. Settled 2026-12-14 from Claude Code's hooks documentation
+(<https://code.claude.com/docs/en/hooks>, <https://code.claude.com/docs/en/env-vars>) and a read-only look at the
+installed 2.1.346 binary. No session was run for this: nothing below was seen in a real hook's input or environment.
+
+| | SessionStart | Stop |
+| --- | --- | --- |
+| `session_id`, `transcript_path`, `cwd`, `hook_event_name` | documented | documented |
+| `permission_mode` | **not in the documented input** (the page's example has `session_id`, `transcript_path`, `cwd`, `hook_event_name`, `source`, `model` and no mode; "Not all events receive this field") | documented (the example has `"permission_mode": "default"`) |
+| `effort.level` | **not documented**: the page lists it for `PreToolUse`, `PostToolUse`, `Stop`, `SubagentStop` "and other events with a tool-use context", on models with effort | documented, on models with effort |
+| `CLAUDE_EFFORT` in the environment | documented: "Set automatically in Bash tool subprocesses and hook commands", only when the model supports effort | same |
+| `CLAUDE_PID` in the environment | documented, every hook command | same |
+
+- `CLAUDE_PID` (docs, `env-vars` page): "Claude Code sets this to its own process ID in the subprocesses it spawns: Bash
+  and PowerShell tool commands and hook commands", from 2.1.214. The 2.1.346 binary agrees only in part: it is
+  bytecode with a string table and no readable source, so where a hook's environment is built cannot be read. The
+  table holds `CLAUDE_PID` and `CLAUDE_EFFORT` side by side among the variables Claude Code puts into the shells it
+  spawns, and the Bash wrapper script reads `${CLAUDE_PID}` (`pgrep … | grep -qx "${CLAUDE_PID}"`). The binary does not
+  say that a hook is left out. ccam's `hook stop-failure` (relay, auto_switch) reads the same variable, and with
+  `auto_switch` on `ccam doctor` warns about a Claude Code before 2.1.214, which sets none.
+- `CLAUDE_EFFORT` (binary string, same wording as the docs): the field description of `effort` says "Also exposed to
+  hook commands and Bash as the CLAUDE_EFFORT env var".
+- `source` of SessionStart: `startup`, `resume`, `clear`, `compact` and `fork` (a new session forked from an existing
+  one: `--fork-session` with `--resume` or `--continue`, `/fork`, `/branch`, a conversation moved to the background).
+  The matcher is optional; `ccam-herdr` sets none, so it runs for every source.
+- What `ccam hook herdr` does with it (`internal/cli/herdr.go`): the mode is the input's `permission_mode`, else the
+  last mode row of the conversation (`transcript.LastPermissionMode`); the effort is `effort.level`, else
+  `CLAUDE_EFFORT`; the start flags and the bypass check come from the argv of the `CLAUDE_PID` process, read only when
+  that process is an ancestor of the hook. On SessionStart the documented input has neither mode nor effort, so a
+  `--resume`d session gets its mode from the conversation file and its effort from `CLAUDE_EFFORT`; a new session has no
+  conversation file yet, and the restore command is not sent before the first turn ends.
+- **Unverified**, so listed in docs/manual-qa.md's herdr check: whether a real 2.1.346 SessionStart input carries
+  `permission_mode` or `effort`, and whether a real Stop input and hook environment carry all three (the documented
+  `permission_mode` and `effort`, and `CLAUDE_PID`). If `CLAUDE_PID` were missing from a hook, the restore command
+  would carry no start flags and no bypass (the hook then reads no argv), and the label would still be reported.
+
 ### Limit messages
 
 `You've hit your ` + the window's name (`session limit`, `weekly limit`, `Opus limit`, `Sonnet limit` (`weekly
@@ -671,6 +709,12 @@ running Claude Code writes (`rename`, `remove`, group changes, `doctor --fix`, `
   with a FILETIME (code read). Readers take `procStartFt` before `procStart`. The value is left out when Claude Code
   could not read it (its `ps` call has a 1 s timeout); `startedAt` (ms since 1970) is in every record, `daemon.lock`
   too. Claude Code counts no pid 1, and removes only records whose pid is gone (code read).
+- A Claude Code process's own argv (2.1.346, 2026-12-14; `session.Args`, which the herdr restore command reads for the
+  start flags and the bypass check). On macOS the process keeps its full argv: 2.1.346 started with a scratch config
+  folder and no prompt (checked 2026-12-14) showed every argument as given in `ps` and in `KERN_PROCARGS2`
+  (`kern.procargs2`). On Linux whether `/proc/<pid>/cmdline` is still the original argv is **unverified** (a program can rewrite
+  the memory its argv lives in); if it were rewritten, a restore would only lose the carried flags and the bypass mode
+  and still reopen the conversation. Windows reads no argv at all.
 - ccam counts a record while its pid (above 1) runs and its start time matches (to the second on macOS and Windows);
   a process that has ended but that its parent has not reaped (a zombie, which an orphan stays in a container whose
   PID 1 reaps nothing) does not run. Without a start time it can compare, the process must not have started more than
