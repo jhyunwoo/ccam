@@ -1,13 +1,13 @@
 ---
 title: "ccam 如何选择账号"
 description: "不指定账号时，ccam 会按文件夹、轮流顺序或用量选出一个账号。本页说明 ccam next、--fallback、ccam pick、ccam agent 和 auto_switch 背后的规则。"
-updated: 2026-11-30
+updated: 2026-12-13
 order: 4
 translation: machine
-sourceHash: "6ef9ebcab683"
+sourceHash: "fe8fe6beb786"
 ---
 
-如果你指定了账号，例如运行 `ccam work`，或者用 `ccwork` 这样的快捷命令，ccam 就启动那个账号。其他启动都由 ccam 按三条规则之一替你选择：看你所在的文件夹、轮流使用，或者看每个账号已经用掉了多少限额。本页说明这三条规则、哪个命令用哪条规则，以及哪些账号永远不会入选。
+如果你指定了账号，例如运行 `ccam work`，或者用 `ccwork` 这样的快捷命令，ccam 就启动那个账号。其他启动都由 ccam 按三条规则之一替你选择：看你所在的文件夹、轮流使用，或者看每个账号已经用掉了多少限额。本页说明这三条规则、哪个命令用哪条规则、可以给账号设置的优先级，以及哪些账号永远不会入选。
 
 ## 哪些命令会替你选择
 
@@ -48,6 +48,7 @@ sourceHash: "6ef9ebcab683"
 - 它不看用量，所以可能选中已经达到限额的账号。`--auto` 可以避免这种情况。
 - 使用 `--continue` 时，查找从对话所在的账号开始，并跳过其他组织的账号，除非设置了 `cross_org = true`（[见下文](#staying-in-one-organization)）。
 - 试运行（`ccam --dry-run next`）不记录启动，所以不会推进轮流的顺序。
+- 开启[优先级](#priority)后，先按优先级轮流，优先级相同的账号之间再按编号轮流。
 
 ## 按用量选择
 
@@ -74,6 +75,31 @@ ccam 把账号分成三档：
 Claude Code 拒绝过请求的窗口，在重置之前一律按 100% 计算，不管数据怎么显示：[ccam 插件](/docs/install#claude-code-plugin)会记下这次限额（[用量限制记录](/features/usage#the-limit-record)）。因此，刚达到限额的账号在重置之前不会再次入选，即使它保存的数据已经过时。只有达到限额 5 分钟或更久之后的用量查询显示这个窗口又有余量，记录才会提前失效，例如使用了限额重置（Claude Code 中的 `/limit-reset`）之后。
 
 与轮流选择不同，如果你上次用的账号余量仍然最多，`--auto` 也可能选中它。
+
+## 优先级
+
+你可以告诉 ccam 先用哪些账号。给账号设置一个优先级，即 1 或更大的整数：数字越小，越先使用。只有在 `use_priority = true` 时优先级才起作用，所以关掉它不会丢失已设置的优先级。在[仪表盘](/features/dashboard)中，`p` 设置所选账号的优先级，`P` 开启或关闭优先级；也可以直接编辑 `config.toml`：
+
+```toml
+use_priority = true
+
+[[profile]]
+name = "personal"
+slot = 1
+priority = 1   # used first
+
+[[profile]]
+name = "work"
+slot = 2
+priority = 2
+```
+
+- **按用量选择**：在有余量的账号（低于 100%，且已知 5 小时用量）中，只考虑优先级数字最小的那些。一个账号会一直用到已满，即使超过了 `auto_max_usage`；然后由 `auto_max_usage` 和策略，如前所述，在优先级相同的账号中选择。数字最小的账号都已满时，就用下一个数字。
+- **轮流选择**：不带选项的 `ccam next` 按优先级顺序遍历账号，再按编号顺序。
+- 没有优先级的账号排在所有有优先级的账号之后。
+- 如果是优先级决定了选择，理由中会写明：`priority 1; 60% of its 5 hours used, the least`。
+- `--fallback` 会按同样的顺序，把用量未知的账号放在最后尝试。
+- 分散并行任务的规则仍然适用：最近 2 分钟内挑选过的账号排在最后，不论它的优先级是多少。
 
 ## 永远不会入选的账号
 
@@ -135,6 +161,7 @@ Claude Code 拒绝过请求的窗口，在重置之前一律按 100% 计算，�
 auto_max_usage = 80        # keep 20% of each account for interactive work
 auto_strategy = "expiring" # or "headroom" (the default) or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
+use_priority = true        # each account's priority = N counts (lower first)
 ```
 
 | 设置 | 用于单个命令 | 默认值 |
@@ -142,6 +169,7 @@ cross_org = false          # true: --auto, pick and agent may choose in other or
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
 | `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
+| `use_priority` | 无 | `false` |
 
 ## 相关内容
 
