@@ -1,10 +1,10 @@
 ---
 title: "La dashboard"
 description: "In un terminale, ccam apre una dashboard a schermo intero con account, gruppi, regole per cartella, estensioni e controlli; ogni modifica mostra prima il piano."
-updated: 2026-12-01
+updated: 2026-12-13
 order: 10
 translation: machine
-sourceHash: "c916510b4317"
+sourceHash: "60e4a5b2d3b1"
 ---
 
 `ccam` senza argomenti apre una dashboard a schermo intero quando standard input e standard output sono un terminale; altrimenti stampa l'elenco di `ccam list`. La dashboard mostra tutti gli account, con utilizzo e gruppi, e da lì fai quello che fanno i comandi: avviare, aggiungere, fare il login, cambiare i gruppi, impostare le regole per cartella, elencare le sessioni in background, controllare e riparare. Quando avvii un account o ti colleghi a una sessione in background, la dashboard si chiude; quando aggiungi un account o fai il login, ti lascia il terminale per un momento e poi ricompare.
@@ -23,7 +23,7 @@ sourceHash: "c916510b4317"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sotto i nomi delle schede, una riga spiega in una frase a cosa serve la scheda corrente. In un terminale più largo, la scheda Accounts mostra anche l'email di ogni account. In un terminale largo almeno 90 colonne circa, in fondo alla riga delle schede vedi, in ogni scheda, se [`auto_switch`](/features/auto-switch) è attivo (Linux e macOS; Windows lo ignora). Quando è attivo, la scheda Health elenca cosa manca ancora perché funzioni: Claude Code 2.1.214 o versioni successive e il plugin di ccam attivato in ogni account che accede con un abbonamento Claude.
+Sotto i nomi delle schede, una riga spiega in una frase a cosa serve la scheda corrente. In un terminale più largo, la scheda Accounts mostra anche l'email di ogni account. In un terminale largo almeno 90 colonne circa, in fondo alla riga delle schede vedi, in ogni scheda, se [`auto_switch`](/features/auto-switch) è attivo (Linux e macOS; Windows lo ignora). Quando è attivo, la scheda Health elenca cosa manca ancora perché funzioni: Claude Code 2.1.214 o versioni successive e il plugin di ccam attivato in ogni account che accede con un abbonamento Claude. Finché le [priorità](/docs/account-selection#priority) sono attive, la riga delle schede mostra anche `priority on` dove c'è spazio, e la scheda Accounts aggiunge una colonna `Prio` (`-` se non c'è).
 
 Ogni volta che si apre, la dashboard chiede a GitHub, in background, se esiste una release più recente di ccam. La prima schermata non aspetta mai la risposta, e se sei offline non compare nulla. Se la release c'è, una riga sotto il titolo consiglia di installarla:
 
@@ -66,6 +66,8 @@ Con `←`/`→` o `Tab` cambi scheda, e con `?` vedi i tasti della scheda corren
 | `f` | Lo usa nella cartella corrente |
 | `e` | Lo rinomina |
 | `c` | Imposta o rimuove il suo comando scorciatoia |
+| `p` | Imposta la sua [priorità](/docs/account-selection#priority): 1 o più, il numero più basso viene usato per primo; vuoto per nessuna |
+| `P` | Attiva o disattiva le priorità (`use_priority`) |
 | `x` | Lo rimuove (prima chiede conferma, con No già selezionato) |
 
 ## La scheda Health
