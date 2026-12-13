@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.19.0",
+    "date": "2026-12-13",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.19.0",
+    "notes": "<p>ccam can now use your accounts in the order you choose: give each account a priority, and automatic choices take the lowest number that still has room. Update with <code>ccam update</code>.</p>\n<ul>\n<li>Turn priorities on in the dashboard with <code>P</code>, or with <code>use_priority = true</code> at the top of <code>config.toml</code>, and set the selected account&#39;s priority with <code>p</code>, or with <code>priority = N</code> in its <code>[[profile]]</code>. A lower number is used first, and accounts without a priority come after the others. The dashboard shows a <code>Prio</code> column while priorities are on. See <a href=\"https://ccam.dev/en/docs/account-selection/#priority\">https://ccam.dev/en/docs/account-selection/#priority</a></li>\n<li><code>ccam next --auto</code>, <code>--fallback</code>, <code>ccam pick</code>, <code>ccam agent</code>, <code>auto_switch</code> and the dashboard&#39;s <code>n</code> consider only the accounts with the lowest priority number that still have room. An account is used until it is full, even past <code>auto_max_usage</code>; <code>auto_max_usage</code> and the strategy then choose among accounts of the same priority. Plain <code>ccam next</code> takes turns in priority order, then by number.</li>\n<li>When a priority decided the choice, the reason says so, such as <code>priority 1; 30% of its 5 hours used, the least</code>, in <code>ccam pick --json</code>, <code>ccam next --auto</code> and the last line of <code>ccam usage</code>.</li>\n</ul>\n<p>Changes to know about: nothing changes until you turn priorities on. While they are on, <code>ccam usage --json</code> reports carry a <code>priority</code> field. Nothing else behaves differently.</p>\n<h3>New</h3>\n<ul>\n<li>Account priority for automatic choices (use_priority, priority)</li>\n</ul>\n<h3>Fixed</h3>\n<ul>\n<li>Priority reason follows the policy&#39;s model window</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.18.0",
     "date": "2026-12-05",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.18.0",
