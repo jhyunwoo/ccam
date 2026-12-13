@@ -4,7 +4,7 @@ description: "Mit dem Plugin ccam-herdr siehst du, unter welchem ccam-Konto jede
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) ist ein Terminal-Multiplexer für Coding-Agenten. Wenn du Claude Code in mehreren herdr-Panes ausführst, jeweils mit einem anderen ccam-Konto, gehen ohne Hilfe zwei Dinge schief. Die Seitenleiste zeigt jedes Pane als `claude`, du erkennst also nicht, welches Konto ein Pane verwendet. Und wenn herdr mit installierter Claude Code-Integration neu startet, öffnet es jedes Pane mit einem einfachen `claude --resume <id>`. Das nutzt `~/.claude` statt des Kontoordners, sodass das Gespräch nicht gefunden wird oder sich unter dem falschen Konto öffnet.
@@ -13,7 +13,7 @@ Das Plugin `ccam-herdr` behebt beides. Es teilt herdr mit, unter welchem Konto j
 
 ## Einrichten
 
-Du brauchst herdr 0.9.2 oder neuer, das einen Wiederherstellungsbefehl von einem Programm annimmt, und ein ccam-Release mit `ccam hook herdr` (neuer als 0.19.0). Führe `ccam update` aus, um das neueste ccam zu bekommen, und installiere dann das Plugin in Claude Code:
+Du brauchst herdr 0.9.2 oder neuer, das einen Wiederherstellungsbefehl von einem Programm annimmt, und ein ccam-Release mit `ccam hook herdr` (0.20.0 oder neuer). Führe `ccam update` aus, um das neueste ccam zu bekommen, und installiere dann das Plugin in Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

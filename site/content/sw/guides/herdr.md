@@ -4,7 +4,7 @@ description: "Kwa plugin ya ccam-herdr, ona kila kidirisha cha herdr kinatumia a
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) ni multiplexer ya terminal kwa ajili ya agents wanaoandika msimbo. Ukiendesha Claude Code katika vidirisha (pane) kadhaa vya herdr, kila kimoja kama akaunti tofauti ya ccam, matatizo mawili hutokea bila msaada. Upau wa kando (sidebar) huonyesha kila kidirisha kama `claude`, kwa hiyo huwezi kujua kidirisha kinatumia akaunti gani. Na herdr ikianza upya wakati muunganisho wake wa Claude Code umesakinishwa, hufungua kila kidirisha kwa `claude --resume <id>` ya kawaida, ambayo hutumia `~/.claude` badala ya folda ya akaunti, hivyo mazungumzo hayapatikani au hufunguka chini ya akaunti isiyo sahihi.
@@ -13,7 +13,7 @@ Plugin ya `ccam-herdr` hurekebisha yote mawili. Huiambia herdr akaunti ambayo ki
 
 ## Kuisanidi
 
-Unahitaji herdr 0.9.2 au toleo jipya zaidi, linalokubali amri ya kurejesha kutoka kwa programu, na toleo la ccam lenye `ccam hook herdr` (jipya kuliko 0.19.0). Endesha `ccam update` ili upate ccam ya hivi karibuni, kisha sakinisha plugin ndani ya Claude Code:
+Unahitaji herdr 0.9.2 au toleo jipya zaidi, linalokubali amri ya kurejesha kutoka kwa programu, na toleo la ccam lenye `ccam hook herdr` (0.20.0 au toleo jipya zaidi). Endesha `ccam update` ili upate ccam ya hivi karibuni, kisha sakinisha plugin ndani ya Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

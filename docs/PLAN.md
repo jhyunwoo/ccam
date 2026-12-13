@@ -999,7 +999,7 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
   - 표시 이름은 `claude · <이름>`(터미널 제목과 같은 형식), 사용자 정의 토큰은 두지 않습니다. herdr와는 소켓이 아니라 CLI(`HERDR_BIN_PATH`)로 말합니다. 켜고 끄는 설정은 없고 플러그인을 설치하는 것이 켜는 것입니다.
   - Windows는 빼지 않되(herdr의 Windows 지원도 베타) 모드·effort만 싣습니다.
   - 받아들인 한계(문서에 적음): 첫 턴이 끝나기 전, `/clear` 직후(앞 대화의 복원 명령이 남음), `--resume`으로 연 뒤 첫 턴 전(herdr가 아직 Claude를 알아보지 못해 거절될 수 있음), `claude -w` 세션(대화가 worktree 폴더의 프로젝트에 저장됨).
-  - `ccam-herdr` 0.1.0, plugin.json의 description은 이 기능이 든 ccam이 필요하다고만 적고 버전 숫자는 릴리스 때 소유자가 채웁니다(v0.19.0까지는 `ccam hook herdr`를 몰라 훅 오류가 남).
+  - `ccam-herdr` 0.1.0, plugin.json과 marketplace.json의 description은 ccam 0.20.0 이상이 필요하다고 적습니다(v0.19.0까지는 `ccam hook herdr`를 몰라 훅 오류가 남). 이 기능과 `ccam agent --pane`은 v0.20.0으로 나갔습니다.
   - herdr의 문서(socket-api: custom agent는 `pane.report_agent`로 pane을 먼저 잡아야 함)와 코드(`can_record_reported_resume`: 상태를 보고하는 다른 보고자가 없고 herdr가 화면에서 `claude`를 보고 있고 기록된 종료가 없으면 명령을 받음)가 다릅니다. herdr 자신의 Claude 연동이 쓰는 경로인 코드 쪽에 기대고, herdr가 막으면 복원만 조용히 빠지고 표시 이름은 남습니다.
 - 훅 입력 확인(세션을 돌리지 않고 문서와 설치된 2.1.346 바이너리를 읽기만 함): Stop은 `permission_mode`와 `effort.level`이 문서에 있고, SessionStart는 둘 다 문서의 입력에 없습니다. `CLAUDE_PID`는 문서(env-vars)상 모든 훅 명령의 환경에 있고(2.1.214부터) `CLAUDE_EFFORT`도 그렇습니다. 바이너리는 바이트코드라 훅 환경을 만드는 곳을 읽을 수 없어 실제 입력으로는 확인하지 못했고, 없을 때를 위한 대신 쓸 값(모드는 대화 파일, effort는 `CLAUDE_EFFORT`, 시작 인자·bypass는 없음)이 이미 훅에 들어 있습니다. 확인하지 못한 것은 docs/claude-layout.md와 docs/manual-qa.md에 남겼습니다. macOS는 Claude Code 프로세스가 전체 argv를 유지함을 2.1.346에서 확인했고, Linux의 `/proc/<pid>/cmdline`은 미확인(바뀌어 있으면 복원이 시작 플래그와 bypass만 잃음).
 - 성능: 실행 경로(`ccam <이름>`)는 바뀌지 않아 benchstat은 돌리지 않았습니다. `ccam hook herdr`는 hyperfine(macOS, 50회)으로 herdr 안 8.3 ms ± 1.4 ms(가짜 herdr, 호출 둘), herdr 밖 4.5 ms ± 2.1 ms(`env` 자체 시작 1.7 ms 포함)입니다.

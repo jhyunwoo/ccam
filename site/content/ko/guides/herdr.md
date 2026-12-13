@@ -4,7 +4,7 @@ description: "ccam-herdr 플러그인으로 herdr 패널마다 어떤 ccam 계�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr)는 코딩 에이전트용 터미널 멀티플렉서입니다. herdr 패널 여러 개에서 Claude Code를 각각 다른 ccam 계정으로 실행하면, 도움 없이는 두 가지가 어긋납니다. 사이드바에는 모든 패널이 `claude`로 표시되어 패널이 어느 계정을 쓰는지 알 수 없습니다. 또 Claude Code 연동이 설치된 상태로 herdr가 재시작되면 패널마다 평범한 `claude --resume <id>`로 다시 여는데, 이 명령은 계정 폴더가 아니라 `~/.claude`를 쓰므로 대화를 찾지 못하거나 엉뚱한 계정으로 열립니다.
@@ -13,7 +13,7 @@ sourceHash: "cc8eb04e59d7"
 
 ## 설정하기
 
-프로그램이 보낸 복원 명령을 받는 herdr 0.9.2 이상과, `ccam hook herdr`가 들어 있는 ccam 릴리스(0.19.0보다 새로운 버전)가 필요합니다. `ccam update`로 최신 ccam을 받은 다음 Claude Code 안에서 플러그인을 설치하세요.
+프로그램이 보낸 복원 명령을 받는 herdr 0.9.2 이상과, `ccam hook herdr`가 들어 있는 ccam 릴리스(0.20.0 이상)가 필요합니다. `ccam update`로 최신 ccam을 받은 다음 Claude Code 안에서 플러그인을 설치하세요.
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

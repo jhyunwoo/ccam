@@ -4,7 +4,7 @@ description: "ดูว่าแต่ละแผงของ herdr รัน�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) คือ terminal multiplexer สำหรับเอเจนต์เขียนโค้ด ถ้าคุณรัน Claude Code ในหลายแผงของ herdr โดยแต่ละแผงใช้บัญชี ccam คนละบัญชี จะมีปัญหาสองอย่างเมื่อไม่มีตัวช่วย อย่างแรก แถบด้านข้างแสดงทุกแผงว่า `claude` จึงบอกไม่ได้ว่าแผงไหนใช้บัญชีอะไร อย่างที่สอง เมื่อ herdr เริ่มใหม่โดยติดตั้งการเชื่อมต่อกับ Claude Code ไว้ herdr จะเปิดแต่ละแผงกลับด้วยคำสั่ง `claude --resume <id>` ธรรมดา ซึ่งใช้ `~/.claude` แทนโฟลเดอร์ของบัญชี จึงหาการสนทนาไม่พบ หรือเปิดการสนทนาในบัญชีที่ผิด
@@ -13,7 +13,7 @@ sourceHash: "cc8eb04e59d7"
 
 ## ตั้งค่า
 
-คุณต้องมี herdr 0.9.2 ขึ้นไป ซึ่งรับคำสั่งกู้คืนจากโปรแกรมได้ และ ccam รุ่นที่มี `ccam hook herdr` (ใหม่กว่า 0.19.0) รัน `ccam update` เพื่อรับ ccam รุ่นล่าสุด แล้วติดตั้งปลั๊กอินภายใน Claude Code:
+คุณต้องมี herdr 0.9.2 ขึ้นไป ซึ่งรับคำสั่งกู้คืนจากโปรแกรมได้ และ ccam รุ่นที่มี `ccam hook herdr` (0.20.0 ขึ้นไป) รัน `ccam update` เพื่อรับ ccam รุ่นล่าสุด แล้วติดตั้งปลั๊กอินภายใน Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

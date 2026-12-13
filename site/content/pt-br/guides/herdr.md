@@ -4,7 +4,7 @@ description: "Veja com qual conta cada painel do herdr roda e reabra a conversa 
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 O [herdr](https://github.com/ogulcancelik/herdr) é um multiplexador de terminal para agentes de programação. Se você roda o Claude Code em vários painéis do herdr, cada um com uma conta diferente do ccam, duas coisas dão errado sem ajuda. A barra lateral mostra todos os painéis como `claude`, então você não sabe qual conta cada painel usa. E quando o herdr reinicia com a integração dele com o Claude Code instalada, ele reabre cada painel com um simples `claude --resume <id>`, que usa `~/.claude` em vez da pasta da conta: a conversa não é encontrada ou abre com a conta errada.
@@ -13,7 +13,7 @@ O plugin `ccam-herdr` resolve os dois problemas. Ele informa ao herdr com qual c
 
 ## Configurar
 
-Você precisa do herdr 0.9.2 ou posterior, que aceita de um programa um comando de restauração, e de uma versão do ccam que inclua `ccam hook herdr` (mais nova que a 0.19.0). Execute `ccam update` para ter o ccam mais recente e instale o plugin dentro do Claude Code:
+Você precisa do herdr 0.9.2 ou posterior, que aceita de um programa um comando de restauração, e de uma versão do ccam que inclua `ccam hook herdr` (0.20.0 ou posterior). Execute `ccam update` para ter o ccam mais recente e instale o plugin dentro do Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

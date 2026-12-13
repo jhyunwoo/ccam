@@ -4,7 +4,7 @@ description: "Voyez avec quel compte ccam tourne chaque volet herdr et rouvrez s
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) est un multiplexeur de terminal (terminal multiplexer) pour agents de code. Si vous lancez Claude Code dans plusieurs volets (panes) herdr, chacun avec un compte ccam différent, deux choses se passent mal sans aide. La barre latérale affiche chaque volet comme `claude`, et vous ne savez pas quel compte un volet utilise. Et quand herdr redémarre avec son intégration de Claude Code installée, il rouvre chaque volet avec un simple `claude --resume <id>`, qui utilise `~/.claude` au lieu du dossier du compte : la conversation reste introuvable ou s'ouvre sous le mauvais compte.
@@ -13,7 +13,7 @@ Le plugin `ccam-herdr` corrige les deux. Il indique à herdr le compte avec lequ
 
 ## Mise en place
 
-Il vous faut herdr 0.9.2 ou plus récent, qui accepte une commande de restauration venant d'un programme, et une version de ccam qui inclut `ccam hook herdr` (postérieure à la 0.19.0). Lancez `ccam update` pour obtenir la dernière version de ccam, puis installez le plugin dans Claude Code :
+Il vous faut herdr 0.9.2 ou plus récent, qui accepte une commande de restauration venant d'un programme, et une version de ccam qui inclut `ccam hook herdr` (0.20.0 ou plus récente). Lancez `ccam update` pour obtenir la dernière version de ccam, puis installez le plugin dans Claude Code :
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

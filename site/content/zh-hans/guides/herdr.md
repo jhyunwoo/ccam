@@ -4,7 +4,7 @@ description: "查看每个 herdr 窗格以哪个 ccam 账号运行，并借助 c
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) 是面向编程代理的终端复用器。如果你在多个 herdr 窗格中运行 Claude Code，每个窗格用不同的 ccam 账号，不加处理会出现两个问题。一是侧边栏把每个窗格都显示为 `claude`，看不出窗格用的是哪个账号。二是 herdr 装了它自带的 Claude Code 集成后，重新启动时会用普通的 `claude --resume <id>` 重新打开每个窗格；这条命令用的是 `~/.claude` 而不是账号的文件夹，所以找不到对话，或者对话在错误的账号下打开。
@@ -13,7 +13,7 @@ sourceHash: "cc8eb04e59d7"
 
 ## 设置
 
-你需要 herdr 0.9.2 或更高版本（它接受程序发来的恢复命令），以及包含 `ccam hook herdr` 的 ccam 发布版本（比 0.19.0 新）。运行 `ccam update` 获取最新的 ccam，然后在 Claude Code 中安装插件：
+你需要 herdr 0.9.2 或更高版本（它接受程序发来的恢复命令），以及包含 `ccam hook herdr` 的 ccam 发布版本（0.20.0 或更高版本）。运行 `ccam update` 获取最新的 ccam，然后在 Claude Code 中安装插件：
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

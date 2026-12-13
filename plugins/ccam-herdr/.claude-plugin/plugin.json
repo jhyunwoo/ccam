@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "ccam-herdr",
   "version": "0.1.0",
-  "description": "Tells herdr which ccam account a Claude Code pane runs as, and how to reopen its conversation after a herdr restart. Needs a ccam release with `ccam hook herdr`.",
+  "description": "Tells herdr which ccam account a Claude Code pane runs as, and how to reopen its conversation after a herdr restart. Needs ccam 0.20.0 or later, which has `ccam hook herdr`.",
   "author": {
     "name": "jhyunwoo",
     "url": "https://github.com/jhyunwoo"

@@ -4,7 +4,7 @@ description: "ccam-herdr plugin மூலம் ஒவ்வொரு pane-உ�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr), coding agents-க்கான ஒரு டெர்மினல் multiplexer. நீங்கள் பல herdr panes-இல் Claude Code-ஐ, ஒவ்வொன்றிலும் வெவ்வேறு ccam கணக்குடன் இயக்கினால், உதவி இல்லாமல் இரண்டு சிக்கல்கள் வரும். sidebar எல்லா panes-ஐயும் `claude` என்றே காட்டும், அதனால் ஒரு pane எந்தக் கணக்கைப் பயன்படுத்துகிறது என்று தெரியாது. மேலும், Claude Code integration நிறுவப்பட்ட நிலையில் herdr மீண்டும் தொடங்கும்போது, ஒவ்வொரு pane-ஐயும் சாதாரண `claude --resume <id>` கொண்டு திறக்கும். இது கணக்கின் கோப்புறைக்குப் பதிலாக `~/.claude`-ஐப் பயன்படுத்துவதால், உரையாடல் கிடைக்காது அல்லது தவறான கணக்கில் திறக்கும்.
@@ -13,7 +13,7 @@ sourceHash: "cc8eb04e59d7"
 
 ## அமைத்தல்
 
-herdr 0.9.2 அல்லது அதற்குப் பிந்தைய பதிப்பு தேவை; அது ஒரு program அனுப்பும் மீட்டெடுக்கும் கட்டளையை ஏற்கும். மேலும் `ccam hook herdr` உள்ள ccam வெளியீடும் தேவை (0.19.0-ஐவிடப் புதியது). சமீபத்திய ccam-ஐப் பெற `ccam update`-ஐ இயக்குங்கள். பிறகு Claude Code-இல் plugin-ஐ நிறுவுங்கள்:
+herdr 0.9.2 அல்லது அதற்குப் பிந்தைய பதிப்பு தேவை; அது ஒரு program அனுப்பும் மீட்டெடுக்கும் கட்டளையை ஏற்கும். மேலும் `ccam hook herdr` உள்ள ccam வெளியீடும் தேவை (0.20.0 அல்லது அதற்குப் பிந்தைய பதிப்பு). சமீபத்திய ccam-ஐப் பெற `ccam update`-ஐ இயக்குங்கள். பிறகு Claude Code-இல் plugin-ஐ நிறுவுங்கள்:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

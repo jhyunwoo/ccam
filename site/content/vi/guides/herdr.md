@@ -4,7 +4,7 @@ description: "Xem mỗi pane herdr chạy bằng tài khoản ccam nào, và m�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) là một terminal multiplexer dành cho các agent lập trình. Nếu bạn chạy Claude Code trong nhiều pane herdr, mỗi pane một tài khoản ccam khác nhau, thì khi không có công cụ hỗ trợ sẽ nảy sinh hai vấn đề. Thanh bên hiển thị mọi pane là `claude`, nên bạn không biết pane nào đang dùng tài khoản nào. Và khi herdr khởi động lại với tích hợp Claude Code đã cài, herdr mở lại từng pane bằng một lệnh `claude --resume <id>` thông thường. Lệnh này dùng `~/.claude` thay vì thư mục của tài khoản, nên không tìm thấy cuộc hội thoại hoặc mở nó dưới tài khoản sai.
@@ -13,7 +13,7 @@ Plugin `ccam-herdr` giải quyết cả hai. Plugin báo cho herdr biết mỗi 
 
 ## Thiết lập
 
-Bạn cần herdr 0.9.2 trở lên, phiên bản chấp nhận lệnh khôi phục từ một chương trình, và một bản phát hành ccam có `ccam hook herdr` (mới hơn 0.19.0). Chạy `ccam update` để lấy ccam mới nhất, rồi cài plugin trong Claude Code:
+Bạn cần herdr 0.9.2 trở lên, phiên bản chấp nhận lệnh khôi phục từ một chương trình, và một bản phát hành ccam có `ccam hook herdr` (0.20.0 trở lên). Chạy `ccam update` để lấy ccam mới nhất, rồi cài plugin trong Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

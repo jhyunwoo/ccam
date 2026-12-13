@@ -4,7 +4,7 @@ description: "اعرف بأي حساب ccam يعمل كل لوح في herdr، و
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) مُضاعِف طرفيات (terminal multiplexer) مخصّص لوكلاء البرمجة. إذا شغّلت Claude Code في عدة ألواح (panes) في herdr، كلٌّ منها بحساب ccam مختلف، فستظهر مشكلتان دون مساعدة. الأولى أن الشريط الجانبي يعرض كل لوح باسم `claude`، فلا تعرف أي حساب يستخدمه اللوح. والثانية أن herdr، إذا أُعيد تشغيله وكان تكامله مع Claude Code مثبّتًا، يعيد فتح كل لوح بالأمر العادي `claude --resume <id>`، فيستخدم `~/.claude` بدلًا من مجلد الحساب، فلا يُعثر على المحادثة أو تُفتح بحساب خاطئ.
@@ -13,7 +13,7 @@ sourceHash: "cc8eb04e59d7"
 
 ## الإعداد
 
-تحتاج إلى herdr 0.9.2 أو أحدث، فهو الذي يقبل أمر الاستعادة من برنامج آخر، وإلى إصدار من ccam يتضمن `ccam hook herdr` (أحدث من 0.19.0). شغّل `ccam update` للحصول على أحدث إصدار من ccam، ثم ثبّت المكوّن الإضافي من داخل Claude Code:
+تحتاج إلى herdr 0.9.2 أو أحدث، فهو الذي يقبل أمر الاستعادة من برنامج آخر، وإلى إصدار من ccam يتضمن `ccam hook herdr` (0.20.0 أو أحدث). شغّل `ccam update` للحصول على أحدث إصدار من ccam، ثم ثبّت المكوّن الإضافي من داخل Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

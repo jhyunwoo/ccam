@@ -4,7 +4,7 @@ description: "देखें कि हर herdr pane किस ccam अका�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) coding agents के लिए एक टर्मिनल multiplexer है। अगर आप कई herdr pane में Claude Code चलाते हैं, हर एक अलग ccam अकाउंट से, तो बिना मदद के दो चीज़ें बिगड़ती हैं। sidebar हर pane को `claude` दिखाता है, इसलिए पता नहीं चलता कि कौन-सा pane किस अकाउंट से चल रहा है। और जब herdr अपने Claude Code integration के इंस्टॉल रहते दोबारा शुरू होता है, तो वह हर pane को सादे `claude --resume <id>` से खोलता है। यह अकाउंट के फ़ोल्डर की जगह `~/.claude` इस्तेमाल करता है, इसलिए बातचीत मिलती नहीं या ग़लत अकाउंट से खुलती है।
@@ -13,7 +13,7 @@ sourceHash: "cc8eb04e59d7"
 
 ## इसे सेट अप करें
 
-आपको herdr 0.9.2 या उसके बाद का वर्ज़न चाहिए, जो किसी प्रोग्राम से भेजी गई वापस लाने की कमांड मान लेता है, और ccam की ऐसी रिलीज़ चाहिए जिसमें `ccam hook herdr` हो (0.19.0 से नई)। ccam का नवीनतम वर्ज़न पाने के लिए `ccam update` चलाएँ, फिर Claude Code के अंदर plugin इंस्टॉल करें:
+आपको herdr 0.9.2 या उसके बाद का वर्ज़न चाहिए, जो किसी प्रोग्राम से भेजी गई वापस लाने की कमांड मान लेता है, और ccam की ऐसी रिलीज़ चाहिए जिसमें `ccam hook herdr` हो (0.20.0 या उसके बाद का वर्ज़न)। ccam का नवीनतम वर्ज़न पाने के लिए `ccam update` चलाएँ, फिर Claude Code के अंदर plugin इंस्टॉल करें:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

@@ -4,7 +4,7 @@ description: "Lihat akun ccam yang dipakai setiap panel herdr, dan buka kembali 
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) adalah multiplexer terminal untuk agen coding. Jika Anda menjalankan Claude Code di beberapa panel herdr, masing-masing sebagai akun ccam yang berbeda, ada dua hal yang bermasalah tanpa bantuan. Sidebar menampilkan setiap panel sebagai `claude`, jadi Anda tidak bisa tahu akun mana yang dipakai sebuah panel. Lalu, saat herdr dimulai ulang dan integrasi Claude Code-nya terpasang, herdr membuka kembali setiap panel dengan perintah `claude --resume <id>` biasa. Perintah itu memakai `~/.claude`, bukan folder akun, sehingga percakapan tidak ditemukan atau terbuka di akun yang salah.
@@ -13,7 +13,7 @@ Plugin `ccam-herdr` memperbaiki keduanya. Plugin ini memberi tahu herdr akun yan
 
 ## Menyiapkannya
 
-Anda butuh herdr 0.9.2 atau yang lebih baru, yang menerima perintah pemulihan dari program, dan rilis ccam yang menyertakan `ccam hook herdr` (lebih baru dari 0.19.0). Jalankan `ccam update` untuk mendapatkan ccam terbaru, lalu instal plugin di dalam Claude Code:
+Anda butuh herdr 0.9.2 atau yang lebih baru, yang menerima perintah pemulihan dari program, dan rilis ccam yang menyertakan `ccam hook herdr` (0.20.0 atau yang lebih baru). Jalankan `ccam update` untuk mendapatkan ccam terbaru, lalu instal plugin di dalam Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

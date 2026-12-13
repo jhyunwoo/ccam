@@ -12,7 +12,7 @@ The `ccam-herdr` plugin fixes both. It tells herdr the account each pane runs as
 
 ## Set it up
 
-You need herdr 0.9.2 or later, which accepts a restore command from a program, and a ccam release that includes `ccam hook herdr` (newer than 0.19.0). Run `ccam update` to get the latest ccam, then install the plugin inside Claude Code:
+You need herdr 0.9.2 or later, which accepts a restore command from a program, and a ccam release that includes `ccam hook herdr` (0.20.0 or later). Run `ccam update` to get the latest ccam, then install the plugin inside Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

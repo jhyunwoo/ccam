@@ -4,7 +4,7 @@ description: "Duba asusun ccam da kowane pane na herdr ke gudana da shi, ka sake
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) terminal multiplexer ne don agents na coding. Idan kana gudanar da Claude Code a cikin panes da yawa na herdr, kowanne da asusun ccam daban, abubuwa biyu suna lalacewa idan babu taimako. Sidebar yana nuna kowane pane a matsayin `claude`, don haka ba za ka iya sanin asusun da pane yake amfani da shi ba. Kuma idan herdr ya sake farawa tare da haɗin Claude Code da aka girka, yana sake buɗe kowane pane da `claude --resume <id>` na yau da kullum, wanda yake amfani da `~/.claude` maimakon foldar asusun, don haka ba a samun tattaunawar, ko kuma ta buɗe a ƙarƙashin asusun da bai dace ba.
@@ -13,7 +13,7 @@ Plugin ɗin `ccam-herdr` yana gyara duka biyun. Yana gaya wa herdr asusun da kow
 
 ## Saitawa
 
-Kana buƙatar herdr 0.9.2 ko mafi sabo, wanda yake karɓar umarnin mayarwa daga wani program, da kuma sakin ccam da ke ɗauke da `ccam hook herdr` (wanda ya fi 0.19.0 sabo). Ka gudanar da `ccam update` don samun ccam na baya-bayan nan, sannan ka girka plugin ɗin a cikin Claude Code:
+Kana buƙatar herdr 0.9.2 ko mafi sabo, wanda yake karɓar umarnin mayarwa daga wani program, da kuma sakin ccam da ke ɗauke da `ccam hook herdr` (0.20.0 ko mafi sabo). Ka gudanar da `ccam update` don samun ccam na baya-bayan nan, sannan ka girka plugin ɗin a cikin Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

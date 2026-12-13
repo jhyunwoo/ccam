@@ -4,7 +4,7 @@ description: "Her herdr panelinin hangi ccam hesabıyla çalıştığını gör�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr), kodlama ajanları için bir terminal çoklayıcısıdır. Claude Code'u birkaç herdr panelinde, her birini farklı bir ccam hesabıyla çalıştırıyorsanız, yardım olmadan iki şey ters gider. Kenar çubuğu her paneli `claude` olarak gösterir; bu yüzden bir panelin hangi hesabı kullandığını anlayamazsınız. Ayrıca herdr, Claude Code entegrasyonu kuruluyken yeniden başladığında her paneli düz bir `claude --resume <id>` ile açar. Bu komut hesabın klasörü yerine `~/.claude` klasörünü kullanır; bu yüzden konuşma bulunamaz ya da yanlış hesapla açılır.
@@ -13,7 +13,7 @@ sourceHash: "cc8eb04e59d7"
 
 ## Kurulum
 
-Bir programdan geri yükleme komutu kabul eden herdr 0.9.2 veya sonrası ile `ccam hook herdr` içeren bir ccam sürümü (0.19.0'dan yeni) gerekir. En son ccam sürümünü almak için `ccam update` çalıştırın, ardından eklentiyi Claude Code içinde kurun:
+Bir programdan geri yükleme komutu kabul eden herdr 0.9.2 veya sonrası ile `ccam hook herdr` içeren bir ccam sürümü (0.20.0 veya sonrası) gerekir. En son ccam sürümünü almak için `ccam update` çalıştırın, ardından eklentiyi Claude Code içinde kurun:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

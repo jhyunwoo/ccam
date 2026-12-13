@@ -4,7 +4,7 @@ description: "ccam-herdrプラグインで、herdrの各ペインがどのccam�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr)は、コーディングエージェント向けのターミナルマルチプレクサーです。複数のherdrのペインでClaude Codeを動かし、それぞれ別のccamアカウントを使っている場合、何も手を加えないと問題が2つ起こります。1つ目は、サイドバーがどのペインも`claude`と表示するため、ペインがどのアカウントを使っているかわからないことです。2つ目は、Claude Codeとの連携をインストールした状態でherdrを再起動すると、各ペインが単なる`claude --resume <id>`で開き直されることです。これはアカウントのフォルダーではなく`~/.claude`を使うので、会話が見つからないか、間違ったアカウントで開きます。
@@ -13,7 +13,7 @@ sourceHash: "cc8eb04e59d7"
 
 ## セットアップする
 
-herdr 0.9.2以降（プログラムからの復元コマンドを受け付けるバージョン）と、`ccam hook herdr`を含むccamのリリース（0.19.0より新しいもの）が必要です。`ccam update`で最新のccamにしてから、Claude Codeの中でプラグインをインストールします。
+herdr 0.9.2以降（プログラムからの復元コマンドを受け付けるバージョン）と、`ccam hook herdr`を含むccamのリリース（0.20.0以降）が必要です。`ccam update`で最新のccamにしてから、Claude Codeの中でプラグインをインストールします。
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam

@@ -4,7 +4,7 @@ description: "Alamin ang account ng bawat herdr pane, at buksan ulit ang usapan 
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "cc8eb04e59d7"
+sourceHash: "981c7e79e4f9"
 ---
 
 Ang [herdr](https://github.com/ogulcancelik/herdr) ay terminal multiplexer para sa mga coding agent. Kapag nagpapatakbo ka ng Claude Code sa ilang herdr pane, bawat isa ay iba-ibang account ng ccam, dalawang bagay ang nagiging problema kung walang tulong. Nakikita sa sidebar na `claude` ang bawat pane, kaya hindi mo masasabi kung anong account ang gamit ng isang pane. At kapag nag-restart ang herdr na naka-install ang Claude Code integration nito, binubuksan nito ang bawat pane gamit ang payak na `claude --resume <id>`, na gumagamit ng `~/.claude` sa halip na ng folder ng account, kaya hindi makita ang usapan o nabubuksan ito sa maling account.
@@ -13,7 +13,7 @@ Inaayos ng `ccam-herdr` plugin ang dalawa. Sinasabi nito sa herdr kung anong acc
 
 ## I-set up ito
 
-Kailangan mo ng herdr 0.9.2 o mas bago, na tumatanggap ng restore command mula sa isang program, at ng release ng ccam na may `ccam hook herdr` (mas bago sa 0.19.0). Patakbuhin ang `ccam update` para makuha ang pinakabagong ccam, saka i-install ang plugin sa loob ng Claude Code:
+Kailangan mo ng herdr 0.9.2 o mas bago, na tumatanggap ng restore command mula sa isang program, at ng release ng ccam na may `ccam hook herdr` (0.20.0 o mas bago). Patakbuhin ang `ccam update` para makuha ang pinakabagong ccam, saka i-install ang plugin sa loob ng Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
