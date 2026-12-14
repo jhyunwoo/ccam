@@ -18,9 +18,9 @@ import (
 // context. An error is hc's exit status or an answer that does not have what
 // the call needs.
 
-// hcTerminal is the part of a terminal's JSON (`hc get --json`, and each of
-// `hc ls --json`'s terminals) that ccam reads: its address ("t5"), its name,
-// whether it is "live" or "finished", and the status of the app in it, if any.
+// hcTerminal is the part of a terminal's JSON (`hc get --json`) that ccam
+// reads: its address ("t5"), its name, whether it is "live" or "finished", and
+// the status of the app in it, if any.
 type hcTerminal struct {
 	Address string `json:"address"`
 	Name    string `json:"name"`
@@ -46,14 +46,18 @@ func hcGet(ctx context.Context, bin, t string) (hcTerminal, error) {
 }
 
 // hcLive is the names of the terminals herdr-core has live: a finished
-// terminal is not in its list, and its name is free again.
+// terminal is not in its list, and its name is free again. Only the name is
+// read: `hc ls --json` prints a shorter row than `hc get --json`, with the
+// status as a word.
 func hcLive(ctx context.Context, bin string) ([]string, error) {
 	out, err := herdrRun(ctx, bin, "ls", "--json")
 	if err != nil {
 		return nil, err
 	}
 	var res struct {
-		Terminals []hcTerminal `json:"terminals"`
+		Terminals []struct {
+			Name string `json:"name"`
+		} `json:"terminals"`
 	}
 	if err := json.Unmarshal(out, &res); err != nil {
 		return nil, err

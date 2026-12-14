@@ -90,12 +90,18 @@ func hcTerminals(state string, args []string) (code int, ok bool) {
 		files, _ := filepath.Glob(filepath.Join(state, "t*.json"))
 		for _, f := range files {
 			if t, ok := hcLoad(state, strings.TrimSuffix(filepath.Base(f), ".json")); ok && hcLive(t) {
-				terms = append(terms, fmt.Sprintf(`{"address":%s,"name":%s,"state":"live"}`, js(t.Address), js(t.Name)))
+				// As herdr-core's ls prints a row: the status is a word, not
+				// get's {app, state} record.
+				row := fmt.Sprintf(`{"address":%s,"agent":"ccam","name":%s,"state":"live"`, js(t.Address), js(t.Name))
+				if s := hcStatus(state, t); s != "" {
+					row += fmt.Sprintf(`,"status":%s`, js(s))
+				}
+				terms = append(terms, row+"}")
 			}
 		}
 		for i, name := range strings.Split(os.Getenv("FAKE_HC_LIVE"), ",") {
 			if name != "" {
-				terms = append(terms, fmt.Sprintf(`{"address":"own%d","name":%s,"state":"live"}`, i+1, js(name)))
+				terms = append(terms, fmt.Sprintf(`{"address":"own%d","agent":"claude-code","name":%s,"state":"live","status":"working"}`, i+1, js(name)))
 			}
 		}
 		fmt.Printf(`{"terminals":[%s],"hidden_finished":0,"machines":[]}`+"\n", strings.Join(terms, ","))

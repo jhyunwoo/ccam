@@ -182,6 +182,21 @@ func TestHcGetAndLive(t *testing.T) {
 			t.Fatalf("calls %q, want %q", *calls, want)
 		}
 	})
+	t.Run("live, as herdr-core prints it", func(t *testing.T) {
+		// hc ls --json flattens each terminal's status to a word and adds
+		// the agent beside it, unlike hc get --json (herdr-core 0.1.23).
+		stubHc(t, func([]string) (string, error) {
+			return `{"terminals":[` +
+				`{"address":"t1w","agent":"claude-code","cwd":"/w","state":"live","status":"working","turn":24,"where":"ccam / ccam"},` +
+				`{"address":"t2x","agent":"claude-code","cwd":"/w","name":"c3","parent":"t1w","state":"live","status":"done","turn":3,"where":"ccam / ccam"},` +
+				`{"address":"t8r","agent":"zsh","cwd":"/w","name":"work","state":"live","turn":0}` +
+				`],"hidden_finished":0}`, nil
+		})
+		got, err := hcLive(ctx, "/x/hc")
+		if err != nil || !reflect.DeepEqual(got, []string{"", "c3", "work"}) {
+			t.Fatalf("got %q, %v", got, err)
+		}
+	})
 	t.Run("live, none", func(t *testing.T) {
 		stubHc(t, func([]string) (string, error) { return `{"terminals":[],"hidden_finished":0,"machines":[]}`, nil })
 		if got, err := hcLive(ctx, "/x/hc"); err != nil || len(got) != 0 {
