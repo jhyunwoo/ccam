@@ -869,7 +869,7 @@ func TestHerdrWorkerCopiedHistory(t *testing.T) {
 	}
 	stubHerdr(t, `{"result":{"agent":{"agent":"claude","agent_status":"idle"}}}`, nil)
 	worker := func(ctx context.Context) *herdrWorker {
-		return &herdrWorker{a: &agentRun{e: w.e}, id: w.id, rec: rec, ctx: ctx, prompts: priorPrompts(from)}
+		return &herdrWorker{a: &agentRun{e: w.e}, host: herdrHost{}, id: w.id, rec: rec, ctx: ctx, prompts: priorPrompts(from)}
 	}
 
 	if d, err := worker(context.Background()).Digest(); err != nil || d.Answer != "" || !d.Unanswered {

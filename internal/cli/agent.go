@@ -151,10 +151,13 @@ func agentCmd(e *env) *cobra.Command {
 			if os.Getenv(agentEnv) != "" {
 				return errors.New("ccam agent runs inside an agent here, which cannot start agents of its own; do the task yourself")
 			}
+			var host paneHost
 			if pane {
-				if _, _, ok := herdrBin(); !ok {
+				bin, callerPane, ok := herdrBin()
+				if !ok {
 					return codedError{2, "--pane needs herdr: run ccam agent from a Claude Code session inside a herdr pane"}
 				}
+				host = herdrHost{bin, callerPane}
 				// Only killing it would end an interactive claude there.
 				if runtime.GOOS == "windows" {
 					fmt.Fprintln(e.stderr, "ccam: --pane is not supported on Windows; the agent runs in the background")
@@ -185,7 +188,7 @@ func agentCmd(e *env) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			a := &agentRun{e: e, cfg: cfg, policy: p, wait: wait, org: newOrgs(e, cfg, choice.crossOrg), json: asJSON, pane: pane}
+			a := &agentRun{e: e, cfg: cfg, policy: p, wait: wait, org: newOrgs(e, cfg, choice.crossOrg), json: asJSON, pane: pane, host: host}
 			a.caller = callerProfile(e, cfg)
 			a.title = agentTitle(task)
 			if id := os.Getenv("CLAUDE_CODE_SESSION_ID"); sessionID(id) {
@@ -237,8 +240,9 @@ type agentRun struct {
 	caller *config.Profile // nil when ccam agent knows of none
 	base   []string        // claude args before the session's, shared by run (after -p) and runPane
 	json   bool
-	pane   bool   // the agent runs interactively in a herdr pane, and may run as the caller
-	paneID string // the pane it ran in, for --json
+	pane   bool     // the agent runs interactively in a herdr pane, and may run as the caller
+	host   paneHost // the program the pane is in; set when pane is
+	paneID string   // the pane it ran in, for --json
 
 	title         string // what the records call the task
 	callerSession string // the Claude Code session that ran ccam agent, "" for none

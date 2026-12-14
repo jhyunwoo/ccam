@@ -175,7 +175,184 @@ func paneSplitTarget(callerPane string, open []string) (target, direction string
 	return open[len(open)-1], "down"
 }
 
-// paneWatch is what waitTurn watches: a worker Claude Code in a herdr pane.
+// paneHost is the terminal program a pane agent's worker runs in: herdr
+// (herdrHost) or herdr-core, the Herdr app's engine (hcHost). A place is what
+// it calls the worker's terminal (herdr's pane id, herdr-core's terminal id).
+type paneHost interface {
+	at(place string) string // "pane w1:p2" / "Herdr terminal t5k", for the waiting line
+	dryRun() string         // "a herdr pane" / "a Herdr terminal"
+	// start saves the record (starting) and starts `ccam agent --in-pane
+	// <w.id>` in a place: w.pane when set (herdr's reuse), else a new one.
+	// The launch file is already written. It sets w.pane and w.opened. An
+	// error means nothing started: the run goes to the background.
+	start(w *herdrWorker) error
+	notTaken() error                                         // the entry never took the record
+	status(ctx context.Context, place string) (string, bool) // Claude Code's status; false while none
+	wait(ctx context.Context, place string, until ...string) (string, error)
+	announce(ctx context.Context, w *herdrWorker, who string) // once seen: names it, prints the runs line
+	notify(ctx context.Context, w *herdrWorker)               // beyond ccam's waiting line
+	discard(place string)                                     // remove a place this run opened, after a run that did not start
+	entryFailed(place string) error                           // the entry failed before claude ran; the place stays
+	unseen(place string) error                                // the host never saw Claude Code (herdr closes the pane)
+	ended(w *herdrWorker, state string)                       // after w.end
+	followUp(e *env, follows string) string                   // place a follow-up may reuse, "" for new
+	afterLimit(w *herdrWorker, waited bool) string            // place the next account's run may reuse
+}
+
+// herdrHost is herdr as the pane host: the worker runs in a pane that is split
+// off callerPane, the pane the calling Claude Code runs in.
+type herdrHost struct{ bin, callerPane string }
+
+func (herdrHost) at(pane string) string { return "pane " + pane }
+
+func (herdrHost) dryRun() string { return "a herdr pane" }
+
+// start opens the worker's pane when there is none, in its folder: right of
+// the caller's for the session's first worker whose pane is still open, else
+// below the newest of those. It types the entry into the pane.
+func (h herdrHost) start(w *herdrWorker) error {
+	var err error
+	if w.pane == "" {
+		err = h.split(w)
+	} else {
+		err = w.save(agentStarting, "")
+	}
+	if err != nil {
+		return fmt.Errorf("herdr could not open a pane for the agent (%v)", err)
+	}
+	ctx, cancel := context.WithTimeout(w.ctx, herdrTimeout)
+	err = herdrPaneRun(ctx, h.bin, w.pane, "ccam agent --in-pane "+w.id)
+	cancel()
+	if err != nil {
+		return fmt.Errorf("herdr could not start the agent in a pane (%v)", err)
+	}
+	return nil
+}
+
+// split opens the worker's pane. Dispatchers take turns to split and save the
+// record, so that agents started together see each other's panes.
+func (h herdrHost) split(w *herdrWorker) error {
+	e := w.a.e
+	l, err := waitLock(filepath.Join(e.paths.State, "panes.lock"), 30*time.Second)
+	if err != nil {
+		return err
+	}
+	defer l.Unlock()
+	target, direction := paneSplitTarget(h.callerPane, h.openPanes(w))
+	ctx, cancel := context.WithTimeout(w.ctx, herdrTimeout)
+	defer cancel()
+	pane, err := herdrSplit(ctx, h.bin, target, direction, w.rec.Cwd)
+	if err != nil {
+		return err
+	}
+	w.pane, w.opened = pane, true
+	return w.save(agentStarting, "")
+}
+
+// openPanes is the newest worker pane of the calling session that herdr still
+// has, if any: what paneSplitTarget needs of them.
+func (h herdrHost) openPanes(w *herdrWorker) []string {
+	if w.a.callerSession == "" {
+		return nil
+	}
+	list, _ := listAgentRecords(w.a.e, []string{w.a.callerSession}, clock())
+	asked := map[string]bool{}
+	for _, ent := range list { // newest first
+		if ent.Pane == "" || asked[ent.Pane] {
+			continue
+		}
+		asked[ent.Pane] = true
+		ctx, cancel := context.WithTimeout(w.ctx, herdrTimeout)
+		open := herdrPaneExists(ctx, h.bin, ent.Pane)
+		cancel()
+		if open {
+			return []string{ent.Pane}
+		}
+	}
+	return nil
+}
+
+func (herdrHost) notTaken() error {
+	return errors.New("the herdr pane did not start ccam (is ccam on the PATH of your shell?)")
+}
+
+func (h herdrHost) status(ctx context.Context, pane string) (string, bool) {
+	return herdrAgentStatus(ctx, h.bin, pane)
+}
+
+func (h herdrHost) wait(ctx context.Context, pane string, until ...string) (string, error) {
+	return herdrAgentWait(ctx, h.bin, pane, until...)
+}
+
+// announce names the worker's pane in herdr and says where it runs.
+func (h herdrHost) announce(ctx context.Context, w *herdrWorker, who string) {
+	herdrLabel(ctx, h.bin, w.pane, "claude · "+w.rec.Account+" · agent")
+	fmt.Fprintf(w.a.e.stderr, "ccam: agent runs as %s in herdr pane %s; session %s\n", who, w.pane, w.id)
+}
+
+func (h herdrHost) notify(ctx context.Context, w *herdrWorker) {
+	herdrNotify(ctx, h.bin, "ccam: agent on "+w.rec.Account+" needs you", "pane "+w.pane)
+}
+
+func (h herdrHost) discard(pane string) {
+	ctx, cancel := context.WithTimeout(context.Background(), herdrTimeout)
+	_ = herdrPaneClose(ctx, h.bin, pane)
+	cancel()
+}
+
+// entryFailed is the error for an entry that failed before claude ran (claude
+// not found, the folder gone) and said why in the pane, which stays open.
+func (herdrHost) entryFailed(pane string) error {
+	return fmt.Errorf("the agent's ccam in pane %s failed; see the pane", pane)
+}
+
+func (h herdrHost) unseen(pane string) error {
+	h.discard(pane)
+	return fmt.Errorf("herdr did not see the agent's Claude Code start in pane %s, so ccam stopped it", pane)
+}
+
+// ended has nothing to do for herdr: the pane stays open.
+func (herdrHost) ended(*herdrWorker, string) {}
+
+// followUp is the pane that the run follows (that --resume continues) ran in,
+// when ccam may type into it again: no entry runs in it any more (that run's,
+// or that of a run it went on as), and herdr shows its shell at its prompt,
+// with nothing the person started since in the foreground. "" when there is
+// none.
+func (h herdrHost) followUp(e *env, follows string) string {
+	rec, ok := loadAgentRecord(e, follows)
+	if !ok || rec.Pane == "" || paneBusy(e, rec.Pane) || !h.shellBack(rec.Pane, 0) {
+		return ""
+	}
+	return rec.Pane
+}
+
+// afterLimit is the pane the next account's run goes into: this one once its
+// shell is back at its prompt; else, and always after a wait (the person may
+// have used the pane meanwhile), "" for a new one.
+func (h herdrHost) afterLimit(w *herdrWorker, waited bool) string {
+	if !waited && h.shellBack(w.pane, paneShellWait) {
+		return w.pane
+	}
+	return ""
+}
+
+// shellBack reports whether herdr shows the shell of pane at its prompt within
+// d (once for 0): a shell takes the terminal back a moment after the program
+// it ran has ended.
+func (h herdrHost) shellBack(pane string, d time.Duration) bool {
+	for end := time.Now().Add(d); ; time.Sleep(panePoll) {
+		ctx, cancel := context.WithTimeout(context.Background(), herdrTimeout)
+		free := herdrShellFree(ctx, h.bin, pane)
+		cancel()
+		if free || !time.Now().Before(end) {
+			return free
+		}
+	}
+}
+
+// paneWatch is what waitTurn watches: a worker Claude Code in a pane host's
+// terminal.
 type paneWatch interface {
 	// Wait returns when the worker has one of the statuses until (idle, done
 	// or blocked when there is none), and returns that status.
@@ -476,16 +653,16 @@ type paneNotStarted struct{ why string }
 func (e paneNotStarted) Error() string { return e.why }
 
 // runPane is run for a pane agent: each run of its conversation is an
-// interactive Claude Code that `ccam agent --in-pane` starts in a herdr pane
-// beside the caller's, and the turn it works on ends it; the pane stays open.
-// At a usage limit the conversation goes on as another account in the same
-// pane, as run does. A follow-up (follows set) goes into the pane of the run
-// it follows when that pane is still there and free. When the pane does not
-// start the worker, the task runs as a background agent instead.
+// interactive Claude Code that `ccam agent --in-pane` starts in a terminal of
+// the pane host (a.host), beside the caller's, and the turn it works on ends
+// it; for herdr the pane stays open. At a usage limit the conversation goes on
+// as another account, in the same pane when the host says it may, as run does.
+// A follow-up (follows set) goes into the pane of the run it follows when the
+// host says it is still there and free. When the host does not start the
+// worker, the task runs as a background agent instead.
 func (a *agentRun) runPane(prof *config.Profile, why, cwd, from, follows, task string) error {
 	e := a.e
-	bin, callerPane, _ := herdrBin()
-	pane := followedPane(e, bin, follows)
+	pane := a.host.followUp(e, follows)
 	tried := map[string]bool{}
 	var accounts []string
 	left, waited := a.wait, false
@@ -508,7 +685,7 @@ func (a *agentRun) runPane(prof *config.Profile, why, cwd, from, follows, task s
 			if err := pl.DryRun(e.stdout); err != nil {
 				return err
 			}
-			fmt.Fprintf(e.stderr, "ccam: the agent would run as %s in a herdr pane; at its usage limit, as another account\n", prof.Name)
+			fmt.Fprintf(e.stderr, "ccam: the agent would run as %s in %s; at its usage limit, as another account\n", prof.Name, a.host.dryRun())
 			return nil
 		}
 		rec := agentRecord{Account: prof.Name, Cwd: cwd, Transcript: filepath.Join(transcript.ProjectDir(profile.Dir(e.paths, prof), cwd), id+".jsonl"),
@@ -516,9 +693,9 @@ func (a *agentRun) runPane(prof *config.Profile, why, cwd, from, follows, task s
 		if a.caller != nil {
 			rec.Caller = a.caller.Name
 		}
-		w := &herdrWorker{a: a, bin: bin, pane: pane, id: id, rec: rec, prompts: priorPrompts(from)}
+		w := &herdrWorker{a: a, host: a.host, pane: pane, id: id, rec: rec, prompts: priorPrompts(from)}
 		unlisten := w.listen()
-		err := w.open(callerPane, args)
+		err := w.open(args)
 		var answer string
 		if err == nil {
 			answer, _ = waitTurn(w)
@@ -592,13 +769,8 @@ func (a *agentRun) runPane(prof *config.Profile, why, cwd, from, follows, task s
 			return launcher.ExitCode(exitNoRoom)
 		}
 		w.end(agentMoved, next.Name)
-		// The next run goes into this pane once its shell is back at its
-		// prompt; else, and always after a wait (the person may have used the
-		// pane meanwhile), into a new one.
-		pane = ""
-		if !waited && paneShellBack(bin, w.pane, paneShellWait) {
-			pane = w.pane
-		}
+		// The host says whether the next run may go into this pane.
+		pane = a.host.afterLimit(w, waited)
 		if waited {
 			fmt.Fprintf(e.stderr, "ccam: the agent goes on as %s\n", next.Name)
 			waited = false
@@ -621,33 +793,6 @@ func (a *agentRun) inBackground(prof *config.Profile, why, cwd, from, follows, t
 		}
 	}
 	return a.run(prof, why, cwd, from, follows, task)
-}
-
-// followedPane is the pane that the run follows (that --resume continues) ran
-// in, when ccam may type into it again: no entry runs in it any more (that
-// run's, or that of a run it went on as), and herdr shows its shell at its
-// prompt, with nothing the person started since in the foreground. "" when
-// there is none.
-func followedPane(e *env, bin, follows string) string {
-	rec, ok := loadAgentRecord(e, follows)
-	if !ok || rec.Pane == "" || paneBusy(e, rec.Pane) || !paneShellBack(bin, rec.Pane, 0) {
-		return ""
-	}
-	return rec.Pane
-}
-
-// paneShellBack reports whether herdr shows the shell of pane at its prompt
-// within d (once for 0): a shell takes the terminal back a moment after the
-// program it ran has ended.
-func paneShellBack(bin, pane string, d time.Duration) bool {
-	for end := time.Now().Add(d); ; time.Sleep(panePoll) {
-		ctx, cancel := context.WithTimeout(context.Background(), herdrTimeout)
-		free := herdrShellFree(ctx, bin, pane)
-		cancel()
-		if free || !time.Now().Before(end) {
-			return free
-		}
-	}
 }
 
 // paneBusy reports whether the entry of some agent run still runs in pane.
@@ -681,16 +826,17 @@ func processRuns(pid int) bool {
 }
 
 // herdrWorker is one run of a pane agent's conversation as the dispatcher
-// sees it, and what waitTurn watches (paneWatch).
+// sees it, and what waitTurn watches (paneWatch). What is the pane host's, it
+// asks of host.
 type herdrWorker struct {
 	a      *agentRun
-	bin    string
-	pane   string // "" until it has one
-	opened bool   // this run split the pane
+	host   paneHost
+	pane   string // the host's place for it; "" until it has one
+	opened bool   // this run opened the place
 	id     string
 	rec    agentRecord // as this run makes it; the entry adds its pids to the saved one
 	lk     *lock.Flock
-	start  time.Time // when the pane was told to start the worker: the turn's start
+	start  time.Time // when the host was told to start the worker: the turn's start
 	// prompts is how many prompts the conversation holds before this run's:
 	// those of the conversation it was copied from (--fork-session).
 	prompts int
@@ -729,12 +875,12 @@ func (w *herdrWorker) listen() func() {
 }
 
 // open starts the worker: with the lock held, it leaves the claude args in
-// the launch file and saves the record (starting), opens the pane when there
-// is none, and types the entry into it; then it waits for the entry to take
-// the record and for herdr to see its Claude Code, and names the pane. The
-// error is paneNotStarted when the entry did not take the record, and w.ctx's
-// when a signal came.
-func (w *herdrWorker) open(callerPane string, args []string) error {
+// the launch file, has the host save the record (starting) and start the entry
+// in a place, then waits for the entry to take the record and for the host to
+// see its Claude Code, and has the host name it. The error is paneNotStarted
+// when the host did not start it or the entry did not take the record, and
+// w.ctx's when a signal came.
+func (w *herdrWorker) open(args []string) error {
 	e := w.a.e
 	// The entry stops its worker whenever this lock is free.
 	lk, err := lock.TryFlock(agentLockPath(e, w.id))
@@ -747,24 +893,10 @@ func (w *herdrWorker) open(callerPane string, args []string) error {
 		releaseAgentLock(e, w.id, lk)
 		return err
 	}
-	if w.pane == "" {
-		err = w.split(callerPane)
-	} else {
-		err = w.save(agentStarting, "")
-	}
-	if err == nil {
-		w.start = clock()
-		ctx, cancel := context.WithTimeout(w.ctx, herdrTimeout)
-		err = herdrPaneRun(ctx, w.bin, w.pane, "ccam agent --in-pane "+w.id)
-		cancel()
-		if err != nil {
-			err = fmt.Errorf("herdr could not start the agent in a pane (%v)", err)
-		}
-	} else {
-		err = fmt.Errorf("herdr could not open a pane for the agent (%v)", err)
-	}
+	w.start = clock()
+	err = w.host.start(w)
 	if err == nil && !w.taken() {
-		err = errors.New("the herdr pane did not start ccam (is ccam on the PATH of your shell?)")
+		err = w.host.notTaken()
 	}
 	if w.ctx.Err() != nil {
 		return w.ctx.Err()
@@ -782,67 +914,18 @@ func (w *herdrWorker) open(callerPane string, args []string) error {
 		w.end(agentFailed, "")
 		if rec.State == agentFailed {
 			// The entry failed before claude ran (claude not found, the
-			// folder gone), and said why in the pane, which stays open.
-			return fmt.Errorf("the agent's ccam in pane %s failed; see the pane", w.pane)
+			// folder gone), and said why in its place, which stays.
+			return w.host.entryFailed(w.pane)
 		}
-		ctx, cancel := context.WithTimeout(context.Background(), herdrTimeout)
-		_ = herdrPaneClose(ctx, w.bin, w.pane)
-		cancel()
-		return fmt.Errorf("herdr did not see the agent's Claude Code start in pane %s, so ccam stopped it", w.pane)
+		return w.host.unseen(w.pane)
 	}
-	ctx, cancel := context.WithTimeout(w.ctx, herdrTimeout)
-	herdrLabel(ctx, w.bin, w.pane, "claude · "+w.rec.Account+" · agent")
-	cancel()
 	who := w.rec.Account
 	if w.a.caller != nil && w.a.caller.Name == who {
 		who += " (this session's account)"
 	}
-	fmt.Fprintf(e.stderr, "ccam: agent runs as %s in herdr pane %s; session %s\n", who, w.pane, w.id)
-	return nil
-}
-
-// split opens the worker's pane, in its folder: right of the caller's for the
-// session's first worker whose pane is still open, else below the newest of
-// those. Dispatchers take turns to split and save the record, so that agents
-// started together see each other's panes.
-func (w *herdrWorker) split(callerPane string) error {
-	e := w.a.e
-	l, err := waitLock(filepath.Join(e.paths.State, "panes.lock"), 30*time.Second)
-	if err != nil {
-		return err
-	}
-	defer l.Unlock()
-	target, direction := paneSplitTarget(callerPane, w.openPanes())
 	ctx, cancel := context.WithTimeout(w.ctx, herdrTimeout)
-	defer cancel()
-	pane, err := herdrSplit(ctx, w.bin, target, direction, w.rec.Cwd)
-	if err != nil {
-		return err
-	}
-	w.pane, w.opened = pane, true
-	return w.save(agentStarting, "")
-}
-
-// openPanes is the newest worker pane of the calling session that herdr still
-// has, if any: what paneSplitTarget needs of them.
-func (w *herdrWorker) openPanes() []string {
-	if w.a.callerSession == "" {
-		return nil
-	}
-	list, _ := listAgentRecords(w.a.e, []string{w.a.callerSession}, clock())
-	asked := map[string]bool{}
-	for _, ent := range list { // newest first
-		if ent.Pane == "" || asked[ent.Pane] {
-			continue
-		}
-		asked[ent.Pane] = true
-		ctx, cancel := context.WithTimeout(w.ctx, herdrTimeout)
-		open := herdrPaneExists(ctx, w.bin, ent.Pane)
-		cancel()
-		if open {
-			return []string{ent.Pane}
-		}
-	}
+	w.host.announce(ctx, w, who)
+	cancel()
 	return nil
 }
 
@@ -859,15 +942,15 @@ func (w *herdrWorker) taken() bool {
 	return false
 }
 
-// seen waits, at most paneSeeWait, for herdr to see the worker's Claude Code,
-// and gives up when the entry has ended the record.
+// seen waits, at most paneSeeWait, for the host to see the worker's Claude
+// Code, and gives up when the entry has ended the record.
 func (w *herdrWorker) seen() bool {
 	for end := time.Now().Add(paneSeeWait); time.Now().Before(end); {
 		if rec, ok := loadAgentRecord(w.a.e, w.id); ok && !paneOpen(rec.State) {
 			return false
 		}
 		ctx, cancel := context.WithTimeout(w.ctx, herdrTimeout)
-		_, ok := herdrAgentStatus(ctx, w.bin, w.pane)
+		_, ok := w.host.status(ctx, w.pane)
 		cancel()
 		if ok {
 			return true
@@ -906,12 +989,14 @@ func (w *herdrWorker) save(state, movedTo string) error {
 
 // end saves how the run ended, then stops the worker and lets go of the lock:
 // the entry reads the state once its claude has ended, and stops the worker
-// itself when the lock is free while the record has not ended.
+// itself when the lock is free while the record has not ended. The host hears
+// of it last.
 func (w *herdrWorker) end(state, movedTo string) {
 	_ = w.save(state, movedTo)
 	w.stop()
 	_ = os.Remove(agentLaunchPath(w.a.e, w.id))
 	releaseAgentLock(w.a.e, w.id, w.lk)
+	w.host.ended(w, state)
 }
 
 // stop sends TERM to the worker's claude, once, and waits at most paneEndWait
@@ -940,25 +1025,23 @@ func (w *herdrWorker) stop() {
 	}
 }
 
-// discard undoes a run that the pane did not start: its record, launch file
-// and lock go, and the pane too when this run opened it.
+// discard undoes a run that the host did not start: its record, launch file
+// and lock go, and the place too when this run opened it.
 func (w *herdrWorker) discard() {
 	e := w.a.e
 	_ = os.Remove(filepath.Join(agentDir(e), w.id+".json"))
 	_ = os.Remove(agentLaunchPath(e, w.id))
 	releaseAgentLock(e, w.id, w.lk)
 	if w.opened {
-		ctx, cancel := context.WithTimeout(context.Background(), herdrTimeout)
-		_ = herdrPaneClose(ctx, w.bin, w.pane)
-		cancel()
+		w.host.discard(w.pane)
 	}
 }
 
-// Wait is herdr's wait, asked again every paneWaitSpan and ended by a signal.
+// Wait is the host's wait, asked again every paneWaitSpan and ended by a signal.
 func (w *herdrWorker) Wait(until ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(w.ctx, paneWaitSpan)
 	defer cancel()
-	return herdrAgentWait(ctx, w.bin, w.pane, until...)
+	return w.host.wait(ctx, w.pane, until...)
 }
 
 // Digest reads the conversation as far as this run goes: until it holds this
@@ -991,9 +1074,9 @@ func (w *herdrWorker) Alive() bool {
 
 func (w *herdrWorker) Blocked() {
 	ctx, cancel := context.WithTimeout(w.ctx, herdrTimeout)
-	herdrNotify(ctx, w.bin, "ccam: agent on "+w.rec.Account+" needs you", "pane "+w.pane)
+	w.host.notify(ctx, w)
 	cancel()
-	fmt.Fprintf(w.a.e.stderr, "ccam: the agent in pane %s is waiting for you\n", w.pane)
+	fmt.Fprintf(w.a.e.stderr, "ccam: the agent in %s is waiting for you\n", w.host.at(w.pane))
 }
 
 // Prompted counts the prompts of the conversation: a copy of another (a
