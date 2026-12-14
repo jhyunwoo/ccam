@@ -272,12 +272,12 @@ func (pl *Plan) dryRun(w io.Writer, environ []string) error {
 func (pl *Plan) envChanges(environ []string) (set, unset []string) {
 	before := make(map[string]string, len(environ))
 	for _, kv := range environ {
-		k, v, _ := strings.Cut(kv, "=")
+		k, v := cutEnv(kv)
 		before[k] = v
 	}
 	kept := make(map[string]bool, len(pl.Env))
 	for _, kv := range pl.Env {
-		k, v, _ := strings.Cut(kv, "=")
+		k, v := cutEnv(kv)
 		kept[k] = true
 		if old, ok := before[k]; !ok || old != v || k == "CLAUDE_CONFIG_DIR" || k == "CCAM_PROFILE" {
 			set = append(set, kv)
@@ -290,6 +290,20 @@ func (pl *Plan) envChanges(environ []string) (set, unset []string) {
 	}
 	slices.Sort(unset)
 	return set, unset
+}
+
+// cutEnv is kv's name and value. A name is never empty, so a "=" that begins
+// kv is part of the name: cmd.exe keeps each drive's folder in variables such
+// as =C:=C:\work, which os/exec reads the same way.
+func cutEnv(kv string) (name, value string) {
+	start := 0
+	if strings.HasPrefix(kv, "=") {
+		start = 1
+	}
+	if i := strings.IndexByte(kv[start:], '='); i >= 0 {
+		return kv[:start+i], kv[start+i+1:]
+	}
+	return kv, ""
 }
 
 // PSString is s as a PowerShell string literal: in single quotes, each

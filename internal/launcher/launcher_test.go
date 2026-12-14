@@ -152,6 +152,18 @@ func TestDryRunQuotes(t *testing.T) {
 	}
 }
 
+// cmd.exe keeps each drive's folder in variables whose names begin with "="
+// (=C:=C:\work). The launch passes them on as they are, so the dry run neither
+// sets nor removes them.
+func TestDryRunLeavesNamesThatBeginWithEquals(t *testing.T) {
+	environ := []string{`=C:=C:\work`, `=D:=D:\data`, "=ExitCode=00000000", "PATH=/bin"}
+	pl := &Plan{Dir: "/d", Bin: "/bin/claude", Argv: []string{"claude"}, Env: buildEnv(environ, "/d", "w", false)}
+	set, unset := pl.envChanges(environ)
+	if want := []string{"CLAUDE_CONFIG_DIR=/d", "CCAM_PROFILE=w"}; !reflect.DeepEqual(set, want) || len(unset) != 0 {
+		t.Fatalf("set %q, unset %q", set, unset)
+	}
+}
+
 // A program that starts in a folder of its own (ccusage's bun x and npx)
 // has a dry run that starts it there too: in a subshell for sh, which
 // leaves the shell where it is, and with Start-Process's -WorkingDirectory
