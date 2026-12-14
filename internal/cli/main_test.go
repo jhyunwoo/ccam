@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/jhyunwoo/ccam/internal/launcher"
@@ -24,6 +25,14 @@ func TestMain(m *testing.M) {
 	}
 	stubClaude = writeStubClaude(dir)
 	os.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	// Tests run in whatever terminal the developer has, a Herdr app terminal
+	// perhaps: nothing of it (its terminal, its socket, the token that signs
+	// restore records) may lead a test to the herdr-core installed here.
+	for _, kv := range os.Environ() {
+		if name, _, _ := strings.Cut(kv, "="); strings.HasPrefix(name, "HC_") || name == "OSC7577_TOKEN" {
+			os.Unsetenv(name)
+		}
+	}
 	// A launch that is no dry run would put the stub claude in place of this
 	// test process, which exits 0: go test would report ok and skip every
 	// test after it. Reaching exec fails the run instead.
@@ -44,6 +53,19 @@ func writeStubClaude(dir string) string {
 		panic(err)
 	}
 	return path
+}
+
+// TestMain left nothing of a Herdr app terminal in the environment, so no test
+// finds the herdr-core installed on the machine unless it makes its own.
+func TestHerdrCoreIsOutOfReachByDefault(t *testing.T) {
+	for _, kv := range os.Environ() {
+		if name, _, _ := strings.Cut(kv, "="); strings.HasPrefix(name, "HC_") || name == "OSC7577_TOKEN" {
+			t.Errorf("%s is set", name)
+		}
+	}
+	if bin, terminal, ok := hcBin(); ok {
+		t.Fatalf("hcBin finds %q for terminal %q", bin, terminal)
+	}
 }
 
 // No test can reach the claude installed on the machine through PATH.

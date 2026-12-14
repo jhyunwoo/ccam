@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -110,12 +111,21 @@ var sessionEnv = []string{"CCAM_PROFILE", "CCAM_RELAY", "CLAUDE_CONFIG_DIR", "CL
 	"CLAUDE_CODE_SESSION_ATTENDED", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_BRIDGE_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "CCAM_AGENT",
 	"HERDR_ENV", "HERDR_PANE_ID", "HERDR_BIN_PATH", "HERDR_SOCKET_PATH"}
 
+// inheritedFromHerdrApp reports whether name is one of what a terminal of the
+// Herdr app gives its processes (the terminal, its socket, the token that signs
+// restore records): the developer's own must not lead a test to the herdr-core
+// installed on the machine.
+func inheritedFromHerdrApp(name string) bool {
+	return strings.HasPrefix(name, "HC_") || name == "OSC7577_TOKEN"
+}
+
 // harness is one isolated ccam installation.
 type harness struct {
 	t    *testing.T
 	home string
 	log  string
 	env  []string
+	proc *syscall.SysProcAttr // how the programs it runs start; nil is the default
 }
 
 func newHarness(t *testing.T) *harness {
@@ -127,7 +137,7 @@ func newHarness(t *testing.T) *harness {
 	os.WriteFile(filepath.Join(home, "config", "config.toml"), []byte(fmt.Sprintf("claude_bin = %q\n", fakeBin)), 0o600)
 	env := slices.DeleteFunc(os.Environ(), func(kv string) bool {
 		name, _, _ := strings.Cut(kv, "=")
-		return slices.Contains(sessionEnv, name)
+		return slices.Contains(sessionEnv, name) || inheritedFromHerdrApp(name)
 	})
 	h.env = append(env,
 		"CCAM_HOME="+home,
@@ -159,6 +169,7 @@ func (h *harness) runIn(dir, stdin string, extraEnv []string, argv ...string) re
 	}
 	cmd := exec.Command(bin, argv[1:]...)
 	cmd.Dir = dir
+	cmd.SysProcAttr = h.proc
 	cmd.Env = append(append([]string{}, h.env...), extraEnv...)
 	cmd.Stdin = strings.NewReader(stdin)
 	var out, errb bytes.Buffer

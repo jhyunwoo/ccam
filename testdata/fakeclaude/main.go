@@ -8,7 +8,8 @@
 // it stops a turn at a usage limit and runs the real ccam hook (hook.go), or
 // with FAKE_HOOK=herdr plays a session start and a turn end. As an agent in
 // a herdr pane it plays an interactive worker (paneWorker). Run by the name
-// herdr, it stands in for herdr instead and records its calls.
+// herdr, it stands in for herdr instead and records its calls; by the name
+// herdr-core or hc, for herdr-core (hc.go).
 package main
 
 import (
@@ -37,8 +38,12 @@ import (
 )
 
 func main() {
-	if strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe") == "herdr" {
+	switch strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe") {
+	case "herdr":
 		fakeHerdr()
+		return
+	case "herdr-core", "hc":
+		fakeHerdrCore()
 		return
 	}
 	unlist := func() {}

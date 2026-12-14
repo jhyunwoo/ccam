@@ -79,9 +79,9 @@ func hookCmd(e *env) *cobra.Command {
 			"                account as full until the limit resets, and show a terminal\n" +
 			"                notification, so `ccam next --continue` can continue it\n" +
 			"  switch        /ccam:switch [account]: note the conversation and end the turn\n" +
-			"  herdr         inside a herdr pane (the ccam-herdr plugin): tell herdr the\n" +
-			"                pane's account and how to reopen the conversation after a\n" +
-			"                herdr restart\n\n" +
+			"  herdr         inside a herdr pane or a Herdr app terminal (the ccam-herdr\n" +
+			"                plugin): tell herdr the account and how to reopen the\n" +
+			"                conversation after a restart\n\n" +
 			"In a session that ccam did not start, stop-failure does nothing and switch says why it cannot move it.\n" +
 			"A subagent that stops at a usage limit counts as its session's stop. stop-failure does nothing for an\n" +
 			"unattended session (-p, background).\n\n" +
@@ -92,12 +92,19 @@ func hookCmd(e *env) *cobra.Command {
 		ValidArgs: []string{"stop-failure", "switch", "herdr"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			herdr := args[0] == "herdr"
+			var core, terminal string // herdr-core and the terminal, in the Herdr app
 			if herdr {
-				// Outside herdr, and in a session nobody sits at or a worker
-				// of ccam agent, there is nothing to say: leave before
-				// stdin and the config are read.
-				if _, _, ok := herdrBin(); !ok || unattended() || os.Getenv(agentEnv) != "" {
+				// Outside herdr and the Herdr app, and in a session nobody sits
+				// at or a worker of ccam agent, there is nothing to say: leave
+				// before stdin and the config are read.
+				if unattended() || os.Getenv(agentEnv) != "" {
 					return nil
+				}
+				if _, _, inHerdr := herdrBin(); !inHerdr {
+					var ok bool
+					if core, terminal, ok = hcBin(); !ok {
+						return nil
+					}
 				}
 			}
 			var in hookInput
@@ -106,6 +113,9 @@ func hookCmd(e *env) *cobra.Command {
 				cfg, err := e.load()
 				if err != nil {
 					return nil
+				}
+				if core != "" {
+					return hookHerdrCore(e, in, cfg, core, terminal)
 				}
 				return hookHerdr(e, in, cfg)
 			}
