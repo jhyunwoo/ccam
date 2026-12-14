@@ -36,7 +36,7 @@ Gli esempi usano due account, `c2` e `c3`. Usa i nomi dei tuoi account; `ccam li
 
 ## Configurarlo
 
-Ti serve una versione di ccam successiva alla 0.20.0 e herdr 0.9.2 o successivo, oppure l'app Herdr (verificato con l'app Herdr 0.1.21). Esegui `ccam update` per avere l'ultimo ccam. Poi installa il plugin dentro Claude Code:
+Ti serve una versione di ccam successiva alla 0.20.0 e, in più, una delle due cose seguenti: herdr 0.9.2 o successivo, oppure l'app Herdr (verificato con l'app Herdr 0.1.21). Esegui `ccam update` per avere l'ultimo ccam. Poi installa il plugin dentro Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
@@ -119,7 +119,7 @@ La sessione torna com'era:
 - **La modalità bypass solo se la sessione poteva entrarci.** Torna se la sessione è partita in modalità `bypassPermissions` (`--dangerously-skip-permissions` o `--permission-mode bypassPermissions`) oppure con `--allow-dangerously-skip-permissions`. Una sessione partita senza queste opzioni viene ripristinata senza bypass, qualunque cosa dica il file della conversazione. ccam lo legge dalle opzioni di avvio del processo di Claude Code stesso, non dall'input dell'hook, dalle sue variabili d'ambiente o dal file della conversazione, che un comando eseguito nella sessione potrebbe falsificare o modificare.
 - **Su Windows si ripristina meno.** Lì ccam non può leggere le opzioni di avvio di un altro processo, quindi il comando contiene la modalità dei permessi e l'effort ma nessuna opzione di avvio e mai il bypass. L'app Herdr su Windows riceve l'etichetta e nessun ripristino.
 
-ccam costruisce il comando come fa per il passaggio a un altro account (`relay`, `auto_switch`), quindi un ripristino e un passaggio trattano le stesse opzioni allo stesso modo. Se un'opzione supera i limiti di un comando di ripristino (un `'` in un prompt di sistema in herdr, o più di 64 argomenti in entrambi), il comando conserva solo la modalità e l'effort.
+ccam costruisce il comando come fa per il passaggio a un altro account (`relay`, `auto_switch`), quindi un ripristino e un passaggio trattano le stesse opzioni allo stesso modo. Se un'opzione supera i limiti di un comando di ripristino (un `'` in un prompt di sistema in herdr, o più di 64 argomenti in uno dei due), il comando conserva solo la modalità e l'effort.
 
 ## Dare lavoro ai tuoi altri account
 

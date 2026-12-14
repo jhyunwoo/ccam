@@ -214,7 +214,7 @@ ccam yana faɗin ɗaya daga cikin abubuwa uku:
 - **A herdr,** yana gudanar da `herdr pane report-metadata … --display-agent "claude · c2"` don sunan, kuma, idan fayil ɗin tattaunawa yana nan kuma na asusun ne, `herdr pane report-agent-session … -- ccam run c2 --resume <id> …` don umarnin mayarwa.
 - **A Herdr app,** yana gudanar da `hc label <terminal> ccam.account=c2`, kuma yana rubuta record na mayarwa don umarni ɗaya a terminal na Claude Code. Ana sanya hannu a kan record ɗin da token na terminal ɗin da kansa, don haka app ɗin yana karɓarsa ne kawai daga program da ke cikin wannan terminal.
 
-Kowace kira zuwa `herdr` ko `hc` tana samun daƙiƙa 2, ana yin watsi da kowane kuskure, kuma hook ɗin ba ya buga komai, don haka program da ba ya nan ko mai jinkiri ba ya taɓa bayyana a matsayin kuskuren hook. Yana saita sunan, label ɗin da umarnin mayarwa kawai. Abin da app ɗin yake nunawa a matsayin matsayin Claude Code (yana aiki, ba ya aiki, an toshe) har yanzu na app ɗin ne: ccam ba ya taɓa ba da rahotonsa. Idan Claude Code ya fita, duka biyun suna manta umarnin mayarwa. Aika shi kuma a kowace amsa ba shi da lahani, kuma ta haka rahoton da aka ƙi yake samun wata dama.
+Kowace kira zuwa `herdr` ko `hc` tana samun daƙiƙa 2, ana yin watsi da kowane kuskure, kuma hook ɗin ba ya buga komai, don haka program da ba ya nan ko mai jinkiri ba ya taɓa bayyana a matsayin kuskuren hook. Yana saita sunan, label ɗin da umarnin mayarwa kawai. Abin da app ɗin yake nunawa a matsayin matsayin Claude Code (working, idle, blocked) har yanzu na app ɗin ne: ccam ba ya taɓa ba da rahotonsa. Idan Claude Code ya fita, duka biyun suna manta umarnin mayarwa. Aika shi kuma a kowace amsa ba shi da lahani, kuma ta haka rahoton da aka ƙi yake samun wata dama.
 
 ## Masu alaƙa
 

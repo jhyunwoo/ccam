@@ -195,7 +195,7 @@ Polecenie zawiera opcje, z którymi uruchomiono proces Claude Code. Opcja ustawi
 
 `ccam agent --pane` kończy się kodem 2 i tym komunikatem, gdy nie działa z sesji Claude Code wewnątrz herdr lub aplikacji Herdr. Uruchom sesję w panelu lub terminalu. W aplikacji Herdr `herdr-core` lub `hc` musi też być w `PATH`.
 
-### Terminal pomocniczy został otwarty (aplikacja Herdr)
+### Terminal pomocniczy nadal jest otwarty (aplikacja Herdr)
 
 ccam zostawia terminal agenta, który zakończył się błędem lub został zatrzymany, żeby można było zobaczyć dlaczego. Odczytaj go przez `hc read t5k`, a gdy skończysz, usuń przez `hc rm t5k`. ccam sam usuwa terminal po odpowiedzi albo gdy agent przechodzi na inne konto na limicie użycia.
 

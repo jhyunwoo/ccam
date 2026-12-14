@@ -36,7 +36,7 @@ Los ejemplos usan dos cuentas, `c2` y `c3`. Usa los nombres de tus propias cuent
 
 ## Configurarlo
 
-Necesitas una versión de ccam posterior a la 0.20.0 y herdr 0.9.2 o posterior, o bien la app de Herdr (comprobado con la app de Herdr 0.1.21). Ejecuta `ccam update` para obtener la última versión de ccam. Luego instala el plugin dentro de Claude Code:
+Necesitas una versión de ccam posterior a la 0.20.0 y, además, una de dos cosas: herdr 0.9.2 o posterior, o la app de Herdr (comprobado con la app de Herdr 0.1.21). Ejecuta `ccam update` para obtener la última versión de ccam. Luego instala el plugin dentro de Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
