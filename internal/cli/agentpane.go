@@ -456,8 +456,16 @@ var paneLaunch = func(pl *launcher.Plan, p paths.Paths) (int, error) {
 }
 
 // agentLaunchPath is the file the dispatcher leaves the claude args of a pane
-// worker in, as {"args": [...]}; the entry reads it and removes it.
+// worker in (agentLaunch); the entry reads it and removes it.
 func agentLaunchPath(e *env, id string) string { return filepath.Join(agentDir(e), id+".launch.json") }
+
+// agentLaunch is the launch file: the claude args, and for a worker in a Herdr
+// terminal the caller's environment, which the terminal does not have (the
+// entry takes it up: workerEnviron).
+type agentLaunch struct {
+	Args []string `json:"args"`
+	Env  []string `json:"env,omitempty"`
+}
 
 // paneOpen reports whether a record in state has not ended: it is still
 // starting or running, and nobody has said how it went.
@@ -488,6 +496,10 @@ func runInPane(e *env, id string) error {
 		return fmt.Errorf("agent %s was made %d s ago; --in-pane runs within %d s of that", id, int(age.Seconds()), int(paneStartWindow.Seconds()))
 	}
 	rec.State, rec.PID = agentRunning, os.Getpid()
+	if rec.Pane == "" {
+		// A Herdr terminal is not known to the dispatcher before it runs this.
+		rec.Pane = os.Getenv("HC_TERMINAL_ID")
+	}
 	if err := saveAgentRecord(e, id, rec); err != nil {
 		return err
 	}
@@ -548,18 +560,28 @@ func runInPane(e *env, id string) error {
 // paneReady reads the launch file the dispatcher left and removes it, goes to
 // the folder of the conversation and gets claude ready to start as the record's
 // account, with the args of the launch file and CCAM_AGENT=1. It asks nothing:
-// the caller's own session is in this folder too.
+// the caller's own session is in this folder too. When the launch file has the
+// caller's environment, that becomes this process's (with the terminal's own
+// values, workerEnviron), before anything is looked up: claude is found on the
+// caller's PATH, and its environment is made from this one.
 func paneReady(e *env, id string, rec agentRecord) (*launcher.Plan, error) {
 	data, err := os.ReadFile(agentLaunchPath(e, id))
 	if err != nil {
 		return nil, err
 	}
 	_ = os.Remove(agentLaunchPath(e, id))
-	var launch struct {
-		Args []string `json:"args"`
-	}
+	var launch agentLaunch
 	if err := json.Unmarshal(data, &launch); err != nil || len(launch.Args) == 0 {
 		return nil, fmt.Errorf("the launch file of agent %s has no claude args", id)
+	}
+	if len(launch.Env) > 0 {
+		environ := workerEnviron(launch.Env, os.Environ())
+		os.Clearenv()
+		for _, kv := range environ {
+			if k, v, ok := strings.Cut(kv, "="); ok && k != "" {
+				_ = os.Setenv(k, v)
+			}
+		}
 	}
 	cfg, err := e.load()
 	if err != nil {
@@ -888,7 +910,7 @@ func (w *herdrWorker) open(args []string) error {
 		return err
 	}
 	w.lk = lk
-	launch, _ := json.Marshal(map[string][]string{"args": args})
+	launch, _ := json.Marshal(agentLaunch{Args: args})
 	if err := fsutil.AtomicWrite(agentLaunchPath(e, w.id), launch, 0o600); err != nil {
 		releaseAgentLock(e, w.id, lk)
 		return err
