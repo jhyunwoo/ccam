@@ -2,6 +2,7 @@ package cli
 
 import (
 	"reflect"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -10,6 +11,9 @@ import (
 
 // The published test vectors of herdr-core (crates/herdr-core/src/resume/protocol.rs).
 func TestResumeFrameVectors(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("ccam sends herdr-core's restore record only on Linux and macOS, where these paths are absolute")
+	}
 	const token = "dummy-token-replace-me"
 	at := time.Unix(1795543200, 0)
 	tests := []struct {
@@ -44,6 +48,9 @@ func TestResumeFrameVectors(t *testing.T) {
 }
 
 func TestResumeFrameLimits(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("ccam sends herdr-core's restore record only on Linux and macOS, where these paths are absolute")
+	}
 	frame := func(argv []string, cwd string) (string, bool) {
 		return resumeFrame("t", 1, time.Unix(1, 0), argv, cwd)
 	}
