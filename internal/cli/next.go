@@ -25,11 +25,11 @@ import (
 )
 
 func nextCmd(e *env) *cobra.Command {
-	var cont, auto, brief bool
+	var cont, auto, brief, dsp bool
 	var noteFile string
 	var choice choiceFlags
 	cmd := &cobra.Command{
-		Use:   "next [--auto] [--continue [--brief]] [-- claude args]",
+		Use:   "next [--auto] [--continue [--brief]] [--dsp] [-- claude args]",
 		Short: "Run the next account (--continue: pick up the last conversation)",
 		Long: "Opens Claude Code as the account numbered after the last one used (with use_priority on, by\n" +
 			"priority, then number).\n" +
@@ -54,6 +54,9 @@ func nextCmd(e *env) *cobra.Command {
 			cfg, err := e.load()
 			if err != nil {
 				return err
+			}
+			if dsp && !slices.Contains(args, "--dangerously-skip-permissions") {
+				args = append([]string{"--dangerously-skip-permissions"}, args...)
 			}
 			var own *handoff.Ticket
 			if noteFile != "" {
@@ -204,6 +207,7 @@ func nextCmd(e *env) *cobra.Command {
 	_ = cmd.Flags().MarkHidden("note")
 	cmd.Flags().BoolVar(&brief, "brief", false, "with --continue: start a new conversation that reads ccam's summary of the last one instead of resuming it")
 	cmd.Flags().BoolVar(&auto, "auto", false, "pick the account by usage (most room)")
+	cmd.Flags().BoolVar(&dsp, "dsp", false, "run claude with --dangerously-skip-permissions")
 	choice.add(cmd)
 	cmd.PreRunE = func(cmd *cobra.Command, args []string) error {
 		for _, f := range []string{"max-usage", "strategy", "wait", "cross-org"} {
