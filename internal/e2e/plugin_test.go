@@ -121,7 +121,7 @@ func TestSkillsUseHerdrApp(t *testing.T) {
 		return string(data)
 	}
 	skill := read("plugins", "ccam", "skills", "ccam", "SKILL.md")
-	for _, want := range []string{"Herdr app", "HC_TERMINAL_ID", "hc run", "herdr-app do tab.new", `herdr-app do tab.new --name <account> --folder "$PWD" --argv '["ccam","<account>"]'`, "ccam agent --pane", "hc send", "hc wait", "--pane --resume"} {
+	for _, want := range []string{"Herdr app", "HC_TERMINAL_ID", "hc run", "herdr-app do tab.new", `herdr-app do tab.new --name <account> --folder "$PWD" --argv '["ccam","<account>"]'`, "ccam agent --pane", "hc send", "hc wait", "--pane --resume", "--pane needs herdr"} {
 		if !strings.Contains(skill, want) {
 			t.Errorf("ccam SKILL.md lacks %q", want)
 		}
@@ -130,7 +130,7 @@ func TestSkillsUseHerdrApp(t *testing.T) {
 		t.Errorf("ccam SKILL.md description does not name the Herdr app and hc as triggers:\n%s", desc)
 	}
 	adSkill := read("plugins", "ccam", "skills", "agent-driven-development", "SKILL.md")
-	for _, want := range []string{"Herdr app", "HC_TERMINAL_ID", "hc read"} {
+	for _, want := range []string{"Herdr app", "HC_TERMINAL_ID", "hc read", "command -v herdr-core || command -v hc", "--pane needs herdr"} {
 		if !strings.Contains(adSkill, want) {
 			t.Errorf("agent-driven-development SKILL.md lacks %q", want)
 		}

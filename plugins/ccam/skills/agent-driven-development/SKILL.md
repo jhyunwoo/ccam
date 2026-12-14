@@ -176,8 +176,9 @@ would get, and starts nothing. It prints the `could not tell this session's
 permission mode` line too when the mode cannot be read.
 
 Check `HERDR_ENV` and `HC_TERMINAL_ID` too. When `HERDR_ENV` is `1` (this
-session runs in a herdr pane) or `HC_TERMINAL_ID` is not empty (it runs in a
-Herdr app terminal, herdr-core, with its `hc` on PATH), every dispatch of
+session runs in a herdr pane), or `HC_TERMINAL_ID` is not empty and
+`command -v herdr-core || command -v hc` succeeds (it runs in a Herdr app
+terminal, herdr-core, with its `hc` on PATH), every dispatch of
 this skill, implementer, reviewer and final review, gets `--pane`, and so
 does every `--resume` (answers to questions, fix rounds): wherever this
 skill, its templates or its references show a `ccam agent` command that
@@ -186,6 +187,11 @@ it (ccam refuses the pair), and prose that only names `ccam agent` stays as
 it is. Each agent then runs as an interactive Claude
 Code in a pane beside this one (in the Herdr app, a terminal of its own),
 where your human partner can watch it. The rest of the flow stays as it is.
+
+If a `ccam agent --pane …` dispatch exits 2 with a message starting
+`--pane needs herdr` (an older ccam, or `herdr-core` / `hc` is not on this
+session's PATH), run the same command again without `--pane`, and do the same
+for the rest of the plan.
 
 ## Model Selection
 

@@ -64,6 +64,7 @@ ccam agent --pane "<the task, with everything the agent needs to know>"
 - When you are done with an agent, close its pane with `herdr pane close <pane>` (the `pane` in the JSON, or in ccam's first line). Close only panes you opened. In the Herdr app there is nothing to close: ccam removes the agent's terminal itself once it has answered, and keeps it after a failure so the user can look at it with `hc read <terminal>`.
 - Never `hc send` or `hc wait` a ccam agent in the Herdr app. `--pane` returns its answer, and follow-ups use `--pane --resume`.
 - A ccam that does not know `--pane` fails with "unknown flag": run it again without `--pane`.
+- When `ccam agent --pane …` exits 2 with a message starting `--pane needs herdr` (an older ccam, or `herdr-core` / `hc` is not on the PATH of this session), run the same command again without `--pane`.
 
 ## Run work on other accounts
 
