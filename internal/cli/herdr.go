@@ -47,19 +47,27 @@ func herdrArgvOK(argv []string) bool {
 	return true
 }
 
-// herdrResumeArgv is the command that restores the conversation id as the
+// herdrResumeArgv is resumeArgv for herdr, which takes the argv as a restore
+// command (herdrArgvOK).
+func herdrResumeArgv(account, id string, userArgs []string, mode, effort string) ([]string, bool) {
+	return resumeArgv(account, id, userArgs, mode, effort, herdrArgvOK)
+}
+
+// resumeArgv is the command that restores the conversation id as the
 // account: `ccam run <account> --resume <id>` with the claude args a relay
 // hop would give the session after it (launcher.HopArgs: what the session
 // started with that resuming does not restore, its permission mode and
 // effort; bypass only when the session started with it or allowed it).
 //
-// When those args break herdr's rules (a ' in a system prompt, too many
-// flags) it falls back to the state alone, the mode and effort (and the
-// bypass the original args allowed), and says no when even that breaks them.
-func herdrResumeArgv(account, id string, userArgs []string, mode, effort string) ([]string, bool) {
+// fits says whether the host that keeps the command (herdr, herdr-core) takes
+// an argv. When it refuses those args (a ' in a system prompt for herdr, a
+// record over 8 KiB for herdr-core, too many flags for both) it falls back to
+// the state alone, the mode and effort (and the bypass the original args
+// allowed), and says no when even that does not fit.
+func resumeArgv(account, id string, userArgs []string, mode, effort string, fits func([]string) bool) ([]string, bool) {
 	base := []string{"ccam", "run", account, "--resume", id}
 	args, _ := launcher.HopArgs(userArgs, mode, effort)
-	if argv := append(slices.Clone(base), args...); herdrArgvOK(argv) {
+	if argv := append(slices.Clone(base), args...); fits(argv) {
 		return argv, true
 	}
 	var allow []string
@@ -69,7 +77,7 @@ func herdrResumeArgv(account, id string, userArgs []string, mode, effort string)
 		mode = ""
 	}
 	state, _ := launcher.WithState(allow, mode, effort)
-	if argv := append(base, state...); herdrArgvOK(argv) {
+	if argv := append(base, state...); fits(argv) {
 		return argv, true
 	}
 	return nil, false
