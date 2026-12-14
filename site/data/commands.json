@@ -81,7 +81,7 @@
   },
   {
     "key": "next",
-    "usage": "ccam next [--auto] [--continue [--brief]] [-- claude args]"
+    "usage": "ccam next [--auto] [--continue [--brief]] [--dsp] [-- claude args]"
   },
   {
     "key": "pick",
