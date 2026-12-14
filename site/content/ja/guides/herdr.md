@@ -4,7 +4,7 @@ description: "herdrとHerdrアプリでccamを使います。ペインやター�
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr)とHerdrアプリは、どちらも複数のClaude Codeセッションを1つの画面に並べます。ccamはこの両方と連携するので、各セッションは自分のアカウントのままです。できることは3つあります。
@@ -36,27 +36,80 @@ Herdrアプリのターミナルの中でherdrを動かしている場合、ccam
 
 ## セットアップする
 
-ccamは0.20.0より新しいバージョンが必要です。それに加えて、herdr 0.9.2以降か、Herdrアプリ（Herdrアプリ0.1.21で確認）のどちらかが必要です。`ccam update`で最新のccamにしてから、Claude Codeの中でプラグインをインストールします。
+herdrかHerdrアプリを動かすコンピューターごとに、1回ずつ、次の順で行います。herdrにもHerdrアプリにも入っていないセッションには影響せず、有効にする設定もありません。
+
+### バージョンを確認する
+
+シェルで次を実行します。
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0以降。** herdrだけなら0.20.0で足ります。Herdrアプリには0.21.0が必要です。`ccam update`で最新のccamにできます。
+- **herdr 0.9.2以降。** これより古いherdrは復元コマンドを無視します。`herdr status`には、クライアントのバージョンと、`server:`の下に実行中のサーバーのバージョンの2つが表示されます。有効なのはサーバーのほうです。`herdr update`のあと、サーバーを再起動するまでは2つが食い違うことがあります。
+- **Herdrアプリ。** このガイドは、Herdrアプリ0.1.21とそのエンジンであるherdr-core 0.1.23で確認しています。`hc --version`はherdr-coreのバージョンを表示します。
+
+使っているほうの項目だけで足ります。
+
+### ペインがccamを見つけられるようにする
+
+プラグインのフックは`ccam hook herdr`を実行し、復元ではペインの新しいシェルで`ccam run …`を実行します。どちらも、herdrやHerdrアプリが起動するシェルの`PATH`に`ccam`がある必要があります。新しいペインかターミナルを開いて、次を実行します。
+
+```sh
+command -v ccam
+```
+
+`/home/you/.local/bin/ccam`のようなパスが表示されるはずです。何も表示されない場合は、シェルの起動ファイル（`~/.zshrc`や`~/.bashrc`など）で、ccamのあるフォルダーを`PATH`に追加してください。インストールスクリプトはccamを`~/.local/bin`に、`go install`は`~/go/bin`に置きます。そのあと新しいペインを開いてください。すでに開いているペインは、古い`PATH`のままです。
+
+Herdrアプリでは、`herdr-core`か`hc`も、その`PATH`上にある必要があります（`command -v hc`）。herdrは、各ペインに自分の`herdr`の場所を伝えるので、これ以上は必要ありません。
+
+### プラグインをインストールする
+
+`ccam c2`のようにccamでセッションを起動し、Claude Codeの中でプラグインをインストールします。
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-プラグインは、セッションの開始時とターンの終了時に`ccam hook herdr`を実行します。そのため、`ccam`はClaude Codeから見える`PATH`上に置く必要があります。
-
-プラグインのインストールは1回で済みます。`default`グループのように、グループで拡張機能を共有しているアカウントは、どれもこのプラグインを読み込みます。どのアカウントが読み込んでいるかは`ccam ext`で確認できます（[Claude Codeプラグイン](/docs/install#claude-code-plugin)）。
-
-有効にする設定はありません。herdrにもHerdrアプリにも入っていないセッションには影響しません。
-
-ほかのアカウントに作業を任せるには、`ccam`プラグインもインストールします。プラグインのスキルが、いつどのように任せるかをClaude Codeに伝えます。
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr`は、herdrのサイドバーやターミナルのラベルにアカウント名を表示し、復元コマンドを送ります。セッションの開始時とターンの終了時に`ccam hook herdr`を実行します。
+- `ccam`は、ほかのアカウントに専用のウィンドウで作業を任せるためのものです（[後述](#hand-work-to-your-other-accounts)）。プラグインのスキルが、いつどのように任せるかをClaude Codeに伝えます。名前と復元だけが目的なら、入れなくてかまいません。
+
+インストールは1回で済みます。`default`グループのように、グループで拡張機能を共有しているアカウントは、どれもこれらを読み込みます（[Claude Codeプラグイン](/docs/install#claude-code-plugin)）。どのアカウントが読み込んでいるかは、シェルで`ccam ext`を実行すると確認できます。
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+`default`のようなグループ名は、そのアカウントがそのグループからプラグインを読み込んでいることを示し、`account`は自分のフォルダーから読み込んでいることを示します。`-`は読み込んでいないことを示します。そのアカウント（`ccam c4`）を起動して、そこにもプラグインをインストールしてください。`(off)`は、インストール済みでも無効になっていることを示します。そのアカウントのセッションで`/plugin`から有効にしてください。
+
+プラグインのインストール前から動いていたセッションは、起動し直すまで読み込まないことがあります。
+
+### herdrのClaude Code連携は使わない
+
+herdrには、Claude Code用の独自の連携（`herdr integration install claude`）があります。ccamとは併用しないでください。これもペインを開き直すので、両方が開き直そうとします。先に使われるのはccamのコマンドです。しかし、ccamがまだ報告していないペイン（たとえば最初のターンの終了をまだ待っているペイン）では、herdr自身の`claude --resume`にフォールバックします。これは`~/.claude`で開くので、間違ったアカウントになるおそれがあります。
+
+この連携は、`herdr-agent-state.sh`を実行する`SessionStart`フックです。herdrは、インストールを実行したシェルのClaude Codeフォルダーに、このフックを書き込みます。ふつうのシェルからなら`~/.claude`で、これを読むのは素の`claude`だけなので、ccamのセッションには影響しません。ccamのセッションの中のシェル（Claude Code自身のBashツールなど）からなら、そのアカウントのフォルダーです。`ccam migrate`も、`~/.claude/settings.json`と一緒にこのフックをコピーします。アカウントの中から探すには、次を実行します。
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+表示された各ファイルが、この連携を読み込んでいます。ファイルを開いて、コマンドが`herdr-agent-state.sh`を実行する`SessionStart`のエントリーを削除してください。ファイルがグループで共有されている場合、パスは`~/.local/share/ccam/groups/`へのリンクで、変更はそのグループのすべてのアカウントに及びます。このパターンが対象にするのは、ccamが作成したアカウントです。`ccam import`で登録したアカウントは元のフォルダーのままで、それは`ccam list --json`で確認できます。
+
 ### セッションはccamで起動する
 
-ペインかターミナルを開き、ふだんどおりccamでClaude Codeを起動します。
+ペインかターミナルを開き、ふだんどおりccamでClaude Codeを起動します。herdrでは、デフォルトのキーで`ctrl+b`に続けて`v`か`-`を押すとペインを分割でき、`ctrl+b`に続けて`c`を押すとタブを開けます。
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 これで、`c2`という名前のタブが現在のフォルダーで開き、`ccam c2`を実行します。Claude Codeに別のClaude Codeを開くよう頼んだ場合も、ccamプラグインのスキルが同じことをするので、新しいセッションにはアカウントがあります。
 
-herdrでは、次の2つは使わないでください。
+herdrでは、`herdr agent start --kind claude`でClaude Codeを起動しないでください。ペインに素の`claude`を入力するので、そのセッションにはアカウントがなく、ccamはサイドバーの名前も復元コマンドも設定しません。
 
-- **herdr自身のClaude Code連携**（`herdr integration install claude`）。これもペインを開き直すので、両方が開き直そうとします。先に使われるのはccamのコマンドです。しかし、ccamがまだ報告していないペイン（たとえば最初のターンの終了をまだ待っているペイン）では、herdr自身の`claude --resume`にフォールバックします。これは`~/.claude`で開くので、間違ったアカウントになるおそれがあります。
-- **`herdr agent start --kind claude`。** ペインに素の`claude`を入力するので、そのセッションにはアカウントがなく、ccamはサイドバーの名前も復元コマンドも設定しません。
+### 動作を確認する
+
+ペインかターミナルで`ccam c2`を起動し、プロンプトを1つ送って、答えが返るまで待ちます。
+
+- **herdrでは、**サイドバーのペイン名が`claude`から`claude · c2`に変わります。
+- **Herdrアプリでは、**そのターミナルで`hc get $HC_TERMINAL_ID`を実行します。Claude Codeのプロンプトから実行するには、先頭に`!`を付けます。出力の`labels`の下に`"ccam.account":"c2"`があるはずです。再起動後にターミナルが戻るために必要な`"keep":true`もあるはずです（[後述](#get-the-conversation-back-after-a-restart)）。
+
+herdrで復元を試すには、`herdr server stop`でサーバーを止めてから、もう一度`herdr`を実行します。これはherdrのすべてのペインのすべてのプログラムを終了させるので、ほかに何も動いていないときに行ってください。ペインは、同じ会話で`ccam run c2 --resume …`として開くはずです。`ctrl+b`に続けて`q`でデタッチしても何も止まらないので、復元は要りません。`~/.config/herdr/config.toml`で無効にしていない限り、herdrはエージェントのペインを開き直します。
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+この行があれば削除してください。Herdrアプリは、次にエンジンかコンピューターを再起動したときに復元します。
+
+足りないものがあれば、[問題と解決方法](#problems-and-fixes)を見てください。
 
 ## セッションのアカウントを確認する
 
@@ -181,7 +249,7 @@ Claude Codeに別のClaude Codeを起動するよう頼んだ場合、Claude Cod
 
 ### 再起動後、ペインが間違ったアカウントで開いた、またはまったく開かなかった（herdr）
 
-会話にまだ終了したターンがなかったか、herdrが0.9.2より古いか、ccamがまだ報告していないペインをherdr自身のClaude Code連携が開き直したことが原因です（[前述](#start-each-session-with-ccam)）。手動で続けるには、ペインのフォルダーで`ccam c2 --resume`を実行してください。
+会話にまだ終了したターンがなかったか、herdrが0.9.2より古いか、herdrの設定に`resume_agents_on_restore = false`があるか（[前述](#check-that-it-works)）、ccamがまだ報告していないペインをherdr自身のClaude Code連携が開き直したことが原因です（[前述](#leave-out-herdr-s-claude-code-integration)）。手動で続けるには、ペインのフォルダーで`ccam c2 --resume`を実行してください。
 
 ### 再起動後、ターミナルが空のシェルになった、または消えた（Herdrアプリ）
 

@@ -4,7 +4,7 @@ description: "herdr와 Herdr 앱에서 ccam을 쓰는 방법입니다. 패널이
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr)와 Herdr 앱은 모두 Claude Code 세션 여러 개를 한 화면에 보여 줍니다. ccam은 둘 다에서 동작하므로 각 세션이 자기 계정을 유지합니다. 다음 세 가지를 얻을 수 있습니다.
@@ -36,27 +36,80 @@ Herdr 앱의 터미널 안에서 herdr를 실행하면 ccam은 그것을 herdr�
 
 ## 설정하기
 
-ccam은 0.20.0보다 새 버전이어야 하고, herdr 0.9.2 이상이나 Herdr 앱(Herdr 앱 0.1.21로 확인) 중 하나가 필요합니다. `ccam update`로 최신 ccam을 받은 다음 Claude Code 안에서 플러그인을 설치하세요.
+herdr나 Herdr 앱을 실행하는 컴퓨터마다 아래 순서대로 한 번만 하면 됩니다. herdr나 Herdr 앱 밖의 세션에는 영향이 없고, 켜는 설정도 따로 없습니다.
+
+### 버전 확인하기
+
+셸에서 다음 명령을 실행하세요.
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 이상.** herdr에는 0.20.0이면 충분하고, Herdr 앱에는 0.21.0이 필요합니다. `ccam update`로 최신 ccam을 받으세요.
+- **herdr 0.9.2 이상.** 이전 herdr는 복원 명령을 무시합니다. `herdr status`는 클라이언트 버전과 `server:` 아래의 실행 중인 서버 버전, 두 가지를 보여 줍니다. 기준은 서버 버전입니다. `herdr update` 뒤에는 서버를 다시 시작할 때까지 둘이 다를 수 있습니다.
+- **Herdr 앱.** 이 문서는 Herdr 앱 0.1.21과 그 엔진인 herdr-core 0.1.23으로 확인했습니다. `hc --version`은 herdr-core 버전을 출력합니다.
+
+쓰는 쪽의 항목만 확인하면 됩니다.
+
+### 패널이 ccam을 찾게 하기
+
+플러그인의 훅은 `ccam hook herdr`를 실행하고, 복원은 패널의 새 셸에서 `ccam run …`을 실행합니다. 둘 다 herdr나 Herdr 앱이 시작하는 셸의 `PATH`에 `ccam`이 있어야 합니다. 새 패널이나 터미널을 열고 다음 명령을 실행하세요.
+
+```sh
+command -v ccam
+```
+
+`/home/you/.local/bin/ccam` 같은 경로가 출력되어야 합니다. 아무것도 출력되지 않으면 셸 시작 파일(`~/.zshrc`, `~/.bashrc` 등)에서 ccam이 있는 폴더를 `PATH`에 추가하세요. 설치 스크립트는 ccam을 `~/.local/bin`에, `go install`은 `~/go/bin`에 넣습니다. 그런 다음 새 패널을 여세요. 이미 열려 있던 패널은 이전 `PATH`를 그대로 씁니다.
+
+Herdr 앱에서는 `herdr-core`나 `hc`도 그 `PATH`에 있어야 합니다(`command -v hc`). herdr는 각 패널에 자기 `herdr`의 위치를 알려 주므로 더 필요한 것이 없습니다.
+
+### 플러그인 설치하기
+
+ccam으로 세션을 시작하고(예: `ccam c2`) Claude Code 안에서 플러그인을 설치하세요.
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-플러그인은 세션을 시작할 때와 턴이 끝날 때 `ccam hook herdr`를 실행합니다. 이를 위해 `ccam`이 Claude Code가 보는 `PATH`에 있어야 합니다.
-
-플러그인은 한 번만 설치하면 됩니다. `default` 그룹처럼 그룹으로 확장 기능을 공유하는 계정은 모두 이 플러그인을 불러오며, 어느 계정이 불러오는지는 `ccam ext`에서 볼 수 있습니다([Claude Code 플러그인](/docs/install#claude-code-plugin)).
-
-켜는 설정은 따로 없습니다. herdr나 Herdr 앱 밖의 세션에는 영향이 없습니다.
-
-다른 계정에 작업을 넘기려면 `ccam` 플러그인도 설치하세요. 이 플러그인의 스킬이 Claude Code에 언제, 어떻게 넘길지 알려 줍니다.
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr`는 herdr의 사이드바나 터미널 레이블에 계정 이름을 표시하고 복원 명령을 보냅니다. 세션을 시작할 때와 턴이 끝날 때 `ccam hook herdr`를 실행합니다.
+- `ccam`은 다른 계정에 작업을 별도의 창에서 넘기는 데 씁니다([아래](#hand-work-to-your-other-accounts)). 이 플러그인의 스킬이 Claude Code에 언제, 어떻게 넘길지 알려 줍니다. 이름 표시와 복원만 필요하면 건너뛰어도 됩니다.
+
+플러그인은 한 번만 설치하면 됩니다. `default` 그룹처럼 그룹으로 확장 기능을 공유하는 계정은 모두 이 플러그인을 불러옵니다([Claude Code 플러그인](/docs/install#claude-code-plugin)). 어느 계정이 불러오는지는 셸에서 `ccam ext`로 볼 수 있습니다.
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+`default` 같은 그룹 이름은 계정이 그 그룹에서 플러그인을 불러온다는 뜻이고, `account`는 계정 자체 폴더에서 불러온다는 뜻입니다. `-`는 계정이 불러오지 않는다는 뜻이므로, 그 계정을 시작하고(`ccam c4`) 거기에도 플러그인을 설치하세요. `(off)`는 플러그인이 설치되어 있지만 꺼져 있다는 뜻입니다. 그 계정의 세션에서 `/plugin`으로 켜세요.
+
+플러그인을 설치할 때 이미 실행 중이던 세션은 다시 시작해야 플러그인을 불러올 수 있습니다.
+
+### herdr 자체의 Claude Code 연동 쓰지 않기
+
+herdr에는 Claude Code용 연동(`herdr integration install claude`)이 따로 있습니다. ccam과 함께 쓰지 마세요. 이 연동도 패널을 다시 열기 때문에 둘이 모두 시도합니다. ccam의 명령이 먼저 쓰입니다. 하지만 ccam이 아직 보고하지 않은 패널(예: 첫 턴이 끝나기를 아직 기다리는 패널)은 herdr 자체의 `claude --resume`으로 돌아가는데, 이 명령은 `~/.claude`로 열리므로 엉뚱한 계정일 수 있습니다.
+
+이 연동은 `herdr-agent-state.sh`를 실행하는 `SessionStart` 훅입니다. herdr는 설치한 셸의 Claude Code 폴더에 이 훅을 씁니다. 일반 셸에서 설치했다면 `~/.claude`인데, 이 폴더는 그냥 `claude`만 읽으므로 ccam의 세션에는 해가 없습니다. ccam 세션 안의 셸(예: Claude Code 자체의 Bash 도구)에서 설치했다면 그 계정의 폴더에 쓰입니다. `ccam migrate`도 `~/.claude/settings.json`과 함께 이 훅을 복사합니다. 내 계정에서 찾으려면 다음 명령을 실행하세요.
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+출력된 파일은 모두 이 연동을 불러옵니다. 파일을 열어 `herdr-agent-state.sh`를 실행하는 `SessionStart` 항목을 지우세요. 파일을 그룹으로 공유하고 있으면 경로는 `~/.local/share/ccam/groups/`로 가는 링크이며, 고치면 그 그룹의 모든 계정에 적용됩니다. 이 패턴은 ccam이 만든 계정만 찾습니다. `ccam import`로 등록한 계정은 원래 폴더를 그대로 쓰며, 그 폴더는 `ccam list --json`으로 볼 수 있습니다.
+
 ### 세션을 ccam으로 시작하기
 
-패널이나 터미널을 열고 평소처럼 ccam으로 Claude Code를 시작하세요.
+패널이나 터미널을 열고 평소처럼 ccam으로 Claude Code를 시작하세요. herdr에서는 기본 키로 `ctrl+b`를 누른 뒤 `v`나 `-`를 누르면 패널이 나뉘고, `ctrl+b`를 누른 뒤 `c`를 누르면 탭이 열립니다.
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 이 명령은 `c2`라는 탭을 현재 폴더에서 열고, 그 탭에서 `ccam c2`를 실행합니다. Claude Code에 다른 Claude Code를 열어 달라고 하면 ccam 플러그인의 스킬이 같은 일을 하므로, 새 세션에도 계정이 있습니다.
 
-herdr에서는 다음 두 가지는 쓰지 마세요.
+herdr에서는 `herdr agent start --kind claude`로 Claude Code를 시작하지 마세요. 패널에 그냥 `claude`를 입력하므로 그 세션에는 계정이 없고, ccam은 사이드바 이름도 복원 명령도 설정하지 않습니다.
 
-- **herdr 자체의 Claude Code 연동**(`herdr integration install claude`). 이것도 패널을 다시 열기 때문에 둘이 모두 시도합니다. ccam의 명령이 먼저 쓰입니다. 하지만 ccam이 아직 보고하지 않은 패널(예: 첫 턴이 끝나기를 아직 기다리는 패널)은 herdr 자체의 `claude --resume`으로 돌아가는데, 이 명령은 `~/.claude`로 열리므로 엉뚱한 계정일 수 있습니다.
-- **`herdr agent start --kind claude`.** 패널에 그냥 `claude`를 입력하므로 그 세션에는 계정이 없고, ccam은 사이드바 이름도 복원 명령도 설정하지 않습니다.
+### 동작 확인하기
+
+패널이나 터미널에서 `ccam c2`를 시작하고 프롬프트를 하나 보낸 뒤 답이 올 때까지 기다리세요.
+
+- **herdr에서는** 사이드바의 패널 이름이 `claude`에서 `claude · c2`로 바뀝니다.
+- **Herdr 앱에서는** 그 터미널에서 `hc get $HC_TERMINAL_ID`를 실행하세요. Claude Code 프롬프트에서 실행하려면 먼저 `!`를 입력합니다. 출력의 `labels` 아래에 `"ccam.account":"c2"`가 있어야 합니다. 재시작한 뒤 터미널이 돌아오는 데 필요한 `"keep":true`도 있어야 합니다([아래](#get-the-conversation-back-after-a-restart)).
+
+herdr에서 복원을 시험하려면 `herdr server stop`으로 서버를 멈추고 `herdr`를 다시 실행하세요. herdr의 모든 패널에서 실행 중인 프로그램이 모두 끝나므로, 다른 작업이 없을 때 하세요. 패널이 `ccam run c2 --resume …`로 열리고 같은 대화가 보여야 합니다. `ctrl+b`를 누른 뒤 `q`를 눌러 분리하는 것은 아무것도 멈추지 않으므로 복원이 필요 없습니다. herdr는 `~/.config/herdr/config.toml`에서 끄지 않는 한 에이전트 패널을 다시 엽니다.
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+이 줄이 있다면 지우세요. Herdr 앱은 엔진이나 컴퓨터를 다음에 재시작할 때 복원합니다.
+
+빠진 것이 있으면 [문제와 해결 방법](#problems-and-fixes)을 참고하세요.
 
 ## 세션이 쓰는 계정 확인하기
 
@@ -181,7 +249,7 @@ Claude Code에 다른 Claude Code를 시작해 달라고 하면 `hc run … clau
 
 ### 재시작한 뒤 패널이 엉뚱한 계정으로 열렸거나 아예 열리지 않았습니다(herdr)
 
-대화에 끝난 턴이 아직 없었거나, herdr가 0.9.2보다 오래됐거나, ccam이 아직 보고하지 않은 패널을 herdr 자체의 Claude Code 연동이 다시 열었기 때문입니다([위](#start-each-session-with-ccam)). 직접 이어 가려면 패널의 폴더에서 `ccam c2 --resume`을 실행하세요.
+대화에 끝난 턴이 아직 없었거나, herdr가 0.9.2보다 오래됐거나, herdr 설정에 `resume_agents_on_restore = false`가 있거나([위](#check-that-it-works)), ccam이 아직 보고하지 않은 패널을 herdr 자체의 Claude Code 연동이 다시 열었기 때문입니다([위](#leave-out-herdr-s-claude-code-integration)). 직접 이어 가려면 패널의 폴더에서 `ccam c2 --resume`을 실행하세요.
 
 ### 재시작한 뒤 터미널이 빈 셸이거나 사라졌습니다(Herdr 앱)
 

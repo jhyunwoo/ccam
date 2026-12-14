@@ -4,7 +4,7 @@ description: "Yi amfani da ccam a herdr ko Herdr app: duba asusun kowane pane ko
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) da Herdr app dukansu suna sanya zaman Claude Code da yawa a allo ɗaya. ccam yana aiki da su duka biyu, don haka kowane zama yana riƙe asusunsa. Kana samun abubuwa uku:
@@ -36,27 +36,80 @@ Misalan suna amfani da asusu biyu, `c2` da `c3`. Yi amfani da sunayen asusunka. 
 
 ## Saitawa
 
-Kana buƙatar ccam mafi sabo fiye da 0.20.0, da herdr 0.9.2 ko mafi sabo, ko Herdr app (an duba da Herdr app 0.1.21). Ka gudanar da `ccam update` don samun ccam na baya-bayan nan. Sannan ka girka plugin ɗin a cikin Claude Code:
+Ka yi wannan sau ɗaya a kowace kwamfuta da herdr ko Herdr app yake gudana a ciki, a jerin da ke ƙasa. Zaman da ba ya cikin herdr ko Herdr app ba ya shafuwa, kuma babu saiti da za a kunna.
+
+### Duba sigogi
+
+Ka gudanar da waɗannan a shell:
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 ko mafi sabo.** 0.20.0 ya isa ga herdr. Herdr app yana buƙatar 0.21.0. Ka gudanar da `ccam update` don samun ccam na baya-bayan nan.
+- **herdr 0.9.2 ko mafi sabo.** Tsohon herdr yana yin watsi da umarnin mayarwa. `herdr status` yana nuna sigogi biyu, na client da na sabar da take gudana a ƙarƙashin `server:`. Na sabar ne yake da muhimmanci. Bayan `herdr update`, su biyun na iya bambanta har sai sabar ta sake farawa.
+- **Herdr app.** An duba wannan jagora da Herdr app 0.1.21 da injinsa, herdr-core 0.1.23. `hc --version` yana buga siga ta herdr-core.
+
+Layin wanda kake amfani da shi kaɗai kake buƙata.
+
+### Tabbatar panes suna samun ccam
+
+Hooks na plugin ɗin suna gudanar da `ccam hook herdr`, mayarwa kuma yana gudanar da `ccam run …` a sabon shell a cikin pane. Duka biyun suna buƙatar `ccam` ya kasance a cikin `PATH` na shell da herdr ko Herdr app yake farawa. Ka buɗe sabon pane ko terminal ka gudanar da:
+
+```sh
+command -v ccam
+```
+
+Ya kamata ya buga hanya, kamar `/home/you/.local/bin/ccam`. Idan bai buga komai ba, ka ƙara foldar da ccam yake ciki a `PATH` a fayil ɗin farawa na shell ɗinka, kamar `~/.zshrc` ko `~/.bashrc`. Rubutun girkawa yana sanya ccam a `~/.local/bin`, `go install` kuma a `~/go/bin`. Sannan ka buɗe sabon pane: wanda aka riga aka buɗe yana riƙe tsohon `PATH` ɗinsa.
+
+A Herdr app, dole ne `herdr-core` ko `hc` ma su kasance a cikin wannan `PATH` (`command -v hc`). herdr ba ya buƙatar wani abu, domin yana gaya wa kowane pane inda `herdr` nasa yake.
+
+### Girka plugins
+
+Ka fara zama da ccam, misali `ccam c2`, ka girka plugins a cikin Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-Plugin ɗin yana gudanar da `ccam hook herdr` idan zama ya fara da kuma idan amsa ta ƙare. Don haka dole ne `ccam` ya kasance a cikin `PATH` ɗin da Claude Code yake gani.
-
-Ka girka plugin ɗin sau ɗaya. Asusun da suke raba extensions ta rukuni, kamar yadda rukunin `default` yake yi, duk suna ɗora shi. `ccam ext` yana nuna waɗanne asusu ne ([plugin na Claude Code](/docs/install#claude-code-plugin)).
-
-Babu saiti da za a kunna. Zaman da ba ya cikin herdr ko Herdr app ba ya shafuwa.
-
-Don ba wasu asusu aiki, ka girka plugin ɗin `ccam` ma. Skill ɗinsa yana gaya wa Claude Code lokacin da yadda zai yi haka:
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr` yana ba asusun suna a sidebar na herdr ko a label na terminal, yana kuma aika umarnin mayarwa. Yana gudanar da `ccam hook herdr` idan zama ya fara da kuma idan amsa ta ƙare.
+- `ccam` don ba wasu asusunka aiki ne a taga na kansu ([a ƙasa](#hand-work-to-your-other-accounts)). Skill ɗinsa yana gaya wa Claude Code lokacin da yadda zai yi haka. Ka tsallake shi idan sunan da mayarwa kaɗai kake so.
+
+Ka girka su sau ɗaya. Asusun da suke raba extensions ta rukuni, kamar yadda rukunin `default` yake yi, duk suna ɗora su ([plugin na Claude Code](/docs/install#claude-code-plugin)). Don ganin waɗanne asusu ne suke ɗora su, ka gudanar da `ccam ext` a shell:
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+Sunan rukuni kamar `default` yana nufin asusun yana ɗora plugin ɗin daga wannan rukuni, `account` kuma yana nufin daga foldarsa. `-` yana nufin asusun ba ya ɗora shi: ka fara wannan asusun (`ccam c4`) ka girka plugins a can ma. `(off)` yana nufin an girka plugin ɗin amma an kashe shi. Ka kunna shi a `/plugin` a cikin zaman wannan asusun.
+
+Zaman da yake gudana tun kafin ka girka plugins ƙila ba zai ɗora su ba har sai ya sake farawa.
+
+### Ka bar haɗin Claude Code na herdr
+
+herdr yana da haɗin Claude Code na kansa (`herdr integration install claude`). Kada ka yi amfani da shi tare da ccam. Shi ma yana sake buɗe panes, don haka duka biyun za su yi ƙoƙari. Umarnin ccam shi ne na farko. Amma pane da ccam bai riga ya ba da rahotonsa ba, misali wanda har yanzu yake jiran amsarsa ta farko ta ƙare, yana komawa ga `claude --resume` na herdr kansa. Wannan yana buɗewa a ƙarƙashin `~/.claude`, mai yiwuwa da asusun da bai dace ba.
+
+Haɗin hook ne na `SessionStart` wanda yake gudanar da `herdr-agent-state.sh`. herdr yana rubuta shi a foldar Claude Code ta shell da ka girka shi daga gare ta. Daga shell na yau da kullum wannan `~/.claude` ce, wadda `claude` na yau da kullum kaɗai yake karantawa, don haka a can ba ya cutar da zaman ccam. Daga shell a cikin zaman ccam, kamar Bash tool na Claude Code kansa, foldar wannan asusun ce. `ccam migrate` yana kwafar hook ɗin ma tare da `~/.claude/settings.json`. Don samunsa a asusunka:
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+Kowane fayil da wannan ya buga yana ɗora haɗin. Ka buɗe shi ka share shigarwar `SessionStart` da umarninta yake gudanar da `herdr-agent-state.sh`. Idan an raba fayil ɗin ta rukuni, hanyar mahaɗi ce zuwa `~/.local/share/ccam/groups/`, kuma canjin yana shafar kowane asusu a rukunin. Tsarin yana ɗaukar asusun da ccam ya ƙirƙira. Asusun da ka yi wa rajista da `ccam import` yana riƙe foldar da yake da ita, wadda `ccam list --json` yake nunawa.
+
 ### Fara kowane zama da ccam
 
-Ka buɗe pane ko terminal ka fara Claude Code da ccam, kamar yadda ka saba:
+Ka buɗe pane ko terminal ka fara Claude Code da ccam, kamar yadda ka saba. A herdr, da maɓallan tsoho, `ctrl+b` sannan `v` ko `-` yana raba pane, `ctrl+b` sannan `c` kuma yana buɗe tab.
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 Wannan yana buɗe tab mai suna `c2`, a foldar da kake ciki, wanda yake gudanar da `ccam c2`. Idan ka nemi Claude Code ya buɗe maka wani Claude Code, skill ɗin plugin ɗin ccam yana yin haka ma, don haka sabon zaman yana da asusu.
 
-A herdr, ka bar abubuwa biyu:
+A herdr, kada ka fara Claude Code da `herdr agent start --kind claude`. Yana rubuta `claude` na yau da kullum a cikin pane, don haka wannan zaman ba shi da asusu, kuma ccam ba ya saita sunan sidebar ko umarnin mayarwa a gare shi.
 
-- **Haɗin Claude Code na herdr kansa** (`herdr integration install claude`). Shi ma yana sake buɗe panes, don haka duka biyun za su yi ƙoƙari. Umarnin ccam shi ne na farko. Amma pane da ccam bai riga ya ba da rahotonsa ba, misali wanda har yanzu yake jiran amsarsa ta farko ta ƙare, yana komawa ga `claude --resume` na herdr kansa. Wannan yana buɗewa a ƙarƙashin `~/.claude`, mai yiwuwa da asusun da bai dace ba.
-- **`herdr agent start --kind claude`.** Yana rubuta `claude` na yau da kullum a cikin pane, don haka wannan zaman ba shi da asusu, kuma ccam ba ya saita sunan sidebar ko umarnin mayarwa a gare shi.
+### Duba cewa yana aiki
+
+Ka fara `ccam c2` a pane ko terminal, ka aika prompt ɗaya, ka jira amsa.
+
+- **A herdr,** sunan pane a sidebar yana canjawa daga `claude` zuwa `claude · c2`.
+- **A Herdr app,** ka gudanar da `hc get $HC_TERMINAL_ID` a cikin wannan terminal. Ka rubuta `!` da farko don gudanar da shi daga prompt na Claude Code. Output ɗin ya kamata ya ɗauki `"ccam.account":"c2"` a ƙarƙashin `labels`. Ya kamata kuma ya ɗauki `"keep":true`, wanda terminal yake buƙata don ya dawo bayan sake farawa ([a ƙasa](#get-the-conversation-back-after-a-restart)).
+
+Don gwada mayarwa a herdr, ka tsayar da sabar tasa da `herdr server stop` ka sake gudanar da `herdr`. Wannan yana kawo ƙarshen kowane program a kowane pane na herdr, don haka ka yi shi lokacin da babu wani abu da yake gudana a can. Pane ya kamata ya buɗe a matsayin `ccam run c2 --resume …` a tattaunawa ɗaya. Cire haɗi da `ctrl+b` sannan `q` ba ya tsayar da komai, don haka ba ya buƙatar mayarwa. herdr yana sake buɗe panes na agents sai dai idan `~/.config/herdr/config.toml` ya kashe haka:
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+Ka cire wannan layi idan kana da shi. Herdr app yana mayarwa a sake farawa na gaba na injinsa ko na kwamfutar.
+
+Idan wani abu ya ɓace, duba [Matsaloli da gyara](#problems-and-fixes).
 
 ## Duba asusun da zama yake amfani da shi
 
@@ -181,7 +249,7 @@ Ka tabbatar `echo $HC_TERMINAL_ID` yana buga adireshi, cewa ka fara zaman da `cc
 
 ### Bayan sake farawa pane ya buɗe da asusun da bai dace ba, ko bai buɗe ba (herdr)
 
-Tattaunawar ba ta da wata amsa da ta ƙare tukuna, ko herdr ya girmi 0.9.2, ko kuma haɗin Claude Code na herdr kansa ya sake buɗe pane da ccam bai riga ya ba da rahotonsa ba ([a sama](#start-each-session-with-ccam)). Don ci gaba da hannu, ka gudanar da `ccam c2 --resume` a foldar pane.
+Tattaunawar ba ta da wata amsa da ta ƙare tukuna, ko herdr ya girmi 0.9.2, ko `resume_agents_on_restore = false` yana cikin saitin herdr ([a sama](#check-that-it-works)), ko kuma haɗin Claude Code na herdr kansa ya sake buɗe pane da ccam bai riga ya ba da rahotonsa ba ([a sama](#leave-out-herdr-s-claude-code-integration)). Don ci gaba da hannu, ka gudanar da `ccam c2 --resume` a foldar pane.
 
 ### Bayan sake farawa terminal shell ne mara komai, ko ya ɓace (Herdr app)
 

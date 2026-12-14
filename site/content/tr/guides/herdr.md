@@ -4,7 +4,7 @@ description: "ccam'i herdr veya Herdr uygulamasında kullanın: her panelin hesa
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) ve Herdr uygulaması, birkaç Claude Code oturumunu tek ekranda toplar. ccam ikisiyle de çalışır; böylece her oturum kendi hesabını korur. Üç şey elde edersiniz:
@@ -36,27 +36,80 @@ herdr, Herdr uygulamasının bir terminalinde çalışıyorsa ccam onu herdr say
 
 ## Kurulum
 
-0.20.0'dan yeni bir ccam sürümü ve herdr 0.9.2 veya sonrası ya da Herdr uygulaması gerekir (Herdr uygulaması 0.1.21 ile denetlendi). En son ccam sürümünü almak için `ccam update` çalıştırın. Ardından eklentiyi Claude Code içinde kurun:
+Bunu, herdr ya da Herdr uygulamasının çalıştığı her bilgisayarda bir kez, aşağıdaki sırayla yapın. herdr ya da Herdr uygulaması içinde olmayan oturum etkilenmez ve açılacak bir ayar yoktur.
+
+### Sürümleri denetleme
+
+Bir kabukta şunları çalıştırın:
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 veya sonrası.** herdr için 0.20.0 yeterlidir. Herdr uygulaması 0.21.0 ister. En son ccam sürümünü almak için `ccam update` çalıştırın.
+- **herdr 0.9.2 veya sonrası.** Daha eski herdr, geri yükleme komutunu yok sayar. `herdr status` iki sürüm gösterir: istemcinin sürümü ve `server:` altında çalışan sunucunun sürümü. Geçerli olan sunucunun sürümüdür. `herdr update` sonrasında sunucu yeniden başlayana kadar ikisi farklı olabilir.
+- **Herdr uygulaması.** Bu kılavuz Herdr uygulaması 0.1.21 ve motoru herdr-core 0.1.23 ile denetlendi. `hc --version` herdr-core sürümünü yazdırır.
+
+Yalnızca kullandığınızın satırına bakmanız yeterli.
+
+### Panellerin ccam'i bulmasını sağlama
+
+Eklentinin hook'ları `ccam hook herdr` komutunu çalıştırır; geri yükleme ise panelde yeni bir kabukta `ccam run …` komutunu çalıştırır. İkisi için de herdr ya da Herdr uygulamasının başlattığı kabuğun `PATH` içinde `ccam` olmalıdır. Yeni bir panel ya da terminal açın ve şunu çalıştırın:
+
+```sh
+command -v ccam
+```
+
+Bir yol yazdırmalıdır, örneğin `/home/you/.local/bin/ccam`. Hiçbir şey yazdırmazsa ccam'in bulunduğu klasörü kabuğunuzun başlangıç dosyasındaki (`~/.zshrc` ya da `~/.bashrc` gibi) `PATH` değişkenine ekleyin. Kurulum betiği ccam'i `~/.local/bin` klasörüne, `go install` ise `~/go/bin` klasörüne koyar. Sonra yeni bir panel açın: önceden açık olan panel eski `PATH` değerini korur.
+
+Herdr uygulamasında `herdr-core` ya da `hc` de bu `PATH` içinde olmalıdır (`command -v hc`). herdr için başka bir şey gerekmez; çünkü her panele kendi `herdr` programının yerini o söyler.
+
+### Eklentileri kurma
+
+ccam ile bir oturum başlatın, örneğin `ccam c2`, ve eklentileri Claude Code içinde kurun:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-Eklenti, bir oturum başladığında ve bir tur bittiğinde `ccam hook herdr` komutunu çalıştırır. Bunun için `ccam`, Claude Code'un gördüğü `PATH` içinde olmalıdır.
-
-Eklentiyi bir kez kurun. `default` grubunda olduğu gibi uzantıları bir grup üzerinden paylaşan bütün hesaplar eklentiyi yükler. Hangi hesapların yüklediğini `ccam ext` gösterir ([Claude Code eklentisi](/docs/install#claude-code-plugin)).
-
-Açılacak bir ayar yoktur. herdr ya da Herdr uygulaması içinde olmayan oturum etkilenmez.
-
-İşi diğer hesaplara devretmek için `ccam` eklentisini de kurun. Becerisi, Claude Code'a bunu ne zaman ve nasıl yapacağını söyler:
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr`, herdr programının kenar çubuğunda ya da terminalin etiketinde hesabı adlandırır ve geri yükleme komutunu gönderir. Bir oturum başladığında ve bir tur bittiğinde `ccam hook herdr` komutunu çalıştırır.
+- `ccam`, işi diğer hesaplarınıza kendi penceresinde devretmek içindir ([aşağıda](#hand-work-to-your-other-accounts)). Becerisi, Claude Code'a bunu ne zaman ve nasıl yapacağını söyler. Yalnızca ad ve geri yükleme istiyorsanız atlayın.
+
+Bunları bir kez kurun. `default` grubunda olduğu gibi uzantıları bir grup üzerinden paylaşan bütün hesaplar bunları yükler ([Claude Code eklentisi](/docs/install#claude-code-plugin)). Hangi hesapların yüklediğini görmek için kabukta `ccam ext` çalıştırın:
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+`default` gibi bir grup adı, hesabın eklentiyi o gruptan yüklediği anlamına gelir; `account` ise kendi klasöründen yüklediği anlamına gelir. `-`, hesabın eklentiyi yüklemediği demektir: o hesabı başlatın (`ccam c4`) ve eklentileri orada da kurun. `(off)`, eklentinin kurulu ama kapalı olduğunu gösterir. O hesabın bir oturumunda `/plugin` içinden açın.
+
+Eklentileri kurduğunuzda zaten çalışan bir oturum, yeniden başlayana kadar onları yüklemeyebilir.
+
+### herdr programının Claude Code entegrasyonunu dışarıda bırakma
+
+herdr programının Claude Code için kendi entegrasyonu vardır (`herdr integration install claude`). Onu ccam ile kullanmayın. Panelleri o da yeniden açar; yani ikisi de dener. ccam'in komutu önce gelir. Ama ccam'in henüz bildirmediği bir panel, örneğin ilk turunun bitmesini hâlâ bekleyen bir panel, herdr programının kendi `claude --resume` komutuna düşer. Bu komut `~/.claude` ile açar, belki yanlış hesapla.
+
+Entegrasyon, `herdr-agent-state.sh` dosyasını çalıştıran bir `SessionStart` hook'udur. herdr onu, kurulumu yaptığınız kabuğun Claude Code klasörüne yazar. Düz bir kabukta bu `~/.claude` klasörüdür; onu yalnızca düz bir `claude` okur, bu yüzden orada ccam'in oturumlarına zarar vermez. Bir ccam oturumunun içindeki kabukta, örneğin Claude Code'un kendi Bash aracında, o hesabın klasörüdür. `ccam migrate` da hook'u `~/.claude/settings.json` ile birlikte kopyalar. Hesaplarınızda bulmak için:
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+Bu komutun yazdırdığı her dosya entegrasyonu yükler. Dosyayı açın ve `SessionStart` girdilerinden, komutu `herdr-agent-state.sh` dosyasını çalıştıranı silin. Dosya bir grup üzerinden paylaşılıyorsa yol, `~/.local/share/ccam/groups/` içine giden bir bağlantıdır ve değişiklik o gruptaki bütün hesaplara uygulanır. Bu desen ccam'in oluşturduğu hesapları kapsar. `ccam import` ile kaydettiğiniz hesap eski klasörünü korur; onu `ccam list --json` gösterir.
+
 ### Her oturumu ccam ile başlatma
 
-Bir panel ya da terminal açın ve Claude Code'u her zamanki gibi ccam ile başlatın:
+Bir panel ya da terminal açın ve Claude Code'u her zamanki gibi ccam ile başlatın. herdr içinde, varsayılan tuşlarla `ctrl+b` ardından `v` veya `-` paneli böler, `ctrl+b` ardından `c` bir sekme açar.
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 Bu, geçerli klasörde `c2` adlı ve `ccam c2` çalıştıran bir sekme açar. Claude Code'dan sizin için başka bir Claude Code açmasını isterseniz ccam eklentisinin becerisi aynısını yapar; böylece yeni oturumun bir hesabı olur.
 
-herdr içinde şu iki şeyi kullanmayın:
+herdr içinde Claude Code'u `herdr agent start --kind claude` ile başlatmayın. Panele düz bir `claude` yazar; bu yüzden o oturumun hesabı olmaz ve ccam onun için kenar çubuğu adı ya da geri yükleme komutu ayarlamaz.
 
-- **herdr programının kendi Claude Code entegrasyonu** (`herdr integration install claude`). Panelleri o da yeniden açar; yani ikisi de dener. ccam'in komutu önce gelir. Ama ccam'in henüz bildirmediği bir panel, örneğin ilk turunun bitmesini hâlâ bekleyen bir panel, herdr programının kendi `claude --resume` komutuna düşer. Bu komut `~/.claude` ile açar, belki yanlış hesapla.
-- **`herdr agent start --kind claude`.** Panele düz bir `claude` yazar; bu yüzden o oturumun hesabı olmaz ve ccam onun için kenar çubuğu adı ya da geri yükleme komutu ayarlamaz.
+### Çalıştığını denetleme
+
+Bir panelde ya da terminalde `ccam c2` başlatın, bir istem gönderin ve yanıtı bekleyin.
+
+- **herdr içinde** panelin kenar çubuğundaki adı `claude` yerine `claude · c2` olur.
+- **Herdr uygulamasında** o terminalde `hc get $HC_TERMINAL_ID` çalıştırın. Claude Code'un isteminden çalıştırmak için önce `!` yazın. Çıktıda `labels` altında `"ccam.account":"c2"` olmalıdır. Ayrıca bir terminalin yeniden başlatmadan sonra geri gelmesi için gereken `"keep":true` da olmalıdır ([aşağıda](#get-the-conversation-back-after-a-restart)).
+
+herdr içinde geri yüklemeyi denemek için sunucusunu `herdr server stop` ile durdurun ve `herdr` programını yeniden çalıştırın. Bu, bütün herdr panellerindeki bütün programları sonlandırır; bu yüzden orada başka bir şey çalışmıyorken yapın. Panel, aynı konuşmada `ccam run c2 --resume …` olarak açılmalıdır. `ctrl+b` ardından `q` ile ayrılmak hiçbir şeyi durdurmaz, bu yüzden geri yükleme gerekmez. herdr, `~/.config/herdr/config.toml` dosyası kapatmadıkça ajan panellerini yeniden açar:
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+Bu satır sizde varsa kaldırın. Herdr uygulaması, motorunun ya da bilgisayarın bir sonraki yeniden başlatılmasında geri yükler.
+
+Bir şey eksikse [Sorunlar ve çözümleri](#problems-and-fixes) bölümüne bakın.
 
 ## Bir oturumun hangi hesabı kullandığını görme
 
@@ -181,7 +249,7 @@ Panelde `echo $HERDR_ENV` komutunun `1` yazdırdığını, oturumu `ccam <name>`
 
 ### Yeniden başlatmadan sonra panel yanlış hesapla açıldı ya da hiç açılmadı (herdr)
 
-Konuşmanın henüz biten bir turu yoktu, ya da herdr 0.9.2'den eskidir, ya da herdr programının kendi Claude Code entegrasyonu ccam'in henüz bildirmediği bir paneli yeniden açtı ([yukarıda](#start-each-session-with-ccam)). Elle devam etmek için panelin klasöründe `ccam c2 --resume` çalıştırın.
+Konuşmanın henüz biten bir turu yoktu, ya da herdr 0.9.2'den eskidir, ya da herdr programının yapılandırmasında `resume_agents_on_restore = false` vardır ([yukarıda](#check-that-it-works)), ya da herdr programının kendi Claude Code entegrasyonu ccam'in henüz bildirmediği bir paneli yeniden açtı ([yukarıda](#leave-out-herdr-s-claude-code-integration)). Elle devam etmek için panelin klasöründe `ccam c2 --resume` çalıştırın.
 
 ### Yeniden başlatmadan sonra terminal boş bir kabuk ya da kayıp (Herdr uygulaması)
 

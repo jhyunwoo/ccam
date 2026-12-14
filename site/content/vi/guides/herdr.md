@@ -4,7 +4,7 @@ description: "Dùng ccam trong herdr hoặc ứng dụng Herdr: xem tài khoản
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) và ứng dụng Herdr đều đặt nhiều phiên Claude Code lên cùng một màn hình. ccam hoạt động với cả hai, nên mỗi phiên giữ tài khoản của riêng mình. Bạn nhận được ba điều:
@@ -36,27 +36,80 @@ Các ví dụ dùng hai tài khoản, `c2` và `c3`. Hãy dùng tên tài khoả
 
 ## Thiết lập
 
-Bạn cần ccam mới hơn 0.20.0, cùng herdr 0.9.2 trở lên hoặc ứng dụng Herdr (đã kiểm tra với ứng dụng Herdr 0.1.21). Chạy `ccam update` để lấy ccam mới nhất. Sau đó cài plugin trong Claude Code:
+Làm một lần trên mỗi máy chạy herdr hoặc ứng dụng Herdr, theo thứ tự dưới đây. Phiên không chạy trong herdr hoặc ứng dụng Herdr không bị ảnh hưởng, và không có cài đặt nào để bật.
+
+### Kiểm tra phiên bản
+
+Chạy các lệnh này trong shell:
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 trở lên.** Với herdr, 0.20.0 là đủ. Ứng dụng Herdr cần 0.21.0. Chạy `ccam update` để lấy ccam mới nhất.
+- **herdr 0.9.2 trở lên.** herdr cũ hơn bỏ qua lệnh khôi phục. `herdr status` hiển thị hai phiên bản: của client và của server đang chạy ở dòng `server:`. Phiên bản của server mới là phiên bản có tác dụng. Sau `herdr update`, hai phiên bản có thể khác nhau cho đến khi server khởi động lại.
+- **Ứng dụng Herdr.** Hướng dẫn này đã kiểm tra với ứng dụng Herdr 0.1.21 và engine của nó, herdr-core 0.1.23. `hc --version` in phiên bản herdr-core.
+
+Bạn chỉ cần dòng ứng với cái bạn dùng.
+
+### Đảm bảo pane tìm thấy ccam
+
+Hook của plugin chạy `ccam hook herdr`, còn lần khôi phục chạy `ccam run …` trong một shell mới của pane. Cả hai đều cần `ccam` nằm trong `PATH` của shell mà herdr hoặc ứng dụng Herdr khởi động. Mở một pane hoặc terminal mới và chạy:
+
+```sh
+command -v ccam
+```
+
+Lệnh này phải in ra một đường dẫn, chẳng hạn `/home/you/.local/bin/ccam`. Nếu không in gì, hãy thêm thư mục chứa ccam vào `PATH` trong tệp khởi động của shell, chẳng hạn `~/.zshrc` hoặc `~/.bashrc`. Script cài đặt đặt ccam trong `~/.local/bin`, còn `go install` đặt trong `~/go/bin`. Sau đó mở một pane mới: pane đang mở sẵn vẫn giữ `PATH` cũ.
+
+Trong ứng dụng Herdr, `herdr-core` hoặc `hc` cũng phải nằm trong `PATH` đó (`command -v hc`). herdr không cần thêm gì, vì herdr cho mỗi pane biết `herdr` của riêng nó nằm ở đâu.
+
+### Cài các plugin
+
+Khởi động một phiên bằng ccam, chẳng hạn `ccam c2`, rồi cài các plugin trong Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-Plugin chạy `ccam hook herdr` khi phiên bắt đầu và khi một lượt kết thúc. Vì vậy `ccam` phải nằm trong `PATH` mà Claude Code nhìn thấy.
-
-Chỉ cần cài plugin một lần. Các tài khoản dùng chung tiện ích mở rộng qua một nhóm, như nhóm `default`, đều nạp plugin này. `ccam ext` cho biết tài khoản nào đã nạp ([Plugin Claude Code](/docs/install#claude-code-plugin)).
-
-Không có cài đặt nào để bật. Phiên không chạy trong herdr hoặc ứng dụng Herdr không bị ảnh hưởng.
-
-Để giao việc cho các tài khoản khác, hãy cài thêm plugin `ccam`. Skill của plugin cho Claude Code biết khi nào và làm thế nào:
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr` đặt tên tài khoản trên thanh bên của herdr hoặc trong nhãn của terminal, và gửi lệnh khôi phục. Plugin này chạy `ccam hook herdr` khi phiên bắt đầu và khi một lượt kết thúc.
+- `ccam` dùng để giao việc cho các tài khoản khác của bạn trong cửa sổ riêng ([bên dưới](#hand-work-to-your-other-accounts)). Skill của plugin cho Claude Code biết khi nào và làm thế nào. Bỏ qua plugin này nếu bạn chỉ muốn có tên tài khoản và khôi phục.
+
+Chỉ cần cài một lần. Các tài khoản dùng chung tiện ích mở rộng qua một nhóm, như nhóm `default`, đều nạp các plugin này ([Plugin Claude Code](/docs/install#claude-code-plugin)). Để xem tài khoản nào đã nạp, chạy `ccam ext` trong shell:
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+Tên nhóm như `default` nghĩa là tài khoản nạp plugin từ nhóm đó, còn `account` nghĩa là nạp từ thư mục của chính tài khoản. `-` nghĩa là tài khoản chưa nạp plugin: hãy khởi động tài khoản đó (`ccam c4`) và cài plugin ở đó nữa. `(off)` nghĩa là plugin đã cài nhưng đang tắt. Hãy bật trong `/plugin` ở một phiên của tài khoản đó.
+
+Phiên đã chạy sẵn khi bạn cài plugin có thể chưa nạp chúng cho đến khi khởi động lại.
+
+### Bỏ tích hợp Claude Code của herdr
+
+herdr có tích hợp Claude Code riêng (`herdr integration install claude`). Đừng dùng tích hợp này với ccam. Tích hợp đó cũng mở lại pane, nên cả hai sẽ cùng thử. Lệnh của ccam được thử trước. Nhưng một pane mà ccam chưa báo cáo, chẳng hạn pane còn đang đợi lượt đầu tiên kết thúc, sẽ quay về `claude --resume` riêng của herdr. Lệnh này mở dưới `~/.claude`, có thể là tài khoản sai.
+
+Tích hợp này là một hook `SessionStart` chạy `herdr-agent-state.sh`. herdr ghi hook vào thư mục Claude Code của shell mà bạn cài từ đó. Từ một shell thuần, đó là `~/.claude`, chỉ một lệnh `claude` thuần mới đọc, nên ở đó hook không gây hại cho các phiên của ccam. Từ một shell bên trong phiên ccam, chẳng hạn công cụ Bash của chính Claude Code, đó là thư mục của tài khoản đó. `ccam migrate` cũng sao chép hook cùng với `~/.claude/settings.json`. Để tìm hook trong các tài khoản của bạn:
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+Mỗi tệp lệnh này in ra đều nạp tích hợp. Mở tệp và xóa mục `SessionStart` có lệnh chạy `herdr-agent-state.sh`. Khi tệp được dùng chung qua một nhóm, đường dẫn là một liên kết tới `~/.local/share/ccam/groups/`, và thay đổi áp dụng cho mọi tài khoản trong nhóm đó. Mẫu tìm kiếm này bao gồm các tài khoản do ccam tạo. Tài khoản bạn đăng ký bằng `ccam import` giữ nguyên thư mục vốn có, và `ccam list --json` cho thấy thư mục đó.
+
 ### Khởi động mỗi phiên bằng ccam
 
-Mở một pane hoặc một terminal và khởi động Claude Code bằng ccam như bình thường:
+Mở một pane hoặc một terminal và khởi động Claude Code bằng ccam như bình thường. Trong herdr, với phím mặc định, `ctrl+b` rồi `v` hoặc `-` chia pane, và `ctrl+b` rồi `c` mở một tab.
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 Lệnh này mở một tab tên `c2`, trong thư mục hiện tại, chạy `ccam c2`. Nếu bạn nhờ Claude Code mở một Claude Code khác, skill của plugin ccam cũng làm như vậy, nên phiên mới có tài khoản.
 
-Trong herdr, đừng dùng hai thứ sau:
+Trong herdr, đừng khởi động Claude Code bằng `herdr agent start --kind claude`. Lệnh này gõ một `claude` thuần vào pane, nên phiên đó không có tài khoản, và ccam không đặt tên thanh bên hay lệnh khôi phục cho phiên đó.
 
-- **Tích hợp Claude Code riêng của herdr** (`herdr integration install claude`). Tích hợp này cũng mở lại pane, nên cả hai sẽ cùng thử. Lệnh của ccam được thử trước. Nhưng một pane mà ccam chưa báo cáo, chẳng hạn pane còn đang đợi lượt đầu tiên kết thúc, sẽ quay về `claude --resume` riêng của herdr. Lệnh này mở dưới `~/.claude`, có thể là tài khoản sai.
-- **`herdr agent start --kind claude`.** Lệnh này gõ một `claude` thuần vào pane, nên phiên đó không có tài khoản, và ccam không đặt tên thanh bên hay lệnh khôi phục cho phiên đó.
+### Kiểm tra xem đã hoạt động chưa
+
+Khởi động `ccam c2` trong một pane hoặc terminal, gửi một prompt và đợi câu trả lời.
+
+- **Trong herdr,** tên của pane trên thanh bên đổi từ `claude` thành `claude · c2`.
+- **Trong ứng dụng Herdr,** chạy `hc get $HC_TERMINAL_ID` trong terminal đó. Gõ `!` trước để chạy từ lời nhắc của Claude Code. Đầu ra phải có `"ccam.account":"c2"` dưới `labels`. Đầu ra cũng phải có `"keep":true`, thứ mà terminal cần để quay lại sau khi khởi động lại ([bên dưới](#get-the-conversation-back-after-a-restart)).
+
+Để thử khôi phục trong herdr, dừng server của herdr bằng `herdr server stop` rồi chạy lại `herdr`. Việc này kết thúc mọi chương trình trong mọi pane của herdr, nên hãy làm khi không có gì khác đang chạy ở đó. Pane phải mở lại dưới dạng `ccam run c2 --resume …` trong cùng cuộc hội thoại. Tách ra bằng `ctrl+b` rồi `q` không dừng gì cả, nên không cần khôi phục. herdr mở lại các pane agent, trừ khi `~/.config/herdr/config.toml` tắt việc đó:
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+Hãy xóa dòng đó nếu bạn có. Ứng dụng Herdr khôi phục ở lần khởi động lại tiếp theo của engine hoặc của máy.
+
+Nếu thiếu gì đó, xem [Sự cố và cách khắc phục](#problems-and-fixes).
 
 ## Xem một phiên dùng tài khoản nào
 
@@ -181,7 +249,7 @@ Kiểm tra `echo $HC_TERMINAL_ID` có in một địa chỉ không, bạn đã k
 
 ### Sau khi khởi động lại, pane mở bằng tài khoản sai hoặc không mở (herdr)
 
-Cuộc hội thoại chưa có lượt nào kết thúc, hoặc herdr cũ hơn 0.9.2, hoặc tích hợp Claude Code riêng của herdr đã mở lại một pane mà ccam chưa báo cáo ([ở trên](#start-each-session-with-ccam)). Để làm tiếp thủ công, hãy chạy `ccam c2 --resume` trong thư mục của pane.
+Cuộc hội thoại chưa có lượt nào kết thúc, hoặc herdr cũ hơn 0.9.2, hoặc `resume_agents_on_restore = false` nằm trong cấu hình của herdr ([ở trên](#check-that-it-works)), hoặc tích hợp Claude Code riêng của herdr đã mở lại một pane mà ccam chưa báo cáo ([ở trên](#leave-out-herdr-s-claude-code-integration)). Để làm tiếp thủ công, hãy chạy `ccam c2 --resume` trong thư mục của pane.
 
 ### Sau khi khởi động lại, terminal là shell trống hoặc biến mất (ứng dụng Herdr)
 

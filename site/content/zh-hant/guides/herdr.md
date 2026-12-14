@@ -4,7 +4,7 @@ description: "在 herdr 和 Herdr 應用程式中使用 ccam：查看每個窗�
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) 和 Herdr 應用程式都能把多個 Claude Code 工作階段放在同一個畫面上。ccam 兩者都能搭配，所以每個工作階段都保有自己的帳號。你會得到三樣東西：
@@ -36,27 +36,80 @@ sourceHash: "1cadc7d6865d"
 
 ## 設定
 
-你需要比 0.20.0 更新的 ccam，以及 herdr 0.9.2 或更新版本，或是 Herdr 應用程式（已用 Herdr 應用程式 0.1.21 確認）。執行 `ccam update` 取得最新的 ccam，然後在 Claude Code 中安裝外掛：
+在執行 herdr 或 Herdr 應用程式的每台電腦上各做一次，並依下面的順序進行。不在 herdr 或 Herdr 應用程式中的工作階段不受影響，也沒有需要開啟的設定。
+
+### 檢查版本
+
+在 shell 中執行：
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 或更新版本。** herdr 只需要 0.20.0，Herdr 應用程式需要 0.21.0。執行 `ccam update` 取得最新的 ccam。
+- **herdr 0.9.2 或更新版本。** 較舊的 herdr 會忽略還原指令。`herdr status` 會顯示兩個版本：客戶端的版本，以及 `server:` 後面正在執行的伺服器的版本。以伺服器的版本為準。`herdr update` 之後，兩者可能不同，直到伺服器重新啟動。
+- **Herdr 應用程式。** 本指南已用 Herdr 應用程式 0.1.21 及其引擎 herdr-core 0.1.23 確認。`hc --version` 會印出 herdr-core 的版本。
+
+你只需要確認自己所用的那一項。
+
+### 確認窗格找得到 ccam
+
+外掛的 hook 會執行 `ccam hook herdr`，還原時則會在窗格的新 shell 中執行 `ccam run …`。兩者都需要 `ccam` 在 herdr 或 Herdr 應用程式所啟動的 shell 的 `PATH` 中。開啟新的窗格或終端機，執行：
+
+```sh
+command -v ccam
+```
+
+它應該會印出一個路徑，例如 `/home/you/.local/bin/ccam`。如果沒有印出任何東西，請在 shell 的啟動檔（例如 `~/.zshrc` 或 `~/.bashrc`）中，把 ccam 所在的資料夾加進 `PATH`。安裝腳本會把 ccam 放在 `~/.local/bin`，`go install` 則放在 `~/go/bin`。然後開啟新的窗格：已經開著的窗格仍使用舊的 `PATH`。
+
+在 Herdr 應用程式中，`herdr-core` 或 `hc` 也必須在那個 `PATH` 中（`command -v hc`）。herdr 不需要其他設定，因為它會告訴每個窗格自己的 `herdr` 在哪裡。
+
+### 安裝外掛
+
+用 ccam 啟動一個工作階段，例如 `ccam c2`，然後在 Claude Code 中安裝外掛：
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-外掛會在工作階段開始和每一輪結束時執行 `ccam hook herdr`。因此 `ccam` 必須在 Claude Code 看得到的 `PATH` 中。
-
-外掛只需安裝一次。透過群組共用擴充功能的帳號（例如 `default` 群組）都會載入它，而 `ccam ext` 會顯示哪些帳號有載入（[Claude Code 外掛](/docs/install#claude-code-plugin)）。
-
-沒有需要開啟的設定。不在 herdr 或 Herdr 應用程式中的工作階段不受影響。
-
-要把任務交給其他帳號，還要安裝 `ccam` 外掛。它的技能會告訴 Claude Code 何時以及如何這麼做：
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr` 會在 herdr 的側邊欄或終端機的標籤中顯示帳號名稱，並送出還原指令。它會在工作階段開始和每一輪結束時執行 `ccam hook herdr`。
+- `ccam` 用來在獨立的視窗中把任務交給你的其他帳號（[見下方](#hand-work-to-your-other-accounts)）。它的技能會告訴 Claude Code 何時以及如何這麼做。如果你只要名稱和還原，可以略過它。
+
+只需安裝一次。透過群組共用擴充功能的帳號（例如 `default` 群組）都會載入它們（[Claude Code 外掛](/docs/install#claude-code-plugin)）。要查看哪些帳號有載入，請在 shell 中執行 `ccam ext`：
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+群組名稱（例如 `default`）表示帳號從該群組載入外掛，`account` 表示從帳號自己的資料夾載入。`-` 表示帳號沒有載入：請啟動那個帳號（`ccam c4`），也在那裡安裝外掛。`(off)` 表示外掛已安裝但被關閉，請在該帳號的工作階段中，於 `/plugin` 裡開啟它。
+
+安裝外掛時已在執行的工作階段，可能要重新啟動後才會載入。
+
+### 不要使用 herdr 的 Claude Code 整合
+
+herdr 有自己的 Claude Code 整合（`herdr integration install claude`）。請不要和 ccam 一起使用。它也會重新開啟窗格，所以兩者都會嘗試。ccam 的指令優先。但是 ccam 還沒回報過的窗格（例如還在等第一輪結束的窗格），會退回 herdr 自己的 `claude --resume`。它在 `~/.claude` 下開啟，可能是錯誤的帳號。
+
+這個整合是一個執行 `herdr-agent-state.sh` 的 `SessionStart` hook。herdr 會把它寫進你安裝它時所在 shell 的 Claude Code 資料夾。在一般 shell 中，那是 `~/.claude`，只有單純的 `claude` 會讀它，所以對 ccam 的工作階段沒有影響。在 ccam 工作階段內的 shell（例如 Claude Code 自己的 Bash 工具）中，它則是該帳號的資料夾。`ccam migrate` 也會在複製 `~/.claude/settings.json` 時一併複製這個 hook。要在你的帳號中找出它：
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+這個指令印出的每個檔案都載入了這個整合。開啟它，刪除指令執行 `herdr-agent-state.sh` 的那筆 `SessionStart` 項目。如果檔案是透過群組共用的，路徑就是指向 `~/.local/share/ccam/groups/` 的連結，修改會套用到該群組的每個帳號。這個樣式涵蓋 ccam 建立的帳號。用 `ccam import` 匯入的帳號會沿用它原本的資料夾，`ccam list --json` 會顯示。
+
 ### 用 ccam 啟動每個工作階段
 
-開啟一個窗格或終端機，和平常一樣用 ccam 啟動 Claude Code：
+開啟一個窗格或終端機，和平常一樣用 ccam 啟動 Claude Code。在 herdr 中，使用預設按鍵時，`ctrl+b` 再按 `v` 或 `-` 會分割窗格，`ctrl+b` 再按 `c` 會開啟分頁。
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 這會在目前的資料夾中開啟一個名為 `c2` 的分頁，並執行 `ccam c2`。如果你請 Claude Code 再開一個 Claude Code，ccam 外掛的技能也會這樣做，所以新的工作階段有帳號。
 
-在 herdr 中，請不要使用這兩樣東西：
+在 herdr 中，不要用 `herdr agent start --kind claude` 啟動 Claude Code。它會把單純的 `claude` 輸入窗格，所以那個工作階段沒有帳號，ccam 也不會為它設定側邊欄名稱或還原指令。
 
-- **herdr 自己的 Claude Code 整合**（`herdr integration install claude`）。它也會重新開啟窗格，所以兩者都會嘗試。ccam 的指令優先。但是 ccam 還沒回報過的窗格（例如還在等第一輪結束的窗格），會退回 herdr 自己的 `claude --resume`，它在 `~/.claude` 下開啟，可能是錯誤的帳號。
-- **`herdr agent start --kind claude`。** 它會把單純的 `claude` 輸入窗格，所以那個工作階段沒有帳號，ccam 也不會為它設定側邊欄名稱或還原指令。
+### 確認運作正常
+
+在窗格或終端機中啟動 `ccam c2`，送出一個提示詞，等待回答。
+
+- **在 herdr 中，**窗格在側邊欄的名稱會從 `claude` 變成 `claude · c2`。
+- **在 Herdr 應用程式中，**在那個終端機中執行 `hc get $HC_TERMINAL_ID`。如果要從 Claude Code 的提示執行，請先輸入 `!`。輸出的 `labels` 底下應該有 `"ccam.account":"c2"`，也應該有 `"keep":true`，終端機需要它才能在重新啟動後回來（[見下方](#get-the-conversation-back-after-a-restart)）。
+
+要在 herdr 中試試還原，請用 `herdr server stop` 停止它的伺服器，再執行 `herdr`。這會結束每個 herdr 窗格中的所有程式，所以請在沒有其他東西執行時進行。窗格應該會以 `ccam run c2 --resume …` 在同一段對話中開啟。用 `ctrl+b` 再按 `q` 分離不會停止任何東西，所以不需要還原。herdr 會重新開啟代理窗格，除非 `~/.config/herdr/config.toml` 把它關掉：
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+如果你有這一行，請移除。Herdr 應用程式會在它的引擎下次重新啟動或電腦重新開機時還原。
+
+如果缺少什麼，請參閱[問題與解決方法](#problems-and-fixes)。
 
 ## 查看工作階段使用哪個帳號
 
@@ -181,7 +249,7 @@ ccam: agent finished as c3; follow up with: ccam agent --pane --resume 3f2c9a2e-
 
 ### 重新啟動後，窗格以錯誤的帳號開啟，或根本沒有開啟（herdr）
 
-這段對話還沒有結束過任何一輪，或 herdr 比 0.9.2 舊，或 herdr 自己的 Claude Code 整合重新開啟了 ccam 還沒回報過的窗格（[上方](#start-each-session-with-ccam)）。要手動接續，請在窗格的資料夾中執行 `ccam c2 --resume`。
+這段對話還沒有結束過任何一輪，或 herdr 比 0.9.2 舊，或 herdr 的設定中有 `resume_agents_on_restore = false`（[上方](#check-that-it-works)），或 herdr 自己的 Claude Code 整合重新開啟了 ccam 還沒回報過的窗格（[上方](#leave-out-herdr-s-claude-code-integration)）。要手動接續，請在窗格的資料夾中執行 `ccam c2 --resume`。
 
 ### 重新啟動後，終端機是空的 shell，或不見了（Herdr 應用程式）
 

@@ -4,7 +4,7 @@ description: "在 herdr 和 Herdr 应用中使用 ccam：查看每个窗格或�
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) 和 Herdr 应用都能把多个 Claude Code 会话放在同一个屏幕上。ccam 与这两者都能配合，所以每个会话都保留自己的账号。你能得到三样东西：
@@ -36,27 +36,80 @@ sourceHash: "1cadc7d6865d"
 
 ## 设置
 
-你需要比 0.20.0 更新的 ccam，以及 herdr 0.9.2 或更高版本，或者 Herdr 应用（已用 Herdr 应用 0.1.21 验证）。运行 `ccam update` 获取最新的 ccam，然后在 Claude Code 中安装插件：
+在每台运行 herdr 或 Herdr 应用的电脑上做一次，按下面的顺序进行。不在 herdr 或 Herdr 应用中的会话不受影响，也没有要打开的设置。
+
+### 检查版本
+
+在 shell 中运行：
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 或更高版本。** herdr 只需要 0.20.0，Herdr 应用需要 0.21.0。运行 `ccam update` 获取最新的 ccam。
+- **herdr 0.9.2 或更高版本。** 更旧的 herdr 会忽略恢复命令。`herdr status` 会显示两个版本：客户端的，以及 `server:` 下正在运行的服务器的。以服务器的为准。`herdr update` 之后，在服务器重启之前两者可能不同。
+- **Herdr 应用。** 本页已用 Herdr 应用 0.1.21 及其引擎 herdr-core 0.1.23 验证。`hc --version` 会输出 herdr-core 的版本。
+
+只需看你所用的那一项。
+
+### 确保窗格能找到 ccam
+
+插件的钩子会运行 `ccam hook herdr`，恢复时会在窗格里的新 shell 中运行 `ccam run …`。两者都要求 `ccam` 在 herdr 或 Herdr 应用所启动的 shell 的 `PATH` 中。打开一个新窗格或终端，运行：
+
+```sh
+command -v ccam
+```
+
+它应该输出一个路径，比如 `/home/you/.local/bin/ccam`。如果什么也没有输出，请把 ccam 所在的文件夹加到 shell 启动文件（比如 `~/.zshrc` 或 `~/.bashrc`）的 `PATH` 中。安装脚本把 ccam 放在 `~/.local/bin`，`go install` 放在 `~/go/bin`。然后打开一个新窗格：已经打开的窗格仍用旧的 `PATH`。
+
+在 Herdr 应用中，`herdr-core` 或 `hc` 也必须在这个 `PATH` 中（`command -v hc`）。herdr 不需要更多设置，因为它会告诉每个窗格它自己的 `herdr` 在哪里。
+
+### 安装插件
+
+用 ccam 启动一个会话，比如 `ccam c2`，然后在 Claude Code 中安装插件：
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-插件会在会话开始和一轮结束时运行 `ccam hook herdr`。为此，`ccam` 必须在 Claude Code 看到的 `PATH` 中。
-
-插件只需安装一次。通过组共享扩展的账号（比如 `default` 组）都会加载它，`ccam ext` 会显示是哪些账号（[Claude Code 插件](/docs/install#claude-code-plugin)）。
-
-没有要打开的设置。不在 herdr 或 Herdr 应用中的会话不受影响。
-
-要把任务交给其他账号，还要安装 `ccam` 插件。它的技能会告诉 Claude Code 何时以及如何这样做：
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr` 会在 herdr 的侧边栏或终端的标签中标出账号，并发送恢复命令。它在会话开始和一轮结束时运行 `ccam hook herdr`。
+- `ccam` 用于把任务交给你的其他账号，在它们各自的窗口中运行（[见下文](#hand-work-to-your-other-accounts)）。它的技能会告诉 Claude Code 何时以及如何这样做。如果你只要名称和恢复，可以不装。
+
+每个插件只需安装一次。通过组共享扩展的账号（比如 `default` 组）都会加载它们（[Claude Code 插件](/docs/install#claude-code-plugin)）。要看哪些账号加载了它们，请在 shell 中运行 `ccam ext`：
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+`default` 这样的组名表示账号从该组加载插件，`account` 表示从它自己的文件夹加载。`-` 表示账号没有加载：启动那个账号（`ccam c4`），也在那里安装插件。`(off)` 表示插件已安装但被关闭，请在该账号的会话中用 `/plugin` 打开它。
+
+安装插件时已经在运行的会话，可能要重新启动后才会加载它们。
+
+### 不要用 herdr 的 Claude Code 集成
+
+herdr 自带 Claude Code 集成（`herdr integration install claude`），请不要和 ccam 一起用。它也会重新打开窗格，所以两者都会尝试。ccam 的命令在前。但 ccam 还没上报过的窗格（比如还在等第一轮结束的窗格）会退回到 herdr 自己的 `claude --resume`，它在 `~/.claude` 下打开，可能用的是错误的账号。
+
+这个集成是一个运行 `herdr-agent-state.sh` 的 `SessionStart` 钩子。herdr 把它写入你安装它的那个 shell 所对应的 Claude Code 文件夹。在普通 shell 中是 `~/.claude`，只有单纯的 `claude` 会读它，所以对 ccam 的会话没有影响。在 ccam 会话内的 shell 中（比如 Claude Code 自己的 Bash 工具）则是那个账号的文件夹。`ccam migrate` 也会把这个钩子随 `~/.claude/settings.json` 一起复制过来。要在你的账号中找到它：
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+输出的每个文件都加载了这个集成。打开它，删除其中命令运行 `herdr-agent-state.sh` 的 `SessionStart` 条目。如果文件是通过组共享的，路径就是指向 `~/.local/share/ccam/groups/` 的链接，改动会作用于该组的每个账号。这个匹配模式涵盖 ccam 创建的账号。用 `ccam import` 登记的账号仍用它原来的文件夹，可用 `ccam list --json` 查看。
+
 ### 用 ccam 启动每个会话
 
-打开一个窗格或终端，照常用 ccam 启动 Claude Code：
+打开一个窗格或终端，照常用 ccam 启动 Claude Code。在 herdr 中，用默认按键，`ctrl+b` 再按 `v` 或 `-` 可拆分窗格，`ctrl+b` 再按 `c` 可打开选项卡。
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 这会在当前文件夹中打开一个名为 `c2` 的选项卡，并运行 `ccam c2`。如果你让 Claude Code 替你再开一个 Claude Code，ccam 插件的技能也会这样做，所以新会话有账号。
 
-在 herdr 中，请不要用这两样东西：
+在 herdr 中，不要用 `herdr agent start --kind claude` 启动 Claude Code。它会在窗格里输入单纯的 `claude`，所以该会话没有账号，ccam 也不会为它设置侧边栏名称或恢复命令。
 
-- **herdr 自带的 Claude Code 集成**（`herdr integration install claude`）。它也会重新打开窗格，所以两者都会尝试。ccam 的命令在前。但 ccam 还没上报过的窗格（比如还在等第一轮结束的窗格）会退回到 herdr 自己的 `claude --resume`，它在 `~/.claude` 下打开，可能用的是错误的账号。
-- **`herdr agent start --kind claude`。** 它会在窗格里输入单纯的 `claude`，所以该会话没有账号，ccam 也不会为它设置侧边栏名称或恢复命令。
+### 检查是否生效
+
+在窗格或终端中启动 `ccam c2`，发送一条提示词，等它回答。
+
+- **在 herdr 中，**窗格在侧边栏中的名称会从 `claude` 变成 `claude · c2`。
+- **在 Herdr 应用中，**在那个终端里运行 `hc get $HC_TERMINAL_ID`。想从 Claude Code 的提示符运行，请先输入 `!`。输出的 `labels` 下应有 `"ccam.account":"c2"`，还应有 `"keep":true`，终端需要它才能在重启后回来（[见下文](#get-the-conversation-back-after-a-restart)）。
+
+要在 herdr 中试一次恢复，请用 `herdr server stop` 停止它的服务器，再运行 `herdr`。这会结束每个 herdr 窗格中的所有程序，所以请在那里没有其他程序在运行时再做。窗格应以 `ccam run c2 --resume …` 在同一段对话中打开。用 `ctrl+b` 再按 `q` 分离不会停止任何程序，所以不需要恢复。herdr 会重新打开代理窗格，除非 `~/.config/herdr/config.toml` 把它关掉了：
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+如果你有这一行，请删除。Herdr 应用会在它的引擎或电脑下次重启时恢复。
+
+如果缺了什么，请参见[问题与解决方法](#problems-and-fixes)。
 
 ## 查看会话使用哪个账号
 
@@ -181,7 +249,7 @@ ccam: agent finished as c3; follow up with: ccam agent --pane --resume 3f2c9a2e-
 
 ### 重启后窗格以错误的账号打开，或根本没有打开（herdr）
 
-对话还没有结束过任何一轮，或 herdr 比 0.9.2 旧，或 herdr 自己的 Claude Code 集成重新打开了 ccam 还没上报过的窗格（[上文](#start-each-session-with-ccam)）。要手动继续，请在窗格的文件夹中运行 `ccam c2 --resume`。
+对话还没有结束过任何一轮，或 herdr 比 0.9.2 旧，或 herdr 的配置中有 `resume_agents_on_restore = false`（[上文](#check-that-it-works)），或 herdr 自己的 Claude Code 集成重新打开了 ccam 还没上报过的窗格（[上文](#leave-out-herdr-s-claude-code-integration)）。要手动继续，请在窗格的文件夹中运行 `ccam c2 --resume`。
 
 ### 重启后终端是空的 shell，或者不见了（Herdr 应用）
 

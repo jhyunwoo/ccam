@@ -4,7 +4,7 @@ description: "Tumia ccam kwenye herdr au Herdr app: ona akaunti ya kila kidirish
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) na Herdr app zote huweka vipindi kadhaa vya Claude Code kwenye skrini moja. ccam hufanya kazi na zote mbili, hivyo kila kipindi huhifadhi akaunti yake. Unapata mambo matatu:
@@ -36,27 +36,80 @@ Mifano hutumia akaunti mbili, `c2` na `c3`. Tumia majina ya akaunti zako mwenyew
 
 ## Kusanidi
 
-Unahitaji ccam mpya kuliko 0.20.0, na herdr 0.9.2 au toleo jipya zaidi, au Herdr app (iliyojaribiwa na Herdr app 0.1.21). Endesha `ccam update` ili upate ccam ya hivi karibuni. Kisha sakinisha plugin ndani ya Claude Code:
+Fanya hivi mara moja kwenye kila kompyuta ambapo herdr au Herdr app inaendeshwa, kwa mpangilio ulio hapa chini. Kipindi kisicho kwenye herdr wala Herdr app hakiathiriwi, na hakuna mpangilio wa kuwasha.
+
+### Kagua matoleo
+
+Endesha haya kwenye shell:
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 au toleo jipya zaidi.** 0.20.0 inatosha kwa herdr. Herdr app inahitaji 0.21.0. Endesha `ccam update` ili upate ccam ya hivi karibuni.
+- **herdr 0.9.2 au toleo jipya zaidi.** herdr ya zamani hupuuza amri ya kurejesha. `herdr status` huonyesha matoleo mawili, la mteja na la seva inayoendeshwa chini ya `server:`. La seva ndilo linalohesabiwa. Baada ya `herdr update` yanaweza kutofautiana hadi seva ianze upya.
+- **Herdr app.** Mwongozo huu umejaribiwa na Herdr app 0.1.21 na injini yake, herdr-core 0.1.23. `hc --version` huchapisha toleo la herdr-core.
+
+Unahitaji mstari wa ile unayoitumia tu.
+
+### Hakikisha vidirisha vinaipata ccam
+
+Hook za plugin huendesha `ccam hook herdr`, na urejeshaji huendesha `ccam run …` kwenye shell mpya ndani ya kidirisha. Zote mbili zinahitaji `ccam` iwe kwenye `PATH` ya shell ambayo herdr au Herdr app huianzisha. Fungua kidirisha au terminal mpya na uendeshe:
+
+```sh
+command -v ccam
+```
+
+Inapaswa kuchapisha njia, kama `/home/you/.local/bin/ccam`. Isipochapisha kitu, ongeza folda ambamo ccam ipo kwenye `PATH` katika faili ya kuanzia ya shell yako, kama `~/.zshrc` au `~/.bashrc`. Script ya usakinishaji huweka ccam katika `~/.local/bin`, na `go install` katika `~/go/bin`. Kisha fungua kidirisha kipya: kile kilichokuwa wazi tayari hubaki na `PATH` yake ya zamani.
+
+Kwenye Herdr app, `herdr-core` au `hc` lazima pia ziwe kwenye `PATH` hiyo (`command -v hc`). herdr haihitaji kingine, kwa sababu huiambia kila kidirisha mahali ilipo `herdr` yake.
+
+### Sakinisha plugins
+
+Anzisha kipindi kwa ccam, kwa mfano `ccam c2`, na usakinishe plugins ndani ya Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-Plugin huendesha `ccam hook herdr` kipindi kinapoanza na zamu inapoisha. Kwa hilo, `ccam` lazima iwe kwenye `PATH` ambayo Claude Code huiona.
-
-Sakinisha plugin mara moja. Akaunti zinazoshiriki viendelezi kupitia kikundi, kama kikundi cha `default` kinavyofanya, zote huipakia. `ccam ext` huonyesha ni akaunti zipi ([Plugin ya Claude Code](/docs/install#claude-code-plugin)).
-
-Hakuna mpangilio wa kuwasha. Kipindi kisicho kwenye herdr wala Herdr app hakiathiriwi.
-
-Ili kukabidhi kazi kwa akaunti nyingine, sakinisha pia plugin ya `ccam`. Skill yake humwambia Claude Code lini na jinsi ya kufanya hivyo:
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr` huweka jina la akaunti kwenye upau wa kando wa herdr au kwenye lebo ya terminal, na hutuma amri ya kurejesha. Huendesha `ccam hook herdr` kipindi kinapoanza na zamu inapoisha.
+- `ccam` ni ya kukabidhi kazi kwa akaunti zako nyingine kwenye dirisha lao wenyewe ([hapa chini](#hand-work-to-your-other-accounts)). Skill yake humwambia Claude Code lini na jinsi ya kufanya hivyo. Iache ukitaka jina na urejeshaji tu.
+
+Zisakinishe mara moja. Akaunti zinazoshiriki viendelezi kupitia kikundi, kama kikundi cha `default` kinavyofanya, zote huzipakia ([Plugin ya Claude Code](/docs/install#claude-code-plugin)). Ili kuona akaunti zipi huzipakia, endesha `ccam ext` kwenye shell:
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+Jina la kikundi kama `default` linamaanisha akaunti hupakia plugin kutoka kwenye kikundi hicho, na `account` kutoka kwenye folda yake yenyewe. `-` inamaanisha akaunti haipakii: anzisha akaunti hiyo (`ccam c4`) na usakinishe plugins huko pia. `(off)` inamaanisha plugin imesakinishwa lakini imezimwa. Iwashe kwenye `/plugin` ndani ya kipindi cha akaunti hiyo.
+
+Kipindi kilichokuwa kinaendeshwa ulipoanza kusakinisha plugins huenda kisizipakie hadi kianze tena.
+
+### Acha muunganisho wa Claude Code wa herdr
+
+herdr ina muunganisho wake wa Claude Code (`herdr integration install claude`). Usiutumie pamoja na ccam. Pia hufungua tena vidirisha, kwa hiyo vyote viwili vingejaribu. Amri ya ccam huja kwanza. Lakini kidirisha ambacho ccam haijakiripoti bado, kwa mfano kinachosubiri zamu yake ya kwanza iishe, hurudi kwenye `claude --resume` ya herdr yenyewe. Hiyo hufungua chini ya `~/.claude`, pengine kama akaunti isiyo sahihi.
+
+Muunganisho huo ni hook ya `SessionStart` inayoendesha `herdr-agent-state.sh`. herdr huiandika kwenye folda ya Claude Code ya shell uliyoisakinishia. Kutoka kwenye shell ya kawaida hiyo ni `~/.claude`, ambayo `claude` ya kawaida pekee huisoma, kwa hiyo huko haidhuru vipindi vya ccam. Kutoka kwenye shell ndani ya kipindi cha ccam, kama zana ya Bash ya Claude Code yenyewe, ni folda ya akaunti hiyo. `ccam migrate` pia hunakili hook hiyo pamoja na `~/.claude/settings.json`. Ili kuipata kwenye akaunti zako:
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+Kila faili inayochapishwa hupakia muunganisho huo. Ifungue na ufute kipengee cha `SessionStart` ambacho amri yake huendesha `herdr-agent-state.sh`. Faili ikishirikiwa kupitia kikundi, njia ni kiungo kuelekea `~/.local/share/ccam/groups/`, na badiliko hutumika kwa kila akaunti ya kikundi hicho. Mfano huo unashughulikia akaunti ambazo ccam iliziunda. Akaunti uliyoisajili kwa `ccam import` hubaki na folda yake ya awali, ambayo `ccam list --json` huonyesha.
+
 ### Anzisha kila kipindi kwa ccam
 
-Fungua kidirisha au terminal na uanzishe Claude Code kwa ccam, kama kawaida:
+Fungua kidirisha au terminal na uanzishe Claude Code kwa ccam, kama kawaida. Kwenye herdr, kwa vitufe vya chaguo-msingi, `ctrl+b` kisha `v` au `-` hugawanya kidirisha, na `ctrl+b` kisha `c` hufungua kichupo.
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 Hii hufungua kichupo kiitwacho `c2`, katika folda ya sasa, kinachoendesha `ccam c2`. Ukimwomba Claude Code akufungulie Claude Code nyingine, skill ya plugin ya ccam hufanya vivyo hivyo, hivyo kipindi kipya kina akaunti.
 
-Kwenye herdr, acha mambo mawili:
+Kwenye herdr, usianzishe Claude Code kwa `herdr agent start --kind claude`. Huandika `claude` ya kawaida kwenye kidirisha, kwa hiyo kipindi hicho hakina akaunti, na ccam haikiwekei jina la upau wa kando wala amri ya kurejesha.
 
-- **Muunganisho wa Claude Code wa herdr wenyewe** (`herdr integration install claude`). Pia hufungua tena vidirisha, kwa hiyo vyote viwili vingejaribu. Amri ya ccam huja kwanza. Lakini kidirisha ambacho ccam haijakiripoti bado, kwa mfano kinachosubiri zamu yake ya kwanza iishe, hurudi kwenye `claude --resume` ya herdr yenyewe. Hiyo hufungua chini ya `~/.claude`, pengine kama akaunti isiyo sahihi.
-- **`herdr agent start --kind claude`.** Huandika `claude` ya kawaida kwenye kidirisha, kwa hiyo kipindi hicho hakina akaunti, na ccam haikiwekei jina la upau wa kando wala amri ya kurejesha.
+### Hakikisha inafanya kazi
+
+Anzisha `ccam c2` kwenye kidirisha au terminal, tuma prompt moja, na usubiri jibu.
+
+- **Kwenye herdr,** jina la kidirisha kwenye upau wa kando hubadilika kutoka `claude` kuwa `claude · c2`.
+- **Kwenye Herdr app,** endesha `hc get $HC_TERMINAL_ID` kwenye terminal hiyo. Andika `!` kwanza ili kuiendesha kutoka kwenye kisanduku cha prompt cha Claude Code. Matokeo yanapaswa kuwa na `"ccam.account":"c2"` chini ya `labels`. Yanapaswa pia kuwa na `"keep":true`, ambayo terminal huihitaji ili irudi baada ya kuanza upya ([hapa chini](#get-the-conversation-back-after-a-restart)).
+
+Ili kujaribu urejeshaji kwenye herdr, simamisha seva yake kwa `herdr server stop` na uendeshe `herdr` tena. Hii humaliza kila programu kwenye kila kidirisha cha herdr, kwa hiyo ifanye wakati hakuna kingine kinachoendeshwa huko. Kidirisha kinapaswa kufunguka kama `ccam run c2 --resume …` kwenye mazungumzo yale yale. Kujitenga kwa `ctrl+b` kisha `q` hakusimamishi chochote, kwa hiyo hakuhitaji urejeshaji. herdr hufungua tena vidirisha vya agent isipokuwa `~/.config/herdr/config.toml` ikiizima:
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+Ondoa mstari huo ukiwa nao. Herdr app hurejesha injini yake inapoanza upya tena au kompyuta inapowashwa upya.
+
+Kitu kikikosekana, tazama [Matatizo na suluhisho](#problems-and-fixes).
 
 ## Kuona akaunti ambayo kipindi kinatumia
 
@@ -181,7 +249,7 @@ Hakikisha kwamba `echo $HC_TERMINAL_ID` inachapisha anwani, kwamba ulianzisha ki
 
 ### Baada ya kuanza upya, kidirisha kilifunguka kama akaunti isiyo sahihi, au hakikufunguka kabisa (herdr)
 
-Mazungumzo hayakuwa na zamu iliyoisha bado, au herdr ni ya zamani kuliko 0.9.2, au muunganisho wa Claude Code wa herdr wenyewe ulifungua kidirisha ambacho ccam haikuwa imekiripoti ([hapo juu](#start-each-session-with-ccam)). Ili kuendelea kwa mkono, endesha `ccam c2 --resume` katika folda ya kidirisha.
+Mazungumzo hayakuwa na zamu iliyoisha bado, au herdr ni ya zamani kuliko 0.9.2, au `resume_agents_on_restore = false` iko kwenye usanidi wa herdr ([hapo juu](#check-that-it-works)), au muunganisho wa Claude Code wa herdr wenyewe ulifungua kidirisha ambacho ccam haikuwa imekiripoti ([hapo juu](#leave-out-herdr-s-claude-code-integration)). Ili kuendelea kwa mkono, endesha `ccam c2 --resume` katika folda ya kidirisha.
 
 ### Baada ya kuanza upya terminal ni shell tupu, au imetoweka (Herdr app)
 

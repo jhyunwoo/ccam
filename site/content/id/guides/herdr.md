@@ -4,7 +4,7 @@ description: "Pakai ccam di herdr atau aplikasi Herdr. Lihat akun tiap panel ata
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) dan aplikasi Herdr sama-sama menampilkan beberapa sesi Claude Code dalam satu layar. ccam bekerja dengan keduanya, sehingga setiap sesi tetap memakai akunnya sendiri. Anda mendapat tiga hal:
@@ -36,27 +36,80 @@ Contoh memakai dua akun, `c2` dan `c3`. Pakai nama akun Anda sendiri; `ccam list
 
 ## Menyiapkannya
 
-Anda butuh ccam yang lebih baru dari 0.20.0, serta herdr 0.9.2 atau yang lebih baru, atau aplikasi Herdr (diuji dengan aplikasi Herdr 0.1.21). Jalankan `ccam update` untuk mendapatkan ccam terbaru, lalu instal plugin di dalam Claude Code:
+Lakukan ini sekali di setiap komputer tempat herdr atau aplikasi Herdr berjalan, sesuai urutan di bawah. Sesi yang tidak berada di herdr atau aplikasi Herdr tidak terpengaruh, dan tidak ada pengaturan yang perlu diaktifkan.
+
+### Memeriksa versi
+
+Jalankan ini di shell:
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 atau yang lebih baru.** 0.20.0 sudah cukup untuk herdr. Aplikasi Herdr butuh 0.21.0. Jalankan `ccam update` untuk mendapatkan ccam terbaru.
+- **herdr 0.9.2 atau yang lebih baru.** herdr yang lebih lama mengabaikan perintah pemulihan. `herdr status` menampilkan dua versi: milik klien, dan milik server yang sedang berjalan di bawah `server:`. Yang dihitung adalah versi server. Setelah `herdr update`, keduanya bisa berbeda sampai server dimulai ulang.
+- **Aplikasi Herdr.** Panduan ini diuji dengan aplikasi Herdr 0.1.21 dan mesinnya, herdr-core 0.1.23. `hc --version` mencetak versi herdr-core.
+
+Anda hanya perlu baris untuk yang Anda pakai.
+
+### Memastikan panel menemukan ccam
+
+Hook plugin menjalankan `ccam hook herdr`, dan pemulihan menjalankan `ccam run …` di shell baru di panel. Keduanya butuh `ccam` ada di `PATH` shell yang dimulai herdr atau aplikasi Herdr. Buka panel atau terminal baru, lalu jalankan:
+
+```sh
+command -v ccam
+```
+
+Perintah ini seharusnya mencetak sebuah path, seperti `/home/you/.local/bin/ccam`. Jika tidak mencetak apa pun, tambahkan folder tempat ccam berada ke `PATH` di file startup shell Anda, seperti `~/.zshrc` atau `~/.bashrc`. Skrip instalasi menaruh ccam di `~/.local/bin`, dan `go install` menaruhnya di `~/go/bin`. Lalu buka panel baru: panel yang sudah terbuka masih memakai `PATH` lamanya.
+
+Di aplikasi Herdr, `herdr-core` atau `hc` juga harus ada di `PATH` itu (`command -v hc`). herdr tidak butuh yang lain, karena herdr memberi tahu setiap panel letak `herdr`-nya sendiri.
+
+### Menginstal plugin
+
+Mulai sesi dengan ccam, misalnya `ccam c2`, lalu instal plugin di dalam Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-Plugin menjalankan `ccam hook herdr` saat sesi dimulai dan saat sebuah giliran selesai. Karena itu, `ccam` harus ada di `PATH` yang dilihat Claude Code.
-
-Instal plugin sekali saja. Akun yang berbagi ekstensi lewat grup, seperti grup `default`, semuanya memuatnya. `ccam ext` menampilkan akun mana saja yang memuatnya ([plugin Claude Code](/docs/install#claude-code-plugin)).
-
-Tidak ada pengaturan yang perlu diaktifkan. Sesi yang tidak berada di herdr atau aplikasi Herdr tidak terpengaruh.
-
-Untuk menyerahkan tugas ke akun lain, instal juga plugin `ccam`. Skill-nya memberi tahu Claude Code kapan dan cara melakukannya:
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr` menampilkan nama akun di sidebar herdr atau di label terminal, dan mengirim perintah pemulihan. Plugin ini menjalankan `ccam hook herdr` saat sesi dimulai dan saat sebuah giliran selesai.
+- `ccam` untuk menyerahkan tugas ke akun Anda yang lain di jendela tersendiri ([di bawah](#hand-work-to-your-other-accounts)). Skill-nya memberi tahu Claude Code kapan dan cara melakukannya. Lewati jika Anda hanya ingin nama dan pemulihan.
+
+Instal sekali saja. Akun yang berbagi ekstensi lewat grup, seperti grup `default`, semuanya memuatnya ([plugin Claude Code](/docs/install#claude-code-plugin)). Untuk melihat akun mana saja yang memuatnya, jalankan `ccam ext` di shell:
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+Nama grup seperti `default` berarti akun memuat plugin dari grup itu, dan `account` berarti dari folder akun itu sendiri. `-` berarti akun tidak memuatnya: mulai akun itu (`ccam c4`) dan instal plugin di sana juga. `(off)` berarti plugin terinstal tetapi dinonaktifkan. Aktifkan di `/plugin` dalam sesi akun tersebut.
+
+Sesi yang sudah berjalan saat Anda menginstal plugin mungkin baru memuatnya setelah dimulai lagi.
+
+### Tidak memakai integrasi Claude Code bawaan herdr
+
+herdr punya integrasi sendiri untuk Claude Code (`herdr integration install claude`). Jangan pakai bersama ccam. Integrasi ini juga membuka kembali panel, jadi keduanya akan mencoba. Perintah ccam didahulukan. Namun panel yang belum dilaporkan ccam, misalnya panel yang masih menunggu giliran pertamanya selesai, kembali ke `claude --resume` bawaan herdr. Perintah itu memakai `~/.claude`, mungkin sebagai akun yang salah.
+
+Integrasi ini adalah hook `SessionStart` yang menjalankan `herdr-agent-state.sh`. herdr menuliskannya ke folder Claude Code milik shell tempat Anda menginstalnya. Dari shell biasa, itu `~/.claude`, yang hanya dibaca oleh `claude` biasa, jadi di sana integrasi ini tidak merugikan sesi ccam. Dari shell di dalam sesi ccam, seperti alat Bash milik Claude Code sendiri, itu folder akun tersebut. `ccam migrate` juga menyalin hook ini bersama `~/.claude/settings.json`. Untuk menemukannya di akun Anda:
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+Setiap file yang dicetak perintah ini memuat integrasi tersebut. Buka file itu dan hapus entri `SessionStart` yang perintahnya menjalankan `herdr-agent-state.sh`. Jika file itu dibagikan lewat grup, path-nya berupa tautan ke `~/.local/share/ccam/groups/`, dan perubahan berlaku untuk setiap akun di grup itu. Pola ini mencakup akun yang dibuat ccam. Akun yang Anda daftarkan dengan `ccam import` tetap memakai folder yang sudah dimilikinya, yang ditampilkan `ccam list --json`.
+
 ### Memulai setiap sesi dengan ccam
 
-Buka panel atau terminal, lalu mulai Claude Code dengan ccam seperti biasa:
+Buka panel atau terminal, lalu mulai Claude Code dengan ccam seperti biasa. Di herdr, dengan tombol default, `ctrl+b` lalu `v` atau `-` membagi panel, dan `ctrl+b` lalu `c` membuka tab.
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 Perintah ini membuka tab bernama `c2`, di folder saat ini, yang menjalankan `ccam c2`. Jika Anda meminta Claude Code membukakan Claude Code lain, skill plugin ccam melakukan hal yang sama, jadi sesi barunya punya akun.
 
-Di herdr, jangan pakai dua hal ini:
+Di herdr, jangan memulai Claude Code dengan `herdr agent start --kind claude`. Perintah ini mengetik `claude` biasa di panel, jadi sesi itu tidak punya akun, dan ccam tidak mengatur nama sidebar maupun perintah pemulihan untuknya.
 
-- **Integrasi Claude Code bawaan herdr** (`herdr integration install claude`). Integrasi ini juga membuka kembali panel, jadi keduanya akan mencoba. Perintah ccam didahulukan. Namun panel yang belum dilaporkan ccam, misalnya panel yang masih menunggu giliran pertamanya selesai, kembali ke `claude --resume` bawaan herdr. Perintah itu memakai `~/.claude`, mungkin sebagai akun yang salah.
-- **`herdr agent start --kind claude`.** Perintah ini mengetik `claude` biasa di panel, jadi sesi itu tidak punya akun, dan ccam tidak mengatur nama sidebar maupun perintah pemulihan untuknya.
+### Memeriksa bahwa semuanya berfungsi
+
+Mulai `ccam c2` di panel atau terminal, kirim satu prompt, lalu tunggu jawabannya.
+
+- **Di herdr,** nama panel di sidebar berubah dari `claude` menjadi `claude · c2`.
+- **Di aplikasi Herdr,** jalankan `hc get $HC_TERMINAL_ID` di terminal itu. Ketik `!` lebih dulu untuk menjalankannya dari prompt Claude Code. Output-nya seharusnya memuat `"ccam.account":"c2"` di bawah `labels`. Output itu juga seharusnya memuat `"keep":true`, yang dibutuhkan terminal agar kembali setelah dimulai ulang ([di bawah](#get-the-conversation-back-after-a-restart)).
+
+Untuk mencoba pemulihan di herdr, hentikan servernya dengan `herdr server stop`, lalu jalankan `herdr` lagi. Ini mengakhiri setiap program di setiap panel herdr, jadi lakukan saat tidak ada hal lain yang berjalan di sana. Panel seharusnya terbuka sebagai `ccam run c2 --resume …` di percakapan yang sama. Melepas dengan `ctrl+b` lalu `q` tidak menghentikan apa pun, jadi tidak perlu pemulihan. herdr membuka kembali panel agen kecuali `~/.config/herdr/config.toml` menonaktifkannya:
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+Hapus baris itu jika Anda memilikinya. Aplikasi Herdr memulihkan saat mesinnya atau komputer dimulai ulang berikutnya.
+
+Jika ada yang kurang, lihat [Masalah dan solusinya](#problems-and-fixes).
 
 ## Melihat akun yang dipakai sebuah sesi
 
@@ -181,7 +249,7 @@ Periksa bahwa `echo $HC_TERMINAL_ID` mencetak sebuah alamat, bahwa Anda memulai 
 
 ### Setelah dimulai ulang, panel terbuka sebagai akun yang salah, atau tidak terbuka sama sekali (herdr)
 
-Percakapan belum punya giliran yang selesai, atau herdr lebih lama dari 0.9.2, atau integrasi Claude Code bawaan herdr membuka kembali panel yang belum dilaporkan ccam ([di atas](#start-each-session-with-ccam)). Untuk melanjutkan secara manual, jalankan `ccam c2 --resume` di folder panel.
+Percakapan belum punya giliran yang selesai, atau herdr lebih lama dari 0.9.2, atau `resume_agents_on_restore = false` ada di konfigurasi herdr ([di atas](#check-that-it-works)), atau integrasi Claude Code bawaan herdr membuka kembali panel yang belum dilaporkan ccam ([di atas](#leave-out-herdr-s-claude-code-integration)). Untuk melanjutkan secara manual, jalankan `ccam c2 --resume` di folder panel.
 
 ### Setelah dimulai ulang, terminal menjadi shell kosong, atau hilang (aplikasi Herdr)
 

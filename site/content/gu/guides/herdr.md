@@ -4,7 +4,7 @@ description: "herdr કે Herdr app માં ccam વાપરો. દરે�
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) અને Herdr app બંને એક સ્ક્રીન પર ઘણાં Claude Code સેશન રાખે છે. ccam બંને સાથે કામ કરે છે, એટલે દરેક સેશન પોતાનું એકાઉન્ટ જાળવી રાખે છે. તમને ત્રણ વસ્તુ મળે છે:
@@ -36,27 +36,80 @@ herdr Herdr app ના ટર્મિનલની અંદર ચાલે, �
 
 ## સેટઅપ કરો
 
-તમારે 0.20.0 કરતાં નવું ccam જોઈએ, અને herdr 0.9.2 કે પછીનું વર્ઝન, અથવા Herdr app (Herdr app 0.1.21 સાથે તપાસેલું). સૌથી નવું ccam મેળવવા `ccam update` ચલાવો. પછી Claude Code ની અંદર plugin ઇન્સ્ટૉલ કરો:
+herdr કે Herdr app જે કમ્પ્યુટર પર ચાલે છે તેમાંના દરેક પર નીચેના ક્રમમાં આ એક જ વાર કરો. herdr કે Herdr app માં ન હોય એવા સેશન પર તેની કોઈ અસર થતી નથી, અને ચાલુ કરવાનું કોઈ સેટિંગ નથી.
+
+### વર્ઝન તપાસો
+
+શેલમાં આ ચલાવો:
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 કે પછીનું.** herdr માટે 0.20.0 પૂરતું છે. Herdr app ને 0.21.0 જોઈએ. સૌથી નવું ccam મેળવવા `ccam update` ચલાવો.
+- **herdr 0.9.2 કે પછીનું.** જૂનું herdr પાછું લાવવાના કમાન્ડને અવગણે છે. `herdr status` બે વર્ઝન બતાવે છે: client નું અને `server:` હેઠળ ચાલતા server નું. server નું વર્ઝન જ ગણાય છે. `herdr update` પછી server ફરી શરૂ થાય ત્યાં સુધી બંને અલગ હોઈ શકે.
+- **Herdr app.** આ માર્ગદર્શિકા Herdr app 0.1.21 અને તેના એન્જિન herdr-core 0.1.23 સાથે તપાસેલી છે. `hc --version` herdr-core નું વર્ઝન છાપે છે.
+
+તમે જે વાપરો છો તેની જ લાઇન તમારે જોઈએ.
+
+### pane ને ccam મળે તેની ખાતરી કરો
+
+plugin ના hook `ccam hook herdr` ચલાવે છે, અને પાછું લાવતી વખતે pane ના નવા શેલમાં `ccam run …` ચાલે છે. બંનેને માટે herdr કે Herdr app જે શેલ શરૂ કરે છે તેના `PATH` માં `ccam` હોવું જોઈએ. નવો pane કે ટર્મિનલ ખોલો અને ચલાવો:
+
+```sh
+command -v ccam
+```
+
+તે `/home/you/.local/bin/ccam` જેવો પાથ છાપે તો બરાબર. કંઈ ન છાપે, તો ccam જે ફોલ્ડરમાં છે તે તમારા શેલની startup ફાઇલમાં, જેમ કે `~/.zshrc` કે `~/.bashrc` માં, `PATH` માં ઉમેરો. install સ્ક્રિપ્ટ ccam ને `~/.local/bin` માં મૂકે છે, અને `go install` `~/go/bin` માં. પછી નવો pane ખોલો: પહેલેથી ખુલ્લો pane જૂનો `PATH` જ રાખે છે.
+
+Herdr app માં `herdr-core` કે `hc` પણ એ `PATH` માં હોવાં જોઈએ (`command -v hc`). herdr ને બીજું કંઈ જોઈતું નથી, કારણ કે તે દરેક pane ને તેનું પોતાનું `herdr` ક્યાં છે તે કહે છે.
+
+### plugin ઇન્સ્ટૉલ કરો
+
+ccam થી સેશન શરૂ કરો, જેમ કે `ccam c2`, અને Claude Code ની અંદર plugin ઇન્સ્ટૉલ કરો:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-સેશન શરૂ થાય ત્યારે અને turn પૂરો થાય ત્યારે plugin `ccam hook herdr` ચલાવે છે. એ માટે Claude Code જે `PATH` જુએ છે તેમાં `ccam` હોવું જોઈએ.
-
-plugin એક વાર ઇન્સ્ટૉલ કરો. જે એકાઉન્ટ ગ્રુપ દ્વારા એક્સટેન્શન્સ શેર કરે છે, જેમ `default` ગ્રુપ કરે છે, તે બધાં તેને લોડ કરે છે. કયાં એકાઉન્ટ કરે છે તે `ccam ext` બતાવે છે ([Claude Code plugin](/docs/install#claude-code-plugin)).
-
-ચાલુ કરવાનું કોઈ સેટિંગ નથી. herdr કે Herdr app માં ન હોય એવા સેશન પર તેની કોઈ અસર થતી નથી.
-
-બીજાં એકાઉન્ટને કામ સોંપવા માટે `ccam` plugin પણ ઇન્સ્ટૉલ કરો. તેનું skill Claude Code ને કહે છે કે તે ક્યારે અને કેવી રીતે કરવું:
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr` herdr ના સાઇડબારમાં કે ટર્મિનલના લેબલમાં એકાઉન્ટનું નામ બતાવે છે, અને પાછું લાવવાનો કમાન્ડ મોકલે છે. સેશન શરૂ થાય ત્યારે અને turn પૂરો થાય ત્યારે તે `ccam hook herdr` ચલાવે છે.
+- `ccam` તમારાં બીજાં એકાઉન્ટને તેમની પોતાની વિન્ડોમાં કામ સોંપવા માટે છે ([નીચે](#hand-work-to-your-other-accounts)). તેનું skill Claude Code ને કહે છે કે તે ક્યારે અને કેવી રીતે કરવું. તમારે ફક્ત નામ અને પાછું લાવવું જ જોઈએ, તો તેને છોડી દો.
+
+તેમને એક વાર ઇન્સ્ટૉલ કરો. જે એકાઉન્ટ ગ્રુપ દ્વારા એક્સટેન્શન્સ શેર કરે છે, જેમ `default` ગ્રુપ કરે છે, તે બધાં તેમને લોડ કરે છે ([Claude Code plugin](/docs/install#claude-code-plugin)). કયાં એકાઉન્ટ તેમને લોડ કરે છે તે જોવા શેલમાં `ccam ext` ચલાવો:
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+`default` જેવું ગ્રુપનું નામ એટલે એકાઉન્ટ plugin ને એ ગ્રુપમાંથી લોડ કરે છે, અને `account` એટલે તેના પોતાના ફોલ્ડરમાંથી. `-` એટલે એકાઉન્ટ તેને લોડ કરતું નથી: એ એકાઉન્ટ શરૂ કરો (`ccam c4`) અને ત્યાં પણ plugin ઇન્સ્ટૉલ કરો. `(off)` એટલે plugin ઇન્સ્ટૉલ છે પણ બંધ છે. એ એકાઉન્ટના સેશનમાં `/plugin` માં તેને ચાલુ કરો.
+
+plugin ઇન્સ્ટૉલ કર્યા ત્યારે જે સેશન પહેલેથી ચાલુ હતું, તે ફરી શરૂ થાય ત્યાં સુધી તેમને લોડ ન પણ કરે.
+
+### herdr નું Claude Code ઇન્ટિગ્રેશન છોડી દો
+
+herdr નું Claude Code માટે પોતાનું ઇન્ટિગ્રેશન છે (`herdr integration install claude`). ccam સાથે તેને વાપરશો નહીં. તે પણ pane ફરી ખોલે છે, એટલે બંને પ્રયાસ કરશે. ccam નો કમાન્ડ પહેલાં ચાલે છે. પણ જે pane વિશે ccam એ હજી જણાવ્યું નથી, જેમ કે જે હજી તેનો પહેલો turn પૂરો થવાની રાહ જુએ છે, તે herdr ના પોતાના `claude --resume` પર પાછો જાય છે. એ `~/.claude` હેઠળ ખૂલે છે, કદાચ ખોટા એકાઉન્ટ તરીકે.
+
+ઇન્ટિગ્રેશન એક `SessionStart` hook છે જે `herdr-agent-state.sh` ચલાવે છે. જે શેલમાંથી તમે તેને ઇન્સ્ટૉલ કરો તેના Claude Code ફોલ્ડરમાં herdr તેને લખે છે. સાદા શેલમાંથી એ `~/.claude` છે, જેને ફક્ત સાદું `claude` વાંચે છે, એટલે ત્યાં ccam ના સેશનને નુકસાન થતું નથી. ccam સેશનની અંદરના શેલમાંથી, જેમ કે Claude Code ના પોતાના Bash tool માંથી, એ તે એકાઉન્ટનું ફોલ્ડર છે. `ccam migrate` પણ `~/.claude/settings.json` સાથે એ hook ને કૉપિ કરે છે. તમારાં એકાઉન્ટમાં તેને શોધવા:
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+આ જે ફાઇલો છાપે તે દરેક ઇન્ટિગ્રેશન લોડ કરે છે. તેને ખોલો અને `SessionStart` ની જે એન્ટ્રીનો કમાન્ડ `herdr-agent-state.sh` ચલાવે છે તે કાઢી નાખો. ફાઇલ ગ્રુપ દ્વારા શેર થતી હોય, તો પાથ `~/.local/share/ccam/groups/` માંની લિંક છે, અને ફેરફાર એ ગ્રુપના દરેક એકાઉન્ટને લાગુ પડે છે. આ પૅટર્ન ccam એ બનાવેલાં એકાઉન્ટને આવરે છે. `ccam import` થી તમે નોંધાવેલું એકાઉન્ટ તેનું જૂનું ફોલ્ડર જ રાખે છે, જે `ccam list --json` બતાવે છે.
+
 ### દરેક સેશન ccam થી શરૂ કરો
 
-pane કે ટર્મિનલ ખોલો અને Claude Code ને રોજની જેમ ccam થી શરૂ કરો:
+pane કે ટર્મિનલ ખોલો અને Claude Code ને રોજની જેમ ccam થી શરૂ કરો. herdr માં, ડિફૉલ્ટ કીથી, `ctrl+b` પછી `v` કે `-` pane ને વિભાજિત કરે છે, અને `ctrl+b` પછી `c` ટૅબ ખોલે છે.
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 આ `c2` નામનું ટૅબ ખોલે છે, વર્તમાન ફોલ્ડરમાં, જે `ccam c2` ચલાવે છે. તમે Claude Code ને બીજું Claude Code ખોલવા કહો, તો ccam plugin નું skill પણ એ જ કરે છે, એટલે નવા સેશનને એકાઉન્ટ મળે છે.
 
-herdr માં બે વસ્તુ છોડી દો:
+herdr માં Claude Code ને `herdr agent start --kind claude` થી શરૂ કરશો નહીં. તે pane માં સાદું `claude` ટાઇપ કરે છે, એટલે એ સેશનને એકાઉન્ટ મળતું નથી, અને ccam તેના માટે સાઇડબારનું નામ કે પાછું લાવવાનો કમાન્ડ સેટ કરતું નથી.
 
-- **herdr નું પોતાનું Claude Code ઇન્ટિગ્રેશન** (`herdr integration install claude`). તે પણ pane ફરી ખોલે છે, એટલે બંને પ્રયાસ કરશે. ccam નો કમાન્ડ પહેલાં ચાલે છે. પણ જે pane વિશે ccam એ હજી જણાવ્યું નથી, જેમ કે જે હજી તેનો પહેલો turn પૂરો થવાની રાહ જુએ છે, તે herdr ના પોતાના `claude --resume` પર પાછો જાય છે. એ `~/.claude` હેઠળ ખૂલે છે, કદાચ ખોટા એકાઉન્ટ તરીકે.
-- **`herdr agent start --kind claude`.** તે pane માં સાદું `claude` ટાઇપ કરે છે, એટલે એ સેશનને એકાઉન્ટ મળતું નથી, અને ccam તેના માટે સાઇડબારનું નામ કે પાછું લાવવાનો કમાન્ડ સેટ કરતું નથી.
+### બધું ચાલે છે કે નહીં તપાસો
+
+pane કે ટર્મિનલમાં `ccam c2` શરૂ કરો, એક prompt મોકલો, અને જવાબની રાહ જુઓ.
+
+- **herdr માં,** સાઇડબારમાં pane નું નામ `claude` થી બદલાઈને `claude · c2` થઈ જાય છે.
+- **Herdr app માં,** એ ટર્મિનલમાં `hc get $HC_TERMINAL_ID` ચલાવો. Claude Code ના prompt પરથી ચલાવવા પહેલાં `!` ટાઇપ કરો. આઉટપુટમાં `labels` હેઠળ `"ccam.account":"c2"` હોવું જોઈએ. તેમાં `"keep":true` પણ હોવું જોઈએ, જે ટર્મિનલને ફરી શરૂ થયા પછી પાછું આવવા માટે જોઈએ ([નીચે](#get-the-conversation-back-after-a-restart)).
+
+herdr માં પાછું લાવવું અજમાવવા, `herdr server stop` થી તેનો server બંધ કરો અને ફરી `herdr` ચલાવો. આ herdr ના દરેક pane ના દરેક પ્રોગ્રામને બંધ કરે છે, એટલે ત્યાં બીજું કંઈ ચાલતું ન હોય ત્યારે જ કરો. pane `ccam run c2 --resume …` તરીકે એ જ વાતચીતમાં ખૂલવો જોઈએ. `ctrl+b` પછી `q` થી detach કરવાથી કંઈ બંધ થતું નથી, એટલે પાછું લાવવાની જરૂર નથી. `~/.config/herdr/config.toml` તેને બંધ ન કરે ત્યાં સુધી herdr agent pane ફરી ખોલે છે:
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+તમારી પાસે એ લાઇન હોય તો કાઢી નાખો. Herdr app તેના એન્જિનના કે કમ્પ્યુટરના આગલા રીસ્ટાર્ટ વખતે પાછું લાવે છે.
+
+કંઈ ખૂટતું હોય, તો [મુશ્કેલી અને ઉકેલ](#problems-and-fixes) જુઓ.
 
 ## સેશન કયું એકાઉન્ટ વાપરે છે તે જુઓ
 
@@ -181,7 +249,7 @@ pane માં `echo $HERDR_ENV` `1` છાપે છે કે નહીં, �
 
 ### ફરી શરૂ થયા પછી pane ખોટા એકાઉન્ટ તરીકે ખૂલ્યો, કે બિલકુલ ખૂલ્યો નહીં (herdr)
 
-વાતચીતમાં હજી કોઈ turn પૂરો થયો ન હતો, અથવા herdr 0.9.2 કરતાં જૂનું છે, અથવા herdr ના પોતાના Claude Code ઇન્ટિગ્રેશને એવો pane ફરી ખોલ્યો જેના વિશે ccam એ હજી જણાવ્યું ન હતું ([ઉપર](#start-each-session-with-ccam)). હાથે આગળ વધવા pane ના ફોલ્ડરમાં `ccam c2 --resume` ચલાવો.
+વાતચીતમાં હજી કોઈ turn પૂરો થયો ન હતો, અથવા herdr 0.9.2 કરતાં જૂનું છે, અથવા herdr ના config માં `resume_agents_on_restore = false` છે ([ઉપર](#check-that-it-works)), અથવા herdr ના પોતાના Claude Code ઇન્ટિગ્રેશને એવો pane ફરી ખોલ્યો જેના વિશે ccam એ હજી જણાવ્યું ન હતું ([ઉપર](#leave-out-herdr-s-claude-code-integration)). હાથે આગળ વધવા pane ના ફોલ્ડરમાં `ccam c2 --resume` ચલાવો.
 
 ### ફરી શરૂ થયા પછી ટર્મિનલ ખાલી શેલ છે, કે ગાયબ છે (Herdr app)
 

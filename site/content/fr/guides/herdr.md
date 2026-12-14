@@ -4,7 +4,7 @@ description: "Dans herdr ou l'application Herdr, ccam montre le compte de chaque
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) et l'application Herdr affichent plusieurs sessions Claude Code sur un même écran. ccam fonctionne avec les deux, si bien que chaque session garde son propre compte. Vous obtenez trois choses :
@@ -36,27 +36,80 @@ Les exemples utilisent deux comptes, `c2` et `c3`. Utilisez les noms de vos prop
 
 ## Mise en place
 
-Il vous faut une version de ccam plus récente que la 0.20.0, et soit herdr 0.9.2 ou plus récent, soit l'application Herdr (testé avec l'application Herdr 0.1.21). Lancez `ccam update` pour obtenir la dernière version de ccam. Installez ensuite le plugin dans Claude Code :
+À faire une fois sur chaque ordinateur où tourne herdr ou l'application Herdr, dans l'ordre ci-dessous. Une session qui n'est ni dans herdr ni dans l'application Herdr n'est pas touchée, et il n'y a aucun réglage à activer.
+
+### Vérifier les versions
+
+Lancez ces commandes dans un shell :
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 ou plus récent.** La 0.20.0 suffit pour herdr. L'application Herdr demande la 0.21.0. Lancez `ccam update` pour obtenir la dernière version de ccam.
+- **herdr 0.9.2 ou plus récent.** Un herdr plus ancien ignore la commande de restauration. `herdr status` affiche deux versions : celle du client et, sous `server:`, celle du serveur en cours d'exécution. Celle du serveur est celle qui compte. Après `herdr update`, les deux peuvent différer tant que le serveur n'a pas redémarré.
+- **L'application Herdr.** Ce guide a été testé avec l'application Herdr 0.1.21 et son moteur, herdr-core 0.1.23. `hc --version` affiche la version de herdr-core.
+
+Ne tenez compte que de la ligne qui correspond à ce que vous utilisez.
+
+### S'assurer que les volets trouvent ccam
+
+Les hooks du plugin exécutent `ccam hook herdr`, et une restauration exécute `ccam run …` dans un nouveau shell du volet. Dans les deux cas, `ccam` doit se trouver dans le `PATH` du shell que démarre herdr ou l'application Herdr. Ouvrez un nouveau volet ou un nouveau terminal et lancez :
+
+```sh
+command -v ccam
+```
+
+Cette commande doit afficher un chemin, par exemple `/home/you/.local/bin/ccam`. Si elle n'affiche rien, ajoutez au `PATH` le dossier où se trouve ccam, dans le fichier de démarrage de votre shell, comme `~/.zshrc` ou `~/.bashrc`. Le script d'installation place ccam dans `~/.local/bin`, et `go install` dans `~/go/bin`. Ouvrez ensuite un nouveau volet : un volet déjà ouvert garde son ancien `PATH`.
+
+Dans l'application Herdr, `herdr-core` ou `hc` doit aussi se trouver dans ce `PATH` (`command -v hc`). herdr n'a besoin de rien de plus, car il indique à chaque volet où se trouve son propre `herdr`.
+
+### Installer les plugins
+
+Démarrez une session avec ccam, par exemple `ccam c2`, et installez les plugins dans Claude Code :
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-Le plugin exécute `ccam hook herdr` quand une session démarre et quand un tour se termine. Pour cela, `ccam` doit se trouver dans le `PATH` que voit Claude Code.
-
-Installez le plugin une seule fois. Les comptes qui partagent leurs extensions par un groupe, comme le fait le groupe `default`, le chargent tous. `ccam ext` indique lesquels ([plugin Claude Code](/docs/install#claude-code-plugin)).
-
-Il n'y a aucun réglage à activer. Une session qui n'est ni dans herdr ni dans l'application Herdr n'est pas touchée.
-
-Pour confier des tâches à d'autres comptes, installez aussi le plugin `ccam`. Son skill indique à Claude Code quand et comment le faire :
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr` affiche le compte dans la barre latérale de herdr ou dans l'étiquette du terminal, et envoie la commande de restauration. Il exécute `ccam hook herdr` quand une session démarre et quand un tour se termine.
+- `ccam` sert à confier du travail à vos autres comptes dans une fenêtre à part ([ci-dessous](#hand-work-to-your-other-accounts)). Son skill indique à Claude Code quand et comment le faire. Ignorez-le si vous ne voulez que le nom du compte et la restauration.
+
+Installez-les une seule fois. Les comptes qui partagent leurs extensions par un groupe, comme le fait le groupe `default`, les chargent tous ([plugin Claude Code](/docs/install#claude-code-plugin)). Pour voir quels comptes les chargent, lancez `ccam ext` dans un shell :
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+Un nom de groupe comme `default` signifie que le compte charge le plugin depuis ce groupe, et `account` depuis son propre dossier. `-` signifie que le compte ne le charge pas : démarrez ce compte (`ccam c4`) et installez-y aussi les plugins. `(off)` signifie que le plugin est installé mais désactivé. Activez-le dans `/plugin`, dans une session de ce compte.
+
+Une session déjà ouverte au moment de l'installation des plugins peut ne pas les charger avant d'être redémarrée.
+
+### Laisser de côté l'intégration Claude Code de herdr
+
+herdr a sa propre intégration pour Claude Code (`herdr integration install claude`). Ne l'utilisez pas avec ccam. Elle rouvre aussi les volets, donc les deux essaieraient. La commande de ccam passe en premier. Mais un volet que ccam n'a pas encore signalé, par exemple un volet qui attend encore la fin de son premier tour, retombe sur le `claude --resume` propre à herdr. Celui-ci s'ouvre sous `~/.claude`, peut-être avec le mauvais compte.
+
+L'intégration est un hook `SessionStart` qui exécute `herdr-agent-state.sh`. herdr l'écrit dans le dossier Claude Code du shell depuis lequel vous l'installez. Depuis un shell ordinaire, c'est `~/.claude`, que seul un `claude` seul lit : elle ne gêne donc pas les sessions de ccam. Depuis un shell à l'intérieur d'une session ccam, comme l'outil Bash de Claude Code, c'est le dossier de ce compte. `ccam migrate` copie aussi le hook avec `~/.claude/settings.json`. Pour le trouver dans vos comptes :
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+Chaque fichier affiché charge l'intégration. Ouvrez-le et supprimez l'entrée `SessionStart` dont la commande exécute `herdr-agent-state.sh`. Quand le fichier est partagé par un groupe, le chemin est un lien vers `~/.local/share/ccam/groups/`, et la modification s'applique à tous les comptes du groupe. Le motif couvre les comptes créés par ccam. Un compte enregistré avec `ccam import` garde le dossier qu'il avait, que `ccam list --json` affiche.
+
 ### Démarrer chaque session avec ccam
 
-Ouvrez un volet ou un terminal et démarrez Claude Code avec ccam, comme d'habitude :
+Ouvrez un volet ou un terminal et démarrez Claude Code avec ccam, comme d'habitude. Dans herdr, avec les touches par défaut, `ctrl+b` puis `v` ou `-` divise le volet, et `ctrl+b` puis `c` ouvre un onglet.
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 Cela ouvre un onglet nommé `c2`, dans le dossier courant, qui exécute `ccam c2`. Si vous demandez à Claude Code d'ouvrir un autre Claude Code pour vous, le skill du plugin ccam fait la même chose, si bien que la nouvelle session a un compte.
 
-Dans herdr, laissez de côté deux choses :
+Dans herdr, ne démarrez pas Claude Code avec `herdr agent start --kind claude`. Cette commande tape un `claude` seul dans le volet : la session n'a donc pas de compte, et ccam ne définit pour elle ni nom dans la barre latérale ni commande de restauration.
 
-- **L'intégration Claude Code propre à herdr** (`herdr integration install claude`). Elle rouvre aussi les volets, donc les deux essaieraient. La commande de ccam passe en premier. Mais un volet que ccam n'a pas encore signalé, par exemple un volet qui attend encore la fin de son premier tour, retombe sur le `claude --resume` propre à herdr. Celui-ci s'ouvre sous `~/.claude`, peut-être avec le mauvais compte.
-- **`herdr agent start --kind claude`.** Cette commande tape un `claude` seul dans le volet : la session n'a donc pas de compte, et ccam ne définit pour elle ni nom dans la barre latérale ni commande de restauration.
+### Vérifier que tout fonctionne
+
+Démarrez `ccam c2` dans un volet ou un terminal, envoyez un prompt et attendez la réponse.
+
+- **Dans herdr,** le nom du volet dans la barre latérale passe de `claude` à `claude · c2`.
+- **Dans l'application Herdr,** lancez `hc get $HC_TERMINAL_ID` dans ce terminal. Tapez d'abord `!` pour la lancer depuis l'invite de Claude Code. La sortie doit contenir `"ccam.account":"c2"` sous `labels`. Elle doit aussi contenir `"keep":true`, dont un terminal a besoin pour revenir après un redémarrage ([ci-dessous](#get-the-conversation-back-after-a-restart)).
+
+Pour essayer une restauration dans herdr, arrêtez son serveur avec `herdr server stop` et relancez `herdr`. Cela met fin à tous les programmes de tous les volets herdr : faites-le quand rien d'autre n'y tourne. Le volet doit s'ouvrir sous la forme `ccam run c2 --resume …`, dans la même conversation. Se détacher avec `ctrl+b` puis `q` n'arrête rien, donc ne demande aucune restauration. herdr rouvre les volets d'agents, sauf si `~/.config/herdr/config.toml` le désactive :
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+Supprimez cette ligne si vous l'avez. L'application Herdr restaure au prochain redémarrage de son moteur ou de l'ordinateur.
+
+S'il manque quelque chose, voir [Problèmes et solutions](#problems-and-fixes).
 
 ## Voir quel compte une session utilise
 
@@ -181,7 +249,7 @@ Vérifiez que `echo $HC_TERMINAL_ID` affiche une adresse, que vous avez démarr�
 
 ### Après un redémarrage, le volet s'est ouvert avec le mauvais compte, ou ne s'est pas ouvert (herdr)
 
-La conversation n'avait pas encore de tour terminé, ou herdr est plus ancien que la 0.9.2, ou l'intégration propre à herdr pour Claude Code a rouvert un volet que ccam n'avait pas encore signalé ([ci-dessus](#start-each-session-with-ccam)). Pour continuer à la main, lancez `ccam c2 --resume` dans le dossier du volet.
+La conversation n'avait pas encore de tour terminé, ou herdr est plus ancien que la 0.9.2, ou `resume_agents_on_restore = false` figure dans la configuration de herdr ([ci-dessus](#check-that-it-works)), ou l'intégration propre à herdr pour Claude Code a rouvert un volet que ccam n'avait pas encore signalé ([ci-dessus](#leave-out-herdr-s-claude-code-integration)). Pour continuer à la main, lancez `ccam c2 --resume` dans le dossier du volet.
 
 ### Après un redémarrage, le terminal est un shell vide ou a disparu (application Herdr)
 

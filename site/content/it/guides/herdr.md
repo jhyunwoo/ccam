@@ -4,7 +4,7 @@ description: "Usa ccam in herdr o nell'app Herdr. Vedi quale account usa ogni pa
 updated: 2026-12-14
 order: 0
 translation: machine
-sourceHash: "1cadc7d6865d"
+sourceHash: "f45b7a5a0854"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) e l'app Herdr mettono più sessioni di Claude Code su un solo schermo. ccam funziona con entrambi, così ogni sessione mantiene il proprio account. Ottieni tre cose:
@@ -36,27 +36,80 @@ Gli esempi usano due account, `c2` e `c3`. Usa i nomi dei tuoi account; `ccam li
 
 ## Configurarlo
 
-Ti serve una versione di ccam successiva alla 0.20.0 e, in più, una delle due cose seguenti: herdr 0.9.2 o successivo, oppure l'app Herdr (verificato con l'app Herdr 0.1.21). Esegui `ccam update` per avere l'ultimo ccam. Poi installa il plugin dentro Claude Code:
+Fallo una volta su ogni computer dove gira herdr o l'app Herdr, nell'ordine qui sotto. Una sessione che non è in herdr né nell'app Herdr non ne risente, e non c'è nessuna impostazione da attivare.
+
+### Controllare le versioni
+
+Esegui questi comandi in una shell:
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 o successivo.** Per herdr basta la 0.20.0. L'app Herdr richiede la 0.21.0. Esegui `ccam update` per avere l'ultimo ccam.
+- **herdr 0.9.2 o successivo.** Un herdr più vecchio ignora il comando di ripristino. `herdr status` mostra due versioni, quella del client e quella del server in esecuzione sotto `server:`. Conta quella del server. Dopo `herdr update` le due possono differire finché il server non si riavvia.
+- **L'app Herdr.** Questa guida è stata verificata con l'app Herdr 0.1.21 e il suo motore, herdr-core 0.1.23. `hc --version` stampa la versione di herdr-core.
+
+Ti serve solo la riga di quello che usi.
+
+### Far trovare ccam ai pannelli
+
+Gli hook del plugin eseguono `ccam hook herdr`, e un ripristino esegue `ccam run …` in una nuova shell nel pannello. Per entrambi `ccam` deve trovarsi nel `PATH` della shell che herdr o l'app Herdr avvia. Apri un nuovo pannello o terminale ed esegui:
+
+```sh
+command -v ccam
+```
+
+Deve stampare un percorso, per esempio `/home/you/.local/bin/ccam`. Se non stampa niente, aggiungi al `PATH` la cartella in cui si trova ccam, nel file di avvio della tua shell, come `~/.zshrc` o `~/.bashrc`. Lo script di installazione mette ccam in `~/.local/bin`, e `go install` in `~/go/bin`. Poi apri un nuovo pannello: uno già aperto tiene il vecchio `PATH`.
+
+Nell'app Herdr, anche `herdr-core` o `hc` deve trovarsi in quel `PATH` (`command -v hc`). herdr non ha bisogno di altro, perché dice a ogni pannello dov'è il proprio `herdr`.
+
+### Installare i plugin
+
+Avvia una sessione con ccam, per esempio `ccam c2`, e installa i plugin dentro Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-Il plugin esegue `ccam hook herdr` quando parte una sessione e quando finisce un turno. Per questo `ccam` deve trovarsi nel `PATH` che vede Claude Code.
-
-Installa il plugin una volta sola. Lo caricano tutti gli account che condividono le estensioni tramite un gruppo, come fa il gruppo `default`. `ccam ext` mostra quali sono ([plugin per Claude Code](/docs/install#claude-code-plugin)).
-
-Non c'è nessuna impostazione da attivare. Una sessione che non è in herdr né nell'app Herdr non ne risente.
-
-Per dare lavoro ad altri account, installa anche il plugin `ccam`. La sua skill dice a Claude Code quando e come farlo:
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr` mostra l'account nella barra laterale di herdr o nell'etichetta del terminale, e invia il comando di ripristino. Esegue `ccam hook herdr` quando parte una sessione e quando finisce un turno.
+- `ccam` serve a dare lavoro ai tuoi altri account in una finestra a parte ([sotto](#hand-work-to-your-other-accounts)). La sua skill dice a Claude Code quando e come farlo. Saltalo se ti servono solo il nome e il ripristino.
+
+Installali una volta sola. Li caricano tutti gli account che condividono le estensioni tramite un gruppo, come fa il gruppo `default` ([plugin per Claude Code](/docs/install#claude-code-plugin)). Per vedere quali account li caricano, esegui `ccam ext` in una shell:
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+Un nome di gruppo come `default` significa che l'account carica il plugin da quel gruppo, e `account` che lo carica dalla propria cartella. `-` significa che l'account non lo carica: avvia quell'account (`ccam c4`) e installa i plugin anche lì. `(off)` significa che il plugin è installato ma disattivato. Attivalo in `/plugin` in una sessione di quell'account.
+
+Una sessione già in esecuzione quando hai installato i plugin potrebbe non caricarli finché non riparte.
+
+### Lasciare fuori l'integrazione per Claude Code di herdr
+
+herdr ha una propria integrazione per Claude Code (`herdr integration install claude`). Non usarla con ccam. Riapre anch'essa i pannelli, quindi proverebbero entrambe. Il comando di ccam passa per primo. Ma un pannello che ccam non ha ancora segnalato, per esempio uno che aspetta ancora la fine del primo turno, ricade sul `claude --resume` di herdr. Questo apre con `~/.claude`, forse con l'account sbagliato.
+
+L'integrazione è un hook `SessionStart` che esegue `herdr-agent-state.sh`. herdr lo scrive nella cartella di Claude Code della shell da cui lo installi. Da una shell normale è `~/.claude`, che legge solo un semplice `claude`, quindi lì non danneggia le sessioni di ccam. Da una shell dentro una sessione di ccam, come lo strumento Bash di Claude Code, è la cartella di quell'account. Anche `ccam migrate` copia l'hook insieme a `~/.claude/settings.json`. Per trovarlo nei tuoi account:
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+Ogni file che viene stampato carica l'integrazione. Aprilo ed elimina la voce `SessionStart` il cui comando esegue `herdr-agent-state.sh`. Quando il file è condiviso tramite un gruppo, il percorso è un link a `~/.local/share/ccam/groups/`, e la modifica vale per ogni account di quel gruppo. Il pattern copre gli account creati da ccam. Un account registrato con `ccam import` tiene la cartella che aveva, che `ccam list --json` mostra.
+
 ### Avviare ogni sessione con ccam
 
-Apri un pannello o un terminale e avvia Claude Code con ccam, come al solito:
+Apri un pannello o un terminale e avvia Claude Code con ccam, come al solito. In herdr, con i tasti predefiniti, `ctrl+b` poi `v` o `-` divide il pannello, e `ctrl+b` poi `c` apre una scheda.
 
 ```sh
 ccam c2
@@ -74,10 +127,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 Questo apre una scheda chiamata `c2`, nella cartella corrente, che esegue `ccam c2`. Se chiedi a Claude Code di aprire per te un altro Claude Code, la skill del plugin di ccam fa lo stesso, così la nuova sessione ha un account.
 
-In herdr, lascia fuori due cose:
+In herdr, non avviare Claude Code con `herdr agent start --kind claude`. Scrive un semplice `claude` nel pannello, quindi quella sessione non ha un account, e ccam non imposta per lei né un nome nella barra laterale né un comando di ripristino.
 
-- **L'integrazione per Claude Code di herdr** (`herdr integration install claude`). Riapre anch'essa i pannelli, quindi proverebbero entrambe. Il comando di ccam passa per primo. Ma un pannello che ccam non ha ancora segnalato, per esempio uno che aspetta ancora la fine del primo turno, ricade sul `claude --resume` di herdr. Questo apre con `~/.claude`, forse con l'account sbagliato.
-- **`herdr agent start --kind claude`.** Scrive un semplice `claude` nel pannello, quindi quella sessione non ha un account, e ccam non imposta per lei né un nome nella barra laterale né un comando di ripristino.
+### Verificare che funzioni
+
+Avvia `ccam c2` in un pannello o in un terminale, invia un prompt e aspetta la risposta.
+
+- **In herdr,** il nome del pannello nella barra laterale passa da `claude` a `claude · c2`.
+- **Nell'app Herdr,** esegui `hc get $HC_TERMINAL_ID` in quel terminale. Digita prima `!` per eseguirlo dal prompt di Claude Code. L'output deve avere `"ccam.account":"c2"` sotto `labels`. Deve avere anche `"keep":true`, di cui un terminale ha bisogno per tornare dopo un riavvio ([sotto](#get-the-conversation-back-after-a-restart)).
+
+Per provare un ripristino in herdr, ferma il suo server con `herdr server stop` ed esegui di nuovo `herdr`. Questo termina ogni programma in ogni pannello di herdr, quindi fallo quando lì non gira nient'altro. Il pannello deve aprirsi come `ccam run c2 --resume …` nella stessa conversazione. Scollegarsi con `ctrl+b` poi `q` non ferma niente, quindi non richiede un ripristino. herdr riapre i pannelli degli agenti a meno che `~/.config/herdr/config.toml` non lo disattivi:
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+Rimuovi quella riga se ce l'hai. L'app Herdr ripristina al prossimo riavvio del suo motore o del computer.
+
+Se manca qualcosa, vedi [Problemi e soluzioni](#problems-and-fixes).
 
 ## Vedere quale account usa una sessione
 
@@ -181,7 +249,7 @@ Controlla che `echo $HC_TERMINAL_ID` stampi un indirizzo, che tu abbia avviato l
 
 ### Dopo un riavvio il pannello si è aperto con l'account sbagliato, o non si è aperto (herdr)
 
-La conversazione non aveva ancora un turno finito, oppure herdr è più vecchio della 0.9.2, oppure l'integrazione di herdr per Claude Code ha riaperto un pannello che ccam non aveva ancora segnalato ([sopra](#start-each-session-with-ccam)). Per continuare a mano, esegui `ccam c2 --resume` nella cartella del pannello.
+La conversazione non aveva ancora un turno finito, oppure herdr è più vecchio della 0.9.2, oppure `resume_agents_on_restore = false` è nella configurazione di herdr ([sopra](#check-that-it-works)), oppure l'integrazione di herdr per Claude Code ha riaperto un pannello che ccam non aveva ancora segnalato ([sopra](#leave-out-herdr-s-claude-code-integration)). Per continuare a mano, esegui `ccam c2 --resume` nella cartella del pannello.
 
 ### Dopo un riavvio il terminale è una shell vuota, o non c'è più (app Herdr)
 

@@ -128,3 +128,16 @@ Scope: the English pages changed on `docs/site-restructure` (30 files, the two n
 | 57 | LOW | readability | `features/dashboard.md` | One paragraph is 208 words (217 on main). | Deferred; it predates this branch. |
 
 Checked and passing: no em or en dashes added to prose (the one en dash is a key range in a table); no buzzwords ("simply" twice, in its literal sense); the anchors that the CLI, the README, the plugin and other pages link to are kept, and the merged pages' headings keep theirs; every title is within 60 and every description 70 to 160 wide in all 30 languages; `i18n-check --strict` passes for all 29 translations. Left for native speakers: the Hausa reviewer kept "ta tsohuwa" for "by default"; the Thai reviewer, interrupted by a usage limit, gave seven core pages only the terminology pass; Arabic writes some numbers as words (الخمس ساعات, the dual دقيقتين).
+
+## Audit 009, 2026-12-14 (herdr guide setup steps)
+
+Scope: the `## Set it up` section of `content/en/guides/herdr.md`, rewritten as six steps, one sentence of its Problems and fixes, and the 29 translations of those parts, through the translators' reports, the checks and a read of the Korean page. Every new statement was checked against ccam's source, herdr 0.9.5 (`herdr --default-config`, `herdr integration status`, herdr's "Session state and restore" page) and the output of `hc get` from herdr-core 0.1.23.
+
+| # | Priority | Rule | File | Finding | Action |
+|---|---|---|---|---|---|
+| 58 | HIGH | R-36 | `content/en/guides/herdr.md` | The setup said "ccam newer than 0.20.0", written before 0.21.0 shipped, and did not say which version each of herdr and the Herdr app needs. | Now 0.21.0 or later, with 0.20.0 enough for herdr alone (`internal/cli/hc.go` first ships in v0.21.0). |
+| 59 | MEDIUM | R-36 | `content/en/guides/herdr.md` | "Leave out herdr's own integration" did not say how to find it. herdr writes it into the folder `CLAUDE_CONFIG_DIR` names (seen with `herdr integration status` under two values), and `ccam migrate` copies its hook with `settings.json`, so it can reach every account of a group. | A step with a `grep` over the account folders and what to delete; the old anchor `#start-each-session-with-ccam` is kept for its heading. |
+| 60 | MEDIUM | R-36 | `content/en/guides/herdr.md` | "`ccam` must be on the `PATH` Claude Code sees" did not say how to check it, or that herdr itself needs no `PATH` entry (`herdrBin` reads `HERDR_BIN_PATH`) while the Herdr app needs `herdr-core` or `hc` (`hcBin`). | A step with `command -v ccam` and both cases. |
+| 61 | LOW | R-36 | `content/en/guides/herdr.md` | No way to see that setup worked; `resume_agents_on_restore = false` in herdr's config turns restores off and was not mentioned. | A last step: the sidebar name, the `labels` and `keep` fields of `hc get`, a restore test with `herdr server stop` and its warning, and the setting. Problems and fixes names the setting too. |
+
+Checked and passing: no em or en dashes added; no buzzwords; no paragraph over 150 words; the one changed link target points at the new heading's anchor; `i18n-check --strict` passes for all 29 translations.

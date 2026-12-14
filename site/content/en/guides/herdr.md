@@ -35,27 +35,80 @@ The examples use two accounts, `c2` and `c3`. Use your own account names. `ccam 
 
 ## Set it up
 
-You need ccam newer than 0.20.0, and either herdr 0.9.2 or later or the Herdr app (checked with Herdr app 0.1.21). Run `ccam update` to get the latest ccam. Then install the plugin inside Claude Code:
+Do this once on each computer where herdr or the Herdr app runs, in the order below. A session that is not in herdr or the Herdr app is not affected, and there is no setting to turn on.
+
+### Check the versions
+
+Run these in a shell:
+
+```sh
+ccam --version
+herdr status
+hc --version
+```
+
+- **ccam 0.21.0 or later.** 0.20.0 is enough for herdr. The Herdr app needs 0.21.0. Run `ccam update` to get the latest ccam.
+- **herdr 0.9.2 or later.** Older herdr ignores the restore command. `herdr status` shows two versions, the client's and the running server's under `server:`. The server's is the one that counts. After `herdr update` the two can differ until the server restarts.
+- **The Herdr app.** This guide was checked with Herdr app 0.1.21 and its engine, herdr-core 0.1.23. `hc --version` prints the herdr-core version.
+
+You need only the line for the one you use.
+
+### Make sure panes find ccam
+
+The plugin's hooks run `ccam hook herdr`, and a restore runs `ccam run …` in a new shell in the pane. Both need `ccam` on the `PATH` of the shell that herdr or the Herdr app starts. Open a new pane or terminal and run:
+
+```sh
+command -v ccam
+```
+
+It should print a path, such as `/home/you/.local/bin/ccam`. If it prints nothing, add the folder that ccam is in to `PATH` in your shell's startup file, such as `~/.zshrc` or `~/.bashrc`. The install script puts ccam in `~/.local/bin`, and `go install` in `~/go/bin`. Then open a new pane: one that was already open keeps its old `PATH`.
+
+In the Herdr app, `herdr-core` or `hc` must also be on that `PATH` (`command -v hc`). herdr needs nothing more, because it tells each pane where its own `herdr` is.
+
+### Install the plugins
+
+Start a session with ccam, for example `ccam c2`, and install the plugins inside Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-The plugin runs `ccam hook herdr` when a session starts and when a turn ends. For that, `ccam` must be on the `PATH` Claude Code sees.
-
-Install the plugin once. Accounts that share extensions through a group, as the `default` group does, all load it. `ccam ext` shows which accounts do ([Claude Code plugin](/docs/install#claude-code-plugin)).
-
-There is no setting to turn on. A session that is not in herdr or the Herdr app is not affected.
-
-To hand work to other accounts, also install the `ccam` plugin. Its skill tells Claude Code when and how to do it:
-
 ```sh
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
+- `ccam-herdr` names the account in herdr's sidebar or in the terminal's label, and sends the restore command. It runs `ccam hook herdr` when a session starts and when a turn ends.
+- `ccam` is for handing work to your other accounts in a window of their own ([below](#hand-work-to-your-other-accounts)). Its skill tells Claude Code when and how to do it. Skip it if you only want the name and the restore.
+
+Install them once. Accounts that share extensions through a group, as the `default` group does, all load them ([Claude Code plugin](/docs/install#claude-code-plugin)). To see which accounts load them, run `ccam ext` in a shell:
+
+```console
+$ ccam ext
+Plugins
+                   c2       c3       c4
+  ccam-herdr@ccam  default  default  -
+  ccam@ccam        default  default  -
+```
+
+A group name such as `default` means the account loads the plugin from that group, and `account` means from its own folder. `-` means the account does not load it: start that account (`ccam c4`) and install the plugins there too. `(off)` means the plugin is installed but turned off. Turn it on in `/plugin` in a session of that account.
+
+A session that was already running when you installed the plugins may not load them until it starts again.
+
+### Leave out herdr's Claude Code integration
+
+herdr has its own integration for Claude Code (`herdr integration install claude`). Do not use it with ccam. It reopens panes too, so both would try. ccam's command goes first. But a pane that ccam has not reported yet, for example one still waiting for its first turn to end, falls back to herdr's own `claude --resume`. That opens under `~/.claude`, possibly as the wrong account.
+
+The integration is a `SessionStart` hook that runs `herdr-agent-state.sh`. herdr writes it into the Claude Code folder of the shell you install it from. From a plain shell that is `~/.claude`, which only a plain `claude` reads, so there it does no harm to ccam's sessions. From a shell inside a ccam session, such as Claude Code's own Bash tool, it is that account's folder. `ccam migrate` also copies the hook along with `~/.claude/settings.json`. To find it in your accounts:
+
+```sh
+grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json
+```
+
+Each file this prints loads the integration. Open it and delete the `SessionStart` entry whose command runs `herdr-agent-state.sh`. When the file is shared through a group, the path is a link into `~/.local/share/ccam/groups/`, and the change applies to every account in that group. The pattern covers the accounts that ccam created. An account that you registered with `ccam import` keeps the folder it had, which `ccam list --json` shows.
+
 ### Start each session with ccam
 
-Open a pane or a terminal and start Claude Code with ccam, as usual:
+Open a pane or a terminal and start Claude Code with ccam, as usual. In herdr, with the default keys, `ctrl+b` then `v` or `-` splits the pane, and `ctrl+b` then `c` opens a tab.
 
 ```sh
 ccam c2
@@ -73,10 +126,25 @@ herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 
 This opens a tab named `c2`, in the current folder, that runs `ccam c2`. If you ask Claude Code to open another Claude Code for you, the ccam plugin's skill does the same, so the new session has an account.
 
-In herdr, leave out two things:
+In herdr, do not start Claude Code with `herdr agent start --kind claude`. It types a plain `claude` into the pane, so that session has no account, and ccam sets no sidebar name or restore command for it.
 
-- **herdr's own Claude Code integration** (`herdr integration install claude`). It reopens panes too, so both would try. ccam's command goes first. But a pane that ccam has not reported yet, for example one still waiting for its first turn to end, falls back to herdr's own `claude --resume`. That opens under `~/.claude`, possibly as the wrong account.
-- **`herdr agent start --kind claude`.** It types a plain `claude` into the pane, so that session has no account, and ccam sets no sidebar name or restore command for it.
+### Check that it works
+
+Start `ccam c2` in a pane or terminal, send one prompt, and wait for the answer.
+
+- **In herdr,** the pane's name in the sidebar changes from `claude` to `claude · c2`.
+- **In the Herdr app,** run `hc get $HC_TERMINAL_ID` in that terminal. Type `!` first to run it from Claude Code's prompt. The output should have `"ccam.account":"c2"` under `labels`. It should also have `"keep":true`, which a terminal needs to come back after a restart ([below](#get-the-conversation-back-after-a-restart)).
+
+To try a restore in herdr, stop its server with `herdr server stop` and run `herdr` again. This ends every program in every herdr pane, so do it when nothing else is running there. The pane should open as `ccam run c2 --resume …` in the same conversation. Detaching with `ctrl+b` then `q` stops nothing, so it needs no restore. herdr reopens agent panes unless `~/.config/herdr/config.toml` turns it off:
+
+```toml
+[session]
+resume_agents_on_restore = false
+```
+
+Remove that line if you have it. The Herdr app restores at the next restart of its engine or of the computer.
+
+If something is missing, see [Problems and fixes](#problems-and-fixes).
 
 ## See which account a session uses
 
@@ -180,7 +248,7 @@ Check that `echo $HC_TERMINAL_ID` prints an address, that you started the sessio
 
 ### After a restart the pane opened as the wrong account, or not at all (herdr)
 
-The conversation had no finished turn yet, or herdr is older than 0.9.2, or herdr's own Claude Code integration reopened a pane that ccam had not reported yet ([above](#start-each-session-with-ccam)). To continue by hand, run `ccam c2 --resume` in the pane's folder.
+The conversation had no finished turn yet, or herdr is older than 0.9.2, or `resume_agents_on_restore = false` is in herdr's config ([above](#check-that-it-works)), or herdr's own Claude Code integration reopened a pane that ccam had not reported yet ([above](#leave-out-herdr-s-claude-code-integration)). To continue by hand, run `ccam c2 --resume` in the pane's folder.
 
 ### After a restart the terminal is an empty shell, or gone (Herdr app)
 
