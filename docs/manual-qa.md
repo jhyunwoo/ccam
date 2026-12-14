@@ -131,6 +131,40 @@ herdr 0.9.5 이상, ccam 플러그인 0.6.0(`/plugin update`), ccam-agents 0.2.1
 - [ ] 작은따옴표·여러 줄·수 KB의 작업 내용이 그대로 작업자의 첫 프롬프트가 됨(macOS 터미널의 한 줄 길이 제한에 걸리지 않음). `ccam agent --list`에 `running pane <id>`가 보이고 ccam-agents 패널이 시작 중인 pane 작업자를 실행 중으로 셈
 - [ ] herdr 밖에서 `ccam agent --pane`은 종료 코드 2. Windows(herdr 베타)에서는 백그라운드로 돌고 `--pane is not supported on Windows` 한 줄이 나옴
 
+## Herdr 앱(herdr-core)
+
+Herdr 앱 0.1.21과 herdr-core 0.1.23 이상, ccam 플러그인 0.7.0과 ccam-herdr 0.2.0(`/plugin update`), 이 기능이 든 ccam이 필요합니다. 설계는 docs/superpowers/specs/2026-12-14-herdr-core-support-design.md(6절이 아래 항목, 7절의 확인 못 한 사실이 맨 아래 항목), 사용자에게 보이는 설명은 사이트의 guides/herdr.
+
+2026-12-14 현재 아래 항목은 모두 미확인입니다. 자동 테스트는 가짜 `herdr-core`(`testdata/fakeclaude`)로만 돌았고 실제 `hc`와 앱은 부르지 않았습니다. 설치된 앱에서 확인한 것은 `herdr-app commands`에 `tab.new`가 `name`·`argv`·`folder`를 받는다는 것뿐입니다.
+
+격리: 사용자의 herdr-core를 멈추거나 재시작하지 않습니다(복원 확인은 `hc server stop` 뒤 `start`가 필요하므로 반드시 따로 띄운 것으로). 따로 띄운 herdr-core는 사용자의 세션과 다른 이름의 `HC_SESSION`(예: `ccam-qa`)과 임시 폴더로 정한 `XDG_CONFIG_HOME`·`XDG_DATA_HOME`·`XDG_STATE_HOME`·`XDG_CACHE_HOME`을 준 셸에서 띄우고(정확한 쓰는 법은 `hc --help`와 `hc server --help`로 확인), 그 서버의 터미널 안에서만 `hc server stop`을 돌립니다. ccam 쪽은 "로그인 보존 (테스트 계정으로만)"의 테스트 계정으로 하고, 사용자의 `~/.claude`와 `~/.local/share/ccam`은 건드리지 않습니다. 작업자의 사이드바 줄과 엿보기는 앱 창이 필요하므로 사용자의 앱에서 보되, 그때는 ccam이 연 도우미 터미널 하나만 다룹니다(`hc server …`는 돌리지 않음).
+
+복원
+- [ ] 격리한 서버의 터미널에서 `hc keep <t>` 뒤 `ccam c2 --add-dir ../lib --dangerously-skip-permissions`로 연 세션에서 한 턴(프롬프트 하나)을 끝내고 `hc server stop` 뒤 `hc server start` → 그 터미널이 `ccam run c2 --resume <id> --add-dir ../lib --permission-mode bypassPermissions --allow-dangerously-skip-permissions --effort <레벨>`로 다시 열리고(화면이나 `ps`로 확인) 같은 대화가 `c2` 계정으로 이어짐. 복원은 로그인 대화형 셸(macOS는 `zsh -lic`)이 하므로 그 셸의 PATH에 `ccam`이 있어 `command not found`가 아닌지도 확인
+- [ ] 보존이 꺼진 터미널(`hc keep` 하지 않은 것, 모바일 앱으로 연 것)은 같은 재시작 뒤 돌아오지 않음. 보존이 켜졌지만 ccam의 기록이 없는 터미널(한 턴이 끝나기 전, 또는 `claude`로 직접 연 세션)은 그 폴더의 빈 셸로 돌아옴. 앱을 올리기 전에 만든 터미널(`OSC7577_TOKEN`이 없음)은 라벨만 붙고 기록은 없으며 훅 오류도 없음
+- [ ] 한계: `/clear` 직후 재시작하면 `/clear` 전 대화가 열림, `claude -w`로 연 세션은 복원 때 대화를 못 찾을 수 있음. 시작 플래그·권한 모드·effort·bypass는 herdr 복원과 같은 규칙으로 따라옴(bypass 없이 시작한 세션의 복원 명령에는 `bypassPermissions`가 없음)
+- [ ] 기록이 claude의 제어 터미널 장치(`ps -o tty= -p <claude pid>`가 알려 주는 `/dev/ttysNNN` 등)로 가고(`/dev/tty`는 ENXIO), Claude의 화면에는 글자로 보이지 않음. Linux(미확인, `session.TTY`가 `/proc/<pid>/stat`의 `tty_nr`로 `/dev/pts/N`을 찾는지)에서도 같은 복원이 됨
+
+라벨과 훅
+- [ ] `hc get <t>`와 `hc ls --json`에 `ccam.account=c2`가 보이고, 다른 터미널의 `ccam c3`은 `c3`. 세션이 다른 계정으로 옮겨 가면(`ccam next --continue`, `/ccam:switch`) 라벨도 바뀜. Herdr 앱의 Claude 탭(+ 메뉴)은 ccam을 거치지 않아 라벨이 없음. `herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'`로 연 탭은 그 폴더에서 `ccam c2`로 시작함
+- [ ] `HC_TERMINAL_ID`는 있고 PATH에 `herdr-core`·`hc`가 없는 셸(앱 터미널에서 ssh로 들어간 곳)에서는 훅이 아무것도 출력하지 않고 `ccam agent --pane`은 종료 코드 2와 `--pane needs herdr or the Herdr app: …` 줄. 앱 터미널 안에서 herdr를 돌리면(`HERDR_ENV=1`) 지금의 herdr 동작이고 `HC_*`는 무시됨
+- [ ] 작업자 터미널의 Claude 안에서 훅이 라벨이나 복원 기록을 덮지 않음(`CCAM_AGENT`). 같은 터미널의 Claude 안에서 `ccam agent "…"`나 Bash의 `claude -p`를 돌려도 라벨과 복원 명령이 그대로
+
+`ccam agent --pane`
+- [ ] Herdr 앱의 Claude Code에서 작업 두 개짜리 작은 계획을 `/ccam:agent-driven-development`로 실행: 구현자와 리뷰어가 차례로 부른 세션 아래 도우미 줄(계정 이름, 같은 이름의 터미널이 있으면 `c3-2`)로 뜨고, 누르면 화면을 엿보고 권한 질문에 답할 수 있음. 부르는 쪽은 지금처럼 JSON(`pane`에 `t5k` 같은 hc 주소)을 받고, 끝난 터미널은 사라짐(`hc ls`에도 없음)
+- [ ] 권한 질문: 부른 세션이 기본 모드일 때 작업자가 편집 권한을 물으면 Herdr 앱이 그 탭과 공간을 "사람이 필요함"으로 표시하고, stderr의 `the agent in Herdr terminal <t> is waiting for you`가 질문마다 한 번씩 나옴(따로 알림은 없음). 한 턴에 질문이 여러 번이어도 질문마다 한 번씩. 답하면 일이 이어지고 부르는 쪽 Claude는 대신 답하지 않음(`hc send`를 쓰지 않음)
+- [ ] 실패한 작업자(예: PATH에 `claude`가 없음)의 터미널은 남고 `hc read <t>`에 오류가 보이며 stderr에 `the agent's ccam in Herdr terminal <t> failed; see it with: hc read <t>`, 종료 코드 1. 사람이 `hc rm <t>`로 지움. 부른 `ccam agent`를 `kill -9`하면 작업자 Claude가 끝나고 기록이 `stopped`, 터미널은 남음. 부른 세션의 터미널을 닫으면 도우미도 함께 끝남
+- [ ] 작업자 계정이 실제로 한도에 걸릴 때: 새 계정 이름의 두 번째 터미널이 열려 이어지고(앞 기록 `moved`, 앞 터미널은 지워짐), 방이 없으면 종료 코드 75. `ccam agent --pane --resume <id> "…"`는 언제나 새 터미널을 엶
+- [ ] 환경(리뷰 초점 1, 2): 작업자 Claude가 부른 쪽의 `.zshrc`에만 있는 `PATH`와 `ANTHROPIC_BASE_URL`을 받고, 부른 쪽의 `HC_TERMINAL_ID`와 `OSC7577_TOKEN`은 받지 않음(작업자 터미널 자신의 것). `hc get --json <t>`나 herdr-core의 상태에 남은 argv는 `/usr/bin/env … ccam agent --in-pane <id>`뿐이고 환경의 비밀 값이 없음. `hc run`이 `--` 뒤의 `-u`·`K=V` 인자를 `env`에 그대로 넘기는지(소스로만 확인함)
+- [ ] 작업자의 소식(`blocked`, `exited`)이 부른 Claude의 입력창에 타이핑되지 않음(`--no-notify`). 작업자 터미널의 이름이 사용자의 터미널과 겹치면 `c3-2`로 열리고 사용자의 터미널은 건드리지 않음. `hc rm`이 아직 살아 있는 터미널에 불리는 일이 없는지(끝나기를 `paneEndWait`만큼 기다린 뒤 지움)
+- [ ] 작은따옴표·여러 줄·수 KB의 작업 내용이 그대로 작업자의 첫 프롬프트가 됨. `ccam agent --list`에 `running pane <t>`. Windows에서는 백그라운드로 돌고 `--pane is not supported on Windows` 한 줄(라벨은 붙고 복원은 없음)
+
+확인 못 한 사실과 대신 쓴 값(spec 7)
+- [ ] 아무도 보지 않는 도우미에서 Claude가 턴 끝을 `done`으로 알리는지 `idle`로 알리는지: 작업자가 한 턴을 끝낸 직후 `hc get <t>`의 `status.state`를 적어 둠. 어느 쪽이든 턴 끝은 대화 파일이 정하므로 답과 종료는 같아야 함
+- [ ] 끝난 도우미 줄이 사이드바에서 바로 사라지는지, `hc rm` 전까지 얼마나 남는지: 부른 쪽이 `hc rm`으로 지우므로 결과는 같아야 함
+- [ ] Claude Code나 herdr의 Claude 연동이 나중에 자기 OSC 7577 보고(`claude --resume`)를 보내게 되면 같은 pid의 더 늦은 보고가 이김: ccam은 매 턴 끝에 보내므로 대개 ccam의 것이 남아야 함. 재시작 뒤 열린 명령이 `ccam run …`인지 그냥 `claude --resume`인지 확인(사이트 가이드의 Limits에 적어 둠)
+- [ ] 그 계정이 처음 여는 폴더의 "이 폴더를 믿는가" 질문(작업자): herdr에서처럼 `blocked`로 보일 것으로 봄. 질문 동안 `hc get <t>`의 `status`와 앱의 표시를 적어 둠. `blocked`면 곧바로 stderr 줄, `idle`이면 작업 프롬프트가 아직 대화에 없는 채로 20초쯤 지난 뒤 한 번 나옴. bypass 모드 작업자의 첫 확인 질문도 같은지 확인
+
 ## 공유
 
 - [ ] settings 공유: 한 계정에서 `/config` 변경 → 다른 계정에 반영, 링크 유지

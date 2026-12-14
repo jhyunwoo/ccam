@@ -8,7 +8,7 @@ export const nav = [
   { key: "core", pages: ["features/accounts", "features/launch", "features/usage", "features/next", "features/auto-switch", "features/agent"] },
   { key: "how", pages: ["docs/how-it-works", "docs/account-selection", "features/share"] },
   { key: "more", pages: ["features/shortcuts", "features/folder", "features/dashboard", "features/mcp", "features/migrate", "features/pick", "features/agents", "features/api", "features/ext", "features/doctor", "features/update"] },
-  { key: "guides", pages: ["guides/multiple-claude-code-accounts", "guides/usage-limit-workflow", "guides/remote-control", "guides/herdr"] },
+  { key: "guides", pages: ["guides/herdr", "guides/multiple-claude-code-accounts", "guides/usage-limit-workflow", "guides/remote-control"] },
   { key: "reference", pages: ["docs/commands", "guides/claude-config-dir", "compare/aliases", "compare/account-switchers", "docs/faq"] },
   { key: "blog", pages: ["blog/introducing-ccam"] },
 ] as const;

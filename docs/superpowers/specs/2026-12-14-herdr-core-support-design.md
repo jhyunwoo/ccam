@@ -176,7 +176,7 @@ ccam 스킬
 - herdr 절을 "herdr나 Herdr 앱(herdr-core, `HC_TERMINAL_ID`가 있음)"으로 넓힌다.
 - Herdr 앱 안에서 다른 Claude Code를 띄울 때는 `ccam agent --pane`을 쓴다. `hc run … claude`, Claude를 띄우는 hc 템플릿, `herdr-app do … --argv '["claude"]'`는 쓰지 않는다(herdr-core 스킬이 권해도).
 - ccam의 작업자에게 `hc send`나 `hc wait`를 쓰지 않는다. `ccam agent --pane`이 답을 돌려주고, 후속은 `--pane --resume`이다.
-- 사람이 직접 쓸 빈 Claude는 `herdr-app do tab.new --name <계정> --argv '["ccam","<계정>"]'`로 연다. 계정은 사람이 말한 것이거나 `ccam pick`의 결과다.
+- 사람이 직접 쓸 빈 Claude는 `herdr-app do tab.new --name <계정> --folder "$PWD" --argv '["ccam","<계정>"]'`로 연다. 계정은 사람이 말한 것이거나 `ccam pick`의 결과다.
 - 설명(트리거)에 "Herdr app", "hc"를 더한다.
 
 agent-driven-development: herdr를 말하는 곳이 Herdr 앱도 포함하게 한다.
