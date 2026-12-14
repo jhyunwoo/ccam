@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.21.1",
+    "date": "2026-12-14",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.21.1",
+    "notes": "<p>A fix for <code>ccam --dry-run</code> on Windows. Update with <code>ccam update</code>.</p>\n<ul>\n<li>On Windows, the PowerShell line that <code>ccam --dry-run &lt;account&gt;</code> prints runs again when ccam was started from cmd.exe or from a program cmd.exe started. cmd.exe keeps each drive&#39;s current folder in hidden variables whose names begin with <code>=</code> (<code>=C:=C:\\work</code>); ccam read them as variables with no name, and the line carried <code>$env:=&#39;C:=C:\\…&#39;</code>, which PowerShell cannot parse. ccam now reads such a name as cmd.exe and Go do and passes these variables on unchanged, so the line neither sets nor removes them.</li>\n</ul>\n<p>Changes to know about: nothing else changes.</p>\n<h3>Fixed</h3>\n<ul>\n<li>Windows --dry-run keeps variables whose names begin with =</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.21.0",
     "date": "2026-12-14",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.21.0",
