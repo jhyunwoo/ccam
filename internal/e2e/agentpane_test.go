@@ -106,6 +106,7 @@ func (s *paneSetup) run(stdin string, extra []string, args ...string) result {
 func (s *paneSetup) cmd(extra []string, args ...string) *exec.Cmd {
 	cmd := exec.Command(ccamBin, args...)
 	cmd.Dir = s.project
+	cmd.SysProcAttr = s.h.proc
 	cmd.Env = append(append(slices.Clone(s.h.env), s.env...), extra...)
 	return cmd
 }
@@ -488,11 +489,12 @@ func TestAgentPaneTwoTogether(t *testing.T) {
 	}
 }
 
-// Outside herdr --pane is refused with code 2, and it does not go with --list.
+// Outside herdr and the Herdr app --pane is refused with code 2, and it does
+// not go with --list.
 func TestAgentPaneOutsideHerdr(t *testing.T) {
 	s := newPaneSetup(t, map[string]int{"personal": 50, "work": 10})
 	r := s.run("", []string{"HERDR_ENV="}, "agent", "--pane", "fix it")
-	if r.code != 2 || r.stderr != "ccam: --pane needs herdr: run ccam agent from a Claude Code session inside a herdr pane\n" {
+	if r.code != 2 || r.stderr != "ccam: --pane needs herdr or the Herdr app: run ccam agent from a Claude Code session in a herdr pane or a Herdr app terminal\n" {
 		t.Fatalf("%+v", r)
 	}
 	if r := s.run("", nil, "agent", "--pane", "--list"); r.code != 1 || !strings.Contains(r.stderr, "--pane does not go with --list") {

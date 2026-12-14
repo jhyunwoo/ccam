@@ -319,8 +319,9 @@ func paneRun(state, pane, command string) {
 }
 
 // paneWorker plays Claude Code as `ccam agent --pane` runs it in a herdr pane
-// (CCAM_AGENT=1 and HERDR_PANE_ID, no -p), and shows herdr how it stands in
-// the file status: it works on its first prompt (the argument after --) in
+// (CCAM_AGENT=1 and HERDR_PANE_ID, no -p) or a terminal of the Herdr app
+// (HC_TERMINAL_ID and FAKE_HC_STATE instead), and shows its host how it stands
+// in the file status: it works on its first prompt (the argument after --) in
 // the conversation of --session-id (a copy of --resume's first, as
 // --fork-session makes) and adds a line to FAKE_AGENT_LOG (account, then the
 // arguments). FAKE_WORKER_BLOCK (a Go duration) waits that long on the person

@@ -910,7 +910,13 @@ func (w *herdrWorker) open(args []string) error {
 		return err
 	}
 	w.lk = lk
-	launch, _ := json.Marshal(agentLaunch{Args: args})
+	al := agentLaunch{Args: args}
+	if _, ok := w.host.(hcHost); ok {
+		// The terminal herdr-core starts has the app's environment, not the
+		// caller's, which the entry takes from here (workerEnviron).
+		al.Env = os.Environ()
+	}
+	launch, _ := json.Marshal(al)
 	if err := fsutil.AtomicWrite(agentLaunchPath(e, w.id), launch, 0o600); err != nil {
 		releaseAgentLock(e, w.id, lk)
 		return err

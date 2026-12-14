@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"strconv"
 	"strings"
+	"syscall"
 )
 
 // procStart is this process's start as Claude Code records it: field 22 of
@@ -26,3 +27,8 @@ func procStart() string {
 	out, _ := c.Output()
 	return strings.TrimSpace(string(out))
 }
+
+// detach makes cmd start in a session of its own, as a terminal's process does:
+// it has no controlling terminal, and what is sent to the caller's process
+// group does not reach it.
+func detach(cmd *exec.Cmd) { cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true} }

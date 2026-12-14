@@ -3,7 +3,10 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -159,8 +162,137 @@ func hcSessionVar(name string) bool {
 }
 
 // hcHost is herdr-core as the pane host: a worker runs in a terminal it starts
-// (`hc run`), whose address is the place.
+// (`hc run`), whose address is the place. Every run opens a terminal of its own
+// (followUp and afterLimit have none to reuse), and each hc call but `wait`
+// has a timeout of its own (herdrTimeout).
 type hcHost struct{ bin string }
+
+func (hcHost) at(terminal string) string { return "Herdr terminal " + terminal }
+
+func (hcHost) dryRun() string { return "a Herdr terminal" }
+
+// start opens the worker's terminal and starts the entry in it: `hc run --bg`
+// with the entry as the command, behind `env` for the paths the caller's ccam
+// uses (hcEnvArgs). The terminal is the app's, so it does not have the
+// caller's environment: the entry takes it from the launch file (workerEnviron)
+// and records its terminal as the pane itself, which is why the record is not
+// saved again here. Dispatchers take turns, so that agents started together see
+// each other's terminals and do not take the same name.
+func (h hcHost) start(w *herdrWorker) error {
+	if err := h.open(w); err != nil {
+		return fmt.Errorf("herdr-core could not start the agent in a Herdr terminal (%v)", err)
+	}
+	return nil
+}
+
+func (h hcHost) open(w *herdrWorker) error {
+	self, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	l, err := waitLock(filepath.Join(w.a.e.paths.State, "panes.lock"), 30*time.Second)
+	if err != nil {
+		return err
+	}
+	defer l.Unlock()
+	if err := w.save(agentStarting, ""); err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(w.ctx, herdrTimeout)
+	live, err := hcLive(ctx, h.bin)
+	cancel()
+	if err != nil {
+		return err
+	}
+	args := []string{"run", "--bg", "--json", "--no-notify", "--name", hcWorkerName(w.rec.Account, live), "--cwd", w.rec.Cwd,
+		"--label", "ccam.account=" + w.rec.Account, "--", "/usr/bin/env"}
+	args = append(args, hcEnvArgs(os.Environ())...)
+	args = append(args, self, "agent", "--in-pane", w.id)
+	ctx, cancel = context.WithTimeout(w.ctx, herdrTimeout)
+	out, err := herdrRun(ctx, h.bin, args...)
+	cancel()
+	if err != nil {
+		return err
+	}
+	var res struct {
+		Address string `json:"address"`
+	}
+	if err := json.Unmarshal(out, &res); err != nil {
+		return err
+	}
+	if res.Address == "" {
+		return errors.New("hc run gave no terminal address")
+	}
+	w.pane, w.opened = res.Address, true
+	return nil
+}
+
+func (hcHost) notTaken() error { return errors.New("the Herdr terminal did not start ccam") }
+
+// entryFailed is the error for an entry that failed before claude ran, which
+// the terminal shows; it stays for the person to read.
+func (hcHost) entryFailed(terminal string) error {
+	return fmt.Errorf("the agent's ccam in Herdr terminal %s failed; see it with: hc read %s", terminal, terminal)
+}
+
+// unseen leaves the terminal: ccam has stopped the worker (end), which ends the
+// terminal's process, and what it shows may say why herdr-core saw no Claude
+// Code.
+func (hcHost) unseen(terminal string) error {
+	return fmt.Errorf("herdr-core did not see the agent's Claude Code start in Herdr terminal %s, so ccam stopped it", terminal)
+}
+
+// announce says where the worker runs. The terminal is already named for its
+// account (hc run's --name and --label).
+func (hcHost) announce(_ context.Context, w *herdrWorker, who string) {
+	fmt.Fprintf(w.a.e.stderr, "ccam: agent runs as %s in Herdr terminal %s; session %s\n", who, w.pane, w.id)
+}
+
+// notify has nothing to add to the waiting line: the Herdr app shows a worker
+// that waits for the person.
+func (hcHost) notify(context.Context, *herdrWorker) {}
+
+// discard undoes a terminal this run opened for a worker that did not start:
+// it is killed, given paneEndWait to finish, and removed.
+func (h hcHost) discard(terminal string) {
+	h.call("kill", terminal)
+	h.remove(terminal)
+}
+
+// ended removes the terminal of a run that has ended done or moved, once it has
+// finished; after a failure or a stop it stays, for `hc read`. Only a terminal
+// this run opened is touched.
+func (h hcHost) ended(w *herdrWorker, state string) {
+	if w.opened && (state == agentDone || state == agentMoved) {
+		h.remove(w.pane)
+	}
+}
+
+func (hcHost) followUp(*env, string) string { return "" }
+
+func (hcHost) afterLimit(*herdrWorker, bool) string { return "" }
+
+// call runs one hc call whose answer does not matter, with a timeout of its
+// own.
+func (h hcHost) call(args ...string) {
+	ctx, cancel := context.WithTimeout(context.Background(), herdrTimeout)
+	_, _ = herdrRun(ctx, h.bin, args...)
+	cancel()
+}
+
+// remove waits, at most paneEndWait, for the terminal to finish (herdr-core no
+// longer having it counts), then removes it.
+func (h hcHost) remove(terminal string) {
+	for end := time.Now().Add(paneEndWait); ; hcPause(context.Background(), panePoll) {
+		ctx, cancel := context.WithTimeout(context.Background(), herdrTimeout)
+		t, err := hcGet(ctx, h.bin, terminal)
+		cancel()
+		if err != nil || t.State == "finished" || !time.Now().Before(end) {
+			break
+		}
+	}
+	h.call("rm", terminal)
+}
 
 // hcClaude is the status of the Claude Code in terminal t, and false when t
 // shows another app or none. Claude's error (the API refused the turn) counts as

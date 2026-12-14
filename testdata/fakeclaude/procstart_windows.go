@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os/exec"
 	"strconv"
 	"syscall"
 )
@@ -18,3 +19,7 @@ func procStart() string {
 	}
 	return strconv.FormatUint(uint64(created.HighDateTime)<<32|uint64(created.LowDateTime), 10)
 }
+
+// detach does nothing on Windows, where the tests of the Herdr app's terminals
+// do not run.
+func detach(*exec.Cmd) {}

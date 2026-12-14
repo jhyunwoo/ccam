@@ -7,9 +7,9 @@
 // in its config folder while it runs (sessions/<pid>.json). With FAKE_HOOK
 // it stops a turn at a usage limit and runs the real ccam hook (hook.go), or
 // with FAKE_HOOK=herdr plays a session start and a turn end. As an agent in
-// a herdr pane it plays an interactive worker (paneWorker). Run by the name
-// herdr, it stands in for herdr instead and records its calls; by the name
-// herdr-core or hc, for herdr-core (hc.go).
+// a herdr pane or a terminal of the Herdr app it plays an interactive worker
+// (paneWorker). Run by the name herdr, it stands in for herdr instead and
+// records its calls; by the name herdr-core or hc, for herdr-core (hc.go).
 package main
 
 import (
@@ -56,17 +56,22 @@ func main() {
 		return
 	}
 	args := ucrtArgs()
-	// A worker in a herdr pane (paneWorker) shows herdr its status there.
+	// A worker in a herdr pane (paneWorker) shows herdr its status there, and
+	// one in a terminal of the Herdr app (HC_TERMINAL_ID) shows herdr-core.
 	status := ""
-	if os.Getenv("CCAM_AGENT") == "1" && os.Getenv("HERDR_PANE_ID") != "" && os.Getenv("FAKE_HERDR_STATE") != "" && !slices.Contains(args, "-p") {
-		status = filepath.Join(os.Getenv("FAKE_HERDR_STATE"), os.Getenv("HERDR_PANE_ID")+".status")
+	if os.Getenv("CCAM_AGENT") == "1" && !slices.Contains(args, "-p") {
+		if os.Getenv("HERDR_PANE_ID") != "" && os.Getenv("FAKE_HERDR_STATE") != "" {
+			status = filepath.Join(os.Getenv("FAKE_HERDR_STATE"), os.Getenv("HERDR_PANE_ID")+".status")
+		} else if os.Getenv("HC_TERMINAL_ID") != "" && os.Getenv("FAKE_HC_STATE") != "" {
+			status = filepath.Join(os.Getenv("FAKE_HC_STATE"), os.Getenv("HC_TERMINAL_ID")+".status")
+		}
 	}
 	term := make(chan os.Signal, 1)
 	signal.Notify(term, syscall.SIGTERM)
 	go func() {
 		<-term
 		if status != "" {
-			os.Remove(status) // herdr no longer sees a Claude Code in the pane
+			os.Remove(status) // the host no longer sees a Claude Code there
 		}
 		if path := os.Getenv("FAKE_TERMS"); path != "" {
 			// The accounts whose runs SIGTERM ended, in order.

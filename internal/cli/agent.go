@@ -105,12 +105,14 @@ func agentCmd(e *env) *cobra.Command {
 			"The task comes from the arguments, or from standard input when there are none.\n" +
 			"stderr names the agent's session; --resume <id> continues that conversation with a\n" +
 			"follow-up task. An agent cannot start agents of its own.\n\n" +
-			"--pane, from a Claude Code session in a herdr pane, runs the agent as an interactive\n" +
-			"Claude Code in a new pane beside it instead, where you can watch it and answer its\n" +
-			"permission prompts; it may then run as the calling account too. ccam waits for the\n" +
-			"agent's turn to end, prints its reply as above (--json adds the pane), and ends that\n" +
-			"Claude Code; the pane stays open, and --pane --resume continues in it. On Windows the\n" +
-			"agent runs in the background.\n\n" +
+			"--pane, from a Claude Code session in a herdr pane or a Herdr app terminal, runs the\n" +
+			"agent as an interactive Claude Code in a new pane beside it (a new terminal in the\n" +
+			"Herdr app) instead, where you can watch it and answer its permission prompts; it may\n" +
+			"then run as the calling account too. ccam waits for the agent's turn to end, prints\n" +
+			"its reply as above (--json adds the pane or terminal), and ends that Claude Code. A\n" +
+			"herdr pane stays open, and --pane --resume continues in it; a Herdr app terminal is\n" +
+			"removed after a finished run and kept after a failed or stopped one, and --pane\n" +
+			"--resume opens a new one. On Windows the agent runs in the background.\n\n" +
 			"--list shows the agents of the last 24 hours or still running instead (or, with\n" +
 			"--session, those that Claude Code session called): account, state and task, as JSON\n" +
 			"with --json.\n\n" +
@@ -153,11 +155,13 @@ func agentCmd(e *env) *cobra.Command {
 			}
 			var host paneHost
 			if pane {
-				bin, callerPane, ok := herdrBin()
-				if !ok {
-					return codedError{2, "--pane needs herdr: run ccam agent from a Claude Code session inside a herdr pane"}
+				if bin, callerPane, ok := herdrBin(); ok {
+					host = herdrHost{bin, callerPane}
+				} else if bin, _, ok := hcBin(); ok {
+					host = hcHost{bin}
+				} else {
+					return codedError{2, "--pane needs herdr or the Herdr app: run ccam agent from a Claude Code session in a herdr pane or a Herdr app terminal"}
 				}
-				host = herdrHost{bin, callerPane}
 				// Only killing it would end an interactive claude there.
 				if runtime.GOOS == "windows" {
 					fmt.Fprintln(e.stderr, "ccam: --pane is not supported on Windows; the agent runs in the background")
@@ -219,7 +223,7 @@ func agentCmd(e *env) *cobra.Command {
 	cmd.Flags().StringVar(&model, "model", "", "the model the agent uses (its weekly limit counts too), e.g. opus")
 	cmd.Flags().StringVar(&resume, "resume", "", "continue the conversation of an earlier agent (the session id it printed)")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print the account, session and reply (with --list, the agents) as JSON")
-	cmd.Flags().BoolVar(&pane, "pane", false, "run the agent as an interactive Claude Code in a new herdr pane beside this one")
+	cmd.Flags().BoolVar(&pane, "pane", false, "run the agent as an interactive Claude Code in a new herdr pane (a new terminal in the Herdr app) beside this one")
 	cmd.Flags().BoolVar(&list, "list", false, "list the agents of the last 24 hours or still running: account, state and task")
 	cmd.Flags().StringArrayVar(&sessions, "session", nil, "with --list, only the agents this Claude Code session called, whatever their age (repeatable)")
 	choice.add(cmd)

@@ -5,13 +5,16 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/jhyunwoo/ccam/internal/launcher"
+	"github.com/jhyunwoo/ccam/internal/lock"
 )
 
 // stubHc replaces herdrRun with one that records every call (bin first, then
@@ -486,4 +489,332 @@ func TestInPaneLeavesAnEmptyPaneEmptyOutsideTheApp(t *testing.T) {
 	if got := w.record(t); got.Pane != "" {
 		t.Fatalf("pane %q", got.Pane)
 	}
+}
+
+// stubHcTimed is stubHc that also keeps the context of each call, to show that
+// each had one of its own.
+func stubHcTimed(t *testing.T, answer func(args []string) (string, error)) (*[][]string, *[]context.Context) {
+	t.Helper()
+	var calls [][]string
+	var ctxs []context.Context
+	old := herdrRun
+	herdrRun = func(ctx context.Context, bin string, args ...string) ([]byte, error) {
+		calls = append(calls, append([]string{bin}, args...))
+		ctxs = append(ctxs, ctx)
+		out, err := answer(args)
+		return []byte(out), err
+	}
+	t.Cleanup(func() { herdrRun = old })
+	return &calls, &ctxs
+}
+
+// eachWithItsOwnTimeout fails the test unless every context is a different one
+// that ends within herdrTimeout.
+func eachWithItsOwnTimeout(t *testing.T, ctxs []context.Context) {
+	t.Helper()
+	for i, ctx := range ctxs {
+		if d, ok := ctx.Deadline(); !ok || time.Until(d) > herdrTimeout {
+			t.Errorf("call %d has no timeout of %s (deadline %v, %v)", i, herdrTimeout, d, ok)
+		}
+		if i > 0 && slices.Contains(ctxs[:i], ctx) {
+			t.Errorf("call %d shares its context with an earlier call", i)
+		}
+	}
+}
+
+// hcStartArgs is the argv of the `hc run` that starts the worker of id.
+func hcStartArgs(t *testing.T, name, cwd, id string) []string {
+	t.Helper()
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	args := []string{"run", "--bg", "--json", "--no-notify", "--name", name, "--cwd", cwd, "--label", "ccam.account=work", "--", "/usr/bin/env"}
+	args = append(args, hcEnvArgs(os.Environ())...)
+	return append(args, self, "agent", "--in-pane", id)
+}
+
+// The worker's terminal is opened with the run line of the plan under the
+// panes lock, named after the account unless a live terminal has that name;
+// the address becomes the worker's place, and the record, which the entry is
+// to take, says starting and has no pane (the entry says it).
+func TestHcStartOpensATerminal(t *testing.T) {
+	hw, pw, _ := newHostWorker(t, hcHost{bin: "/x/hc"})
+	t.Setenv("XDG_DATA_HOME", "/xdg/data")
+	t.Setenv("CCAM_HOME", "/ccam")
+	calls, ctxs := stubHcTimed(t, func(args []string) (string, error) {
+		if args[0] == "ls" {
+			return `{"terminals":[{"address":"t1","name":"work","state":"live"}]}`, nil
+		}
+		return `{"address":"t7","name":"work-2","state":"live"}`, nil
+	})
+	if err := hw.host.start(hw); err != nil {
+		t.Fatal(err)
+	}
+	want := [][]string{{"/x/hc", "ls", "--json"}, append([]string{"/x/hc"}, hcStartArgs(t, "work-2", pw.cwd, pw.id)...)}
+	if !reflect.DeepEqual(*calls, want) {
+		t.Fatalf("calls %q, want %q", *calls, want)
+	}
+	run := (*calls)[1]
+	if i := slices.Index(run, "/usr/bin/env"); i < 0 || !slices.Contains(run[i:], "XDG_DATA_HOME=/xdg/data") || !slices.Contains(run[i:], "CCAM_HOME=/ccam") ||
+		!slices.Contains(run[i:], "-u") {
+		t.Fatalf("the paths are not on the env command: %q", run)
+	}
+	eachWithItsOwnTimeout(t, *ctxs)
+	if hw.pane != "t7" || !hw.opened {
+		t.Fatalf("pane %q, opened %v", hw.pane, hw.opened)
+	}
+	if rec := pw.record(t); rec.State != agentStarting || rec.Pane != "" {
+		t.Fatalf("record %+v", rec)
+	}
+}
+
+// Whatever goes wrong before the terminal exists is the host's failure, with
+// what went wrong said, and leaves no place behind.
+func TestHcStartFailures(t *testing.T) {
+	const prefix = "herdr-core could not start the agent in a Herdr terminal ("
+	for _, tt := range []struct {
+		name   string
+		answer func(args []string) (string, error)
+		want   string
+	}{
+		{"ls fails", func([]string) (string, error) { return "", errors.New("exit status 1") }, prefix + "exit status 1"},
+		{"ls answers nonsense", func([]string) (string, error) { return "noise", nil }, prefix + "invalid character"},
+		{"run fails", func(args []string) (string, error) {
+			if args[0] == "ls" {
+				return `{"terminals":[]}`, nil
+			}
+			return "", errors.New("exit status 1")
+		}, prefix + "exit status 1"},
+		{"run gives no address", func(args []string) (string, error) {
+			if args[0] == "ls" {
+				return `{"terminals":[]}`, nil
+			}
+			return `{"name":"work"}`, nil
+		}, prefix + "hc run gave no terminal address"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			hw, _, _ := newHostWorker(t, hcHost{bin: "/x/hc"})
+			stubHc(t, tt.answer)
+			err := hw.host.start(hw)
+			if err == nil || !strings.HasPrefix(err.Error(), tt.want) || !strings.HasSuffix(err.Error(), ")") {
+				t.Fatalf("got %v, want %q...)", err, tt.want)
+			}
+			if hw.pane != "" || hw.opened {
+				t.Fatalf("pane %q, opened %v", hw.pane, hw.opened)
+			}
+		})
+	}
+}
+
+// Dispatchers take turns: one that starts together with another asks which
+// names are live only after the other's terminal exists.
+func TestHcStartWaitsForThePanesLock(t *testing.T) {
+	hw, pw, _ := newHostWorker(t, hcHost{bin: "/x/hc"})
+	held, err := lock.TryFlock(filepath.Join(pw.e.paths.State, "panes.lock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var asked atomic.Int32
+	old := herdrRun
+	herdrRun = func(_ context.Context, _ string, args ...string) ([]byte, error) {
+		asked.Add(1)
+		if args[0] == "ls" {
+			return []byte(`{"terminals":[]}`), nil
+		}
+		return []byte(`{"address":"t3"}`), nil
+	}
+	t.Cleanup(func() { herdrRun = old })
+	done := make(chan error, 1)
+	go func() { done <- hw.host.start(hw) }()
+	time.Sleep(200 * time.Millisecond)
+	if n := asked.Load(); n != 0 {
+		t.Fatalf("herdr-core was called %d times while the lock was held", n)
+	}
+	held.Unlock()
+	select {
+	case err := <-done:
+		if err != nil || asked.Load() != 2 {
+			t.Fatalf("got %v after %d calls", err, asked.Load())
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("start did not go on once the lock was free")
+	}
+}
+
+// A terminal this run opened for a worker that did not start is killed, given
+// paneEndWait to finish, and removed.
+func TestHcDiscard(t *testing.T) {
+	stubHcPause(t)
+	gets := 0
+	calls, ctxs := stubHcTimed(t, func(args []string) (string, error) {
+		if args[0] == "get" {
+			if gets++; gets < 3 {
+				return hcTerm("live", ""), nil
+			}
+			return hcTerm("finished", ""), nil
+		}
+		return "", nil
+	})
+	hcHost{bin: "/x/hc"}.discard("t7")
+	want := [][]string{{"/x/hc", "kill", "t7"}, {"/x/hc", "get", "--json", "t7"}, {"/x/hc", "get", "--json", "t7"}, {"/x/hc", "get", "--json", "t7"}, {"/x/hc", "rm", "t7"}}
+	if !reflect.DeepEqual(*calls, want) {
+		t.Fatalf("calls %q, want %q", *calls, want)
+	}
+	eachWithItsOwnTimeout(t, *ctxs)
+}
+
+// A run that ended done or moved has its terminal removed once it has
+// finished; one that failed or was stopped keeps it for the person to read.
+func TestHcEnded(t *testing.T) {
+	for _, tt := range []struct {
+		state string
+		want  [][]string
+	}{
+		{agentDone, [][]string{{"/x/hc", "get", "--json", "t7"}, {"/x/hc", "rm", "t7"}}},
+		{agentMoved, [][]string{{"/x/hc", "get", "--json", "t7"}, {"/x/hc", "rm", "t7"}}},
+		{agentFailed, nil},
+		{agentStopped, nil},
+	} {
+		t.Run(tt.state, func(t *testing.T) {
+			stubHcPause(t)
+			calls, ctxs := stubHcTimed(t, func(args []string) (string, error) {
+				if args[0] == "get" {
+					return hcTerm("finished", ""), nil
+				}
+				return "", nil
+			})
+			hcHost{bin: "/x/hc"}.ended(&herdrWorker{pane: "t7", opened: true}, tt.state)
+			if !reflect.DeepEqual(*calls, tt.want) {
+				t.Fatalf("calls %q, want %q", *calls, tt.want)
+			}
+			eachWithItsOwnTimeout(t, *ctxs)
+		})
+	}
+	t.Run("it waits for the terminal to finish", func(t *testing.T) {
+		stubHcPause(t)
+		gets := 0
+		calls := stubHc(t, func(args []string) (string, error) {
+			if args[0] == "get" {
+				if gets++; gets < 3 {
+					return hcTerm("live", "idle"), nil
+				}
+				return hcTerm("finished", ""), nil
+			}
+			return "", nil
+		})
+		hcHost{bin: "/x/hc"}.ended(&herdrWorker{pane: "t7", opened: true}, agentDone)
+		if n := len(*calls); n != 4 || (*calls)[3][1] != "rm" {
+			t.Fatalf("calls %q", *calls)
+		}
+	})
+	t.Run("a terminal herdr-core no longer has is not waited for", func(t *testing.T) {
+		stubHcPause(t)
+		calls := stubHc(t, func(args []string) (string, error) { return "", errors.New("exit status 1") })
+		hcHost{bin: "/x/hc"}.ended(&herdrWorker{pane: "t7", opened: true}, agentDone)
+		if want := [][]string{{"/x/hc", "get", "--json", "t7"}, {"/x/hc", "rm", "t7"}}; !reflect.DeepEqual(*calls, want) {
+			t.Fatalf("calls %q, want %q", *calls, want)
+		}
+	})
+	t.Run("only a terminal this run opened", func(t *testing.T) {
+		calls := stubHc(t, func([]string) (string, error) { return "", nil })
+		hcHost{bin: "/x/hc"}.ended(&herdrWorker{pane: "t7"}, agentDone)
+		if len(*calls) != 0 {
+			t.Fatalf("calls %q", *calls)
+		}
+	})
+}
+
+// What the host says, and what it leaves alone: the terminal of a worker that
+// ccam could not see stays (it stopped the worker itself), nothing is asked of
+// herdr-core to tell the person, and every run opens a new terminal.
+func TestHcHostWords(t *testing.T) {
+	calls := stubHc(t, func([]string) (string, error) { return "", nil })
+	h := hcHost{bin: "/x/hc"}
+	if got := h.at("t7"); got != "Herdr terminal t7" {
+		t.Errorf("at: %q", got)
+	}
+	if got := h.dryRun(); got != "a Herdr terminal" {
+		t.Errorf("dryRun: %q", got)
+	}
+	if got := h.notTaken(); got == nil || got.Error() != "the Herdr terminal did not start ccam" {
+		t.Errorf("notTaken: %v", got)
+	}
+	if got := h.entryFailed("t7"); got == nil || got.Error() != "the agent's ccam in Herdr terminal t7 failed; see it with: hc read t7" {
+		t.Errorf("entryFailed: %v", got)
+	}
+	if got := h.unseen("t7"); got == nil || got.Error() != "herdr-core did not see the agent's Claude Code start in Herdr terminal t7, so ccam stopped it" {
+		t.Errorf("unseen: %v", got)
+	}
+	hw, _, errb := newHostWorker(t, h)
+	hw.pane = "t7"
+	h.announce(context.Background(), hw, "work (this session's account)")
+	h.notify(context.Background(), hw)
+	if want := "ccam: agent runs as work (this session's account) in Herdr terminal t7; session " + hw.id + "\n"; errb.String() != want {
+		t.Errorf("announce said %q, want %q", errb.String(), want)
+	}
+	if got := h.followUp(hw.a.e, hw.id); got != "" {
+		t.Errorf("followUp: %q", got)
+	}
+	for _, waited := range []bool{false, true} {
+		if got := h.afterLimit(hw, waited); got != "" {
+			t.Errorf("afterLimit(%v): %q", waited, got)
+		}
+	}
+	if len(*calls) != 0 {
+		t.Errorf("herdr-core was called: %q", *calls)
+	}
+}
+
+// A worker in a Herdr terminal gets the caller's environment in its launch
+// file, since the terminal does not have it; one in a herdr pane has the
+// pane's own, and the launch file has none.
+func TestOpenLaunchFileEnv(t *testing.T) {
+	t.Run("hc", func(t *testing.T) {
+		hw, pw, _ := newHostWorker(t, hcHost{bin: "/x/hc"})
+		t.Setenv("CCAM_TEST_MARKER", "s3cr3t")
+		var launch agentLaunch
+		stubHc(t, func(args []string) (string, error) {
+			switch args[0] {
+			case "ls":
+				return `{"terminals":[]}`, nil
+			case "run":
+				data, err := os.ReadFile(agentLaunchPath(pw.e, pw.id))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := json.Unmarshal(data, &launch); err != nil {
+					t.Fatal(err)
+				}
+				pw.setState(t, agentRunning) // the entry takes the record
+				return `{"address":"t7"}`, nil
+			}
+			return hcTerm("live", "idle"), nil // get: Claude Code is there
+		})
+		if err := hw.open([]string{"--", "fix it"}); err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(launch.Args, []string{"--", "fix it"}) || !slices.Contains(launch.Env, "CCAM_TEST_MARKER=s3cr3t") || len(launch.Env) != len(os.Environ()) {
+			t.Fatalf("launch file %+v", launch)
+		}
+	})
+	t.Run("another host", func(t *testing.T) {
+		host := &fakePaneHost{}
+		hw, pw, _ := newHostWorker(t, host)
+		var raw map[string]json.RawMessage
+		host.startFn = func(*herdrWorker) error {
+			data, err := os.ReadFile(agentLaunchPath(pw.e, pw.id))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(data, &raw); err != nil {
+				t.Fatal(err)
+			}
+			return errors.New("stop here")
+		}
+		_ = hw.open([]string{"--", "fix it"})
+		if _, has := raw["env"]; has || raw["args"] == nil {
+			t.Fatalf("launch file %v", raw)
+		}
+	})
 }
