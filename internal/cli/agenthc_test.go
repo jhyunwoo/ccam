@@ -816,7 +816,11 @@ func TestOpenLaunchFileEnv(t *testing.T) {
 		if err := hw.open([]string{"--", "fix it"}); err != nil {
 			t.Fatal(err)
 		}
-		if !slices.Equal(launch.Args, []string{"--", "fix it"}) || !slices.Contains(launch.Env, "CCAM_TEST_MARKER=s3cr3t") || !slices.Contains(launch.Env, "PATH="+os.Getenv("PATH")) {
+		// Windows spells it Path.
+		hasPath := slices.ContainsFunc(launch.Env, func(kv string) bool {
+			return strings.EqualFold(envName(kv), "PATH") && strings.TrimPrefix(kv, envName(kv)+"=") == os.Getenv("PATH")
+		})
+		if !slices.Equal(launch.Args, []string{"--", "fix it"}) || !slices.Contains(launch.Env, "CCAM_TEST_MARKER=s3cr3t") || !hasPath {
 			t.Fatalf("launch file %+v", launch)
 		}
 		for _, kv := range launch.Env {

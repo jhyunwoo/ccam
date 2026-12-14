@@ -71,6 +71,13 @@ func newHostWorker(t *testing.T, host paneHost) (*herdrWorker, *paneWorker, *byt
 	errb := &bytes.Buffer{}
 	pw.e.stderr = errb
 	hw := &herdrWorker{a: &agentRun{e: pw.e}, host: host, id: pw.id, rec: pw.record(t), ctx: context.Background()}
+	// A worker that open started holds the agent's lock until it ends; on
+	// Windows an open lock file would keep the test's folder from going.
+	t.Cleanup(func() {
+		if hw.lk != nil {
+			hw.lk.Unlock()
+		}
+	})
 	return hw, pw, errb
 }
 
