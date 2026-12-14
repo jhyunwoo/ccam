@@ -99,9 +99,51 @@ func TestSkillsUsePanesInHerdr(t *testing.T) {
 		}
 	}
 	// Installed copies only update on a version change.
-	for plugin, version := range map[string]string{"ccam": "0.6.0", "ccam-agents": "0.2.1"} {
+	for plugin, version := range map[string]string{"ccam": "0.7.0", "ccam-agents": "0.2.1", "ccam-herdr": "0.2.0"} {
 		if manifest := read(filepath.Join("..", plugin, ".claude-plugin", "plugin.json")); !strings.Contains(manifest, `"version": "`+version+`"`) {
 			t.Errorf("%s plugin.json is not version %s:\n%s", plugin, version, manifest)
+		}
+	}
+}
+
+// The Herdr app (herdr-core, `hc`) is a second host for panes: the ccam skill
+// says that ccam agent --pane is how Claude Code starts there, not hc run or
+// an hc template, and that an empty Claude for the person opens through
+// herdr-app; the plan-running skill covers it wherever it says herdr; and
+// the ccam-herdr plugin says it serves both and which ccam it needs.
+func TestSkillsUseHerdrApp(t *testing.T) {
+	read := func(path ...string) string {
+		t.Helper()
+		data, err := os.ReadFile(filepath.Join(append([]string{repoRoot()}, path...)...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	skill := read("plugins", "ccam", "skills", "ccam", "SKILL.md")
+	for _, want := range []string{"Herdr app", "HC_TERMINAL_ID", "hc run", "herdr-app do tab.new", "ccam agent --pane", "hc send", "hc wait", "--pane --resume"} {
+		if !strings.Contains(skill, want) {
+			t.Errorf("ccam SKILL.md lacks %q", want)
+		}
+	}
+	if desc, _, _ := strings.Cut(skill, "\n---\n"); !strings.Contains(desc, "Herdr app") || !strings.Contains(desc, "`hc`") {
+		t.Errorf("ccam SKILL.md description does not name the Herdr app and hc as triggers:\n%s", desc)
+	}
+	adSkill := read("plugins", "ccam", "skills", "agent-driven-development", "SKILL.md")
+	for _, want := range []string{"Herdr app", "HC_TERMINAL_ID", "hc read"} {
+		if !strings.Contains(adSkill, want) {
+			t.Errorf("agent-driven-development SKILL.md lacks %q", want)
+		}
+	}
+	for _, name := range []string{"ccam", "ccam-herdr"} {
+		version := map[string]string{"ccam": "0.7.0", "ccam-herdr": "0.2.0"}[name]
+		if manifest := read("plugins", name, ".claude-plugin", "plugin.json"); !strings.Contains(manifest, `"version": "`+version+`"`) {
+			t.Errorf("%s plugin.json is not version %s:\n%s", name, version, manifest)
+		}
+	}
+	for _, path := range [][]string{{"plugins", "ccam-herdr", ".claude-plugin", "plugin.json"}, {"plugins", "ccam-herdr", "hooks", "hooks.json"}, {".claude-plugin", "marketplace.json"}} {
+		if data := read(path...); !strings.Contains(data, "Herdr app") {
+			t.Errorf("%s does not say the plugin covers the Herdr app", filepath.Join(path...))
 		}
 	}
 }

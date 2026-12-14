@@ -298,9 +298,14 @@ func TestHerdrPluginManifest(t *testing.T) {
 		}
 	}
 
-	var plugin struct{ Name, Version string }
+	var plugin struct{ Name, Version, Description string }
 	if err := json.Unmarshal(read("plugins", "ccam-herdr", ".claude-plugin", "plugin.json"), &plugin); err != nil || plugin.Name != "ccam-herdr" {
 		t.Fatalf("plugin.json: %+v %v", plugin, err)
+	}
+	for _, want := range []string{"Herdr app", "newer than 0.20.0"} {
+		if !strings.Contains(plugin.Description, want) {
+			t.Errorf("plugin.json description lacks %q: %s", want, plugin.Description)
+		}
 	}
 
 	var market struct {

@@ -24,7 +24,7 @@
     {
       "name": "ccam-herdr",
       "source": "./plugins/ccam-herdr",
-      "description": "Tells herdr which ccam account a Claude Code pane runs as, and how to reopen its conversation after a herdr restart (needs ccam 0.20.0 or later, which has `ccam hook herdr`).",
+      "description": "Tells herdr and the Herdr app which ccam account a Claude Code pane or terminal runs as, and how to reopen its conversation after a restart (needs a ccam newer than 0.20.0, whose `ccam hook herdr` covers both).",
       "category": "productivity"
     }
   ]

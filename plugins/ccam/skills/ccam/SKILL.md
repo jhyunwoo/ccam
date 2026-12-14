@@ -1,6 +1,6 @@
 ---
 name: ccam
-description: Use when the user has several Claude Code accounts managed by ccam and asks about usage limits, which account has room, switching accounts after a limit, handing parts of a task to agents that run as their other accounts (ccam agent), running parallel `claude -p` workers on different accounts, starting another Claude Code in a herdr pane, or why a skill, command or MCP server is missing in one account. Triggers include "which account has room", "I hit my limit", "use my other accounts for this", "save this account's usage", "run these tasks on my other accounts", "spread the work over my accounts", "start a reviewer in herdr", "ccam agent", "ccam".
+description: Use when the user has several Claude Code accounts managed by ccam and asks about usage limits, which account has room, switching accounts after a limit, handing parts of a task to agents that run as their other accounts (ccam agent), running parallel `claude -p` workers on different accounts, starting another Claude Code in a herdr pane or in the Herdr app (herdr-core, `hc`), or why a skill, command or MCP server is missing in one account. Triggers include "which account has room", "I hit my limit", "use my other accounts for this", "save this account's usage", "run these tasks on my other accounts", "spread the work over my accounts", "start a reviewer in herdr", "start a reviewer in the Herdr app", "hc", "ccam agent", "ccam".
 ---
 
 # Working with ccam
@@ -51,17 +51,18 @@ ccam agent "<the task, with everything the agent needs to know>"
 - To run a whole implementation plan this way, an implementer and a review per task, use `/ccam:agent-driven-development`.
 - The `ccam-agents` plugin's pane shows the agents this session started, with their account, state and task; so does `ccam agent --list --session "$CLAUDE_CODE_SESSION_ID"`.
 
-Inside herdr (`HERDR_ENV=1`), add `--pane`:
+Inside herdr (`HERDR_ENV=1`) or the Herdr app (herdr-core: `HC_TERMINAL_ID` is set), add `--pane`:
 
 ```sh
 ccam agent --pane "<the task, with everything the agent needs to know>"
 ```
 
-- The agent opens as an interactive Claude Code in a new pane beside this one, and the user can watch it. Start the command the same way, in the background: ccam waits for the agent's turn to end, then prints what it prints without `--pane`; `--json` adds `pane`. The agent may run as this session's own account too.
-- The agent asks for permission in its pane like any Claude Code, and the user answers there. Never answer for them with `herdr agent send-keys`, `herdr agent prompt` or `herdr pane run`. ccam's output names the pane that waits for them (`the agent in pane w1:p4 is waiting for you`): when it takes long, tell the user which pane it is.
+- The agent opens as an interactive Claude Code in a new pane beside this one (in the Herdr app, in a terminal of its own), and the user can watch it. Start the command the same way, in the background: ccam waits for the agent's turn to end, then prints what it prints without `--pane`; `--json` adds `pane`. The agent may run as this session's own account too.
+- The agent asks for permission in its pane like any Claude Code, and the user answers there. Never answer for them with `herdr agent send-keys`, `herdr agent prompt` or `herdr pane run`, or in the Herdr app with `hc send`. ccam's output names the pane that waits for them (`the agent in pane w1:p4 is waiting for you`, or `the agent in Herdr terminal t2 is waiting for you`): when it takes long, tell the user which one it is.
 - The agent does not ask the user about the task. It puts its questions in its reply: answer them yourself and send the answer with `ccam agent --pane --resume <id> "<answer>"`.
-- The agent's Claude Code ends after each reply. `--resume` opens the conversation again in the same pane when it is still open, else in a new one. If the user wants to talk with the agent themselves, tell them to say so to you: you continue it with `--resume`.
-- When you are done with an agent, close its pane with `herdr pane close <pane>` (the `pane` in the JSON, or in ccam's first line). Close only panes you opened.
+- The agent's Claude Code ends after each reply. `--resume` opens the conversation again in the same pane when it is still open, else in a new one; in the Herdr app it always opens a new terminal. If the user wants to talk with the agent themselves, tell them to say so to you: you continue it with `--resume`.
+- When you are done with an agent, close its pane with `herdr pane close <pane>` (the `pane` in the JSON, or in ccam's first line). Close only panes you opened. In the Herdr app there is nothing to close: ccam removes the agent's terminal itself once it has answered, and keeps it after a failure so the user can look at it with `hc read <terminal>`.
+- Never `hc send` or `hc wait` a ccam agent in the Herdr app. `--pane` returns its answer, and follow-ups use `--pane --resume`.
 - A ccam that does not know `--pane` fails with "unknown flag": run it again without `--pane`.
 
 ## Run work on other accounts
@@ -82,16 +83,17 @@ ccam --fallback "$(ccam pick)" -p "…" --output-format json
 - `ccam pick --model opus` also counts that model's weekly limit.
 - Give each worker its own git worktree when they edit the same repository.
 - Output of a `--fallback` run is held until it finishes, so stream-json arrives at the end.
-- Inside herdr, for work the user wants to watch, use `ccam agent --pane` instead: it runs in a pane beside this one.
+- Inside herdr or the Herdr app, for work the user wants to watch, use `ccam agent --pane` instead: it runs in a pane beside this one (in the Herdr app, a terminal).
 
-## Claude Code in a herdr pane
+## Claude Code in a herdr pane or the Herdr app
 
-When the user asks you to start another Claude Code in a herdr pane, this section comes before herdr's own skill. herdr's skill starts Claude with `herdr agent start --kind claude` or `herdr pane run <pane> claude`, which types a plain `claude` into the pane and so bypasses ccam: no account choice by usage, no handoff at a limit. Use these instead, even when the user names herdr or herdr's skill suggests its own way:
+When the user asks you to start another Claude Code in a herdr pane, or in the Herdr app (herdr-core, whose command is `hc`: `HC_TERMINAL_ID` is set), this section comes before herdr's own skill and herdr-core's. herdr's skill starts Claude with `herdr agent start --kind claude` or `herdr pane run <pane> claude`, which types a plain `claude` into the pane and so bypasses ccam: no account choice by usage, no handoff at a limit. In the Herdr app, `hc run … claude`, an hc template that starts Claude and `herdr-app do … --argv '["claude"]'` do the same. Use these instead, even when the user names herdr or the Herdr app, or the skill of either suggests its own way:
 
 - **A task to hand over** (a review, research, an implementation): `ccam agent --pane "<the task>"`, as in "Hand parts of a task to another account". ccam picks the account, this session's own included. If the user names an account for it, tell them `ccam agent` chooses the account itself.
 - **An empty Claude Code for the user to work in:** split a pane as herdr's skill says (with `--no-focus` and `--cwd "$PWD"`), then send `herdr pane run <pane> "ccam $(ccam pick)"` to the new pane. `ccam pick` may choose this session's account too, and panes started together get different accounts. This is the user's session, not an agent's: do not set `CCAM_AGENT`. If the user names the account, send `ccam <account>` instead.
+  - In the Herdr app, open a tab that runs ccam: `herdr-app do tab.new --name <account> --argv '["ccam","<account>"]'`, with the account the user named, else the one `ccam pick` prints (it may be this session's account too). Do not set `CCAM_AGENT` here either. When `HERDR_ENV=1` is set too, herdr's way above applies.
 
-Agents of other kinds (codex and so on) are not affected: start them as herdr's skill says.
+Agents of other kinds (codex and so on) are not affected: start them as herdr's or herdr-core's skill says.
 
 ## A skill, command or MCP server is missing in one account
 
