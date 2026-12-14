@@ -1,86 +1,169 @@
 ---
-title: "Utiliser herdr avec ccam"
-description: "Voyez avec quel compte ccam tourne chaque volet herdr et rouvrez sa conversation avec le même compte après un redémarrage de herdr, grâce au plugin ccam-herdr."
+title: "Utiliser herdr et l'application Herdr avec ccam"
+description: "Dans herdr ou l'application Herdr, ccam montre le compte de chaque volet, rouvre vos conversations après un redémarrage et confie des tâches à d'autres comptes."
 updated: 2026-12-14
-order: 5
+order: 0
 translation: machine
-sourceHash: "981c7e79e4f9"
+sourceHash: "1cadc7d6865d"
 ---
 
-[herdr](https://github.com/ogulcancelik/herdr) est un multiplexeur de terminal (terminal multiplexer) pour agents de code. Si vous lancez Claude Code dans plusieurs volets (panes) herdr, chacun avec un compte ccam différent, deux choses se passent mal sans aide. La barre latérale affiche chaque volet comme `claude`, et vous ne savez pas quel compte un volet utilise. Et quand herdr redémarre avec son intégration de Claude Code installée, il rouvre chaque volet avec un simple `claude --resume <id>`, qui utilise `~/.claude` au lieu du dossier du compte : la conversation reste introuvable ou s'ouvre sous le mauvais compte.
+[herdr](https://github.com/ogulcancelik/herdr) et l'application Herdr affichent plusieurs sessions Claude Code sur un même écran. ccam fonctionne avec les deux, si bien que chaque session garde son propre compte. Vous obtenez trois choses :
 
-Le plugin `ccam-herdr` corrige les deux. Il indique à herdr le compte avec lequel chaque volet tourne (la barre latérale affiche `claude · work`) et la commande qui rouvre la conversation avec ce compte.
+- Vous voyez avec quel compte chaque session tourne.
+- Après un redémarrage, une session revient avec le même compte, dans la même conversation.
+- Une session peut confier une tâche à vos autres comptes, dans une fenêtre où vous la regardez travailler.
+
+Sans ccam, rien de tout cela n'a lieu :
+
+- Chaque session est simplement `claude`, et vous ne pouvez pas distinguer les comptes.
+- Après un redémarrage, herdr rouvre une session avec un simple `claude --resume`. Celui-ci utilise `~/.claude` au lieu du dossier du compte : la conversation reste introuvable ou s'ouvre sous le mauvais compte.
+- Après un redémarrage, l'application Herdr ramène un terminal sous la forme d'un shell vide.
+- Une tâche confiée à un autre compte tourne hors de votre vue.
+
+## Lequel des deux utilisez-vous ?
+
+Ce sont deux programmes différents.
+
+| | herdr | Application Herdr |
+| --- | --- | --- |
+| Ce que c'est | Un multiplexeur de terminal pour agents de code. Sa commande est `herdr`. | Une application de bureau. Son moteur est herdr-core. Ses commandes sont `herdr-app` et `hc`. |
+| Claude Code tourne dans | Un volet | Un terminal (un onglet) |
+| Vous êtes dedans quand | `echo $HERDR_ENV` affiche `1` | `echo $HC_TERMINAL_ID` affiche une adresse comme `t1w` |
+
+Si herdr tourne dans un terminal de l'application Herdr, ccam le traite comme herdr. Cette page donne une seule fois les étapes identiques et signale celles qui diffèrent.
+
+Les exemples utilisent deux comptes, `c2` et `c3`. Utilisez les noms de vos propres comptes ; `ccam list` les affiche.
 
 ## Mise en place
 
-Il vous faut herdr 0.9.2 ou plus récent, qui accepte une commande de restauration venant d'un programme, et une version de ccam qui inclut `ccam hook herdr` (0.20.0 ou plus récente). Lancez `ccam update` pour obtenir la dernière version de ccam, puis installez le plugin dans Claude Code :
+Il vous faut une version de ccam plus récente que la 0.20.0, et soit herdr 0.9.2 ou plus récent, soit l'application Herdr (testé avec l'application Herdr 0.1.21). Lancez `ccam update` pour obtenir la dernière version de ccam. Installez ensuite le plugin dans Claude Code :
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-Le plugin ajoute des hooks pour `SessionStart` et `Stop` qui exécutent `ccam hook herdr`, donc `ccam` doit se trouver dans le `PATH` que voit Claude Code. Installez-le une seule fois : les comptes qui partagent leurs extensions par un groupe, comme le fait le groupe `default`, le chargent tous, et `ccam ext` indique lesquels ([plugin Claude Code](/docs/install#claude-code-plugin)). Rien d'autre ne change : il n'y a pas de réglage à activer, et une session qui n'est pas dans un volet herdr n'est pas touchée.
+Le plugin exécute `ccam hook herdr` quand une session démarre et quand un tour se termine. Pour cela, `ccam` doit se trouver dans le `PATH` que voit Claude Code.
 
-## Démarrer des sessions dans les volets
+Installez le plugin une seule fois. Les comptes qui partagent leurs extensions par un groupe, comme le fait le groupe `default`, le chargent tous. `ccam ext` indique lesquels ([plugin Claude Code](/docs/install#claude-code-plugin)).
 
-Lancez ccam dans un volet herdr comme d'habitude :
+Il n'y a aucun réglage à activer. Une session qui n'est ni dans herdr ni dans l'application Herdr n'est pas touchée.
+
+Pour confier des tâches à d'autres comptes, installez aussi le plugin `ccam`. Son skill indique à Claude Code quand et comment le faire :
 
 ```sh
-ccam work
-ccam side --model opus
+/plugin install ccam --marketplace jhyunwoo/ccam
+```
+
+### Démarrer chaque session avec ccam
+
+Ouvrez un volet ou un terminal et démarrez Claude Code avec ccam, comme d'habitude :
+
+```sh
+ccam c2
+ccam c3 --model opus
 ccam "$(ccam pick)"
 ```
 
-`ccam work` démarre le compte `work`. `ccam "$(ccam pick)"` démarre le compte qui a le plus de marge, si bien que les volets ouverts l'un après l'autre se répartissent sur vos comptes ([Choisir un compte pour les scripts](/features/pick)). En quelques secondes, le nom du volet dans la barre latérale de herdr passe de `claude` à `claude · work`, le même texte que ccam met dans le titre du terminal. herdr retire le nom quand Claude Code se termine.
+`ccam c2` démarre le compte `c2`. `ccam "$(ccam pick)"` démarre le compte qui a le plus de marge, si bien que les volets ouverts l'un après l'autre se répartissent sur vos comptes ([Choisir un compte pour les scripts](/features/pick)).
 
-## Ce que la restauration rétablit
+Seule une session que ccam démarre a un compte. Un `claude` lancé seul ne passe pas par ccam, et ccam ne fait rien pour lui. Cela inclut l'onglet Claude du menu + de l'application Herdr, qui démarre un `claude` seul. Dans l'application Herdr, lancez `ccam c2` dans un terminal, ou ouvrez un onglet qui le démarre pour vous :
 
-Une fois qu'un tour est terminé, herdr sait comment rouvrir le volet. Quand vous redémarrez herdr, il exécute cette commande dans le dossier du volet, qui est celui auquel la conversation appartient :
-
-```console
-ccam run work --resume 3f2c… --add-dir ../lib --permission-mode bypassPermissions --allow-dangerously-skip-permissions --effort high
+```sh
+herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 ```
 
-La conversation s'ouvre sous `work`, et la session revient comme elle était :
+Cela ouvre un onglet nommé `c2`, dans le dossier courant, qui exécute `ccam c2`. Si vous demandez à Claude Code d'ouvrir un autre Claude Code pour vous, le skill du plugin ccam fait la même chose, si bien que la nouvelle session a un compte.
+
+Dans herdr, laissez de côté deux choses :
+
+- **L'intégration Claude Code propre à herdr** (`herdr integration install claude`). Elle rouvre aussi les volets, donc les deux essaieraient. La commande de ccam passe en premier. Mais un volet que ccam n'a pas encore signalé, par exemple un volet qui attend encore la fin de son premier tour, retombe sur le `claude --resume` propre à herdr. Celui-ci s'ouvre sous `~/.claude`, peut-être avec le mauvais compte.
+- **`herdr agent start --kind claude`.** Cette commande tape un `claude` seul dans le volet : la session n'a donc pas de compte, et ccam ne définit pour elle ni nom dans la barre latérale ni commande de restauration.
+
+## Voir quel compte une session utilise
+
+**Dans herdr,** le nom du volet dans la barre latérale passe de `claude` à `claude · c2` en quelques secondes. C'est le même texte que ccam met dans le titre du terminal. herdr retire le nom quand Claude Code se termine.
+
+**Dans l'application Herdr,** le terminal reçoit une étiquette, `ccam.account=c2`. Lancez ceci dans le terminal pour la voir :
+
+```sh
+hc get $HC_TERMINAL_ID
+```
+
+La barre latérale de l'application montre toujours le nom de l'onglet ou le titre de Claude Code pour votre propre session, car l'application n'offre aucun endroit où un programme puisse y mettre un nom de compte. Le compte apparaît sur les lignes auxiliaires des agents ([ci-dessous](#hand-work-to-your-other-accounts)). Si la session continue avec un autre compte, par exemple à une limite d'utilisation, l'étiquette change avec elle.
+
+## Retrouver la conversation après un redémarrage
+
+Une fois qu'un tour est terminé, ccam indique à herdr ou à l'application Herdr comment rouvrir la session. Au redémarrage, ce programme exécute cette commande dans le dossier de la session :
+
+```console
+ccam run c2 --resume 3f2c… --add-dir ../lib --permission-mode bypassPermissions --allow-dangerously-skip-permissions --effort high
+```
+
+La conversation s'ouvre sous `c2`, et vous retrouvez votre place.
+
+- **Dans herdr,** cela se produit quand herdr redémarre. Chaque volet que ccam a signalé se rouvre avec sa commande.
+- **Dans l'application Herdr,** cela se produit quand le moteur de l'application redémarre ou que l'ordinateur redémarre, et seulement pour un terminal conservé. Un terminal conservé que ccam n'a pas signalé se rouvre comme un shell vide dans son dossier. Un terminal qui n'est pas conservé n'est pas restauré.
+
+Les terminaux que vous ouvrez dans la fenêtre de l'application sont conservés. Un terminal ouvert autrement, par exemple depuis l'application mobile, peut ne pas l'être. `hc get $HC_TERMINAL_ID` indique si un terminal est conservé, et ceci l'active :
+
+```sh
+hc keep $HC_TERMINAL_ID
+```
+
+### Ce que la restauration rétablit
+
+La session revient comme elle était :
 
 - **Mode de permission et niveau d'effort.** Le mode dans lequel la session se trouvait à la fin du tour, y compris un mode que vous avez changé avec Shift+Tab, et son niveau d'effort. `default` est aussi écrit explicitement, pour que le paramètre `permissions.defaultMode` du compte ne donne pas à la session restaurée un autre mode.
 - **Options de démarrage que `--resume` ne rétablit pas.** Les options que vous avez données au démarrage de la session, comme `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` et les options d'outils et de prompt système. Le prompt, `--worktree` et les options qui choisissent une conversation sont écartés. Les serveurs MCP partagés n'ont pas besoin d'option dans la commande, car `ccam run` les ajoute de nouveau.
 - **Le mode bypass seulement si la session pouvait y entrer.** Il revient si la session a démarré en mode `bypassPermissions` (`--dangerously-skip-permissions` ou `--permission-mode bypassPermissions`) ou avec `--allow-dangerously-skip-permissions`. Une session démarrée sans ces options est restaurée sans bypass, quoi que dise le fichier de conversation. ccam le lit dans les options de démarrage du processus Claude Code lui-même, et non dans l'entrée du hook, ses variables d'environnement ou le fichier de conversation, qu'une commande exécutée dans la session pourrait falsifier ou modifier.
-- **Windows rétablit moins.** ccam n'y peut pas lire les options de démarrage d'un autre processus, donc la commande porte le mode de permission et le niveau d'effort, mais aucune option de démarrage et jamais bypass.
+- **Windows rétablit moins.** ccam n'y peut pas lire les options de démarrage d'un autre processus, donc la commande porte le mode de permission et le niveau d'effort, mais aucune option de démarrage et jamais bypass. L'application Herdr sous Windows reçoit l'étiquette et aucune restauration.
 
-ccam construit la commande comme pour un passage à un autre compte (`relay`, `auto_switch`) : une restauration et un passage traitent donc les mêmes options de la même façon. Si une option dépasse les limites de herdr pour une commande de restauration (un `'` dans un prompt système, ou plus de 64 arguments), la commande ne garde que le mode et le niveau d'effort.
+ccam construit la commande comme pour un passage à un autre compte (`relay`, `auto_switch`) : une restauration et un passage traitent donc les mêmes options de la même façon. Si une option dépasse les limites d'une commande de restauration (un `'` dans un prompt système dans herdr, ou plus de 64 arguments dans l'un ou l'autre), la commande ne garde que le mode et le niveau d'effort.
+
+## Confier du travail à vos autres comptes
+
+Depuis une session Claude Code dans herdr ou dans l'application Herdr, `ccam agent --pane "<task>"` exécute la tâche comme un Claude Code interactif dans une fenêtre à part, avec l'un de vos comptes. Ce peut être le compte de la session elle-même. Vous regardez l'agent travailler, vous répondez à ses demandes de permission, et sa réponse revient dans votre session.
+
+Vous tapez rarement cette commande vous-même. Avec le plugin `ccam` installé, demandez-le à Claude Code avec vos propres mots, par exemple « relisez cette modification avec l'un de mes autres comptes, et laissez-moi regarder ». Le skill du plugin fait démarrer l'agent à Claude Code avec `--pane`, dans herdr comme dans l'application Herdr. `/ccam:agent-driven-development` le fait pour chaque tâche d'un plan. Le plugin `ccam-herdr` n'est pas nécessaire pour cela.
+
+**Dans herdr,** l'agent s'ouvre dans un nouveau volet à côté du vôtre, sans prendre le focus. La barre latérale le nomme `claude · c3 · agent`. herdr affiche une notification quand l'agent vous attend. Le volet reste ouvert quand l'agent a terminé, et une suite peut le réutiliser.
+
+**Dans l'application Herdr,** l'agent s'ouvre dans un terminal auxiliaire sous votre session. La barre latérale le montre comme une ligne nommée d'après le compte, `c3`. Si un terminal portant ce nom est déjà ouvert, la ligne s'appelle `c3-2`.
+
+- Cliquez sur la ligne pour voir ce que fait l'agent et répondre à ses demandes de permission.
+- Quand l'agent vous attend, l'application signale son onglet et son espace comme ayant besoin de vous.
+- Quand l'agent a répondu, ccam le termine et supprime le terminal : la ligne disparaît. Votre session reçoit la réponse.
+- À une limite d'utilisation, l'agent continue avec un autre compte dans un nouveau terminal, et ccam supprime l'ancien.
+- Si l'exécution échoue ou si vous l'arrêtez, le terminal reste pour que vous puissiez le lire avec `hc read <terminal>`.
+- Une suite avec `--resume` ouvre un nouveau terminal.
+
+Votre session voit ces lignes dans l'application Herdr :
+
+```console
+$ ccam agent --pane "review the parser change"
+ccam: agent runs as c3 in Herdr terminal t5k; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
+ccam: the agent in Herdr terminal t5k is waiting for you
+The change drops the last token of every line …
+ccam: agent finished as c3; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+```
+
+La deuxième ligne apparaît quand l'agent s'arrête sur une demande de permission. Dans herdr, ces deux lignes nomment le volet au lieu du terminal : `ccam: agent runs as c3 in herdr pane w1:p4; session …` et `ccam: the agent in pane w1:p4 is waiting for you`.
+
+Si vous demandez à Claude Code de démarrer un autre Claude Code, il le démarre par ccam et non avec `hc run … claude` : l'agent reçoit ainsi un compte et les limites de ccam. Dans l'application Herdr, ccam ne touche qu'aux terminaux qu'il a ouverts. Il n'arrête ni ne redémarre jamais le moteur de l'application. [Dans herdr](/features/agent#in-herdr) décrit en détail le fonctionnement de `--pane`.
 
 ## Limites
 
-- **Avant la fin du premier tour.** Claude Code écrit le fichier de conversation après votre premier prompt, et une conversation qui n'existe pas ne peut pas être reprise. Un redémarrage de herdr avant ne restaure pas le volet. Le nom dans la barre latérale, lui, est déjà là.
-- **Juste après `/clear`.** La nouvelle session n'a pas encore de fichier de conversation, donc herdr garde la commande de la conversation d'avant `/clear` jusqu'à la fin du tour suivant. Un redémarrage entre-temps ouvre l'ancienne conversation.
-- **Un volet où Claude Code s'était déjà terminé.** herdr peut ignorer le nom envoyé quand une nouvelle session démarre dans un tel volet. Le nom apparaît après la fin du premier tour.
-- **Une session ouverte avec `--resume` ou `--continue`.** ccam envoie la commande au démarrage, mais herdr n'a peut-être pas encore remarqué Claude Code et la refuse. La fin du premier tour l'envoie de nouveau. Un redémarrage avant ne restaure pas le volet.
-- **Sessions `claude -w`.** Claude Code range la conversation sous le worktree, et herdr exécute la commande de restauration dans le dossier du volet, donc `--resume` peut ne pas la trouver. L'option `--worktree` n'est pas reprise.
+- **Avant la fin du premier tour.** Claude Code écrit le fichier de conversation après votre premier prompt, et une conversation qui n'existe pas ne peut pas être reprise. Un redémarrage avant ne restaure pas la session. L'étiquette du compte ou le nom dans la barre latérale est déjà là.
+- **Juste après `/clear`.** La nouvelle session n'a pas encore de fichier de conversation : la commande de restauration précédente reste donc jusqu'à la fin du tour suivant. Un redémarrage entre-temps ouvre la conversation d'avant `/clear`.
+- **Sessions `claude -w`.** Claude Code range la conversation sous le worktree, et la commande de restauration s'exécute dans le dossier de la session : `--resume` peut donc ne pas la trouver. L'option `--worktree` n'est pas reprise.
+- **Un volet où Claude Code s'était déjà terminé (herdr).** herdr peut ignorer le nom de la barre latérale envoyé quand une nouvelle session démarre dans un tel volet. Le nom apparaît après la fin du premier tour.
+- **Une session ouverte avec `--resume` ou `--continue` (herdr).** ccam envoie la commande au démarrage, mais herdr n'a peut-être pas encore remarqué Claude Code et la refuse. La fin du premier tour l'envoie de nouveau. Un redémarrage avant ne restaure pas le volet.
 - **herdr plus ancien.** Avant la 0.9.2, herdr ignore la commande de restauration.
+- **Un terminal créé avant que l'application Herdr donne un jeton aux terminaux.** Un tel terminal reçoit l'étiquette, mais ccam ne peut pas signer d'enregistrement de restauration pour lui. Ouvrez un nouveau terminal.
+- **Un autre émetteur d'enregistrements de restauration (application Herdr).** Si Claude Code ou un autre programme se met à envoyer son propre enregistrement de restauration pour la même session, c'est le dernier qui l'emporte. ccam en envoie un après chaque tour : c'est donc en général celui de ccam qui reste.
 
-Ces points suivent la documentation et le code source de herdr 0.9.5. herdr peut changer la façon dont il accepte les signalements.
-
-## L'intégration herdr pour Claude Code
-
-Avec ccam, vous n'avez pas besoin de `herdr integration install claude`, et mieux vaut ne pas l'utiliser. Les deux rouvriraient un volet, la commande de ccam en premier. Mais un volet que ccam n'a pas encore signalé, comme un volet qui attend la fin de son premier tour, retomberait sur le `claude --resume` propre à herdr, qui s'ouvre sous `~/.claude`, peut-être avec le mauvais compte.
-
-La commande `herdr agent start --kind claude` tape `claude` dans le shell du volet, donc elle ne passe pas par ccam : ce volet n'a ni compte, ni nom dans la barre latérale, ni commande de restauration de ccam. Ouvrez plutôt un volet et lancez `ccam <name>` dans son shell. Pour confier une tâche à un autre compte dans un volet, utilisez `ccam agent --pane` ([ci-dessous](#agents-on-other-accounts-in-a-pane)).
-
-## Agents sur d'autres comptes dans un volet
-
-Depuis une session Claude Code dans un volet herdr, `ccam agent --pane "<task>"` exécute la tâche comme un Claude Code interactif dans un nouveau volet à côté du vôtre, avec l'un de vos comptes, y compris celui de la session. La barre latérale nomme le volet `claude · <account> · agent`, vous répondez dans le volet aux demandes de permission de l'agent, et herdr affiche une notification quand il vous attend. Il ne faut que herdr et ccam, pas le plugin `ccam-herdr`. ccam ne donne à herdr aucune commande de restauration pour ces volets : après un redémarrage de herdr, `ccam agent --pane --resume <id>` poursuit la conversation. [Dans herdr](/features/agent#in-herdr) en décrit le fonctionnement.
-
-## Ce que fait ccam
-
-La commande `ccam hook herdr` s'exécute au début d'une session et à la fin de chaque tour :
-
-1. Le hook vérifie qu'il s'exécute dans un volet herdr (`HERDR_ENV=1`, `HERDR_PANE_ID` et `HERDR_BIN_PATH` définis). Hors de herdr, il s'arrête avant de lire quoi que ce soit.
-2. Il s'arrête pour une session devant laquelle personne n'est assis (`claude -p`, sessions en arrière-plan), pour les workers de `ccam agent` (`ccam agent --pane` définit lui-même le nom de son volet dans la barre latérale), pour le tour d'un sous-agent et pour une session que ccam n'a pas lancée.
-3. Il signale le nom du volet à herdr : `herdr pane report-metadata … --display-agent "claude · work"`.
-4. Si le fichier de conversation existe et appartient au compte, il construit la commande de restauration à partir du mode de la session, de son niveau d'effort et des options de démarrage du processus Claude Code, puis la signale : `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
-
-Le hook ne parle à herdr que par le programme `herdr`, laisse 2 secondes à chaque appel, ignore tout échec et n'affiche jamais rien, si bien qu'un herdr absent ou lent n'apparaît jamais comme une erreur de hook. Il ne définit que le nom et la commande de restauration. L'état que herdr affiche pour l'agent (en cours, inactif, bloqué) reste celui de herdr, tiré de l'écran. Quand herdr voit Claude Code se terminer, il abandonne les deux. herdr accepte de nouveau le même signalement sans rien changer, donc le répéter à chaque tour est sans danger, et c'est ainsi qu'un signalement refusé a une nouvelle chance.
+Ces points suivent la documentation et le code source de herdr 0.9.5 et de herdr-core 0.1.23. L'un comme l'autre peut changer la façon dont il accepte les signalements.
 
 ## Problèmes et solutions
 
@@ -88,17 +171,50 @@ Le hook ne parle à herdr que par le programme `herdr`, laisse 2 secondes à cha
 
 Le plugin est plus récent que votre ccam, qui ne connaît pas encore `ccam hook herdr` (`ccam hook --help` montre les hooks de votre ccam). Lancez `ccam update`.
 
-### La barre latérale affiche toujours `claude`
+### La barre latérale affiche toujours `claude` (herdr)
 
 Vérifiez que `echo $HERDR_ENV` affiche `1` dans le volet, que vous avez démarré la session avec `ccam <name>` (un `claude` lancé seul ne passe pas par ccam) et que le compte charge le plugin : `ccam ext` l'indique. Dans un volet où Claude Code s'était déjà terminé, le nom apparaît à la fin du premier tour ([Limites](#limits)).
 
-### Après un redémarrage, le volet s'est ouvert avec le mauvais compte, ou ne s'est pas ouvert
+### Le terminal n'a pas d'étiquette `ccam.account` (application Herdr)
 
-La conversation n'avait pas encore de tour terminé, ou herdr est plus ancien que la 0.9.2, ou l'intégration propre à herdr pour Claude Code a rouvert un volet que ccam n'avait pas encore signalé ([ci-dessus](#the-herdr-integration-for-claude-code)). Pour continuer à la main, lancez `ccam work --resume` dans le dossier du volet.
+Vérifiez que `echo $HC_TERMINAL_ID` affiche une adresse, que vous avez démarré la session avec `ccam <name>` et non depuis l'onglet Claude du menu +, et que le compte charge le plugin (`ccam ext`). L'étiquette exige `herdr-core` ou `hc` dans le `PATH` que voit Claude Code. Un shell atteint par ssh depuis un terminal de l'application a `HC_TERMINAL_ID` mais peut n'avoir ni l'un ni l'autre : ccam ne fait alors rien.
+
+### Après un redémarrage, le volet s'est ouvert avec le mauvais compte, ou ne s'est pas ouvert (herdr)
+
+La conversation n'avait pas encore de tour terminé, ou herdr est plus ancien que la 0.9.2, ou l'intégration propre à herdr pour Claude Code a rouvert un volet que ccam n'avait pas encore signalé ([ci-dessus](#start-each-session-with-ccam)). Pour continuer à la main, lancez `ccam c2 --resume` dans le dossier du volet.
+
+### Après un redémarrage, le terminal est un shell vide ou a disparu (application Herdr)
+
+Un shell vide signifie que la conversation n'avait pas encore de tour terminé, ou que le terminal a été créé avant que l'application donne un jeton aux terminaux, ou que la session n'a pas été démarrée par ccam. Un terminal qui a disparu n'était pas conservé : lancez `hc keep $HC_TERMINAL_ID` la prochaine fois ([ci-dessus](#get-the-conversation-back-after-a-restart)). Pour continuer à la main, lancez `ccam c2 --resume` dans le dossier.
 
 ### Il manque une option à la session restaurée
 
-La commande porte les options avec lesquelles le processus Claude Code a été démarré. Une option que vous avez définie plus tard, par exemple avec `/add-dir`, n'en fait pas partie. Une commande qui enfreint les règles de herdr (voir [Ce que la restauration rétablit](#what-a-restore-brings-back)) ne garde que le mode et le niveau d'effort.
+La commande porte les options avec lesquelles le processus Claude Code a été démarré. Une option que vous avez définie plus tard, par exemple avec `/add-dir`, n'en fait pas partie. Une commande qui dépasse les limites d'une commande de restauration (voir [Ce que la restauration rétablit](#what-a-restore-brings-back)) ne garde que le mode et le niveau d'effort.
+
+### `--pane needs herdr or the Herdr app`
+
+`ccam agent --pane` quitte avec le code 2 et ce message quand il ne s'exécute pas depuis une session Claude Code dans herdr ou dans l'application Herdr. Démarrez la session dans un volet ou un terminal. Dans l'application Herdr, `herdr-core` ou `hc` doit aussi se trouver dans le `PATH`.
+
+### Un terminal auxiliaire est resté ouvert (application Herdr)
+
+ccam conserve le terminal d'un agent qui a échoué ou que vous avez arrêté, pour que vous puissiez voir pourquoi. Lisez-le avec `hc read t5k`, et supprimez-le avec `hc rm t5k` quand vous avez fini. ccam supprime lui-même le terminal après une réponse, ou quand l'agent continue avec un autre compte à une limite d'utilisation.
+
+### ccam n'a pas pu démarrer l'agent dans un terminal (application Herdr)
+
+ccam affiche l'un de ces trois messages :
+
+- `herdr-core could not start the agent in a Herdr terminal (…)` ou `the Herdr terminal did not start ccam`. Rien ne s'est exécuté dans un terminal. ccam supprime le terminal qu'il a ouvert et exécute la tâche en arrière-plan à la place, comme le fait `ccam agent` sans `--pane`.
+- `the agent's ccam in Herdr terminal t5k failed; see it with: hc read t5k`. ccam a démarré dans le terminal mais a échoué avant l'exécution de Claude Code, par exemple parce que `claude` est introuvable. ccam quitte avec le code `1` et laisse le terminal, qui montre l'erreur.
+- `herdr-core did not see the agent's Claude Code start in Herdr terminal t5k, so ccam stopped it`. ccam quitte avec le code `1` et laisse le terminal pour que vous le lisiez.
+
+## Ce que fait ccam
+
+`ccam hook herdr` s'exécute au début d'une session et à la fin de chaque tour. Il s'arrête pour une session devant laquelle personne n'est assis (`claude -p`, sessions en arrière-plan), pour les workers de `ccam agent`, pour le tour d'un sous-agent et pour une session que ccam n'a pas lancée.
+
+- **Dans herdr,** il exécute `herdr pane report-metadata … --display-agent "claude · c2"` pour le nom et, quand le fichier de conversation existe et appartient au compte, `herdr pane report-agent-session … -- ccam run c2 --resume <id> …` pour la commande de restauration.
+- **Dans l'application Herdr,** il exécute `hc label <terminal> ccam.account=c2` et écrit un enregistrement de restauration pour la même commande dans le terminal de Claude Code. L'enregistrement est signé avec le jeton propre au terminal : l'application ne l'accepte donc que d'un programme qui tourne dans ce terminal.
+
+Chaque appel à `herdr` ou `hc` dispose de 2 secondes, tout échec est ignoré et le hook n'affiche jamais rien, si bien qu'un programme absent ou lent n'apparaît jamais comme une erreur de hook. Il ne définit que le nom, l'étiquette et la commande de restauration. L'état affiché pour Claude Code (en cours, inactif, bloqué) reste celui de herdr et de l'application : ccam ne le signale jamais. Quand Claude Code se termine, les deux oublient la commande de restauration. La renvoyer à chaque tour est sans danger, et c'est ainsi qu'un signalement refusé a une nouvelle chance.
 
 ## Voir aussi
 

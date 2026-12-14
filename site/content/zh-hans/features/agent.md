@@ -4,10 +4,10 @@ description: "ccam agent 以你的另一个账号运行 Claude Code 任务的一
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "bcda67cf8cdb"
+sourceHash: "3fa9431a4973"
 ---
 
-Claude Code 自带的子代理和启动它们的会话使用同一个账号，消耗的也是这个账号的用量。`ccam agent "<task>"` 则在同一个文件夹中，以你的另一个账号用 `claude -p` 运行任务，并输出 Claude 的最后一条回复。从 Claude Code 会话中调用时，它就像一个消耗其他账号用量的子代理。这样，一个长任务在会话自己的账号本该耗尽用量之后，仍能继续进行。在 [herdr](/guides/herdr) 中，它还可以改在你所在窗格旁边的窗格里运行，你可以在那里看着它工作，并回答它的权限提示（[在 herdr 中](#in-herdr)）。
+Claude Code 自带的子代理和启动它们的会话使用同一个账号，消耗的也是这个账号的用量。`ccam agent "<task>"` 则在同一个文件夹中，以你的另一个账号用 `claude -p` 运行任务，并输出 Claude 的最后一条回复。从 Claude Code 会话中调用时，它就像一个消耗其他账号用量的子代理。这样，一个长任务在会话自己的账号本该耗尽用量之后，仍能继续进行。在 [herdr 或 Herdr 应用](/guides/herdr)中，它还可以改在单独的窗格或终端里运行，你可以在那里看着它工作，并回答它的权限提示（[在 herdr 中](#in-herdr)）。
 
 ## 用法
 
@@ -100,14 +100,14 @@ work     failed              1h ago   Task 2: print the agent state in a table
 状态有：
 
 - `starting`：用 `--pane` 启动的代理正在窗格中打开它的 Claude Code，还没有开始处理任务。
-- `running`：代理正在工作。herdr 窗格中的代理会在状态后面显示 `pane <id>`，如上面的第一行。
+- `running`：代理正在工作。herdr 窗格或 Herdr 应用终端中的代理会在状态后面显示 `pane <id>`，如上面的第一行。
 - `waiting`：它的账号达到了用量限制，也没有其他账号还有余量，所以在等某个账号重置（`--wait`）。
 - `done`：已完成。
 - `failed`：以错误结束，或者没有账号可以继续运行。
 - `moved`：它的账号达到了用量限制，对话改由另一个账号继续。任务列以 `→ <account>` 结尾，继续运行的那次是单独的一行，就像上面的第二个 `work` 行。
 - `stopped`：运行被中断，或者它的 `ccam agent` 被杀掉了。
 
-`--session <id>` 把列表限制为那个 Claude Code 会话启动的代理（不论多久之前），可以多次指定；`$CLAUDE_CODE_SESSION_ID` 是运行这条命令的会话的 id。没有代理时，它会打印 `No agents for this session.`；不加 `--session` 时打印 `No agents in the last 24 hours.` `--json` 输出一个对象列表（没有代理时是 `[]`），键为 `session_id`、`account`、`caller`、`caller_session`、`title`、`cwd`、`state`、`moved_to`、`follows`、`pane`、`started_at` 和 `ended_at`（代理运行或等待时，或被杀掉时，最后一项为空）。`follows` 是这次运行所接续的那次运行的会话 id：要么是它在用量限制处接着往下做的那次运行，要么是 `--resume` 指定的那次；第一次运行时它为空。`pane` 是用 `--pane` 启动的代理所在的 herdr 窗格，其他情况下为空：
+`--session <id>` 把列表限制为那个 Claude Code 会话启动的代理（不论多久之前），可以多次指定；`$CLAUDE_CODE_SESSION_ID` 是运行这条命令的会话的 id。没有代理时，它会打印 `No agents for this session.`；不加 `--session` 时打印 `No agents in the last 24 hours.` `--json` 输出一个对象列表（没有代理时是 `[]`），键为 `session_id`、`account`、`caller`、`caller_session`、`title`、`cwd`、`state`、`moved_to`、`follows`、`pane`、`started_at` 和 `ended_at`（代理运行或等待时，或被杀掉时，最后一项为空）。`follows` 是这次运行所接续的那次运行的会话 id：要么是它在用量限制处接着往下做的那次运行，要么是 `--resume` 指定的那次；第一次运行时它为空。`pane` 是用 `--pane` 启动的代理所在的 herdr 窗格或 Herdr 应用终端，其他情况下为空：
 
 ```json
 [
@@ -132,14 +132,14 @@ work     failed              1h ago   Task 2: print the agent state in a table
 
 ## 在 herdr 中
 
-[herdr](https://github.com/ogulcancelik/herdr) 是面向编程代理的终端复用器（[在 ccam 中使用 herdr](/guides/herdr)）。在 herdr 窗格里的 Claude Code 会话中，`--pane` 会让代理作为交互式的 Claude Code 在你旁边的新窗格中运行，这样你可以看着它工作，并回答它的权限提示：
+[herdr](https://github.com/ogulcancelik/herdr) 是面向编程代理的终端复用器，Herdr 应用是用来运行它们的桌面应用（[在 ccam 中使用 herdr 和 Herdr 应用](/guides/herdr)）。在 herdr 窗格或 Herdr 应用终端里的 Claude Code 会话中，`--pane` 会让代理作为交互式的 Claude Code 在你旁边的新窗格中运行（在 Herdr 应用中，是你的会话下方的辅助终端），这样你可以看着它工作，并回答它的权限提示：
 
 ```sh
 ccam agent --pane "review the parser change; reply with what is wrong"
 ccam agent --pane --json < task.md
 ```
 
-新窗格打开时不会抢走焦点，herdr 的侧边栏把它命名为 `claude · <account> · agent`；这不需要 [ccam-herdr 插件](/guides/herdr)。同一个会话再启动的代理会堆叠在最新打开的代理窗格下面，所以你自己的窗格只会变窄一次。标准错误中的几行会指明窗格：
+新窗格打开时不会抢走焦点，herdr 的侧边栏把它命名为 `claude · <account> · agent`；这不需要 [ccam-herdr 插件](/guides/herdr)。同一个会话再启动的代理会堆叠在最新打开的代理窗格下面，所以你自己的窗格只会变窄一次。在 Herdr 应用中，侧边栏把代理显示为以账号命名的辅助行，点击这一行就能看着它工作。标准错误中的几行会指明窗格：
 
 ```console
 $ ccam agent --pane "review the parser change"
@@ -149,18 +149,18 @@ The change drops the last token of every line …
 ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
-第二行在代理因权限提示而停下时出现，第三行是代理的最后一条回复。
+第二行在代理因权限提示而停下时出现，第三行是代理的最后一条回复。在 Herdr 应用中，前两行指明的是终端而不是窗格。
 
 - **账号。** ccam 选择账号的方式和 [`ccam pick`](/features/pick) 相同，选项也和上面一样，而且调用它的会话的账号也在候选之列。恰好选中它时，标准错误会显示 `(this session's account)`。登录到同一个 Claude 账号的其他文件夹仍然不参与，其他组织也一样，除非你指定 `--cross-org`。不加 `--pane` 时，`ccam agent` 仍然从不以调用它的账号运行。代理只沿用调用它的会话的权限模式和推理强度，不会更多，见[下文](#how-it-works)。
-- **权限提示。** 你在窗格中回答它们。代理因某个权限提示而停下时，herdr 会显示通知 `ccam: agent on <account> needs you`，ccam 则打印 `ccam: the agent in pane <pane> is waiting for you`。调用该代理的 Claude Code 不会替你回答。
+- **权限提示。** 你在窗格中回答它们。代理因某个权限提示而停下时，herdr 会显示通知 `ccam: agent on <account> needs you`，ccam 则打印 `ccam: the agent in pane <pane> is waiting for you`。Herdr 应用不显示通知，而是把该终端的选项卡标为需要你处理。调用该代理的 Claude Code 不会替你回答。
 - **关于任务的问题。** 代理运行时没有 AskUserQuestion 工具，所以它会把这类问题写在回复里，回复作为结果回到调用它的会话，由该会话用 `--resume` 回答。
-- **何时结束。** ccam 等代理的这一轮结束，然后结束代理的 Claude Code；在窗格里按 Esc 来中断代理不算结束，所以 ccam 会继续等它的下一条回复。窗格保持打开，显示 ccam 的一行说明代理是如何结束的，然后是代理的最后一条回复。输出和不加 `--pane` 时相同，`--json` 会多出窗格：`{account, session_id, result, is_error, accounts, pane}`。
-- **追加任务。** `ccam agent --pane --resume <id> "<follow-up>"` 会在原来的窗格仍然打开、且其中的 shell 停在提示符处时，在同一个窗格里重新打开这段对话。如果你关闭了该窗格，或在其中启动了别的程序，ccam 会改在新窗格中打开。代理结束时 ccam 不会关闭窗格。用完后用 `herdr pane close <pane>` 关闭；ccam 只处理它自己打开的窗格。
-- **达到用量限制时，** 对话会改由另一个账号继续，和不加 `--pane` 时一样：如果窗格中的 shell 已回到提示符处，就在同一个窗格中继续，否则在新窗格中继续。用 `--wait` 等账号重置之后，对话总是在新窗格中继续，因为这期间你可能已经用过旧窗格了。
-- **窗格无法启动 ccam 时。** ccam 通过在窗格的 shell 中输入一条简短的 `ccam` 命令来启动代理，所以 `ccam` 必须在那个 shell 的 `PATH` 中。如果窗格没有启动它，ccam 会关闭为这次运行打开的窗格（`--resume` 重用的窗格保持打开），在标准错误中说明原因，并改为在后台运行任务。如果 ccam 已在窗格中启动，但 herdr 不认识代理的 Claude Code，ccam 会停止它，关闭窗格，并以 `1` 退出。如果窗格中的 ccam 在 Claude Code 运行之前就失败了（例如找不到 `claude`），窗格会带着这条错误保持打开，ccam 以 `1` 退出。
-- **在 herdr 之外与在 Windows 上。** 在 herdr 窗格之外使用 `--pane` 会以 `2` 退出。在 Windows 上，它在后台运行代理，并在标准错误中说明，因为那里的 Claude Code 只能靠杀掉进程来结束。
+- **何时结束。** ccam 等代理的这一轮结束，然后结束代理的 Claude Code；在窗格里按 Esc 来中断代理不算结束，所以 ccam 会继续等它的下一条回复。窗格保持打开，显示 ccam 的一行说明代理是如何结束的，然后是代理的最后一条回复。输出和不加 `--pane` 时相同，`--json` 会多出窗格：`{account, session_id, result, is_error, accounts, pane}`。在 Herdr 应用中，代理回答之后，或在用量限制处改以另一个账号继续之后，ccam 会删除终端；运行失败或被停止后则保留终端，这样你可以在终端里看到原因。
+- **追加任务。** `ccam agent --pane --resume <id> "<follow-up>"` 会在原来的窗格仍然打开、且其中的 shell 停在提示符处时，在同一个窗格里重新打开这段对话。如果你关闭了该窗格，或在其中启动了别的程序，ccam 会改在新窗格中打开。代理结束时 ccam 不会关闭 herdr 窗格。用完后用 `herdr pane close <pane>` 关闭；ccam 只处理它自己打开的窗格。Herdr 应用每次追加任务都会打开新终端。
+- **达到用量限制时，** 对话会改由另一个账号继续，和不加 `--pane` 时一样：如果窗格中的 shell 已回到提示符处，就在同一个窗格中继续，否则在新窗格中继续（在 Herdr 应用中总是在新终端中继续）。用 `--wait` 等账号重置之后，对话总是在新窗格中继续，因为这期间你可能已经用过旧窗格了。
+- **窗格无法启动 ccam 时（herdr）。** ccam 通过在窗格的 shell 中输入一条简短的 `ccam` 命令来启动代理，所以 `ccam` 必须在那个 shell 的 `PATH` 中。如果窗格没有启动它，ccam 会关闭为这次运行打开的窗格（`--resume` 重用的窗格保持打开），在标准错误中说明原因，并改为在后台运行任务。如果 ccam 已在窗格中启动，但 herdr 不认识代理的 Claude Code，ccam 会停止它，关闭窗格，并以 `1` 退出。如果窗格中的 ccam 在 Claude Code 运行之前就失败了（例如找不到 `claude`），窗格会带着这条错误保持打开，ccam 以 `1` 退出。Herdr 应用通过完整路径启动 ccam，不经过 shell，所以在那里 ccam 不必在任何 PATH 中。它失败时的结局相同：没能启动 ccam 的终端会被删除，任务改在后台运行；ccam 或 Claude Code 失败的终端会保留下来供你查看。
+- **在 herdr 之外与在 Windows 上。** 在 herdr 窗格和 Herdr 应用终端之外使用 `--pane` 会以 `2` 退出。在 Windows 上，它在后台运行代理，并在标准错误中说明，因为那里的 Claude Code 只能靠杀掉进程来结束。
 
-装好 [ccam 插件](/docs/install#claude-code-plugin)后，只要 Claude Code 在 herdr 中运行，它的技能和 `/ccam:agent-driven-development` 就会给它们启动的代理加上 `--pane`，并在用完后关闭它们自己打开的窗格。已经装过插件的话，运行 `/plugin update`。
+装好 [ccam 插件](/docs/install#claude-code-plugin)后，只要 Claude Code 在 herdr 或 Herdr 应用中运行，它的技能和 `/ccam:agent-driven-development` 就会给它们启动的代理加上 `--pane`，并在用完后关闭它们自己打开的 herdr 窗格（Herdr 应用的终端由 ccam 自己删除）。已经装过插件的话，运行 `/plugin update`。
 
 ## 工作原理
 
@@ -168,12 +168,12 @@ ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2
 2. **选择方式和 `ccam pick` 一样。** 用量的查询方式和 [`ccam pick`](/features/pick) 相同；只要还有余量的账号够多，相隔 2 分钟以内启动的代理会分到不同的账号。
 3. **只沿用会话的权限，绝不扩大。** `claude -p` 里没有人能批准工具调用，所以代理沿用调用它的会话的权限模式和推理强度。从终端运行时，适用 Claude Code 的默认模式和你设置中的权限规则。`ccam agent` 没有任何能授予更多权限的选项。
 4. **达到用量限制时，对话会接着进行。** 代理的账号达到限额时，ccam 会像[插件钩子](/features/usage#the-limit-record)那样记下这次限额，然后以余量最多的账号继续同一段对话：Claude Code 把对话复制过去（`--resume <file> --fork-session`），第一条消息是“Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.”每个账号只尝试一次。
-5. **每段代理对话都有记录**，保存在 `~/.local/state/ccam/agent/<session id>.json` 中（保留 30 天）：账号、文件夹、任务标题、调用它的账号和 Claude Code 会话、状态、它所接续的会话（`follows`，在从另一次运行接着往下做时有值）、它所在的 herdr 窗格（`--pane`），以及开始和结束时间。代理运行期间，它的 `ccam agent` 会在记录旁边持有一个锁文件 `<session id>.lock`；`--list` 就是靠它区分仍在运行的代理和被杀掉的代理，而不会去读代理的输出。`--resume <id>` 会在原来的文件夹中继续这段对话：原来的账号还有余量就用它，否则换另一个账号。[`ccam next --continue`](/features/next) 会跳过代理对话，所以它继续的始终是你自己的对话。
+5. **每段代理对话都有记录**，保存在 `~/.local/state/ccam/agent/<session id>.json` 中（保留 30 天）：账号、文件夹、任务标题、调用它的账号和 Claude Code 会话、状态、它所接续的会话（`follows`，在从另一次运行接着往下做时有值）、它所在的 herdr 窗格或 Herdr 应用终端（`--pane`），以及开始和结束时间。代理运行期间，它的 `ccam agent` 会在记录旁边持有一个锁文件 `<session id>.lock`；`--list` 就是靠它区分仍在运行的代理和被杀掉的代理，而不会去读代理的输出。`--resume <id>` 会在原来的文件夹中继续这段对话：原来的账号还有余量就用它，否则换另一个账号。[`ccam next --continue`](/features/next) 会跳过代理对话，所以它继续的始终是你自己的对话。
 
 ## 安全性与边界情况
 
 - 代理不能再启动自己的代理：ccam 会给它加上 `CCAM_AGENT=1` 标记，`ccam agent` 在这样的环境中会拒绝运行。
-- 停止 `ccam agent`（按 Ctrl+C、收到信号，或 Claude Code 中断这条命令）也会停止代理。使用 `--pane` 时，这会结束代理的 Claude Code，窗格则保持打开。
+- 停止 `ccam agent`（按 Ctrl+C、收到信号，或 Claude Code 中断这条命令）也会停止代理。使用 `--pane` 时，这会结束代理的 Claude Code，窗格或终端则保持打开。
 - 代理看不到调用它的那段对话，只能看到自己的任务。
 - 同时编辑相同文件的代理会覆盖彼此的修改。请给每个代理分配任务中各自的部分，或者各自的 git worktree。
 - 调用方的会话移到另一个账号时（[`auto_switch`](/features/auto-switch)），它启动的代理也会随之停止。它们的对话还在：用 `--resume <id>` 可以继续。

@@ -5,7 +5,7 @@ description: "Alle Befehle und Optionen von ccam, von ccam add und ccam <name> b
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "4480464e7f4a"
+sourceHash: "671c90d88320"
 ---
 
 Setze `--dry-run` vor einen Befehl, um zu sehen, was er tun würde, ohne dass er es tut, zum Beispiel `ccam --dry-run work`. Das geht beim Starten von Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) und bei `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` und `doctor --fix`. Befehle, die nur lesen, etwa `list`, `usage`, `share` und `ext`, nehmen die Option an und ändern ohnehin nichts. Alle übrigen lehnen sie ab und laufen dann gar nicht, auch `group rename`.
@@ -77,7 +77,7 @@ Namen bestehen aus den Zeichen a-z, 0-9, `.`, `-` und `_`. Ein Name darf weder e
 - `--wait` erwartet seinen Wert nach `=` (`--wait=2h`). Schreibst du ihn mit Leerzeichen, lehnt ccam die Option mit einem Hinweis ab. Lässt sich kein Konto wählen, beenden sich die Befehle mit Code 75 oder warten mit `--wait`, bis das erste Konto zurückgesetzt wird.
 - `ccam next --continue` nimmt ein Gespräch auch zwischen Konten mit, die keinen Verlauf teilen: Claude Code kopiert es dann in das neue Konto. Mit `--brief` beginnt das neue Konto stattdessen ein neues Gespräch mit einer Zusammenfassung des letzten, die ccam ohne Modell schreibt ([`--brief`](/features/next#brief)).
 - Anders als `ccam <name>` wertet `ccam next` eigene Optionen aus, deshalb gehören Optionen von Claude Code hinter `--`. Ohne diesen Trenner bricht ccam mit `unknown flag` ab.
-- `ccam agent` führt eine Aufgabe mit `claude -p` in diesem Ordner aus, und zwar mit einem anderen Konto als dem, aus dem es aufgerufen wird, im Berechtigungsmodus und mit der Effort-Stufe der aufrufenden Sitzung. Danach gibt der Befehl die letzte Antwort von Claude aus. Erreicht dieses Konto sein Limit, geht das Gespräch mit einem weiteren Konto weiter ([Subagenten mit anderen Konten](/features/agent)). In herdr führt `--pane` die Aufgabe stattdessen als interaktive Claude Code-Sitzung in einem neuen Pane aus und darf auch das aufrufende Konto verwenden ([In herdr](/features/agent#in-herdr)).
+- `ccam agent` führt eine Aufgabe mit `claude -p` in diesem Ordner aus, und zwar mit einem anderen Konto als dem, aus dem es aufgerufen wird, im Berechtigungsmodus und mit der Effort-Stufe der aufrufenden Sitzung. Danach gibt der Befehl die letzte Antwort von Claude aus. Erreicht dieses Konto sein Limit, geht das Gespräch mit einem weiteren Konto weiter ([Subagenten mit anderen Konten](/features/agent)). In herdr oder der Herdr-App führt `--pane` die Aufgabe stattdessen als interaktive Claude Code-Sitzung in einem neuen Pane oder Terminal aus und darf auch das aufrufende Konto verwenden ([In herdr](/features/agent#in-herdr)).
 - In Claude Code gibt `/ccam:switch [account]` aus dem Plugin ein Gespräch an ein anderes Konto weiter, und `ccam hook` ist der Befehl, den die Hooks des Plugins ausführen.
 - Mit `auto_switch = true` in `config.toml` (Linux und macOS; standardmäßig aus) beendet der Limit-Hook außerdem eine interaktive Sitzung, die ccam gestartet hat, und setzt sie mit einem anderen Konto fort, das noch Spielraum hat, aber nur mit einem Konto derselben Art: einem anderen Platz derselben Organisation oder einem anderen privaten Tarif ([`auto_switch`](/features/auto-switch)).
 

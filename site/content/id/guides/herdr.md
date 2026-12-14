@@ -1,86 +1,169 @@
 ---
-title: "Memakai herdr dengan ccam"
-description: "Lihat akun ccam yang dipakai setiap panel herdr, dan buka kembali percakapan panel dengan akun yang sama setelah herdr dimulai ulang, lewat plugin ccam-herdr."
+title: "Memakai herdr dan aplikasi Herdr dengan ccam"
+description: "Pakai ccam di herdr atau aplikasi Herdr. Lihat akun tiap panel atau terminal, buka kembali percakapan setelah dimulai ulang, dan serahkan tugas ke akun lain."
 updated: 2026-12-14
-order: 5
+order: 0
 translation: machine
-sourceHash: "981c7e79e4f9"
+sourceHash: "1cadc7d6865d"
 ---
 
-[herdr](https://github.com/ogulcancelik/herdr) adalah multiplexer terminal untuk agen coding. Jika Anda menjalankan Claude Code di beberapa panel herdr, masing-masing sebagai akun ccam yang berbeda, ada dua hal yang bermasalah tanpa bantuan. Sidebar menampilkan setiap panel sebagai `claude`, jadi Anda tidak bisa tahu akun mana yang dipakai sebuah panel. Lalu, saat herdr dimulai ulang dan integrasi Claude Code-nya terpasang, herdr membuka kembali setiap panel dengan perintah `claude --resume <id>` biasa. Perintah itu memakai `~/.claude`, bukan folder akun, sehingga percakapan tidak ditemukan atau terbuka di akun yang salah.
+[herdr](https://github.com/ogulcancelik/herdr) dan aplikasi Herdr sama-sama menampilkan beberapa sesi Claude Code dalam satu layar. ccam bekerja dengan keduanya, sehingga setiap sesi tetap memakai akunnya sendiri. Anda mendapat tiga hal:
 
-Plugin `ccam-herdr` memperbaiki keduanya. Plugin ini memberi tahu herdr akun yang dipakai setiap panel (sidebar menampilkan `claude · work`) dan perintah yang membuka kembali percakapan sebagai akun itu.
+- Anda bisa tahu akun mana yang dipakai setiap sesi.
+- Setelah dimulai ulang, sesi kembali sebagai akun yang sama, di percakapan yang sama.
+- Sebuah sesi bisa menyerahkan tugas ke akun Anda yang lain, di jendela tempat Anda memantaunya bekerja.
+
+Tanpa ccam, semua ini tidak terjadi:
+
+- Setiap sesi hanyalah `claude`, jadi Anda tidak bisa membedakan akunnya.
+- Setelah dimulai ulang, herdr membuka kembali sesi dengan `claude --resume` biasa. Perintah itu memakai `~/.claude`, bukan folder akun, sehingga percakapan tidak ditemukan atau terbuka di akun yang salah.
+- Setelah dimulai ulang, aplikasi Herdr mengembalikan terminal sebagai shell kosong.
+- Tugas yang diserahkan ke akun lain berjalan di tempat yang tidak terlihat.
+
+## Mana yang Anda pakai?
+
+Keduanya adalah dua program yang berbeda.
+
+| | herdr | Aplikasi Herdr |
+| --- | --- | --- |
+| Apa itu | Multiplexer terminal untuk agen coding. Perintahnya `herdr`. | Aplikasi desktop. Mesinnya herdr-core. Perintahnya `herdr-app` dan `hc`. |
+| Claude Code berjalan di | Sebuah panel | Sebuah terminal (satu tab) |
+| Anda berada di dalamnya jika | `echo $HERDR_ENV` mencetak `1` | `echo $HC_TERMINAL_ID` mencetak alamat seperti `t1w` |
+
+Jika herdr berjalan di dalam terminal aplikasi Herdr, ccam menganggapnya herdr. Halaman ini menuliskan langkah yang sama satu kali, dan menandai langkah yang berbeda.
+
+Contoh memakai dua akun, `c2` dan `c3`. Pakai nama akun Anda sendiri; `ccam list` menampilkannya.
 
 ## Menyiapkannya
 
-Anda butuh herdr 0.9.2 atau yang lebih baru, yang menerima perintah pemulihan dari program, dan rilis ccam yang menyertakan `ccam hook herdr` (0.20.0 atau yang lebih baru). Jalankan `ccam update` untuk mendapatkan ccam terbaru, lalu instal plugin di dalam Claude Code:
+Anda butuh ccam yang lebih baru dari 0.20.0, serta herdr 0.9.2 atau yang lebih baru, atau aplikasi Herdr (diuji dengan aplikasi Herdr 0.1.21). Jalankan `ccam update` untuk mendapatkan ccam terbaru, lalu instal plugin di dalam Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-Plugin menambahkan hook untuk `SessionStart` dan `Stop` yang menjalankan `ccam hook herdr`, jadi `ccam` harus ada di `PATH` yang dilihat Claude Code. Instal sekali saja: akun yang berbagi ekstensi lewat grup, seperti grup `default`, semuanya memuat plugin ini, dan `ccam ext` menampilkan akun mana saja yang memuatnya ([plugin Claude Code](/docs/install#claude-code-plugin)). Tidak ada hal lain yang berubah: tidak ada pengaturan untuk mengaktifkannya, dan sesi yang tidak berada di panel herdr tidak terpengaruh.
+Plugin menjalankan `ccam hook herdr` saat sesi dimulai dan saat sebuah giliran selesai. Karena itu, `ccam` harus ada di `PATH` yang dilihat Claude Code.
 
-## Memulai sesi di panel
+Instal plugin sekali saja. Akun yang berbagi ekstensi lewat grup, seperti grup `default`, semuanya memuatnya. `ccam ext` menampilkan akun mana saja yang memuatnya ([plugin Claude Code](/docs/install#claude-code-plugin)).
 
-Jalankan ccam di panel herdr seperti biasa:
+Tidak ada pengaturan yang perlu diaktifkan. Sesi yang tidak berada di herdr atau aplikasi Herdr tidak terpengaruh.
+
+Untuk menyerahkan tugas ke akun lain, instal juga plugin `ccam`. Skill-nya memberi tahu Claude Code kapan dan cara melakukannya:
 
 ```sh
-ccam work
-ccam side --model opus
+/plugin install ccam --marketplace jhyunwoo/ccam
+```
+
+### Memulai setiap sesi dengan ccam
+
+Buka panel atau terminal, lalu mulai Claude Code dengan ccam seperti biasa:
+
+```sh
+ccam c2
+ccam c3 --model opus
 ccam "$(ccam pick)"
 ```
 
-`ccam work` memulai Claude Code dengan akun `work`. `ccam "$(ccam pick)"` memulainya dengan akun yang sisa kuotanya terbanyak, jadi panel yang dibuka satu per satu tersebar ke semua akun Anda ([Memilih akun untuk skrip](/features/pick)). Dalam beberapa detik, nama panel di sidebar herdr berubah dari `claude` menjadi `claude · work`, teks yang sama dengan yang ccam tampilkan di judul terminal. herdr menghapus nama itu saat Claude Code keluar.
+`ccam c2` memulai akun `c2`. `ccam "$(ccam pick)"` memulai akun dengan sisa kuota terbanyak, jadi panel yang dibuka satu per satu tersebar ke semua akun Anda ([Memilih akun untuk skrip](/features/pick)).
 
-## Yang dikembalikan saat pemulihan
+Hanya sesi yang dimulai ccam yang punya akun. `claude` biasa bukan milik ccam, dan ccam tidak melakukan apa pun untuknya. Itu termasuk tab Claude di menu + aplikasi Herdr, yang memulai `claude` biasa. Di aplikasi Herdr, jalankan `ccam c2` di terminal, atau buka tab yang memulainya untuk Anda:
 
-Setelah sebuah giliran selesai, herdr tahu cara membuka kembali panel. Saat Anda memulai ulang herdr, herdr menjalankan perintah ini di folder panel, yaitu folder tempat percakapan itu berada:
-
-```console
-ccam run work --resume 3f2c… --add-dir ../lib --permission-mode bypassPermissions --allow-dangerously-skip-permissions --effort high
+```sh
+herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 ```
 
-Percakapan terbuka sebagai `work`, dan sesi kembali seperti sebelumnya:
+Perintah ini membuka tab bernama `c2`, di folder saat ini, yang menjalankan `ccam c2`. Jika Anda meminta Claude Code membukakan Claude Code lain, skill plugin ccam melakukan hal yang sama, jadi sesi barunya punya akun.
+
+Di herdr, jangan pakai dua hal ini:
+
+- **Integrasi Claude Code bawaan herdr** (`herdr integration install claude`). Integrasi ini juga membuka kembali panel, jadi keduanya akan mencoba. Perintah ccam didahulukan. Namun panel yang belum dilaporkan ccam, misalnya panel yang masih menunggu giliran pertamanya selesai, kembali ke `claude --resume` bawaan herdr. Perintah itu memakai `~/.claude`, mungkin sebagai akun yang salah.
+- **`herdr agent start --kind claude`.** Perintah ini mengetik `claude` biasa di panel, jadi sesi itu tidak punya akun, dan ccam tidak mengatur nama sidebar maupun perintah pemulihan untuknya.
+
+## Melihat akun yang dipakai sebuah sesi
+
+**Di herdr,** nama panel di sidebar berubah dari `claude` menjadi `claude · c2` dalam beberapa detik. Teksnya sama dengan yang ccam taruh di judul terminal. herdr menghapus nama itu saat Claude Code keluar.
+
+**Di aplikasi Herdr,** terminal mendapat label `ccam.account=c2`. Jalankan ini di terminal untuk melihatnya:
+
+```sh
+hc get $HC_TERMINAL_ID
+```
+
+Sidebar aplikasi tetap menampilkan nama tab atau judul Claude Code untuk sesi Anda sendiri, karena aplikasi tidak menyediakan tempat bagi program untuk menaruh nama akun di sana. Akunnya tampil di baris pembantu milik agen ([di bawah](#hand-work-to-your-other-accounts)). Jika sesi berlanjut sebagai akun lain, misalnya saat batas penggunaan tercapai, label ikut berubah.
+
+## Mengembalikan percakapan setelah dimulai ulang
+
+Setelah sebuah giliran selesai, ccam memberi tahu herdr atau aplikasi Herdr cara membuka kembali sesi. Saat dimulai ulang, herdr atau aplikasi itu menjalankan perintah ini di folder sesi:
+
+```console
+ccam run c2 --resume 3f2c… --add-dir ../lib --permission-mode bypassPermissions --allow-dangerously-skip-permissions --effort high
+```
+
+Percakapan terbuka sebagai `c2`, dan Anda kembali ke tempat terakhir Anda berada.
+
+- **Di herdr,** ini terjadi saat herdr dimulai ulang. Setiap panel yang dilaporkan ccam terbuka kembali dengan perintahnya.
+- **Di aplikasi Herdr,** ini terjadi saat mesin aplikasi dimulai ulang atau komputer di-boot ulang, dan hanya untuk terminal yang dipertahankan. Terminal yang dipertahankan tetapi tidak dilaporkan ccam terbuka kembali sebagai shell kosong di foldernya. Terminal yang tidak dipertahankan tidak dipulihkan.
+
+Terminal yang Anda buka di jendela aplikasi dipertahankan. Terminal yang dibuka dengan cara lain, misalnya dari aplikasi seluler, mungkin tidak. `hc get $HC_TERMINAL_ID` menunjukkan apakah sebuah terminal dipertahankan, dan perintah ini mengaktifkannya:
+
+```sh
+hc keep $HC_TERMINAL_ID
+```
+
+### Yang dikembalikan saat pemulihan
+
+Sesi kembali seperti sebelumnya:
 
 - **Mode izin dan effort.** Mode yang dipakai sesi saat giliran selesai, termasuk mode yang Anda ubah dengan Shift+Tab, dan tingkat effort sesi. `default` juga ditulis eksplisit, jadi pengaturan `permissions.defaultMode` akun tidak membuat sesi yang dipulihkan memakai mode lain.
 - **Flag awal yang tidak dikembalikan oleh `--resume`.** Flag yang Anda berikan saat memulai sesi, seperti `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir`, serta flag untuk alat dan prompt sistem. Prompt, `--worktree`, dan flag yang memilih percakapan tidak disertakan. Server MCP bersama tidak butuh flag di perintah, karena `ccam run` menambahkannya lagi.
 - **Mode bypass hanya jika sesi memang bisa memasukinya.** Mode ini kembali jika sesi dimulai dalam mode `bypassPermissions` (`--dangerously-skip-permissions` atau `--permission-mode bypassPermissions`) atau dengan `--allow-dangerously-skip-permissions`. Sesi yang dimulai tanpa itu dipulihkan tanpa bypass, apa pun isi file percakapannya. ccam membaca ini dari flag awal proses Claude Code itu sendiri, bukan dari input hook, variabel lingkungan hook, atau file percakapan, karena perintah yang berjalan di dalam sesi bisa memalsukan atau mengubahnya.
-- **Di Windows yang dikembalikan lebih sedikit.** ccam tidak bisa membaca flag awal proses lain di sana, jadi perintahnya memuat mode izin dan effort, tetapi tanpa flag awal dan tidak pernah memuat bypass.
+- **Di Windows yang dikembalikan lebih sedikit.** ccam tidak bisa membaca flag awal proses lain di sana, jadi perintahnya memuat mode izin dan effort, tetapi tanpa flag awal dan tidak pernah memuat bypass. Aplikasi Herdr di Windows mendapat label tetapi tidak ada pemulihan.
 
-ccam menyusun perintah dengan cara yang sama seperti untuk perpindahan ke akun lain (`relay`, `auto_switch`), jadi pemulihan dan perpindahan memperlakukan flag yang sama dengan cara yang sama. Jika sebuah flag melanggar batas herdr untuk perintah pemulihan (karakter `'` di prompt sistem, atau lebih dari 64 argumen), perintah hanya menyimpan mode izin dan effort.
+ccam menyusun perintah dengan cara yang sama seperti untuk perpindahan ke akun lain (`relay`, `auto_switch`), jadi pemulihan dan perpindahan memperlakukan flag yang sama dengan cara yang sama. Jika sebuah flag melanggar batas untuk perintah pemulihan (karakter `'` di prompt sistem pada herdr, atau lebih dari 64 argumen di keduanya), perintah hanya menyimpan mode izin dan effort.
+
+## Menyerahkan tugas ke akun Anda yang lain
+
+Dari sesi Claude Code di herdr atau aplikasi Herdr, `ccam agent --pane "<task>"` menjalankan tugas sebagai Claude Code interaktif di jendela tersendiri, sebagai salah satu akun Anda. Akun sesi itu sendiri boleh menjadi akun tersebut. Anda memantaunya bekerja, menjawab prompt izinnya, dan jawabannya kembali ke sesi Anda.
+
+Anda jarang perlu mengetik perintah ini sendiri. Dengan plugin `ccam` terpasang, minta saja ke Claude Code dengan kata-kata biasa, misalnya "review perubahan ini di salah satu akun saya yang lain, dan biarkan saya melihatnya bekerja". Skill plugin itu membuat Claude Code memulai agen dengan `--pane`, baik di herdr maupun di aplikasi Herdr. `/ccam:agent-driven-development` melakukannya untuk setiap tugas dalam sebuah rencana. Plugin `ccam-herdr` tidak diperlukan untuk ini.
+
+**Di herdr,** agen terbuka di panel baru di samping panel Anda, tanpa merebut fokus. Sidebar menamainya `claude · c3 · agent`. herdr menampilkan notifikasi saat agen menunggu Anda. Panel tetap terbuka setelah agen selesai, dan tindak lanjut bisa memakainya lagi.
+
+**Di aplikasi Herdr,** agen terbuka di terminal pembantu di bawah sesi Anda. Sidebar menampilkannya sebagai baris yang dinamai sesuai akunnya, `c3`. Jika terminal dengan nama itu sudah terbuka, barisnya bernama `c3-2`.
+
+- Klik baris itu untuk melihat yang sedang dikerjakan agen dan menjawab prompt izinnya.
+- Saat agen menunggu Anda, aplikasi menandai tab dan space-nya sebagai butuh perhatian Anda.
+- Setelah agen menjawab, ccam mengakhirinya dan menghapus terminalnya, jadi barisnya hilang. Sesi Anda menerima jawabannya.
+- Saat batas penggunaan tercapai, agen berlanjut sebagai akun lain di terminal baru, dan ccam menghapus terminal yang lama.
+- Jika proses gagal atau Anda menghentikannya, terminal tetap ada agar Anda bisa membacanya dengan `hc read <terminal>`.
+- Tindak lanjut dengan `--resume` membuka terminal baru.
+
+Sesi Anda melihat baris-baris ini di aplikasi Herdr:
+
+```console
+$ ccam agent --pane "review the parser change"
+ccam: agent runs as c3 in Herdr terminal t5k; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
+ccam: the agent in Herdr terminal t5k is waiting for you
+The change drops the last token of every line …
+ccam: agent finished as c3; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+```
+
+Baris kedua muncul saat agen berhenti untuk prompt izin. Di herdr, kedua baris ini menyebut panel, bukan terminal: `ccam: agent runs as c3 in herdr pane w1:p4; session …` dan `ccam: the agent in pane w1:p4 is waiting for you`.
+
+Jika Anda meminta Claude Code memulai Claude Code lain, Claude Code memulainya lewat ccam, bukan dengan `hc run … claude`, jadi agen mendapat akun dan batas yang ditetapkan ccam. Di aplikasi Herdr, ccam hanya menyentuh terminal yang dibukanya sendiri. ccam tidak pernah menghentikan atau memulai ulang mesin aplikasi. [Di herdr](/features/agent#in-herdr) menjelaskan cara kerja `--pane` selengkapnya.
 
 ## Keterbatasan
 
-- **Sebelum giliran pertama selesai.** Claude Code menulis file percakapan setelah prompt pertama Anda, dan percakapan yang belum ada tidak bisa dilanjutkan. Jika herdr dimulai ulang sebelum itu, panel tidak dipulihkan. Nama di sidebar sudah muncul sejak awal.
-- **Tepat setelah `/clear`.** Sesi baru belum punya file percakapan, jadi herdr menyimpan perintah percakapan sebelum `/clear` sampai giliran berikutnya selesai. Jika herdr dimulai ulang di antaranya, yang terbuka adalah percakapan lama.
-- **Panel tempat Claude Code sebelumnya sudah keluar.** herdr mungkin membuang nama sidebar yang dikirim saat sesi baru dimulai di panel seperti itu. Nama baru tampil setelah giliran pertama selesai.
-- **Sesi yang dibuka dengan `--resume` atau `--continue`.** ccam mengirim perintah itu di awal, tetapi herdr mungkin belum mengenali Claude Code dan menolaknya. Akhir giliran pertama mengirimnya lagi. Jika herdr dimulai ulang sebelum itu, panel tidak dipulihkan.
-- **Sesi `claude -w`.** Claude Code menyimpan percakapan di bawah worktree, dan herdr menjalankan perintah pemulihan di folder panel, jadi `--resume` mungkin tidak menemukannya. Flag `--worktree` tidak ikut dibawa.
+- **Sebelum giliran pertama selesai.** Claude Code menulis file percakapan setelah prompt pertama Anda, dan percakapan yang belum ada tidak bisa dilanjutkan. Jika dimulai ulang sebelum itu, sesi tidak dipulihkan. Label akun atau nama sidebar sudah muncul sejak awal.
+- **Tepat setelah `/clear`.** Sesi baru belum punya file percakapan, jadi perintah pemulihan sebelumnya tetap dipakai sampai giliran berikutnya selesai. Jika dimulai ulang di antaranya, yang terbuka adalah percakapan sebelum `/clear`.
+- **Sesi `claude -w`.** Claude Code menyimpan percakapan di bawah worktree, dan perintah pemulihan berjalan di folder sesi, jadi `--resume` mungkin tidak menemukannya. Flag `--worktree` tidak ikut dibawa.
+- **Panel tempat Claude Code sebelumnya sudah keluar (herdr).** herdr mungkin membuang nama sidebar yang dikirim saat sesi baru dimulai di panel seperti itu. Nama tampil setelah giliran pertama selesai.
+- **Sesi yang dibuka dengan `--resume` atau `--continue` (herdr).** ccam mengirim perintah itu di awal, tetapi herdr mungkin belum mengenali Claude Code dan menolaknya. Akhir giliran pertama mengirimnya lagi. Jika dimulai ulang sebelum itu, panel tidak dipulihkan.
 - **herdr yang lebih lama.** Sebelum 0.9.2, herdr mengabaikan perintah pemulihan.
+- **Terminal yang dibuat sebelum aplikasi Herdr memberi token pada terminal.** Terminal seperti itu mendapat label, tetapi ccam tidak bisa menandatangani catatan pemulihan untuknya. Buka terminal baru.
+- **Pengirim catatan pemulihan lain (aplikasi Herdr).** Jika Claude Code atau program lain mulai mengirim catatan pemulihannya sendiri untuk sesi yang sama, yang terbaru yang dipakai. ccam mengirimkannya setelah setiap giliran, jadi biasanya catatan dari ccam yang bertahan.
 
-Poin-poin ini mengikuti dokumentasi dan kode sumber herdr 0.9.5. herdr bisa mengubah cara menerima laporan.
-
-## Integrasi herdr untuk Claude Code
-
-Dengan ccam Anda tidak butuh `herdr integration install claude`, dan sebaiknya tidak dijalankan. Keduanya akan membuka kembali panel, dengan perintah ccam lebih dulu. Tetapi panel yang belum dilaporkan ccam, misalnya panel yang masih menunggu giliran pertamanya selesai, akan kembali ke `claude --resume` bawaan herdr, yang memakai `~/.claude`, mungkin sebagai akun yang salah.
-
-`herdr agent start --kind claude` mengetik `claude` di shell panel, jadi tidak lewat ccam: panel itu tidak punya akun, nama sidebar, maupun perintah pemulihan dari ccam. Sebagai gantinya, buka panel lalu jalankan `ccam <name>` di shell panel itu. Untuk menyerahkan tugas ke akun lain di sebuah panel, pakai `ccam agent --pane` ([di bawah](#agents-on-other-accounts-in-a-pane)).
-
-## Agen di akun lain dalam sebuah panel
-
-Dari sesi Claude Code di panel herdr, `ccam agent --pane "<task>"` menjalankan tugas sebagai Claude Code interaktif di panel baru di samping panel Anda, sebagai salah satu akun Anda, termasuk akun sesi itu sendiri. Sidebar menamai panel itu `claude · <account> · agent`, Anda menjawab prompt izin agen di panel itu, dan herdr menampilkan notifikasi saat agen menunggu Anda. Untuk ini cukup herdr dan ccam, tanpa plugin `ccam-herdr`. ccam tidak memberi herdr perintah pemulihan untuk panel ini: setelah herdr dimulai ulang, `ccam agent --pane --resume <id>` melanjutkan percakapan. [Di herdr](/features/agent#in-herdr) menjelaskan cara kerjanya.
-
-## Yang dilakukan ccam
-
-`ccam hook herdr` berjalan saat sesi dimulai dan di akhir setiap giliran:
-
-1. Memeriksa apakah hook berjalan di panel herdr (`HERDR_ENV=1`, `HERDR_PANE_ID`, dan `HERDR_BIN_PATH` terisi). Di luar herdr, hook berhenti sebelum membaca apa pun.
-2. Berhenti untuk sesi tanpa pengawasan (`claude -p`, sesi latar belakang), untuk worker `ccam agent` (`ccam agent --pane` mengatur sendiri nama sidebar panelnya), untuk giliran subagen, dan untuk sesi yang tidak dimulai oleh ccam.
-3. Melaporkan nama panel ke herdr: `herdr pane report-metadata … --display-agent "claude · work"`.
-4. Jika file percakapan ada dan milik akun itu, menyusun perintah pemulihan dari mode izin sesi, tingkat effort-nya, dan flag awal proses Claude Code, lalu melaporkannya: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
-
-Hook ini hanya berbicara dengan herdr lewat program `herdr`, memberi setiap panggilan 2 detik, mengabaikan kegagalan apa pun, dan tidak pernah mencetak apa pun, jadi herdr yang tidak ada atau lambat tidak pernah muncul sebagai galat hook. Hook hanya mengatur nama dan perintah pemulihan. Status agen yang ditampilkan herdr (working, idle, blocked) tetap milik herdr sendiri, berdasarkan layar. Saat herdr melihat Claude Code keluar, keduanya dihapus. herdr menerima laporan yang sama lagi tanpa mengubah apa pun, jadi mengulangnya di setiap giliran tidak berbahaya, dan begitulah laporan yang ditolak mendapat kesempatan lagi.
+Poin-poin ini mengikuti dokumentasi dan kode sumber herdr 0.9.5 dan herdr-core 0.1.23. Keduanya bisa mengubah cara menerima laporan.
 
 ## Masalah dan solusinya
 
@@ -88,17 +171,50 @@ Hook ini hanya berbicara dengan herdr lewat program `herdr`, memberi setiap pang
 
 Plugin lebih baru daripada ccam Anda, yang belum mengenal `ccam hook herdr` (`ccam hook --help` menampilkan hook yang dimiliki ccam Anda). Jalankan `ccam update`.
 
-### Sidebar masih menampilkan `claude`
+### Sidebar masih menampilkan `claude` (herdr)
 
 Periksa bahwa `echo $HERDR_ENV` mencetak `1` di panel, bahwa Anda memulai sesi dengan `ccam <name>` (`claude` biasa bukan milik ccam), dan bahwa akun memuat plugin: `ccam ext` mencantumkannya. Di panel tempat Claude Code sebelumnya sudah keluar, nama muncul saat giliran pertama selesai ([Keterbatasan](#limits)).
 
-### Setelah dimulai ulang, panel terbuka sebagai akun yang salah, atau tidak terbuka sama sekali
+### Terminal tidak punya label `ccam.account` (aplikasi Herdr)
 
-Percakapan belum punya giliran yang selesai, atau herdr lebih lama dari 0.9.2, atau integrasi Claude Code bawaan herdr membuka kembali panel yang belum dilaporkan ccam ([di atas](#the-herdr-integration-for-claude-code)). Untuk melanjutkan secara manual, jalankan `ccam work --resume` di folder panel.
+Periksa bahwa `echo $HC_TERMINAL_ID` mencetak sebuah alamat, bahwa Anda memulai sesi dengan `ccam <name>` dan bukan dari tab Claude di menu +, dan bahwa akun memuat plugin (`ccam ext`). Label ini butuh `herdr-core` atau `hc` di `PATH` yang dilihat Claude Code. Shell yang Anda masuki lewat ssh dari terminal aplikasi punya `HC_TERMINAL_ID` tetapi mungkin tidak punya keduanya, dan dalam kasus itu ccam tidak melakukan apa pun.
+
+### Setelah dimulai ulang, panel terbuka sebagai akun yang salah, atau tidak terbuka sama sekali (herdr)
+
+Percakapan belum punya giliran yang selesai, atau herdr lebih lama dari 0.9.2, atau integrasi Claude Code bawaan herdr membuka kembali panel yang belum dilaporkan ccam ([di atas](#start-each-session-with-ccam)). Untuk melanjutkan secara manual, jalankan `ccam c2 --resume` di folder panel.
+
+### Setelah dimulai ulang, terminal menjadi shell kosong, atau hilang (aplikasi Herdr)
+
+Shell kosong berarti percakapan belum punya giliran yang selesai, atau terminal dibuat sebelum aplikasi memberi token pada terminal, atau sesi tidak dimulai oleh ccam. Terminal yang hilang tidak dipertahankan: jalankan `hc keep $HC_TERMINAL_ID` lain kali ([di atas](#get-the-conversation-back-after-a-restart)). Untuk melanjutkan secara manual, jalankan `ccam c2 --resume` di folder itu.
 
 ### Sesi yang dipulihkan kehilangan sebuah flag
 
-Perintah memuat flag yang dipakai saat proses Claude Code dimulai. Flag yang Anda atur kemudian, misalnya dengan `/add-dir`, tidak termasuk. Perintah yang melanggar aturan herdr (lihat [Yang dikembalikan saat pemulihan](#what-a-restore-brings-back)) hanya menyimpan mode izin dan effort.
+Perintah memuat flag yang dipakai saat proses Claude Code dimulai. Flag yang Anda atur kemudian, misalnya dengan `/add-dir`, tidak termasuk. Perintah yang melanggar batas untuk perintah pemulihan (lihat [Yang dikembalikan saat pemulihan](#what-a-restore-brings-back)) hanya menyimpan mode izin dan effort.
+
+### `--pane needs herdr or the Herdr app`
+
+`ccam agent --pane` keluar dengan kode 2 dan pesan ini jika tidak dijalankan dari sesi Claude Code di dalam herdr atau aplikasi Herdr. Mulai sesi di panel atau terminal. Di aplikasi Herdr, `herdr-core` atau `hc` juga harus ada di `PATH`.
+
+### Terminal pembantu tetap terbuka (aplikasi Herdr)
+
+ccam mempertahankan terminal milik agen yang gagal atau yang Anda hentikan, agar Anda bisa melihat penyebabnya. Baca dengan `hc read t5k`, dan hapus dengan `hc rm t5k` jika sudah selesai. ccam menghapus terminal itu sendiri setelah agen menjawab, atau saat agen berlanjut sebagai akun lain karena batas penggunaan.
+
+### ccam tidak bisa memulai agen di terminal (aplikasi Herdr)
+
+ccam menampilkan salah satu dari tiga pesan:
+
+- `herdr-core could not start the agent in a Herdr terminal (…)` atau `the Herdr terminal did not start ccam`. Tidak ada yang berjalan di terminal. ccam menghapus terminal yang dibukanya dan menjalankan tugas di latar belakang sebagai gantinya, seperti `ccam agent` tanpa `--pane`.
+- `the agent's ccam in Herdr terminal t5k failed; see it with: hc read t5k`. ccam sudah berjalan di terminal tetapi gagal sebelum Claude Code berjalan, misalnya karena `claude` tidak ditemukan. ccam keluar dengan kode `1` dan membiarkan terminal, yang menampilkan galatnya.
+- `herdr-core did not see the agent's Claude Code start in Herdr terminal t5k, so ccam stopped it`. ccam keluar dengan kode `1` dan membiarkan terminal agar Anda bisa membacanya.
+
+## Yang dilakukan ccam
+
+`ccam hook herdr` berjalan saat sesi dimulai dan di akhir setiap giliran. Hook ini berhenti untuk sesi tanpa pengawasan (`claude -p`, sesi latar belakang), untuk worker `ccam agent`, untuk giliran subagen, dan untuk sesi yang tidak dimulai oleh ccam.
+
+- **Di herdr,** hook menjalankan `herdr pane report-metadata … --display-agent "claude · c2"` untuk nama, dan, jika file percakapan ada dan milik akun itu, `herdr pane report-agent-session … -- ccam run c2 --resume <id> …` untuk perintah pemulihan.
+- **Di aplikasi Herdr,** hook menjalankan `hc label <terminal> ccam.account=c2`, dan menulis catatan pemulihan untuk perintah yang sama ke terminal Claude Code. Catatan itu ditandatangani dengan token milik terminal itu sendiri, jadi aplikasi hanya menerimanya dari program di terminal tersebut.
+
+Setiap panggilan ke `herdr` atau `hc` diberi waktu 2 detik, kegagalan apa pun diabaikan, dan hook tidak pernah mencetak apa pun, jadi program yang tidak ada atau lambat tidak pernah muncul sebagai galat hook. Hook hanya mengatur nama, label, dan perintah pemulihan. Status yang ditampilkan aplikasi untuk Claude Code (working, idle, blocked) tetap milik aplikasi sendiri: ccam tidak pernah melaporkannya. Saat Claude Code keluar, keduanya melupakan perintah pemulihan. Mengirimnya lagi di setiap giliran tidak berbahaya, dan begitulah laporan yang ditolak mendapat kesempatan lagi.
 
 ## Terkait
 

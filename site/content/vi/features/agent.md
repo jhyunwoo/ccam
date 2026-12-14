@@ -4,10 +4,10 @@ description: "ccam agent chạy một phần tác vụ Claude Code bằng tài k
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "bcda67cf8cdb"
+sourceHash: "3fa9431a4973"
 ---
 
-Subagent có sẵn của Claude Code chạy bằng tài khoản của phiên đã khởi động chúng, nên tiêu vào hạn mức của chính tài khoản đó. `ccam agent "<task>"` chạy một tác vụ bằng `claude -p` trong cùng thư mục nhưng với một tài khoản khác của bạn, rồi in câu trả lời cuối cùng của Claude. Khi được gọi từ một phiên Claude Code, lệnh này hoạt động như một subagent tiêu hạn mức của tài khoản khác, nhờ đó một tác vụ dài vẫn chạy tiếp được sau thời điểm tài khoản của phiên lẽ ra đã hết hạn mức. Trong [herdr](/guides/herdr), agent có thể chạy trong một pane cạnh pane của bạn, nơi bạn theo dõi nó làm việc và trả lời các lời nhắc cấp quyền của nó ([Trong herdr](#in-herdr)).
+Subagent có sẵn của Claude Code chạy bằng tài khoản của phiên đã khởi động chúng, nên tiêu vào hạn mức của chính tài khoản đó. `ccam agent "<task>"` chạy một tác vụ bằng `claude -p` trong cùng thư mục nhưng với một tài khoản khác của bạn, rồi in câu trả lời cuối cùng của Claude. Khi được gọi từ một phiên Claude Code, lệnh này hoạt động như một subagent tiêu hạn mức của tài khoản khác, nhờ đó một tác vụ dài vẫn chạy tiếp được sau thời điểm tài khoản của phiên lẽ ra đã hết hạn mức. Trong [herdr hoặc ứng dụng Herdr](/guides/herdr), agent có thể chạy trong một pane hoặc terminal riêng, nơi bạn theo dõi nó làm việc và trả lời các lời nhắc cấp quyền của nó ([Trong herdr](#in-herdr)).
 
 ## Cách dùng
 
@@ -100,14 +100,14 @@ work     failed              1h ago   Task 2: print the agent state in a table
 Các trạng thái gồm:
 
 - `starting`: agent khởi động bằng `--pane` đang mở Claude Code trong pane và chưa nhận tác vụ.
-- `running`: agent đang làm việc. Agent trong một pane herdr hiện `pane <id>` sau trạng thái, như dòng đầu tiên ở trên.
+- `running`: agent đang làm việc. Agent trong một pane herdr hoặc một terminal của ứng dụng Herdr hiện `pane <id>` sau trạng thái, như dòng đầu tiên ở trên.
 - `waiting`: tài khoản của agent chạm giới hạn sử dụng và không tài khoản nào khác còn hạn mức, nên agent chờ một tài khoản đặt lại (`--wait`).
 - `done`: agent đã xong.
 - `failed`: agent kết thúc với lỗi, hoặc không còn tài khoản nào để chạy tiếp.
 - `moved`: tài khoản của agent chạm giới hạn sử dụng và cuộc hội thoại đã tiếp tục bằng tài khoản khác. Cột tác vụ kết thúc bằng `→ <account>`, và lần chạy tiếp theo là một dòng riêng, như dòng `work` thứ hai ở trên.
 - `stopped`: lần chạy bị ngắt, hoặc `ccam agent` của nó bị kill.
 
-`--session <id>` giới hạn danh sách ở các agent do phiên Claude Code đó khởi động, dù đã từ bao lâu, và có thể dùng nhiều lần; `$CLAUDE_CODE_SESSION_ID` là id của phiên đang chạy lệnh. Khi không có agent nào, lệnh in `No agents for this session.`, còn khi không có `--session` thì in `No agents in the last 24 hours.` `--json` in một danh sách các đối tượng (`[]` khi không có agent nào) với các khóa `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `pane`, `started_at` và `ended_at` (để trống khi agent đang chạy hoặc đang chờ, hoặc khi agent bị kill). `follows` là session id của lần chạy mà lần này tiếp nối: lần chạy mà nó đã tiếp tục từ đó khi chạm giới hạn sử dụng, hoặc lần chạy mà `--resume` đã nêu; với lần chạy đầu tiên thì để trống. `pane` là pane herdr của agent khởi động bằng `--pane`, và để trống với mọi agent khác:
+`--session <id>` giới hạn danh sách ở các agent do phiên Claude Code đó khởi động, dù đã từ bao lâu, và có thể dùng nhiều lần; `$CLAUDE_CODE_SESSION_ID` là id của phiên đang chạy lệnh. Khi không có agent nào, lệnh in `No agents for this session.`, còn khi không có `--session` thì in `No agents in the last 24 hours.` `--json` in một danh sách các đối tượng (`[]` khi không có agent nào) với các khóa `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `pane`, `started_at` và `ended_at` (để trống khi agent đang chạy hoặc đang chờ, hoặc khi agent bị kill). `follows` là session id của lần chạy mà lần này tiếp nối: lần chạy mà nó đã tiếp tục từ đó khi chạm giới hạn sử dụng, hoặc lần chạy mà `--resume` đã nêu; với lần chạy đầu tiên thì để trống. `pane` là pane herdr, hoặc terminal của ứng dụng Herdr, của agent khởi động bằng `--pane`, và để trống với mọi agent khác:
 
 ```json
 [
@@ -132,14 +132,14 @@ Trong Claude Code, plugin `ccam-agents` hiện danh sách này cho phiên hiện
 
 ## Trong herdr
 
-[herdr](https://github.com/ogulcancelik/herdr) là một terminal multiplexer dành cho các agent lập trình ([Dùng herdr với ccam](/guides/herdr)). Từ một phiên Claude Code trong pane herdr, `--pane` chạy agent như một Claude Code tương tác trong một pane mới cạnh pane của bạn, để bạn theo dõi nó làm việc và trả lời các lời nhắc cấp quyền của nó:
+[herdr](https://github.com/ogulcancelik/herdr) là một terminal multiplexer dành cho các agent lập trình, còn ứng dụng Herdr là một ứng dụng desktop để chạy chúng ([Dùng herdr và ứng dụng Herdr với ccam](/guides/herdr)). Từ một phiên Claude Code trong pane herdr hoặc terminal của ứng dụng Herdr, `--pane` chạy agent như một Claude Code tương tác trong một pane mới cạnh pane của bạn (trong ứng dụng Herdr là một terminal phụ trợ bên dưới phiên của bạn), để bạn theo dõi nó làm việc và trả lời các lời nhắc cấp quyền của nó:
 
 ```sh
 ccam agent --pane "review the parser change; reply with what is wrong"
 ccam agent --pane --json < task.md
 ```
 
-Pane mở ra mà không lấy focus, và thanh bên của herdr đặt tên pane là `claude · <account> · agent`; việc này không cần [plugin ccam-herdr](/guides/herdr). Các agent khác từ cùng phiên xếp bên dưới pane agent đang mở mới nhất, nên pane của bạn chỉ hẹp lại một lần. Các dòng ở đầu ra lỗi chuẩn nêu tên pane:
+Pane mở ra mà không lấy focus, và thanh bên của herdr đặt tên pane là `claude · <account> · agent`; việc này không cần [plugin ccam-herdr](/guides/herdr). Các agent khác từ cùng phiên xếp bên dưới pane agent đang mở mới nhất, nên pane của bạn chỉ hẹp lại một lần. Trong ứng dụng Herdr, thanh bên hiển thị agent thành một dòng phụ trợ đặt tên theo tài khoản của agent, và bạn nhấp vào dòng đó để theo dõi. Các dòng ở đầu ra lỗi chuẩn nêu tên pane:
 
 ```console
 $ ccam agent --pane "review the parser change"
@@ -149,18 +149,18 @@ The change drops the last token of every line …
 ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
-Dòng thứ hai xuất hiện khi agent dừng lại ở một lời nhắc cấp quyền, và dòng thứ ba là câu trả lời cuối cùng của agent.
+Dòng thứ hai xuất hiện khi agent dừng lại ở một lời nhắc cấp quyền, và dòng thứ ba là câu trả lời cuối cùng của agent. Trong ứng dụng Herdr, hai dòng đầu nêu tên terminal thay vì pane.
 
 - **Tài khoản.** ccam chọn giống như [`ccam pick`](/features/pick), với cùng các tùy chọn như trên, và tài khoản của phiên gọi lệnh cũng là một ứng viên. Khi tài khoản đó được chọn, đầu ra lỗi chuẩn ghi `(this session's account)`. Các thư mục khác đăng nhập vào cùng tài khoản Claude vẫn bị loại, các tổ chức khác cũng vậy trừ khi bạn dùng `--cross-org`. Không có `--pane`, `ccam agent` vẫn không bao giờ chạy bằng tài khoản gọi lệnh. Agent nhận chế độ quyền và mức effort của phiên gọi lệnh, không hơn, như nêu [bên dưới](#how-it-works).
-- **Lời nhắc cấp quyền.** Bạn trả lời chúng trong pane. Khi agent dừng lại ở một lời nhắc, herdr hiện thông báo `ccam: agent on <account> needs you`, và ccam in `ccam: the agent in pane <pane> is waiting for you`. Phiên Claude Code đã gọi agent không trả lời thay bạn.
+- **Lời nhắc cấp quyền.** Bạn trả lời chúng trong pane. Khi agent dừng lại ở một lời nhắc, herdr hiện thông báo `ccam: agent on <account> needs you`, và ccam in `ccam: the agent in pane <pane> is waiting for you`. Ứng dụng Herdr đánh dấu tab của terminal là cần bạn thay vì hiện thông báo. Phiên Claude Code đã gọi agent không trả lời thay bạn.
 - **Câu hỏi về tác vụ.** Agent chạy không có công cụ AskUserQuestion, nên nó viết câu hỏi như vậy vào câu trả lời, và câu trả lời quay về phiên gọi lệnh làm kết quả. Phiên đó trả lời bằng `--resume`.
-- **Khi agent kết thúc.** ccam chờ đến khi lượt của agent kết thúc, rồi kết thúc Claude Code của agent; nhấn Esc trong pane để ngắt agent không phải là kết thúc, nên ccam tiếp tục chờ câu trả lời kế tiếp của nó. Pane vẫn mở và hiện một dòng từ ccam về cách agent kết thúc, rồi đến câu trả lời cuối cùng của agent. Đầu ra giống như khi không có `--pane`, và `--json` thêm pane: `{account, session_id, result, is_error, accounts, pane}`.
-- **Giao việc tiếp theo.** `ccam agent --pane --resume <id> "<follow-up>"` mở lại cuộc hội thoại trong cùng pane khi pane đó còn mở và shell của nó đang ở prompt. Khi bạn đã đóng pane, hoặc đã chạy chương trình khác trong đó, ccam mở một pane mới thay vào đó. ccam không đóng pane khi agent kết thúc. Hãy đóng pane bằng `herdr pane close <pane>` khi bạn xong việc với nó; ccam chỉ xử lý các pane do chính nó mở.
-- **Khi chạm giới hạn sử dụng,** cuộc hội thoại tiếp tục bằng tài khoản khác, như khi không có `--pane`: trong cùng pane khi shell của nó đã trở lại prompt, nếu không thì trong một pane mới. Sau khi `--wait` đã chờ một tài khoản đặt lại, cuộc hội thoại luôn tiếp tục trong một pane mới, vì bạn có thể đã dùng pane cũ trong lúc đó.
-- **Khi pane không khởi động được ccam.** ccam khởi động agent bằng cách gõ một lệnh `ccam` ngắn vào shell của pane, nên `ccam` phải có trong `PATH` của shell đó. Khi pane không khởi động nó, ccam đóng pane mà nó đã mở cho lần chạy này (pane do `--resume` dùng lại thì vẫn mở), nêu lý do ở đầu ra lỗi chuẩn và chạy tác vụ ở chế độ nền thay vào đó. Khi ccam đã khởi động trong pane nhưng herdr không nhận ra Claude Code của agent, ccam dừng agent, đóng pane và thoát với mã `1`. Khi ccam trong pane thất bại trước khi Claude Code chạy, chẳng hạn vì không tìm thấy `claude`, pane vẫn mở cùng lỗi đó, và ccam thoát với mã `1`.
-- **Ngoài herdr và trên Windows.** `--pane` ngoài pane herdr thoát với mã `2`. Trên Windows, lệnh chạy agent ở chế độ nền và nói rõ điều đó ở đầu ra lỗi chuẩn, vì Claude Code ở đó chỉ có thể kết thúc bằng cách kill tiến trình.
+- **Khi agent kết thúc.** ccam chờ đến khi lượt của agent kết thúc, rồi kết thúc Claude Code của agent; nhấn Esc trong pane để ngắt agent không phải là kết thúc, nên ccam tiếp tục chờ câu trả lời kế tiếp của nó. Pane vẫn mở và hiện một dòng từ ccam về cách agent kết thúc, rồi đến câu trả lời cuối cùng của agent. Đầu ra giống như khi không có `--pane`, và `--json` thêm pane: `{account, session_id, result, is_error, accounts, pane}`. Trong ứng dụng Herdr, ccam xóa terminal sau khi agent đã trả lời, hoặc đã tiếp tục bằng tài khoản khác khi chạm giới hạn sử dụng, và để lại terminal sau một lần chạy thất bại hoặc bị dừng, để bạn đọc được lý do trong terminal.
+- **Giao việc tiếp theo.** `ccam agent --pane --resume <id> "<follow-up>"` mở lại cuộc hội thoại trong cùng pane khi pane đó còn mở và shell của nó đang ở prompt. Khi bạn đã đóng pane, hoặc đã chạy chương trình khác trong đó, ccam mở một pane mới thay vào đó. ccam không đóng pane herdr khi agent kết thúc. Hãy đóng pane bằng `herdr pane close <pane>` khi bạn xong việc với nó; ccam chỉ xử lý các pane do chính nó mở. Ứng dụng Herdr luôn mở một terminal mới cho lần giao việc tiếp theo.
+- **Khi chạm giới hạn sử dụng,** cuộc hội thoại tiếp tục bằng tài khoản khác, như khi không có `--pane`: trong cùng pane khi shell của nó đã trở lại prompt, nếu không thì trong một pane mới (trong ứng dụng Herdr luôn là một terminal mới). Sau khi `--wait` đã chờ một tài khoản đặt lại, cuộc hội thoại luôn tiếp tục trong một pane mới, vì bạn có thể đã dùng pane cũ trong lúc đó.
+- **Khi pane không khởi động được ccam (herdr).** ccam khởi động agent bằng cách gõ một lệnh `ccam` ngắn vào shell của pane, nên `ccam` phải có trong `PATH` của shell đó. Khi pane không khởi động nó, ccam đóng pane mà nó đã mở cho lần chạy này (pane do `--resume` dùng lại thì vẫn mở), nêu lý do ở đầu ra lỗi chuẩn và chạy tác vụ ở chế độ nền thay vào đó. Khi ccam đã khởi động trong pane nhưng herdr không nhận ra Claude Code của agent, ccam dừng agent, đóng pane và thoát với mã `1`. Khi ccam trong pane thất bại trước khi Claude Code chạy, chẳng hạn vì không tìm thấy `claude`, pane vẫn mở cùng lỗi đó, và ccam thoát với mã `1`. Ứng dụng Herdr khởi động ccam bằng đường dẫn đầy đủ, không qua shell, nên ở đó ccam không cần nằm trong PATH nào. Các lỗi kết thúc theo cùng cách: ccam xóa terminal không khởi động được ccam và chạy tác vụ ở chế độ nền, còn terminal mà ccam hoặc Claude Code đã thất bại thì được để lại cho bạn đọc.
+- **Ngoài herdr và trên Windows.** `--pane` ngoài pane herdr và terminal của ứng dụng Herdr thoát với mã `2`. Trên Windows, lệnh chạy agent ở chế độ nền và nói rõ điều đó ở đầu ra lỗi chuẩn, vì Claude Code ở đó chỉ có thể kết thúc bằng cách kill tiến trình.
 
-Khi đã cài [plugin ccam](/docs/install#claude-code-plugin), skill của plugin và `/ccam:agent-driven-development` thêm `--pane` vào các agent mà chúng khởi động mỗi khi Claude Code chạy trong herdr, và đóng các pane chúng đã mở khi xong việc. Hãy chạy `/plugin update` nếu bạn đã có plugin.
+Khi đã cài [plugin ccam](/docs/install#claude-code-plugin), skill của plugin và `/ccam:agent-driven-development` thêm `--pane` vào các agent mà chúng khởi động mỗi khi Claude Code chạy trong herdr hoặc ứng dụng Herdr, và đóng các pane herdr chúng đã mở khi xong việc (ccam tự xóa terminal của ứng dụng Herdr). Hãy chạy `/plugin update` nếu bạn đã có plugin.
 
 ## Cách hoạt động
 
@@ -168,12 +168,12 @@ Khi đã cài [plugin ccam](/docs/install#claude-code-plugin), skill của plugi
 2. **Chọn như `ccam pick`.** ccam tra cứu mức sử dụng giống như [`ccam pick`](/features/pick), và các agent khởi động cách nhau không quá 2 phút sẽ nhận các tài khoản khác nhau, miễn là còn đủ tài khoản có hạn mức.
 3. **Chạy với quyền của phiên, không bao giờ hơn.** Trong `claude -p` không có ai để cho phép dùng một công cụ, nên agent nhận chế độ quyền và mức effort của phiên đã gọi nó. Khi chạy từ terminal, chế độ mặc định của Claude Code và các quy tắc quyền trong cài đặt của bạn được áp dụng. `ccam agent` không có tùy chọn nào cấp thêm quyền.
 4. **Khi chạm giới hạn sử dụng, cuộc hội thoại được chuyển tiếp.** Khi tài khoản của agent chạm giới hạn, ccam ghi lại giới hạn giống như [hook của plugin](/features/usage#the-limit-record) và tiếp tục chính cuộc hội thoại đó bằng tài khoản còn nhiều hạn mức nhất: Claude Code sao chép cuộc hội thoại sang tài khoản đó (`--resume <file> --fork-session`), với tin nhắn đầu tiên "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Mỗi tài khoản chỉ được thử một lần.
-5. **Mọi cuộc hội thoại của agent đều được ghi lại** trong `~/.local/state/ccam/agent/<session id>.json` (giữ 30 ngày): tài khoản, thư mục, tiêu đề của tác vụ, tài khoản và phiên Claude Code đã gọi agent, trạng thái, phiên mà nó tiếp nối (`follows`, khi nó tiếp tục từ một lần chạy khác), pane herdr nó chạy trong đó (`--pane`), và thời điểm bắt đầu cũng như kết thúc. Khi agent chạy, `ccam agent` của nó giữ một tệp khóa `<session id>.lock` bên cạnh bản ghi; nhờ đó `--list` phân biệt agent đang chạy với agent đã bị kill, và lệnh này không đọc đầu ra của agent. `--resume <id>` tiếp tục cuộc hội thoại trong thư mục mà agent đã chạy, bằng tài khoản đã chạy nếu tài khoản đó vẫn còn hạn mức, nếu không thì bằng tài khoản khác. [`ccam next --continue`](/features/next) bỏ qua các cuộc hội thoại của agent, nên vẫn tiếp tục đúng cuộc hội thoại của bạn.
+5. **Mọi cuộc hội thoại của agent đều được ghi lại** trong `~/.local/state/ccam/agent/<session id>.json` (giữ 30 ngày): tài khoản, thư mục, tiêu đề của tác vụ, tài khoản và phiên Claude Code đã gọi agent, trạng thái, phiên mà nó tiếp nối (`follows`, khi nó tiếp tục từ một lần chạy khác), pane herdr hoặc terminal của ứng dụng Herdr mà nó chạy trong đó (`--pane`), và thời điểm bắt đầu cũng như kết thúc. Khi agent chạy, `ccam agent` của nó giữ một tệp khóa `<session id>.lock` bên cạnh bản ghi; nhờ đó `--list` phân biệt agent đang chạy với agent đã bị kill, và lệnh này không đọc đầu ra của agent. `--resume <id>` tiếp tục cuộc hội thoại trong thư mục mà agent đã chạy, bằng tài khoản đã chạy nếu tài khoản đó vẫn còn hạn mức, nếu không thì bằng tài khoản khác. [`ccam next --continue`](/features/next) bỏ qua các cuộc hội thoại của agent, nên vẫn tiếp tục đúng cuộc hội thoại của bạn.
 
 ## An toàn và các trường hợp đặc biệt
 
 - Agent không thể tự khởi động agent khác: ccam đánh dấu agent bằng `CCAM_AGENT=1`, và `ccam agent` từ chối chạy bên trong agent.
-- Dừng `ccam agent` (bằng Ctrl+C, một tín hiệu, hoặc khi Claude Code ngắt lệnh) cũng dừng luôn agent. Với `--pane`, việc đó kết thúc Claude Code của agent và để pane của nó mở.
+- Dừng `ccam agent` (bằng Ctrl+C, một tín hiệu, hoặc khi Claude Code ngắt lệnh) cũng dừng luôn agent. Với `--pane`, việc đó kết thúc Claude Code của agent và để pane hoặc terminal của nó mở.
 - Agent không thấy cuộc hội thoại đã gọi nó, chỉ thấy tác vụ được giao.
 - Các agent cùng lúc sửa cùng những tệp sẽ ghi đè công việc của nhau. Hãy giao cho mỗi agent một phần việc riêng, hoặc một git worktree riêng.
 - Khi phiên gọi lệnh chuyển sang tài khoản khác ([`auto_switch`](/features/auto-switch)), các agent mà phiên đó đã khởi động cũng dừng theo. Cuộc hội thoại của các agent vẫn còn: `--resume <id>` sẽ tiếp tục chúng.

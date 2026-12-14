@@ -5,7 +5,7 @@ description: "Kila amri na chaguo la ccam, kuanzia ccam add na ccam <name> hadi 
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "4480464e7f4a"
+sourceHash: "671c90d88320"
 ---
 
 Weka `--dry-run` kabla ya amri ili kuona ingefanya nini bila kuifanya, kwa mfano `ccam --dry-run work`. Hutumika unapoanzisha Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) na pamoja na `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` na `doctor --fix`. Amri zinazosoma tu, kama `list`, `usage`, `share` na `ext`, huikubali, lakini hazibadilishi chochote kwa vyovyote vile. Amri nyingine zote huikataa badala ya kuendeshwa, ikiwemo `group rename`.
@@ -77,7 +77,7 @@ Majina hutumia herufi a-z, 0-9, `.`, `-` na `_`. Jina haliwezi kuwa amri ya ccam
 - `--wait` hupokea thamani yake baada ya `=` (`--wait=2h`); thamani ikitenganishwa kwa nafasi tupu (space), chaguo hukataliwa pamoja na kidokezo. Ikiwa hakuna akaunti inayoweza kuchaguliwa, amri hizi hutoka kwa msimbo 75, au, kwa `--wait`, husubiri hadi dirisha la akaunti ya kwanza lianze upya.
 - `ccam next --continue` huhamisha mazungumzo hata kati ya akaunti zisizoshiriki historia: katika hali hiyo Claude Code huyanakili kwenye akaunti mpya. Kwa `--brief`, badala yake akaunti mpya huanza mazungumzo mapya kutoka kwenye muhtasari wa mazungumzo ya mwisho, ambao ccam huuandika bila kutumia model ([`--brief`](/features/next#brief)).
 - Tofauti na `ccam <name>`, `ccam next` husoma chaguo zake yenyewe, kwa hiyo chaguo za Claude Code huwekwa baada ya `--`; bila hiyo ccam husimama kwa `unknown flag`.
-- `ccam agent` huendesha kazi kwa `claude -p` katika folda hii kama akaunti tofauti na ile inayoiita, kwa hali ya ruhusa na kiwango cha juhudi (effort) cha kipindi kinachoiita, na huchapisha jibu la mwisho la Claude. Akaunti hiyo ikifikia kikomo chake, mazungumzo huendelea kwenye akaunti nyingine ([Subagents kwenye akaunti nyingine](/features/agent)). Ndani ya herdr, `--pane` huendesha kazi badala yake kama Claude Code shirikishi kwenye kidirisha kipya, na inaweza kutumia pia akaunti inayoiita ([Katika herdr](/features/agent#in-herdr)).
+- `ccam agent` huendesha kazi kwa `claude -p` katika folda hii kama akaunti tofauti na ile inayoiita, kwa hali ya ruhusa na kiwango cha juhudi (effort) cha kipindi kinachoiita, na huchapisha jibu la mwisho la Claude. Akaunti hiyo ikifikia kikomo chake, mazungumzo huendelea kwenye akaunti nyingine ([Subagents kwenye akaunti nyingine](/features/agent)). Ndani ya herdr au Herdr app, `--pane` huendesha kazi badala yake kama Claude Code shirikishi kwenye kidirisha au terminal mpya, na inaweza kutumia pia akaunti inayoiita ([Katika herdr](/features/agent#in-herdr)).
 - Ndani ya Claude Code, `/ccam:switch [account]` ya plugin hukabidhi mazungumzo kwa akaunti nyingine, na `ccam hook` ndiyo amri ambayo hooks zake huendesha.
 - Ukiweka `auto_switch = true` katika `config.toml` (Linux na macOS; imezimwa kwa chaguo-msingi), hook ya kikomo pia humaliza kipindi shirikishi ambacho ccam ilikianzisha, na hukiendeleza kwenye akaunti nyingine yenye nafasi, lakini ya aina ile ile tu: kiti kingine cha shirika lile lile, au mpango mwingine wa binafsi ([`auto_switch`](/features/auto-switch)).
 

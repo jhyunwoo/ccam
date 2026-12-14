@@ -5,7 +5,7 @@ description: "ccam 的全部命令和选项，从 ccam add、ccam <name> 到 cca
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "4480464e7f4a"
+sourceHash: "671c90d88320"
 ---
 
 想知道一条命令会做什么而又不真正执行，就在命令前面加上 `--dry-run`，例如 `ccam --dry-run work`。启动 Claude Code 的命令（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）以及 `group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 都支持这个选项。`list`、`usage`、`share`、`ext` 这类只读命令也接受它，反正它们本来就不会改动任何东西。其余命令遇到它会直接拒绝，不会运行，`group rename` 也是如此。
@@ -77,7 +77,7 @@ sourceHash: "4480464e7f4a"
 - `--wait` 的值要写在 `=` 之后（`--wait=2h`）；用空格隔开会被拒绝，并给出提示。没有账号可选时，它们以退出码 75 退出；带 `--wait` 时，则等第一个账号重置。
 - 即使两个账号不共享对话历史，`ccam next --continue` 也能把对话带过去：这时由 Claude Code 把对话复制到新账号中。加上 `--brief` 时，新账号会改为开始一段新对话，起点是 ccam 为上一段对话写的摘要，写摘要时不借助任何模型（[`--brief`](/features/next#brief)）。
 - 和 `ccam <name>` 不同，`ccam next` 会解析自己的选项，所以 Claude Code 的选项要放在 `--` 之后；不这样写，ccam 就会以 `unknown flag` 停止。
-- `ccam agent` 在当前文件夹中用 `claude -p` 运行任务，但用的是另一个账号，而不是调用它的那个账号；权限模式和推理强度沿用调用它的会话，完成后输出 Claude 的最后一条回复。那个账号达到限额时，对话会换成另一个账号继续（[用其他账号运行子代理](/features/agent)）。在 herdr 中，`--pane` 会改为在新窗格里以交互式 Claude Code 运行任务，也可以使用调用它的账号（[在 herdr 中](/features/agent#in-herdr)）。
+- `ccam agent` 在当前文件夹中用 `claude -p` 运行任务，但用的是另一个账号，而不是调用它的那个账号；权限模式和推理强度沿用调用它的会话，完成后输出 Claude 的最后一条回复。那个账号达到限额时，对话会换成另一个账号继续（[用其他账号运行子代理](/features/agent)）。在 herdr 或 Herdr 应用中，`--pane` 会改为在新窗格或终端里以交互式 Claude Code 运行任务，也可以使用调用它的账号（[在 herdr 中](/features/agent#in-herdr)）。
 - 在 Claude Code 中，插件的 `/ccam:switch [account]` 用来把对话交给另一个账号，`ccam hook` 则是插件的钩子所运行的命令。
 - 在 `config.toml` 中设置 `auto_switch = true`（Linux 和 macOS；默认关闭）后，用量限制钩子还会结束由 ccam 启动的交互式会话，并在另一个有余量的账号上继续它，但只限同类账号：同一组织的另一个席位，或另一个个人套餐（[`auto_switch`](/features/auto-switch)）。
 

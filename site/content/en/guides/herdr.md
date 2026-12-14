@@ -2,7 +2,7 @@
 title: Using herdr and the Herdr app with ccam
 description: Use ccam in herdr or the Herdr app. See which account each pane or terminal uses, get conversations back after a restart, and hand work to other accounts.
 updated: 2026-12-14
-order: 5
+order: 0
 translation: source
 ---
 

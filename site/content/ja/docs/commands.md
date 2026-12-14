@@ -5,7 +5,7 @@ description: "ccam addやccam <name>から、ccam usage、ccam next、ccam docto
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "4480464e7f4a"
+sourceHash: "671c90d88320"
 ---
 
 コマンドの前に`--dry-run`を付けると、実際には実行せずに、何をするかだけを確認できます（例：`ccam --dry-run work`）。使えるのは、Claude Codeを起動するとき（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）と、`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall`、`doctor --fix`です。`list`、`usage`、`share`、`ext`のように読み取るだけのコマンドは、このオプションを受け付けますが、もともと何も変更しません。それ以外のコマンドは、`group rename`も含めてこのオプションを受け付けず、実行しません。
@@ -77,7 +77,7 @@ sourceHash: "4480464e7f4a"
 - `--wait`の値は`=`のあとに書きます（`--wait=2h`）。スペースで区切って書くと、ヒントを表示して受け付けません。選べるアカウントがない場合は終了コード75で終了します。`--wait`を付けていれば、最初にリセットされるアカウントを待ちます。
 - `ccam next --continue`は、履歴を共有していないアカウント間でも会話を引き継ぎます。その場合はClaude Codeが会話を新しいアカウントにコピーします。`--brief`を付けると、新しいアカウントは代わりに新しい会話を始めます。元になるのは、ccamがモデルを使わずに書く前回の会話の要約です（[`--brief`](/features/next#brief)）。
 - `ccam <name>`と違い、`ccam next`は自分のオプションを読むので、Claude Codeのオプションは`--`のあとに置きます。これを付けないと、ccamは`unknown flag`と表示して止まります。
-- `ccam agent`は、呼び出し元とは別のアカウントを使い、このフォルダーで`claude -p`のタスクを実行します。権限モードとeffortは呼び出したセッションのものを使い、Claudeの最後の応答を表示します。そのアカウントが上限に達すると、会話はさらに別のアカウントで続きます（[別のアカウントで動くサブエージェント](/features/agent)）。herdrの中では、`--pane`を付けると、代わりにタスクを新しいペインの対話型のClaude Codeで実行し、呼び出し元のアカウントを使うこともあります（[herdrで使う](/features/agent#in-herdr)）。
+- `ccam agent`は、呼び出し元とは別のアカウントを使い、このフォルダーで`claude -p`のタスクを実行します。権限モードとeffortは呼び出したセッションのものを使い、Claudeの最後の応答を表示します。そのアカウントが上限に達すると、会話はさらに別のアカウントで続きます（[別のアカウントで動くサブエージェント](/features/agent)）。herdrやHerdrアプリの中では、`--pane`を付けると、代わりにタスクを新しいペインまたはターミナルの対話型のClaude Codeで実行し、呼び出し元のアカウントを使うこともあります（[herdrで使う](/features/agent#in-herdr)）。
 - Claude Codeの中では、プラグインの`/ccam:switch [account]`が会話を引き継ぎます。プラグインのフックが実行するのは`ccam hook`です。
 - `config.toml`で`auto_switch = true`を設定すると（LinuxとmacOS。デフォルトは無効）、上限のフックはさらに、ccamが起動した対話型のセッションを終了させ、余裕のある別のアカウントで続けます。ただし、移す先は同じ種類のアカウント、つまり同じ組織の別のシートか、別の個人プランだけです（[`auto_switch`](/features/auto-switch)）。
 

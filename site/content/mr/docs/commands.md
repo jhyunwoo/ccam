@@ -5,7 +5,7 @@ description: "ccam add आणि ccam <name> पासून ccam usage, ccam ne
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "4480464e7f4a"
+sourceHash: "671c90d88320"
 ---
 
 कमांड प्रत्यक्ष न चालवता ती काय करेल ते पाहायचे असेल, तर कमांडच्या आधी `--dry-run` लिहा, उदाहरणार्थ `ccam --dry-run work`. Claude Code सुरू करताना (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) आणि `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` आणि `doctor --fix` सोबत हे चालते. `list`, `usage`, `share` आणि `ext` सारख्या फक्त वाचणाऱ्या कमांड्स हा पर्याय स्वीकारतात, आणि तशाही त्या काहीच बदलत नाहीत. `group rename` सह बाकीच्या कमांड्स हा पर्याय दिला तर चालत नाहीत, तो नाकारतात.
@@ -77,7 +77,7 @@ sourceHash: "4480464e7f4a"
 - `--wait` चे मूल्य `=` नंतर लिहा (`--wait=2h`); मध्ये जागा सोडून लिहिले तर ccam सूचना देऊन ते नाकारते. एकही खाते निवडता येत नसेल तर या कमांड्स 75 कोडने बाहेर पडतात, किंवा `--wait` असेल तर पहिले खाते रीसेट होईपर्यंत वाट पाहतात.
 - इतिहास शेअर न करणाऱ्या खात्यांमध्येही `ccam next --continue` संभाषण पुढे नेते: अशा वेळी Claude Code ते नव्या खात्यात कॉपी करते. `--brief` दिले तर नवे खाते त्याऐवजी शेवटच्या संभाषणाच्या सारांशावरून नवे संभाषण सुरू करते; हा सारांश ccam मॉडेल न वापरता लिहिते ([`--brief`](/features/next#brief)).
 - `ccam <name>` च्या उलट, `ccam next` स्वतःचे पर्याय वाचते, म्हणून Claude Code चे पर्याय `--` नंतर लिहा; असे न लिहिल्यास ccam `unknown flag` असे सांगून थांबते.
-- `ccam agent` दिलेले काम या फोल्डरमध्ये `claude -p` ने चालवते. ज्या खात्यातून ते बोलावले ते सोडून दुसरे खाते हे काम करते, आणि बोलावणाऱ्या सत्राचाच permission mode व effort वापरते. शेवटी ccam Claude चे शेवटचे उत्तर छापते. त्या खात्याची मर्यादा आली की संभाषण आणखी दुसऱ्या खात्यावर पुढे चालू राहते ([इतर खात्यांवरील subagents](/features/agent)). herdr मध्ये `--pane` त्याऐवजी ते काम नव्या pane मध्ये interactive Claude Code म्हणून चालवते, आणि बोलावणारे खातेही वापरू शकते ([herdr मध्ये](/features/agent#in-herdr)).
+- `ccam agent` दिलेले काम या फोल्डरमध्ये `claude -p` ने चालवते. ज्या खात्यातून ते बोलावले ते सोडून दुसरे खाते हे काम करते, आणि बोलावणाऱ्या सत्राचाच permission mode व effort वापरते. शेवटी ccam Claude चे शेवटचे उत्तर छापते. त्या खात्याची मर्यादा आली की संभाषण आणखी दुसऱ्या खात्यावर पुढे चालू राहते ([इतर खात्यांवरील subagents](/features/agent)). herdr किंवा Herdr ॲपमध्ये `--pane` त्याऐवजी ते काम नव्या pane किंवा टर्मिनलमध्ये interactive Claude Code म्हणून चालवते, आणि बोलावणारे खातेही वापरू शकते ([herdr मध्ये](/features/agent#in-herdr)).
 - Claude Code मध्ये plugin ची `/ccam:switch [account]` कमांड संभाषण दुसऱ्या खात्याकडे सोपवते, आणि plugin चे hooks `ccam hook` चालवतात.
 - `config.toml` मध्ये `auto_switch = true` असेल (Linux आणि macOS; डीफॉल्टनुसार बंद), तर मर्यादेचा hook ccam ने सुरू केलेले interactive सत्र संपवतो आणि ते जागा असलेल्या दुसऱ्या खात्यावर पुढे चालू ठेवतो. पण फक्त त्याच प्रकारच्या खात्यावर: त्याच संस्थेची दुसरी सीट, किंवा दुसरा वैयक्तिक प्लॅन ([`auto_switch`](/features/auto-switch)).
 

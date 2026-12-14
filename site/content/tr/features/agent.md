@@ -4,10 +4,10 @@ description: "ccam agent, Claude Code görevinin bir kısmını başka bir hesab
 updated: 2026-12-14
 order: 6
 translation: machine
-sourceHash: "bcda67cf8cdb"
+sourceHash: "3fa9431a4973"
 ---
 
-Claude Code'un kendi alt ajanları, onları başlatan oturumun hesabıyla çalışır ve o hesabın kullanımını harcar. `ccam agent "<task>"` ise bir görevi aynı klasörde diğer hesaplarınızdan biriyle `claude -p` üzerinden çalıştırır ve Claude'un son yanıtını yazdırır. Claude Code içinden çağrıldığında, başka bir hesabın kullanımını harcayan bir alt ajan gibi çalışır; böylece uzun bir görev, oturumun kendi hesabının limiti dolduktan sonra da sürebilir. [herdr](/guides/herdr) içinde ajan bunun yerine sizin panelinizin yanındaki bir panelde çalışabilir; orada onu izler, izin istemlerini yanıtlarsınız ([herdr içinde](#in-herdr)).
+Claude Code'un kendi alt ajanları, onları başlatan oturumun hesabıyla çalışır ve o hesabın kullanımını harcar. `ccam agent "<task>"` ise bir görevi aynı klasörde diğer hesaplarınızdan biriyle `claude -p` üzerinden çalıştırır ve Claude'un son yanıtını yazdırır. Claude Code içinden çağrıldığında, başka bir hesabın kullanımını harcayan bir alt ajan gibi çalışır; böylece uzun bir görev, oturumun kendi hesabının limiti dolduktan sonra da sürebilir. [herdr ya da Herdr uygulaması](/guides/herdr) içinde ajan bunun yerine kendi panelinde ya da terminalinde çalışabilir; orada onu izler, izin istemlerini yanıtlarsınız ([herdr içinde](#in-herdr)).
 
 ## Kullanım
 
@@ -100,14 +100,14 @@ work     failed              1h ago   Task 2: print the agent state in a table
 Durumlar şunlardır:
 
 - `starting`: `--pane` ile başlatılan ajan, Claude Code'unu panelde açıyor ve görevi henüz üstlenmedi.
-- `running`: ajan çalışıyor. Bir herdr panelindeki ajan, durumdan sonra `pane <id>` gösterir; yukarıdaki ilk satır gibi.
+- `running`: ajan çalışıyor. Bir herdr panelindeki ya da Herdr uygulaması terminalindeki ajan, durumdan sonra `pane <id>` gösterir; yukarıdaki ilk satır gibi.
 - `waiting`: hesabı kullanım limitine ulaştı ve başka hiçbir hesapta pay yok; bir hesabın sıfırlanmasını bekliyor (`--wait`).
 - `done`: ajan bitti.
 - `failed`: ajan bir hatayla bitti ya da sürdürebileceği hiçbir hesap kalmadı.
 - `moved`: hesabı kullanım limitine ulaştı ve konuşma başka bir hesapla sürdü. Görev sütunu `→ <account>` ile biter; sürdürülen çalıştırma, yukarıdaki ikinci `work` satırı gibi ayrı bir satırdır.
 - `stopped`: çalıştırma yarıda kesildi ya da `ccam agent` süreci sonlandırıldı.
 
-`--session <id>`, listeyi o Claude Code oturumunun başlattığı ajanlarla sınırlar (ne kadar önce başlamış olursa olsun) ve birden çok kez verilebilir; `$CLAUDE_CODE_SESSION_ID`, komutu çalıştıran oturumun kimliğidir. Ajan yoksa `No agents for this session.`, `--session` verilmemişse `No agents in the last 24 hours.` yazdırır. `--json`, nesnelerden oluşan bir liste yazdırır (ajan yoksa `[]`); anahtarlar `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `pane`, `started_at` ve `ended_at` olur (ajan çalışırken ya da beklerken ve süreci sonlandırıldığında bu alan boştur). `follows`, bu çalıştırmanın sürdürdüğü çalıştırmanın oturum kimliğidir: kullanım limitinde kendisinden devam edilen çalıştırma ya da `--resume` ile verilen çalıştırma; ilk çalıştırmada boştur. `pane`, `--pane` ile başlatılan bir ajanın herdr panelidir; diğer ajanlarda boştur:
+`--session <id>`, listeyi o Claude Code oturumunun başlattığı ajanlarla sınırlar (ne kadar önce başlamış olursa olsun) ve birden çok kez verilebilir; `$CLAUDE_CODE_SESSION_ID`, komutu çalıştıran oturumun kimliğidir. Ajan yoksa `No agents for this session.`, `--session` verilmemişse `No agents in the last 24 hours.` yazdırır. `--json`, nesnelerden oluşan bir liste yazdırır (ajan yoksa `[]`); anahtarlar `session_id`, `account`, `caller`, `caller_session`, `title`, `cwd`, `state`, `moved_to`, `follows`, `pane`, `started_at` ve `ended_at` olur (ajan çalışırken ya da beklerken ve süreci sonlandırıldığında bu alan boştur). `follows`, bu çalıştırmanın sürdürdüğü çalıştırmanın oturum kimliğidir: kullanım limitinde kendisinden devam edilen çalıştırma ya da `--resume` ile verilen çalıştırma; ilk çalıştırmada boştur. `pane`, `--pane` ile başlatılan bir ajanın herdr paneli ya da Herdr uygulaması terminalidir; diğer ajanlarda boştur:
 
 ```json
 [
@@ -132,14 +132,14 @@ Claude Code içinde `ccam-agents` eklentisi, bu oturum için bu listeyi konuşma
 
 ## herdr içinde
 
-[herdr](https://github.com/ogulcancelik/herdr), kodlama ajanları için bir terminal çoklayıcısıdır ([ccam ile herdr kullanma](/guides/herdr)). Bir herdr panelindeki Claude Code oturumundan `--pane`, ajanı sizin panelinizin yanında yeni bir panelde etkileşimli bir Claude Code olarak çalıştırır; böylece onun çalışmasını izleyebilir ve izin istemlerini yanıtlayabilirsiniz:
+[herdr](https://github.com/ogulcancelik/herdr), kodlama ajanları için bir terminal çoklayıcısıdır, Herdr uygulaması ise onları çalıştırmak için bir masaüstü uygulamasıdır ([ccam ile herdr ve Herdr uygulamasını kullanma](/guides/herdr)). Bir herdr panelindeki ya da Herdr uygulaması terminalindeki Claude Code oturumundan `--pane`, ajanı sizin panelinizin yanında yeni bir panelde (Herdr uygulamasında oturumunuzun altındaki bir yardımcı terminalde) etkileşimli bir Claude Code olarak çalıştırır; böylece onun çalışmasını izleyebilir ve izin istemlerini yanıtlayabilirsiniz:
 
 ```sh
 ccam agent --pane "review the parser change; reply with what is wrong"
 ccam agent --pane --json < task.md
 ```
 
-Panel odağı almadan açılır ve herdr kenar çubuğu onu `claude · <account> · agent` diye adlandırır; bunun için [ccam-herdr eklentisi](/guides/herdr) gerekmez. Aynı oturumun diğer ajanları, açık olan en yeni ajan panelinin altına dizilir; bu yüzden kendi paneliniz bir kez daralır. Standart hata satırları paneli belirtir:
+Panel odağı almadan açılır ve herdr kenar çubuğu onu `claude · <account> · agent` diye adlandırır; bunun için [ccam-herdr eklentisi](/guides/herdr) gerekmez. Aynı oturumun diğer ajanları, açık olan en yeni ajan panelinin altına dizilir; bu yüzden kendi paneliniz bir kez daralır. Herdr uygulamasında kenar çubuğu ajanı hesabının adını taşıyan bir yardımcı satır olarak gösterir ve onu izlemek için satıra tıklarsınız. Standart hata satırları paneli belirtir:
 
 ```console
 $ ccam agent --pane "review the parser change"
@@ -149,18 +149,18 @@ The change drops the last token of every line …
 ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
 ```
 
-İkinci satır, ajan bir izin istemi için durduğunda görünür; üçüncüsü ajanın son yanıtıdır.
+İkinci satır, ajan bir izin istemi için durduğunda görünür; üçüncüsü ajanın son yanıtıdır. Herdr uygulamasında ilk iki satır paneli değil terminali belirtir.
 
 - **Hesap.** ccam hesabı [`ccam pick`](/features/pick) komutunun yaptığı gibi, yukarıdakiyle aynı seçeneklerle seçer; ajanı çağıran oturumun hesabı da bir adaydır. Seçilen hesap o olduğunda standart hata `(this session's account)` yazar. Aynı Claude hesabına giriş yapmış diğer klasörler yine dışarıda kalır; `--cross-org` seçeneğini vermedikçe diğer kuruluşlar da. `--pane` olmadan `ccam agent` hâlâ hiçbir zaman onu çağıran hesapla çalışmaz. Ajan, çağıran oturumun izin modunu ve efor düzeyini alır, fazlasını almaz; bkz. [aşağıda](#how-it-works).
-- **İzin istemleri.** Bunları panelde yanıtlarsınız. Ajan biri için durduğunda herdr `ccam: agent on <account> needs you` bildirimini gösterir ve ccam `ccam: the agent in pane <pane> is waiting for you` satırını yazdırır. Ajanı çağıran Claude Code sizin yerinize yanıt vermez.
+- **İzin istemleri.** Bunları panelde yanıtlarsınız. Ajan biri için durduğunda herdr `ccam: agent on <account> needs you` bildirimini gösterir ve ccam `ccam: the agent in pane <pane> is waiting for you` satırını yazdırır. Herdr uygulaması bildirim göstermek yerine terminalin sekmesini sizi bekliyor diye işaretler. Ajanı çağıran Claude Code sizin yerinize yanıt vermez.
 - **Görevle ilgili sorular.** Ajan AskUserQuestion aracı olmadan çalışır; bu yüzden böyle bir soruyu yanıtına yazar ve yanıt, sonuç olarak onu çağıran oturuma döner. O oturum `--resume` ile yanıtlar.
-- **Ne zaman biter.** ccam ajanın turunun bitmesini bekler, sonra ajanın Claude Code'unu sonlandırır; ajanı yarıda kesmek için panelde Esc tuşuna basmak bir bitiş sayılmaz, bu yüzden ccam ajanın sonraki yanıtını beklemeyi sürdürür. Panel açık kalır ve ccam'den ajanın nasıl bittiğini anlatan bir satır, ardından ajanın son yanıtını gösterir. Çıktı `--pane` olmadan olanla aynıdır ve `--json` paneli ekler: `{account, session_id, result, is_error, accounts, pane}`.
-- **Devam görevi verme.** `ccam agent --pane --resume <id> "<follow-up>"` konuşmayı, panel hâlâ açıksa ve kabuğu komut isteminde bekliyorsa aynı panelde yeniden açar. Paneli kapattıysanız ya da içinde başka bir program başlattıysanız ccam bunun yerine yeni bir panel açar. Ajan bittiğinde ccam paneli kapatmaz. İşiniz bitince bir paneli `herdr pane close <pane>` ile kapatın; ccam yalnızca kendi açtığı panellere dokunur.
-- **Kullanım limitinde** konuşma, `--pane` olmadan olduğu gibi, başka bir hesapla sürer: kabuk komut istemine döndüyse aynı panelde, aksi halde yeni bir panelde. `--wait` bir hesabın sıfırlanmasını bekledikten sonra konuşma her zaman yeni bir panelde sürer, çünkü bu arada eski paneli siz kullanmış olabilirsiniz.
-- **Panel ccam'i başlatamadığında.** ccam ajanı, panelin kabuğuna kısa bir `ccam` komutu yazarak başlatır; bu yüzden `ccam`, o kabuğun `PATH` içinde olmalıdır. Panel onu başlatmazsa ccam bu çalıştırma için açtığı paneli kapatır (`--resume` ile yeniden kullanılan panel açık kalır), nedenini standart hataya yazar ve görevi bunun yerine arka planda çalıştırır. ccam panelde başlamış ama herdr ajanın Claude Code'unu tanımamışsa ccam onu durdurur, paneli kapatır ve `1` koduyla çıkar. ccam panelde Claude Code çalışmadan önce başarısız olursa, örneğin `claude` bulunamadığı için, panel bu hatayla açık kalır ve ccam `1` koduyla çıkar.
-- **herdr dışında ve Windows'ta.** herdr paneli dışında `--pane`, `2` koduyla çıkar. Windows'ta ajanı arka planda çalıştırır ve bunu standart hataya yazar; çünkü orada bir Claude Code ancak süreci sonlandırılarak bitirilebilir.
+- **Ne zaman biter.** ccam ajanın turunun bitmesini bekler, sonra ajanın Claude Code'unu sonlandırır; ajanı yarıda kesmek için panelde Esc tuşuna basmak bir bitiş sayılmaz, bu yüzden ccam ajanın sonraki yanıtını beklemeyi sürdürür. Panel açık kalır ve ccam'den ajanın nasıl bittiğini anlatan bir satır, ardından ajanın son yanıtını gösterir. Çıktı `--pane` olmadan olanla aynıdır ve `--json` paneli ekler: `{account, session_id, result, is_error, accounts, pane}`. Herdr uygulamasında ccam, ajan yanıt verdiğinde ya da kullanım limitinde başka bir hesapla sürdüğünde terminali kaldırır; başarısız olan ya da durdurulan bir çalıştırmadan sonra ise nedenini terminalde okuyabilmeniz için bırakır.
+- **Devam görevi verme.** `ccam agent --pane --resume <id> "<follow-up>"` konuşmayı, panel hâlâ açıksa ve kabuğu komut isteminde bekliyorsa aynı panelde yeniden açar. Paneli kapattıysanız ya da içinde başka bir program başlattıysanız ccam bunun yerine yeni bir panel açar. Ajan bittiğinde ccam bir herdr panelini kapatmaz. İşiniz bitince bir paneli `herdr pane close <pane>` ile kapatın; ccam yalnızca kendi açtığı panellere dokunur. Herdr uygulaması bir devam görevi için her zaman yeni bir terminal açar.
+- **Kullanım limitinde** konuşma, `--pane` olmadan olduğu gibi, başka bir hesapla sürer: kabuk komut istemine döndüyse aynı panelde, aksi halde yeni bir panelde (Herdr uygulamasında her zaman yeni bir terminalde). `--wait` bir hesabın sıfırlanmasını bekledikten sonra konuşma her zaman yeni bir panelde sürer, çünkü bu arada eski paneli siz kullanmış olabilirsiniz.
+- **Panel ccam'i başlatamadığında (herdr).** ccam ajanı, panelin kabuğuna kısa bir `ccam` komutu yazarak başlatır; bu yüzden `ccam`, o kabuğun `PATH` içinde olmalıdır. Panel onu başlatmazsa ccam bu çalıştırma için açtığı paneli kapatır (`--resume` ile yeniden kullanılan panel açık kalır), nedenini standart hataya yazar ve görevi bunun yerine arka planda çalıştırır. ccam panelde başlamış ama herdr ajanın Claude Code'unu tanımamışsa ccam onu durdurur, paneli kapatır ve `1` koduyla çıkar. ccam panelde Claude Code çalışmadan önce başarısız olursa, örneğin `claude` bulunamadığı için, panel bu hatayla açık kalır ve ccam `1` koduyla çıkar. Herdr uygulaması ccam'i tam yoluyla, kabuk olmadan başlatır; bu yüzden orada ccam'in herhangi bir PATH içinde olması gerekmez. Hataları aynı şekilde biter: ccam'i başlatmayan terminal kaldırılır ve görev arka planda çalışır; ccam ya da Claude Code'un başarısız olduğu bir terminal ise okumanız için kalır.
+- **herdr dışında ve Windows'ta.** Bir herdr paneli ile Herdr uygulaması terminali dışında `--pane`, `2` koduyla çıkar. Windows'ta ajanı arka planda çalıştırır ve bunu standart hataya yazar; çünkü orada bir Claude Code ancak süreci sonlandırılarak bitirilebilir.
 
-[ccam eklentisi](/docs/install#claude-code-plugin) kuruluysa becerisi ve `/ccam:agent-driven-development`, Claude Code herdr içinde çalıştığında başlattıkları ajanlara `--pane` ekler ve açtıkları panelleri işleri bitince kapatır. Eklenti zaten kuruluysa `/plugin update` çalıştırın.
+[ccam eklentisi](/docs/install#claude-code-plugin) kuruluysa becerisi ve `/ccam:agent-driven-development`, Claude Code herdr ya da Herdr uygulaması içinde çalıştığında başlattıkları ajanlara `--pane` ekler ve açtıkları herdr panellerini işleri bitince kapatır (Herdr uygulaması terminalini ccam'in kendisi kaldırır). Eklenti zaten kuruluysa `/plugin update` çalıştırın.
 
 ## Nasıl çalışır
 
@@ -168,12 +168,12 @@ ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2
 2. **`ccam pick` gibi seçer.** Kullanım [`ccam pick`](/features/pick) gibi sorgulanır; birbirinden en fazla 2 dakika arayla başlatılan ajanlar, yeterince hesapta pay olduğu sürece farklı hesaplar alır.
 3. **Oturumun izinleriyle çalışır, fazlasını almaz.** `claude -p` içinde bir araca izin verecek kimse yoktur; bu yüzden ajan, onu çağıran oturumun izin modunu ve efor düzeyini alır. Komut bir terminalden çalıştırıldığında Claude Code'un varsayılan modu ve ayarlarınızdaki izin kuralları geçerlidir. `ccam agent` komutunun daha fazla izin veren bir seçeneği yoktur.
 4. **Kullanım limitinde konuşma başka hesapta sürer.** Ajanın hesabı limitine ulaştığında ccam limiti [eklentinin hook'unun](/features/usage#the-limit-record) yapacağı gibi kaydeder ve aynı konuşmayı en çok payı kalan hesapla sürdürür: Claude Code konuşmayı oraya kopyalar (`--resume <file> --fork-session`) ve ilk mesaj şu olur: "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." Her hesap bir kez denenir.
-5. **Her ajan konuşması kaydedilir.** Kayıt `~/.local/state/ccam/agent/<session id>.json` dosyasında 30 gün tutulur: hesap, klasör, görevin başlığı, ajanı çağıran hesap ve Claude Code oturumu, durum, sürdürdüğü oturum (`follows`, başka bir çalıştırmadan devam ediyorsa), çalıştığı herdr paneli (`--pane`) ile başlama ve bitiş zamanı. Ajan çalışırken `ccam agent` süreci, kaydın yanında `<session id>.lock` adlı bir kilit dosyası tutar; `--list` çalışan bir ajanı sonlandırılmış olandan böyle ayırır ve ajanın çıktısını okumaz. `--resume <id>` konuşmayı kendi klasöründe sürdürür: onu çalıştıran hesapta hâlâ pay varsa o hesapla, yoksa başka bir hesapla. [`ccam next --continue`](/features/next) ajan konuşmalarını dışarıda bırakır; böylece sizin konuşmanızı bulmaya devam eder.
+5. **Her ajan konuşması kaydedilir.** Kayıt `~/.local/state/ccam/agent/<session id>.json` dosyasında 30 gün tutulur: hesap, klasör, görevin başlığı, ajanı çağıran hesap ve Claude Code oturumu, durum, sürdürdüğü oturum (`follows`, başka bir çalıştırmadan devam ediyorsa), çalıştığı herdr paneli ya da Herdr uygulaması terminali (`--pane`) ile başlama ve bitiş zamanı. Ajan çalışırken `ccam agent` süreci, kaydın yanında `<session id>.lock` adlı bir kilit dosyası tutar; `--list` çalışan bir ajanı sonlandırılmış olandan böyle ayırır ve ajanın çıktısını okumaz. `--resume <id>` konuşmayı kendi klasöründe sürdürür: onu çalıştıran hesapta hâlâ pay varsa o hesapla, yoksa başka bir hesapla. [`ccam next --continue`](/features/next) ajan konuşmalarını dışarıda bırakır; böylece sizin konuşmanızı bulmaya devam eder.
 
 ## Güvenlik ve uç durumlar
 
 - Bir ajan kendi ajanlarını başlatamaz: ccam onu `CCAM_AGENT=1` ile işaretler ve `ccam agent` orada çalışmayı reddeder.
-- `ccam agent` durdurulursa (Ctrl+C, bir sinyal ya da Claude Code'un komutu kesmesiyle) ajan da durur. `--pane` ile bu, ajanın Claude Code'unu sonlandırır ve panelini açık bırakır.
+- `ccam agent` durdurulursa (Ctrl+C, bir sinyal ya da Claude Code'un komutu kesmesiyle) ajan da durur. `--pane` ile bu, ajanın Claude Code'unu sonlandırır ve panelini ya da terminalini açık bırakır.
 - Ajan, onu çağıran konuşmayı görmez; yalnızca kendi görevini görür.
 - Aynı dosyaları aynı anda düzenleyen ajanlar birbirinin işinin üzerine yazar. Her ajana görevin ayrı bir parçasını ya da kendi git worktree'sini verin.
 - Çağıran oturum başka bir hesaba taşınırsa ([`auto_switch`](/features/auto-switch)) başlattığı ajanlar da onunla birlikte durur. Konuşmaları ise kalır: `--resume <id>` onları sürdürür.

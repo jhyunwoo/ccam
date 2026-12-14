@@ -1,86 +1,169 @@
 ---
-title: "Usar o herdr com o ccam"
-description: "Veja com qual conta cada painel do herdr roda e reabra a conversa do painel com a mesma conta depois que o herdr reiniciar, com o plugin ccam-herdr."
+title: "Usar o herdr e o app Herdr com o ccam"
+description: "Use o ccam no herdr ou no app Herdr. Veja qual conta cada painel usa, recupere as conversas depois de reiniciar e passe trabalho a outras contas."
 updated: 2026-12-14
-order: 5
+order: 0
 translation: machine
-sourceHash: "981c7e79e4f9"
+sourceHash: "1cadc7d6865d"
 ---
 
-O [herdr](https://github.com/ogulcancelik/herdr) é um multiplexador de terminal para agentes de programação. Se você roda o Claude Code em vários painéis do herdr, cada um com uma conta diferente do ccam, duas coisas dão errado sem ajuda. A barra lateral mostra todos os painéis como `claude`, então você não sabe qual conta cada painel usa. E quando o herdr reinicia com a integração dele com o Claude Code instalada, ele reabre cada painel com um simples `claude --resume <id>`, que usa `~/.claude` em vez da pasta da conta: a conversa não é encontrada ou abre com a conta errada.
+O [herdr](https://github.com/ogulcancelik/herdr) e o app Herdr colocam várias sessões do Claude Code em uma só tela. O ccam funciona com os dois, então cada sessão mantém a própria conta. Você ganha três coisas:
 
-O plugin `ccam-herdr` resolve os dois problemas. Ele informa ao herdr com qual conta cada painel roda (a barra lateral mostra `claude · work`) e qual comando reabre a conversa com essa conta.
+- Dá para saber com qual conta cada sessão roda.
+- Depois de uma reinicialização, a sessão volta com a mesma conta, na mesma conversa.
+- Uma sessão pode passar uma tarefa para as suas outras contas, em uma janela em que você acompanha o trabalho.
+
+Sem o ccam, nada disso acontece:
+
+- Toda sessão é só `claude`, então você não distingue as contas.
+- Depois de uma reinicialização, o herdr reabre uma sessão com um simples `claude --resume`. Isso usa `~/.claude` em vez da pasta da conta, então a conversa não é encontrada ou abre com a conta errada.
+- Depois de uma reinicialização, o app Herdr traz um terminal de volta como um shell vazio.
+- Uma tarefa passada a outra conta roda fora da sua vista.
+
+## Qual dos dois você usa?
+
+São dois programas diferentes.
+
+| | herdr | App Herdr |
+| --- | --- | --- |
+| O que é | Um multiplexador de terminal para agentes de programação. O comando dele é `herdr`. | Um app de desktop. O motor dele é o herdr-core. Os comandos dele são `herdr-app` e `hc`. |
+| O Claude Code roda em | Um painel | Um terminal (uma aba) |
+| Você está dentro dele quando | `echo $HERDR_ENV` imprime `1` | `echo $HC_TERMINAL_ID` imprime um endereço como `t1w` |
+
+Se o herdr roda dentro de um terminal do app Herdr, o ccam o trata como herdr. Esta página dá uma vez só os passos que são iguais e marca os que diferem.
+
+Os exemplos usam duas contas, `c2` e `c3`. Use os nomes das suas próprias contas; o `ccam list` os mostra.
 
 ## Configurar
 
-Você precisa do herdr 0.9.2 ou posterior, que aceita de um programa um comando de restauração, e de uma versão do ccam que inclua `ccam hook herdr` (0.20.0 ou posterior). Execute `ccam update` para ter o ccam mais recente e instale o plugin dentro do Claude Code:
+Você precisa de um ccam mais novo que a 0.20.0 e do herdr 0.9.2 ou posterior, ou então do app Herdr (testado com o app Herdr 0.1.21). Execute `ccam update` para ter o ccam mais recente. Depois, instale o plugin dentro do Claude Code:
 
 ```sh
 /plugin install ccam-herdr --marketplace jhyunwoo/ccam
 ```
 
-O plugin adiciona hooks para `SessionStart` e `Stop` que executam `ccam hook herdr`, então o `ccam` precisa estar no `PATH` que o Claude Code enxerga. Instale-o uma vez só: todas as contas que compartilham extensões por um grupo, como faz o grupo `default`, o carregam, e o `ccam ext` mostra quais são ([plugin do Claude Code](/docs/install#claude-code-plugin)). Nada mais muda: não há configuração para ativá-lo, e uma sessão que não está em um painel do herdr não é afetada.
+O plugin executa `ccam hook herdr` quando uma sessão começa e quando um turno termina. Para isso, o `ccam` precisa estar no `PATH` que o Claude Code enxerga.
 
-## Iniciar sessões nos painéis
+Instale o plugin uma vez só. Todas as contas que compartilham extensões por um grupo, como faz o grupo `default`, o carregam. O `ccam ext` mostra quais são ([plugin do Claude Code](/docs/install#claude-code-plugin)).
 
-Execute o ccam em um painel do herdr como de costume:
+Não há configuração para ativar. Uma sessão que não está no herdr nem no app Herdr não é afetada.
+
+Para passar trabalho a outras contas, instale também o plugin `ccam`. A skill dele diz ao Claude Code quando e como fazer isso:
 
 ```sh
-ccam work
-ccam side --model opus
+/plugin install ccam --marketplace jhyunwoo/ccam
+```
+
+### Iniciar cada sessão com o ccam
+
+Abra um painel ou um terminal e inicie o Claude Code com o ccam, como de costume:
+
+```sh
+ccam c2
+ccam c3 --model opus
 ccam "$(ccam pick)"
 ```
 
-O `ccam work` inicia a conta `work`. O `ccam "$(ccam pick)"` inicia a conta com mais espaço, então painéis abertos um depois do outro se distribuem pelas suas contas ([Escolher uma conta para scripts](/features/pick)). Em poucos segundos, o nome do painel na barra lateral do herdr muda de `claude` para `claude · work`, o mesmo texto que o ccam coloca no título do terminal. O herdr remove o nome quando o Claude Code sai.
+O `ccam c2` inicia a conta `c2`. O `ccam "$(ccam pick)"` inicia a conta com mais espaço, então painéis abertos um depois do outro se distribuem pelas suas contas ([Escolher uma conta para scripts](/features/pick)).
 
-## O que uma restauração traz de volta
+Só uma sessão que o ccam inicia tem conta. Um `claude` simples não é do ccam, e o ccam não faz nada por ele. Isso inclui a aba Claude do menu + do app Herdr, que inicia um `claude` simples. No app Herdr, execute `ccam c2` em um terminal ou abra uma aba que o inicia para você:
 
-Depois que um turno termina, o herdr sabe como reabrir o painel. Quando você reinicia o herdr, ele executa este comando na pasta do painel, que é a pasta a que a conversa pertence:
-
-```console
-ccam run work --resume 3f2c… --add-dir ../lib --permission-mode bypassPermissions --allow-dangerously-skip-permissions --effort high
+```sh
+herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'
 ```
 
-A conversa abre como `work`, e a sessão volta como estava:
+Isso abre uma aba chamada `c2`, na pasta atual, que executa `ccam c2`. Se você pede ao Claude Code que abra outro Claude Code para você, a skill do plugin do ccam faz o mesmo, então a nova sessão tem conta.
+
+No herdr, deixe duas coisas de fora:
+
+- **A integração do próprio herdr com o Claude Code** (`herdr integration install claude`). Ela também reabre painéis, então as duas tentariam. O comando do ccam vai primeiro. Mas um painel que o ccam ainda não informou, por exemplo um que ainda espera o primeiro turno terminar, volta ao `claude --resume` do próprio herdr. Esse abre com `~/.claude`, possivelmente com a conta errada.
+- **`herdr agent start --kind claude`.** Ele digita um `claude` simples no painel, então essa sessão não tem conta, e o ccam não define para ela nome na barra lateral nem comando de restauração.
+
+## Ver qual conta uma sessão usa
+
+**No herdr,** o nome do painel na barra lateral muda de `claude` para `claude · c2` em poucos segundos. É o mesmo texto que o ccam coloca no título do terminal. O herdr remove o nome quando o Claude Code sai.
+
+**No app Herdr,** o terminal ganha um rótulo, `ccam.account=c2`. Execute isto no terminal para vê-lo:
+
+```sh
+hc get $HC_TERMINAL_ID
+```
+
+A barra lateral do app continua mostrando o nome da aba ou o título do Claude Code para a sua própria sessão, porque o app não tem lugar para um programa pôr ali o nome de uma conta. A conta aparece nas linhas auxiliares dos agentes ([abaixo](#hand-work-to-your-other-accounts)). Se a sessão continua como outra conta, por exemplo em um limite de uso, o rótulo muda junto.
+
+## Recuperar a conversa depois de reiniciar
+
+Depois que um turno termina, o ccam informa ao herdr ou ao app Herdr como reabrir a sessão. Ao reiniciar, esse programa executa este comando na pasta da sessão:
+
+```console
+ccam run c2 --resume 3f2c… --add-dir ../lib --permission-mode bypassPermissions --allow-dangerously-skip-permissions --effort high
+```
+
+A conversa abre como `c2`, e você volta de onde parou.
+
+- **No herdr,** isso acontece quando o herdr reinicia. Cada painel que o ccam informou reabre com o comando dele.
+- **No app Herdr,** isso acontece quando o motor do app reinicia ou o computador é reiniciado, e só para um terminal mantido. Um terminal mantido que o ccam não informou reabre como um shell vazio na pasta dele. Um terminal que não é mantido não é restaurado.
+
+Os terminais que você abre na janela do app são mantidos. Um aberto de outra forma, por exemplo pelo app de celular, pode não ser. O `hc get $HC_TERMINAL_ID` mostra se um terminal é mantido, e isto o ativa:
+
+```sh
+hc keep $HC_TERMINAL_ID
+```
+
+### O que uma restauração traz de volta
+
+A sessão volta como estava:
 
 - **Modo de permissão e esforço.** O modo em que a sessão estava quando o turno terminou, inclusive um que você mudou com Shift+Tab, e o nível de esforço dela. O `default` também é escrito, para que a configuração `permissions.defaultMode` da conta não dê outro modo à sessão restaurada.
 - **Opções de inicialização que o `--resume` não traz de volta.** As opções que você passou ao iniciar a sessão, como `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` e as opções de ferramentas e de prompt de sistema. O prompt, o `--worktree` e as opções que escolhem uma conversa ficam de fora. Os servidores MCP compartilhados não precisam de opção no comando, porque o `ccam run` os adiciona de novo.
 - **Modo bypass só se a sessão pudesse entrar nele.** Ele volta se a sessão começou no modo `bypassPermissions` (`--dangerously-skip-permissions` ou `--permission-mode bypassPermissions`) ou com `--allow-dangerously-skip-permissions`. Uma sessão iniciada sem elas é restaurada sem bypass, seja qual for o conteúdo do arquivo da conversa. O ccam lê isso das opções de inicialização do próprio processo do Claude Code, e não da entrada do hook, das variáveis de ambiente dele ou do arquivo da conversa, que um comando executado na sessão poderia forjar ou editar.
-- **O Windows traz menos.** Lá o ccam não consegue ler as opções de inicialização de outro processo, então o comando leva o modo de permissão e o esforço, mas nenhuma opção de inicialização e nunca o bypass.
+- **O Windows traz menos.** Lá o ccam não consegue ler as opções de inicialização de outro processo, então o comando leva o modo de permissão e o esforço, mas nenhuma opção de inicialização e nunca o bypass. O app Herdr no Windows recebe o rótulo e nenhuma restauração.
 
-O ccam monta o comando do mesmo jeito que faz na troca para outra conta (`relay`, `auto_switch`), então uma restauração e uma troca tratam as mesmas opções da mesma forma. Se uma opção passa dos limites do herdr para um comando de restauração (um `'` em um prompt de sistema, ou mais de 64 argumentos), o comando mantém só o modo e o esforço.
+O ccam monta o comando do mesmo jeito que faz na troca para outra conta (`relay`, `auto_switch`), então uma restauração e uma troca tratam as mesmas opções da mesma forma. Se uma opção passa dos limites de um comando de restauração (um `'` em um prompt de sistema no herdr, ou mais de 64 argumentos em qualquer um dos dois), o comando mantém só o modo e o esforço.
+
+## Passar trabalho para as suas outras contas
+
+A partir de uma sessão do Claude Code no herdr ou no app Herdr, o `ccam agent --pane "<task>"` executa a tarefa como um Claude Code interativo em uma janela própria, como uma das suas contas. Pode ser a conta da própria sessão. Você acompanha o trabalho, responde às solicitações de permissão dele, e a resposta volta para a sua sessão.
+
+Você raramente digita esse comando. Com o plugin `ccam` instalado, peça ao Claude Code em palavras comuns, por exemplo "revise essa mudança em uma das minhas outras contas e deixe eu acompanhar". A skill do plugin faz o Claude Code iniciar o agente com `--pane`, no herdr e no app Herdr. O `/ccam:agent-driven-development` faz isso para cada tarefa de um plano. O plugin `ccam-herdr` não é necessário para isso.
+
+**No herdr,** o agente abre em um novo painel ao lado do seu, sem tomar o foco. A barra lateral o chama de `claude · c3 · agent`. O herdr mostra uma notificação quando ele espera por você. O painel continua aberto quando o agente termina, e uma continuação pode reaproveitá-lo.
+
+**No app Herdr,** o agente abre em um terminal auxiliar sob a sua sessão. A barra lateral o mostra como uma linha com o nome da conta, `c3`. Se já há um terminal aberto com esse nome, a linha é `c3-2`.
+
+- Clique na linha para ver o que o agente está fazendo e responder às solicitações de permissão dele.
+- Quando ele espera por você, o app marca a aba e o espaço dele como precisando de você.
+- Quando ele respondeu, o ccam o encerra e remove o terminal, então a linha some. A sua sessão recebe a resposta.
+- Em um limite de uso, o agente continua como outra conta em um novo terminal, e o ccam remove o antigo.
+- Se a execução falha ou você a interrompe, o terminal continua para você poder lê-lo com `hc read <terminal>`.
+- Uma continuação com `--resume` abre um novo terminal.
+
+A sua sessão vê estas linhas no app Herdr:
+
+```console
+$ ccam agent --pane "review the parser change"
+ccam: agent runs as c3 in Herdr terminal t5k; session 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f
+ccam: the agent in Herdr terminal t5k is waiting for you
+The change drops the last token of every line …
+ccam: agent finished as c3; follow up with: ccam agent --pane --resume 3f2c9a2e-5b1d-4c2a-9e8f-1a2b3c4d5e6f "…"
+```
+
+A segunda linha aparece quando o agente para em uma solicitação de permissão. No herdr, essas duas linhas indicam o painel em vez do terminal: `ccam: agent runs as c3 in herdr pane w1:p4; session …` e `ccam: the agent in pane w1:p4 is waiting for you`.
+
+Se você pede ao Claude Code que inicie outro Claude Code, ele o inicia pelo ccam e não com `hc run … claude`, então o agente recebe uma conta e os limites do ccam. No app Herdr, o ccam só mexe nos terminais que abriu. Ele nunca para nem reinicia o motor do app. [No herdr](/features/agent#in-herdr) descreve em detalhes como o `--pane` funciona.
 
 ## Limites
 
-- **Antes de o primeiro turno terminar.** O Claude Code grava o arquivo da conversa depois do seu primeiro prompt, e uma conversa que não existe não pode ser retomada. Se o herdr reiniciar antes disso, o painel não é restaurado. O nome na barra lateral já aparece.
-- **Logo depois de `/clear`.** A nova sessão ainda não tem arquivo de conversa, então o herdr mantém o comando da conversa anterior ao `/clear` até o próximo turno terminar. Uma reinicialização nesse intervalo abre a conversa antiga.
-- **Um painel de onde o Claude Code já saiu.** O herdr pode descartar o nome da barra lateral enviado quando uma nova sessão começa em um painel assim. O nome aparece depois que o primeiro turno termina.
-- **Uma sessão aberta com `--resume` ou `--continue`.** O ccam envia o comando no início, mas o herdr pode ainda não ter notado o Claude Code e recusá-lo. O fim do primeiro turno o envia de novo. Uma reinicialização antes disso não restaura o painel.
-- **Sessões `claude -w`.** O Claude Code guarda a conversa sob o worktree, e o herdr executa o comando de restauração na pasta do painel, então o `--resume` pode não encontrá-la. A opção `--worktree` não é repassada.
+- **Antes de o primeiro turno terminar.** O Claude Code grava o arquivo da conversa depois do seu primeiro prompt, e uma conversa que não existe não pode ser retomada. Uma reinicialização antes disso não restaura a sessão. O rótulo da conta ou o nome na barra lateral já aparece.
+- **Logo depois de `/clear`.** A nova sessão ainda não tem arquivo de conversa, então o comando de restauração anterior continua até o próximo turno terminar. Uma reinicialização nesse intervalo abre a conversa de antes do `/clear`.
+- **Sessões `claude -w`.** O Claude Code guarda a conversa sob o worktree, e o comando de restauração roda na pasta da sessão, então o `--resume` pode não encontrá-la. A opção `--worktree` não é repassada.
+- **Um painel de onde o Claude Code já saiu (herdr).** O herdr pode descartar o nome da barra lateral enviado quando uma nova sessão começa em um painel assim. O nome aparece depois que o primeiro turno termina.
+- **Uma sessão aberta com `--resume` ou `--continue` (herdr).** O ccam envia o comando no início, mas o herdr pode ainda não ter notado o Claude Code e recusá-lo. O fim do primeiro turno o envia de novo. Uma reinicialização antes disso não restaura o painel.
 - **Versão mais antiga do herdr.** Antes da 0.9.2, o herdr ignora o comando de restauração.
+- **Um terminal criado antes de o app Herdr dar um token aos terminais.** Esse terminal recebe o rótulo, mas o ccam não consegue assinar um registro de restauração para ele. Abra um novo terminal.
+- **Outro remetente de registros de restauração (app Herdr).** Se o Claude Code ou outro programa passa a enviar o próprio registro de restauração para a mesma sessão, vale o mais recente. O ccam envia um depois de cada turno, então em geral o do ccam é o que fica.
 
-Esses limites seguem a documentação e o código-fonte do herdr 0.9.5. O herdr pode mudar a forma como aceita os relatórios.
-
-## A integração do herdr com o Claude Code
-
-Você não precisa do `herdr integration install claude` com o ccam, e é melhor não usá-lo. Os dois reabririam um painel, o comando do ccam primeiro. Mas um painel que o ccam ainda não informou, como um que ainda espera o primeiro turno terminar, voltaria ao `claude --resume` do próprio herdr, que abre com `~/.claude`, possivelmente com a conta errada.
-
-O `herdr agent start --kind claude` digita `claude` no shell do painel, então não passa pelo ccam: esse painel não tem conta, nem nome na barra lateral, nem comando de restauração vindo do ccam. Abra um painel e execute `ccam <name>` no shell dele. Para passar uma tarefa a outra conta em um painel, use o `ccam agent --pane` ([abaixo](#agents-on-other-accounts-in-a-pane)).
-
-## Agentes em outras contas em um painel
-
-A partir de uma sessão do Claude Code em um painel do herdr, o `ccam agent --pane "<task>"` executa a tarefa como um Claude Code interativo em um novo painel ao lado do seu, como uma das suas contas, inclusive a da própria sessão. A barra lateral chama o painel de `claude · <account> · agent`, você responde às solicitações de permissão do agente no painel, e o herdr mostra uma notificação quando ele espera por você. Isso precisa só do herdr e do ccam, não do plugin `ccam-herdr`. O ccam não dá ao herdr nenhum comando de restauração para esses painéis: depois que o herdr reinicia, o `ccam agent --pane --resume <id>` continua a conversa. Como isso funciona está descrito em [No herdr](/features/agent#in-herdr).
-
-## O que o ccam faz
-
-O `ccam hook herdr` é executado no início de uma sessão e no fim de cada turno:
-
-1. Verifica se está rodando em um painel do herdr (`HERDR_ENV=1`, `HERDR_PANE_ID` e `HERDR_BIN_PATH` definidos). Fora do herdr, ele para antes de ler qualquer coisa.
-2. Para em uma sessão em que ninguém está sentado (`claude -p`, sessões em segundo plano), nos workers do `ccam agent` (o `ccam agent --pane` define sozinho o nome do painel dele na barra lateral), no turno de um subagente e em uma sessão que não foi iniciada pelo ccam.
-3. Informa ao herdr o nome do painel: `herdr pane report-metadata … --display-agent "claude · work"`.
-4. Se o arquivo da conversa existe e pertence à conta, monta o comando de restauração a partir do modo da sessão, do esforço dela e das opções de inicialização do processo do Claude Code, e o informa: `herdr pane report-agent-session … -- ccam run work --resume <id> …`.
-
-Ele fala com o herdr só pelo programa `herdr`, dá 2 segundos a cada chamada, ignora qualquer falha e nunca imprime nada, então um herdr ausente ou lento nunca aparece como erro de hook. Ele só define o nome e o comando de restauração. O que o herdr mostra como estado do agente (working, idle, blocked) continua sendo dele, tirado da tela. Quando o herdr vê o Claude Code sair, descarta os dois. O herdr aceita o mesmo relatório de novo sem mudar nada, então repeti-lo a cada turno é inofensivo e é assim que um relatório recusado ganha outra chance.
+Isso segue a documentação e o código-fonte do herdr 0.9.5 e do herdr-core 0.1.23. Qualquer um dos dois pode mudar a forma como aceita os relatórios.
 
 ## Problemas e soluções
 
@@ -88,17 +171,50 @@ Ele fala com o herdr só pelo programa `herdr`, dá 2 segundos a cada chamada, i
 
 O plugin é mais novo que o seu ccam, que ainda não conhece o `ccam hook herdr` (o `ccam hook --help` mostra os hooks que o seu ccam tem). Execute `ccam update`.
 
-### A barra lateral ainda mostra `claude`
+### A barra lateral ainda mostra `claude` (herdr)
 
 Verifique se `echo $HERDR_ENV` imprime `1` no painel, se você iniciou a sessão com `ccam <name>` (um `claude` simples não é do ccam) e se a conta carrega o plugin: o `ccam ext` o lista. Em um painel de onde o Claude Code já saiu, o nome aparece quando o primeiro turno termina ([Limites](#limits)).
 
-### Depois de reiniciar, o painel abriu com a conta errada ou não abriu
+### O terminal não tem o rótulo `ccam.account` (app Herdr)
 
-A conversa ainda não tinha um turno concluído, ou o herdr é mais antigo que a 0.9.2, ou a integração do próprio herdr com o Claude Code reabriu um painel que o ccam ainda não tinha informado ([acima](#the-herdr-integration-for-claude-code)). Para continuar manualmente, execute `ccam work --resume` na pasta do painel.
+Verifique se `echo $HC_TERMINAL_ID` imprime um endereço, se você iniciou a sessão com `ccam <name>` e não pela aba Claude do menu +, e se a conta carrega o plugin (`ccam ext`). O rótulo precisa de `herdr-core` ou `hc` no `PATH` que o Claude Code enxerga. Um shell que você alcançou com ssh a partir de um terminal do app tem `HC_TERMINAL_ID`, mas pode não ter nenhum dos dois, e aí o ccam não faz nada.
+
+### Depois de reiniciar, o painel abriu com a conta errada ou não abriu (herdr)
+
+A conversa ainda não tinha um turno concluído, ou o herdr é mais antigo que a 0.9.2, ou a integração do próprio herdr com o Claude Code reabriu um painel que o ccam ainda não tinha informado ([acima](#start-each-session-with-ccam)). Para continuar manualmente, execute `ccam c2 --resume` na pasta do painel.
+
+### Depois de reiniciar, o terminal é um shell vazio ou sumiu (app Herdr)
+
+Um shell vazio significa que a conversa ainda não tinha um turno concluído, ou que o terminal foi criado antes de o app dar um token aos terminais, ou que a sessão não foi iniciada pelo ccam. Um terminal que sumiu não era mantido: execute `hc keep $HC_TERMINAL_ID` da próxima vez ([acima](#get-the-conversation-back-after-a-restart)). Para continuar manualmente, execute `ccam c2 --resume` na pasta.
 
 ### A sessão restaurada está sem uma opção
 
-O comando leva as opções com que o processo do Claude Code foi iniciado. Uma opção que você definiu depois, por exemplo com `/add-dir`, não está entre elas. Um comando que quebra as regras do herdr (veja [O que uma restauração traz de volta](#what-a-restore-brings-back)) mantém só o modo e o esforço.
+O comando leva as opções com que o processo do Claude Code foi iniciado. Uma opção que você definiu depois, por exemplo com `/add-dir`, não está entre elas. Um comando que passa dos limites de um comando de restauração (veja [O que uma restauração traz de volta](#what-a-restore-brings-back)) mantém só o modo e o esforço.
+
+### `--pane needs herdr or the Herdr app`
+
+O `ccam agent --pane` sai com o código 2 e esta mensagem quando não roda a partir de uma sessão do Claude Code dentro do herdr ou do app Herdr. Inicie a sessão em um painel ou terminal. No app Herdr, `herdr-core` ou `hc` também precisa estar no `PATH`.
+
+### Um terminal auxiliar continuou aberto (app Herdr)
+
+O ccam mantém o terminal de um agente que falhou ou que você interrompeu, para você ver o motivo. Leia-o com `hc read t5k` e remova-o com `hc rm t5k` quando terminar. O ccam remove o próprio terminal depois de uma resposta ou quando o agente continua como outra conta em um limite de uso.
+
+### O ccam não conseguiu iniciar o agente em um terminal (app Herdr)
+
+O ccam diz uma de três coisas:
+
+- `herdr-core could not start the agent in a Herdr terminal (…)` ou `the Herdr terminal did not start ccam`. Nada rodou em um terminal. O ccam remove o terminal que abriu e executa a tarefa em segundo plano, como o `ccam agent` faz sem `--pane`.
+- `the agent's ccam in Herdr terminal t5k failed; see it with: hc read t5k`. O ccam iniciou no terminal, mas falhou antes de o Claude Code rodar, por exemplo porque o `claude` não foi encontrado. O ccam sai com `1` e deixa o terminal, que mostra o erro.
+- `herdr-core did not see the agent's Claude Code start in Herdr terminal t5k, so ccam stopped it`. O ccam sai com `1` e deixa o terminal para você ler.
+
+## O que o ccam faz
+
+O `ccam hook herdr` é executado no início de uma sessão e no fim de cada turno. Ele para em uma sessão em que ninguém está sentado (`claude -p`, sessões em segundo plano), nos workers do `ccam agent`, no turno de um subagente e em uma sessão que o ccam não iniciou.
+
+- **No herdr,** ele executa `herdr pane report-metadata … --display-agent "claude · c2"` para o nome e, quando o arquivo da conversa existe e pertence à conta, `herdr pane report-agent-session … -- ccam run c2 --resume <id> …` para o comando de restauração.
+- **No app Herdr,** ele executa `hc label <terminal> ccam.account=c2` e grava um registro de restauração para o mesmo comando no terminal do Claude Code. O registro é assinado com o token do próprio terminal, então o app só o aceita de um programa nesse terminal.
+
+Cada chamada a `herdr` ou `hc` recebe 2 segundos, qualquer falha é ignorada e o hook nunca imprime nada, então um programa ausente ou lento nunca aparece como erro de hook. Ele só define o nome, o rótulo e o comando de restauração. O estado mostrado para o Claude Code (working, idle, blocked) continua sendo do herdr e do app: o ccam nunca o informa. Quando o Claude Code sai, os dois esquecem o comando de restauração. Enviá-lo de novo a cada turno é inofensivo e é assim que um relatório recusado ganha outra chance.
 
 ## Relacionados
 
