@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.22.0",
+    "date": "2026-12-14",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.22.0",
+    "notes": "<p>A shorter way to start the next account without permission prompts. Update with <code>ccam update</code>.</p>\n<ul>\n<li><code>ccam next --dsp</code> starts Claude Code with <code>--dangerously-skip-permissions</code>, so <code>ccam next -c --auto --dsp</code> does what <code>ccam next -c --auto -- --dangerously-skip-permissions</code> did. Given together with that option after <code>--</code>, it is passed once. The relay passes it on to the conversation&#39;s next session as it does the option itself. See <a href=\"https://ccam.dev/en/features/next/#passing-options-to-claude-code\">https://ccam.dev/en/features/next/#passing-options-to-claude-code</a></li>\n</ul>\n<p>Changes to know about: nothing else changes. Claude Code&#39;s other options still go after <code>--</code>, and <code>ccam agent</code> has no such option: its agents never get more permissions than the session that calls them.</p>\n<h3>New</h3>\n<ul>\n<li>--dsp starts Claude Code with --dangerously-skip-permissions</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.21.1",
     "date": "2026-12-14",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.21.1",
