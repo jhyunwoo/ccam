@@ -91,7 +91,7 @@ When the user asks you to start another Claude Code in a herdr pane, or in the H
 
 - **A task to hand over** (a review, research, an implementation): `ccam agent --pane "<the task>"`, as in "Hand parts of a task to another account". ccam picks the account, this session's own included. If the user names an account for it, tell them `ccam agent` chooses the account itself.
 - **An empty Claude Code for the user to work in:** split a pane as herdr's skill says (with `--no-focus` and `--cwd "$PWD"`), then send `herdr pane run <pane> "ccam $(ccam pick)"` to the new pane. `ccam pick` may choose this session's account too, and panes started together get different accounts. This is the user's session, not an agent's: do not set `CCAM_AGENT`. If the user names the account, send `ccam <account>` instead.
-  - In the Herdr app, open a tab that runs ccam: `herdr-app do tab.new --name <account> --argv '["ccam","<account>"]'`, with the account the user named, else the one `ccam pick` prints (it may be this session's account too). Do not set `CCAM_AGENT` here either. When `HERDR_ENV=1` is set too, herdr's way above applies.
+  - In the Herdr app, open a tab that runs ccam: `herdr-app do tab.new --name <account> --folder "$PWD" --argv '["ccam","<account>"]'`, with the account the user named, else the one `ccam pick` prints (it may be this session's account too). Do not set `CCAM_AGENT` here either. When `HERDR_ENV=1` is set too, herdr's way above applies.
 
 Agents of other kinds (codex and so on) are not affected: start them as herdr's or herdr-core's skill says.
 

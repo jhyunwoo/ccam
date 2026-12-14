@@ -121,7 +121,7 @@ func TestSkillsUseHerdrApp(t *testing.T) {
 		return string(data)
 	}
 	skill := read("plugins", "ccam", "skills", "ccam", "SKILL.md")
-	for _, want := range []string{"Herdr app", "HC_TERMINAL_ID", "hc run", "herdr-app do tab.new", "ccam agent --pane", "hc send", "hc wait", "--pane --resume"} {
+	for _, want := range []string{"Herdr app", "HC_TERMINAL_ID", "hc run", "herdr-app do tab.new", `herdr-app do tab.new --name <account> --folder "$PWD" --argv '["ccam","<account>"]'`, "ccam agent --pane", "hc send", "hc wait", "--pane --resume"} {
 		if !strings.Contains(skill, want) {
 			t.Errorf("ccam SKILL.md lacks %q", want)
 		}
