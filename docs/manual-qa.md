@@ -143,7 +143,7 @@ Herdr 앱 0.1.21과 herdr-core 0.1.23 이상, ccam 플러그인 0.7.0과 ccam-he
 - [ ] 격리한 서버의 터미널에서 `hc keep <t>` 뒤 `ccam c2 --add-dir ../lib --dangerously-skip-permissions`로 연 세션에서 한 턴(프롬프트 하나)을 끝내고 `hc server stop` 뒤 `hc server start` → 그 터미널이 `ccam run c2 --resume <id> --add-dir ../lib --permission-mode bypassPermissions --allow-dangerously-skip-permissions --effort <레벨>`로 다시 열리고(화면이나 `ps`로 확인) 같은 대화가 `c2` 계정으로 이어짐. 복원은 로그인 대화형 셸(macOS는 `zsh -lic`)이 하므로 그 셸의 PATH에 `ccam`이 있어 `command not found`가 아닌지도 확인
 - [ ] 보존이 꺼진 터미널(`hc keep` 하지 않은 것, 모바일 앱으로 연 것)은 같은 재시작 뒤 돌아오지 않음. 보존이 켜졌지만 ccam의 기록이 없는 터미널(한 턴이 끝나기 전, 또는 `claude`로 직접 연 세션)은 그 폴더의 빈 셸로 돌아옴. 앱을 올리기 전에 만든 터미널(`OSC7577_TOKEN`이 없음)은 라벨만 붙고 기록은 없으며 훅 오류도 없음
 - [ ] 한계: `/clear` 직후 재시작하면 `/clear` 전 대화가 열림, `claude -w`로 연 세션은 복원 때 대화를 못 찾을 수 있음. 시작 플래그·권한 모드·effort·bypass는 herdr 복원과 같은 규칙으로 따라옴(bypass 없이 시작한 세션의 복원 명령에는 `bypassPermissions`가 없음)
-- [ ] 기록이 claude의 제어 터미널 장치(`ps -o tty= -p <claude pid>`가 알려 주는 `/dev/ttysNNN` 등)로 가고(`/dev/tty`는 ENXIO), Claude의 화면에는 글자로 보이지 않음. Linux(미확인, `session.TTY`가 `/proc/<pid>/stat`의 `tty_nr`로 `/dev/pts/N`을 찾는지)에서도 같은 복원이 됨
+- [ ] 기록이 claude의 제어 터미널 장치(`ps -o tty= -p <claude pid>`가 알려 주는 `/dev/ttysNNN` 등)로 가고(`/dev/tty`는 ENXIO), Claude의 화면에는 글자로 보이지 않음. Linux에서도 같은 복원이 됨(2026-12-14 linux-server에서 `session.TTY`의 `TestTTY*`가 통과해 `/proc/<pid>/stat`의 `tty_nr`로 `/dev/pts/N`을 찾는 것은 확인함. 실제 Herdr 앱에서의 Linux 복원은 미확인)
 
 라벨과 훅
 - [ ] `hc get <t>`와 `hc ls --json`에 `ccam.account=c2`가 보이고, 다른 터미널의 `ccam c3`은 `c3`. 세션이 다른 계정으로 옮겨 가면(`ccam next --continue`, `/ccam:switch`) 라벨도 바뀜. Herdr 앱의 Claude 탭(+ 메뉴)은 ccam을 거치지 않아 라벨이 없음. `herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'`로 연 탭은 그 폴더에서 `ccam c2`로 시작함
