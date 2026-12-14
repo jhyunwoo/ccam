@@ -4,8 +4,8 @@ metaTitle: ccam 명령어 레퍼런스
 description: "ccam add와 ccam <name>부터 ccam usage, ccam next, ccam doctor까지 ccam의 모든 명령과 옵션을 정리했습니다."
 updated: 2026-12-14
 order: 5
-translation: reviewed
-sourceHash: "671c90d88320"
+translation: machine
+sourceHash: "c075fc7484b9"
 ---
 
 명령이 실제로 무엇을 할지 실행하지 않고 보려면 명령 앞에 `--dry-run`을 붙이세요. 예를 들면 `ccam --dry-run work`입니다. Claude Code를 시작하는 명령(`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`)과 `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix`에서 동작합니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이지만 어차피 아무것도 바꾸지 않습니다. 나머지 명령은 `group rename`을 포함해 실행하지 않고 거부합니다.
@@ -65,7 +65,7 @@ sourceHash: "671c90d88320"
 - `ccam usage`(또는 `ccam u`)는 모든 계정의 5시간 사용량과 주간 사용량을 보여 줍니다. `--watch`는 60초마다 다시 그리고, `--json`은 스크립트용으로 출력하며, `--source claude`는 Claude Code가 조회하게 하므로 ccam이 토큰을 보내지 않습니다.
 - `ccam next --continue`는 이 폴더의 마지막 대화를 다음 계정에서 이어 가고, `--brief`를 주면 이전 대화의 요약에서 새 대화를 시작합니다.
 - `ccam next --auto`는 여유가 가장 많은 계정으로 시작합니다. `--max-usage 80`은 사용량이 80%보다 낮은 계정을 먼저 고르고, `--wait`는 여유 있는 계정이 없으면 초기화를 기다립니다.
-- `ccam next -c --auto -- --dangerously-skip-permissions`는 두 가지를 함께 하면서 Claude Code 자체 옵션을 `--` 뒤에 넘깁니다.
+- `ccam next -c --auto --dsp`는 두 가지를 함께 하면서 Claude Code를 `--dangerously-skip-permissions`로 시작합니다.
 - `ccam pick`은 스크립트에 쓸 수 있도록 여유가 가장 많은 계정을 출력하고, `ccam "$(ccam pick)" -p "…"`는 그 계정으로 작업을 시작합니다.
 - `ccam agent "…"`는 서브에이전트처럼 다른 계정으로 작업을 실행하고, `ccam agent --resume <id> "…"`는 그 에이전트에 후속 작업을 줍니다.
 - `ccam agents`는 모든 계정의 백그라운드 세션을 보여 주고, `ccam attach 49ec0028`은 그중 하나를 ID나 이름으로 골라 그 세션을 시작한 계정으로 엽니다.

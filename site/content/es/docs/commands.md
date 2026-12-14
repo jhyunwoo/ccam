@@ -5,7 +5,7 @@ description: "Todos los comandos y opciones de ccam, desde ccam add y ccam <name
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 Pon `--dry-run` delante de un comando para ver lo que haría sin hacerlo, por ejemplo `ccam --dry-run work`. Funciona al iniciar Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) y con `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` y `doctor --fix`. Los comandos que solo leen, como `list`, `usage`, `share` y `ext`, lo aceptan, aunque de todos modos no cambian nada. Los demás lo rechazan en lugar de ejecutarse, `group rename` incluido.
@@ -65,7 +65,7 @@ Los nombres usan los caracteres a-z, 0-9, `.`, `-` y `_`. Un nombre no puede ser
 - `ccam usage` (o `ccam u`) muestra el uso de 5 horas y semanal de todas las cuentas. `--watch` lo vuelve a dibujar cada 60 segundos, `--json` lo imprime para scripts y `--source claude` deja que lo consulte Claude Code, así que ccam no envía ningún token.
 - `ccam next --continue` continúa la última conversación de esta carpeta con la siguiente cuenta; con `--brief`, como una conversación nueva a partir de un resumen de la anterior.
 - `ccam next --auto` inicia la cuenta con más margen. `--max-usage 80` da preferencia a las cuentas por debajo del 80 %, y `--wait` espera a un restablecimiento si ninguna cuenta tiene margen.
-- `ccam next -c --auto -- --dangerously-skip-permissions` hace las dos cosas y pasa después de `--` una opción propia de Claude Code.
+- `ccam next -c --auto --dsp` hace las dos cosas e inicia Claude Code con `--dangerously-skip-permissions`.
 - `ccam pick` imprime para un script la cuenta con más margen, y `ccam "$(ccam pick)" -p "…"` inicia un worker con ella.
 - `ccam agent "…"` ejecuta una tarea con otra cuenta, como un subagente, y `ccam agent --resume <id> "…"` le encarga a ese agente una tarea de seguimiento.
 - `ccam agents` lista las sesiones en segundo plano de todas las cuentas, y `ccam attach 49ec0028` abre una, por su ID o su nombre, con la cuenta que la inició.

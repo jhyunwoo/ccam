@@ -1,10 +1,10 @@
 ---
 title: 한도에 걸렸을 때 이어 가기
 description: "계정이 사용량 한도에 걸리면 ccam next --continue로 대화를 다른 계정에서 이어 가고, /ccam:switch로 대화를 넘기고, --fallback으로 -p 작업을 다시 실행합니다."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
-translation: reviewed
-sourceHash: "89dd80e74b86"
+translation: machine
+sourceHash: "4979f82ae559"
 ---
 
 사용량 한도 때문에 Claude Code가 멈추면 초기화를 기다려도 되고, 내 다른 계정으로 바로 이어 가도 됩니다. ccam으로 이어 가는 방법은 네 가지입니다.
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Claude Code에 옵션 넘기기
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-이름 뒤의 모든 것을 넘기는 `ccam <name>`과 달리 `ccam next`는 인자를 직접 읽습니다. 그래서 `--dangerously-skip-permissions`나 `--model` 같은 Claude Code 자체 옵션은 `--` 뒤에 쓰며, ccam은 그 인자를 그대로 `claude`에 넘깁니다. `--continue`를 쓰면 `--resume` 인자가 그 앞에 놓입니다. `--`가 없으면 `ccam: unknown flag: --dangerously-skip-permissions`로 멈춥니다.
+`--dsp`는 `--dangerously-skip-permissions`를 `--` 뒤에 쓴 것처럼 Claude Code를 시작합니다. 이름 뒤의 모든 것을 넘기는 `ccam <name>`과 달리 `ccam next`는 인자를 직접 읽습니다. 그래서 `--model` 같은 Claude Code의 다른 옵션은 `--` 뒤에 쓰며, ccam은 그 인자를 그대로 `claude`에 넘깁니다. `--continue`를 쓰면 `--resume` 인자가 그 앞에 놓입니다. `--`가 없으면 `ccam: unknown flag: --model`로 멈춥니다.
 
 ### 선택 미리 보기
 

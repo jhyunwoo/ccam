@@ -1,10 +1,10 @@
 ---
 title: "Kuendelea kikomo kikifikiwa"
 description: "Akaunti ikifikia kikomo cha matumizi, ccam next --continue huhamisha mazungumzo kwa akaunti nyingine, /ccam:switch huyakabidhi na --fallback hurudia kazi za -p."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 Kikomo cha matumizi kinaposimamisha Claude Code, unaweza kusubiri hadi kianze upya, au kuendelea papo hapo kama akaunti yako nyingine. ccam inakupa njia nne za kuendelea:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Kupitisha chaguo kwa Claude Code
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-Tofauti na `ccam <name>`, ambayo hupitisha kila kitu kinachofuata jina, `ccam next` husoma hoja zake yenyewe. Hivyo chaguo za Claude Code, kama `--dangerously-skip-permissions` au `--model`, huwekwa baada ya `--`, na ccam huzipitisha kwa `claude` bila kuzibadilisha; kwa `--continue`, hoja za `--resume` hutangulia. Bila `--`, ccam husimama kwa `ccam: unknown flag: --dangerously-skip-permissions`.
+`--dsp` huanzisha Claude Code kwa `--dangerously-skip-permissions`, kana kwamba umetoa chaguo hilo baada ya `--`. Tofauti na `ccam <name>`, ambayo hupitisha kila kitu kinachofuata jina, `ccam next` husoma hoja zake yenyewe. Hivyo chaguo nyingine za Claude Code, kama `--model`, huwekwa baada ya `--`, na ccam huzipitisha kwa `claude` bila kuzibadilisha; kwa `--continue`, hoja za `--resume` hutangulia. Bila `--`, ccam husimama kwa `ccam: unknown flag: --model`.
 
 ### Kuona akaunti itakayochaguliwa
 

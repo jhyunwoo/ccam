@@ -5,7 +5,7 @@ description: "ccam की हर कमांड और हर विकल्�
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 कोई कमांड क्या करेगी, यह उसे चलाए बिना देखना हो, तो उसके आगे `--dry-run` लगाएँ, जैसे `ccam --dry-run work`। यह Claude Code शुरू करने वाली कमांड (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) के साथ काम करता है, और `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` और `doctor --fix` के साथ भी। सिर्फ़ पढ़ने वाली कमांड (जैसे `list`, `usage`, `share` और `ext`) इसके साथ भी चल जाती हैं, और वैसे भी कुछ नहीं बदलतीं। बाक़ी कमांड, `group rename` समेत, इसके साथ चलने से मना कर देती हैं।
@@ -65,7 +65,7 @@ sourceHash: "671c90d88320"
 - `ccam usage` (या `ccam u`) हर अकाउंट का 5 घंटे और साप्ताहिक उपयोग दिखाता है। `--watch` इसे हर 60 सेकंड में फिर से बनाता है, `--json` इसे स्क्रिप्ट के लिए प्रिंट करता है, और `--source claude` उपयोग पता करने का काम Claude Code को सौंप देता है, ताकि ccam कोई token न भेजे।
 - `ccam next --continue` इस फ़ोल्डर की पिछली बातचीत अगले अकाउंट पर जारी रखता है; `--brief` के साथ, पिछली बातचीत के सारांश से शुरू होने वाली नई बातचीत के रूप में।
 - `ccam next --auto` सबसे ज़्यादा गुंजाइश वाला अकाउंट शुरू करता है। `--max-usage 80` उन अकाउंट्स को तरजीह देता है जिनका उपयोग 80% से कम है, और किसी भी अकाउंट में गुंजाइश न हो, तो `--wait` रीसेट का इंतज़ार करता है।
-- `ccam next -c --auto -- --dangerously-skip-permissions` दोनों काम करता है, और `--` के बाद Claude Code का अपना विकल्प आगे भेजता है।
+- `ccam next -c --auto --dsp` दोनों काम करता है, और Claude Code को `--dangerously-skip-permissions` के साथ शुरू करता है।
 - `ccam pick` स्क्रिप्ट के लिए सबसे ज़्यादा गुंजाइश वाले अकाउंट का नाम प्रिंट करता है, और `ccam "$(ccam pick)" -p "…"` उस अकाउंट पर एक worker शुरू करता है।
 - `ccam agent "…"` किसी दूसरे अकाउंट से एक काम चलाता है, subagent की तरह, और `ccam agent --resume <id> "…"` उसी agent से आगे का काम करवाता है।
 - `ccam agents` हर अकाउंट के background sessions की सूची दिखाता है, और `ccam attach 49ec0028` किसी session को उसकी ID या नाम से, उसे शुरू करने वाले अकाउंट से खोलता है।

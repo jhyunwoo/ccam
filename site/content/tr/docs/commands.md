@@ -5,7 +5,7 @@ description: "ccam'in bütün komutları ve seçenekleri bir arada: ccam add ve 
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 Bir komutun ne yapacağını, o işi gerçekten yapmadan görmek için önüne `--dry-run` yazın; örneğin `ccam --dry-run work`. Bu seçenek Claude Code'u başlatan komutlarda (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) ve `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ile `doctor --fix` komutlarında çalışır. `list`, `usage`, `share` ve `ext` gibi yalnızca okuyan komutlar seçeneği kabul eder; zaten hiçbir şeyi değiştirmezler. Geri kalan komutlar ise çalışmak yerine seçeneği reddeder; `group rename` de bunlardan biridir.
@@ -65,7 +65,7 @@ Kısayol adlarında a-z, 0-9, `.`, `-` ve `_` karakterleri kullanılabilir. Ad b
 - `ccam usage` (kısaca `ccam u`) tüm hesapların 5 saatlik ve haftalık kullanımını gösterir. `--watch` görünümü 60 saniyede bir yeniden çizer, `--json` sonucu betiklere uygun biçimde yazdırır, `--source claude` ise sorguyu Claude Code'a bırakır; böylece ccam hiç token göndermez.
 - `ccam next --continue` bu klasördeki son konuşmaya sıradaki hesapla devam eder; `--brief` ile son konuşmanın özetinden yeni bir konuşma başlatır.
 - `ccam next --auto` en çok payı kalan hesabı başlatır. `--max-usage 80` kullanımı %80'in altındaki hesapları öne alır; `--wait` ise hiçbir hesapta pay yoksa bir sıfırlanmayı bekler.
-- `ccam next -c --auto -- --dangerously-skip-permissions` ikisini birden yapar ve Claude Code'un kendi seçeneğini `--` sonrasında iletir.
+- `ccam next -c --auto --dsp` ikisini birden yapar ve Claude Code'u `--dangerously-skip-permissions` seçeneğiyle başlatır.
 - `ccam pick` betikler için en çok payı kalan hesabı yazdırır; `ccam "$(ccam pick)" -p "…"` de o hesapla bir iş başlatır.
 - `ccam agent "…"` bir görevi alt ajan gibi başka bir hesapla çalıştırır; `ccam agent --resume <id> "…"` ise o ajana bir devam görevi verir.
 - `ccam agents` tüm hesapların arka plan oturumlarını listeler; `ccam attach 49ec0028` de bu oturumlardan birini kimliğiyle ya da adıyla, onu başlatan hesapla açar.

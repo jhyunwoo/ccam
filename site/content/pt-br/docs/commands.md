@@ -5,7 +5,7 @@ description: "Todos os comandos e opções do ccam, de ccam add e ccam <name> at
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 Coloque `--dry-run` antes de um comando para ver o que ele faria, sem executá-lo, por exemplo `ccam --dry-run work`. A opção funciona ao iniciar o Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) e com `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` e `doctor --fix`. Os comandos que só leem, como `list`, `usage`, `share` e `ext`, aceitam a opção e, de todo modo, não alteram nada. Os demais a recusam em vez de executar, inclusive o `group rename`.
@@ -65,7 +65,7 @@ O `ccam rename` mantém o nome do atalho, e o `ccam remove` exclui o atalho junt
 - `ccam usage` (ou `ccam u`) mostra o uso de 5 horas e o uso semanal de todas as contas. `--watch` redesenha a tela a cada 60 segundos, `--json` imprime os dados para scripts e `--source claude` deixa a consulta com o Claude Code, para que o ccam não envie nenhum token.
 - `ccam next --continue` continua a última conversa desta pasta como a próxima conta; com `--brief`, começa uma conversa nova a partir de um resumo da última.
 - `ccam next --auto` inicia a conta com mais espaço. `--max-usage 80` dá preferência às contas abaixo de 80%, e `--wait` espera um reinício quando nenhuma conta tem espaço.
-- `ccam next -c --auto -- --dangerously-skip-permissions` faz as duas coisas e passa a opção do próprio Claude Code depois de `--`.
+- `ccam next -c --auto --dsp` faz as duas coisas e inicia o Claude Code com `--dangerously-skip-permissions`.
 - `ccam pick` imprime a conta com mais espaço para um script, e `ccam "$(ccam pick)" -p "…"` inicia um worker nela.
 - `ccam agent "…"` funciona como um subagente que executa uma tarefa como outra conta, e `ccam agent --resume <id> "…"` dá continuidade a esse agente.
 - `ccam agents` lista as sessões em segundo plano de todas as contas, e `ccam attach 49ec0028` abre uma delas, pelo ID ou pelo nome, como a conta que a iniciou.

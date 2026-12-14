@@ -5,7 +5,7 @@ description: "ccam 的全部命令和选项，从 ccam add、ccam <name> 到 cca
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 想知道一条命令会做什么而又不真正执行，就在命令前面加上 `--dry-run`，例如 `ccam --dry-run work`。启动 Claude Code 的命令（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）以及 `group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 都支持这个选项。`list`、`usage`、`share`、`ext` 这类只读命令也接受它，反正它们本来就不会改动任何东西。其余命令遇到它会直接拒绝，不会运行，`group rename` 也是如此。
@@ -65,7 +65,7 @@ sourceHash: "671c90d88320"
 - `ccam usage`（或 `ccam u`）显示所有账号的 5 小时用量和每周用量。`--watch` 每 60 秒重绘一次，`--json` 输出供脚本使用的格式，`--source claude` 让 Claude Code 去查询，这样 ccam 不会发送任何令牌。
 - `ccam next --continue` 以下一个账号继续当前文件夹中的上一段对话；加上 `--brief` 时，则从上一段对话的摘要开始一段新对话。
 - `ccam next --auto` 启动余量最多的账号。`--max-usage 80` 优先选择用量低于 80% 的账号，`--wait` 在没有账号还有余量时等待重置。
-- `ccam next -c --auto -- --dangerously-skip-permissions` 同时做到这两点，并在 `--` 之后传入 Claude Code 自己的选项。
+- `ccam next -c --auto --dsp` 同时做到这两点，并以 `--dangerously-skip-permissions` 启动 Claude Code。
 - `ccam pick` 为脚本输出余量最多的账号，`ccam "$(ccam pick)" -p "…"` 则在这个账号上启动一个任务。
 - `ccam agent "…"` 以另一个账号运行任务，就像子代理一样；`ccam agent --resume <id> "…"` 则给这个代理追加任务。
 - `ccam agents` 列出所有账号的后台会话，`ccam attach 49ec0028` 按 ID 或名称打开其中一个，并以启动它的账号运行。

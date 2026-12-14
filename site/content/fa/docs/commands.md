@@ -5,7 +5,7 @@ description: "همه فرمان‌ها و گزینه‌های ccam، از ccam a
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 برای اینکه ببینید فرمانی چه می‌کند بی‌آنکه واقعاً انجامش دهد، `--dry-run` را پیش از آن بگذارید؛ مثلاً `ccam --dry-run work`. این گزینه هنگام اجرای Claude Code (`ccam <name>`، `ccam run`، `ccam next`، `ccam agent`، `ccam attach`، `ccam ccusage`) و همراه `group`، `migrate`، `folder`، `shortcut`، `pick`، `update`، `uninstall` و `doctor --fix` کار می‌کند. فرمان‌هایی که فقط می‌خوانند، مثل `list`، `usage`، `share` و `ext`، آن را می‌پذیرند و در هر صورت چیزی را تغییر نمی‌دهند. بقیه، از جمله `group rename`، به‌جای اجرا آن را رد می‌کنند.
@@ -65,7 +65,7 @@ sourceHash: "671c90d88320"
 - `ccam usage` (یا `ccam u`) مصرف ۵ ساعته و هفتگی همه حساب‌ها را نشان می‌دهد. `--watch` آن را هر ۶۰ ثانیه دوباره می‌کشد، `--json` آن را برای اسکریپت‌ها چاپ می‌کند و با `--source claude` خود Claude Code مصرف را می‌پرسد تا ccam هیچ توکنی نفرستد.
 - `ccam next --continue` آخرین گفتگوی این پوشه را با حساب بعدی ادامه می‌دهد؛ با `--brief`، به شکل گفتگویی تازه که از خلاصه گفتگوی قبلی شروع می‌شود.
 - `ccam next --auto` حسابی را اجرا می‌کند که بیشترین ظرفیت را دارد. `--max-usage 80` حساب‌های زیر ۸۰٪ را ترجیح می‌دهد و اگر هیچ حسابی ظرفیت نداشته باشد، `--wait` منتظر بازنشانی می‌ماند.
-- `ccam next -c --auto -- --dangerously-skip-permissions` هر دو کار را می‌کند و گزینه خود Claude Code را بعد از `--` می‌فرستد.
+- `ccam next -c --auto --dsp` هر دو کار را می‌کند و Claude Code را با `--dangerously-skip-permissions` شروع می‌کند.
 - `ccam pick` حسابی را که بیشترین ظرفیت را دارد برای اسکریپت چاپ می‌کند و `ccam "$(ccam pick)" -p "…"` کارگری را روی آن اجرا می‌کند.
 - `ccam agent "…"` کاری را مثل یک subagent با حساب دیگری اجرا می‌کند و `ccam agent --resume <id> "…"` کار همان عامل را پی می‌گیرد.
 - `ccam agents` نشست‌های پس‌زمینه همه حساب‌ها را فهرست می‌کند و `ccam attach 49ec0028` یکی از آن‌ها را، با شناسه یا نامش، با همان حسابی که شروعش کرده است باز می‌کند.

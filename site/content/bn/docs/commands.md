@@ -5,7 +5,7 @@ description: "ccam add ও ccam <name> থেকে শুরু করে ccam 
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 কোনো কমান্ড আসলে না চালিয়ে সেটি কী করত তা দেখতে চাইলে কমান্ডের আগে `--dry-run` দিন, যেমন `ccam --dry-run work`। Claude Code চালু করার কমান্ডে (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) এটি কাজ করে, আর কাজ করে `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ও `doctor --fix`-এর সঙ্গেও। `list`, `usage`, `share` ও `ext`-এর মতো যে কমান্ডগুলো শুধু পড়ে, সেগুলো অপশনটি মেনে নেয়; এমনিতেও এগুলো কিছু বদলায় না। `group rename`-সহ বাকি কমান্ডগুলো এই অপশন পেলে চলে না, সরাসরি ফিরিয়ে দেয়।
@@ -65,7 +65,7 @@ sourceHash: "671c90d88320"
 - `ccam usage` (বা `ccam u`) প্রতিটি অ্যাকাউন্টের ৫ ঘণ্টার ও সাপ্তাহিক ব্যবহার দেখায়। `--watch` প্রতি ৬০ সেকেন্ডে তা নতুন করে আঁকে, `--json` স্ক্রিপ্টের জন্য প্রিন্ট করে, আর `--source claude` দিলে খোঁজটি করে Claude Code নিজে, তাই ccam কোনো টোকেন পাঠায় না।
 - `ccam next --continue` এই ফোল্ডারের শেষ কথোপকথনটি পরের অ্যাকাউন্টে চালিয়ে যায়; `--brief` দিলে শেষ কথোপকথনের সারাংশ থেকে একটি নতুন কথোপকথন শুরু হয়।
 - `ccam next --auto` সবচেয়ে বেশি জায়গা থাকা অ্যাকাউন্টটি চালু করে। `--max-usage 80` দিলে ৮০%-এর নিচের অ্যাকাউন্টগুলো অগ্রাধিকার পায়, আর কোনো অ্যাকাউন্টে জায়গা না থাকলে `--wait` রিসেটের জন্য অপেক্ষা করে।
-- `ccam next -c --auto -- --dangerously-skip-permissions` দুটোই করে, আর `--`-এর পরে Claude Code-এর নিজের অপশনটি পাঠায়।
+- `ccam next -c --auto --dsp` দুটোই করে, আর Claude Code-কে `--dangerously-skip-permissions` দিয়ে চালু করে।
 - `ccam pick` স্ক্রিপ্টের জন্য সবচেয়ে বেশি জায়গা থাকা অ্যাকাউন্টের নাম প্রিন্ট করে, আর `ccam "$(ccam pick)" -p "…"` সেই অ্যাকাউন্টে একটি worker চালু করে।
 - `ccam agent "…"` subagent-এর মতো করে অন্য একটি অ্যাকাউন্ট হিসেবে কোনো কাজ চালায়, আর `ccam agent --resume <id> "…"` সেই এজেন্টকে একটি ফলো-আপ কাজ দেয়।
 - `ccam agents` প্রতিটি অ্যাকাউন্টের ব্যাকগ্রাউন্ড সেশনের তালিকা দেয়, আর `ccam attach 49ec0028` সেগুলোর একটি খোলে (ID বা নাম দিয়ে), যে অ্যাকাউন্ট সেশনটি শুরু করেছিল সেই অ্যাকাউন্ট হিসেবেই।

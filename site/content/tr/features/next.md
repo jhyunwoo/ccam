@@ -1,10 +1,10 @@
 ---
 title: "Limit dolduğunda devam etme"
 description: "Hesap kullanım limitine ulaşınca ccam next --continue konuşmayı başka bir hesaba taşır, /ccam:switch onu devreder, --fallback -p işlerini yeniden çalıştırır."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 Kullanım limiti Claude Code'u durdurduğunda sıfırlanmayı bekleyebilir ya da hemen başka bir hesabınızla devam edebilirsiniz. ccam devam etmeniz için dört yol sunar:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Claude Code'a seçenek iletme
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-Addan sonraki her şeyi olduğu gibi ileten `ccam <name>` komutunun aksine `ccam next` argümanlarını kendisi okur. Bu yüzden `--dangerously-skip-permissions` veya `--model` gibi Claude Code seçenekleri `--` işaretinden sonra yazılır ve ccam bunları `claude` komutuna olduğu gibi iletir; `--continue` kullanıldığında `--resume` argümanları bunların önüne gelir. `--` olmadan ccam `ccam: unknown flag: --dangerously-skip-permissions` hatasıyla durur.
+`--dsp`, Claude Code'u `--dangerously-skip-permissions` seçeneğiyle başlatır; bu seçeneği `--` sonrasında vermişsiniz gibi çalışır. Addan sonraki her şeyi olduğu gibi ileten `ccam <name>` komutunun aksine `ccam next` argümanlarını kendisi okur. Bu yüzden `--model` gibi Claude Code'un diğer seçenekleri `--` işaretinden sonra yazılır ve ccam bunları `claude` komutuna olduğu gibi iletir; `--continue` kullanıldığında `--resume` argümanları bunların önüne gelir. `--` olmadan ccam `ccam: unknown flag: --model` hatasıyla durur.
 
 ### Seçimi önizleme
 

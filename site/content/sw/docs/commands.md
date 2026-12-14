@@ -5,7 +5,7 @@ description: "Kila amri na chaguo la ccam, kuanzia ccam add na ccam <name> hadi 
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 Weka `--dry-run` kabla ya amri ili kuona ingefanya nini bila kuifanya, kwa mfano `ccam --dry-run work`. Hutumika unapoanzisha Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) na pamoja na `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` na `doctor --fix`. Amri zinazosoma tu, kama `list`, `usage`, `share` na `ext`, huikubali, lakini hazibadilishi chochote kwa vyovyote vile. Amri nyingine zote huikataa badala ya kuendeshwa, ikiwemo `group rename`.
@@ -65,7 +65,7 @@ Majina hutumia herufi a-z, 0-9, `.`, `-` na `_`. Jina haliwezi kuwa amri ya ccam
 - `ccam usage` (au `ccam u`) huonyesha matumizi ya saa 5 na ya wiki ya kila akaunti. `--watch` huyaonyesha upya kila sekunde 60, `--json` huyachapisha kwa ajili ya script, na `--source claude` huiachia Claude Code iyaangalie, hivyo ccam haitumi tokeni yoyote.
 - `ccam next --continue` huendeleza mazungumzo ya mwisho ya folda hii kwenye akaunti inayofuata; kwa `--brief`, huyaendeleza kama mazungumzo mapya yanayoanza na muhtasari wa yale ya mwisho.
 - `ccam next --auto` huanzisha akaunti yenye nafasi kubwa zaidi. `--max-usage 80` hupendelea akaunti zilizo chini ya 80%, na `--wait` husubiri dirisha lianze upya ikiwa hakuna akaunti yenye nafasi.
-- `ccam next -c --auto -- --dangerously-skip-permissions` hufanya yote mawili na hupitisha chaguo la Claude Code yenyewe baada ya `--`.
+- `ccam next -c --auto --dsp` hufanya yote mawili na huanzisha Claude Code kwa `--dangerously-skip-permissions`.
 - `ccam pick` huchapisha akaunti yenye nafasi kubwa zaidi kwa ajili ya script, na `ccam "$(ccam pick)" -p "…"` huanzisha worker kwenye akaunti hiyo.
 - `ccam agent "…"` huendesha kazi kama akaunti nyingine, kama subagent, na `ccam agent --resume <id> "…"` huendeleza kazi na agent huyo.
 - `ccam agents` huorodhesha vipindi vya chinichini vya kila akaunti, na `ccam attach 49ec0028` hufungua kimoja, kwa ID au jina lake, kama akaunti iliyokianzisha.

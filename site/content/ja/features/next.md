@@ -1,10 +1,10 @@
 ---
 title: "上限に達したときの続け方"
 description: "アカウントが使用量の上限に達したら、ccam next --continueで会話を別のアカウントに移せます。/ccam:switchでも引き継げ、-pのジョブは--fallbackで再実行します。"
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 使用量の上限でClaude Codeが止まったら、リセットを待つこともできますが、手持ちの別のアカウントですぐに作業を続けることもできます。ccamには続ける方法が4つあります。
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Claude Codeにオプションを渡す
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-名前のあとに書いたものをすべてそのまま渡す`ccam <name>`と違い、`ccam next`は引数を自分で読みます。そのため、`--dangerously-skip-permissions`や`--model`のようなClaude Code自身のオプションは`--`のあとに置きます。ccamはそれらをそのまま`claude`に渡し、`--continue`のときは`--resume`の引数をその前に置きます。`--`がないと、ccamは`ccam: unknown flag: --dangerously-skip-permissions`と表示して止まります。
+`--dsp`を付けると、Claude Codeを`--dangerously-skip-permissions`付きで起動します。このオプションを`--`のあとに置いたときと同じです。名前のあとに書いたものをすべてそのまま渡す`ccam <name>`と違い、`ccam next`は引数を自分で読みます。そのため、`--model`のようなClaude Codeのほかのオプションは`--`のあとに置きます。ccamはそれらをそのまま`claude`に渡し、`--continue`のときは`--resume`の引数をその前に置きます。`--`がないと、ccamは`ccam: unknown flag: --model`と表示して止まります。
 
 ### 選ばれるアカウントを事前に確認する
 

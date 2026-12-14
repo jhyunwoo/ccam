@@ -1,10 +1,10 @@
 ---
 title: "Melanjutkan saat batas tercapai"
 description: "Saat akun mencapai batas penggunaan, ccam next --continue membawa percakapan ke akun lain, /ccam:switch menyerahkannya, dan --fallback mengulang tugas -p."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 Saat batas penggunaan menghentikan Claude Code, Anda bisa menunggu reset atau langsung lanjut sebagai salah satu akun Anda yang lain. ccam menyediakan empat cara untuk melanjutkan:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Meneruskan opsi ke Claude Code
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-Tidak seperti `ccam <name>`, yang meneruskan semua yang ada setelah nama, `ccam next` membaca argumennya sendiri. Karena itu, opsi milik Claude Code, seperti `--dangerously-skip-permissions` atau `--model`, ditulis setelah `--`, dan ccam meneruskannya ke `claude` tanpa diubah; dengan `--continue`, argumen `--resume` ditempatkan sebelum opsi-opsi itu. Tanpa `--`, ccam berhenti dengan `ccam: unknown flag: --dangerously-skip-permissions`.
+`--dsp` menjalankan Claude Code dengan `--dangerously-skip-permissions`, seolah-olah Anda menulis opsi itu setelah `--`. Tidak seperti `ccam <name>`, yang meneruskan semua yang ada setelah nama, `ccam next` membaca argumennya sendiri. Karena itu, opsi Claude Code lainnya, seperti `--model`, ditulis setelah `--`, dan ccam meneruskannya ke `claude` tanpa diubah; dengan `--continue`, argumen `--resume` ditempatkan sebelum opsi-opsi itu. Tanpa `--`, ccam berhenti dengan `ccam: unknown flag: --model`.
 
 ### Melihat pratinjau pilihan
 

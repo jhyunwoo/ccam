@@ -5,7 +5,7 @@ description: "Semua perintah dan opsi ccam, dari ccam add dan ccam <name> sampai
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 Tulis `--dry-run` sebelum perintah untuk melihat apa yang akan dilakukannya tanpa benar-benar menjalankannya, misalnya `ccam --dry-run work`. Opsi ini berlaku saat menjalankan Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) dan untuk `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, serta `doctor --fix`. Perintah yang hanya membaca, seperti `list`, `usage`, `share`, dan `ext`, menerimanya dan memang tidak mengubah apa pun. Perintah lainnya menolak berjalan jika diberi opsi ini, termasuk `group rename`.
@@ -65,7 +65,7 @@ Nama pintasan memakai karakter a-z, 0-9, `.`, `-`, dan `_`. Nama itu tidak boleh
 - `ccam usage` (atau `ccam u`) menampilkan penggunaan 5 jam dan mingguan semua akun. `--watch` menggambar ulang tampilannya setiap 60 detik, `--json` mencetaknya untuk skrip, dan `--source claude` menyerahkan pengecekan ke Claude Code, sehingga ccam tidak mengirim token apa pun.
 - `ccam next --continue` melanjutkan percakapan terakhir di folder ini sebagai akun berikutnya; dengan `--brief`, sebagai percakapan baru yang dimulai dari ringkasan percakapan terakhir.
 - `ccam next --auto` menjalankan akun dengan sisa kuota terbanyak. `--max-usage 80` mendahulukan akun yang penggunaannya di bawah 80%, dan `--wait` menunggu reset jika tidak ada akun yang punya sisa kuota.
-- `ccam next -c --auto -- --dangerously-skip-permissions` melakukan keduanya dan meneruskan opsi milik Claude Code yang ditulis setelah `--`.
+- `ccam next -c --auto --dsp` melakukan keduanya dan menjalankan Claude Code dengan `--dangerously-skip-permissions`.
 - `ccam pick` mencetak akun dengan sisa kuota terbanyak untuk skrip, dan `ccam "$(ccam pick)" -p "…"` menjalankan worker di akun itu.
 - `ccam agent "…"` menjalankan tugas sebagai akun lain, seperti subagen, dan `ccam agent --resume <id> "…"` memberi tugas lanjutan kepada agen itu.
 - `ccam agents` menampilkan daftar sesi latar belakang semua akun, dan `ccam attach 49ec0028` membuka salah satunya, menurut ID atau namanya, sebagai akun yang memulainya.

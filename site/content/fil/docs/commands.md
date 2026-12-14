@@ -5,7 +5,7 @@ description: "Bawat command at option ng ccam, mula sa ccam add at ccam <name> h
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 Ilagay ang `--dry-run` bago ang command para makita ang gagawin nito nang hindi talaga ito ginagawa, halimbawa `ccam --dry-run work`. Gumagana ito sa pagsisimula ng Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) at sa `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` at `doctor --fix`. Tinatanggap ito ng mga command na nagbabasa lang, gaya ng `list`, `usage`, `share` at `ext`, at wala rin namang binabago ang mga ito. Tinatanggihan ito ng iba sa halip na tumakbo, kasama ang `group rename`.
@@ -65,7 +65,7 @@ Hindi binabago ng `ccam rename` ang pangalan ng shortcut, at binubura ng `ccam r
 - Ipinapakita ng `ccam usage` (o `ccam u`) ang 5-oras at lingguhang usage ng bawat account. Iginuguhit itong muli ng `--watch` tuwing 60 segundo, ipi-print ito ng `--json` para sa mga script, at sa `--source claude`, ang Claude Code ang kumukuha nito, kaya walang token na ipinapadala ang ccam.
 - Itinutuloy ng `ccam next --continue` ang huling usapan sa folder na ito bilang susunod na account; sa `--brief`, bilang bagong usapan mula sa buod ng huli.
 - Sinisimulan ng `ccam next --auto` ang account na may pinakamaraming natitira. Inuuna ng `--max-usage 80` ang mga account na mas mababa sa 80%, at naghihintay ang `--wait` ng reset kapag walang account na may natitira.
-- Ginagawa ng `ccam next -c --auto -- --dangerously-skip-permissions` ang dalawa, at ipinapasa ang sariling option ng Claude Code na kasunod ng `--`.
+- Ginagawa ng `ccam next -c --auto --dsp` ang dalawa, at sinisimulan ang Claude Code na may `--dangerously-skip-permissions`.
 - Ipi-print ng `ccam pick` ang account na may pinakamaraming natitira para sa isang script, at nagsisimula ng worker doon ang `ccam "$(ccam pick)" -p "…"`.
 - Nagpapatakbo ang `ccam agent "…"` ng task bilang ibang account, gaya ng subagent, at nagpapadala ng follow-up sa agent na iyon ang `ccam agent --resume <id> "…"`.
 - Inililista ng `ccam agents` ang mga background session ng bawat account, at binubuksan ng `ccam attach 49ec0028` ang isa, ayon sa ID o pangalan nito, bilang account na nagsimula nito.

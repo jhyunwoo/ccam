@@ -1,10 +1,10 @@
 ---
 title: "పరిమితి వచ్చినప్పుడు కొనసాగించడం"
 description: "వినియోగ పరిమితిని చేరితే ccam next --continue సంభాషణను మరో ఖాతాకు తీసుకెళ్తుంది, /ccam:switch దాన్ని అప్పగిస్తుంది, --fallback -p జాబ్‌లను మళ్లీ రన్ చేస్తుంది."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 వినియోగ పరిమితి వల్ల Claude Code ఆగిపోతే, రీసెట్ కోసం ఎదురుచూడవచ్చు, లేదా మీ మరో ఖాతాతో వెంటనే పని కొనసాగించవచ్చు. కొనసాగించడానికి ccam నాలుగు మార్గాలు ఇస్తుంది:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Claude Code కు ఆప్షన్‌లు పంపడం
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-`ccam <name>` పేరు తర్వాత ఉన్నదంతా ముందుకు పంపుతుంది. `ccam next` మాత్రం తన ఆర్గ్యుమెంట్‌లను తానే చదువుతుంది. అందుకే `--dangerously-skip-permissions`, `--model` వంటి Claude Code సొంత ఆప్షన్‌లను `--` తర్వాత ఇవ్వాలి; ccam వాటిని మార్పు లేకుండా `claude` కు పంపుతుంది. `--continue` ఇస్తే, `--resume` ఆర్గ్యుమెంట్‌లు వాటికి ముందు వస్తాయి. `--` లేకపోతే ccam `ccam: unknown flag: --dangerously-skip-permissions` అని ఆగిపోతుంది.
+`--dsp`, `--` తర్వాత ఆ ఆప్షన్‌ను ఇచ్చినట్టే Claude Code ను `--dangerously-skip-permissions` తో ప్రారంభిస్తుంది. `ccam <name>` పేరు తర్వాత ఉన్నదంతా ముందుకు పంపుతుంది. `ccam next` మాత్రం తన ఆర్గ్యుమెంట్‌లను తానే చదువుతుంది. అందుకే `--model` వంటి Claude Code ఇతర ఆప్షన్‌లను `--` తర్వాత ఇవ్వాలి; ccam వాటిని మార్పు లేకుండా `claude` కు పంపుతుంది. `--continue` ఇస్తే, `--resume` ఆర్గ్యుమెంట్‌లు వాటికి ముందు వస్తాయి. `--` లేకపోతే ccam `ccam: unknown flag: --model` అని ఆగిపోతుంది.
 
 ### ఎంపికను ముందుగా చూడటం
 

@@ -5,7 +5,7 @@ description: "Alle Befehle und Optionen von ccam, von ccam add und ccam <name> b
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 Setze `--dry-run` vor einen Befehl, um zu sehen, was er tun würde, ohne dass er es tut, zum Beispiel `ccam --dry-run work`. Das geht beim Starten von Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) und bei `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` und `doctor --fix`. Befehle, die nur lesen, etwa `list`, `usage`, `share` und `ext`, nehmen die Option an und ändern ohnehin nichts. Alle übrigen lehnen sie ab und laufen dann gar nicht, auch `group rename`.
@@ -65,7 +65,7 @@ Namen bestehen aus den Zeichen a-z, 0-9, `.`, `-` und `_`. Ein Name darf weder e
 - `ccam usage` (oder `ccam u`) zeigt die 5-Stunden- und die Wochennutzung aller Konten. `--watch` aktualisiert die Anzeige alle 60 Sekunden, `--json` gibt sie für Skripte aus, und mit `--source claude` fragt Claude Code die Nutzung ab, sodass ccam kein Token sendet.
 - `ccam next --continue` setzt das letzte Gespräch dieses Ordners mit dem nächsten Konto fort, mit `--brief` als neues Gespräch, das mit einer Zusammenfassung des letzten beginnt.
 - `ccam next --auto` startet das Konto mit dem meisten Spielraum. `--max-usage 80` bevorzugt Konten unter 80 %, und `--wait` wartet auf einen Reset, wenn kein Konto mehr Spielraum hat.
-- `ccam next -c --auto -- --dangerously-skip-permissions` macht beides und übergibt nach `--` eine Option von Claude Code selbst.
+- `ccam next -c --auto --dsp` macht beides und startet Claude Code mit `--dangerously-skip-permissions`.
 - `ccam pick` gibt für ein Skript das Konto mit dem meisten Spielraum aus, und `ccam "$(ccam pick)" -p "…"` startet damit einen Worker.
 - `ccam agent "…"` führt eine Aufgabe wie ein Subagent mit einem anderen Konto aus, und mit `ccam agent --resume <id> "…"` machst du mit diesem Agenten weiter.
 - `ccam agents` listet die Hintergrundsitzungen aller Konten auf, und `ccam attach 49ec0028` öffnet eine davon anhand ihrer ID oder ihres Namens mit dem Konto, das sie gestartet hat.

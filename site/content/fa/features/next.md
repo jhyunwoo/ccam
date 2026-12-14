@@ -1,10 +1,10 @@
 ---
 title: "ادامه کار هنگام رسیدن به سقف"
 description: "وقتی حسابی به سقف مصرف می‌رسد، ccam next --continue و /ccam:switch گفتگو را به حساب دیگری می‌برند و --fallback کارهای -p را دوباره اجرا می‌کند."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 وقتی سقف مصرف Claude Code را متوقف می‌کند، می‌توانید منتظر بازنشانی بمانید یا همین حالا با یکی دیگر از حساب‌هایتان ادامه دهید. ccam چهار راه برای ادامه کار پیش پایتان می‌گذارد:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### فرستادن گزینه‌ها به Claude Code
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-برخلاف `ccam <name>` که هر چه را بعد از نام بیاید منتقل می‌کند، `ccam next` آرگومان‌هایش را خودش می‌خواند. برای همین گزینه‌های خود Claude Code، مثل `--dangerously-skip-permissions` یا `--model`، باید بعد از `--` بیایند تا ccam آن‌ها را بدون تغییر به `claude` بدهد؛ با `--continue`، آرگومان‌های `--resume` پیش از آن‌ها می‌آیند. بدون `--`، ccam با `ccam: unknown flag: --dangerously-skip-permissions` متوقف می‌شود.
+`--dsp` را بدهید تا Claude Code با `--dangerously-skip-permissions` شروع شود، انگار آن گزینه را بعد از `--` داده‌اید. برخلاف `ccam <name>` که هر چه را بعد از نام بیاید منتقل می‌کند، `ccam next` آرگومان‌هایش را خودش می‌خواند. برای همین گزینه‌های دیگر Claude Code، مثل `--model`، باید بعد از `--` بیایند تا ccam آن‌ها را بدون تغییر به `claude` بدهد؛ با `--continue`، آرگومان‌های `--resume` پیش از آن‌ها می‌آیند. بدون `--`، ccam با `ccam: unknown flag: --model` متوقف می‌شود.
 
 ### پیش‌نمایش انتخاب
 

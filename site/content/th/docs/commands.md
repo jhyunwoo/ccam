@@ -5,7 +5,7 @@ description: "คำสั่งและตัวเลือกทั้งห
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 ใส่ `--dry-run` ไว้หน้าคำสั่งเพื่อดูว่าคำสั่งจะทำอะไรโดยไม่ลงมือทำจริง เช่น `ccam --dry-run work` ใช้ได้ตอนเริ่ม Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) และใช้กับ `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` และ `doctor --fix` ได้ คำสั่งที่อ่านอย่างเดียว เช่น `list`, `usage`, `share` และ `ext` รับตัวเลือกนี้ได้ และไม่เปลี่ยนอะไรอยู่แล้ว ส่วนคำสั่งที่เหลือจะปฏิเสธแทนที่จะรัน รวมถึง `group rename` ด้วย
@@ -65,7 +65,7 @@ sourceHash: "671c90d88320"
 - `ccam usage` (หรือ `ccam u`) แสดงการใช้งานช่วง 5 ชั่วโมงและรายสัปดาห์ของทุกบัญชี `--watch` แสดงผลใหม่ทุก 60 วินาที `--json` พิมพ์ออกมาให้สคริปต์ใช้ และ `--source claude` ให้ Claude Code เป็นฝ่ายดึงข้อมูล ccam จึงไม่ส่งโทเค็นใด ๆ
 - `ccam next --continue` ไปต่อในการสนทนาล่าสุดของโฟลเดอร์นี้ด้วยบัญชีถัดไป ถ้าใส่ `--brief` จะเริ่มเป็นการสนทนาใหม่จากสรุปของการสนทนาล่าสุด
 - `ccam next --auto` เริ่มบัญชีที่เหลือโควตามากที่สุด `--max-usage 80` เลือกบัญชีที่ใช้ไปไม่ถึง 80% ก่อน และ `--wait` จะรอให้รีเซ็ตเมื่อไม่มีบัญชีไหนเหลือโควตา
-- `ccam next -c --auto -- --dangerously-skip-permissions` ทำทั้งสองอย่าง และส่งตัวเลือกของ Claude Code เองไว้หลัง `--`
+- `ccam next -c --auto --dsp` ทำทั้งสองอย่าง และเริ่ม Claude Code ด้วย `--dangerously-skip-permissions`
 - `ccam pick` พิมพ์บัญชีที่เหลือโควตามากที่สุดให้สคริปต์ใช้ และ `ccam "$(ccam pick)" -p "…"` เริ่ม worker บนบัญชีนั้น
 - `ccam agent "…"` รันงานด้วยบัญชีอื่นแบบเดียวกับ subagent และ `ccam agent --resume <id> "…"` สั่งงานต่อกับเอเจนต์ตัวนั้น
 - `ccam agents` แสดงรายการเซสชันเบื้องหลังของทุกบัญชี และ `ccam attach 49ec0028` เปิดเซสชันหนึ่งจาก ID หรือชื่อของเซสชัน ในชื่อบัญชีที่เริ่มเซสชันนั้น

@@ -1,10 +1,10 @@
 ---
 title: "达到用量限制后继续工作"
 description: "账号达到用量限制时，用 ccam next --continue 把对话带到另一个账号，用 /ccam:switch 交接对话，用 --fallback 重新运行 -p 任务。"
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 Claude Code 因用量限制停下时，你可以等限额重置，也可以马上换成自己的另一个账号继续。ccam 提供了四种继续的方式：
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### 把选项传给 Claude Code
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-`ccam <name>` 会把名称后面的所有内容原样传下去，`ccam next` 则不同，它会自己解析参数。所以 Claude Code 自己的选项（例如 `--dangerously-skip-permissions` 或 `--model`）要放在 `--` 之后，ccam 会把它们原样传给 `claude`；使用 `--continue` 时，`--resume` 相关参数会排在它们前面。如果没有 `--`，ccam 会以 `ccam: unknown flag: --dangerously-skip-permissions` 停止。
+`--dsp` 会以 `--dangerously-skip-permissions` 启动 Claude Code，效果和在 `--` 之后写这个选项一样。`ccam <name>` 会把名称后面的所有内容原样传下去，`ccam next` 则不同，它会自己解析参数。所以 Claude Code 的其他选项（例如 `--model`）要放在 `--` 之后，ccam 会把它们原样传给 `claude`；使用 `--continue` 时，`--resume` 相关参数会排在它们前面。如果没有 `--`，ccam 会以 `ccam: unknown flag: --model` 停止。
 
 ### 预览选择结果
 

@@ -5,7 +5,7 @@ description: "Tutti i comandi e le opzioni di ccam, da ccam add e ccam <name> fi
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 Metti `--dry-run` prima di un comando per vedere cosa farebbe senza farlo, per esempio `ccam --dry-run work`. Funziona quando avvii Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) e con `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` e `doctor --fix`. I comandi che si limitano a leggere, come `list`, `usage`, `share` ed `ext`, lo accettano e comunque non cambiano nulla. Tutti gli altri lo rifiutano invece di partire, compreso `group rename`.
@@ -65,7 +65,7 @@ I nomi usano i caratteri a-z, 0-9, `.`, `-` e `_`. Un nome non può essere un co
 - `ccam usage` (o `ccam u`) mostra l'utilizzo su 5 ore e settimanale di tutti gli account. `--watch` lo ridisegna ogni 60 secondi, `--json` lo stampa per gli script e `--source claude` lascia la consultazione a Claude Code, così ccam non invia nessun token.
 - `ccam next --continue` continua l'ultima conversazione di questa cartella con l'account successivo; con `--brief`, la continua come nuova conversazione a partire da un riassunto dell'ultima.
 - `ccam next --auto` avvia l'account con più margine. `--max-usage 80` preferisce gli account sotto l'80%, e `--wait` aspetta un azzeramento quando nessun account ha margine.
-- `ccam next -c --auto -- --dangerously-skip-permissions` fa entrambe le cose e, dopo `--`, passa un'opzione di Claude Code.
+- `ccam next -c --auto --dsp` fa entrambe le cose e avvia Claude Code con `--dangerously-skip-permissions`.
 - `ccam pick` stampa per uno script l'account con più margine, e `ccam "$(ccam pick)" -p "…"` ci avvia un worker.
 - `ccam agent "…"` esegue un'attività con un altro account, come un subagente, e `ccam agent --resume <id> "…"` riprende quell'agente con una nuova richiesta.
 - `ccam agents` elenca le sessioni in background di tutti gli account, e `ccam attach 49ec0028` ne apre una, per ID o per nome, con l'account che l'ha avviata.

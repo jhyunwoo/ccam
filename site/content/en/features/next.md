@@ -1,7 +1,7 @@
 ---
 title: Continuing at the limit
 description: "When an account hits its usage limit, ccam next --continue carries the conversation to another account, /ccam:switch hands it on and --fallback reruns -p jobs."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: source
 ---
@@ -63,10 +63,11 @@ ccam next -c --brief
 ### Passing options to Claude Code
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-Unlike `ccam <name>`, which passes everything after the name on, `ccam next` reads its arguments itself. Claude Code's own options, such as `--dangerously-skip-permissions` or `--model`, therefore go after `--`, and ccam passes them to `claude` unchanged; with `--continue`, the `--resume` arguments come before them. Without the `--`, ccam stops with `ccam: unknown flag: --dangerously-skip-permissions`.
+`--dsp` starts Claude Code with `--dangerously-skip-permissions`, as if you had given that option after `--`. Unlike `ccam <name>`, which passes everything after the name on, `ccam next` reads its arguments itself. Claude Code's other options, such as `--model`, therefore go after `--`, and ccam passes them to `claude` unchanged; with `--continue`, the `--resume` arguments come before them. Without the `--`, ccam stops with `ccam: unknown flag: --model`.
 
 ### Previewing the choice
 

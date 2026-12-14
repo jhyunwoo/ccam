@@ -5,7 +5,7 @@ description: "Mọi lệnh và tùy chọn của ccam, từ ccam add và ccam <n
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
@@ -65,7 +65,7 @@ Tên chỉ dùng các ký tự a-z, 0-9, `.`, `-` và `_`. Tên không được 
 - `ccam usage` (hoặc `ccam u`) hiển thị mức sử dụng 5 giờ và hàng tuần của mọi tài khoản. `--watch` vẽ lại sau mỗi 60 giây, `--json` in kết quả cho script, còn `--source claude` để Claude Code tự tra cứu, nên ccam không gửi token nào.
 - `ccam next --continue` làm tiếp cuộc hội thoại gần nhất của thư mục này bằng tài khoản kế tiếp; với `--brief`, tài khoản kế tiếp bắt đầu một cuộc hội thoại mới từ bản tóm tắt của cuộc hội thoại trước.
 - `ccam next --auto` khởi động tài khoản còn nhiều hạn mức nhất. `--max-usage 80` ưu tiên các tài khoản dưới 80%, còn `--wait` chờ đến lần đặt lại khi không tài khoản nào còn hạn mức.
-- `ccam next -c --auto -- --dangerously-skip-permissions` làm cả hai việc và truyền tùy chọn của chính Claude Code sau `--`.
+- `ccam next -c --auto --dsp` làm cả hai việc và khởi động Claude Code với `--dangerously-skip-permissions`.
 - `ccam pick` in tên tài khoản còn nhiều hạn mức nhất cho script, và `ccam "$(ccam pick)" -p "…"` khởi động một worker trên tài khoản đó.
 - `ccam agent "…"` chạy một tác vụ bằng tài khoản khác, như một subagent, và `ccam agent --resume <id> "…"` gửi tiếp yêu cầu cho agent đó.
 - `ccam agents` liệt kê các phiên chạy nền của mọi tài khoản, và `ccam attach 49ec0028` mở một phiên theo ID hoặc tên, bằng chính tài khoản đã khởi động phiên đó.

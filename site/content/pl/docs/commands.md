@@ -5,7 +5,7 @@ description: "Wszystkie polecenia i opcje ccam, od ccam add i ccam <name> po cca
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 Żeby zobaczyć, co polecenie by zrobiło, ale go nie wykonywać, dodaj przed nim `--dry-run`, na przykład `ccam --dry-run work`. Opcja działa przy uruchamianiu Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) oraz z `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` i `doctor --fix`. Polecenia, które tylko odczytują dane, takie jak `list`, `usage`, `share` i `ext`, przyjmują ją, ale i tak niczego nie zmieniają. Pozostałe, w tym `group rename`, odrzucają ją, zamiast się wykonać.
@@ -65,7 +65,7 @@ Nazwy mogą zawierać znaki a-z, 0-9, `.`, `-` i `_`. Nazwa nie może być polec
 - `ccam usage` (albo `ccam u`) pokazuje 5-godzinne i tygodniowe użycie wszystkich kont. `--watch` odświeża widok co 60 sekund, `--json` wypisuje dane dla skryptów, a `--source claude` zleca sprawdzenie samemu Claude Code, więc ccam nie wysyła żadnego tokena.
 - `ccam next --continue` kontynuuje ostatnią rozmowę z tego folderu na następnym koncie, a z `--brief` jako nową rozmowę, która zaczyna się od podsumowania poprzedniej.
 - `ccam next --auto` uruchamia konto z największym zapasem. `--max-usage 80` daje pierwszeństwo kontom poniżej 80%, a `--wait` czeka na reset, gdy żadne konto nie ma zapasu.
-- `ccam next -c --auto -- --dangerously-skip-permissions` robi jedno i drugie, a własną opcję Claude Code przekazuje po `--`.
+- `ccam next -c --auto --dsp` robi jedno i drugie i uruchamia Claude Code z `--dangerously-skip-permissions`.
 - `ccam pick` wypisuje dla skryptu konto z największym zapasem, a `ccam "$(ccam pick)" -p "…"` uruchamia na nim workera.
 - `ccam agent "…"` uruchamia zadanie jako inne konto, jak subagent, a `ccam agent --resume <id> "…"` kontynuuje rozmowę z tym agentem.
 - `ccam agents` wyświetla sesje w tle wszystkich kont, a `ccam attach 49ec0028` otwiera jedną z nich (po identyfikatorze lub nazwie) jako konto, które ją uruchomiło.

@@ -65,7 +65,7 @@ Names use the characters a-z, 0-9, `.`, `-` and `_`. A name cannot be a ccam com
 - `ccam usage` (or `ccam u`) shows the 5-hour and weekly usage of every account. `--watch` redraws it every 60 seconds, `--json` prints it for scripts, and `--source claude` lets Claude Code look it up, so ccam sends no token.
 - `ccam next --continue` continues this folder's last conversation as the next account; with `--brief`, as a new conversation from a summary of the last one.
 - `ccam next --auto` starts the account with the most room. `--max-usage 80` prefers accounts below 80%, and `--wait` waits for a reset when no account has room.
-- `ccam next -c --auto -- --dangerously-skip-permissions` does both and passes Claude Code's own option after `--`.
+- `ccam next -c --auto --dsp` does both and starts Claude Code with `--dangerously-skip-permissions`.
 - `ccam pick` prints the account with the most room for a script, and `ccam "$(ccam pick)" -p "…"` starts a worker on it.
 - `ccam agent "…"` runs a task as another account, like a subagent, and `ccam agent --resume <id> "…"` follows that agent up.
 - `ccam agents` lists the background sessions of every account, and `ccam attach 49ec0028` opens one, by its ID or name, as the account that started it.

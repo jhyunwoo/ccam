@@ -5,7 +5,7 @@ description: "كل أوامر ccam وخياراتها، من ccam add وccam <na
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 ضع `--dry-run` قبل أي أمر لترى ما سيفعله دون أن يفعله، مثل `ccam --dry-run work`. ويعمل ذلك عند تشغيل Claude Code (`ccam <name>` و`ccam run` و`ccam next` و`ccam agent` و`ccam attach` و`ccam ccusage`)، ومع `group` و`migrate` و`folder` و`shortcut` و`pick` و`update` و`uninstall` و`doctor --fix`. أما الأوامر التي تقرأ فقط، مثل `list` و`usage` و`share` و`ext`، فتقبله ولا تغيّر شيئًا في كل الأحوال. وترفضه بقية الأوامر بدلًا من أن تعمل، ومنها `group rename`.
@@ -65,7 +65,7 @@ sourceHash: "671c90d88320"
 - يعرض `ccam usage` (أو `ccam u`) استخدام الخمس ساعات والاستخدام الأسبوعي لكل الحسابات. ويعيد `--watch` رسمه كل 60 ثانية، ويطبعه `--json` للسكربتات، ويترك `--source claude` جلب الأرقام لـ Claude Code، فلا يرسل ccam أي رمز.
 - يتابع `ccam next --continue` آخر محادثة في هذا المجلد بالحساب التالي؛ ومع `--brief` يبدؤها محادثةً جديدة من ملخص للمحادثة الأخيرة.
 - يشغّل `ccam next --auto` الحساب صاحب أكبر هامش. ويفضّل `--max-usage 80` الحسابات التي تحت 80%، وينتظر `--wait` إعادة الضبط إذا لم يكن لدى أي حساب هامش.
-- يجمع `ccam next -c --auto -- --dangerously-skip-permissions` الأمرين، ويمرر بعد `--` خيارًا خاصًا بـ Claude Code.
+- يجمع `ccam next -c --auto --dsp` الأمرين، ويشغّل Claude Code بالخيار `--dangerously-skip-permissions`.
 - يطبع `ccam pick` للسكربت الحساب صاحب أكبر هامش، ويشغّل `ccam "$(ccam pick)" -p "…"` عاملًا عليه.
 - يشغّل `ccam agent "…"` مهمة بحساب آخر، مثل وكيل فرعي، ويتابع `ccam agent --resume <id> "…"` عمل ذلك الوكيل.
 - يسرد `ccam agents` الجلسات الخلفية لكل الحسابات، ويفتح `ccam attach 49ec0028` إحداها، بمعرّفها أو اسمها، بالحساب الذي بدأها.

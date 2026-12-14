@@ -5,7 +5,7 @@ description: "ccam addやccam <name>から、ccam usage、ccam next、ccam docto
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 コマンドの前に`--dry-run`を付けると、実際には実行せずに、何をするかだけを確認できます（例：`ccam --dry-run work`）。使えるのは、Claude Codeを起動するとき（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）と、`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall`、`doctor --fix`です。`list`、`usage`、`share`、`ext`のように読み取るだけのコマンドは、このオプションを受け付けますが、もともと何も変更しません。それ以外のコマンドは、`group rename`も含めてこのオプションを受け付けず、実行しません。
@@ -65,7 +65,7 @@ sourceHash: "671c90d88320"
 - `ccam usage`（または`ccam u`）は、すべてのアカウントの5時間と週間の使用量を表示します。`--watch`を付けると60秒ごとに表示を更新し、`--json`はスクリプト向けに出力します。`--source claude`は問い合わせをClaude Codeに任せるので、ccamはトークンを送りません。
 - `ccam next --continue`は、このフォルダーの最後の会話を次のアカウントで続けます。`--brief`を付けると、最後の会話の要約から新しい会話として始めます。
 - `ccam next --auto`は、最も余裕があるアカウントを起動します。`--max-usage 80`を付けると使用量が80%未満のアカウントを優先し、`--wait`を付けると、余裕のあるアカウントがないときにリセットを待ちます。
-- `ccam next -c --auto -- --dangerously-skip-permissions`は両方を組み合わせ、`--`のあとに置いたClaude Code自身のオプションも渡します。
+- `ccam next -c --auto --dsp`は両方を組み合わせ、Claude Codeを`--dangerously-skip-permissions`付きで起動します。
 - `ccam pick`はスクリプト向けに最も余裕があるアカウントを出力し、`ccam "$(ccam pick)" -p "…"`はそのアカウントでワーカーを起動します。
 - `ccam agent "…"`はサブエージェントのように別のアカウントでタスクを実行し、`ccam agent --resume <id> "…"`はそのエージェントに続きを頼みます。
 - `ccam agents`はすべてのアカウントのバックグラウンドセッションを一覧表示し、`ccam attach 49ec0028`は、IDか名前で指定したセッションを、それを起動したアカウントで開きます。

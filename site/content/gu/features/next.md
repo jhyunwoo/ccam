@@ -1,10 +1,10 @@
 ---
 title: "મર્યાદાએ પહોંચ્યા પછી ચાલુ રાખવું"
 description: "એકાઉન્ટ વપરાશ મર્યાદાએ પહોંચે ત્યારે ccam next --continue વાતચીત બીજા એકાઉન્ટ પર લઈ જાય છે, /ccam:switch તેને આગળ સોંપે છે અને --fallback -p jobs ફરી ચલાવે છે."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 વપરાશ મર્યાદાને કારણે Claude Code અટકી જાય ત્યારે તમે રીસેટની રાહ જોઈ શકો છો, અથવા તમારા બીજા કોઈ એકાઉન્ટ તરીકે તરત કામ આગળ ચલાવી શકો છો. એ માટે ccam ચાર રસ્તા આપે છે:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Claude Code ને ઓપ્શન આપવા
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-`ccam <name>` નામ પછીનું બધું જેમનું તેમ આગળ આપી દે છે, પણ `ccam next` પોતાના આર્ગ્યુમેન્ટ જાતે વાંચે છે. તેથી `--dangerously-skip-permissions` કે `--model` જેવા Claude Code ના પોતાના ઓપ્શન `--` પછી લખો; ccam તેમને બદલ્યા વગર `claude` ને આપે છે. `--continue` સાથે `--resume` ના આર્ગ્યુમેન્ટ તેમની પહેલાં આવે છે. `--` વગર ccam `ccam: unknown flag: --dangerously-skip-permissions` સાથે અટકી જાય છે.
+`--dsp` Claude Code ને `--dangerously-skip-permissions` સાથે શરૂ કરે છે, જાણે તમે તે ઓપ્શન `--` પછી આપ્યો હોય. `ccam <name>` નામ પછીનું બધું જેમનું તેમ આગળ આપી દે છે, પણ `ccam next` પોતાના આર્ગ્યુમેન્ટ જાતે વાંચે છે. તેથી `--model` જેવા Claude Code ના બીજા ઓપ્શન `--` પછી લખો; ccam તેમને બદલ્યા વગર `claude` ને આપે છે. `--continue` સાથે `--resume` ના આર્ગ્યુમેન્ટ તેમની પહેલાં આવે છે. `--` વગર ccam `ccam: unknown flag: --model` સાથે અટકી જાય છે.
 
 ### પસંદગી પહેલેથી જોવી
 

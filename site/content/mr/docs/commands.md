@@ -5,7 +5,7 @@ description: "ccam add आणि ccam <name> पासून ccam usage, ccam ne
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 कमांड प्रत्यक्ष न चालवता ती काय करेल ते पाहायचे असेल, तर कमांडच्या आधी `--dry-run` लिहा, उदाहरणार्थ `ccam --dry-run work`. Claude Code सुरू करताना (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) आणि `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` आणि `doctor --fix` सोबत हे चालते. `list`, `usage`, `share` आणि `ext` सारख्या फक्त वाचणाऱ्या कमांड्स हा पर्याय स्वीकारतात, आणि तशाही त्या काहीच बदलत नाहीत. `group rename` सह बाकीच्या कमांड्स हा पर्याय दिला तर चालत नाहीत, तो नाकारतात.
@@ -65,7 +65,7 @@ sourceHash: "671c90d88320"
 - `ccam usage` (किंवा `ccam u`) प्रत्येक खात्याचा 5 तासांचा आणि साप्ताहिक वापर दाखवते. `--watch` दर 60 सेकंदांनी तो पुन्हा दाखवते, `--json` स्क्रिप्टसाठी छापते, आणि `--source claude` वापराची माहिती Claude Code ला आणू देते, त्यामुळे ccam कोणतेही token पाठवत नाही.
 - `ccam next --continue` या फोल्डरमधील शेवटचे संभाषण पुढच्या खात्याने पुढे चालू ठेवते; `--brief` दिले तर शेवटच्या संभाषणाच्या सारांशावरून नवे संभाषण सुरू होते.
 - `ccam next --auto` सर्वात जास्त जागा असलेले खाते सुरू करते. `--max-usage 80` 80% पेक्षा कमी वापर असलेल्या खात्यांना प्राधान्य देते, आणि कोणत्याच खात्यात जागा नसेल तर `--wait` रीसेटची वाट पाहते.
-- `ccam next -c --auto -- --dangerously-skip-permissions` दोन्ही करते, आणि `--` नंतरचा Claude Code चा स्वतःचा पर्याय त्याला देते.
+- `ccam next -c --auto --dsp` दोन्ही करते, आणि Claude Code ला `--dangerously-skip-permissions` सह सुरू करते.
 - `ccam pick` स्क्रिप्टसाठी सर्वात जास्त जागा असलेले खाते छापते, आणि `ccam "$(ccam pick)" -p "…"` त्या खात्यावर worker सुरू करते.
 - `ccam agent "…"` subagent प्रमाणे दुसऱ्या खात्याने काम चालवते, आणि `ccam agent --resume <id> "…"` त्याच agent ला पुढचे काम सांगते.
 - `ccam agents` प्रत्येक खात्याची पार्श्वभूमीतील सत्रे दाखवते, आणि `ccam attach 49ec0028` त्यांपैकी एखादे सत्र (ID किंवा नाव देऊन) ते सुरू करणाऱ्या खात्याने उघडते.

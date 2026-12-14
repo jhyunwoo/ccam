@@ -5,7 +5,7 @@ description: "ccam નો દરેક કમાન્ડ અને ઓપ્શ
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 કોઈ કમાન્ડ ખરેખર ચલાવ્યા વગર તે શું કરશે તે જોવું હોય, તો `ccam --dry-run work` ની જેમ તેની આગળ `--dry-run` મૂકો. Claude Code શરૂ કરતા કમાન્ડ (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) સાથે તે ચાલે છે, અને `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` તથા `doctor --fix` સાથે પણ. `list`, `usage`, `share` અને `ext` જેવા ફક્ત વાંચતા કમાન્ડ તેને સ્વીકારે છે, અને આમેય કંઈ બદલતા નથી. `group rename` સહિત બાકીના કમાન્ડ ચાલવાને બદલે તેને નકારે છે.
@@ -65,7 +65,7 @@ Claude Code કોઈ એકાઉન્ટ તરીકે ચાલતું �
 - `ccam usage` (કે `ccam u`) દરેક એકાઉન્ટનો 5 કલાકનો અને સાપ્તાહિક વપરાશ બતાવે છે. `--watch` તેને દર 60 સેકન્ડે ફરી દોરે છે, `--json` તેને સ્ક્રિપ્ટ માટે છાપે છે, અને `--source claude` વપરાશ Claude Code પાસે જ જોવડાવે છે, તેથી ccam કોઈ ટોકન મોકલતું નથી.
 - `ccam next --continue` આ ફોલ્ડરની છેલ્લી વાતચીત આગલા એકાઉન્ટ તરીકે ચાલુ રાખે છે; `--brief` સાથે, છેલ્લી વાતચીતના સારાંશથી નવી વાતચીત તરીકે.
 - `ccam next --auto` સૌથી વધુ જગ્યાવાળું એકાઉન્ટ શરૂ કરે છે. `--max-usage 80` 80% થી ઓછા વપરાશવાળાં એકાઉન્ટને પહેલી પસંદગી આપે છે, અને કોઈ એકાઉન્ટમાં જગ્યા ન હોય ત્યારે `--wait` રીસેટની રાહ જુએ છે.
-- `ccam next -c --auto -- --dangerously-skip-permissions` બંને કામ કરે છે, અને `--` પછી Claude Code નો પોતાનો ઓપ્શન આપે છે.
+- `ccam next -c --auto --dsp` બંને કામ કરે છે, અને Claude Code ને `--dangerously-skip-permissions` સાથે શરૂ કરે છે.
 - `ccam pick` સ્ક્રિપ્ટ માટે સૌથી વધુ જગ્યાવાળું એકાઉન્ટ છાપે છે, અને `ccam "$(ccam pick)" -p "…"` તેના પર worker શરૂ કરે છે.
 - `ccam agent "…"` subagent ની જેમ બીજા એકાઉન્ટ તરીકે task ચલાવે છે, અને `ccam agent --resume <id> "…"` એ agent ને આગળનું કામ સોંપે છે.
 - `ccam agents` દરેક એકાઉન્ટનાં બૅકગ્રાઉન્ડ સેશનની યાદી બતાવે છે, અને `ccam attach 49ec0028` ID કે નામ પરથી એમાંનું એક સેશન તેને શરૂ કરનાર એકાઉન્ટ તરીકે ખોલે છે.

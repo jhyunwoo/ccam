@@ -1,10 +1,10 @@
 ---
 title: "Pagpapatuloy sa limit"
 description: "Sa usage limit, dinadala ng ccam next --continue ang usapan sa ibang account, ipinapasa ito ng /ccam:switch, at inuulit ng --fallback ang mga -p job."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 Kapag pinahinto ng usage limit ang Claude Code, puwede kang maghintay ng reset o magpatuloy agad bilang isa pa sa mga account mo. Apat na paraan ang ibinibigay ng ccam para makapagpatuloy:
@@ -64,10 +64,11 @@ Gumagana lang ang `--brief` kasama ang `--continue`. Sa halip na i-resume ang bu
 ### Pagpapasa ng mga option sa Claude Code
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-Hindi tulad ng `ccam <name>`, na nagpapasa ng lahat ng kasunod ng pangalan, binabasa mismo ng `ccam next` ang mga argument nito. Kaya inilalagay pagkatapos ng `--` ang sariling mga option ng Claude Code, gaya ng `--dangerously-skip-permissions` o `--model`, at ipinapasa ng ccam ang mga iyon sa `claude` nang walang pagbabago; sa `--continue`, nauuna sa mga iyon ang mga argument ng `--resume`. Kapag walang `--`, humihinto ang ccam na may `ccam: unknown flag: --dangerously-skip-permissions`.
+Sinisimulan ng `--dsp` ang Claude Code na may `--dangerously-skip-permissions`, na para bang ibinigay mo ang option na iyon pagkatapos ng `--`. Hindi tulad ng `ccam <name>`, na nagpapasa ng lahat ng kasunod ng pangalan, binabasa mismo ng `ccam next` ang mga argument nito. Kaya inilalagay pagkatapos ng `--` ang iba pang option ng Claude Code, gaya ng `--model`, at ipinapasa ng ccam ang mga iyon sa `claude` nang walang pagbabago; sa `--continue`, nauuna sa mga iyon ang mga argument ng `--resume`. Kapag walang `--`, humihinto ang ccam na may `ccam: unknown flag: --model`.
 
 ### Pag-preview ng pipiliin
 

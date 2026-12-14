@@ -1,10 +1,10 @@
 ---
 title: "Tiếp tục khi chạm giới hạn"
 description: "Khi tài khoản chạm giới hạn sử dụng, ccam next --continue hoặc /ccam:switch đưa cuộc hội thoại sang tài khoản khác, còn --fallback chạy lại tác vụ -p."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 Khi giới hạn sử dụng làm Claude Code dừng lại, bạn có thể chờ đến lúc đặt lại, hoặc làm tiếp ngay bằng một tài khoản khác của mình. ccam có bốn cách để làm tiếp:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Truyền tùy chọn cho Claude Code
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-Khác với `ccam <name>`, vốn chuyển tiếp mọi thứ đứng sau tên, `ccam next` tự đọc các đối số của mình. Vì vậy, tùy chọn riêng của Claude Code, như `--dangerously-skip-permissions` hoặc `--model`, phải đặt sau `--`, và ccam chuyển chúng nguyên vẹn cho `claude`; khi có `--continue`, các đối số `--resume` đứng trước chúng. Nếu thiếu `--`, ccam dừng với `ccam: unknown flag: --dangerously-skip-permissions`.
+`--dsp` khởi động Claude Code với `--dangerously-skip-permissions`, như thể bạn đã ghi tùy chọn đó sau `--`. Khác với `ccam <name>`, vốn chuyển tiếp mọi thứ đứng sau tên, `ccam next` tự đọc các đối số của mình. Vì vậy, các tùy chọn khác của Claude Code, như `--model`, phải đặt sau `--`, và ccam chuyển chúng nguyên vẹn cho `claude`; khi có `--continue`, các đối số `--resume` đứng trước chúng. Nếu thiếu `--`, ccam dừng với `ccam: unknown flag: --model`.
 
 ### Xem trước lựa chọn
 

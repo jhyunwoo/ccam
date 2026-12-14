@@ -1,10 +1,10 @@
 ---
 title: "Продовження роботи після ліміту"
 description: "Коли обліковий запис вичерпав ліміт, ccam next --continue переносить розмову в інший, /ccam:switch передає її далі, а --fallback перезапускає завдання -p."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 Коли ліміт використання зупиняє Claude Code, можна дочекатися скидання або одразу продовжити роботу в іншому своєму обліковому записі. Для цього ccam має чотири способи:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Передавання параметрів у Claude Code
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-На відміну від `ccam <name>`, що передає далі все після назви, `ccam next` сам читає свої аргументи. Тому власні параметри Claude Code, як-от `--dangerously-skip-permissions` чи `--model`, пишуть після `--`, і ccam передає їх у `claude` без змін; з `--continue` перед ними стоять аргументи `--resume`. Без `--` ccam зупиняється з повідомленням `ccam: unknown flag: --dangerously-skip-permissions`.
+`--dsp` запускає Claude Code з `--dangerously-skip-permissions`, так само як якби ви вказали цей параметр після `--`. На відміну від `ccam <name>`, що передає далі все після назви, `ccam next` сам читає свої аргументи. Тому інші параметри Claude Code, як-от `--model`, пишуть після `--`, і ccam передає їх у `claude` без змін; з `--continue` перед ними стоять аргументи `--resume`. Без `--` ccam зупиняється з повідомленням `ccam: unknown flag: --model`.
 
 ### Попередній перегляд вибору
 

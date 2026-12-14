@@ -1,10 +1,10 @@
 ---
 title: "ทำงานต่อเมื่อถึงขีดจำกัด"
 description: "เมื่อบัญชีถึงขีดจำกัดการใช้งาน ccam next --continue จะพาการสนทนาไปต่อในบัญชีอื่น /ccam:switch ส่งต่อการสนทนาให้ และ --fallback รันงาน -p ซ้ำ"
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 เมื่อ Claude Code หยุดเพราะถึงขีดจำกัดการใช้งาน คุณจะรอให้รีเซ็ตก็ได้ หรือจะทำงานต่อทันทีด้วยบัญชีอื่นของคุณก็ได้ ccam มีวิธีให้ทำงานต่อสี่แบบ:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### ส่งตัวเลือกให้ Claude Code
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-`ccam <name>` ส่งทุกอย่างหลังชื่อบัญชีต่อให้ Claude Code แต่ `ccam next` อ่านอาร์กิวเมนต์เอง ตัวเลือกของ Claude Code เช่น `--dangerously-skip-permissions` หรือ `--model` จึงต้องวางไว้หลัง `--` แล้ว ccam จะส่งต่อให้ `claude` โดยไม่เปลี่ยนแปลง ถ้าใช้ `--continue` อาร์กิวเมนต์ `--resume` จะอยู่หน้าตัวเลือกเหล่านี้ ถ้าไม่มี `--` ccam จะหยุดพร้อมข้อความ `ccam: unknown flag: --dangerously-skip-permissions`
+`--dsp` เริ่ม Claude Code ด้วย `--dangerously-skip-permissions` เหมือนใส่ตัวเลือกนั้นไว้หลัง `--` `ccam <name>` ส่งทุกอย่างหลังชื่อบัญชีต่อให้ Claude Code แต่ `ccam next` อ่านอาร์กิวเมนต์เอง ตัวเลือกอื่นของ Claude Code เช่น `--model` จึงต้องวางไว้หลัง `--` แล้ว ccam จะส่งต่อให้ `claude` โดยไม่เปลี่ยนแปลง ถ้าใช้ `--continue` อาร์กิวเมนต์ `--resume` จะอยู่หน้าตัวเลือกเหล่านี้ ถ้าไม่มี `--` ccam จะหยุดพร้อมข้อความ `ccam: unknown flag: --model`
 
 ### ดูก่อนว่าจะเลือกบัญชีไหน
 

@@ -5,7 +5,7 @@ description: "ccam کی ہر کمانڈ اور ہر آپشن، ccam add اور c
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 کوئی کمانڈ اصل میں چلائے بغیر دیکھنا ہو کہ وہ کیا کرے گی، تو اس سے پہلے `--dry-run` لکھیں، مثلاً `ccam --dry-run work`۔ یہ Claude Code شروع کرنے والی کمانڈز (`ccam <name>`، `ccam run`، `ccam next`، `ccam agent`، `ccam attach`، `ccam ccusage`) کے ساتھ بھی کام کرتا ہے اور `group`، `migrate`، `folder`، `shortcut`، `pick`، `update`، `uninstall` اور `doctor --fix` کے ساتھ بھی۔ صرف پڑھنے والی کمانڈز، جیسے `list`، `usage`، `share` اور `ext`، اسے قبول کر لیتی ہیں، اور ویسے بھی کچھ نہیں بدلتیں۔ باقی کمانڈز، `group rename` سمیت، چلنے کے بجائے اسے رد کر دیتی ہیں۔
@@ -65,7 +65,7 @@ sourceHash: "671c90d88320"
 - `ccam usage` (یا `ccam u`) ہر اکاؤنٹ کا 5 گھنٹے اور ہفتہ وار استعمال دکھاتا ہے۔ `--watch` اسے ہر 60 سیکنڈ بعد تازہ کرتا ہے، `--json` اسے اسکرپٹس کے لیے پرنٹ کرتا ہے، اور `--source claude` کے ساتھ استعمال Claude Code معلوم کرتا ہے، اس لیے ccam کوئی ٹوکن نہیں بھیجتا۔
 - `ccam next --continue` اس فولڈر کی آخری گفتگو اگلے اکاؤنٹ میں جاری رکھتا ہے؛ `--brief` کے ساتھ آخری گفتگو کے خلاصے سے ایک نئی گفتگو شروع ہوتی ہے۔
 - `ccam next --auto` سب سے زیادہ گنجائش والا اکاؤنٹ شروع کرتا ہے۔ `--max-usage 80` کے ساتھ 80% سے کم استعمال والے اکاؤنٹس کو ترجیح ملتی ہے، اور کسی اکاؤنٹ میں گنجائش نہ ہو تو `--wait` ری سیٹ کا انتظار کرتا ہے۔
-- `ccam next -c --auto -- --dangerously-skip-permissions` دونوں کام کرتا ہے اور `--` کے بعد Claude Code کا اپنا آپشن آگے دیتا ہے۔
+- `ccam next -c --auto --dsp` دونوں کام کرتا ہے اور Claude Code کو `--dangerously-skip-permissions` کے ساتھ شروع کرتا ہے۔
 - `ccam pick` اسکرپٹ کے لیے سب سے زیادہ گنجائش والا اکاؤنٹ پرنٹ کرتا ہے، اور `ccam "$(ccam pick)" -p "…"` اس اکاؤنٹ پر ایک ورکر شروع کرتا ہے۔
 - `ccam agent "…"` کوئی کام subagent کی طرح دوسرے اکاؤنٹ سے کرواتا ہے، اور `ccam agent --resume <id> "…"` اسی ایجنٹ سے بات آگے بڑھاتا ہے۔
 - `ccam agents` ہر اکاؤنٹ کے بیک گراؤنڈ سیشنز کی فہرست دکھاتا ہے، اور `ccam attach 49ec0028` ان میں سے کوئی سیشن، اس کی ID یا نام سے، اسی اکاؤنٹ سے کھولتا ہے جس نے اسے شروع کیا تھا۔

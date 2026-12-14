@@ -1,10 +1,10 @@
 ---
 title: "Continuare al limite"
 description: "Se un account raggiunge il limite di utilizzo, ccam next --continue porta la conversazione su un altro, /ccam:switch la passa e --fallback riesegue i job -p."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 Quando un limite di utilizzo ferma Claude Code, puoi aspettare l'azzeramento oppure continuare subito con un altro dei tuoi account. ccam ti offre quattro modi per andare avanti:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Passare opzioni a Claude Code
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-A differenza di `ccam <name>`, che passa a Claude Code tutto ciò che segue il nome, `ccam next` legge da sé i propri argomenti. Le opzioni di Claude Code, come `--dangerously-skip-permissions` o `--model`, vanno quindi dopo `--`, e ccam le passa a `claude` invariate; con `--continue`, ccam mette prima gli argomenti di `--resume`. Senza `--`, ccam si ferma con `ccam: unknown flag: --dangerously-skip-permissions`.
+`--dsp` avvia Claude Code con `--dangerously-skip-permissions`, come se avessi dato quell'opzione dopo `--`. A differenza di `ccam <name>`, che passa a Claude Code tutto ciò che segue il nome, `ccam next` legge da sé i propri argomenti. Le altre opzioni di Claude Code, come `--model`, vanno quindi dopo `--`, e ccam le passa a `claude` invariate; con `--continue`, ccam mette prima gli argomenti di `--resume`. Senza `--`, ccam si ferma con `ccam: unknown flag: --model`.
 
 ### Anteprima della scelta
 

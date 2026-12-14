@@ -5,7 +5,7 @@ description: "Kowane umarni da zaɓi na ccam, tun daga ccam add da ccam <name> h
 updated: 2026-12-14
 order: 5
 translation: machine
-sourceHash: "671c90d88320"
+sourceHash: "c075fc7484b9"
 ---
 
 Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi ba, misali `ccam --dry-run work`. Yana aiki wajen fara Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), da kuma tare da `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` da `doctor --fix`. Umarnan da karatu kawai suke yi, kamar `list`, `usage`, `share` da `ext`, suna karɓar sa, amma dama ba sa canza komai. Sauran suna ƙin sa maimakon su gudana, har da `group rename`.
@@ -65,7 +65,7 @@ Sunaye suna amfani da haruffan a-z, 0-9, `.`, `-` da `_`. Suna ba zai iya zama u
 - `ccam usage` (ko `ccam u`) yana nuna amfanin awa 5 da na mako na kowane asusu. `--watch` yana sake zana shi duk bayan daƙiƙa 60, `--json` yana buga shi don rubutun umarni, `--source claude` kuma yana barin Claude Code ya nemo shi, don haka ccam ba ya aika ko da token ɗaya.
 - `ccam next --continue` yana ci gaba da tattaunawar ƙarshe ta wannan foldar da asusu na gaba; da `--brief`, a matsayin sabuwar tattaunawa daga taƙaitawar ta ƙarshe.
 - `ccam next --auto` yana fara asusun da ya fi sarari. `--max-usage 80` yana fifita asusan da ke ƙasa da 80%, `--wait` kuma yana jiran sake saiti idan babu asusun da ke da sarari.
-- `ccam next -c --auto -- --dangerously-skip-permissions` yana yin duka biyun, kuma yana miƙa zaɓin Claude Code da ke bayan `--`.
+- `ccam next -c --auto --dsp` yana yin duka biyun, kuma yana fara Claude Code da `--dangerously-skip-permissions`.
 - `ccam pick` yana buga asusun da ya fi sarari don rubutun umarni, `ccam "$(ccam pick)" -p "…"` kuma yana fara worker a kansa.
 - `ccam agent "…"` yana gudanar da aiki da wani asusu, kamar subagent, `ccam agent --resume <id> "…"` kuma yana ba wannan agent ɗin ƙarin aiki.
 - `ccam agents` yana lissafa zaman bayan fage na kowane asusu, `ccam attach 49ec0028` kuma yana buɗe ɗaya, ta ID ko sunansa, da asusun da ya fara shi.

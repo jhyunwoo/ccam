@@ -1,10 +1,10 @@
 ---
 title: "Ci gaba idan an kai iyaka"
 description: "Idan asusu ya kai iyakar amfani, ccam next --continue yana kai tattaunawar wani asusu, /ccam:switch yana miƙa ta, --fallback kuma yana maimaita ayyukan -p."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 Idan iyakar amfani ta dakatar da Claude Code, za ka iya jira har ta sake saitawa, ko ka ci gaba nan take da wani daga cikin asusanka. ccam yana ba ka hanyoyi huɗu na ci gaba:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Miƙa zaɓuɓɓuka ga Claude Code
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-Ba kamar `ccam <name>` ba, wanda ke miƙa duk abin da ke bayan sunan, `ccam next` yana karanta arguments ɗinsa da kansa. Shi ya sa zaɓuɓɓukan Claude Code, kamar `--dangerously-skip-permissions` ko `--model`, suke zuwa bayan `--`, kuma ccam yana miƙa su ga `claude` ba tare da canji ba; da `--continue`, arguments na `--resume` suna zuwa kafin su. Idan babu `--`, ccam yana tsayawa da `ccam: unknown flag: --dangerously-skip-permissions`.
+`--dsp` yana fara Claude Code da `--dangerously-skip-permissions`, kamar da ka ba da wannan zaɓin bayan `--`. Ba kamar `ccam <name>` ba, wanda ke miƙa duk abin da ke bayan sunan, `ccam next` yana karanta arguments ɗinsa da kansa. Shi ya sa sauran zaɓuɓɓukan Claude Code, kamar `--model`, suke zuwa bayan `--`, kuma ccam yana miƙa su ga `claude` ba tare da canji ba; da `--continue`, arguments na `--resume` suna zuwa kafin su. Idan babu `--`, ccam yana tsayawa da `ccam: unknown flag: --model`.
 
 ### Duba zaɓin tukuna
 

@@ -1,10 +1,10 @@
 ---
 title: "வரம்பை எட்டியதும் தொடர்தல்"
 description: "பயன்பாட்டு வரம்பு வந்தால், ccam next --continue உரையாடலை வேறொரு கணக்கில் தொடரும்; /ccam:switch அதை ஒப்படைக்கும்; --fallback -p வேலைகளை மீண்டும் இயக்கும்."
-updated: 2026-12-13
+updated: 2026-12-14
 order: 4
 translation: machine
-sourceHash: "89dd80e74b86"
+sourceHash: "4979f82ae559"
 ---
 
 பயன்பாட்டு வரம்பால் Claude Code நின்றுவிட்டால், மீட்டமைப்பு வரை காத்திருக்கலாம்; அல்லது உங்கள் வேறொரு கணக்கில் உடனே தொடரலாம். தொடர ccam-இல் நான்கு வழிகள் உள்ளன:
@@ -64,10 +64,11 @@ ccam next -c --brief
 ### Claude Code-க்கு options அனுப்புதல்
 
 ```sh
-ccam next -c --auto -- --dangerously-skip-permissions
+ccam next -c --auto --dsp
+ccam next -c --auto -- --model opus
 ```
 
-பெயருக்குப் பின் உள்ள எல்லாவற்றையும் அப்படியே அனுப்பும் `ccam <name>` போல அல்லாமல், `ccam next` தன் arguments-ஐத் தானே படிக்கும். அதனால் `--dangerously-skip-permissions`, `--model` போன்ற Claude Code-இன் சொந்த options `--`-க்குப் பின் வர வேண்டும்; ccam அவற்றை மாற்றமின்றி `claude`-க்கு அனுப்பும். `--continue` கொடுத்தால், `--resume` arguments அவற்றுக்கு முன் வரும். `--` இல்லாவிட்டால், ccam `ccam: unknown flag: --dangerously-skip-permissions` என்று நின்றுவிடும்.
+`--dsp`, அந்த option-ஐ `--`-க்குப் பின் கொடுத்தது போலவே, Claude Code-ஐ `--dangerously-skip-permissions`-உடன் தொடங்கும். பெயருக்குப் பின் உள்ள எல்லாவற்றையும் அப்படியே அனுப்பும் `ccam <name>` போல அல்லாமல், `ccam next` தன் arguments-ஐத் தானே படிக்கும். அதனால் `--model` போன்ற Claude Code-இன் மற்ற options `--`-க்குப் பின் வர வேண்டும்; ccam அவற்றை மாற்றமின்றி `claude`-க்கு அனுப்பும். `--continue` கொடுத்தால், `--resume` arguments அவற்றுக்கு முன் வரும். `--` இல்லாவிட்டால், ccam `ccam: unknown flag: --model` என்று நின்றுவிடும்.
 
 ### தேர்வின் முன்னோட்டம்
 
