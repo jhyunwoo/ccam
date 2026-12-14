@@ -163,7 +163,7 @@ Herdr 앱 0.1.21과 herdr-core 0.1.23 이상, ccam 플러그인 0.7.0과 ccam-he
 - [ ] 아무도 보지 않는 도우미에서 Claude가 턴 끝을 `done`으로 알리는지 `idle`로 알리는지: 작업자가 한 턴을 끝낸 직후 `hc get <t>`의 `status.state`를 적어 둠. 어느 쪽이든 턴 끝은 대화 파일이 정하므로 답과 종료는 같아야 함
 - [ ] 끝난 도우미 줄이 사이드바에서 바로 사라지는지, `hc rm` 전까지 얼마나 남는지: 부른 쪽이 `hc rm`으로 지우므로 결과는 같아야 함
 - [ ] Claude Code나 herdr의 Claude 연동이 나중에 자기 OSC 7577 보고(`claude --resume`)를 보내게 되면 같은 pid의 더 늦은 보고가 이김: ccam은 매 턴 끝에 보내므로 대개 ccam의 것이 남아야 함. 재시작 뒤 열린 명령이 `ccam run …`인지 그냥 `claude --resume`인지 확인(사이트 가이드의 Limits에 적어 둠)
-- [ ] 그 계정이 처음 여는 폴더의 "이 폴더를 믿는가" 질문(작업자): herdr에서처럼 `blocked`로 보일 것으로 봄. 질문 동안 `hc get <t>`의 `status`와 앱의 표시를 적어 둠. `blocked`면 곧바로 stderr 줄, `idle`이면 작업 프롬프트가 아직 대화에 없는 채로 20초쯤 지난 뒤 한 번 나옴. bypass 모드 작업자의 첫 확인 질문도 같은지 확인
+- [ ] **릴리스 전에 꼭 확인(막는 항목)**: 그 계정이 처음 여는 폴더의 "이 폴더를 믿는가" 질문(작업자). 위의 격리된 `HC_SESSION`·임시 XDG 설정에서, 작업자 계정이 한 번도 열지 않은 폴더로 Herdr 앱의 Claude Code에서 `ccam agent --pane "…"`을 돌려 Claude Code가 폴더 신뢰 질문(또는 처음 bypass 확인)을 띄우게 함. 질문 동안 `hc get <t>`의 `status`(`app`이 `claude-code`인지)와 앱의 표시를 적어 둠. herdr에서처럼 `blocked`로 보일 것으로 봄: 곧바로 stderr 줄, `idle`이면 작업 프롬프트가 아직 대화에 없는 채로 20초쯤 지난 뒤 한 번 나옴. bypass 모드 작업자의 첫 확인 질문도 같은지 확인. **`claude-code` 상태가 없으면** ccam은 `paneSeeWait`(15초) 뒤 작업자를 멈추고 `herdr-core did not see the agent's Claude Code start in Herdr terminal <t>, so ccam stopped it`와 종료 코드 1로 끝남. 이 결과는 `hcHost`가 작업자를 보는 방식(`seen`, `status`)을 바꾸는 후속 변경이 끝나기 전까지 릴리스를 막음
 
 ## 공유
 
