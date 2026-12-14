@@ -227,8 +227,9 @@ func agentCmd(e *env) *cobra.Command {
 	cmd.Flags().BoolVar(&list, "list", false, "list the agents of the last 24 hours or still running: account, state and task")
 	cmd.Flags().StringArrayVar(&sessions, "session", nil, "with --list, only the agents this Claude Code session called, whatever their age (repeatable)")
 	choice.add(cmd)
-	// The entry that `ccam agent --pane` types into the pane it opens.
-	cmd.Flags().StringVar(&inPane, "in-pane", "", "run the worker of this agent session in this herdr pane (internal)")
+	// The entry that `ccam agent --pane` has the pane it opens run: typed into a
+	// herdr pane, started by hc in a Herdr app terminal.
+	cmd.Flags().StringVar(&inPane, "in-pane", "", "run the worker of this agent session in this herdr pane or Herdr app terminal (internal)")
 	_ = cmd.Flags().MarkHidden("in-pane")
 	return cmd
 }
@@ -244,7 +245,7 @@ type agentRun struct {
 	caller *config.Profile // nil when ccam agent knows of none
 	base   []string        // claude args before the session's, shared by run (after -p) and runPane
 	json   bool
-	pane   bool     // the agent runs interactively in a herdr pane, and may run as the caller
+	pane   bool     // the agent runs interactively in a herdr pane or a Herdr app terminal, and may run as the caller
 	host   paneHost // the program the pane is in; set when pane is
 	paneID string   // the pane it ran in, for --json
 

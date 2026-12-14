@@ -767,12 +767,19 @@ func TestHcHostWords(t *testing.T) {
 }
 
 // A worker in a Herdr terminal gets the caller's environment in its launch
-// file, since the terminal does not have it; one in a herdr pane has the
-// pane's own, and the launch file has none.
+// file, since the terminal does not have it, less what the worker never takes
+// from it (the caller's terminal token and its terminal and session markers);
+// one in a herdr pane has the pane's own, and the launch file has none.
 func TestOpenLaunchFileEnv(t *testing.T) {
 	t.Run("hc", func(t *testing.T) {
 		hw, pw, _ := newHostWorker(t, hcHost{bin: "/x/hc"})
 		t.Setenv("CCAM_TEST_MARKER", "s3cr3t")
+		// What belongs to the caller's terminal and session stays out of the file.
+		dropped := []string{"OSC7577_TOKEN", "HC_TERMINAL_ID", "HC_SESSION", "TERM", "TERM_PROGRAM", "TERM_PROGRAM_VERSION", "COLORTERM",
+			"CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_PID", "CCAM_PROFILE", "CCAM_RELAY", agentEnv}
+		for _, name := range dropped {
+			t.Setenv(name, "caller-"+name)
+		}
 		var launch agentLaunch
 		stubHc(t, func(args []string) (string, error) {
 			switch args[0] {
@@ -794,8 +801,23 @@ func TestOpenLaunchFileEnv(t *testing.T) {
 		if err := hw.open([]string{"--", "fix it"}); err != nil {
 			t.Fatal(err)
 		}
-		if !slices.Equal(launch.Args, []string{"--", "fix it"}) || !slices.Contains(launch.Env, "CCAM_TEST_MARKER=s3cr3t") || len(launch.Env) != len(os.Environ()) {
+		if !slices.Equal(launch.Args, []string{"--", "fix it"}) || !slices.Contains(launch.Env, "CCAM_TEST_MARKER=s3cr3t") || !slices.Contains(launch.Env, "PATH="+os.Getenv("PATH")) {
 			t.Fatalf("launch file %+v", launch)
+		}
+		for _, kv := range launch.Env {
+			if name := envName(kv); slices.Contains(dropped, name) {
+				t.Errorf("the launch file has the caller's %s", name)
+			}
+		}
+		// Nothing else is left out: the file is the environment less those names.
+		want := 0
+		for _, kv := range os.Environ() {
+			if !slices.Contains(dropped, envName(kv)) {
+				want++
+			}
+		}
+		if len(launch.Env) != want {
+			t.Errorf("launch file has %d variables, want %d", len(launch.Env), want)
 		}
 	})
 	t.Run("another host", func(t *testing.T) {

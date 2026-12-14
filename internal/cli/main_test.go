@@ -33,6 +33,9 @@ func TestMain(m *testing.M) {
 			os.Unsetenv(name)
 		}
 	}
+	// Nor may the tests run as the worker of a ccam agent, which refuses what
+	// they ask of ccam agent.
+	os.Unsetenv(agentEnv)
 	// A launch that is no dry run would put the stub claude in place of this
 	// test process, which exits 0: go test would report ok and skip every
 	// test after it. Reaching exec fails the run instead.

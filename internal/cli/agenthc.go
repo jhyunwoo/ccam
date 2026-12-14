@@ -119,14 +119,23 @@ func hcEnvArgs(environ []string) []string {
 // records, and what names the terminal program): that is the terminal's own.
 // What marks a Claude Code session or an agent is neither's.
 func workerEnviron(caller, own []string) []string {
-	var environ []string
-	for _, kv := range caller {
-		if name := envName(kv); !hcTerminalVar(name) && !hcSessionVar(name) {
+	environ := launchEnviron(caller)
+	for _, kv := range own {
+		if hcTerminalVar(envName(kv)) {
 			environ = append(environ, kv)
 		}
 	}
-	for _, kv := range own {
-		if hcTerminalVar(envName(kv)) {
+	return environ
+}
+
+// launchEnviron is the part of the caller's environment that the launch file
+// carries: all but what the worker never takes from it (workerEnviron), so that
+// the terminal's token and what marks the caller's session do not sit in a file
+// on disk.
+func launchEnviron(caller []string) []string {
+	var environ []string
+	for _, kv := range caller {
+		if name := envName(kv); !hcTerminalVar(name) && !hcSessionVar(name) {
 			environ = append(environ, kv)
 		}
 	}

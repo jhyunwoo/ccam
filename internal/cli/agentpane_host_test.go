@@ -435,7 +435,8 @@ func TestHerdrHostAfterLimit(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			stubHerdr(t, tt.out, nil)
 			hw := &herdrWorker{pane: "w1:p4"}
-			// A busy pane is given paneShellWait to free itself: do not wait for it.
+			// Unless it waited, a busy pane is polled for paneShellWait (2 s) before
+			// the answer is "": the "person's program" case takes that long.
 			if got := (herdrHost{bin: "/x/herdr"}).afterLimit(hw, tt.waited); got != tt.want {
 				t.Fatalf("got %q, want %q", got, tt.want)
 			}

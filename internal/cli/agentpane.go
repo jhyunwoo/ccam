@@ -471,12 +471,13 @@ type agentLaunch struct {
 // starting or running, and nobody has said how it went.
 func paneOpen(state string) bool { return state == agentStarting || state == agentRunning }
 
-// runInPane is `ccam agent --in-pane <id>`, which the dispatcher types into a
-// new herdr pane: it runs the worker's Claude Code there, as a child that this
-// process watches, and tells the pane how it ended. It runs once, within a
-// minute of the record, and never inside an agent; anything else is refused
-// with nothing launched and the record as it was. Once it has taken the record
-// (running, with its pid) a failure ends the record as failed.
+// runInPane is `ccam agent --in-pane <id>`, which the dispatcher has a new herdr
+// pane (typed into it) or a new Herdr app terminal (started in it, no shell) run:
+// it runs the worker's Claude Code there, as a child that this process watches,
+// and tells the pane how it ended. It runs once, within a minute of the record,
+// and never inside an agent; anything else is refused with nothing launched, the
+// record as it was and the launch file removed (paneRefuse). Once it has taken
+// the record (running, with its pid) a failure ends the record as failed.
 //
 // At the turn's end the dispatcher saves how the record ended before it sends
 // TERM to claude, so what this prints is what it finds in the record. It writes
@@ -487,13 +488,13 @@ func runInPane(e *env, id string) error {
 	}
 	rec, ok := loadAgentRecord(e, id)
 	if !ok {
-		return fmt.Errorf("no agent conversation %s", id)
+		return paneRefuse(e, id, fmt.Errorf("no agent conversation %s", id))
 	}
 	if rec.State != agentStarting {
-		return fmt.Errorf("agent %s is %s, not starting", id, rec.State)
+		return paneRefuse(e, id, fmt.Errorf("agent %s is %s, not starting", id, rec.State))
 	}
 	if age := clock().Sub(rec.At); age > paneStartWindow || age < -paneStartWindow {
-		return fmt.Errorf("agent %s was made %d s ago; --in-pane runs within %d s of that", id, int(age.Seconds()), int(paneStartWindow.Seconds()))
+		return paneRefuse(e, id, fmt.Errorf("agent %s was made %d s ago; --in-pane runs within %d s of that", id, int(age.Seconds()), int(paneStartWindow.Seconds())))
 	}
 	rec.State, rec.PID = agentRunning, os.Getpid()
 	if rec.Pane == "" {
@@ -555,6 +556,17 @@ func runInPane(e *env, id string) error {
 		e.printf("%s\n", clean.Lines(strings.TrimRight(d.Answer, "\n")))
 	}
 	return nil
+}
+
+// paneRefuse returns cause for an entry that is refused, after it removes the
+// launch file of the worker: nothing will read it, and it holds the caller's
+// environment. A call from inside an agent is refused before this, and leaves
+// the file for the worker it is meant for.
+func paneRefuse(e *env, id string, cause error) error {
+	if sessionID(id) {
+		_ = os.Remove(agentLaunchPath(e, id))
+	}
+	return cause
 }
 
 // paneReady reads the launch file the dispatcher left and removes it, goes to
@@ -914,7 +926,7 @@ func (w *herdrWorker) open(args []string) error {
 	if _, ok := w.host.(hcHost); ok {
 		// The terminal herdr-core starts has the app's environment, not the
 		// caller's, which the entry takes from here (workerEnviron).
-		al.Env = os.Environ()
+		al.Env = launchEnviron(os.Environ())
 	}
 	launch, _ := json.Marshal(al)
 	if err := fsutil.AtomicWrite(agentLaunchPath(e, w.id), launch, 0o600); err != nil {

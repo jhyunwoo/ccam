@@ -622,19 +622,22 @@ func stubPaneLaunch(t *testing.T, fn func(pl *launcher.Plan) (int, error)) *int 
 }
 
 // An entry that is not the one the dispatcher just made is refused with an
-// error, nothing launched, the record and the launch file left as they were.
+// error, nothing launched and the record as it was. The launch file, which holds
+// the caller's environment, is removed, except when the entry runs inside an
+// agent: that is not the entry the file is for.
 func TestInPaneRefusals(t *testing.T) {
 	for _, tt := range []struct {
-		name  string
-		state string
-		age   time.Duration
-		agent string // CCAM_AGENT
-		want  string
+		name     string
+		state    string
+		age      time.Duration
+		agent    string // CCAM_AGENT
+		want     string
+		fileLeft bool // the launch file is still there
 	}{
-		{"already running", agentRunning, 0, "", "running"},
-		{"ended", agentDone, 0, "", "done"},
-		{"made 61 s ago", agentStarting, 61 * time.Second, "", "ago"},
-		{"inside an agent", agentStarting, 0, "1", agentEnv},
+		{"already running", agentRunning, 0, "", "running", false},
+		{"ended", agentDone, 0, "", "done", false},
+		{"made 61 s ago", agentStarting, 61 * time.Second, "", "ago", false},
+		{"inside an agent", agentStarting, 0, "1", agentEnv, true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			w := newPaneWorker(t)
@@ -650,8 +653,8 @@ func TestInPaneRefusals(t *testing.T) {
 			if *calls != 0 {
 				t.Fatal("claude was launched")
 			}
-			if _, err := os.Stat(agentLaunchPath(w.e, w.id)); err != nil {
-				t.Fatalf("the launch file is gone: %v", err)
+			if _, err := os.Stat(agentLaunchPath(w.e, w.id)); (err == nil) != tt.fileLeft {
+				t.Fatalf("launch file left: %v (%v), want %v", err == nil, err, tt.fileLeft)
 			}
 			if got := w.record(t); got.State != tt.state || got.PID != 0 || w.out.Len() != 0 {
 				t.Fatalf("record %+v, output %q", got, w.out.String())
@@ -663,6 +666,30 @@ func TestInPaneRefusals(t *testing.T) {
 		calls := stubPaneLaunch(t, func(*launcher.Plan) (int, error) { return 0, nil })
 		if err := runInPane(w.e, newSessionID()); err == nil || *calls != 0 {
 			t.Fatalf("got %v, %d launches", err, *calls)
+		}
+		// The record is gone but the launch file is not.
+		if err := os.Remove(filepath.Join(agentDir(w.e), w.id+".json")); err != nil {
+			t.Fatal(err)
+		}
+		if err := runInPane(w.e, w.id); err == nil || *calls != 0 {
+			t.Fatalf("got %v, %d launches", err, *calls)
+		}
+		if _, err := os.Stat(agentLaunchPath(w.e, w.id)); err == nil {
+			t.Fatal("the launch file is left")
+		}
+	})
+	t.Run("not a session id", func(t *testing.T) {
+		w := newPaneWorker(t)
+		// agentLaunchPath(e, "../stray") is outside the agent folder: not for the entry to remove.
+		stray := agentLaunchPath(w.e, "../stray")
+		if err := os.WriteFile(stray, []byte("{}"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := runInPane(w.e, "../stray"); err == nil {
+			t.Fatal("refused nothing")
+		}
+		if _, err := os.Stat(stray); err != nil {
+			t.Fatalf("the entry removed a file outside the agent folder: %v", err)
 		}
 	})
 }
