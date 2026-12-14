@@ -152,6 +152,17 @@ $ ccam usage
 
 Queries every account's usage in parallel with its own token (3 s per account, 60 s cache). The endpoint is undocumented and may change; on failure the last known or status-line values are shown and `ccam doctor` reports format changes. A window Claude Code reported full (through the plugin's hook) counts as 100% until its reset. Expired tokens are not refreshed unless you pass `--refresh` (a renewal may take up to 30 s), and never while that account is running, however Claude Code was started.
 
+## herdr and the Herdr app
+
+In [herdr](https://github.com/ogulcancelik/herdr) or the Herdr app, each Claude Code session shows its account and comes back as the same account, in the same conversation, after a restart. Set it up once per computer ([full guide](https://ccam.dev/en/guides/herdr/)):
+
+1. **Versions.** ccam 0.21.0 or later (0.20.0 is enough for herdr alone). herdr 0.9.2 or later, as the running server reports it in `herdr status`. The Herdr app was checked with 0.1.21 (herdr-core 0.1.23, `hc --version`).
+2. **`PATH`.** In a new pane or terminal, `command -v ccam` must print a path: the hooks run `ccam hook herdr`, and a restore runs `ccam run …` in the pane's shell. The Herdr app also needs `hc` or `herdr-core` on that `PATH`.
+3. **Plugins.** Inside a session started with ccam, `/plugin install ccam-herdr --marketplace jhyunwoo/ccam` for the account name and the restore, and `/plugin install ccam --marketplace jhyunwoo/ccam` to hand work to other accounts with `ccam agent --pane`. Accounts that share extensions through a group load them; `ccam ext` marks an account that does not with `-`, so install them there too.
+4. **Not herdr's own Claude Code integration.** `herdr integration install claude` makes herdr reopen a pane that ccam has not reported yet with a plain `claude --resume` under `~/.claude`. `grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json` lists the account settings that load it (`ccam migrate` copies it along with `~/.claude/settings.json`); delete its `SessionStart` hook there.
+5. **Start sessions with ccam.** `ccam c2` or `ccam "$(ccam pick)"` in a pane or terminal. A plain `claude`, `herdr agent start --kind claude` and the Herdr app's + menu Claude tab start a session without an account. In the Herdr app, `herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'` opens a tab that runs `ccam c2`.
+6. **Check.** After the first turn, herdr's sidebar names the pane `claude · c2`; in the Herdr app, `hc get $HC_TERMINAL_ID` shows `"ccam.account":"c2"` and, for a terminal that comes back after a restart, `"keep":true`. After `herdr server stop` and `herdr` (which ends every program in herdr's panes) the pane reopens as `ccam run c2 --resume <id> …`, unless `~/.config/herdr/config.toml` sets `resume_agents_on_restore = false`.
+
 ## Files
 
 ```

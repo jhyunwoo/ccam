@@ -150,6 +150,17 @@ $ ccam usage
 
 각 계정의 토큰으로 사용량 API를 동시에 조회합니다 (계정당 3초 제한, 60초 캐시). 이 API는 공개 문서가 없어 바뀔 수 있습니다. 실패하면 마지막 값이나 상태줄이 모아 둔 값을 보여주고, `ccam doctor`가 형식 변경을 알려 줍니다. Claude Code가 한도에 걸렸다고 알린 구간은(플러그인 훅이 기록) 초기화될 때까지 100%로 봅니다. 만료된 토큰은 직접 갱신하지 않습니다 (`--refresh`는 Claude Code를 어떻게 시작했든 그 계정이 실행 중이 아닐 때만, 갱신에는 30초까지 걸릴 수 있음).
 
+## herdr와 Herdr 앱
+
+[herdr](https://github.com/ogulcancelik/herdr)나 Herdr 앱에서는 각 Claude Code 세션이 어느 계정인지 보이고, 재시작한 뒤에도 같은 계정의 같은 대화로 돌아옵니다. 컴퓨터마다 한 번 설정합니다([전체 가이드](https://ccam.dev/ko/guides/herdr/)).
+
+1. **버전.** ccam 0.21.0 이상(herdr만 쓰면 0.20.0으로 충분). herdr는 `herdr status`가 보여 주는 실행 중인 서버 버전이 0.9.2 이상이어야 합니다. Herdr 앱은 0.1.21(herdr-core 0.1.23, `hc --version`)로 확인했습니다.
+2. **`PATH`.** 새 패널이나 터미널에서 `command -v ccam`이 경로를 출력해야 합니다. 훅은 `ccam hook herdr`를, 복원은 패널의 셸에서 `ccam run …`을 실행하기 때문입니다. Herdr 앱에서는 `hc`나 `herdr-core`도 그 `PATH`에 있어야 합니다.
+3. **플러그인.** ccam으로 시작한 세션 안에서 계정 이름 표시와 복원용으로 `/plugin install ccam-herdr --marketplace jhyunwoo/ccam`을, `ccam agent --pane`으로 다른 계정에 작업을 넘기려면 `/plugin install ccam --marketplace jhyunwoo/ccam`도 설치합니다. 그룹으로 확장 기능을 공유하는 계정은 모두 불러옵니다. `ccam ext`에서 `-`로 표시된 계정은 불러오지 않으므로 그 계정에서도 설치하세요.
+4. **herdr 자체의 Claude Code 연동은 쓰지 않기.** `herdr integration install claude`를 쓰면 herdr가 ccam이 아직 보고하지 않은 패널을 `~/.claude`의 그냥 `claude --resume`으로 다시 엽니다. `grep -l herdr-agent-state ~/.local/share/ccam/profiles/*/settings.json`이 이 연동을 불러오는 계정 설정을 보여 주므로(`ccam migrate`가 `~/.claude`에서 복사하기도 함) 거기서 그 `SessionStart` 훅을 지우세요.
+5. **세션은 ccam으로 시작하기.** 패널이나 터미널에서 `ccam c2`나 `ccam "$(ccam pick)"`을 실행합니다. 그냥 `claude`, `herdr agent start --kind claude`, Herdr 앱 + 메뉴의 Claude 탭으로 연 세션에는 계정이 없습니다. Herdr 앱에서는 `herdr-app do tab.new --name c2 --folder "$PWD" --argv '["ccam","c2"]'`로 `ccam c2`를 실행하는 탭을 열 수 있습니다.
+6. **확인.** 첫 턴이 끝나면 herdr 사이드바의 패널 이름이 `claude · c2`가 됩니다. Herdr 앱에서는 `hc get $HC_TERMINAL_ID`에 `"ccam.account":"c2"`가 보이고, 재시작한 뒤 돌아오는 터미널이면 `"keep":true`도 보입니다. `herdr server stop` 뒤 `herdr`를 다시 실행하면(herdr 패널의 프로그램이 모두 끝남) 패널이 `ccam run c2 --resume <id> …`로 다시 열립니다. 단 `~/.config/herdr/config.toml`에 `resume_agents_on_restore = false`가 있으면 열리지 않습니다.
+
 ## 파일 위치
 
 ```
