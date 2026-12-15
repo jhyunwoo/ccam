@@ -1551,3 +1551,37 @@ func TestTotalUsageKeepsTheSelectedRowInView(t *testing.T) {
 		t.Fatalf("the selected row is off screen:\n%s", s)
 	}
 }
+
+// Copying from ~/.claude changes what the Extensions and Health tabs show,
+// so they load again.
+func TestHomeCopyReloadsTabs(t *testing.T) {
+	f := newFake(t)
+	f.homeRes = homesync.Result{Accounts: []string{"personal"}}
+	m, c := homeDashAt(f)
+	// Health, Sign-ins, Extensions, and back to Health.
+	m = press(t, m, "left", "left", "left", "right", "right")
+	if !m.(*Dashboard).loaded[tabExtensions] {
+		t.Fatal("Extensions was not opened")
+	}
+	doctor := func() int {
+		n := 0
+		for _, call := range f.calls {
+			if strings.HasPrefix(call, "doctor ") {
+				n++
+			}
+		}
+		return n
+	}
+	if doctor() != 1 {
+		t.Fatalf("%v", f.calls)
+	}
+	m = drain(m.Update(homeMsg{offer: anOffer}))
+	c.t = c.t.Add(time.Second)
+	m = press(t, m, "enter")
+	if !slices.Contains(f.calls, "home apply") || doctor() != 2 {
+		t.Errorf("Health was not checked again after copying: %v", f.calls)
+	}
+	if m.(*Dashboard).loaded[tabExtensions] {
+		t.Error("Extensions keeps what it showed before copying")
+	}
+}

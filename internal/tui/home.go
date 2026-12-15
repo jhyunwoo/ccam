@@ -81,7 +81,7 @@ func (d *Dashboard) homeDialog(o HomeOffer) dialog {
 		}
 		return d.run("Copying from ~/.claude…", func() doneMsg {
 			r, err := d.be.ApplyHome(o)
-			return doneMsg{notice: homeNotice(r), err: err}
+			return doneMsg{notice: homeNotice(r), err: err, extensions: true}
 		})
 	}}
 }
