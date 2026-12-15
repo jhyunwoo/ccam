@@ -93,8 +93,9 @@ type Op struct {
 	data []byte   // MergeJSON, MergeRegistry: what to write
 	adds []string // MergeJSON: the keys it adds or changes
 	// stays is what of the target a Keep leaves as it is, counted once: Rel,
-	// or the file in the way of its folder; empty when Rel stays only
-	// because the rest of its marketplace does.
+	// the file in the way of its folder, or (on one op of it) the
+	// marketplace unit whose rest the target does not hold; empty when Rel
+	// stays only because the rest of its marketplace does.
 	stays string
 }
 
@@ -123,6 +124,9 @@ type Plan struct {
 	Ops     []Op
 	MCP     []MCPOp
 	held    map[string]bool // servers Apply left for a running account
+	// markets lists the Source files of each marketplace, by unit; made on
+	// first need (marketFiles).
+	markets map[string][]string
 }
 
 // itemOf maps each share.Layout name homesync reads to its item.
@@ -190,9 +194,17 @@ func samePath(a, b string) bool {
 	return err == nil && ra == rb
 }
 
-// fileOps decides what each of rels does in target t, leaving out what
-// does nothing. A marketplace is a git checkout, which a mix of both sides
-// would break: when the target keeps a file of one, it keeps all of it.
+// fileOps decides what each of rels (the files of ~/.claude that changed
+// this round, for t) does in target t, leaving out what does nothing.
+//
+// A marketplace is a git checkout, or a downloaded tree whose files belong
+// to one version: a mix of two versions breaks it. So the target keeps
+// all of one, every op of it Keep, when it keeps a file of it, or when it
+// does not hold the rest of it (its files outside rels) as ccam last saw
+// them: one it lacks or has changed is one of another version. A target
+// that lacks a marketplace ccam saw before thus keeps lacking it; one new
+// in ~/.claude, all of it in rels, comes whole. A marketplace kept for its
+// rest counts once, by its unit.
 func (pl *Plan) fileOps(ti int, t Target, rels []string) ([]Op, error) {
 	var ops []Op
 	kept := map[string]bool{}
@@ -213,12 +225,88 @@ func (pl *Plan) fileOps(ti int, t Target, rels []string) ([]Op, error) {
 		}
 		ops = append(ops, op)
 	}
+	// The marketplaces with a file to change, checked once each.
+	checked := map[string]bool{}
+	var round map[string]bool
+	for i := range ops {
+		if !marketplace(ops[i].Rel) {
+			continue
+		}
+		unit := unitOf(ops[i].Rel)
+		if kept[unit] || checked[unit] {
+			continue
+		}
+		checked[unit] = true
+		if round == nil {
+			round = map[string]bool{}
+			for _, rel := range rels {
+				if marketplace(rel) {
+					round[rel] = true
+				}
+			}
+		}
+		if !pl.holdsRest(t.Dir, unit, round) {
+			kept[unit] = true
+			ops[i].stays = unit // no file of it is kept: it counts once
+		}
+	}
 	for i := range ops {
 		if kept[unitOf(ops[i].Rel)] {
 			ops[i].Kind, ops[i].data, ops[i].adds = Keep, nil, nil
 		}
 	}
 	return ops, nil
+}
+
+// holdsRest reports whether dir holds every file of the marketplace unit
+// that is not in round as ~/.claude has it (as ccam last saw it, since it
+// did not change), stopping at the first it lacks or that differs.
+func (pl *Plan) holdsRest(dir, unit string, round map[string]bool) bool {
+	for _, rel := range pl.marketFiles()[unit] {
+		if !round[rel] && !holds(filepath.Join(dir, filepath.FromSlash(rel)), pl.Source.Files[rel]) {
+			return false
+		}
+	}
+	return true
+}
+
+// marketFiles lists the Source files of each marketplace, by unit, made
+// once per plan.
+func (pl *Plan) marketFiles() map[string][]string {
+	if pl.markets == nil {
+		pl.markets = map[string][]string{}
+		for rel := range pl.Source.Files {
+			if marketplace(rel) {
+				unit := unitOf(rel)
+				pl.markets[unit] = append(pl.markets[unit], rel)
+			}
+		}
+	}
+	return pl.markets
+}
+
+// holds reports whether path has f, as fileOp compares: a link by its
+// target, a file by its size and then its content. A link to a file with
+// that content holds it too.
+func holds(path string, f File) bool {
+	info, err := os.Lstat(path)
+	if err != nil {
+		return false
+	}
+	if link, isLink := strings.CutPrefix(f.Sum, "link:"); isLink {
+		l, ok := fsutil.LinkTargetOf(path, info)
+		return ok && l == link
+	}
+	if info.Mode()&fs.ModeSymlink != 0 {
+		if info, err = os.Stat(path); err != nil {
+			return false
+		}
+	}
+	if !info.Mode().IsRegular() || info.Size() != f.Size {
+		return false
+	}
+	sum, err := hashFile(path)
+	return err == nil && sum == f.Sum
 }
 
 // fileOp decides what rel does in target t; ok is false when nothing.
