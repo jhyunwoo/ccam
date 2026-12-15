@@ -160,7 +160,7 @@ Settings for all accounts go at the top of `config.toml`, above the first `[[gro
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Setting | For one command | Default |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, or `b` in the dashboard | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | none | `false` |
 
