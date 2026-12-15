@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -19,6 +20,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/ext"
 	"github.com/jhyunwoo/ccam/internal/fsutil"
 	"github.com/jhyunwoo/ccam/internal/group"
+	"github.com/jhyunwoo/ccam/internal/homesync"
 	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/profile"
 	"github.com/jhyunwoo/ccam/internal/session"
@@ -473,6 +475,68 @@ func (b backend) StopSession(account, id string) error {
 		return err
 	}
 	return stopSession(b.e, account, id)
+}
+
+// HomeChanges builds what ~/.claude gained for the accounts since ccam
+// last looked. When nothing would change it notes what it saw (except in a
+// dry run) and returns nil; without ~/.claude and ~/.claude.json it does
+// nothing.
+func (b backend) HomeChanges() (tui.HomeOffer, error) {
+	p := b.e.paths
+	if !fsutil.Exists(filepath.Join(p.Home, ".claude")) && !fsutil.Exists(filepath.Join(p.Home, ".claude.json")) {
+		return nil, nil
+	}
+	cfg, err := b.e.load()
+	if err != nil {
+		return nil, err
+	}
+	last, err := homesync.LoadSeen(homesync.SeenPath(p))
+	if err != nil {
+		return nil, err
+	}
+	src, err := homesync.Read(p.Home, last)
+	if err != nil {
+		return nil, err
+	}
+	pl, err := homesync.Build(src, last, homesync.Targets(cfg, p, b.Running))
+	if err != nil {
+		return nil, err
+	}
+	if !pl.Empty() {
+		return pl, nil
+	}
+	if seen := pl.Seen(true); !b.e.dryRun && !reflect.DeepEqual(seen, last) {
+		return nil, seen.Save(homesync.SeenPath(p))
+	}
+	return nil, nil
+}
+
+// ApplyHome copies the offer into the accounts and notes ~/.claude as seen.
+func (b backend) ApplyHome(o tui.HomeOffer) (homesync.Result, error) {
+	if err := b.changing(); err != nil {
+		return homesync.Result{}, err
+	}
+	pl := o.(*homesync.Plan)
+	res, err := pl.Apply(time.Now(), b.Running)
+	if err != nil {
+		return res, fmt.Errorf("could not copy from ~/.claude: %w", err)
+	}
+	if err := pl.Seen(true).Save(homesync.SeenPath(b.e.paths)); err != nil {
+		return res, fmt.Errorf("could not note what ~/.claude holds: %w", err)
+	}
+	return res, nil
+}
+
+// SkipHome notes ~/.claude as seen without copying, so the same changes
+// are not offered again.
+func (b backend) SkipHome(o tui.HomeOffer) error {
+	if err := b.changing(); err != nil {
+		return err
+	}
+	if err := o.(*homesync.Plan).Seen(false).Save(homesync.SeenPath(b.e.paths)); err != nil {
+		return fmt.Errorf("could not note what ~/.claude holds: %w", err)
+	}
+	return nil
 }
 
 func (b backend) Extensions() (tui.ExtView, error) {
