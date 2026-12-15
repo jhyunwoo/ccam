@@ -1585,3 +1585,18 @@ func TestHomeCopyReloadsTabs(t *testing.T) {
 		t.Error("Extensions keeps what it showed before copying")
 	}
 }
+
+// The notice counts the MCP servers that stay as the accounts have them.
+func TestHomeNoticeCountsServers(t *testing.T) {
+	for _, c := range []struct {
+		r    homesync.Result
+		want string
+	}{
+		{homesync.Result{KeptServers: 1}, "nothing was copied from ~/.claude; 1 MCP server differs in the accounts and stays as it is"},
+		{homesync.Result{Accounts: []string{"side"}, Kept: 2, KeptServers: 1}, "copied from ~/.claude into side; 2 files and 1 MCP server differ in the accounts and stay as they are"},
+	} {
+		if got := homeNotice(c.r); got != c.want {
+			t.Errorf("%+v: %q", c.r, got)
+		}
+	}
+}
