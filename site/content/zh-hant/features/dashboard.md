@@ -4,7 +4,7 @@ description: "在終端機執行 ccam 會開啟全螢幕儀表板，集中顯示
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "3c113d5d4e07"
+sourceHash: "367a249b7e68"
 ---
 
 標準輸入和輸出都是終端機時，不帶參數執行 `ccam` 會開啟全螢幕儀表板；否則會印出和 `ccam list` 相同的內容。儀表板列出每個帳號的用量和群組，指令能做的事它也都能做：啟動、新增帳號、登入、變更群組、設定資料夾規則、列出背景工作階段、檢查和修復。啟動帳號或連接背景工作階段時，儀表板會關閉；新增帳號或登入時，則會暫時把終端機交出去，完成後再回到儀表板。
@@ -15,6 +15,7 @@ sourceHash: "3c113d5d4e07"
   Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
+ All accounts (2 of 3)  5-hour ██░░░  48%   Weekly ████░  70%   Fable ██░░░  49%
     # Account       5-hour        Weekly        Fable         Last  Groups
    1. personal ✔  ↻  72% 1h 40m    41% 3d 6h     88% 3d 6h    -     default
  ❯ 2. work      ▸•   25% 4h 12m   100% 22m       10% 5d 2h    -     default team
@@ -33,7 +34,7 @@ sourceHash: "3c113d5d4e07"
 
 按 `U` 會先詢問，再用和 [`ccam update`](/features/update) 相同的方式更新：先以 SHA-256 總和檢查碼核對發行版本，再一步到位取代 ccam。你正在用的儀表板仍是舊版，所以請結束後重新執行 `ccam`。如果無法在這裡更新（例如 ccam 是用 `.deb` 套件安裝的），儀表板會顯示和 `ccam update` 相同的建議，更新提示也會繼續留著。
 
-第一個畫面只靠 `config.toml` 繪製，遠不到 100 ms 就會出現；各帳號的用量會在回應後陸續填入。每種限制各占一欄：5 小時區間、涵蓋所有模型的每週區間，以及 Fable 專屬的每週區間；`-` 表示該帳號沒有這個區間。每欄顯示已用掉的百分比和距離重設還有多久（`1h 40m`、`3d 6h`），儀表板開著時會持續倒數；終端機寬度約 94 欄以上時，百分比前面還會畫出長條。百分比到 80% 會變成黃色，到 100% 會變成紅色。`↻` 表示該帳號手上有一次還沒用掉的限制重設，Claude Code 的 `/limit-reset` 可以用掉它。ccam 只能從 Claude Code 三天內最後一次在該帳號資料夾執行時存下的資料得知這件事，所以沒有這個標記的帳號也可能還有，儀表板也無法得知有幾次。查詢失敗時，會以淡色顯示快取的數值。Claude Code 回報已滿的區間，在重設之前都會顯示 100%。存取權杖過期時，會以淡色顯示 `⚠ token expired`（Claude Code 下次啟動時會更新它；帳號沒有在執行的話，按 `r` 可以立即更新，效果和 `ccam usage --refresh` 相同）；`⚠ login expired` 則表示該帳號需要執行 `ccam login`。
+第一個畫面只靠 `config.toml` 繪製，遠不到 100 ms 就會出現；各帳號的用量會在回應後陸續填入。每種限制各占一欄：5 小時區間、涵蓋所有模型的每週區間，以及 Fable 專屬的每週區間；`-` 表示該帳號沒有這個區間。每欄顯示已用掉的百分比和距離重設還有多久（`1h 40m`、`3d 6h`），儀表板開著時會持續倒數；終端機寬度約 94 欄以上時，百分比前面還會畫出長條。百分比到 80% 會變成黃色，到 100% 會變成紅色。`↻` 表示該帳號手上有一次還沒用掉的限制重設，Claude Code 的 `/limit-reset` 可以用掉它。ccam 只能從 Claude Code 三天內最後一次在該帳號資料夾執行時存下的資料得知這件事，所以沒有這個標記的帳號也可能還有，儀表板也無法得知有幾次。查詢失敗時，會以淡色顯示快取的數值。Claude Code 回報已滿的區間，在重設之前都會顯示 100%。有兩個以上的帳號時，表格上方那一行會顯示所有帳號的限制用掉了多少：每個區間取有回報該區間之帳號的平均百分比，已達限制的帳號以 100% 計算。`All accounts (2 of 3)` 表示有一個帳號沒有資料（還在載入、已登出，或使用 API 金鑰）；Fable 只計入有 Fable 區間的帳號。終端機寬度小於約 75 欄時，只顯示百分比，不畫長條。存取權杖過期時，會以淡色顯示 `⚠ token expired`（Claude Code 下次啟動時會更新它；帳號沒有在執行的話，按 `r` 可以立即更新，效果和 `ccam usage --refresh` 相同）；`⚠ login expired` 則表示該帳號需要執行 `ccam login`。
 
 ## 分頁
 

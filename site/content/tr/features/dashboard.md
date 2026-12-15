@@ -4,7 +4,7 @@ description: "ccam terminalde hesaplar, gruplar, klasör kuralları, uzantılar 
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "3c113d5d4e07"
+sourceHash: "367a249b7e68"
 ---
 
 `ccam` komutunu argümansız çalıştırdığınızda, standart girdi ve çıktı bir terminale bağlıysa tam ekran bir kontrol paneli açılır; değilse `ccam list` çıktısı yazdırılır. Panel her hesabı kullanımı ve gruplarıyla birlikte gösterir; komutların yaptığı işleri de yapar: başlatma, hesap ekleme, giriş yapma, grupları değiştirme, klasör kuralı belirleme, arka plan oturumlarını listeleme, denetleme ve onarma. Bir hesabı başlattığınızda ya da bir arka plan oturumuna bağlandığınızda panel kapanır. Hesap ekleme ve giriş ise terminali kısa bir süreliğine devralır, ardından kontrol paneli geri gelir.
@@ -15,6 +15,7 @@ sourceHash: "3c113d5d4e07"
   Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
+ All accounts (2 of 3)  5-hour ██░░░  48%   Weekly ████░  70%   Fable ██░░░  49%
     # Account       5-hour        Weekly        Fable         Last  Groups
    1. personal ✔  ↻  72% 1h 40m    41% 3d 6h     88% 3d 6h    -     default
  ❯ 2. work      ▸•   25% 4h 12m   100% 22m       10% 5d 2h    -     default team
@@ -33,7 +34,7 @@ Kontrol paneli her açılışta arka planda GitHub'a daha yeni bir ccam sürüm�
 
 `U` önce onay ister, sonra [`ccam update`](/features/update) gibi günceller: sürüm SHA-256 sağlama toplamlarıyla doğrulanır ve ccam'in yerine tek adımda geçer. İçinde bulunduğunuz panel hâlâ eski sürümdür; çıkıp `ccam` komutunu yeniden başlatın. Güncelleme buradan yapılamıyorsa (örneğin ccam `.deb` paketiyle kurulduysa) kontrol paneli `ccam update` komutunun verdiği yönlendirmeyi gösterir ve güncelleme satırı ekranda kalır.
 
-İlk kare yalnızca `config.toml` dosyasından çizilir ve 100 ms'nin çok altında ekrana gelir; kullanım sayıları her hesap yanıt verdikçe dolar. Her limitin kendi sütunu vardır: 5 saatlik pencere, tüm modeller için haftalık pencere ve Fable'ın kendi haftalık penceresi. `-`, hesapta böyle bir pencere olmadığını gösterir. Sütun, kullanılan yüzdeyi ve pencerenin sıfırlanmasına kalan süreyi (`1h 40m`, `3d 6h`) gösterir; panel açık kaldıkça bu süre geri sayar. Terminal yaklaşık 94 sütun veya daha genişse yüzdenin önüne bir çubuk da çizilir. Yüzde %80'de sarıya, %100'de kırmızıya döner. `↻`, kullanılmamış bir limit sıfırlama hakkı olan hesabı işaretler; bu hakkı Claude Code'da `/limit-reset` ile kullanabilirsiniz. ccam bunu yalnızca Claude Code'un o hesabın klasöründe son çalıştığında kaydettiği bilgiden öğrenir; bu çalışmanın da son üç gün içinde olması gerekir. Bu yüzden işareti olmayan bir hesapta da böyle bir hak olabilir ve panel kaç hak olduğunu bilemez. Bir sorgu başarısız olursa önbellekteki değerler soluk gösterilir. Claude Code'un dolu bildirdiği bir pencere sıfırlanana kadar %100 görünür. Süresi dolmuş bir erişim tokenı soluk bir `⚠ token expired` ile gösterilir (Claude Code tokenı bir sonraki başlatmada yeniler; çalışmayan bir hesapta `r` de `ccam usage --refresh` gibi hemen yeniler). `⚠ login expired` ise hesabın `ccam login` ile yeniden giriş yapması gerektiğini bildirir.
+İlk kare yalnızca `config.toml` dosyasından çizilir ve 100 ms'nin çok altında ekrana gelir; kullanım sayıları her hesap yanıt verdikçe dolar. Her limitin kendi sütunu vardır: 5 saatlik pencere, tüm modeller için haftalık pencere ve Fable'ın kendi haftalık penceresi. `-`, hesapta böyle bir pencere olmadığını gösterir. Sütun, kullanılan yüzdeyi ve pencerenin sıfırlanmasına kalan süreyi (`1h 40m`, `3d 6h`) gösterir; panel açık kaldıkça bu süre geri sayar. Terminal yaklaşık 94 sütun veya daha genişse yüzdenin önüne bir çubuk da çizilir. Yüzde %80'de sarıya, %100'de kırmızıya döner. `↻`, kullanılmamış bir limit sıfırlama hakkı olan hesabı işaretler; bu hakkı Claude Code'da `/limit-reset` ile kullanabilirsiniz. ccam bunu yalnızca Claude Code'un o hesabın klasöründe son çalıştığında kaydettiği bilgiden öğrenir; bu çalışmanın da son üç gün içinde olması gerekir. Bu yüzden işareti olmayan bir hesapta da böyle bir hak olabilir ve panel kaç hak olduğunu bilemez. Bir sorgu başarısız olursa önbellekteki değerler soluk gösterilir. Claude Code'un dolu bildirdiği bir pencere sıfırlanana kadar %100 görünür. İki veya daha fazla hesap varsa tablonun üstündeki satır, bütün hesapların limitlerinin ne kadarının kullanıldığını gösterir: her pencere için, o pencereyi bildiren hesapların yüzde ortalaması alınır; limitine ulaşmış hesap %100 sayılır. `All accounts (2 of 3)`, bir hesabın verisi olmadığı anlamına gelir (hâlâ yükleniyor, çıkış yapılmış ya da API anahtarlı bir hesap); Fable için yalnızca Fable penceresi olan hesaplar sayılır. Yaklaşık 75 sütundan dar bir terminalde yüzdeler çubuksuz gösterilir. Süresi dolmuş bir erişim tokenı soluk bir `⚠ token expired` ile gösterilir (Claude Code tokenı bir sonraki başlatmada yeniler; çalışmayan bir hesapta `r` de `ccam usage --refresh` gibi hemen yeniler). `⚠ login expired` ise hesabın `ccam login` ile yeniden giriş yapması gerektiğini bildirir.
 
 ## Sekmeler
 
