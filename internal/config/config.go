@@ -464,6 +464,9 @@ func (c *Config) Save(path string) error {
 	if err != nil {
 		return err
 	}
+	if old, err := os.ReadFile(path); err == nil {
+		data = keepComments(old, data)
+	}
 	if c.legacy {
 		// The first save in the group format keeps the old file.
 		if old, err := os.ReadFile(path); err == nil && !fsutil.Exists(path+".bak") {

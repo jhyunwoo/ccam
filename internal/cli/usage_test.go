@@ -244,7 +244,7 @@ func TestNextAutoPicksLowest(t *testing.T) {
 	// expiring-weekly: every week resets at the same time, so the 5-hour
 	// usage breaks the tie.
 	out, errOut, code = c.run("", "--dry-run", "next", "--auto", "--strategy", "expiring-weekly")
-	if code != 0 || !strings.Contains(out, c.p.ProfileDir("side")) || !strings.Contains(errOut, "its week resets first") || !strings.Contains(errOut, "(10% of its week used)") {
+	if code != 0 || !strings.Contains(out, c.p.ProfileDir("side")) || !strings.Contains(errOut, "its week resets in ") || !strings.Contains(errOut, "as personal's does, and it has less of its 5 hours used (30% against 72%)") {
 		t.Fatalf("%d out=%s err=%s", code, out, errOut)
 	}
 	if _, errOut, code := c.run("", "next", "--auto", "--strategy", "random"); code == 0 || !strings.Contains(errOut, `"balance"`) {
