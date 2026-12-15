@@ -51,6 +51,9 @@ func TestPolicyWhy(t *testing.T) {
 		{Policy{Strategy: ExpiringWeekly}, a, []*Report{a, rep("x", 12, time.Hour, 60)}, "its week resets in 3d 0h, as x's does, and it has as much of its 5 hours used (12%) but less of its week (41% against 60%)"},
 		{Policy{Strategy: ExpiringWeekly}, a, []*Report{a, rep("y", 12, time.Hour, 41)}, "its week resets in 3d 0h, as y's does, with as much of its 5 hours and its week used (12%, 41%)"},
 		{Policy{Strategy: Expiring}, a, []*Report{a, rep("z", 30, 42*time.Minute, 20)}, "its 5-hour window resets in 42m, as z's does, and it has less of its 5 hours used (12% against 30%)"},
+		// An unknown week counts as unused; close percentages keep a decimal.
+		{Policy{Strategy: Expiring}, rep("u", 12, 42*time.Minute, -1), []*Report{rep("u", 12, 42*time.Minute, -1), rep("v", 12, 42*time.Minute, 30)}, "its 5-hour window resets in 42m, as v's does, and it has as much of its 5 hours used (12%) but less of its week (unknown, counted as unused, against 30%)"},
+		{Policy{Strategy: Expiring}, rep("p", 12.2, 42*time.Minute, 20), []*Report{rep("p", 12.2, 42*time.Minute, 20), rep("q", 12.4, 42*time.Minute, 20)}, "its 5-hour window resets in 42m, as q's does, and it has less of its 5 hours used (12.2% against 12.4%)"},
 		{Policy{Strategy: ExpiringWeekly}, rep("c", 12, time.Hour, -1), nil, "its weekly reset is unknown (12% of its 5 hours used)"},
 		{Policy{MaxUsage: 10}, a, []*Report{a, b}, "every account is at 10% or more; it has the lowest use, 12% of its 5 hours used"},
 		{Policy{}, d, []*Report{d, e}, "52% of its 5 hours used, within 3 points of e's 50%, with less of its week used (10% against 60%)"},

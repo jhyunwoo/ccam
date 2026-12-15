@@ -3,9 +3,12 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/pelletier/go-toml/v2"
 )
 
 const commented = `# my ccam setup
@@ -106,4 +109,86 @@ func TestKeepCommentsFallsBack(t *testing.T) {
 			t.Errorf("%q: got %q", old, got)
 		}
 	}
+}
+
+// Comment lines right below a key, with a blank line after them, stay with
+// that key: here a commented-out setting of the account above, which stays
+// when the next account goes.
+func TestSaveKeepsCommentsBelowAKey(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	file := `[[group]]
+name = "default"
+items = ["mcp", "settings", "memory", "extensions", "history"]
+members = ["a", "b"]
+
+[[profile]]
+name = "a"
+slot = 1
+# email = "old@example.com"
+
+[[profile]]
+name = "b"
+slot = 2
+`
+	if err := os.WriteFile(path, []byte(file), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Remove("b")
+	if err := c.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := os.ReadFile(path)
+	if !regexp.MustCompile(`name = ['"]a['"]\nslot = 1\n# email = "old@example\.com"\n`).Match(raw) {
+		t.Errorf("the commented-out line left its account:\n%s", raw)
+	}
+}
+
+// A file of comments only keeps them at the top.
+func TestSaveKeepsACommentedFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := os.WriteFile(path, []byte("# default = \"work\"\n# relay = true\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Relay = true
+	if err := c.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := os.ReadFile(path)
+	if !strings.HasPrefix(string(raw), "# default = \"work\"\n# relay = true\n\n") || !strings.Contains(string(raw), "\nrelay = true\n") {
+		t.Errorf("%s", raw)
+	}
+}
+
+// Two folder rules for the same path keep a comment each.
+func TestKeepCommentsOfTwins(t *testing.T) {
+	old := "# one\n[[folder]]\npath = '/x'\naccount = 'a'\n\n# two\n[[folder]]\npath = '/x'\naccount = 'b'\n"
+	out := "[[folder]]\npath = '/x'\naccount = 'a'\n\n[[folder]]\npath = '/x'\naccount = 'b'\n"
+	if got := string(keepComments([]byte(old), []byte(out))); got != old {
+		t.Errorf("got\n%s", got)
+	}
+}
+
+// keepComments never panics, and what it returns reads as out does.
+func FuzzKeepComments(f *testing.F) {
+	f.Add([]byte(commented), []byte("default = 'work'\n\n[[profile]]\nname = 'work'\nslot = 1\n"))
+	f.Add([]byte("# only\n"), []byte("relay = true\n"))
+	f.Add([]byte("a = 1\n# below\n\n# tail\n"), []byte("a = 1\nb = 2\n"))
+	f.Fuzz(func(t *testing.T, old, out []byte) {
+		var want map[string]any
+		if toml.Unmarshal(out, &want) != nil {
+			return
+		}
+		var got map[string]any
+		if err := toml.Unmarshal(keepComments(old, out), &got); err != nil || !reflect.DeepEqual(got, want) {
+			t.Fatalf("%v: %v against %v", err, got, want)
+		}
+	})
 }

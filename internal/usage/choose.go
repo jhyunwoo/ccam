@@ -3,6 +3,7 @@ package usage
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -337,7 +338,7 @@ func (p Policy) tiedWhy(r *Report, reports []*Report, resetIn func(*Report) time
 	var names []string
 	var next *Report
 	for _, o := range rs {
-		if o == r || resetIn(o) != resetIn(r) {
+		if o.Name == r.Name || resetIn(o) != resetIn(r) {
 			continue
 		}
 		names = append(names, o.Name+"'s")
@@ -356,11 +357,27 @@ func (p Policy) tiedWhy(r *Report, reports []*Report, resetIn func(*Report) time
 	week, nextWeek := r.Limits.Weekly.Percent, next.Limits.Weekly.Percent
 	switch {
 	case five < nextFive:
-		return fmt.Sprintf("%s, and it has less of its 5 hours used (%.0f%% against %.0f%%)", as, five, nextFive)
+		a, b := apart(five, nextFive)
+		return fmt.Sprintf("%s, and it has less of its 5 hours used (%s against %s)", as, a, b)
 	case five == nextFive && week < nextWeek:
-		return fmt.Sprintf("%s, and it has as much of its 5 hours used (%.0f%%) but less of its week (%.0f%% against %.0f%%)", as, five, week, nextWeek)
+		a, b := apart(week, nextWeek)
+		if !r.Limits.Weekly.Known {
+			a = "unknown, counted as unused,"
+		}
+		return fmt.Sprintf("%s, and it has as much of its 5 hours used (%.0f%%) but less of its week (%s against %s)", as, five, a, b)
 	}
 	return fmt.Sprintf("%s, with as much of its 5 hours and its week used (%.0f%%, %.0f%%)", as, five, week)
+}
+
+// apart writes two different percentages with as many decimals (up to two)
+// as it takes to tell them apart.
+func apart(a, b float64) (string, string) {
+	for prec := 0; ; prec++ {
+		x, y := strconv.FormatFloat(a, 'f', prec, 64)+"%", strconv.FormatFloat(b, 'f', prec, 64)+"%"
+		if x != y || prec == 2 {
+			return x, y
+		}
+	}
 }
 
 // nearWhy says why headroom took r over the account with the least of its
