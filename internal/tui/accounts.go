@@ -256,6 +256,8 @@ func (d *Dashboard) accountsKey(k tea.KeyPressMsg) tea.Cmd {
 			msg = "priority is on: the lowest number with room goes first"
 		}
 		d.after(cfg, err, msg)
+	case "b":
+		d.dlg = d.strategyDialog()
 	case "o":
 		d.dlg = d.launchOptions(p.Name)
 	case "u":
@@ -457,6 +459,55 @@ func (d *Dashboard) mostRoom() tea.Cmd {
 		return nil
 	}
 	return d.quit(Result{Action: Launch, Profile: best.Name})
+}
+
+// strategy is a way of choosing accounts by usage, as b offers it.
+type strategy struct {
+	value, name, about string
+	label              string // what the tab line says; "" for none
+}
+
+// strategies are the values of auto_strategy in the order b lists them.
+var strategies = []strategy{
+	{usage.Headroom, "Most room now", "the least 5-hour use, then weekly", ""},
+	{usage.ExpiringWeekly, "Weekly reset soonest", "use up the week before it resets", "by weekly reset"},
+	{usage.Expiring, "5-hour reset soonest", "use up 5 hours before they reset", "by 5-hour reset"},
+	{usage.Balance, "Even weekly use", "the most weekly quota left per day", "by balance"},
+}
+
+// strategyIndex is the strategy of cfg in strategies: headroom when
+// auto_strategy is empty or not one ccam knows.
+func strategyIndex(cfg *config.Config) int {
+	for i, s := range strategies {
+		if s.value == cfg.AutoStrategy {
+			return i
+		}
+	}
+	return 0
+}
+
+// strategyDialog chooses auto_strategy, starting on the current one.
+func (d *Dashboard) strategyDialog() dialog {
+	now := strategyIndex(d.cfg)
+	known := d.cfg.AutoStrategy == "" || strategies[now].value == d.cfg.AutoStrategy
+	labels := make([]string, len(strategies))
+	for i, s := range strategies {
+		labels[i] = s.name + " (" + s.value + "): " + s.about
+		if i == now && known {
+			labels[i] += symDot + "current"
+		}
+	}
+	body := "How n, next --auto, pick, agent and auto_switch choose an account (auto_strategy in config.toml)."
+	return &choiceDialog{title: "Choose accounts by", body: body, labels: labels, cursor: now, onPick: func(d *Dashboard, i int) tea.Cmd {
+		s := strategies[i]
+		// Headroom is saved as nothing; what is saved already stays.
+		if strings.TrimPrefix(s.value, usage.Headroom) == d.cfg.AutoStrategy {
+			return nil
+		}
+		cfg, err := d.be.SetStrategy(s.value)
+		d.after(cfg, err, "accounts are now chosen by "+strings.ToLower(s.name)+" ("+s.value+")")
+		return nil
+	}}
 }
 
 func (d *Dashboard) launchOptions(name string) dialog {

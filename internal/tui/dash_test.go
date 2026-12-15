@@ -166,6 +166,12 @@ func (f *fake) SetPriority(a string, n int) (*config.Config, error) {
 func (f *fake) SetUsePriority(on bool) (*config.Config, error) {
 	return f.change(fmt.Sprint("use priority ", on), func(c *config.Config) error { c.UsePriority = on; return nil })
 }
+func (f *fake) SetStrategy(s string) (*config.Config, error) {
+	return f.change("strategy "+s, func(c *config.Config) error {
+		c.AutoStrategy = strings.TrimPrefix(s, usage.Headroom) // headroom is the default, ""
+		return nil
+	})
+}
 func (f *fake) SameLogin(name string) string { return f.same[name] }
 func (f *fake) Remove(name string) (*config.Config, string, error) {
 	cfg, err := f.change("remove "+name, func(c *config.Config) error { c.Remove(name); return nil })
@@ -1128,5 +1134,121 @@ func TestPriority(t *testing.T) {
 	m = press(t, m, "P")
 	if f.cfg.UsePriority || strings.Contains(screen(m), "priority on") || strings.Contains(screen(m), "Prio") {
 		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+}
+
+// tabLineOf is the plain line of the screen that holds the tab names,
+// without the spaces at its end.
+func tabLineOf(m tea.Model) string {
+	for _, l := range strings.Split(screen(m), "\n") {
+		if strings.Contains(l, "Extensions") {
+			return strings.TrimRight(l, " ")
+		}
+	}
+	return ""
+}
+
+// b chooses how accounts are chosen by usage: the dialog starts on the
+// current strategy, another one is saved and named in the tab line, and n
+// then goes by it. A strategy ccam does not know counts as headroom.
+func TestStrategyDialog(t *testing.T) {
+	f := newFake(t)
+	now := time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC)
+	w := func(p float64, in time.Duration) usage.Window {
+		return usage.Window{Percent: p, Known: true, ResetsAt: now.Add(in)}
+	}
+	report := func(name string, five, week float64, weekIn time.Duration) usage.Report {
+		return usage.Report{Name: name, Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: w(five, time.Hour), Weekly: w(week, weekIn)}}
+	}
+	// From personal, headroom takes work (less of its 5 hours used) and
+	// expiring-weekly takes side (its week resets first).
+	f.usage["personal"] = report("personal", 10, 10, 72*time.Hour)
+	f.usage["work"] = report("work", 50, 10, 48*time.Hour)
+	f.usage["side"] = report("side", 60, 80, 24*time.Hour)
+	open := func() (*Dashboard, tea.Model) {
+		d := dash(f)
+		d.now = func() time.Time { return now }
+		d.goos = "linux"
+		d.Update(tea.WindowSizeMsg{Width: 120, Height: 30})
+		return d, drain(d, d.Init())
+	}
+	// The dialog's options come after the accounts, whose selected row
+	// has the same mark.
+	option := func(m tea.Model) string {
+		lines := strings.Split(screen(m), "\n")
+		for i := len(lines) - 1; i >= 0; i-- {
+			if strings.Contains(lines[i], symCursor) {
+				return lines[i]
+			}
+		}
+		return ""
+	}
+
+	d, m := open()
+	m = press(t, m, "b")
+	if s := screen(m); !strings.Contains(s, "Choose accounts by") || !strings.Contains(option(m), "Most room now") || !strings.Contains(option(m), "current") {
+		t.Fatal(s)
+	}
+	m = press(t, m, "j", "enter")
+	if f.cfg.AutoStrategy != "expiring-weekly" || f.calls[len(f.calls)-1] != "strategy expiring-weekly" ||
+		!strings.Contains(screen(m), "accounts are now chosen by weekly reset soonest (expiring-weekly)") ||
+		!strings.HasSuffix(tabLineOf(m), "by weekly reset · auto_switch off") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	press(t, m, "n")
+	if r := d.Result(); r.Profile != "side" {
+		t.Fatalf("expiring-weekly: %+v", r)
+	}
+
+	// The current one again writes nothing.
+	d, m = open()
+	calls := len(f.calls)
+	m = press(t, m, "b")
+	if !strings.Contains(option(m), "Weekly reset soonest") || !strings.Contains(option(m), "current") {
+		t.Fatal(screen(m))
+	}
+	m = press(t, m, "enter")
+	if len(f.calls) != calls {
+		t.Fatalf("%v", f.calls)
+	}
+	// Back to headroom: saved as the default, and no label.
+	m = press(t, m, "b", "k", "enter")
+	if f.calls[len(f.calls)-1] != "strategy headroom" || f.cfg.AutoStrategy != "" || strings.Contains(tabLineOf(m), "by ") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	press(t, m, "n")
+	if r := d.Result(); r.Profile != "work" {
+		t.Fatalf("headroom: %+v", r)
+	}
+
+	// A strategy ccam does not know, such as a typo in config.toml.
+	f.cfg.AutoStrategy = "random"
+	_, m = open()
+	if strings.Contains(tabLineOf(m), "by ") {
+		t.Fatal(tabLineOf(m))
+	}
+	m = press(t, m, "b")
+	if !strings.Contains(option(m), "Most room now") {
+		t.Fatal(screen(m))
+	}
+}
+
+// In a narrow terminal the tab line's labels drop from the front, priority
+// first, then the strategy; none is cut.
+func TestStrategyLabelFits(t *testing.T) {
+	f := newFake(t)
+	f.cfg.UsePriority, f.cfg.AutoStrategy, f.cfg.AutoSwitch = true, "expiring-weekly", false
+	d := dash(f)
+	d.goos = "linux"
+	for width := 80; width <= 160; width++ {
+		d.width = width
+		line := tabLineOf(d)
+		pri, by, sw := strings.Contains(line, "priority on"), strings.Contains(line, "by weekly reset"), strings.HasSuffix(line, "auto_switch off")
+		if ansi.StringWidth(line) > width-1 || pri && !by || by && !sw || !sw && !strings.HasSuffix(line, "Health") {
+			t.Fatalf("%d columns: %q", width, line)
+		}
+		if width == 160 && !(pri && by && sw) {
+			t.Fatalf("%d columns: %q", width, line)
+		}
 	}
 }
