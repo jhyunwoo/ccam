@@ -549,20 +549,19 @@ func strategyIndex(cfg *config.Config) int {
 
 // strategyDialog chooses auto_strategy, starting on the current one.
 func (d *Dashboard) strategyDialog() dialog {
-	now := strategyIndex(d.cfg)
-	known := d.cfg.AutoStrategy == "" || strategies[now].value == d.cfg.AutoStrategy
+	cur := strategyIndex(d.cfg)
+	known := d.cfg.AutoStrategy == "" || strategies[cur].value == d.cfg.AutoStrategy
 	labels := make([]string, len(strategies))
 	for i, s := range strategies {
 		labels[i] = s.name + " (" + s.value + "): " + s.about
-		if i == now && known {
+		if i == cur && known {
 			labels[i] += symDot + "current"
 		}
 	}
 	body := "How n, next --auto, pick, agent and auto_switch choose an account (auto_strategy in config.toml)."
-	return &choiceDialog{title: "Choose accounts by", body: body, labels: labels, cursor: now, onPick: func(d *Dashboard, i int) tea.Cmd {
-		// The current one stays as it is written; a write would drop the
-		// comments of config.toml.
-		if i == now && known {
+	return &choiceDialog{title: "Choose accounts by", body: body, labels: labels, cursor: cur, onPick: func(d *Dashboard, i int) tea.Cmd {
+		// The current one stays: there is nothing to write.
+		if i == cur && known {
 			return nil
 		}
 		s := strategies[i]
