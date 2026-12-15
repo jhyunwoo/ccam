@@ -4,7 +4,7 @@ description: "ccam kwenye terminal hufungua dashibodi ya skrini nzima: akaunti, 
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 `ccam` ikiendeshwa bila hoja hufungua dashibodi ya skrini nzima, mradi standard input na output ni terminal; vinginevyo huchapisha `ccam list`. Dashibodi huonyesha kila akaunti pamoja na matumizi na vikundi vyake, na hufanya kazi zile zile za amri: kuanzisha, kuongeza, kuingia, kubadilisha vikundi, kuweka kanuni za folda, kuorodhesha vipindi vya chinichini, kukagua na kurekebisha. Ukianzisha akaunti au ukifungua kipindi cha chinichini, dashibodi hufungwa. Ukiongeza akaunti au ukiingia, huiachia terminal kwa muda mfupi, kisha hurudi.
@@ -230,6 +230,7 @@ Mara ya kwanza, ccam haina rekodi bado, kwa hiyo dirisha hupewa kichwa `Copy fro
 Kinachonakiliwa: `settings.json`, `keybindings.json`, `CLAUDE.md`, folda `agents`, `commands`, `skills`, `plugins`, `output-styles` na `rules`, pamoja na seva za MCP za mtumiaji za `~/.claude.json`: vipengele ambavyo [kikundi](/features/share) kinaweza kushiriki, bila historia ya mazungumzo. Haifuti kilichoondolewa kwenye `~/.claude`, na huacha nje `hooks/`, `skills/synced/` na tokeni za kuingia.
 
 - Faili ambayo akaunti iliibadilisha hubaki kama ilivyo. ccam huibadilisha faili tu wakati nakala ya akaunti bado ni ile ambayo ccam iliiona mwisho katika `~/.claude`; vinginevyo mstari wa hali humalizika kwa `1 file differs in the accounts and stays as it is`. `settings.json` na `keybindings.json` huunganishwa badala yake: funguo mpya huongezwa na thamani za akaunti yenyewe hushinda. Njia zilizo katika rejista za plugin huelekezwa kwenye folda ya kikundi au ya akaunti.
+- Marketplace ya plugin (`plugins/marketplaces/<name>`) ni checkout moja, kwa hiyo ccam huisasisha yote au haigusi kabisa: tu wakati akaunti bado ina yote kama ccam ilivyoiona mwisho katika `~/.claude`. Akaunti ikibadilisha faili yoyote yake, marketplace nzima hubaki kama akaunti ilivyo; akaunti ikikosa marketplace ambayo ccam iliiona hapo awali, hakuna sehemu yake inayonakiliwa. Marketplace mpya katika `~/.claude` hufikia kila akaunti.
 - Faili inayobadilishwa au kuunganishwa hunakiliwa kwanza kwenye `.ccam-backup/<time>/` katika folda ya kikundi hicho au ya akaunti hiyo.
 - `.claude.json` ya akaunti inayoendeshwa haiandikwi wakati Claude Code inaweza kuiandika pia: seva zake za MCP husubiri, mstari wa hali husema `MCP servers wait until no session runs in side`, na dashibodi inayofuata baada ya kipindi kuisha huuliza tena.
 - `~/.claude` na `~/.claude.json` husomwa tu. ccam huweka rekodi yake katika `~/.local/state/ccam/claude-home.json`.

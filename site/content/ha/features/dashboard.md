@@ -4,7 +4,7 @@ description: "A terminal, ccam yana buɗe dashboard mai cike allo: asusai, rukun
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 Idan ka gudanar da `ccam` ba tare da arguments ba, kuma standard input da output terminal ne, yana buɗe dashboard mai cike allo. In ba haka ba, sai ya buga jerin `ccam list`. Dashboard yana nuna kowane asusu tare da amfaninsa da rukunoninsa, kuma yana yin abin da umarnan ke yi: fara asusu, ƙara asusu, shiga, canza rukunoni, saita ƙa'idodin foldoji, lissafa zaman bayan fage, dubawa da gyarawa. Idan ka fara asusu, ko ka haɗa da zaman bayan fage, dashboard yana rufewa. Idan kuwa ka ƙara asusu ko ka shiga, dashboard yana miƙa terminal ɗin na ɗan lokaci, sannan ya dawo.
@@ -230,6 +230,7 @@ A karon farko ccam ba shi da wani rikodi tukuna, don haka taken dialog ɗin shi 
 Abin da yake kwafa: `settings.json`, `keybindings.json`, `CLAUDE.md`, foldojin `agents`, `commands`, `skills`, `plugins`, `output-styles` da `rules`, da sabobin MCP na mai amfani na `~/.claude.json`: abubuwan da [rukuni](/features/share) zai iya rabawa, ba tare da tarihin tattaunawa ba. Ba ya share abin da aka cire daga `~/.claude`, kuma ba ya ɗaukar `hooks/`, `skills/synced/` da tokens na shiga.
 
 - Fayil da asusu ya canza yana nan yadda yake. ccam yana maye gurbin fayil ne kawai idan kwafin asusun har yanzu shi ne wanda ccam ya gani a ƙarshe a `~/.claude`; idan ba haka ba, layin matsayi yana ƙarewa da `1 file differs in the accounts and stays as it is`. `settings.json` da `keybindings.json` ana haɗa su ne maimakon haka: ana ƙara sababbin keys, kuma ƙimar asusun ce take rinjaye. Ana karkatar da hanyoyin da ke cikin rajistar plugins zuwa foldar rukuni ko ta asusu.
+- Plugin marketplace (`plugins/marketplaces/<name>`) checkout ɗaya ne, don haka ccam yana sabunta shi gaba ɗaya ko kuma ba ya sabunta shi: sai idan asusun yana riƙe da dukansa yadda ccam ya gan shi a ƙarshe a `~/.claude`. Idan asusun ya canza kowane fayil nasa, marketplace ɗin gaba ɗaya yana nan yadda asusun yake da shi; idan asusun ba shi da marketplace da ccam ya gani a baya, ba a kwafi komai daga cikinsa ba. Marketplace sabo a `~/.claude` yana kaiwa kowane asusu.
 - Fayil da aka maye gurbinsa ko aka haɗa shi, ana fara kwafarsa zuwa `.ccam-backup/<time>/` a foldar rukunin ko ta asusun.
 - Ba a rubuta `.claude.json` na asusu mai aiki ba, domin Claude Code ma yana iya rubuta shi a lokacin: sabobin MCP ɗinsa suna jira, layin matsayi yana cewa `MCP servers wait until no session runs in side`, kuma dashboard na gaba bayan zaman ya ƙare zai sake tambaya.
 - Ana karanta `~/.claude` da `~/.claude.json` ne kawai. ccam yana ajiye rikodinsa a `~/.local/state/ccam/claude-home.json`.

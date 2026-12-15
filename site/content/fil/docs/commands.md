@@ -5,7 +5,7 @@ description: "Bawat command at option ng ccam, mula sa ccam add at ccam <name> h
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "b3bd500d62c3"
+sourceHash: "a3f40f311947"
 ---
 
 Ilagay ang `--dry-run` bago ang command para makita ang gagawin nito nang hindi talaga ito ginagawa, halimbawa `ccam --dry-run work`. Gumagana ito sa pagsisimula ng Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) at sa `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` at `doctor --fix`. Tinatanggap ito ng mga command na nagbabasa lang, gaya ng `list`, `usage`, `share` at `ext`, at wala rin namang binabago ang mga ito. Tinatanggihan ito ng iba sa halip na tumakbo, kasama ang `group rename`.
@@ -140,7 +140,7 @@ Inililista muna ng `ccam uninstall` ang mga aalisin nito at nagtatanong: ang baw
 
 | Path | Laman |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Mga account, group at settings (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Nasa itaas ang settings, bago ang unang `[[group]]`, `[[profile]]` o `[[folder]]`: kabilang sa isang table ang setting na nasa ilalim nito, kaya nagbababala ang ccam tungkol dito sa bawat pagsisimula at sa `ccam doctor`, at tumatanggi ang mga command na nagse-save ng config hangga't hindi ito nalilipat. Kapag sine-save ng ccam ang file, pinapanatili nito ang mga comment sa itaas at pagkatapos ng settings, table at account; nawawala ang sa account na tinanggal o pinalitan mo ng pangalan, pati ang mga comment sa loob ng value na umaabot ng ilang linya |
+| `~/.config/ccam/config.toml` | Mga account, group at settings (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Nasa itaas ang settings, bago ang unang `[[group]]`, `[[profile]]` o `[[folder]]`: kabilang sa isang table ang setting na nasa ilalim nito, kaya nagbababala ang ccam tungkol dito sa bawat pagsisimula at sa `ccam doctor`, at tumatanggi ang mga command na nagse-save ng config hangga't hindi ito nalilipat. Kapag sine-save ng ccam ang file, pinapanatili nito ang mga comment sa itaas at pagkatapos ng settings, table at account; pati ang sa account o group na pinalitan mo ng pangalan; nawawala ang sa account na tinanggal mo, pati ang mga comment sa loob ng value na umaabot ng ilang linya |
 | `~/.local/share/ccam/profiles/<name>/` | Ang `CLAUDE_CONFIG_DIR` ng bawat account |
 | `~/.local/share/ccam/groups/<group>/` | Mga shared na settings, MCP server, extension at kasaysayan |
 | `~/.local/state/ccam/` | Usage cache, mga tala ng limit, mga lock, mga tala para sa paglipat ng usapan at iba pang state (tingnan ang listahan sa ilalim ng table) |

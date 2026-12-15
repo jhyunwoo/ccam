@@ -5,7 +5,7 @@ description: "ccam addやccam <name>から、ccam usage、ccam next、ccam docto
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "b3bd500d62c3"
+sourceHash: "a3f40f311947"
 ---
 
 コマンドの前に`--dry-run`を付けると、実際には実行せずに、何をするかだけを確認できます（例：`ccam --dry-run work`）。使えるのは、Claude Codeを起動するとき（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）と、`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall`、`doctor --fix`です。`list`、`usage`、`share`、`ext`のように読み取るだけのコマンドは、このオプションを受け付けますが、もともと何も変更しません。それ以外のコマンドは、`group rename`も含めてこのオプションを受け付けず、実行しません。
@@ -140,7 +140,7 @@ MCPのサインインはコピーしません。コピーしたサインイン�
 
 | パス | 内容 |
 | --- | --- |
-| `~/.config/ccam/config.toml` | アカウント、グループ、設定（`theme`、`usage_source`、`relay`、`auto_switch`、`cross_org`など）。設定はファイルの先頭、最初の`[[group]]`、`[[profile]]`、`[[folder]]`より上に書きます。テーブルの下に書いた設定はそのテーブルに属してしまうので、ccamは起動のたびと`ccam doctor`で警告し、設定を保存するコマンドはその設定を移すまで実行を拒否します。ccamがファイルを保存するときは、設定、テーブル、アカウントの上と後ろのコメントを残します。削除または名前変更したアカウントのコメントと、複数行にわたる値の中のコメントは消えます |
+| `~/.config/ccam/config.toml` | アカウント、グループ、設定（`theme`、`usage_source`、`relay`、`auto_switch`、`cross_org`など）。設定はファイルの先頭、最初の`[[group]]`、`[[profile]]`、`[[folder]]`より上に書きます。テーブルの下に書いた設定はそのテーブルに属してしまうので、ccamは起動のたびと`ccam doctor`で警告し、設定を保存するコマンドはその設定を移すまで実行を拒否します。ccamがファイルを保存するときは、設定、テーブル、アカウントの上と後ろのコメントを残します。名前を変更したアカウントやグループのコメントも残ります。削除したアカウントのコメントと、複数行にわたる値の中のコメントは消えます |
 | `~/.local/share/ccam/profiles/<name>/` | 各アカウントの`CLAUDE_CONFIG_DIR` |
 | `~/.local/share/ccam/groups/<group>/` | 共有される設定、MCPサーバー、拡張機能、履歴 |
 | `~/.local/state/ccam/` | 使用量のキャッシュ、上限の記録、ロック、メモなどの状態（表の下の一覧を参照） |

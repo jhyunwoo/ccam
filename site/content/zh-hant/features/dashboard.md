@@ -4,7 +4,7 @@ description: "在終端機執行 ccam 會開啟全螢幕儀表板，集中顯示
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 標準輸入和輸出都是終端機時，不帶參數執行 `ccam` 會開啟全螢幕儀表板；否則會印出和 `ccam list` 相同的內容。儀表板列出每個帳號的用量和群組，指令能做的事它也都能做：啟動、新增帳號、登入、變更群組、設定資料夾規則、列出背景工作階段、檢查和修復。啟動帳號或連接背景工作階段時，儀表板會關閉；新增帳號或登入時，則會暫時把終端機交出去，完成後再回到儀表板。
@@ -230,6 +230,7 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 複製的範圍：`settings.json`、`keybindings.json`、`CLAUDE.md`、資料夾 `agents`、`commands`、`skills`、`plugins`、`output-styles` 和 `rules`，以及 `~/.claude.json` 中的使用者 MCP 伺服器。也就是 [群組](/features/share)能共用的項目，不含對話記錄。ccam 不會刪除已從 `~/.claude` 移除的內容，也不會複製 `hooks/`、`skills/synced/` 和登入權杖。
 
 - 帳號自己改過的檔案會維持原樣。只有在帳號中的副本仍是 ccam 上次在 `~/.claude` 看到的那一份時，ccam 才會取代檔案；否則狀態列結尾會顯示 `1 file differs in the accounts and stays as it is`。`settings.json` 和 `keybindings.json` 則是合併：新增的鍵會加入，有衝突時以帳號自己的值為準。外掛登錄檔中的路徑會改指向群組或帳號的資料夾。
+- 外掛市集（`plugins/marketplaces/<name>`）是一份完整的 checkout，所以 ccam 只會整個更新或完全不更新：只有在帳號仍完整保有 ccam 上次在 `~/.claude` 看到的內容時才會更新。如果帳號改過其中任何檔案，整個市集就維持帳號現有的樣子；如果帳號缺少 ccam 之前看過的市集，就完全不會複製它。`~/.claude` 新增的市集會複製到每個帳號。
 - 被取代或合併的檔案，會先複製到該群組或帳號資料夾中的 `.ccam-backup/<time>/`。
 - Claude Code 可能正在寫入的 `.claude.json`，ccam 不會寫入：它的 MCP 伺服器會先等待，狀態列會顯示 `MCP servers wait until no session runs in side`，工作階段結束後的下一次儀表板會再問一次。
 - `~/.claude` 和 `~/.claude.json` 只會被讀取。ccam 把自己的記錄存在 `~/.local/state/ccam/claude-home.json`。

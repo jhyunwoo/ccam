@@ -5,7 +5,7 @@ description: "ccam add와 ccam <name>부터 ccam usage, ccam next, ccam doctor�
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "b3bd500d62c3"
+sourceHash: "a3f40f311947"
 ---
 
 명령이 실제로 무엇을 할지 실행하지 않고 보려면 명령 앞에 `--dry-run`을 붙이세요. 예를 들면 `ccam --dry-run work`입니다. Claude Code를 시작하는 명령(`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`)과 `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix`에서 동작합니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이지만 어차피 아무것도 바꾸지 않습니다. 나머지 명령은 `group rename`을 포함해 실행하지 않고 거부합니다.
@@ -140,7 +140,7 @@ MCP 로그인은 복사하지 않습니다. 복사한 로그인은 다른 보유
 
 | 경로 | 내용 |
 | --- | --- |
-| `~/.config/ccam/config.toml` | 계정, 그룹, 설정(`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). 설정은 첫 `[[group]]`, `[[profile]]`, `[[folder]]`보다 앞, 맨 위에 둡니다. 표 아래에 둔 설정은 그 표에 속하게 되므로 ccam이 실행할 때마다, 그리고 `ccam doctor`에서 경고하며, 설정을 저장하는 명령은 옮길 때까지 거부합니다. ccam이 파일을 저장할 때 설정, 표, 계정의 위와 뒤에 있는 주석은 남깁니다. 삭제하거나 이름을 바꾼 계정의 주석과 여러 줄에 걸친 값 안의 주석은 사라집니다 |
+| `~/.config/ccam/config.toml` | 계정, 그룹, 설정(`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). 설정은 첫 `[[group]]`, `[[profile]]`, `[[folder]]`보다 앞, 맨 위에 둡니다. 표 아래에 둔 설정은 그 표에 속하게 되므로 ccam이 실행할 때마다, 그리고 `ccam doctor`에서 경고하며, 설정을 저장하는 명령은 옮길 때까지 거부합니다. ccam이 파일을 저장할 때 설정, 표, 계정의 위와 뒤에 있는 주석은 남깁니다. 이름을 바꾼 계정이나 그룹의 주석도 남깁니다. 삭제한 계정의 주석과 여러 줄에 걸친 값 안의 주석은 사라집니다 |
 | `~/.local/share/ccam/profiles/<name>/` | 계정마다의 `CLAUDE_CONFIG_DIR` |
 | `~/.local/share/ccam/groups/<group>/` | 공유하는 설정, MCP 서버, 확장 기능, 대화 기록 |
 | `~/.local/state/ccam/` | 사용량 캐시, 한도 기록, 잠금, 메모 등의 상태(표 아래 목록 참고) |

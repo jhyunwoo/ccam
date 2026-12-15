@@ -5,7 +5,7 @@ description: "Toutes les commandes et options de ccam, de ccam add et ccam <name
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "b3bd500d62c3"
+sourceHash: "a3f40f311947"
 ---
 
 Placez `--dry-run` avant une commande pour voir ce qu'elle ferait sans rien exécuter, par exemple `ccam --dry-run work`. L'option fonctionne au lancement de Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) et avec `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` et `doctor --fix`. Les commandes qui ne font que lire, comme `list`, `usage`, `share` et `ext`, l'acceptent et ne modifient rien de toute façon. Les autres la refusent plutôt que de s'exécuter, `group rename` compris.
@@ -140,7 +140,7 @@ Les connexions MCP ne sont pas copiées, car une connexion copiée déconnecte s
 
 | Chemin | Contenu |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Les comptes, les groupes et les réglages (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Les réglages se placent en haut, au-dessus du premier `[[group]]`, `[[profile]]` ou `[[folder]]` : un réglage placé sous une table appartient à cette table ; ccam le signale donc à chaque lancement et dans `ccam doctor`, et les commandes qui enregistrent la configuration refusent tant qu'il n'a pas été déplacé. Quand ccam enregistre le fichier, il conserve les commentaires placés au-dessus et après les réglages, les tables et les comptes ; ceux d'un compte que vous supprimez ou renommez disparaissent, tout comme les commentaires à l'intérieur d'une valeur qui s'étend sur plusieurs lignes |
+| `~/.config/ccam/config.toml` | Les comptes, les groupes et les réglages (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Les réglages se placent en haut, au-dessus du premier `[[group]]`, `[[profile]]` ou `[[folder]]` : un réglage placé sous une table appartient à cette table ; ccam le signale donc à chaque lancement et dans `ccam doctor`, et les commandes qui enregistrent la configuration refusent tant qu'il n'a pas été déplacé. Quand ccam enregistre le fichier, il conserve les commentaires placés au-dessus et après les réglages, les tables et les comptes ; ceux d'un compte ou d'un groupe que vous renommez sont conservés aussi ; ceux d'un compte que vous supprimez disparaissent, tout comme les commentaires à l'intérieur d'une valeur qui s'étend sur plusieurs lignes |
 | `~/.local/share/ccam/profiles/<name>/` | Le `CLAUDE_CONFIG_DIR` de chaque compte |
 | `~/.local/share/ccam/groups/<group>/` | Paramètres, serveurs MCP, extensions et historique partagés |
 | `~/.local/state/ccam/` | Cache d'utilisation, relevés de limite, verrous, notes et autres états (voir la liste sous le tableau) |

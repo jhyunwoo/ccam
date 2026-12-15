@@ -4,7 +4,7 @@ description: "ccam trên terminal mở bảng điều khiển toàn màn hình g
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối số sẽ mở bảng điều khiển toàn màn hình; nếu không, lệnh in ra kết quả của `ccam list`. Bảng điều khiển hiển thị mọi tài khoản cùng mức sử dụng và nhóm của từng tài khoản, và làm được những việc các lệnh làm: khởi động, thêm tài khoản, đăng nhập, thay đổi nhóm, đặt quy tắc thư mục, liệt kê phiên chạy nền, kiểm tra và sửa lỗi. Khi bạn khởi động một tài khoản hoặc gắn vào một phiên chạy nền, bảng điều khiển đóng lại; khi bạn thêm tài khoản hoặc đăng nhập, bảng điều khiển tạm nhường terminal trong chốc lát rồi quay lại.
@@ -230,6 +230,7 @@ Lần đầu, ccam chưa có bản ghi nào, nên hộp thoại có tiêu đề 
 Những gì được sao chép: `settings.json`, `keybindings.json`, `CLAUDE.md`, các thư mục `agents`, `commands`, `skills`, `plugins`, `output-styles` và `rules`, cùng máy chủ MCP của người dùng trong `~/.claude.json`: tức các mục mà một [nhóm](/features/share) có thể dùng chung, không gồm lịch sử hội thoại. ccam không xóa những gì đã bị xóa khỏi `~/.claude`, và bỏ qua `hooks/`, `skills/synced/` cùng token đăng nhập.
 
 - Tệp mà tài khoản đã sửa được giữ nguyên. ccam chỉ thay một tệp khi bản của tài khoản vẫn là bản ccam thấy lần trước trong `~/.claude`; nếu không, dòng trạng thái kết thúc bằng `1 file differs in the accounts and stays as it is`. `settings.json` và `keybindings.json` thì được gộp: khóa mới được thêm vào và giá trị riêng của tài khoản được ưu tiên. Đường dẫn trong các registry của plugin được trỏ về thư mục của nhóm hoặc của tài khoản.
+- Một marketplace plugin (`plugins/marketplaces/<name>`) là một checkout duy nhất, nên ccam cập nhật nó trọn vẹn hoặc không cập nhật gì: chỉ khi tài khoản vẫn giữ toàn bộ marketplace đó đúng như bản ccam thấy lần trước trong `~/.claude`. Nếu tài khoản đã sửa bất kỳ tệp nào của marketplace, cả marketplace giữ nguyên như tài khoản đang có; nếu tài khoản thiếu một marketplace mà ccam đã thấy trước đó, ccam không sao chép phần nào của nó. Marketplace mới trong `~/.claude` được đưa đến mọi tài khoản.
 - Tệp bị thay hoặc bị gộp trước tiên được sao chép vào `.ccam-backup/<time>/` trong thư mục của nhóm hoặc tài khoản đó.
 - `.claude.json` của một tài khoản đang chạy không bị ghi khi Claude Code cũng có thể đang ghi: máy chủ MCP phải chờ, dòng trạng thái báo `MCP servers wait until no session runs in side`, và lần mở bảng điều khiển sau khi phiên kết thúc ccam sẽ hỏi lại.
 - `~/.claude` và `~/.claude.json` chỉ được đọc. ccam lưu bản ghi của mình trong `~/.local/state/ccam/claude-home.json`.

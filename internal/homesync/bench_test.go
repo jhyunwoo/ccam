@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -32,6 +33,55 @@ func BenchmarkRead(b *testing.B) {
 	b.ResetTimer()
 	for b.Loop() {
 		if _, err := Read(home, last); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+// BenchmarkBuildMarketplaceChange plans one changed file of a marketplace
+// of 2,000 files, a quarter of them under .git/, for a group that holds
+// all of it as ccam last saw it: the rest of it is checked in the group.
+func BenchmarkBuildMarketplaceChange(b *testing.B) {
+	root := b.TempDir()
+	home, group := filepath.Join(root, "home"), filepath.Join(root, "group")
+	content := []byte(strings.Repeat("x", 1024))
+	var first string
+	for i := range 2000 {
+		rel := filepath.Join("plugins", "marketplaces", "m", fmt.Sprintf("d%d", i%20), fmt.Sprintf("f%d.md", i))
+		if i%4 == 0 {
+			rel = filepath.Join("plugins", "marketplaces", "m", ".git", "objects", fmt.Sprintf("%02x", i%256), fmt.Sprintf("o%d", i))
+		}
+		if first == "" {
+			first = rel
+		}
+		for _, dir := range []string{filepath.Join(home, ".claude"), group} {
+			path := filepath.Join(dir, rel)
+			if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+				b.Fatal(err)
+			}
+			if err := os.WriteFile(path, content, 0o600); err != nil {
+				b.Fatal(err)
+			}
+		}
+	}
+	src, err := Read(home, nil)
+	if err != nil || len(src.Files) != 2000 {
+		b.Fatalf("%v %d", err, len(src.Files))
+	}
+	last := &Seen{Files: src.Files}
+	if err := os.WriteFile(filepath.Join(home, ".claude", first), []byte("changed"), 0o600); err != nil {
+		b.Fatal(err)
+	}
+	if src, err = Read(home, last); err != nil {
+		b.Fatal(err)
+	}
+	targets := []Target{{Name: "group default", Dir: group, Accounts: []string{"a"}, Items: Items}}
+	if pl, err := Build(src, last, targets); err != nil || len(pl.Ops) != 1 || pl.Ops[0].Kind != Overwrite {
+		b.Fatalf("%v %+v", err, pl)
+	}
+	b.ResetTimer()
+	for b.Loop() {
+		if _, err := Build(src, last, targets); err != nil {
 			b.Fatal(err)
 		}
 	}

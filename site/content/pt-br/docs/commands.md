@@ -5,7 +5,7 @@ description: "Todos os comandos e opções do ccam, de ccam add e ccam <name> at
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "b3bd500d62c3"
+sourceHash: "a3f40f311947"
 ---
 
 Coloque `--dry-run` antes de um comando para ver o que ele faria, sem executá-lo, por exemplo `ccam --dry-run work`. A opção funciona ao iniciar o Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) e com `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` e `doctor --fix`. Os comandos que só leem, como `list`, `usage`, `share` e `ext`, aceitam a opção e, de todo modo, não alteram nada. Os demais a recusam em vez de executar, inclusive o `group rename`.
@@ -140,7 +140,7 @@ O `ccam uninstall` lista o que vai remover e pergunta antes: todas as contas, do
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Contas, grupos e configurações (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). As configurações ficam no início, acima do primeiro `[[group]]`, `[[profile]]` ou `[[folder]]`: uma configuração abaixo de uma tabela pertence a essa tabela, então o ccam avisa sobre ela a cada inicialização e no `ccam doctor`, e os comandos que salvam a configuração se recusam a rodar até que ela seja movida. Quando o ccam salva o arquivo, ele mantém os comentários acima e depois das configurações, das tabelas e das contas; os de uma conta que você remove ou renomeia são descartados, e os comentários dentro de um valor que ocupa várias linhas também |
+| `~/.config/ccam/config.toml` | Contas, grupos e configurações (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). As configurações ficam no início, acima do primeiro `[[group]]`, `[[profile]]` ou `[[folder]]`: uma configuração abaixo de uma tabela pertence a essa tabela, então o ccam avisa sobre ela a cada inicialização e no `ccam doctor`, e os comandos que salvam a configuração se recusam a rodar até que ela seja movida. Quando o ccam salva o arquivo, ele mantém os comentários acima e depois das configurações, das tabelas e das contas; também os de uma conta ou de um grupo que você renomeia; os de uma conta que você remove são descartados, e os comentários dentro de um valor que ocupa várias linhas também |
 | `~/.local/share/ccam/profiles/<name>/` | O `CLAUDE_CONFIG_DIR` de cada conta |
 | `~/.local/share/ccam/groups/<group>/` | Configurações, servidores MCP, extensões e histórico compartilhados |
 | `~/.local/state/ccam/` | Cache de uso, registros de limite, bloqueios, notas e outros estados (veja a lista abaixo da tabela) |

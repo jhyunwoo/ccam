@@ -4,7 +4,7 @@ description: "Di terminal, ccam membuka dasbor layar penuh berisi akun, grup, at
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 Jika input dan output standar berupa terminal, `ccam` tanpa argumen membuka dasbor layar penuh. Jika tidak, ccam mencetak `ccam list`. Dasbor menampilkan semua akun beserta penggunaan dan grupnya, dan bisa mengerjakan apa yang dikerjakan perintah ccam: menjalankan akun, menambahkan akun, login, mengubah grup, mengatur aturan folder, menampilkan sesi latar belakang, memeriksa, dan memperbaiki. Dasbor tertutup saat Anda menjalankan akun atau menyambung (attach) ke sesi latar belakang. Saat Anda menambahkan akun atau login, dasbor menyerahkan terminal sebentar, lalu muncul lagi.
@@ -230,6 +230,7 @@ Pada kali pertama, ccam belum punya catatan, sehingga dialog berjudul `Copy from
 Yang disalin: `settings.json`, `keybindings.json`, `CLAUDE.md`, folder `agents`, `commands`, `skills`, `plugins`, `output-styles`, dan `rules`, serta server MCP pengguna di `~/.claude.json`: item yang bisa dibagikan sebuah [grup](/features/share), tanpa riwayat percakapan. ccam tidak menghapus apa yang sudah dihapus dari `~/.claude`, dan tidak menyertakan `hooks/`, `skills/synced/`, serta token login.
 
 - File yang diubah sebuah akun dibiarkan apa adanya. ccam mengganti file hanya selama salinan di akun masih sama dengan yang terakhir dilihat ccam di `~/.claude`; jika tidak, baris status diakhiri dengan `1 file differs in the accounts and stays as it is`. `settings.json` dan `keybindings.json` digabungkan: key baru ditambahkan dan nilai milik akun yang menang. Path di registri plugin diarahkan ke folder grup atau folder akun.
+- Marketplace plugin (`plugins/marketplaces/<name>`) adalah satu checkout, jadi ccam memperbaruinya seluruhnya atau tidak sama sekali: hanya selama akun masih memegang semuanya seperti yang terakhir dilihat ccam di `~/.claude`. Jika akun mengubah salah satu filenya, seluruh marketplace dibiarkan seperti di akun itu; jika akun tidak punya marketplace yang pernah dilihat ccam, tidak ada satu pun bagiannya yang disalin. Marketplace yang baru di `~/.claude` sampai ke setiap akun.
 - File yang diganti atau digabungkan lebih dulu disalin ke `.ccam-backup/<time>/` di folder grup atau akun itu.
 - File `.claude.json` milik akun yang sedang berjalan tidak ditulis selama Claude Code mungkin ikut menulisnya: server MCP-nya menunggu, baris status menampilkan `MCP servers wait until no session runs in side`, dan dasbor berikutnya setelah sesi berakhir bertanya lagi.
 - `~/.claude` dan `~/.claude.json` hanya dibaca. ccam menyimpan catatannya di `~/.local/state/ccam/claude-home.json`.

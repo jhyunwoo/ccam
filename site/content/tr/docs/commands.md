@@ -5,7 +5,7 @@ description: "ccam'in bütün komutları ve seçenekleri bir arada: ccam add ve 
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "b3bd500d62c3"
+sourceHash: "a3f40f311947"
 ---
 
 Bir komutun ne yapacağını, o işi gerçekten yapmadan görmek için önüne `--dry-run` yazın; örneğin `ccam --dry-run work`. Bu seçenek Claude Code'u başlatan komutlarda (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) ve `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ile `doctor --fix` komutlarında çalışır. `list`, `usage`, `share` ve `ext` gibi yalnızca okuyan komutlar seçeneği kabul eder; zaten hiçbir şeyi değiştirmezler. Geri kalan komutlar ise çalışmak yerine seçeneği reddeder; `group rename` de bunlardan biridir.
@@ -140,7 +140,7 @@ Kopyalanan bir giriş, aynı girişi tutan diğer hesapların girişini düşür
 
 | Yol | İçerik |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Hesaplar, gruplar ve ayarlar (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Ayarlar en üste, ilk `[[group]]`, `[[profile]]` veya `[[folder]]` satırının üstüne yazılır. Bir tablonun altına yazılan ayar o tablonun parçası sayılır; bu yüzden ccam her başlatmada ve `ccam doctor` çıktısında uyarır, yapılandırmayı kaydeden komutlar da ayar yukarı taşınana kadar çalışmaz. ccam dosyayı kaydederken ayarların, tabloların ve hesapların üstündeki ve sonrasındaki yorumları korur; kaldırdığınız ya da adını değiştirdiğiniz hesabın yorumları ile birden çok satıra yayılan bir değerin içindeki yorumlar silinir |
+| `~/.config/ccam/config.toml` | Hesaplar, gruplar ve ayarlar (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Ayarlar en üste, ilk `[[group]]`, `[[profile]]` veya `[[folder]]` satırının üstüne yazılır. Bir tablonun altına yazılan ayar o tablonun parçası sayılır; bu yüzden ccam her başlatmada ve `ccam doctor` çıktısında uyarır, yapılandırmayı kaydeden komutlar da ayar yukarı taşınana kadar çalışmaz. ccam dosyayı kaydederken ayarların, tabloların ve hesapların üstündeki ve sonrasındaki yorumları, adını değiştirdiğiniz hesabın ya da grubun yorumlarını da korur; kaldırdığınız hesabın yorumları ile birden çok satıra yayılan bir değerin içindeki yorumlar silinir |
 | `~/.local/share/ccam/profiles/<name>/` | Her hesabın `CLAUDE_CONFIG_DIR` klasörü |
 | `~/.local/share/ccam/groups/<group>/` | Paylaşılan ayarlar, MCP sunucuları, uzantılar ve geçmiş |
 | `~/.local/state/ccam/` | Kullanım önbelleği, limit kayıtları, kilitler, notlar ve diğer durum bilgileri (tablonun altındaki listeye bakın) |

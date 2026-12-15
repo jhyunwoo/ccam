@@ -5,7 +5,7 @@ description: "Tutti i comandi e le opzioni di ccam, da ccam add e ccam <name> fi
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "b3bd500d62c3"
+sourceHash: "a3f40f311947"
 ---
 
 Metti `--dry-run` prima di un comando per vedere cosa farebbe senza farlo, per esempio `ccam --dry-run work`. Funziona quando avvii Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) e con `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` e `doctor --fix`. I comandi che si limitano a leggere, come `list`, `usage`, `share` ed `ext`, lo accettano e comunque non cambiano nulla. Tutti gli altri lo rifiutano invece di partire, compreso `group rename`.
@@ -140,7 +140,7 @@ Prima di sostituire ccam, `ccam update` verifica il checksum SHA-256 della relea
 
 | Percorso | Contenuto |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Account, gruppi e impostazioni (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Le impostazioni vanno in cima, sopra il primo `[[group]]`, `[[profile]]` o `[[folder]]`: un'impostazione scritta sotto una tabella appartiene a quella tabella, quindi ccam lo segnala a ogni avvio e in `ccam doctor`, e i comandi che salvano la configurazione si rifiutano di procedere finché non la sposti. Quando ccam salva il file, conserva i commenti sopra e dopo impostazioni, tabelle e account; quelli di un account che rimuovi o rinomini vengono eliminati, così come i commenti dentro un valore che si estende su più righe |
+| `~/.config/ccam/config.toml` | Account, gruppi e impostazioni (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Le impostazioni vanno in cima, sopra il primo `[[group]]`, `[[profile]]` o `[[folder]]`: un'impostazione scritta sotto una tabella appartiene a quella tabella, quindi ccam lo segnala a ogni avvio e in `ccam doctor`, e i comandi che salvano la configurazione si rifiutano di procedere finché non la sposti. Quando ccam salva il file, conserva i commenti sopra e dopo impostazioni, tabelle e account, anche quelli di un account o di un gruppo che rinomini; quelli di un account che rimuovi vengono eliminati, così come i commenti dentro un valore che si estende su più righe |
 | `~/.local/share/ccam/profiles/<name>/` | La `CLAUDE_CONFIG_DIR` di ogni account |
 | `~/.local/share/ccam/groups/<group>/` | Impostazioni, server MCP, estensioni e cronologia condivisi |
 | `~/.local/state/ccam/` | Cache dell'utilizzo, registrazioni dei limiti, lock, note e altro stato (vedi l'elenco sotto la tabella) |

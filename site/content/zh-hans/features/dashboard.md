@@ -4,7 +4,7 @@ description: "在终端中运行 ccam 会打开全屏仪表盘，显示账号、
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 不带参数运行 `ccam` 时，如果标准输入和标准输出都是终端，就会打开全屏仪表盘；否则输出 `ccam list` 的内容。仪表盘列出每个账号及其用量和所在的组，命令能做的事它也都能做：启动、添加账号、登录、更改组、设置文件夹规则、列出后台会话、检查和修复。启动账号或连接后台会话时，仪表盘会关闭；添加账号或登录时，它会把终端暂时交出去，完成后再回到仪表盘。
@@ -230,6 +230,7 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 复制的内容有：`settings.json`、`keybindings.json`、`CLAUDE.md`，文件夹 `agents`、`commands`、`skills`、`plugins`、`output-styles` 和 `rules`，以及 `~/.claude.json` 中的用户 MCP 服务器。也就是[组](/features/share)能共享的那些项，不含对话历史。`~/.claude` 中已删除的内容不会跟着删除，`hooks/`、`skills/synced/` 和登录令牌也不在复制之列。
 
 - 账号改过的文件保持原样。只有账号中的副本仍是 ccam 上次在 `~/.claude` 中看到的那份时，ccam 才会替换这个文件；否则状态栏末尾会显示 `1 file differs in the accounts and stays as it is`。`settings.json` 和 `keybindings.json` 改为合并：添加新键，账号自己的值优先。插件注册表中的路径会指向组或账号的文件夹。
+- 插件市场（`plugins/marketplaces/<name>`）是一个整体检出，所以 ccam 要么整体更新，要么完全不更新：只有账号仍然完整保留 ccam 上次在 `~/.claude` 中看到的内容时才会更新。如果账号改过其中任何文件，整个插件市场保持账号现有的样子；如果账号缺少 ccam 之前见过的某个插件市场，则不会复制它的任何内容。`~/.claude` 中新出现的插件市场会到达所有账号。
 - 被替换或合并的文件，会先复制到该组或该账号文件夹中的 `.ccam-backup/<time>/`。
 - 正在运行的账号的 `.claude.json` 不会写入，因为 Claude Code 可能同时在写它：它的 MCP 服务器要等一等，状态栏显示 `MCP servers wait until no session runs in side`，会话结束后的下一次仪表盘会再问。
 - `~/.claude` 和 `~/.claude.json` 只会被读取。ccam 把记录保存在 `~/.local/state/ccam/claude-home.json` 中。
