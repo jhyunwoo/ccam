@@ -118,6 +118,7 @@ type Plan struct {
 	Targets []Target
 	Ops     []Op
 	MCP     []MCPOp
+	held    map[string]bool // servers Apply left for a running account
 }
 
 // registries are the plugin registries, which hold absolute paths.

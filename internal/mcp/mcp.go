@@ -807,6 +807,25 @@ func deleteAll(m map[string]json.RawMessage, names []string) bool {
 	return found
 }
 
+// SetUserServers puts servers into the user MCP servers of profileDir's
+// .claude.json, adding or replacing each by name, under Claude Code's lock
+// and after a backup in stateDir; it makes the file when there is none and
+// writes nothing when every server is already there as given. The caller
+// must make sure no Claude Code session runs in this profile.
+func SetUserServers(profileDir, stateDir string, servers map[string]json.RawMessage) error {
+	return editServers(profileDir, stateDir, true, func(cur map[string]json.RawMessage) bool {
+		changed := false
+		for n, def := range servers {
+			if old, ok := cur[n]; ok && SameDef(old, def) {
+				continue
+			}
+			cur[n] = def
+			changed = true
+		}
+		return changed
+	})
+}
+
 // editServers lets edit change the mcpServers of a profile's .claude.json;
 // see editDoc.
 func editServers(profileDir, stateDir string, create bool, edit func(servers map[string]json.RawMessage) bool) error {
