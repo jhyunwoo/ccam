@@ -11,6 +11,9 @@ import (
 const (
 	Headroom = "headroom" // the least weekly usage within nearFive of the lowest 5-hour usage (default)
 	Expiring = "expiring" // the soonest 5-hour reset, so its quota is not left unused
+	// ExpiringWeekly takes the soonest weekly reset, so the week's quota is
+	// not left unused.
+	ExpiringWeekly = "expiring-weekly"
 	// Balance takes the account whose weekly quota would go unused first:
 	// the most left per day until its reset, less for each running session.
 	Balance = "balance"
@@ -24,7 +27,7 @@ type Policy struct {
 	// means 100. Accounts at or over it are only chosen when no account is
 	// below it, and accounts at 100% never.
 	MaxUsage float64
-	Strategy string // Headroom (also "") or Expiring
+	Strategy string // Headroom (also ""), Expiring, ExpiringWeekly or Balance
 	Model    string // the --model argument, if any
 }
 
@@ -33,8 +36,8 @@ func (p Policy) Check() error {
 	if p.MaxUsage < 0 || p.MaxUsage > 100 {
 		return fmt.Errorf("auto_max_usage must be between 1 and 100, not %g", p.MaxUsage)
 	}
-	if p.Strategy != "" && p.Strategy != Headroom && p.Strategy != Expiring && p.Strategy != Balance {
-		return fmt.Errorf("auto_strategy must be %q, %q or %q, not %q", Headroom, Expiring, Balance, p.Strategy)
+	if p.Strategy != "" && p.Strategy != Headroom && p.Strategy != Expiring && p.Strategy != ExpiringWeekly && p.Strategy != Balance {
+		return fmt.Errorf("auto_strategy must be %q, %q, %q or %q, not %q", Headroom, Expiring, ExpiringWeekly, Balance, p.Strategy)
 	}
 	return nil
 }
@@ -209,6 +212,11 @@ func (p Policy) before(a, b *Report, now time.Time) bool {
 		if ra != rb {
 			return ra < rb
 		}
+	case ExpiringWeekly:
+		ra, rb := weekResetIn(a, now), weekResetIn(b, now)
+		if ra != rb {
+			return ra < rb
+		}
 	case Balance:
 		ua, ub := urgency(a, now), urgency(b, now)
 		if ua != ub {
@@ -293,6 +301,11 @@ func (p Policy) why(r *Report, reports []*Report, now time.Time, every string) s
 		if at := r.Limits.FiveHour.ResetsAt; !at.IsZero() {
 			return fmt.Sprintf("its 5-hour window resets first, in %s (%s)", Duration(at.Sub(now)), five)
 		}
+	case ExpiringWeekly:
+		if in := weekResetIn(r, now); in != never {
+			return fmt.Sprintf("its week resets first, in %s (%.0f%% of its week used)", Duration(in), r.Limits.Weekly.Percent)
+		}
+		return fmt.Sprintf("its weekly reset is unknown (%s)", five)
 	case Balance:
 		w := r.Limits.Weekly
 		why := "its weekly use is unknown"
@@ -340,6 +353,10 @@ func (p Policy) Use(r *Report, now time.Time) string {
 			if at := r.Limits.FiveHour.ResetsAt; !at.IsZero() {
 				return fmt.Sprintf("its 5-hour window resets in %s (%s)", Duration(at.Sub(now)), five)
 			}
+		case ExpiringWeekly:
+			if in := weekResetIn(r, now); in != never {
+				return fmt.Sprintf("its week resets in %s (%.0f%% of its week used)", Duration(in), r.Limits.Weekly.Percent)
+			}
 		case Balance:
 			return p.Why(r, nil, now) // it names no other account
 		}
@@ -352,9 +369,23 @@ func (p Policy) Use(r *Report, now time.Time) string {
 func resetIn(r *Report, now time.Time) time.Duration {
 	at := r.Limits.FiveHour.ResetsAt
 	if at.IsZero() {
-		return 1<<63 - 1
+		return never
 	}
 	return at.Sub(now)
+}
+
+// never is the time until a reset that is not known.
+const never time.Duration = 1<<63 - 1
+
+// weekResetIn is the time until r's weekly window resets. A reset that is
+// not known sorts last, and so does one already past: that week has started
+// over and its next reset is not known.
+func weekResetIn(r *Report, now time.Time) time.Duration {
+	w := r.Limits.Weekly
+	if !w.Known || !w.ResetsAt.After(now) {
+		return never
+	}
+	return w.ResetsAt.Sub(now)
 }
 
 // FreeAt returns when the first full account gets room again: the reset of

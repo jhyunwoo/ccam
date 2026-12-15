@@ -1,10 +1,10 @@
 ---
 title: "Tiếp tục khi chạm giới hạn"
 description: "Khi tài khoản chạm giới hạn sử dụng, ccam next --continue hoặc /ccam:switch đưa cuộc hội thoại sang tài khoản khác, còn --fallback chạy lại tác vụ -p."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Khi giới hạn sử dụng làm Claude Code dừng lại, bạn có thể chờ đến lúc đặt lại, hoặc làm tiếp ngay bằng một tài khoản khác của mình. ccam có bốn cách để làm tiếp:
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto` tra cứu cùng lúc mức sử dụng của mọi tài khoản, như `ccam usage`, rồi chọn tài khoản đã đăng nhập còn nhiều hạn mức nhất, bỏ qua các tài khoản đã ở mức 100% ([cách chọn](/docs/account-selection#choosing-by-usage)). Khi đó, dòng `→` nêu lý do của lựa chọn. Hai tùy chọn sau thay đổi cách xếp hạng tài khoản:
 
 - `--max-usage <1-100>`: tài khoản có mức sử dụng dưới ngưỡng này được xét trước; các tài khoản khác chỉ được xét khi không còn tài khoản nào dưới ngưỡng. Nếu không có tùy chọn này, ccam dùng `auto_max_usage` trong `config.toml`, hoặc 100 nếu chưa đặt.
-- `--strategy headroom|expiring|balance`: `headroom` chọn tài khoản có mức sử dụng hàng tuần thấp nhất trong số các tài khoản có mức sử dụng 5 giờ cách mức thấp nhất không quá 3 điểm; `expiring` chọn tài khoản có giới hạn 5 giờ đặt lại sớm nhất; còn `balance` chọn tài khoản còn nhiều hạn mức hàng tuần nhất tính theo mỗi ngày ([các chiến lược](/docs/account-selection#choosing-by-usage)). Nếu không có tùy chọn này, ccam dùng `auto_strategy`, hoặc `headroom` nếu chưa đặt.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` chọn tài khoản có mức sử dụng hàng tuần thấp nhất trong số các tài khoản có mức sử dụng 5 giờ cách mức thấp nhất không quá 3 điểm; `expiring` chọn tài khoản có giới hạn 5 giờ đặt lại sớm nhất, `expiring-weekly` chọn tài khoản có tuần đặt lại sớm nhất; còn `balance` chọn tài khoản còn nhiều hạn mức hàng tuần nhất tính theo mỗi ngày ([các chiến lược](/docs/account-selection#choosing-by-usage)). Nếu không có tùy chọn này, ccam dùng `auto_strategy`, hoặc `headroom` nếu chưa đặt.
 
 ```sh
 ccam next --auto --cross-org

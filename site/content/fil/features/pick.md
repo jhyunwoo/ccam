@@ -1,10 +1,10 @@
 ---
 title: "Pagpili ng account para sa mga script"
 description: "Ipi-print ng ccam pick para sa script ang account na may pinakamaraming natitira, iba-iba ang account ng sabay na worker, at 75 ang exit code kapag wala."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 Ipi-print ng `ccam pick` ang pangalan ng naka-log in na account na may pinakamaraming natitira, para masimulan ng isang script ang Claude Code gamit ito. Magkakaibang account ang napupunta sa mga worker na sabay-sabay na sinimulan, hangga't may sapat na account na may natitira, kaya kumakalat sa mga account mo ang isang batch ng mga `claude -p` job sa halip na simutin ang iisang account.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`: bilangin din ang lingguhang window ng model na iyon, gaya ng `opus`, para hindi mapili sa isang Opus job ang account na ubos na ang Opus allowance.
 - `--max-usage <1-100>`: nauuna ang mga account na mas mababa rito ang usage. Kapag wala ito, ang `auto_max_usage` ang nalalapat, at kung wala rin iyon, 100.
-- `--strategy headroom|expiring|balance`: kinukuha ng `headroom` ang may pinakamaliit na lingguhang usage sa mga account na nasa loob ng 3 puntos ng pinakamababang 5-oras na usage, ng `expiring` ang pinakamaagang 5-oras na reset, at ng `balance` ang may pinakamaraming natitirang lingguhang quota bawat araw, na inuuna ang may mas kaunting tumatakbong session. Kapag wala ito, ang `auto_strategy` ang nalalapat, at kung wala rin iyon, ang `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: kinukuha ng `headroom` ang may pinakamaliit na lingguhang usage sa mga account na nasa loob ng 3 puntos ng pinakamababang 5-oras na usage, ng `expiring` ang pinakamaagang 5-oras na reset, ng `expiring-weekly` ang pinakamaagang lingguhang reset, at ng `balance` ang may pinakamaraming natitirang lingguhang quota bawat araw, na inuuna ang may mas kaunting tumatakbong session. Kapag wala ito, ang `auto_strategy` ang nalalapat, at kung wala rin iyon, ang `headroom`.
 - `--cross-org`: pumili rin sa mga account ng ibang organisasyon. Kapag wala ito, ang `cross_org` ang nagpapasya, at naka-off ito maliban kung itakda mo.
 
 Ganoon din pumipili ang `ccam --dry-run pick`, pero hindi nito itinatala ang pick, kaya puwedeng piliin ulit ng susunod na pick ang parehong account.

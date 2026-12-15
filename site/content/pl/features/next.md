@@ -1,10 +1,10 @@
 ---
 title: "Kontynuacja po osiągnięciu limitu"
 description: "Gdy konto osiągnie limit użycia, ccam next --continue przenosi rozmowę na inne konto, /ccam:switch ją przekazuje, a --fallback ponawia zadania -p."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Gdy limit użycia zatrzyma Claude Code, możesz poczekać na reset albo od razu pracować dalej na innym ze swoich kont. ccam daje cztery sposoby, żeby pracować dalej:
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto` sprawdza naraz użycie wszystkich kont, tak jak `ccam usage`, i wybiera zalogowane konto z największym zapasem, pomijając konta na poziomie 100% ([jak to działa](/docs/account-selection#choosing-by-usage)). Wiersz `→` podaje wtedy powód wyboru. Kolejność kont zmieniają dwie opcje:
 
 - `--max-usage <1-100>`: konta poniżej tego użycia mają pierwszeństwo, a pozostałe wchodzą w grę dopiero wtedy, gdy żadne nie jest poniżej progu. Bez tej opcji obowiązuje `auto_max_usage` z `config.toml`, a gdy go nie ustawiono, 100.
-- `--strategy headroom|expiring|balance`: `headroom` wybiera konto z najmniejszym tygodniowym użyciem spośród kont, których 5-godzinne użycie mieści się w 3 punktach procentowych od najniższego, `expiring` konto, którego 5-godzinne okno zresetuje się najwcześniej, a `balance` konto, któremu zostało najwięcej tygodniowego limitu w przeliczeniu na dzień ([strategie](/docs/account-selection#choosing-by-usage)). Bez tej opcji obowiązuje `auto_strategy`, a gdy go nie ustawiono, `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` wybiera konto z najmniejszym tygodniowym użyciem spośród kont, których 5-godzinne użycie mieści się w 3 punktach procentowych od najniższego, `expiring` konto, którego 5-godzinne okno zresetuje się najwcześniej, `expiring-weekly` konto, którego tydzień zresetuje się najwcześniej, a `balance` konto, któremu zostało najwięcej tygodniowego limitu w przeliczeniu na dzień ([strategie](/docs/account-selection#choosing-by-usage)). Bez tej opcji obowiązuje `auto_strategy`, a gdy go nie ustawiono, `headroom`.
 
 ```sh
 ccam next --auto --cross-org

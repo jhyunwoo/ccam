@@ -1,10 +1,10 @@
 ---
 title: "Diğer hesaplarda alt ajanlar"
 description: "ccam agent, Claude Code görevinin bir kısmını başka bir hesabınızla çalıştırıp Claude'un yanıtını getirir; böylece uzun görev birkaç hesabın kullanımını harcar."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Claude Code'un kendi alt ajanları, onları başlatan oturumun hesabıyla çalışır ve o hesabın kullanımını harcar. `ccam agent "<task>"` ise bir görevi aynı klasörde diğer hesaplarınızdan biriyle `claude -p` üzerinden çalıştırır ve Claude'un son yanıtını yazdırır. Claude Code içinden çağrıldığında, başka bir hesabın kullanımını harcayan bir alt ajan gibi çalışır; böylece uzun bir görev, oturumun kendi hesabının limiti dolduktan sonra da sürebilir. [herdr ya da Herdr uygulaması](/guides/herdr) içinde ajan bunun yerine kendi panelinde ya da terminalinde çalışabilir; orada onu izler, izin istemlerini yanıtlarsınız ([herdr içinde](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` hesabı [`ccam pick`](/features/pick) komutunun yaptığı gibi seçer ve aynı seçenekleri alır:
 
 - `--max-usage <1-100>`: kullanımı bu değerin altındaki hesaplar önce gelir. Seçenek verilmezse `auto_max_usage`, o da yoksa 100 geçerlidir.
-- `--strategy headroom|expiring|balance`: [seçim kuralı](/docs/account-selection#choosing-by-usage). Seçenek verilmezse `auto_strategy`, o da yoksa `headroom` geçerlidir.
+- `--strategy headroom|expiring|expiring-weekly|balance`: [seçim kuralı](/docs/account-selection#choosing-by-usage). Seçenek verilmezse `auto_strategy`, o da yoksa `headroom` geçerlidir.
 - `--cross-org`: görevi başka kuruluşların hesaplarıyla da çalıştırabilir. Seçenek verilmezse kararı `cross_org` verir; siz açmadıkça bu ayar kapalıdır.
 - `--wait[=<duration>]`: hiçbir hesapta pay yoksa 75 koduyla çıkmak yerine ilk sıfırlanacak hesabı bekler; en fazla 5 saat ya da ikinci satırdaki gibi `=` işaretinden sonra verdiğiniz süre kadar.
 

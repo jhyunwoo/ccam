@@ -1,10 +1,10 @@
 ---
 title: "Amfanin kowane asusu"
 description: "ccam usage yana nuna iyakokin awa 5, na mako da na model na kowane asusun Claude Code a lokaci ɗaya; ccam statusline yana saka asusu da amfaninsa a Claude Code."
-updated: 2026-12-13
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "3824ebbf36f2"
+sourceHash: "62f0b1b43203"
 ---
 
 `ccam usage` yana nuna yawan abin da kowane asusu ya yi amfani da shi daga kowace iyaka, ga dukan asusai a lokaci ɗaya: iyakar awa 5, iyakar mako, da iyakar mako ta kowane model (kamar Fable). Ka duba shi kafin ka fara dogon aiki, ko idan Claude Code ya ce wata iyaka ta kusa, don ka ga asusun da ke da sauran sarari. `ccam statusline` kuma yana saka sunan asusun da amfaninsa a layin matsayi na Claude Code yayin da kake aiki. Idan kana son ganin tokens da ƙiyasin kuɗin da ke bayan wannan amfanin, `ccam ccusage` yana gudanar da [ccusage](https://ccusage.com) a kan tattaunawar kowane asusu ([a ƙasa](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ Idan Claude Code ya ƙi wata buƙata saboda wata taga ta cika, wannan tagar tana
 
 Asusun da ba a shiga da shi ba yana nuna `not logged in → ccam login <name>`, asusun API key kuma yana nuna `no limits (API)`. Bayani kan shigar da ta ƙare yana [ƙasa](#expired-logins).
 
-Layin ƙarshe yana bayyana ne kawai idan kana da asusu fiye da ɗaya. Yana ambaton asusun da [`ccam next --auto`](/features/next) zai buɗe, bisa kusan ƙa'idodi iri ɗaya: `auto_max_usage`, `auto_strategy`, [fifiko](/docs/account-selection#priority) idan `use_priority = true`, zaman da ke gudana, da ƙungiyar asusun da ka yi amfani da shi na ƙarshe. Ba ya taɓa ambaton asusun da wata tagarsa ta kai 100% ([Yadda ccam ke zaɓar asusu](/docs/account-selection#choosing-by-usage)). Ba kamar `ccam next --auto` ba, ba ya duba shiga, don haka zai iya ambaton asusun da shigarsa ta ƙare. Da dabarar tsoho, `headroom`, layin yana cewa `→ Most headroom: <name>`; da `expiring` ko `balance`, ko kuma idan fifiko ne ya yanke zaɓin, yana ba da dalili, kamar `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Don ci gaba da wannan asusun idan an kai iyaka, duba [Ci gaba idan an kai iyaka](/features/next) da [Sauya asusu ta atomatik](/features/auto-switch).
+Layin ƙarshe yana bayyana ne kawai idan kana da asusu fiye da ɗaya. Yana ambaton asusun da [`ccam next --auto`](/features/next) zai buɗe, bisa kusan ƙa'idodi iri ɗaya: `auto_max_usage`, `auto_strategy`, [fifiko](/docs/account-selection#priority) idan `use_priority = true`, zaman da ke gudana, da ƙungiyar asusun da ka yi amfani da shi na ƙarshe. Ba ya taɓa ambaton asusun da wata tagarsa ta kai 100% ([Yadda ccam ke zaɓar asusu](/docs/account-selection#choosing-by-usage)). Ba kamar `ccam next --auto` ba, ba ya duba shiga, don haka zai iya ambaton asusun da shigarsa ta ƙare. Da dabarar tsoho, `headroom`, layin yana cewa `→ Most headroom: <name>`; da `expiring`, `expiring-weekly` ko `balance`, ko kuma idan fifiko ne ya yanke zaɓin, yana ba da dalili, kamar `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Don ci gaba da wannan asusun idan an kai iyaka, duba [Ci gaba idan an kai iyaka](/features/next) da [Sauya asusu ta atomatik](/features/auto-switch).
 
 ### Bibiyar lambobin
 

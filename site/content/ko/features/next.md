@@ -1,10 +1,10 @@
 ---
 title: 한도에 걸렸을 때 이어 가기
 description: "계정이 사용량 한도에 걸리면 ccam next --continue로 대화를 다른 계정에서 이어 가고, /ccam:switch로 대화를 넘기고, --fallback으로 -p 작업을 다시 실행합니다."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 사용량 한도 때문에 Claude Code가 멈추면 초기화를 기다려도 되고, 내 다른 계정으로 바로 이어 가도 됩니다. ccam으로 이어 가는 방법은 네 가지입니다.
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto`는 `ccam usage`처럼 모든 계정의 사용량을 한꺼번에 조회하고, 로그인된 계정 중 여유가 가장 많은 계정을 고릅니다. 100%인 계정은 건너뜁니다([고르는 방식](/docs/account-selection#choosing-by-usage)). 이때 `→` 줄에 고른 이유가 함께 나옵니다. 계정의 순위를 정하는 방식은 두 옵션으로 바꿀 수 있습니다.
 
 - `--max-usage <1-100>`: 사용량이 이 값보다 낮은 계정을 먼저 고르고, 그런 계정이 하나도 없을 때만 나머지에서 고릅니다. 옵션이 없으면 `config.toml`의 `auto_max_usage` 설정값을, 설정도 없으면 100을 씁니다.
-- `--strategy headroom|expiring|balance`: `headroom`은 5시간 사용량이 가장 낮은 계정과 3%p 안쪽인 계정 중 주간 사용량이 가장 적은 계정을, `expiring`은 5시간 한도가 가장 먼저 초기화되는 계정을, `balance`는 하루당 남은 주간 사용량이 가장 많은 계정을 고릅니다([전략](/docs/account-selection#choosing-by-usage)). 옵션이 없으면 `auto_strategy` 설정값을, 설정도 없으면 `headroom`을 씁니다.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom`은 5시간 사용량이 가장 낮은 계정과 3%p 안쪽인 계정 중 주간 사용량이 가장 적은 계정을, `expiring`은 5시간 한도가 가장 먼저 초기화되는 계정을, `expiring-weekly`는 주간 한도가 가장 먼저 초기화되는 계정을, `balance`는 하루당 남은 주간 사용량이 가장 많은 계정을 고릅니다([전략](/docs/account-selection#choosing-by-usage)). 옵션이 없으면 `auto_strategy` 설정값을, 설정도 없으면 `headroom`을 씁니다.
 
 ```sh
 ccam next --auto --cross-org

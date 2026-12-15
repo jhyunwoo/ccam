@@ -1,10 +1,10 @@
 ---
 title: "Yadda ccam ke zaɓar asusu"
 description: "Idan ba ka ambaci asusu ba, ccam yana zaɓar ɗaya bisa folda, bi da bi ko bisa amfani. Ga ƙa'idodin ccam next, --fallback, ccam pick, ccam agent da auto_switch."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 Idan ka ambaci asusu, kamar a `ccam work` ko da gajeren umarni kamar `ccwork`, ccam yana fara wannan asusun. A duk sauran farawa, ccam ne ke zaɓa maka asusu bisa ɗaya daga cikin ƙa'idodi uku: foldar da kake ciki, bi da bi, ko yawan abin da kowane asusu ya yi amfani da shi daga iyakokinsa. Wannan shafin yana bayyana ƙa'idodin uku, wace ƙa'ida kowane umarni ke bi, fifikon da za ka iya ba asusai, da asusan da ba a taɓa zaɓa ba.
@@ -62,12 +62,13 @@ ccam yana rarraba asusai zuwa matakai uku:
 2. **Ya wuce ma'auni**: asusun yana ƙasa da 100% amma ya kai ko ya wuce `auto_max_usage`. ccam yana amfani da irin waɗannan asusai ne kawai idan babu asusun da ke da sarari, kuma a lokacin dabarar `headroom` ce ke zaɓa. Idan ana rarraba aiki a kan asusai, asusun da aka zaɓa jim kaɗan da ya wuce yana komawa ƙarshe, ko da hakan zai sa a ɗauki wanda ya wuce `auto_max_usage` ([a ƙasa](#spreading-parallel-work)).
 3. **Ya cika**: wata tagarsa ta kai 100%, ko ccam bai san amfaninsa na awa 5 ba. ccam ba ya taɓa zaɓar irin wannan asusu, sai dai `--fallback`, da `ccam agent` idan yana ci gaba bayan iyaka, suna gwada asusan da ba a san amfaninsu ba a ƙarshe.
 
-Dabarar ita ce `auto_strategy` a `config.toml`, ko `--strategy` don umarni ɗaya:
+Ka zaɓi dabarar a [dashboard](/features/dashboard) da `b`, wanda yake adana ta a matsayin `auto_strategy` a `config.toml`; `--strategy` yana soke ta don umarni ɗaya:
 
 | Dabara | Abin da take ɗauka | Ta dace da |
 | --- | --- | --- |
 | `headroom` (tsoho) | Daga cikin asusan da amfaninsu na awa 5 bai fi mafi ƙanƙanta da maki 3 ba, wanda ya fi ƙarancin amfani a makonsa. Asusu mai 12% yana gaba da mai 10% idan ya yi amfani da ƙasa daga makonsa, amma mai 14% ba ya gaba | Mafi yawan sarari a yanzu |
 | `expiring` | Asusun da tagarsa ta awa 5 za ta fi kowa saurin sake saitawa | Amfani da kason awa 5 kafin ya sake saitawa a banza |
+| `expiring-weekly` | Asusun da tagarsa ta mako za ta fi kowa saurin sake saitawa. Asusun da ba a san lokacin sake saitin makonsa ba yana zuwa na ƙarshe, kuma amfanin awa 5 yana raba tsakanin masu daidaito | Amfani da kason mako kafin ya sake saitawa a banza |
 | `balance` | Asusun da ya fi yawan kason mako da ya rage ga kowace rana har zuwa sake saitin makonsa, kuma kowane zaman ccam da ke gudana a kansa yana rage darajarsa | Kashe kason mako daidai-wa-daida a kan zama da dama |
 
 Lambobin suna bin ƙa'idodin `ccam usage`: ccam yana sake amfani da lambobin da aka samo ƙasa da daƙiƙa 60 da suka wuce, kuma asusun da bai amsa ba, ko wanda access token ɗinsa ya ƙare, ccam yana auna shi da lambobinsa da aka ajiye. Tagar da aka ajiye wadda lokacin sake saitinta ya wuce tana ƙirguwa a 0%. Da tushen tsoho, `live`, neman amfanin kowane asusu yana samun daƙiƙa 3, kuma zaɓi ba ya taɓa sabunta bayanan shiga. Da `usage_source = "claude"`, Claude Code ne ke neman lambobin da kansa (har zuwa daƙiƙa 20, ko 50 idan token ɗin yana gab da ƙarewa), kuma yana sabunta token ɗin yayin da yake farawa.
@@ -159,7 +160,7 @@ Saitunan da suka shafi dukan asusai suna zuwa a saman `config.toml`, sama da `[[
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Saiti | Don umarni ɗaya | Tsoho |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, ko `b` a dashboard | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | babu | `false` |
 

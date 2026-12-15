@@ -1,10 +1,10 @@
 ---
 title: "ccam 如何选择账号"
 description: "不指定账号时，ccam 会按文件夹、轮流顺序或用量选出一个账号。本页说明 ccam next、--fallback、ccam pick、ccam agent 和 auto_switch 背后的规则。"
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 如果你指定了账号，例如运行 `ccam work`，或者用 `ccwork` 这样的快捷命令，ccam 就启动那个账号。其他启动都由 ccam 按三条规则之一替你选择：看你所在的文件夹、轮流使用，或者看每个账号已经用掉了多少限额。本页说明这三条规则、哪个命令用哪条规则、可以给账号设置的优先级，以及哪些账号永远不会入选。
@@ -62,12 +62,13 @@ ccam 把账号分成三档：
 2. **超出阈值**：低于 100%，但已达到或超过 `auto_max_usage`。只有在没有账号有余量时才会用到，这时由 `headroom` 策略选择。把工作分散到多个账号时，刚挑选过的账号排在最后，哪怕因此要选一个超过 `auto_max_usage` 的账号（[见下文](#spreading-parallel-work)）。
 3. **已满**：某个窗口已达 100%，或者 ccam 不知道它的 5 小时用量。这类账号从不入选，只有 `--fallback` 和达到限额后继续运行的 `ccam agent` 例外：它们会把用量未知的账号放在最后尝试。
 
-策略由 `config.toml` 中的 `auto_strategy` 设置，单个命令可以用 `--strategy` 指定：
+在[仪表盘](/features/dashboard)中按 `b` 选择策略，它会保存为 `config.toml` 中的 `auto_strategy`；单个命令可以用 `--strategy` 覆盖：
 
 | 策略 | 选择 | 适合 |
 | --- | --- | --- |
 | `headroom`（默认） | 在 5 小时用量与最低值相差不超过 3 个百分点的账号中，选每周用量最少的那个。每周用量更少时，12% 的账号会胜过 10% 的账号，但 14% 的账号不会 | 眼下余量最多 |
 | `expiring` | 5 小时窗口最早重置的账号 | 赶在 5 小时额度白白重置之前把它用掉 |
+| `expiring-weekly` | 每周窗口最早重置的账号。每周重置时间未知的账号排在最后，5 小时用量用来决定并列的先后 | 赶在每周额度白白重置之前把它用掉 |
 | `balance` | 到每周窗口重置为止，平均每天剩余的每周额度最多的账号；计算时，正在使用这个账号的每个 ccam 会话都算作对它的占用 | 把每周额度均匀地分摊到多个会话 |
 
 这些数据遵循 `ccam usage` 的规则：不到 60 秒的数据会直接复用；没有响应或访问令牌已过期的账号，按它保存的数据判断。重置时间已过的已保存窗口按 0% 计算。使用默认的 `live` 来源时，每个账号的查询有 3 秒时间，选择账号时从不为登录续期；设置 `usage_source = "claude"` 时，由 Claude Code 自己查询用量（最多 20 秒，令牌即将过期时最多 50 秒），并在启动时为令牌续期。
@@ -159,7 +160,7 @@ priority = 2
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | 设置 | 用于单个命令 | 默认值 |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`，或仪表盘中的 `b` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | 无 | `false` |
 

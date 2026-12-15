@@ -1,7 +1,7 @@
 ---
 title: Continuing at the limit
 description: "When an account hits its usage limit, ccam next --continue carries the conversation to another account, /ccam:switch hands it on and --fallback reruns -p jobs."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: source
 ---
@@ -36,7 +36,7 @@ ccam next --auto --strategy balance
 `--auto` looks up every account's usage at once, as `ccam usage` does, and picks the logged-in account with the most room, skipping accounts at 100% ([how](/docs/account-selection#choosing-by-usage)). The `→` line then gives the reason for the choice. Two options change how it ranks the accounts:
 
 - `--max-usage <1-100>`: accounts below this usage come first, and the others only when none is below it. Without the option, `auto_max_usage` in `config.toml` applies, otherwise 100.
-- `--strategy headroom|expiring|balance`: `headroom` takes the least weekly usage among the accounts within 3 points of the lowest 5-hour usage, `expiring` the account whose 5-hour window resets first, and `balance` the one with the most weekly quota left per day ([strategies](/docs/account-selection#choosing-by-usage)). Without the option, `auto_strategy` applies, otherwise `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` takes the least weekly usage among the accounts within 3 points of the lowest 5-hour usage, `expiring` the account whose 5-hour window resets first, `expiring-weekly` the account whose week resets first, and `balance` the one with the most weekly quota left per day ([strategies](/docs/account-selection#choosing-by-usage)). Without the option, `auto_strategy` applies, otherwise `headroom`.
 
 ```sh
 ccam next --auto --cross-org

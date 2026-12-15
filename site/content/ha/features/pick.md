@@ -1,10 +1,10 @@
 ---
 title: "Zaɓar asusu don rubutun umarni"
 description: "ccam pick yana buga asusun da ya fi sarari don rubutun umarni, ya ba workers da aka fara tare asusai daban-daban, sannan ya fita da 75 idan babu mai sarari."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick` yana buga sunan asusun da ya fi sarari a cikin asusan da aka shiga da su, don rubutun umarni ya fara Claude Code da shi. Workers da aka fara a lokaci ɗaya kowannensu yana samun asusu dabam muddin akwai isassun asusai masu sarari, don haka tarin ayyukan `claude -p` yana rarrabuwa a kan asusanka maimakon ya shanye asusu ɗaya.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`: yana ƙirga tagar mako ta wannan model ɗin ma, kamar `opus`, don kada a zaɓi asusun da ya gama kason Opus ɗinsa don aikin Opus.
 - `--max-usage <1-100>`: asusan da amfaninsu ke ƙasa da wannan suna zuwa farko. Idan babu shi, `auto_max_usage` ne ke aiki; idan kuma babu wannan, 100.
-- `--strategy headroom|expiring|balance`: `headroom` yana ɗaukar wanda ya fi ƙarancin amfanin mako a cikin asusan da amfaninsu na awa 5 bai fi mafi ƙanƙanta da maki 3 ba; `expiring` yana ɗaukar wanda tagarsa ta awa 5 za ta fi saurin sake saitawa; `balance` kuma yana ɗaukar wanda ya fi yawan kason mako da ya rage ga kowace rana, yana fifita wanda zamansa masu gudana suka fi ƙaranci. Idan babu shi, `auto_strategy` ne ke aiki; in ba haka ba, `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` yana ɗaukar wanda ya fi ƙarancin amfanin mako a cikin asusan da amfaninsu na awa 5 bai fi mafi ƙanƙanta da maki 3 ba; `expiring` yana ɗaukar wanda tagarsa ta awa 5 za ta fi saurin sake saitawa; `expiring-weekly` yana ɗaukar wanda tagarsa ta mako za ta fi saurin sake saitawa; `balance` kuma yana ɗaukar wanda ya fi yawan kason mako da ya rage ga kowace rana, yana fifita wanda zamansa masu gudana suka fi ƙaranci. Idan babu shi, `auto_strategy` ne ke aiki; in ba haka ba, `headroom`.
 - `--cross-org`: yana zaɓa daga asusan wasu ƙungiyoyi ma. Idan babu shi, `cross_org` ne ke yanke hukunci, kuma a kashe yake sai idan ka saita shi.
 
 `ccam --dry-run pick` yana zaɓa ta irin wannan hanya, amma ba ya rubuta zaɓin, don haka zaɓi na gaba zai iya sake ɗaukar wannan asusun.

@@ -1,10 +1,10 @@
 ---
 title: "Jinsi ccam inavyochagua akaunti"
 description: "Usipotaja akaunti, ccam huchagua moja kwa folda, kwa zamu au kwa matumizi. Hizi ndizo kanuni za ccam next, --fallback, ccam pick, ccam agent na auto_switch."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 Ukitaja akaunti, kama katika `ccam work` au kwa njia fupi kama `ccwork`, ccam huanzisha akaunti hiyo. Katika kila uanzishaji mwingine, ccam hukuchagulia akaunti kwa mojawapo ya kanuni tatu: kwa folda uliyomo, kwa zamu, au kwa kiasi ambacho kila akaunti imekwisha kutumia katika vikomo vyake. Ukurasa huu unaeleza kanuni hizo tatu, amri ipi hutumia kanuni ipi, vipaumbele unavyoweza kuzipa akaunti, na akaunti zipi hazichaguliwi kamwe.
@@ -62,12 +62,13 @@ ccam hugawa akaunti katika madaraja matatu:
 2. **Imevuka kiwango**: chini ya 100%, lakini imefikia au kuvuka `auto_max_usage`. Hutumika tu pale ambapo hakuna akaunti yenye nafasi, na hapo mkakati wa `headroom` ndio huchagua. Kazi inapogawanywa kwa akaunti kadhaa, akaunti iliyochaguliwa muda mfupi uliopita huwekwa mwisho, hata kama hilo linamaanisha kuchukua akaunti iliyovuka `auto_max_usage` ([hapa chini](#spreading-parallel-work)).
 3. **Imejaa**: dirisha moja liko kwenye 100%, au ccam haijui matumizi ya saa 5. Haichaguliwi kamwe, isipokuwa kwamba `--fallback`, pamoja na `ccam agent` inapoendelea baada ya kikomo, hujaribu mwishoni akaunti zenye matumizi yasiyojulikana.
 
-Mkakati huwekwa kwa `auto_strategy` katika `config.toml`, au kwa `--strategy` kwa amri moja:
+Chagua mkakati kwenye [dashibodi](/features/dashboard) kwa `b`, ambayo huuhifadhi kama `auto_strategy` katika `config.toml`; `--strategy` huubatilisha kwa amri moja:
 
 | Mkakati | Huchagua | Unafaa kwa |
 | --- | --- | --- |
 | `headroom` (chaguo-msingi) | Kati ya akaunti zilizo ndani ya pointi 3 kutoka matumizi ya chini zaidi ya saa 5, ile iliyotumia sehemu ndogo zaidi ya wiki yake. Akaunti iliyo kwenye 12% huishinda iliyo kwenye 10% ikiwa imetumia sehemu ndogo zaidi ya wiki yake, lakini iliyo kwenye 14% haiishindi | Nafasi kubwa zaidi kwa sasa |
 | `expiring` | Akaunti ambayo dirisha lake la saa 5 litaanza upya mapema zaidi | Kutumia kiwango cha saa 5 kabla hakijaanza upya bila kutumika |
+| `expiring-weekly` | Akaunti ambayo dirisha lake la wiki litaanza upya mapema zaidi. Akaunti ambayo muda wake wa kuanza upya kwa wiki haujulikani huwekwa mwisho, na matumizi ya saa 5 huamua pale zinapolingana | Kutumia kiwango cha wiki kabla hakijaanza upya bila kutumika |
 | `balance` | Akaunti iliyobakiwa na kiwango kikubwa zaidi cha wiki kwa kila siku hadi wiki yake ianze upya, huku kila kipindi cha ccam kinachoendeshwa kwenye akaunti hiyo kikihesabiwa | Kutumia viwango vya wiki kwa usawa katika vipindi kadhaa |
 
 Namba hufuata kanuni za `ccam usage`: namba zilizopatikana chini ya sekunde 60 zilizopita hutumiwa tena, na akaunti isiyojibu, au ambayo tokeni yake ya ufikiaji imeisha muda, hupimwa kwa namba zake zilizohifadhiwa. Dirisha lililohifadhiwa ambalo muda wake wa kuanza upya umepita huhesabiwa kuwa 0%. Kwa chanzo chaguo-msingi cha `live`, ukaguzi wa kila akaunti hupewa sekunde 3, na uchaguzi hauhuishi kamwe taarifa za kuingia; kwa `usage_source = "claude"`, Claude Code yenyewe huangalia namba (hadi sekunde 20, au 50 tokeni inapokaribia kuisha muda) na huhuisha tokeni inapoanza.
@@ -159,7 +160,7 @@ Mipangilio ya akaunti zote huwekwa juu kabisa ya `config.toml`, kabla ya `[[grou
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Mpangilio | Kwa amri moja | Chaguo-msingi |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, au `b` kwenye dashibodi | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | hakuna | `false` |
 

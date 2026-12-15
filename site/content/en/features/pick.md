@@ -1,7 +1,7 @@
 ---
 title: Picking an account for scripts
 description: ccam pick prints the account with the most room for a script, gives workers started together different accounts, and exits 75 when none has room.
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: source
 ---
@@ -62,7 +62,7 @@ ccam pick --cross-org
 
 - `--model <model>`: also count that model's weekly window, such as `opus`, so an account that has used up its Opus allowance is not picked for an Opus job.
 - `--max-usage <1-100>`: accounts below this usage come first. Without it, `auto_max_usage` applies, otherwise 100.
-- `--strategy headroom|expiring|balance`: `headroom` takes the least weekly usage among the accounts within 3 points of the lowest 5-hour usage, `expiring` the soonest 5-hour reset and `balance` the most weekly quota left per day, with fewer running sessions first. Without it, `auto_strategy` applies, otherwise `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` takes the least weekly usage among the accounts within 3 points of the lowest 5-hour usage, `expiring` the soonest 5-hour reset, `expiring-weekly` the soonest weekly reset and `balance` the most weekly quota left per day, with fewer running sessions first. Without it, `auto_strategy` applies, otherwise `headroom`.
 - `--cross-org`: also choose accounts of other organizations. Without it, `cross_org` decides, and it is off unless you set it.
 
 `ccam --dry-run pick` chooses the same way but does not record the pick, so the next pick may choose the same account.

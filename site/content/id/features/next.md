@@ -1,10 +1,10 @@
 ---
 title: "Melanjutkan saat batas tercapai"
 description: "Saat akun mencapai batas penggunaan, ccam next --continue membawa percakapan ke akun lain, /ccam:switch menyerahkannya, dan --fallback mengulang tugas -p."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Saat batas penggunaan menghentikan Claude Code, Anda bisa menunggu reset atau langsung lanjut sebagai salah satu akun Anda yang lain. ccam menyediakan empat cara untuk melanjutkan:
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto` mengecek penggunaan semua akun sekaligus, seperti `ccam usage`, lalu memilih akun dengan sisa kuota terbanyak di antara akun yang sudah login, dan melewati akun yang sudah 100% ([caranya](/docs/account-selection#choosing-by-usage)). Baris `→` lalu menyebutkan alasan pilihan itu. Dua opsi mengubah cara akun diperingkat:
 
 - `--max-usage <1-100>`: akun yang penggunaannya di bawah nilai ini didahulukan, dan akun lain baru dipakai jika tidak ada yang di bawahnya. Tanpa opsi ini, `auto_max_usage` di `config.toml` yang berlaku, atau 100 jika tidak diatur.
-- `--strategy headroom|expiring|balance`: `headroom` mengambil akun dengan penggunaan mingguan paling sedikit di antara akun yang penggunaan 5 jamnya paling banyak 3 poin di atas yang terendah, `expiring` mengambil akun yang jendela 5 jamnya paling cepat di-reset, dan `balance` mengambil akun dengan sisa kuota mingguan terbanyak per hari ([strategi](/docs/account-selection#choosing-by-usage)). Tanpa opsi ini, `auto_strategy` yang berlaku, atau `headroom` jika tidak diatur.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` mengambil akun dengan penggunaan mingguan paling sedikit di antara akun yang penggunaan 5 jamnya paling banyak 3 poin di atas yang terendah, `expiring` mengambil akun yang jendela 5 jamnya paling cepat di-reset, `expiring-weekly` mengambil akun yang jendela mingguannya paling cepat di-reset, dan `balance` mengambil akun dengan sisa kuota mingguan terbanyak per hari ([strategi](/docs/account-selection#choosing-by-usage)). Tanpa opsi ini, `auto_strategy` yang berlaku, atau `headroom` jika tidak diatur.
 
 ```sh
 ccam next --auto --cross-org

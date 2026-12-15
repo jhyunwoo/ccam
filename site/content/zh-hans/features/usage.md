@@ -1,10 +1,10 @@
 ---
 title: "所有账号的用量"
 description: "ccam usage 一次显示所有 Claude Code 账号的 5 小时限额、每周限额和模型限额用了多少，ccam statusline 则在 Claude Code 中显示账号和用量。"
-updated: 2026-12-13
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "3824ebbf36f2"
+sourceHash: "62f0b1b43203"
 ---
 
 `ccam usage` 一次列出所有账号各项限额的使用情况：5 小时限额、每周限额，以及各模型自己的每周限额（例如 Fable）。开始长任务之前，或者 Claude Code 提示快到限额时，可以用它看看哪个账号还有余量。`ccam statusline` 则在你工作时把账号名和用量显示在 Claude Code 的状态栏里。如果想看用量背后的 token 数和估算费用，`ccam ccusage` 会对所有账号的对话运行 [ccusage](https://ccusage.com)（[见下文](#tokens-and-costs-ccam-ccusage)）。
@@ -40,7 +40,7 @@ $ ccam usage
 
 未登录的账号显示 `not logged in → ccam login <name>`，API 密钥账号显示 `no limits (API)`。登录过期的情况见[下文](#expired-logins)。
 
-最后一行只在你有多个账号时显示，给出 [`ccam next --auto`](/features/next) 会打开的账号，所用的规则几乎相同：`auto_max_usage`、`auto_strategy`、`use_priority = true` 时的[优先级](/docs/account-selection#priority)、正在运行的会话、你上次所用账号的组织，并且从不选任何时间窗口已达 100% 的账号（[ccam 如何选择账号](/docs/account-selection#choosing-by-usage)）。和 `ccam next --auto` 不同的是，它不检查登录，所以给出的可能是登录已过期的账号。使用默认的 `headroom` 策略时，这一行是 `→ Most headroom: <name>`；使用 `expiring` 或 `balance` 时，或由优先级决定了选择时，会给出理由，例如 `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`。达到限额时想换成那个账号继续，参见[达到用量限制后继续工作](/features/next)和[达到用量限制时自动切换账号](/features/auto-switch)。
+最后一行只在你有多个账号时显示，给出 [`ccam next --auto`](/features/next) 会打开的账号，所用的规则几乎相同：`auto_max_usage`、`auto_strategy`、`use_priority = true` 时的[优先级](/docs/account-selection#priority)、正在运行的会话、你上次所用账号的组织，并且从不选任何时间窗口已达 100% 的账号（[ccam 如何选择账号](/docs/account-selection#choosing-by-usage)）。和 `ccam next --auto` 不同的是，它不检查登录，所以给出的可能是登录已过期的账号。使用默认的 `headroom` 策略时，这一行是 `→ Most headroom: <name>`；使用 `expiring`、`expiring-weekly` 或 `balance` 时，或由优先级决定了选择时，会给出理由，例如 `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`。达到限额时想换成那个账号继续，参见[达到用量限制后继续工作](/features/next)和[达到用量限制时自动切换账号](/features/auto-switch)。
 
 ### 持续刷新
 

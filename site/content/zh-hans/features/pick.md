@@ -1,10 +1,10 @@
 ---
 title: "为脚本选择账号"
 description: "ccam pick 为脚本输出余量最多的账号，让同时启动的任务分到不同的账号，并在没有账号有余量时以 75 退出。"
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick` 输出已登录账号中余量最多的那个账号的名称，让脚本用它启动 Claude Code。只要有足够多的账号还有余量，同时启动的任务就会各自分到不同的账号，所以一批 `claude -p` 任务会分散到你的各个账号上，而不是耗尽其中一个。
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`：同时计入这个模型的每周窗口，例如 `opus`，这样已经用完 Opus 额度的账号就不会被挑去跑 Opus 任务。
 - `--max-usage <1-100>`：用量低于这个值的账号优先。不指定时使用 `auto_max_usage`，没有设置则为 100。
-- `--strategy headroom|expiring|balance`：`headroom` 在 5 小时用量与最低值相差不超过 3 个百分点的账号中选每周用量最少的，`expiring` 选 5 小时窗口最早重置的，`balance` 选平均每天剩余每周额度最多的（正在运行的会话较少的账号优先）。不指定时使用 `auto_strategy`，没有设置则为 `headroom`。
+- `--strategy headroom|expiring|expiring-weekly|balance`：`headroom` 在 5 小时用量与最低值相差不超过 3 个百分点的账号中选每周用量最少的，`expiring` 选 5 小时窗口最早重置的，`expiring-weekly` 选每周窗口最早重置的，`balance` 选平均每天剩余每周额度最多的（正在运行的会话较少的账号优先）。不指定时使用 `auto_strategy`，没有设置则为 `headroom`。
 - `--cross-org`：也从其他组织的账号中选择。不指定时由 `cross_org` 决定；除非你设置了它，否则是关闭的。
 
 `ccam --dry-run pick` 以同样的方式选择，但不记录这次挑选，所以下一次挑选可能会选中同一个账号。

@@ -44,6 +44,9 @@ type Backend interface {
 	// use_priority on or off.
 	SetPriority(account string, n int) (*config.Config, error)
 	SetUsePriority(on bool) (*config.Config, error)
+	// SetStrategy sets auto_strategy, how accounts are chosen by usage;
+	// headroom is saved as the default (empty).
+	SetStrategy(s string) (*config.Config, error)
 	Remove(name string) (*config.Config, string, error)
 	// SameLogin names another account (or plain claude) whose folder holds
 	// the account's login, which Remove therefore does not log out; or "".
@@ -685,13 +688,22 @@ func (d *Dashboard) render() string {
 		}
 	}
 	tabLine := " " + strings.Join(tabs, " ")
-	// With use_priority on, "priority on" goes first where there is room.
-	labels := []string{d.autoSwitchLabel()}
+	// The labels go where there is room, the first dropped first: "priority
+	// on" with use_priority on, the strategy unless it is headroom, then
+	// auto_switch.
+	var labels []string
 	if d.cfg.UsePriority {
-		labels = slices.Insert(labels, 0, strings.TrimSuffix(t.accent().Render("priority on")+symDot+labels[0], symDot))
+		labels = append(labels, t.accent().Render("priority on"))
 	}
-	for _, label := range labels {
-		if gap := w - ansi.StringWidth(tabLine) - ansi.StringWidth(label) - 1; label != "" && gap > 1 {
+	if l := strategies[strategyIndex(d.cfg)].label; l != "" {
+		labels = append(labels, t.accent().Render(l))
+	}
+	if l := d.autoSwitchLabel(); l != "" {
+		labels = append(labels, l)
+	}
+	for i := range labels {
+		label := strings.Join(labels[i:], symDot)
+		if gap := w - ansi.StringWidth(tabLine) - ansi.StringWidth(label) - 1; gap > 1 {
 			tabLine += strings.Repeat(" ", gap) + label
 			break
 		}
@@ -879,6 +891,7 @@ func (d *Dashboard) helpView(w int) []string {
 			{"d", "make it the default"}, {"f", "use it in this folder"},
 			{"e", "rename"}, {"c", "shortcut command"}, {"x", "remove"},
 			{"p", "priority (lower first)"}, {"P", "turn priority on or off"},
+			{"b", "how accounts are chosen"},
 		}...)
 	case tabAgents:
 		rows = append(rows, [][2]string{{"enter", "attach the background session"}, {"x", "stop the background session"}}...)

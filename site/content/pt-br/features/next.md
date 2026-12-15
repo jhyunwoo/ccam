@@ -1,10 +1,10 @@
 ---
 title: "Continuar ao atingir o limite"
 description: "Quando uma conta atinge o limite de uso, o ccam next --continue leva a conversa a outra conta, o /ccam:switch a passa adiante e o --fallback reexecuta jobs -p."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Quando um limite de uso interrompe o Claude Code, você pode esperar o reinício ou continuar na hora como outra das suas contas. O ccam oferece quatro formas de continuar:
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 O `--auto` consulta o uso de todas as contas ao mesmo tempo, como o `ccam usage` faz, e escolhe a conta logada com mais espaço, pulando as contas em 100% ([como](/docs/account-selection#choosing-by-usage)). A linha `→` então informa o motivo da escolha. Duas opções mudam a forma como ele classifica as contas:
 
 - `--max-usage <1-100>`: as contas abaixo desse uso vêm primeiro, e as outras só entram quando nenhuma está abaixo dele. Sem a opção, vale o `auto_max_usage` do `config.toml` ou, se ele não estiver definido, 100.
-- `--strategy headroom|expiring|balance`: `headroom` escolhe, entre as contas que estão a até 3 pontos do menor uso de 5 horas, a de menor uso semanal; `expiring`, a conta cuja janela de 5 horas reinicia primeiro; e `balance`, a que tem mais cota semanal restante por dia ([estratégias](/docs/account-selection#choosing-by-usage)). Sem a opção, vale o `auto_strategy` ou, se ele não estiver definido, `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` escolhe, entre as contas que estão a até 3 pontos do menor uso de 5 horas, a de menor uso semanal; `expiring`, a conta cuja janela de 5 horas reinicia primeiro; `expiring-weekly`, a conta cuja semana reinicia primeiro; e `balance`, a que tem mais cota semanal restante por dia ([estratégias](/docs/account-selection#choosing-by-usage)). Sem a opção, vale o `auto_strategy` ou, se ele não estiver definido, `headroom`.
 
 ```sh
 ccam next --auto --cross-org

@@ -275,6 +275,19 @@ func (b backend) SetUsePriority(on bool) (*config.Config, error) {
 	})
 }
 
+func (b backend) SetStrategy(s string) (*config.Config, error) {
+	if err := (usage.Policy{Strategy: s}).Check(); err != nil {
+		return nil, err
+	}
+	if s == usage.Headroom {
+		s = "" // the default
+	}
+	return b.update(func(c *config.Config) error {
+		c.AutoStrategy = s
+		return nil
+	})
+}
+
 func (b backend) SetFolder(dir, account string) (*config.Config, error) {
 	return b.update(func(c *config.Config) error {
 		p, err := c.MustFind(account)

@@ -1,10 +1,10 @@
 ---
 title: "Am Limit weitermachen"
 description: "Am Nutzungslimit nimmt ccam next --continue das Gespräch in ein anderes Konto mit, /ccam:switch gibt es weiter und --fallback wiederholt -p-Jobs."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Hält ein Nutzungslimit Claude Code an, kannst du auf den Reset warten oder sofort mit einem anderen deiner Konten weitermachen. ccam bietet dir dafür vier Wege:
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto` fragt die Nutzung aller Konten gleichzeitig ab, wie `ccam usage`, und wählt das angemeldete Konto mit dem meisten Spielraum. Konten bei 100 % überspringt es ([wie das funktioniert](/docs/account-selection#choosing-by-usage)). Die `→`-Zeile nennt dann den Grund für die Wahl. Zwei Optionen ändern, wie ccam die Konten ordnet:
 
 - `--max-usage <1-100>`: Konten unter dieser Nutzung kommen zuerst, die anderen nur, wenn keines darunter liegt. Ohne die Option gilt `auto_max_usage` aus `config.toml`, sonst 100.
-- `--strategy headroom|expiring|balance`: `headroom` nimmt unter den Konten, deren 5-Stunden-Nutzung höchstens 3 Prozentpunkte über der niedrigsten liegt, das mit der geringsten Wochennutzung. `expiring` nimmt das Konto, dessen 5-Stunden-Fenster als Erstes zurückgesetzt wird, und `balance` das mit dem meisten verbleibenden Wochenkontingent pro Tag ([Strategien](/docs/account-selection#choosing-by-usage)). Ohne die Option gilt `auto_strategy`, sonst `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` nimmt unter den Konten, deren 5-Stunden-Nutzung höchstens 3 Prozentpunkte über der niedrigsten liegt, das mit der geringsten Wochennutzung. `expiring` nimmt das Konto, dessen 5-Stunden-Fenster als Erstes zurückgesetzt wird, `expiring-weekly` das Konto, dessen Woche als Erstes zurückgesetzt wird, und `balance` das mit dem meisten verbleibenden Wochenkontingent pro Tag ([Strategien](/docs/account-selection#choosing-by-usage)). Ohne die Option gilt `auto_strategy`, sonst `headroom`.
 
 ```sh
 ccam next --auto --cross-org

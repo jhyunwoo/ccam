@@ -1,10 +1,10 @@
 ---
 title: "Cách ccam chọn tài khoản"
 description: "Khi không nêu tên tài khoản, ccam chọn theo thư mục, luân phiên hoặc theo mức sử dụng. Quy tắc của ccam next, --fallback, ccam pick, ccam agent và auto_switch."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 Khi bạn nêu tên tài khoản, như trong `ccam work`, hoặc dùng lệnh tắt như `ccwork`, ccam khởi động đúng tài khoản đó. Mọi lần khởi động khác đều để ccam tự chọn theo một trong ba quy tắc: thư mục bạn đang ở, luân phiên, hoặc mỗi tài khoản đã dùng bao nhiêu phần giới hạn của mình. Trang này giải thích ba quy tắc đó, lệnh nào dùng quy tắc nào, mức ưu tiên bạn có thể đặt cho tài khoản, và những tài khoản nào không bao giờ được chọn.
@@ -62,12 +62,13 @@ ccam chia các tài khoản thành ba bậc:
 2. **Vượt ngưỡng** (Over): dưới 100% nhưng bằng hoặc cao hơn `auto_max_usage`. Bậc này chỉ được dùng khi không tài khoản nào còn hạn mức, và khi đó chiến lược `headroom` quyết định. Khi công việc được chia cho nhiều tài khoản, tài khoản vừa được chọn bị xếp cuối, dù vì thế ccam phải lấy một tài khoản đã vượt `auto_max_usage` ([bên dưới](#spreading-parallel-work)).
 3. **Đầy** (Full): có một giới hạn ở mức 100%, hoặc ccam không biết mức sử dụng 5 giờ. Tài khoản ở bậc này không bao giờ được chọn, trừ một ngoại lệ: `--fallback`, và `ccam agent` khi chạy tiếp sau một lần chạm giới hạn, thử các tài khoản chưa rõ mức sử dụng sau cùng.
 
-Chiến lược được đặt bằng `auto_strategy` trong `config.toml`, hoặc bằng `--strategy` cho riêng một lệnh:
+Chọn chiến lược trong [bảng điều khiển](/features/dashboard) bằng phím `b`, ccam lưu lựa chọn đó thành `auto_strategy` trong `config.toml`; `--strategy` ghi đè cho riêng một lệnh:
 
 | Chiến lược | Chọn | Phù hợp khi |
 | --- | --- | --- |
 | `headroom` (mặc định) | Trong các tài khoản có mức sử dụng 5 giờ cách mức thấp nhất không quá 3 điểm, lấy tài khoản đã dùng ít nhất trong tuần. Tài khoản ở 12% thắng tài khoản ở 10% nếu đã dùng ít hơn trong tuần, nhưng tài khoản ở 14% thì không | Cần nhiều hạn mức nhất ngay lúc này |
 | `expiring` | Tài khoản có giới hạn 5 giờ đặt lại sớm nhất | Tận dụng hạn mức 5 giờ trước khi bị đặt lại mà chưa dùng hết |
+| `expiring-weekly` | Tài khoản có giới hạn hàng tuần đặt lại sớm nhất. Tài khoản chưa biết lần đặt lại hàng tuần xếp cuối, và mức sử dụng 5 giờ quyết định khi bằng nhau | Tận dụng hạn mức hàng tuần trước khi bị đặt lại mà chưa dùng hết |
 | `balance` | Tài khoản còn nhiều hạn mức hàng tuần nhất tính trên mỗi ngày còn lại trước lần đặt lại hàng tuần; mỗi phiên ccam đang chạy bằng tài khoản đó được trừ vào phần này | Dùng hạn mức hàng tuần đều tay qua nhiều phiên |
 
 Các con số theo đúng quy tắc của `ccam usage`: số liệu chưa quá 60 giây thì được dùng lại, còn tài khoản không phản hồi hoặc có access token đã hết hạn thì được đánh giá theo số liệu đã lưu. Một giới hạn đã lưu mà thời điểm đặt lại đã qua thì được tính là 0%. Với nguồn mặc định `live`, lượt tra cứu của mỗi tài khoản được chờ tối đa 3 giây, và ccam không bao giờ gia hạn thông tin đăng nhập khi chọn tài khoản. Với `usage_source = "claude"`, Claude Code tự tra cứu các con số (tối đa 20 giây, hoặc 50 giây khi token sắp hết hạn) và gia hạn token khi khởi động.
@@ -159,7 +160,7 @@ Cài đặt chung cho mọi tài khoản nằm ở đầu `config.toml`, phía t
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Cài đặt | Cho riêng một lệnh | Mặc định |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, hoặc `b` trong bảng điều khiển | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | không có | `false` |
 

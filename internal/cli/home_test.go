@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
 
@@ -97,5 +98,32 @@ func TestDashboardUsageSaysWhoHoldsAReset(t *testing.T) {
 		if r := b.Usage(context.Background(), name, false); r.Status != usage.StatusOK || r.HoldsReset != want {
 			t.Errorf("%s: %+v", name, r)
 		}
+	}
+}
+
+// The dashboard's b saves the strategy as auto_strategy: headroom, the
+// default, as nothing, and a strategy ccam does not know not at all.
+func TestBackendSetStrategy(t *testing.T) {
+	c := newTestCLI(t, nil)
+	e, _ := c.env()
+	b := backend{e: e}
+	saved := func() string {
+		cfg, err := config.Load(c.p.ConfigFile())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return cfg.AutoStrategy
+	}
+	if _, err := b.SetStrategy("expiring-weekly"); err != nil || saved() != "expiring-weekly" {
+		t.Fatalf("expiring-weekly: %v, saved %q", err, saved())
+	}
+	if _, err := b.SetStrategy("headroom"); err != nil || saved() != "" {
+		t.Fatalf("headroom: %v, saved %q", err, saved())
+	}
+	if _, err := b.SetStrategy("balance"); err != nil || saved() != "balance" {
+		t.Fatalf("balance: %v, saved %q", err, saved())
+	}
+	if _, err := b.SetStrategy("random"); err == nil || saved() != "balance" {
+		t.Fatalf("random: %v, saved %q", err, saved())
 	}
 }

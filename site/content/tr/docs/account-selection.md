@@ -1,10 +1,10 @@
 ---
 title: "ccam hesabı nasıl seçer"
 description: "Hesap adı vermediğinizde ccam klasöre, sıraya ya da kullanıma göre bir hesap seçer. ccam next, --fallback, ccam pick, ccam agent ve auto_switch'in kuralları."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 Bir hesabın adını verdiğinizde (örneğin `ccam work` ile ya da `ccwork` gibi bir kısayolla) ccam o hesabı başlatır. Diğer tüm başlatmalarda hesabı ccam sizin yerinize üç kuraldan biriyle seçer: bulunduğunuz klasöre göre, sırayla ya da her hesabın limitlerinin ne kadarını kullandığına göre. Bu sayfa üç kuralı, hangi komutun hangisini kullandığını, hesaplara verebileceğiniz öncelikleri ve hangi hesapların hiç seçilmediğini anlatır.
@@ -62,12 +62,13 @@ ccam hesapları üç kademeye ayırır:
 2. **Eşik üstü**: %100'ün altında ama `auto_max_usage` değerinde ya da üstünde olan hesaplar. Yalnızca hiçbir hesapta pay kalmadığında kullanılır ve o zaman seçimi `headroom` stratejisi yapar. İşler hesaplara dağıtılırken az önce seçilmiş bir hesap en sona kalır; gerekirse `auto_max_usage` üstündeki bir hesap alınır ([aşağıda](#spreading-parallel-work)).
 3. **Dolu**: bir penceresi %100'de olan ya da 5 saatlik kullanımını ccam'in bilmediği hesaplar. Hiç seçilmezler; yalnızca `--fallback` ve limitten sonra devam eden `ccam agent`, kullanımı bilinmeyen hesapları en son dener.
 
-Stratejiyi `config.toml` içindeki `auto_strategy` belirler; tek bir komut için `--strategy` kullanılır:
+Stratejiyi [kontrol panelinde](/features/dashboard) `b` tuşuyla seçersiniz; seçim `config.toml` içinde `auto_strategy` olarak kaydedilir. Tek bir komut için `--strategy` bu ayarı geçersiz kılar:
 
 | Strateji | Seçtiği hesap | Uygun olduğu iş |
 | --- | --- | --- |
 | `headroom` (varsayılan) | 5 saatlik kullanımı en düşük değere en fazla 3 puan uzak olan hesaplar arasından haftasının en azını kullanmış olan. Haftasının daha azını kullanmışsa %12'deki bir hesap %10'dakini geçer, %14'teki ise geçemez | Şu anda en çok pay |
 | `expiring` | 5 saatlik penceresi en erken sıfırlanan hesap | 5 saatlik kotayı sıfırlanıp boşa gitmeden harcamak |
+| `expiring-weekly` | Haftalık penceresi en erken sıfırlanan hesap. Haftalık sıfırlanma zamanı bilinmeyen hesap en sona kalır; beraberlikte 5 saatlik kullanım belirler | Haftalık kotayı sıfırlanıp boşa gitmeden harcamak |
 | `balance` | Haftası sıfırlanana kadar gün başına en çok haftalık kotası kalan hesap; hesapta çalışan her ccam oturumu hesabın aleyhine sayılır | Haftalık kotaları birden çok oturuma eşit dağıtmak |
 
 Sayılar `ccam usage` kurallarına uyar: 60 saniyeden eski olmayan sayılar yeniden kullanılır; yanıt vermeyen ya da erişim tokenının süresi dolmuş bir hesap, kaydedilmiş sayılarına göre değerlendirilir. Sıfırlanma zamanı geçmiş kayıtlı bir pencere %0 sayılır. Varsayılan `live` kaynağında her hesabın sorgusuna 3 saniye tanınır ve seçim sırasında hiçbir giriş yenilenmez. `usage_source = "claude"` ayarında ise sayıları Claude Code kendisi sorgular (en fazla 20 saniye, token süresi dolmak üzereyse 50 saniye) ve başlarken tokenı yeniler.
@@ -159,7 +160,7 @@ Tüm hesaplar için geçerli ayarlar `config.toml` dosyasının en üstüne, ilk
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Ayar | Tek bir komut için | Varsayılan |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` ya da kontrol panelinde `b` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | yok | `false` |
 

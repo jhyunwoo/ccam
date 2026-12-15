@@ -2,10 +2,10 @@
 title: "কমান্ড রেফারেন্স"
 metaTitle: "ccam কমান্ড রেফারেন্স"
 description: "ccam add ও ccam <name> থেকে শুরু করে ccam usage, ccam next ও ccam doctor পর্যন্ত, ccam-এর প্রতিটি কমান্ড ও অপশন এক জায়গায়।"
-updated: 2026-12-14
+updated: 2026-12-15
 order: 5
 translation: machine
-sourceHash: "c075fc7484b9"
+sourceHash: "7eff3d0c1286"
 ---
 
 কোনো কমান্ড আসলে না চালিয়ে সেটি কী করত তা দেখতে চাইলে কমান্ডের আগে `--dry-run` দিন, যেমন `ccam --dry-run work`। Claude Code চালু করার কমান্ডে (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) এটি কাজ করে, আর কাজ করে `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ও `doctor --fix`-এর সঙ্গেও। `list`, `usage`, `share` ও `ext`-এর মতো যে কমান্ডগুলো শুধু পড়ে, সেগুলো অপশনটি মেনে নেয়; এমনিতেও এগুলো কিছু বদলায় না। `group rename`-সহ বাকি কমান্ডগুলো এই অপশন পেলে চলে না, সরাসরি ফিরিয়ে দেয়।
@@ -73,7 +73,7 @@ sourceHash: "c075fc7484b9"
 
 **Team ও Enterprise সিট।** স্বয়ংক্রিয় অ্যাকাউন্ট বাছাই (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, ড্যাশবোর্ডের `n`, আর আপনি চালু করলে [`auto_switch`](/features/auto-switch)) একই Claude Team বা Enterprise প্রতিষ্ঠানের সিটগুলোর মধ্যেও অ্যাকাউন্ট বদলায়, আর এতে Anthropic-এর শর্তাবলি ভঙ্গ হতে পারে। এর ওপর ভরসা করার আগে [প্রশ্নোত্তর](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) পড়ুন, আর আপনার প্রতিষ্ঠান ও Anthropic-এর কাছ থেকে নিশ্চিত হয়ে নিন।
 
-- `next --auto`, `--fallback`, `ccam pick` ও `ccam agent` একই নিয়মে বেছে নেয় ([ccam কীভাবে অ্যাকাউন্ট বেছে নেয়](/docs/account-selection)): আগে দেখে `auto_max_usage`-এর (`config.toml`, ডিফল্ট ১০০) নিচে থাকা অ্যাকাউন্টগুলো, সেগুলোর মধ্যে বাছে `auto_strategy` (`headroom`, `expiring` বা `balance`) মেনে, আর `--model`-এর সাপ্তাহিক উইন্ডোও হিসাবে ধরে। এগুলো কখনও ১০০%-এ পৌঁছানো অ্যাকাউন্ট (Claude Code যে উইন্ডোকে পূর্ণ বলে জানিয়েছে, রিসেট না হওয়া পর্যন্ত সেটি ১০০% ধরা হয়) বা API key লগইন বেছে নেয় না। আর যে অ্যাকাউন্ট থেকে শুরু, তার প্রতিষ্ঠানের ভেতরেই থাকে (এর বাইরে খুঁজতে `--cross-org` বা `cross_org = true`)। `use_priority = true` থাকলে যেসব অ্যাকাউন্টে এখনও জায়গা আছে, তাদের মধ্যে সবচেয়ে ছোট `priority` নম্বরেরগুলো আগে আসে ([অগ্রাধিকার](/docs/account-selection#priority))।
+- `next --auto`, `--fallback`, `ccam pick` ও `ccam agent` একই নিয়মে বেছে নেয় ([ccam কীভাবে অ্যাকাউন্ট বেছে নেয়](/docs/account-selection)): আগে দেখে `auto_max_usage`-এর (`config.toml`, ডিফল্ট ১০০) নিচে থাকা অ্যাকাউন্টগুলো, সেগুলোর মধ্যে বাছে `auto_strategy` (`headroom`, `expiring`, `expiring-weekly` বা `balance`; ড্যাশবোর্ডের `b` এটি ঠিক করে) মেনে, আর `--model`-এর সাপ্তাহিক উইন্ডোও হিসাবে ধরে। এগুলো কখনও ১০০%-এ পৌঁছানো অ্যাকাউন্ট (Claude Code যে উইন্ডোকে পূর্ণ বলে জানিয়েছে, রিসেট না হওয়া পর্যন্ত সেটি ১০০% ধরা হয়) বা API key লগইন বেছে নেয় না। আর যে অ্যাকাউন্ট থেকে শুরু, তার প্রতিষ্ঠানের ভেতরেই থাকে (এর বাইরে খুঁজতে `--cross-org` বা `cross_org = true`)। `use_priority = true` থাকলে যেসব অ্যাকাউন্টে এখনও জায়গা আছে, তাদের মধ্যে সবচেয়ে ছোট `priority` নম্বরেরগুলো আগে আসে ([অগ্রাধিকার](/docs/account-selection#priority))।
 - `--wait`-এর মান বসে `=`-এর পরে (`--wait=2h`); মাঝে ফাঁকা রেখে লিখলে ccam সেটি মানে না, একটি ইঙ্গিত দেখায়। কোনো অ্যাকাউন্টই বেছে নেওয়া না গেলে এগুলো কোড 75 দিয়ে বেরিয়ে যায়, আর `--wait` দিলে প্রথম যে অ্যাকাউন্ট রিসেট হয় তার জন্য অপেক্ষা করে।
 - যে অ্যাকাউন্টগুলো ইতিহাস শেয়ার করে না, সেগুলোর মধ্যেও `ccam next --continue` কথোপকথন নিয়ে যেতে পারে: তখন Claude Code কথোপকথনটি নতুন অ্যাকাউন্টে কপি করে নেয়। `--brief` দিলে নতুন অ্যাকাউন্ট বরং আগের কথোপকথনের একটি সারাংশ দিয়ে নতুন কথোপকথন শুরু করে; সারাংশটি ccam কোনো মডেল ছাড়াই নিজে লেখে ([`--brief`](/features/next#brief))।
 - `ccam <name>`-এর সঙ্গে তফাত হলো, `ccam next` নিজের অপশন নিজে পড়ে, তাই Claude Code-এর অপশন বসাতে হয় `--`-এর পরে; তা না দিলে ccam `unknown flag` দেখিয়ে থেমে যায়।

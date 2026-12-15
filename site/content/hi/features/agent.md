@@ -1,10 +1,10 @@
 ---
 title: "दूसरे अकाउंट्स पर subagents"
 description: "ccam agent, Claude Code के किसी task का एक हिस्सा आपके दूसरे अकाउंट से चलाकर Claude का जवाब लौटाता है, ताकि एक लंबा task कई अकाउंट्स के उपयोग से पूरा हो।"
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Claude Code के अपने subagents उसी अकाउंट से चलते हैं जिससे उन्हें शुरू करने वाला session चल रहा है, इसलिए वे उसी अकाउंट का उपयोग ख़र्च करते हैं। `ccam agent "<task>"` उसी फ़ोल्डर में `claude -p` से कोई task आपके किसी दूसरे अकाउंट से चलाता है और Claude का आख़िरी जवाब प्रिंट करता है। Claude Code के किसी session से बुलाने पर यह ऐसे subagent की तरह काम करता है जो किसी दूसरे अकाउंट का उपयोग ख़र्च करता है। इसलिए session के अपने अकाउंट का उपयोग ख़त्म हो जाने के बाद भी लंबा task चलता रह सकता है। [herdr या Herdr ऐप](/guides/herdr) के अंदर यह इसके बजाय अपने ही pane या टर्मिनल में चल सकता है, जहाँ आप इसे काम करते देखते हैं और इसके permission prompts का जवाब देते हैं ([herdr में](#in-herdr))।
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` अकाउंट उसी तरह चुनता है जैसे [`ccam pick`](/features/pick) चुनता है, और वही विकल्प लेता है:
 
 - `--max-usage <1-100>`: जिन अकाउंट्स का उपयोग इस मान से कम है, वे पहले आते हैं। इसके बिना `auto_max_usage` लागू होता है, और वह भी न हो, तो 100।
-- `--strategy headroom|expiring|balance`: [चुनने का नियम](/docs/account-selection#choosing-by-usage)। इसके बिना `auto_strategy` लागू होता है, और वह भी न हो, तो `headroom`।
+- `--strategy headroom|expiring|expiring-weekly|balance`: [चुनने का नियम](/docs/account-selection#choosing-by-usage)। इसके बिना `auto_strategy` लागू होता है, और वह भी न हो, तो `headroom`।
 - `--cross-org`: दूसरे संगठनों के अकाउंट्स से भी task चलाने देता है। इसके बिना `cross_org` तय करता है, और जब तक आप इसे सेट न करें, यह बंद रहता है।
 - `--wait[=<duration>]`: जब किसी भी अकाउंट में गुंजाइश न हो, तो exit code 75 के साथ बाहर निकलने की जगह तब तक इंतज़ार करता है जब तक उनमें से पहला अकाउंट रीसेट न हो जाए: ज़्यादा से ज़्यादा 5 घंटे, या उतनी देर जितनी आप `=` के बाद दें, जैसे दूसरी लाइन में।
 

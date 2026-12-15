@@ -2,10 +2,10 @@
 title: "Befehlsreferenz"
 metaTitle: "ccam-Befehlsreferenz"
 description: "Alle Befehle und Optionen von ccam, von ccam add und ccam <name> bis zu ccam usage, ccam next und ccam doctor."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 5
 translation: machine
-sourceHash: "c075fc7484b9"
+sourceHash: "7eff3d0c1286"
 ---
 
 Setze `--dry-run` vor einen Befehl, um zu sehen, was er tun würde, ohne dass er es tut, zum Beispiel `ccam --dry-run work`. Das geht beim Starten von Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) und bei `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` und `doctor --fix`. Befehle, die nur lesen, etwa `list`, `usage`, `share` und `ext`, nehmen die Option an und ändern ohnehin nichts. Alle übrigen lehnen sie ab und laufen dann gar nicht, auch `group rename`.
@@ -73,7 +73,7 @@ Namen bestehen aus den Zeichen a-z, 0-9, `.`, `-` und `_`. Ein Name darf weder e
 
 **Team- und Enterprise-Plätze.** Die automatische Kontoauswahl (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, `n` im Dashboard und, sobald du es einschaltest, [`auto_switch`](/features/auto-switch)) wechselt auch zwischen Plätzen derselben Claude Team- oder Enterprise-Organisation. Das kann gegen die Bedingungen von Anthropic verstoßen. Lies die [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) und kläre das mit deiner Organisation und mit Anthropic, bevor du dich darauf verlässt.
 
-- `next --auto`, `--fallback`, `ccam pick` und `ccam agent` wählen auf dieselbe Weise ([Wie ccam ein Konto wählt](/docs/account-selection)): zuerst unter `auto_max_usage` (`config.toml`, Standard 100), nach `auto_strategy` (`headroom`, `expiring` oder `balance`) und unter Berücksichtigung des Wochenfensters von `--model`. Ein Konto bei 100 % wählen sie nie (ein Fenster, das Claude Code als voll gemeldet hat, zählt bis zu seinem Reset als 100 %), ebenso wenig eine Anmeldung per API-Schlüssel, und sie bleiben in der Organisation des Kontos, von dem sie ausgehen (mit `--cross-org` oder `cross_org = true` suchen sie darüber hinaus). Mit `use_priority = true` kommen die Konten mit der niedrigsten `priority`-Zahl, die noch Spielraum haben, zuerst ([Priorität](/docs/account-selection#priority)).
+- `next --auto`, `--fallback`, `ccam pick` und `ccam agent` wählen auf dieselbe Weise ([Wie ccam ein Konto wählt](/docs/account-selection)): zuerst unter `auto_max_usage` (`config.toml`, Standard 100), nach `auto_strategy` (`headroom`, `expiring`, `expiring-weekly` oder `balance`; mit `b` im Dashboard legst du sie fest) und unter Berücksichtigung des Wochenfensters von `--model`. Ein Konto bei 100 % wählen sie nie (ein Fenster, das Claude Code als voll gemeldet hat, zählt bis zu seinem Reset als 100 %), ebenso wenig eine Anmeldung per API-Schlüssel, und sie bleiben in der Organisation des Kontos, von dem sie ausgehen (mit `--cross-org` oder `cross_org = true` suchen sie darüber hinaus). Mit `use_priority = true` kommen die Konten mit der niedrigsten `priority`-Zahl, die noch Spielraum haben, zuerst ([Priorität](/docs/account-selection#priority)).
 - `--wait` erwartet seinen Wert nach `=` (`--wait=2h`). Schreibst du ihn mit Leerzeichen, lehnt ccam die Option mit einem Hinweis ab. Lässt sich kein Konto wählen, beenden sich die Befehle mit Code 75 oder warten mit `--wait`, bis das erste Konto zurückgesetzt wird.
 - `ccam next --continue` nimmt ein Gespräch auch zwischen Konten mit, die keinen Verlauf teilen: Claude Code kopiert es dann in das neue Konto. Mit `--brief` beginnt das neue Konto stattdessen ein neues Gespräch mit einer Zusammenfassung des letzten, die ccam ohne Modell schreibt ([`--brief`](/features/next#brief)).
 - Anders als `ccam <name>` wertet `ccam next` eigene Optionen aus, deshalb gehören Optionen von Claude Code hinter `--`. Ohne diesen Trenner bricht ccam mit `unknown flag` ab.

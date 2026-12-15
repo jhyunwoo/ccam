@@ -1,10 +1,10 @@
 ---
 title: "Choisir un compte pour les scripts"
 description: "ccam pick donne à un script le compte qui a le plus de marge, attribue des comptes différents aux workers lancés ensemble et quitte avec 75 si aucun n'en a."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick` affiche le nom du compte connecté qui a le plus de marge, pour qu'un script puisse lancer Claude Code avec ce compte. Les workers lancés en même temps reçoivent chacun un compte différent tant que suffisamment de comptes ont de la marge : un lot de tâches `claude -p` se répartit ainsi sur vos comptes au lieu d'en épuiser un seul.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>` : compter aussi la fenêtre hebdomadaire de ce modèle, par exemple `opus`, pour qu'un compte qui a épuisé son allocation Opus ne soit pas choisi pour une tâche Opus.
 - `--max-usage <1-100>` : les comptes sous ce niveau d'utilisation passent en premier. Sans cette option, c'est `auto_max_usage` qui s'applique, ou à défaut 100.
-- `--strategy headroom|expiring|balance` : `headroom` prend l'utilisation hebdomadaire la plus faible parmi les comptes à 3 points au plus de l'utilisation sur 5 heures la plus basse, `expiring` la réinitialisation sur 5 heures la plus proche, et `balance` le plus de quota hebdomadaire restant par jour, en privilégiant les comptes qui ont le moins de sessions en cours. Sans cette option, c'est `auto_strategy` qui s'applique, ou à défaut `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance` : `headroom` prend l'utilisation hebdomadaire la plus faible parmi les comptes à 3 points au plus de l'utilisation sur 5 heures la plus basse, `expiring` la réinitialisation sur 5 heures la plus proche, `expiring-weekly` la réinitialisation hebdomadaire la plus proche et `balance` le plus de quota hebdomadaire restant par jour, en privilégiant les comptes qui ont le moins de sessions en cours. Sans cette option, c'est `auto_strategy` qui s'applique, ou à défaut `headroom`.
 - `--cross-org` : choisir aussi des comptes d'autres organisations. Sans cette option, c'est `cross_org` qui décide, et ce réglage reste désactivé tant que vous ne le définissez pas.
 
 `ccam --dry-run pick` choisit de la même façon, mais n'enregistre pas le choix : le choix suivant peut donc retomber sur le même compte.

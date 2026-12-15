@@ -1,10 +1,10 @@
 ---
 title: "Continuare al limite"
 description: "Se un account raggiunge il limite di utilizzo, ccam next --continue porta la conversazione su un altro, /ccam:switch la passa e --fallback riesegue i job -p."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Quando un limite di utilizzo ferma Claude Code, puoi aspettare l'azzeramento oppure continuare subito con un altro dei tuoi account. ccam ti offre quattro modi per andare avanti:
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto` consulta l'utilizzo di tutti gli account insieme, come fa `ccam usage`, e sceglie l'account connesso con più margine, saltando gli account al 100% ([come](/docs/account-selection#choosing-by-usage)). La riga `→` riporta allora il motivo della scelta. Due opzioni cambiano il modo in cui ccam ordina gli account:
 
 - `--max-usage <1-100>`: vengono prima gli account sotto questo utilizzo, e gli altri solo quando nessuno è sotto la soglia. Senza l'opzione vale `auto_max_usage` di `config.toml`, altrimenti 100.
-- `--strategy headroom|expiring|balance`: `headroom` prende, tra gli account entro 3 punti dall'utilizzo su 5 ore più basso, quello con l'utilizzo settimanale più basso; `expiring` l'account la cui finestra di 5 ore si azzera prima; `balance` quello con più quota settimanale residua per giorno ([strategie](/docs/account-selection#choosing-by-usage)). Senza l'opzione vale `auto_strategy`, altrimenti `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` prende, tra gli account entro 3 punti dall'utilizzo su 5 ore più basso, quello con l'utilizzo settimanale più basso; `expiring` l'account la cui finestra di 5 ore si azzera prima; `expiring-weekly` l'account la cui settimana si azzera prima; `balance` quello con più quota settimanale residua per giorno ([strategie](/docs/account-selection#choosing-by-usage)). Senza l'opzione vale `auto_strategy`, altrimenti `headroom`.
 
 ```sh
 ccam next --auto --cross-org

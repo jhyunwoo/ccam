@@ -1,10 +1,10 @@
 ---
 title: "Limit dolduğunda devam etme"
 description: "Hesap kullanım limitine ulaşınca ccam next --continue konuşmayı başka bir hesaba taşır, /ccam:switch onu devreder, --fallback -p işlerini yeniden çalıştırır."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Kullanım limiti Claude Code'u durdurduğunda sıfırlanmayı bekleyebilir ya da hemen başka bir hesabınızla devam edebilirsiniz. ccam devam etmeniz için dört yol sunar:
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto`, tüm hesapların kullanımını `ccam usage` gibi aynı anda sorgular ve %100'deki hesapları atlayarak, giriş yapılmış hesaplar arasından en çok payı kalanı seçer ([nasıl seçtiği](/docs/account-selection#choosing-by-usage)). Bu durumda `→` satırı seçimin nedenini de verir. Hesapların nasıl sıralanacağını iki seçenek değiştirir:
 
 - `--max-usage <1-100>`: kullanımı bu değerin altındaki hesaplar önce gelir; diğerleri yalnızca bu değerin altında hiç hesap yoksa seçilir. Seçenek verilmezse `config.toml` içindeki `auto_max_usage`, o da yoksa 100 geçerlidir.
-- `--strategy headroom|expiring|balance`: `headroom`, 5 saatlik kullanımı en düşük olana en fazla 3 puan yakın hesaplar arasından haftalık kullanımı en az olanı; `expiring`, 5 saatlik penceresi ilk sıfırlanacak hesabı; `balance` ise gün başına en çok haftalık kotası kalan hesabı alır ([stratejiler](/docs/account-selection#choosing-by-usage)). Seçenek verilmezse `auto_strategy`, o da yoksa `headroom` geçerlidir.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom`, 5 saatlik kullanımı en düşük olana en fazla 3 puan yakın hesaplar arasından haftalık kullanımı en az olanı; `expiring`, 5 saatlik penceresi ilk sıfırlanacak hesabı; `expiring-weekly`, haftası ilk sıfırlanacak hesabı; `balance` ise gün başına en çok haftalık kotası kalan hesabı alır ([stratejiler](/docs/account-selection#choosing-by-usage)). Seçenek verilmezse `auto_strategy`, o da yoksa `headroom` geçerlidir.
 
 ```sh
 ccam next --auto --cross-org

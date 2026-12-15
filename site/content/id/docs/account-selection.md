@@ -1,10 +1,10 @@
 ---
 title: "Cara ccam memilih akun"
 description: "Tanpa nama akun, ccam memilih menurut folder, giliran, atau penggunaan. Inilah aturan di balik ccam next, --fallback, ccam pick, ccam agent, dan auto_switch."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 Jika Anda menyebutkan akun, seperti pada `ccam work` atau lewat pintasan seperti `ccwork`, ccam menjalankan akun itu. Pada peluncuran lainnya, ccam memilihkan akun untuk Anda dengan salah satu dari tiga aturan: menurut folder tempat Anda berada, secara bergiliran, atau menurut seberapa banyak batas setiap akun sudah terpakai. Halaman ini menjelaskan ketiga aturan itu, perintah mana memakai aturan yang mana, prioritas yang bisa Anda berikan ke akun, dan akun mana yang tidak pernah dipilih.
@@ -62,12 +62,13 @@ ccam membagi akun ke dalam tiga tingkat:
 2. **Di atas ambang**: di bawah 100%, tetapi sama dengan atau di atas `auto_max_usage`. Hanya dipakai jika tidak ada akun yang punya sisa kuota, dan saat itu strategi `headroom` yang memilih. Jika pekerjaan disebar ke beberapa akun, akun yang baru saja dipilih ditaruh paling akhir, meskipun karenanya ccam harus mengambil akun yang melewati `auto_max_usage` ([di bawah](#spreading-parallel-work)).
 3. **Penuh**: ada jendela yang sudah 100%, atau penggunaan 5 jamnya tidak diketahui ccam. Akun di tingkat ini tidak pernah dipilih. Pengecualiannya: `--fallback`, dan `ccam agent` yang melanjutkan setelah batas tercapai, tetap mencoba akun yang penggunaannya tidak diketahui sebagai pilihan terakhir.
 
-Strateginya diatur dengan `auto_strategy` di `config.toml`, atau `--strategy` untuk satu perintah:
+Pilih strategi di [dasbor](/features/dashboard) dengan `b`, yang menyimpannya sebagai `auto_strategy` di `config.toml`; `--strategy` menimpanya untuk satu perintah:
 
 | Strategi | Yang diambil | Cocok untuk |
 | --- | --- | --- |
 | `headroom` (default) | Di antara akun yang penggunaan 5 jamnya paling banyak 3 poin di atas yang terendah, akun yang paling sedikit memakai jatah mingguannya. Akun di 12% mengalahkan akun di 10% jika jatah mingguannya lebih sedikit terpakai, tetapi akun di 14% tidak | Sisa kuota terbanyak saat ini |
 | `expiring` | Akun yang jendela 5 jamnya paling cepat di-reset | Memakai kuota 5 jam sebelum hangus karena di-reset |
+| `expiring-weekly` | Akun yang jendela mingguannya paling cepat di-reset. Akun yang waktu reset mingguannya tidak diketahui ditaruh paling akhir, dan penggunaan 5 jam menentukan jika seri | Memakai kuota mingguan sebelum hangus karena di-reset |
 | `balance` | Akun dengan sisa kuota mingguan terbanyak per hari sampai minggunya di-reset, dengan setiap sesi ccam yang sedang berjalan di akun itu dihitung sebagai pengurang | Menghabiskan kuota mingguan secara merata di beberapa sesi |
 
 Angka-angkanya mengikuti aturan `ccam usage`: angka yang berumur kurang dari 60 detik dipakai ulang, dan akun yang tidak menjawab, atau yang token aksesnya sudah kedaluwarsa, dinilai dari angka yang tersimpan. Jendela tersimpan yang waktu reset-nya sudah lewat dihitung 0%. Dengan sumber default `live`, pengecekan setiap akun mendapat waktu 3 detik dan pemilihan tidak pernah memperbarui login; dengan `usage_source = "claude"`, Claude Code sendiri yang mengecek angkanya (paling lama 20 detik, atau 50 detik jika token hampir kedaluwarsa) dan memperbarui token saat dimulai.
@@ -159,7 +160,7 @@ Pengaturan untuk semua akun ditaruh di bagian atas `config.toml`, di atas `[[gro
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Pengaturan | Untuk satu perintah | Default |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, atau `b` di dasbor | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | tidak ada | `false` |
 

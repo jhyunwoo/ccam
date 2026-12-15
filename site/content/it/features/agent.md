@@ -1,10 +1,10 @@
 ---
 title: "Subagenti su altri account"
 description: "ccam agent esegue parte di un'attività di Claude Code con un altro tuo account e restituisce la risposta di Claude, così un'attività lunga sfrutta più account."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 I subagenti di Claude Code girano con l'account della sessione che li avvia, quindi consumano l'utilizzo di quell'account. `ccam agent "<task>"` esegue un'attività con `claude -p` nella stessa cartella, ma con un altro dei tuoi account, e stampa l'ultima risposta di Claude. Chiamato da una sessione di Claude Code, funziona come un subagente che consuma l'utilizzo di un altro account, così un'attività lunga può andare avanti anche dopo il punto in cui l'account della sessione avrebbe esaurito i suoi limiti. In [herdr o nell'app Herdr](/guides/herdr) può girare invece in un pannello o in un terminale a parte, dove lo vedi lavorare e rispondi alle sue richieste di permesso ([In herdr](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` sceglie l'account come fa [`ccam pick`](/features/pick) e accetta le stesse opzioni:
 
 - `--max-usage <1-100>`: vengono prima gli account sotto questo utilizzo. Senza l'opzione vale `auto_max_usage`, altrimenti 100.
-- `--strategy headroom|expiring|balance`: la [regola di scelta](/docs/account-selection#choosing-by-usage). Senza l'opzione vale `auto_strategy`, altrimenti `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: la [regola di scelta](/docs/account-selection#choosing-by-usage). Senza l'opzione vale `auto_strategy`, altrimenti `headroom`.
 - `--cross-org`: usa anche account di altre organizzazioni. Senza l'opzione decide `cross_org`, che resta disattivato finché non lo imposti.
 - `--wait[=<duration>]`: quando nessun account ha margine, aspetta che il primo si azzeri invece di uscire con codice 75, al massimo per 5 ore o per il tempo che indichi dopo `=`, come nella seconda riga.
 

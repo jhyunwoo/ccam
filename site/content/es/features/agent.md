@@ -1,10 +1,10 @@
 ---
 title: "Subagentes en otras cuentas"
 description: "ccam agent ejecuta parte de una tarea de Claude Code con otra cuenta y devuelve la respuesta de Claude: así, una tarea larga aprovecha el uso de varias cuentas."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Los subagentes del propio Claude Code se ejecutan con la cuenta de la sesión que los inicia, por lo que consumen el uso de esa cuenta. `ccam agent "<task>"` ejecuta una tarea con `claude -p` en la misma carpeta, pero con otra de tus cuentas, e imprime la última respuesta de Claude. Si lo llamas desde una sesión de Claude Code, funciona como un subagente que consume el uso de otra cuenta, así que una tarea larga puede seguir adelante cuando la cuenta de la sesión ya se habría quedado sin uso. Dentro de [herdr o la app de Herdr](/guides/herdr), puede ejecutarse en cambio en un panel o una terminal propios, donde lo ves trabajar y respondes a sus solicitudes de permiso ([En herdr](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` elige la cuenta igual que [`ccam pick`](/features/pick) y admite las mismas opciones:
 
 - `--max-usage <1-100>`: las cuentas por debajo de este uso van primero. Sin esta opción, se usa `auto_max_usage` y, si no está definido, 100.
-- `--strategy headroom|expiring|balance`: la [regla de elección](/docs/account-selection#choosing-by-usage). Sin esta opción, se usa `auto_strategy` y, si no está definido, `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: la [regla de elección](/docs/account-selection#choosing-by-usage). Sin esta opción, se usa `auto_strategy` y, si no está definido, `headroom`.
 - `--cross-org`: se ejecuta también con cuentas de otras organizaciones. Sin esta opción, decide `cross_org`, que está desactivado salvo que lo actives.
 - `--wait[=<duration>]`: si ninguna cuenta tiene margen, espera a que se restablezca la primera en lugar de salir con el código 75, como máximo 5 horas o el tiempo que indiques después de `=`, como en la segunda línea.
 

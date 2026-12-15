@@ -1,10 +1,10 @@
 ---
 title: "すべてのアカウントの使用量"
 description: "ccam usageは、すべてのClaude Codeアカウントの5時間、週間、モデルごとの上限を一度に表示します。ccam statuslineは、アカウントと使用量をClaude Codeに表示します。"
-updated: 2026-12-13
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "3824ebbf36f2"
+sourceHash: "62f0b1b43203"
 ---
 
 `ccam usage`は、すべてのアカウントについて、それぞれの上限をどれだけ使ったかを一度に表示します。対象は5時間の上限、週間の上限、そしてFableのようなモデルごとの週間の上限です。長いタスクを始める前や、上限が近いとClaude Codeが知らせてきたときに使えば、どのアカウントに余裕が残っているかがわかります。`ccam statusline`は、作業中のClaude Codeのステータスラインにアカウント名と使用量を表示します。使用量のもとになったトークンと推定コストを知りたいときは、`ccam ccusage`ですべてのアカウントの会話を対象に[ccusage](https://ccusage.com)を実行できます（[後述](#tokens-and-costs-ccam-ccusage)）。
@@ -40,7 +40,7 @@ $ ccam usage
 
 ログインしていないアカウントには`not logged in → ccam login <name>`、APIキーのアカウントには`no limits (API)`と表示されます。ログインの期限切れについては[後述](#expired-logins)します。
 
-最後の行はアカウントが2つ以上あるときだけ表示され、[`ccam next --auto`](/features/next)が開くアカウントを示します。選び方もほぼ同じで、`auto_max_usage`、`auto_strategy`、`use_priority = true`のときの[優先順位](/docs/account-selection#priority)、実行中のセッション、最後に使ったアカウントの組織を考慮し、100%の枠があるアカウントは選びません（[ccamがアカウントを選ぶしくみ](/docs/account-selection#choosing-by-usage)）。ただし`ccam next --auto`と違ってログインは確認しないので、ログインの期限が切れたアカウントが示されることもあります。デフォルトの`headroom`戦略では`→ Most headroom: <name>`と表示され、`expiring`や`balance`のとき、または優先順位で選ばれたときは`→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`のように理由も示されます。上限に達したときにそのアカウントで作業を続ける方法は、[上限に達したときの続け方](/features/next)と[アカウントの自動切り替え](/features/auto-switch)を参照してください。
+最後の行はアカウントが2つ以上あるときだけ表示され、[`ccam next --auto`](/features/next)が開くアカウントを示します。選び方もほぼ同じで、`auto_max_usage`、`auto_strategy`、`use_priority = true`のときの[優先順位](/docs/account-selection#priority)、実行中のセッション、最後に使ったアカウントの組織を考慮し、100%の枠があるアカウントは選びません（[ccamがアカウントを選ぶしくみ](/docs/account-selection#choosing-by-usage)）。ただし`ccam next --auto`と違ってログインは確認しないので、ログインの期限が切れたアカウントが示されることもあります。デフォルトの`headroom`戦略では`→ Most headroom: <name>`と表示され、`expiring`、`expiring-weekly`、`balance`のとき、または優先順位で選ばれたときは`→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`のように理由も示されます。上限に達したときにそのアカウントで作業を続ける方法は、[上限に達したときの続け方](/features/next)と[アカウントの自動切り替え](/features/auto-switch)を参照してください。
 
 ### 数値を継続して表示する
 

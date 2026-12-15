@@ -1,7 +1,7 @@
 ---
 title: How ccam picks an account
 description: "When you name no account, ccam chooses one by folder, by turn or by usage. The rules behind ccam next, --fallback, ccam pick, ccam agent and auto_switch."
-updated: 2026-12-14
+updated: 2026-12-15
 published: 2026-11-29
 order: 4
 translation: source
@@ -62,12 +62,13 @@ ccam sorts the accounts into three tiers:
 2. **Over**: below 100% but at or over `auto_max_usage`. Used only when no account has room, and then the `headroom` strategy chooses. When work is spread over the accounts, an account picked a moment ago goes last even if that means taking one over `auto_max_usage` ([below](#spreading-parallel-work)).
 3. **Full**: a window at 100%, or 5-hour usage that ccam does not know. Never chosen, except that `--fallback`, and `ccam agent` going on after a limit, try accounts with unknown usage last.
 
-The strategy is `auto_strategy` in `config.toml`, or `--strategy` for one command:
+Choose the strategy in the [dashboard](/features/dashboard) with `b`, which saves it as `auto_strategy` in `config.toml`; `--strategy` overrides it for one command:
 
 | Strategy | Takes | Good for |
 | --- | --- | --- |
 | `headroom` (default) | Of the accounts within 3 points of the lowest 5-hour usage, the one with the least of its week used. An account at 12% beats one at 10% when less of its week is used, but one at 14% does not | The most room right now |
 | `expiring` | The account whose 5-hour window resets soonest | Using 5-hour quota before it resets unused |
+| `expiring-weekly` | The account whose weekly window resets soonest. An account whose weekly reset is not known goes last, and the 5-hour usage breaks a tie | Using weekly quota before it resets unused |
 | `balance` | The account with the most weekly quota left per day until its week resets, counting each running ccam session against it | Spending the weekly quotas evenly over several sessions |
 
 The numbers follow the rules of `ccam usage`: numbers less than 60 seconds old are reused, and an account that does not answer, or whose access token has expired, is judged by its saved numbers. A saved window whose reset time has passed counts as 0%. With the default `live` source each account's lookup gets 3 seconds and choosing never renews a login; with `usage_source = "claude"`, Claude Code looks the numbers up itself (up to 20 seconds, or 50 when the token is about to expire) and renews the token as it starts.
@@ -159,7 +160,7 @@ Settings for all accounts go at the top of `config.toml`, above the first `[[gro
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Setting | For one command | Default |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, or `b` in the dashboard | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | none | `false` |
 

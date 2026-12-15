@@ -1,10 +1,10 @@
 ---
 title: "Kontrol paneli"
 description: "ccam terminalde hesaplar, gruplar, klasör kuralları, uzantılar ve denetimler için tam ekran bir kontrol paneli açar; her değişiklikten önce planı görürsünüz."
-updated: 2026-12-13
+updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "60e4a5b2d3b1"
+sourceHash: "0a12ca111bd1"
 ---
 
 `ccam` komutunu argümansız çalıştırdığınızda, standart girdi ve çıktı bir terminale bağlıysa tam ekran bir kontrol paneli açılır; değilse `ccam list` çıktısı yazdırılır. Panel her hesabı kullanımı ve gruplarıyla birlikte gösterir; komutların yaptığı işleri de yapar: başlatma, hesap ekleme, giriş yapma, grupları değiştirme, klasör kuralı belirleme, arka plan oturumlarını listeleme, denetleme ve onarma. Bir hesabı başlattığınızda ya da bir arka plan oturumuna bağlandığınızda panel kapanır. Hesap ekleme ve giriş ise terminali kısa bir süreliğine devralır, ardından kontrol paneli geri gelir.
@@ -23,7 +23,7 @@ sourceHash: "60e4a5b2d3b1"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sekme adlarının altındaki satır, açık sekmenin ne işe yaradığını tek cümleyle anlatır. Daha geniş bir terminalde Accounts sekmesi her hesabın e-posta adresini de gösterir. Terminal yaklaşık 90 sütun veya daha genişse, hangi sekmede olursanız olun sekme satırının sonunda [`auto_switch`](/features/auto-switch) ayarının açık olup olmadığı görünür (Linux ve macOS; Windows bu ayarı yok sayar). Ayar açıksa Health sekmesi, ayarın çalışması için hâlâ eksik olanları listeler: Claude Code 2.1.214 veya üstü ve Claude aboneliğiyle giriş yapan her hesapta ccam eklentisinin açık olması. [Öncelikler](/docs/account-selection#priority) açıkken sekme satırı, yer varsa `priority on` da der; Accounts sekmesine `Prio` sütunu eklenir (öncelik yoksa `-`).
+Sekme adlarının altındaki satır, açık sekmenin ne işe yaradığını tek cümleyle anlatır. Daha geniş bir terminalde Accounts sekmesi her hesabın e-posta adresini de gösterir. Terminal yaklaşık 90 sütun veya daha genişse, hangi sekmede olursanız olun sekme satırının sonunda [`auto_switch`](/features/auto-switch) ayarının açık olup olmadığı görünür (Linux ve macOS; Windows bu ayarı yok sayar). Ayar açıksa Health sekmesi, ayarın çalışması için hâlâ eksik olanları listeler: Claude Code 2.1.214 veya üstü ve Claude aboneliğiyle giriş yapan her hesapta ccam eklentisinin açık olması. [Öncelikler](/docs/account-selection#priority) açıkken sekme satırı, yer varsa `priority on` da der; Accounts sekmesine `Prio` sütunu eklenir (öncelik yoksa `-`). Hesaplar varsayılan dışında bir [stratejiyle](/docs/account-selection#choosing-by-usage) seçiliyorsa sekme satırı, yer varsa stratejinin adını da yazar: `by weekly reset`, `by 5-hour reset` veya `by balance`. Terminal dar olduğunda önce `priority on`, sonra strateji adı satırdan düşer.
 
 Kontrol paneli her açılışta arka planda GitHub'a daha yeni bir ccam sürümü olup olmadığını sorar. İlk kare bu yanıtı beklemez; çevrimdışıysanız hiçbir şey gösterilmez. Yeni sürüm varsa başlığın altındaki bir satır güncellemeyi önerir:
 
@@ -68,6 +68,7 @@ Kontrol paneli her açılışta arka planda GitHub'a daha yeni bir ccam sürüm�
 | `c` | Hesabın kısayol komutunu ayarlar veya kaldırır |
 | `p` | Hesabın [önceliğini](/docs/account-selection#priority) ayarlar: 1 veya daha büyük, küçük sayı önce kullanılır; boş bırakırsanız öncelik yoktur |
 | `P` | Öncelikleri açar veya kapatır (`use_priority`) |
+| `b` | Hesapların kullanıma göre nasıl seçileceğini belirler ([stratejiler](/docs/account-selection#choosing-by-usage)): şu anda en çok pay, haftalık sıfırlanması en yakın, 5 saatlik sıfırlanması en yakın ya da eşit haftalık kullanım; `auto_strategy` olarak kaydedilir |
 | `x` | Hesabı kaldırır (önce sorar, Hayır seçili gelir) |
 
 ## Health sekmesi

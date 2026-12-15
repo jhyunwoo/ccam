@@ -1,10 +1,10 @@
 ---
 title: "Tüm hesapların kullanımı"
 description: "ccam usage tüm Claude Code hesaplarının 5 saatlik, haftalık ve model limitlerini aynı anda gösterir; ccam statusline hesabı ve kullanımını Claude Code'a ekler."
-updated: 2026-12-13
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "3824ebbf36f2"
+sourceHash: "62f0b1b43203"
 ---
 
 `ccam usage`, tüm hesaplarda her limitin ne kadarının kullanıldığını tek seferde gösterir: 5 saatlik limit, haftalık limit ve her modelin kendi haftalık limiti (Fable gibi). Uzun bir işe başlamadan önce ya da Claude Code bir limitin yaklaştığını söylediğinde hangi hesapta pay kaldığını görmek için kullanın. `ccam statusline` ise siz çalışırken hesap adını ve kullanımını Claude Code'un durum satırında gösterir. Kullanımın ardındaki tokenları ve tahmini maliyetleri görmek isterseniz `ccam ccusage`, [ccusage](https://ccusage.com) aracını tüm hesapların konuşmaları üzerinde çalıştırır ([aşağıda](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ Claude Code bir pencere dolu olduğu için bir isteği reddettiyse o pencere sı
 
 Giriş yapılmamış bir hesapta `not logged in → ccam login <name>`, API anahtarlı bir hesapta `no limits (API)` görünür. Süresi dolmuş girişler [aşağıda](#expired-logins) anlatılıyor.
 
-Son satır (yalnızca birden fazla hesabınız varsa görünür), [`ccam next --auto`](/features/next) komutunun açacağı hesabı gösterir ve neredeyse aynı kuralları kullanır: `auto_max_usage`, `auto_strategy`, `use_priority = true` iken [öncelikler](/docs/account-selection#priority), çalışan oturumlar ve en son kullandığınız hesabın kuruluşu hesaba katılır; penceresi %100 olan bir hesap asla gösterilmez ([ccam hesabı nasıl seçer](/docs/account-selection#choosing-by-usage)). `ccam next --auto` komutundan farklı olarak girişi denetlemez; bu yüzden girişinin süresi dolmuş bir hesabı da gösterebilir. Varsayılan `headroom` stratejisinde satır `→ Most headroom: <name>` olur; `expiring` veya `balance` stratejisinde ya da seçime bir öncelik karar verdiğinde nedeni de yazar, örneğin `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Limit dolduğunda o hesapla devam etmek için [Limit dolduğunda devam etme](/features/next) ve [Otomatik hesap değiştirme](/features/auto-switch) sayfalarına bakın.
+Son satır (yalnızca birden fazla hesabınız varsa görünür), [`ccam next --auto`](/features/next) komutunun açacağı hesabı gösterir ve neredeyse aynı kuralları kullanır: `auto_max_usage`, `auto_strategy`, `use_priority = true` iken [öncelikler](/docs/account-selection#priority), çalışan oturumlar ve en son kullandığınız hesabın kuruluşu hesaba katılır; penceresi %100 olan bir hesap asla gösterilmez ([ccam hesabı nasıl seçer](/docs/account-selection#choosing-by-usage)). `ccam next --auto` komutundan farklı olarak girişi denetlemez; bu yüzden girişinin süresi dolmuş bir hesabı da gösterebilir. Varsayılan `headroom` stratejisinde satır `→ Most headroom: <name>` olur; `expiring`, `expiring-weekly` veya `balance` stratejisinde ya da seçime bir öncelik karar verdiğinde nedeni de yazar, örneğin `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Limit dolduğunda o hesapla devam etmek için [Limit dolduğunda devam etme](/features/next) ve [Otomatik hesap değiştirme](/features/auto-switch) sayfalarına bakın.
 
 ### Sayıları izleme
 

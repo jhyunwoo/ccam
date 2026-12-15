@@ -2,10 +2,10 @@
 title: "ข้อมูลอ้างอิงคำสั่ง"
 metaTitle: "ข้อมูลอ้างอิงคำสั่ง ccam"
 description: "คำสั่งและตัวเลือกทั้งหมดของ ccam ตั้งแต่ ccam add และ ccam <name> ไปจนถึง ccam usage, ccam next และ ccam doctor"
-updated: 2026-12-14
+updated: 2026-12-15
 order: 5
 translation: machine
-sourceHash: "c075fc7484b9"
+sourceHash: "7eff3d0c1286"
 ---
 
 ใส่ `--dry-run` ไว้หน้าคำสั่งเพื่อดูว่าคำสั่งจะทำอะไรโดยไม่ลงมือทำจริง เช่น `ccam --dry-run work` ใช้ได้ตอนเริ่ม Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) และใช้กับ `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` และ `doctor --fix` ได้ คำสั่งที่อ่านอย่างเดียว เช่น `list`, `usage`, `share` และ `ext` รับตัวเลือกนี้ได้ และไม่เปลี่ยนอะไรอยู่แล้ว ส่วนคำสั่งที่เหลือจะปฏิเสธแทนที่จะรัน รวมถึง `group rename` ด้วย
@@ -73,7 +73,7 @@ sourceHash: "c075fc7484b9"
 
 **ที่นั่ง (seat) ของ Team และ Enterprise** การเลือกบัญชีอัตโนมัติ (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, ปุ่ม `n` ในแดชบอร์ด และ [`auto_switch`](/features/auto-switch) เมื่อคุณเปิดใช้) จะสลับไปมาระหว่างที่นั่งในองค์กร Claude Team หรือ Enterprise เดียวกันด้วย ซึ่งอาจละเมิดข้อกำหนดของ Anthropic โปรดอ่าน[คำถามที่พบบ่อย](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) และสอบถามองค์กรของคุณและ Anthropic ก่อนจะพึ่งการเลือกแบบนี้
 
-- `next --auto`, `--fallback`, `ccam pick` และ `ccam agent` เลือกด้วยวิธีเดียวกัน ([ccam เลือกบัญชีอย่างไร](/docs/account-selection)) คือดูบัญชีที่ต่ำกว่า `auto_max_usage` (ตั้งใน `config.toml` ค่าเริ่มต้น 100) ก่อน เรียงตาม `auto_strategy` (`headroom`, `expiring` หรือ `balance`) และนับช่วงรายสัปดาห์ของโมเดลใน `--model` ด้วย คำสั่งเหล่านี้ไม่เลือกบัญชีที่ใช้ไป 100% แล้ว (ช่วงที่ Claude Code รายงานว่าเต็มจะนับเป็น 100% จนกว่าจะรีเซ็ต) หรือบัญชีที่เข้าสู่ระบบด้วย API key และเลือกเฉพาะในองค์กรของบัญชีต้นทาง (ใช้ `--cross-org` หรือ `cross_org = true` เพื่อเลือกนอกองค์กร) ถ้า `use_priority = true` บัญชีที่มีเลข `priority` ต่ำที่สุดและยังเหลือโควตาจะถูกเลือกก่อน ([ลำดับความสำคัญ](/docs/account-selection#priority))
+- `next --auto`, `--fallback`, `ccam pick` และ `ccam agent` เลือกด้วยวิธีเดียวกัน ([ccam เลือกบัญชีอย่างไร](/docs/account-selection)) คือดูบัญชีที่ต่ำกว่า `auto_max_usage` (ตั้งใน `config.toml` ค่าเริ่มต้น 100) ก่อน เรียงตาม `auto_strategy` (`headroom`, `expiring`, `expiring-weekly` หรือ `balance` ตั้งได้ด้วยปุ่ม `b` ในแดชบอร์ด) และนับช่วงรายสัปดาห์ของโมเดลใน `--model` ด้วย คำสั่งเหล่านี้ไม่เลือกบัญชีที่ใช้ไป 100% แล้ว (ช่วงที่ Claude Code รายงานว่าเต็มจะนับเป็น 100% จนกว่าจะรีเซ็ต) หรือบัญชีที่เข้าสู่ระบบด้วย API key และเลือกเฉพาะในองค์กรของบัญชีต้นทาง (ใช้ `--cross-org` หรือ `cross_org = true` เพื่อเลือกนอกองค์กร) ถ้า `use_priority = true` บัญชีที่มีเลข `priority` ต่ำที่สุดและยังเหลือโควตาจะถูกเลือกก่อน ([ลำดับความสำคัญ](/docs/account-selection#priority))
 - `--wait` รับค่าหลัง `=` (`--wait=2h`) ถ้าเว้นวรรคแทน คำสั่งจะปฏิเสธพร้อมคำแนะนำ เมื่อเลือกบัญชีไม่ได้เลย คำสั่งเหล่านี้จะจบด้วยรหัสออก 75 หรือถ้าใส่ `--wait` จะรอจนบัญชีแรกรีเซ็ต
 - `ccam next --continue` พาการสนทนาไปต่อได้แม้ระหว่างบัญชีที่ไม่ได้ใช้ประวัติร่วมกัน โดย Claude Code จะคัดลอกการสนทนาไปไว้ในบัญชีใหม่ ถ้าใส่ `--brief` บัญชีใหม่จะเริ่มการสนทนาใหม่แทน โดยเริ่มจากสรุปของการสนทนาล่าสุดที่ ccam เขียนเองโดยไม่ใช้โมเดล ([`--brief`](/features/next#brief))
 - `ccam next` ต่างจาก `ccam <name>` ตรงที่อ่านตัวเลือกของตัวเอง ตัวเลือกของ Claude Code จึงต้องอยู่หลัง `--` ถ้าไม่ใส่ ccam จะหยุดพร้อมข้อความ `unknown flag`

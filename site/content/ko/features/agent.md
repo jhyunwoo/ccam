@@ -1,10 +1,10 @@
 ---
 title: 다른 계정에 작업 맡기기 (ccam agent)
 description: "ccam agent는 Claude Code 작업의 일부를 내 다른 계정으로 실행하고 Claude의 답을 돌려줍니다. 긴 작업 하나가 여러 계정의 사용량을 나눠 쓸 수 있습니다."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Claude Code의 서브에이전트는 자신을 시작한 세션의 계정으로 실행되므로 그 계정의 사용량을 씁니다. `ccam agent "<task>"`는 같은 폴더에서 내 다른 계정으로 `claude -p`를 실행해 작업을 처리하고, Claude의 마지막 답을 출력합니다. Claude Code 세션에서 부르면 다른 계정의 사용량을 쓰는 서브에이전트처럼 동작하므로, 세션 계정의 사용량이 바닥날 시점이 지나도 긴 작업을 계속할 수 있습니다. [herdr나 Herdr 앱](/guides/herdr) 안에서는 대신 전용 패널이나 터미널에서 에이전트를 실행해, 작업하는 모습을 지켜보고 권한 프롬프트에 직접 답할 수도 있습니다([herdr에서](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent`는 [`ccam pick`](/features/pick)과 같은 방식으로 계정을 고르고, 같은 옵션을 받습니다.
 
 - `--max-usage <1-100>`: 사용량이 이 값보다 낮은 계정을 먼저 고릅니다. 옵션이 없으면 `auto_max_usage` 설정값을, 설정도 없으면 100을 씁니다.
-- `--strategy headroom|expiring|balance`: [고르는 기준](/docs/account-selection#choosing-by-usage)입니다. 옵션이 없으면 `auto_strategy` 설정값을, 설정도 없으면 `headroom`을 씁니다.
+- `--strategy headroom|expiring|expiring-weekly|balance`: [고르는 기준](/docs/account-selection#choosing-by-usage)입니다. 옵션이 없으면 `auto_strategy` 설정값을, 설정도 없으면 `headroom`을 씁니다.
 - `--cross-org`: 다른 조직의 계정으로도 실행합니다. 옵션이 없으면 `cross_org`를 따르며, 따로 켜지 않았다면 꺼져 있습니다.
 - `--wait[=<duration>]`: 여유 있는 계정이 없으면 종료 코드 75로 끝내지 않고 첫 계정이 초기화될 때까지 기다립니다. 최대 5시간, 또는 두 번째 줄처럼 `=` 뒤에 쓴 시간만큼 기다립니다.
 

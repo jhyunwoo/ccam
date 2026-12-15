@@ -89,7 +89,7 @@ SSH로 접속한 원격 서버에서 로그인할 때는 내 컴퓨터의 브라
 | `ccam use <이름>` | 기본 계정 (`ccam -p "…"`처럼 이름 없이 실행할 때) |
 | `ccam folder [이름] [폴더] [--remove]` | 그 폴더와 하위 폴더에서 이름 없이 실행할 때 쓸 계정. 인자가 없으면 목록 |
 | `ccam --fallback [이름] -p …` | 계정이 사용량 한도에 걸리면 여유가 가장 많은 계정으로 다시 실행 (`-p` 실행만) |
-| `ccam next [--auto] [--continue [--brief]] [--dsp] [-- claude 인자]` | 다음 계정으로. `--auto`는 사용량으로 고르고 이유를 알려 줌 (`--max-usage`, `--strategy headroom\|expiring\|balance`, `--wait`). `--continue --brief`는 마지막 대화의 요약으로 새 대화를 시작함. `--dsp`는 `--dangerously-skip-permissions`를 붙임. claude 옵션은 `--` 뒤에: `ccam next -c --auto -- --model opus` |
+| `ccam next [--auto] [--continue [--brief]] [--dsp] [-- claude 인자]` | 다음 계정으로. `--auto`는 사용량으로 고르고 이유를 알려 줌 (`--max-usage`, `--strategy headroom\|expiring\|expiring-weekly\|balance`, `--wait`). `--continue --brief`는 마지막 대화의 요약으로 새 대화를 시작함. `--dsp`는 `--dangerously-skip-permissions`를 붙임. claude 옵션은 `--` 뒤에: `ccam next -c --auto -- --model opus` |
 | `ccam pick [--json] [--model m] [--wait]` | 스크립트용으로 여유가 가장 많은 계정 이름 출력. 함께 시작한 작업자는 서로 다른 계정, 없으면 종료 코드 75 |
 | `ccam agent [--pane] [--model m] [--resume id] [--json] <작업>` | 이 폴더에서 다른 계정(부른 계정은 제외)으로 `claude -p`를 부른 세션의 권한 모드·effort로 실행하고 Claude의 마지막 답을 출력. herdr나 Herdr 앱 안에서 `--pane`을 주면 대신 새 pane(Herdr 앱에서는 터미널)의 대화형 Claude Code로 띄우고 부른 계정도 후보가 됨. 그 계정이 한도에 걸리면 다른 계정에서 대화를 이어 감. `--resume`은 에이전트의 대화를 이어 감, 여유 있는 계정이 없으면 종료 코드 75 |
 | `ccam agents [--all] [--json]` | 모든 계정의 백그라운드 세션과 열린 세션을 한 목록으로. `--all`은 끝난 세션도 포함 |

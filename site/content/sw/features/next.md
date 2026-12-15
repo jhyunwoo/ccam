@@ -1,10 +1,10 @@
 ---
 title: "Kuendelea kikomo kikifikiwa"
 description: "Akaunti ikifikia kikomo cha matumizi, ccam next --continue huhamisha mazungumzo kwa akaunti nyingine, /ccam:switch huyakabidhi na --fallback hurudia kazi za -p."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Kikomo cha matumizi kinaposimamisha Claude Code, unaweza kusubiri hadi kianze upya, au kuendelea papo hapo kama akaunti yako nyingine. ccam inakupa njia nne za kuendelea:
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto` hukagua matumizi ya akaunti zote kwa wakati mmoja, kama `ccam usage` inavyofanya, na huchagua akaunti iliyoingia yenye nafasi kubwa zaidi, ikiruka akaunti zilizofikia 100% ([jinsi inavyochagua](/docs/account-selection#choosing-by-usage)). Hapo mstari wa `→` hutaja pia sababu ya uchaguzi. Chaguo mbili hubadilisha jinsi akaunti zinavyopangwa:
 
 - `--max-usage <1-100>`: akaunti zilizo chini ya kiwango hiki cha matumizi hutangulia, na nyingine huchukuliwa tu ikiwa hakuna iliyo chini yake. Bila chaguo hili, `auto_max_usage` katika `config.toml` hutumika, la sivyo 100.
-- `--strategy headroom|expiring|balance`: `headroom` huchukua akaunti yenye matumizi madogo zaidi ya wiki kati ya zile zilizo ndani ya pointi 3 kutoka matumizi ya chini kabisa ya saa 5; `expiring` huchukua akaunti ambayo dirisha lake la saa 5 litaanza upya mapema zaidi; na `balance` huchukua ile iliyobakiwa na kiwango kikubwa zaidi cha wiki kwa kila siku ([mikakati](/docs/account-selection#choosing-by-usage)). Bila chaguo hili, `auto_strategy` hutumika, la sivyo `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` huchukua akaunti yenye matumizi madogo zaidi ya wiki kati ya zile zilizo ndani ya pointi 3 kutoka matumizi ya chini kabisa ya saa 5; `expiring` huchukua akaunti ambayo dirisha lake la saa 5 litaanza upya mapema zaidi; `expiring-weekly` huchukua akaunti ambayo wiki yake itaanza upya mapema zaidi; na `balance` huchukua ile iliyobakiwa na kiwango kikubwa zaidi cha wiki kwa kila siku ([mikakati](/docs/account-selection#choosing-by-usage)). Bila chaguo hili, `auto_strategy` hutumika, la sivyo `headroom`.
 
 ```sh
 ccam next --auto --cross-org

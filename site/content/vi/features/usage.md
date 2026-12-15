@@ -1,10 +1,10 @@
 ---
 title: "Mức sử dụng của mọi tài khoản"
 description: "ccam usage hiện cùng lúc giới hạn 5 giờ, hàng tuần và theo mô hình của mọi tài khoản Claude Code. ccam statusline đưa tài khoản và mức sử dụng vào Claude Code."
-updated: 2026-12-13
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "3824ebbf36f2"
+sourceHash: "62f0b1b43203"
 ---
 
 `ccam usage` cho bạn thấy cùng lúc mọi tài khoản đã dùng bao nhiêu trong từng giới hạn: giới hạn 5 giờ, giới hạn hàng tuần và giới hạn hàng tuần riêng của từng mô hình (như Fable). Hãy xem trước khi bắt đầu một tác vụ dài, hoặc khi Claude Code báo sắp chạm giới hạn, để biết tài khoản nào còn hạn mức. `ccam statusline` đưa tên tài khoản và mức sử dụng của tài khoản đó lên dòng trạng thái của Claude Code trong lúc bạn làm việc. Muốn xem số token và chi phí ước tính đằng sau mức sử dụng, hãy dùng `ccam ccusage`: lệnh này chạy [ccusage](https://ccusage.com) trên các cuộc hội thoại của mọi tài khoản ([xem bên dưới](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ Nếu Claude Code từng từ chối yêu cầu vì một giới hạn đã đ�
 
 Tài khoản chưa đăng nhập hiện `not logged in → ccam login <name>`, còn tài khoản API key hiện `no limits (API)`. Trường hợp thông tin đăng nhập hết hạn được trình bày [bên dưới](#expired-logins).
 
-Dòng cuối cùng chỉ hiện khi bạn có nhiều hơn một tài khoản. Dòng này nêu tên tài khoản mà [`ccam next --auto`](/features/next) sẽ mở, theo gần như cùng một bộ quy tắc: `auto_max_usage`, `auto_strategy`, [mức ưu tiên](/docs/account-selection#priority) khi `use_priority = true`, các phiên đang chạy, tổ chức của tài khoản bạn dùng gần nhất, và không bao giờ chọn tài khoản có giới hạn nào ở mức 100% ([Cách ccam chọn tài khoản](/docs/account-selection#choosing-by-usage)). Khác với `ccam next --auto`, dòng này không kiểm tra thông tin đăng nhập, nên có thể nêu tên một tài khoản đã hết hạn đăng nhập. Với chiến lược mặc định `headroom`, dòng cuối có dạng `→ Most headroom: <name>`; với `expiring` hoặc `balance`, hoặc khi một mức ưu tiên quyết định lựa chọn, dòng này nêu lý do, chẳng hạn `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Để làm tiếp bằng tài khoản đó khi chạm giới hạn, xem [Tiếp tục khi chạm giới hạn](/features/next) và [Tự động đổi tài khoản](/features/auto-switch).
+Dòng cuối cùng chỉ hiện khi bạn có nhiều hơn một tài khoản. Dòng này nêu tên tài khoản mà [`ccam next --auto`](/features/next) sẽ mở, theo gần như cùng một bộ quy tắc: `auto_max_usage`, `auto_strategy`, [mức ưu tiên](/docs/account-selection#priority) khi `use_priority = true`, các phiên đang chạy, tổ chức của tài khoản bạn dùng gần nhất, và không bao giờ chọn tài khoản có giới hạn nào ở mức 100% ([Cách ccam chọn tài khoản](/docs/account-selection#choosing-by-usage)). Khác với `ccam next --auto`, dòng này không kiểm tra thông tin đăng nhập, nên có thể nêu tên một tài khoản đã hết hạn đăng nhập. Với chiến lược mặc định `headroom`, dòng cuối có dạng `→ Most headroom: <name>`; với `expiring`, `expiring-weekly` hoặc `balance`, hoặc khi một mức ưu tiên quyết định lựa chọn, dòng này nêu lý do, chẳng hạn `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. Để làm tiếp bằng tài khoản đó khi chạm giới hạn, xem [Tiếp tục khi chạm giới hạn](/features/next) và [Tự động đổi tài khoản](/features/auto-switch).
 
 ### Theo dõi các con số
 

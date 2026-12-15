@@ -1,10 +1,10 @@
 ---
 title: "Subagentes em outras contas"
 description: "O ccam agent executa parte de uma tarefa do Claude Code em outra conta sua e devolve a resposta do Claude: uma tarefa longa aproveita o uso de várias contas."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Os subagentes do próprio Claude Code rodam como a conta da sessão que os inicia e, por isso, gastam o uso dessa conta. O `ccam agent "<task>"` executa uma tarefa com `claude -p` na mesma pasta, mas como outra das suas contas, e imprime a última resposta do Claude. Chamado de dentro de uma sessão do Claude Code, ele funciona como um subagente que gasta o uso de outra conta. Assim, uma tarefa longa pode continuar além do ponto em que a conta da própria sessão já teria esgotado o uso. Dentro do [herdr ou do app Herdr](/guides/herdr), ele pode rodar em vez disso em um painel ou terminal próprio, onde você o acompanha e responde às solicitações de permissão dele ([No herdr](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 O `ccam agent` escolhe a conta do mesmo jeito que o [`ccam pick`](/features/pick) e aceita as mesmas opções:
 
 - `--max-usage <1-100>`: as contas abaixo desse uso vêm primeiro. Sem essa opção, vale o `auto_max_usage` ou, se ele não estiver definido, 100.
-- `--strategy headroom|expiring|balance`: a [regra de escolha](/docs/account-selection#choosing-by-usage). Sem essa opção, vale o `auto_strategy` ou, se ele não estiver definido, `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: a [regra de escolha](/docs/account-selection#choosing-by-usage). Sem essa opção, vale o `auto_strategy` ou, se ele não estiver definido, `headroom`.
 - `--cross-org`: também roda como contas de outras organizações. Sem essa opção, quem decide é o `cross_org`, que fica desativado a menos que você o defina.
 - `--wait[=<duration>]`: quando nenhuma conta tem espaço, espera a primeira reiniciar em vez de sair com o código 75, por no máximo 5 horas ou pelo tempo que você informar depois do `=`, como na segunda linha.
 

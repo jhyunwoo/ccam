@@ -1,10 +1,10 @@
 ---
 title: 스크립트용 계정 고르기
 description: "ccam pick은 스크립트에 여유가 가장 많은 계정을 알려 주고, 함께 시작한 작업에는 서로 다른 계정을 주며, 여유 있는 계정이 없으면 75로 끝납니다."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: reviewed
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick`은 로그인된 계정 중 여유가 가장 많은 계정의 이름을 출력하므로, 스크립트가 그 계정으로 Claude Code를 시작할 수 있습니다. 동시에 시작한 작업은 여유 있는 계정이 충분한 한 저마다 다른 계정을 받습니다. 그래서 `claude -p` 작업 여러 개가 한 계정만 바닥내지 않고 여러 계정에 나뉩니다.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`: `opus`처럼 그 모델의 주간 한도도 따집니다. 그래서 Opus 한도를 다 쓴 계정은 Opus 작업에 고르지 않습니다.
 - `--max-usage <1-100>`: 사용량이 이 값보다 낮은 계정을 먼저 고릅니다. 옵션이 없으면 `auto_max_usage` 설정값을, 설정도 없으면 100을 씁니다.
-- `--strategy headroom|expiring|balance`: `headroom`은 5시간 사용량이 가장 낮은 계정과 3%p 안쪽인 계정 중 주간 사용량이 가장 적은 계정을, `expiring`은 5시간 한도가 가장 먼저 초기화되는 계정을, `balance`는 하루당 남은 주간 사용량이 가장 많은 계정을 고르며 실행 중인 세션이 적은 계정을 앞에 둡니다. 옵션이 없으면 `auto_strategy` 설정값을, 설정도 없으면 `headroom`을 씁니다.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom`은 5시간 사용량이 가장 낮은 계정과 3%p 안쪽인 계정 중 주간 사용량이 가장 적은 계정을, `expiring`은 5시간 한도가 가장 먼저 초기화되는 계정을, `expiring-weekly`는 주간 한도가 가장 먼저 초기화되는 계정을, `balance`는 하루당 남은 주간 사용량이 가장 많은 계정을 고르며 실행 중인 세션이 적은 계정을 앞에 둡니다. 옵션이 없으면 `auto_strategy` 설정값을, 설정도 없으면 `headroom`을 씁니다.
 - `--cross-org`: 다른 조직의 계정도 고릅니다. 옵션이 없으면 `cross_org`를 따르며, 따로 켜지 않았다면 꺼져 있습니다.
 
 `ccam --dry-run pick`은 같은 방식으로 고르지만 고른 결과를 기록하지 않으므로, 다음에 고를 때 같은 계정이 다시 나올 수 있습니다.

@@ -1,10 +1,10 @@
 ---
 title: "Betikler için hesap seçme"
 description: "ccam pick bir betik için en çok payı kalan hesabı yazdırır, birlikte başlatılan işlere farklı hesaplar verir ve hiçbir hesapta pay yoksa 75 koduyla çıkar."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick`, giriş yapılmış hesaplar arasında en çok payı kalanın adını yazdırır; bir betik de Claude Code'u bu hesapla başlatabilir. Yeterince hesapta pay kaldığı sürece aynı anda başlatılan işlerin her biri farklı bir hesap alır. Böylece bir dizi `claude -p` işi tek bir hesabı tüketmez, hesaplarınıza dağılır.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`: `opus` gibi bir modelin haftalık penceresini de hesaba katar; böylece Opus kotasını tüketmiş bir hesap bir Opus işi için seçilmez.
 - `--max-usage <1-100>`: kullanımı bu değerin altında kalan hesaplar öne alınır. Seçenek verilmezse `auto_max_usage` geçerli olur, o da yoksa 100.
-- `--strategy headroom|expiring|balance`: `headroom`, 5 saatlik kullanımı en düşük değere en fazla 3 puan uzak olan hesaplar arasından haftalık kullanımı en az olanı; `expiring`, 5 saatlik penceresi en erken sıfırlananı; `balance` ise gün başına en çok haftalık kotası kalanı, çalışan oturumu az olanları öne alarak seçer. Seçenek verilmezse `auto_strategy` geçerli olur, o da yoksa `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom`, 5 saatlik kullanımı en düşük değere en fazla 3 puan uzak olan hesaplar arasından haftalık kullanımı en az olanı; `expiring`, 5 saatlik penceresi en erken sıfırlananı; `expiring-weekly`, haftalık penceresi en erken sıfırlananı; `balance` ise gün başına en çok haftalık kotası kalanı, çalışan oturumu az olanları öne alarak seçer. Seçenek verilmezse `auto_strategy` geçerli olur, o da yoksa `headroom`.
 - `--cross-org`: başka kuruluşların hesaplarını da seçime katar. Seçenek verilmezse `cross_org` karar verir; siz açmadıkça bu ayar kapalıdır.
 
 `ccam --dry-run pick` aynı şekilde seçer ama seçimi kaydetmez; bu yüzden sonraki seçim aynı hesabı verebilir.

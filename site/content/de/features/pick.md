@@ -1,10 +1,10 @@
 ---
 title: "Ein Konto für Skripte wählen"
 description: "ccam pick nennt Skripten das Konto mit dem meisten Spielraum, verteilt gleichzeitige Worker auf mehrere Konten und endet mit 75, wenn keines Spielraum hat."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick` gibt den Namen des angemeldeten Kontos mit dem meisten Spielraum aus, damit ein Skript Claude Code damit starten kann. Gleichzeitig gestartete Worker bekommen jeweils ein anderes Konto, solange genug Konten Spielraum haben. So verteilt sich ein Stapel von `claude -p`-Jobs auf deine Konten, statt ein einzelnes aufzubrauchen.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`: zählt auch das Wochenfenster dieses Modells mit, etwa `opus`, damit ein Konto, das sein Opus-Kontingent aufgebraucht hat, nicht für einen Opus-Job gewählt wird.
 - `--max-usage <1-100>`: Konten unter dieser Nutzung kommen zuerst. Ohne die Option gilt `auto_max_usage`, sonst 100.
-- `--strategy headroom|expiring|balance`: `headroom` nimmt unter den Konten, deren 5-Stunden-Nutzung höchstens 3 Punkte über der niedrigsten liegt, das mit der geringsten Wochennutzung, `expiring` das mit dem frühesten 5-Stunden-Reset und `balance` das mit dem meisten verbleibenden Wochenkontingent pro Tag, wobei Konten mit weniger laufenden Sitzungen zuerst kommen. Ohne die Option gilt `auto_strategy`, sonst `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` nimmt unter den Konten, deren 5-Stunden-Nutzung höchstens 3 Punkte über der niedrigsten liegt, das mit der geringsten Wochennutzung, `expiring` das mit dem frühesten 5-Stunden-Reset, `expiring-weekly` das mit dem frühesten Wochen-Reset und `balance` das mit dem meisten verbleibenden Wochenkontingent pro Tag, wobei Konten mit weniger laufenden Sitzungen zuerst kommen. Ohne die Option gilt `auto_strategy`, sonst `headroom`.
 - `--cross-org`: wählt auch Konten anderer Organisationen. Ohne die Option entscheidet `cross_org`, und das ist aus, solange du es nicht setzt.
 
 `ccam --dry-run pick` wählt genauso, vermerkt die Wahl aber nicht. Die nächste Wahl kann also auf dasselbe Konto fallen.

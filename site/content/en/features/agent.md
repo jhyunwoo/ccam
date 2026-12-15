@@ -1,7 +1,7 @@
 ---
 title: Subagents on other accounts
 description: ccam agent runs part of a Claude Code task as another of your accounts and returns Claude's reply, so one long task uses the usage of several accounts.
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: source
 ---
@@ -60,7 +60,7 @@ ccam agent --wait=1h "…"
 `ccam agent` picks the account the way [`ccam pick`](/features/pick) does and takes the same options:
 
 - `--max-usage <1-100>`: accounts below this usage come first. Without it, `auto_max_usage` applies, otherwise 100.
-- `--strategy headroom|expiring|balance`: the [choice rule](/docs/account-selection#choosing-by-usage). Without it, `auto_strategy` applies, otherwise `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: the [choice rule](/docs/account-selection#choosing-by-usage). Without it, `auto_strategy` applies, otherwise `headroom`.
 - `--cross-org`: also run as accounts of other organizations. Without it, `cross_org` decides, and it is off unless you set it.
 - `--wait[=<duration>]`: when no account has room, wait for the first one to reset instead of exiting with code 75, at most 5 hours or as long as you give after `=`, as in the second line.
 
