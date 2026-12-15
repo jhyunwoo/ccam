@@ -1,13 +1,15 @@
 ---
 title: "Eine vorhandene Einrichtung kopieren"
 description: "ccam migrate kopiert die Einstellungen, CLAUDE.md, Erweiterungen und MCP-Server eines vorhandenen ~/.claude in eine ccam-Gruppe."
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
 translation: machine
-sourceHash: "eb4ac10f49e3"
+sourceHash: "0f97e5a6c58b"
 ---
 
 Hast du Claude Code schon vor ccam benutzt, liegt deine Einrichtung in `~/.claude` und `~/.claude.json`. `ccam migrate` kopiert sie in eine Gruppe, sodass jedes Konto, das diese Elemente über die Gruppe teilt, mit der Einrichtung startet, die du schon hast. ccam liest den Quellordner nur, und einfaches `claude` funktioniert weiter wie bisher. Führe den Befehl einmal nach deinem ersten `ccam add` aus. Enthält `~/.claude.json` MCP-Server, weist das erste `ccam add` in einem Tipp darauf hin.
+
+Danach beobachtet das [Dashboard](/features/dashboard#copying-what-claude-gained) `~/.claude` von selbst: Installiert ein Tool dort einen Skill, ein Plugin oder einen MCP-Server, bietet es an, das Neue in jedes Konto zu kopieren. `ccam migrate` bleibt der Weg, von Hand zu kopieren, Element für Element oder in eine Gruppe, die du nennst.
 
 ## Verwendung
 

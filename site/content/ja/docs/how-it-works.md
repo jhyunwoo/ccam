@@ -1,10 +1,10 @@
 ---
 title: "ccamのしくみ"
 description: "ccamが各Claude Codeアカウントを専用のフォルダーに分け、約4ミリ秒でClaude Codeを起動し、リンクでファイルを共有し、全アカウントの使用量を把握するしくみです。"
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 ccamはランチャーです。アカウントごとに専用のClaude Code設定フォルダーを用意し、そのフォルダーでClaude Codeを起動したら、そこで役目を終えます。その後はいつもどおり、Claude Codeがすべてを処理します。しくみを構成する要素はわずかで、それを知っておくとccamの動きを予想しやすくなります。たとえば、コマンドがどのアカウントを使うのか、アカウント同士で何を共有するのか、使用量の数値がどこから来るのか、ccamがまだ動いているのはどんなときか、といったことです。
@@ -94,6 +94,7 @@ Claude Codeが使用量の上限でセッションを止めると、ccamプラ�
 - `~/.local/share/ccam/profiles/<name>/`：各アカウントのClaude Codeフォルダー
 - `~/.local/share/ccam/groups/<group>/`：各グループが共有するもの
 - `~/.local/state/ccam/`：使用量のキャッシュと上限の記録、起動時刻、セッションの目印、`ccam next --continue`用のメモなどの状態
+- `~/.local/state/ccam/claude-home.json`：ccamが最後に見た`~/.claude`と`~/.claude.json`の内容。ダッシュボードは、これ以降に変わったものだけを提案します
 - `~/.local/bin/<shortcut>`：ショートカットコマンド（実体はccamへのリンク）
 
 `XDG_CONFIG_HOME`、`XDG_DATA_HOME`、`XDG_STATE_HOME`を設定すると、これらのフォルダーの場所が変わります。すべてのファイルの一覧は[コマンドリファレンス](/docs/commands#files)にあります。

@@ -1,10 +1,10 @@
 ---
 title: "Cara kerja ccam"
 description: "Cara ccam menaruh setiap akun Claude Code di folder sendiri, memulai Claude Code dalam sekitar 4 ms, berbagi file lewat tautan, dan tahu penggunaan semua akun."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 ccam adalah peluncur (launcher). Setiap akun mendapat folder konfigurasi Claude Code sendiri; ccam menjalankan Claude Code dengan folder itu, lalu tidak ikut campur lagi, dan semua hal lain dikerjakan Claude Code seperti biasa. Bagian yang terlibat hanya sedikit, dan dengan mengenalnya Anda bisa memperkirakan apa yang dilakukan ccam: akun mana yang dipakai sebuah perintah, apa saja yang dibagikan antarakun, dari mana angka penggunaan berasal, dan kapan ccam masih berjalan.
@@ -94,6 +94,7 @@ Secara default, tidak ada bagian ccam yang berjalan selama Anda bekerja, karena 
 - `~/.local/share/ccam/profiles/<name>/`: folder Claude Code setiap akun.
 - `~/.local/share/ccam/groups/<group>/`: apa yang dibagikan setiap grup.
 - `~/.local/state/ccam/`: cache penggunaan dan catatan batas, waktu peluncuran, penanda sesi, catatan untuk `ccam next --continue`, dan file status lainnya.
+- `~/.local/state/ccam/claude-home.json`: apa yang terakhir dilihat ccam di `~/.claude` dan `~/.claude.json`, sehingga dasbor hanya menawarkan apa yang berubah sejak itu.
 - `~/.local/bin/<shortcut>`: perintah pintasan, berupa tautan ke ccam.
 
 `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, dan `XDG_STATE_HOME` memindahkan folder-folder ini. Semua file tercantum di [referensi perintah](/docs/commands#files).

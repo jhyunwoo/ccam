@@ -1,13 +1,15 @@
 ---
 title: "Kopiowanie istniejącej konfiguracji"
 description: "Skopiuj ustawienia, CLAUDE.md, rozszerzenia i serwery MCP z istniejącego ~/.claude do grupy ccam poleceniem ccam migrate."
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
 translation: machine
-sourceHash: "eb4ac10f49e3"
+sourceHash: "0f97e5a6c58b"
 ---
 
 Jeśli Claude Code działał u ciebie już przed ccam, cała konfiguracja jest w `~/.claude` i `~/.claude.json`. `ccam migrate` kopiuje ją do grupy współdzielenia, więc każde konto, które współdzieli te elementy przez grupę, startuje z konfiguracją, którą już masz. Folder źródłowy ccam tylko odczytuje, a zwykłe `claude` działa jak dotąd. Uruchom to polecenie raz, po pierwszym `ccam add`. Jeśli w `~/.claude.json` są serwery MCP, pierwsze `ccam add` wymienia je we wskazówce.
+
+Potem [panel](/features/dashboard#copying-what-claude-gained) sam obserwuje `~/.claude`: gdy narzędzie zainstaluje tam skill, plugin lub serwer MCP, proponuje skopiowanie nowych rzeczy do każdego konta. `ccam migrate` pozostaje sposobem na kopiowanie ręczne, element po elemencie lub do wskazanej grupy.
 
 ## Użycie
 

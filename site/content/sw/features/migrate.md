@@ -1,13 +1,15 @@
 ---
 title: "Kunakili usanidi uliopo"
 description: "Nakili mipangilio, CLAUDE.md, viendelezi na seva za MCP za ~/.claude uliyonayo tayari kwenda kwenye kikundi cha ccam kwa ccam migrate."
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
 translation: machine
-sourceHash: "eb4ac10f49e3"
+sourceHash: "0f97e5a6c58b"
 ---
 
 Ikiwa ulitumia Claude Code kabla ya ccam, usanidi wako uko katika `~/.claude` na `~/.claude.json`. `ccam migrate` huunakili kwenye kikundi cha kushiriki, ili kila akaunti inayoshiriki vipengele hivyo kupitia kikundi ianze na usanidi ulio nao tayari. Folda chanzo husomwa tu, na `claude` ya kawaida huendelea kufanya kazi kama awali. Iendeshe mara moja tu, baada ya `ccam add` yako ya kwanza; `~/.claude.json` ikiwa na seva za MCP, `ccam add` ya kwanza huzitaja katika kidokezo chake.
+
+Baada ya hapo, [dashibodi](/features/dashboard#copying-what-claude-gained) hufuatilia `~/.claude` yenyewe: zana inaposakinisha skill, plugin au seva ya MCP humo, hutoa kunakili vitu hivyo vipya kwenye kila akaunti. `ccam migrate` hubaki njia ya kunakili kwa mkono, kipengele kimoja kimoja au kwenye kikundi unachokitaja.
 
 ## Jinsi ya kutumia
 

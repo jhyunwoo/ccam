@@ -1,10 +1,10 @@
 ---
 title: "ccam nasıl çalışır"
 description: "ccam her Claude Code hesabını ayrı klasörde tutar, Claude Code'u yaklaşık 4 ms'de başlatır, dosyaları bağlantılarla paylaşır ve her hesabın kullanımını bilir."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 ccam bir başlatıcıdır. Her hesaba ayrı bir Claude Code yapılandırma klasörü verir, Claude Code'u o klasörle başlatır ve sonra aradan çekilir: geri kalan her şeyi Claude Code her zamanki gibi yapar. İşin içindeki birkaç parçayı tanırsanız ccam'in ne yapacağını önceden kestirebilirsiniz: bir komutun hangi hesabı kullandığını, hesapların neleri paylaştığını, kullanım sayılarının nereden geldiğini ve ccam'in hangi durumlarda çalışmayı sürdürdüğünü.
@@ -94,6 +94,7 @@ Varsayılan olarak siz çalışırken ccam'in hiçbir parçası çalışmaz: cca
 - `~/.local/share/ccam/profiles/<name>/`: her hesabın Claude Code klasörü.
 - `~/.local/share/ccam/groups/<group>/`: her grubun paylaştıkları.
 - `~/.local/state/ccam/`: kullanım önbellekleri ve limit kayıtları, başlatma zamanları, oturum işaretleri, `ccam next --continue` için notlar ve diğer durum bilgileri.
+- `~/.local/state/ccam/claude-home.json`: ccam'in `~/.claude` ve `~/.claude.json` içinde en son gördükleri; böylece kontrol paneli yalnızca o günden beri değişenleri önerir.
 - `~/.local/bin/<shortcut>`: kısayol komutları (ccam'e giden bağlantılar).
 
 `XDG_CONFIG_HOME`, `XDG_DATA_HOME` ve `XDG_STATE_HOME` bu klasörlerin yerini değiştirir. Tüm dosyaların listesi [komut başvurusunda](/docs/commands#files) bulunur.

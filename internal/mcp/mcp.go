@@ -134,9 +134,9 @@ func SameDef(a, b json.RawMessage) bool {
 	return reflect.DeepEqual(x, y)
 }
 
-// defHash names a server definition by its meaning, as SameDef compares
+// DefHash names a server definition by its meaning, as SameDef compares
 // them, without keeping what it holds (API keys) in ccam's notes.
-func defHash(def json.RawMessage) string {
+func DefHash(def json.RawMessage) string {
 	var v any
 	if json.Unmarshal(def, &v) == nil {
 		if b, err := json.Marshal(v); err == nil { // object keys come out sorted
@@ -328,7 +328,7 @@ func (st *stamp) ours(name string, cur json.RawMessage, group *Store) bool {
 	case !ok:
 		return false
 	case h != "":
-		return defHash(cur) == h
+		return DefHash(cur) == h
 	case group == nil:
 		return false
 	}
@@ -394,7 +394,7 @@ func NoteCopies(profileDir, groupDir, stateDir string) error {
 	}
 	for n, h := range st.copies {
 		if cur, ok := local[n]; ok && h == "" && st.ours(n, cur, group) {
-			st.copies[n] = defHash(cur)
+			st.copies[n] = DefHash(cur)
 		}
 	}
 	return st.save(syncStampPath(stateDir))
@@ -523,7 +523,7 @@ func Sync(profileDir, groupDir, stateDir string) (Result, error) {
 			case SameDef(cur, def):
 				continue // the account's own, as the group has it: nothing to copy
 			default:
-				h := defHash(def)
+				h := DefHash(def)
 				if old.own[n] != h {
 					res.Own = append(res.Own, n)
 				}
@@ -534,7 +534,7 @@ func Sync(profileDir, groupDir, stateDir string) (Result, error) {
 				servers[n] = def
 				changed = true
 			}
-			next.copies[n] = defHash(def)
+			next.copies[n] = DefHash(def)
 		}
 		res.Wrote = changed
 		return changed
@@ -648,7 +648,7 @@ func Keep(profileDir, groupDir, stateDir string) error {
 					servers[n] = def
 					changed = true
 				}
-				kept.copies[n] = defHash(def)
+				kept.copies[n] = DefHash(def)
 			}
 			return changed
 		})
@@ -805,6 +805,25 @@ func deleteAll(m map[string]json.RawMessage, names []string) bool {
 		}
 	}
 	return found
+}
+
+// SetUserServers puts servers into the user MCP servers of profileDir's
+// .claude.json, adding or replacing each by name, under Claude Code's lock
+// and after a backup in stateDir; it makes the file when there is none and
+// writes nothing when every server is already there as given. The caller
+// must make sure no Claude Code session runs in this profile.
+func SetUserServers(profileDir, stateDir string, servers map[string]json.RawMessage) error {
+	return editServers(profileDir, stateDir, true, func(cur map[string]json.RawMessage) bool {
+		changed := false
+		for n, def := range servers {
+			if old, ok := cur[n]; ok && SameDef(old, def) {
+				continue
+			}
+			cur[n] = def
+			changed = true
+		}
+		return changed
+	})
 }
 
 // editServers lets edit change the mcpServers of a profile's .claude.json;

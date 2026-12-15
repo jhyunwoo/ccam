@@ -661,3 +661,43 @@ func TestKeepPlanCountsAnEarlierKeepsCopy(t *testing.T) {
 		t.Fatalf("Keep did not do what its plan said: %v", got)
 	}
 }
+
+func TestSetUserServers(t *testing.T) {
+	dir, state := t.TempDir(), t.TempDir()
+	if err := SetUserServers(dir, state, map[string]json.RawMessage{"a": json.RawMessage(`{"command":"a"}`)}); err != nil {
+		t.Fatal(err)
+	}
+	if servers, err := LocalServers(dir); err != nil || !SameDef(servers["a"], json.RawMessage(`{"command":"a"}`)) {
+		t.Fatalf("made: %v %v", servers, err)
+	}
+
+	writeClaudeJSON(t, dir, `{"numStartups":3,"mcpServers":{"a":{"command":"old"},"c":{"command":"c"}}}`)
+	set := map[string]json.RawMessage{"a": json.RawMessage(`{"command":"a"}`), "b": json.RawMessage(`{"command":"b"}`)}
+	if err := SetUserServers(dir, state, set); err != nil {
+		t.Fatal(err)
+	}
+	servers, err := LocalServers(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, def := range map[string]string{"a": `{"command":"a"}`, "b": `{"command":"b"}`, "c": `{"command":"c"}`} {
+		if !SameDef(servers[name], json.RawMessage(def)) {
+			t.Errorf("%s: %s", name, servers[name])
+		}
+	}
+	if doc := readDoc(t, dir); doc["numStartups"] != float64(3) {
+		t.Errorf("other keys lost: %v", doc)
+	}
+	backups, _ := filepath.Glob(filepath.Join(state, "backups", ".claude.json.*"))
+	if len(backups) != 1 {
+		t.Fatalf("backups %v", backups)
+	}
+
+	// Already there: nothing is written.
+	if err := SetUserServers(dir, state, set); err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := filepath.Glob(filepath.Join(state, "backups", ".claude.json.*")); len(again) != 1 {
+		t.Errorf("wrote again: %v", again)
+	}
+}

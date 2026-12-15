@@ -1,10 +1,10 @@
 ---
 title: "Cách ccam hoạt động"
 description: "ccam đặt mỗi tài khoản Claude Code vào thư mục riêng, khởi động Claude Code trong khoảng 4 ms, dùng chung tệp qua liên kết và nắm mức sử dụng của mọi tài khoản."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 ccam là một trình khởi chạy: mỗi tài khoản có một thư mục cấu hình Claude Code riêng, ccam khởi động Claude Code với thư mục đó rồi đứng ngoài, để Claude Code lo mọi việc còn lại như thường lệ. Cơ chế này chỉ gồm vài thành phần. Nắm được chúng, bạn sẽ đoán trước được ccam làm gì, chẳng hạn một lệnh dùng tài khoản nào, các tài khoản dùng chung những gì, con số mức sử dụng lấy từ đâu và khi nào ccam vẫn đang chạy.
@@ -94,6 +94,7 @@ Theo mặc định, không phần nào của ccam chạy trong lúc bạn làm v
 - `~/.local/share/ccam/profiles/<name>/`: thư mục Claude Code của từng tài khoản.
 - `~/.local/share/ccam/groups/<group>/`: những gì mỗi nhóm dùng chung.
 - `~/.local/state/ccam/`: bộ nhớ đệm mức sử dụng và bản ghi giới hạn, thời điểm khởi động, dấu hiệu phiên đang chạy, ghi chú cho `ccam next --continue` và các trạng thái khác.
+- `~/.local/state/ccam/claude-home.json`: những gì ccam thấy lần trước ở `~/.claude` và `~/.claude.json`, để bảng điều khiển chỉ đề nghị những gì đã thay đổi kể từ đó.
 - `~/.local/bin/<shortcut>`: các lệnh tắt, thực chất là liên kết tới ccam.
 
 Các biến `XDG_CONFIG_HOME`, `XDG_DATA_HOME` và `XDG_STATE_HOME` đổi vị trí của những thư mục này. [Tham chiếu lệnh](/docs/commands#files) liệt kê mọi tệp.

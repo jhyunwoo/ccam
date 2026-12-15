@@ -1,10 +1,10 @@
 ---
 title: "كيف يعمل ccam"
 description: "كيف يضع ccam كل حساب Claude Code في مجلد مستقل، ويشغّل Claude Code في نحو 4 ms، ويشارك الملفات عبر الروابط، ويعرف استخدام كل حساب."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 يقتصر عمل ccam على التشغيل: يعطي كل حساب مجلدًا مستقلًا لإعدادات Claude Code، ويشغّل Claude Code بذلك المجلد، ثم يتنحّى ويترك Claude Code يتولى كل ما عدا ذلك كالمعتاد. وحين تعرف الأجزاء القليلة التي يقوم عليها، تستطيع أن تتوقع ما سيفعله: أي حساب يستخدمه أمر ما، وما الذي تتشاركه الحسابات، ومن أين تأتي أرقام الاستخدام، ومتى يبقى ccam قيد التشغيل.
@@ -94,6 +94,7 @@ ccam trace: prelaunch             0.083ms (total 3.661ms)
 - `~/.local/share/ccam/profiles/<name>/`: مجلد Claude Code لكل حساب.
 - `~/.local/share/ccam/groups/<group>/`: ما تشاركه كل مجموعة.
 - `~/.local/state/ccam/`: ذاكرة الاستخدام المؤقتة وسجلات الحدود، وأوقات التشغيل، وعلامات الجلسات، وملاحظات `ccam next --continue`، وغيرها من بيانات الحالة.
+- `~/.local/state/ccam/claude-home.json`: ما رآه ccam آخر مرة في `~/.claude` و`~/.claude.json`، فلا تعرض لوحة التحكم إلا ما تغيّر منذ ذلك الحين.
 - `~/.local/bin/<shortcut>`: الأوامر المختصرة، وهي روابط إلى ccam.
 
 وتنقل المتغيرات `XDG_CONFIG_HOME` و`XDG_DATA_HOME` و`XDG_STATE_HOME` هذه المجلدات إلى أماكن أخرى. ويسرد [مرجع الأوامر](/docs/commands#files) كل الملفات.

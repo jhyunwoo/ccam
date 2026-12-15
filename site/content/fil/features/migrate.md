@@ -1,13 +1,15 @@
 ---
 title: "Pagkopya ng dati nang setup"
 description: "Kopyahin sa isang ccam group ang settings, CLAUDE.md, mga extension at MCP server ng dati mo nang ~/.claude gamit ang ccam migrate."
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
 translation: machine
-sourceHash: "eb4ac10f49e3"
+sourceHash: "0f97e5a6c58b"
 ---
 
 Kung gumamit ka na ng Claude Code bago ang ccam, nasa `~/.claude` at `~/.claude.json` ang setup mo. Kinokopya ito ng `ccam migrate` sa isang share group, kaya mula pa sa simula, nasa bawat account na nagshe-share ng mga item na iyon sa group ang setup na mayroon ka na. Binabasa lang ang source folder, at gumagana pa rin ang karaniwang `claude` gaya ng dati. Patakbuhin ito nang isang beses pagkatapos ng una mong `ccam add`; kapag may mga MCP server ang `~/.claude.json`, binabanggit ang mga ito ng unang `ccam add` sa tip nito.
+
+Pagkatapos nito, kusang binabantayan ng [dashboard](/features/dashboard#copying-what-claude-gained) ang `~/.claude`: kapag may tool na nag-install doon ng skill, plugin o MCP server, nag-aalok itong kopyahin ang mga bago sa bawat account. Nananatiling paraan ang `ccam migrate` para kumopya nang mano-mano, item por item o sa group na pipiliin mo.
 
 ## Paggamit
 

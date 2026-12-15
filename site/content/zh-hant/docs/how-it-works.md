@@ -1,10 +1,10 @@
 ---
 title: "ccam 的運作方式"
 description: "ccam 如何把每個 Claude Code 帳號放在各自的資料夾、在約 4 ms 內啟動 Claude Code、用連結共用檔案，並掌握每個帳號的用量。"
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 ccam 是個啟動器。它為每個帳號準備專屬的 Claude Code 設定資料夾，用這個資料夾啟動 Claude Code，接著就退到一旁，其餘的事都由 Claude Code 照常處理。了解其中的幾個環節，就能預料 ccam 會怎麼做，例如某個指令會用哪個帳號、帳號之間共用什麼、用量數字從哪裡來，以及 ccam 什麼時候還在執行。
@@ -94,6 +94,7 @@ Claude Code 因用量限制停止工作階段時，ccam 外掛會記錄哪個區
 - `~/.local/share/ccam/profiles/<name>/`：每個帳號的 Claude Code 資料夾。
 - `~/.local/share/ccam/groups/<group>/`：每個群組共用的內容。
 - `~/.local/state/ccam/`：用量快取和上限記錄、啟動時間、工作階段標記、供 `ccam next --continue` 使用的交接記錄，以及其他狀態。
+- `~/.local/state/ccam/claude-home.json`：ccam 上次看到的 `~/.claude` 和 `~/.claude.json` 內容，讓儀表板只提供之後有變動的部分。
 - `~/.local/bin/<shortcut>`：快捷指令，也就是指向 ccam 的連結。
 
 `XDG_CONFIG_HOME`、`XDG_DATA_HOME` 和 `XDG_STATE_HOME` 可以改變這些資料夾的位置。所有檔案都列在[指令參考](/docs/commands#files)中。

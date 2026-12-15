@@ -4,7 +4,7 @@ description: "En una terminal, ccam abre un panel a pantalla completa con cuenta
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 Si la entrada y la salida estándar son una terminal, `ccam` sin argumentos abre un panel a pantalla completa; si no, imprime `ccam list`. El panel muestra todas las cuentas con su uso y sus grupos, y hace lo mismo que los comandos: iniciar Claude Code, agregar cuentas, iniciar sesión, cambiar grupos, definir reglas de carpeta, listar sesiones en segundo plano, comprobar y reparar. Al iniciar una cuenta o abrir una sesión en segundo plano, el panel se cierra; al agregar una cuenta o iniciar sesión, te cede la terminal un momento y después vuelve.
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 Los temas `-daltonized` están pensados para el daltonismo rojo-verde, y los temas `-ansi` usan los 16 colores propios de la terminal. `NO_COLOR` desactiva los colores.
+
+## Copiar lo que ganó ~/.claude
+
+Algunas herramientas instalan sus skills, plugins, hooks o servidores MCP en `~/.claude` y `~/.claude.json`, donde `claude` a secas los lee pero las cuentas de ccam no. Cada vez que se abre el panel, ccam compara en segundo plano esos archivos con lo que vio la última vez. Cuando algo nuevo llegaría a las cuentas, pregunta una sola vez, cuando no hay otro diálogo abierto:
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1` los copia. Cada elemento va al grupo que lo comparte, de modo que todos sus miembros lo reciben una sola vez, y a la carpeta de cada cuenta que no obtiene ese elemento de ningún grupo. La línea de estado indica qué cuentas lo recibieron.
+- `2` anota lo que contiene ahora `~/.claude` y no copia nada: `skipped; ccam asks again when ~/.claude changes`.
+- `Esc` cierra el diálogo y no anota nada, así que el siguiente panel vuelve a preguntar.
+
+La primera vez, ccam aún no tiene ningún registro, así que el diálogo se titula `Copy from ~/.claude` y enumera lo que `~/.claude` tiene y las cuentas no. Si no cambiaría nada, el panel no pregunta nada.
+
+Qué copia: `settings.json`, `keybindings.json`, `CLAUDE.md`, las carpetas `agents`, `commands`, `skills`, `plugins`, `output-styles` y `rules`, y los servidores MCP de usuario de `~/.claude.json`: los elementos que un [grupo](/features/share) puede compartir, sin el historial de conversaciones. No borra lo que se quitó de `~/.claude`, y deja fuera `hooks/`, `skills/synced/` y los tokens de inicio de sesión.
+
+- Un archivo que una cuenta modificó se queda como está. ccam reemplaza un archivo solo mientras la copia de la cuenta siga siendo la que ccam vio por última vez en `~/.claude`; de lo contrario, la línea de estado termina con `1 file differs in the accounts and stays as it is`. `settings.json` y `keybindings.json` se fusionan en su lugar: se agregan las claves nuevas y prevalecen los valores propios de la cuenta. Las rutas de los registros de plugins apuntan a la carpeta del grupo o de la cuenta.
+- Un archivo que se reemplaza o se fusiona se copia antes a `.ccam-backup/<time>/`, en la carpeta de ese grupo o de esa cuenta.
+- El `.claude.json` de una cuenta en ejecución no se escribe mientras Claude Code también pueda escribirlo: sus servidores MCP esperan, la línea de estado dice `MCP servers wait until no session runs in side` y el siguiente panel que se abra después de que termine la sesión vuelve a preguntar.
+- `~/.claude` y `~/.claude.json` solo se leen. ccam guarda su registro en `~/.local/state/ccam/claude-home.json`.
 
 ## Seguridad y casos límite
 

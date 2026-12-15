@@ -17,6 +17,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/doctor"
 	"github.com/jhyunwoo/ccam/internal/group"
+	"github.com/jhyunwoo/ccam/internal/homesync"
 	"github.com/jhyunwoo/ccam/internal/signin"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
@@ -59,6 +60,13 @@ type Backend interface {
 	PlanGroups(edit func(*config.Config) error) (*group.Change, error)
 	ApplyGroups(edit func(*config.Config) error, ch *group.Change) (*config.Config, error)
 	Extensions() (ExtView, error)
+	// HomeChanges is what ~/.claude gained for the accounts since ccam last
+	// looked; nil when nothing would change (what it saw is then noted).
+	HomeChanges() (HomeOffer, error)
+	// ApplyHome copies o into the accounts and notes ~/.claude as seen;
+	// SkipHome only notes it, so the same changes are not offered again.
+	ApplyHome(o HomeOffer) (homesync.Result, error)
+	SkipHome(o HomeOffer) error
 	// Agents lists every account's Claude Code sessions as `ccam agents`
 	// does: each account asked at once, each within its time limit.
 	Agents() AgentList
@@ -270,8 +278,10 @@ type Dashboard struct {
 	help   bool
 	busy   string // a change is being applied
 	notice notice
-	result Result
-	now    func() time.Time
+	// homeOffer waits for the dialogs open before it (offerHome).
+	homeOffer HomeOffer
+	result    Result
+	now       func() time.Time
 }
 
 // NewDashboard shows cfg; cwd is the current folder (for ccam folder).
@@ -375,7 +385,7 @@ func (d *Dashboard) Init() tea.Cmd {
 	if !d.updated {
 		newer = func() tea.Msg { return newerMsg{d.be.NewerRelease(context.Background())} }
 	}
-	return tea.Batch(tea.RequestBackgroundColor, d.fetchAll(false), newer, d.tick())
+	return tea.Batch(tea.RequestBackgroundColor, d.fetchAll(false), newer, d.checkHome, d.tick())
 }
 
 func (d *Dashboard) fetchAll(fresh bool) tea.Cmd {
@@ -450,7 +460,11 @@ func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if d.quitAfter {
 			return d, tea.Quit
 		}
+		d.offerHome()
 		return d, d.openTab()
+	case homeMsg:
+		d.gotHome(msg)
+		return d, nil
 	case agentsMsg:
 		if msg.gen != d.agentsGen {
 			return d, nil
@@ -511,7 +525,9 @@ func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return d, nil
 	case tea.KeyPressMsg:
-		return d, d.key(msg)
+		cmd := d.key(msg)
+		d.offerHome()
+		return d, cmd
 	}
 	return d, nil
 }

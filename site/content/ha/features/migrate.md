@@ -1,13 +1,15 @@
 ---
 title: "Kwafar saitin da ke akwai"
 description: "Ka kwafa saituna, CLAUDE.md, extensions da sabobin MCP na ~/.claude da kake da ita tuni zuwa rukuni na ccam da umarnin ccam migrate."
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
 translation: machine
-sourceHash: "eb4ac10f49e3"
+sourceHash: "0f97e5a6c58b"
 ---
 
 Idan ka yi amfani da Claude Code kafin ccam, saitinka yana cikin `~/.claude` da `~/.claude.json`. `ccam migrate` yana kwafarsa zuwa rukunin rabawa, don kowane asusu da ke raba waɗannan abubuwa ta rukunin ya fara da saitin da kake da shi tuni. ccam yana karanta foldar tushe ne kawai, kuma `claude` kai tsaye yana ci gaba da aiki kamar da. Ka gudanar da shi sau ɗaya bayan `ccam add` ɗinka na farko; idan `~/.claude.json` yana da sabobin MCP, `ccam add` na farko yana ambaton su a shawarar da yake bayarwa.
+
+Bayan haka, [dashboard](/features/dashboard#copying-what-claude-gained) yana sa ido a kan `~/.claude` da kansa: idan wani tool ya girka skill, plugin ko sabar MCP a can, yana ba da damar kwafar sababbin abubuwan zuwa kowane asusu. `ccam migrate` ya kasance hanyar kwafa da hannu, abu bayan abu ko zuwa rukunin da ka sa wa suna.
 
 ## Amfani
 

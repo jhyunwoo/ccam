@@ -1,10 +1,10 @@
 ---
 title: "Jinsi ccam inavyofanya kazi"
 description: "ccam huipa kila akaunti ya Claude Code folda yake, huanzisha Claude Code kwa takriban ms 4, hushiriki faili kwa viungo na hujua matumizi ya kila akaunti."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 ccam ni kizinduzi (launcher). Huipa kila akaunti folda yake ya usanidi wa Claude Code, huanzisha Claude Code kwa folda hiyo, kisha hukaa kando: Claude Code hufanya kila kitu kingine kama kawaida. Ukizijua sehemu chache zinazohusika, utaweza kutabiri ccam itafanya nini: amri itatumia akaunti ipi, akaunti zinashiriki nini, namba za matumizi zinatoka wapi, na ni lini ccam bado inaendeshwa.
@@ -94,6 +94,7 @@ Kwa kawaida hakuna sehemu yoyote ya ccam inayoendeshwa unapofanya kazi, kwa saba
 - `~/.local/share/ccam/profiles/<name>/`: folda ya Claude Code ya kila akaunti.
 - `~/.local/share/ccam/groups/<group>/`: kile ambacho kila kikundi hushiriki.
 - `~/.local/state/ccam/`: cache za matumizi na rekodi za vikomo, nyakati za uanzishaji, alama za vipindi, maelezo ya `ccam next --continue` na hali nyingine.
+- `~/.local/state/ccam/claude-home.json`: kile ccam ilichoona mara ya mwisho katika `~/.claude` na `~/.claude.json`, ili dashibodi itoe tu kilichobadilika tangu hapo.
 - `~/.local/bin/<shortcut>`: amri za njia fupi, ambazo ni viungo vinavyoelekea ccam.
 
 `XDG_CONFIG_HOME`, `XDG_DATA_HOME` na `XDG_STATE_HOME` huhamisha folda hizi. [Marejeo ya amri](/docs/commands#files) huorodhesha kila faili.

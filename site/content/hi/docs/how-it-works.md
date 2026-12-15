@@ -1,10 +1,10 @@
 ---
 title: "ccam कैसे काम करता है"
 description: "ccam कैसे हर Claude Code अकाउंट को अलग फ़ोल्डर में रखता है, लगभग 4 ms में Claude Code शुरू करता है, लिंक से फ़ाइलें साझा करता है और हर अकाउंट का उपयोग जानता है।"
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 ccam एक लॉन्चर है। यह हर अकाउंट को Claude Code का अलग कॉन्फ़िग फ़ोल्डर देता है, उसी फ़ोल्डर से Claude Code शुरू करता है और फिर बीच से हट जाता है: बाक़ी सब कुछ Claude Code हमेशा की तरह ख़ुद करता है। इसमें गिने-चुने हिस्से ही शामिल हैं। उन्हें जान लेने पर आप पहले से समझ सकते हैं कि ccam क्या करेगा: कौन-सी कमांड किस अकाउंट से चलती है, अकाउंट्स आपस में क्या साझा करते हैं, उपयोग की संख्याएँ कहाँ से आती हैं और किन हालात में ccam चलता रहता है।
@@ -94,6 +94,7 @@ plugin के बिना भी बाक़ी सब काम करता 
 - `~/.local/share/ccam/profiles/<name>/`: हर अकाउंट का Claude Code फ़ोल्डर।
 - `~/.local/share/ccam/groups/<group>/`: हर ग्रुप जो कुछ साझा करता है।
 - `~/.local/state/ccam/`: उपयोग का cache और सीमा के रिकॉर्ड, लॉन्च के समय, session के निशान, `ccam next --continue` के लिए नोट्स और बाक़ी state।
+- `~/.local/state/ccam/claude-home.json`: ccam ने `~/.claude` और `~/.claude.json` को आख़िरी बार जैसा देखा, ताकि डैशबोर्ड सिर्फ़ वही पेश करे जो उसके बाद बदला।
 - `~/.local/bin/<shortcut>`: शॉर्टकट कमांड, जो ccam के लिंक हैं।
 
 `XDG_CONFIG_HOME`, `XDG_DATA_HOME` और `XDG_STATE_HOME` से आप ये फ़ोल्डर दूसरी जगह ले जा सकते हैं। हर फ़ाइल की सूची [कमांड संदर्भ](/docs/commands#files) में है।

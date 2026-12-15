@@ -1,7 +1,7 @@
 ---
 title: How ccam works
 description: "How ccam keeps each Claude Code account in its own folder, starts Claude Code in about 4 ms, shares files through links and knows every account's usage."
-updated: 2026-11-29
+updated: 2026-12-15
 published: 2026-11-29
 order: 3
 translation: source
@@ -94,6 +94,7 @@ By default nothing of ccam runs while you work: it replaces itself with Claude C
 - `~/.local/share/ccam/profiles/<name>/`: each account's Claude Code folder.
 - `~/.local/share/ccam/groups/<group>/`: what each group shares.
 - `~/.local/state/ccam/`: usage caches and limit records, launch times, session markers, notes for `ccam next --continue` and other state.
+- `~/.local/state/ccam/claude-home.json`: what ccam last saw of `~/.claude` and `~/.claude.json`, so the dashboard offers only what changed since.
 - `~/.local/bin/<shortcut>`: shortcut commands, which are links to ccam.
 
 `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME` move these folders. The [command reference](/docs/commands#files) lists every file.

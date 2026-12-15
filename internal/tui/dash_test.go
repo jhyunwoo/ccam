@@ -3,6 +3,7 @@ package tui
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -19,6 +20,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/doctor"
 	"github.com/jhyunwoo/ccam/internal/group"
+	"github.com/jhyunwoo/ccam/internal/homesync"
 	"github.com/jhyunwoo/ccam/internal/paths"
 	"github.com/jhyunwoo/ccam/internal/signin"
 	"github.com/jhyunwoo/ccam/internal/usage"
@@ -45,7 +47,31 @@ type fake struct {
 	pasteErr error                  // what SignInPaste answers
 	openErr  error                  // what OpenURL answers
 	remote   bool                   // what Remote answers
+
+	home    HomeOffer       // what HomeChanges answers
+	homeErr error           // what HomeChanges fails with
+	homeRes homesync.Result // what ApplyHome answers
 }
+
+func (f *fake) HomeChanges() (HomeOffer, error) { return f.home, f.homeErr }
+func (f *fake) ApplyHome(HomeOffer) (homesync.Result, error) {
+	f.calls = append(f.calls, "home apply")
+	return f.homeRes, nil
+}
+func (f *fake) SkipHome(HomeOffer) error {
+	f.calls = append(f.calls, "home skip")
+	return nil
+}
+
+type fakeOffer struct {
+	lines    []homesync.Line
+	accounts []string
+	first    bool
+}
+
+func (o fakeOffer) Lines() []homesync.Line { return o.lines }
+func (o fakeOffer) Accounts() []string     { return o.accounts }
+func (o fakeOffer) First() bool            { return o.first }
 
 func newFake(t *testing.T) *fake {
 	t.Setenv("CCAM_HOME", t.TempDir())
@@ -1294,5 +1320,132 @@ func TestStrategyLabelFits(t *testing.T) {
 		if width == 160 && !(pri && by && sw) {
 			t.Fatalf("%d columns: %q", width, line)
 		}
+	}
+}
+
+var anOffer = fakeOffer{lines: []homesync.Line{{Item: "skills/", Text: "new: alpha"}, {Item: "settings.json", Text: "adds hooks.SessionStart"}}, accounts: []string{"personal", "work"}}
+
+// clock is a dashboard clock the test moves.
+type clock struct{ t time.Time }
+
+func (c *clock) now() time.Time { return c.t }
+
+// homeDashAt is a dashboard whose check found f.home, after its first
+// commands, at the moment the offer opened.
+func homeDashAt(f *fake) (tea.Model, *clock) {
+	d := dash(f)
+	c := &clock{t: time.Date(2026, 12, 15, 10, 0, 0, 0, time.UTC)}
+	d.now = c.now
+	d.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
+	return drain(d, d.Init()), c
+}
+
+// homeDash is homeDashAt a second later, when keys reach the offer.
+func homeDash(f *fake) tea.Model {
+	m, c := homeDashAt(f)
+	c.t = c.t.Add(time.Second)
+	return m
+}
+
+func noticeOf(m tea.Model) notice { return m.(*Dashboard).notice }
+
+func TestHomeDialog(t *testing.T) {
+	f := newFake(t)
+	f.home, f.homeRes = anOffer, homesync.Result{Accounts: []string{"personal", "work"}}
+	m := homeDash(f)
+	s := screen(m)
+	for _, want := range []string{"~/.claude changed", "Since ccam last looked, ~/.claude gained:", "skills/        new: alpha", "settings.json  adds hooks.SessionStart",
+		"Copy them into every account (personal, work)?", "1. Copy into every account", "2. No, skip these changes"} {
+		if !strings.Contains(s, want) {
+			t.Errorf("missing %q:\n%s", want, s)
+		}
+	}
+	m = press(t, m, "enter")
+	if !slices.Contains(f.calls, "home apply") || noticeOf(m).text != "copied from ~/.claude into personal, work" {
+		t.Fatalf("%v %+v", f.calls, noticeOf(m))
+	}
+	if strings.Contains(screen(m), "~/.claude changed") {
+		t.Fatal("the dialog stayed open")
+	}
+
+	f = newFake(t)
+	f.home, f.homeRes = anOffer, homesync.Result{Accounts: []string{"personal", "work"}, Kept: 2, Held: []string{"side"}}
+	m = press(t, homeDash(f), "enter")
+	if want := "copied from ~/.claude into personal, work; 2 files differ in the accounts and stay as they are; MCP servers wait until no session runs in side"; noticeOf(m).text != want {
+		t.Fatalf("%q", noticeOf(m).text)
+	}
+}
+
+func TestHomeDialogSkipAndEsc(t *testing.T) {
+	f := newFake(t)
+	f.home = anOffer
+	m := press(t, homeDash(f), "2")
+	if !slices.Contains(f.calls, "home skip") || noticeOf(m).text != "skipped; ccam asks again when ~/.claude changes" {
+		t.Fatalf("%v %+v", f.calls, noticeOf(m))
+	}
+
+	f = newFake(t)
+	f.home = anOffer
+	m = press(t, homeDash(f), "esc")
+	if strings.Contains(screen(m), "~/.claude changed") || len(f.calls) != 0 {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	m = press(t, m, "j")
+	if strings.Contains(screen(m), "~/.claude changed") {
+		t.Fatal("offered twice")
+	}
+}
+
+func TestHomeDialogWaits(t *testing.T) {
+	f := newFake(t)
+	m := press(t, homeDash(f), "b")
+	m, _ = m.Update(homeMsg{offer: anOffer})
+	if s := screen(m); !strings.Contains(s, "Choose accounts by") || strings.Contains(s, "~/.claude changed") {
+		t.Fatalf("%s", s)
+	}
+	m = press(t, m, "esc")
+	if s := screen(m); !strings.Contains(s, "~/.claude changed") {
+		t.Fatalf("not offered after the other dialog closed:\n%s", s)
+	}
+}
+
+func TestHomeFirstTime(t *testing.T) {
+	f := newFake(t)
+	o := anOffer
+	o.first = true
+	f.home = o
+	s := screen(homeDash(f))
+	for _, want := range []string{"Copy from ~/.claude", "~/.claude has what the accounts lack:"} {
+		if !strings.Contains(s, want) {
+			t.Errorf("missing %q:\n%s", want, s)
+		}
+	}
+}
+
+func TestHomeCheckError(t *testing.T) {
+	f := newFake(t)
+	f.homeErr = errors.New("boom")
+	m := homeDash(f)
+	if n := noticeOf(m); n.text != "could not check ~/.claude: boom" || !n.err {
+		t.Fatalf("%+v", n)
+	}
+	if strings.Contains(screen(m), "~/.claude changed") {
+		t.Fatal("a dialog after an error")
+	}
+}
+
+func TestHomeDialogIgnoresEarlyKeys(t *testing.T) {
+	f := newFake(t)
+	f.home = anOffer
+	m, c := homeDashAt(f)
+	// Keys meant for the dashboard, typed as the offer opens.
+	m = press(t, m, "enter", "2", "esc")
+	if len(f.calls) != 0 || !strings.Contains(screen(m), "~/.claude changed") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	c.t = c.t.Add(time.Second)
+	press(t, m, "enter")
+	if !slices.Contains(f.calls, "home apply") {
+		t.Fatalf("%v", f.calls)
 	}
 }

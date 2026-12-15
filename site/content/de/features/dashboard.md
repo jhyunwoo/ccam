@@ -4,7 +4,7 @@ description: "ccam öffnet im Terminal ein Dashboard im Vollbild mit Konten, Gru
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 Rufst du `ccam` ohne Argumente auf und sind Standardein- und -ausgabe ein Terminal, öffnet sich ein Dashboard im Vollbild. Andernfalls gibt ccam die Liste von `ccam list` aus. Das Dashboard zeigt alle Konten mit ihrer Nutzung und ihren Gruppen und kann, was auch die Befehle können: Claude Code starten, Konten hinzufügen, anmelden, Gruppen ändern, Ordnerregeln festlegen, Hintergrundsitzungen auflisten, prüfen und reparieren. Startest du ein Konto oder verbindest du dich mit einer Hintergrundsitzung, schließt sich das Dashboard. Beim Hinzufügen eines Kontos und bei der Anmeldung gibt es das Terminal kurz ab und kehrt danach zurück.
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 Die `-daltonized`-Designs sind für Menschen mit Rot-Grün-Sehschwäche gedacht, die `-ansi`-Designs verwenden die 16 Farben des Terminals selbst. `NO_COLOR` schaltet die Farben ab.
+
+## Kopieren, was ~/.claude dazubekommen hat
+
+Manche Tools installieren ihre Skills, Plugins, Hooks oder MCP-Server in `~/.claude` und `~/.claude.json`. Dort liest sie einfaches `claude`, die Konten von ccam aber nicht. Bei jedem Öffnen des Dashboards vergleicht ccam im Hintergrund diese Dateien mit dem Stand vom letzten Mal. Würde etwas Neues in die Konten gelangen, fragt es einmal nach, sobald kein anderer Dialog offen ist:
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1` kopiert die Änderungen. Jedes Element geht in die Gruppe, die es teilt, sodass alle ihre Mitglieder es einmal bekommen, und in den Ordner jedes Kontos, das das Element aus keiner Gruppe erhält. Die Statuszeile nennt, welche Konten es bekommen haben.
+- `2` vermerkt, was `~/.claude` jetzt enthält, und kopiert nichts: `skipped; ccam asks again when ~/.claude changes`.
+- `Esc` schließt den Dialog und vermerkt nichts, sodass das nächste Dashboard wieder fragt.
+
+Beim ersten Mal hat ccam noch keinen Vermerk. Der Dialog heißt dann `Copy from ~/.claude` und listet auf, was `~/.claude` hat und den Konten fehlt. Würde sich nichts ändern, fragt das Dashboard nichts.
+
+Kopiert werden `settings.json`, `keybindings.json`, `CLAUDE.md`, die Ordner `agents`, `commands`, `skills`, `plugins`, `output-styles` und `rules` sowie die MCP-Server auf Benutzerebene aus `~/.claude.json`: die Elemente, die eine [Gruppe](/features/share) teilen kann, ohne Gesprächsverlauf. Was aus `~/.claude` entfernt wurde, löscht ccam nicht, und `hooks/`, `skills/synced/` und Anmelde-Tokens lässt es aus.
+
+- Eine Datei, die ein Konto geändert hat, bleibt unverändert. ccam ersetzt eine Datei nur, solange die Kopie im Konto noch die ist, die ccam zuletzt in `~/.claude` gesehen hat. Sonst endet die Statuszeile mit `1 file differs in the accounts and stays as it is`. `settings.json` und `keybindings.json` werden stattdessen zusammengeführt: Neue Schlüssel kommen hinzu, und die eigenen Werte des Kontos haben Vorrang. Pfade in den Plugin-Registern zeigen auf den Ordner der Gruppe oder des Kontos.
+- Eine Datei, die ersetzt oder zusammengeführt wird, kopiert ccam zuvor nach `.ccam-backup/<time>/` im Ordner der jeweiligen Gruppe oder des jeweiligen Kontos.
+- Die `.claude.json` eines laufenden Kontos schreibt ccam nicht, solange auch Claude Code sie schreiben könnte: Ihre MCP-Server warten, die Statuszeile meldet `MCP servers wait until no session runs in side`, und das nächste Dashboard nach dem Ende der Sitzung fragt erneut.
+- `~/.claude` und `~/.claude.json` werden nur gelesen. ccam führt seinen Vermerk in `~/.local/state/ccam/claude-home.json`.
 
 ## Sicherheit und Sonderfälle
 

@@ -4,7 +4,7 @@ description: "A terminal, ccam yana buɗe dashboard mai cike allo: asusai, rukun
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 Idan ka gudanar da `ccam` ba tare da arguments ba, kuma standard input da output terminal ne, yana buɗe dashboard mai cike allo. In ba haka ba, sai ya buga jerin `ccam list`. Dashboard yana nuna kowane asusu tare da amfaninsa da rukunoninsa, kuma yana yin abin da umarnan ke yi: fara asusu, ƙara asusu, shiga, canza rukunoni, saita ƙa'idodin foldoji, lissafa zaman bayan fage, dubawa da gyarawa. Idan ka fara asusu, ko ka haɗa da zaman bayan fage, dashboard yana rufewa. Idan kuwa ka ƙara asusu ko ka shiga, dashboard yana miƙa terminal ɗin na ɗan lokaci, sannan ya dawo.
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 Jigogin `-daltonized` na masu wahalar bambance ja da kore ne, jigogin `-ansi` kuma suna amfani da launi 16 na terminal ɗin kansa. `NO_COLOR` yana kashe launuka.
+
+## Kwafar abin da ~/.claude ya ƙara
+
+Wasu tools suna girka skills, plugins, hooks ko sabobin MCP ɗinsu a `~/.claude` da `~/.claude.json`, inda `claude` kai tsaye yake karanta su amma asusan ccam ba sa karantawa. Duk lokacin da dashboard ya buɗe, ccam yana kwatanta waɗannan fayiloli da abin da ya gani a karon da ya gabata, a bayan fage. Idan akwai wani sabon abu da zai isa asusan, yana tambaya sau ɗaya, da zarar babu wani dialog a buɗe:
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1` yana kwafar su. Kowane abu yana tafiya zuwa rukunin da ke raba shi, don duk mambobinsa su samu sau ɗaya, da kuma zuwa foldar kowane asusu da ba ya samun abun daga wani rukuni. Layin matsayi yana faɗar asusan da suka samu.
+- `2` yana rubuta abin da `~/.claude` ke ɗauke da shi yanzu, kuma ba ya kwafar komai: `skipped; ccam asks again when ~/.claude changes`.
+- `Esc` yana rufe dialog ɗin kuma ba ya rubuta komai, don haka dashboard na gaba zai sake tambaya.
+
+A karon farko ccam ba shi da wani rikodi tukuna, don haka taken dialog ɗin shi ne `Copy from ~/.claude`, kuma yana lissafa abin da `~/.claude` yake da shi wanda asusan ba su da shi. Idan babu abin da zai canza, dashboard ba ya tambaya komai.
+
+Abin da yake kwafa: `settings.json`, `keybindings.json`, `CLAUDE.md`, foldojin `agents`, `commands`, `skills`, `plugins`, `output-styles` da `rules`, da sabobin MCP na mai amfani na `~/.claude.json`: abubuwan da [rukuni](/features/share) zai iya rabawa, ba tare da tarihin tattaunawa ba. Ba ya share abin da aka cire daga `~/.claude`, kuma ba ya ɗaukar `hooks/`, `skills/synced/` da tokens na shiga.
+
+- Fayil da asusu ya canza yana nan yadda yake. ccam yana maye gurbin fayil ne kawai idan kwafin asusun har yanzu shi ne wanda ccam ya gani a ƙarshe a `~/.claude`; idan ba haka ba, layin matsayi yana ƙarewa da `1 file differs in the accounts and stays as it is`. `settings.json` da `keybindings.json` ana haɗa su ne maimakon haka: ana ƙara sababbin keys, kuma ƙimar asusun ce take rinjaye. Ana karkatar da hanyoyin da ke cikin rajistar plugins zuwa foldar rukuni ko ta asusu.
+- Fayil da aka maye gurbinsa ko aka haɗa shi, ana fara kwafarsa zuwa `.ccam-backup/<time>/` a foldar rukunin ko ta asusun.
+- Ba a rubuta `.claude.json` na asusu mai aiki ba, domin Claude Code ma yana iya rubuta shi a lokacin: sabobin MCP ɗinsa suna jira, layin matsayi yana cewa `MCP servers wait until no session runs in side`, kuma dashboard na gaba bayan zaman ya ƙare zai sake tambaya.
+- Ana karanta `~/.claude` da `~/.claude.json` ne kawai. ccam yana ajiye rikodinsa a `~/.local/state/ccam/claude-home.json`.
 
 ## Tsaro da yanayi na musamman
 

@@ -7,12 +7,19 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/jhyunwoo/ccam/internal/config"
+	"github.com/jhyunwoo/ccam/internal/fsutil"
+	"github.com/jhyunwoo/ccam/internal/homesync"
+	"github.com/jhyunwoo/ccam/internal/launcher"
+	"github.com/jhyunwoo/ccam/internal/mcp"
+	"github.com/jhyunwoo/ccam/internal/session"
+	"github.com/jhyunwoo/ccam/internal/tui"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
 
@@ -125,5 +132,116 @@ func TestBackendSetStrategy(t *testing.T) {
 	}
 	if _, err := b.SetStrategy("random"); err == nil || saved() != "balance" {
 		t.Fatalf("random: %v, saved %q", err, saved())
+	}
+}
+
+func TestBackendHomeChanges(t *testing.T) {
+	c := newTestCLI(t, nil)
+	e, _ := c.env()
+	b := backend{e: e}
+	offer := func() tui.HomeOffer {
+		t.Helper()
+		o, err := b.HomeChanges()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return o
+	}
+	if o := offer(); o != nil {
+		t.Fatalf("an offer without ~/.claude: %v", o.Lines())
+	}
+	if fsutil.Exists(homesync.SeenPath(c.p)) {
+		t.Fatal("a record without ~/.claude")
+	}
+
+	claude := filepath.Join(c.p.Home, ".claude")
+	writeTestFile(t, filepath.Join(claude, "skills", "alpha", "SKILL.md"), "alpha")
+	o := offer()
+	if o == nil || !reflect.DeepEqual(o.Lines(), []homesync.Line{{Item: "skills/", Text: "new: alpha"}}) || !reflect.DeepEqual(o.Accounts(), []string{"personal", "work", "side"}) {
+		t.Fatalf("%v", o)
+	}
+	if _, err := b.ApplyHome(o); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"personal", "work", "side"} {
+		if !fsutil.Exists(filepath.Join(c.p.ProfileDir(name), "skills", "alpha", "SKILL.md")) {
+			t.Errorf("%s did not get alpha", name)
+		}
+	}
+	if o := offer(); o != nil {
+		t.Fatalf("offered again: %v", o.Lines())
+	}
+
+	writeTestFile(t, filepath.Join(claude, "skills", "beta", "SKILL.md"), "beta")
+	o = offer()
+	if o == nil {
+		t.Fatal("beta not offered")
+	}
+	if err := b.SkipHome(o); err != nil {
+		t.Fatal(err)
+	}
+	if o := offer(); o != nil {
+		t.Fatalf("a skipped change offered again: %v", o.Lines())
+	}
+	for _, name := range []string{"personal", "work", "side"} {
+		if fsutil.Exists(filepath.Join(c.p.ProfileDir(name), "skills", "beta")) {
+			t.Errorf("%s got a skipped skill", name)
+		}
+	}
+
+	// side is running: its .claude.json waits.
+	dir := launcher.SessionDir(c.p, "side")
+	if err := session.Register(dir); err != nil {
+		t.Fatal(err)
+	}
+	if !b.Running("side") {
+		t.Skip("session tracking is not supported on this platform")
+	}
+	writeTestFile(t, filepath.Join(c.p.Home, ".claude.json"), `{"mcpServers":{"linear":{"type":"http","url":"https://l"}}}`)
+	o = offer()
+	if o == nil {
+		t.Fatal("linear not offered")
+	}
+	res, err := b.ApplyHome(o)
+	if err != nil || !reflect.DeepEqual(res.Held, []string{"side"}) {
+		t.Fatalf("%+v %v", res, err)
+	}
+	if servers, _ := mcp.LocalServers(c.p.ProfileDir("side")); servers["linear"] != nil {
+		t.Fatal("a running account's .claude.json was written")
+	}
+	if servers, _ := mcp.LocalServers(c.p.ProfileDir("work")); servers["linear"] == nil {
+		t.Fatal("work did not get linear")
+	}
+	session.Unregister(dir)
+	o = offer()
+	if o == nil || !reflect.DeepEqual(o.Lines(), []homesync.Line{{Item: "MCP servers", Text: "new: linear"}}) || !reflect.DeepEqual(o.Accounts(), []string{"side"}) {
+		t.Fatalf("not offered again once side stopped: %v", o)
+	}
+}
+
+func writeTestFile(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestBackendHomeChangesWithoutAccounts(t *testing.T) {
+	c := newTestCLI(t, nil)
+	if err := (&config.Config{}).Save(c.p.ConfigFile()); err != nil {
+		t.Fatal(err)
+	}
+	e, _ := c.env()
+	b := backend{e: e}
+	writeTestFile(t, filepath.Join(c.p.Home, ".claude", "skills", "alpha", "SKILL.md"), "alpha")
+	if o, err := b.HomeChanges(); o != nil || err != nil {
+		t.Fatalf("%v %v", o, err)
+	}
+	// The first account added later still gets the first offer.
+	if fsutil.Exists(homesync.SeenPath(c.p)) {
+		t.Fatal("ccam noted ~/.claude while there were no accounts")
 	}
 }

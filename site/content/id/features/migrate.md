@@ -1,13 +1,15 @@
 ---
 title: "Menyalin penyiapan yang sudah ada"
 description: "Salin pengaturan, CLAUDE.md, ekstensi, dan server MCP dari ~/.claude yang sudah ada ke grup ccam dengan ccam migrate."
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
 translation: machine
-sourceHash: "eb4ac10f49e3"
+sourceHash: "0f97e5a6c58b"
 ---
 
 Jika Anda sudah memakai Claude Code sebelum ada ccam, penyiapan Anda tersimpan di `~/.claude` dan `~/.claude.json`. `ccam migrate` menyalinnya ke grup berbagi, sehingga setiap akun yang membagikan item itu lewat grup tersebut langsung memakai penyiapan yang sudah Anda punya. Folder sumber hanya dibaca, dan `claude` biasa tetap berjalan seperti sebelumnya. Jalankan perintah ini sekali setelah `ccam add` pertama; jika `~/.claude.json` berisi server MCP, `ccam add` pertama menyebutkan server itu dalam tip yang ditampilkannya.
+
+Setelah itu, [dasbor](/features/dashboard#copying-what-claude-gained) memantau `~/.claude` dengan sendirinya: saat sebuah tool memasang skill, plugin, atau server MCP di sana, dasbor menawarkan untuk menyalin yang baru itu ke setiap akun. `ccam migrate` tetap menjadi cara untuk menyalin secara manual, item demi item atau ke grup yang Anda sebut.
 
 ## Penggunaan
 

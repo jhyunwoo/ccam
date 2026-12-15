@@ -4,7 +4,7 @@ description: "ターミナルでccamを実行すると、アカウント、グ�
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 引数なしの`ccam`は、標準入力と標準出力がターミナルなら全画面のダッシュボードを開き、そうでなければ`ccam list`と同じ一覧を出力します。ダッシュボードにはすべてのアカウントが使用量やグループとともに並び、コマンドと同じ操作をここで行えます。起動、追加、ログイン、グループの変更、フォルダーのルールの設定、バックグラウンドセッションの一覧表示、点検と修復です。アカウントを起動するか、バックグラウンドセッションにアタッチするとダッシュボードは閉じます。アカウントの追加やログインでは少しの間ターミナルを明け渡し、終わるとダッシュボードに戻ります。
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 `-daltonized`のテーマは赤と緑を見分けにくい色覚向けで、`-ansi`のテーマはターミナル自体の16色を使います。`NO_COLOR`を設定すると色を付けません。
+
+## ~/.claudeに増えたものをコピーする
+
+ツールによっては、スキル、プラグイン、フック、MCPサーバーを`~/.claude`と`~/.claude.json`にインストールします。素の`claude`はこれらを読み込みますが、ccamのアカウントは読み込みません。ダッシュボードを開くたびに、ccamはバックグラウンドでこれらのファイルを前回確認した内容と比べます。アカウントに届けるべき新しいものがあれば、ほかのダイアログが開いていないときに一度だけ尋ねます。
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1`でコピーします。各項目は、それを共有するグループに入るので、メンバー全員に一度で届きます。どのグループからもその項目を受け取らないアカウントには、そのアカウントのフォルダーに入ります。ステータスラインに、どのアカウントに入ったかが表示されます。
+- `2`は、`~/.claude`の今の内容を記録するだけで、何もコピーしません。`skipped; ccam asks again when ~/.claude changes`と表示されます。
+- `Esc`はダイアログを閉じるだけで、何も記録しません。次にダッシュボードを開いたときに、もう一度尋ねます。
+
+最初のときは、ccamにまだ記録がないので、ダイアログのタイトルは`Copy from ~/.claude`になり、`~/.claude`にあってアカウントにないものを一覧にします。何も変わらない場合、ダッシュボードは何も尋ねません。
+
+コピーするのは、`settings.json`、`keybindings.json`、`CLAUDE.md`、フォルダーの`agents`、`commands`、`skills`、`plugins`、`output-styles`、`rules`、そして`~/.claude.json`にあるユーザーのMCPサーバーです。つまり、[グループ](/features/share)が共有できる項目から会話履歴を除いたものです。`~/.claude`から削除されたものは削除せず、`hooks/`、`skills/synced/`、ログインのトークンはコピーしません。
+
+- アカウントが変更したファイルは、そのまま残ります。ccamがファイルを置き換えるのは、アカウントにあるコピーが、ccamが`~/.claude`で最後に見たものと同じ間だけです。そうでなければ、ステータスラインの最後に`1 file differs in the accounts and stays as it is`と表示されます。`settings.json`と`keybindings.json`は置き換えず、マージします。新しいキーを追加し、アカウント自身の値を優先します。プラグインのレジストリにあるパスは、グループまたはアカウントのフォルダーを指すように書き換えます。
+- 置き換えるかマージするファイルは、先にそのグループまたはアカウントのフォルダーの`.ccam-backup/<time>/`にコピーします。
+- 実行中のアカウントの`.claude.json`は、Claude Codeも書き込むおそれがあるあいだは書き込みません。MCPサーバーは待機し、ステータスラインに`MCP servers wait until no session runs in side`と表示されます。セッションが終わったあとの最初のダッシュボードで、もう一度尋ねます。
+- `~/.claude`と`~/.claude.json`は読み取るだけです。ccamは記録を`~/.local/state/ccam/claude-home.json`に残します。
 
 ## 安全性と特殊なケース
 
