@@ -2,10 +2,10 @@
 title: "Referência de comandos"
 metaTitle: "Referência de comandos do ccam"
 description: "Todos os comandos e opções do ccam, de ccam add e ccam <name> até ccam usage, ccam next e ccam doctor."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 Coloque `--dry-run` antes de um comando para ver o que ele faria, sem executá-lo, por exemplo `ccam --dry-run work`. A opção funciona ao iniciar o Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) e com `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` e `doctor --fix`. Os comandos que só leem, como `list`, `usage`, `share` e `ext`, aceitam a opção e, de todo modo, não alteram nada. Os demais a recusam em vez de executar, inclusive o `group rename`.
@@ -140,7 +140,7 @@ O `ccam uninstall` lista o que vai remover e pergunta antes: todas as contas, do
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Contas, grupos e configurações (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). As configurações ficam no início, acima do primeiro `[[group]]`, `[[profile]]` ou `[[folder]]`: uma configuração abaixo de uma tabela pertence a essa tabela, então o ccam avisa sobre ela a cada inicialização e no `ccam doctor`, e os comandos que salvam a configuração se recusam a rodar até que ela seja movida. O ccam não mantém os comentários quando salva o arquivo |
+| `~/.config/ccam/config.toml` | Contas, grupos e configurações (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). As configurações ficam no início, acima do primeiro `[[group]]`, `[[profile]]` ou `[[folder]]`: uma configuração abaixo de uma tabela pertence a essa tabela, então o ccam avisa sobre ela a cada inicialização e no `ccam doctor`, e os comandos que salvam a configuração se recusam a rodar até que ela seja movida. Quando o ccam salva o arquivo, ele mantém os comentários acima e depois das configurações, das tabelas e das contas; os de uma conta que você remove ou renomeia são descartados, e os comentários dentro de um valor que ocupa várias linhas também |
 | `~/.local/share/ccam/profiles/<name>/` | O `CLAUDE_CONFIG_DIR` de cada conta |
 | `~/.local/share/ccam/groups/<group>/` | Configurações, servidores MCP, extensões e histórico compartilhados |
 | `~/.local/state/ccam/` | Cache de uso, registros de limite, bloqueios, notas e outros estados (veja a lista abaixo da tabela) |
@@ -153,6 +153,7 @@ A pasta de estado guarda:
 - os marcadores de sessão e os bloqueios (`locks/`);
 - os atalhos que o ccam criou (`shortcuts.json`);
 - uma alteração de grupos que não terminou (`group-change.json`);
+- o que o `~/.claude` e o `~/.claude.json` continham na última vez que o ccam olhou, para que o painel ofereça só o que mudou desde então (`claude-home.json`);
 - as notas que o `/ccam:switch` e o hook de limite deixam (`handoff/<account>/<session>.json`);
 - quando o `ccam pick`, o `ccam agent` ou o `auto_switch` escolheu cada conta pela última vez (`picks/<name>`; uma escolha vale por 2 minutos);
 - os resumos do `--brief`, guardados por 7 dias (`brief/<session>.md`);

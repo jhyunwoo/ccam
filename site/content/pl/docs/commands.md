@@ -2,10 +2,10 @@
 title: "Opis poleceń"
 metaTitle: "Opis poleceń ccam"
 description: "Wszystkie polecenia i opcje ccam, od ccam add i ccam <name> po ccam usage, ccam next i ccam doctor."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 Żeby zobaczyć, co polecenie by zrobiło, ale go nie wykonywać, dodaj przed nim `--dry-run`, na przykład `ccam --dry-run work`. Opcja działa przy uruchamianiu Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) oraz z `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` i `doctor --fix`. Polecenia, które tylko odczytują dane, takie jak `list`, `usage`, `share` i `ext`, przyjmują ją, ale i tak niczego nie zmieniają. Pozostałe, w tym `group rename`, odrzucają ją, zamiast się wykonać.
@@ -140,7 +140,7 @@ Zanim `ccam update` podmieni ccam, sprawdza sumę kontrolną SHA-256 wydania, a 
 
 | Ścieżka | Zawartość |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Konta, grupy i ustawienia (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Ustawienia umieszcza się na początku pliku, przed pierwszym `[[group]]`, `[[profile]]` lub `[[folder]]`: ustawienie pod tabelą należy do tej tabeli, więc ccam ostrzega o nim przy każdym uruchomieniu i w `ccam doctor`, a polecenia zapisujące konfigurację odmawiają działania, dopóki go nie przeniesiesz. Gdy ccam zapisuje plik, komentarze przepadają |
+| `~/.config/ccam/config.toml` | Konta, grupy i ustawienia (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Ustawienia umieszcza się na początku pliku, przed pierwszym `[[group]]`, `[[profile]]` lub `[[folder]]`: ustawienie pod tabelą należy do tej tabeli, więc ccam ostrzega o nim przy każdym uruchomieniu i w `ccam doctor`, a polecenia zapisujące konfigurację odmawiają działania, dopóki go nie przeniesiesz. Gdy ccam zapisuje plik, zachowuje komentarze nad ustawieniami, tabelami i kontami oraz po nich; komentarze usuwanego lub przemianowywanego konta przepadają, tak samo jak komentarze wewnątrz wartości zapisanej w wielu wierszach |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` każdego konta |
 | `~/.local/share/ccam/groups/<group>/` | Współdzielone ustawienia, serwery MCP, rozszerzenia i historia |
 | `~/.local/state/ccam/` | Pamięć podręczna użycia, zapisy limitów, blokady, notatki i inne dane stanu (zobacz listę pod tabelą) |
@@ -153,6 +153,7 @@ Folder stanu zawiera:
 - znaczniki sesji i blokady (`locks/`);
 - skróty utworzone przez ccam (`shortcuts.json`);
 - niedokończoną zmianę grup (`group-change.json`);
+- to, co `~/.claude` i `~/.claude.json` zawierały podczas ostatniego sprawdzenia przez ccam, żeby panel proponował tylko to, co zmieniło się od tamtej pory (`claude-home.json`);
 - notatki zostawiane przez `/ccam:switch` i hook limitu (`handoff/<account>/<session>.json`);
 - informację, kiedy `ccam pick`, `ccam agent` lub `auto_switch` ostatnio wybrał każde konto (`picks/<name>`; wybór liczy się przez 2 minuty);
 - podsumowania `--brief`, przechowywane przez 7 dni (`brief/<session>.md`);

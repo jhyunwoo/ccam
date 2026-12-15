@@ -2,10 +2,10 @@
 title: "Référence des commandes"
 metaTitle: "Référence des commandes ccam"
 description: "Toutes les commandes et options de ccam, de ccam add et ccam <name> à ccam usage, ccam next et ccam doctor."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 Placez `--dry-run` avant une commande pour voir ce qu'elle ferait sans rien exécuter, par exemple `ccam --dry-run work`. L'option fonctionne au lancement de Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) et avec `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` et `doctor --fix`. Les commandes qui ne font que lire, comme `list`, `usage`, `share` et `ext`, l'acceptent et ne modifient rien de toute façon. Les autres la refusent plutôt que de s'exécuter, `group rename` compris.
@@ -140,7 +140,7 @@ Les connexions MCP ne sont pas copiées, car une connexion copiée déconnecte s
 
 | Chemin | Contenu |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Les comptes, les groupes et les réglages (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Les réglages se placent en haut, au-dessus du premier `[[group]]`, `[[profile]]` ou `[[folder]]` : un réglage placé sous une table appartient à cette table ; ccam le signale donc à chaque lancement et dans `ccam doctor`, et les commandes qui enregistrent la configuration refusent tant qu'il n'a pas été déplacé. Les commentaires ne sont pas conservés quand ccam enregistre le fichier |
+| `~/.config/ccam/config.toml` | Les comptes, les groupes et les réglages (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Les réglages se placent en haut, au-dessus du premier `[[group]]`, `[[profile]]` ou `[[folder]]` : un réglage placé sous une table appartient à cette table ; ccam le signale donc à chaque lancement et dans `ccam doctor`, et les commandes qui enregistrent la configuration refusent tant qu'il n'a pas été déplacé. Quand ccam enregistre le fichier, il conserve les commentaires placés au-dessus et après les réglages, les tables et les comptes ; ceux d'un compte que vous supprimez ou renommez disparaissent, tout comme les commentaires à l'intérieur d'une valeur qui s'étend sur plusieurs lignes |
 | `~/.local/share/ccam/profiles/<name>/` | Le `CLAUDE_CONFIG_DIR` de chaque compte |
 | `~/.local/share/ccam/groups/<group>/` | Paramètres, serveurs MCP, extensions et historique partagés |
 | `~/.local/state/ccam/` | Cache d'utilisation, relevés de limite, verrous, notes et autres états (voir la liste sous le tableau) |
@@ -153,6 +153,7 @@ Le dossier d'état contient :
 - les marqueurs de session et les verrous (`locks/`) ;
 - les raccourcis créés par ccam (`shortcuts.json`) ;
 - une modification de groupe inachevée (`group-change.json`) ;
+- ce que `~/.claude` et `~/.claude.json` contenaient la dernière fois que ccam les a consultés, pour que le tableau de bord ne propose que ce qui a changé depuis (`claude-home.json`) ;
 - les notes que laissent `/ccam:switch` et le hook de limite (`handoff/<account>/<session>.json`) ;
 - le moment où `ccam pick`, `ccam agent` ou `auto_switch` a choisi chaque compte pour la dernière fois (`picks/<name>` ; un choix compte pendant 2 minutes) ;
 - les résumés de `--brief`, conservés 7 jours (`brief/<session>.md`) ;

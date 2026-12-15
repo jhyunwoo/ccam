@@ -2,10 +2,10 @@
 title: "指令參考"
 metaTitle: "ccam 指令參考"
 description: "ccam 所有指令和選項的說明，從 ccam add、ccam <name> 到 ccam usage、ccam next 和 ccam doctor。"
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 在指令前加上 `--dry-run`，可以看到它會做什麼，但不會真的執行，例如 `ccam --dry-run work`。啟動 Claude Code 時（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）可以用，`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 也可以。只讀取資料的指令（例如 `list`、`usage`、`share` 和 `ext`）也接受這個選項，只是它們本來就不會變更任何東西。其餘指令遇到它會拒絕執行，`group rename` 也是。
@@ -140,7 +140,7 @@ MCP 的登入不會複製，因為複製的登入會讓其他持有者被登出�
 
 | 路徑 | 內容 |
 | --- | --- |
-| `~/.config/ccam/config.toml` | 帳號、群組和設定（`theme`、`usage_source`、`relay`、`auto_switch`、`cross_org` …）。設定要寫在最上方，也就是第一個 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之前：寫在表格下方的設定會變成那個表格的一部分，所以 ccam 每次啟動時和 `ccam doctor` 中都會警告，會儲存設定的指令也會在它移走之前拒絕執行。ccam 儲存這個檔案時不會保留註解 |
+| `~/.config/ccam/config.toml` | 帳號、群組和設定（`theme`、`usage_source`、`relay`、`auto_switch`、`cross_org` …）。設定要寫在最上方，也就是第一個 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之前：寫在表格下方的設定會變成那個表格的一部分，所以 ccam 每次啟動時和 `ccam doctor` 中都會警告，會儲存設定的指令也會在它移走之前拒絕執行。ccam 儲存這個檔案時，會保留設定、表格和帳號上方與後方的註解；你移除或重新命名的帳號，它的註解會被捨棄，跨越多行的值裡面的註解也一樣 |
 | `~/.local/share/ccam/profiles/<name>/` | 每個帳號的 `CLAUDE_CONFIG_DIR` |
 | `~/.local/share/ccam/groups/<group>/` | 共用的設定、MCP 伺服器、擴充功能和對話記錄 |
 | `~/.local/state/ccam/` | 用量快取、上限記錄、鎖定檔、交接記錄和其他狀態（見表格下方的清單） |
@@ -153,6 +153,7 @@ MCP 的登入不會複製，因為複製的登入會讓其他持有者被登出�
 - 工作階段標記和鎖定檔（`locks/`）；
 - ccam 建立的快捷指令（`shortcuts.json`）；
 - 尚未完成的群組變更（`group-change.json`）；
+- ccam 上次查看時 `~/.claude` 和 `~/.claude.json` 的內容，讓儀表板只提供之後變動的部分（`claude-home.json`）；
 - `/ccam:switch` 和處理用量限制的 hook 留下的交接記錄（`handoff/<account>/<session>.json`）；
 - `ccam pick`、`ccam agent` 或 `auto_switch` 上次選中各帳號的時間（`picks/<name>`；每次選擇在 2 分鐘內有效）；
 - `--brief` 的摘要，保留 7 天（`brief/<session>.md`）；

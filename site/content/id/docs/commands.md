@@ -2,10 +2,10 @@
 title: "Referensi perintah"
 metaTitle: "Referensi perintah ccam"
 description: "Semua perintah dan opsi ccam, dari ccam add dan ccam <name> sampai ccam usage, ccam next, dan ccam doctor."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 Tulis `--dry-run` sebelum perintah untuk melihat apa yang akan dilakukannya tanpa benar-benar menjalankannya, misalnya `ccam --dry-run work`. Opsi ini berlaku saat menjalankan Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) dan untuk `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, serta `doctor --fix`. Perintah yang hanya membaca, seperti `list`, `usage`, `share`, dan `ext`, menerimanya dan memang tidak mengubah apa pun. Perintah lainnya menolak berjalan jika diberi opsi ini, termasuk `group rename`.
@@ -140,7 +140,7 @@ Info masuk MCP tidak disalin, karena info masuk hasil salinan akan membuat pemeg
 
 | Path | Isi |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Akun, grup, dan pengaturan (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Pengaturan ditulis di bagian atas, di atas `[[group]]`, `[[profile]]`, atau `[[folder]]` yang pertama. Pengaturan yang ditulis di bawah sebuah tabel dianggap milik tabel itu, sehingga ccam memperingatkannya di setiap peluncuran dan di `ccam doctor`, dan perintah yang menyimpan konfigurasi menolak berjalan sampai pengaturan itu dipindahkan. Komentar tidak dipertahankan saat ccam menyimpan file ini |
+| `~/.config/ccam/config.toml` | Akun, grup, dan pengaturan (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Pengaturan ditulis di bagian atas, di atas `[[group]]`, `[[profile]]`, atau `[[folder]]` yang pertama. Pengaturan yang ditulis di bawah sebuah tabel dianggap milik tabel itu, sehingga ccam memperingatkannya di setiap peluncuran dan di `ccam doctor`, dan perintah yang menyimpan konfigurasi menolak berjalan sampai pengaturan itu dipindahkan. Saat ccam menyimpan file ini, komentar di atas dan sesudah pengaturan, tabel, dan akun tetap dipertahankan. Komentar milik akun yang Anda hapus atau ganti namanya ikut dihapus, begitu juga komentar di dalam nilai yang membentang beberapa baris |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` setiap akun |
 | `~/.local/share/ccam/groups/<group>/` | Pengaturan, server MCP, ekstensi, dan riwayat bersama |
 | `~/.local/state/ccam/` | Cache penggunaan, catatan batas, lock, catatan percakapan, dan file status lainnya (lihat daftar di bawah tabel) |
@@ -153,6 +153,7 @@ Folder status itu berisi:
 - penanda sesi dan lock (`locks/`);
 - daftar pintasan yang dibuat ccam (`shortcuts.json`);
 - perubahan grup yang belum selesai (`group-change.json`);
+- isi `~/.claude` dan `~/.claude.json` saat ccam terakhir melihatnya, supaya dasbor hanya menawarkan yang berubah sejak saat itu (`claude-home.json`);
 - catatan yang ditinggalkan `/ccam:switch` dan hook batas (`handoff/<account>/<session>.json`);
 - kapan terakhir kali `ccam pick`, `ccam agent`, atau `auto_switch` memilih setiap akun (`picks/<name>`; setiap pilihan berlaku selama 2 menit);
 - ringkasan dari `--brief`, disimpan selama 7 hari (`brief/<session>.md`);
