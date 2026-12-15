@@ -52,9 +52,11 @@ func Leak(owner, path string) error {
 			return nil // what cannot be read is not copied either
 		}
 		// The walk starts in a real folder and follows no link, so a
-		// regular file is itself: only a hard link makes it a login.
+		// regular file is itself: only a hard link makes it a login. Its
+		// own lstat, not the folder entry's info: on Windows file systems
+		// without object ids an entry has no file id to compare.
 		if d.Type().IsRegular() {
-			info, err := d.Info()
+			info, err := os.Lstat(p)
 			if err != nil {
 				return nil
 			}

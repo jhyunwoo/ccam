@@ -52,7 +52,9 @@ func (pl *Plan) Apply(now time.Time, running func(name string) bool) (Result, er
 		}
 		for _, op := range ops {
 			if op.Kind == Keep {
-				kept[op.Rel] = true
+				if op.stays != "" {
+					kept[op.stays] = true
+				}
 				continue
 			}
 			if err := a.file(op); err != nil {

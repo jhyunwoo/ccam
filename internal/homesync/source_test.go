@@ -135,7 +135,7 @@ func TestReadLinks(t *testing.T) {
 	if src.Files["skills/beta/SKILL.md"].Sum != sum("beta") {
 		t.Errorf("file through a linked folder: %+v", src.Files)
 	}
-	if src.Files["skills/beta/ln"].Sum != "link:/x" {
+	if src.Files["skills/beta/ln"].Sum != "link:"+filepath.FromSlash("/x") { // Windows writes \x
 		t.Errorf("link: %+v", src.Files["skills/beta/ln"])
 	}
 	want, _ := filepath.EvalSymlinks(elsewhere)

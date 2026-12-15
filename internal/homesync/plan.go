@@ -87,11 +87,15 @@ type Op struct {
 	Target int    // index in Plan.Targets
 	Rel    string // slash-separated, relative to ~/.claude and to the target
 	Kind   Kind
-	// New says the target had nothing at the first two components of Rel
-	// (a skill folder it lacked).
+	// New says the target lacked Rel's unit (a skill folder, a plugin, a
+	// marketplace).
 	New  bool
 	data []byte   // MergeJSON, MergeRegistry: what to write
 	adds []string // MergeJSON: the keys it adds or changes
+	// stays is what of the target a Keep leaves as it is, counted once: Rel,
+	// or the file in the way of its folder; empty when Rel stays only
+	// because the rest of its marketplace does.
+	stays string
 }
 
 // MCPKind is what happens to one MCP server in one target.
@@ -201,6 +205,9 @@ func (pl *Plan) fileOps(ti int, t Target, rels []string) ([]Op, error) {
 		if !ok {
 			continue
 		}
+		if op.Kind == Keep && op.stays == "" {
+			op.stays = rel
+		}
 		if op.Kind == Keep && marketplace(rel) {
 			kept[unitOf(rel)] = true
 		}
@@ -225,14 +232,17 @@ func (pl *Plan) fileOp(ti int, t Target, rel, entry string) (op Op, ok bool, err
 	op.New = !fsutil.Exists(filepath.Join(t.Dir, filepath.FromSlash(unitOf(rel))))
 	from := src.Path(rel)
 	f := src.Files[rel]
+	info, err := os.Lstat(target)
+	if err != nil {
+		if part, ok := blocked(t.Dir, rel); ok {
+			op.Kind, op.stays = Keep, part // a file where ~/.claude has a folder: left as it is
+			return op, true, nil
+		}
+	}
 	if registry, ok := jsonFiles[rel]; ok && !strings.HasPrefix(f.Sum, "link:") {
 		return pl.jsonOp(op, t, from, target, registry)
 	}
-	info, err := os.Lstat(target)
 	switch {
-	case err != nil && blocked(t.Dir, rel):
-		op.Kind = Keep // a file where ~/.claude has a folder: left as it is
-		return op, true, nil
 	case errors.Is(err, fs.ErrNotExist):
 		op.Kind = Copy
 		return op, true, nil
@@ -465,20 +475,23 @@ func marketplace(rel string) bool {
 	return strings.HasPrefix(rel, "plugins/marketplaces/") && strings.Count(rel, "/") >= 3
 }
 
-// blocked reports whether something that is not a folder stands in dir
-// where rel needs one: a file named like a folder of ~/.claude.
-func blocked(dir, rel string) bool {
+// blocked returns what stands in dir where rel needs a folder: a file named
+// like a folder of ~/.claude, or a link to nothing.
+func blocked(dir, rel string) (string, bool) {
 	parts := strings.Split(rel, "/")
 	for i := 1; i < len(parts); i++ {
-		info, err := os.Stat(filepath.Join(dir, filepath.FromSlash(strings.Join(parts[:i], "/"))))
+		part := strings.Join(parts[:i], "/")
+		path := filepath.Join(dir, filepath.FromSlash(part))
+		info, err := os.Stat(path)
 		if err != nil {
-			return false
+			_, err := os.Lstat(path)
+			return part, err == nil
 		}
 		if !info.IsDir() {
-			return true
+			return part, true
 		}
 	}
-	return false
+	return "", false
 }
 
 func sameJSON(a, b []byte) bool {
@@ -572,7 +585,9 @@ func (pl *Plan) Lines() []Line {
 	byEntry := map[string][]Op{}
 	for _, op := range pl.Ops {
 		if op.Kind == Keep {
-			kept[op.Rel] = true
+			if op.stays != "" {
+				kept[op.stays] = true
+			}
 			continue
 		}
 		entry, _, _ := strings.Cut(op.Rel, "/")

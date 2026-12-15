@@ -1,6 +1,7 @@
 package homesync
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -40,25 +41,30 @@ func TestMarketplaceStaysWhole(t *testing.T) {
 		t.Errorf("b.md: %q", got)
 	}
 
+	c := "plugins/marketplaces/official/c.md"
+	write(t, f.src, map[string]string{c: "new"})
 	pl = f.build(t, last, f.groupTarget())
-	if k := kinds(pl); k["0:"+a] != Keep || k["0:"+b] != Keep || !pl.Empty() {
+	if k := kinds(pl); k["0:"+a] != Keep || k["0:"+b] != Keep || k["0:"+c] != Keep || !pl.Empty() {
 		t.Fatalf("kinds %v", k)
 	}
-	lines(t, pl, []Line{{"", "2 files differ in the accounts and stay as they are"}})
+	// Only a.md was changed in the accounts: b.md and c.md stay with it.
+	lines(t, pl, []Line{{"", "1 file differs in the accounts and stays as it is"}})
 }
 
 // A target with a file where ~/.claude has a folder keeps its file, and the
 // other targets still get theirs.
 func TestTargetWithAFileForAFolder(t *testing.T) {
 	f := newFixture(t)
-	write(t, f.src, map[string]string{"skills/alpha/SKILL.md": "alpha"})
+	write(t, f.src, map[string]string{"skills/alpha/SKILL.md": "alpha", "skills/alpha/ref.md": "ref"})
 	write(t, f.group, map[string]string{"skills/alpha": "a file"})
 	pl := f.build(t, nil, f.groupTarget(), f.acctTarget(false))
 	if k := kinds(pl); k["0:skills/alpha/SKILL.md"] != Keep || k["1:skills/alpha/SKILL.md"] != Copy {
 		t.Fatalf("kinds %v", k)
 	}
-	if _, err := pl.Apply(now, notRunning); err != nil {
-		t.Fatal(err)
+	// The one file in the way is what differs, not each file it holds up.
+	lines(t, pl, []Line{{"skills/", "new: alpha"}, {"", "1 file differs in the accounts and stays as it is"}})
+	if res, err := pl.Apply(now, notRunning); err != nil || res.Kept != 1 {
+		t.Fatal(res, err)
 	}
 	if got := tree(t, f.group)[filepath.Join(f.group, "skills", "alpha")]; got != "a file" {
 		t.Errorf("group: %q", got)
@@ -97,5 +103,46 @@ func TestCountsWhatStays(t *testing.T) {
 		if got := KeptText(c.files, c.servers); got != c.want {
 			t.Errorf("%d %d: %q", c.files, c.servers, got)
 		}
+	}
+}
+
+// A link to nothing where ~/.claude has a folder stays as the target has
+// it, and the other targets still get theirs: it made every copy fail.
+func TestTargetWithALinkToNothingForAFolder(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.src, map[string]string{"skills/alpha/SKILL.md": "alpha"})
+	if err := os.MkdirAll(filepath.Join(f.group, "skills"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(f.group, "gone"), filepath.Join(f.group, "skills", "alpha")); err != nil {
+		t.Skip("no links here:", err)
+	}
+	pl := f.build(t, nil, f.groupTarget(), f.acctTarget(false))
+	if k := kinds(pl); k["0:skills/alpha/SKILL.md"] != Keep || k["1:skills/alpha/SKILL.md"] != Copy {
+		t.Fatalf("kinds %v", k)
+	}
+	if _, err := pl.Apply(now, notRunning); err != nil {
+		t.Fatal(err)
+	}
+	if got := tree(t, f.acct)[filepath.Join(f.acct, "skills", "alpha", "SKILL.md")]; got != "alpha" {
+		t.Errorf("account: %q", got)
+	}
+}
+
+// A file named plugins where ~/.claude has the folder keeps its file also
+// for the plugin registry: on Windows reading under it is "not found".
+func TestRegistryUnderAFile(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.src, map[string]string{"plugins/installed_plugins.json": registry(filepath.Join(f.src, "plugins"), map[string]string{"p@m": "1"})})
+	write(t, f.group, map[string]string{"plugins": "a file"})
+	pl := f.build(t, nil, f.groupTarget())
+	if k := kinds(pl); k["0:plugins/installed_plugins.json"] != Keep {
+		t.Fatalf("kinds %v", k)
+	}
+	if _, err := pl.Apply(now, notRunning); err != nil {
+		t.Fatal(err)
+	}
+	if got := tree(t, f.group)[filepath.Join(f.group, "plugins")]; got != "a file" {
+		t.Errorf("group: %q", got)
 	}
 }
