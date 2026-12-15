@@ -729,8 +729,11 @@ func TestAccountsShowTimeToReset(t *testing.T) {
 				t.Errorf("%d columns: missing %q in\n%s", width, want, s)
 			}
 		}
-		if width == 80 && strings.Contains(s, "█") {
-			t.Errorf("80 columns keeps the bars:\n%s", s)
+		for _, line := range strings.Split(s, "\n") {
+			// The all-accounts line keeps a short bar; the account rows drop theirs.
+			if width == 80 && strings.Contains(line, "█") && !strings.Contains(line, "All accounts") {
+				t.Errorf("80 columns keeps the bars:\n%s", s)
+			}
 		}
 		for _, line := range strings.Split(s, "\n") {
 			if strings.Contains(line, "limit reset") { // the legend
