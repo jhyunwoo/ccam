@@ -1221,15 +1221,59 @@ func TestStrategyDialog(t *testing.T) {
 		t.Fatalf("headroom: %+v", r)
 	}
 
-	// A strategy ccam does not know, such as a typo in config.toml.
+	// headroom written out in config.toml is current too: choosing it
+	// again writes nothing (a write would drop the file's comments).
+	f.cfg.AutoStrategy = "headroom"
+	_, m = open()
+	calls = len(f.calls)
+	m = press(t, m, "b")
+	if !strings.Contains(option(m), "Most room now") || !strings.Contains(option(m), "current") {
+		t.Fatal(screen(m))
+	}
+	press(t, m, "enter")
+	if len(f.calls) != calls || f.cfg.AutoStrategy != "headroom" {
+		t.Fatalf("%v, saved %q", f.calls, f.cfg.AutoStrategy)
+	}
+
+	// A strategy ccam does not know, such as a typo in config.toml: no
+	// label, no option marked current, and choosing headroom fixes it.
 	f.cfg.AutoStrategy = "random"
 	_, m = open()
 	if strings.Contains(tabLineOf(m), "by ") {
 		t.Fatal(tabLineOf(m))
 	}
 	m = press(t, m, "b")
-	if !strings.Contains(option(m), "Most room now") {
+	if !strings.Contains(option(m), "Most room now") || strings.Contains(screen(m), "current") {
 		t.Fatal(screen(m))
+	}
+	press(t, m, "enter")
+	if f.calls[len(f.calls)-1] != "strategy headroom" || f.cfg.AutoStrategy != "" {
+		t.Fatalf("%v, saved %q", f.calls, f.cfg.AutoStrategy)
+	}
+}
+
+// In an 80-column terminal every option of b is whole, the current mark
+// included, whichever strategy is current.
+func TestStrategyDialogFits80(t *testing.T) {
+	for _, s := range strategies {
+		f := newFake(t)
+		f.cfg.AutoStrategy = s.value
+		d := dash(f)
+		d.Update(tea.WindowSizeMsg{Width: 80, Height: 30})
+		m := press(t, drain(d, d.Init()), "b")
+		lines := strings.Split(screen(m), "\n")
+		i := slices.IndexFunc(lines, func(l string) bool { return strings.Contains(l, "1. Most room now") })
+		if i < 0 || i+4 > len(lines) {
+			t.Fatalf("%s:\n%s", s.value, screen(m))
+		}
+		for _, l := range lines[i : i+4] {
+			if strings.Contains(l, symMore) {
+				t.Errorf("%s: cut: %q", s.value, l)
+			}
+		}
+		if !strings.Contains(strings.Join(lines[i:i+4], "\n"), s.name+" ("+s.value+")") || !strings.Contains(screen(m), "current") {
+			t.Errorf("%s: no current mark:\n%s", s.value, strings.Join(lines[i:i+4], "\n"))
+		}
 	}
 }
 

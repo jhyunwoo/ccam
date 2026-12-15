@@ -470,8 +470,8 @@ type strategy struct {
 // strategies are the values of auto_strategy in the order b lists them.
 var strategies = []strategy{
 	{usage.Headroom, "Most room now", "the least 5-hour use, then weekly", ""},
-	{usage.ExpiringWeekly, "Weekly reset soonest", "use up the week before it resets", "by weekly reset"},
-	{usage.Expiring, "5-hour reset soonest", "use up 5 hours before they reset", "by 5-hour reset"},
+	{usage.ExpiringWeekly, "Weekly reset soonest", "waste no weekly quota", "by weekly reset"},
+	{usage.Expiring, "5-hour reset soonest", "waste no 5-hour quota", "by 5-hour reset"},
 	{usage.Balance, "Even weekly use", "the most weekly quota left per day", "by balance"},
 }
 
@@ -499,11 +499,12 @@ func (d *Dashboard) strategyDialog() dialog {
 	}
 	body := "How n, next --auto, pick, agent and auto_switch choose an account (auto_strategy in config.toml)."
 	return &choiceDialog{title: "Choose accounts by", body: body, labels: labels, cursor: now, onPick: func(d *Dashboard, i int) tea.Cmd {
-		s := strategies[i]
-		// Headroom is saved as nothing; what is saved already stays.
-		if strings.TrimPrefix(s.value, usage.Headroom) == d.cfg.AutoStrategy {
+		// The current one stays as it is written; a write would drop the
+		// comments of config.toml.
+		if i == now && known {
 			return nil
 		}
+		s := strategies[i]
 		cfg, err := d.be.SetStrategy(s.value)
 		d.after(cfg, err, "accounts are now chosen by "+strings.ToLower(s.name)+" ("+s.value+")")
 		return nil
