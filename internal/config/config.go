@@ -66,6 +66,37 @@ type Config struct {
 	legacy bool
 	// unknown describes the lines of the file Load did not read (Unknown).
 	unknown []string
+	// renamed maps the accounts and groups of the file Load read (or the
+	// last Save wrote) to the names they have now, so that Save keeps
+	// their comments (keepComments).
+	renamed map[entry]string
+}
+
+// entry is an account ("profile") or a group ("group") by its name.
+type entry struct{ array, name string }
+
+// rename records that the entry of array named from is now named to.
+// Renames compose: the file's a renamed to b, then to c, is c; renamed
+// back to a, it is no rename at all.
+func (c *Config) rename(array, from, to string) {
+	orig, found := entry{array, from}, false
+	for k, v := range c.renamed {
+		if k.array == array && v == from {
+			orig, found = k, true // renamed before: the file has it as k
+			break
+		}
+	}
+	if _, ok := c.renamed[orig]; ok && !found {
+		return // the file's from was renamed away: this one is not in it
+	}
+	if orig.name == to {
+		delete(c.renamed, orig)
+		return
+	}
+	if c.renamed == nil {
+		c.renamed = map[entry]string{}
+	}
+	c.renamed[orig] = to
 }
 
 // Themes lists the values of the theme setting besides "auto".
@@ -465,7 +496,7 @@ func (c *Config) Save(path string) error {
 		return err
 	}
 	if old, err := os.ReadFile(path); err == nil {
-		data = keepComments(old, data)
+		data = keepComments(old, data, c.renamed)
 	}
 	if c.legacy {
 		// The first save in the group format keeps the old file.
@@ -479,6 +510,7 @@ func (c *Config) Save(path string) error {
 		return err
 	}
 	c.legacy = false
+	c.renamed = nil // the file has the new names now
 	return nil
 }
 
@@ -579,6 +611,33 @@ func (c *Config) Remove(name string) {
 	if c.Default == name {
 		c.Default = ""
 	}
+}
+
+// RenameProfile renames the account oldName to newName in the config: its
+// name, the default, its folder rules and its group memberships. It checks
+// nothing and moves no folder; profile.Rename does both.
+func (c *Config) RenameProfile(oldName, newName string) {
+	for i := range c.Profiles {
+		if c.Profiles[i].Name == oldName {
+			c.Profiles[i].Name = newName
+		}
+	}
+	if c.Default == oldName {
+		c.Default = newName
+	}
+	for i := range c.Folders {
+		if c.Folders[i].Account == oldName {
+			c.Folders[i].Account = newName
+		}
+	}
+	for i := range c.Groups {
+		for j, m := range c.Groups[i].Members {
+			if m == oldName {
+				c.Groups[i].Members[j] = newName
+			}
+		}
+	}
+	c.rename("profile", oldName, newName)
 }
 
 // FolderFor returns the folder entry that contains dir; when entries nest,

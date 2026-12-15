@@ -110,22 +110,7 @@ func Rename(p paths.Paths, cfg *config.Config, oldName, newName string, keepFold
 		}
 		prof.Folder = ""
 	}
-	prof.Name = newName
-	if cfg.Default == oldName {
-		cfg.Default = newName
-	}
-	for i := range cfg.Folders {
-		if cfg.Folders[i].Account == oldName {
-			cfg.Folders[i].Account = newName
-		}
-	}
-	for i := range cfg.Groups {
-		for j, m := range cfg.Groups[i].Members {
-			if m == oldName {
-				cfg.Groups[i].Members[j] = newName
-			}
-		}
-	}
+	cfg.RenameProfile(prof.Name, newName)
 	return nil
 }
 

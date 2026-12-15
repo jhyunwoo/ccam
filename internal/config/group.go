@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 )
@@ -405,6 +406,7 @@ func (c *Config) RenameGroup(oldName, newName string) error {
 	if g.Dir == g.Name {
 		g.Dir = ""
 	}
+	c.rename("group", oldName, newName)
 	return c.Resolve()
 }
 
@@ -429,9 +431,10 @@ func (c *Config) FolderUsers(dir string) []*Group {
 }
 
 // Clone copies the config deeply enough that edits to the copy's groups and
-// accounts leave c as it is.
+// accounts (renames included) leave c as it is.
 func (c *Config) Clone() *Config {
 	n := *c
+	n.renamed = maps.Clone(c.renamed)
 	n.Profiles = slices.Clone(c.Profiles)
 	n.Folders = slices.Clone(c.Folders)
 	n.Groups = make([]Group, len(c.Groups))
