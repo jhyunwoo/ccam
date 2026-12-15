@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -1457,7 +1459,7 @@ func TestHomeDialogIgnoresEarlyKeys(t *testing.T) {
 // there is none.
 func totalOf(m tea.Model) (string, int) {
 	for i, l := range strings.Split(screen(m), "\n") {
-		if strings.Contains(l, "All accounts") {
+		if strings.HasPrefix(l, " All accounts (") || strings.HasPrefix(l, " All (") {
 			return l, i
 		}
 	}
@@ -1509,6 +1511,17 @@ func TestTotalUsageLineNarrow(t *testing.T) {
 	if ansi.StringWidth(line) > 80 || !strings.Contains(line, "Fable") || !strings.Contains(line, "100%") || strings.Contains(line, symMore) {
 		t.Errorf("%d %q", ansi.StringWidth(line), line)
 	}
+	if !strings.ContainsAny(line, "█░") {
+		t.Errorf("80 columns: no bars in %q", line)
+	}
+	// Where "All accounts (2 of 3)" would cut the line, a shorter label
+	// keeps it whole.
+	for _, width := range []int{58, 54} {
+		line, _ = totalOf(sized(usageFake(t), width))
+		if !strings.HasPrefix(line, " All (2 of 3)  5-hour") || strings.Contains(line, symMore) || !strings.HasSuffix(line, "100%") {
+			t.Errorf("%d columns: %q", width, line)
+		}
+	}
 	line, _ = totalOf(sized(usageFake(t), 70))
 	if strings.ContainsAny(line, "█░") || !strings.Contains(line, " 45%") || !strings.Contains(line, " 55%") || !strings.Contains(line, "100%") {
 		t.Errorf("%q", line)
@@ -1549,5 +1562,56 @@ func TestTotalUsageKeepsTheSelectedRowInView(t *testing.T) {
 	m := press(t, drain(d, d.Init()), "j")
 	if s := screen(m); !strings.Contains(s, "❯ 2. work") {
 		t.Fatalf("the selected row is off screen:\n%s", s)
+	}
+}
+
+// When the accounts do not all fit, "↑ N more" and "↓ N more" count the
+// accounts out of view, and the all-accounts line and the column heads stay
+// where there is room for them and three lines of accounts.
+func TestAccountsScrollCountsAccounts(t *testing.T) {
+	f := usageFake(t)
+	for i := 4; i <= 6; i++ {
+		f.cfg.Profiles = append(f.cfg.Profiles, config.Profile{Name: fmt.Sprintf("extra%d", i), Slot: i})
+	}
+	var names []string
+	for _, p := range f.cfg.Profiles {
+		names = append(names, fmt.Sprintf("%d. %s", p.Slot, p.Name))
+	}
+	marker := regexp.MustCompile(`([↑↓]) (\d+) more`)
+	tested := false
+	for height := 30; height >= 8; height-- {
+		for _, down := range []int{0, 3, 5} {
+			d := dash(f)
+			d.Update(tea.WindowSizeMsg{Width: 120, Height: height})
+			m := drain(d, d.Init())
+			for range down {
+				m = press(t, m, "down")
+			}
+			s := screen(m)
+			shown := 0
+			for _, n := range names {
+				if strings.Contains(s, n) {
+					shown++
+				}
+			}
+			hidden, markers := 0, marker.FindAllStringSubmatch(s, -1)
+			for _, mk := range markers {
+				n, _ := strconv.Atoi(mk[2])
+				hidden += n
+			}
+			// With one line for the accounts, both markers would need it.
+			if shown+len(markers) >= 2 && shown+hidden != len(names) {
+				t.Errorf("height %d, cursor %d: %d accounts shown, the markers count %d:\n%s", height, down, shown, hidden, s)
+			}
+			if shown < len(names) && shown+len(markers) >= 4 {
+				tested = true
+				if _, i := totalOf(m); i < 0 || !strings.Contains(s, "# Account") {
+					t.Errorf("height %d, cursor %d: the line or the heads scrolled away:\n%s", height, down, s)
+				}
+			}
+		}
+	}
+	if !tested {
+		t.Fatal("no height hid an account with room for the heads")
 	}
 }

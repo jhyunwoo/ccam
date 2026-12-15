@@ -15,7 +15,7 @@ Rufst du `ccam` ohne Argumente auf und sind Standardein- und -ausgabe ein Termin
   Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
- All accounts (2 of 3)  5-hour ██░░░  48%   Weekly ████░  70%   Fable ██░░░  49%
+ All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
     # Account       5-hour        Weekly        Fable         Last  Groups
    1. personal ✔  ↻  72% 1h 40m    41% 3d 6h     88% 3d 6h    -     default
  ❯ 2. work      ▸•   25% 4h 12m   100% 22m       10% 5d 2h    -     default team
