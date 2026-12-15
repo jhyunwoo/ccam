@@ -1,7 +1,7 @@
 ---
 title: Usage of every account
 description: "ccam usage shows the 5-hour, weekly and model limits of every Claude Code account at once, and ccam statusline puts the account and its usage in Claude Code."
-updated: 2026-12-13
+updated: 2026-12-15
 order: 3
 translation: source
 ---
@@ -39,7 +39,7 @@ If Claude Code refused a request because a window was full, that window shows 10
 
 An account that is not logged in shows `not logged in → ccam login <name>`, and an API key account shows `no limits (API)`. Expired logins are [below](#expired-logins).
 
-The last line, shown only when you have more than one account, names the account [`ccam next --auto`](/features/next) would open, by nearly the same rules: `auto_max_usage`, `auto_strategy`, [priorities](/docs/account-selection#priority) when `use_priority = true`, the running sessions and the organization of the account you used last, and never an account with a window at 100% ([How ccam picks an account](/docs/account-selection#choosing-by-usage)). Unlike `ccam next --auto`, it does not check the login, so it can name an account whose login has expired. With the default `headroom` strategy it reads `→ Most headroom: <name>`; with `expiring` or `balance`, or when a priority decided the choice, it gives the reason, such as `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. To go on as that account at a limit, see [Continuing at the limit](/features/next) and [Automatic switching](/features/auto-switch).
+The last line, shown only when you have more than one account, names the account [`ccam next --auto`](/features/next) would open, by nearly the same rules: `auto_max_usage`, `auto_strategy`, [priorities](/docs/account-selection#priority) when `use_priority = true`, the running sessions and the organization of the account you used last, and never an account with a window at 100% ([How ccam picks an account](/docs/account-selection#choosing-by-usage)). Unlike `ccam next --auto`, it does not check the login, so it can name an account whose login has expired. With the default `headroom` strategy it reads `→ Most headroom: <name>`; with `expiring`, `expiring-weekly` or `balance`, or when a priority decided the choice, it gives the reason, such as `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. To go on as that account at a limit, see [Continuing at the limit](/features/next) and [Automatic switching](/features/auto-switch).
 
 ### Watching the numbers
 
