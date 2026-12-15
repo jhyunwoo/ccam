@@ -3,6 +3,8 @@ package homesync
 import (
 	"os"
 	"path/filepath"
+	"reflect"
+	"runtime"
 	"testing"
 )
 
@@ -49,6 +51,113 @@ func TestMarketplaceStaysWhole(t *testing.T) {
 	}
 	// Only a.md was changed in the accounts: b.md and c.md stay with it.
 	lines(t, pl, []Line{{"", "1 file differs in the accounts and stays as it is"}})
+}
+
+// A marketplace the accounts held back in one round stays whole in the
+// next, when ~/.claude changes files of it that they still have as ccam
+// last saw them or lack: those would mix two versions of it.
+func TestMarketplaceHeldBackStaysWhole(t *testing.T) {
+	f := newFixture(t)
+	m := "plugins/marketplaces/official/"
+	a, b, c, n := m+"a.md", m+"b.md", m+"c.md", m+"n.md"
+	write(t, f.src, map[string]string{a: "1", b: "1", c: "1"})
+	write(t, f.group, map[string]string{a: "1", b: "1", c: "1"})
+	last := f.seen(t)
+
+	// ~/.claude moves to a second version, which adds n.md; the accounts
+	// edited a.md, so all of it stays at the first.
+	write(t, f.src, map[string]string{a: "22", b: "22", n: "22"})
+	write(t, f.group, map[string]string{a: "edited"})
+	pl := f.build(t, last, f.groupTarget())
+	if k := kinds(pl); k["0:"+a] != Keep || k["0:"+b] != Keep || k["0:"+n] != Keep {
+		t.Fatalf("kinds %v", k)
+	}
+	if _, err := pl.Apply(now, notRunning); err != nil {
+		t.Fatal(err)
+	}
+	// Noted as the dashboard notes it once applied.
+	record := filepath.Join(f.root, "state", "claude-home.json")
+	if err := pl.Seen(true).Save(record); err != nil {
+		t.Fatal(err)
+	}
+	last, err := LoadSeen(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := tree(t, f.group)
+
+	// c.md, the same in both versions, and n.md change.
+	write(t, f.src, map[string]string{c: "333", n: "333"})
+	pl = f.build(t, last, f.groupTarget())
+	if k := kinds(pl); len(k) != 2 || k["0:"+c] != Keep || k["0:"+n] != Keep || !pl.Empty() {
+		t.Fatalf("kinds %v, empty %v", k, pl.Empty())
+	}
+	lines(t, pl, []Line{{"", "1 file differs in the accounts and stays as it is"}})
+	res, err := pl.Apply(now, notRunning)
+	if err != nil || res.Kept != 1 {
+		t.Fatal(res, err)
+	}
+	if got := tree(t, f.group); !reflect.DeepEqual(got, before) {
+		t.Errorf("the group's marketplace changed:\n%v\n%v", before, got)
+	}
+}
+
+// A target that lacks a marketplace ccam saw before gets none of it when
+// files of it change, and is not told that anything of it stays; a
+// marketplace new in ~/.claude comes whole.
+func TestMarketplaceMissingFromTargetIsNotCopiedInPart(t *testing.T) {
+	f := newFixture(t)
+	a, b := "plugins/marketplaces/official/a.md", "plugins/marketplaces/official/b.md"
+	fresh := "plugins/marketplaces/fresh/x.md"
+	write(t, f.src, map[string]string{a: "1", b: "1"})
+	last := f.seen(t)
+	write(t, f.src, map[string]string{a: "22", fresh: "x"})
+
+	pl := f.build(t, last, f.groupTarget())
+	if k := kinds(pl); k["0:"+a] != Keep || k["0:"+fresh] != Copy {
+		t.Fatalf("kinds %v", k)
+	}
+	// Nothing of the accounts differs: they lack it, which is not counted.
+	lines(t, pl, []Line{{"plugins/", "new: fresh marketplace"}})
+	if res, err := pl.Apply(now, notRunning); err != nil || res.Kept != 0 {
+		t.Fatal(res, err)
+	}
+	want := map[string]string{filepath.Join(f.group, filepath.FromSlash(fresh)): "x"}
+	if got := tree(t, f.group); !reflect.DeepEqual(got, want) {
+		t.Errorf("group %v", got)
+	}
+}
+
+// A target that holds all of a marketplace as ccam last saw it, its git
+// folder and links included, gets the file that changed.
+func TestMarketplaceInStepIsUpdated(t *testing.T) {
+	f := newFixture(t)
+	m := "plugins/marketplaces/official/"
+	files := map[string]string{m + "a.md": "1", m + "b.md": "1", m + ".git/HEAD": "ref: refs/heads/main", m + ".git/objects/ab/cdef": "object"}
+	write(t, f.src, files)
+	write(t, f.group, files)
+	switch err := os.Symlink("a.md", filepath.Join(f.src, filepath.FromSlash(m+"ln"))); {
+	case err == nil:
+		symlink(t, "a.md", filepath.Join(f.group, filepath.FromSlash(m+"ln")))
+	case runtime.GOOS == "windows":
+		t.Log("no links here:", err)
+	default:
+		t.Fatal(err)
+	}
+	last := f.seen(t)
+	write(t, f.src, map[string]string{m + "b.md": "22"})
+
+	pl := f.build(t, last, f.groupTarget())
+	if k := kinds(pl); len(k) != 1 || k["0:"+m+"b.md"] != Overwrite {
+		t.Fatalf("kinds %v", k)
+	}
+	lines(t, pl, []Line{{"plugins/", "updated: official marketplace"}})
+	if _, err := pl.Apply(now, notRunning); err != nil {
+		t.Fatal(err)
+	}
+	if got := tree(t, f.group)[filepath.Join(f.group, filepath.FromSlash(m+"b.md"))]; got != "22" {
+		t.Errorf("b.md: %q", got)
+	}
 }
 
 // A target with a file where ~/.claude has a folder keeps its file, and the
