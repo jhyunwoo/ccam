@@ -3,8 +3,9 @@
 // (stands in for Next.js's ensureStatic until vinext supports it).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, relative } from "node:path";
+import { localeAliases } from "../i18n/locales.ts";
 import { moved } from "../lib/moved.ts";
-import { REPO, SITE } from "../lib/paths.ts";
+import { homePath, REPO, SITE } from "../lib/paths.ts";
 import { builtLocales, fail, htmlFile, OUT, routes, walk } from "./lib.ts";
 
 const errors: string[] = [];
@@ -83,6 +84,16 @@ for (const f of await walk(OUT)) {
   if (!dir || dir === "en" || dir === "404") continue;
   if (!staticRules.has(`/${dir}/ /${dir} 301`)) errors.push(`_redirects lacks /${dir}/ /${dir} 301`);
   if (staticRules.has(`/${dir} /${dir}/ 301`)) errors.push(`_redirects sends /${dir} back to /${dir}/ (a loop)`);
+}
+// A language alias (/zh-cn, /zh-cn/, /zh-Hans/) reaches its language in one
+// 301; the splat after it would keep the slash and need a second one.
+const built = new Set(builtLocales().map((l) => l.code));
+const aliases = [...Object.entries(localeAliases), ...[...built].map((c) => [c.replace(/-([a-z]+)$/, (_, r: string) => "-" + r.toUpperCase()), c])];
+for (const [alias, code] of aliases) {
+  if (!built.has(code) || alias === code) continue;
+  for (const from of [`/${alias}/`, `/${alias}`]) {
+    if (!staticRules.has(`${from} ${homePath(code)} 301`)) errors.push(`_redirects lacks ${from} ${homePath(code)} 301`);
+  }
 }
 // The site writes its root address as https://ccam.dev, without the slash
 // (canonical, hreflang, og:url, JSON-LD, sitemaps, llms.txt).

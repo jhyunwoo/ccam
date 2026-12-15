@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { nav } from "../lib/nav.ts";
+import { SITE } from "../lib/paths.ts";
 import { fail, htmlFile, OUT, sourcePages, walk } from "./lib.ts";
 
 const errors: string[] = [];
@@ -36,6 +37,14 @@ for (const f of (await walk(OUT)).filter((f) => f.endsWith(".html"))) {
     const bare = path.split("?")[0];
     if (attr === "href" && bare !== "/" && bare.endsWith("/")) errors.push(`${relative(OUT, f)}: href=${url} ends with /`);
     if (hash && existsSync(htmlFile(decodeURIComponent(bare))) && !idsOf(bare).has(decodeURIComponent(hash))) errors.push(`${relative(OUT, f)}: no #${hash} on ${path}`);
+  }
+}
+// Absolute links to the site itself (release notes on the changelog) follow
+// the same rule; their files are not checked, as /install.sh is the Worker's.
+for (const f of (await walk(OUT)).filter((f) => f.endsWith(".html"))) {
+  for (const [, path] of readFileSync(f, "utf8").matchAll(new RegExp(`\\shref="${SITE.replace(/[.]/g, "\\.")}(/[^"]*)"`, "g"))) {
+    const bare = path.split("#")[0].split("?")[0];
+    if (bare !== "/" && bare.endsWith("/")) errors.push(`${relative(OUT, f)}: href=${SITE}${path} ends with /`);
   }
 }
 fail(errors, "links");

@@ -175,14 +175,17 @@ async function main() {
     if (!f.endsWith("index.html") || !dir || dir === "en" || dir === "404") continue;
     lines.push(`/${dir}/ /${dir} 301`);
   }
-  for (const [alias, code] of Object.entries(localeAliases)) {
-    if (codes.has(code)) lines.push(`/${alias}/* /${code}/:splat 301`);
-  }
+  // Language aliases: the alias itself reaches the language in one step,
+  // with or without the slash (the splat would keep the slash). Static, so
+  // before the splats.
+  const aliases: [string, string][] = Object.entries(localeAliases).filter(([, code]) => codes.has(code));
   for (const l of locales) {
     if (l.code !== l.code.toLowerCase()) continue;
     const upper = l.code.replace(/-([a-z]+)$/, (_, r: string) => "-" + r.toUpperCase());
-    if (upper !== l.code) lines.push(`/${upper}/* /${l.code}/:splat 301`);
+    if (upper !== l.code) aliases.push([upper, l.code]);
   }
+  for (const [alias, code] of aliases) lines.push(`/${alias}/ ${code === "en" ? "/" : `/${code}`} 301`, `/${alias} ${code === "en" ? "/" : `/${code}`} 301`);
+  for (const [alias, code] of aliases) lines.push(`/${alias}/* /${code}/:splat 301`);
   await writeFile(join(OUT, "_redirects"), lines.join("\n") + "\n");
 
   // IndexNow proves site ownership with a key file at the root.

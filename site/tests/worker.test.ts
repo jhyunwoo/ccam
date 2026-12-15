@@ -53,7 +53,14 @@ test("other paths go to static assets", async () => {
 });
 
 test("www redirects to the same path on ccam.dev", () => {
-  const res = www.fetch(new Request("http://www.ccam.dev/ko/docs/faq/?q=1"));
+  const res = www.fetch(new Request("http://www.ccam.dev/ko/docs/faq?q=1"));
   assert.equal(res.status, 301);
-  assert.equal(res.headers.get("Location"), "https://ccam.dev/ko/docs/faq/?q=1");
+  assert.equal(res.headers.get("Location"), "https://ccam.dev/ko/docs/faq?q=1");
+  assert.equal(www.fetch(new Request("https://www.ccam.dev/install.sh")).headers.get("Location"), "https://ccam.dev/install.sh");
+});
+
+test("www drops the trailing slash too, so an old address takes one redirect", () => {
+  assert.equal(www.fetch(new Request("https://www.ccam.dev/ko/docs/faq/?q=1")).headers.get("Location"), "https://ccam.dev/ko/docs/faq?q=1");
+  assert.equal(www.fetch(new Request("https://www.ccam.dev/ko/")).headers.get("Location"), "https://ccam.dev/ko");
+  assert.equal(www.fetch(new Request("https://www.ccam.dev/")).headers.get("Location"), "https://ccam.dev/");
 });
