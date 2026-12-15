@@ -1,12 +1,14 @@
 ---
 title: Copying an existing setup
 description: Copy the settings, CLAUDE.md, extensions and MCP servers of an existing ~/.claude into a ccam group with ccam migrate.
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
 translation: source
 ---
 
 If you used Claude Code before ccam, your setup lives in `~/.claude` and `~/.claude.json`. `ccam migrate` copies it into a share group, so every account that shares those items through the group starts with the setup you already have. The source folder is only read, and plain `claude` keeps working as before. Run it once after your first `ccam add`; when `~/.claude.json` has MCP servers, the first `ccam add` names them in its tip.
+
+After that, the [dashboard](/features/dashboard#copying-what-claude-gained) watches `~/.claude` by itself: when a tool installs a skill, a plugin or an MCP server there, it offers to copy the new things into every account. `ccam migrate` stays the way to copy by hand, item by item or into a group you name.
 
 ## Usage
 

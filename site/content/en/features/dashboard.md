@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 
 The `-daltonized` themes are for red-green color blindness and the `-ansi` themes use the terminal's own 16 colors. `NO_COLOR` turns colors off.
 
+## Copying what ~/.claude gained
+
+Some tools install their skills, plugins, hooks or MCP servers into `~/.claude` and `~/.claude.json`, where plain `claude` reads them but ccam's accounts do not. Each time the dashboard opens, ccam compares those files with what it saw last time, in the background. When something new would reach the accounts, it asks once no other dialog is open:
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1` copies them. Each item goes to the group that shares it, so all of its members get it once, and to the folder of every account that gets the item from no group. The status line says which accounts got it.
+- `2` notes what `~/.claude` holds now and copies nothing: `skipped; ccam asks again when ~/.claude changes`.
+- `Esc` closes the dialog and notes nothing, so the next dashboard asks again.
+
+The first time, ccam has no record yet, so the dialog is titled `Copy from ~/.claude` and lists what `~/.claude` has that the accounts lack. If nothing would change, the dashboard asks nothing.
+
+What it copies: `settings.json`, `keybindings.json`, `CLAUDE.md`, the folders `agents`, `commands`, `skills`, `plugins`, `output-styles` and `rules`, and the user MCP servers of `~/.claude.json`: the items a [group](/features/share) can share, without conversation history. It does not delete what was removed from `~/.claude`, and it leaves out `hooks/`, `skills/synced/` and login tokens.
+
+- A file an account changed stays as it is. ccam replaces a file only while the account's copy is still the one ccam last saw in `~/.claude`; otherwise the status line ends with `1 file differs in the accounts and stays as it is`. `settings.json` and `keybindings.json` are merged instead: new keys are added and the account's own values win. Paths in the plugin registries are pointed at the group's or account's folder.
+- A file that is replaced or merged is first copied to `.ccam-backup/<time>/` in that group's or account's folder.
+- A running account's `.claude.json` is not written while Claude Code may write it too: its MCP servers wait, the status line says `MCP servers wait until no session runs in side`, and the next dashboard after the session ends asks again.
+- `~/.claude` and `~/.claude.json` are only read. ccam keeps its record in `~/.local/state/ccam/claude-home.json`.
+
 ## Safety and edge cases
 
 - The dashboard calls the same functions as the commands, so every rule holds: plans before data moves, refusals for running accounts, backups, and login tokens that never leave an account.
