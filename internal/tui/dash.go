@@ -538,7 +538,7 @@ func (d *Dashboard) key(k tea.KeyPressMsg) tea.Cmd {
 		d.help = false
 		return nil
 	}
-	switch k.String() {
+	switch latinKey(k.String()) {
 	case "q":
 		return tea.Quit
 	case "esc":
@@ -595,7 +595,7 @@ func (d *Dashboard) key(k tea.KeyPressMsg) tea.Cmd {
 // moveCursor handles ↑/↓ for the current tab's rows.
 func (d *Dashboard) moveCursor(k tea.KeyPressMsg) tea.Cmd {
 	n := d.rowCount(d.tab)
-	switch k.String() {
+	switch latinKey(k.String()) {
 	case "up", "k":
 		d.cursor[d.tab] = max(0, d.cursor[d.tab]-1)
 	case "down", "j":

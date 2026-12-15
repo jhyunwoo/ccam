@@ -583,7 +583,7 @@ func (g *groupsDialog) update(d *Dashboard, msg tea.Msg) tea.Cmd {
 		g.err = ""
 		return nil
 	}
-	switch k.String() {
+	switch latinKey(k.String()) {
 	case "esc", "q":
 		d.dlg = nil
 	case "enter":

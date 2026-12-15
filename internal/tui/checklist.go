@@ -42,7 +42,7 @@ func itemChecklist(checked []string) checklist {
 
 // key moves the cursor or toggles the entry under it; false for other keys.
 func (c *checklist) key(k string) bool {
-	switch k {
+	switch latinKey(k) {
 	case "up", "k":
 		if c.cursor > 0 {
 			c.cursor--

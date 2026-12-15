@@ -50,7 +50,7 @@ func options(t Theme, labels []string, cursor int) []string {
 // pickKey moves cursor over n options or picks one by number; it reports
 // whether an option was picked.
 func pickKey(k string, cursor *int, n int) bool {
-	switch k {
+	switch latinKey(k) {
 	case "up", "k":
 		*cursor = max(0, *cursor-1)
 	case "down", "j":
@@ -97,7 +97,7 @@ func (c *confirmDialog) update(d *Dashboard, msg tea.Msg) tea.Cmd {
 	if !ok {
 		return nil
 	}
-	if k.String() == "esc" || k.String() == "q" {
+	if k.String() == "esc" || latinKey(k.String()) == "q" {
 		d.dlg = nil
 		return nil
 	}
@@ -211,7 +211,7 @@ func (c *choiceDialog) update(d *Dashboard, msg tea.Msg) tea.Cmd {
 	if !ok {
 		return nil
 	}
-	if k.String() == "esc" || k.String() == "q" {
+	if k.String() == "esc" || latinKey(k.String()) == "q" {
 		d.dlg = nil
 		return nil
 	}
@@ -257,7 +257,7 @@ func (p *planDialog) update(d *Dashboard, msg tea.Msg) tea.Cmd {
 	if !ok {
 		return nil
 	}
-	switch k.String() {
+	switch latinKey(k.String()) {
 	case "esc", "q":
 		d.dlg = nil
 		return nil

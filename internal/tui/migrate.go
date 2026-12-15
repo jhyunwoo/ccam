@@ -44,7 +44,7 @@ func (m MigratePicker) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if !ok || m.list.key(k.String()) {
 		return m, nil
 	}
-	switch k.String() {
+	switch latinKey(k.String()) {
 	case "ctrl+c", "esc", "q":
 		return m, tea.Quit
 	case "enter":
