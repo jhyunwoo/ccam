@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.24.0",
+    "date": "2026-12-15",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.24.0",
+    "notes": "<p>Every key command of the dashboard works on the Korean keyboard layout. Update with <code>ccam update</code>.</p>\n<ul>\n<li>On the Korean 2-set layout, the key in the place of a letter now does what the letter does everywhere in the <code>ccam</code> dashboard, without switching the keyboard to English: <code>ㅁ</code> adds an account (a), <code>ㅇ</code> makes it the default (d), <code>ㄹ</code> uses it in this folder (f), <code>ㅌ</code> removes (x), <code>ㅜ</code> launches the account with the most room (n), <code>ㅐ</code> opens the launch options (o), and so on in every tab, in dialogs and lists, in <code>ccam add</code> (<code>ㅛ</code>/<code>ㅜ</code> answer y/n) and in the <code>ccam migrate</code> picker. <code>ㅖ</code> (shift+p) turns priority on or off. Text fields keep the jamo you type.</li>\n</ul>\n<p>Changes to know about: the other non-Latin layouts that 0.23.0 mapped for <code>q</code>, <code>r</code>, <code>j</code> and <code>k</code> (Russian, Arabic, Thai and others) are no longer mapped, so on them those keys need English again. Layouts that share an alphabet put its letters on different keys, so a letter cannot tell which key was pressed and a key of one layout could run another command. On the Korean layout, shift types the same jamo on f, g and u, so <code>F</code> (repair all), <code>G</code> (last row) and <code>U</code> (update) still need English. Latin layouts are unchanged.</p>\n<h3>New</h3>\n<ul>\n<li>Every key command works on the Korean layout, and only there</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.23.0",
     "date": "2026-12-15",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.23.0",
