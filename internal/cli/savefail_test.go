@@ -3,6 +3,7 @@ package cli
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -137,5 +138,27 @@ func TestLoginStopsBeforeTheBrowserWhenTheConfigCannotBeSaved(t *testing.T) {
 	}
 	if fileThere(marker) {
 		t.Fatal("the login started")
+	}
+}
+
+// ccam rename keeps the comments of the renamed account in config.toml.
+func TestRenameKeepsTheAccountsComments(t *testing.T) {
+	c := newTestCLI(t, nil)
+	path := c.p.ConfigFile()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	header := regexp.MustCompile(`\[\[profile\]\]\nname = ['"]work['"]\n`)
+	if !header.Match(data) {
+		t.Fatalf("no work account in\n%s", data)
+	}
+	data = header.ReplaceAll(data, []byte("# my work account\n$0"))
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c.ok("rename", "work", "job")
+	if got := readFile(t, path); !regexp.MustCompile(`# my work account\n\[\[profile\]\]\nname = ['"]job['"]\n`).MatchString(got) {
+		t.Errorf("the comment did not follow the account:\n%s", got)
 	}
 }

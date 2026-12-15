@@ -17,15 +17,16 @@ import (
 // setting, say) below the same key; those above the first and after the
 // last key or table stay at the top and the end. An account, group or
 // folder rule is known by its name (or path), so its comments follow it,
-// and go when it goes. Comments inside a value (a multi-line array) are
-// lost. When old does not parse, or what comes out does not read back as
-// out does, out is returned as it is.
-func keepComments(old, out []byte) []byte {
-	was, tail, ok := scanTOML(old)
+// through a rename too (renamed maps the names of old's accounts and groups
+// to the ones they have in out), and go when it goes. Comments inside a
+// value (a multi-line array) are lost. When old does not parse, or what
+// comes out does not read back as out does, out is returned as it is.
+func keepComments(old, out []byte, renamed map[entry]string) []byte {
+	was, tail, ok := scanTOML(old, renamed)
 	if !ok || len(was) == 0 && len(tail.above) == 0 {
 		return out
 	}
-	now, _, ok := scanTOML(out)
+	now, _, ok := scanTOML(out, nil)
 	if !ok {
 		return out
 	}
@@ -126,8 +127,9 @@ type tomlComment struct {
 
 // scanTOML lists the keys and table headers of data in order, each with
 // its comments, and the comment lines after the last one (tail.above;
-// tail.gap: a blank line before them).
-func scanTOML(data []byte) (xs []tomlExpr, tail tomlExpr, ok bool) {
+// tail.gap: a blank line before them). An account or group named in
+// renamed is known by the name it maps to.
+func scanTOML(data []byte, renamed map[entry]string) (xs []tomlExpr, tail tomlExpr, ok bool) {
 	lineOf := func(offset uint32) int { return bytes.Count(data[:offset], []byte("\n")) }
 	var pending []tomlComment
 	// settle gives the comments read since the last key or table: those
@@ -198,14 +200,15 @@ func scanTOML(data []byte) (xs []tomlExpr, tail tomlExpr, ok bool) {
 	} else {
 		tail.above, tail.gap = settle(-1)
 	}
-	nameTOML(xs)
+	nameTOML(xs, renamed)
 	return xs, tail, true
 }
 
 // nameTOML sets the id of each of xs. An element of an array of tables
 // ([[profile]]) is known by its name or path key, else by its place; a
-// second element with the same name by that and its place among them.
-func nameTOML(xs []tomlExpr) {
+// second element with the same name by that and its place among them. A
+// name in renamed counts as the one it maps to.
+func nameTOML(xs []tomlExpr, renamed map[entry]string) {
 	table, array, element := "", "", ""
 	seen := map[string]int{}
 	for i := range xs {
@@ -219,7 +222,11 @@ func nameTOML(xs []tomlExpr) {
 					break
 				}
 				if key := strings.Join(k.keys, "."); (key == "name" || key == "path") && k.str != "" {
-					element = path + "[" + key + "=" + k.str + "]"
+					v := k.str
+					if to, ok := renamed[entry{path, v}]; ok && key == "name" {
+						v = to
+					}
+					element = path + "[" + key + "=" + v + "]"
 					break
 				}
 			}
