@@ -189,7 +189,7 @@ func (w *Wizard) update(msg tea.Msg) bool {
 	if !isKey {
 		return false
 	}
-	key := k.String()
+	key := latinKey(k.String())
 	switch w.step {
 	case stepName:
 		if err := w.validate(w.name.Value()); err != nil {

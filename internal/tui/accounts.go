@@ -230,7 +230,7 @@ func padLeft(s string, w int) string {
 }
 
 func (d *Dashboard) accountsKey(k tea.KeyPressMsg) tea.Cmd {
-	key := k.String()
+	key := latinKey(k.String())
 	if len(key) == 1 && key[0] >= '0' && key[0] <= '9' {
 		return d.digit(key)
 	}

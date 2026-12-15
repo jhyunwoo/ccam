@@ -120,7 +120,7 @@ func (d *Dashboard) agentsKey(k tea.KeyPressMsg) tea.Cmd {
 	if d.agents != nil && len(d.agents.Sessions) > 0 {
 		a = &d.agents.Sessions[d.cursor[tabAgents]]
 	}
-	switch k.String() {
+	switch latinKey(k.String()) {
 	case "enter":
 		if a == nil {
 			return nil

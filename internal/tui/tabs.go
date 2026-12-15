@@ -73,7 +73,7 @@ func (d *Dashboard) foldersKey(k tea.KeyPressMsg) tea.Cmd {
 	if len(d.cfg.Folders) > 0 {
 		f = &d.cfg.Folders[d.cursor[tabFolders]]
 	}
-	switch k.String() {
+	switch latinKey(k.String()) {
 	case "n":
 		d.dlg = d.chooseAccount("Use which account in "+d.dir+"?", d.dir)
 	case "enter":
@@ -380,7 +380,7 @@ func healthRows(t Theme, b healthBox, boxW int) (string, []string) {
 // everything, like `ccam doctor --fix`.
 func (d *Dashboard) healthKey(k tea.KeyPressMsg) tea.Cmd {
 	only, title, scope := "", "Repair everything that can be repaired?", ""
-	switch k.String() {
+	switch latinKey(k.String()) {
 	case "F":
 	case "f":
 		boxes := healthBoxes(d.health)

@@ -73,7 +73,7 @@ func (d *Dashboard) groupsKey(k tea.KeyPressMsg) tea.Cmd {
 	if d.groups.editing {
 		return d.editorKey(k)
 	}
-	key := k.String()
+	key := latinKey(k.String())
 	var gr *config.Group
 	if len(d.cfg.Groups) > 0 {
 		gr = &d.cfg.Groups[d.cursor[tabGroups]]
@@ -150,7 +150,7 @@ func (d *Dashboard) editorKey(k tea.KeyPressMsg) tea.Cmd {
 	if g.pane == 1 {
 		list = &g.members
 	}
-	switch k.String() {
+	switch latinKey(k.String()) {
 	case "tab", "shift+tab":
 		g.pane = 1 - g.pane
 		return nil

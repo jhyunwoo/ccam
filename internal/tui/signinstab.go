@@ -339,7 +339,7 @@ func (d *Dashboard) signinsView(w int) ([]string, int) {
 // the address the browser shows after approving, x skips the sign-in.
 func (d *Dashboard) signinsKey(k tea.KeyPressMsg) tea.Cmd {
 	s := &d.signins
-	switch k.String() {
+	switch latinKey(k.String()) {
 	case "o":
 		return d.openAllSignIns()
 	case "enter", "p", "x":
@@ -352,7 +352,7 @@ func (d *Dashboard) signinsKey(k tea.KeyPressMsg) tea.Cmd {
 	}
 	key := s.keys[i]
 	ev, ok := s.events[key]
-	switch k.String() {
+	switch latinKey(k.String()) {
 	case "enter":
 		if !ok || ev.URL == "" || ev.Kind != signin.Waiting && ev.Kind != signin.Connector {
 			d.notice = notice{text: "this sign-in has no link to open", err: true}
