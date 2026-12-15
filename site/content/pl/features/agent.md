@@ -1,10 +1,10 @@
 ---
 title: "Subagenci na innych kontach"
 description: "ccam agent uruchamia część zadania Claude Code jako inne twoje konto i zwraca odpowiedź Claude, więc jedno długie zadanie korzysta z limitów kilku kont."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Wbudowani subagenci Claude Code działają jako to samo konto co sesja, która ich uruchomiła, więc zużywają limit użycia tego konta. `ccam agent "<task>"` uruchamia zadanie przez `claude -p` w tym samym folderze, ale jako inne twoje konto, i wypisuje ostatnią odpowiedź Claude. Wywołany z sesji Claude Code działa jak subagent, który zużywa limit innego konta. Dzięki temu jedno długie zadanie może trwać dalej nawet wtedy, gdy kontu samej sesji zabrakłoby już limitu. W [herdr lub aplikacji Herdr](/guides/herdr) agent może zamiast tego działać we własnym panelu lub terminalu, gdzie obserwujesz jego pracę i odpowiadasz na jego prompty uprawnień ([W herdr](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` wybiera konto tak samo jak [`ccam pick`](/features/pick) i przyjmuje te same opcje:
 
 - `--max-usage <1-100>`: konta poniżej tego użycia mają pierwszeństwo. Bez tej opcji obowiązuje `auto_max_usage`, a gdy go nie ustawiono, 100.
-- `--strategy headroom|expiring|balance`: [zasada wyboru](/docs/account-selection#choosing-by-usage). Bez tej opcji obowiązuje `auto_strategy`, a gdy go nie ustawiono, `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: [zasada wyboru](/docs/account-selection#choosing-by-usage). Bez tej opcji obowiązuje `auto_strategy`, a gdy go nie ustawiono, `headroom`.
 - `--cross-org`: agent może działać także jako konta innych organizacji. Bez tej opcji decyduje `cross_org`, które jest wyłączone, dopóki go nie ustawisz.
 - `--wait[=<duration>]`: gdy żadne konto nie ma zapasu, ccam czeka na reset pierwszego z nich, zamiast kończyć działanie z kodem 75. Czeka najwyżej 5 godzin albo tyle, ile podasz po `=`, jak w drugim wierszu.
 

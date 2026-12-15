@@ -1,10 +1,10 @@
 ---
 title: "ccamがアカウントを選ぶしくみ"
 description: "アカウント名がないとき、ccamはフォルダー、順番、使用量のいずれかで選びます。ccam next、--fallback、ccam pick、ccam agent、auto_switchの選択規則を解説します。"
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 `ccam work`と入力するか、`ccwork`のようなショートカットを使ってアカウントを指定すれば、ccamはそのアカウントを起動します。それ以外の起動では、今いるフォルダー、順番に回す方法、各アカウントが上限をどれだけ使ったか、という3つの規則のいずれかでccamがアカウントを選びます。このページでは、それぞれの規則の内容、どのコマンドがどの規則を使うか、アカウントに付けられる優先順位、選ばれることのないアカウントはどれかを説明します。
@@ -62,12 +62,13 @@ ccamはアカウントを3つの段階に分けます。
 2. **超過**：100%未満だが、`auto_max_usage`以上。余裕ありのアカウントが1つもないときだけ使い、その場合は`headroom`戦略で選びます。作業を複数のアカウントに分散するときは、`auto_max_usage`を超えたアカウントを選ぶことになっても、直前に選ばれたアカウントを最後に回します（[後述](#spreading-parallel-work)）。
 3. **いっぱい**：100%の枠があるか、5時間の使用量がわからない。選ばれることはありません。ただし`--fallback`と、上限に達したあとに作業を続ける`ccam agent`は、使用量のわからないアカウントを最後に試します。
 
-戦略は`config.toml`の`auto_strategy`で設定します。1回のコマンドだけ変えるなら`--strategy`を使います。
+戦略は[ダッシュボード](/features/dashboard)の`b`で選びます。選んだ戦略は`config.toml`の`auto_strategy`として保存されます。1回のコマンドだけ変えるなら`--strategy`を使います。
 
 | 戦略 | 選ぶアカウント | 向いている用途 |
 | --- | --- | --- |
 | `headroom`（デフォルト） | 5時間の使用量が最も低いアカウントから3ポイント以内のアカウントのうち、週間の使用量が最も少ないもの。週間の使用量が少なければ12%のアカウントが10%のアカウントより優先されるが、14%のアカウントは優先されない | 今いちばん余裕があるアカウントを使う |
 | `expiring` | 5時間の枠が最も早くリセットされるアカウント | 5時間の枠を、使い残したままリセットされる前に使い切る |
+| `expiring-weekly` | 週間の枠が最も早くリセットされるアカウント。週間のリセット時刻がわからないアカウントは最後になり、同順位なら5時間の使用量で決める | 週間の枠を、使い残したままリセットされる前に使い切る |
 | `balance` | 週間の枠がリセットされるまでの、1日あたりの週間の残り枠が最も多いアカウント。実行中のccamセッションは、それぞれ所属するアカウントの残り枠から差し引いて数える | 複数のセッションで週間の枠を均等に使う |
 
 数値は`ccam usage`と同じ規則に従います。取得から60秒たっていない数値は再利用し、応答しないアカウントやアクセストークンの期限が切れたアカウントは、保存済みの数値で判断します。保存済みの枠のうち、リセット時刻を過ぎたものは0%と数えます。デフォルトの取得元`live`では、各アカウントの問い合わせを最大3秒まで待ち、選ぶ過程でログインを更新することはありません。`usage_source = "claude"`の場合は、Claude Codeが自分で数値を取得し（最大20秒、トークンの期限切れが近ければ50秒）、起動時にトークンを更新します。
@@ -159,7 +160,7 @@ priority = 2
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | 設定 | 1回のコマンドだけで指定 | デフォルト |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`、またはダッシュボードの`b` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | なし | `false` |
 

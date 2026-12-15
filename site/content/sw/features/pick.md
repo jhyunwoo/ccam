@@ -1,10 +1,10 @@
 ---
 title: "Kuchagua akaunti kwa ajili ya script"
 description: "ccam pick huchapisha akaunti yenye nafasi kubwa zaidi kwa script, huwapa workers wanaoanzishwa pamoja akaunti tofauti, na hutoka kwa 75 kukiwa hakuna nafasi."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick` huchapisha jina la akaunti iliyoingia yenye nafasi kubwa zaidi, ili script iweze kuanzisha Claude Code kwa akaunti hiyo. Workers wanaoanzishwa kwa wakati mmoja kila mmoja hupata akaunti tofauti maadamu akaunti za kutosha zina nafasi, hivyo kundi la kazi za `claude -p` husambaa kwenye akaunti zako badala ya kumaliza nafasi ya akaunti moja.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`: huhesabu pia dirisha la wiki la model hiyo, kama `opus`, ili akaunti iliyomaliza kiwango chake cha Opus isichaguliwe kwa kazi ya Opus.
 - `--max-usage <1-100>`: akaunti zilizo chini ya kiwango hiki cha matumizi hutangulizwa. Bila chaguo hili, `auto_max_usage` hutumika, la sivyo 100.
-- `--strategy headroom|expiring|balance`: `headroom` huchagua akaunti yenye matumizi ya chini zaidi ya wiki kati ya zile zilizo ndani ya pointi 3 kutoka matumizi ya chini zaidi ya saa 5, `expiring` huchagua ile ambayo dirisha lake la saa 5 litaanza upya mapema zaidi, na `balance` huchagua ile iliyobakiwa na kiwango kikubwa zaidi cha wiki kwa kila siku, huku akaunti zenye vipindi vichache vinavyoendeshwa zikitangulizwa. Bila chaguo hili, `auto_strategy` hutumika, la sivyo `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` huchagua akaunti yenye matumizi ya chini zaidi ya wiki kati ya zile zilizo ndani ya pointi 3 kutoka matumizi ya chini zaidi ya saa 5, `expiring` huchagua ile ambayo dirisha lake la saa 5 litaanza upya mapema zaidi, `expiring-weekly` huchagua ile ambayo dirisha lake la wiki litaanza upya mapema zaidi, na `balance` huchagua ile iliyobakiwa na kiwango kikubwa zaidi cha wiki kwa kila siku, huku akaunti zenye vipindi vichache vinavyoendeshwa zikitangulizwa. Bila chaguo hili, `auto_strategy` hutumika, la sivyo `headroom`.
 - `--cross-org`: huchagua pia akaunti za mashirika mengine. Bila chaguo hili, `cross_org` ndiyo huamua, na huwa imezimwa usipoiwasha.
 
 `ccam --dry-run pick` huchagua kwa njia ile ile lakini hairekodi uchaguzi, hivyo uchaguzi unaofuata unaweza kuchagua akaunti ile ile.

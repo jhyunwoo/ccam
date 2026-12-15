@@ -1,10 +1,10 @@
 ---
 title: "Scegliere un account per gli script"
 description: "ccam pick stampa l'account con più margine per uno script, dà account diversi ai worker avviati insieme ed esce con 75 quando nessuno ha margine."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick` stampa il nome dell'account con più margine tra quelli connessi, così uno script può avviare Claude Code con quell'account. Finché abbastanza account hanno margine, i worker avviati nello stesso momento ricevono ciascuno un account diverso: in questo modo una serie di job `claude -p` si distribuisce sui tuoi account invece di esaurirne uno solo.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`: conta anche la finestra settimanale di quel modello, come `opus`, così un account che ha esaurito la sua quota di Opus non viene scelto per un job con Opus.
 - `--max-usage <1-100>`: gli account sotto questo utilizzo vengono prima. Senza l'opzione vale `auto_max_usage`, altrimenti 100.
-- `--strategy headroom|expiring|balance`: `headroom` prende l'utilizzo settimanale più basso tra gli account entro 3 punti dall'utilizzo su 5 ore più basso, `expiring` l'azzeramento della finestra di 5 ore più vicino e `balance` la quota settimanale residua più alta per giorno, dando la precedenza a chi ha meno sessioni in esecuzione. Senza l'opzione vale `auto_strategy`, altrimenti `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` prende l'utilizzo settimanale più basso tra gli account entro 3 punti dall'utilizzo su 5 ore più basso, `expiring` l'azzeramento della finestra di 5 ore più vicino, `expiring-weekly` l'azzeramento settimanale più vicino e `balance` la quota settimanale residua più alta per giorno, dando la precedenza a chi ha meno sessioni in esecuzione. Senza l'opzione vale `auto_strategy`, altrimenti `headroom`.
 - `--cross-org`: sceglie anche tra gli account di altre organizzazioni. Senza l'opzione decide `cross_org`, che è disattivato se non lo imposti.
 
 `ccam --dry-run pick` sceglie allo stesso modo ma non registra la scelta, quindi la scelta successiva può cadere sullo stesso account.

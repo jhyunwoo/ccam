@@ -1,10 +1,10 @@
 ---
 title: "Continuar al llegar al límite"
 description: "Si una cuenta llega a su límite de uso, ccam next --continue lleva la conversación a otra cuenta, /ccam:switch la traspasa y --fallback repite los trabajos -p."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Cuando un límite de uso detiene Claude Code, puedes esperar al restablecimiento o seguir de inmediato con otra de tus cuentas. ccam te ofrece cuatro formas de seguir:
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto` consulta a la vez el uso de todas las cuentas, igual que `ccam usage`, y elige la cuenta con la sesión iniciada que tiene más margen; las que están al 100 % se omiten ([cómo](/docs/account-selection#choosing-by-usage)). La línea `→` indica entonces el motivo de la elección. Dos opciones cambian el orden en que clasifica las cuentas:
 
 - `--max-usage <1-100>`: las cuentas por debajo de este uso van primero, y las demás solo cuando ninguna está por debajo. Sin la opción, se usa `auto_max_usage` de `config.toml` y, si no está definido, 100.
-- `--strategy headroom|expiring|balance`: `headroom` toma la cuenta con menos uso semanal entre las que están a 3 puntos o menos del uso de 5 horas más bajo; `expiring`, la cuenta cuya ventana de 5 horas se restablece antes, y `balance`, la que tiene más cuota semanal restante por día ([estrategias](/docs/account-selection#choosing-by-usage)). Sin la opción, se usa `auto_strategy` y, si no está definido, `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` toma la cuenta con menos uso semanal entre las que están a 3 puntos o menos del uso de 5 horas más bajo; `expiring`, la cuenta cuya ventana de 5 horas se restablece antes; `expiring-weekly`, la cuenta cuya semana se restablece antes, y `balance`, la que tiene más cuota semanal restante por día ([estrategias](/docs/account-selection#choosing-by-usage)). Sin la opción, se usa `auto_strategy` y, si no está definido, `headroom`.
 
 ```sh
 ccam next --auto --cross-org

@@ -1,10 +1,10 @@
 ---
 title: "El panel"
 description: "En una terminal, ccam abre un panel a pantalla completa con cuentas, grupos, reglas de carpeta, extensiones y comprobaciones; cada cambio muestra antes su plan."
-updated: 2026-12-13
+updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "60e4a5b2d3b1"
+sourceHash: "0a12ca111bd1"
 ---
 
 Si la entrada y la salida estándar son una terminal, `ccam` sin argumentos abre un panel a pantalla completa; si no, imprime `ccam list`. El panel muestra todas las cuentas con su uso y sus grupos, y hace lo mismo que los comandos: iniciar Claude Code, agregar cuentas, iniciar sesión, cambiar grupos, definir reglas de carpeta, listar sesiones en segundo plano, comprobar y reparar. Al iniciar una cuenta o abrir una sesión en segundo plano, el panel se cierra; al agregar una cuenta o iniciar sesión, te cede la terminal un momento y después vuelve.
@@ -23,7 +23,7 @@ Si la entrada y la salida estándar son una terminal, `ccam` sin argumentos abre
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-La línea que hay debajo de los nombres de las pestañas explica en una frase para qué sirve la pestaña actual. En una terminal más ancha, la pestaña Accounts muestra también el correo electrónico de cada cuenta. En una terminal de unas 90 columnas o más, el final de la línea de pestañas indica en todas las pestañas si [`auto_switch`](/features/auto-switch) está activado (Linux y macOS; Windows lo ignora). Cuando lo está, la pestaña Health indica lo que todavía le falta: Claude Code 2.1.214 o posterior, y el plugin de ccam activado en todas las cuentas que inician sesión con una suscripción de Claude. Mientras las [prioridades](/docs/account-selection#priority) están activadas, la línea de pestañas también muestra `priority on` donde hay espacio, y la pestaña Accounts añade una columna `Prio` (`-` si no hay ninguna).
+La línea que hay debajo de los nombres de las pestañas explica en una frase para qué sirve la pestaña actual. En una terminal más ancha, la pestaña Accounts muestra también el correo electrónico de cada cuenta. En una terminal de unas 90 columnas o más, el final de la línea de pestañas indica en todas las pestañas si [`auto_switch`](/features/auto-switch) está activado (Linux y macOS; Windows lo ignora). Cuando lo está, la pestaña Health indica lo que todavía le falta: Claude Code 2.1.214 o posterior, y el plugin de ccam activado en todas las cuentas que inician sesión con una suscripción de Claude. Mientras las [prioridades](/docs/account-selection#priority) están activadas, la línea de pestañas también muestra `priority on` donde hay espacio, y la pestaña Accounts añade una columna `Prio` (`-` si no hay ninguna). Cuando las cuentas se eligen con una [estrategia](/docs/account-selection#choosing-by-usage) distinta de la predeterminada, la línea de pestañas la nombra donde hay espacio: `by weekly reset`, `by 5-hour reset` o `by balance`. Una terminal estrecha quita primero `priority on` y después la estrategia.
 
 Cada vez que se abre, el panel le pregunta a GitHub en segundo plano si hay una versión más reciente de ccam. La primera pantalla nunca espera esa respuesta y, si no tienes conexión, no se muestra nada. Si hay una versión nueva, una línea bajo el título la recomienda:
 
@@ -68,6 +68,7 @@ Con `←`/`→` o `Tab` cambias de pestaña, y `?` muestra las teclas de la pest
 | `c` | Define o quita su comando de atajo |
 | `p` | Define su [prioridad](/docs/account-selection#priority): 1 o más, se usa primero el número más bajo; vacío para ninguna |
 | `P` | Activa o desactiva las prioridades (`use_priority`) |
+| `b` | Elige cómo se eligen las cuentas por uso ([estrategias](/docs/account-selection#choosing-by-usage)): más margen ahora, restablecimiento semanal más próximo, restablecimiento de 5 horas más próximo o uso semanal parejo; se guarda como `auto_strategy` |
 | `x` | La quita (pregunta antes, con No seleccionado) |
 
 ## La pestaña Health

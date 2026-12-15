@@ -1,10 +1,10 @@
 ---
 title: "Le tableau de bord"
 description: "Dans un terminal, ccam ouvre un tableau de bord plein écran : comptes, groupes, règles de dossier, extensions et vérifications. Un plan précède tout changement."
-updated: 2026-12-13
+updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "60e4a5b2d3b1"
+sourceHash: "0a12ca111bd1"
 ---
 
 Sans argument, `ccam` ouvre un tableau de bord plein écran lorsque l'entrée et la sortie standard sont un terminal ; sinon, il affiche la même chose que `ccam list`. Le tableau de bord présente chaque compte avec son utilisation et ses groupes, et fait tout ce que font les commandes : lancer un compte, en ajouter un, se connecter, modifier les groupes, définir des règles de dossier, lister les sessions en arrière-plan, vérifier et réparer. Il se ferme quand vous lancez un compte ou que vous vous rattachez à une session en arrière-plan. Pour ajouter un compte ou vous connecter, il vous cède le terminal un instant, puis revient.
@@ -23,7 +23,7 @@ Sans argument, `ccam` ouvre un tableau de bord plein écran lorsque l'entrée et
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sous les noms des onglets, une ligne résume en une phrase à quoi sert l'onglet affiché. Dans un terminal plus large, l'onglet Accounts montre aussi l'adresse e-mail de chaque compte. Dans un terminal d'environ 90 colonnes ou plus, la fin de la ligne des onglets indique, quel que soit l'onglet, si [`auto_switch`](/features/auto-switch) est activé (Linux et macOS ; Windows l'ignore). Dans ce cas, l'onglet Health liste les conditions qui ne sont pas encore remplies : Claude Code 2.1.214 ou plus récent, et le plugin ccam activé dans chaque compte qui se connecte avec un abonnement Claude. Tant que les [priorités](/docs/account-selection#priority) sont activées, la ligne des onglets indique aussi `priority on` quand il y a de la place, et l'onglet Accounts ajoute une colonne `Prio` (`-` si aucune).
+Sous les noms des onglets, une ligne résume en une phrase à quoi sert l'onglet affiché. Dans un terminal plus large, l'onglet Accounts montre aussi l'adresse e-mail de chaque compte. Dans un terminal d'environ 90 colonnes ou plus, la fin de la ligne des onglets indique, quel que soit l'onglet, si [`auto_switch`](/features/auto-switch) est activé (Linux et macOS ; Windows l'ignore). Dans ce cas, l'onglet Health liste les conditions qui ne sont pas encore remplies : Claude Code 2.1.214 ou plus récent, et le plugin ccam activé dans chaque compte qui se connecte avec un abonnement Claude. Tant que les [priorités](/docs/account-selection#priority) sont activées, la ligne des onglets indique aussi `priority on` quand il y a de la place, et l'onglet Accounts ajoute une colonne `Prio` (`-` si aucune). Quand les comptes sont choisis selon une [stratégie](/docs/account-selection#choosing-by-usage) autre que celle par défaut, la ligne des onglets la nomme quand il y a de la place : `by weekly reset`, `by 5-hour reset` ou `by balance`. Un terminal étroit supprime d'abord `priority on`, puis la stratégie.
 
 À chaque ouverture, le tableau de bord demande en arrière-plan à GitHub s'il existe une version plus récente de ccam. Le premier affichage n'attend jamais la réponse, et rien ne s'affiche si vous êtes hors ligne. Quand une nouvelle version existe, une ligne sous le titre la recommande :
 
@@ -68,6 +68,7 @@ Le premier affichage ne lit que `config.toml` et prend bien moins de 100 ms ; le
 | `c` | Définir ou supprimer sa commande raccourci |
 | `p` | Définir sa [priorité](/docs/account-selection#priority) : 1 ou plus, le nombre le plus bas est utilisé en premier ; vide pour aucune |
 | `P` | Activer ou désactiver les priorités (`use_priority`) |
+| `b` | Choisir comment les comptes sont choisis selon l'utilisation ([stratégies](/docs/account-selection#choosing-by-usage)) : le plus de marge maintenant, réinitialisation hebdomadaire la plus proche, réinitialisation sur 5 heures la plus proche ou utilisation hebdomadaire homogène ; enregistré comme `auto_strategy` |
 | `x` | Le supprimer (après confirmation, avec « No » présélectionné) |
 
 ## L'onglet Health

@@ -1,10 +1,10 @@
 ---
 title: "Ci gaba idan an kai iyaka"
 description: "Idan asusu ya kai iyakar amfani, ccam next --continue yana kai tattaunawar wani asusu, /ccam:switch yana miƙa ta, --fallback kuma yana maimaita ayyukan -p."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Idan iyakar amfani ta dakatar da Claude Code, za ka iya jira har ta sake saitawa, ko ka ci gaba nan take da wani daga cikin asusanka. ccam yana ba ka hanyoyi huɗu na ci gaba:
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto` yana neman amfanin dukan asusai a lokaci ɗaya, kamar yadda `ccam usage` ke yi, sannan ya zaɓi asusun da ya fi sarari a cikin asusan da ke da shiga, ya tsallake asusan da suka kai 100% ([yadda yake zaɓa](/docs/account-selection#choosing-by-usage)). Daga nan layin `→` yana faɗin dalilin zaɓin. Zaɓuɓɓuka biyu suna canza yadda yake jera asusan:
 
 - `--max-usage <1-100>`: asusan da amfaninsu ke ƙasa da wannan ƙima suna zuwa farko; sauran kuma sai idan babu ko ɗaya da ke ƙasa da ita. Idan ba ka ba da zaɓin ba, `auto_max_usage` a `config.toml` ne ke aiki, in ba haka ba 100.
-- `--strategy headroom|expiring|balance`: `headroom` yana ɗaukar asusun da ya fi ƙarancin amfanin mako a cikin asusan da amfaninsu na awa 5 bai wuce mafi ƙanƙanta da maki 3 ba; `expiring` yana ɗaukar asusun da tagarsa ta awa 5 za ta fi kowa saurin sake saitawa; `balance` kuma yana ɗaukar wanda ya fi yawan kason mako da ya rage ga kowace rana ([dabaru](/docs/account-selection#choosing-by-usage)). Idan ba ka ba da zaɓin ba, `auto_strategy` ne ke aiki, in ba haka ba `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` yana ɗaukar asusun da ya fi ƙarancin amfanin mako a cikin asusan da amfaninsu na awa 5 bai wuce mafi ƙanƙanta da maki 3 ba; `expiring` yana ɗaukar asusun da tagarsa ta awa 5 za ta fi kowa saurin sake saitawa; `expiring-weekly` yana ɗaukar asusun da makonsa zai fi kowa saurin sake saitawa; `balance` kuma yana ɗaukar wanda ya fi yawan kason mako da ya rage ga kowace rana ([dabaru](/docs/account-selection#choosing-by-usage)). Idan ba ka ba da zaɓin ba, `auto_strategy` ne ke aiki, in ba haka ba `headroom`.
 
 ```sh
 ccam next --auto --cross-org

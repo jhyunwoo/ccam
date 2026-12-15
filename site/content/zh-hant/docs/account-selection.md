@@ -1,10 +1,10 @@
 ---
 title: "ccam 如何選擇帳號"
 description: "沒有指定帳號時，ccam 會依資料夾、輪流順序或用量選擇帳號。本頁說明 ccam next、--fallback、ccam pick、ccam agent 和 auto_switch 背後的規則。"
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 指定帳號時，例如 `ccam work` 或 `ccwork` 這類快捷指令，ccam 就啟動那個帳號。其他啟動方式則由 ccam 依三種規則之一替你選擇：你所在的資料夾、輪流，或各帳號的限制已經用掉多少。本頁說明這三種規則、哪個指令用哪一種、可以替帳號設定的優先順序，以及哪些帳號絕不會被選中。
@@ -62,12 +62,13 @@ ccam 把帳號分成三個等級：
 2. **超過**：低於 100%，但已達到或超過 `auto_max_usage`。只有在沒有帳號還有額度時才會用到，這時由 `headroom` 策略選擇。把工作分散到各帳號時，剛被選過的帳號一律排在最後，即使因此得改選超過 `auto_max_usage` 的帳號也一樣（[見下文](#spreading-parallel-work)）。
 3. **已滿**：有區間達到 100%，或 ccam 不知道它的 5 小時用量。這種帳號絕不會被選中，只有一個例外：`--fallback`，以及達到限制後繼續執行的 `ccam agent`，會在最後才嘗試用量未知的帳號。
 
-策略由 `config.toml` 中的 `auto_strategy` 設定，單一指令可以用 `--strategy` 指定：
+在[儀表板](/features/dashboard)按 `b` 選擇策略，它會儲存為 `config.toml` 中的 `auto_strategy`；單一指令可以用 `--strategy` 覆寫：
 
 | 策略 | 選擇 | 適合 |
 | --- | --- | --- |
 | `headroom`（預設） | 在 5 小時用量與最低值相差不超過 3 個百分點的帳號中，選每週用量最少的帳號。每週用量較少時，12% 的帳號會勝過 10% 的帳號，但 14% 的帳號不會 | 現在就要最多的剩餘額度 |
 | `expiring` | 5 小時區間最早重設的帳號 | 在 5 小時額度重設前把它用掉，免得白白浪費 |
+| `expiring-weekly` | 每週區間最早重設的帳號。不知道每週重設時間的帳號排在最後，5 小時用量用來決定同順位的先後 | 在每週額度重設前把它用掉，免得白白浪費 |
 | `balance` | 到每週區間重設前，平均每天剩餘每週額度最多的帳號，並把每個執行中的 ccam 工作階段計入該帳號 | 讓多個工作階段平均使用每週額度 |
 
 這些數字遵循 `ccam usage` 的規則：不到 60 秒的數字會直接沿用；沒有回應或存取權杖已過期的帳號，依已儲存的數字判斷。已儲存的區間如果已經過了重設時間，算作 0%。使用預設的 `live` 來源時，每個帳號的查詢有 3 秒時間，選擇帳號時也絕不更新登入資訊；設定 `usage_source = "claude"` 時，改由 Claude Code 自己查詢（最多 20 秒，權杖即將過期時最多 50 秒），並在啟動時更新權杖。
@@ -159,7 +160,7 @@ priority = 2
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | 設定 | 單一指令的選項 | 預設值 |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`，或儀表板的 `b` | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | 無 | `false` |
 

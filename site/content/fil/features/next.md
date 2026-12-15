@@ -1,10 +1,10 @@
 ---
 title: "Pagpapatuloy sa limit"
 description: "Sa usage limit, dinadala ng ccam next --continue ang usapan sa ibang account, ipinapasa ito ng /ccam:switch, at inuulit ng --fallback ang mga -p job."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Kapag pinahinto ng usage limit ang Claude Code, puwede kang maghintay ng reset o magpatuloy agad bilang isa pa sa mga account mo. Apat na paraan ang ibinibigay ng ccam para makapagpatuloy:
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 Sabay-sabay na hinahanap ng `--auto` ang usage ng bawat account, gaya ng ginagawa ng `ccam usage`, at pinipili ang naka-log in na account na may pinakamaraming natitira; nilalaktawan nito ang mga account na nasa 100% ([paano](/docs/account-selection#choosing-by-usage)). Sinasabi naman ng linyang `→` ang dahilan ng pagpili. Dalawang option ang nagbabago sa pagraranggo nito sa mga account:
 
 - `--max-usage <1-100>`: nauuna ang mga account na mas mababa sa usage na ito, at saka lang ang iba kapag walang mas mababa rito. Kapag walang option, ang `auto_max_usage` sa `config.toml` ang nalalapat, at kung wala rin iyon, 100.
-- `--strategy headroom|expiring|balance`: kinukuha ng `headroom` ang may pinakamaliit na lingguhang usage sa mga account na nasa loob ng 3 puntos ng pinakamababang 5-oras na usage; ng `expiring`, ang account na unang magre-reset ang 5-oras na window; at ng `balance`, ang may pinakamaraming natitirang lingguhang quota bawat araw ([mga strategy](/docs/account-selection#choosing-by-usage)). Kapag walang option, ang `auto_strategy` ang nalalapat, at kung wala rin iyon, ang `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: kinukuha ng `headroom` ang may pinakamaliit na lingguhang usage sa mga account na nasa loob ng 3 puntos ng pinakamababang 5-oras na usage; ng `expiring`, ang account na unang magre-reset ang 5-oras na window; ng `expiring-weekly`, ang account na unang magre-reset ang linggo nito; at ng `balance`, ang may pinakamaraming natitirang lingguhang quota bawat araw ([mga strategy](/docs/account-selection#choosing-by-usage)). Kapag walang option, ang `auto_strategy` ang nalalapat, at kung wala rin iyon, ang `headroom`.
 
 ```sh
 ccam next --auto --cross-org

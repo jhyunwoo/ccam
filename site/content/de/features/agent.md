@@ -1,10 +1,10 @@
 ---
 title: "Subagenten mit anderen Konten"
 description: "ccam agent gibt einen Teil einer Claude Code-Aufgabe an ein anderes Konto ab und liefert Claudes Antwort. So teilen sich mehrere Konten eine lange Aufgabe."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Die eingebauten Subagenten von Claude Code laufen mit dem Konto der Sitzung, die sie startet, und verbrauchen deshalb dessen Nutzung. `ccam agent "<task>"` dagegen führt eine Aufgabe mit `claude -p` im selben Ordner aus, aber mit einem anderen deiner Konten. Danach gibt der Befehl Claudes letzte Antwort aus. Ruft eine Claude Code-Sitzung den Befehl auf, arbeitet er wie ein Subagent, der die Nutzung eines anderen Kontos verbraucht. So kann eine lange Aufgabe auch dann weitergehen, wenn das Konto der Sitzung selbst schon am Limit wäre. In [herdr oder der Herdr-App](/guides/herdr) kann er stattdessen in einem eigenen Pane oder Terminal laufen, wo du ihm zusiehst und seine Berechtigungsabfragen beantwortest ([In herdr](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` wählt das Konto so wie [`ccam pick`](/features/pick) und versteht dieselben Optionen:
 
 - `--max-usage <1-100>`: Konten unter dieser Nutzung kommen zuerst. Ohne die Option gilt `auto_max_usage`, sonst 100.
-- `--strategy headroom|expiring|balance`: die [Auswahlregel](/docs/account-selection#choosing-by-usage). Ohne die Option gilt `auto_strategy`, sonst `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: die [Auswahlregel](/docs/account-selection#choosing-by-usage). Ohne die Option gilt `auto_strategy`, sonst `headroom`.
 - `--cross-org`: Der Agent darf auch mit Konten anderer Organisationen laufen. Ohne die Option entscheidet `cross_org`, und das ist aus, solange du es nicht setzt.
 - `--wait[=<duration>]`: Hat kein Konto Spielraum, wartet ccam, bis das erste Konto zurückgesetzt wird, statt sich mit Code 75 zu beenden. Es wartet höchstens 5 Stunden oder so lange, wie du nach `=` angibst (siehe die zweite Zeile).
 

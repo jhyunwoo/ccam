@@ -1,10 +1,10 @@
 ---
 title: "Paano pumipili ng account ang ccam"
 description: "Kapag walang pangalan ng account, pumipili ang ccam ayon sa folder, salitan o usage: patakaran ng ccam next, --fallback, ccam pick, ccam agent at auto_switch."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 Kapag binanggit mo ang pangalan ng account, gaya ng sa `ccam work`, o gumamit ka ng shortcut gaya ng `ccwork`, ang account na iyon ang sinisimulan ng ccam. Sa lahat ng iba pang pagsisimula, ccam ang pumipili para sa iyo, ayon sa isa sa tatlong patakaran: ang folder na kinaroroonan mo, ang pagsasalitan ng mga account, o kung gaano na kalaki ang nagamit ng bawat account sa mga limit nito. Ipinapaliwanag ng pahinang ito ang tatlong patakaran, kung aling command ang gumagamit ng alin, ang mga priority na puwede mong ibigay sa mga account, at kung aling mga account ang hindi kailanman pinipili.
@@ -62,12 +62,13 @@ Hinahati ng ccam ang mga account sa tatlong antas:
 2. **Lampas** (Over): mas mababa sa 100% pero nasa `auto_max_usage` na o lampas pa. Ginagamit lang kapag walang account na may natitira, at ang strategy na `headroom` ang pumipili sa kanila. Kapag ikinakalat ang trabaho sa mga account, inihuhuli ang account na kapipili lang, kahit lampas na sa `auto_max_usage` ang mapipiling account dahil dito ([sa ibaba](#spreading-parallel-work)).
 3. **Puno** (Full): may window na nasa 100%, o hindi alam ng ccam ang 5-oras na usage. Hindi kailanman pinipili, maliban sa isang kaso: sinusubukan ng `--fallback`, at ng `ccam agent` na nagpapatuloy pagkatapos ng limit, ang mga account na hindi alam ang usage bilang huling opsyon.
 
-Itinatakda ang strategy sa `auto_strategy` sa `config.toml`, o sa `--strategy` para sa iisang command:
+Piliin ang strategy sa [dashboard](/features/dashboard) gamit ang `b`, na nagse-save nito bilang `auto_strategy` sa `config.toml`; ino-override ito ng `--strategy` para sa iisang command:
 
 | Strategy | Kinukuha | Bagay para sa |
 | --- | --- | --- |
 | `headroom` (default) | Sa mga account na hindi lalampas nang 3 puntos sa pinakamababang 5-oras na usage, ang may pinakakaunting nagamit sa linggo nito. Panalo ang account na nasa 12% laban sa nasa 10% kapag mas kaunti ang nagamit nito sa linggo, pero hindi ang nasa 14% | Pinakamaraming natitira ngayon |
 | `expiring` | Ang account na pinakamaagang magre-reset ang 5-oras na window | Paggamit sa 5-oras na quota bago ito mag-reset nang hindi nagagamit |
+| `expiring-weekly` | Ang account na pinakamaagang magre-reset ang lingguhang window. Huli ang account na hindi alam ang lingguhang reset, at ang 5-oras na usage ang magpapasya kapag magkapantay | Paggamit sa lingguhang quota bago ito mag-reset nang hindi nagagamit |
 | `balance` | Ang account na may pinakamalaking natitirang lingguhang quota bawat araw hanggang mag-reset ang linggo nito, at ibinabawas dito ang bawat ccam session na tumatakbo rito | Pantay na paggastos ng mga lingguhang quota sa ilang session |
 
 Pareho ng sa `ccam usage` ang mga patakaran sa mga numero: muling ginagamit ang mga numerong wala pang 60 segundo ang tanda, at sa mga naka-save na numero hinuhusgahan ang account na hindi sumasagot o nag-expire na ang access token. Itinuturing na 0% ang naka-save na window na lumipas na ang oras ng reset. Sa default na source na `live`, 3 segundo ang ibinibigay sa lookup ng bawat account, at walang login na nire-renew ang pagpili. Sa `usage_source = "claude"`, ang Claude Code mismo ang kumukuha ng mga numero (hanggang 20 segundo, o 50 kapag malapit nang mag-expire ang token) at nire-renew nito ang token habang nagsisimula.
@@ -159,7 +160,7 @@ Sa itaas ng `config.toml` inilalagay ang settings para sa lahat ng account, bago
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Setting | Para sa iisang command | Default |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, o `b` sa dashboard | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | wala | `false` |
 

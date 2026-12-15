@@ -1,10 +1,10 @@
 ---
 title: "Subagent trên các tài khoản khác"
 description: "ccam agent chạy một phần tác vụ Claude Code bằng tài khoản khác của bạn và trả về câu trả lời của Claude, để một tác vụ dài dùng hạn mức của nhiều tài khoản."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Subagent có sẵn của Claude Code chạy bằng tài khoản của phiên đã khởi động chúng, nên tiêu vào hạn mức của chính tài khoản đó. `ccam agent "<task>"` chạy một tác vụ bằng `claude -p` trong cùng thư mục nhưng với một tài khoản khác của bạn, rồi in câu trả lời cuối cùng của Claude. Khi được gọi từ một phiên Claude Code, lệnh này hoạt động như một subagent tiêu hạn mức của tài khoản khác, nhờ đó một tác vụ dài vẫn chạy tiếp được sau thời điểm tài khoản của phiên lẽ ra đã hết hạn mức. Trong [herdr hoặc ứng dụng Herdr](/guides/herdr), agent có thể chạy trong một pane hoặc terminal riêng, nơi bạn theo dõi nó làm việc và trả lời các lời nhắc cấp quyền của nó ([Trong herdr](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` chọn tài khoản giống như [`ccam pick`](/features/pick) và nhận cùng các tùy chọn:
 
 - `--max-usage <1-100>`: tài khoản có mức sử dụng dưới ngưỡng này được xét trước. Nếu không có tùy chọn này, ccam dùng `auto_max_usage`, hoặc 100 nếu chưa đặt.
-- `--strategy headroom|expiring|balance`: [quy tắc chọn](/docs/account-selection#choosing-by-usage). Nếu không có tùy chọn này, ccam dùng `auto_strategy`, hoặc `headroom` nếu chưa đặt.
+- `--strategy headroom|expiring|expiring-weekly|balance`: [quy tắc chọn](/docs/account-selection#choosing-by-usage). Nếu không có tùy chọn này, ccam dùng `auto_strategy`, hoặc `headroom` nếu chưa đặt.
 - `--cross-org`: chạy cả bằng tài khoản thuộc tổ chức khác. Nếu không có tùy chọn này, `cross_org` quyết định, và thiết lập này mặc định tắt.
 - `--wait[=<duration>]`: khi không tài khoản nào còn hạn mức, chờ đến khi tài khoản đầu tiên đặt lại thay vì thoát với mã 75, tối đa 5 giờ hoặc theo thời gian bạn ghi sau dấu `=`, như ở dòng thứ hai.
 

@@ -1,10 +1,10 @@
 ---
 title: "其他帳號上的子代理"
 description: "ccam agent 會以你的另一個帳號執行 Claude Code 任務的一部分，並傳回 Claude 的回覆，讓一項長時間的任務能分用多個帳號的用量。"
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Claude Code 內建的子代理會沿用啟動它們的工作階段所用的帳號，所以花的是那個帳號的用量。`ccam agent "<task>"` 則會在同一個資料夾中，以你的另一個帳號用 `claude -p` 執行任務，並印出 Claude 的最後一則回覆。從 Claude Code 工作階段呼叫時，它就像一個花用另一個帳號用量的子代理，所以即使單靠工作階段本身的帳號早就會用完額度，長時間的任務仍能繼續下去。在 [herdr 或 Herdr 應用程式](/guides/herdr)中，它也可以改在獨立的窗格或終端機執行，讓你可以看著它工作，並回應它的權限提示（[在 herdr 中](#in-herdr)）。
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` 選擇帳號的方式和 [`ccam pick`](/features/pick) 相同，也接受相同的選項：
 
 - `--max-usage <1-100>`：用量低於這個值的帳號優先。沒有這個選項時，使用 `auto_max_usage`；連它也沒有設定時為 100。
-- `--strategy headroom|expiring|balance`：[選擇規則](/docs/account-selection#choosing-by-usage)。沒有這個選項時，使用 `auto_strategy`；連它也沒有設定時為 `headroom`。
+- `--strategy headroom|expiring|expiring-weekly|balance`：[選擇規則](/docs/account-selection#choosing-by-usage)。沒有這個選項時，使用 `auto_strategy`；連它也沒有設定時為 `headroom`。
 - `--cross-org`：也可以用其他組織的帳號執行。沒有這個選項時由 `cross_org` 決定；你沒有設定的話，它就是關閉的。
 - `--wait[=<duration>]`：沒有任何帳號還有額度時，等到第一個帳號重設，而不是以代碼 75 結束；最多等待 5 小時，或像第二行那樣，在 `=` 之後指定等待時間。
 

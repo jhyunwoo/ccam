@@ -1,10 +1,10 @@
 ---
 title: "為腳本選擇帳號"
 description: "ccam pick 為腳本印出剩餘額度最多的帳號，讓同時啟動的工作程序拿到不同帳號，沒有帳號還有額度時以 75 結束。"
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick` 會印出剩餘額度最多的已登入帳號名稱，讓腳本用它啟動 Claude Code。只要還有額度的帳號夠多，同時啟動的工作程序就會各自拿到不同的帳號，所以一批 `claude -p` 工作會分散到你的各個帳號，而不是把一個帳號用光。
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`：也計入該模型的每週區間，例如 `opus`，這樣已經用完 Opus 額度的帳號，就不會被選去執行 Opus 工作。
 - `--max-usage <1-100>`：用量低於這個值的帳號優先。沒有這個選項時，使用 `auto_max_usage`；連它也沒有設定時為 100。
-- `--strategy headroom|expiring|balance`：`headroom` 在 5 小時用量與最低值相差不超過 3 個百分點的帳號中，選每週用量最少的帳號；`expiring` 選 5 小時區間最早重設的帳號；`balance` 選平均每天剩餘每週額度最多的帳號，執行中的工作階段較少者優先。沒有這個選項時，使用 `auto_strategy`；連它也沒有設定時為 `headroom`。
+- `--strategy headroom|expiring|expiring-weekly|balance`：`headroom` 在 5 小時用量與最低值相差不超過 3 個百分點的帳號中，選每週用量最少的帳號；`expiring` 選 5 小時區間最早重設的帳號；`expiring-weekly` 選每週區間最早重設的帳號；`balance` 選平均每天剩餘每週額度最多的帳號，執行中的工作階段較少者優先。沒有這個選項時，使用 `auto_strategy`；連它也沒有設定時為 `headroom`。
 - `--cross-org`：也選擇其他組織的帳號。沒有這個選項時由 `cross_org` 決定；你沒有設定的話，它就是關閉的。
 
 `ccam --dry-run pick` 會以同樣的方式選擇，但不記錄這次選擇，所以下一次可能會選到同一個帳號。

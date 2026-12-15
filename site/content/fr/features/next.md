@@ -1,10 +1,10 @@
 ---
 title: "Continuer quand la limite est atteinte"
 description: "Quand un compte atteint sa limite, ccam next --continue passe la conversation à un autre compte, /ccam:switch la transmet et --fallback relance les tâches -p."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Quand une limite d'utilisation arrête Claude Code, vous pouvez attendre la réinitialisation ou continuer tout de suite avec un autre de vos comptes. ccam vous propose quatre façons de poursuivre :
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto` consulte l'utilisation de tous les comptes en même temps, comme `ccam usage`, et choisit le compte connecté qui a le plus de marge, en écartant les comptes à 100 % ([comment](/docs/account-selection#choosing-by-usage)). La ligne `→` donne alors la raison du choix. Deux options changent la manière de classer les comptes :
 
 - `--max-usage <1-100>` : les comptes sous ce niveau d'utilisation passent en premier, et les autres seulement si aucun n'est en dessous. Sans cette option, c'est `auto_max_usage` de `config.toml` qui s'applique, ou à défaut 100.
-- `--strategy headroom|expiring|balance` : `headroom` prend le compte à l'utilisation hebdomadaire la plus faible parmi ceux situés à 3 points au plus de l'utilisation sur 5 heures la plus basse, `expiring` le compte dont la fenêtre de 5 heures se réinitialise en premier, et `balance` celui à qui il reste le plus de quota hebdomadaire par jour ([stratégies](/docs/account-selection#choosing-by-usage)). Sans cette option, c'est `auto_strategy` qui s'applique, ou à défaut `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance` : `headroom` prend le compte à l'utilisation hebdomadaire la plus faible parmi ceux situés à 3 points au plus de l'utilisation sur 5 heures la plus basse, `expiring` le compte dont la fenêtre de 5 heures se réinitialise en premier, `expiring-weekly` le compte dont la semaine se réinitialise en premier, et `balance` celui à qui il reste le plus de quota hebdomadaire par jour ([stratégies](/docs/account-selection#choosing-by-usage)). Sans cette option, c'est `auto_strategy` qui s'applique, ou à défaut `headroom`.
 
 ```sh
 ccam next --auto --cross-org

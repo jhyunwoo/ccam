@@ -2,10 +2,10 @@
 title: "コマンドリファレンス"
 metaTitle: "ccamコマンドリファレンス"
 description: "ccam addやccam <name>から、ccam usage、ccam next、ccam doctorまで、ccamのすべてのコマンドとオプションをまとめています。"
-updated: 2026-12-14
+updated: 2026-12-15
 order: 5
 translation: machine
-sourceHash: "c075fc7484b9"
+sourceHash: "7eff3d0c1286"
 ---
 
 コマンドの前に`--dry-run`を付けると、実際には実行せずに、何をするかだけを確認できます（例：`ccam --dry-run work`）。使えるのは、Claude Codeを起動するとき（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）と、`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall`、`doctor --fix`です。`list`、`usage`、`share`、`ext`のように読み取るだけのコマンドは、このオプションを受け付けますが、もともと何も変更しません。それ以外のコマンドは、`group rename`も含めてこのオプションを受け付けず、実行しません。
@@ -73,7 +73,7 @@ sourceHash: "c075fc7484b9"
 
 **TeamとEnterpriseのシート。** アカウントの自動選択（`ccam next`、`--fallback`、`ccam pick`、`ccam agent`、ダッシュボードの`n`、有効にした場合の[`auto_switch`](/features/auto-switch)）は、同じClaude TeamまたはEnterpriseの組織に属するシートの間でも切り替えます。これはAnthropicの規約に違反するおそれがあります。この機能に頼る前に[よくある質問](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)を読み、所属する組織とAnthropicに確認してください。
 
-- `next --auto`、`--fallback`、`ccam pick`、`ccam agent`は、同じ方法でアカウントを選びます（[ccamがアカウントを選ぶしくみ](/docs/account-selection)）。まず`auto_max_usage`（`config.toml`、デフォルトは100）未満のアカウントを優先し、`auto_strategy`（`headroom`、`expiring`、`balance`）に従って選びます。`--model`の週間の枠も考慮します。使用量が100%のアカウント（Claude Codeが上限に達したと報告した枠は、リセットまで100%と数えます）やAPIキーのログインは選ばず、起点のアカウントと同じ組織の中から選びます（範囲を広げるには`--cross-org`か`cross_org = true`）。`use_priority = true`のときは、まだ余裕があるアカウントのうち`priority`の番号が最も小さいものが先になります（[優先順位](/docs/account-selection#priority)）。
+- `next --auto`、`--fallback`、`ccam pick`、`ccam agent`は、同じ方法でアカウントを選びます（[ccamがアカウントを選ぶしくみ](/docs/account-selection)）。まず`auto_max_usage`（`config.toml`、デフォルトは100）未満のアカウントを優先し、`auto_strategy`（`headroom`、`expiring`、`expiring-weekly`、`balance`。ダッシュボードの`b`で設定できます）に従って選びます。`--model`の週間の枠も考慮します。使用量が100%のアカウント（Claude Codeが上限に達したと報告した枠は、リセットまで100%と数えます）やAPIキーのログインは選ばず、起点のアカウントと同じ組織の中から選びます（範囲を広げるには`--cross-org`か`cross_org = true`）。`use_priority = true`のときは、まだ余裕があるアカウントのうち`priority`の番号が最も小さいものが先になります（[優先順位](/docs/account-selection#priority)）。
 - `--wait`の値は`=`のあとに書きます（`--wait=2h`）。スペースで区切って書くと、ヒントを表示して受け付けません。選べるアカウントがない場合は終了コード75で終了します。`--wait`を付けていれば、最初にリセットされるアカウントを待ちます。
 - `ccam next --continue`は、履歴を共有していないアカウント間でも会話を引き継ぎます。その場合はClaude Codeが会話を新しいアカウントにコピーします。`--brief`を付けると、新しいアカウントは代わりに新しい会話を始めます。元になるのは、ccamがモデルを使わずに書く前回の会話の要約です（[`--brief`](/features/next#brief)）。
 - `ccam <name>`と違い、`ccam next`は自分のオプションを読むので、Claude Codeのオプションは`--`のあとに置きます。これを付けないと、ccamは`unknown flag`と表示して止まります。

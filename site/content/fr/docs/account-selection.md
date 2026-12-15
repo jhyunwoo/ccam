@@ -1,10 +1,10 @@
 ---
 title: "Comment ccam choisit un compte"
 description: "Sans nom de compte, ccam choisit selon le dossier, le tour de rôle ou l'utilisation. Les règles de ccam next, --fallback, ccam pick, ccam agent et auto_switch."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 Quand vous nommez un compte, par exemple avec `ccam work` ou avec un raccourci comme `ccwork`, ccam lance ce compte. Pour tous les autres lancements, ccam en choisit un pour vous selon l'une de ces trois règles : le dossier où vous êtes, le tour de rôle, ou la part de ses limites que chaque compte a déjà consommée. Cette page présente ces trois règles, indique quelle commande applique laquelle, présente les priorités que vous pouvez donner aux comptes et dit quels comptes ne sont jamais choisis.
@@ -62,12 +62,13 @@ ccam répartit les comptes en trois niveaux :
 2. **Au-dessus** : sous 100 %, mais à `auto_max_usage` ou au-delà. Ces comptes ne servent que si aucun compte n'a de marge, et c'est alors la stratégie `headroom` qui choisit. Quand le travail est réparti sur les comptes, un compte choisi il y a un instant passe en dernier, même s'il faut pour cela prendre un compte au-dessus de `auto_max_usage` ([voir plus bas](#spreading-parallel-work)).
 3. **Plein** : une fenêtre à 100 %, ou une utilisation sur 5 heures que ccam ne connaît pas. Ces comptes ne sont jamais choisis, à une exception près : `--fallback`, ainsi que `ccam agent` lorsqu'il continue après une limite, essaient en dernier recours les comptes dont l'utilisation est inconnue.
 
-La stratégie se règle avec `auto_strategy` dans `config.toml`, ou avec `--strategy` pour une seule commande :
+Choisissez la stratégie dans le [tableau de bord](/features/dashboard) avec `b` : elle est enregistrée comme `auto_strategy` dans `config.toml`. L'option `--strategy` la remplace pour une seule commande :
 
 | Stratégie | Ce qu'elle prend | Utile pour |
 | --- | --- | --- |
 | `headroom` (par défaut) | Parmi les comptes à 3 points au plus de l'utilisation sur 5 heures la plus basse, celui qui a le moins entamé sa semaine. Un compte à 12 % l'emporte sur un compte à 10 % s'il a moins entamé sa semaine, mais pas un compte à 14 % | Avoir le plus de marge tout de suite |
 | `expiring` | Le compte dont la fenêtre de 5 heures se réinitialise le plus tôt | Consommer le quota sur 5 heures avant qu'il ne se réinitialise sans avoir servi |
+| `expiring-weekly` | Le compte dont la fenêtre hebdomadaire se réinitialise le plus tôt. Un compte dont la réinitialisation hebdomadaire est inconnue passe en dernier, et l'utilisation sur 5 heures départage les égalités | Consommer le quota hebdomadaire avant qu'il ne se réinitialise sans avoir servi |
 | `balance` | Le compte auquel il reste le plus de quota hebdomadaire par jour d'ici la réinitialisation de sa semaine, en tenant compte des sessions ccam déjà en cours sur ce compte | Dépenser les quotas hebdomadaires de façon régulière sur plusieurs sessions |
 
 Les chiffres suivent les règles de `ccam usage` : ceux de moins de 60 secondes sont réutilisés, et un compte qui ne répond pas, ou dont le jeton d'accès a expiré, est jugé sur ses chiffres enregistrés. Une fenêtre enregistrée dont l'heure de réinitialisation est passée compte pour 0 %. Avec la source `live` par défaut, la consultation de chaque compte dispose de 3 secondes et le choix ne renouvelle jamais de connexion ; avec `usage_source = "claude"`, Claude Code consulte lui-même les chiffres (jusqu'à 20 secondes, ou 50 quand le jeton est sur le point d'expirer) et renouvelle le jeton au démarrage.
@@ -159,7 +160,7 @@ Les réglages communs à tous les comptes se placent en haut de `config.toml`, a
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Réglage | Pour une seule commande | Par défaut |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, ou `b` dans le tableau de bord | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | aucune | `false` |
 

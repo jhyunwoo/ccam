@@ -1,10 +1,10 @@
 ---
 title: "上限に達したときの続け方"
 description: "アカウントが使用量の上限に達したら、ccam next --continueで会話を別のアカウントに移せます。/ccam:switchでも引き継げ、-pのジョブは--fallbackで再実行します。"
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 使用量の上限でClaude Codeが止まったら、リセットを待つこともできますが、手持ちの別のアカウントですぐに作業を続けることもできます。ccamには続ける方法が4つあります。
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto`は、`ccam usage`と同じようにすべてのアカウントの使用量を一度に問い合わせ、100%のアカウントを除いて、ログイン済みで最も余裕があるアカウントを選びます（[選び方](/docs/account-selection#choosing-by-usage)）。このとき`→`の行には選んだ理由も表示されます。アカウントの順位付けは、次の2つのオプションで変えられます。
 
 - `--max-usage <1-100>`：使用量がこの値未満のアカウントを優先し、それ以外のアカウントは、この値未満のアカウントが1つもないときにだけ選びます。指定しなければ`config.toml`の`auto_max_usage`が使われ、それもなければ100です。
-- `--strategy headroom|expiring|balance`：`headroom`は、5時間の使用量が最小値から3ポイント以内のアカウントのうち、週間の使用量が最も少ないものを選びます。`expiring`は5時間の枠のリセットが最も早いアカウントを、`balance`は1日あたりの週間の残り枠が最も多いアカウントを選びます（[戦略](/docs/account-selection#choosing-by-usage)）。指定しなければ`auto_strategy`が使われ、それもなければ`headroom`です。
+- `--strategy headroom|expiring|expiring-weekly|balance`：`headroom`は、5時間の使用量が最小値から3ポイント以内のアカウントのうち、週間の使用量が最も少ないものを選びます。`expiring`は5時間の枠のリセットが最も早いアカウントを、`expiring-weekly`は週間の枠のリセットが最も早いアカウントを、`balance`は1日あたりの週間の残り枠が最も多いアカウントを選びます（[戦略](/docs/account-selection#choosing-by-usage)）。指定しなければ`auto_strategy`が使われ、それもなければ`headroom`です。
 
 ```sh
 ccam next --auto --cross-org

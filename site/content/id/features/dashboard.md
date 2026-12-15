@@ -1,10 +1,10 @@
 ---
 title: "Dasbor"
 description: "Di terminal, ccam membuka dasbor layar penuh berisi akun, grup, aturan folder, ekstensi, dan pemeriksaan. Setiap perubahan menampilkan rencananya dulu."
-updated: 2026-12-13
+updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "60e4a5b2d3b1"
+sourceHash: "0a12ca111bd1"
 ---
 
 Jika input dan output standar berupa terminal, `ccam` tanpa argumen membuka dasbor layar penuh. Jika tidak, ccam mencetak `ccam list`. Dasbor menampilkan semua akun beserta penggunaan dan grupnya, dan bisa mengerjakan apa yang dikerjakan perintah ccam: menjalankan akun, menambahkan akun, login, mengubah grup, mengatur aturan folder, menampilkan sesi latar belakang, memeriksa, dan memperbaiki. Dasbor tertutup saat Anda menjalankan akun atau menyambung (attach) ke sesi latar belakang. Saat Anda menambahkan akun atau login, dasbor menyerahkan terminal sebentar, lalu muncul lagi.
@@ -23,7 +23,7 @@ Jika input dan output standar berupa terminal, `ccam` tanpa argumen membuka dasb
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Baris di bawah nama tab menjelaskan dalam satu kalimat kegunaan tab yang sedang terbuka. Di terminal yang lebih lebar, tab Accounts juga menampilkan email setiap akun. Di terminal selebar sekitar 90 kolom atau lebih, ujung baris tab di tab mana pun menunjukkan apakah [`auto_switch`](/features/auto-switch) aktif (Linux dan macOS; Windows mengabaikannya). Selama fitur itu aktif, tab Health mencantumkan apa yang masih dibutuhkannya: Claude Code 2.1.214 atau yang lebih baru, dan plugin ccam yang aktif di setiap akun yang login dengan langganan Claude. Selama [prioritas](/docs/account-selection#priority) aktif, baris tab juga menampilkan `priority on` jika ada ruang, dan tab Accounts menambahkan kolom `Prio` (`-` jika tidak ada).
+Baris di bawah nama tab menjelaskan dalam satu kalimat kegunaan tab yang sedang terbuka. Di terminal yang lebih lebar, tab Accounts juga menampilkan email setiap akun. Di terminal selebar sekitar 90 kolom atau lebih, ujung baris tab di tab mana pun menunjukkan apakah [`auto_switch`](/features/auto-switch) aktif (Linux dan macOS; Windows mengabaikannya). Selama fitur itu aktif, tab Health mencantumkan apa yang masih dibutuhkannya: Claude Code 2.1.214 atau yang lebih baru, dan plugin ccam yang aktif di setiap akun yang login dengan langganan Claude. Selama [prioritas](/docs/account-selection#priority) aktif, baris tab juga menampilkan `priority on` jika ada ruang, dan tab Accounts menambahkan kolom `Prio` (`-` jika tidak ada). Jika akun dipilih dengan [strategi](/docs/account-selection#choosing-by-usage) selain default, baris tab menyebutkannya jika ada ruang: `by weekly reset`, `by 5-hour reset`, atau `by balance`. Terminal yang sempit membuang `priority on` lebih dulu, lalu strategi.
 
 Setiap kali dibuka, dasbor bertanya ke GitHub di latar belakang apakah ada rilis ccam yang lebih baru. Tampilan pertama tidak pernah menunggu jawabannya, dan saat Anda offline, tidak ada yang ditampilkan. Jika memang ada rilis baru, baris di bawah judul menyarankannya:
 
@@ -68,6 +68,7 @@ Tampilan pertama hanya digambar dari `config.toml`, dalam waktu jauh di bawah 10
 | `c` | Mengatur atau menghapus perintah pintasannya |
 | `p` | Mengatur [prioritasnya](/docs/account-selection#priority): 1 atau lebih, angka yang lebih kecil dipakai lebih dulu; kosongkan jika tidak ada |
 | `P` | Menyalakan atau mematikan prioritas (`use_priority`) |
+| `b` | Memilih cara akun dipilih menurut penggunaan ([strategi](/docs/account-selection#choosing-by-usage)): sisa kuota terbanyak saat ini, reset mingguan paling cepat, reset 5 jam paling cepat, atau pemakaian mingguan yang merata; disimpan sebagai `auto_strategy` |
 | `x` | Menghapusnya (bertanya dulu, dengan No terpilih) |
 
 ## Tab Health

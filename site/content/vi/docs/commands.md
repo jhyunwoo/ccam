@@ -2,10 +2,10 @@
 title: "Tham chiếu lệnh"
 metaTitle: "Tham chiếu lệnh ccam"
 description: "Mọi lệnh và tùy chọn của ccam, từ ccam add và ccam <name> đến ccam usage, ccam next và ccam doctor."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 5
 translation: machine
-sourceHash: "c075fc7484b9"
+sourceHash: "7eff3d0c1286"
 ---
 
 Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
@@ -73,7 +73,7 @@ Tên chỉ dùng các ký tự a-z, 0-9, `.`, `-` và `_`. Tên không được 
 
 **Seat của gói Team và Enterprise.** Tính năng tự động chọn tài khoản (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, phím `n` trên bảng điều khiển, và cả [`auto_switch`](/features/auto-switch) khi bạn bật) cũng chuyển qua lại giữa các seat của cùng một tổ chức Claude Team hoặc Enterprise. Việc này có thể vi phạm điều khoản của Anthropic. Hãy đọc [Câu hỏi thường gặp](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) và xác nhận lại với tổ chức của bạn cũng như với Anthropic trước khi dựa vào tính năng này.
 
-- `next --auto`, `--fallback`, `ccam pick` và `ccam agent` chọn theo cùng một cách ([Cách ccam chọn tài khoản](/docs/account-selection)): ưu tiên tài khoản dưới `auto_max_usage` (`config.toml`, mặc định 100), xếp theo `auto_strategy` (`headroom`, `expiring` hoặc `balance`), có tính cả giới hạn hàng tuần của mô hình chỉ định bằng `--model`. Các lệnh này không bao giờ chọn tài khoản đã ở mức 100% (giới hạn nào Claude Code báo đã đầy thì được tính là 100% cho đến khi đặt lại) hay tài khoản đăng nhập bằng API key, và chỉ chọn trong tổ chức của tài khoản xuất phát (dùng `--cross-org` hoặc `cross_org = true` để tìm rộng hơn). Khi `use_priority = true`, những tài khoản có số `priority` thấp nhất mà vẫn còn hạn mức được chọn trước ([Mức ưu tiên](/docs/account-selection#priority)).
+- `next --auto`, `--fallback`, `ccam pick` và `ccam agent` chọn theo cùng một cách ([Cách ccam chọn tài khoản](/docs/account-selection)): ưu tiên tài khoản dưới `auto_max_usage` (`config.toml`, mặc định 100), xếp theo `auto_strategy` (`headroom`, `expiring`, `expiring-weekly` hoặc `balance`; phím `b` của bảng điều khiển đặt giá trị này), có tính cả giới hạn hàng tuần của mô hình chỉ định bằng `--model`. Các lệnh này không bao giờ chọn tài khoản đã ở mức 100% (giới hạn nào Claude Code báo đã đầy thì được tính là 100% cho đến khi đặt lại) hay tài khoản đăng nhập bằng API key, và chỉ chọn trong tổ chức của tài khoản xuất phát (dùng `--cross-org` hoặc `cross_org = true` để tìm rộng hơn). Khi `use_priority = true`, những tài khoản có số `priority` thấp nhất mà vẫn còn hạn mức được chọn trước ([Mức ưu tiên](/docs/account-selection#priority)).
 - `--wait` nhận giá trị sau dấu `=` (`--wait=2h`); nếu tách bằng dấu cách, ccam từ chối và đưa ra gợi ý. Khi không chọn được tài khoản nào, các lệnh này thoát với mã 75, hoặc nếu có `--wait` thì chờ đến khi tài khoản đầu tiên đặt lại giới hạn.
 - `ccam next --continue` mang được cuộc hội thoại sang cả giữa các tài khoản không dùng chung lịch sử: khi đó Claude Code sao chép cuộc hội thoại vào tài khoản mới. Với `--brief` thì khác: tài khoản mới bắt đầu một cuộc hội thoại mới từ bản tóm tắt cuộc hội thoại trước, do ccam tự viết mà không cần mô hình nào ([`--brief`](/features/next#brief)).
 - Khác với `ccam <name>`, `ccam next` tự đọc các tùy chọn của mình, nên tùy chọn của Claude Code phải đặt sau `--`; nếu thiếu dấu này, ccam dừng với lỗi `unknown flag`.

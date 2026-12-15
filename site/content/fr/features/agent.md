@@ -1,10 +1,10 @@
 ---
 title: "Sous-agents sur d'autres comptes"
 description: "ccam agent confie une partie d'une tâche Claude Code à un autre de vos comptes et renvoie la réponse de Claude : une longue tâche puise dans plusieurs comptes."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Les sous-agents de Claude Code tournent avec le compte de la session qui les lance : ils consomment donc l'utilisation de ce compte. `ccam agent "<task>"` exécute une tâche avec `claude -p`, dans le même dossier mais avec un autre de vos comptes, puis affiche la dernière réponse de Claude. Appelé depuis une session Claude Code, il se comporte comme un sous-agent qui consomme l'utilisation d'un autre compte : une longue tâche peut ainsi se poursuivre au-delà du moment où le compte de la session aurait épuisé son utilisation. Dans [herdr ou l'application Herdr](/guides/herdr), il peut à la place tourner dans un volet ou un terminal à part, où vous le regardez travailler et répondez à ses demandes de permission ([Dans herdr](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` choisit le compte comme [`ccam pick`](/features/pick) et accepte les mêmes options :
 
 - `--max-usage <1-100>` : les comptes sous ce niveau d'utilisation passent en premier. Sans cette option, c'est `auto_max_usage` qui s'applique, ou à défaut 100.
-- `--strategy headroom|expiring|balance` : la [règle de choix](/docs/account-selection#choosing-by-usage). Sans cette option, c'est `auto_strategy` qui s'applique, ou à défaut `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance` : la [règle de choix](/docs/account-selection#choosing-by-usage). Sans cette option, c'est `auto_strategy` qui s'applique, ou à défaut `headroom`.
 - `--cross-org` : s'exécuter aussi avec des comptes d'autres organisations. Sans cette option, c'est `cross_org` qui décide, et ce réglage reste désactivé tant que vous ne le définissez pas.
 - `--wait[=<duration>]` : quand aucun compte n'a de marge, attendre la réinitialisation du premier au lieu de quitter avec le code 75, au plus 5 heures ou la durée indiquée après `=`, comme à la deuxième ligne.
 

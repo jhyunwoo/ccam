@@ -2,10 +2,10 @@
 title: 명령어 레퍼런스
 metaTitle: ccam 명령어 레퍼런스
 description: "ccam add와 ccam <name>부터 ccam usage, ccam next, ccam doctor까지 ccam의 모든 명령과 옵션을 정리했습니다."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 5
 translation: machine
-sourceHash: "c075fc7484b9"
+sourceHash: "7eff3d0c1286"
 ---
 
 명령이 실제로 무엇을 할지 실행하지 않고 보려면 명령 앞에 `--dry-run`을 붙이세요. 예를 들면 `ccam --dry-run work`입니다. Claude Code를 시작하는 명령(`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`)과 `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix`에서 동작합니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이지만 어차피 아무것도 바꾸지 않습니다. 나머지 명령은 `group rename`을 포함해 실행하지 않고 거부합니다.
@@ -73,7 +73,7 @@ sourceHash: "c075fc7484b9"
 
 **Team·Enterprise 시트.** 자동 계정 선택(`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, 대시보드의 `n`, 그리고 켜 두었을 때의 [`auto_switch`](/features/auto-switch))은 같은 Claude Team이나 Enterprise 조직의 시트 사이에서도 계정을 바꾸며, 이는 Anthropic의 약관 위반일 수 있습니다. 이 기능에 기대기 전에 [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)를 읽고 소속 조직과 Anthropic에 확인하세요.
 
-- `next --auto`, `--fallback`, `ccam pick`, `ccam agent`는 같은 방식으로 고릅니다([계정 선택 방식](/docs/account-selection)). `auto_max_usage`(`config.toml`, 기본값 100) 아래인 계정을 먼저 보고, `auto_strategy`(`headroom`, `expiring`, `balance`)로 고르며, `--model` 주간 한도도 따집니다. 100%인 계정(Claude Code가 가득 찼다고 알린 한도는 초기화 전까지 100%)과 API 키 로그인은 고르지 않으며, 출발한 계정의 조직 안에서만 고릅니다(더 넓히려면 `--cross-org`나 `cross_org = true`). `use_priority = true`이면 `priority` 번호가 가장 낮으면서 아직 여유가 있는 계정부터 봅니다([우선순위](/docs/account-selection#priority)).
+- `next --auto`, `--fallback`, `ccam pick`, `ccam agent`는 같은 방식으로 고릅니다([계정 선택 방식](/docs/account-selection)). `auto_max_usage`(`config.toml`, 기본값 100) 아래인 계정을 먼저 보고, `auto_strategy`(`headroom`, `expiring`, `expiring-weekly`, `balance`. 대시보드의 `b`로 정함)로 고르며, `--model` 주간 한도도 따집니다. 100%인 계정(Claude Code가 가득 찼다고 알린 한도는 초기화 전까지 100%)과 API 키 로그인은 고르지 않으며, 출발한 계정의 조직 안에서만 고릅니다(더 넓히려면 `--cross-org`나 `cross_org = true`). `use_priority = true`이면 `priority` 번호가 가장 낮으면서 아직 여유가 있는 계정부터 봅니다([우선순위](/docs/account-selection#priority)).
 - `--wait`의 값은 `=` 뒤에 씁니다(`--wait=2h`). 띄어 쓰면 안내와 함께 거부합니다. 고를 계정이 없으면 코드 75로 끝나며, `--wait`을 주면 첫 계정이 초기화될 때까지 기다립니다.
 - `ccam next --continue`는 대화 기록을 공유하지 않는 계정 사이에서도 대화를 넘깁니다. 이때 Claude Code가 대화를 새 계정에 복사합니다. `--brief`를 주면 새 계정은 대신 새 대화를 시작하며, ccam이 모델 없이 직접 쓴 이전 대화의 요약에서 출발합니다([`--brief`](/features/next#brief)).
 - `ccam <name>`과 달리 `ccam next`는 자기 옵션을 직접 읽으므로 Claude Code의 옵션은 `--` 뒤에 씁니다. 없으면 `unknown flag`로 멈춥니다.

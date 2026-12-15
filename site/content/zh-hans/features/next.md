@@ -1,10 +1,10 @@
 ---
 title: "达到用量限制后继续工作"
 description: "账号达到用量限制时，用 ccam next --continue 把对话带到另一个账号，用 /ccam:switch 交接对话，用 --fallback 重新运行 -p 任务。"
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "4979f82ae559"
+sourceHash: "35e434494015"
 ---
 
 Claude Code 因用量限制停下时，你可以等限额重置，也可以马上换成自己的另一个账号继续。ccam 提供了四种继续的方式：
@@ -37,7 +37,7 @@ ccam next --auto --strategy balance
 `--auto` 像 `ccam usage` 一样同时查询所有账号的用量，选出余量最多的已登录账号，并跳过用量已达 100% 的账号（[选择方式](/docs/account-selection#choosing-by-usage)）。这时 `→` 那一行会给出选择的理由。有两个选项可以改变账号的排序方式：
 
 - `--max-usage <1-100>`：用量低于这个值的账号优先，一个都没有时才考虑其他账号。不加这个选项时，使用 `config.toml` 中的 `auto_max_usage`，没有设置则为 100。
-- `--strategy headroom|expiring|balance`：`headroom` 在 5 小时用量与最低值相差不超过 3 个百分点的账号中，选每周用量最少的；`expiring` 选 5 小时窗口最先重置的账号；`balance` 选平均每天剩余每周额度最多的账号（[各策略说明](/docs/account-selection#choosing-by-usage)）。不加这个选项时，使用 `auto_strategy`，没有设置则为 `headroom`。
+- `--strategy headroom|expiring|expiring-weekly|balance`：`headroom` 在 5 小时用量与最低值相差不超过 3 个百分点的账号中，选每周用量最少的；`expiring` 选 5 小时窗口最先重置的账号；`expiring-weekly` 选每周窗口最先重置的账号；`balance` 选平均每天剩余每周额度最多的账号（[各策略说明](/docs/account-selection#choosing-by-usage)）。不加这个选项时，使用 `auto_strategy`，没有设置则为 `headroom`。
 
 ```sh
 ccam next --auto --cross-org

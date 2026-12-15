@@ -1,10 +1,10 @@
 ---
 title: "Cómo elige ccam una cuenta"
 description: "Si no nombras ninguna cuenta, ccam elige una por carpeta, por turnos o por uso. Así deciden ccam next, --fallback, ccam pick, ccam agent y auto_switch."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 Cuando nombras una cuenta, como en `ccam work` o con un atajo como `ccwork`, ccam inicia esa cuenta. En cualquier otro inicio, ccam la elige por ti con una de tres reglas: la carpeta en la que estás, ir por turnos o cuánto ha usado cada cuenta de sus límites. Esta página explica las tres reglas, qué regla usa cada comando, qué prioridades puedes dar a las cuentas y qué cuentas no se eligen nunca.
@@ -62,12 +62,13 @@ ccam reparte las cuentas en tres niveles:
 2. **Por encima del tope**: por debajo del 100 %, pero en `auto_max_usage` o por encima. Solo se usan cuando ninguna cuenta tiene margen, y entonces elige la estrategia `headroom`. Cuando el trabajo se reparte entre las cuentas, una cuenta elegida hace un momento va la última, aunque eso suponga tomar una que supera `auto_max_usage` ([más abajo](#spreading-parallel-work)).
 3. **Llenas**: una ventana al 100 % o un uso de 5 horas que ccam desconoce. No se eligen nunca, salvo por un detalle: `--fallback`, y `ccam agent` cuando sigue después de un límite, prueban en último lugar las cuentas cuyo uso se desconoce.
 
-La estrategia se define con `auto_strategy` en `config.toml`, o con `--strategy` para un solo comando:
+La estrategia se elige en el [panel](/features/dashboard) con `b`, que la guarda como `auto_strategy` en `config.toml`; `--strategy` la reemplaza para un solo comando:
 
 | Estrategia | Qué cuenta toma | Útil para |
 | --- | --- | --- |
 | `headroom` (predeterminada) | Entre las cuentas que están a 3 puntos o menos del uso de 5 horas más bajo, la que menos ha gastado de su semana. Una cuenta al 12 % gana a una al 10 % si ha gastado menos de su semana, pero una al 14 % no | Tener el mayor margen ahora mismo |
 | `expiring` | La cuenta cuya ventana de 5 horas se restablece antes | Gastar la cuota de 5 horas antes de que se restablezca sin usarse |
+| `expiring-weekly` | La cuenta cuya ventana semanal se restablece antes. Una cuenta cuyo restablecimiento semanal se desconoce va la última, y el uso de 5 horas desempata | Gastar la cuota semanal antes de que se restablezca sin usarse |
 | `balance` | La cuenta con más cuota semanal restante por día hasta que se restablece su semana; cada sesión de ccam en ejecución cuenta en su contra | Repartir el gasto de las cuotas semanales por igual entre varias sesiones |
 
 Las cifras siguen las reglas de `ccam usage`: las de hace menos de 60 segundos se reutilizan, y una cuenta que no responde, o cuyo token de acceso venció, se juzga por sus cifras guardadas. Una ventana guardada cuya hora de restablecimiento ya pasó cuenta como 0 %. Con la fuente predeterminada, `live`, la consulta de cada cuenta tiene 3 segundos y elegir nunca renueva un inicio de sesión; con `usage_source = "claude"`, es Claude Code quien consulta las cifras (hasta 20 segundos, o 50 si el token está a punto de vencer) y renueva el token al arrancar.
@@ -159,7 +160,7 @@ Los ajustes que valen para todas las cuentas van al principio de `config.toml`, 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Ajuste | Para un solo comando | Valor predeterminado |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` o `b` en el panel | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | ninguna | `false` |
 

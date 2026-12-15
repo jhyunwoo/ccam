@@ -1,10 +1,10 @@
 ---
 title: "દરેક એકાઉન્ટનો વપરાશ"
 description: "ccam usage દરેક Claude Code એકાઉન્ટની 5 કલાકની, સાપ્તાહિક અને મૉડલ મર્યાદા એકસાથે બતાવે છે, અને ccam statusline એકાઉન્ટ અને વપરાશ Claude Code માં બતાવે છે."
-updated: 2026-12-13
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "3824ebbf36f2"
+sourceHash: "62f0b1b43203"
 ---
 
 `ccam usage` બધાં એકાઉન્ટ માટે એકસાથે બતાવે છે કે દરેક મર્યાદામાંથી કેટલું વપરાયું છે: 5 કલાકની મર્યાદા, સાપ્તાહિક મર્યાદા અને દરેક મૉડલની પોતાની સાપ્તાહિક મર્યાદા (જેમ કે Fable). લાંબું કામ શરૂ કરતાં પહેલાં કે Claude Code મર્યાદા નજીક હોવાનું કહે ત્યારે, કયા એકાઉન્ટમાં જગ્યા બાકી છે તે આનાથી જુઓ. તમે કામ કરતા હો ત્યારે `ccam statusline` એકાઉન્ટનું નામ અને તેનો વપરાશ Claude Code ની સ્ટેટસ લાઇનમાં બતાવે છે. વપરાશ પાછળના ટોકન અને અંદાજિત ખર્ચ જોવા માટે `ccam ccusage` દરેક એકાઉન્ટની વાતચીત પર [ccusage](https://ccusage.com) ચલાવે છે ([નીચે જુઓ](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ $ ccam usage
 
 લૉગિન ન થયેલું એકાઉન્ટ `not logged in → ccam login <name>` બતાવે છે, અને API key એકાઉન્ટ `no limits (API)` બતાવે છે. મુદત પૂરી થયેલાં લૉગિન વિશે [નીચે](#expired-logins) વાંચો.
 
-એકથી વધુ એકાઉન્ટ હોય ત્યારે જ દેખાતી છેલ્લી લાઇન, [`ccam next --auto`](/features/next) જે એકાઉન્ટ ખોલશે તેનું નામ આપે છે. નિયમો લગભગ એ જ છે: `auto_max_usage`, `auto_strategy`, `use_priority = true` હોય તો [પ્રાથમિકતાઓ](/docs/account-selection#priority), ચાલતાં સેશન અને છેલ્લે વાપરેલા એકાઉન્ટની સંસ્થા; અને કોઈ વિન્ડો 100% પર હોય એવું એકાઉન્ટ ક્યારેય નહીં ([ccam એકાઉન્ટ કેવી રીતે પસંદ કરે છે](/docs/account-selection#choosing-by-usage)). `ccam next --auto` થી ઊલટું, આ લાઇન લૉગિન તપાસતી નથી, તેથી તે એવા એકાઉન્ટનું નામ પણ આપી શકે જેના લૉગિનની મુદત પૂરી થઈ ગઈ હોય. ડિફૉલ્ટ `headroom` વ્યૂહરચનામાં તે `→ Most headroom: <name>` બતાવે છે; `expiring` કે `balance` માં, કે પસંદગી પ્રાથમિકતાથી નક્કી થઈ હોય ત્યારે, તે કારણ પણ આપે છે, જેમ કે `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. મર્યાદા આવે ત્યારે એ એકાઉન્ટ તરીકે આગળ વધવા માટે [મર્યાદાએ પહોંચ્યા પછી ચાલુ રાખવું](/features/next) અને [આપમેળે સ્વિચિંગ](/features/auto-switch) જુઓ.
+એકથી વધુ એકાઉન્ટ હોય ત્યારે જ દેખાતી છેલ્લી લાઇન, [`ccam next --auto`](/features/next) જે એકાઉન્ટ ખોલશે તેનું નામ આપે છે. નિયમો લગભગ એ જ છે: `auto_max_usage`, `auto_strategy`, `use_priority = true` હોય તો [પ્રાથમિકતાઓ](/docs/account-selection#priority), ચાલતાં સેશન અને છેલ્લે વાપરેલા એકાઉન્ટની સંસ્થા; અને કોઈ વિન્ડો 100% પર હોય એવું એકાઉન્ટ ક્યારેય નહીં ([ccam એકાઉન્ટ કેવી રીતે પસંદ કરે છે](/docs/account-selection#choosing-by-usage)). `ccam next --auto` થી ઊલટું, આ લાઇન લૉગિન તપાસતી નથી, તેથી તે એવા એકાઉન્ટનું નામ પણ આપી શકે જેના લૉગિનની મુદત પૂરી થઈ ગઈ હોય. ડિફૉલ્ટ `headroom` વ્યૂહરચનામાં તે `→ Most headroom: <name>` બતાવે છે; `expiring`, `expiring-weekly` કે `balance` માં, કે પસંદગી પ્રાથમિકતાથી નક્કી થઈ હોય ત્યારે, તે કારણ પણ આપે છે, જેમ કે `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. મર્યાદા આવે ત્યારે એ એકાઉન્ટ તરીકે આગળ વધવા માટે [મર્યાદાએ પહોંચ્યા પછી ચાલુ રાખવું](/features/next) અને [આપમેળે સ્વિચિંગ](/features/auto-switch) જુઓ.
 
 ### આંકડા પર નજર રાખવી
 

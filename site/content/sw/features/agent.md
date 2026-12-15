@@ -1,10 +1,10 @@
 ---
 title: "Subagents kwenye akaunti nyingine"
 description: "ccam agent huendesha sehemu ya kazi ya Claude Code kama akaunti yako nyingine na hurudisha jibu la Claude, ili kazi ndefu itumie matumizi ya akaunti kadhaa."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Subagents wa Claude Code yenyewe huendeshwa kama akaunti ya kipindi kinachowaanzisha, hivyo hutumia matumizi ya akaunti hiyo. `ccam agent "<task>"` huendesha kazi kwa `claude -p` katika folda ile ile, lakini kama akaunti yako nyingine, kisha huchapisha jibu la mwisho la Claude. Ikiitwa kutoka kwenye kipindi cha Claude Code, huwa kama subagent anayetumia matumizi ya akaunti nyingine. Hivyo kazi moja ndefu inaweza kuendelea hata pale ambapo akaunti ya kipindi chenyewe ingekuwa imefikia kikomo chake. Ndani ya [herdr au Herdr app](/guides/herdr), agent anaweza badala yake kuendeshwa kwenye kidirisha (pane) au terminal yake mwenyewe, ambapo unamtazama akifanya kazi na kujibu maombi yake ya ruhusa ([Katika herdr](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` huchagua akaunti kwa njia ile ile ya [`ccam pick`](/features/pick), na hupokea chaguo zile zile:
 
 - `--max-usage <1-100>`: akaunti zilizo chini ya kiwango hiki cha matumizi hutangulia. Bila chaguo hili, `auto_max_usage` hutumika, la sivyo 100.
-- `--strategy headroom|expiring|balance`: [kanuni ya uchaguzi](/docs/account-selection#choosing-by-usage). Bila chaguo hili, `auto_strategy` hutumika, la sivyo `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: [kanuni ya uchaguzi](/docs/account-selection#choosing-by-usage). Bila chaguo hili, `auto_strategy` hutumika, la sivyo `headroom`.
 - `--cross-org`: huendesha pia kama akaunti za mashirika mengine. Bila chaguo hili, `cross_org` huamua, nayo imezimwa usipoiwasha.
 - `--wait[=<duration>]`: ikiwa hakuna akaunti yenye nafasi, husubiri hadi ya kwanza ianze upya badala ya kutoka kwa msimbo 75. Husubiri kwa muda usiozidi saa 5, au kwa muda unaoutaja baada ya `=`, kama katika mstari wa pili.
 

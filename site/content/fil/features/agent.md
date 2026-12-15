@@ -1,10 +1,10 @@
 ---
 title: "Mga subagent sa ibang account"
 description: "Pinapatakbo ng ccam agent sa ibang account mo ang bahagi ng Claude Code task at ibinabalik ang sagot ni Claude, kaya ilang account ang gamit ng mahabang task."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Tumatakbo ang sariling mga subagent ng Claude Code bilang account ng session na nagsimula sa kanila, kaya usage ng account na iyon ang nauubos nila. Pinapatakbo naman ng `ccam agent "<task>"` ang isang task gamit ang `claude -p` sa parehong folder, bilang ibang account mo, at ipi-print nito ang huling sagot ni Claude. Kapag tinawag mula sa isang Claude Code session, para itong subagent na gumagamit ng usage ng ibang account, kaya puwedeng magtuloy-tuloy ang isang mahabang task kahit naubusan na sana ng usage ang sariling account ng session. Sa loob ng [herdr o ng Herdr app](/guides/herdr), puwede itong patakbuhin sa halip sa sarili nitong pane o terminal, kung saan mo ito mapapanood at masasagot ang mga permission prompt nito ([Sa herdr](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 Pumipili ng account ang `ccam agent` gaya ng [`ccam pick`](/features/pick), at pareho rin ang mga option na tinatanggap nito:
 
 - `--max-usage <1-100>`: nauuna ang mga account na mas mababa sa usage na ito. Kapag wala ito, ang `auto_max_usage` ang nalalapat, at kung wala rin iyon, 100.
-- `--strategy headroom|expiring|balance`: ang [patakaran ng pagpili](/docs/account-selection#choosing-by-usage). Kapag wala ito, ang `auto_strategy` ang nalalapat, at kung wala rin iyon, ang `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: ang [patakaran ng pagpili](/docs/account-selection#choosing-by-usage). Kapag wala ito, ang `auto_strategy` ang nalalapat, at kung wala rin iyon, ang `headroom`.
 - `--cross-org`: patakbuhin din bilang mga account ng ibang organisasyon. Kapag wala ito, ang `cross_org` ang nagpapasya, at naka-off iyon maliban kung itakda mo.
 - `--wait[=<duration>]`: kapag walang account na may natitira, hintayin ang unang mag-reset sa halip na lumabas na may code 75, nang hanggang 5 oras o kung gaano katagal ang ibigay mo pagkatapos ng `=`, gaya sa ikalawang linya.
 

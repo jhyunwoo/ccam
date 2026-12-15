@@ -2,10 +2,10 @@
 title: "Sanggunian ng mga command"
 metaTitle: "Sanggunian ng mga command ng ccam"
 description: "Bawat command at option ng ccam, mula sa ccam add at ccam <name> hanggang sa ccam usage, ccam next at ccam doctor."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 5
 translation: machine
-sourceHash: "c075fc7484b9"
+sourceHash: "7eff3d0c1286"
 ---
 
 Ilagay ang `--dry-run` bago ang command para makita ang gagawin nito nang hindi talaga ito ginagawa, halimbawa `ccam --dry-run work`. Gumagana ito sa pagsisimula ng Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) at sa `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` at `doctor --fix`. Tinatanggap ito ng mga command na nagbabasa lang, gaya ng `list`, `usage`, `share` at `ext`, at wala rin namang binabago ang mga ito. Tinatanggihan ito ng iba sa halip na tumakbo, kasama ang `group rename`.
@@ -73,7 +73,7 @@ Hindi binabago ng `ccam rename` ang pangalan ng shortcut, at binubura ng `ccam r
 
 **Mga seat ng Team at Enterprise.** Lumilipat din ang awtomatikong pagpili ng account (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, ang `n` sa dashboard at, kapag in-on mo na, ang [`auto_switch`](/features/auto-switch)) sa pagitan ng mga seat ng iisang Claude Team o Enterprise na organisasyon, at maaaring labag ito sa terms ng Anthropic. Basahin ang [FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) at magtanong muna sa organisasyon mo at sa Anthropic bago ka umasa rito.
 
-- Pare-pareho ang paraan ng pagpili ng `next --auto`, `--fallback`, `ccam pick` at `ccam agent` ([Paano pumipili ng account ang ccam](/docs/account-selection)): inuuna ang mga account na mas mababa sa `auto_max_usage` (`config.toml`, default 100), ayon sa `auto_strategy` (`headroom`, `expiring` o `balance`), at kasama sa bilang ang lingguhang window ng `--model`. Hindi nila kailanman pinipili ang account na nasa 100% (100% ang turing sa window na iniulat ng Claude Code na puno, hanggang sa reset nito) o ang API key login, at nananatili sila sa organisasyon ng account na pinagmulan nila (`--cross-org` o `cross_org = true` para maghanap nang mas malawak). Kapag `use_priority = true`, mauuna ang mga account na may pinakamababang numero ng `priority` na may natitira pa ([Priority](/docs/account-selection#priority)).
+- Pare-pareho ang paraan ng pagpili ng `next --auto`, `--fallback`, `ccam pick` at `ccam agent` ([Paano pumipili ng account ang ccam](/docs/account-selection)): inuuna ang mga account na mas mababa sa `auto_max_usage` (`config.toml`, default 100), ayon sa `auto_strategy` (`headroom`, `expiring`, `expiring-weekly` o `balance`; ang `b` ng dashboard ang nagtatakda nito), at kasama sa bilang ang lingguhang window ng `--model`. Hindi nila kailanman pinipili ang account na nasa 100% (100% ang turing sa window na iniulat ng Claude Code na puno, hanggang sa reset nito) o ang API key login, at nananatili sila sa organisasyon ng account na pinagmulan nila (`--cross-org` o `cross_org = true` para maghanap nang mas malawak). Kapag `use_priority = true`, mauuna ang mga account na may pinakamababang numero ng `priority` na may natitira pa ([Priority](/docs/account-selection#priority)).
 - Inilalagay ang value ng `--wait` pagkatapos ng `=` (`--wait=2h`); kapag may espasyo, tinatanggihan ito kasama ang isang pahiwatig. Kapag walang mapipili, lumalabas ang mga ito na may code 75, o kapag may `--wait`, hinihintay nilang mag-reset ang unang account.
 - Dinadala ng `ccam next --continue` ang usapan kahit sa pagitan ng mga account na hindi nagshe-share ng kasaysayan: sa ganoong kaso, kinokopya ito ng Claude Code sa bagong account. Sa `--brief`, bagong usapan ang sinisimulan ng bagong account, mula sa buod ng huling usapan na isinulat ng ccam nang walang model ([`--brief`](/features/next#brief)).
 - Hindi gaya ng `ccam <name>`, binabasa ng `ccam next` ang sarili nitong mga option, kaya inilalagay pagkatapos ng `--` ang mga option ng Claude Code; kapag wala ito, humihinto ang ccam na may `unknown flag`.

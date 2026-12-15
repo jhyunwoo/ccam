@@ -1,10 +1,10 @@
 ---
 title: "Como o ccam escolhe uma conta"
 description: "Sem um nome de conta, o ccam escolhe uma pela pasta, por revezamento ou pelo uso. Veja as regras de ccam next, --fallback, ccam pick, ccam agent e auto_switch."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 4
 translation: machine
-sourceHash: "997eeef42afc"
+sourceHash: "fb30116017dd"
 ---
 
 Quando você informa uma conta, por exemplo em `ccam work` ou com um atalho como `ccwork`, o ccam inicia essa conta. Em qualquer outra inicialização, ele escolhe uma por você seguindo uma de três regras: a pasta em que você está, o revezamento entre as contas ou quanto cada conta já usou dos próprios limites. Esta página explica as três regras, qual comando usa cada uma, as prioridades que você pode dar às contas e quais contas nunca são escolhidas.
@@ -62,12 +62,13 @@ O ccam divide as contas em três faixas:
 2. **Acima do máximo**: abaixo de 100%, mas em `auto_max_usage` ou acima. Essas contas só entram quando nenhuma tem espaço, e então quem escolhe é a estratégia `headroom`. Quando o trabalho é distribuído entre as contas, uma conta escolhida há pouco fica por último, mesmo que isso signifique pegar uma acima de `auto_max_usage` ([abaixo](#spreading-parallel-work)).
 3. **Cheia**: uma janela em 100%, ou um uso de 5 horas que o ccam não conhece. Essas contas nunca são escolhidas, com uma exceção: o `--fallback` e o `ccam agent`, quando este continua depois de um limite, tentam por último as contas de uso desconhecido.
 
-A estratégia vem de `auto_strategy`, no `config.toml`, ou de `--strategy`, para um único comando:
+Escolha a estratégia no [painel](/features/dashboard) com `b`, que a salva como `auto_strategy` no `config.toml`; `--strategy` a substitui em um único comando:
 
 | Estratégia | Escolhe | Indicada para |
 | --- | --- | --- |
 | `headroom` (padrão) | Entre as contas que estão a até 3 pontos do menor uso de 5 horas, a que usou menos da semana. Uma conta em 12% ganha de uma em 10% quando usou menos da semana, mas uma em 14% não ganha | Ter o máximo de espaço agora |
 | `expiring` | A conta cuja janela de 5 horas reinicia mais cedo | Aproveitar a cota de 5 horas antes que ela reinicie sem uso |
+| `expiring-weekly` | A conta cuja janela semanal reinicia mais cedo. Uma conta de reinício semanal desconhecido fica por último, e o uso de 5 horas desempata | Aproveitar a cota semanal antes que ela reinicie sem uso |
 | `balance` | A conta com mais cota semanal sobrando por dia até a semana dela reiniciar, descontando cada sessão do ccam em execução nela | Gastar as cotas semanais por igual em várias sessões |
 
 Os números seguem as regras do `ccam usage`: números com menos de 60 segundos são reaproveitados, e uma conta que não responde, ou cujo token de acesso expirou, é avaliada pelos números salvos. Uma janela salva cujo horário de reinício já passou conta como 0%. Com a origem padrão, `live`, a consulta de cada conta tem até 3 segundos, e a escolha nunca renova um login; com `usage_source = "claude"`, o próprio Claude Code consulta os números (em até 20 segundos, ou 50 quando o token está para expirar) e renova o token ao iniciar.
@@ -159,7 +160,7 @@ As configurações que valem para todas as contas ficam no início do `config.to
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
-auto_strategy = "expiring" # or "headroom" (the default) or "balance"
+auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
 ```
@@ -167,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Configuração | Para um único comando | Padrão |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|balance` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` ou `b` no painel | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | nenhuma | `false` |
 

@@ -1,10 +1,10 @@
 ---
 title: "Elegir una cuenta para scripts"
 description: "ccam pick imprime la cuenta con más margen para un script, da cuentas distintas a los workers que se inician a la vez y sale con 75 si ninguna tiene margen."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick` imprime el nombre de la cuenta con la sesión iniciada que tiene más margen, para que un script pueda iniciar Claude Code con ella. Los workers que se inician a la vez reciben cada uno una cuenta distinta mientras haya suficientes cuentas con margen, así que un lote de trabajos `claude -p` se reparte entre tus cuentas en lugar de agotar una sola.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`: tiene en cuenta también la ventana semanal de ese modelo, como `opus`, para que una cuenta que ha agotado su asignación de Opus no se elija para un trabajo con Opus.
 - `--max-usage <1-100>`: las cuentas por debajo de este uso van primero. Sin esta opción, se usa `auto_max_usage` y, si no está definido, 100.
-- `--strategy headroom|expiring|balance`: `headroom` toma la cuenta con menos uso semanal entre las que están a 3 puntos o menos del uso de 5 horas más bajo; `expiring`, la que antes restablece su ventana de 5 horas, y `balance`, la que tiene más cuota semanal restante por día, con prioridad para las que tienen menos sesiones en ejecución. Sin esta opción, se usa `auto_strategy` y, si no está definido, `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` toma la cuenta con menos uso semanal entre las que están a 3 puntos o menos del uso de 5 horas más bajo; `expiring`, la que antes restablece su ventana de 5 horas; `expiring-weekly`, la que antes restablece su ventana semanal, y `balance`, la que tiene más cuota semanal restante por día, con prioridad para las que tienen menos sesiones en ejecución. Sin esta opción, se usa `auto_strategy` y, si no está definido, `headroom`.
 - `--cross-org`: elige también cuentas de otras organizaciones. Sin esta opción, decide `cross_org`, que está desactivado salvo que lo actives.
 
 `ccam --dry-run pick` elige de la misma forma, pero no registra la elección, así que la siguiente puede elegir la misma cuenta.

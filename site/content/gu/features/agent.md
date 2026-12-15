@@ -1,10 +1,10 @@
 ---
 title: "બીજાં એકાઉન્ટ પર subagents"
 description: "ccam agent Claude Code ના task નો એક ભાગ તમારા બીજા એકાઉન્ટ તરીકે ચલાવીને Claude નો જવાબ આપે છે, જેથી લાંબું task ઘણાં એકાઉન્ટનો વપરાશ વાપરી શકે."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Claude Code ના પોતાના subagents તેમને શરૂ કરનાર સેશનના એકાઉન્ટ તરીકે ચાલે છે, તેથી તેઓ એ જ એકાઉન્ટનો વપરાશ ખર્ચે છે. `ccam agent "<task>"` એ જ ફોલ્ડરમાં `claude -p` વડે task ને તમારા બીજા કોઈ એકાઉન્ટ તરીકે ચલાવે છે, અને Claude નો છેલ્લો જવાબ છાપે છે. Claude Code ના સેશનમાંથી બોલાવો, તો તે બીજા એકાઉન્ટનો વપરાશ ખર્ચતા subagent ની જેમ કામ કરે છે. આમ સેશનના પોતાના એકાઉન્ટનો વપરાશ જ્યાં ખૂટી ગયો હોત, ત્યાંથી આગળ પણ લાંબું task ચાલી શકે છે. [herdr કે Herdr app](/guides/herdr) ની અંદર તે એને બદલે પોતાના pane કે ટર્મિનલમાં ચાલી શકે છે, જ્યાં તમે તેને કામ કરતો જુઓ છો અને તેના permission prompt ના જવાબ આપો છો ([herdr માં](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` [`ccam pick`](/features/pick) ની જેમ જ એકાઉન્ટ પસંદ કરે છે, અને એ જ ઓપ્શન સ્વીકારે છે:
 
 - `--max-usage <1-100>`: આ વપરાશથી નીચેનાં એકાઉન્ટ પહેલાં આવે છે. એ ન આપો, તો `auto_max_usage` લાગુ પડે છે, અને એ પણ ન હોય તો 100.
-- `--strategy headroom|expiring|balance`: [પસંદગીનો નિયમ](/docs/account-selection#choosing-by-usage). એ ન આપો, તો `auto_strategy` લાગુ પડે છે, અને એ પણ ન હોય તો `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: [પસંદગીનો નિયમ](/docs/account-selection#choosing-by-usage). એ ન આપો, તો `auto_strategy` લાગુ પડે છે, અને એ પણ ન હોય તો `headroom`.
 - `--cross-org`: બીજી સંસ્થાનાં એકાઉન્ટ તરીકે પણ ચલાવે છે. એ ન આપો, તો `cross_org` નક્કી કરે છે, જે તમે સેટ ન કરો ત્યાં સુધી બંધ રહે છે.
 - `--wait[=<duration>]`: કોઈ એકાઉન્ટમાં જગ્યા ન હોય, તો code 75 સાથે બહાર નીકળવાને બદલે પહેલું એકાઉન્ટ રીસેટ થાય તેની રાહ જુએ છે: વધુમાં વધુ 5 કલાક, કે બીજી લાઇનની જેમ `=` પછી તમે આપો તેટલો સમય.
 

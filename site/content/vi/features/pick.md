@@ -1,10 +1,10 @@
 ---
 title: "Chọn tài khoản cho script"
 description: "ccam pick in tài khoản còn nhiều hạn mức nhất cho script, cho worker chạy cùng lúc nhận tài khoản khác nhau, và thoát với mã 75 khi tất cả đã hết hạn mức."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick` in tên tài khoản đã đăng nhập còn nhiều hạn mức nhất, để script khởi động Claude Code bằng tài khoản đó. Khi nhiều worker khởi động cùng lúc, mỗi worker nhận một tài khoản khác nhau, miễn là còn đủ tài khoản còn hạn mức; nhờ vậy một loạt tác vụ `claude -p` được trải ra trên các tài khoản của bạn thay vì vắt kiệt một tài khoản.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`: tính thêm giới hạn hàng tuần của mô hình đó, chẳng hạn `opus`, để tài khoản đã dùng hết hạn mức Opus không bị chọn cho một tác vụ Opus.
 - `--max-usage <1-100>`: các tài khoản có mức sử dụng dưới ngưỡng này được ưu tiên. Nếu không có tùy chọn này, ccam dùng `auto_max_usage`, hoặc 100 nếu chưa đặt.
-- `--strategy headroom|expiring|balance`: `headroom` lấy tài khoản có mức sử dụng hàng tuần thấp nhất trong số các tài khoản có mức sử dụng 5 giờ cách mức thấp nhất không quá 3 điểm, `expiring` lấy tài khoản có giới hạn 5 giờ đặt lại sớm nhất, còn `balance` lấy tài khoản còn nhiều hạn mức hàng tuần nhất tính trên mỗi ngày, ưu tiên tài khoản có ít phiên đang chạy hơn. Nếu không có tùy chọn này, ccam dùng `auto_strategy`, hoặc `headroom` nếu chưa đặt.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` lấy tài khoản có mức sử dụng hàng tuần thấp nhất trong số các tài khoản có mức sử dụng 5 giờ cách mức thấp nhất không quá 3 điểm, `expiring` lấy tài khoản có giới hạn 5 giờ đặt lại sớm nhất, `expiring-weekly` lấy tài khoản có giới hạn hàng tuần đặt lại sớm nhất, còn `balance` lấy tài khoản còn nhiều hạn mức hàng tuần nhất tính trên mỗi ngày, ưu tiên tài khoản có ít phiên đang chạy hơn. Nếu không có tùy chọn này, ccam dùng `auto_strategy`, hoặc `headroom` nếu chưa đặt.
 - `--cross-org`: chọn cả tài khoản thuộc tổ chức khác. Nếu không có tùy chọn này, `cross_org` quyết định, và thiết lập này mặc định tắt.
 
 `ccam --dry-run pick` chọn theo cùng cách nhưng không ghi lại lựa chọn, nên lần chọn kế tiếp có thể chọn lại đúng tài khoản đó.

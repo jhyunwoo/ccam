@@ -1,10 +1,10 @@
 ---
 title: "Escolher uma conta para scripts"
 description: "O ccam pick entrega a um script a conta com mais espaço, dá contas diferentes a workers iniciados juntos e sai com o código 75 quando nenhuma tem espaço."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 O `ccam pick` imprime o nome da conta logada que tem mais espaço, para que um script inicie o Claude Code com ela. Workers iniciados ao mesmo tempo recebem, cada um, uma conta diferente enquanto houver contas suficientes com espaço; assim, um lote de jobs `claude -p` se distribui pelas suas contas em vez de esgotar uma só.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`: leva em conta também a janela semanal desse modelo, como `opus`, para que uma conta que já gastou a cota de Opus não seja escolhida para um job de Opus.
 - `--max-usage <1-100>`: as contas abaixo desse uso vêm primeiro. Sem essa opção, vale o `auto_max_usage` e, se ele não estiver definido, 100.
-- `--strategy headroom|expiring|balance`: o `headroom` fica com o menor uso semanal entre as contas que estão a até 3 pontos do menor uso de 5 horas; o `expiring`, com o reinício de 5 horas mais próximo; e o `balance`, com a maior cota semanal restante por dia, dando preferência às contas com menos sessões em execução. Sem essa opção, vale o `auto_strategy` e, se ele não estiver definido, `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: o `headroom` fica com o menor uso semanal entre as contas que estão a até 3 pontos do menor uso de 5 horas; o `expiring`, com o reinício de 5 horas mais próximo; o `expiring-weekly`, com o reinício semanal mais próximo; e o `balance`, com a maior cota semanal restante por dia, dando preferência às contas com menos sessões em execução. Sem essa opção, vale o `auto_strategy` e, se ele não estiver definido, `headroom`.
 - `--cross-org`: escolhe também contas de outras organizações. Sem essa opção, quem decide é o `cross_org`, que fica desativado a menos que você o defina.
 
 O `ccam --dry-run pick` escolhe da mesma forma, mas não registra a escolha, então a próxima escolha pode cair na mesma conta.

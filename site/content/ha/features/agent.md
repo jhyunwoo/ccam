@@ -1,10 +1,10 @@
 ---
 title: "Subagents a kan wasu asusai"
 description: "ccam agent yana gudanar da ɓangaren aikin Claude Code da wani asusunka, ya dawo da amsar Claude, don dogon aiki ɗaya ya kashe amfanin asusai da dama."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Claude Code yana da nasa subagents, amma suna gudana ne da asusun zaman da ya fara su, shi ya sa amfanin wannan asusun suke kashewa. `ccam agent "<task>"` kuwa yana gudanar da aiki da `claude -p` a cikin wannan foldar, amma da wani daga cikin asusanka, sannan ya buga amsar Claude ta ƙarshe. Idan aka kira shi daga zaman Claude Code, yana aiki kamar subagent da ke kashe amfanin wani asusu dabam, don haka dogon aiki ɗaya zai iya ci gaba har bayan lokacin da amfanin asusun zaman zai ƙare. A cikin [herdr ko Herdr app](/guides/herdr), yana iya gudana a cikin pane ko terminal na kansa maimakon haka, inda kake kallon aikinsa kuma ka amsa tambayoyin izininsa ([A cikin herdr](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` yana zaɓar asusu kamar yadda [`ccam pick`](/features/pick) ke yi, kuma yana karɓar zaɓuɓɓuka iri ɗaya:
 
 - `--max-usage <1-100>`: asusan da amfaninsu ke ƙasa da wannan ƙima suna zuwa farko. Idan babu shi, `auto_max_usage` ne ke aiki; idan kuma babu wannan, 100.
-- `--strategy headroom|expiring|balance`: [ƙa'idar zaɓi](/docs/account-selection#choosing-by-usage). Idan babu shi, `auto_strategy` ne ke aiki; in ba haka ba, `headroom`.
+- `--strategy headroom|expiring|expiring-weekly|balance`: [ƙa'idar zaɓi](/docs/account-selection#choosing-by-usage). Idan babu shi, `auto_strategy` ne ke aiki; in ba haka ba, `headroom`.
 - `--cross-org`: agent ɗin zai iya gudana da asusan wasu ƙungiyoyi ma. Idan babu shi, `cross_org` ne ke yanke hukunci, kuma a kashe yake sai idan ka saita shi.
 - `--wait[=<duration>]`: idan babu asusun da ke da sarari, ccam yana jiran asusu na farko ya sake saitawa maimakon ya fita da lamba 75. Yana jira har zuwa awa 5, ko tsawon lokacin da ka bayar bayan `=`, kamar a layi na biyu.
 

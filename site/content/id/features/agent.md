@@ -1,10 +1,10 @@
 ---
 title: "Subagen di akun lain"
 description: "ccam agent menjalankan sebagian tugas Claude Code sebagai akun lain Anda dan mengembalikan balasan Claude, jadi satu tugas panjang memakai kuota beberapa akun."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Subagen bawaan Claude Code berjalan sebagai akun sesi yang memulainya, jadi subagen itu memakai kuota akun tersebut. `ccam agent "<task>"` menjalankan sebuah tugas dengan `claude -p` di folder yang sama sebagai salah satu akun Anda yang lain, lalu mencetak balasan terakhir Claude. Jika dipanggil dari sesi Claude Code, perintah ini bekerja seperti subagen yang memakai kuota akun lain, sehingga satu tugas panjang tetap bisa berlanjut setelah akun sesi itu sendiri seharusnya sudah kehabisan kuota. Di dalam [herdr atau aplikasi Herdr](/guides/herdr), agen bisa berjalan di panel atau terminal tersendiri, sehingga Anda bisa memantaunya dan menjawab prompt izinnya ([Di herdr](#in-herdr)).
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent` memilih akun dengan cara yang sama seperti [`ccam pick`](/features/pick) dan menerima opsi yang sama:
 
 - `--max-usage <1-100>`: akun yang penggunaannya di bawah nilai ini didahulukan. Tanpa opsi ini, `auto_max_usage` yang berlaku, atau 100 jika tidak diatur.
-- `--strategy headroom|expiring|balance`: [aturan pemilihan](/docs/account-selection#choosing-by-usage). Tanpa opsi ini, `auto_strategy` yang berlaku, atau `headroom` jika tidak diatur.
+- `--strategy headroom|expiring|expiring-weekly|balance`: [aturan pemilihan](/docs/account-selection#choosing-by-usage). Tanpa opsi ini, `auto_strategy` yang berlaku, atau `headroom` jika tidak diatur.
 - `--cross-org`: juga menjalankan agen sebagai akun dari organisasi lain. Tanpa opsi ini, `cross_org` yang menentukan, dan pengaturan itu nonaktif kecuali Anda mengaturnya.
 - `--wait[=<duration>]`: jika tidak ada akun yang punya sisa kuota, tunggu sampai ada akun yang di-reset alih-alih keluar dengan kode 75, paling lama 5 jam atau selama waktu yang Anda tulis setelah `=`, seperti di baris kedua.
 

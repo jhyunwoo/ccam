@@ -1,10 +1,10 @@
 ---
 title: "مصرف همه حساب‌ها"
 description: "ccam usage سقف ۵ ساعته، هفتگی و سقف هر مدل را برای همه حساب‌های Claude Code یک‌جا نشان می‌دهد و ccam statusline حساب و مصرفش را به Claude Code می‌آورد."
-updated: 2026-12-13
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "3824ebbf36f2"
+sourceHash: "62f0b1b43203"
 ---
 
 `ccam usage` برای همه حساب‌ها یک‌جا نشان می‌دهد چه مقدار از هر سقف مصرف شده است: سقف ۵ ساعته، سقف هفتگی و سقف هفتگی ویژه هر مدل (مثل Fable). پیش از شروع یک کار طولانی، یا وقتی Claude Code می‌گوید به سقف نزدیک شده‌اید، با آن ببینید کدام حساب هنوز ظرفیت دارد. `ccam statusline` هنگام کار، نام حساب و مصرفش را در خط وضعیت Claude Code نشان می‌دهد. اگر توکن‌ها و هزینه‌های تخمینی پشت این مصرف را می‌خواهید، `ccam ccusage` ابزار [ccusage](https://ccusage.com) را روی گفتگوهای همه حساب‌ها اجرا می‌کند ([پایین‌تر](#tokens-and-costs-ccam-ccusage)).
@@ -40,7 +40,7 @@ $ ccam usage
 
 حسابی که وارد نشده است `not logged in → ccam login <name>` نشان می‌دهد و حساب کلید API، `no limits (API)`. ورودهای منقضی‌شده را [پایین‌تر](#expired-logins) توضیح داده‌ایم.
 
-خط آخر، که فقط وقتی بیش از یک حساب دارید می‌آید، حسابی را نام می‌برد که [`ccam next --auto`](/features/next) باز می‌کرد، تقریباً با همان قواعد: `auto_max_usage`، `auto_strategy`، [اولویت‌ها](/docs/account-selection#priority) وقتی `use_priority = true` باشد، نشست‌های در حال اجرا و سازمان حسابی که آخرین بار به کار برده‌اید؛ و هرگز حسابی را که یکی از پنجره‌هایش به ۱۰۰٪ رسیده نام نمی‌برد ([ccam چگونه حساب را انتخاب می‌کند](/docs/account-selection#choosing-by-usage)). برخلاف `ccam next --auto`، ورود را بررسی نمی‌کند؛ پس ممکن است حسابی را نام ببرد که ورودش منقضی شده است. با راهبرد پیش‌فرض `headroom` این خط `→ Most headroom: <name>` است؛ با `expiring` یا `balance`، یا وقتی یک اولویت انتخاب را تعیین کرده باشد، دلیل را هم می‌گوید، مثل `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. برای اینکه هنگام رسیدن به سقف با آن حساب ادامه دهید، [ادامه کار هنگام رسیدن به سقف](/features/next) و [جابه‌جایی خودکار حساب](/features/auto-switch) را ببینید.
+خط آخر، که فقط وقتی بیش از یک حساب دارید می‌آید، حسابی را نام می‌برد که [`ccam next --auto`](/features/next) باز می‌کرد، تقریباً با همان قواعد: `auto_max_usage`، `auto_strategy`، [اولویت‌ها](/docs/account-selection#priority) وقتی `use_priority = true` باشد، نشست‌های در حال اجرا و سازمان حسابی که آخرین بار به کار برده‌اید؛ و هرگز حسابی را که یکی از پنجره‌هایش به ۱۰۰٪ رسیده نام نمی‌برد ([ccam چگونه حساب را انتخاب می‌کند](/docs/account-selection#choosing-by-usage)). برخلاف `ccam next --auto`، ورود را بررسی نمی‌کند؛ پس ممکن است حسابی را نام ببرد که ورودش منقضی شده است. با راهبرد پیش‌فرض `headroom` این خط `→ Most headroom: <name>` است؛ با `expiring`، `expiring-weekly` یا `balance`، یا وقتی یک اولویت انتخاب را تعیین کرده باشد، دلیل را هم می‌گوید، مثل `→ next --auto picks personal: its 5-hour window resets first, in 1h 12m (40% of its 5 hours used)`. برای اینکه هنگام رسیدن به سقف با آن حساب ادامه دهید، [ادامه کار هنگام رسیدن به سقف](/features/next) و [جابه‌جایی خودکار حساب](/features/auto-switch) را ببینید.
 
 ### زیر نظر داشتن عددها
 

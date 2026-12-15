@@ -1,10 +1,10 @@
 ---
 title: "別のアカウントで動くサブエージェント"
 description: "ccam agentは、Claude Codeのタスクの一部を手持ちの別のアカウントで実行し、Claudeの応答を返します。1つの長いタスクで、複数のアカウントの使用量を使えます。"
-updated: 2026-12-14
+updated: 2026-12-15
 order: 6
 translation: machine
-sourceHash: "3fa9431a4973"
+sourceHash: "5214391c48a1"
 ---
 
 Claude Code標準のサブエージェントは、起動元のセッションと同じアカウントで動くので、そのアカウントの使用量を消費します。`ccam agent "<task>"`は、同じフォルダーで、手持ちの別のアカウントを使って`claude -p`でタスクを実行し、Claudeの最後の応答を表示します。Claude Codeのセッションから呼び出すと、別のアカウントの使用量を使うサブエージェントのように働くので、セッション自身のアカウントだけでは使用量が尽きてしまうような長いタスクも続けられます。[herdrやHerdrアプリ](/guides/herdr)の中では、代わりに専用のペインかターミナルで実行でき、その様子を見ながら権限プロンプトに答えられます（[herdrで使う](#in-herdr)）。
@@ -61,7 +61,7 @@ ccam agent --wait=1h "…"
 `ccam agent`は[`ccam pick`](/features/pick)と同じ方法でアカウントを選び、同じオプションを使えます。
 
 - `--max-usage <1-100>`：使用量がこの値未満のアカウントを優先します。指定しなければ`auto_max_usage`が使われ、それもなければ100です。
-- `--strategy headroom|expiring|balance`：[選び方の規則](/docs/account-selection#choosing-by-usage)を指定します。指定しなければ`auto_strategy`が使われ、それもなければ`headroom`です。
+- `--strategy headroom|expiring|expiring-weekly|balance`：[選び方の規則](/docs/account-selection#choosing-by-usage)を指定します。指定しなければ`auto_strategy`が使われ、それもなければ`headroom`です。
 - `--cross-org`：ほかの組織のアカウントでも実行します。指定しなければ`cross_org`の設定に従い、設定していなければ無効です。
 - `--wait[=<duration>]`：余裕のあるアカウントがないとき、終了コード75で終了する代わりに、いずれかのアカウントがリセットされるまで待ちます。待つのは最長5時間か、2行目のように`=`のあとに指定した時間です。
 

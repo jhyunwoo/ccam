@@ -2,10 +2,10 @@
 title: "Довідник команд"
 metaTitle: "Довідник команд ccam"
 description: "Усі команди й параметри ccam: від ccam add і ccam <name> до ccam usage, ccam next і ccam doctor."
-updated: 2026-12-14
+updated: 2026-12-15
 order: 5
 translation: machine
-sourceHash: "c075fc7484b9"
+sourceHash: "7eff3d0c1286"
 ---
 
 Щоб побачити, що зробить команда, не виконуючи її, поставте перед нею `--dry-run`, наприклад `ccam --dry-run work`. Так можна перевірити запуск Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), а також `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` і `doctor --fix`. Команди, які лише читають (`list`, `usage`, `share`, `ext` тощо), цей параметр приймають, але й так нічого не змінюють. Решта команд, зокрема `group rename`, його відхиляють і не виконуються.
@@ -73,7 +73,7 @@ sourceHash: "c075fc7484b9"
 
 **Місця в планах Team і Enterprise.** Автоматичний вибір облікового запису (`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, клавіша `n` на панелі керування, а також [`auto_switch`](/features/auto-switch), коли ви його ввімкнете) перемикає й між місцями однієї організації Claude Team або Enterprise, а це може порушувати умови Anthropic. Перш ніж на нього покладатися, прочитайте [відповідь у FAQ](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts) і уточніть усе у своїй організації та в Anthropic.
 
-- `next --auto`, `--fallback`, `ccam pick` і `ccam agent` вибирають однаково ([Як ccam вибирає обліковий запис](/docs/account-selection)): спершу серед облікових записів нижче `auto_max_usage` (`config.toml`, за замовчуванням 100), за стратегією `auto_strategy` (`headroom`, `expiring` або `balance`), з урахуванням тижневого вікна моделі, заданої через `--model`. Обліковий запис на 100% вони не вибирають ніколи (вікно, про заповнення якого повідомив Claude Code, до скидання вважається заповненим на 100%), як і вхід із ключем API, і не виходять за межі організації облікового запису, з якого починають (`--cross-org` або `cross_org = true` розширюють пошук). За `use_priority = true` першими йдуть облікові записи з найменшим номером `priority`, що ще мають запас ([Пріоритет](/docs/account-selection#priority)).
+- `next --auto`, `--fallback`, `ccam pick` і `ccam agent` вибирають однаково ([Як ccam вибирає обліковий запис](/docs/account-selection)): спершу серед облікових записів нижче `auto_max_usage` (`config.toml`, за замовчуванням 100), за стратегією `auto_strategy` (`headroom`, `expiring`, `expiring-weekly` або `balance`; його задає клавіша `b` панелі керування), з урахуванням тижневого вікна моделі, заданої через `--model`. Обліковий запис на 100% вони не вибирають ніколи (вікно, про заповнення якого повідомив Claude Code, до скидання вважається заповненим на 100%), як і вхід із ключем API, і не виходять за межі організації облікового запису, з якого починають (`--cross-org` або `cross_org = true` розширюють пошук). За `use_priority = true` першими йдуть облікові записи з найменшим номером `priority`, що ще мають запас ([Пріоритет](/docs/account-selection#priority)).
 - `--wait` приймає значення лише після `=` (`--wait=2h`); значення через пробіл команда відхиляє й підказує, як правильно. Коли вибрати нікого, ці команди завершуються з кодом 75, а з `--wait` чекають, доки скинеться перший обліковий запис.
 - `ccam next --continue` переносить розмову навіть між обліковими записами без спільної історії: тоді Claude Code копіює її в новий обліковий запис. З `--brief` новий обліковий запис натомість починає нову розмову з підсумку попередньої, який ccam складає без моделі ([`--brief`](/features/next#brief)).
 - На відміну від `ccam <name>`, `ccam next` читає власні параметри, тож параметри Claude Code пишуть після `--`; без нього ccam зупиняється з `unknown flag`.

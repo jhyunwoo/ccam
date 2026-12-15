@@ -1,10 +1,10 @@
 ---
 title: "Memilih akun untuk skrip"
 description: "ccam pick mencetak akun dengan sisa kuota terbanyak bagi skrip, memberi worker yang dimulai bersamaan akun berbeda, dan keluar dengan kode 75 jika semua penuh."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 13
 translation: machine
-sourceHash: "a0cc4657fab3"
+sourceHash: "82b9b21d7ac4"
 ---
 
 `ccam pick` mencetak nama akun dengan sisa kuota terbanyak di antara akun yang sudah login, agar skrip bisa menjalankan Claude Code dengan akun itu. Worker yang dimulai bersamaan masing-masing mendapat akun berbeda selama masih cukup akun yang punya sisa kuota, sehingga sekumpulan pekerjaan `claude -p` tersebar ke akun-akun Anda alih-alih menghabiskan satu akun saja.
@@ -63,7 +63,7 @@ ccam pick --cross-org
 
 - `--model <model>`: ikut menghitung jendela mingguan model itu, misalnya `opus`, supaya akun yang jatah Opus-nya sudah habis tidak dipilih untuk pekerjaan Opus.
 - `--max-usage <1-100>`: akun yang penggunaannya di bawah angka ini didahulukan. Tanpa opsi ini, yang berlaku adalah `auto_max_usage`, atau 100 jika pengaturan itu pun tidak ada.
-- `--strategy headroom|expiring|balance`: `headroom` mengambil akun dengan penggunaan mingguan paling sedikit di antara akun yang penggunaan 5 jamnya paling banyak 3 poin di atas yang terendah, `expiring` mengambil akun yang jendela 5 jamnya paling cepat di-reset, dan `balance` mengambil akun dengan sisa kuota mingguan per hari terbanyak, dengan akun yang sesi berjalannya lebih sedikit didahulukan. Tanpa opsi ini, yang berlaku adalah `auto_strategy`, atau `headroom` jika pengaturan itu pun tidak ada.
+- `--strategy headroom|expiring|expiring-weekly|balance`: `headroom` mengambil akun dengan penggunaan mingguan paling sedikit di antara akun yang penggunaan 5 jamnya paling banyak 3 poin di atas yang terendah, `expiring` mengambil akun yang jendela 5 jamnya paling cepat di-reset, `expiring-weekly` mengambil akun yang jendela mingguannya paling cepat di-reset, dan `balance` mengambil akun dengan sisa kuota mingguan per hari terbanyak, dengan akun yang sesi berjalannya lebih sedikit didahulukan. Tanpa opsi ini, yang berlaku adalah `auto_strategy`, atau `headroom` jika pengaturan itu pun tidak ada.
 - `--cross-org`: ikut memilih akun dari organisasi lain. Tanpa opsi ini, `cross_org` yang menentukan, dan pengaturan itu nonaktif kecuali Anda mengaktifkannya.
 
 `ccam --dry-run pick` memilih dengan cara yang sama, tetapi tidak mencatat pilihannya, jadi pemilihan berikutnya bisa saja jatuh ke akun yang sama.
