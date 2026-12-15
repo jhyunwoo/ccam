@@ -560,8 +560,7 @@ func (d *Dashboard) strategyDialog() dialog {
 	}
 	body := "How n, next --auto, pick, agent and auto_switch choose an account (auto_strategy in config.toml)."
 	return &choiceDialog{title: "Choose accounts by", body: body, labels: labels, cursor: cur, onPick: func(d *Dashboard, i int) tea.Cmd {
-		// The current one stays as it is written; a write would drop the
-		// comments of config.toml.
+		// The current one stays: there is nothing to write.
 		if i == cur && known {
 			return nil
 		}
