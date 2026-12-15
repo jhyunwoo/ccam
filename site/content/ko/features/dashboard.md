@@ -4,7 +4,7 @@ description: "터미널에서 ccam을 실행하면 계정, 그룹, 폴더 규칙
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 표준 입력과 출력이 터미널이면 인자 없는 `ccam`은 전체 화면 대시보드를 열고, 아니면 `ccam list`를 출력합니다. 대시보드는 모든 계정의 사용량과 그룹을 보여 주고, 명령으로 하는 일을 그대로 할 수 있습니다. 실행, 계정 추가, 로그인, 그룹 변경, 폴더 규칙 설정, 백그라운드 세션 목록, 점검과 복구까지 됩니다. 계정을 실행하거나 백그라운드 세션에 붙으면 대시보드가 닫히고, 계정을 추가하거나 로그인할 때는 잠시 터미널을 넘겼다가 대시보드로 돌아옵니다.
@@ -230,6 +230,7 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 복사하는 것은 `settings.json`, `keybindings.json`, `CLAUDE.md`, `agents`, `commands`, `skills`, `plugins`, `output-styles`, `rules` 폴더, 그리고 `~/.claude.json`의 사용자 MCP 서버입니다. [그룹](/features/share)이 공유할 수 있는 항목이며 대화 기록은 빠집니다. `~/.claude`에서 지운 것을 계정에서 지우지는 않고, `hooks/`, `skills/synced/`, 로그인 토큰은 복사하지 않습니다.
 
 - 계정이 바꾼 파일은 그대로 둡니다. ccam은 계정의 사본이 ccam이 `~/.claude`에서 마지막으로 본 것과 같을 때만 파일을 덮어씁니다. 그렇지 않으면 상태 표시줄 끝에 `1 file differs in the accounts and stays as it is`가 나옵니다. `settings.json`과 `keybindings.json`은 덮어쓰지 않고 합칩니다. 새 키를 추가하고, 값이 겹치면 계정의 값을 씁니다. 플러그인 레지스트리의 경로는 그룹 폴더나 계정 폴더를 가리키도록 바뀝니다.
+- 플러그인 마켓플레이스(`plugins/marketplaces/<name>`)는 체크아웃 하나이므로 ccam은 통째로 업데이트하거나 전혀 하지 않습니다. 계정이 ccam이 `~/.claude`에서 마지막으로 본 상태 그대로 마켓플레이스 전체를 갖고 있을 때만 업데이트합니다. 계정이 파일을 하나라도 바꿨다면 마켓플레이스 전체를 계정의 상태 그대로 둡니다. ccam이 전에 본 마켓플레이스가 계정에 없으면 그 마켓플레이스는 하나도 복사하지 않습니다. `~/.claude`에 새로 생긴 마켓플레이스는 모든 계정에 들어갑니다.
 - 덮어쓰거나 합치는 파일은 먼저 해당 그룹이나 계정 폴더의 `.ccam-backup/<time>/`에 복사해 둡니다.
 - 실행 중인 계정의 `.claude.json`은 Claude Code도 쓸 수 있는 동안에는 쓰지 않습니다. 그 계정의 MCP 서버는 기다리고, 상태 표시줄에는 `MCP servers wait until no session runs in side`가 나옵니다. 세션이 끝난 뒤 처음 여는 대시보드에서 다시 묻습니다.
 - `~/.claude`와 `~/.claude.json`은 읽기만 합니다. ccam은 기록을 `~/.local/state/ccam/claude-home.json`에 보관합니다.

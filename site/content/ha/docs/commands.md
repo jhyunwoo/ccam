@@ -5,7 +5,7 @@ description: "Kowane umarni da zaɓi na ccam, tun daga ccam add da ccam <name> h
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "b3bd500d62c3"
+sourceHash: "a3f40f311947"
 ---
 
 Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi ba, misali `ccam --dry-run work`. Yana aiki wajen fara Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), da kuma tare da `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` da `doctor --fix`. Umarnan da karatu kawai suke yi, kamar `list`, `usage`, `share` da `ext`, suna karɓar sa, amma dama ba sa canza komai. Sauran suna ƙin sa maimakon su gudana, har da `group rename`.
@@ -140,7 +140,7 @@ ccam ba ya kwafar shigar sabobin MCP, domin shigar da aka kwafa tana fitar da sa
 
 | Hanya | Abin da ke ciki |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Asusai, rukunoni da saituna (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Saituna suna zuwa a sama, kafin `[[group]]`, `[[profile]]` ko `[[folder]]` na farko: saitin da ke ƙarƙashin tebur na wannan teburin ne, don haka ccam yana gargaɗi game da shi a kowace farawa da a `ccam doctor`, kuma umarnan da ke ajiye config suna ƙi har sai ka matsar da shi. Idan ccam ya ajiye fayil ɗin, yana riƙe sharhi (comments) da ke sama da saituna, tebura da asusai da kuma bayansu; na asusun da ka cire ko ka sauya wa suna ana watsar da su, haka ma sharhin da ke cikin ƙima mai layuka da yawa |
+| `~/.config/ccam/config.toml` | Asusai, rukunoni da saituna (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Saituna suna zuwa a sama, kafin `[[group]]`, `[[profile]]` ko `[[folder]]` na farko: saitin da ke ƙarƙashin tebur na wannan teburin ne, don haka ccam yana gargaɗi game da shi a kowace farawa da a `ccam doctor`, kuma umarnan da ke ajiye config suna ƙi har sai ka matsar da shi. Idan ccam ya ajiye fayil ɗin, yana riƙe sharhi (comments) da ke sama da saituna, tebura da asusai da kuma bayansu; har da na asusu ko rukunin da ka sauya wa suna; na asusun da ka cire ana watsar da su, haka ma sharhin da ke cikin ƙima mai layuka da yawa |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` na kowane asusu |
 | `~/.local/share/ccam/groups/<group>/` | Saituna, sabobin MCP, extensions da tarihi da ake rabawa |
 | `~/.local/state/ccam/` | Cache na amfani, rikodin iyaka, kulle-kulle, bayanai da sauran yanayi (duba jerin da ke ƙarƙashin teburin) |

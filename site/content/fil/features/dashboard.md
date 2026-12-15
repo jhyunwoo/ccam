@@ -4,7 +4,7 @@ description: "Sa terminal, nagbubukas ang ccam ng full-screen dashboard ng mga a
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 Kapag pinatakbo mo ang `ccam` nang walang argument at terminal ang standard input at output, magbubukas ito ng full-screen dashboard; kung hindi terminal ang mga ito, ipi-print nito ang `ccam list`. Makikita sa dashboard ang bawat account kasama ang usage at mga group nito, at magagawa mo rito ang ginagawa ng mga command: magsimula ng account, magdagdag, mag-log in, mag-edit ng mga group, magtakda ng patakaran sa folder, maglista ng mga background session, magsuri at mag-ayos. Nagsasara ang dashboard kapag nagsimula ka ng account o nag-attach sa isang background session. Kapag nagdagdag ka naman ng account o nag-log in, sandaling ipinapaubaya ang terminal sa hakbang na iyon, saka bumabalik ang dashboard.
@@ -230,6 +230,7 @@ Sa unang beses, wala pang tala ang ccam, kaya ang pamagat ng dialog ay `Copy fro
 Ang kinokopya: `settings.json`, `keybindings.json`, `CLAUDE.md`, ang mga folder na `agents`, `commands`, `skills`, `plugins`, `output-styles` at `rules`, at ang mga user MCP server ng `~/.claude.json`: ang mga item na puwedeng i-share ng isang [group](/features/share), maliban sa kasaysayan ng usapan. Hindi nito binubura ang mga inalis sa `~/.claude`, at hindi nito isinasama ang `hooks/`, `skills/synced/` at mga login token.
 
 - Hindi gagalawin ang file na binago ng isang account. Pinapalitan lang ng ccam ang isang file kapag ang kopya ng account ay ang huling nakita ng ccam sa `~/.claude`; kung hindi, nagtatapos ang status line sa `1 file differs in the accounts and stays as it is`. Pinagsasama naman ang `settings.json` at `keybindings.json`: idinaragdag ang mga bagong key at nananaig ang sariling value ng account. Itinuturo sa folder ng group o ng account ang mga path sa mga plugin registry.
+- Isang checkout ang plugin marketplace (`plugins/marketplaces/<name>`), kaya buo itong ina-update ng ccam o hindi talaga: kapag hawak pa ng account ang lahat ng laman nito gaya ng huling nakita ng ccam sa `~/.claude`. Kapag may binago ang account sa alinman sa mga file nito, mananatili ang buong marketplace ayon sa account; kapag kulang sa account ang marketplace na nakita na dati ng ccam, walang makokopya rito. Ang marketplace na bago sa `~/.claude` ay mapupunta sa bawat account.
 - Bago palitan o pagsamahin ang isang file, kinokopya muna ito sa `.ccam-backup/<time>/` sa folder ng group o ng account na iyon.
 - Hindi isinusulat ang `.claude.json` ng tumatakbong account habang maaari ring magsulat dito ang Claude Code: naghihintay ang mga MCP server nito, sinasabi ng status line na `MCP servers wait until no session runs in side`, at magtatanong ulit ang susunod na dashboard pagkatapos matapos ang session.
 - Binabasa lang ang `~/.claude` at `~/.claude.json`. Itinatago ng ccam ang tala nito sa `~/.local/state/ccam/claude-home.json`.

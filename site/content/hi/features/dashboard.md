@@ -4,7 +4,7 @@ description: "टर्मिनल में ccam पूरी स्क्र�
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 standard input और output टर्मिनल हों, तो बिना आर्ग्युमेंट के `ccam` चलाने पर पूरी स्क्रीन का डैशबोर्ड खुलता है। वरना ccam वही सूची प्रिंट करता है जो `ccam list` देता है। डैशबोर्ड में हर अकाउंट अपने उपयोग और ग्रुप के साथ दिखता है, और कमांड वाले सारे काम यहीं से हो जाते हैं: Claude Code शुरू करना, अकाउंट जोड़ना, लॉग इन करना, ग्रुप बदलना, फ़ोल्डर के नियम तय करना, background sessions देखना, जाँचना और ठीक करना। कोई अकाउंट शुरू करते ही, या किसी background session से जुड़ते ही, डैशबोर्ड बंद हो जाता है। अकाउंट जोड़ते या लॉग इन करते समय वह थोड़ी देर के लिए टर्मिनल छोड़ देता है और काम पूरा होते ही लौट आता है।
@@ -230,6 +230,7 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ccam ये कॉपी करता है: `settings.json`, `keybindings.json`, `CLAUDE.md`, फ़ोल्डर `agents`, `commands`, `skills`, `plugins`, `output-styles` और `rules`, और `~/.claude.json` के user MCP सर्वर। यानी वे आइटम जिन्हें कोई [ग्रुप](/features/share) साझा कर सकता है, बातचीत के इतिहास के बिना। जो चीज़ `~/.claude` से हटा दी गई, उसे ccam मिटाता नहीं है, और `hooks/`, `skills/synced/` और लॉगिन tokens को छोड़ देता है।
 
 - अकाउंट ने जो फ़ाइल बदली है, वह जैसी है वैसी रहती है। ccam फ़ाइल तभी बदलता है जब अकाउंट की कॉपी वही हो जो ccam ने `~/.claude` में आख़िरी बार देखी थी; वरना स्टेटस लाइन `1 file differs in the accounts and stays as it is` पर ख़त्म होती है। `settings.json` और `keybindings.json` को बदलने की जगह मिलाया जाता है: नई keys जुड़ जाती हैं और अकाउंट की अपनी values बनी रहती हैं। plugin रजिस्ट्री के पाथ ग्रुप या अकाउंट के फ़ोल्डर की ओर कर दिए जाते हैं।
+- plugin marketplace (`plugins/marketplaces/<name>`) एक ही checkout है, इसलिए ccam उसे या तो पूरा अपडेट करता है या बिल्कुल नहीं: सिर्फ़ तब, जब अकाउंट के पास अब भी वह पूरा वैसा ही हो जैसा ccam ने उसे आख़िरी बार `~/.claude` में देखा था। अगर अकाउंट ने उसकी कोई भी फ़ाइल बदली है, तो पूरा marketplace वैसा ही रहता है जैसा अकाउंट के पास है; अगर अकाउंट के पास ऐसा कोई marketplace नहीं है जो ccam ने पहले देखा था, तो उसका कुछ भी कॉपी नहीं होता। `~/.claude` में नया आया marketplace हर अकाउंट तक पहुँचता है।
 - जो फ़ाइल बदली या मिलाई जाती है, उसे पहले उस ग्रुप या अकाउंट के फ़ोल्डर में `.ccam-backup/<time>/` में कॉपी किया जाता है।
 - चल रहे अकाउंट की `.claude.json` तब नहीं लिखी जाती जब Claude Code भी उसे लिख सकता हो: उसके MCP सर्वर रुके रहते हैं, स्टेटस लाइन `MCP servers wait until no session runs in side` कहती है, और session ख़त्म होने के बाद अगला डैशबोर्ड दोबारा पूछता है।
 - `~/.claude` और `~/.claude.json` को ccam केवल पढ़ता है। अपना रिकॉर्ड वह `~/.local/state/ccam/claude-home.json` में रखता है।

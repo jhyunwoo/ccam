@@ -4,7 +4,7 @@ description: "No terminal, o ccam abre um painel em tela cheia com contas, grupo
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 Quando a entrada e a saída padrão são um terminal, o `ccam` sem argumentos abre um painel em tela cheia; fora de um terminal, ele imprime a saída do `ccam list`. O painel mostra todas as contas com o uso e os grupos de cada uma e faz o mesmo que os comandos: inicia contas, adiciona contas, faz login, altera grupos, define regras de pasta, lista sessões em segundo plano, verifica e repara. Ao iniciar uma conta ou se conectar a uma sessão em segundo plano, o painel fecha. Ao adicionar uma conta ou fazer login, ele cede o terminal por um momento e depois volta.
@@ -230,6 +230,7 @@ Na primeira vez, o ccam ainda não tem registro, então o diálogo se chama `Cop
 O que ele copia: `settings.json`, `keybindings.json`, `CLAUDE.md`, as pastas `agents`, `commands`, `skills`, `plugins`, `output-styles` e `rules`, e os servidores MCP de usuário do `~/.claude.json`: os itens que um [grupo](/features/share) pode compartilhar, sem o histórico de conversas. Ele não exclui o que foi removido do `~/.claude` e deixa de fora `hooks/`, `skills/synced/` e os tokens de login.
 
 - Um arquivo que uma conta alterou fica como está. O ccam só substitui um arquivo enquanto a cópia da conta ainda for a que o ccam viu por último no `~/.claude`; caso contrário, a linha de status termina com `1 file differs in the accounts and stays as it is`. O `settings.json` e o `keybindings.json` são mesclados: as chaves novas são adicionadas e os valores da própria conta prevalecem. Os caminhos nos registros de plugins passam a apontar para a pasta do grupo ou da conta.
+- Um marketplace de plugins (`plugins/marketplaces/<name>`) é um único checkout, então o ccam o atualiza por inteiro ou não atualiza: só enquanto a conta ainda tiver tudo como o ccam viu por último no `~/.claude`. Se a conta alterou qualquer arquivo dele, o marketplace inteiro fica como a conta o tem; se falta à conta um marketplace que o ccam viu antes, nada dele é copiado. Um marketplace novo no `~/.claude` chega a todas as contas.
 - Um arquivo substituído ou mesclado é copiado antes para `.ccam-backup/<time>/` na pasta daquele grupo ou conta.
 - O `.claude.json` de uma conta em execução não é gravado enquanto o Claude Code também pode gravá-lo: os servidores MCP esperam, a linha de status diz `MCP servers wait until no session runs in side`, e o próximo painel, depois que a sessão terminar, pergunta de novo.
 - O `~/.claude` e o `~/.claude.json` são apenas lidos. O ccam guarda seu registro em `~/.local/state/ccam/claude-home.json`.

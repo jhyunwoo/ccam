@@ -5,7 +5,7 @@ description: "Kila amri na chaguo la ccam, kuanzia ccam add na ccam <name> hadi 
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "b3bd500d62c3"
+sourceHash: "a3f40f311947"
 ---
 
 Weka `--dry-run` kabla ya amri ili kuona ingefanya nini bila kuifanya, kwa mfano `ccam --dry-run work`. Hutumika unapoanzisha Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) na pamoja na `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` na `doctor --fix`. Amri zinazosoma tu, kama `list`, `usage`, `share` na `ext`, huikubali, lakini hazibadilishi chochote kwa vyovyote vile. Amri nyingine zote huikataa badala ya kuendeshwa, ikiwemo `group rename`.
@@ -140,7 +140,7 @@ Taarifa za kuingia kwenye seva za MCP hazinakiliwi, kwa sababu nakala yake ingew
 
 | Njia | Yaliyomo |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Akaunti, vikundi na mipangilio (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Mipangilio huwekwa juu kabisa, kabla ya `[[group]]`, `[[profile]]` au `[[folder]]` ya kwanza: mpangilio ulio chini ya jedwali huwa sehemu ya jedwali hilo, kwa hiyo ccam huonya kuhusu mpangilio huo katika kila uanzishaji na katika `ccam doctor`, na amri zinazohifadhi usanidi hukataa hadi uhamishwe. ccam inapohifadhi faili, huweka maoni (comments) yaliyo juu na baada ya mipangilio, majedwali na akaunti; yale ya akaunti unayoiondoa au kuibadilisha jina hupotea, na pia maoni yaliyo ndani ya thamani inayochukua mistari kadhaa |
+| `~/.config/ccam/config.toml` | Akaunti, vikundi na mipangilio (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Mipangilio huwekwa juu kabisa, kabla ya `[[group]]`, `[[profile]]` au `[[folder]]` ya kwanza: mpangilio ulio chini ya jedwali huwa sehemu ya jedwali hilo, kwa hiyo ccam huonya kuhusu mpangilio huo katika kila uanzishaji na katika `ccam doctor`, na amri zinazohifadhi usanidi hukataa hadi uhamishwe. ccam inapohifadhi faili, huweka maoni (comments) yaliyo juu na baada ya mipangilio, majedwali na akaunti; pia yale ya akaunti au kikundi unachobadilisha jina; yale ya akaunti unayoiondoa hupotea, na pia maoni yaliyo ndani ya thamani inayochukua mistari kadhaa |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` ya kila akaunti |
 | `~/.local/share/ccam/groups/<group>/` | Mipangilio, seva za MCP, viendelezi na historia vinavyoshirikiwa |
 | `~/.local/state/ccam/` | Cache ya matumizi, rekodi za vikomo, kufuli, maelezo na hali nyingine (tazama orodha iliyo chini ya jedwali) |

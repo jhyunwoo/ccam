@@ -4,7 +4,7 @@ description: "ターミナルでccamを実行すると、アカウント、グ�
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 引数なしの`ccam`は、標準入力と標準出力がターミナルなら全画面のダッシュボードを開き、そうでなければ`ccam list`と同じ一覧を出力します。ダッシュボードにはすべてのアカウントが使用量やグループとともに並び、コマンドと同じ操作をここで行えます。起動、追加、ログイン、グループの変更、フォルダーのルールの設定、バックグラウンドセッションの一覧表示、点検と修復です。アカウントを起動するか、バックグラウンドセッションにアタッチするとダッシュボードは閉じます。アカウントの追加やログインでは少しの間ターミナルを明け渡し、終わるとダッシュボードに戻ります。
@@ -230,6 +230,7 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 コピーするのは、`settings.json`、`keybindings.json`、`CLAUDE.md`、フォルダーの`agents`、`commands`、`skills`、`plugins`、`output-styles`、`rules`、そして`~/.claude.json`にあるユーザーのMCPサーバーです。つまり、[グループ](/features/share)が共有できる項目から会話履歴を除いたものです。`~/.claude`から削除されたものは削除せず、`hooks/`、`skills/synced/`、ログインのトークンはコピーしません。
 
 - アカウントが変更したファイルは、そのまま残ります。ccamがファイルを置き換えるのは、アカウントにあるコピーが、ccamが`~/.claude`で最後に見たものと同じ間だけです。そうでなければ、ステータスラインの最後に`1 file differs in the accounts and stays as it is`と表示されます。`settings.json`と`keybindings.json`は置き換えず、マージします。新しいキーを追加し、アカウント自身の値を優先します。プラグインのレジストリにあるパスは、グループまたはアカウントのフォルダーを指すように書き換えます。
+- プラグインのマーケットプレイス（`plugins/marketplaces/<name>`）は1つのチェックアウトなので、ccamは丸ごと更新するか、まったく更新しないかのどちらかです。更新するのは、アカウントにあるマーケットプレイスの全体が、ccamが`~/.claude`で最後に見たものと同じ間だけです。アカウントがファイルを1つでも変更していれば、マーケットプレイス全体がアカウントにあるままで残ります。ccamが以前に見たマーケットプレイスがアカウントになければ、何もコピーしません。`~/.claude`に新しく増えたマーケットプレイスは、すべてのアカウントに届きます。
 - 置き換えるかマージするファイルは、先にそのグループまたはアカウントのフォルダーの`.ccam-backup/<time>/`にコピーします。
 - 実行中のアカウントの`.claude.json`は、Claude Codeも書き込むおそれがあるあいだは書き込みません。MCPサーバーは待機し、ステータスラインに`MCP servers wait until no session runs in side`と表示されます。セッションが終わったあとの最初のダッシュボードで、もう一度尋ねます。
 - `~/.claude`と`~/.claude.json`は読み取るだけです。ccamは記録を`~/.local/state/ccam/claude-home.json`に残します。

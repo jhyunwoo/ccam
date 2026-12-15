@@ -5,7 +5,7 @@ description: "Mọi lệnh và tùy chọn của ccam, từ ccam add và ccam <n
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "b3bd500d62c3"
+sourceHash: "a3f40f311947"
 ---
 
 Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
@@ -140,7 +140,7 @@ ccam không sao chép thông tin đăng nhập máy chủ MCP, vì bản sao s�
 
 | Đường dẫn | Nội dung |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Tài khoản, nhóm và cài đặt (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Cài đặt phải nằm ở đầu tệp, phía trên `[[group]]`, `[[profile]]` hoặc `[[folder]]` đầu tiên: cài đặt nằm dưới một bảng thì thuộc về bảng đó, nên ccam cảnh báo ở mỗi lần khởi động và trong `ccam doctor`, còn các lệnh lưu cấu hình từ chối chạy cho đến khi bạn dời cài đặt đó lên. Khi ccam lưu tệp, các chú thích phía trên và phía sau cài đặt, bảng và tài khoản được giữ lại; chú thích của tài khoản bị xóa hoặc đổi tên sẽ mất, chú thích nằm trong một giá trị trải trên nhiều dòng cũng vậy |
+| `~/.config/ccam/config.toml` | Tài khoản, nhóm và cài đặt (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Cài đặt phải nằm ở đầu tệp, phía trên `[[group]]`, `[[profile]]` hoặc `[[folder]]` đầu tiên: cài đặt nằm dưới một bảng thì thuộc về bảng đó, nên ccam cảnh báo ở mỗi lần khởi động và trong `ccam doctor`, còn các lệnh lưu cấu hình từ chối chạy cho đến khi bạn dời cài đặt đó lên. Khi ccam lưu tệp, các chú thích phía trên và phía sau cài đặt, bảng và tài khoản được giữ lại; kể cả của tài khoản hoặc nhóm bạn đổi tên; chú thích của tài khoản bị xóa sẽ mất, chú thích nằm trong một giá trị trải trên nhiều dòng cũng vậy |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` của từng tài khoản |
 | `~/.local/share/ccam/groups/<group>/` | Cài đặt, máy chủ MCP, tiện ích mở rộng và lịch sử dùng chung |
 | `~/.local/state/ccam/` | Bộ nhớ đệm mức sử dụng, bản ghi giới hạn, khóa, ghi chú và các trạng thái khác (xem danh sách bên dưới bảng) |

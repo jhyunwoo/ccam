@@ -23,7 +23,11 @@
 ## 명령
 - 빌드: go build ./cmd/ccam
 - 테스트: go test ./...  (internal/e2e는 실제 바이너리를 빌드해 fake claude로 돌린다)
-- Windows 테스트(WSL에서): scripts/windows-test.sh  (교차 컴파일한 테스트를 Windows 호스트에서 실행)
+- Windows·Linux 테스트와 설치 확인: 이 Mac이 아니라 herdr-core에 연결된 `windows-server`·`linux-server`에서 한다(`hc exec --on <머신>`, 목록은 `hc ls --json`의 machines). 경로·파일 링크·권한·/proc처럼 운영체제마다 다른 코드를 바꾸면 그 머신에서 해당 패키지 테스트를 돌린다
+  - 두 머신에는 Go가 없다. 테스트를 교차 컴파일해(`GOOS=windows GOARCH=amd64 go test -c`, Linux는 `GOOS=linux`) `hc file write --on <머신> <경로> < 파일`로 보낸다. 한 번에 8 MB까지라 넘으면 `split -b 7m`으로 나눠 보내고 `copy /b`(Windows)·`cat`(Linux)으로 이은 뒤 sha256을 비교한다
+  - 테스트는 패키지 폴더 기준으로 testdata/를 읽는다. 패키지의 testdata/를 함께 보내 그 폴더에서 실행한다(빠뜨리면 usage 테스트가 HTTP 404로 실패한다). e2e는 scripts/windows-test.sh처럼 ccam·fakeclaude·releases와 저장소 사본을 `CCAM_E2E_BIN`·`CCAM_E2E_FAKE`·`CCAM_E2E_ROOT`·`CCAM_E2E_RELEASES`로 넘긴다
+  - windows-server는 cmd(cp949)이고 관리자가 아니다. 테스트 실행 파일은 전체 경로로 `cmd /c "<경로>\x.test.exe -test.timeout=9m"`처럼 부른다(PowerShell은 `-test.timeout`을 점에서 자른다). `hc exec --timeout`은 600초까지, 더 걸리면 `hc run --on <머신> --bg`와 `hc wait`. 끝나면 보낸 폴더를 지운다
+- WSL이 있는 컴퓨터에서는 scripts/windows-test.sh  (교차 컴파일한 테스트를 Windows 호스트에서 실행)
 - 린트: golangci-lint run
 - 벤치마크: go test -bench=. -benchmem ./...
 - 실행 경로 측정: scripts/perf-check.sh (hyperfine), 회귀 비교: scripts/bench-compare.sh <base>

@@ -5,7 +5,7 @@ description: "ccam 的全部命令和选项，从 ccam add、ccam <name> 到 cca
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "b3bd500d62c3"
+sourceHash: "a3f40f311947"
 ---
 
 想知道一条命令会做什么而又不真正执行，就在命令前面加上 `--dry-run`，例如 `ccam --dry-run work`。启动 Claude Code 的命令（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）以及 `group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 都支持这个选项。`list`、`usage`、`share`、`ext` 这类只读命令也接受它，反正它们本来就不会改动任何东西。其余命令遇到它会直接拒绝，不会运行，`group rename` 也是如此。
@@ -140,7 +140,7 @@ MCP 登录不会复制，因为复制过去的登录会把其他持有者登出�
 
 | 路径 | 内容 |
 | --- | --- |
-| `~/.config/ccam/config.toml` | 账号、组和设置（`theme`、`usage_source`、`relay`、`auto_switch`、`cross_org` …）。设置要写在文件顶部、第一个 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之前：写在某个表下面的设置会归属那个表，所以 ccam 每次启动时和 `ccam doctor` 都会对此发出警告，会保存配置的命令也会拒绝执行，直到你把它移到顶部。ccam 保存这个文件时，会保留设置、表和账号上方与后面的注释；删除或重命名的账号的注释会被丢弃，跨多行的值里面的注释也会被丢弃 |
+| `~/.config/ccam/config.toml` | 账号、组和设置（`theme`、`usage_source`、`relay`、`auto_switch`、`cross_org` …）。设置要写在文件顶部、第一个 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之前：写在某个表下面的设置会归属那个表，所以 ccam 每次启动时和 `ccam doctor` 都会对此发出警告，会保存配置的命令也会拒绝执行，直到你把它移到顶部。ccam 保存这个文件时，会保留设置、表和账号上方与后面的注释，重命名的账号或组的注释也会保留；删除的账号的注释会被丢弃，跨多行的值里面的注释也会被丢弃 |
 | `~/.local/share/ccam/profiles/<name>/` | 每个账号的 `CLAUDE_CONFIG_DIR` |
 | `~/.local/share/ccam/groups/<group>/` | 共享的设置、MCP 服务器、扩展和对话历史 |
 | `~/.local/state/ccam/` | 用量缓存、用量限制记录、锁、交接记录和其他状态（见表格下方的列表） |

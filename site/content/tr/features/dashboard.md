@@ -4,7 +4,7 @@ description: "ccam terminalde hesaplar, gruplar, klasör kuralları, uzantılar 
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "6da4ae7f3c72"
+sourceHash: "4fde336e59ec"
 ---
 
 `ccam` komutunu argümansız çalıştırdığınızda, standart girdi ve çıktı bir terminale bağlıysa tam ekran bir kontrol paneli açılır; değilse `ccam list` çıktısı yazdırılır. Panel her hesabı kullanımı ve gruplarıyla birlikte gösterir; komutların yaptığı işleri de yapar: başlatma, hesap ekleme, giriş yapma, grupları değiştirme, klasör kuralı belirleme, arka plan oturumlarını listeleme, denetleme ve onarma. Bir hesabı başlattığınızda ya da bir arka plan oturumuna bağlandığınızda panel kapanır. Hesap ekleme ve giriş ise terminali kısa bir süreliğine devralır, ardından kontrol paneli geri gelir.
@@ -230,6 +230,7 @@ Bazı araçlar beceri, eklenti, hook ya da MCP sunucularını `~/.claude` ve `~/
 Kopyaladıkları: `settings.json`, `keybindings.json`, `CLAUDE.md`, `agents`, `commands`, `skills`, `plugins`, `output-styles` ve `rules` klasörleri ile `~/.claude.json` içindeki kullanıcı MCP sunucuları. Bunlar, konuşma geçmişi hariç, bir [grubun](/features/share) paylaşabileceği öğelerdir. `~/.claude` içinden kaldırılanları silmez; `hooks/`, `skills/synced/` ve giriş tokenlarını da dışarıda bırakır.
 
 - Bir hesabın değiştirdiği dosya olduğu gibi kalır. ccam bir dosyayı ancak hesaptaki kopya, ccam'in `~/.claude` içinde son gördüğü kopyayla aynıyken değiştirir; aksi halde durum satırı `1 file differs in the accounts and stays as it is` ile biter. `settings.json` ve `keybindings.json` ise birleştirilir: yeni anahtarlar eklenir, hesabın kendi değerleri geçerli olur. Eklenti kayıtlarındaki yollar grubun ya da hesabın klasörünü gösterecek şekilde ayarlanır.
+- Bir eklenti marketplace'i (`plugins/marketplaces/<name>`) tek bir checkout'tur; bu yüzden ccam onu ya bütünüyle günceller ya hiç güncellemez: yalnızca hesap, marketplace'in tamamını ccam'in `~/.claude` içinde son gördüğü hâliyle taşıyorsa. Hesap dosyalarından herhangi birini değiştirdiyse marketplace'in tamamı hesaptaki hâliyle kalır; hesapta ccam'in daha önce gördüğü bir marketplace yoksa hiçbiri kopyalanmaz. `~/.claude` içinde yeni olan bir marketplace bütün hesaplara ulaşır.
 - Değiştirilen ya da birleştirilen dosya önce, ilgili grubun ya da hesabın klasöründeki `.ccam-backup/<time>/` içine kopyalanır.
 - Çalışan bir hesabın `.claude.json` dosyasına, Claude Code da yazıyor olabileceği sürece yazılmaz: MCP sunucuları bekler, durum satırı `MCP servers wait until no session runs in side` der ve oturum bittikten sonraki ilk kontrol paneli yine sorar.
 - `~/.claude` ve `~/.claude.json` yalnızca okunur. ccam kaydını `~/.local/state/ccam/claude-home.json` dosyasında tutar.
