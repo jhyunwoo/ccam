@@ -1,5 +1,6 @@
-// Serves dist/client like Workers Static Assets: directory index.html,
-// trailing-slash redirects, 404.html, _redirects, and the "/*" headers from
+// Serves dist/client like Workers Static Assets with drop-trailing-slash:
+// <path> serves <path>/index.html, "<path>/" redirects to <path>, 404.html,
+// _redirects, and the "/*" headers from
 // _headers (so tests run under the real CSP). Usage: node scripts/serve.ts [port]
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -56,8 +57,8 @@ createServer(async (req, res) => {
   }
   const safe = normalize(p).replace(/^(\.\.[/\\])+/, "");
   let target = await file(join(root, safe));
-  if (!target && !p.endsWith("/") && (await file(join(root, safe, "index.html")))) {
-    res.writeHead(307, { Location: p + "/" }).end();
+  if (!target && p !== "/" && p.endsWith("/") && (await file(join(root, safe, "index.html")))) {
+    res.writeHead(307, { Location: p.slice(0, -1) }).end();
     return;
   }
   if (!target) target = await file(join(root, safe, "index.html"));

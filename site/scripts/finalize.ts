@@ -6,6 +6,7 @@ import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
 import { locales, localeAliases } from "../i18n/locales.ts";
 import { moved } from "../lib/moved.ts";
+import { SITE } from "../lib/paths.ts";
 import { SPECULATION, THEME_INIT } from "../lib/trusted.ts";
 
 export const OUT = "dist/client";
@@ -25,6 +26,16 @@ export async function walk(dir: string): Promise<string[]> {
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("base64");
 const short = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 10);
+
+// trailingSlash: true only makes the export write <path>/index.html, but the
+// framework, like Next.js, also ends same-origin canonical, hreflang and
+// og:url addresses with a slash, the root included. Page addresses have
+// none (deploy/wrangler.jsonc), and the root is written https://ccam.dev.
+const site = SITE.replace(/[.]/g, "\\.");
+const metadataSlash = new RegExp(`(<link rel="(?:canonical|alternate)"[^>]*? href="${site}(?:/[^"]*?)?|<meta property="og:url" content="${site}(?:/[^"]*?)?)/"`, "g");
+export function dropMetadataSlash(html: string): string {
+  return html.replace(metadataSlash, '$1"');
+}
 
 async function main() {
   const files = await walk(OUT);
@@ -52,6 +63,7 @@ async function main() {
     }
     // Everything else inline is the vinext navigation runtime and RSC payload.
     html = html.replace(/<script>([\s\S]*?)<\/script>/g, (whole, body: string) => (body === THEME_INIT ? whole : ""));
+    html = dropMetadataSlash(html);
     for (const [tag] of html.matchAll(/<script\b[^>]*>/gi)) {
       if (!SCRIPT_TAGS.includes(tag)) throw new Error(`${file}: unexpected ${tag}`);
     }
@@ -151,16 +163,17 @@ async function main() {
   // copy, to the page they became.
   for (const { from, to } of moved) {
     for (const { code } of locales) {
-      lines.push(`/${code}/${from}/ /${code}/${to}/ 301`, `/${code}/${from} /${code}/${to}/ 301`, `/${code}/${from}.md /${code}/${to}.md 301`);
+      lines.push(`/${code}/${from}/ /${code}/${to} 301`, `/${code}/${from} /${code}/${to} 301`, `/${code}/${from}.md /${code}/${to}.md 301`);
     }
   }
-  // html_handling adds a missing trailing slash with a 307; search engines
-  // should see a permanent redirect instead. Static rules go before the
-  // splats: any rule after a splat counts against the 100 dynamic rules.
+  // Page addresses have no trailing slash. html_handling drops one with a
+  // 307; search engines should see a permanent redirect from the old
+  // address instead. Static rules go before the splats: any rule after a
+  // splat counts against the 100 dynamic rules.
   for (const f of htmlFiles) {
     const dir = relative(OUT, f).replace(/\/?index\.html$/, "");
     if (!f.endsWith("index.html") || !dir || dir === "en" || dir === "404") continue;
-    lines.push(`/${dir} /${dir}/ 301`);
+    lines.push(`/${dir}/ /${dir} 301`);
   }
   for (const [alias, code] of Object.entries(localeAliases)) {
     if (codes.has(code)) lines.push(`/${alias}/* /${code}/:splat 301`);

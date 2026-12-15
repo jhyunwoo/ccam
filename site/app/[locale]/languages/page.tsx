@@ -9,12 +9,12 @@ import coverage from "../../../data/coverage.json";
 type Props = { params: Promise<{ locale: string }> };
 
 const built = () => locales.filter((l) => hasMessages(l.code));
-const alternates = () => Object.fromEntries(built().map((l) => [l.code, `/${l.code}/languages/`]));
+const alternates = () => Object.fromEntries(built().map((l) => [l.code, `/${l.code}/languages`]));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const m = getMessages(locale);
-  return seo({ locale, title: pageTitle(locale, m.languages.title), description: format(locale, m.languages.description, { count: built().length }), path: `/${locale}/languages/`, alternates: alternates(), og: ogPath(locale, "languages") });
+  return seo({ locale, title: pageTitle(locale, m.languages.title), description: format(locale, m.languages.description, { count: built().length }), path: `/${locale}/languages`, alternates: alternates(), og: ogPath(locale, "languages") });
 }
 
 export default async function Languages({ params }: Props) {

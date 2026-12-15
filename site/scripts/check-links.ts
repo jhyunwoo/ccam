@@ -1,10 +1,10 @@
 // Internal links, assets and #fragments resolve in the build, and every page
 // is listed once in the docs sidebar. External links are not checked, to keep
 // this check offline.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { nav } from "../lib/nav.ts";
-import { fail, OUT, sourcePages, walk } from "./lib.ts";
+import { fail, htmlFile, OUT, sourcePages, walk } from "./lib.ts";
 
 const errors: string[] = [];
 const listed: string[] = nav.flatMap((g) => [...g.pages]);
@@ -17,7 +17,7 @@ for (const id of listed) if (!english.includes(id)) errors.push(`lib/nav.ts list
 const ok = (path: string) => {
   const p = decodeURIComponent(path.split("#")[0].split("?")[0]);
   if (!p) return true;
-  return existsSync(join(OUT, p)) && !p.endsWith("/") ? true : existsSync(join(OUT, p, "index.html"));
+  return (existsSync(join(OUT, p)) && statSync(join(OUT, p)).isFile()) || existsSync(join(OUT, p, "index.html"));
 };
 const ids = new Map<string, Set<string>>();
 const idsOf = (path: string) => {
@@ -31,7 +31,11 @@ for (const f of (await walk(OUT)).filter((f) => f.endsWith(".html"))) {
     if (url.startsWith("//")) continue;
     if (!ok(url)) errors.push(`${relative(OUT, f)}: ${attr}=${url}`);
     const [path, hash] = url.split("#");
-    if (hash && path.endsWith("/") && !idsOf(path).has(decodeURIComponent(hash))) errors.push(`${relative(OUT, f)}: no #${hash} on ${path}`);
+    // Page addresses drop the trailing slash (deploy/wrangler.jsonc); a link
+    // to "/ko/" would go through a redirect.
+    const bare = path.split("?")[0];
+    if (attr === "href" && bare !== "/" && bare.endsWith("/")) errors.push(`${relative(OUT, f)}: href=${url} ends with /`);
+    if (hash && existsSync(htmlFile(decodeURIComponent(bare))) && !idsOf(bare).has(decodeURIComponent(hash))) errors.push(`${relative(OUT, f)}: no #${hash} on ${path}`);
   }
 }
 fail(errors, "links");
