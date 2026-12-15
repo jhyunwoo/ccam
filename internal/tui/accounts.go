@@ -100,6 +100,9 @@ func (d *Dashboard) accountsView(w int) ([]string, int) {
 	}
 	head += "Groups"
 	out := []string{t.dim().Render(head)}
+	if total, ok := d.totalLine(w); ok {
+		out = append([]string{total}, out...)
+	}
 	def, _ := d.cfg.DefaultProfile()
 	here, _ := d.here()
 	now := d.now()
@@ -148,7 +151,65 @@ func (d *Dashboard) accountsView(w int) ([]string, int) {
 		}
 		out = append(out, line)
 	}
-	return out, d.cursor[tabAccounts] + 1
+	return out, d.cursor[tabAccounts] + len(out) - len(d.cfg.Profiles)
+}
+
+// totalLine is how much of all accounts' 5-hour, weekly and Fable limits
+// is used: for each window, the mean over the accounts that have data and
+// that window (an account at its limit counts as 100%). It is false with
+// fewer than two accounts.
+func (d *Dashboard) totalLine(w int) (string, bool) {
+	t := d.theme
+	if len(d.cfg.Profiles) < 2 {
+		return "", false
+	}
+	var sum, n [3]float64
+	counted := 0
+	for _, p := range d.cfg.Profiles {
+		r, ok := d.usage[p.Name]
+		if !ok || r.Limits == nil {
+			continue
+		}
+		counted++
+		for i, win := range []usage.Window{r.Limits.FiveHour, r.Limits.Weekly, modelWindow(r.Limits, "fable")} {
+			if win.Known {
+				sum[i] += win.Percent
+				n[i]++
+			}
+		}
+	}
+	label := fmt.Sprintf("All accounts (%d of %d)", counted, len(d.cfg.Profiles))
+	if counted == len(d.cfg.Profiles) {
+		label = fmt.Sprintf("All accounts (%d)", counted)
+	}
+	names := []string{"5-hour", "Weekly", "Fable"}
+	// " <label>  5-hour 100%   Weekly 100%   Fable 100%", then a bar and a
+	// space in front of each percentage where there is room.
+	fixed := 1 + ansi.StringWidth(label) + 2 + 2*3
+	for _, name := range names {
+		fixed += len(name) + 1 + 4
+	}
+	barW := min(20, (w-fixed)/3-1)
+	line := " " + t.dim().Render(label) + "  "
+	for i, name := range names {
+		if i > 0 {
+			line += "   "
+		}
+		line += t.dim().Render(name) + " "
+		if n[i] == 0 {
+			if barW >= 4 {
+				line += strings.Repeat(" ", barW+1)
+			}
+			line += t.dim().Render(padLeft("-", 4))
+			continue
+		}
+		pct := sum[i] / n[i]
+		if barW >= 4 {
+			line += t.bar(pct, barW) + " "
+		}
+		line += t.percentStyle(pct).Render(fmt.Sprintf("%3.0f%%", pct))
+	}
+	return line, true
 }
 
 // usageCell is the 5-hour, weekly and Fable columns: for each its bar (with
