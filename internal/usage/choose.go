@@ -299,10 +299,16 @@ func (p Policy) why(r *Report, reports []*Report, now time.Time, every string) s
 	switch p.Strategy {
 	case Expiring:
 		if at := r.Limits.FiveHour.ResetsAt; !at.IsZero() {
+			if tie := p.tiedWhy(r, reports, func(o *Report) time.Duration { return resetIn(o, now) }); tie != "" {
+				return fmt.Sprintf("its 5-hour window resets in %s, %s", Duration(at.Sub(now)), tie)
+			}
 			return fmt.Sprintf("its 5-hour window resets first, in %s (%s)", Duration(at.Sub(now)), five)
 		}
 	case ExpiringWeekly:
 		if in := weekResetIn(r, now); in != never {
+			if tie := p.tiedWhy(r, reports, func(o *Report) time.Duration { return weekResetIn(o, now) }); tie != "" {
+				return fmt.Sprintf("its week resets in %s, %s", Duration(in), tie)
+			}
 			return fmt.Sprintf("its week resets first, in %s (%.0f%% of its week used)", Duration(in), r.Limits.Weekly.Percent)
 		}
 		return fmt.Sprintf("its weekly reset is unknown (%s)", five)
@@ -321,6 +327,40 @@ func (p Policy) why(r *Report, reports []*Report, now time.Time, every string) s
 		return why
 	}
 	return five + ", the least"
+}
+
+// tiedWhy says why r was taken over the accounts that reset when it does
+// (resetIn of each), where fewer decides: against the one fewer would take
+// next. It is "" when no other account resets then.
+func (p Policy) tiedWhy(r *Report, reports []*Report, resetIn func(*Report) time.Duration) string {
+	rs, _ := p.pool(reports)
+	var names []string
+	var next *Report
+	for _, o := range rs {
+		if o == r || resetIn(o) != resetIn(r) {
+			continue
+		}
+		names = append(names, o.Name+"'s")
+		if next == nil || fewer(o, next) {
+			next = o
+		}
+	}
+	if next == nil {
+		return ""
+	}
+	as := "as " + names[0] + " does"
+	if len(names) > 1 {
+		as = "as " + strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1] + " do"
+	}
+	five, nextFive := r.Limits.FiveHour.Percent, next.Limits.FiveHour.Percent
+	week, nextWeek := r.Limits.Weekly.Percent, next.Limits.Weekly.Percent
+	switch {
+	case five < nextFive:
+		return fmt.Sprintf("%s, and it has less of its 5 hours used (%.0f%% against %.0f%%)", as, five, nextFive)
+	case five == nextFive && week < nextWeek:
+		return fmt.Sprintf("%s, and it has as much of its 5 hours used (%.0f%%) but less of its week (%.0f%% against %.0f%%)", as, five, week, nextWeek)
+	}
+	return fmt.Sprintf("%s, with as much of its 5 hours and its week used (%.0f%%, %.0f%%)", as, five, week)
 }
 
 // nearWhy says why headroom took r over the account with the least of its
