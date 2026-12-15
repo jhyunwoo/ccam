@@ -1565,6 +1565,55 @@ func TestTotalUsageKeepsTheSelectedRowInView(t *testing.T) {
 	}
 }
 
+// Copying from ~/.claude changes what the Extensions and Health tabs show,
+// so they load again.
+func TestHomeCopyReloadsTabs(t *testing.T) {
+	f := newFake(t)
+	f.homeRes = homesync.Result{Accounts: []string{"personal"}}
+	m, c := homeDashAt(f)
+	// Health, Sign-ins, Extensions, and back to Health.
+	m = press(t, m, "left", "left", "left", "right", "right")
+	if !m.(*Dashboard).loaded[tabExtensions] {
+		t.Fatal("Extensions was not opened")
+	}
+	doctor := func() int {
+		n := 0
+		for _, call := range f.calls {
+			if strings.HasPrefix(call, "doctor ") {
+				n++
+			}
+		}
+		return n
+	}
+	if doctor() != 1 {
+		t.Fatalf("%v", f.calls)
+	}
+	m = drain(m.Update(homeMsg{offer: anOffer}))
+	c.t = c.t.Add(time.Second)
+	m = press(t, m, "enter")
+	if !slices.Contains(f.calls, "home apply") || doctor() != 2 {
+		t.Errorf("Health was not checked again after copying: %v", f.calls)
+	}
+	if m.(*Dashboard).loaded[tabExtensions] {
+		t.Error("Extensions keeps what it showed before copying")
+	}
+}
+
+// The notice counts the MCP servers that stay as the accounts have them.
+func TestHomeNoticeCountsServers(t *testing.T) {
+	for _, c := range []struct {
+		r    homesync.Result
+		want string
+	}{
+		{homesync.Result{KeptServers: 1}, "nothing was copied from ~/.claude; 1 MCP server differs in the accounts and stays as it is"},
+		{homesync.Result{Accounts: []string{"side"}, Kept: 2, KeptServers: 1}, "copied from ~/.claude into side; 2 files and 1 MCP server differ in the accounts and stay as they are"},
+	} {
+		if got := homeNotice(c.r); got != c.want {
+			t.Errorf("%+v: %q", c.r, got)
+		}
+	}
+}
+
 // When the accounts do not all fit, "↑ N more" and "↓ N more" count the
 // accounts out of view, and the all-accounts line and the column heads stay
 // where there is room for them and three lines of accounts.

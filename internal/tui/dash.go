@@ -195,6 +195,9 @@ type (
 		cfg    *config.Config
 		notice string
 		err    error
+		// extensions: the change reached the accounts' extensions and
+		// settings, so the Extensions and Health tabs load again.
+		extensions bool
 	}
 	extMsg struct {
 		view ExtView
@@ -459,6 +462,9 @@ func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if d.quitAfter {
 			return d, tea.Quit
+		}
+		if msg.extensions {
+			d.loaded[tabExtensions], d.loaded[tabHealth] = false, false
 		}
 		d.offerHome()
 		return d, d.openTab()

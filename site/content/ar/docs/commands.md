@@ -2,10 +2,10 @@
 title: "مرجع الأوامر"
 metaTitle: "مرجع أوامر ccam"
 description: "كل أوامر ccam وخياراتها، من ccam add وccam <name> إلى ccam usage وccam next وccam doctor."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 ضع `--dry-run` قبل أي أمر لترى ما سيفعله دون أن يفعله، مثل `ccam --dry-run work`. ويعمل ذلك عند تشغيل Claude Code (`ccam <name>` و`ccam run` و`ccam next` و`ccam agent` و`ccam attach` و`ccam ccusage`)، ومع `group` و`migrate` و`folder` و`shortcut` و`pick` و`update` و`uninstall` و`doctor --fix`. أما الأوامر التي تقرأ فقط، مثل `list` و`usage` و`share` و`ext`، فتقبله ولا تغيّر شيئًا في كل الأحوال. وترفضه بقية الأوامر بدلًا من أن تعمل، ومنها `group rename`.
@@ -140,7 +140,7 @@ sourceHash: "7eff3d0c1286"
 
 | المسار | المحتوى |
 | --- | --- |
-| `~/.config/ccam/config.toml` | الحسابات والمجموعات والإعدادات (`theme` و`usage_source` و`relay` و`auto_switch` و`cross_org` …). تُكتب الإعدادات في الأعلى، فوق أول `[[group]]` أو `[[profile]]` أو `[[folder]]`: فالإعداد الذي تحت جدول ينتمي إلى ذلك الجدول، لذا ينبّه ccam إليه عند كل تشغيل وفي `ccam doctor`، وترفض الأوامر التي تحفظ الإعدادات العمل حتى يُنقل. ولا تبقى التعليقات حين يحفظ ccam الملف |
+| `~/.config/ccam/config.toml` | الحسابات والمجموعات والإعدادات (`theme` و`usage_source` و`relay` و`auto_switch` و`cross_org` …). تُكتب الإعدادات في الأعلى، فوق أول `[[group]]` أو `[[profile]]` أو `[[folder]]`: فالإعداد الذي تحت جدول ينتمي إلى ذلك الجدول، لذا ينبّه ccam إليه عند كل تشغيل وفي `ccam doctor`، وترفض الأوامر التي تحفظ الإعدادات العمل حتى يُنقل. وعندما يحفظ ccam الملف، يُبقي التعليقات التي فوق الإعدادات والجداول والحسابات وبعدها؛ أما تعليقات الحساب الذي تحذفه أو تعيد تسميته فتُحذف، وكذلك التعليقات داخل قيمة تمتد على عدة أسطر |
 | `~/.local/share/ccam/profiles/<name>/` | مجلد `CLAUDE_CONFIG_DIR` لكل حساب |
 | `~/.local/share/ccam/groups/<group>/` | الإعدادات وخوادم MCP والإضافات والسجل المشتركة |
 | `~/.local/state/ccam/` | الذاكرة المؤقتة للاستخدام، وسجلات الحدود، والأقفال، والملاحظات، وغيرها من بيانات الحالة (انظر القائمة تحت الجدول) |
@@ -153,6 +153,7 @@ sourceHash: "7eff3d0c1286"
 - علامات الجلسات والأقفال (`locks/`)؛
 - الأوامر المختصرة التي أنشأها ccam (`shortcuts.json`)؛
 - تغيير المجموعات الذي لم يكتمل (`group-change.json`)؛
+- ما كان في `~/.claude` و`~/.claude.json` حين نظر ccam فيهما آخر مرة، فلا تعرض اللوحة إلا ما تغيّر بعده (`claude-home.json`)؛
 - الملاحظات التي يتركها `/ccam:switch` وخطاف الحد (`handoff/<account>/<session>.json`)؛
 - آخر مرة اختار فيها `ccam pick` أو `ccam agent` أو `auto_switch` كل حساب (`picks/<name>`؛ ويبقى الاختيار محسوبًا مدة دقيقتين)؛
 - ملخصات `--brief`، وتُحفظ 7 أيام (`brief/<session>.md`)؛

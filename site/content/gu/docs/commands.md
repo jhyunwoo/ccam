@@ -2,10 +2,10 @@
 title: "કમાન્ડ સંદર્ભ"
 metaTitle: "ccam કમાન્ડ સંદર્ભ"
 description: "ccam નો દરેક કમાન્ડ અને ઓપ્શન, ccam add અને ccam <name> થી લઈને ccam usage, ccam next અને ccam doctor સુધી."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 કોઈ કમાન્ડ ખરેખર ચલાવ્યા વગર તે શું કરશે તે જોવું હોય, તો `ccam --dry-run work` ની જેમ તેની આગળ `--dry-run` મૂકો. Claude Code શરૂ કરતા કમાન્ડ (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) સાથે તે ચાલે છે, અને `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` તથા `doctor --fix` સાથે પણ. `list`, `usage`, `share` અને `ext` જેવા ફક્ત વાંચતા કમાન્ડ તેને સ્વીકારે છે, અને આમેય કંઈ બદલતા નથી. `group rename` સહિત બાકીના કમાન્ડ ચાલવાને બદલે તેને નકારે છે.
@@ -140,7 +140,7 @@ ccam ને બદલતાં પહેલાં `ccam update` રિલીઝ�
 
 | પાથ | અંદર શું છે |
 | --- | --- |
-| `~/.config/ccam/config.toml` | એકાઉન્ટ, ગ્રુપ અને સેટિંગ્સ (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). સેટિંગ્સ ફાઇલની શરૂઆતમાં, પહેલા `[[group]]`, `[[profile]]` કે `[[folder]]` ની ઉપર આવે છે. કોઈ table ની નીચે મૂકેલું સેટિંગ એ table નું ગણાય છે, તેથી ccam દરેક લૉન્ચ વખતે અને `ccam doctor` માં તેના વિશે ચેતવે છે, અને કૉન્ફિગ સેવ કરતા કમાન્ડ એ સેટિંગ ઉપર ન ખસેડાય ત્યાં સુધી ના પાડે છે. ccam ફાઇલ સેવ કરે ત્યારે તેમાંની comment સચવાતી નથી |
+| `~/.config/ccam/config.toml` | એકાઉન્ટ, ગ્રુપ અને સેટિંગ્સ (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). સેટિંગ્સ ફાઇલની શરૂઆતમાં, પહેલા `[[group]]`, `[[profile]]` કે `[[folder]]` ની ઉપર આવે છે. કોઈ table ની નીચે મૂકેલું સેટિંગ એ table નું ગણાય છે, તેથી ccam દરેક લૉન્ચ વખતે અને `ccam doctor` માં તેના વિશે ચેતવે છે, અને કૉન્ફિગ સેવ કરતા કમાન્ડ એ સેટિંગ ઉપર ન ખસેડાય ત્યાં સુધી ના પાડે છે. ccam ફાઇલ સેવ કરે ત્યારે સેટિંગ્સ, table અને એકાઉન્ટની ઉપર અને પછીની comment સચવાય છે; જે એકાઉન્ટ તમે કાઢી નાખો કે નામ બદલો તેની comment કાઢી નંખાય છે, અને એકથી વધુ લાઇનમાં ફેલાયેલી વૅલ્યુની અંદરની comment પણ કાઢી નંખાય છે |
 | `~/.local/share/ccam/profiles/<name>/` | દરેક એકાઉન્ટનું `CLAUDE_CONFIG_DIR` |
 | `~/.local/share/ccam/groups/<group>/` | શેર કરેલાં સેટિંગ્સ, MCP સર્વર, એક્સટેન્શન્સ અને ઇતિહાસ |
 | `~/.local/state/ccam/` | વપરાશની કૅશ, મર્યાદા રેકોર્ડ, lock ફાઇલો, નોંધો અને બીજી સ્થિતિ (ટેબલની નીચેની યાદી જુઓ) |
@@ -153,6 +153,7 @@ ccam ને બદલતાં પહેલાં `ccam update` રિલીઝ�
 - સેશનના marker અને lock (`locks/`);
 - ccam એ બનાવેલા શૉર્ટકટ (`shortcuts.json`);
 - પૂરો ન થયેલો ગ્રુપ ફેરફાર (`group-change.json`);
+- ccam એ છેલ્લે જોયું ત્યારે `~/.claude` અને `~/.claude.json` માં શું હતું, જેથી ડેશબોર્ડ ફક્ત ત્યારપછી બદલાયેલું જ બતાવે (`claude-home.json`);
 - `/ccam:switch` અને મર્યાદાનો hook જે નોંધો મૂકે છે તે (`handoff/<account>/<session>.json`);
 - `ccam pick`, `ccam agent` કે `auto_switch` એ દરેક એકાઉન્ટ છેલ્લે ક્યારે પસંદ કર્યું (`picks/<name>`; એક પસંદગી 2 મિનિટ સુધી ગણાય છે);
 - 7 દિવસ સુધી રખાતા `--brief` ના સારાંશ (`brief/<session>.md`);

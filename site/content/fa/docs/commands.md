@@ -2,10 +2,10 @@
 title: "مرجع فرمان‌ها"
 metaTitle: "مرجع فرمان‌های ccam"
 description: "همه فرمان‌ها و گزینه‌های ccam، از ccam add و ccam <name> تا ccam usage، ccam next و ccam doctor."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 برای اینکه ببینید فرمانی چه می‌کند بی‌آنکه واقعاً انجامش دهد، `--dry-run` را پیش از آن بگذارید؛ مثلاً `ccam --dry-run work`. این گزینه هنگام اجرای Claude Code (`ccam <name>`، `ccam run`، `ccam next`، `ccam agent`، `ccam attach`، `ccam ccusage`) و همراه `group`، `migrate`، `folder`، `shortcut`، `pick`، `update`، `uninstall` و `doctor --fix` کار می‌کند. فرمان‌هایی که فقط می‌خوانند، مثل `list`، `usage`، `share` و `ext`، آن را می‌پذیرند و در هر صورت چیزی را تغییر نمی‌دهند. بقیه، از جمله `group rename`، به‌جای اجرا آن را رد می‌کنند.
@@ -140,7 +140,7 @@ sourceHash: "7eff3d0c1286"
 
 | مسیر | محتوا |
 | --- | --- |
-| `~/.config/ccam/config.toml` | حساب‌ها، گروه‌ها و تنظیمات (`theme`، `usage_source`، `relay`، `auto_switch`، `cross_org` و …). تنظیمات در بالای فایل، پیش از نخستین `[[group]]`، `[[profile]]` یا `[[folder]]` می‌آیند: تنظیمی که زیر جدولی بیاید جزو همان جدول است؛ پس ccam در هر اجرا و در `ccam doctor` درباره‌اش هشدار می‌دهد و فرمان‌هایی که پیکربندی را ذخیره می‌کنند، تا آن تنظیم جابه‌جا نشود اجرا نمی‌شوند. وقتی ccam فایل را ذخیره می‌کند، کامنت‌ها از بین می‌روند |
+| `~/.config/ccam/config.toml` | حساب‌ها، گروه‌ها و تنظیمات (`theme`، `usage_source`، `relay`، `auto_switch`، `cross_org` و …). تنظیمات در بالای فایل، پیش از نخستین `[[group]]`، `[[profile]]` یا `[[folder]]` می‌آیند: تنظیمی که زیر جدولی بیاید جزو همان جدول است؛ پس ccam در هر اجرا و در `ccam doctor` درباره‌اش هشدار می‌دهد و فرمان‌هایی که پیکربندی را ذخیره می‌کنند، تا آن تنظیم جابه‌جا نشود اجرا نمی‌شوند. وقتی ccam فایل را ذخیره می‌کند، کامنت‌های بالا و پایین تنظیمات، جدول‌ها و حساب‌ها را نگه می‌دارد؛ کامنت‌های حسابی که حذف یا تغییر نام می‌دهید از بین می‌روند، و همین‌طور کامنت‌های داخل مقداری که چند خط را می‌گیرد |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` هر حساب |
 | `~/.local/share/ccam/groups/<group>/` | تنظیمات، سرورهای MCP، افزونه‌ها و تاریخچه مشترک |
 | `~/.local/state/ccam/` | حافظه نهان مصرف، ثبت‌های سقف مصرف، قفل‌ها، یادداشت‌ها و دیگر داده‌های وضعیت (فهرست زیر جدول را ببینید) |
@@ -153,6 +153,7 @@ sourceHash: "7eff3d0c1286"
 - نشانگرهای نشست و قفل‌ها (`locks/`)؛
 - میان‌برهایی که ccam ساخته است (`shortcuts.json`)؛
 - تغییر گروهی که تمام نشده است (`group-change.json`)؛
+- آنچه `~/.claude` و `~/.claude.json` آخرین باری که ccam نگاه کرد داشتند، تا داشبورد فقط تغییرهای بعد از آن را پیشنهاد دهد (`claude-home.json`)؛
 - یادداشت‌هایی که `/ccam:switch` و هوک سقف مصرف به جا می‌گذارند (`handoff/<account>/<session>.json`)؛
 - آخرین باری که `ccam pick`، `ccam agent` یا `auto_switch` هر حساب را انتخاب کرده‌اند (`picks/<name>`؛ هر انتخاب ۲ دقیقه اعتبار دارد)؛
 - خلاصه‌های `--brief` که ۷ روز نگه داشته می‌شوند (`brief/<session>.md`)؛

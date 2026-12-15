@@ -87,11 +87,15 @@ type Op struct {
 	Target int    // index in Plan.Targets
 	Rel    string // slash-separated, relative to ~/.claude and to the target
 	Kind   Kind
-	// New says the target had nothing at the first two components of Rel
-	// (a skill folder it lacked).
+	// New says the target lacked Rel's unit (a skill folder, a plugin, a
+	// marketplace).
 	New  bool
 	data []byte   // MergeJSON, MergeRegistry: what to write
 	adds []string // MergeJSON: the keys it adds or changes
+	// stays is what of the target a Keep leaves as it is, counted once: Rel,
+	// or the file in the way of its folder; empty when Rel stays only
+	// because the rest of its marketplace does.
+	stays string
 }
 
 // MCPKind is what happens to one MCP server in one target.
@@ -147,19 +151,18 @@ func Build(src *Source, last *Seen, targets []Target) (*Plan, error) {
 		if samePath(t.Dir, src.Dir) {
 			continue // an account registered in place: it is ~/.claude
 		}
+		var mine []string
 		for _, rel := range rels {
 			entry, _, _ := strings.Cut(rel, "/")
-			if !slices.Contains(t.Items, itemOf[entry]) {
-				continue
-			}
-			op, ok, err := pl.fileOp(ti, t, rel, entry)
-			if err != nil {
-				return nil, err
-			}
-			if ok {
-				pl.Ops = append(pl.Ops, op)
+			if slices.Contains(t.Items, itemOf[entry]) {
+				mine = append(mine, rel)
 			}
 		}
+		ops, err := pl.fileOps(ti, t, mine)
+		if err != nil {
+			return nil, err
+		}
+		pl.Ops = append(pl.Ops, ops...)
 		if slices.Contains(t.Items, "mcp") {
 			if err := pl.mcpOps(ti, t); err != nil {
 				return nil, err
@@ -187,6 +190,37 @@ func samePath(a, b string) bool {
 	return err == nil && ra == rb
 }
 
+// fileOps decides what each of rels does in target t, leaving out what
+// does nothing. A marketplace is a git checkout, which a mix of both sides
+// would break: when the target keeps a file of one, it keeps all of it.
+func (pl *Plan) fileOps(ti int, t Target, rels []string) ([]Op, error) {
+	var ops []Op
+	kept := map[string]bool{}
+	for _, rel := range rels {
+		entry, _, _ := strings.Cut(rel, "/")
+		op, ok, err := pl.fileOp(ti, t, rel, entry)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		if op.Kind == Keep && op.stays == "" {
+			op.stays = rel
+		}
+		if op.Kind == Keep && marketplace(rel) {
+			kept[unitOf(rel)] = true
+		}
+		ops = append(ops, op)
+	}
+	for i := range ops {
+		if kept[unitOf(ops[i].Rel)] {
+			ops[i].Kind, ops[i].data, ops[i].adds = Keep, nil, nil
+		}
+	}
+	return ops, nil
+}
+
 // fileOp decides what rel does in target t; ok is false when nothing.
 func (pl *Plan) fileOp(ti int, t Target, rel, entry string) (op Op, ok bool, err error) {
 	src := pl.Source
@@ -195,13 +229,19 @@ func (pl *Plan) fileOp(ti int, t Target, rel, entry string) (op Op, ok bool, err
 		return op, false, nil // the target's entry is ~/.claude's own
 	}
 	target := filepath.Join(t.Dir, filepath.FromSlash(rel))
-	op.New = !fsutil.Exists(filepath.Join(t.Dir, filepath.FromSlash(firstTwo(rel))))
+	op.New = !fsutil.Exists(filepath.Join(t.Dir, filepath.FromSlash(unitOf(rel))))
 	from := src.Path(rel)
 	f := src.Files[rel]
+	info, err := os.Lstat(target)
+	if err != nil {
+		if part, ok := blocked(t.Dir, rel); ok {
+			op.Kind, op.stays = Keep, part // a file where ~/.claude has a folder: left as it is
+			return op, true, nil
+		}
+	}
 	if registry, ok := jsonFiles[rel]; ok && !strings.HasPrefix(f.Sum, "link:") {
 		return pl.jsonOp(op, t, from, target, registry)
 	}
-	info, err := os.Lstat(target)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		op.Kind = Copy
@@ -401,11 +441,57 @@ func (pl *Plan) mcpKind(name string, current map[string]json.RawMessage) (MCPKin
 	return MCPKeep, true
 }
 
-// firstTwo is rel up to its second component: "skills/alpha" of
-// "skills/alpha/SKILL.md".
-func firstTwo(rel string) string {
-	parts := strings.SplitN(rel, "/", 3)
-	return strings.Join(parts[:min(2, len(parts))], "/")
+// unitOf is the folder of rel that is one thing: a plugin
+// (plugins/cache/<marketplace>/<plugin>), a marketplace
+// (plugins/marketplaces/<name>), else rel up to its second component
+// ("skills/alpha" of "skills/alpha/SKILL.md").
+func unitOf(rel string) string {
+	parts := strings.Split(rel, "/")
+	n := 2
+	if len(parts) > 2 && parts[0] == "plugins" {
+		switch parts[1] {
+		case "cache":
+			n = 4
+		case "marketplaces":
+			n = 3
+		}
+	}
+	return strings.Join(parts[:min(n, len(parts))], "/")
+}
+
+// unitName is how the dashboard names rel's unit: its last component, and
+// "<name> marketplace" for a marketplace.
+func unitName(rel string) string {
+	unit := unitOf(rel)
+	name := unit[strings.LastIndex(unit, "/")+1:]
+	if marketplace(rel) {
+		name += " marketplace"
+	}
+	return name
+}
+
+// marketplace reports whether rel is in a marketplace's folder.
+func marketplace(rel string) bool {
+	return strings.HasPrefix(rel, "plugins/marketplaces/") && strings.Count(rel, "/") >= 3
+}
+
+// blocked returns what stands in dir where rel needs a folder: a file named
+// like a folder of ~/.claude, or a link to nothing.
+func blocked(dir, rel string) (string, bool) {
+	parts := strings.Split(rel, "/")
+	for i := 1; i < len(parts); i++ {
+		part := strings.Join(parts[:i], "/")
+		path := filepath.Join(dir, filepath.FromSlash(part))
+		info, err := os.Stat(path)
+		if err != nil {
+			_, err := os.Lstat(path)
+			return part, err == nil
+		}
+		if !info.IsDir() {
+			return part, true
+		}
+	}
+	return "", false
 }
 
 func sameJSON(a, b []byte) bool {
@@ -495,11 +581,13 @@ type Line struct{ Item, Text string }
 // entry it changes, one for MCP servers, and one for the files it keeps.
 func (pl *Plan) Lines() []Line {
 	var out []Line
-	kept := 0
+	kept, keptServers := map[string]bool{}, map[string]bool{}
 	byEntry := map[string][]Op{}
 	for _, op := range pl.Ops {
 		if op.Kind == Keep {
-			kept++
+			if op.stays != "" {
+				kept[op.stays] = true
+			}
 			continue
 		}
 		entry, _, _ := strings.Cut(op.Rel, "/")
@@ -524,13 +612,15 @@ func (pl *Plan) Lines() []Line {
 			added = append(added, m.Name)
 		case MCPReplace:
 			updated = append(updated, m.Name)
+		case MCPKeep:
+			keptServers[m.Name] = true
 		}
 	}
 	if text := newUpdated(added, updated); text != "" {
 		out = append(out, Line{"MCP servers", text})
 	}
-	if kept > 0 {
-		out = append(out, Line{"", KeptText(kept)})
+	if len(kept)+len(keptServers) > 0 {
+		out = append(out, Line{"", KeptText(len(kept), len(keptServers))})
 	}
 	return out
 }
@@ -538,7 +628,7 @@ func (pl *Plan) Lines() []Line {
 func folderText(ops []Op) string {
 	var added, updated []string
 	for _, op := range ops {
-		name := strings.SplitN(op.Rel, "/", 3)[1]
+		name := unitName(op.Rel)
 		if op.New {
 			added = append(added, name)
 		} else {
@@ -587,10 +677,23 @@ func nameList(names []string) string {
 	return strings.Join(names[:4], ", ") + fmt.Sprintf(" +%d more", len(names)-4)
 }
 
-// KeptText says how many files stay as the accounts have them.
-func KeptText(n int) string {
-	if n == 1 {
-		return "1 file differs in the accounts and stays as it is"
+// KeptText says how many files and MCP servers stay as the accounts have
+// them.
+func KeptText(files, servers int) string {
+	var parts []string
+	for _, c := range []struct {
+		n    int
+		what string
+	}{{files, "file"}, {servers, "MCP server"}} {
+		switch {
+		case c.n == 1:
+			parts = append(parts, "1 "+c.what)
+		case c.n > 1:
+			parts = append(parts, fmt.Sprintf("%d %ss", c.n, c.what))
+		}
 	}
-	return fmt.Sprintf("%d files differ in the accounts and stay as they are", n)
+	if files+servers == 1 {
+		return parts[0] + " differs in the accounts and stays as it is"
+	}
+	return strings.Join(parts, " and ") + " differ in the accounts and stay as they are"
 }

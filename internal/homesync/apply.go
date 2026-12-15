@@ -18,10 +18,11 @@ import (
 
 // Result is what Apply did, for the notice.
 type Result struct {
-	Accounts []string // the accounts that got something
-	Kept     int      // files left as the accounts have them
-	Held     []string // running accounts whose MCP servers wait
-	Backups  []string // backup folders written
+	Accounts    []string // the accounts that got something
+	Kept        int      // files left as the accounts have them
+	KeptServers int      // MCP servers left as the accounts have them
+	Held        []string // running accounts whose MCP servers wait
+	Backups     []string // backup folders written
 }
 
 // Apply carries out pl, target by target. Each file and server is decided
@@ -36,26 +37,30 @@ func (pl *Plan) Apply(now time.Time, running func(name string) bool) (Result, er
 	var res Result
 	pl.held = map[string]bool{}
 	got := map[int]bool{}
+	kept, keptServers := map[string]bool{}, map[string]bool{}
 	for ti, t := range pl.Targets {
-		a := &applier{pl: pl, t: t, now: now, res: &res}
+		a := &applier{pl: pl, t: t, now: now, res: &res, kept: keptServers}
+		var rels []string
 		for _, planned := range pl.Ops {
-			if planned.Target != ti {
+			if planned.Target == ti {
+				rels = append(rels, planned.Rel)
+			}
+		}
+		ops, err := pl.fileOps(ti, t, rels)
+		if err != nil {
+			return res, fmt.Errorf("%s: %w", t.Name, err)
+		}
+		for _, op := range ops {
+			if op.Kind == Keep {
+				if op.stays != "" {
+					kept[op.stays] = true
+				}
 				continue
 			}
-			entry, _, _ := strings.Cut(planned.Rel, "/")
-			op, ok, err := pl.fileOp(ti, t, planned.Rel, entry)
-			switch {
-			case err != nil:
-				return res, fmt.Errorf("%s: %s: %w", t.Name, planned.Rel, err)
-			case !ok:
-			case op.Kind == Keep:
-				res.Kept++
-			default:
-				if err := a.file(op); err != nil {
-					return res, fmt.Errorf("%s: %s: %w", t.Name, op.Rel, err)
-				}
-				got[ti] = true
+			if err := a.file(op); err != nil {
+				return res, fmt.Errorf("%s: %s: %w", t.Name, op.Rel, err)
 			}
+			got[ti] = true
 		}
 		wrote, err := a.mcp(ti, running)
 		if err != nil {
@@ -70,6 +75,7 @@ func (pl *Plan) Apply(now time.Time, running func(name string) bool) (Result, er
 			}
 		}
 	}
+	res.Kept, res.KeptServers = len(kept), len(keptServers)
 	return res, nil
 }
 
@@ -114,7 +120,8 @@ type applier struct {
 	t      Target
 	now    time.Time
 	res    *Result
-	backup string // made on the first backup
+	backup string          // made on the first backup
+	kept   map[string]bool // MCP servers left as a target has them
 }
 
 // save copies the target's file at path to the backup folder as rel.
@@ -171,6 +178,8 @@ func (a *applier) mcp(ti int, running func(name string) bool) (wrote bool, err e
 			names = append(names, m.Name)
 		case m.Kind == MCPHeld:
 			a.pl.held[m.Name], held = true, true
+		case m.Kind == MCPKeep:
+			a.kept[m.Name] = true
 		}
 	}
 	if a.t.Account != "" && len(names) > 0 && (a.t.Running || running(a.t.Account)) {
@@ -190,8 +199,11 @@ func (a *applier) mcp(ti int, running func(name string) bool) (wrote bool, err e
 	pick := func(current map[string]json.RawMessage) map[string]json.RawMessage {
 		set := map[string]json.RawMessage{}
 		for _, n := range names {
-			if k, ok := a.pl.mcpKind(n, current); ok && (k == MCPAdd || k == MCPReplace) {
+			switch k, ok := a.pl.mcpKind(n, current); {
+			case ok && (k == MCPAdd || k == MCPReplace):
 				set[n] = a.pl.Source.MCP[n]
+			case ok && k == MCPKeep:
+				a.kept[n] = true // changed in the target meanwhile
 			}
 		}
 		return set

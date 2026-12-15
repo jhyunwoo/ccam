@@ -2,10 +2,10 @@
 title: "কমান্ড রেফারেন্স"
 metaTitle: "ccam কমান্ড রেফারেন্স"
 description: "ccam add ও ccam <name> থেকে শুরু করে ccam usage, ccam next ও ccam doctor পর্যন্ত, ccam-এর প্রতিটি কমান্ড ও অপশন এক জায়গায়।"
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 কোনো কমান্ড আসলে না চালিয়ে সেটি কী করত তা দেখতে চাইলে কমান্ডের আগে `--dry-run` দিন, যেমন `ccam --dry-run work`। Claude Code চালু করার কমান্ডে (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) এটি কাজ করে, আর কাজ করে `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ও `doctor --fix`-এর সঙ্গেও। `list`, `usage`, `share` ও `ext`-এর মতো যে কমান্ডগুলো শুধু পড়ে, সেগুলো অপশনটি মেনে নেয়; এমনিতেও এগুলো কিছু বদলায় না। `group rename`-সহ বাকি কমান্ডগুলো এই অপশন পেলে চলে না, সরাসরি ফিরিয়ে দেয়।
@@ -140,7 +140,7 @@ ccam বদলানোর আগে `ccam update` রিলিজের SHA-256
 
 | পাথ | যা থাকে |
 | --- | --- |
-| `~/.config/ccam/config.toml` | অ্যাকাউন্ট, গ্রুপ ও সেটিংস (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …)। সেটিংস বসে একেবারে ওপরে, প্রথম `[[group]]`, `[[profile]]` বা `[[folder]]`-এর আগে: কোনো টেবিলের নিচে বসানো সেটিং সেই টেবিলেরই অংশ হয়ে যায়, তাই ccam প্রতিবার চালুর সময় ও `ccam doctor`-এ সতর্ক করে, আর সেটিংটি না সরানো পর্যন্ত কনফিগ সংরক্ষণ করে এমন কমান্ডগুলো কাজ করে না। ccam ফাইলটি সংরক্ষণ করলে মন্তব্যগুলো থাকে না |
+| `~/.config/ccam/config.toml` | অ্যাকাউন্ট, গ্রুপ ও সেটিংস (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …)। সেটিংস বসে একেবারে ওপরে, প্রথম `[[group]]`, `[[profile]]` বা `[[folder]]`-এর আগে: কোনো টেবিলের নিচে বসানো সেটিং সেই টেবিলেরই অংশ হয়ে যায়, তাই ccam প্রতিবার চালুর সময় ও `ccam doctor`-এ সতর্ক করে, আর সেটিংটি না সরানো পর্যন্ত কনফিগ সংরক্ষণ করে এমন কমান্ডগুলো কাজ করে না। ccam ফাইলটি সংরক্ষণ করলে সেটিংস, টেবিল ও অ্যাকাউন্টের ওপরের আর পরের মন্তব্যগুলো রেখে দেয়; যে অ্যাকাউন্ট আপনি সরান বা নাম বদলান তার মন্তব্য বাদ পড়ে, আর একাধিক লাইনে ছড়ানো কোনো মানের ভেতরের মন্তব্যও বাদ পড়ে |
 | `~/.local/share/ccam/profiles/<name>/` | প্রতিটি অ্যাকাউন্টের `CLAUDE_CONFIG_DIR` |
 | `~/.local/share/ccam/groups/<group>/` | শেয়ার করা সেটিংস, MCP সার্ভার, এক্সটেনশন ও ইতিহাস |
 | `~/.local/state/ccam/` | ব্যবহারের ক্যাশ, সীমার রেকর্ড, লক, নোট ও অন্যান্য অবস্থা (টেবিলের নিচের তালিকা দেখুন) |
@@ -153,6 +153,7 @@ ccam বদলানোর আগে `ccam update` রিলিজের SHA-256
 - সেশনের চিহ্ন ও লক (`locks/`);
 - ccam-এর তৈরি শর্টকাটের তালিকা (`shortcuts.json`);
 - শেষ না হওয়া গ্রুপ পরিবর্তন (`group-change.json`);
+- ccam শেষবার দেখার সময় `~/.claude` ও `~/.claude.json`-এ কী ছিল, যাতে ড্যাশবোর্ড তারপর থেকে বদলানো জিনিসই শুধু দেয় (`claude-home.json`);
 - `/ccam:switch` ও সীমার হুক যে নোট রেখে যায় (`handoff/<account>/<session>.json`);
 - `ccam pick`, `ccam agent` বা `auto_switch` প্রতিটি অ্যাকাউন্ট শেষবার কখন বেছে নিয়েছে (`picks/<name>`; একবার বেছে নেওয়া ২ মিনিট পর্যন্ত গোনা হয়);
 - `--brief`-এর সারাংশ, ৭ দিন রাখা হয় (`brief/<session>.md`);

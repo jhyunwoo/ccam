@@ -81,7 +81,7 @@ func (d *Dashboard) homeDialog(o HomeOffer) dialog {
 		}
 		return d.run("Copying from ~/.claude…", func() doneMsg {
 			r, err := d.be.ApplyHome(o)
-			return doneMsg{notice: homeNotice(r), err: err}
+			return doneMsg{notice: homeNotice(r), err: err, extensions: true}
 		})
 	}}
 }
@@ -92,8 +92,8 @@ func homeNotice(r homesync.Result) string {
 	if len(r.Accounts) > 0 {
 		text = "copied from ~/.claude into " + strings.Join(r.Accounts, ", ")
 	}
-	if r.Kept > 0 {
-		text += "; " + homesync.KeptText(r.Kept)
+	if r.Kept+r.KeptServers > 0 {
+		text += "; " + homesync.KeptText(r.Kept, r.KeptServers)
 	}
 	if len(r.Held) > 0 {
 		text += "; MCP servers wait until no session runs in " + strings.Join(r.Held, ", ")

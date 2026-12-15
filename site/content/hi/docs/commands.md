@@ -2,10 +2,10 @@
 title: "कमांड संदर्भ"
 metaTitle: "ccam कमांड संदर्भ"
 description: "ccam की हर कमांड और हर विकल्प, ccam add और ccam <name> से लेकर ccam usage, ccam next और ccam doctor तक।"
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 कोई कमांड क्या करेगी, यह उसे चलाए बिना देखना हो, तो उसके आगे `--dry-run` लगाएँ, जैसे `ccam --dry-run work`। यह Claude Code शुरू करने वाली कमांड (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) के साथ काम करता है, और `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` और `doctor --fix` के साथ भी। सिर्फ़ पढ़ने वाली कमांड (जैसे `list`, `usage`, `share` और `ext`) इसके साथ भी चल जाती हैं, और वैसे भी कुछ नहीं बदलतीं। बाक़ी कमांड, `group rename` समेत, इसके साथ चलने से मना कर देती हैं।
@@ -140,7 +140,7 @@ ccam को बदलने से पहले `ccam update` रिलीज़
 
 | पाथ | क्या रहता है |
 | --- | --- |
-| `~/.config/ccam/config.toml` | अकाउंट, ग्रुप और सेटिंग्स (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …)। सेटिंग्स सबसे ऊपर लिखें, यानी पहले `[[group]]`, `[[profile]]` या `[[folder]]` से ऊपर: किसी टेबल के नीचे लिखी सेटिंग उसी टेबल की मानी जाती है, इसलिए ccam हर लॉन्च पर और `ccam doctor` में उस पर चेतावनी देता है, और जब तक उसे ऊपर न ले जाया जाए, कॉन्फ़िग सेव करने वाली कमांड मना करती हैं। ccam फ़ाइल सेव करता है, तो उसमें लिखे comments नहीं बचते |
+| `~/.config/ccam/config.toml` | अकाउंट, ग्रुप और सेटिंग्स (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …)। सेटिंग्स सबसे ऊपर लिखें, यानी पहले `[[group]]`, `[[profile]]` या `[[folder]]` से ऊपर: किसी टेबल के नीचे लिखी सेटिंग उसी टेबल की मानी जाती है, इसलिए ccam हर लॉन्च पर और `ccam doctor` में उस पर चेतावनी देता है, और जब तक उसे ऊपर न ले जाया जाए, कॉन्फ़िग सेव करने वाली कमांड मना करती हैं। ccam फ़ाइल सेव करता है, तो सेटिंग्स, टेबल और अकाउंट के ऊपर और बाद के comments रखता है; जिस अकाउंट को आप हटाते या उसका नाम बदलते हैं, उसके comments हट जाते हैं, और कई लाइनों में फैले मान के अंदर के comments भी हट जाते हैं। |
 | `~/.local/share/ccam/profiles/<name>/` | हर अकाउंट का `CLAUDE_CONFIG_DIR` |
 | `~/.local/share/ccam/groups/<group>/` | साझा सेटिंग्स, MCP सर्वर, एक्सटेंशन और इतिहास |
 | `~/.local/state/ccam/` | उपयोग की cache, सीमा के रिकॉर्ड, locks, नोट और बाक़ी स्थिति (टेबल के नीचे की सूची देखें) |
@@ -153,6 +153,7 @@ state फ़ोल्डर में ये रहते हैं:
 - session के निशान और locks (`locks/`);
 - ccam के बनाए शॉर्टकट (`shortcuts.json`);
 - ग्रुप का अधूरा बदलाव (`group-change.json`);
+- ccam ने आख़िरी बार `~/.claude` और `~/.claude.json` में क्या देखा था, ताकि डैशबोर्ड सिर्फ़ वही सुझाए जो उसके बाद बदला है (`claude-home.json`);
 - `/ccam:switch` और सीमा वाले hook के छोड़े नोट (`handoff/<account>/<session>.json`);
 - `ccam pick`, `ccam agent` या `auto_switch` ने हर अकाउंट को आख़िरी बार कब चुना (`picks/<name>`; एक चुनाव 2 मिनट तक गिना जाता है);
 - `--brief` के सारांश, जो 7 दिन रखे जाते हैं (`brief/<session>.md`);

@@ -2,10 +2,10 @@
 title: "Bayanin umarnai"
 metaTitle: "Bayanin umarnan ccam"
 description: "Kowane umarni da zaɓi na ccam, tun daga ccam add da ccam <name> har zuwa ccam usage, ccam next da ccam doctor."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi ba, misali `ccam --dry-run work`. Yana aiki wajen fara Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), da kuma tare da `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` da `doctor --fix`. Umarnan da karatu kawai suke yi, kamar `list`, `usage`, `share` da `ext`, suna karɓar sa, amma dama ba sa canza komai. Sauran suna ƙin sa maimakon su gudana, har da `group rename`.
@@ -140,7 +140,7 @@ ccam ba ya kwafar shigar sabobin MCP, domin shigar da aka kwafa tana fitar da sa
 
 | Hanya | Abin da ke ciki |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Asusai, rukunoni da saituna (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Saituna suna zuwa a sama, kafin `[[group]]`, `[[profile]]` ko `[[folder]]` na farko: saitin da ke ƙarƙashin tebur na wannan teburin ne, don haka ccam yana gargaɗi game da shi a kowace farawa da a `ccam doctor`, kuma umarnan da ke ajiye config suna ƙi har sai ka matsar da shi. ccam ba ya riƙe sharhi (comments) idan ya ajiye fayil ɗin |
+| `~/.config/ccam/config.toml` | Asusai, rukunoni da saituna (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Saituna suna zuwa a sama, kafin `[[group]]`, `[[profile]]` ko `[[folder]]` na farko: saitin da ke ƙarƙashin tebur na wannan teburin ne, don haka ccam yana gargaɗi game da shi a kowace farawa da a `ccam doctor`, kuma umarnan da ke ajiye config suna ƙi har sai ka matsar da shi. Idan ccam ya ajiye fayil ɗin, yana riƙe sharhi (comments) da ke sama da saituna, tebura da asusai da kuma bayansu; na asusun da ka cire ko ka sauya wa suna ana watsar da su, haka ma sharhin da ke cikin ƙima mai layuka da yawa |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` na kowane asusu |
 | `~/.local/share/ccam/groups/<group>/` | Saituna, sabobin MCP, extensions da tarihi da ake rabawa |
 | `~/.local/state/ccam/` | Cache na amfani, rikodin iyaka, kulle-kulle, bayanai da sauran yanayi (duba jerin da ke ƙarƙashin teburin) |
@@ -153,6 +153,7 @@ Foldar state tana ɗauke da:
 - alamomin zama da kulle-kulle (`locks/`);
 - gajerun umarnin da ccam ya ƙirƙira (`shortcuts.json`);
 - canjin rukuni da bai kammala ba (`group-change.json`);
+- abin da `~/.claude` da `~/.claude.json` suke ɗauke da shi a karo na ƙarshe da ccam ya duba, don dashboard ya ba da abin da ya canza tun daga lokacin kaɗai (`claude-home.json`);
 - bayanan da `/ccam:switch` da hook na iyaka ke barwa (`handoff/<account>/<session>.json`);
 - lokacin da `ccam pick`, `ccam agent` ko `auto_switch` suka zaɓi kowane asusu na ƙarshe (`picks/<name>`; zaɓi yana aiki na minti 2);
 - taƙaitawar `--brief`, da ake ajiyewa na kwana 7 (`brief/<session>.md`);

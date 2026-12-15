@@ -2,10 +2,10 @@
 title: "Befehlsreferenz"
 metaTitle: "ccam-Befehlsreferenz"
 description: "Alle Befehle und Optionen von ccam, von ccam add und ccam <name> bis zu ccam usage, ccam next und ccam doctor."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 Setze `--dry-run` vor einen Befehl, um zu sehen, was er tun würde, ohne dass er es tut, zum Beispiel `ccam --dry-run work`. Das geht beim Starten von Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) und bei `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` und `doctor --fix`. Befehle, die nur lesen, etwa `list`, `usage`, `share` und `ext`, nehmen die Option an und ändern ohnehin nichts. Alle übrigen lehnen sie ab und laufen dann gar nicht, auch `group rename`.
@@ -140,7 +140,7 @@ Anmeldungen bei MCP-Servern kopiert ccam nicht, weil eine kopierte Anmeldung die
 
 | Pfad | Inhalt |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Konten, Gruppen und Einstellungen (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Einstellungen gehören an den Anfang, vor das erste `[[group]]`, `[[profile]]` oder `[[folder]]`: Eine Einstellung unter einer Tabelle gehört zu dieser Tabelle. ccam warnt dann bei jedem Start und in `ccam doctor` davor, und Befehle, die die Konfiguration speichern, laufen erst wieder, wenn die Einstellung verschoben ist. Kommentare gehen verloren, wenn ccam die Datei speichert |
+| `~/.config/ccam/config.toml` | Konten, Gruppen und Einstellungen (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Einstellungen gehören an den Anfang, vor das erste `[[group]]`, `[[profile]]` oder `[[folder]]`: Eine Einstellung unter einer Tabelle gehört zu dieser Tabelle. ccam warnt dann bei jedem Start und in `ccam doctor` davor, und Befehle, die die Konfiguration speichern, laufen erst wieder, wenn die Einstellung verschoben ist. Wenn ccam die Datei speichert, behält es die Kommentare über und nach Einstellungen, Tabellen und Konten; die Kommentare eines Kontos, das du entfernst oder umbenennst, entfallen, ebenso Kommentare innerhalb eines Werts, der sich über mehrere Zeilen erstreckt |
 | `~/.local/share/ccam/profiles/<name>/` | Das `CLAUDE_CONFIG_DIR` jedes Kontos |
 | `~/.local/share/ccam/groups/<group>/` | Geteilte Einstellungen, MCP-Server, Erweiterungen und Verlauf |
 | `~/.local/state/ccam/` | Nutzungscache, Limit-Einträge, Sperren, Notizen und weiterer Zustand (siehe die Liste unter der Tabelle) |
@@ -153,6 +153,7 @@ Im Zustandsordner liegen:
 - Sitzungsmarkierungen und Sperren (`locks/`);
 - die Kurzbefehle, die ccam angelegt hat (`shortcuts.json`);
 - eine nicht abgeschlossene Gruppenänderung (`group-change.json`);
+- was `~/.claude` und `~/.claude.json` enthielten, als ccam zuletzt nachgesehen hat, sodass das Dashboard nur anbietet, was sich seitdem geändert hat (`claude-home.json`);
 - die Notizen, die `/ccam:switch` und der Limit-Hook hinterlassen (`handoff/<account>/<session>.json`);
 - wann `ccam pick`, `ccam agent` oder `auto_switch` jedes Konto zuletzt gewählt haben (`picks/<name>`; eine Wahl zählt 2 Minuten lang);
 - die Zusammenfassungen von `--brief`, 7 Tage lang aufbewahrt (`brief/<session>.md`);

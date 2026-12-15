@@ -2,10 +2,10 @@
 title: 명령어 레퍼런스
 metaTitle: ccam 명령어 레퍼런스
 description: "ccam add와 ccam <name>부터 ccam usage, ccam next, ccam doctor까지 ccam의 모든 명령과 옵션을 정리했습니다."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7eff3d0c1286"
+sourceHash: "b3bd500d62c3"
 ---
 
 명령이 실제로 무엇을 할지 실행하지 않고 보려면 명령 앞에 `--dry-run`을 붙이세요. 예를 들면 `ccam --dry-run work`입니다. Claude Code를 시작하는 명령(`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`)과 `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix`에서 동작합니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이지만 어차피 아무것도 바꾸지 않습니다. 나머지 명령은 `group rename`을 포함해 실행하지 않고 거부합니다.
@@ -140,7 +140,7 @@ MCP 로그인은 복사하지 않습니다. 복사한 로그인은 다른 보유
 
 | 경로 | 내용 |
 | --- | --- |
-| `~/.config/ccam/config.toml` | 계정, 그룹, 설정(`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). 설정은 첫 `[[group]]`, `[[profile]]`, `[[folder]]`보다 앞, 맨 위에 둡니다. 표 아래에 둔 설정은 그 표에 속하게 되므로 ccam이 실행할 때마다, 그리고 `ccam doctor`에서 경고하며, 설정을 저장하는 명령은 옮길 때까지 거부합니다. ccam이 파일을 저장하면 주석은 남지 않습니다 |
+| `~/.config/ccam/config.toml` | 계정, 그룹, 설정(`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). 설정은 첫 `[[group]]`, `[[profile]]`, `[[folder]]`보다 앞, 맨 위에 둡니다. 표 아래에 둔 설정은 그 표에 속하게 되므로 ccam이 실행할 때마다, 그리고 `ccam doctor`에서 경고하며, 설정을 저장하는 명령은 옮길 때까지 거부합니다. ccam이 파일을 저장할 때 설정, 표, 계정의 위와 뒤에 있는 주석은 남깁니다. 삭제하거나 이름을 바꾼 계정의 주석과 여러 줄에 걸친 값 안의 주석은 사라집니다 |
 | `~/.local/share/ccam/profiles/<name>/` | 계정마다의 `CLAUDE_CONFIG_DIR` |
 | `~/.local/share/ccam/groups/<group>/` | 공유하는 설정, MCP 서버, 확장 기능, 대화 기록 |
 | `~/.local/state/ccam/` | 사용량 캐시, 한도 기록, 잠금, 메모 등의 상태(표 아래 목록 참고) |
@@ -153,6 +153,7 @@ MCP 로그인은 복사하지 않습니다. 복사한 로그인은 다른 보유
 - 세션 표시와 잠금(`locks/`)
 - ccam이 만든 단축 명령 목록(`shortcuts.json`)
 - 끝나지 않은 그룹 변경(`group-change.json`)
+- ccam이 마지막으로 확인했을 때 `~/.claude`와 `~/.claude.json`에 있던 내용(`claude-home.json`). 대시보드는 그 뒤에 바뀐 것만 제안합니다
 - `/ccam:switch`와 한도 훅이 남긴 메모(`handoff/<account>/<session>.json`)
 - `ccam pick`, `ccam agent`, `auto_switch`가 각 계정을 마지막으로 고른 시각(`picks/<name>`. 고른 시각은 2분 동안 유효)
 - 7일 동안 보관하는 `--brief`의 요약(`brief/<session>.md`)

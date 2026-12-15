@@ -131,3 +131,24 @@ func TestOrdinaryLinksAreNoLeak(t *testing.T) {
 		}
 	}
 }
+
+// A hard link to a login deep in a shared folder is the login, on every
+// system: Windows makes hard links without Developer Mode, and some of its
+// file systems give a folder's entries no file id to compare.
+func TestAHardLinkInAFolderIsTheLogin(t *testing.T) {
+	root := t.TempDir()
+	dir := account(t, root, "a")
+	if err := os.MkdirAll(filepath.Join(dir, "skills", "x"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for _, login := range []string{".credentials.json", ".claude.json"} {
+		link := filepath.Join(dir, "skills", "x", "SKILL.md")
+		os.Remove(link)
+		if err := os.Link(filepath.Join(dir, login), link); err != nil {
+			t.Fatal(err)
+		}
+		if err := Leak(dir, filepath.Join(dir, "skills")); err == nil {
+			t.Errorf("%s: no leak found", login)
+		}
+	}
+}
