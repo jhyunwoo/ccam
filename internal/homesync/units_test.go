@@ -103,7 +103,8 @@ func TestMarketplaceHeldBackStaysWhole(t *testing.T) {
 }
 
 // A target that lacks a marketplace ccam saw before gets none of it when
-// files of it change, and a marketplace new in ~/.claude comes whole.
+// files of it change, and is not told that anything of it stays; a
+// marketplace new in ~/.claude comes whole.
 func TestMarketplaceMissingFromTargetIsNotCopiedInPart(t *testing.T) {
 	f := newFixture(t)
 	a, b := "plugins/marketplaces/official/a.md", "plugins/marketplaces/official/b.md"
@@ -116,8 +117,9 @@ func TestMarketplaceMissingFromTargetIsNotCopiedInPart(t *testing.T) {
 	if k := kinds(pl); k["0:"+a] != Keep || k["0:"+fresh] != Copy {
 		t.Fatalf("kinds %v", k)
 	}
-	lines(t, pl, []Line{{"plugins/", "new: fresh marketplace"}, {"", "1 file differs in the accounts and stays as it is"}})
-	if res, err := pl.Apply(now, notRunning); err != nil || res.Kept != 1 {
+	// Nothing of the accounts differs: they lack it, which is not counted.
+	lines(t, pl, []Line{{"plugins/", "new: fresh marketplace"}})
+	if res, err := pl.Apply(now, notRunning); err != nil || res.Kept != 0 {
 		t.Fatal(res, err)
 	}
 	want := map[string]string{filepath.Join(f.group, filepath.FromSlash(fresh)): "x"}

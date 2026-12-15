@@ -93,9 +93,10 @@ type Op struct {
 	data []byte   // MergeJSON, MergeRegistry: what to write
 	adds []string // MergeJSON: the keys it adds or changes
 	// stays is what of the target a Keep leaves as it is, counted once: Rel,
-	// the file in the way of its folder, or (on one op of it) the
-	// marketplace unit whose rest the target does not hold; empty when Rel
-	// stays only because the rest of its marketplace does.
+	// the file in the way of its folder, or (on one op of it) the first file
+	// of the rest of its marketplace that the target does not hold as ccam
+	// saw it; empty when Rel stays only because the rest of its marketplace
+	// does, or because the target lacks that marketplace.
 	stays string
 }
 
@@ -204,7 +205,8 @@ func samePath(a, b string) bool {
 // them: one it lacks or has changed is one of another version. A target
 // that lacks a marketplace ccam saw before thus keeps lacking it; one new
 // in ~/.claude, all of it in rels, comes whole. A marketplace kept for its
-// rest counts once, by its unit.
+// rest counts the first file of it the target has otherwise; one the
+// target lacks counts nothing, as nothing of the target differs.
 func (pl *Plan) fileOps(ti int, t Target, rels []string) ([]Op, error) {
 	var ops []Op
 	kept := map[string]bool{}
@@ -245,9 +247,11 @@ func (pl *Plan) fileOps(ti int, t Target, rels []string) ([]Op, error) {
 				}
 			}
 		}
-		if !pl.holdsRest(t.Dir, unit, round) {
+		if off := pl.holdsRest(t.Dir, unit, round); off != "" {
 			kept[unit] = true
-			ops[i].stays = unit // no file of it is kept: it counts once
+			if !ops[i].New {
+				ops[i].stays = off
+			}
 		}
 	}
 	for i := range ops {
@@ -258,20 +262,20 @@ func (pl *Plan) fileOps(ti int, t Target, rels []string) ([]Op, error) {
 	return ops, nil
 }
 
-// holdsRest reports whether dir holds every file of the marketplace unit
-// that is not in round as ~/.claude has it (as ccam last saw it, since it
-// did not change), stopping at the first it lacks or that differs.
-func (pl *Plan) holdsRest(dir, unit string, round map[string]bool) bool {
+// holdsRest returns the first file of the marketplace unit, not in round,
+// that dir lacks or has otherwise than ~/.claude (than ccam last saw it,
+// since it did not change); "" when dir holds all of them.
+func (pl *Plan) holdsRest(dir, unit string, round map[string]bool) string {
 	for _, rel := range pl.marketFiles()[unit] {
 		if !round[rel] && !holds(filepath.Join(dir, filepath.FromSlash(rel)), pl.Source.Files[rel]) {
-			return false
+			return rel
 		}
 	}
-	return true
+	return ""
 }
 
-// marketFiles lists the Source files of each marketplace, by unit, made
-// once per plan.
+// marketFiles lists the Source files of each marketplace, by unit and in
+// order, made once per plan.
 func (pl *Plan) marketFiles() map[string][]string {
 	if pl.markets == nil {
 		pl.markets = map[string][]string{}
@@ -280,6 +284,9 @@ func (pl *Plan) marketFiles() map[string][]string {
 				unit := unitOf(rel)
 				pl.markets[unit] = append(pl.markets[unit], rel)
 			}
+		}
+		for _, rels := range pl.markets {
+			slices.Sort(rels)
 		}
 	}
 	return pl.markets
