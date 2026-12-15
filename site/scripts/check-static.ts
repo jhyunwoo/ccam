@@ -76,14 +76,25 @@ for (const { from, to } of moved) {
   }
 }
 // Page addresses drop the trailing slash (deploy/wrangler.jsonc). The old
-// address of every page, with the slash, moves to it with a static 301, and
-// nothing sends a page back to its slash (that would loop).
+// address of every page, with the slash, moves to it with a static 301.
 for (const f of await walk(OUT)) {
   if (!f.endsWith("/index.html")) continue;
   const dir = relative(OUT, dirname(f));
   if (!dir || dir === "en" || dir === "404") continue;
   if (!staticRules.has(`/${dir}/ /${dir} 301`)) errors.push(`_redirects lacks /${dir}/ /${dir} 301`);
-  if (staticRules.has(`/${dir} /${dir}/ 301`)) errors.push(`_redirects sends /${dir} back to /${dir}/ (a loop)`);
+}
+// Every static rule reaches a page in one step: its destination is a page
+// or file the site serves, no other rule starts there (a chain, or a loop),
+// and it does not end in a slash (drop-trailing-slash would move it again).
+const sources = new Set([...staticRules].map((rule) => rule.split(" ")[0]));
+const served = (path: string) => (path === "/" ? existsSync(`${OUT}/index.html`) : existsSync(`${OUT}${path}/index.html`) || (existsSync(`${OUT}${path}`) && !existsSync(`${OUT}${path}/`)));
+for (const rule of staticRules) {
+  const [from, to] = rule.split(" ");
+  if (!to || /^https?:/.test(to)) continue;
+  const path = to.replace(/[?#].*$/, "");
+  if (sources.has(path)) errors.push(`_redirects sends ${from} to ${path}, which redirects again`);
+  else if (path !== "/" && path.endsWith("/")) errors.push(`_redirects sends ${from} to ${path}, which ends in a slash and redirects again`);
+  else if (!served(path)) errors.push(`_redirects sends ${from} to ${path}, which is not a page`);
 }
 // A language alias (/zh-cn, /zh-cn/, /zh-Hans/) reaches its language in one
 // 301; the splat after it would keep the slash and need a second one.
