@@ -115,4 +115,4 @@ ccam doctor         # broken share links, logins, permissions
 
 - Do not read or print `.credentials.json` or any token; ccam never needs them in a conversation.
 - Do not run `ccam add`, `ccam login`, `ccam group` (other than `ccam group` and `ccam group show`, which only read), `ccam remove` or `ccam migrate` yourself: they log in through a browser or move files. Suggest the command to the user instead.
-- Do not turn on `auto_switch` or `relay` in ccam's `config.toml` yourself; that is the user's choice. On Team and Enterprise seats `auto_switch` moves work between seats of the organization, which Anthropic's seat rules may not allow: point the user to https://ccam.dev/en/features/next/#auto-switch.
+- Do not turn on `auto_switch` or `relay` in ccam's `config.toml` yourself; that is the user's choice. On Team and Enterprise seats `auto_switch` moves work between seats of the organization, which Anthropic's seat rules may not allow: point the user to https://ccam.dev/en/features/next#auto-switch.
