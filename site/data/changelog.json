@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.23.0",
+    "date": "2026-12-15",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.23.0",
+    "notes": "<p>The dashboard&#39;s keys work on non-Latin keyboard layouts. Update with <code>ccam update</code>.</p>\n<ul>\n<li>In the <code>ccam</code> dashboard, <code>q</code> (quit), <code>r</code> (refresh) and <code>j</code>/<code>k</code> (move) now work without switching the keyboard to English: the key in the place of q, r, j or k does the same on Korean 2-set, Russian, Ukrainian, Belarusian and Kazakh, Arabic and Persian, Urdu, the Indian InScript layouts (Hindi, Marathi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Gurmukhi, Odia), Thai, Japanese kana, Zhuyin, Greek, Hebrew, Georgian, Armenian, Bulgarian, Serbian, Macedonian and Bangla (Bangladesh). The same keys close and move in the dashboard&#39;s dialogs and lists, in <code>ccam add</code> and in the <code>ccam migrate</code> picker. Text fields keep the letters you type.</li>\n</ul>\n<p>Changes to know about: where two layouts put a letter on different keys, the more common layout decides, and a letter that would quit on another layout is left out. So on Greek, Hebrew, Bulgarian, Urdu and Bangla (Bangladesh), quit with <code>Esc</code>. Serbian&#39;s <code>k</code> refreshes, as Russian&#39;s <code>r</code> does, Bangla (Bangladesh)&#39;s <code>j</code> moves up, as Bengali InScript&#39;s <code>k</code> does, and on Bulgarian the <code>x</code> key quits, since it types Russian&#39;s <code>q</code>. Pinyin and Japanese romaji input hold a key until a character is composed, so they still need English for these keys, and <code>g</code>/<code>G</code> (first and last row) are unchanged.</p>\n<h3>New</h3>\n<ul>\n<li>Q, r, j and k work on non-Latin keyboard layouts</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.22.0",
     "date": "2026-12-14",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.22.0",
