@@ -1,10 +1,10 @@
 ---
 title: "ccam کیسے کام کرتا ہے"
 description: "ccam کیسے ہر Claude Code اکاؤنٹ کو الگ فولڈر دیتا ہے، تقریباً 4 ms میں Claude Code چلاتا ہے، لنکس سے فائلیں شیئر کرتا ہے اور ہر اکاؤنٹ کا استعمال جانتا ہے۔"
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 ccam ایک لانچر ہے۔ یہ ہر اکاؤنٹ کو Claude Code کا الگ کنفیگ فولڈر دیتا ہے، اسی فولڈر کے ساتھ Claude Code شروع کرتا ہے اور پھر بیچ سے ہٹ جاتا ہے: باقی سارا کام Claude Code معمول کے مطابق خود کرتا ہے۔ اس کے چند حصے سمجھ لیں تو آپ پہلے سے اندازہ لگا سکتے ہیں کہ ccam کیا کرے گا: کوئی کمانڈ کون سا اکاؤنٹ استعمال کرے گی، اکاؤنٹس آپس میں کیا شیئر کرتے ہیں، استعمال کے اعداد کہاں سے آتے ہیں اور کن صورتوں میں ccam چلتا رہتا ہے۔
@@ -94,6 +94,7 @@ ccam trace: prelaunch             0.083ms (total 3.661ms)
 - `~/.local/share/ccam/profiles/<name>/`: ہر اکاؤنٹ کا Claude Code فولڈر۔
 - `~/.local/share/ccam/groups/<group>/`: ہر گروپ جو کچھ شیئر کرتا ہے۔
 - `~/.local/state/ccam/`: استعمال کا کیش اور حد کے ریکارڈ، لانچ کے اوقات، چلتے سیشنز کے نشانات، `ccam next --continue` کے لیے نوٹس اور اسی طرح کی دوسری معلومات۔
+- `~/.local/state/ccam/claude-home.json`: ccam نے `~/.claude` اور `~/.claude.json` کو آخری بار جیسا دیکھا تھا، تاکہ ڈیش بورڈ صرف وہی پیش کرے جو اس کے بعد بدلا ہو۔
 - `~/.local/bin/<shortcut>`: شارٹ کٹ کمانڈز، جو ccam کے لنکس ہیں۔
 
 `XDG_CONFIG_HOME`، `XDG_DATA_HOME` اور `XDG_STATE_HOME` سے یہ فولڈرز کسی اور جگہ رکھے جا سکتے ہیں۔ ہر فائل کی فہرست [کمانڈز کے حوالے](/docs/commands#files) میں ہے۔

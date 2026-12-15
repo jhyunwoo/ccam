@@ -4,7 +4,7 @@ description: "Di terminal, ccam membuka dasbor layar penuh berisi akun, grup, at
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 Jika input dan output standar berupa terminal, `ccam` tanpa argumen membuka dasbor layar penuh. Jika tidak, ccam mencetak `ccam list`. Dasbor menampilkan semua akun beserta penggunaan dan grupnya, dan bisa mengerjakan apa yang dikerjakan perintah ccam: menjalankan akun, menambahkan akun, login, mengubah grup, mengatur aturan folder, menampilkan sesi latar belakang, memeriksa, dan memperbaiki. Dasbor tertutup saat Anda menjalankan akun atau menyambung (attach) ke sesi latar belakang. Saat Anda menambahkan akun atau login, dasbor menyerahkan terminal sebentar, lalu muncul lagi.
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 Tema `-daltonized` dibuat untuk buta warna merah-hijau, sedangkan tema `-ansi` memakai 16 warna bawaan terminal. `NO_COLOR` mematikan warna.
+
+## Menyalin yang bertambah di ~/.claude
+
+Sebagian tool memasang skill, plugin, hook, atau server MCP-nya ke `~/.claude` dan `~/.claude.json`. `claude` biasa membacanya di sana, tetapi akun ccam tidak. Setiap kali dasbor dibuka, ccam membandingkan file-file itu dengan yang dilihatnya terakhir kali, di latar belakang. Jika ada yang baru dan akan sampai ke akun, ccam bertanya sekali, setelah tidak ada dialog lain yang terbuka:
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1` menyalinnya. Setiap item masuk ke grup yang membagikannya, sehingga semua anggotanya mendapat item itu sekali, dan ke folder setiap akun yang tidak mendapat item itu dari grup mana pun. Baris status menyebutkan akun mana yang mendapatkannya.
+- `2` mencatat isi `~/.claude` saat ini dan tidak menyalin apa pun: `skipped; ccam asks again when ~/.claude changes`.
+- `Esc` menutup dialog dan tidak mencatat apa pun, jadi dasbor berikutnya bertanya lagi.
+
+Pada kali pertama, ccam belum punya catatan, sehingga dialog berjudul `Copy from ~/.claude` dan menampilkan apa yang ada di `~/.claude` tetapi belum ada di akun. Jika tidak ada yang akan berubah, dasbor tidak bertanya apa pun.
+
+Yang disalin: `settings.json`, `keybindings.json`, `CLAUDE.md`, folder `agents`, `commands`, `skills`, `plugins`, `output-styles`, dan `rules`, serta server MCP pengguna di `~/.claude.json`: item yang bisa dibagikan sebuah [grup](/features/share), tanpa riwayat percakapan. ccam tidak menghapus apa yang sudah dihapus dari `~/.claude`, dan tidak menyertakan `hooks/`, `skills/synced/`, serta token login.
+
+- File yang diubah sebuah akun dibiarkan apa adanya. ccam mengganti file hanya selama salinan di akun masih sama dengan yang terakhir dilihat ccam di `~/.claude`; jika tidak, baris status diakhiri dengan `1 file differs in the accounts and stays as it is`. `settings.json` dan `keybindings.json` digabungkan: key baru ditambahkan dan nilai milik akun yang menang. Path di registri plugin diarahkan ke folder grup atau folder akun.
+- File yang diganti atau digabungkan lebih dulu disalin ke `.ccam-backup/<time>/` di folder grup atau akun itu.
+- File `.claude.json` milik akun yang sedang berjalan tidak ditulis selama Claude Code mungkin ikut menulisnya: server MCP-nya menunggu, baris status menampilkan `MCP servers wait until no session runs in side`, dan dasbor berikutnya setelah sesi berakhir bertanya lagi.
+- `~/.claude` dan `~/.claude.json` hanya dibaca. ccam menyimpan catatannya di `~/.local/state/ccam/claude-home.json`.
 
 ## Keamanan dan kasus khusus
 

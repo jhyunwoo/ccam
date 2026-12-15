@@ -4,7 +4,7 @@ description: "ccam terminalde hesaplar, gruplar, klasör kuralları, uzantılar 
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 `ccam` komutunu argümansız çalıştırdığınızda, standart girdi ve çıktı bir terminale bağlıysa tam ekran bir kontrol paneli açılır; değilse `ccam list` çıktısı yazdırılır. Panel her hesabı kullanımı ve gruplarıyla birlikte gösterir; komutların yaptığı işleri de yapar: başlatma, hesap ekleme, giriş yapma, grupları değiştirme, klasör kuralı belirleme, arka plan oturumlarını listeleme, denetleme ve onarma. Bir hesabı başlattığınızda ya da bir arka plan oturumuna bağlandığınızda panel kapanır. Hesap ekleme ve giriş ise terminali kısa bir süreliğine devralır, ardından kontrol paneli geri gelir.
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 `-daltonized` temaları kırmızı-yeşil renk körlüğü içindir; `-ansi` temaları terminalin kendi 16 rengini kullanır. `NO_COLOR` renkleri kapatır.
+
+## ~/.claude'a eklenenleri kopyalama
+
+Bazı araçlar beceri, eklenti, hook ya da MCP sunucularını `~/.claude` ve `~/.claude.json` içine kurar. Düz `claude` bunları okur, ccam hesapları ise okumaz. Kontrol paneli her açıldığında ccam, bu dosyaları son görüşüyle arka planda karşılaştırır. Hesaplara ulaşacak yeni bir şey varsa, başka hiçbir iletişim kutusu açık değilken bir kez sorar:
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1` bunları kopyalar. Her öğe, onu paylaşan gruba gider; böylece bütün üyeleri öğeyi bir kez alır. Öğeyi hiçbir gruptan almayan her hesabın klasörüne de kopyalanır. Durum satırı hangi hesapların öğeyi aldığını söyler.
+- `2`, `~/.claude` içindekileri not eder ve hiçbir şey kopyalamaz: `skipped; ccam asks again when ~/.claude changes`.
+- `Esc` iletişim kutusunu kapatır ve hiçbir şey not etmez; bir sonraki kontrol paneli yine sorar.
+
+İlk seferde ccam'in henüz kaydı yoktur. Bu yüzden iletişim kutusunun başlığı `Copy from ~/.claude` olur ve `~/.claude` içinde olup hesaplarda bulunmayanları listeler. Hiçbir şey değişmeyecekse kontrol paneli bir şey sormaz.
+
+Kopyaladıkları: `settings.json`, `keybindings.json`, `CLAUDE.md`, `agents`, `commands`, `skills`, `plugins`, `output-styles` ve `rules` klasörleri ile `~/.claude.json` içindeki kullanıcı MCP sunucuları. Bunlar, konuşma geçmişi hariç, bir [grubun](/features/share) paylaşabileceği öğelerdir. `~/.claude` içinden kaldırılanları silmez; `hooks/`, `skills/synced/` ve giriş tokenlarını da dışarıda bırakır.
+
+- Bir hesabın değiştirdiği dosya olduğu gibi kalır. ccam bir dosyayı ancak hesaptaki kopya, ccam'in `~/.claude` içinde son gördüğü kopyayla aynıyken değiştirir; aksi halde durum satırı `1 file differs in the accounts and stays as it is` ile biter. `settings.json` ve `keybindings.json` ise birleştirilir: yeni anahtarlar eklenir, hesabın kendi değerleri geçerli olur. Eklenti kayıtlarındaki yollar grubun ya da hesabın klasörünü gösterecek şekilde ayarlanır.
+- Değiştirilen ya da birleştirilen dosya önce, ilgili grubun ya da hesabın klasöründeki `.ccam-backup/<time>/` içine kopyalanır.
+- Çalışan bir hesabın `.claude.json` dosyasına, Claude Code da yazıyor olabileceği sürece yazılmaz: MCP sunucuları bekler, durum satırı `MCP servers wait until no session runs in side` der ve oturum bittikten sonraki ilk kontrol paneli yine sorar.
+- `~/.claude` ve `~/.claude.json` yalnızca okunur. ccam kaydını `~/.local/state/ccam/claude-home.json` dosyasında tutar.
 
 ## Güvenlik ve uç durumlar
 

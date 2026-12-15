@@ -4,7 +4,7 @@ description: "在終端機執行 ccam 會開啟全螢幕儀表板，集中顯示
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 標準輸入和輸出都是終端機時，不帶參數執行 `ccam` 會開啟全螢幕儀表板；否則會印出和 `ccam list` 相同的內容。儀表板列出每個帳號的用量和群組，指令能做的事它也都能做：啟動、新增帳號、登入、變更群組、設定資料夾規則、列出背景工作階段、檢查和修復。啟動帳號或連接背景工作階段時，儀表板會關閉；新增帳號或登入時，則會暫時把終端機交出去，完成後再回到儀表板。
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 `-daltonized` 主題適合紅綠色盲，`-ansi` 主題則使用終端機本身的 16 色。設定 `NO_COLOR` 會關閉色彩。
+
+## 複製 ~/.claude 新增的內容
+
+有些工具會把技能、外掛、hook 或 MCP 伺服器安裝到 `~/.claude` 和 `~/.claude.json`。直接執行的 `claude` 讀得到它們，ccam 的帳號卻讀不到。儀表板每次開啟時，ccam 會在背景把這些檔案和上次看到的內容比對。如果有新內容會影響到帳號，等沒有其他對話框開著時，它會詢問一次：
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1` 會複製這些內容。每個項目會複製到共用它的群組，讓群組的所有成員都拿到一份；也會複製到每個沒有透過任何群組取得該項目的帳號資料夾。狀態列會說明哪些帳號拿到了它。
+- `2` 會記下 `~/.claude` 目前的內容，但不複製任何東西：`skipped; ccam asks again when ~/.claude changes`。
+- `Esc` 會關閉對話框，也不記下任何內容，所以下次開啟儀表板時會再問一次。
+
+第一次時 ccam 還沒有任何記錄，因此對話框的標題是 `Copy from ~/.claude`，列出 `~/.claude` 有、帳號卻沒有的內容。如果沒有任何東西會改變，儀表板就不會詢問。
+
+複製的範圍：`settings.json`、`keybindings.json`、`CLAUDE.md`、資料夾 `agents`、`commands`、`skills`、`plugins`、`output-styles` 和 `rules`，以及 `~/.claude.json` 中的使用者 MCP 伺服器。也就是 [群組](/features/share)能共用的項目，不含對話記錄。ccam 不會刪除已從 `~/.claude` 移除的內容，也不會複製 `hooks/`、`skills/synced/` 和登入權杖。
+
+- 帳號自己改過的檔案會維持原樣。只有在帳號中的副本仍是 ccam 上次在 `~/.claude` 看到的那一份時，ccam 才會取代檔案；否則狀態列結尾會顯示 `1 file differs in the accounts and stays as it is`。`settings.json` 和 `keybindings.json` 則是合併：新增的鍵會加入，有衝突時以帳號自己的值為準。外掛登錄檔中的路徑會改指向群組或帳號的資料夾。
+- 被取代或合併的檔案，會先複製到該群組或帳號資料夾中的 `.ccam-backup/<time>/`。
+- Claude Code 可能正在寫入的 `.claude.json`，ccam 不會寫入：它的 MCP 伺服器會先等待，狀態列會顯示 `MCP servers wait until no session runs in side`，工作階段結束後的下一次儀表板會再問一次。
+- `~/.claude` 和 `~/.claude.json` 只會被讀取。ccam 把自己的記錄存在 `~/.local/state/ccam/claude-home.json`。
 
 ## 安全性和特殊情況
 

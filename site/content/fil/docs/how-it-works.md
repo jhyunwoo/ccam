@@ -1,10 +1,10 @@
 ---
 title: "Paano gumagana ang ccam"
 description: "Paano inilalagay ng ccam sa sariling folder ang bawat Claude Code account, sinisimulan ito sa mga 4 ms, nagshe-share gamit ang link at alam ang usage ng lahat."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 Launcher ang ccam. Binibigyan nito ang bawat account ng sariling config folder ng Claude Code, sinisimulan ang Claude Code gamit ang folder na iyon, at pagkatapos ay hindi na nakikialam: ang Claude Code na ang bahala sa lahat ng iba pa, gaya ng dati. Kaunti lang ang mga bahaging kasangkot, at kapag kilala mo ang mga ito, mahuhulaan mo ang gagawin ng ccam: kung aling account ang gagamitin ng isang command, ano ang shine-share ng mga account, saan galing ang mga numero ng usage at kailan tumatakbo pa ang ccam.
@@ -94,6 +94,7 @@ Bilang default, walang bahagi ng ccam na tumatakbo habang nagtatrabaho ka: pinap
 - `~/.local/share/ccam/profiles/<name>/`: ang Claude Code folder ng bawat account.
 - `~/.local/share/ccam/groups/<group>/`: ang mga item na shine-share ng bawat group.
 - `~/.local/state/ccam/`: mga cache ng usage at tala ng limit, oras ng pagsisimula, marker ng session, mga tala para sa `ccam next --continue` at iba pang state.
+- `~/.local/state/ccam/claude-home.json`: ang huling nakita ng ccam sa `~/.claude` at `~/.claude.json`, kaya ang inaalok lang ng dashboard ay ang nagbago mula noon.
 - `~/.local/bin/<shortcut>`: mga shortcut command, na mga link papunta sa ccam.
 
 Para ilipat ang mga folder na ito, gamitin ang `XDG_CONFIG_HOME`, `XDG_DATA_HOME` at `XDG_STATE_HOME`. Nakalista sa [sanggunian ng mga command](/docs/commands#files) ang bawat file.

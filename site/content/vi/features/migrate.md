@@ -1,13 +1,15 @@
 ---
 title: "Sao chép thiết lập hiện có"
 description: "Sao chép cài đặt, CLAUDE.md, tiện ích mở rộng và máy chủ MCP của một ~/.claude có sẵn vào một nhóm ccam bằng ccam migrate."
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
 translation: machine
-sourceHash: "eb4ac10f49e3"
+sourceHash: "0f97e5a6c58b"
 ---
 
 Nếu bạn đã dùng Claude Code trước khi có ccam, thiết lập của bạn nằm trong `~/.claude` và `~/.claude.json`. `ccam migrate` sao chép thiết lập đó vào một nhóm dùng chung, để mọi tài khoản dùng chung các mục ấy qua nhóm đều bắt đầu với đúng thiết lập bạn đang có. ccam chỉ đọc thư mục nguồn, và lệnh `claude` thông thường vẫn hoạt động như trước. Hãy chạy lệnh này một lần sau lần `ccam add` đầu tiên; khi `~/.claude.json` có máy chủ MCP, lần `ccam add` đầu tiên sẽ nêu tên các máy chủ đó trong lời gợi ý.
+
+Sau đó, [bảng điều khiển](/features/dashboard#copying-what-claude-gained) tự theo dõi `~/.claude`: khi một công cụ cài skill, plugin hoặc máy chủ MCP vào đó, bảng điều khiển đề nghị sao chép những thứ mới vào mọi tài khoản. `ccam migrate` vẫn là cách sao chép thủ công, từng mục một hoặc vào một nhóm do bạn chọn.
 
 ## Cách dùng
 

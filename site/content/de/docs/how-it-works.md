@@ -1,10 +1,10 @@
 ---
 title: "So funktioniert ccam"
 description: "Wie ccam jedes Claude Code-Konto in einem eigenen Ordner hält, Claude Code in etwa 4 ms startet, Dateien über Links teilt und die Nutzung aller Konten kennt."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 ccam ist ein Launcher. Es gibt jedem Konto einen eigenen Konfigurationsordner für Claude Code, startet Claude Code mit diesem Ordner und zieht sich dann zurück: Alles Weitere erledigt Claude Code wie gewohnt. Wenn du die wenigen beteiligten Bausteine kennst, kannst du vorhersagen, was ccam tut: welches Konto ein Befehl verwendet, was die Konten teilen, woher die Nutzungszahlen kommen und wann ccam noch läuft.
@@ -94,6 +94,7 @@ Standardmäßig läuft von ccam nichts, während du arbeitest: Es ersetzt sich d
 - `~/.local/share/ccam/profiles/<name>/`: der Claude Code-Ordner jedes Kontos.
 - `~/.local/share/ccam/groups/<group>/`: was jede Gruppe teilt.
 - `~/.local/state/ccam/`: Nutzungs-Caches und Limit-Einträge, Startzeiten, Sitzungsmarkierungen, Notizen für `ccam next --continue` und weitere Zustandsdaten.
+- `~/.local/state/ccam/claude-home.json`: was ccam zuletzt von `~/.claude` und `~/.claude.json` gesehen hat, damit das Dashboard nur anbietet, was sich seitdem geändert hat.
 - `~/.local/bin/<shortcut>`: Kurzbefehle, also Links auf ccam.
 
 Mit `XDG_CONFIG_HOME`, `XDG_DATA_HOME` und `XDG_STATE_HOME` verlegst du diese Ordner. Die [Befehlsreferenz](/docs/commands#files) führt jede Datei auf.

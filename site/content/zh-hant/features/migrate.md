@@ -1,13 +1,15 @@
 ---
 title: "複製現有的設定"
 description: "用 ccam migrate 把現有 ~/.claude 中的設定、CLAUDE.md、擴充功能和 MCP 伺服器複製到 ccam 群組。"
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
 translation: machine
-sourceHash: "eb4ac10f49e3"
+sourceHash: "0f97e5a6c58b"
 ---
 
 如果你在使用 ccam 之前就用過 Claude Code，你的設定放在 `~/.claude` 和 `~/.claude.json` 中。`ccam migrate` 會把這些設定複製到一個共用群組，讓透過該群組共用這些項目的每個帳號，一開始就有你原本的設定。ccam 只讀取來源資料夾，直接執行的 `claude` 也和以前一樣能用。請在第一次 `ccam add` 之後執行一次；`~/.claude.json` 中有 MCP 伺服器時，第一次 `ccam add` 會在提示中列出它們。
+
+之後，[儀表板](/features/dashboard#copying-what-claude-gained)會自動留意 `~/.claude`：當某個工具在那裡安裝了技能、外掛或 MCP 伺服器，它會詢問是否把新內容複製到每個帳號。`ccam migrate` 仍是手動複製的方式，可以逐項複製，也可以複製到你指定的群組。
 
 ## 用法
 

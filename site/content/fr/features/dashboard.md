@@ -4,7 +4,7 @@ description: "Dans un terminal, ccam ouvre un tableau de bord plein écran : com
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 Sans argument, `ccam` ouvre un tableau de bord plein écran lorsque l'entrée et la sortie standard sont un terminal ; sinon, il affiche la même chose que `ccam list`. Le tableau de bord présente chaque compte avec son utilisation et ses groupes, et fait tout ce que font les commandes : lancer un compte, en ajouter un, se connecter, modifier les groupes, définir des règles de dossier, lister les sessions en arrière-plan, vérifier et réparer. Il se ferme quand vous lancez un compte ou que vous vous rattachez à une session en arrière-plan. Pour ajouter un compte ou vous connecter, il vous cède le terminal un instant, puis revient.
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 Les thèmes `-daltonized` sont adaptés au daltonisme rouge-vert, et les thèmes `-ansi` utilisent les 16 couleurs du terminal. `NO_COLOR` désactive les couleurs.
+
+## Copier ce que ~/.claude a gagné
+
+Certains outils installent leurs skills, plugins, hooks ou serveurs MCP dans `~/.claude` et `~/.claude.json` : `claude` lancé directement les lit, mais pas les comptes de ccam. À chaque ouverture du tableau de bord, ccam compare en arrière-plan ces fichiers avec ce qu'il avait vu la dernière fois. Quand quelque chose de nouveau pourrait arriver dans les comptes, il pose la question une fois qu'aucune autre boîte de dialogue n'est ouverte :
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1` les copie. Chaque élément va dans le groupe qui le partage, si bien que tous ses membres le reçoivent une seule fois, et dans le dossier de chaque compte qui ne reçoit cet élément d'aucun groupe. La ligne d'état indique quels comptes l'ont reçu.
+- `2` note ce que contient `~/.claude` maintenant et ne copie rien : `skipped; ccam asks again when ~/.claude changes`.
+- `Esc` ferme la boîte de dialogue sans rien noter ; le prochain tableau de bord pose donc de nouveau la question.
+
+La première fois, ccam n'a encore aucun enregistrement : la boîte de dialogue s'intitule alors `Copy from ~/.claude` et liste ce que `~/.claude` contient et que les comptes n'ont pas. Si rien ne changerait, le tableau de bord ne demande rien.
+
+Ce qui est copié : `settings.json`, `keybindings.json`, `CLAUDE.md`, les dossiers `agents`, `commands`, `skills`, `plugins`, `output-styles` et `rules`, ainsi que les serveurs MCP utilisateur de `~/.claude.json`. Ce sont les éléments qu'un [groupe](/features/share) peut partager, sans l'historique des conversations. ccam ne supprime pas ce qui a été retiré de `~/.claude`, et il laisse de côté `hooks/`, `skills/synced/` et les jetons de connexion.
+
+- Un fichier modifié par un compte reste tel quel. ccam ne remplace un fichier que tant que la copie du compte est encore celle que ccam avait vue dans `~/.claude` ; sinon, la ligne d'état se termine par `1 file differs in the accounts and stays as it is`. `settings.json` et `keybindings.json` sont fusionnés à la place : les nouvelles clés sont ajoutées et les valeurs propres au compte l'emportent. Les chemins des registres de plugins sont réorientés vers le dossier du groupe ou du compte.
+- Un fichier remplacé ou fusionné est d'abord copié dans `.ccam-backup/<time>/`, dans le dossier de ce groupe ou de ce compte.
+- Le `.claude.json` d'un compte en cours d'exécution n'est pas écrit tant que Claude Code peut y écrire aussi : ses serveurs MCP attendent, la ligne d'état affiche `MCP servers wait until no session runs in side`, et le prochain tableau de bord ouvert après la fin de la session pose de nouveau la question.
+- `~/.claude` et `~/.claude.json` sont seulement lus. ccam garde son enregistrement dans `~/.local/state/ccam/claude-home.json`.
 
 ## Sécurité et cas particuliers
 

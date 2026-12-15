@@ -1,10 +1,10 @@
 ---
 title: ccam 작동 원리
 description: "ccam이 Claude Code 계정마다 폴더를 따로 두고, 약 4 ms 만에 Claude Code를 시작하고, 링크로 파일을 공유하고, 계정별 사용량을 알아내는 방식을 설명합니다."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
-translation: reviewed
-sourceHash: "4a225d3d55e7"
+translation: machine
+sourceHash: "814092136ff9"
 ---
 
 ccam은 실행기입니다. 계정마다 Claude Code 설정 폴더를 따로 두고, 그 폴더로 Claude Code를 시작한 뒤에는 물러납니다. 나머지는 Claude Code가 평소처럼 처리합니다. 몇 가지 구성 요소만 알면 ccam이 어떻게 움직일지 예상할 수 있습니다. 어떤 명령이 어느 계정을 쓰는지, 계정끼리 무엇을 공유하는지, 사용량 숫자가 어디서 오는지, ccam이 언제 계속 실행 중인지 같은 것들입니다.
@@ -94,6 +94,7 @@ Claude Code가 세션을 사용량 한도에서 멈추면 ccam 플러그인이 �
 - `~/.local/share/ccam/profiles/<name>/`: 계정마다의 Claude Code 폴더
 - `~/.local/share/ccam/groups/<group>/`: 그룹마다 공유하는 것
 - `~/.local/state/ccam/`: 사용량 캐시와 한도 기록, 실행 시각, 세션 표시, `ccam next --continue`용 메모 등의 상태
+- `~/.local/state/ccam/claude-home.json`: ccam이 `~/.claude`와 `~/.claude.json`에서 마지막으로 본 내용으로, 대시보드가 그 뒤에 바뀐 것만 알려 주는 데 씁니다
 - `~/.local/bin/<shortcut>`: ccam을 가리키는 링크인 단축 명령
 
 `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`을 설정하면 이 폴더들의 위치가 바뀝니다. 전체 파일 목록은 [명령어 레퍼런스](/docs/commands#files)에 있습니다.

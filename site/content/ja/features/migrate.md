@@ -1,13 +1,15 @@
 ---
 title: "既存の環境のコピー"
 description: "ccam migrateで、既存の~/.claudeにある設定、CLAUDE.md、拡張機能、MCPサーバーをccamのグループにコピーします。"
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
 translation: machine
-sourceHash: "eb4ac10f49e3"
+sourceHash: "0f97e5a6c58b"
 ---
 
 ccamを使う前からClaude Codeを使っていた場合、それまでの環境は`~/.claude`と`~/.claude.json`にあります。`ccam migrate`はこの環境を共有グループにコピーするので、グループを通じてその項目を共有するすべてのアカウントが、今の環境のまま使い始められます。コピー元のフォルダーは読み取るだけなので、素の`claude`もこれまでどおり使えます。最初の`ccam add`のあとに一度実行してください。`~/.claude.json`にMCPサーバーがあれば、最初の`ccam add`がヒントの中でその名前を示します。
+
+そのあとは、[ダッシュボード](/features/dashboard#copying-what-claude-gained)が`~/.claude`を自動で見張ります。ツールがスキル、プラグイン、MCPサーバーをそこにインストールすると、新しいものをすべてのアカウントにコピーするかどうかを尋ねます。`ccam migrate`は、項目ごとに、または名前を指定したグループに、手でコピーするための方法として残ります。
 
 ## 使い方
 

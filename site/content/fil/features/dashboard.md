@@ -4,7 +4,7 @@ description: "Sa terminal, nagbubukas ang ccam ng full-screen dashboard ng mga a
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 Kapag pinatakbo mo ang `ccam` nang walang argument at terminal ang standard input at output, magbubukas ito ng full-screen dashboard; kung hindi terminal ang mga ito, ipi-print nito ang `ccam list`. Makikita sa dashboard ang bawat account kasama ang usage at mga group nito, at magagawa mo rito ang ginagawa ng mga command: magsimula ng account, magdagdag, mag-log in, mag-edit ng mga group, magtakda ng patakaran sa folder, maglista ng mga background session, magsuri at mag-ayos. Nagsasara ang dashboard kapag nagsimula ka ng account o nag-attach sa isang background session. Kapag nagdagdag ka naman ng account o nag-log in, sandaling ipinapaubaya ang terminal sa hakbang na iyon, saka bumabalik ang dashboard.
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 Para sa red-green color blindness ang mga temang `-daltonized`, at ginagamit ng mga temang `-ansi` ang sariling 16 na kulay ng terminal. Pinapatay ng `NO_COLOR` ang mga kulay.
+
+## Pagkopya ng mga nadagdag sa ~/.claude
+
+May mga tool na nag-i-install ng mga skill, plugin, hook o MCP server nila sa `~/.claude` at `~/.claude.json`, kung saan binabasa ang mga ito ng karaniwang `claude` pero hindi ng mga account ng ccam. Sa bawat pagbukas ng dashboard, ikinukumpara ng ccam sa background ang mga file na iyon sa nakita nito noong huli. Kapag may bagong item na aabot sa mga account, nagtatanong ito nang isang beses kapag walang ibang dialog na bukas:
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- Kinokopya ito ng `1`. Napupunta ang bawat item sa group na nagshe-share nito, kaya isang beses itong nakukuha ng lahat ng miyembro nito, at sa folder ng bawat account na walang nakukuhang item mula sa anumang group. Sinasabi ng status line kung aling mga account ang nakakuha nito.
+- Itinatala ng `2` kung ano ang laman ng `~/.claude` ngayon at walang kinokopya: `skipped; ccam asks again when ~/.claude changes`.
+- Isinasara ng `Esc` ang dialog at walang itinatala, kaya magtatanong ulit ang susunod na dashboard.
+
+Sa unang beses, wala pang tala ang ccam, kaya ang pamagat ng dialog ay `Copy from ~/.claude` at nakalista rito ang mga mayroon sa `~/.claude` na kulang sa mga account. Kapag walang magbabago, walang itatanong ang dashboard.
+
+Ang kinokopya: `settings.json`, `keybindings.json`, `CLAUDE.md`, ang mga folder na `agents`, `commands`, `skills`, `plugins`, `output-styles` at `rules`, at ang mga user MCP server ng `~/.claude.json`: ang mga item na puwedeng i-share ng isang [group](/features/share), maliban sa kasaysayan ng usapan. Hindi nito binubura ang mga inalis sa `~/.claude`, at hindi nito isinasama ang `hooks/`, `skills/synced/` at mga login token.
+
+- Hindi gagalawin ang file na binago ng isang account. Pinapalitan lang ng ccam ang isang file kapag ang kopya ng account ay ang huling nakita ng ccam sa `~/.claude`; kung hindi, nagtatapos ang status line sa `1 file differs in the accounts and stays as it is`. Pinagsasama naman ang `settings.json` at `keybindings.json`: idinaragdag ang mga bagong key at nananaig ang sariling value ng account. Itinuturo sa folder ng group o ng account ang mga path sa mga plugin registry.
+- Bago palitan o pagsamahin ang isang file, kinokopya muna ito sa `.ccam-backup/<time>/` sa folder ng group o ng account na iyon.
+- Hindi isinusulat ang `.claude.json` ng tumatakbong account habang maaari ring magsulat dito ang Claude Code: naghihintay ang mga MCP server nito, sinasabi ng status line na `MCP servers wait until no session runs in side`, at magtatanong ulit ang susunod na dashboard pagkatapos matapos ang session.
+- Binabasa lang ang `~/.claude` at `~/.claude.json`. Itinatago ng ccam ang tala nito sa `~/.local/state/ccam/claude-home.json`.
 
 ## Kaligtasan at mga espesyal na kaso
 

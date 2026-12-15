@@ -1,13 +1,15 @@
 ---
 title: "Mevcut kurulumu kopyalama"
 description: "ccam migrate ile var olan bir ~/.claude klasörünün ayarlarını, CLAUDE.md dosyasını, uzantılarını ve MCP sunucularını bir ccam grubuna kopyalayın."
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
 translation: machine
-sourceHash: "eb4ac10f49e3"
+sourceHash: "0f97e5a6c58b"
 ---
 
 Claude Code'u ccam'den önce kullandıysanız kurulumunuz `~/.claude` ve `~/.claude.json` içindedir. `ccam migrate` bu kurulumu bir paylaşım grubuna kopyalar; böylece bu öğeleri grup üzerinden paylaşan her hesap, şu anki kurulumunuzla başlar. Kaynak klasör yalnızca okunur, düz `claude` da eskisi gibi çalışır. Komutu ilk `ccam add` işleminizden sonra bir kez çalıştırın; `~/.claude.json` içinde MCP sunucuları varsa ilk `ccam add` bunları ipucunda adlarıyla anar.
+
+Bundan sonra [kontrol paneli](/features/dashboard#copying-what-claude-gained) `~/.claude` klasörünü kendiliğinden izler: bir araç oraya beceri, eklenti ya da MCP sunucusu kurduğunda, yeni şeyleri her hesaba kopyalamayı önerir. `ccam migrate` ise elle kopyalamanın yolu olarak kalır: öğe öğe ya da adını verdiğiniz bir gruba.
 
 ## Kullanım
 

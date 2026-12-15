@@ -4,7 +4,7 @@ description: "ccam trên terminal mở bảng điều khiển toàn màn hình g
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối số sẽ mở bảng điều khiển toàn màn hình; nếu không, lệnh in ra kết quả của `ccam list`. Bảng điều khiển hiển thị mọi tài khoản cùng mức sử dụng và nhóm của từng tài khoản, và làm được những việc các lệnh làm: khởi động, thêm tài khoản, đăng nhập, thay đổi nhóm, đặt quy tắc thư mục, liệt kê phiên chạy nền, kiểm tra và sửa lỗi. Khi bạn khởi động một tài khoản hoặc gắn vào một phiên chạy nền, bảng điều khiển đóng lại; khi bạn thêm tài khoản hoặc đăng nhập, bảng điều khiển tạm nhường terminal trong chốc lát rồi quay lại.
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 Các chủ đề `-daltonized` dành cho người mù màu đỏ - lục, còn các chủ đề `-ansi` dùng 16 màu của chính terminal. `NO_COLOR` tắt màu.
+
+## Sao chép những gì ~/.claude có thêm
+
+Một số công cụ cài skill, plugin, hook hoặc máy chủ MCP của chúng vào `~/.claude` và `~/.claude.json`, nơi `claude` thông thường đọc được nhưng các tài khoản của ccam thì không. Mỗi lần bảng điều khiển mở, ccam so sánh các tệp đó với lần xem trước, chạy nền. Khi có thứ mới sẽ đến được các tài khoản, ccam hỏi một lần, ngay khi không còn hộp thoại nào khác đang mở:
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1` sao chép chúng. Mỗi mục đi vào nhóm dùng chung mục đó, nên mọi thành viên của nhóm nhận được một lần, và vào thư mục của mọi tài khoản không nhận mục đó từ nhóm nào. Dòng trạng thái cho biết tài khoản nào đã nhận.
+- `2` ghi nhận những gì `~/.claude` đang có và không sao chép gì: `skipped; ccam asks again when ~/.claude changes`.
+- `Esc` đóng hộp thoại và không ghi nhận gì, nên lần mở bảng điều khiển sau ccam hỏi lại.
+
+Lần đầu, ccam chưa có bản ghi nào, nên hộp thoại có tiêu đề `Copy from ~/.claude` và liệt kê những gì `~/.claude` có mà các tài khoản chưa có. Nếu không có gì thay đổi, bảng điều khiển không hỏi gì.
+
+Những gì được sao chép: `settings.json`, `keybindings.json`, `CLAUDE.md`, các thư mục `agents`, `commands`, `skills`, `plugins`, `output-styles` và `rules`, cùng máy chủ MCP của người dùng trong `~/.claude.json`: tức các mục mà một [nhóm](/features/share) có thể dùng chung, không gồm lịch sử hội thoại. ccam không xóa những gì đã bị xóa khỏi `~/.claude`, và bỏ qua `hooks/`, `skills/synced/` cùng token đăng nhập.
+
+- Tệp mà tài khoản đã sửa được giữ nguyên. ccam chỉ thay một tệp khi bản của tài khoản vẫn là bản ccam thấy lần trước trong `~/.claude`; nếu không, dòng trạng thái kết thúc bằng `1 file differs in the accounts and stays as it is`. `settings.json` và `keybindings.json` thì được gộp: khóa mới được thêm vào và giá trị riêng của tài khoản được ưu tiên. Đường dẫn trong các registry của plugin được trỏ về thư mục của nhóm hoặc của tài khoản.
+- Tệp bị thay hoặc bị gộp trước tiên được sao chép vào `.ccam-backup/<time>/` trong thư mục của nhóm hoặc tài khoản đó.
+- `.claude.json` của một tài khoản đang chạy không bị ghi khi Claude Code cũng có thể đang ghi: máy chủ MCP phải chờ, dòng trạng thái báo `MCP servers wait until no session runs in side`, và lần mở bảng điều khiển sau khi phiên kết thúc ccam sẽ hỏi lại.
+- `~/.claude` và `~/.claude.json` chỉ được đọc. ccam lưu bản ghi của mình trong `~/.local/state/ccam/claude-home.json`.
 
 ## An toàn và các trường hợp đặc biệt
 

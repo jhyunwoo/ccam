@@ -4,7 +4,7 @@ description: "在终端中运行 ccam 会打开全屏仪表盘，显示账号、
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 不带参数运行 `ccam` 时，如果标准输入和标准输出都是终端，就会打开全屏仪表盘；否则输出 `ccam list` 的内容。仪表盘列出每个账号及其用量和所在的组，命令能做的事它也都能做：启动、添加账号、登录、更改组、设置文件夹规则、列出后台会话、检查和修复。启动账号或连接后台会话时，仪表盘会关闭；添加账号或登录时，它会把终端暂时交出去，完成后再回到仪表盘。
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 `-daltonized` 主题适合红绿色盲，`-ansi` 主题使用终端自己的 16 种颜色。`NO_COLOR` 会关闭颜色。
+
+## 复制 ~/.claude 新增的内容
+
+有些工具会把技能、插件、钩子或 MCP 服务器安装到 `~/.claude` 和 `~/.claude.json` 中，直接运行的 `claude` 能读到它们，ccam 的账号却读不到。每次打开仪表盘时，ccam 都会在后台把这两处与上次所见的内容比较。如果有新东西可以带给各个账号，等没有其他对话框打开时，它会询问一次：
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1` 复制这些内容。每一项会复制到共享它的组，让组内所有成员各得一份；对于没有从任何组得到这一项的账号，则复制到该账号自己的文件夹。状态栏会说明哪些账号得到了它。
+- `2` 记下 `~/.claude` 现在的内容，但什么都不复制：`skipped; ccam asks again when ~/.claude changes`。
+- `Esc` 关闭对话框，什么也不记，所以下次打开仪表盘会再问。
+
+第一次时 ccam 还没有记录，对话框的标题是 `Copy from ~/.claude`，列出 `~/.claude` 中有而账号中没有的内容。如果没有任何变化，仪表盘就什么也不问。
+
+复制的内容有：`settings.json`、`keybindings.json`、`CLAUDE.md`，文件夹 `agents`、`commands`、`skills`、`plugins`、`output-styles` 和 `rules`，以及 `~/.claude.json` 中的用户 MCP 服务器。也就是[组](/features/share)能共享的那些项，不含对话历史。`~/.claude` 中已删除的内容不会跟着删除，`hooks/`、`skills/synced/` 和登录令牌也不在复制之列。
+
+- 账号改过的文件保持原样。只有账号中的副本仍是 ccam 上次在 `~/.claude` 中看到的那份时，ccam 才会替换这个文件；否则状态栏末尾会显示 `1 file differs in the accounts and stays as it is`。`settings.json` 和 `keybindings.json` 改为合并：添加新键，账号自己的值优先。插件注册表中的路径会指向组或账号的文件夹。
+- 被替换或合并的文件，会先复制到该组或该账号文件夹中的 `.ccam-backup/<time>/`。
+- 正在运行的账号的 `.claude.json` 不会写入，因为 Claude Code 可能同时在写它：它的 MCP 服务器要等一等，状态栏显示 `MCP servers wait until no session runs in side`，会话结束后的下一次仪表盘会再问。
+- `~/.claude` 和 `~/.claude.json` 只会被读取。ccam 把记录保存在 `~/.local/state/ccam/claude-home.json` 中。
 
 ## 安全性与边界情况
 

@@ -4,7 +4,7 @@ description: "ccam kwenye terminal hufungua dashibodi ya skrini nzima: akaunti, 
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "0a12ca111bd1"
+sourceHash: "3c113d5d4e07"
 ---
 
 `ccam` ikiendeshwa bila hoja hufungua dashibodi ya skrini nzima, mradi standard input na output ni terminal; vinginevyo huchapisha `ccam list`. Dashibodi huonyesha kila akaunti pamoja na matumizi na vikundi vyake, na hufanya kazi zile zile za amri: kuanzisha, kuongeza, kuingia, kubadilisha vikundi, kuweka kanuni za folda, kuorodhesha vipindi vya chinichini, kukagua na kurekebisha. Ukianzisha akaunti au ukifungua kipindi cha chinichini, dashibodi hufungwa. Ukiongeza akaunti au ukiingia, huiachia terminal kwa muda mfupi, kisha hurudi.
@@ -199,6 +199,37 @@ theme = 'dark'   # auto (default), dark, light, dark-daltonized, light-daltonize
 ```
 
 Mandhari za `-daltonized` ni kwa ajili ya watu wasioweza kutofautisha rangi nyekundu na kijani, na mandhari za `-ansi` hutumia rangi 16 za terminal yenyewe. `NO_COLOR` huzima rangi.
+
+## Kunakili kilichoongezwa kwenye ~/.claude
+
+Baadhi ya zana husakinisha skills, plugins, hooks au seva za MCP kwenye `~/.claude` na `~/.claude.json`, ambako `claude` ya kawaida huzisoma lakini akaunti za ccam hazizisomi. Dashibodi inapofunguliwa, ccam hulinganisha faili hizo na ilichoona mara ya mwisho, chinichini. Kitu kipya kikiweza kuzifikia akaunti, huuliza mara moja, wakati hakuna dirisha jingine lililofunguliwa:
+
+```console
+ ──────────────────────────────────────────────────────────────────────────────
+  ~/.claude changed
+
+  Since ccam last looked, ~/.claude gained:
+    skills/        new: find-skills, review
+    settings.json  adds hooks.SessionStart
+    MCP servers    new: linear
+  Copy them into every account (personal, work, side)?
+
+  ❯ 1. Copy into every account
+    2. No, skip these changes
+```
+
+- `1` huvinakili. Kila kipengele huenda kwenye kikundi kinachokishiriki, hivyo wanachama wake wote hukipata mara moja, na kwenye folda ya kila akaunti isiyopata kipengele hicho kutoka kwa kikundi chochote. Mstari wa hali husema ni akaunti zipi zilikipata.
+- `2` huandika kile `~/.claude` inachokishikilia sasa na haunakili chochote: `skipped; ccam asks again when ~/.claude changes`.
+- `Esc` hufunga dirisha na haandiki chochote, hivyo dashibodi inayofuata huuliza tena.
+
+Mara ya kwanza, ccam haina rekodi bado, kwa hiyo dirisha hupewa kichwa `Copy from ~/.claude` na huorodhesha ambacho `~/.claude` ina na akaunti hazina. Kama hakuna kitakachobadilika, dashibodi haiulizi chochote.
+
+Kinachonakiliwa: `settings.json`, `keybindings.json`, `CLAUDE.md`, folda `agents`, `commands`, `skills`, `plugins`, `output-styles` na `rules`, pamoja na seva za MCP za mtumiaji za `~/.claude.json`: vipengele ambavyo [kikundi](/features/share) kinaweza kushiriki, bila historia ya mazungumzo. Haifuti kilichoondolewa kwenye `~/.claude`, na huacha nje `hooks/`, `skills/synced/` na tokeni za kuingia.
+
+- Faili ambayo akaunti iliibadilisha hubaki kama ilivyo. ccam huibadilisha faili tu wakati nakala ya akaunti bado ni ile ambayo ccam iliiona mwisho katika `~/.claude`; vinginevyo mstari wa hali humalizika kwa `1 file differs in the accounts and stays as it is`. `settings.json` na `keybindings.json` huunganishwa badala yake: funguo mpya huongezwa na thamani za akaunti yenyewe hushinda. Njia zilizo katika rejista za plugin huelekezwa kwenye folda ya kikundi au ya akaunti.
+- Faili inayobadilishwa au kuunganishwa hunakiliwa kwanza kwenye `.ccam-backup/<time>/` katika folda ya kikundi hicho au ya akaunti hiyo.
+- `.claude.json` ya akaunti inayoendeshwa haiandikwi wakati Claude Code inaweza kuiandika pia: seva zake za MCP husubiri, mstari wa hali husema `MCP servers wait until no session runs in side`, na dashibodi inayofuata baada ya kipindi kuisha huuliza tena.
+- `~/.claude` na `~/.claude.json` husomwa tu. ccam huweka rekodi yake katika `~/.local/state/ccam/claude-home.json`.
 
 ## Usalama na hali maalum
 

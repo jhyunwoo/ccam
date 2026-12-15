@@ -1,13 +1,15 @@
 ---
 title: 기존 설정 복사하기
 description: "ccam migrate로 기존 ~/.claude의 설정, CLAUDE.md, 확장 기능, MCP 서버를 ccam 그룹에 복사합니다. 원본 폴더는 읽기만 합니다."
-updated: 2026-11-30
+updated: 2026-12-15
 order: 12
-translation: reviewed
-sourceHash: "eb4ac10f49e3"
+translation: machine
+sourceHash: "0f97e5a6c58b"
 ---
 
 ccam을 쓰기 전부터 Claude Code를 써 왔다면 설정이 `~/.claude`와 `~/.claude.json`에 있습니다. `ccam migrate`는 이 설정을 공유 그룹에 복사하므로, 그룹으로 해당 항목을 공유하는 모든 계정이 지금까지 쓰던 설정으로 시작합니다. 원본 폴더는 읽기만 하므로 일반 `claude`도 전처럼 동작합니다. 첫 `ccam add` 뒤에 한 번 실행하세요. `~/.claude.json`에 MCP 서버가 있으면 첫 `ccam add`가 안내 문구에서 그 서버들을 알려 줍니다.
+
+그 뒤로는 [대시보드](/features/dashboard#copying-what-claude-gained)가 `~/.claude`를 알아서 지켜봅니다. 도구가 그곳에 스킬, 플러그인, MCP 서버를 설치하면 새로 생긴 것을 모든 계정에 복사하겠느냐고 묻습니다. `ccam migrate`는 항목별로, 또는 이름을 지정한 그룹으로 직접 복사하는 방법으로 남아 있습니다.
 
 ## 사용법
 

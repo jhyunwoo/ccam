@@ -1,10 +1,10 @@
 ---
 title: "Yadda ccam ke aiki"
 description: "Yadda ccam ke ajiye kowane asusun Claude Code a foldarsa, yake fara Claude Code cikin kusan ms 4, yake raba fayiloli ta mahaɗai kuma yake sanin amfanin kowanne."
-updated: 2026-11-29
+updated: 2026-12-15
 order: 3
 translation: machine
-sourceHash: "4a225d3d55e7"
+sourceHash: "814092136ff9"
 ---
 
 ccam kayan aikin farawa ne (launcher). Yana ba kowane asusu foldarsa ta saitin Claude Code, ya fara Claude Code da wannan foldar, sannan ya ja da baya: Claude Code ne ke yin sauran aikin kamar yadda ya saba. Idan ka san 'yan sassan da abin ya ƙunsa, za ka iya hango abin da ccam zai yi: wane asusu umarni zai yi amfani da shi, me asusai ke rabawa, daga ina lambobin amfani suke fitowa, da lokacin da ccam ke ci gaba da gudana.
@@ -94,6 +94,7 @@ Ta tsohuwa babu wani ɓangaren ccam da ke gudana yayin da kake aiki, domin yana 
 - `~/.local/share/ccam/profiles/<name>/`: foldar Claude Code ta kowane asusu.
 - `~/.local/share/ccam/groups/<group>/`: abin da kowane rukuni ke rabawa.
 - `~/.local/state/ccam/`: cache na amfani da rikodin iyaka, lokutan farawa, alamomin zama, bayanan `ccam next --continue` da sauran bayanan yanayi.
+- `~/.local/state/ccam/claude-home.json`: abin da ccam ya gani a ƙarshe a `~/.claude` da `~/.claude.json`, don dashboard ya ba da abin da ya canza tun daga lokacin kawai.
 - `~/.local/bin/<shortcut>`: gajerun umarni, waɗanda mahaɗai ne zuwa ccam.
 
 `XDG_CONFIG_HOME`, `XDG_DATA_HOME` da `XDG_STATE_HOME` suna canza wurin waɗannan foldoji. [Bayanin umarnai](/docs/commands#files) yana lissafa kowane fayil.
