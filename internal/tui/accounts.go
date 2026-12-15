@@ -178,17 +178,23 @@ func (d *Dashboard) totalLine(w int) (string, bool) {
 			}
 		}
 	}
-	label := fmt.Sprintf("All accounts (%d of %d)", counted, len(d.cfg.Profiles))
+	of := fmt.Sprintf(" (%d of %d)", counted, len(d.cfg.Profiles))
 	if counted == len(d.cfg.Profiles) {
-		label = fmt.Sprintf("All accounts (%d)", counted)
+		of = fmt.Sprintf(" (%d)", counted)
 	}
 	names := []string{"5-hour", "Weekly", "Fable"}
 	// " <label>  5-hour 100%   Weekly 100%   Fable 100%", then a bar and a
-	// space in front of each percentage where there is room.
-	fixed := 1 + ansi.StringWidth(label) + 2 + 2*3
+	// space in front of each percentage where there is room. Where
+	// "All accounts" does not fit, "All" does.
+	label := "All accounts" + of
+	fixed := 1 + 2 + 2*3
 	for _, name := range names {
 		fixed += len(name) + 1 + 4
 	}
+	if fixed+ansi.StringWidth(label) > w {
+		label = "All" + of
+	}
+	fixed += ansi.StringWidth(label)
 	barW := min(20, (w-fixed)/3-1)
 	line := " " + t.dim().Render(label) + "  "
 	for i, name := range names {

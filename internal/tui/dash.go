@@ -769,10 +769,16 @@ func (d *Dashboard) render() string {
 		room = 0 // a line or two of the tab says nothing
 	}
 	lines, cur := d.body(w)
-	if d.help {
-		lines, cur = d.helpView(w), -1
+	// The Accounts tab's lines above the accounts (the all-accounts line,
+	// the column heads) are headings.
+	keep := 0
+	if d.tab == tabAccounts && len(d.cfg.Profiles) > 0 {
+		keep = len(lines) - len(d.cfg.Profiles)
 	}
-	lines = window(t, lines, cur, room)
+	if d.help {
+		lines, cur, keep = d.helpView(w), -1, 0
+	}
+	lines = window(t, lines, cur, room, keep)
 	all := append(append(append(top, lines...), dialog...), tail...)
 	for i, l := range all {
 		if ansi.StringWidth(l) > w {
@@ -815,22 +821,35 @@ func (d *Dashboard) body(w int) ([]string, int) {
 }
 
 // window shows at most room lines of lines, keeping cur in view, with
-// "… N more" where lines are cut.
-func window(t Theme, lines []string, cur, room int) []string {
+// "… N more" where lines are cut. The first keep lines (headings) stay
+// above the rest while the rest has three lines (or all it needs), the
+// first of them going first; "N more" counts only the rest.
+func window(t Theme, lines []string, cur, room, keep int) []string {
 	if len(lines) <= room {
 		return lines
 	}
+	head, lines := lines[:keep], lines[keep:]
+	for len(head) > 0 && room-len(head) < min(3, len(lines)) {
+		head = head[1:]
+	}
+	room -= len(head)
+	if cur >= 0 {
+		cur -= keep
+	}
 	if room <= 0 {
 		return nil
+	}
+	if len(lines) <= room {
+		return append(slices.Clone(head), lines...)
 	}
 	start := 0
 	if cur >= 0 {
 		start = max(0, min(cur-room/2, len(lines)-room))
 	}
 	end := min(len(lines), start+room)
-	out := slices.Clone(lines[start:end])
+	out := append(slices.Clone(head), lines[start:end]...)
 	if start > 0 {
-		out[0] = t.dim().Render(fmt.Sprintf("   ↑ %d more", start+1))
+		out[len(head)] = t.dim().Render(fmt.Sprintf("   ↑ %d more", start+1))
 	}
 	if end < len(lines) {
 		out[len(out)-1] = t.dim().Render(fmt.Sprintf("   ↓ %d more", len(lines)-end+1))
