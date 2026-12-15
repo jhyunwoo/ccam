@@ -140,7 +140,7 @@ MCP sign-ins are not copied, since a copied sign-in logs the other holders out; 
 
 | Path | Contents |
 | --- | --- |
-| `~/.config/ccam/config.toml` | Accounts, groups and settings (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Settings go at the top, above the first `[[group]]`, `[[profile]]` or `[[folder]]`: one below a table belongs to that table, so ccam warns about it at every launch and in `ccam doctor`, and commands that save the config refuse until it is moved. Comments are not kept when ccam saves the file |
+| `~/.config/ccam/config.toml` | Accounts, groups and settings (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Settings go at the top, above the first `[[group]]`, `[[profile]]` or `[[folder]]`: one below a table belongs to that table, so ccam warns about it at every launch and in `ccam doctor`, and commands that save the config refuse until it is moved. When ccam saves the file, it keeps the comments above and after settings, tables and accounts; those of an account you remove go with it, and comments inside a value that spans lines are lost |
 | `~/.local/share/ccam/profiles/<name>/` | Each account's `CLAUDE_CONFIG_DIR` |
 | `~/.local/share/ccam/groups/<group>/` | Shared settings, MCP servers, extensions and history |
 | `~/.local/state/ccam/` | Usage cache, limit records, locks, notes and other state (see the list below the table) |
