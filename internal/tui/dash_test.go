@@ -1542,3 +1542,12 @@ func TestTotalUsageCursor(t *testing.T) {
 		t.Fatalf("%+v", r)
 	}
 }
+
+func TestTotalUsageKeepsTheSelectedRowInView(t *testing.T) {
+	d := dash(usageFake(t))
+	d.Update(tea.WindowSizeMsg{Width: 120, Height: 10})
+	m := press(t, drain(d, d.Init()), "j")
+	if s := screen(m); !strings.Contains(s, "❯ 2. work") {
+		t.Fatalf("the selected row is off screen:\n%s", s)
+	}
+}
