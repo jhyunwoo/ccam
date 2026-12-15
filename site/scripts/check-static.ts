@@ -2,9 +2,10 @@
 // no route templates in the output, no client runtime left behind
 // (stands in for Next.js's ensureStatic until vinext supports it).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { relative } from "node:path";
+import { dirname, relative } from "node:path";
+import { localeAliases } from "../i18n/locales.ts";
 import { moved } from "../lib/moved.ts";
-import { REPO } from "../lib/paths.ts";
+import { homePath, REPO, SITE } from "../lib/paths.ts";
 import { builtLocales, fail, htmlFile, OUT, routes, walk } from "./lib.ts";
 
 const errors: string[] = [];
@@ -58,20 +59,47 @@ if (existsSync(`${OUT}/_redirects`)) {
   if (statics > 2000) errors.push(`_redirects has ${statics} static rules (Cloudflare allows 2000)`);
   if (dynamics > 100) errors.push(`_redirects has ${dynamics} rules after the first splat (Cloudflare allows 100); put static rules first`);
 }
-// A merged page keeps its old address, with and without the slash, and its
-// Markdown copy as static 301s in every built language, and no language may
-// still have the old page (lib/moved.ts).
+// A merged page sends its old address, with and without the slash, and its
+// Markdown copy to the new page as static 301s in every built language, and
+// no language may still have the old page (lib/moved.ts).
 const lines = existsSync(`${OUT}/_redirects`) ? readFileSync(`${OUT}/_redirects`, "utf8").split("\n") : [];
 const splat = lines.findIndex((line) => /[*:]/.test(line.split(" ")[0]));
 const staticRules = new Set(splat < 0 ? lines : lines.slice(0, splat));
 for (const { from, to } of moved) {
   for (const { code } of builtLocales()) {
-    for (const rule of [`/${code}/${from}/ /${code}/${to}/ 301`, `/${code}/${from} /${code}/${to}/ 301`, `/${code}/${from}.md /${code}/${to}.md 301`]) {
+    for (const rule of [`/${code}/${from}/ /${code}/${to} 301`, `/${code}/${from} /${code}/${to} 301`, `/${code}/${from}.md /${code}/${to}.md 301`]) {
       if (!staticRules.has(rule)) errors.push(`_redirects lacks ${rule}`);
     }
   }
   for (const code of readdirSync("content")) {
     if (existsSync(`content/${code}/${from}.md`)) errors.push(`content/${code}/${from}.md still exists; ${from} moved to ${to}`);
   }
+}
+// Page addresses drop the trailing slash (deploy/wrangler.jsonc). The old
+// address of every page, with the slash, moves to it with a static 301, and
+// nothing sends a page back to its slash (that would loop).
+for (const f of await walk(OUT)) {
+  if (!f.endsWith("/index.html")) continue;
+  const dir = relative(OUT, dirname(f));
+  if (!dir || dir === "en" || dir === "404") continue;
+  if (!staticRules.has(`/${dir}/ /${dir} 301`)) errors.push(`_redirects lacks /${dir}/ /${dir} 301`);
+  if (staticRules.has(`/${dir} /${dir}/ 301`)) errors.push(`_redirects sends /${dir} back to /${dir}/ (a loop)`);
+}
+// A language alias (/zh-cn, /zh-cn/, /zh-Hans/) reaches its language in one
+// 301; the splat after it would keep the slash and need a second one.
+const built = new Set(builtLocales().map((l) => l.code));
+const aliases = [...Object.entries(localeAliases), ...[...built].map((c) => [c.replace(/-([a-z]+)$/, (_, r: string) => "-" + r.toUpperCase()), c])];
+for (const [alias, code] of aliases) {
+  if (!built.has(code) || alias === code) continue;
+  for (const from of [`/${alias}/`, `/${alias}`]) {
+    if (!staticRules.has(`${from} ${homePath(code)} 301`)) errors.push(`_redirects lacks ${from} ${homePath(code)} 301`);
+  }
+}
+// The site writes its root address as https://ccam.dev, without the slash
+// (canonical, hreflang, og:url, JSON-LD, sitemaps, llms.txt).
+const rootSlash = new RegExp(`${SITE.replace(/[.]/g, "\\.")}/(?=["'<)\\s\\]]|$)`, "m");
+for (const f of await walk(OUT)) {
+  if (!/\.(html|xml|txt|md|json)$/.test(f)) continue;
+  if (rootSlash.test(readFileSync(f, "utf8"))) errors.push(`${relative(OUT, f)} writes ${SITE}/ for the root address`);
 }
 fail(errors, "static");

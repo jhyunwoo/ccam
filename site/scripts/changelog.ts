@@ -6,6 +6,13 @@ import { Marked } from "marked";
 const headers: Record<string, string> = { Accept: "application/vnd.github+json", "User-Agent": "ccam-site" };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
+/** Release notes link to ccam.dev pages by the addresses of their day; page
+ *  addresses have no trailing slash since 2026-12-15, and the root is
+ *  written https://ccam.dev. */
+export function siteLinks(md: string): string {
+  return md.replace(/(https:\/\/ccam\.dev(?:\/[\w.~-]+)*)\/(?=[#?\s)\]>"'.,;:]|$)/gm, "$1");
+}
+
 /** goreleaser lists every commit as "* <sha> type(scope): message". Readers
  *  want what changed in ccam: features, fixes and speed-ups, without commit
  *  hashes, tests, chores or changes to this site. Other text is kept. */
@@ -35,7 +42,7 @@ try {
   const marked = new Marked();
   const out = releases
     .filter((r) => !r.draft)
-    .map((r) => ({ tag: r.tag_name, date: r.published_at.slice(0, 10), url: r.html_url, notes: marked.parse(userFacing(r.body ?? ""), { async: false }) as string }));
+    .map((r) => ({ tag: r.tag_name, date: r.published_at.slice(0, 10), url: r.html_url, notes: marked.parse(siteLinks(userFacing(r.body ?? "")), { async: false }) as string }));
   writeFileSync("data/changelog.json", JSON.stringify(out, null, 2) + "\n");
   console.log(`changelog: ${out.length} releases`);
 } catch (e) {

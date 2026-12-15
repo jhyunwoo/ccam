@@ -17,7 +17,7 @@ export function websiteLd(lang: string) {
       ...WEBSITE,
       name: "ccam",
       alternateName: FULL_NAME,
-      url: SITE + "/",
+      url: SITE,
       inLanguage: lang,
       publisher: ORGANIZATION,
       copyrightYear: 2026,
@@ -29,7 +29,7 @@ export function websiteLd(lang: string) {
       ...ORGANIZATION,
       name: "ccam",
       alternateName: FULL_NAME,
-      url: SITE + "/",
+      url: SITE,
       logo: abs("/icon-512.png"),
       sameAs: [REPO],
     },
@@ -52,7 +52,7 @@ export function softwareLd(description: string, lang: string) {
     downloadUrl: `${REPO}/releases/latest`,
     license: `${REPO}/blob/main/LICENSE`,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    url: SITE + "/",
+    url: SITE,
   };
 }
 

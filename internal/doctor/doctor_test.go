@@ -1008,7 +1008,7 @@ func TestAutoSwitchChecks(t *testing.T) {
 		}
 		return out
 	}
-	on := fmt.Sprintf("%d : auto_switch is on: at a usage limit, ccam moves an interactive session it started to another account like the one it leaves (a seat of the same organization, or another personal plan) with room. Whether that fits Anthropic's terms is your call: https://ccam.dev/en/features/next/#auto-switch", Info)
+	on := fmt.Sprintf("%d : auto_switch is on: at a usage limit, ccam moves an interactive session it started to another account like the one it leaves (a seat of the same organization, or another personal plan) with room. Whether that fits Anthropic's terms is your call: https://ccam.dev/en/features/next#auto-switch", Info)
 	plugins := []string{
 		fmt.Sprintf("%d work: auto_switch is on, but work has the ccam plugin turned off, so its sessions are not moved. In Claude Code as work: /plugin enable ccam@ccam", Warn),
 		fmt.Sprintf("%d lab: auto_switch is on, but lab does not have the ccam plugin, so its sessions are not moved. In Claude Code as lab: /plugin install ccam --marketplace jhyunwoo/ccam", Warn),

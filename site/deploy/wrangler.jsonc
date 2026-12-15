@@ -8,8 +8,11 @@
   "assets": {
     "directory": "../dist/client",
     "binding": "ASSETS",
-    // trailingSlash: true in next.config.mjs writes directory-style pages.
-    "html_handling": "force-trailing-slash",
+    // Pages are built as <path>/index.html (trailingSlash: true in
+    // next.config.mjs) and served at <path>: page addresses have no trailing
+    // slash, and "<path>/" gets a 307 here (a 301 in _redirects, from
+    // scripts/finalize.ts).
+    "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
     "run_worker_first": ["/install.sh", "/install.ps1", "/latest", "/latest/*"]
   },

@@ -391,7 +391,7 @@ func checkAutoSwitch(r *report, p paths.Paths, cfg *config.Config, claude, goos 
 		r.add(Info, "", "auto_switch is ignored on Windows; with relay = true, /ccam:switch followed by /exit still moves a conversation to another account.")
 		return
 	}
-	r.add(Info, "", "auto_switch is on: at a usage limit, ccam moves an interactive session it started to another account like the one it leaves (a seat of the same organization, or another personal plan) with room. Whether that fits Anthropic's terms is your call: https://ccam.dev/en/features/next/#auto-switch")
+	r.add(Info, "", "auto_switch is on: at a usage limit, ccam moves an interactive session it started to another account like the one it leaves (a seat of the same organization, or another personal plan) with room. Whether that fits Anthropic's terms is your call: https://ccam.dev/en/features/next#auto-switch")
 	var v [3]int
 	if n, _ := fmt.Sscanf(claude, "%d.%d.%d", &v[0], &v[1], &v[2]); n == 3 && slices.Compare(v[:], []int{2, 1, 214}) < 0 {
 		r.add(Warn, "", "auto_switch needs Claude Code 2.1.214 or later, which tells hooks its process (CLAUDE_PID); this one is %d.%d.%d, so no session is moved. Update it with `claude update`", v[0], v[1], v[2])

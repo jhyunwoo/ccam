@@ -1,5 +1,5 @@
 // hreflang: valid codes, every alternate exists, links are reciprocal,
-// x-default present, canonical points at the page itself.
+// x-default present, canonical and og:url point at the page itself.
 import { existsSync, readFileSync } from "node:fs";
 import { abs, SITE } from "../lib/paths.ts";
 import { fail, htmlFile, routes } from "./lib.ts";
@@ -13,6 +13,8 @@ for (const r of routes()) {
   alts.set(abs(r.path), map);
   const canonical = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1];
   if (canonical !== abs(r.path)) errors.push(`${r.path}: canonical ${canonical}`);
+  const ogUrl = /<meta property="og:url" content="([^"]+)"/.exec(html)?.[1];
+  if (ogUrl !== abs(r.path)) errors.push(`${r.path}: og:url ${ogUrl}`);
   if (!map.has("x-default")) errors.push(`${r.path}: no x-default`);
   for (const lang of map.keys()) {
     if (lang === "x-default") continue;

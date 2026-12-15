@@ -59,10 +59,10 @@ export function routes(): Route[] {
   const out: Route[] = [];
   for (const l of built) {
     out.push({ locale: l.code, path: homePath(l.code), key: "home", updated: latest, alternates: all(homePath) });
-    out.push({ locale: l.code, path: `/${l.code}/changelog/`, key: "changelog", updated: released, alternates: all((c) => `/${c}/changelog/`) });
-    out.push({ locale: l.code, path: `/${l.code}/languages/`, key: "languages", updated: latest, alternates: all((c) => `/${c}/languages/`) });
+    out.push({ locale: l.code, path: `/${l.code}/changelog`, key: "changelog", updated: released, alternates: all((c) => `/${c}/changelog`) });
+    out.push({ locale: l.code, path: `/${l.code}/languages`, key: "languages", updated: latest, alternates: all((c) => `/${c}/languages`) });
   }
-  // Section hubs (/en/guides/) exist where the section has pages.
+  // Section hubs (/en/guides) exist where the section has pages.
   for (const section of [...new Set(pages.map((p) => p.section))]) {
     const inSection = pages.filter((p) => p.section === section);
     const codes = [...new Set(inSection.map((p) => p.locale))];

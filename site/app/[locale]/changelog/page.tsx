@@ -12,12 +12,12 @@ import releases from "../../../data/changelog.json";
 type Props = { params: Promise<{ locale: string }> };
 type Release = { tag: string; date: string; url: string; notes: string };
 
-const alternates = () => Object.fromEntries(locales.filter((l) => hasMessages(l.code)).map((l) => [l.code, `/${l.code}/changelog/`]));
+const alternates = () => Object.fromEntries(locales.filter((l) => hasMessages(l.code)).map((l) => [l.code, `/${l.code}/changelog`]));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const m = getMessages(locale);
-  return seo({ locale, title: pageTitle(locale, m.changelog.title), description: m.changelog.description, path: `/${locale}/changelog/`, alternates: alternates(), og: ogPath(locale, "changelog") });
+  return seo({ locale, title: pageTitle(locale, m.changelog.title), description: m.changelog.description, path: `/${locale}/changelog`, alternates: alternates(), og: ogPath(locale, "changelog") });
 }
 
 export default async function Changelog({ params }: Props) {
@@ -48,7 +48,7 @@ export default async function Changelog({ params }: Props) {
         </article>
       </div>
       {list.length > 0 && (
-        <JsonLd data={webPageLd({ title: m.changelog.title, description: m.changelog.description, url: abs(`/${locale}/changelog/`), updated: list[0].date, lang: getLocale(locale)!.lang })} />
+        <JsonLd data={webPageLd({ title: m.changelog.title, description: m.changelog.description, url: abs(`/${locale}/changelog`), updated: list[0].date, lang: getLocale(locale)!.lang })} />
       )}
     </Shell>
   );

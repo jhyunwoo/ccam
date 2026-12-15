@@ -11,7 +11,7 @@
 
 > **이용약관을 먼저 확인하세요.** 계정을 여러 개 쓰는 것이 허용되는지는 각 계정의 Anthropic 이용약관(Pro·Max는 [Consumer Terms](https://www.anthropic.com/legal/consumer-terms), Team·Enterprise는 [Commercial Terms](https://www.anthropic.com/legal/commercial-terms), 모두에게 [Usage Policy](https://www.anthropic.com/legal/aup))과 소속 조직의 정책에 따릅니다. ccam은 계정의 한도를 늘리거나 합치거나 숨기지 않으며, 모든 계정은 자기 한도에서 멈춥니다. ccam은 요청할 때, 또는 `auto_switch`를 켜 두면(Linux, macOS) 한도에서 스스로, 작업을 다른 계정으로 이어 갈 뿐입니다. 그것이 내 계정들에 허용되는지는 사용자가 판단할 일입니다.
 
-> **Team·Enterprise 시트.** 자동 선택(`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, 대시보드의 `n`, 그리고 켜 두었다면 [`auto_switch`](https://ccam.dev/ko/features/next/#auto-switch))은 같은 Claude Team이나 Enterprise 조직의 시트 사이에서도 계정을 바꿉니다. Anthropic 고객센터는 "팀 플랜의 각 시트는 한 명의 지정된 개인에게 할당되며, 그 사람만 사용할 수 있습니다", "사용자는 다른 사용자의 계정을 통해 작업을 라우팅하여 해당 사용자의 남은 사용량을 사용할 수 없습니다"라고 안내합니다([Team 플랜](https://support.claude.com/ko/articles/12004354-purchase-and-manage-seats-on-team-plans#h_b8a7d07129), [Enterprise 플랜](https://support.claude.com/ko/articles/13393991-purchase-and-manage-seats-on-enterprise-plans#h_fa6b9cade0)도 마찬가지). 따라서 시트 사이에서 자동 선택을 쓰면 Anthropic 이용약관을 위반할 수 있습니다. 시트 사이에서 쓸지는 사용자가 판단할 일이니, 이 기능에 기대기 전에 소속 조직과 Anthropic에 확인하세요. 개인 요금제(Pro, Max)는 위의 안내를 따릅니다.
+> **Team·Enterprise 시트.** 자동 선택(`ccam next`, `--fallback`, `ccam pick`, `ccam agent`, 대시보드의 `n`, 그리고 켜 두었다면 [`auto_switch`](https://ccam.dev/ko/features/next#auto-switch))은 같은 Claude Team이나 Enterprise 조직의 시트 사이에서도 계정을 바꿉니다. Anthropic 고객센터는 "팀 플랜의 각 시트는 한 명의 지정된 개인에게 할당되며, 그 사람만 사용할 수 있습니다", "사용자는 다른 사용자의 계정을 통해 작업을 라우팅하여 해당 사용자의 남은 사용량을 사용할 수 없습니다"라고 안내합니다([Team 플랜](https://support.claude.com/ko/articles/12004354-purchase-and-manage-seats-on-team-plans#h_b8a7d07129), [Enterprise 플랜](https://support.claude.com/ko/articles/13393991-purchase-and-manage-seats-on-enterprise-plans#h_fa6b9cade0)도 마찬가지). 따라서 시트 사이에서 자동 선택을 쓰면 Anthropic 이용약관을 위반할 수 있습니다. 시트 사이에서 쓸지는 사용자가 판단할 일이니, 이 기능에 기대기 전에 소속 조직과 Anthropic에 확인하세요. 개인 요금제(Pro, Max)는 위의 안내를 따릅니다.
 
 프로그램 출력(메시지, 질문, 도움말)은 모두 영어입니다.
 
@@ -26,7 +26,7 @@
 - **프로젝트마다 맞는 계정.** `ccam folder work ~/code/company`로 그 폴더에서 이름 없이 실행하면 `work`가 열립니다.
 - **정적 바이너리 하나입니다.** Linux, macOS, Windows를 지원하고, 설치할 런타임이 없고, 설치와 업데이트는 체크섬을 확인하며, 텔레메트리가 없습니다.
 
-claude-swap, CCS, clauth, CAAM, cux 등과의 비교: [ccam.dev/ko/compare/account-switchers](https://ccam.dev/ko/compare/account-switchers/).
+claude-swap, CCS, clauth, CAAM, cux 등과의 비교: [ccam.dev/ko/compare/account-switchers](https://ccam.dev/ko/compare/account-switchers).
 
 ## 설치
 
@@ -42,7 +42,7 @@ curl -fsSL https://ccam.dev/install.sh | sh
 
 Claude Code(`claude`)가 먼저 설치되어 있어야 합니다.
 
-Claude Code 플러그인(Claude Code 2.1.275 이상): `/plugin install ccam --marketplace jhyunwoo/ccam`. 한도에서의 알림과 한도 기록, `/ccam:switch`, `auto_switch`, Claude의 `ccam agent` 사용은 이 플러그인이 있어야 합니다. 플러그인을 설치하면 Claude Code가 사용량을 확인하고, `ccam agent`로 작업의 일부를 다른 계정의 에이전트에 맡기고, `ccam pick`으로 다른 계정에서 작업자를 띄우고, `ccam ext`로 빠진 스킬의 원인을 설명합니다. 플러그인의 스킬 `/ccam:agent-driven-development`는 구현 계획의 작업과 검토를 `ccam agent`로 다른 계정에서 돌립니다. 두 번째 플러그인 `/plugin install ccam-agents --marketplace jhyunwoo/ccam`은 이 세션이 띄운 `ccam agent`(돌리는 계정과 함께)와 Claude Code 자체의 하위 에이전트를 트리로 패널과 상태 줄에 보여 주고, 한도에서 또는 `--resume`으로 이어 간 실행은 이어받은 실행 아래에 둡니다(mod를 돌리는 Claude Code가 필요). 터미널에서는 `ccam agent --list`가 에이전트 목록을 보여 주고, `--session <id>`는 그 세션의 것만 보여 줍니다. 세 번째 플러그인 `/plugin install ccam-herdr --marketplace jhyunwoo/ccam`은 [herdr](https://github.com/ogulcancelik/herdr)나 Herdr 앱을 쓰는 사람용입니다. herdr 사이드바에 에이전트 이름을 `claude · <계정>`으로 보여 주고, Herdr 앱 터미널에는 `ccam.account=<계정>` 라벨을 붙이며, herdr나 Herdr 앱이 재시작되면 각 pane(Herdr 앱에서는 보존한 터미널)의 대화를 같은 계정으로(`ccam run <계정> --resume <id>`, 세션의 시작 플래그·권한 모드·effort와 함께) 다시 엽니다. [안내](https://ccam.dev/ko/guides/herdr/)
+Claude Code 플러그인(Claude Code 2.1.275 이상): `/plugin install ccam --marketplace jhyunwoo/ccam`. 한도에서의 알림과 한도 기록, `/ccam:switch`, `auto_switch`, Claude의 `ccam agent` 사용은 이 플러그인이 있어야 합니다. 플러그인을 설치하면 Claude Code가 사용량을 확인하고, `ccam agent`로 작업의 일부를 다른 계정의 에이전트에 맡기고, `ccam pick`으로 다른 계정에서 작업자를 띄우고, `ccam ext`로 빠진 스킬의 원인을 설명합니다. 플러그인의 스킬 `/ccam:agent-driven-development`는 구현 계획의 작업과 검토를 `ccam agent`로 다른 계정에서 돌립니다. 두 번째 플러그인 `/plugin install ccam-agents --marketplace jhyunwoo/ccam`은 이 세션이 띄운 `ccam agent`(돌리는 계정과 함께)와 Claude Code 자체의 하위 에이전트를 트리로 패널과 상태 줄에 보여 주고, 한도에서 또는 `--resume`으로 이어 간 실행은 이어받은 실행 아래에 둡니다(mod를 돌리는 Claude Code가 필요). 터미널에서는 `ccam agent --list`가 에이전트 목록을 보여 주고, `--session <id>`는 그 세션의 것만 보여 줍니다. 세 번째 플러그인 `/plugin install ccam-herdr --marketplace jhyunwoo/ccam`은 [herdr](https://github.com/ogulcancelik/herdr)나 Herdr 앱을 쓰는 사람용입니다. herdr 사이드바에 에이전트 이름을 `claude · <계정>`으로 보여 주고, Herdr 앱 터미널에는 `ccam.account=<계정>` 라벨을 붙이며, herdr나 Herdr 앱이 재시작되면 각 pane(Herdr 앱에서는 보존한 터미널)의 대화를 같은 계정으로(`ccam run <계정> --resume <id>`, 세션의 시작 플래그·권한 모드·effort와 함께) 다시 엽니다. [안내](https://ccam.dev/ko/guides/herdr)
 
 ## 업데이트
 
@@ -152,7 +152,7 @@ $ ccam usage
 
 ## herdr와 Herdr 앱
 
-[herdr](https://github.com/ogulcancelik/herdr)나 Herdr 앱에서는 각 Claude Code 세션이 어느 계정인지 보이고, 재시작한 뒤에도 같은 계정의 같은 대화로 돌아옵니다. 컴퓨터마다 한 번 설정합니다([전체 가이드](https://ccam.dev/ko/guides/herdr/)).
+[herdr](https://github.com/ogulcancelik/herdr)나 Herdr 앱에서는 각 Claude Code 세션이 어느 계정인지 보이고, 재시작한 뒤에도 같은 계정의 같은 대화로 돌아옵니다. 컴퓨터마다 한 번 설정합니다([전체 가이드](https://ccam.dev/ko/guides/herdr)).
 
 1. **버전.** ccam 0.21.0 이상(herdr만 쓰면 0.20.0으로 충분). herdr는 `herdr status`가 보여 주는 실행 중인 서버 버전이 0.9.2 이상이어야 합니다. Herdr 앱은 0.1.21(herdr-core 0.1.23, `hc --version`)로 확인했습니다.
 2. **`PATH`.** 새 패널이나 터미널에서 `command -v ccam`이 경로를 출력해야 합니다. 훅은 `ccam hook herdr`를, 복원은 패널의 셸에서 `ccam run …`을 실행하기 때문입니다. Herdr 앱에서는 `hc`나 `herdr-core`도 그 `PATH`에 있어야 합니다.
