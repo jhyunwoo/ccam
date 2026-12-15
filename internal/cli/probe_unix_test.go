@@ -19,16 +19,26 @@ import (
 func TestProbeLetsClaudeCodeFinish(t *testing.T) {
 	c := newTestCLI(t, nil)
 	dir := t.TempDir()
-	saved := filepath.Join(dir, "saved")
+	saved, ready := filepath.Join(dir, "saved"), filepath.Join(dir, "ready")
 	fake := filepath.Join(dir, "claude")
-	script := "#!/bin/sh\ntrap 'sleep 1; echo renewed > \"" + saved + "\"; exit 143' TERM\nwhile :; do sleep 0.1; done\n"
+	script := "#!/bin/sh\ntrap 'sleep 1; echo renewed > \"" + saved + "\"; exit 143' TERM\n: > \"" + ready + "\"\nwhile :; do sleep 0.1; done\n"
 	if err := os.WriteFile(fake, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
+	// The probe is given up once the fake has set its trap: on a busy
+	// machine a fixed time could end before the shell got that far.
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	start := time.Now()
+	gaveUp := make(chan time.Time, 1)
+	go func() {
+		for !fileThere(ready) && ctx.Err() == nil {
+			time.Sleep(10 * time.Millisecond)
+		}
+		gaveUp <- time.Now()
+		cancel()
+	}()
 	claudeProbe(&env{paths: c.p}, &config.Config{ClaudeBin: fake})(ctx, usage.Account{Name: "work", Dir: c.p.ProfileDir("work")})
+	start := <-gaveUp
 	if !fileThere(saved) {
 		t.Fatalf("Claude Code was stopped before it could finish (after %v)", time.Since(start))
 	}
