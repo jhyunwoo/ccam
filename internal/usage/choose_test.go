@@ -1,6 +1,7 @@
 package usage
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -43,6 +44,8 @@ func TestPolicyWhy(t *testing.T) {
 		{Policy{}, a, []*Report{a, b}, "12% of its 5 hours used, the least"},
 		{Policy{Strategy: Expiring}, a, []*Report{a, b}, "its 5-hour window resets first, in 42m (12% of its 5 hours used)"},
 		{Policy{Strategy: Balance}, b, []*Report{a, b}, "80% of its week is left, resetting in 3d 0h; 1 running"},
+		{Policy{Strategy: ExpiringWeekly}, a, []*Report{a, b}, "its week resets first, in 3d 0h (41% of its week used)"},
+		{Policy{Strategy: ExpiringWeekly}, rep("c", 12, time.Hour, -1), nil, "its weekly reset is unknown (12% of its 5 hours used)"},
 		{Policy{MaxUsage: 10}, a, []*Report{a, b}, "every account is at 10% or more; it has the lowest use, 12% of its 5 hours used"},
 		{Policy{}, d, []*Report{d, e}, "52% of its 5 hours used, within 3 points of e's 50%, with less of its week used (10% against 60%)"},
 		{Policy{MaxUsage: 30}, d, []*Report{d, e}, "every account is at 30% or more; 52% of its 5 hours used, within 3 points of e's 50%, with less of its week used (10% against 60%)"},
@@ -69,6 +72,8 @@ func TestPolicyUse(t *testing.T) {
 		{Policy{Strategy: Balance}, b, "80% of its week is left, resetting in 3d 0h; 1 running"},
 		{Policy{MaxUsage: 10}, a, "12% of its 5 hours used"},
 		{Policy{MaxUsage: 10, Strategy: Balance}, b, "30% of its 5 hours used"},
+		{Policy{Strategy: ExpiringWeekly}, a, "its week resets in 3d 0h (41% of its week used)"},
+		{Policy{MaxUsage: 10, Strategy: ExpiringWeekly}, a, "12% of its 5 hours used"},
 		{Policy{}, rep("c", -1, 0, -1), ""},
 	}
 	for _, c := range cases {
@@ -86,6 +91,7 @@ func repName(r *Report) string {
 }
 
 func TestPolicyChoose(t *testing.T) {
+	h := time.Hour
 	cases := []struct {
 		name   string
 		policy Policy
@@ -125,6 +131,18 @@ func TestPolicyChoose(t *testing.T) {
 		{"balance takes the week that would go unused", Policy{Strategy: Balance}, []*Report{rep("a", 10, time.Hour, 10), weekIn(rep("b", 60, time.Hour, 50), 24*time.Hour)}, "b"},
 		{"balance counts running sessions", Policy{Strategy: Balance}, []*Report{rep("a", 10, time.Hour, 10), sessions(weekIn(rep("b", 60, time.Hour, 50), 24*time.Hour), 3)}, "a"},
 		{"balance still skips full", Policy{Strategy: Balance}, []*Report{rep("a", 10, time.Hour, 10), weekIn(rep("b", 100, time.Hour, 50), 24*time.Hour)}, "a"},
+		{"expiring-weekly takes the soonest weekly reset", Policy{Strategy: ExpiringWeekly}, []*Report{rep("a", 10, h, 10), weekIn(rep("b", 60, h, 80), 24*h)}, "b"},
+		{"expiring-weekly puts an unknown week last", Policy{Strategy: ExpiringWeekly}, []*Report{rep("a", 50, h, -1), weekIn(rep("b", 60, h, 80), 48*h)}, "b"},
+		{"expiring-weekly puts a passed reset last", Policy{Strategy: ExpiringWeekly}, []*Report{weekIn(rep("a", 10, h, 10), -h), weekIn(rep("b", 60, h, 80), 48*h)}, "b"},
+		{"expiring-weekly breaks a tie by 5-hour use", Policy{Strategy: ExpiringWeekly}, []*Report{rep("a", 40, h, 10), rep("b", 20, h, 10)}, "b"},
+		{"expiring-weekly with no known reset goes by 5-hour use", Policy{Strategy: ExpiringWeekly}, []*Report{rep("a", 40, h, -1), rep("b", 20, h, -1)}, "b"},
+		{"expiring-weekly still skips full", Policy{Strategy: ExpiringWeekly}, []*Report{weekIn(rep("a", 100, h, 10), 24*h), rep("b", 50, h, 10)}, "b"},
+		{"expiring-weekly keeps below the threshold first", Policy{Strategy: ExpiringWeekly, MaxUsage: 80}, []*Report{weekIn(rep("a", 10, h, 85), 24*h), rep("b", 50, h, 10)}, "b"},
+		{"expiring-weekly over the threshold goes by headroom", Policy{Strategy: ExpiringWeekly, MaxUsage: 30}, []*Report{weekIn(rep("a", 60, h, 40), 24*h), rep("b", 40, h, 40)}, "b"},
+		{"expiring-weekly counts a full model window", Policy{Strategy: ExpiringWeekly, Model: "opus"}, []*Report{
+			weekIn(rep("a", 10, h, 10, Scoped{Name: "Opus", Window: Window{Percent: 100, Known: true}}), 24*h),
+			rep("b", 50, h, 10),
+		}, "b"},
 	}
 	for _, c := range cases {
 		if got := repName(c.policy.Choose(c.in, fixedNow)); got != c.want {
@@ -157,8 +175,11 @@ func TestPolicyCheck(t *testing.T) {
 			t.Errorf("accepted %+v", bad)
 		}
 	}
-	if (Policy{MaxUsage: 80, Strategy: Expiring}).Check() != nil || (Policy{Strategy: Balance}).Check() != nil || (Policy{}).Check() != nil {
+	if (Policy{MaxUsage: 80, Strategy: Expiring}).Check() != nil || (Policy{Strategy: Balance}).Check() != nil || (Policy{Strategy: ExpiringWeekly}).Check() != nil || (Policy{}).Check() != nil {
 		t.Fatal("valid policy refused")
+	}
+	if err := (Policy{Strategy: "random"}).Check(); err == nil || !strings.Contains(err.Error(), `"expiring-weekly"`) {
+		t.Fatalf("the error does not name expiring-weekly: %v", err)
 	}
 }
 
