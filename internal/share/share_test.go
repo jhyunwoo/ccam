@@ -935,3 +935,30 @@ func TestGroupEntryLinkingToTheAccount(t *testing.T) {
 		}
 	}
 }
+
+func TestMergedRegistry(t *testing.T) {
+	mineDir, realDir, groupDir := filepath.FromSlash("/mine/plugins"), filepath.FromSlash("/real/plugins"), filepath.FromSlash("/grp/plugins")
+	mine, _ := json.Marshal(map[string]any{"version": 2, "plugins": map[string]any{
+		"p@m": []any{map[string]any{"installPath": filepath.Join(mineDir, "cache", "p")}},
+		"q@m": []any{map[string]any{"installPath": filepath.Join(realDir, "cache", "q")}},
+	}})
+	out, err := MergedRegistry(mine, []byte(`{"version":3,"plugins":{}}`), groupDir, mineDir, realDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		Version int                            `json:"version"`
+		Plugins map[string][]map[string]string `json:"plugins"`
+	}
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Version != 3 {
+		t.Errorf("the group's value should win: %d", got.Version)
+	}
+	for name, want := range map[string]string{"p@m": filepath.Join(groupDir, "cache", "p"), "q@m": filepath.Join(groupDir, "cache", "q")} {
+		if len(got.Plugins[name]) != 1 || got.Plugins[name][0]["installPath"] != want {
+			t.Errorf("%s: %+v, want %s", name, got.Plugins[name], want)
+		}
+	}
+}

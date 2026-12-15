@@ -28,12 +28,23 @@ func MergeRegistry(mine, group, save string, myDirs ...string) error {
 	if err != nil {
 		return err
 	}
+	merged, err := MergedRegistry(data, grp, filepath.Dir(group), myDirs...)
+	if err != nil {
+		return err
+	}
+	return fsutil.AtomicWrite(group, merged, 0o600)
+}
+
+// MergedRegistry is MergeRegistry on contents: mine merged into group, my
+// paths through any of myDirs pointed at groupDir (the plugins folder the
+// group's registry lives in).
+func MergedRegistry(mine, group []byte, groupDir string, myDirs ...string) ([]byte, error) {
 	var doc any
-	if err := json.Unmarshal(data, &doc); err != nil {
-		return fmt.Errorf("could not read my JSON: %w", err)
+	if err := json.Unmarshal(mine, &doc); err != nil {
+		return nil, fmt.Errorf("could not read my JSON: %w", err)
 	}
 	sep := string(filepath.Separator)
-	groupDir := filepath.Dir(group) + sep
+	groupDir += sep
 	doc = profile.RewriteStrings(doc, func(s string) string {
 		for _, d := range myDirs {
 			if rest, ok := strings.CutPrefix(s, d+sep); ok {
@@ -42,14 +53,11 @@ func MergeRegistry(mine, group, save string, myDirs ...string) error {
 		}
 		return s
 	})
-	if data, err = json.Marshal(doc); err != nil {
-		return err
-	}
-	merged, err := MergeJSONBytes(grp, data)
+	data, err := json.Marshal(doc)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return fsutil.AtomicWrite(group, merged, 0o600)
+	return MergeJSONBytes(group, data)
 }
 
 // MergeJSONBytes deep-merges two JSON objects: objects merge recursively,
