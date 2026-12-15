@@ -228,3 +228,20 @@ func writeTestFile(t *testing.T, path, content string) {
 		t.Fatal(err)
 	}
 }
+
+func TestBackendHomeChangesWithoutAccounts(t *testing.T) {
+	c := newTestCLI(t, nil)
+	if err := (&config.Config{}).Save(c.p.ConfigFile()); err != nil {
+		t.Fatal(err)
+	}
+	e, _ := c.env()
+	b := backend{e: e}
+	writeTestFile(t, filepath.Join(c.p.Home, ".claude", "skills", "alpha", "SKILL.md"), "alpha")
+	if o, err := b.HomeChanges(); o != nil || err != nil {
+		t.Fatalf("%v %v", o, err)
+	}
+	// The first account added later still gets the first offer.
+	if fsutil.Exists(homesync.SeenPath(c.p)) {
+		t.Fatal("ccam noted ~/.claude while there were no accounts")
+	}
+}

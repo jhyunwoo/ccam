@@ -178,3 +178,15 @@ func TestSeenRoundTrip(t *testing.T) {
 		t.Errorf("json %s", data)
 	}
 }
+
+func TestReadSkipsFinderFiles(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.src, map[string]string{"skills/a/SKILL.md": "a", "skills/.DS_Store": "x", "skills/a/.DS_Store": "x"})
+	src, err := Read(f.home, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := keys(src.Files); !reflect.DeepEqual(got, []string{"skills/a/SKILL.md"}) {
+		t.Fatalf("files %v", got)
+	}
+}

@@ -35,6 +35,9 @@ var Items = []string{"mcp", "settings", "memory", "extensions"}
 // account: never copied.
 const synced = "skills/synced"
 
+// junk are files the file manager leaves in folders: never copied.
+var junk = map[string]bool{".DS_Store": true}
+
 // File is one file (or symlink) under ~/.claude.
 type File struct {
 	Size int64  `json:"size"`
@@ -48,6 +51,9 @@ type Seen struct {
 	Files map[string]File `json:"files"`
 	// MCP maps each user MCP server to mcp.DefHash of its definition.
 	MCP map[string]string `json:"mcp"`
+	// Keys holds, for each of jsonFiles, a sum of each key's value
+	// (keySum), so a key the accounts changed or removed is told apart.
+	Keys map[string]map[string]string `json:"keys,omitempty"`
 }
 
 // SeenPath is where the record of what ccam saw is kept.
@@ -91,9 +97,17 @@ type Source struct {
 	// MCP are the user MCP servers of the .claude.json that belongs to Dir.
 	MCP     map[string]json.RawMessage
 	MCPSums map[string]string // mcp.DefHash of each
+	// Keys are as Seen.Keys, for the jsonFiles that are JSON objects.
+	Keys map[string]map[string]string
 	// Entries maps each share.Layout name present in Dir to the path it
 	// resolves to.
 	Entries map[string]string
+}
+
+// pluginDirs are the paths ~/.claude's plugin registries name its plugins
+// folder by.
+func (s *Source) pluginDirs() []string {
+	return []string{filepath.Join(s.Dir, "plugins"), s.Entries["plugins"]}
 }
 
 // Path is the file rel (a key of Files) is read from.
@@ -109,12 +123,30 @@ func (s *Source) Path(rel string) string {
 // login along (share.Leak).
 func Read(home string, last *Seen) (*Source, error) {
 	dir := filepath.Join(home, ".claude")
-	src := &Source{Dir: dir, Files: map[string]File{}, MCP: map[string]json.RawMessage{}, MCPSums: map[string]string{}, Entries: map[string]string{}}
+	src := &Source{Dir: dir, Files: map[string]File{}, MCP: map[string]json.RawMessage{}, MCPSums: map[string]string{}, Entries: map[string]string{},
+		Keys: map[string]map[string]string{}}
 	for _, item := range Items {
 		for _, e := range share.Layout[item] {
 			if err := src.readEntry(e, last); err != nil {
 				return nil, err
 			}
+		}
+	}
+	for rel, registry := range jsonFiles {
+		f, ok := src.Files[rel]
+		if !ok || strings.HasPrefix(f.Sum, "link:") {
+			continue
+		}
+		data, err := os.ReadFile(src.Path(rel))
+		if err != nil {
+			return nil, err
+		}
+		var dirs []string
+		if registry {
+			dirs = src.pluginDirs()
+		}
+		if sums := keySums(rel, data, dirs...); sums != nil {
+			src.Keys[rel] = sums
 		}
 	}
 	if from := migrate.ClaudeJSON(dir, home); from != "" {
@@ -156,7 +188,7 @@ func (s *Source) readEntry(e share.Entry, last *Seen) error {
 		switch {
 		case d.IsDir() && rel == synced:
 			return filepath.SkipDir
-		case d.IsDir() || share.Never[d.Name()]:
+		case d.IsDir() || share.Never[d.Name()] || junk[d.Name()]:
 			return nil
 		}
 		info, err := d.Info()

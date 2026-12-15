@@ -121,9 +121,6 @@ type Plan struct {
 	held    map[string]bool // servers Apply left for a running account
 }
 
-// registries are the plugin registries, which hold absolute paths.
-var registries = map[string]bool{"plugins/installed_plugins.json": true, "plugins/known_marketplaces.json": true}
-
 // itemOf maps each share.Layout name homesync reads to its item.
 var itemOf = func() map[string]string {
 	m := map[string]string{}
@@ -201,8 +198,8 @@ func (pl *Plan) fileOp(ti int, t Target, rel, entry string) (op Op, ok bool, err
 	op.New = !fsutil.Exists(filepath.Join(t.Dir, filepath.FromSlash(firstTwo(rel))))
 	from := src.Path(rel)
 	f := src.Files[rel]
-	if registries[rel] {
-		return pl.registryOp(op, t, from, target)
+	if registry, ok := jsonFiles[rel]; ok && !strings.HasPrefix(f.Sum, "link:") {
+		return pl.jsonOp(op, t, from, target, registry)
 	}
 	info, err := os.Lstat(target)
 	switch {
@@ -232,61 +229,127 @@ func (pl *Plan) fileOp(ti int, t Target, rel, entry string) (op Op, ok bool, err
 	}
 	if old, seen := pl.Last.file(rel); seen && old.Sum == sum {
 		op.Kind = Overwrite
-		return op, true, nil
-	}
-	if rel == "settings.json" || rel == "keybindings.json" {
-		return mergeOp(op, from, target)
 	}
 	return op, true, nil
 }
 
-// registryOp merges a plugin registry, its paths pointed at the target.
-func (pl *Plan) registryOp(op Op, t Target, from, target string) (Op, bool, error) {
+// jsonOp plans a settings file or plugin registry key by key (keyed).
+// ~/.claude's copy must be JSON, or there is nothing to copy. A settings
+// file the target lacks is copied; one it still has whole as ccam last saw
+// it is replaced. Otherwise each key of ~/.claude's copy that the target
+// does not have as it is:
+//   - is added when the target lacks it, unless ccam saw it last time (the
+//     accounts removed it, or never had it);
+//   - replaces the target's when that is as ccam last saw it;
+//   - else stays as the target has it; a settings key is merged into, the
+//     target's values winning.
+//
+// A registry's paths are pointed at the target's plugins folder first.
+func (pl *Plan) jsonOp(op Op, t Target, from, target string, registry bool) (Op, bool, error) {
 	src := pl.Source
 	mine, err := os.ReadFile(from)
 	if err != nil {
 		return op, false, err
 	}
+	var dirs []string
+	if registry {
+		dir := filepath.Join(t.Dir, "plugins")
+		dirs = []string{dir}
+		if mine, err = share.MergedRegistry(mine, []byte("{}"), dir, src.pluginDirs()...); err != nil {
+			return op, false, nil
+		}
+	} else if !json.Valid(mine) {
+		return op, false, nil
+	}
 	cur, err := os.ReadFile(target)
 	switch {
+	case errors.Is(err, fs.ErrNotExist) && !registry:
+		op.Kind = Copy
+		return op, true, nil
 	case errors.Is(err, fs.ErrNotExist):
 		cur = []byte("{}")
 	case err != nil:
-		return op, false, err
-	}
-	data, err := share.MergedRegistry(mine, cur, filepath.Join(t.Dir, "plugins"), filepath.Join(src.Dir, "plugins"), src.Entries["plugins"])
-	if err != nil {
-		op.Kind = Keep // not JSON on one side
+		op.Kind = Keep // a folder, say: left as it is
 		return op, true, nil
 	}
-	if sameJSON(data, cur) {
+	var doc, ours any
+	if json.Unmarshal(cur, &doc) != nil {
+		op.Kind = Keep
+		return op, true, nil
+	}
+	if sameJSON(mine, cur) {
 		return op, false, nil
 	}
-	op.Kind, op.data = MergeRegistry, data
+	if old, seen := pl.Last.file(op.Rel); seen && !registry {
+		if sum, err := hashFile(target); err == nil && sum == old.Sum {
+			op.Kind, op.adds = Overwrite, changedKeys(cur, mine)
+			return op, true, nil
+		}
+	}
+	_ = json.Unmarshal(mine, &ours)
+	theirs, ok := keyed(op.Rel, doc)
+	add, ok2 := keyed(op.Rel, ours)
+	if !ok || !ok2 {
+		op.Kind = Keep
+		return op, true, nil
+	}
+	last := pl.Last.keys(op.Rel)
+	changed, kept := false, false
+	for _, k := range slices.Sorted(maps.Keys(add)) {
+		v := add[k]
+		tv, has := theirs[k]
+		tsum := ""
+		if has {
+			tsum = keySum(tv, dirs...)
+		}
+		lsum, seen := last[k]
+		switch {
+		case has && tsum == keySum(v, dirs...):
+		case !has && seen: // the accounts removed it, or never had it
+		case !has, tsum == lsum:
+			theirs[k], changed = v, true
+		case registry:
+			kept = true
+		default:
+			if merged := mergeInto(tv, v); reflect.DeepEqual(merged, tv) {
+				kept = true
+			} else {
+				theirs[k], changed = merged, true
+			}
+		}
+	}
+	switch {
+	case !changed && kept:
+		op.Kind = Keep
+		return op, true, nil
+	case !changed:
+		return op, false, nil
+	}
+	if op.Rel == installed {
+		// The registry's own fields ("version") come along when missing.
+		top, all := doc.(map[string]any), ours.(map[string]any)
+		for k, v := range all {
+			if _, has := top[k]; !has {
+				top[k] = v
+			}
+		}
+	}
+	data, err := fsutil.MarshalJSON(doc)
+	if err != nil {
+		return op, false, err
+	}
+	op.Kind, op.data, op.adds = MergeJSON, data, changedKeys(cur, data)
+	if registry {
+		op.Kind = MergeRegistry
+	}
 	return op, true, nil
 }
 
-// mergeOp merges ~/.claude's JSON settings into the target's, whose values
-// win.
-func mergeOp(op Op, from, target string) (Op, bool, error) {
-	mine, err := os.ReadFile(from)
-	if err != nil {
-		return op, false, err
+func (s *Seen) keys(rel string) map[string]string {
+	if s == nil {
+		return nil
 	}
-	cur, err := os.ReadFile(target)
-	if err != nil {
-		return op, false, err
-	}
-	merged, err := share.MergeJSONBytes(cur, mine)
-	if err != nil {
-		return op, true, nil // not JSON on one side: Keep
-	}
-	adds := changedKeys(cur, merged)
-	if len(adds) == 0 {
-		return op, false, nil
-	}
-	op.Kind, op.data, op.adds = MergeJSON, merged, adds
-	return op, true, nil
+	return s.Keys[rel]
 }
 
 func (pl *Plan) mcpOps(ti int, t Target) error {
@@ -304,27 +367,13 @@ func (pl *Plan) mcpOps(ti int, t Target) error {
 		}
 		current = servers
 	}
-	var last map[string]string
-	if pl.Last != nil {
-		last = pl.Last.MCP
-	}
 	for _, name := range slices.Sorted(maps.Keys(pl.Source.MCP)) {
-		sum := pl.Source.MCPSums[name]
-		if last[name] == sum {
+		if last, _ := pl.Last.mcp(name); last == pl.Source.MCPSums[name] {
 			continue
 		}
-		def := pl.Source.MCP[name]
-		cur, ok := current[name]
-		var kind MCPKind
-		switch {
-		case !ok:
-			kind = MCPAdd
-		case mcp.SameDef(cur, def):
+		kind, ok := pl.mcpKind(name, current)
+		if !ok {
 			continue
-		case last[name] != "" && mcp.DefHash(cur) == last[name]:
-			kind = MCPReplace
-		default:
-			kind = MCPKeep
 		}
 		if t.Running && (kind == MCPAdd || kind == MCPReplace) {
 			kind = MCPHeld
@@ -332,6 +381,24 @@ func (pl *Plan) mcpOps(ti int, t Target) error {
 		pl.MCP = append(pl.MCP, MCPOp{Target: ti, Name: name, Kind: kind})
 	}
 	return nil
+}
+
+// mcpKind is what server name, changed since ccam last looked, does in a
+// target whose servers are current; ok is false when the target has it
+// already.
+func (pl *Plan) mcpKind(name string, current map[string]json.RawMessage) (MCPKind, bool) {
+	def := pl.Source.MCP[name]
+	last, _ := pl.Last.mcp(name)
+	cur, has := current[name]
+	switch {
+	case !has:
+		return MCPAdd, true
+	case mcp.SameDef(cur, def):
+		return 0, false
+	case last != "" && mcp.DefHash(cur) == last:
+		return MCPReplace, true
+	}
+	return MCPKeep, true
 }
 
 // firstTwo is rel up to its second component: "skills/alpha" of

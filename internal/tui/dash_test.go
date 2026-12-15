@@ -1325,11 +1325,26 @@ func TestStrategyLabelFits(t *testing.T) {
 
 var anOffer = fakeOffer{lines: []homesync.Line{{Item: "skills/", Text: "new: alpha"}, {Item: "settings.json", Text: "adds hooks.SessionStart"}}, accounts: []string{"personal", "work"}}
 
-// homeDash is a dashboard whose check found o, after its first commands.
-func homeDash(f *fake) tea.Model {
+// clock is a dashboard clock the test moves.
+type clock struct{ t time.Time }
+
+func (c *clock) now() time.Time { return c.t }
+
+// homeDashAt is a dashboard whose check found f.home, after its first
+// commands, at the moment the offer opened.
+func homeDashAt(f *fake) (tea.Model, *clock) {
 	d := dash(f)
+	c := &clock{t: time.Date(2026, 12, 15, 10, 0, 0, 0, time.UTC)}
+	d.now = c.now
 	d.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
-	return drain(d, d.Init())
+	return drain(d, d.Init()), c
+}
+
+// homeDash is homeDashAt a second later, when keys reach the offer.
+func homeDash(f *fake) tea.Model {
+	m, c := homeDashAt(f)
+	c.t = c.t.Add(time.Second)
+	return m
 }
 
 func noticeOf(m tea.Model) notice { return m.(*Dashboard).notice }
@@ -1416,5 +1431,21 @@ func TestHomeCheckError(t *testing.T) {
 	}
 	if strings.Contains(screen(m), "~/.claude changed") {
 		t.Fatal("a dialog after an error")
+	}
+}
+
+func TestHomeDialogIgnoresEarlyKeys(t *testing.T) {
+	f := newFake(t)
+	f.home = anOffer
+	m, c := homeDashAt(f)
+	// Keys meant for the dashboard, typed as the offer opens.
+	m = press(t, m, "enter", "2", "esc")
+	if len(f.calls) != 0 || !strings.Contains(screen(m), "~/.claude changed") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	c.t = c.t.Add(time.Second)
+	press(t, m, "enter")
+	if !slices.Contains(f.calls, "home apply") {
+		t.Fatalf("%v", f.calls)
 	}
 }

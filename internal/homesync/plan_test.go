@@ -58,7 +58,7 @@ func (f fixture) seen(t *testing.T) *Seen {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &Seen{Files: src.Files, MCP: src.MCPSums}
+	return (&Plan{Source: src}).Seen(false)
 }
 
 // kinds maps "<target index>:<rel>" to each op's kind.
@@ -248,4 +248,107 @@ func TestLinesNames(t *testing.T) {
 		write(t, f.src, map[string]string{"skills/" + n + "/SKILL.md": n})
 	}
 	lines(t, f.build(t, nil, f.groupTarget()), []Line{{"skills/", "new: a, b, c, d +2 more"}})
+}
+
+// registry is an installed_plugins.json with plugin p@m at version under dir.
+func registry(dir string, plugins map[string]string) string {
+	m := map[string]any{}
+	for key, version := range plugins {
+		m[key] = []any{map[string]any{"scope": "user", "version": version, "installPath": filepath.Join(dir, "cache", "m", key, version)}}
+	}
+	b, _ := json.Marshal(map[string]any{"version": 2, "plugins": m})
+	return string(b)
+}
+
+func opOf(t *testing.T, pl *Plan, ti int, rel string) Op {
+	t.Helper()
+	for _, op := range pl.Ops {
+		if op.Target == ti && op.Rel == rel {
+			return op
+		}
+	}
+	t.Fatalf("no op for %d:%s in %+v", ti, rel, pl.Ops)
+	return Op{}
+}
+
+func TestBuildBadSourceJSON(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.src, map[string]string{"settings.json": `{"a":1}`})
+	write(t, f.group, map[string]string{"settings.json": `{"a":1}`})
+	last := f.seen(t)
+	write(t, f.src, map[string]string{"settings.json": `{"a":1,`})
+	pl := f.build(t, last, f.groupTarget())
+	if k := kinds(pl); len(k) != 0 || !pl.Empty() {
+		t.Fatalf("a broken ~/.claude/settings.json was planned: %v", k)
+	}
+	pl = f.build(t, nil, f.acctTarget(false))
+	if k := kinds(pl); len(k) != 0 {
+		t.Fatalf("a broken ~/.claude/settings.json was planned for a target without one: %v", k)
+	}
+}
+
+func TestBuildSettingsNamesKeysWhenReplaced(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.src, map[string]string{"settings.json": `{"a":1}`})
+	write(t, f.group, map[string]string{"settings.json": `{"a":1}`})
+	last := f.seen(t)
+	write(t, f.src, map[string]string{"settings.json": `{"a":1,"hooks":{"SessionStart":[1]}}`})
+	pl := f.build(t, last, f.groupTarget())
+	if op := opOf(t, pl, 0, "settings.json"); op.Kind != Overwrite {
+		t.Fatalf("kind %v", op.Kind)
+	}
+	lines(t, pl, []Line{{"settings.json", "adds hooks.SessionStart"}})
+}
+
+func TestBuildSettingsKeepsWhatTheAccountsRemoved(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.src, map[string]string{"settings.json": `{"hooks":{"S":[1]},"theme":"dark"}`})
+	write(t, f.group, map[string]string{"settings.json": `{"hooks":{"S":[1]},"theme":"dark"}`})
+	last := f.seen(t)
+	write(t, f.group, map[string]string{"settings.json": `{"theme":"dark","model":"m"}`})
+	write(t, f.src, map[string]string{"settings.json": `{"hooks":{"S":[1]},"theme":"dark","x":1}`})
+	pl := f.build(t, last, f.groupTarget())
+	op := opOf(t, pl, 0, "settings.json")
+	var got map[string]any
+	if err := json.Unmarshal(op.data, &got); err != nil || op.Kind != MergeJSON {
+		t.Fatalf("%v %s %v", op.Kind, op.data, err)
+	}
+	if !reflect.DeepEqual(got, map[string]any{"theme": "dark", "model": "m", "x": float64(1)}) {
+		t.Fatalf("merged %v", got)
+	}
+	lines(t, pl, []Line{{"settings.json", "adds x"}})
+}
+
+func TestBuildRegistryReplacesAnUpdatedPlugin(t *testing.T) {
+	f := newFixture(t)
+	srcPlugins, grpPlugins := filepath.Join(f.src, "plugins"), filepath.Join(f.group, "plugins")
+	write(t, f.src, map[string]string{"plugins/installed_plugins.json": registry(srcPlugins, map[string]string{"p@m": "1.0.0", "q@m": "1.0.0"})})
+	write(t, f.group, map[string]string{"plugins/installed_plugins.json": registry(grpPlugins, map[string]string{"p@m": "1.0.0", "q@m": "2.0.0"})})
+	last := f.seen(t)
+	write(t, f.src, map[string]string{"plugins/installed_plugins.json": registry(srcPlugins, map[string]string{"p@m": "1.1.0", "q@m": "1.1.0"})})
+	pl := f.build(t, last, f.groupTarget())
+	op := opOf(t, pl, 0, "plugins/installed_plugins.json")
+	// p@m was as ccam last saw it: replaced, not doubled. q@m was updated
+	// in the accounts: it stays.
+	if want := registry(grpPlugins, map[string]string{"p@m": "1.1.0", "q@m": "2.0.0"}); op.Kind != MergeRegistry || !sameJSON(op.data, []byte(want)) {
+		t.Fatalf("%v\n got %s\nwant %s", op.Kind, op.data, want)
+	}
+}
+
+func TestBuildRegistryDoesNotBringBackARemovedPlugin(t *testing.T) {
+	f := newFixture(t)
+	srcPlugins, grpPlugins := filepath.Join(f.src, "plugins"), filepath.Join(f.group, "plugins")
+	write(t, f.src, map[string]string{"plugins/installed_plugins.json": registry(srcPlugins, map[string]string{"x@m": "1"})})
+	write(t, f.group, map[string]string{"plugins/installed_plugins.json": registry(grpPlugins, map[string]string{"x@m": "1"})})
+	last := f.seen(t)
+	write(t, f.group, map[string]string{"plugins/installed_plugins.json": registry(grpPlugins, map[string]string{})})
+	write(t, f.src, map[string]string{"plugins/installed_plugins.json": registry(srcPlugins, map[string]string{"x@m": "1", "y@m": "1"})})
+	pl := f.build(t, last, f.groupTarget(), f.acctTarget(false))
+	if want := registry(grpPlugins, map[string]string{"y@m": "1"}); !sameJSON(opOf(t, pl, 0, "plugins/installed_plugins.json").data, []byte(want)) {
+		t.Fatalf("group: %s", opOf(t, pl, 0, "plugins/installed_plugins.json").data)
+	}
+	// An account without a registry gets only the plugin ~/.claude gained.
+	if want := registry(filepath.Join(f.acct, "plugins"), map[string]string{"y@m": "1"}); !sameJSON(opOf(t, pl, 1, "plugins/installed_plugins.json").data, []byte(want)) {
+		t.Fatalf("account: %s", opOf(t, pl, 1, "plugins/installed_plugins.json").data)
+	}
 }

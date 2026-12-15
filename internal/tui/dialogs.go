@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -204,11 +205,14 @@ type choiceDialog struct {
 	labels []string
 	cursor int
 	onPick func(d *Dashboard, i int) tea.Cmd
+	// quiet: keys before then are ignored, for a dialog that opens by
+	// itself while keys meant for the tab may be on their way.
+	quiet time.Time
 }
 
 func (c *choiceDialog) update(d *Dashboard, msg tea.Msg) tea.Cmd {
 	k, ok := msg.(tea.KeyPressMsg)
-	if !ok {
+	if !ok || d.now().Before(c.quiet) {
 		return nil
 	}
 	if k.String() == "esc" || latinKey(k.String()) == "q" {

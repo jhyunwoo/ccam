@@ -67,8 +67,9 @@ func TestApplyFiles(t *testing.T) {
 			t.Errorf("%s: %q, want %q", path, got, content)
 		}
 	}
+	// "a" was in ~/.claude last time and the group lacks it: it stays out.
 	var settings map[string]int
-	if err := json.Unmarshal([]byte(after[filepath.Join(f.group, "settings.json")]), &settings); err != nil || !reflect.DeepEqual(settings, map[string]int{"a": 1, "b": 2, "c": 3}) {
+	if err := json.Unmarshal([]byte(after[filepath.Join(f.group, "settings.json")]), &settings); err != nil || !reflect.DeepEqual(settings, map[string]int{"b": 2, "c": 3}) {
 		t.Errorf("settings %v %v", settings, err)
 	}
 	if res.Kept != 1 || !reflect.DeepEqual(res.Accounts, []string{"personal", "work"}) || !reflect.DeepEqual(res.Backups, []string{backup}) || len(res.Held) != 0 {
@@ -140,4 +141,34 @@ func jsonKeys(t *testing.T, b []byte) []string {
 		t.Fatal(err)
 	}
 	return keys(m)
+}
+
+func TestApplyChecksTargetsAgain(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.src, map[string]string{"settings.json": `{"a":1}`, "skills/alpha/SKILL.md": "alpha"})
+	write(t, f.group, map[string]string{"settings.json": `{"b":2}`})
+	linear := `{"mcpServers":{"linear":{"type":"http","url":"https://l"}}}`
+	write(t, f.home, map[string]string{".claude.json": linear})
+	pl := f.build(t, nil, f.groupTarget(), f.acctTarget(false))
+	// While the dialog was open, the accounts wrote their own copies.
+	write(t, f.group, map[string]string{"settings.json": `{"b":2,"z":9}`, "skills/alpha/SKILL.md": "mine"})
+	write(t, f.acct, map[string]string{".claude.json": `{"mcpServers":{"linear":{"type":"http","url":"https://mine"}}}`})
+	res, err := pl.Apply(now, notRunning)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var settings map[string]int
+	b, _ := os.ReadFile(filepath.Join(f.group, "settings.json"))
+	if err := json.Unmarshal(b, &settings); err != nil || !reflect.DeepEqual(settings, map[string]int{"a": 1, "b": 2, "z": 9}) {
+		t.Errorf("settings %s %v", b, err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(f.group, "skills", "alpha", "SKILL.md")); string(b) != "mine" {
+		t.Errorf("a file the accounts made meanwhile was replaced: %q", b)
+	}
+	if servers, _ := mcp.LocalServers(f.acct); !mcp.SameDef(servers["linear"], json.RawMessage(`{"type":"http","url":"https://mine"}`)) {
+		t.Errorf("a server the account added meanwhile was replaced: %s", servers["linear"])
+	}
+	if res.Kept != 1 {
+		t.Errorf("kept %d", res.Kept)
+	}
 }

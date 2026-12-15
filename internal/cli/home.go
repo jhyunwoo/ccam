@@ -490,6 +490,10 @@ func (b backend) HomeChanges() (tui.HomeOffer, error) {
 	if err != nil {
 		return nil, err
 	}
+	targets := homesync.Targets(cfg, p, b.Running)
+	if len(targets) == 0 {
+		return nil, nil // no accounts yet: the first one still gets the first offer
+	}
 	last, err := homesync.LoadSeen(homesync.SeenPath(p))
 	if err != nil {
 		return nil, err
@@ -498,7 +502,7 @@ func (b backend) HomeChanges() (tui.HomeOffer, error) {
 	if err != nil {
 		return nil, err
 	}
-	pl, err := homesync.Build(src, last, homesync.Targets(cfg, p, b.Running))
+	pl, err := homesync.Build(src, last, targets)
 	if err != nil {
 		return nil, err
 	}

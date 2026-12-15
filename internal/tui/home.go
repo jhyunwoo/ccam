@@ -2,6 +2,7 @@ package tui
 
 import (
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -17,6 +18,10 @@ type HomeOffer interface {
 	// First reports whether ccam had no record of ~/.claude yet.
 	First() bool
 }
+
+// homeQuiet is how long the offer, which opens by itself, ignores keys: a
+// key typed for the Accounts tab (enter, a digit) must not answer it.
+const homeQuiet = 500 * time.Millisecond
 
 // homeMsg is the result of the check the dashboard starts when it opens.
 type homeMsg struct {
@@ -69,7 +74,7 @@ func (d *Dashboard) homeDialog(o HomeOffer) dialog {
 	}
 	body = append(body, "Copy them into every account ("+strings.Join(o.Accounts(), ", ")+")?")
 	labels := []string{"Copy into every account", "No, skip these changes"}
-	return &choiceDialog{title: title, body: strings.Join(body, "\n"), labels: labels, onPick: func(d *Dashboard, i int) tea.Cmd {
+	return &choiceDialog{title: title, body: strings.Join(body, "\n"), labels: labels, quiet: d.now().Add(homeQuiet), onPick: func(d *Dashboard, i int) tea.Cmd {
 		if i == 1 {
 			d.after(nil, d.be.SkipHome(o), "skipped; ccam asks again when ~/.claude changes")
 			return nil

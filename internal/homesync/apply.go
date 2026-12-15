@@ -2,6 +2,7 @@ package homesync
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -23,8 +24,10 @@ type Result struct {
 	Backups  []string // backup folders written
 }
 
-// Apply carries out pl, target by target. A file it replaces or merges is
-// first copied to <target>/.ccam-backup/<time>/. MCP servers go into a
+// Apply carries out pl, target by target. Each file and server is decided
+// again from the target as it is now, so what the accounts wrote while the
+// dialog was open stays. A file it replaces or merges is first copied to
+// <target>/.ccam-backup/<time>/. MCP servers go into a
 // group's mcp.json under its lock, or into an account's .claude.json; an
 // account running now (or when the plan was built) keeps its .claude.json
 // as it is, and its servers are offered again. It stops at the first
@@ -35,9 +38,16 @@ func (pl *Plan) Apply(now time.Time, running func(name string) bool) (Result, er
 	got := map[int]bool{}
 	for ti, t := range pl.Targets {
 		a := &applier{pl: pl, t: t, now: now, res: &res}
-		for _, op := range pl.Ops {
+		for _, planned := range pl.Ops {
+			if planned.Target != ti {
+				continue
+			}
+			entry, _, _ := strings.Cut(planned.Rel, "/")
+			op, ok, err := pl.fileOp(ti, t, planned.Rel, entry)
 			switch {
-			case op.Target != ti:
+			case err != nil:
+				return res, fmt.Errorf("%s: %s: %w", t.Name, planned.Rel, err)
+			case !ok:
 			case op.Kind == Keep:
 				res.Kept++
 			default:
@@ -67,7 +77,7 @@ func (pl *Plan) Apply(now time.Time, running func(name string) bool) (Result, er
 // Build saw it. When applied, a server held for a running account keeps
 // what the last record had (or stays out of it), so it is offered again.
 func (pl *Plan) Seen(applied bool) *Seen {
-	s := &Seen{Files: maps.Clone(pl.Source.Files), MCP: maps.Clone(pl.Source.MCPSums)}
+	s := &Seen{Files: maps.Clone(pl.Source.Files), MCP: maps.Clone(pl.Source.MCPSums), Keys: maps.Clone(pl.Source.Keys)}
 	if !applied {
 		return s
 	}
@@ -147,51 +157,73 @@ func (a *applier) file(op Op) error {
 	return nil
 }
 
+// errUnchanged leaves a group's mcp.json unsaved.
+var errUnchanged = errors.New("nothing to change")
+
 // mcp writes the target's MCP servers; wrote says whether it did.
 func (a *applier) mcp(ti int, running func(name string) bool) (wrote bool, err error) {
-	add, replace := map[string]json.RawMessage{}, map[string]json.RawMessage{}
+	var names []string
 	held := false
 	for _, m := range a.pl.MCP {
 		switch {
 		case m.Target != ti:
-		case m.Kind == MCPAdd:
-			add[m.Name] = a.pl.Source.MCP[m.Name]
-		case m.Kind == MCPReplace:
-			replace[m.Name] = a.pl.Source.MCP[m.Name]
+		case m.Kind == MCPAdd || m.Kind == MCPReplace:
+			names = append(names, m.Name)
 		case m.Kind == MCPHeld:
 			a.pl.held[m.Name], held = true, true
 		}
 	}
-	if a.t.Account != "" && len(add)+len(replace) > 0 && (a.t.Running || running(a.t.Account)) {
-		for n := range add {
+	if a.t.Account != "" && len(names) > 0 && (a.t.Running || running(a.t.Account)) {
+		for _, n := range names {
 			a.pl.held[n] = true
 		}
-		for n := range replace {
-			a.pl.held[n] = true
-		}
-		add, replace, held = nil, nil, true
+		names, held = nil, true
 	}
 	if held {
 		a.res.Held = append(a.res.Held, a.t.Account)
 	}
-	if len(add)+len(replace) == 0 {
+	if len(names) == 0 {
 		return false, nil
 	}
+	// What the target needs now: a server it gained or changed meanwhile
+	// stays.
+	pick := func(current map[string]json.RawMessage) map[string]json.RawMessage {
+		set := map[string]json.RawMessage{}
+		for _, n := range names {
+			if k, ok := a.pl.mcpKind(n, current); ok && (k == MCPAdd || k == MCPReplace) {
+				set[n] = a.pl.Source.MCP[n]
+			}
+		}
+		return set
+	}
 	if a.t.Account != "" {
-		maps.Copy(add, replace)
-		return true, mcp.SetUserServers(a.t.Dir, a.t.MCPState, add)
+		current, err := mcp.LocalServers(a.t.Dir)
+		if err != nil {
+			return false, err
+		}
+		set := pick(current)
+		if len(set) == 0 {
+			return false, nil
+		}
+		return true, mcp.SetUserServers(a.t.Dir, a.t.MCPState, set)
 	}
 	path := mcp.Path(a.t.Dir)
-	return true, mcp.Update(path, func(store *mcp.Store) error {
+	err = mcp.Update(path, func(store *mcp.Store) error {
+		set := pick(store.Servers)
+		if len(set) == 0 {
+			return errUnchanged
+		}
 		if err := a.save(path, "mcp.json"); err != nil {
 			return err
 		}
-		for n, def := range add {
-			if _, there := store.Servers[n]; !there { // one added meanwhile stays
-				store.Servers[n] = def
-			}
+		if store.Servers == nil {
+			store.Servers = map[string]json.RawMessage{}
 		}
-		maps.Copy(store.Servers, replace)
+		maps.Copy(store.Servers, set)
 		return nil
 	})
+	if errors.Is(err, errUnchanged) {
+		return false, nil
+	}
+	return err == nil, err
 }
