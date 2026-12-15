@@ -2,7 +2,7 @@
 title: Command reference
 metaTitle: ccam command reference
 description: Every ccam command and option, from ccam add and ccam <name> to ccam usage, ccam next and ccam doctor.
-updated: 2026-12-15
+updated: 2026-12-16
 published: 2026-10-19
 order: 5
 translation: source
@@ -153,6 +153,7 @@ The state folder holds:
 - session markers and locks (`locks/`);
 - the shortcuts ccam created (`shortcuts.json`);
 - a group change that has not finished (`group-change.json`);
+- what `~/.claude` and `~/.claude.json` held when ccam last looked, so the dashboard offers only what changed since (`claude-home.json`);
 - the notes `/ccam:switch` and the limit hook leave (`handoff/<account>/<session>.json`);
 - when `ccam pick`, `ccam agent` or `auto_switch` last chose each account (`picks/<name>`; a choice counts for 2 minutes);
 - the summaries of `--brief`, kept 7 days (`brief/<session>.md`);
