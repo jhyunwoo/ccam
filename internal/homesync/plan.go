@@ -267,7 +267,7 @@ func (pl *Plan) fileOps(ti int, t Target, rels []string) ([]Op, error) {
 // since it did not change); "" when dir holds all of them.
 func (pl *Plan) holdsRest(dir, unit string, round map[string]bool) string {
 	for _, rel := range pl.marketFiles()[unit] {
-		if !round[rel] && !holds(filepath.Join(dir, filepath.FromSlash(rel)), pl.Source.Files[rel]) {
+		if !round[rel] && !pl.holds(filepath.Join(dir, filepath.FromSlash(rel)), rel) {
 			return rel
 		}
 	}
@@ -292,17 +292,18 @@ func (pl *Plan) marketFiles() map[string][]string {
 	return pl.markets
 }
 
-// holds reports whether path has f, as fileOp compares: a link by its
-// target, a file by its size and then its content. A link to a file with
-// that content holds it too.
-func holds(path string, f File) bool {
+// holds reports whether path has ~/.claude's rel, as fileOp compares: a
+// link by where it points (sameLink), a file by its size and then its
+// content. A link to a file with that content holds it too.
+func (pl *Plan) holds(path, rel string) bool {
+	f := pl.Source.Files[rel]
 	info, err := os.Lstat(path)
 	if err != nil {
 		return false
 	}
 	if link, isLink := strings.CutPrefix(f.Sum, "link:"); isLink {
 		l, ok := fsutil.LinkTargetOf(path, info)
-		return ok && l == link
+		return ok && pl.sameLink(path, l, rel, link)
 	}
 	if info.Mode()&fs.ModeSymlink != 0 {
 		if info, err = os.Stat(path); err != nil {
@@ -314,6 +315,25 @@ func holds(path string, f File) bool {
 	}
 	sum, err := hashFile(path)
 	return err == nil && sum == f.Sum
+}
+
+// sameLink reports whether l, the target of the link at path, points where
+// a copy of ~/.claude's link rel (to link) does: Apply writes a link out of
+// its entry as an absolute path (fsutil.PortableLink), and a Windows
+// junction reads back as one.
+func (pl *Plan) sameLink(path, l, rel, link string) bool {
+	if l == link {
+		return true
+	}
+	entry, _, _ := strings.Cut(rel, "/")
+	want := fsutil.PortableLink(pl.Source.Path(rel), link, pl.Source.Entries[entry])
+	abs := func(s string) string {
+		if filepath.IsAbs(s) {
+			return filepath.Clean(s)
+		}
+		return filepath.Join(filepath.Dir(path), s)
+	}
+	return abs(l) == abs(want)
 }
 
 // fileOp decides what rel does in target t; ok is false when nothing.
@@ -345,7 +365,7 @@ func (pl *Plan) fileOp(ti int, t Target, rel, entry string) (op Op, ok bool, err
 		return op, false, err
 	}
 	if strings.HasPrefix(f.Sum, "link:") {
-		if l, isLink := fsutil.LinkTargetOf(target, info); isLink && "link:"+l == f.Sum {
+		if l, isLink := fsutil.LinkTargetOf(target, info); isLink && pl.sameLink(target, l, rel, strings.TrimPrefix(f.Sum, "link:")) {
 			return op, false, nil
 		}
 		op.Kind = Keep // links are only ever added

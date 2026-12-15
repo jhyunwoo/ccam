@@ -160,6 +160,30 @@ func TestMarketplaceInStepIsUpdated(t *testing.T) {
 	}
 }
 
+// A link of a marketplace that points out of ~/.claude/plugins is copied
+// as an absolute path; that copy still counts as the link, so the
+// marketplace keeps getting updates.
+func TestMarketplaceWithACopiedLinkIsUpdated(t *testing.T) {
+	f := newFixture(t)
+	m := "plugins/marketplaces/official/"
+	write(t, f.src, map[string]string{"CLAUDE.md": "memory", m + "a.md": "1"})
+	symlink(t, "../../../CLAUDE.md", filepath.Join(f.src, filepath.FromSlash(m+"ln")))
+	pl := f.build(t, nil, f.groupTarget())
+	if _, err := pl.Apply(now, notRunning); err != nil {
+		t.Fatal(err)
+	}
+	last := pl.Seen(true)
+	if l, err := os.Readlink(filepath.Join(f.group, filepath.FromSlash(m+"ln"))); err != nil || !filepath.IsAbs(l) {
+		t.Fatalf("the copy of the link: %q %v", l, err)
+	}
+
+	write(t, f.src, map[string]string{m + "a.md": "22"})
+	pl = f.build(t, last, f.groupTarget())
+	if k := kinds(pl); len(k) != 1 || k["0:"+m+"a.md"] != Overwrite {
+		t.Fatalf("kinds %v", k)
+	}
+}
+
 // A target with a file where ~/.claude has a folder keeps its file, and the
 // other targets still get theirs.
 func TestTargetWithAFileForAFolder(t *testing.T) {
