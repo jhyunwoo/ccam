@@ -48,8 +48,12 @@ func CanLinkFiles(dir string) error {
 }
 
 // junction creates path as a directory junction (a mount point reparse
-// point) to the absolute folder target.
+// point) to the folder target, which, when relative, is relative to path's
+// folder, as a symbolic link's is. A junction holds an absolute path.
 func junction(target, path string) error {
+	if !filepath.IsAbs(target) {
+		target = filepath.Join(filepath.Dir(path), target)
+	}
 	target, err := filepath.Abs(target)
 	if err != nil {
 		return err

@@ -42,6 +42,24 @@ func TestLinkFallsBackToAJunctionForFolders(t *testing.T) {
 	}
 }
 
+// A relative target is relative to the link's folder, as a symbolic link's
+// is, not to the current folder.
+func TestJunctionToARelativeTarget(t *testing.T) {
+	withoutSymlinks(t)
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "a", "skills"), 0o700)
+	os.WriteFile(filepath.Join(root, "a", "skills", "s.md"), []byte("skill"), 0o600)
+	os.MkdirAll(filepath.Join(root, "b"), 0o700)
+	t.Chdir(t.TempDir())
+	link := filepath.Join(root, "b", "skills")
+	if err := Link(filepath.Join("..", "a", "skills"), link, true); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(filepath.Join(link, "s.md")); err != nil || string(b) != "skill" {
+		t.Fatalf("through the junction: %q %v", b, err)
+	}
+}
+
 func TestLinkRefusesFilesWithoutDeveloperMode(t *testing.T) {
 	withoutSymlinks(t)
 	root := t.TempDir()
