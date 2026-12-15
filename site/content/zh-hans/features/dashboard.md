@@ -4,7 +4,7 @@ description: "在终端中运行 ccam 会打开全屏仪表盘，显示账号、
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "3c113d5d4e07"
+sourceHash: "367a249b7e68"
 ---
 
 不带参数运行 `ccam` 时，如果标准输入和标准输出都是终端，就会打开全屏仪表盘；否则输出 `ccam list` 的内容。仪表盘列出每个账号及其用量和所在的组，命令能做的事它也都能做：启动、添加账号、登录、更改组、设置文件夹规则、列出后台会话、检查和修复。启动账号或连接后台会话时，仪表盘会关闭；添加账号或登录时，它会把终端暂时交出去，完成后再回到仪表盘。
@@ -15,6 +15,7 @@ sourceHash: "3c113d5d4e07"
   Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
+ All accounts (2 of 3)  5-hour ██░░░  48%   Weekly ████░  70%   Fable ██░░░  49%
     # Account       5-hour        Weekly        Fable         Last  Groups
    1. personal ✔  ↻  72% 1h 40m    41% 3d 6h     88% 3d 6h    -     default
  ❯ 2. work      ▸•   25% 4h 12m   100% 22m       10% 5d 2h    -     default team
@@ -33,7 +34,7 @@ sourceHash: "3c113d5d4e07"
 
 按 `U` 会先询问，然后像 [`ccam update`](/features/update) 那样更新：先用这个版本的 SHA-256 校验和核对，再一步替换 ccam。你眼前的仪表盘仍是旧版本，所以请退出后重新启动 `ccam`。如果无法在这里更新，例如 ccam 是用 `.deb` 软件包安装的，仪表盘会给出与 `ccam update` 相同的建议，更新提示也会继续保留。
 
-第一帧只根据 `config.toml` 绘制，用时远不到 100 ms；各账号的用量返回后再陆续填入。每项限额各占一列：5 小时窗口、所有模型共用的每周窗口，以及 Fable 单独的每周窗口；`-` 表示账号没有对应的窗口。每列显示已用的百分比和距离窗口重置还有多久（`1h 40m`、`3d 6h`），仪表盘开着时会一直倒计时；终端宽约 94 列及以上时，百分比前面还会画出用量条。百分比到 80% 变黄，到 100% 变红。`↻` 表示这个账号还有一次没用掉的限额重置，可以通过 Claude Code 的 `/limit-reset` 使用。ccam 只能从 Claude Code 最近一次在这个账号的文件夹中运行时保存的信息得知这一点，而且那次运行必须在三天之内，所以没有这个标记的账号也可能还有，仪表盘也无法知道有几次。如果查询失败，缓存的数值会变暗显示。Claude Code 报告已满的窗口，在重置之前一直显示 100%。访问令牌过期时，会淡淡地显示 `⚠ token expired`（Claude Code 会在下次启动时续期；对于没有在运行的账号，按 `r` 会像 `ccam usage --refresh` 那样立即续期），而 `⚠ login expired` 表示这个账号需要运行 `ccam login`。
+第一帧只根据 `config.toml` 绘制，用时远不到 100 ms；各账号的用量返回后再陆续填入。每项限额各占一列：5 小时窗口、所有模型共用的每周窗口，以及 Fable 单独的每周窗口；`-` 表示账号没有对应的窗口。每列显示已用的百分比和距离窗口重置还有多久（`1h 40m`、`3d 6h`），仪表盘开着时会一直倒计时；终端宽约 94 列及以上时，百分比前面还会画出用量条。百分比到 80% 变黄，到 100% 变红。`↻` 表示这个账号还有一次没用掉的限额重置，可以通过 Claude Code 的 `/limit-reset` 使用。ccam 只能从 Claude Code 最近一次在这个账号的文件夹中运行时保存的信息得知这一点，而且那次运行必须在三天之内，所以没有这个标记的账号也可能还有，仪表盘也无法知道有几次。如果查询失败，缓存的数值会变暗显示。Claude Code 报告已满的窗口，在重置之前一直显示 100%。有两个或更多账号时，表格上方一行会显示所有账号的限额用了多少：每个窗口取报告该窗口的账号的平均百分比，已达限额的账号按 100% 计算。`All accounts (2 of 3)` 表示有一个账号没有数据（仍在加载、已退出登录或是 API 密钥账号）；Fable 只统计有 Fable 窗口的账号。终端宽度不到约 75 列时，只显示百分比，不画用量条。访问令牌过期时，会淡淡地显示 `⚠ token expired`（Claude Code 会在下次启动时续期；对于没有在运行的账号，按 `r` 会像 `ccam usage --refresh` 那样立即续期），而 `⚠ login expired` 表示这个账号需要运行 `ccam login`。
 
 ## 选项卡
 

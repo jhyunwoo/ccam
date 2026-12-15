@@ -4,7 +4,7 @@ description: "ccam trên terminal mở bảng điều khiển toàn màn hình g
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "3c113d5d4e07"
+sourceHash: "367a249b7e68"
 ---
 
 Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối số sẽ mở bảng điều khiển toàn màn hình; nếu không, lệnh in ra kết quả của `ccam list`. Bảng điều khiển hiển thị mọi tài khoản cùng mức sử dụng và nhóm của từng tài khoản, và làm được những việc các lệnh làm: khởi động, thêm tài khoản, đăng nhập, thay đổi nhóm, đặt quy tắc thư mục, liệt kê phiên chạy nền, kiểm tra và sửa lỗi. Khi bạn khởi động một tài khoản hoặc gắn vào một phiên chạy nền, bảng điều khiển đóng lại; khi bạn thêm tài khoản hoặc đăng nhập, bảng điều khiển tạm nhường terminal trong chốc lát rồi quay lại.
@@ -15,6 +15,7 @@ Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối s�
   Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
+ All accounts (2 of 3)  5-hour ██░░░  48%   Weekly ████░  70%   Fable ██░░░  49%
     # Account       5-hour        Weekly        Fable         Last  Groups
    1. personal ✔  ↻  72% 1h 40m    41% 3d 6h     88% 3d 6h    -     default
  ❯ 2. work      ▸•   25% 4h 12m   100% 22m       10% 5d 2h    -     default team
@@ -33,7 +34,7 @@ Mỗi lần mở, bảng điều khiển hỏi GitHub trong nền xem đã có b
 
 Phím `U` hỏi trước, rồi cập nhật giống như [`ccam update`](/features/update): bản phát hành được kiểm tra với mã băm SHA-256 rồi thay ccam trong một bước. Bảng điều khiển bạn đang dùng vẫn là phiên bản cũ, nên hãy thoát rồi chạy lại `ccam`. Khi không cập nhật được tại đây, chẳng hạn với ccam cài từ gói `.deb`, bảng điều khiển hiện lời khuyên giống `ccam update` và vẫn giữ lời mời cập nhật.
 
-Khung hình đầu tiên chỉ vẽ từ `config.toml`, mất chưa tới 100 ms; mức sử dụng được điền dần khi từng tài khoản phản hồi. Mỗi giới hạn có một cột riêng: giới hạn 5 giờ, giới hạn hàng tuần cho mọi mô hình, và giới hạn hàng tuần riêng của Fable; `-` nghĩa là tài khoản không có giới hạn đó. Mỗi cột hiện phần trăm đã dùng và thời gian còn lại đến lần đặt lại (`1h 40m`, `3d 6h`), đếm ngược trong lúc bảng điều khiển còn mở; terminal rộng khoảng 94 cột trở lên còn vẽ thêm một thanh trước con số phần trăm. Con số phần trăm chuyển sang màu vàng ở 80% và màu đỏ ở 100%. `↻` đánh dấu tài khoản đang giữ một lượt đặt lại giới hạn chưa dùng, có thể dùng bằng lệnh `/limit-reset` của Claude Code. ccam chỉ biết tài khoản còn lượt đặt lại hay không qua những gì Claude Code đã lưu trong thư mục của tài khoản ở lần chạy gần nhất trong vòng ba ngày, nên tài khoản không có dấu này vẫn có thể còn lượt đặt lại, và bảng điều khiển không biết được còn bao nhiêu lượt. Nếu một lượt tra cứu thất bại, các giá trị trong bộ nhớ đệm được hiện mờ. Giới hạn nào Claude Code báo đã đầy thì hiện 100% cho đến khi đặt lại. Access token hết hạn hiện dòng `⚠ token expired` mờ (Claude Code gia hạn token ở lần khởi động tiếp theo; với tài khoản không đang chạy, `r` gia hạn ngay, giống `ccam usage --refresh`). Còn `⚠ login expired` nghĩa là tài khoản cần chạy `ccam login`.
+Khung hình đầu tiên chỉ vẽ từ `config.toml`, mất chưa tới 100 ms; mức sử dụng được điền dần khi từng tài khoản phản hồi. Mỗi giới hạn có một cột riêng: giới hạn 5 giờ, giới hạn hàng tuần cho mọi mô hình, và giới hạn hàng tuần riêng của Fable; `-` nghĩa là tài khoản không có giới hạn đó. Mỗi cột hiện phần trăm đã dùng và thời gian còn lại đến lần đặt lại (`1h 40m`, `3d 6h`), đếm ngược trong lúc bảng điều khiển còn mở; terminal rộng khoảng 94 cột trở lên còn vẽ thêm một thanh trước con số phần trăm. Con số phần trăm chuyển sang màu vàng ở 80% và màu đỏ ở 100%. `↻` đánh dấu tài khoản đang giữ một lượt đặt lại giới hạn chưa dùng, có thể dùng bằng lệnh `/limit-reset` của Claude Code. ccam chỉ biết tài khoản còn lượt đặt lại hay không qua những gì Claude Code đã lưu trong thư mục của tài khoản ở lần chạy gần nhất trong vòng ba ngày, nên tài khoản không có dấu này vẫn có thể còn lượt đặt lại, và bảng điều khiển không biết được còn bao nhiêu lượt. Nếu một lượt tra cứu thất bại, các giá trị trong bộ nhớ đệm được hiện mờ. Giới hạn nào Claude Code báo đã đầy thì hiện 100% cho đến khi đặt lại. Khi có từ hai tài khoản trở lên, dòng phía trên bảng cho biết mức đã dùng của giới hạn trên mọi tài khoản: với từng giới hạn, đó là phần trăm trung bình của những tài khoản có số liệu, tài khoản chạm giới hạn tính là 100%. `All accounts (2 of 3)` nghĩa là có một tài khoản chưa có dữ liệu (đang tải, đã đăng xuất hoặc dùng API key); Fable chỉ tính những tài khoản có giới hạn Fable. Terminal hẹp hơn khoảng 75 cột chỉ hiện con số phần trăm, không có thanh. Access token hết hạn hiện dòng `⚠ token expired` mờ (Claude Code gia hạn token ở lần khởi động tiếp theo; với tài khoản không đang chạy, `r` gia hạn ngay, giống `ccam usage --refresh`). Còn `⚠ login expired` nghĩa là tài khoản cần chạy `ccam login`.
 
 ## Các thẻ
 

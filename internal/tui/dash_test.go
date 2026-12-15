@@ -729,8 +729,11 @@ func TestAccountsShowTimeToReset(t *testing.T) {
 				t.Errorf("%d columns: missing %q in\n%s", width, want, s)
 			}
 		}
-		if width == 80 && strings.Contains(s, "█") {
-			t.Errorf("80 columns keeps the bars:\n%s", s)
+		for _, line := range strings.Split(s, "\n") {
+			// The all-accounts line keeps a short bar; the account rows drop theirs.
+			if width == 80 && strings.Contains(line, "█") && !strings.Contains(line, "All accounts") {
+				t.Errorf("80 columns keeps the bars:\n%s", s)
+			}
 		}
 		for _, line := range strings.Split(s, "\n") {
 			if strings.Contains(line, "limit reset") { // the legend
@@ -1447,5 +1450,104 @@ func TestHomeDialogIgnoresEarlyKeys(t *testing.T) {
 	press(t, m, "enter")
 	if !slices.Contains(f.calls, "home apply") {
 		t.Fatalf("%v", f.calls)
+	}
+}
+
+// totalOf is the all-accounts line of the screen and its index; -1 when
+// there is none.
+func totalOf(m tea.Model) (string, int) {
+	for i, l := range strings.Split(screen(m), "\n") {
+		if strings.Contains(l, "All accounts") {
+			return l, i
+		}
+	}
+	return "", -1
+}
+
+func usageFake(t *testing.T) *fake {
+	f := newFake(t)
+	w := func(p float64) usage.Window { return usage.Window{Percent: p, Known: true} }
+	f.usage["personal"] = usage.Report{Name: "personal", Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: w(70), Weekly: w(10),
+		Scoped: []usage.Scoped{{Name: "Fable", Window: w(100)}}}}
+	f.usage["work"] = usage.Report{Name: "work", Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: w(20), Weekly: w(100)}}
+	return f
+}
+
+func sized(f *fake, width int) tea.Model {
+	d := dash(f)
+	d.Update(tea.WindowSizeMsg{Width: width, Height: 40})
+	return drain(d, d.Init())
+}
+
+func TestTotalUsageLine(t *testing.T) {
+	f := usageFake(t)
+	m := sized(f, 120)
+	line, i := totalOf(m)
+	for _, want := range []string{"All accounts (2 of 3)", "5-hour", " 45%", "Weekly", " 55%", "Fable", "100%"} {
+		if !strings.Contains(line, want) {
+			t.Errorf("missing %q in %q", want, line)
+		}
+	}
+	if !strings.Contains(line, "█") {
+		t.Errorf("no bars on a wide screen: %q", line)
+	}
+	if head := strings.Index(screen(m), "# Account"); i < 0 || head < strings.Index(screen(m), line) {
+		t.Errorf("the line is not above the table:\n%s", screen(m))
+	}
+
+	f.usage["side"] = usage.Report{Name: "side", Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: usage.Window{Known: true}, Weekly: usage.Window{Known: true}}}
+	line, _ = totalOf(sized(f, 120))
+	for _, want := range []string{"All accounts (3)", " 30%", " 37%", "100%"} {
+		if !strings.Contains(line, want) {
+			t.Errorf("missing %q in %q", want, line)
+		}
+	}
+}
+
+func TestTotalUsageLineNarrow(t *testing.T) {
+	line, _ := totalOf(sized(usageFake(t), 80))
+	if ansi.StringWidth(line) > 80 || !strings.Contains(line, "Fable") || !strings.Contains(line, "100%") || strings.Contains(line, symMore) {
+		t.Errorf("%d %q", ansi.StringWidth(line), line)
+	}
+	line, _ = totalOf(sized(usageFake(t), 70))
+	if strings.ContainsAny(line, "█░") || !strings.Contains(line, " 45%") || !strings.Contains(line, " 55%") || !strings.Contains(line, "100%") {
+		t.Errorf("%q", line)
+	}
+}
+
+func TestTotalUsageLineNoData(t *testing.T) {
+	d := dash(newFake(t))
+	d.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
+	line, _ := totalOf(d)
+	if !strings.Contains(line, "All accounts (0 of 3)") || strings.Count(line, " -") < 3 {
+		t.Errorf("%q", line)
+	}
+}
+
+func TestTotalUsageLineOneAccount(t *testing.T) {
+	f := usageFake(t)
+	f.cfg.Profiles = f.cfg.Profiles[:1]
+	if line, _ := totalOf(sized(f, 120)); line != "" {
+		t.Errorf("%q", line)
+	}
+}
+
+func TestTotalUsageCursor(t *testing.T) {
+	f := usageFake(t)
+	d := dash(f)
+	d.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
+	m := drain(d, d.Init())
+	press(t, m, "j", "enter")
+	if r := d.Result(); r.Action != Launch || r.Profile != "work" {
+		t.Fatalf("%+v", r)
+	}
+}
+
+func TestTotalUsageKeepsTheSelectedRowInView(t *testing.T) {
+	d := dash(usageFake(t))
+	d.Update(tea.WindowSizeMsg{Width: 120, Height: 10})
+	m := press(t, drain(d, d.Init()), "j")
+	if s := screen(m); !strings.Contains(s, "❯ 2. work") {
+		t.Fatalf("the selected row is off screen:\n%s", s)
 	}
 }

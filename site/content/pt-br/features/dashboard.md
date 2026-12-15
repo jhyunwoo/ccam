@@ -4,7 +4,7 @@ description: "No terminal, o ccam abre um painel em tela cheia com contas, grupo
 updated: 2026-12-15
 order: 10
 translation: machine
-sourceHash: "3c113d5d4e07"
+sourceHash: "367a249b7e68"
 ---
 
 Quando a entrada e a saída padrão são um terminal, o `ccam` sem argumentos abre um painel em tela cheia; fora de um terminal, ele imprime a saída do `ccam list`. O painel mostra todas as contas com o uso e os grupos de cada uma e faz o mesmo que os comandos: inicia contas, adiciona contas, faz login, altera grupos, define regras de pasta, lista sessões em segundo plano, verifica e repara. Ao iniciar uma conta ou se conectar a uma sessão em segundo plano, o painel fecha. Ao adicionar uma conta ou fazer login, ele cede o terminal por um momento e depois volta.
@@ -15,6 +15,7 @@ Quando a entrada e a saída padrão são um terminal, o `ccam` sem argumentos ab
   Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
+ All accounts (2 of 3)  5-hour ██░░░  48%   Weekly ████░  70%   Fable ██░░░  49%
     # Account       5-hour        Weekly        Fable         Last  Groups
    1. personal ✔  ↻  72% 1h 40m    41% 3d 6h     88% 3d 6h    -     default
  ❯ 2. work      ▸•   25% 4h 12m   100% 22m       10% 5d 2h    -     default team
@@ -33,7 +34,7 @@ Sempre que abre, o painel consulta o GitHub em segundo plano para saber se exist
 
 `U` pede confirmação e depois atualiza do mesmo jeito que o [`ccam update`](/features/update): confere os checksums SHA-256 da versão e substitui o ccam em um único passo. O painel aberto continua sendo a versão antiga, então saia e inicie o `ccam` de novo. Quando não é possível atualizar pelo painel, por exemplo em uma cópia do ccam instalada pelo pacote `.deb`, o painel mostra a mesma orientação que o `ccam update` e mantém a oferta.
 
-O painel desenha o primeiro quadro só com o `config.toml`, em bem menos de 100 ms, e o uso vai aparecendo conforme cada conta responde. Cada limite tem a própria coluna: a janela de 5 horas, a janela semanal de todos os modelos e a janela semanal própria do Fable; `-` indica que a conta não tem essa janela. Cada coluna mostra a porcentagem usada e quanto falta para a janela reiniciar (`1h 40m`, `3d 6h`), em contagem regressiva enquanto o painel fica aberto. Em um terminal com cerca de 94 colunas ou mais, uma barra aparece antes da porcentagem. A porcentagem fica amarela em 80% e vermelha em 100%. `↻` marca uma conta que tem um reinício de limite ainda não usado, que o `/limit-reset` do Claude Code pode aproveitar. O ccam só sabe disso pelo que o Claude Code salvou na pasta da conta na última vez que rodou ali, e só se isso aconteceu nos últimos três dias. Por isso, uma conta sem a marca ainda pode ter um, e o painel não sabe dizer quantos. Se uma consulta falhar, os valores em cache aparecem esmaecidos. Uma janela que o Claude Code informou como cheia mostra 100% até reiniciar. Um token de acesso expirado aparece como um `⚠ token expired` esmaecido: o Claude Code o renova na próxima inicialização, e `r` o renova na hora para uma conta que não está em execução, como faz o `ccam usage --refresh`. Já `⚠ login expired` significa que a conta precisa de `ccam login`.
+O painel desenha o primeiro quadro só com o `config.toml`, em bem menos de 100 ms, e o uso vai aparecendo conforme cada conta responde. Cada limite tem a própria coluna: a janela de 5 horas, a janela semanal de todos os modelos e a janela semanal própria do Fable; `-` indica que a conta não tem essa janela. Cada coluna mostra a porcentagem usada e quanto falta para a janela reiniciar (`1h 40m`, `3d 6h`), em contagem regressiva enquanto o painel fica aberto. Em um terminal com cerca de 94 colunas ou mais, uma barra aparece antes da porcentagem. A porcentagem fica amarela em 80% e vermelha em 100%. `↻` marca uma conta que tem um reinício de limite ainda não usado, que o `/limit-reset` do Claude Code pode aproveitar. O ccam só sabe disso pelo que o Claude Code salvou na pasta da conta na última vez que rodou ali, e só se isso aconteceu nos últimos três dias. Por isso, uma conta sem a marca ainda pode ter um, e o painel não sabe dizer quantos. Se uma consulta falhar, os valores em cache aparecem esmaecidos. Uma janela que o Claude Code informou como cheia mostra 100% até reiniciar. Com duas ou mais contas, a linha acima da tabela mostra quanto dos limites de todas as contas está em uso: para cada janela, a média das porcentagens das contas que a informam, e uma conta no limite conta como 100%. `All accounts (2 of 3)` significa que uma conta não tem dados (ainda carregando, sem login ou com chave de API); o Fable só considera as contas que têm uma janela do Fable. Em um terminal com menos de cerca de 75 colunas, as porcentagens aparecem sem barras. Um token de acesso expirado aparece como um `⚠ token expired` esmaecido: o Claude Code o renova na próxima inicialização, e `r` o renova na hora para uma conta que não está em execução, como faz o `ccam usage --refresh`. Já `⚠ login expired` significa que a conta precisa de `ccam login`.
 
 ## Abas
 
