@@ -1,10 +1,10 @@
 ---
 title: "Cách ccam chọn tài khoản"
 description: "Khi không nêu tên tài khoản, ccam chọn theo thư mục, luân phiên hoặc theo mức sử dụng. Quy tắc của ccam next, --fallback, ccam pick, ccam agent và auto_switch."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 4
 translation: machine
-sourceHash: "fb30116017dd"
+sourceHash: "0b8bd0b59821"
 ---
 
 Khi bạn nêu tên tài khoản, như trong `ccam work`, hoặc dùng lệnh tắt như `ccwork`, ccam khởi động đúng tài khoản đó. Mọi lần khởi động khác đều để ccam tự chọn theo một trong ba quy tắc: thư mục bạn đang ở, luân phiên, hoặc mỗi tài khoản đã dùng bao nhiêu phần giới hạn của mình. Trang này giải thích ba quy tắc đó, lệnh nào dùng quy tắc nào, mức ưu tiên bạn có thể đặt cho tài khoản, và những tài khoản nào không bao giờ được chọn.
@@ -62,7 +62,7 @@ ccam chia các tài khoản thành ba bậc:
 2. **Vượt ngưỡng** (Over): dưới 100% nhưng bằng hoặc cao hơn `auto_max_usage`. Bậc này chỉ được dùng khi không tài khoản nào còn hạn mức, và khi đó chiến lược `headroom` quyết định. Khi công việc được chia cho nhiều tài khoản, tài khoản vừa được chọn bị xếp cuối, dù vì thế ccam phải lấy một tài khoản đã vượt `auto_max_usage` ([bên dưới](#spreading-parallel-work)).
 3. **Đầy** (Full): có một giới hạn ở mức 100%, hoặc ccam không biết mức sử dụng 5 giờ. Tài khoản ở bậc này không bao giờ được chọn, trừ một ngoại lệ: `--fallback`, và `ccam agent` khi chạy tiếp sau một lần chạm giới hạn, thử các tài khoản chưa rõ mức sử dụng sau cùng.
 
-Chọn chiến lược trong [bảng điều khiển](/features/dashboard) bằng phím `b`, ccam lưu lựa chọn đó thành `auto_strategy` trong `config.toml`; `--strategy` ghi đè cho riêng một lệnh:
+Chọn chiến lược trong thẻ Settings của [bảng điều khiển](/features/dashboard), ccam lưu lựa chọn đó thành `auto_strategy` trong `config.toml`; `--strategy` ghi đè cho riêng một lệnh:
 
 | Chiến lược | Chọn | Phù hợp khi |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Khác với luân phiên, `--auto` có thể chọn lại tài khoản bạn dù
 
 ## Mức ưu tiên
 
-Bạn có thể cho ccam biết nên dùng tài khoản nào trước. Hãy đặt cho tài khoản một mức ưu tiên, là số nguyên từ 1 trở lên: số nhỏ hơn được dùng trước. Mức ưu tiên chỉ có tác dụng khi `use_priority = true`, nên bạn có thể tắt chúng mà không mất giá trị đã đặt. Trong [bảng điều khiển](/features/dashboard), phím `p` đặt mức ưu tiên cho tài khoản đang chọn và phím `P` bật hoặc tắt mức ưu tiên; hoặc sửa `config.toml`:
+Bạn có thể cho ccam biết nên dùng tài khoản nào trước. Hãy đặt cho tài khoản một mức ưu tiên, là số nguyên từ 1 trở lên: số nhỏ hơn được dùng trước. Mức ưu tiên chỉ có tác dụng khi `use_priority = true`, nên bạn có thể tắt chúng mà không mất giá trị đã đặt. Trong [bảng điều khiển](/features/dashboard), phím `p` trên thẻ Accounts đặt mức ưu tiên cho tài khoản đang chọn và `Use priorities` trong thẻ Settings bật hoặc tắt mức ưu tiên; hoặc sửa `config.toml`:
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Cài đặt | Cho riêng một lệnh | Mặc định |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, hoặc `b` trong bảng điều khiển | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, hoặc thẻ Settings của bảng điều khiển | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | không có | `false` |
 

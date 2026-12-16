@@ -1,10 +1,10 @@
 ---
 title: "ccam hesabı nasıl seçer"
 description: "Hesap adı vermediğinizde ccam klasöre, sıraya ya da kullanıma göre bir hesap seçer. ccam next, --fallback, ccam pick, ccam agent ve auto_switch'in kuralları."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 4
 translation: machine
-sourceHash: "fb30116017dd"
+sourceHash: "0b8bd0b59821"
 ---
 
 Bir hesabın adını verdiğinizde (örneğin `ccam work` ile ya da `ccwork` gibi bir kısayolla) ccam o hesabı başlatır. Diğer tüm başlatmalarda hesabı ccam sizin yerinize üç kuraldan biriyle seçer: bulunduğunuz klasöre göre, sırayla ya da her hesabın limitlerinin ne kadarını kullandığına göre. Bu sayfa üç kuralı, hangi komutun hangisini kullandığını, hesaplara verebileceğiniz öncelikleri ve hangi hesapların hiç seçilmediğini anlatır.
@@ -62,7 +62,7 @@ ccam hesapları üç kademeye ayırır:
 2. **Eşik üstü**: %100'ün altında ama `auto_max_usage` değerinde ya da üstünde olan hesaplar. Yalnızca hiçbir hesapta pay kalmadığında kullanılır ve o zaman seçimi `headroom` stratejisi yapar. İşler hesaplara dağıtılırken az önce seçilmiş bir hesap en sona kalır; gerekirse `auto_max_usage` üstündeki bir hesap alınır ([aşağıda](#spreading-parallel-work)).
 3. **Dolu**: bir penceresi %100'de olan ya da 5 saatlik kullanımını ccam'in bilmediği hesaplar. Hiç seçilmezler; yalnızca `--fallback` ve limitten sonra devam eden `ccam agent`, kullanımı bilinmeyen hesapları en son dener.
 
-Stratejiyi [kontrol panelinde](/features/dashboard) `b` tuşuyla seçersiniz; seçim `config.toml` içinde `auto_strategy` olarak kaydedilir. Tek bir komut için `--strategy` bu ayarı geçersiz kılar:
+Stratejiyi [kontrol panelinin](/features/dashboard) Settings sekmesinden seçersiniz; seçim `config.toml` içinde `auto_strategy` olarak kaydedilir. Tek bir komut için `--strategy` bu ayarı geçersiz kılar:
 
 | Strateji | Seçtiği hesap | Uygun olduğu iş |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Sırayla seçmeden farklı olarak `--auto`, en çok pay hâlâ en son kullandı�
 
 ## Öncelik
 
-ccam'e hangi hesapları önce kullanacağını söyleyebilirsiniz. Bir hesaba öncelik verin: 1 veya daha büyük bir tam sayı; küçük sayı önce kullanılır. Öncelikler yalnızca `use_priority = true` iken geçerlidir; böylece onları kaybetmeden kapatabilirsiniz. [Kontrol panelinde](/features/dashboard) `p` tuşu seçili hesabın önceliğini ayarlar, `P` tuşu öncelikleri açıp kapatır; ya da `config.toml` dosyasını düzenleyin:
+ccam'e hangi hesapları önce kullanacağını söyleyebilirsiniz. Bir hesaba öncelik verin: 1 veya daha büyük bir tam sayı; küçük sayı önce kullanılır. Öncelikler yalnızca `use_priority = true` iken geçerlidir; böylece onları kaybetmeden kapatabilirsiniz. [Kontrol panelinde](/features/dashboard) Accounts sekmesindeki `p` tuşu seçili hesabın önceliğini ayarlar, Settings sekmesindeki `Use priorities` satırı öncelikleri açıp kapatır; ya da `config.toml` dosyasını düzenleyin:
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Ayar | Tek bir komut için | Varsayılan |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` ya da kontrol panelinde `b` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` ya da kontrol panelindeki Settings sekmesi | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | yok | `false` |
 

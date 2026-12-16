@@ -4,7 +4,7 @@ description: "In un terminale, ccam apre una dashboard a schermo intero con acco
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 `ccam` senza argomenti apre una dashboard a schermo intero quando standard input e standard output sono un terminale; altrimenti stampa l'elenco di `ccam list`. La dashboard mostra tutti gli account, con utilizzo e gruppi, e da lì fai quello che fanno i comandi: avviare, aggiungere, fare il login, cambiare i gruppi, impostare le regole per cartella, elencare le sessioni in background, controllare e riparare. Quando avvii un account o ti colleghi a una sessione in background, la dashboard si chiude; quando aggiungi un account o fai il login, ti lascia il terminale per un momento e poi ricompare.
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sotto i nomi delle schede, una riga spiega in una frase a cosa serve la scheda corrente. In un terminale più largo, la scheda Accounts mostra anche l'email di ogni account. In un terminale largo almeno 90 colonne circa, in fondo alla riga delle schede vedi, in ogni scheda, se [`auto_switch`](/features/auto-switch) è attivo (Linux e macOS; Windows lo ignora); `w` nella scheda Accounts lo attiva o lo disattiva. Quando è attivo, la scheda Health elenca cosa manca ancora perché funzioni: Claude Code 2.1.214 o versioni successive e il plugin di ccam attivato in ogni account che accede con un abbonamento Claude. Finché le [priorità](/docs/account-selection#priority) sono attive, la riga delle schede mostra anche `priority on` dove c'è spazio, e la scheda Accounts aggiunge una colonna `Prio` (`-` se non c'è). Quando gli account sono scelti con una [strategia](/docs/account-selection#choosing-by-usage) diversa da quella predefinita, la riga delle schede la nomina dove c'è spazio: `by weekly reset`, `by 5-hour reset` o `by balance`. Un terminale stretto toglie prima `priority on`, poi la strategia.
+Sotto i nomi delle schede, una riga spiega in una frase a cosa serve la scheda corrente. In un terminale più largo, la scheda Accounts mostra anche l'email di ogni account. In un terminale largo almeno 100 colonne circa, in fondo alla riga delle schede vedi, in ogni scheda, se [`auto_switch`](/features/auto-switch) è attivo (Linux e macOS; Windows lo ignora); la [scheda Settings](#the-settings-tab) lo attiva o lo disattiva. Quando è attivo, la scheda Health elenca cosa manca ancora perché funzioni: Claude Code 2.1.214 o versioni successive e il plugin di ccam attivato in ogni account che accede con un abbonamento Claude. Finché le [priorità](/docs/account-selection#priority) sono attive, la riga delle schede mostra anche `priority on` dove c'è spazio, e la scheda Accounts aggiunge una colonna `Prio` (`-` se non c'è). Quando gli account sono scelti con una [strategia](/docs/account-selection#choosing-by-usage) diversa da quella predefinita, la riga delle schede la nomina dove c'è spazio: `by weekly reset`, `by 5-hour reset` o `by balance`. Un terminale stretto toglie prima `priority on`, poi la strategia.
 
 Ogni volta che si apre, la dashboard chiede a GitHub, in background, se esiste una release più recente di ccam. La prima schermata non aspetta mai la risposta, e se sei offline non compare nulla. Se la release c'è, una riga sotto il titolo consiglia di installarla:
 
@@ -49,6 +49,7 @@ Con due o più account, la riga sopra la tabella mostra quanta parte dei limiti 
 | Extensions | quello che mostra [`ccam ext`](/features/ext): ogni estensione una sola volta, con i gruppi da cui arriva, `off:` seguito dagli account in cui un plugin non è attivo, i server propri dell'account che valgono solo per questa cartella, `This folder's project` e i problemi che non riguardano nessun account | `r` ricarica |
 | Sign-ins | i server MCP a cui ogni account deve ancora accedere, con un link di accesso e il suo stato (vedi sotto) | `enter` apre il link, `o` apre tutti i link in attesa, `p` incolla l'URL di reindirizzamento, `x` salta, `r` ricontrolla |
 | Health | quello che segnala [`ccam doctor`](/features/doctor), con un riquadro per account (vedi sotto) | `f` ripara il riquadro selezionato, `F` ripara tutto (`doctor --fix`), `↑`/`↓` passano da un riquadro all'altro |
+| Settings | se le [priorità](/docs/account-selection#priority) sono attive, come vengono [scelti gli account in base all'utilizzo](/docs/account-selection#choosing-by-usage) e se [`auto_switch`](/features/auto-switch) è attivo (vedi sotto) | `↑`/`↓` si spostano, `enter` attiva o disattiva, oppure sceglie |
 
 Con `←`/`→` o `Tab` cambi scheda, e con `?` vedi i tasti della scheda corrente. `r` aggiorna l'utilizzo saltando la cache breve e rinnovando i token di accesso scaduti, e ricarica le schede Agents, Extensions, Sign-ins e Health. `q` o `Esc` chiudono la dashboard. Se un rinnovo è già partito, la dashboard ne aspetta la risposta prima di chiudersi: il server potrebbe aver sostituito il refresh token, e solo quella risposta contiene il login.
 
@@ -69,10 +70,7 @@ Con `←`/`→` o `Tab` cambi scheda, e con `?` vedi i tasti della scheda corren
 | `f` | Lo usa nella cartella corrente |
 | `e` | Lo rinomina |
 | `c` | Imposta o rimuove il suo comando scorciatoia |
-| `p` | Imposta la sua [priorità](/docs/account-selection#priority): 1 o più, il numero più basso viene usato per primo; vuoto per nessuna |
-| `P` | Attiva o disattiva le priorità (`use_priority`) |
-| `b` | Sceglie come vengono scelti gli account in base all'utilizzo ([strategie](/docs/account-selection#choosing-by-usage)): più margine ora, azzeramento settimanale più vicino, azzeramento su 5 ore più vicino o utilizzo settimanale uniforme; salvato come `auto_strategy`. In un terminale largo almeno 100 colonne circa, la riga dei tasti in fondo la nomina (`b for how n chooses`) |
-| `w` | Attiva o disattiva [`auto_switch`](/features/auto-switch) (Linux e macOS). Prima di attivarlo chiede conferma; vale per le sessioni avviate da quel momento |
+| `p` | Imposta la sua [priorità](/docs/account-selection#priority): 1 o più, il numero più basso viene usato per primo; vuoto per nessuna. Le priorità contano solo finché sono attive nella [scheda Settings](#the-settings-tab) |
 | `x` | Lo rimuove (prima chiede conferma, con No già selezionato) |
 
 ## La scheda Health
@@ -108,7 +106,7 @@ Quando la apri, la scheda Health esegue i controlli di [`ccam doctor`](/features
 La scheda Agents mostra quello che stampa [`ccam agents`](/features/agents): le sessioni in background e quelle aperte di tutti gli account, ciascuna con l'account a cui appartiene. Interroga in parallelo il Claude Code di ogni account (`claude agents --json`, con un timeout di 15 secondi ciascuno) la prima volta che apri la scheda, quando premi `r`, dopo che hai fermato una sessione e dopo una modifica alla configurazione; finché non hanno risposto tutti, mostra `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Ogni account conserva i propri accessi ai server MCP, quindi un server caricato 
 Le righe compaiono man mano che ogni account risponde, sotto `Checking 3 accounts…`. Quando tutti gli account hanno risposto, ccam esegue `claude mcp login <server> --no-browser` con l'account di ogni riga, sei alla volta; le altre righe mostrano `queued` finché non si libera un posto.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ Un connettore di claude.ai è legato all'account Claude, quindi gli account che 
 Su una macchina a cui ti colleghi via SSH, il browser gira su un altro computer. Dopo l'approvazione, il browser va a un indirizzo `http://localhost:…/callback?code=…&state=…` che non si carica, e la scheda dice `On a remote machine, press p and paste the address from the browser after approving.` `p` prende quell'indirizzo e lo passa al login in attesa. Prima ccam verifica che l'indirizzo corrisponda al link attuale della riga selezionata, e rifiuta quello di un'altra riga o di un link scaduto con `this redirect URL belongs to another sign-in or an expired link`. Per un connettore non c'è alcun indirizzo da incollare.
 
 Gli accessi continuano mentre guardi le altre schede. Si fermano quando la dashboard si chiude, anche quando cede il terminale per aggiungere un account o per il login. Un account che non è stato possibile controllare riceve una riga sotto l'elenco, per esempio `could not check: claude mcp list did not finish within 1m0s`. Quando non serve nessun accesso, la scheda mostra `Every account is signed in to every MCP server it loads.`
+
+## La scheda Settings
+
+La scheda Settings raccoglie le scelte che valgono per tutti gli account, non per uno solo. `↑`/`↓` passano da una all'altra delle sue sei righe e `Enter` cambia la riga sotto il cursore. Ogni modifica viene salvata subito in `config.toml`, e la riga di stato dice cosa è cambiato.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` attiva o disattiva `use_priority`. Il numero di un account lo imposti con `p` nella scheda Accounts, e i numeri contano solo finché questa riga è attiva ([Priorità](/docs/account-selection#priority)). La riga di stato dice `priority is on: the lowest number with room goes first` oppure `priority is off: accounts are chosen by usage alone`.
+- Le quattro righe sotto `Choose accounts by` sono le [strategie](/docs/account-selection#choosing-by-usage), e quella segnata è in uso. `Enter` su un'altra riga la sceglie e la salva come `auto_strategy`: `Most room now` è `headroom`, `Weekly reset soonest` è `expiring-weekly`, `5-hour reset soonest` è `expiring` e `Even weekly use` è `balance`. Poiché `headroom` è la strategia predefinita, scegliere `Most room now` rimuove `auto_strategy` dal file. La riga di stato dice, per esempio, `accounts are now chosen by weekly reset soonest (expiring-weekly)`. `Enter` sulla riga segnata non scrive nulla. Se il `config.toml` contiene un `auto_strategy` che ccam non conosce, nessuna riga è segnata, e scegliere una riga qualsiasi lo sostituisce.
+- `auto_switch` attiva o disattiva l'impostazione con lo stesso nome (Linux e macOS). `Enter` la disattiva subito. Per attivarla chiede prima conferma, perché sposta le sessioni da un account all'altro, e decidere se ciò sia compatibile con i termini di Anthropic spetta a te ([dettagli](/features/auto-switch#anthropic-s-terms)). Vale per le sessioni avviate da quel momento. Windows ignora l'impostazione: la riga è attenuata e dice `ignored on Windows`, e `Enter` lo dice e non salva nulla.
 
 ## Cambiare i gruppi
 

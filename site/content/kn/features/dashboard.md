@@ -4,7 +4,7 @@ description: "ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ ccam ಖಾತೆಗಳ
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 ಸ್ಟ್ಯಾಂಡರ್ಡ್ ಇನ್‌ಪುಟ್ ಮತ್ತು ಔಟ್‌ಪುಟ್ ಟರ್ಮಿನಲ್ ಆಗಿದ್ದರೆ, ಆರ್ಗ್ಯುಮೆಂಟ್ ಇಲ್ಲದ `ccam` ಪೂರ್ಣ ಪರದೆಯ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯುತ್ತದೆ; ಇಲ್ಲದಿದ್ದರೆ `ccam list` ಮುದ್ರಿಸುತ್ತದೆ. ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಪ್ರತಿ ಖಾತೆಯನ್ನು ಅದರ ಬಳಕೆ ಮತ್ತು ಗುಂಪುಗಳ ಜೊತೆ ತೋರಿಸುತ್ತದೆ. ಕಮಾಂಡ್‌ಗಳು ಮಾಡುವ ಕೆಲಸಗಳನ್ನು ಇಲ್ಲಿಂದಲೇ ಮಾಡಬಹುದು: ಖಾತೆ ಆರಂಭಿಸುವುದು, ಸೇರಿಸುವುದು, ಲಾಗಿನ್ ಮಾಡುವುದು, ಗುಂಪುಗಳನ್ನು ಬದಲಾಯಿಸುವುದು, ಫೋಲ್ಡರ್ ನಿಯಮಗಳನ್ನು ಹೊಂದಿಸುವುದು, ಹಿನ್ನೆಲೆ ಸೆಷನ್‌ಗಳ ಪಟ್ಟಿ ನೋಡುವುದು, ಪರಿಶೀಲನೆ ಮತ್ತು ದುರಸ್ತಿ. ಖಾತೆಯನ್ನು ಆರಂಭಿಸಿದಾಗ ಅಥವಾ ಹಿನ್ನೆಲೆ ಸೆಷನ್ ತೆರೆದಾಗ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮುಚ್ಚುತ್ತದೆ. ಖಾತೆ ಸೇರಿಸುವಾಗ ಅಥವಾ ಲಾಗಿನ್ ಮಾಡುವಾಗ ಅದು ಟರ್ಮಿನಲ್ ಅನ್ನು ಸ್ವಲ್ಪ ಹೊತ್ತು ಬಿಟ್ಟುಕೊಟ್ಟು, ಆ ಕೆಲಸ ಮುಗಿದ ಮೇಲೆ ಮತ್ತೆ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ ಮರಳುತ್ತದೆ.
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-ಟ್ಯಾಬ್ ಹೆಸರುಗಳ ಕೆಳಗಿನ ಸಾಲು ಈಗಿನ ಟ್ಯಾಬ್ ಯಾವುದಕ್ಕೆ ಎಂಬುದನ್ನು ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳುತ್ತದೆ. ಟರ್ಮಿನಲ್ ಅಗಲವಾಗಿದ್ದರೆ Accounts ಟ್ಯಾಬ್ ಪ್ರತಿ ಖಾತೆಯ ಇಮೇಲ್ ಅನ್ನೂ ತೋರಿಸುತ್ತದೆ. ಟರ್ಮಿನಲ್ ಸುಮಾರು 90 ಕಾಲಮ್ ಅಥವಾ ಅದಕ್ಕಿಂತ ಅಗಲವಾಗಿದ್ದರೆ, [`auto_switch`](/features/auto-switch) ಆನ್ ಆಗಿದೆಯೇ ಎಂಬುದು ಪ್ರತಿ ಟ್ಯಾಬ್‌ನಲ್ಲೂ ಟ್ಯಾಬ್ ಸಾಲಿನ ಕೊನೆಯಲ್ಲಿ ಕಾಣುತ್ತದೆ (Linux ಮತ್ತು macOS ನಲ್ಲಿ; Windows ನಲ್ಲಿ ccam ಇದನ್ನು ಕಡೆಗಣಿಸುತ್ತದೆ); Accounts ಟ್ಯಾಬ್‌ನಲ್ಲಿ `w` ಒತ್ತಿದರೆ ಅದು ಆನ್ ಅಥವಾ ಆಫ್ ಆಗುತ್ತದೆ. ಆನ್ ಆಗಿದ್ದರೆ, ಅದು ಕೆಲಸ ಮಾಡಲು ಇನ್ನೂ ಏನೇನು ಬೇಕು ಎಂಬುದನ್ನು Health ಟ್ಯಾಬ್ ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ: Claude Code 2.1.214 ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೊಸ ಆವೃತ್ತಿ ಮತ್ತು Claude ಚಂದಾದಾರಿಕೆಯಿಂದ ಸೈನ್ ಇನ್ ಆಗುವ ಪ್ರತಿ ಖಾತೆಯಲ್ಲೂ ಆನ್ ಆಗಿರುವ ccam ಪ್ಲಗಿನ್. [ಆದ್ಯತೆಗಳು](/docs/account-selection#priority) ಆನ್ ಆಗಿರುವಾಗ, ಜಾಗ ಇದ್ದರೆ ಟ್ಯಾಬ್ ಸಾಲು `priority on` ಎಂದೂ ಹೇಳುತ್ತದೆ, ಮತ್ತು Accounts ಟ್ಯಾಬ್‌ಗೆ `Prio` ಕಾಲಮ್ ಸೇರುತ್ತದೆ (ಆದ್ಯತೆ ಇಲ್ಲದಿದ್ದರೆ `-`). ಖಾತೆಗಳನ್ನು ಡೀಫಾಲ್ಟ್ ಅಲ್ಲದ [ವಿಧಾನ](/docs/account-selection#choosing-by-usage) ದಿಂದ ಆರಿಸುವಾಗ, ಜಾಗ ಇದ್ದರೆ ಟ್ಯಾಬ್ ಸಾಲು ಅದರ ಹೆಸರನ್ನು ಹೇಳುತ್ತದೆ: `by weekly reset`, `by 5-hour reset` ಅಥವಾ `by balance`. ಟರ್ಮಿನಲ್ ಕಿರಿದಾಗಿದ್ದರೆ ಮೊದಲು `priority on` ಮಾಯವಾಗುತ್ತದೆ, ನಂತರ ವಿಧಾನದ ಹೆಸರು.
+ಟ್ಯಾಬ್ ಹೆಸರುಗಳ ಕೆಳಗಿನ ಸಾಲು ಈಗಿನ ಟ್ಯಾಬ್ ಯಾವುದಕ್ಕೆ ಎಂಬುದನ್ನು ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳುತ್ತದೆ. ಟರ್ಮಿನಲ್ ಅಗಲವಾಗಿದ್ದರೆ Accounts ಟ್ಯಾಬ್ ಪ್ರತಿ ಖಾತೆಯ ಇಮೇಲ್ ಅನ್ನೂ ತೋರಿಸುತ್ತದೆ. ಟರ್ಮಿನಲ್ ಸುಮಾರು 100 ಕಾಲಮ್ ಅಥವಾ ಅದಕ್ಕಿಂತ ಅಗಲವಾಗಿದ್ದರೆ, [`auto_switch`](/features/auto-switch) ಆನ್ ಆಗಿದೆಯೇ ಎಂಬುದು ಪ್ರತಿ ಟ್ಯಾಬ್‌ನಲ್ಲೂ ಟ್ಯಾಬ್ ಸಾಲಿನ ಕೊನೆಯಲ್ಲಿ ಕಾಣುತ್ತದೆ (Linux ಮತ್ತು macOS ನಲ್ಲಿ; Windows ನಲ್ಲಿ ccam ಇದನ್ನು ಕಡೆಗಣಿಸುತ್ತದೆ); [Settings ಟ್ಯಾಬ್](#the-settings-tab) ಅದನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ. ಆನ್ ಆಗಿದ್ದರೆ, ಅದು ಕೆಲಸ ಮಾಡಲು ಇನ್ನೂ ಏನೇನು ಬೇಕು ಎಂಬುದನ್ನು Health ಟ್ಯಾಬ್ ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ: Claude Code 2.1.214 ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೊಸ ಆವೃತ್ತಿ ಮತ್ತು Claude ಚಂದಾದಾರಿಕೆಯಿಂದ ಸೈನ್ ಇನ್ ಆಗುವ ಪ್ರತಿ ಖಾತೆಯಲ್ಲೂ ಆನ್ ಆಗಿರುವ ccam ಪ್ಲಗಿನ್. [ಆದ್ಯತೆಗಳು](/docs/account-selection#priority) ಆನ್ ಆಗಿರುವಾಗ, ಜಾಗ ಇದ್ದರೆ ಟ್ಯಾಬ್ ಸಾಲು `priority on` ಎಂದೂ ಹೇಳುತ್ತದೆ, ಮತ್ತು Accounts ಟ್ಯಾಬ್‌ಗೆ `Prio` ಕಾಲಮ್ ಸೇರುತ್ತದೆ (ಆದ್ಯತೆ ಇಲ್ಲದಿದ್ದರೆ `-`). ಖಾತೆಗಳನ್ನು ಡೀಫಾಲ್ಟ್ ಅಲ್ಲದ [ವಿಧಾನ](/docs/account-selection#choosing-by-usage) ದಿಂದ ಆರಿಸುವಾಗ, ಜಾಗ ಇದ್ದರೆ ಟ್ಯಾಬ್ ಸಾಲು ಅದರ ಹೆಸರನ್ನು ಹೇಳುತ್ತದೆ: `by weekly reset`, `by 5-hour reset` ಅಥವಾ `by balance`. ಟರ್ಮಿನಲ್ ಕಿರಿದಾಗಿದ್ದರೆ ಮೊದಲು `priority on` ಮಾಯವಾಗುತ್ತದೆ, ನಂತರ ವಿಧಾನದ ಹೆಸರು.
 
 ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆದಾಗಲೆಲ್ಲ ccam ನ ಹೊಸ ಬಿಡುಗಡೆ ಇದೆಯೇ ಎಂದು ಅದು ಹಿನ್ನೆಲೆಯಲ್ಲಿ GitHub ಅನ್ನು ಕೇಳುತ್ತದೆ. ಮೊದಲ ಪರದೆ ಇದಕ್ಕಾಗಿ ಎಂದೂ ಕಾಯುವುದಿಲ್ಲ; ನೀವು ಆಫ್‌ಲೈನ್ ಇದ್ದರೆ ಏನೂ ಕಾಣುವುದಿಲ್ಲ. ಹೊಸ ಬಿಡುಗಡೆ ಇದ್ದರೆ, ಶೀರ್ಷಿಕೆಯ ಕೆಳಗಿನ ಒಂದು ಸಾಲು ಅದನ್ನು ಸೂಚಿಸುತ್ತದೆ:
 
@@ -49,6 +49,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | [`ccam ext`](/features/ext) ತೋರಿಸುವುದನ್ನೇ: ಪ್ರತಿ ವಿಸ್ತರಣೆ ಒಂದೇ ಸಲ, ಅದು ಬರುವ ಗುಂಪುಗಳ ಜೊತೆ; ಪ್ಲಗಿನ್ ಆನ್ ಆಗಿಲ್ಲದ ಖಾತೆಗಳು `off:` ನಂತರ; ಈ ಫೋಲ್ಡರ್‌ಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುವ ಖಾತೆಯ ಸ್ವಂತ ಸರ್ವರ್‌ಗಳು; `This folder's project`; ಮತ್ತು ಯಾವ ಖಾತೆಗೂ ಸೇರದ ಸಮಸ್ಯೆಗಳು | `r` ಮತ್ತೆ ಲೋಡ್ ಮಾಡಲು |
 | Sign-ins | ಪ್ರತಿ ಖಾತೆ ಇನ್ನೂ ಸೈನ್ ಇನ್ ಮಾಡಬೇಕಾದ MCP ಸರ್ವರ್‌ಗಳು, ಸೈನ್-ಇನ್ ಲಿಂಕ್ ಮತ್ತು ಅದರ ಸ್ಥಿತಿಯ ಜೊತೆ (ಕೆಳಗೆ ನೋಡಿ) | `enter` ಲಿಂಕ್ ತೆರೆಯಲು, `o` ಕಾಯುತ್ತಿರುವ ಎಲ್ಲಾ ಲಿಂಕ್‌ಗಳನ್ನು ತೆರೆಯಲು, `p` ರೀಡೈರೆಕ್ಟ್ URL ಅಂಟಿಸಲು, `x` ಬಿಟ್ಟುಬಿಡಲು, `r` ಮತ್ತೆ ಪರಿಶೀಲಿಸಲು |
 | Health | [`ccam doctor`](/features/doctor) ವರದಿ ಮಾಡುವುದನ್ನೇ, ಪ್ರತಿ ಖಾತೆಗೆ ಒಂದು ಬಾಕ್ಸ್ ಆಗಿ (ಕೆಳಗೆ ನೋಡಿ) | `f` ಆಯ್ದ ಬಾಕ್ಸ್ ಅನ್ನು ದುರಸ್ತಿ ಮಾಡಲು, `F` ಎಲ್ಲವನ್ನೂ ದುರಸ್ತಿ ಮಾಡಲು (`doctor --fix`), `↑`/`↓` ಬಾಕ್ಸ್‌ಗಳ ನಡುವೆ ಸರಿಯಲು |
+| Settings | [ಆದ್ಯತೆಗಳು](/docs/account-selection#priority) ಆನ್ ಆಗಿವೆಯೇ, ಖಾತೆಗಳನ್ನು [ಬಳಕೆಯ ಪ್ರಕಾರ ಹೇಗೆ ಆರಿಸಬೇಕು](/docs/account-selection#choosing-by-usage) ಎಂಬುದು, ಮತ್ತು [`auto_switch`](/features/auto-switch) ಆನ್ ಆಗಿದೆಯೇ (ಕೆಳಗೆ ನೋಡಿ) | `↑`/`↓` ಸರಿಯಲು, `enter` ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಲು, ಅಥವಾ ಆರಿಸಲು |
 
 `←`/`→` ಅಥವಾ `Tab` ಟ್ಯಾಬ್ ಬದಲಾಯಿಸುತ್ತವೆ; `?` ಈಗಿನ ಟ್ಯಾಬ್‌ನ ಕೀಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ. `r` ಬಳಕೆಯ ಸಂಖ್ಯೆಗಳನ್ನು ಮತ್ತೆ ಪಡೆಯುತ್ತದೆ: ಅಲ್ಪಾವಧಿಯ ಕ್ಯಾಶ್ ಅನ್ನು ಬದಿಗಿಟ್ಟು, ಅವಧಿ ಮುಗಿದ ಆಕ್ಸೆಸ್ ಟೋಕನ್‌ಗಳನ್ನು ನವೀಕರಿಸಿ, Agents, Extensions, Sign-ins ಹಾಗೂ Health ಟ್ಯಾಬ್‌ಗಳನ್ನು ಮತ್ತೆ ಲೋಡ್ ಮಾಡುತ್ತದೆ. `q` ಅಥವಾ `Esc` ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಿಂದ ಹೊರಬರುತ್ತದೆ. ಹೊರಬರುವ ಮೊದಲು, ಈಗಾಗಲೇ ಕಳುಹಿಸಿದ ನವೀಕರಣ ವಿನಂತಿಗೆ ಉತ್ತರ ಬರುವವರೆಗೆ ccam ಕಾಯುತ್ತದೆ: ಸರ್ವರ್ ರಿಫ್ರೆಶ್ ಟೋಕನ್ ಅನ್ನು ಬದಲಾಯಿಸಿರಬಹುದು; ಹೊಸ ಲಾಗಿನ್ ಇರುವುದು ಆ ಉತ್ತರದಲ್ಲಿ ಮಾತ್ರ.
 
@@ -69,10 +70,7 @@ sourceHash: "e86dcba766ab"
 | `f` | ಈಗಿನ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಈ ಖಾತೆಯನ್ನು ಬಳಸುವಂತೆ ಮಾಡುತ್ತದೆ |
 | `e` | ಖಾತೆಯನ್ನು ಮರುಹೆಸರಿಸುತ್ತದೆ |
 | `c` | ಖಾತೆಯ ಶಾರ್ಟ್‌ಕಟ್ ಕಮಾಂಡ್ ಅನ್ನು ಹೊಂದಿಸುತ್ತದೆ ಅಥವಾ ತೆಗೆದುಹಾಕುತ್ತದೆ |
-| `p` | ಖಾತೆಯ [ಆದ್ಯತೆಯನ್ನು](/docs/account-selection#priority) ಹೊಂದಿಸುತ್ತದೆ: 1 ಅಥವಾ ಹೆಚ್ಚು, ಚಿಕ್ಕ ಸಂಖ್ಯೆಯನ್ನು ಮೊದಲು ಬಳಸಲಾಗುತ್ತದೆ; ಖಾಲಿ ಬಿಟ್ಟರೆ ಆದ್ಯತೆ ಇಲ್ಲ |
-| `P` | ಆದ್ಯತೆಗಳನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ (`use_priority`) |
-| `b` | ಬಳಕೆಯ ಪ್ರಕಾರ ಖಾತೆಗಳನ್ನು ಹೇಗೆ ಆರಿಸಬೇಕು ಎಂಬುದನ್ನು ಆರಿಸುತ್ತದೆ ([ವಿಧಾನಗಳು](/docs/account-selection#choosing-by-usage)): ಈಗ ಹೆಚ್ಚು ಅವಕಾಶ ಇರುವ ಖಾತೆ, ವಾರದ ರೀಸೆಟ್ ಬೇಗ ಇರುವ ಖಾತೆ, 5 ಗಂಟೆಯ ರೀಸೆಟ್ ಬೇಗ ಇರುವ ಖಾತೆ, ಅಥವಾ ವಾರದ ಬಳಕೆ ಸಮವಾಗಿರುವುದು; `auto_strategy` ಆಗಿ ಉಳಿಯುತ್ತದೆ. ಟರ್ಮಿನಲ್ ಸುಮಾರು 100 ಕಾಲಮ್ ಅಥವಾ ಅದಕ್ಕಿಂತ ಅಗಲವಾಗಿದ್ದರೆ, ಕೆಳಗಿನ ಕೀ ಸಾಲು ಇದರ ಹೆಸರನ್ನು ಹೇಳುತ್ತದೆ (`b for how n chooses`) |
-| `w` | [`auto_switch`](/features/auto-switch) ಅನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ (Linux ಮತ್ತು macOS ನಲ್ಲಿ). ಆನ್ ಮಾಡುವ ಮೊದಲು ಅದು ಕೇಳುತ್ತದೆ; ಆಮೇಲೆ ಆರಂಭವಾಗುವ ಸೆಷನ್‌ಗಳಿಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ |
+| `p` | ಖಾತೆಯ [ಆದ್ಯತೆಯನ್ನು](/docs/account-selection#priority) ಹೊಂದಿಸುತ್ತದೆ: 1 ಅಥವಾ ಹೆಚ್ಚು, ಚಿಕ್ಕ ಸಂಖ್ಯೆಯನ್ನು ಮೊದಲು ಬಳಸಲಾಗುತ್ತದೆ; ಖಾಲಿ ಬಿಟ್ಟರೆ ಆದ್ಯತೆ ಇಲ್ಲ. ಆದ್ಯತೆಗಳು [Settings ಟ್ಯಾಬ್](#the-settings-tab) ನಲ್ಲಿ ಆನ್ ಆಗಿರುವಾಗ ಮಾತ್ರ ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತವೆ |
 | `x` | ಖಾತೆಯನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ (ಮೊದಲು ಕೇಳುತ್ತದೆ; No ಮೊದಲೇ ಆಯ್ಕೆಯಾಗಿರುತ್ತದೆ) |
 
 ## Health ಟ್ಯಾಬ್
@@ -108,7 +106,7 @@ Health ಟ್ಯಾಬ್ ತೆರೆದಾಗ ಅದು [`ccam doctor`](/featu
 Agents ಟ್ಯಾಬ್ [`ccam agents`](/features/agents) ಮುದ್ರಿಸುವುದನ್ನೇ ತೋರಿಸುತ್ತದೆ: ಪ್ರತಿ ಖಾತೆಯ ಹಿನ್ನೆಲೆ ಸೆಷನ್‌ಗಳು ಮತ್ತು ತೆರೆದಿರುವ ಸೆಷನ್‌ಗಳು, ಪ್ರತಿಯೊಂದೂ ಯಾವ ಖಾತೆಗೆ ಸೇರಿದೆ ಎಂಬುದರ ಜೊತೆ. ನೀವು ಟ್ಯಾಬ್ ಅನ್ನು ಮೊದಲ ಬಾರಿ ತೆರೆದಾಗ, `r` ಒತ್ತಿದಾಗ, ಸೆಷನ್ ನಿಲ್ಲಿಸಿದ ನಂತರ ಮತ್ತು ಕಾನ್ಫಿಗ್ ಬದಲಾದ ನಂತರ, ಅದು ಎಲ್ಲಾ ಖಾತೆಗಳ Claude Code ಅನ್ನು ಒಮ್ಮೆಗೇ ಕೇಳುತ್ತದೆ (`claude agents --json`; ಪ್ರತಿಯೊಂದಕ್ಕೂ 15 ಸೆಕೆಂಡ್ ಟೈಮ್‌ಔಟ್). ಎಲ್ಲವೂ ಉತ್ತರಿಸುವವರೆಗೆ `Asking every account's Claude Code for its sessions…` ಎಂದು ತೋರಿಸುತ್ತದೆ.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Agents ಟ್ಯಾಬ್ [`ccam agents`](/features/agents) ಮುದ್ರಿ�
 ಪ್ರತಿ ಖಾತೆ ಉತ್ತರಿಸಿದಂತೆ `Checking 3 accounts…` ಕೆಳಗೆ ಸಾಲುಗಳು ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತವೆ. ಎಲ್ಲಾ ಖಾತೆಗಳೂ ಉತ್ತರಿಸಿದ ನಂತರ, ccam ಪ್ರತಿ ಸಾಲಿಗೂ ಆ ಸಾಲಿನ ಖಾತೆಯಾಗಿ `claude mcp login <server> --no-browser` ರನ್ ಮಾಡುತ್ತದೆ, ಒಮ್ಮೆಗೆ ಆರರಂತೆ; ಉಳಿದ ಸಾಲುಗಳು ಜಾಗ ಸಿಗುವವರೆಗೆ `queued` ಎಂದು ತೋರಿಸುತ್ತವೆ.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ claude.ai ಕನೆಕ್ಟರ್ Claude ಖಾತೆಯ ಜೊತೆಗೇ ಬ
 SSH ಮೂಲಕ ಸಂಪರ್ಕಿಸುವ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಬ್ರೌಸರ್ ಬೇರೊಂದು ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ರನ್ ಆಗುತ್ತದೆ. ನೀವು ಅನುಮೋದಿಸಿದ ನಂತರ ಬ್ರೌಸರ್ ಲೋಡ್ ಆಗದ `http://localhost:…/callback?code=…&state=…` ವಿಳಾಸಕ್ಕೆ ಹೋಗುತ್ತದೆ, ಮತ್ತು ಟ್ಯಾಬ್ `On a remote machine, press p and paste the address from the browser after approving.` ಎಂದು ಹೇಳುತ್ತದೆ. `p` ಆ ವಿಳಾಸವನ್ನು ಪಡೆದು ಕಾಯುತ್ತಿರುವ ಸೈನ್-ಇನ್‌ಗೆ ಕೊಡುತ್ತದೆ. ವಿಳಾಸ ಆಯ್ದ ಸಾಲಿನ ಈಗಿನ ಲಿಂಕ್‌ಗೆ ಸೇರಿದ್ದೇ ಎಂದು ccam ಮೊದಲು ಪರಿಶೀಲಿಸುತ್ತದೆ; ಬೇರೆ ಸಾಲಿನ ಅಥವಾ ಅವಧಿ ಮುಗಿದ ಲಿಂಕ್‌ನ ವಿಳಾಸವನ್ನು `this redirect URL belongs to another sign-in or an expired link` ಎಂದು ತಿರಸ್ಕರಿಸುತ್ತದೆ. ಕನೆಕ್ಟರ್‌ಗೆ ಅಂಟಿಸಲು ವಿಳಾಸ ಇರುವುದಿಲ್ಲ.
 
 ನೀವು ಬೇರೆ ಟ್ಯಾಬ್‌ಗಳನ್ನು ನೋಡುತ್ತಿರುವಾಗಲೂ ಸೈನ್-ಇನ್‌ಗಳು ನಡೆಯುತ್ತಲೇ ಇರುತ್ತವೆ. ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮುಚ್ಚಿದಾಗ ಅವು ನಿಲ್ಲುತ್ತವೆ; ಖಾತೆ ಸೇರಿಸಲು ಅಥವಾ ಲಾಗಿನ್ ಆಗಲು ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಟರ್ಮಿನಲ್ ಅನ್ನು ಬಿಟ್ಟುಕೊಟ್ಟಾಗಲೂ ನಿಲ್ಲುತ್ತವೆ. ಪರಿಶೀಲಿಸಲು ಆಗದ ಖಾತೆಗೆ ಪಟ್ಟಿಯ ಕೆಳಗೆ ಒಂದು ಸಾಲು ಬರುತ್ತದೆ, ಉದಾಹರಣೆಗೆ `could not check: claude mcp list did not finish within 1m0s`. ಯಾವುದಕ್ಕೂ ಸೈನ್-ಇನ್ ಬೇಕಿಲ್ಲದಿದ್ದಾಗ ಟ್ಯಾಬ್ `Every account is signed in to every MCP server it loads.` ಎಂದು ಹೇಳುತ್ತದೆ.
+
+## Settings ಟ್ಯಾಬ್
+
+Settings ಟ್ಯಾಬ್ ಒಂದು ಖಾತೆಗಲ್ಲ, ಎಲ್ಲಾ ಖಾತೆಗಳಿಗೂ ಅನ್ವಯಿಸುವ ಆಯ್ಕೆಗಳನ್ನು ಹೊಂದಿದೆ. `↑`/`↓` ಅದರ ಆರು ಸಾಲುಗಳ ನಡುವೆ ಸರಿಯುತ್ತವೆ, ಮತ್ತು `Enter` ಕರ್ಸರ್ ಇರುವ ಸಾಲನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ. ಪ್ರತಿ ಬದಲಾವಣೆ ತಕ್ಷಣ `config.toml` ನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ, ಮತ್ತು ಏನು ಬದಲಾಯಿತು ಎಂಬುದನ್ನು ಸ್ಥಿತಿ ಸಾಲು ಹೇಳುತ್ತದೆ.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` ಸಾಲು `use_priority` ಅನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ. Accounts ಟ್ಯಾಬ್‌ನಲ್ಲಿ `p` ಮೂಲಕ ಖಾತೆಯ ಆದ್ಯತೆಯ ಸಂಖ್ಯೆಯನ್ನು ಹೊಂದಿಸುತ್ತೀರಿ, ಮತ್ತು ಇದು ಆನ್ ಆಗಿರುವಾಗ ಮಾತ್ರ ಆ ಸಂಖ್ಯೆಗಳು ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತವೆ ([ಆದ್ಯತೆ](/docs/account-selection#priority)). ಸ್ಥಿತಿ ಸಾಲು `priority is on: the lowest number with room goes first` ಅಥವಾ `priority is off: accounts are chosen by usage alone` ಎಂದು ಹೇಳುತ್ತದೆ.
+- `Choose accounts by` ಕೆಳಗಿನ ನಾಲ್ಕು ಸಾಲುಗಳು [ವಿಧಾನಗಳು](/docs/account-selection#choosing-by-usage); ಗುರುತು ಹಾಕಿರುವ ಸಾಲಿನ ವಿಧಾನ ಈಗ ಬಳಕೆಯಲ್ಲಿದೆ. ಬೇರೆ ಸಾಲಿನ ಮೇಲೆ `Enter` ಒತ್ತಿದರೆ ccam ಆ ವಿಧಾನವನ್ನು ಆರಿಸಿ `auto_strategy` ಆಗಿ ಉಳಿಸುತ್ತದೆ: `Most room now` ಎಂದರೆ `headroom`, `Weekly reset soonest` ಎಂದರೆ `expiring-weekly`, `5-hour reset soonest` ಎಂದರೆ `expiring`, ಮತ್ತು `Even weekly use` ಎಂದರೆ `balance`. `headroom` ಡೀಫಾಲ್ಟ್ ಆಗಿರುವುದರಿಂದ, `Most room now` ಆರಿಸಿದರೆ ccam `auto_strategy` ಅನ್ನು ಫೈಲ್‌ನಿಂದ ತೆಗೆದುಹಾಕುತ್ತದೆ. ಉದಾಹರಣೆಗೆ, ಸ್ಥಿತಿ ಸಾಲು `accounts are now chosen by weekly reset soonest (expiring-weekly)` ಎಂದು ಹೇಳುತ್ತದೆ. ಗುರುತು ಹಾಕಿರುವ ಸಾಲಿನ ಮೇಲೆ `Enter` ಒತ್ತಿದರೆ ಏನನ್ನೂ ಬರೆಯುವುದಿಲ್ಲ. `config.toml` ನಲ್ಲಿ ccam ಗೆ ತಿಳಿಯದ `auto_strategy` ಇದ್ದರೆ, ಯಾವ ಸಾಲಿಗೂ ಗುರುತು ಇರುವುದಿಲ್ಲ, ಮತ್ತು ಯಾವುದೇ ಸಾಲನ್ನು ಆರಿಸಿದರೆ ccam ಅದರ ಜಾಗದಲ್ಲಿ ಆ ವಿಧಾನವನ್ನು ಬರೆಯುತ್ತದೆ.
+- `auto_switch` ಸಾಲು ಅದೇ ಹೆಸರಿನ ಸೆಟ್ಟಿಂಗ್ ಅನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ (Linux ಮತ್ತು macOS ನಲ್ಲಿ). `Enter` ಒತ್ತಿದರೆ ಅದು ತಕ್ಷಣ ಆಫ್ ಆಗುತ್ತದೆ. ಆನ್ ಮಾಡುವ ಮೊದಲು ಅದು ಕೇಳುತ್ತದೆ, ಏಕೆಂದರೆ ಇದು ನಿಮ್ಮ ಸೆಷನ್‌ಗಳನ್ನು ಖಾತೆಗಳ ನಡುವೆ ಸರಿಸುತ್ತದೆ; ಅದು Anthropic ನ ನಿಯಮಗಳಿಗೆ ಹೊಂದುತ್ತದೆಯೇ ಎಂಬುದು ನಿಮ್ಮ ನಿರ್ಧಾರ ([ವಿವರಗಳು](/features/auto-switch#anthropic-s-terms)). ಆಮೇಲೆ ಆರಂಭವಾಗುವ ಸೆಷನ್‌ಗಳಿಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ. Windows ನಲ್ಲಿ ccam ಈ ಸೆಟ್ಟಿಂಗ್ ಅನ್ನು ಕಡೆಗಣಿಸುತ್ತದೆ: ಆ ಸಾಲು ಮಸುಕಾಗಿ ಕಾಣುತ್ತದೆ ಮತ್ತು `ignored on Windows` ಎಂದು ಹೇಳುತ್ತದೆ; `Enter` ಒತ್ತಿದರೂ ಅದನ್ನೇ ಹೇಳುತ್ತದೆ, ಏನನ್ನೂ ಉಳಿಸುವುದಿಲ್ಲ.
 
 ## ಗುಂಪುಗಳನ್ನು ಬದಲಾಯಿಸುವುದು
 

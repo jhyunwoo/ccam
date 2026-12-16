@@ -4,7 +4,7 @@ description: "พิมพ์ ccam ในเทอร์มินัลเพื
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 รัน `ccam` โดยไม่ใส่อาร์กิวเมนต์ แล้วถ้าอินพุตและเอาต์พุตมาตรฐานเป็นเทอร์มินัล จะได้แดชบอร์ดเต็มจอ ถ้าไม่ใช่ ccam จะพิมพ์ผลแบบ `ccam list` แทน แดชบอร์ดแสดงทุกบัญชีพร้อมการใช้งานและกลุ่ม และทำงานแทนคำสั่งได้ ทั้งเริ่ม Claude Code เพิ่มบัญชี เข้าสู่ระบบ เปลี่ยนกลุ่ม ตั้งกฎโฟลเดอร์ ดูรายการเซสชันเบื้องหลัง ตรวจ และซ่อม เมื่อเริ่มบัญชีหรือเข้าไปยังเซสชันเบื้องหลัง แดชบอร์ดจะปิดลง ส่วนการเพิ่มบัญชีหรือการเข้าสู่ระบบจะยืมเทอร์มินัลไปใช้ครู่หนึ่ง แล้วกลับมาที่แดชบอร์ดตามเดิม
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-บรรทัดใต้ชื่อแท็บสรุปไว้ในประโยคเดียวว่าแท็บที่เปิดอยู่มีไว้ทำอะไร ถ้าเทอร์มินัลกว้างพอ แท็บ Accounts จะแสดงอีเมลของแต่ละบัญชีด้วย และถ้าเทอร์มินัลกว้างประมาณ 90 คอลัมน์ขึ้นไป ท้ายบรรทัดชื่อแท็บของทุกแท็บจะบอกว่า [`auto_switch`](/features/auto-switch) เปิดอยู่หรือไม่ (Linux และ macOS ส่วน Windows จะไม่สนใจค่านี้) และกด `w` ในแท็บ Accounts เพื่อเปิดหรือปิดได้ ถ้าเปิดอยู่ แท็บ Health จะบอกว่ายังขาดอะไร ได้แก่ Claude Code 2.1.214 ขึ้นไป และปลั๊กอิน ccam ที่เปิดใช้แล้วในทุกบัญชีที่เข้าสู่ระบบด้วยการสมัครสมาชิก Claude ขณะที่เปิด[ลำดับความสำคัญ](/docs/account-selection#priority) บรรทัดชื่อแท็บจะแสดง `priority on` ด้วยถ้ามีที่พอ และแท็บ Accounts จะเพิ่มคอลัมน์ `Prio` (`-` ถ้าไม่มี) เมื่อเลือกบัญชีด้วย[กลยุทธ์](/docs/account-selection#choosing-by-usage)อื่นที่ไม่ใช่ค่าเริ่มต้น บรรทัดชื่อแท็บจะบอกชื่อกลยุทธ์นั้นด้วยถ้ามีที่พอ คือ `by weekly reset`, `by 5-hour reset` หรือ `by balance` ถ้าเทอร์มินัลแคบ จะตัด `priority on` ออกก่อน แล้วจึงตัดชื่อกลยุทธ์
+บรรทัดใต้ชื่อแท็บสรุปไว้ในประโยคเดียวว่าแท็บที่เปิดอยู่มีไว้ทำอะไร ถ้าเทอร์มินัลกว้างพอ แท็บ Accounts จะแสดงอีเมลของแต่ละบัญชีด้วย และถ้าเทอร์มินัลกว้างประมาณ 100 คอลัมน์ขึ้นไป ท้ายบรรทัดชื่อแท็บของทุกแท็บจะบอกว่า [`auto_switch`](/features/auto-switch) เปิดอยู่หรือไม่ (Linux และ macOS ส่วน Windows จะไม่สนใจค่านี้) และเปิดหรือปิดได้ใน[แท็บ Settings](#the-settings-tab) ถ้าเปิดอยู่ แท็บ Health จะบอกว่ายังขาดอะไร ได้แก่ Claude Code 2.1.214 ขึ้นไป และปลั๊กอิน ccam ที่เปิดใช้แล้วในทุกบัญชีที่เข้าสู่ระบบด้วยการสมัครสมาชิก Claude ขณะที่เปิด[ลำดับความสำคัญ](/docs/account-selection#priority) บรรทัดชื่อแท็บจะแสดง `priority on` ด้วยถ้ามีที่พอ และแท็บ Accounts จะเพิ่มคอลัมน์ `Prio` (`-` ถ้าไม่มี) เมื่อเลือกบัญชีด้วย[กลยุทธ์](/docs/account-selection#choosing-by-usage)อื่นที่ไม่ใช่ค่าเริ่มต้น บรรทัดชื่อแท็บจะบอกชื่อกลยุทธ์นั้นด้วยถ้ามีที่พอ คือ `by weekly reset`, `by 5-hour reset` หรือ `by balance` ถ้าเทอร์มินัลแคบ จะตัด `priority on` ออกก่อน แล้วจึงตัดชื่อกลยุทธ์
 
 ทุกครั้งที่เปิด แดชบอร์ดจะถาม GitHub อยู่เบื้องหลังว่ามี ccam รุ่นใหม่กว่าหรือไม่ เฟรมแรกไม่ต้องรอคำตอบนี้ และถ้าออฟไลน์อยู่ก็จะไม่แสดงอะไร เมื่อมีรุ่นใหม่ จะมีบรรทัดแนะนำรุ่นนั้นอยู่ใต้ชื่อเรื่อง:
 
@@ -49,6 +49,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | สิ่งที่ [`ccam ext`](/features/ext) แสดง โดยแสดงส่วนขยายแต่ละตัวครั้งเดียวพร้อมกลุ่มที่ส่วนขยายนั้นมาจาก `off:` คือบัญชีที่ยังไม่ได้เปิดปลั๊กอินนั้น เซิร์ฟเวอร์ของบัญชีเองที่ใช้เฉพาะในโฟลเดอร์นี้ `This folder's project` และปัญหาที่ไม่ได้เป็นของบัญชีใด | `r` โหลดใหม่ |
 | Sign-ins | เซิร์ฟเวอร์ MCP ที่แต่ละบัญชียังต้องลงชื่อเข้าใช้ พร้อมลิงก์สำหรับลงชื่อเข้าใช้และสถานะ (ดูด้านล่าง) | `enter` เปิดลิงก์, `o` เปิดทุกลิงก์ที่รออยู่, `p` วาง redirect URL, `x` ข้าม, `r` ตรวจอีกครั้ง |
 | Health | สิ่งที่ [`ccam doctor`](/features/doctor) รายงาน แสดงเป็นกล่อง บัญชีละหนึ่งกล่อง (ดูด้านล่าง) | `f` ซ่อมกล่องที่เลือก, `F` ซ่อมทั้งหมด (`doctor --fix`), `↑`/`↓` เลื่อนระหว่างกล่อง |
+| Settings | [ลำดับความสำคัญ](/docs/account-selection#priority)เปิดอยู่หรือไม่ ccam [เลือกบัญชีตามการใช้งาน](/docs/account-selection#choosing-by-usage)อย่างไร และ [`auto_switch`](/features/auto-switch) เปิดอยู่หรือไม่ (ดูด้านล่าง) | `↑`/`↓` เลื่อน, `enter` เปิดหรือปิด หรือเลือก |
 
 ใช้ `←`/`→` หรือ `Tab` สลับแท็บ `?` แสดงปุ่มทั้งหมดของแท็บที่เปิดอยู่ `r` รีเฟรชการใช้งานโดยข้ามแคชระยะสั้นและต่ออายุโทเค็นการเข้าถึงที่หมดอายุ พร้อมโหลดแท็บ Agents, Extensions, Sign-ins และ Health ใหม่ ส่วน `q` หรือ `Esc` ใช้ออก ถ้ามีคำขอต่ออายุที่ส่งออกไปแล้ว แดชบอร์ดจะรอคำตอบก่อนออก เพราะเซิร์ฟเวอร์อาจเปลี่ยน refresh token ไปแล้ว และข้อมูลเข้าสู่ระบบชุดใหม่มีอยู่ในคำตอบนั้นเท่านั้น
 
@@ -69,10 +70,7 @@ sourceHash: "e86dcba766ab"
 | `f` | ใช้บัญชีนี้ในโฟลเดอร์ปัจจุบัน |
 | `e` | เปลี่ยนชื่อ |
 | `c` | ตั้งหรือลบคำสั่งลัดของบัญชี |
-| `p` | ตั้ง[ลำดับความสำคัญ](/docs/account-selection#priority)ของบัญชี: 1 ขึ้นไป เลขน้อยกว่าใช้ก่อน เว้นว่างถ้าไม่ตั้ง |
-| `P` | เปิดหรือปิดลำดับความสำคัญ (`use_priority`) |
-| `b` | เลือกวิธีเลือกบัญชีตามการใช้งาน ([กลยุทธ์](/docs/account-selection#choosing-by-usage)) ได้แก่ เหลือโควตามากที่สุดในตอนนี้ รีเซ็ตรายสัปดาห์เร็วที่สุด รีเซ็ต 5 ชั่วโมงเร็วที่สุด หรือใช้โควตารายสัปดาห์ให้เท่า ๆ กัน โดยบันทึกเป็น `auto_strategy` ถ้าเทอร์มินัลกว้างประมาณ 100 คอลัมน์ขึ้นไป บรรทัดปุ่มด้านล่างจะบอกปุ่มนี้ไว้ด้วย (`b for how n chooses`) |
-| `w` | เปิดหรือปิด [`auto_switch`](/features/auto-switch) (Linux และ macOS) ตอนเปิดจะถามก่อน และมีผลกับเซสชันที่เริ่มหลังจากนั้น |
+| `p` | ตั้ง[ลำดับความสำคัญ](/docs/account-selection#priority)ของบัญชี: 1 ขึ้นไป เลขน้อยกว่าใช้ก่อน เว้นว่างถ้าไม่ตั้ง ลำดับความสำคัญมีผลเฉพาะตอนที่เปิดไว้ใน[แท็บ Settings](#the-settings-tab) |
 | `x` | ลบบัญชี (ถามก่อน โดยเลือก No ไว้ให้) |
 
 ## แท็บ Health
@@ -108,7 +106,7 @@ sourceHash: "e86dcba766ab"
 แท็บ Agents แสดงสิ่งเดียวกับที่ [`ccam agents`](/features/agents) พิมพ์ออกมา คือเซสชันเบื้องหลังและเซสชันที่เปิดอยู่ของทุกบัญชี พร้อมบอกว่าแต่ละเซสชันเป็นของบัญชีไหน แท็บนี้ถาม Claude Code ของทุกบัญชีพร้อมกัน (`claude agents --json` โดยรอแต่ละบัญชีไม่เกิน 15 วินาที) ตอนเปิดแท็บครั้งแรก หลังหยุดเซสชัน หลังการตั้งค่าเปลี่ยน และเมื่อกด `r` ระหว่างนั้นจะแสดง `Asking every account's Claude Code for its sessions…` จนกว่าทุกบัญชีจะตอบ
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ sourceHash: "e86dcba766ab"
 แถวจะทยอยขึ้นมาใต้ `Checking 3 accounts…` เมื่อแต่ละบัญชีตอบกลับ พอทุกบัญชีตอบครบแล้ว ccam จะรัน `claude mcp login <server> --no-browser` ด้วยบัญชีของแต่ละแถว ครั้งละหกแถว แถวที่เหลือจะแสดง `queued` จนกว่าจะมีที่ว่าง
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ connector ของ claude.ai มาพร้อมกับบัญชี Clau
 บนเครื่องที่คุณเข้าผ่าน SSH เบราว์เซอร์จะทำงานอยู่บนคอมพิวเตอร์อีกเครื่องหนึ่ง หลังจากอนุมัติ เบราว์เซอร์จะไปที่ที่อยู่ `http://localhost:…/callback?code=…&state=…` ซึ่งโหลดไม่ขึ้น และแท็บนี้จะบอกว่า `On a remote machine, press p and paste the address from the browser after approving.` เมื่อกด `p` ccam จะรับที่อยู่นั้นแล้วส่งต่อให้การลงชื่อเข้าใช้ที่รออยู่ โดยตรวจก่อนว่าที่อยู่นั้นเป็นของลิงก์ปัจจุบันของแถวที่เลือก และปฏิเสธที่อยู่ที่มาจากแถวอื่นหรือจากลิงก์ที่หมดอายุแล้วด้วยข้อความ `this redirect URL belongs to another sign-in or an expired link` ส่วน connector ไม่มีที่อยู่ให้วาง
 
 การลงชื่อเข้าใช้ยังทำงานต่อระหว่างที่คุณดูแท็บอื่น และจะหยุดเมื่อแดชบอร์ดปิด รวมถึงตอนที่แดชบอร์ดส่งเทอร์มินัลไปใช้เพิ่มบัญชีหรือเข้าสู่ระบบ บัญชีที่ตรวจไม่ได้จะมีบรรทัดหนึ่งอยู่ใต้รายการ เช่น `could not check: claude mcp list did not finish within 1m0s` เมื่อไม่มีอะไรต้องลงชื่อเข้าใช้ แท็บนี้จะบอกว่า `Every account is signed in to every MCP server it loads.`
+
+## แท็บ Settings
+
+แท็บ Settings รวมการตั้งค่าที่ใช้กับทุกบัญชี ไม่ใช่กับบัญชีใดบัญชีหนึ่ง ใช้ `↑`/`↓` เลื่อนระหว่างหกแถวของแท็บ และกด `Enter` เพื่อเปลี่ยนแถวที่เลือกอยู่ ทุกการเปลี่ยนแปลงจะบันทึกลง `config.toml` ทันที และบรรทัดสถานะจะบอกว่าเปลี่ยนอะไร
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` เปิดหรือปิด `use_priority` ตัวเลขของแต่ละบัญชีตั้งได้ด้วย `p` ในแท็บ Accounts และตัวเลขจะมีผลเฉพาะตอนที่แถวนี้เปิดอยู่ ([ลำดับความสำคัญ](/docs/account-selection#priority)) บรรทัดสถานะจะแสดงข้อความ `priority is on: the lowest number with room goes first` หรือ `priority is off: accounts are chosen by usage alone`
+- สี่แถวใต้ `Choose accounts by` คือ[กลยุทธ์](/docs/account-selection#choosing-by-usage) และแถวที่มีเครื่องหมายคือกลยุทธ์ที่ใช้อยู่ ถ้ากด `Enter` บนแถวอื่น จะเลือกกลยุทธ์นั้นและบันทึกเป็น `auto_strategy`: `Most room now` คือ `headroom`, `Weekly reset soonest` คือ `expiring-weekly`, `5-hour reset soonest` คือ `expiring` และ `Even weekly use` คือ `balance` เนื่องจาก `headroom` เป็นค่าเริ่มต้น การเลือก `Most room now` จึงลบ `auto_strategy` ออกจากไฟล์ บรรทัดสถานะจะแสดงข้อความ เช่น `accounts are now chosen by weekly reset soonest (expiring-weekly)` ถ้ากด `Enter` บนแถวที่มีเครื่องหมายอยู่แล้ว จะไม่เขียนอะไร และถ้า `config.toml` มี `auto_strategy` ที่ ccam ไม่รู้จัก จะไม่มีแถวใดมีเครื่องหมาย และการเลือกแถวใดก็ตามจะแทนที่ค่านั้น
+- `auto_switch` เปิดหรือปิดการตั้งค่าชื่อเดียวกัน (Linux และ macOS) `Enter` จะปิดทันที ส่วนการเปิดจะถามก่อน เพราะ ccam จะย้ายเซสชันของคุณไปมาระหว่างบัญชี และการย้ายแบบนี้เข้ากับข้อกำหนดของ Anthropic หรือไม่ เป็นการตัดสินใจของคุณเอง ([รายละเอียด](/features/auto-switch#anthropic-s-terms)) การตั้งค่านี้มีผลกับเซสชันที่เริ่มหลังจากนั้น ส่วน Windows จะไม่สนใจการตั้งค่านี้ แถวนี้จะเป็นสีจางและแสดง `ignored on Windows` และ `Enter` จะบอกเรื่องนี้โดยไม่บันทึกอะไร
 
 ## การเปลี่ยนกลุ่ม
 

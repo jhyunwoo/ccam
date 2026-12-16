@@ -1,10 +1,10 @@
 ---
 title: "Jinsi ccam inavyochagua akaunti"
 description: "Usipotaja akaunti, ccam huchagua moja kwa folda, kwa zamu au kwa matumizi. Hizi ndizo kanuni za ccam next, --fallback, ccam pick, ccam agent na auto_switch."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 4
 translation: machine
-sourceHash: "fb30116017dd"
+sourceHash: "0b8bd0b59821"
 ---
 
 Ukitaja akaunti, kama katika `ccam work` au kwa njia fupi kama `ccwork`, ccam huanzisha akaunti hiyo. Katika kila uanzishaji mwingine, ccam hukuchagulia akaunti kwa mojawapo ya kanuni tatu: kwa folda uliyomo, kwa zamu, au kwa kiasi ambacho kila akaunti imekwisha kutumia katika vikomo vyake. Ukurasa huu unaeleza kanuni hizo tatu, amri ipi hutumia kanuni ipi, vipaumbele unavyoweza kuzipa akaunti, na akaunti zipi hazichaguliwi kamwe.
@@ -62,7 +62,7 @@ ccam hugawa akaunti katika madaraja matatu:
 2. **Imevuka kiwango**: chini ya 100%, lakini imefikia au kuvuka `auto_max_usage`. Hutumika tu pale ambapo hakuna akaunti yenye nafasi, na hapo mkakati wa `headroom` ndio huchagua. Kazi inapogawanywa kwa akaunti kadhaa, akaunti iliyochaguliwa muda mfupi uliopita huwekwa mwisho, hata kama hilo linamaanisha kuchukua akaunti iliyovuka `auto_max_usage` ([hapa chini](#spreading-parallel-work)).
 3. **Imejaa**: dirisha moja liko kwenye 100%, au ccam haijui matumizi ya saa 5. Haichaguliwi kamwe, isipokuwa kwamba `--fallback`, pamoja na `ccam agent` inapoendelea baada ya kikomo, hujaribu mwishoni akaunti zenye matumizi yasiyojulikana.
 
-Chagua mkakati kwenye [dashibodi](/features/dashboard) kwa `b`, ambayo huuhifadhi kama `auto_strategy` katika `config.toml`; `--strategy` huubatilisha kwa amri moja:
+Chagua mkakati kwenye kichupo cha Settings cha [dashibodi](/features/dashboard), ambacho huuhifadhi kama `auto_strategy` katika `config.toml`; `--strategy` huubatilisha kwa amri moja:
 
 | Mkakati | Huchagua | Unafaa kwa |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Tofauti na kuchagua kwa zamu, `--auto` inaweza kuchagua akaunti uliyotumia mwish
 
 ## Kipaumbele
 
-Unaweza kuiambia ccam ni akaunti zipi zitumike kwanza. Ipe akaunti kipaumbele, namba nzima ya 1 au zaidi: namba ndogo hutumika kwanza. Vipaumbele huhesabiwa tu wakati `use_priority = true`, hivyo unaweza kuvizima bila kuvipoteza. Kwenye [dashibodi](/features/dashboard), `p` huweka kipaumbele cha akaunti iliyochaguliwa na `P` huwasha au kuzima vipaumbele; au hariri `config.toml`:
+Unaweza kuiambia ccam ni akaunti zipi zitumike kwanza. Ipe akaunti kipaumbele, namba nzima ya 1 au zaidi: namba ndogo hutumika kwanza. Vipaumbele huhesabiwa tu wakati `use_priority = true`, hivyo unaweza kuvizima bila kuvipoteza. Kwenye [dashibodi](/features/dashboard), `p` kwenye kichupo cha Accounts huweka kipaumbele cha akaunti iliyochaguliwa na `Use priorities` kwenye kichupo cha Settings huwasha au kuzima vipaumbele; au hariri `config.toml`:
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Mpangilio | Kwa amri moja | Chaguo-msingi |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, au `b` kwenye dashibodi | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, au kichupo cha Settings cha dashibodi | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | hakuna | `false` |
 

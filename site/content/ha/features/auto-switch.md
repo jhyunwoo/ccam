@@ -4,7 +4,7 @@ description: "Idan auto_switch yana kunne, ccam yana matsar da zaman Claude Code
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "35b87be8e047"
+sourceHash: "b0aba590dd87"
 ---
 
 Da `auto_switch = true` (Linux da macOS), idan Claude Code ya dakatar da zama a iyakar amfani, ccam da kansa yana matsar da zaman zuwa wani asusu, kuma tattaunawar tana ci gaba a can ba tare da ka ba da wani umarni ba. A kashe yake ta tsohuwa, kuma na gwaji ne; kunna shi zai iya saɓa wa sharuɗɗan tsarinka ([a ƙasa](#anthropic-s-terms)). Idan ba ka kunna shi ba, sai ka sauya da kanka ta `ccam next --continue` ko `/ccam:switch` ([Ci gaba idan an kai iyaka](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## Kunna shi
 
 1. Ka kunna [plugin ɗin ccam](/docs/install#claude-code-plugin) a kowane asusu, kuma ka yi amfani da Claude Code 2.1.214 ko sabo, wanda ke miƙa process ID ɗinsa ga hook na plugin ɗin (`CLAUDE_PID`).
-2. Ka danna `w` a shafin Accounts na [dashboard](/features/dashboard) ka tabbatar, ko ka ƙara saitin da kanka a saman `config.toml`, sama da `[[group]]`, `[[profile]]` ko `[[folder]]` na farko:
+2. A [dashboard](/features/dashboard), ka buɗe shafin Settings, ka zaɓi `auto_switch`, ka danna `Enter` ka tabbatar; ko ka ƙara saitin da kanka a saman `config.toml`, sama da `[[group]]`, `[[profile]]` ko `[[folder]]` na farko:
 
    ```toml
    # ~/.config/ccam/config.toml

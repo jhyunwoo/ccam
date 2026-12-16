@@ -4,7 +4,7 @@ description: "터미널에서 ccam을 실행하면 계정, 그룹, 폴더 규칙
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 표준 입력과 출력이 터미널이면 인자 없는 `ccam`은 전체 화면 대시보드를 열고, 아니면 `ccam list`를 출력합니다. 대시보드는 모든 계정의 사용량과 그룹을 보여 주고, 명령으로 하는 일을 그대로 할 수 있습니다. 실행, 계정 추가, 로그인, 그룹 변경, 폴더 규칙 설정, 백그라운드 세션 목록, 점검과 복구까지 됩니다. 계정을 실행하거나 백그라운드 세션에 붙으면 대시보드가 닫히고, 계정을 추가하거나 로그인할 때는 잠시 터미널을 넘겼다가 대시보드로 돌아옵니다.
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-탭 이름 아래 줄은 지금 탭이 무엇을 하는지 한 문장으로 알려 줍니다. 터미널이 넓으면 Accounts 탭에 계정마다 이메일도 나옵니다. 터미널이 약 90열 이상이면 모든 탭에서 탭 줄 끝에 [`auto_switch`](/features/auto-switch)가 켜져 있는지 표시됩니다(Linux와 macOS. Windows에서는 무시합니다). Accounts 탭에서 `w`를 누르면 켜고 끌 수 있습니다. 켜져 있으면 Health 탭이 아직 필요한 것을 알려 줍니다. Claude Code 2.1.214 이상, 그리고 Claude 구독으로 로그인하는 모든 계정에서 켠 ccam 플러그인입니다. [우선순위](/docs/account-selection#priority)가 켜져 있는 동안에는 탭 줄에 자리가 있으면 `priority on`도 표시되고, Accounts 탭에는 `Prio` 열이 추가됩니다(없으면 `-`). 기본이 아닌 [전략](/docs/account-selection#choosing-by-usage)으로 계정을 고르는 중이면 탭 줄에 자리가 있을 때 그 이름이 `by weekly reset`, `by 5-hour reset`, `by balance` 중 하나로 표시됩니다. 터미널이 좁으면 `priority on`을 먼저 줄이고, 그다음 전략을 줄입니다.
+탭 이름 아래 줄은 지금 탭이 무엇을 하는지 한 문장으로 알려 줍니다. 터미널이 넓으면 Accounts 탭에 계정마다 이메일도 나옵니다. 터미널이 약 100열 이상이면 모든 탭에서 탭 줄 끝에 [`auto_switch`](/features/auto-switch)가 켜져 있는지 표시됩니다(Linux와 macOS. Windows에서는 무시합니다). [Settings 탭](#the-settings-tab)에서 켜고 끌 수 있습니다. 켜져 있으면 Health 탭이 아직 필요한 것을 알려 줍니다. Claude Code 2.1.214 이상, 그리고 Claude 구독으로 로그인하는 모든 계정에서 켠 ccam 플러그인입니다. [우선순위](/docs/account-selection#priority)가 켜져 있는 동안에는 탭 줄에 자리가 있으면 `priority on`도 표시되고, Accounts 탭에는 `Prio` 열이 추가됩니다(없으면 `-`). 기본이 아닌 [전략](/docs/account-selection#choosing-by-usage)으로 계정을 고르는 중이면 탭 줄에 자리가 있을 때 그 이름이 `by weekly reset`, `by 5-hour reset`, `by balance` 중 하나로 표시됩니다. 터미널이 좁으면 `priority on`을 먼저 줄이고, 그다음 전략을 줄입니다.
 
 대시보드는 열릴 때마다 백그라운드에서 GitHub에 새 ccam 릴리스가 있는지 물어봅니다. 첫 화면은 이 답을 기다리지 않으며, 오프라인이면 아무것도 표시하지 않습니다. 새 릴리스가 있으면 제목 아래 줄에서 권합니다.
 
@@ -49,6 +49,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | [`ccam ext`](/features/ext)가 보여 주는 것. 확장 기능마다 한 번씩 출처 그룹과 함께 나오고, `off:`는 플러그인을 켜지 않은 계정, 이 폴더에서만 쓰는 계정 자신의 서버, `This folder's project`, 어느 계정에도 속하지 않는 문제 | `r` 다시 읽기 |
 | Sign-ins | 계정마다 아직 로그인해야 하는 MCP 서버와 로그인 링크, 그 상태(아래 참고) | `enter` 링크 열기, `o` 기다리는 링크 모두 열기, `p` 리디렉션 URL 붙여 넣기, `x` 건너뛰기, `r` 다시 확인 |
 | Health | [`ccam doctor`](/features/doctor)의 결과를 계정마다 상자 하나로(아래 참고) | `f` 선택한 상자 복구, `F` 전체 복구(`doctor --fix`), `↑`/`↓` 상자 사이 이동 |
+| Settings | [우선순위](/docs/account-selection#priority) 켜짐 여부, [사용량으로 계정을 고르는 방식](/docs/account-selection#choosing-by-usage), [`auto_switch`](/features/auto-switch) 켜짐 여부(아래 참고) | `↑`/`↓` 이동, `enter` 켜고 끄기 또는 고르기 |
 
 `←`/`→`나 `Tab`으로 탭을 바꾸고, `?`는 지금 탭의 키를 보여 주고, `r`은 짧은 캐시를 건너뛰고 만료된 액세스 토큰을 갱신하며 사용량을 새로 고치고 Agents, Extensions, Sign-ins, Health 탭을 다시 읽습니다. `q`나 `Esc`는 대시보드를 닫습니다. 이미 보낸 토큰 갱신이 있으면 끝날 때까지 기다렸다가 닫습니다. 서버가 리프레시 토큰을 이미 바꿨을 수 있고, 새 로그인은 그 응답에만 들어 있기 때문입니다.
 
@@ -69,10 +70,7 @@ sourceHash: "e86dcba766ab"
 | `f` | 현재 폴더에서 이 계정 쓰기 |
 | `e` | 이름 변경 |
 | `c` | 단축 명령 정하기 또는 지우기 |
-| `p` | [우선순위](/docs/account-selection#priority) 정하기: 1 이상, 번호가 낮을수록 먼저 씀, 비우면 없음 |
-| `P` | 우선순위 켜고 끄기(`use_priority`) |
-| `b` | 사용량으로 계정을 고르는 방식([전략](/docs/account-selection#choosing-by-usage))을 선택. 지금 가장 여유가 많은 계정, 주간 초기화가 가장 빠른 계정, 5시간 초기화가 가장 빠른 계정, 주간 사용량을 고르게 쓰기 중에서 고르며 `auto_strategy`로 저장됨. 터미널이 약 100열 이상이면 맨 아래 키 안내 줄에 이 키가 표시됨(`b for how n chooses`) |
-| `w` | [`auto_switch`](/features/auto-switch)를 켜거나 끔(Linux와 macOS). 켤 때는 먼저 확인하며, 그 뒤에 시작하는 세션부터 적용됨 |
+| `p` | [우선순위](/docs/account-selection#priority) 정하기: 1 이상, 번호가 낮을수록 먼저 씀, 비우면 없음. 우선순위는 [Settings 탭](#the-settings-tab)에서 켜 둔 동안에만 적용됨 |
 | `x` | 삭제(먼저 묻고, No가 선택된 상태) |
 
 ## Health 탭
@@ -108,7 +106,7 @@ Health 탭은 열 때 [`ccam doctor`](/features/doctor)의 점검을 실행하�
 Agents 탭은 [`ccam agents`](/features/agents)가 출력하는 것, 즉 모든 계정의 백그라운드 세션과 열린 세션을 각 세션이 속한 계정과 함께 보여 줍니다. 탭을 처음 열 때, `r`을 누를 때, 세션을 멈춘 뒤, 설정이 바뀐 뒤에 모든 계정의 Claude Code에 한꺼번에 묻고(`claude agents --json`, 각각 15초 제한), 모두 답할 때까지 `Asking every account's Claude Code for its sessions…`를 표시합니다.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ MCP 서버 로그인은 계정마다 따로 하므로, 계정 다섯 개가 불�
 행은 `Checking 3 accounts…` 아래에 계정이 답하는 대로 나타납니다. 모든 계정이 답하면 ccam은 행마다 그 계정으로 `claude mcp login <server> --no-browser`를 실행하며, 한 번에 여섯 개까지 돌립니다. 나머지 행은 자리가 날 때까지 `queued`로 표시됩니다.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ claude.ai 커넥터는 Claude 계정에 딸려 있으므로, 같은 Claude 계�
 SSH로 접속한 컴퓨터에서는 브라우저가 다른 컴퓨터에서 실행됩니다. 승인하고 나면 브라우저는 열리지 않는 `http://localhost:…/callback?code=…&state=…` 주소로 이동하고, 탭에 `On a remote machine, press p and paste the address from the browser after approving.` 안내가 나옵니다. `p`는 그 주소를 받아 기다리고 있는 로그인에 넘깁니다. ccam은 먼저 그 주소가 선택한 행의 현재 링크에서 나온 것인지 확인하고, 다른 행이나 만료된 링크의 주소면 `this redirect URL belongs to another sign-in or an expired link`라며 거부합니다. 커넥터에는 붙여 넣을 주소가 없습니다.
 
 다른 탭을 보는 동안에도 로그인은 계속 돌아갑니다. 대시보드가 닫히면 멈추며, 계정을 추가하거나 로그인하려고 터미널을 넘길 때도 멈춥니다. 확인하지 못한 계정은 목록 아래에 `could not check: claude mcp list did not finish within 1m0s` 같은 줄이 나옵니다. 로그인할 것이 없으면 탭에 `Every account is signed in to every MCP server it loads.`라고 나옵니다.
+
+## Settings 탭
+
+Settings 탭에는 계정 하나가 아니라 모든 계정에 적용되는 선택 사항이 모여 있습니다. `↑`/`↓`로 여섯 행 사이를 이동하고, `Enter`를 누르면 커서가 있는 행의 값이 바뀝니다. 바꿀 때마다 `config.toml`에 바로 저장되며, 상태 표시줄에 무엇이 바뀌었는지 나옵니다.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities`는 `use_priority`를 켜고 끕니다. 계정의 번호는 Accounts 탭의 `p`로 정하며, 번호는 이 설정이 켜져 있는 동안에만 적용됩니다([우선순위](/docs/account-selection#priority)). 상태 표시줄은 `priority is on: the lowest number with room goes first` 또는 `priority is off: accounts are chosen by usage alone`라고 알려 줍니다.
+- `Choose accounts by` 아래의 네 행은 [전략](/docs/account-selection#choosing-by-usage)이며, 표시된 행이 지금 쓰는 전략입니다. 다른 행에서 `Enter`를 누르면 그 전략을 고르고 `auto_strategy`로 저장합니다. `Most room now`는 `headroom`, `Weekly reset soonest`는 `expiring-weekly`, `5-hour reset soonest`는 `expiring`, `Even weekly use`는 `balance`입니다. `headroom`이 기본값이므로 `Most room now`를 고르면 파일에서 `auto_strategy`를 지웁니다. 상태 표시줄에는 예를 들어 `accounts are now chosen by weekly reset soonest (expiring-weekly)`라고 나옵니다. 표시된 행에서 `Enter`를 누르면 아무것도 쓰지 않습니다. `config.toml`에 ccam이 모르는 `auto_strategy`가 들어 있으면 표시된 행이 없으며, 아무 행이나 고르면 그 값을 덮어씁니다.
+- `auto_switch`는 같은 이름의 설정을 켜고 끕니다(Linux와 macOS). `Enter`를 누르면 바로 꺼집니다. 켤 때는 먼저 묻습니다. 세션을 계정 사이에서 옮기는 기능이고, 그것이 Anthropic의 약관에 맞는지는 사용자가 정할 일이기 때문입니다([자세히](/features/auto-switch#anthropic-s-terms)). 그 뒤에 시작하는 세션부터 적용됩니다. Windows에서는 이 설정을 무시하므로 행이 흐리게 표시되고 `ignored on Windows`라고 나오며, `Enter`를 누르면 그렇게 알려 주기만 하고 아무것도 저장하지 않습니다.
 
 ## 그룹 바꾸기
 

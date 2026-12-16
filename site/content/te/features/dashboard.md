@@ -4,7 +4,7 @@ description: "టెర్మినల్‌లో ccam ఖాతాలు, గ�
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 ఆర్గ్యుమెంట్‌లు ఏవీ లేకుండా `ccam` రన్ చేసినప్పుడు, స్టాండర్డ్ ఇన్‌పుట్, అవుట్‌పుట్ రెండూ టెర్మినల్ అయితే పూర్తి స్క్రీన్ డాష్‌బోర్డ్ తెరుచుకుంటుంది; కాకపోతే `ccam list` అవుట్‌పుట్ ప్రింట్ అవుతుంది. డాష్‌బోర్డ్‌లో ప్రతి ఖాతా తన వినియోగం, గ్రూప్‌లతో కనిపిస్తుంది. కమాండ్‌లతో చేసే పనులన్నీ ఇక్కడి నుంచే చేయవచ్చు: ఖాతాను ప్రారంభించడం, జోడించడం, లాగిన్ అవ్వడం, గ్రూప్‌లు మార్చడం, ఫోల్డర్ నియమాలు పెట్టడం, బ్యాక్‌గ్రౌండ్ సెషన్‌లను చూడటం, తనిఖీ చేసి సరిచేయడం. ఖాతాను ప్రారంభించినా, బ్యాక్‌గ్రౌండ్ సెషన్‌కు అటాచ్ అయినా డాష్‌బోర్డ్ మూసుకుంటుంది. ఖాతాను జోడించేటప్పుడు, లాగిన్ అయ్యేటప్పుడు మాత్రం ccam టెర్మినల్‌ను కాసేపు ఆ పనికి అప్పగించి, అది ముగిశాక మళ్లీ డాష్‌బోర్డ్‌ను చూపిస్తుంది.
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-ట్యాబ్ పేర్ల కింది లైన్ ప్రస్తుత ట్యాబ్ దేనికో ఒక్క వాక్యంలో చెబుతుంది. టెర్మినల్ వెడల్పుగా ఉంటే Accounts ట్యాబ్‌లో ప్రతి ఖాతా ఈమెయిల్ కూడా కనిపిస్తుంది. టెర్మినల్ దాదాపు 90 కాలమ్‌లు లేదా అంతకంటే వెడల్పుగా ఉంటే, ఏ ట్యాబ్‌లో ఉన్నా [`auto_switch`](/features/auto-switch) ఆన్‌లో ఉందో లేదో ట్యాబ్ లైన్ చివర కనిపిస్తుంది (Linux, macOS లో; Windows లో ccam దీన్ని పట్టించుకోదు); Accounts ట్యాబ్‌లో `w` దీన్ని ఆన్ లేదా ఆఫ్ చేస్తుంది. అది ఆన్‌లో ఉంటే, పనిచేయడానికి ఇంకా ఏమేం కావాలో Health ట్యాబ్ చెబుతుంది: Claude Code 2.1.214 లేదా కొత్త వెర్షన్, Claude సబ్‌స్క్రిప్షన్‌తో సైన్ ఇన్ అయ్యే ప్రతి ఖాతాలో ఆన్ చేసిన ccam ప్లగిన్. [ప్రాధాన్యతలు](/docs/account-selection#priority) ఆన్‌లో ఉన్నప్పుడు, చోటు ఉంటే ట్యాబ్ లైన్ `priority on` అని కూడా చెబుతుంది, Accounts ట్యాబ్‌లో `Prio` కాలమ్ చేరుతుంది (ప్రాధాన్యత లేకపోతే `-`). ఖాతాలను డిఫాల్ట్ కాకుండా వేరే [వ్యూహం](/docs/account-selection#choosing-by-usage) తో ఎంచుకుంటుంటే, చోటు ఉంటే ట్యాబ్ లైన్ దాని పేరు చెబుతుంది: `by weekly reset`, `by 5-hour reset` లేదా `by balance`. టెర్మినల్ ఇరుకుగా ఉంటే ముందు `priority on` ను, తర్వాత వ్యూహాన్ని తీసేస్తుంది.
+ట్యాబ్ పేర్ల కింది లైన్ ప్రస్తుత ట్యాబ్ దేనికో ఒక్క వాక్యంలో చెబుతుంది. టెర్మినల్ వెడల్పుగా ఉంటే Accounts ట్యాబ్‌లో ప్రతి ఖాతా ఈమెయిల్ కూడా కనిపిస్తుంది. టెర్మినల్ దాదాపు 100 కాలమ్‌లు లేదా అంతకంటే వెడల్పుగా ఉంటే, ఏ ట్యాబ్‌లో ఉన్నా [`auto_switch`](/features/auto-switch) ఆన్‌లో ఉందో లేదో ట్యాబ్ లైన్ చివర కనిపిస్తుంది (Linux, macOS లో; Windows లో ccam దీన్ని పట్టించుకోదు); [Settings ట్యాబ్](#the-settings-tab) దీన్ని ఆన్ లేదా ఆఫ్ చేస్తుంది. అది ఆన్‌లో ఉంటే, పనిచేయడానికి ఇంకా ఏమేం కావాలో Health ట్యాబ్ చెబుతుంది: Claude Code 2.1.214 లేదా కొత్త వెర్షన్, Claude సబ్‌స్క్రిప్షన్‌తో సైన్ ఇన్ అయ్యే ప్రతి ఖాతాలో ఆన్ చేసిన ccam ప్లగిన్. [ప్రాధాన్యతలు](/docs/account-selection#priority) ఆన్‌లో ఉన్నప్పుడు, చోటు ఉంటే ట్యాబ్ లైన్ `priority on` అని కూడా చెబుతుంది, Accounts ట్యాబ్‌లో `Prio` కాలమ్ చేరుతుంది (ప్రాధాన్యత లేకపోతే `-`). ఖాతాలను డిఫాల్ట్ కాకుండా వేరే [వ్యూహం](/docs/account-selection#choosing-by-usage) తో ఎంచుకుంటుంటే, చోటు ఉంటే ట్యాబ్ లైన్ దాని పేరు చెబుతుంది: `by weekly reset`, `by 5-hour reset` లేదా `by balance`. టెర్మినల్ ఇరుకుగా ఉంటే ముందు `priority on` ను, తర్వాత వ్యూహాన్ని తీసేస్తుంది.
 
 డాష్‌బోర్డ్ తెరిచిన ప్రతిసారీ, కొత్త ccam రిలీజ్ వచ్చిందేమో బ్యాక్‌గ్రౌండ్‌లో GitHub ను అడుగుతుంది. మొదటి ఫ్రేమ్ ఈ జవాబు కోసం ఆగదు; మీరు ఆఫ్‌లైన్‌లో ఉంటే ఏమీ కనిపించదు. కొత్త రిలీజ్ ఉంటే, శీర్షిక కింద ఒక లైన్ దాన్ని ఇన్‌స్టాల్ చేసుకోమని సూచిస్తుంది:
 
@@ -51,6 +51,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | [`ccam ext`](/features/ext) చూపించేదే: ప్రతి ఎక్స్‌టెన్షన్ ఒక్కసారే, అది వచ్చే గ్రూప్‌లతో; ప్లగిన్ ఆన్ చేయని ఖాతాలు `off:` తర్వాత; ఈ ఫోల్డర్‌కు మాత్రమే వర్తించే ఖాతా సొంత సర్వర్లు; `This folder's project`; ఏ ఖాతాకూ చెందని సమస్యలు | `r` మళ్లీ లోడ్ చేయడం |
 | Sign-ins | ప్రతి ఖాతా ఇంకా సైన్ ఇన్ అవ్వాల్సిన MCP సర్వర్లు, సైన్-ఇన్ లింక్, దాని స్థితితో (కింద చూడండి) | `enter` లింక్‌ను తెరవడం, `o` ఎదురుచూస్తున్న లింక్‌లన్నీ తెరవడం, `p` రీడైరెక్ట్ URL ను పేస్ట్ చేయడం, `x` దాటవేయడం, `r` మళ్లీ తనిఖీ చేయడం |
 | Health | [`ccam doctor`](/features/doctor) నివేదించేదే, ఒక్కో ఖాతాకు ఒక బాక్స్‌గా (కింద చూడండి) | `f` ఎంచుకున్న బాక్స్‌ను సరిచేయడం, `F` అన్నీ సరిచేయడం (`doctor --fix`), `↑`/`↓` బాక్స్‌ల మధ్య కదలడం |
+| Settings | [ప్రాధాన్యతలు](/docs/account-selection#priority) ఆన్‌లో ఉన్నాయో లేదో, ఖాతాలను [వినియోగం ప్రకారం ఎలా ఎంచుకుంటారో](/docs/account-selection#choosing-by-usage), [`auto_switch`](/features/auto-switch) ఆన్‌లో ఉందో లేదో (కింద చూడండి) | `↑`/`↓` కదలడం, `enter` ఆన్ లేదా ఆఫ్ చేయడం, లేదా ఎంచుకోవడం |
 
 `←`/`→` లేదా `Tab` తో ట్యాబ్‌లు మారతాయి. `?` ప్రస్తుత ట్యాబ్ కీలను చూపిస్తుంది. `r` చిన్న కాష్‌ను పక్కనపెట్టి వినియోగాన్ని మళ్లీ తెస్తుంది, గడువు ముగిసిన యాక్సెస్ టోకెన్‌లను పునరుద్ధరిస్తుంది, Agents, Extensions, Sign-ins, Health ట్యాబ్‌లను మళ్లీ లోడ్ చేస్తుంది. `q` లేదా `Esc` తో డాష్‌బోర్డ్ మూసుకుంటుంది. అప్పటికే పంపిన పునరుద్ధరణ రిక్వెస్ట్ ఉంటే, దాని జవాబు వచ్చేదాకా ఆగి మూసుకుంటుంది: సర్వర్ రిఫ్రెష్ టోకెన్‌ను మార్చి ఉండవచ్చు, కొత్త లాగిన్ ఆ జవాబులోనే ఉంటుంది.
 
@@ -71,10 +72,7 @@ sourceHash: "e86dcba766ab"
 | `f` | ప్రస్తుత ఫోల్డర్‌లో దాన్నే వాడేలా సెట్ చేస్తుంది |
 | `e` | పేరు మారుస్తుంది |
 | `c` | షార్ట్‌కట్ కమాండ్‌ను సెట్ చేస్తుంది లేదా తీసేస్తుంది |
-| `p` | దాని [ప్రాధాన్యతను](/docs/account-selection#priority) సెట్ చేస్తుంది: 1 లేదా అంతకంటే ఎక్కువ, చిన్న సంఖ్యను ముందు వాడతారు; ఖాళీగా వదిలితే ప్రాధాన్యత లేదు |
-| `P` | ప్రాధాన్యతలను ఆన్ లేదా ఆఫ్ చేస్తుంది (`use_priority`) |
-| `b` | వినియోగం ప్రకారం ఖాతాలను ఎలా ఎంచుకోవాలో ఎంచుకోనిస్తుంది ([వ్యూహాలు](/docs/account-selection#choosing-by-usage)): ఇప్పుడు ఎక్కువ అవకాశం, వారపు రీసెట్ ముందున్నది, 5 గంటల రీసెట్ ముందున్నది, లేదా వారపు వినియోగం సమానంగా ఉండటం; `auto_strategy` గా సేవ్ అవుతుంది. టెర్మినల్ దాదాపు 100 కాలమ్‌లు లేదా అంతకంటే వెడల్పుగా ఉంటే, అడుగున ఉన్న కీ లైన్ దీని పేరు చెబుతుంది (`b for how n chooses`) |
-| `w` | [`auto_switch`](/features/auto-switch) ను ఆన్ లేదా ఆఫ్ చేస్తుంది (Linux, macOS లో). ఆన్ చేసేటప్పుడు ముందు అడుగుతుంది; ఆ తర్వాత ప్రారంభించిన సెషన్‌లకు వర్తిస్తుంది |
+| `p` | దాని [ప్రాధాన్యతను](/docs/account-selection#priority) సెట్ చేస్తుంది: 1 లేదా అంతకంటే ఎక్కువ, చిన్న సంఖ్యను ముందు వాడతారు; ఖాళీగా వదిలితే ప్రాధాన్యత లేదు. ప్రాధాన్యతలు [Settings ట్యాబ్](#the-settings-tab) లో ఆన్ చేసి ఉన్నప్పుడే లెక్కలోకి వస్తాయి |
 | `x` | ఖాతాను తీసివేస్తుంది (ముందుగా అడుగుతుంది; No ముందే ఎంచుకుని ఉంటుంది) |
 
 ## Health ట్యాబ్
@@ -110,7 +108,7 @@ Health ట్యాబ్ తెరవగానే [`ccam doctor`](/features/doc
 Agents ట్యాబ్ [`ccam agents`](/features/agents) ప్రింట్ చేసేదే చూపిస్తుంది: ప్రతి ఖాతా బ్యాక్‌గ్రౌండ్ సెషన్‌లు, తెరిచి ఉన్న సెషన్‌లు, ఒక్కొక్కటి ఏ ఖాతాదో. ట్యాబ్‌ను మొదటిసారి తెరిచినప్పుడు, `r` నొక్కినప్పుడు, ఏదైనా సెషన్‌ను ఆపిన తర్వాత, కాన్ఫిగ్ మారిన తర్వాత అన్ని ఖాతాల Claude Code ను ఒకేసారి అడుగుతుంది (`claude agents --json`, ఒక్కోదానికి 15 సెకన్ల టైమ్‌అవుట్). అన్నీ జవాబిచ్చే వరకు `Asking every account's Claude Code for its sessions…` అని చూపిస్తుంది.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -134,7 +132,7 @@ Agents ట్యాబ్ [`ccam agents`](/features/agents) ప్రింట�
 ఒక్కో ఖాతా జవాబిచ్చే కొద్దీ `Checking 3 accounts…` కింద వరుసలు కనిపిస్తాయి. అన్ని ఖాతాలూ జవాబిచ్చాక, ccam ప్రతి వరుసకూ ఆ ఖాతాగా `claude mcp login <server> --no-browser` రన్ చేస్తుంది, ఒకేసారి ఆరు చొప్పున; మిగతా వరుసలు చోటు దొరికే వరకు `queued` అని చూపిస్తాయి.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -158,6 +156,33 @@ claude.ai కనెక్టర్ Claude ఖాతాతో పాటే వస
 SSH ద్వారా వాడే మెషీన్‌లో బ్రౌజర్ వేరే కంప్యూటర్‌లో నడుస్తుంది. మీరు ఆమోదించాక బ్రౌజర్ లోడ్ కాని `http://localhost:…/callback?code=…&state=…` చిరునామాకు వెళ్తుంది, ట్యాబ్ `On a remote machine, press p and paste the address from the browser after approving.` అని చెబుతుంది. `p` ఆ చిరునామాను తీసుకుని ఎదురుచూస్తున్న సైన్-ఇన్‌కు అందిస్తుంది. ఆ చిరునామా ఎంచుకున్న వరుస ప్రస్తుత లింక్‌దేనా అని ccam ముందు తనిఖీ చేస్తుంది; వేరే వరుసది గానీ గడువు ముగిసిన లింక్‌ది గానీ అయితే `this redirect URL belongs to another sign-in or an expired link` అని తిరస్కరిస్తుంది. కనెక్టర్‌కు పేస్ట్ చేయాల్సిన చిరునామా ఉండదు.
 
 మీరు వేరే ట్యాబ్‌లు చూస్తున్నప్పుడు కూడా సైన్-ఇన్‌లు నడుస్తూనే ఉంటాయి. డాష్‌బోర్డ్ మూసుకున్నప్పుడు అవి ఆగిపోతాయి; ఖాతాను జోడించడానికి లేదా లాగిన్ అవ్వడానికి డాష్‌బోర్డ్ టెర్మినల్‌ను అప్పగించినప్పుడు కూడా ఆగుతాయి. తనిఖీ చేయలేకపోయిన ఖాతాకు జాబితా కింద ఒక లైన్ వస్తుంది, ఉదాహరణకు `could not check: claude mcp list did not finish within 1m0s`. దేనికీ సైన్-ఇన్ అవసరం లేనప్పుడు ట్యాబ్ `Every account is signed in to every MCP server it loads.` అని చెబుతుంది.
+
+## Settings ట్యాబ్
+
+Settings ట్యాబ్‌లో ఒక ఖాతాకు కాకుండా అన్ని ఖాతాలకూ వర్తించే ఎంపికలు ఉంటాయి. `↑`/`↓` తో దాని ఆరు వరుసల మధ్య కదలవచ్చు, కర్సర్ ఉన్న వరుసను `Enter` మారుస్తుంది. ప్రతి మార్పూ వెంటనే `config.toml` లో సేవ్ అవుతుంది, ఏం మారిందో స్టేటస్ లైన్ చెబుతుంది.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` వరుస `use_priority` ను ఆన్ లేదా ఆఫ్ చేస్తుంది. ఖాతా ప్రాధాన్యత సంఖ్యను Accounts ట్యాబ్‌లో `p` తో సెట్ చేస్తారు; ఇది ఆన్‌లో ఉన్నప్పుడే ఆ సంఖ్యలు లెక్కలోకి వస్తాయి ([ప్రాధాన్యత](/docs/account-selection#priority)). స్టేటస్ లైన్ `priority is on: the lowest number with room goes first` లేదా `priority is off: accounts are chosen by usage alone` అని చెబుతుంది.
+- `Choose accounts by` కింద ఉన్న నాలుగు వరుసలు [వ్యూహాలు](/docs/account-selection#choosing-by-usage); గుర్తు పెట్టినదే ఇప్పుడు వాడుతున్నది. వేరే వరుస మీద `Enter` నొక్కితే దాన్ని ఎంచుకుని `auto_strategy` గా సేవ్ చేస్తుంది: `Most room now` అంటే `headroom`, `Weekly reset soonest` అంటే `expiring-weekly`, `5-hour reset soonest` అంటే `expiring`, `Even weekly use` అంటే `balance`. `headroom` డిఫాల్ట్ కాబట్టి, `Most room now` ను ఎంచుకుంటే ఫైల్ నుంచి `auto_strategy` తొలగిపోతుంది. ఉదాహరణకు స్టేటస్ లైన్ `accounts are now chosen by weekly reset soonest (expiring-weekly)` అని చెబుతుంది. గుర్తు ఉన్న వరుస మీద `Enter` ఏదీ రాయదు. `config.toml` లో ccam కు తెలియని `auto_strategy` ఉంటే, ఏ వరుసకూ గుర్తు ఉండదు; ఏ వరుసను ఎంచుకున్నా ఆ విలువ మారిపోతుంది.
+- `auto_switch` వరుస అదే పేరున్న సెట్టింగ్‌ను ఆన్ లేదా ఆఫ్ చేస్తుంది (Linux, macOS లో). `Enter` దాన్ని వెంటనే ఆఫ్ చేస్తుంది. ఆన్ చేసేటప్పుడు ముందు అడుగుతుంది, ఎందుకంటే ఇది మీ సెషన్‌లను ఖాతాల మధ్య తరలిస్తుంది, అది Anthropic నిబంధనలకు సరిపోతుందా అనేది మీ నిర్ణయం ([వివరాలు](/features/auto-switch#anthropic-s-terms)). ఆ తర్వాత ప్రారంభించిన సెషన్‌లకు వర్తిస్తుంది. Windows లో ccam ఈ సెట్టింగ్‌ను పట్టించుకోదు: ఆ వరుస మసకగా ఉండి `ignored on Windows` అని చూపిస్తుంది, `Enter` నొక్కితే అదే చెప్పి ఏదీ సేవ్ చేయదు.
 
 ## గ్రూప్‌లను మార్చడం
 

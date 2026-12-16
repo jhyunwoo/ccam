@@ -4,7 +4,7 @@ description: "Sa terminal, nagbubukas ang ccam ng full-screen dashboard ng mga a
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 Kapag pinatakbo mo ang `ccam` nang walang argument at terminal ang standard input at output, magbubukas ito ng full-screen dashboard; kung hindi terminal ang mga ito, ipi-print nito ang `ccam list`. Makikita sa dashboard ang bawat account kasama ang usage at mga group nito, at magagawa mo rito ang ginagawa ng mga command: magsimula ng account, magdagdag, mag-log in, mag-edit ng mga group, magtakda ng patakaran sa folder, maglista ng mga background session, magsuri at mag-ayos. Nagsasara ang dashboard kapag nagsimula ka ng account o nag-attach sa isang background session. Kapag nagdagdag ka naman ng account o nag-log in, sandaling ipinapaubaya ang terminal sa hakbang na iyon, saka bumabalik ang dashboard.
@@ -12,7 +12,7 @@ Kapag pinatakbo mo ang `ccam` nang walang argument at terminal ang standard inpu
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ Kapag pinatakbo mo ang `ccam` nang walang argument at terminal ang standard inpu
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sinasabi ng linya sa ilalim ng mga pangalan ng tab, sa isang pangungusap, kung para saan ang kasalukuyang tab. Kapag mas malapad ang terminal, ipinapakita rin ng tab na Accounts ang email ng bawat account. Sa terminal na mga 90 column o mas malapad, makikita sa dulo ng linya ng mga tab, sa alinmang tab, kung naka-on ang [`auto_switch`](/features/auto-switch) (Linux at macOS; hindi ito pinapansin sa Windows); ino-on o ino-off ito ng `w` sa tab na Accounts. Kapag naka-on ito, inililista ng tab na Health ang kulang pa para gumana ito: Claude Code 2.1.214 o mas bago, at naka-on na ccam plugin sa bawat account na nagsa-sign in gamit ang Claude subscription. Habang naka-on ang [mga priority](/docs/account-selection#priority), sinasabi rin ng linya ng mga tab ang `priority on` kapag may espasyo, at nagdaragdag ang tab na Accounts ng column na `Prio` (`-` kung wala). Kapag ang pagpili ng account ay ayon sa [strategy](/docs/account-selection#choosing-by-usage) na hindi ang default, binabanggit ito ng linya ng mga tab kapag may espasyo: `by weekly reset`, `by 5-hour reset` o `by balance`. Sa makitid na terminal, unang inaalis ang `priority on`, saka ang strategy.
+Sinasabi ng linya sa ilalim ng mga pangalan ng tab, sa isang pangungusap, kung para saan ang kasalukuyang tab. Kapag mas malapad ang terminal, ipinapakita rin ng tab na Accounts ang email ng bawat account. Sa terminal na mga 100 column o mas malapad, makikita sa dulo ng linya ng mga tab, sa alinmang tab, kung naka-on ang [`auto_switch`](/features/auto-switch) (Linux at macOS; hindi ito pinapansin sa Windows); ino-on o ino-off ito ng [tab na Settings](#the-settings-tab). Kapag naka-on ito, inililista ng tab na Health ang kulang pa para gumana ito: Claude Code 2.1.214 o mas bago, at naka-on na ccam plugin sa bawat account na nagsa-sign in gamit ang Claude subscription. Habang naka-on ang [mga priority](/docs/account-selection#priority), sinasabi rin ng linya ng mga tab ang `priority on` kapag may espasyo, at nagdaragdag ang tab na Accounts ng column na `Prio` (`-` kung wala). Kapag ang pagpili ng account ay ayon sa [strategy](/docs/account-selection#choosing-by-usage) na hindi ang default, binabanggit ito ng linya ng mga tab kapag may espasyo: `by weekly reset`, `by 5-hour reset` o `by balance`. Sa makitid na terminal, unang inaalis ang `priority on`, saka ang strategy.
 
 Tuwing bubukas ang dashboard, tinitingnan nito sa background kung may mas bagong release ng ccam sa GitHub. Hindi ito hinihintay ng unang frame, at walang lalabas kapag offline ka. Kapag may bago, may linya sa ilalim ng pamagat na nagrerekomenda nito:
 
@@ -49,6 +49,7 @@ Kapag may dalawa o higit pang account, ipinapakita ng linya sa itaas ng table ku
 | Extensions | ang ipinapakita ng [`ccam ext`](/features/ext): bawat extension nang isang beses kasama ang mga group na pinanggagalingan nito, `off:` ang mga account na hindi naka-on ang isang plugin, ang sariling mga server ng account na para lang sa folder na ito, `This folder's project`, at ang mga problemang hindi kabilang sa anumang account | `r` i-reload |
 | Sign-ins | ang mga MCP server na wala pang sign-in sa bawat account, kasama ang link para mag-sign in at ang state nito (nasa ibaba) | `enter` buksan ang link, `o` buksan ang lahat ng naghihintay na link, `p` i-paste ang redirect URL, `x` laktawan, `r` suriin ulit |
 | Health | ang iniuulat ng [`ccam doctor`](/features/doctor), isang kahon bawat account (nasa ibaba) | `f` ayusin ang napiling kahon, `F` ayusin lahat (`doctor --fix`), `↑`/`↓` lumipat ng kahon |
+| Settings | kung naka-on ang [mga priority](/docs/account-selection#priority), kung paano [pinipili ang mga account ayon sa usage](/docs/account-selection#choosing-by-usage) at kung naka-on ang [`auto_switch`](/features/auto-switch) (nasa ibaba) | `↑`/`↓` lumipat, `enter` i-on o i-off, o pumili |
 
 Lumilipat ng tab ang `←`/`→` o `Tab`, at inililista ng `?` ang mga key ng kasalukuyang tab. Nire-refresh ng `r` ang usage nang hindi dumadaan sa maikling cache, nire-renew ang mga expired na access token, at nilo-load ulit ang mga tab na Agents, Extensions, Sign-ins at Health. Para lumabas, pindutin ang `q` o `Esc`. Bago lumabas, hinihintay muna ang pag-renew na naipadala na: baka napalitan na ng server ang refresh token, at nasa sagot lang nito ang login.
 
@@ -69,10 +70,7 @@ Lumilipat ng tab ang `←`/`→` o `Tab`, at inililista ng `?` ang mga key ng ka
 | `f` | Gamitin ito sa kasalukuyang folder |
 | `e` | Palitan ang pangalan nito |
 | `c` | Magtakda o mag-alis ng shortcut command nito |
-| `p` | Itakda ang [priority](/docs/account-selection#priority) nito: 1 o higit pa, ang mas mababang numero ang unang gagamitin; iwanang walang laman kung wala |
-| `P` | I-on o i-off ang mga priority (`use_priority`) |
-| `b` | Piliin kung paano pinipili ang mga account ayon sa usage ([mga strategy](/docs/account-selection#choosing-by-usage)): pinakamaraming natitira ngayon, pinakamaagang lingguhang reset, pinakamaagang 5-oras na reset o pantay na lingguhang paggamit; sine-save bilang `auto_strategy`. Sa terminal na mga 100 column o mas malapad, pinapangalanan ito ng key line sa ibaba (`b for how n chooses`) |
-| `w` | I-on o i-off ang [`auto_switch`](/features/auto-switch) (Linux at macOS). Nagtatanong muna kapag ino-on; nalalapat ito sa mga session na sisimulan mula noon |
+| `p` | Itakda ang [priority](/docs/account-selection#priority) nito: 1 o higit pa, ang mas mababang numero ang unang gagamitin; iwanang walang laman kung wala. Binibilang lang ang mga priority habang naka-on ang mga ito sa [tab na Settings](#the-settings-tab) |
 | `x` | Alisin ito (nagtatanong muna, at No ang nakapili) |
 
 ## Ang tab na Health
@@ -108,7 +106,7 @@ Lumilipat ng kahon ang `↑`/`↓`, at may border na kulay accent ang napiling k
 Nasa tab na Agents ang ipinapakita ng [`ccam agents`](/features/agents): ang mga background session at bukas na session ng bawat account, kasama kung aling account ang may-ari ng bawat isa. Sabay-sabay nitong tinatanong ang Claude Code ng bawat account (`claude agents --json`, na may 15 segundong timeout ang bawat isa) sa unang pagbukas mo ng tab, sa `r`, pagkatapos magpahinto ng session, at pagkatapos mabago ang config. Habang hindi pa sumasagot ang lahat, `Asking every account's Claude Code for its sessions…` ang nakasulat.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ May sariling mga sign-in sa mga MCP server ang bawat account, kaya limang sign-i
 Lumalabas ang mga row habang sumasagot ang bawat account, sa ilalim ng `Checking 3 accounts…`. Kapag nakasagot na ang lahat ng account, pinapatakbo ng ccam ang `claude mcp login <server> --no-browser` bilang account ng bawat row, anim nang sabay-sabay; `queued` ang nakalagay sa iba hanggang may mabakanteng puwesto.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ Kasama ng Claude account ang isang claude.ai connector, kaya iisang connector ro
 Sa machine na inaabot mo sa SSH, nasa ibang computer ang browser. Pagkatapos mong mag-approve, pupunta ito sa address na `http://localhost:…/callback?code=…&state=…` na hindi naglo-load, at sinasabi ng tab ang `On a remote machine, press p and paste the address from the browser after approving.` Kinukuha ng `p` ang address na iyon at ipinapasa sa naghihintay na login. Sinusuri muna ng ccam kung para sa kasalukuyang link ng napiling row ang address, at tinatanggihan nito ang galing sa ibang row o sa expired na link gamit ang `this redirect URL belongs to another sign-in or an expired link`. Walang address na ipe-paste para sa connector.
 
 Patuloy na tumatakbo ang mga sign-in habang tumitingin ka sa ibang tab. Humihinto ang mga ito kapag nagsara ang dashboard, pati kapag ipinapasa nito ang terminal para magdagdag ng account o mag-log in. May linya sa ilalim ng listahan para sa account na hindi nasuri, gaya ng `could not check: claude mcp list did not finish within 1m0s`. Kapag walang kailangang mag-sign in, sinasabi ng tab ang `Every account is signed in to every MCP server it loads.`
+
+## Ang tab na Settings
+
+Nasa tab na Settings ang mga pagpiling nalalapat sa lahat ng account, hindi sa isa lang. Lumilipat sa pagitan ng anim na row nito ang `↑`/`↓`, at binabago ng `Enter` ang row na kinaroroonan ng cursor. Agad na sine-save sa `config.toml` ang bawat pagbabago, at sinasabi ng status line kung ano ang nabago.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- Ino-on o ino-off ng `Use priorities` ang `use_priority`. Itinatakda mo ang numero ng account gamit ang `p` sa tab na Accounts, at binibilang lang ang mga numero habang naka-on ito ([Priority](/docs/account-selection#priority)). `priority is on: the lowest number with room goes first` o `priority is off: accounts are chosen by usage alone` ang sinasabi ng status line.
+- Ang apat na row sa ilalim ng `Choose accounts by` ay ang mga [strategy](/docs/account-selection#choosing-by-usage), at ang may marka ang kasalukuyang ginagamit. Kapag pinindot ang `Enter` sa ibang row, pinipili ito at sine-save bilang `auto_strategy`: ang `Most room now` ay `headroom`, ang `Weekly reset soonest` ay `expiring-weekly`, ang `5-hour reset soonest` ay `expiring` at ang `Even weekly use` ay `balance`. Dahil `headroom` ang default, inaalis sa file ang `auto_strategy` kapag pinili ang `Most room now`. Halimbawa, `accounts are now chosen by weekly reset soonest (expiring-weekly)` ang sinasabi ng status line. Walang isinusulat ang `Enter` sa row na may marka. Kapag may `auto_strategy` sa `config.toml` na hindi kilala ng ccam, walang row na may marka, at pinapalitan ito ng pagpili ng alinmang row.
+- Ino-on o ino-off ng `auto_switch` ang setting na may parehong pangalan (Linux at macOS). Agad itong ino-off ng `Enter`. Nagtatanong muna kapag ino-on ito, dahil inililipat nito ang mga session mo sa pagitan ng mga account, at ikaw ang magpapasya kung naaayon iyon sa terms ng Anthropic ([detalye](/features/auto-switch#anthropic-s-terms)). Nalalapat ito sa mga session na sisimulan mula noon. Hindi pinapansin ng Windows ang setting: malamlam ang row at may nakasulat na `ignored on Windows`, at sinasabi iyon ng `Enter` at walang sine-save.
 
 ## Pagbabago ng mga group
 

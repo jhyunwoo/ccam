@@ -4,7 +4,7 @@ description: "Di terminal, ccam membuka dasbor layar penuh berisi akun, grup, at
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 Jika input dan output standar berupa terminal, `ccam` tanpa argumen membuka dasbor layar penuh. Jika tidak, ccam mencetak `ccam list`. Dasbor menampilkan semua akun beserta penggunaan dan grupnya, dan bisa mengerjakan apa yang dikerjakan perintah ccam: menjalankan akun, menambahkan akun, login, mengubah grup, mengatur aturan folder, menampilkan sesi latar belakang, memeriksa, dan memperbaiki. Dasbor tertutup saat Anda menjalankan akun atau menyambung (attach) ke sesi latar belakang. Saat Anda menambahkan akun atau login, dasbor menyerahkan terminal sebentar, lalu muncul lagi.
@@ -12,7 +12,7 @@ Jika input dan output standar berupa terminal, `ccam` tanpa argumen membuka dasb
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ Jika input dan output standar berupa terminal, `ccam` tanpa argumen membuka dasb
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Baris di bawah nama tab menjelaskan dalam satu kalimat kegunaan tab yang sedang terbuka. Di terminal yang lebih lebar, tab Accounts juga menampilkan email setiap akun. Di terminal selebar sekitar 90 kolom atau lebih, ujung baris tab di tab mana pun menunjukkan apakah [`auto_switch`](/features/auto-switch) aktif (Linux dan macOS; Windows mengabaikannya); `w` di tab Accounts menyalakan atau mematikannya. Selama fitur itu aktif, tab Health mencantumkan apa yang masih dibutuhkannya: Claude Code 2.1.214 atau yang lebih baru, dan plugin ccam yang aktif di setiap akun yang login dengan langganan Claude. Selama [prioritas](/docs/account-selection#priority) aktif, baris tab juga menampilkan `priority on` jika ada ruang, dan tab Accounts menambahkan kolom `Prio` (`-` jika tidak ada). Jika akun dipilih dengan [strategi](/docs/account-selection#choosing-by-usage) selain default, baris tab menyebutkannya jika ada ruang: `by weekly reset`, `by 5-hour reset`, atau `by balance`. Terminal yang sempit membuang `priority on` lebih dulu, lalu strategi.
+Baris di bawah nama tab menjelaskan dalam satu kalimat kegunaan tab yang sedang terbuka. Di terminal yang lebih lebar, tab Accounts juga menampilkan email setiap akun. Di terminal selebar sekitar 100 kolom atau lebih, ujung baris tab di tab mana pun menunjukkan apakah [`auto_switch`](/features/auto-switch) aktif (Linux dan macOS; Windows mengabaikannya); [tab Settings](#the-settings-tab) menyalakan atau mematikannya. Selama fitur itu aktif, tab Health mencantumkan apa yang masih dibutuhkannya: Claude Code 2.1.214 atau yang lebih baru, dan plugin ccam yang aktif di setiap akun yang login dengan langganan Claude. Selama [prioritas](/docs/account-selection#priority) aktif, baris tab juga menampilkan `priority on` jika ada ruang, dan tab Accounts menambahkan kolom `Prio` (`-` jika tidak ada). Jika akun dipilih dengan [strategi](/docs/account-selection#choosing-by-usage) selain default, baris tab menyebutkannya jika ada ruang: `by weekly reset`, `by 5-hour reset`, atau `by balance`. Terminal yang sempit membuang `priority on` lebih dulu, lalu strategi.
 
 Setiap kali dibuka, dasbor bertanya ke GitHub di latar belakang apakah ada rilis ccam yang lebih baru. Tampilan pertama tidak pernah menunggu jawabannya, dan saat Anda offline, tidak ada yang ditampilkan. Jika memang ada rilis baru, baris di bawah judul menyarankannya:
 
@@ -49,6 +49,7 @@ Jika ada dua akun atau lebih, baris di atas tabel menunjukkan seberapa banyak ba
 | Extensions | yang ditampilkan [`ccam ext`](/features/ext): setiap ekstensi sekali saja beserta grup asalnya, `off:` untuk akun yang tidak mengaktifkan suatu plugin, server milik akun sendiri yang hanya berlaku untuk folder ini, `This folder's project`, dan masalah yang tidak terkait akun mana pun | `r` memuat ulang |
 | Sign-ins | server MCP yang masih harus dimasuki setiap akun, beserta tautan masuk dan statusnya (lihat di bawah) | `enter` membuka tautan, `o` membuka semua tautan yang menunggu, `p` menempelkan URL redirect, `x` melewati, `r` mengecek lagi |
 | Health | yang dilaporkan [`ccam doctor`](/features/doctor), dalam satu kotak per akun (lihat di bawah) | `f` memperbaiki kotak yang dipilih, `F` memperbaiki semuanya (`doctor --fix`), `↑`/`↓` berpindah antarkotak |
+| Settings | apakah [prioritas](/docs/account-selection#priority) aktif, cara akun [dipilih menurut penggunaan](/docs/account-selection#choosing-by-usage), dan apakah [`auto_switch`](/features/auto-switch) aktif (lihat di bawah) | `↑`/`↓` berpindah, `enter` menyalakan atau mematikan, atau memilih |
 
 `←`/`→` atau `Tab` berpindah tab, dan `?` menampilkan tombol untuk tab yang sedang terbuka. `r` menyegarkan penggunaan tanpa memakai cache singkat, sekaligus memperbarui token akses yang kedaluwarsa, lalu memuat ulang tab Agents, Extensions, Sign-ins, dan Health. `q` atau `Esc` menutup dasbor. Sebelum keluar, dasbor menunggu pembaruan token yang telanjur dikirim: server mungkin sudah mengganti refresh token, dan login yang berlaku hanya ada di jawaban server itu.
 
@@ -69,10 +70,7 @@ Jika ada dua akun atau lebih, baris di atas tabel menunjukkan seberapa banyak ba
 | `f` | Memakainya di folder saat ini |
 | `e` | Mengganti namanya |
 | `c` | Mengatur atau menghapus perintah pintasannya |
-| `p` | Mengatur [prioritasnya](/docs/account-selection#priority): 1 atau lebih, angka yang lebih kecil dipakai lebih dulu; kosongkan jika tidak ada |
-| `P` | Menyalakan atau mematikan prioritas (`use_priority`) |
-| `b` | Memilih cara akun dipilih menurut penggunaan ([strategi](/docs/account-selection#choosing-by-usage)): sisa kuota terbanyak saat ini, reset mingguan paling cepat, reset 5 jam paling cepat, atau pemakaian mingguan yang merata; disimpan sebagai `auto_strategy`. Di terminal selebar sekitar 100 kolom atau lebih, baris tombol di bagian bawah menyebutkannya (`b for how n chooses`) |
-| `w` | Menyalakan atau mematikan [`auto_switch`](/features/auto-switch) (Linux dan macOS). Saat dinyalakan, ccam bertanya dulu; pengaturan ini berlaku untuk sesi yang dimulai sesudahnya |
+| `p` | Mengatur [prioritasnya](/docs/account-selection#priority): 1 atau lebih, angka yang lebih kecil dipakai lebih dulu; kosongkan jika tidak ada. Prioritas hanya berlaku selama dinyalakan di [tab Settings](#the-settings-tab) |
 | `x` | Menghapusnya (bertanya dulu, dengan No terpilih) |
 
 ## Tab Health
@@ -108,7 +106,7 @@ Saat dibuka, tab Health menjalankan pemeriksaan [`ccam doctor`](/features/doctor
 Tab Agents menampilkan apa yang dicetak [`ccam agents`](/features/agents): sesi latar belakang dan sesi terbuka semua akun, beserta akun pemilik masing-masing sesi. Tab ini bertanya ke Claude Code di semua akun sekaligus (`claude agents --json`, masing-masing dengan batas waktu 15 detik) saat pertama kali dibuka, saat Anda menekan `r`, setelah sebuah sesi dihentikan, dan setelah konfigurasi berubah. Sampai semua akun menjawab, tab ini menampilkan `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Setiap akun menyimpan info masuk server MCP-nya sendiri, jadi server yang dimuat
 Baris muncul begitu tiap akun menjawab, di bawah `Checking 3 accounts…`. Setelah semua akun menjawab, ccam menjalankan `claude mcp login <server> --no-browser` sebagai akun pemilik setiap baris, enam sekaligus; baris lain menampilkan `queued` sampai ada tempat yang kosong.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ Konektor claude.ai melekat pada akun Claude, jadi beberapa akun yang sebenarnya 
 Di mesin yang Anda akses lewat SSH, browser berjalan di komputer lain. Setelah Anda menyetujui, browser diarahkan ke alamat `http://localhost:…/callback?code=…&state=…` yang tidak bisa dimuat, dan tab ini menampilkan `On a remote machine, press p and paste the address from the browser after approving.` `p` menerima alamat itu dan meneruskannya ke proses masuk yang sedang menunggu. ccam lebih dulu mengecek bahwa alamat itu memang milik tautan terkini di baris yang dipilih, dan menolak alamat dari baris lain atau dari tautan yang sudah kedaluwarsa dengan `this redirect URL belongs to another sign-in or an expired link`. Konektor tidak punya alamat untuk ditempel.
 
 Proses masuk tetap berjalan saat Anda melihat tab lain. Semuanya berhenti saat dasbor ditutup, termasuk saat dasbor menyerahkan terminal untuk menambahkan akun atau login. Akun yang tidak bisa dicek mendapat satu baris di bawah daftar, misalnya `could not check: claude mcp list did not finish within 1m0s`. Jika tidak ada yang perlu masuk, tab ini menampilkan `Every account is signed in to every MCP server it loads.`
+
+## Tab Settings
+
+Tab Settings berisi pilihan yang berlaku untuk semua akun, bukan untuk satu akun. `↑`/`↓` berpindah di antara enam barisnya, dan `Enter` mengubah baris yang ditunjuk kursor. Setiap perubahan langsung disimpan ke `config.toml`, dan baris status menyebutkan apa yang berubah.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` menyalakan atau mematikan `use_priority`. Anda mengatur nomor akun dengan `p` di tab Accounts, dan nomor itu hanya berlaku selama pengaturan ini aktif ([Prioritas](/docs/account-selection#priority)). Baris status menampilkan `priority is on: the lowest number with room goes first` atau `priority is off: accounts are chosen by usage alone`.
+- Keempat baris di bawah `Choose accounts by` adalah [strategi](/docs/account-selection#choosing-by-usage), dan baris yang bertanda sedang dipakai. `Enter` di baris lain memilihnya dan menyimpannya sebagai `auto_strategy`: `Most room now` berarti `headroom`, `Weekly reset soonest` berarti `expiring-weekly`, `5-hour reset soonest` berarti `expiring`, dan `Even weekly use` berarti `balance`. Karena `headroom` adalah default, memilih `Most room now` menghapus `auto_strategy` dari file. Baris status menampilkan, misalnya, `accounts are now chosen by weekly reset soonest (expiring-weekly)`. `Enter` di baris yang bertanda tidak menulis apa pun. Jika `config.toml` berisi `auto_strategy` yang tidak dikenal ccam, tidak ada baris yang bertanda, dan memilih baris mana pun menggantinya.
+- `auto_switch` menyalakan atau mematikan pengaturan dengan nama yang sama (Linux dan macOS). `Enter` langsung mematikannya. Untuk menyalakannya, ccam bertanya dulu, karena fitur ini memindahkan sesi Anda antarakun, dan apakah hal itu sesuai dengan ketentuan Anthropic adalah keputusan Anda ([rincian](/features/auto-switch#anthropic-s-terms)). Pengaturan ini berlaku untuk sesi yang dimulai sesudahnya. Windows mengabaikan pengaturan ini: barisnya redup dan bertuliskan `ignored on Windows`, dan `Enter` menyampaikan hal itu tanpa menyimpan apa pun.
 
 ## Mengubah grup
 

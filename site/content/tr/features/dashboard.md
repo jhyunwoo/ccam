@@ -4,7 +4,7 @@ description: "ccam terminalde hesaplar, gruplar, klasör kuralları, uzantılar 
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 `ccam` komutunu argümansız çalıştırdığınızda, standart girdi ve çıktı bir terminale bağlıysa tam ekran bir kontrol paneli açılır; değilse `ccam list` çıktısı yazdırılır. Panel her hesabı kullanımı ve gruplarıyla birlikte gösterir; komutların yaptığı işleri de yapar: başlatma, hesap ekleme, giriş yapma, grupları değiştirme, klasör kuralı belirleme, arka plan oturumlarını listeleme, denetleme ve onarma. Bir hesabı başlattığınızda ya da bir arka plan oturumuna bağlandığınızda panel kapanır. Hesap ekleme ve giriş ise terminali kısa bir süreliğine devralır, ardından kontrol paneli geri gelir.
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sekme adlarının altındaki satır, açık sekmenin ne işe yaradığını tek cümleyle anlatır. Daha geniş bir terminalde Accounts sekmesi her hesabın e-posta adresini de gösterir. Terminal yaklaşık 90 sütun veya daha genişse, hangi sekmede olursanız olun sekme satırının sonunda [`auto_switch`](/features/auto-switch) ayarının açık olup olmadığı görünür (Linux ve macOS; Windows bu ayarı yok sayar); Accounts sekmesinde `w` tuşu ayarı açar veya kapatır. Ayar açıksa Health sekmesi, ayarın çalışması için hâlâ eksik olanları listeler: Claude Code 2.1.214 veya üstü ve Claude aboneliğiyle giriş yapan her hesapta ccam eklentisinin açık olması. [Öncelikler](/docs/account-selection#priority) açıkken sekme satırı, yer varsa `priority on` da der; Accounts sekmesine `Prio` sütunu eklenir (öncelik yoksa `-`). Hesaplar varsayılan dışında bir [stratejiyle](/docs/account-selection#choosing-by-usage) seçiliyorsa sekme satırı, yer varsa stratejinin adını da yazar: `by weekly reset`, `by 5-hour reset` veya `by balance`. Terminal dar olduğunda önce `priority on`, sonra strateji adı satırdan düşer.
+Sekme adlarının altındaki satır, açık sekmenin ne işe yaradığını tek cümleyle anlatır. Daha geniş bir terminalde Accounts sekmesi her hesabın e-posta adresini de gösterir. Terminal yaklaşık 100 sütun veya daha genişse, hangi sekmede olursanız olun sekme satırının sonunda [`auto_switch`](/features/auto-switch) ayarının açık olup olmadığı görünür (Linux ve macOS; Windows bu ayarı yok sayar); ayarı [Settings sekmesi](#the-settings-tab) açar veya kapatır. Ayar açıksa Health sekmesi, ayarın çalışması için hâlâ eksik olanları listeler: Claude Code 2.1.214 veya üstü ve Claude aboneliğiyle giriş yapan her hesapta ccam eklentisinin açık olması. [Öncelikler](/docs/account-selection#priority) açıkken sekme satırı, yer varsa `priority on` da der; Accounts sekmesine `Prio` sütunu eklenir (öncelik yoksa `-`). Hesaplar varsayılan dışında bir [stratejiyle](/docs/account-selection#choosing-by-usage) seçiliyorsa sekme satırı, yer varsa stratejinin adını da yazar: `by weekly reset`, `by 5-hour reset` veya `by balance`. Terminal dar olduğunda önce `priority on`, sonra strateji adı satırdan düşer.
 
 Kontrol paneli her açılışta arka planda GitHub'a daha yeni bir ccam sürümü olup olmadığını sorar. İlk kare bu yanıtı beklemez; çevrimdışıysanız hiçbir şey gösterilmez. Yeni sürüm varsa başlığın altındaki bir satır güncellemeyi önerir:
 
@@ -49,6 +49,7 @@ Kontrol paneli her açılışta arka planda GitHub'a daha yeni bir ccam sürüm�
 | Extensions | [`ccam ext`](/features/ext) komutunun gösterdikleri: her uzantı bir kez ve geldiği gruplarla; `off:` ile bir eklentinin açık olmadığı hesaplar, hesabın yalnızca bu klasörde geçerli kendi sunucuları, `This folder's project` ve hiçbir hesaba ait olmayan sorunlar | `r` yeniden yükler |
 | Sign-ins | her hesabın hâlâ giriş yapması gereken MCP sunucuları; giriş bağlantısı ve durumuyla (aşağıda) | `enter` bağlantıyı açar, `o` bekleyen tüm bağlantıları açar, `p` yönlendirme URL'sini yapıştırır, `x` atlar, `r` yeniden denetler |
 | Health | [`ccam doctor`](/features/doctor) komutunun bildirdikleri, her hesap için bir kutuda (aşağıda) | `f` seçili kutuyu onarır, `F` hepsini onarır (`doctor --fix`), `↑`/`↓` kutular arasında gezinir |
+| Settings | [önceliklerin](/docs/account-selection#priority) açık olup olmadığı, hesapların [kullanıma göre nasıl seçildiği](/docs/account-selection#choosing-by-usage) ve [`auto_switch`](/features/auto-switch) ayarının açık olup olmadığı (aşağıda) | `↑`/`↓` gezinir, `enter` açar, kapatır ya da seçer |
 
 `←`/`→` veya `Tab` sekmeler arasında geçer, `?` açık sekmenin tuşlarını listeler. `r` kısa süreli önbelleği atlayıp süresi dolmuş erişim tokenlarını yenileyerek kullanımı tazeler; Agents, Extensions, Sign-ins ve Health sekmelerini de yeniden yükler. `q` veya `Esc` panelden çıkar. Gönderilmiş bir yenileme isteği varsa çıkış onu bekler: sunucu yenileme tokenını değiştirmiş olabilir ve girişi yalnızca sunucunun yanıtı taşır.
 
@@ -69,10 +70,7 @@ Kontrol paneli her açılışta arka planda GitHub'a daha yeni bir ccam sürüm�
 | `f` | Hesabı bu klasörün hesabı yapar |
 | `e` | Hesabı yeniden adlandırır |
 | `c` | Hesabın kısayol komutunu ayarlar veya kaldırır |
-| `p` | Hesabın [önceliğini](/docs/account-selection#priority) ayarlar: 1 veya daha büyük, küçük sayı önce kullanılır; boş bırakırsanız öncelik yoktur |
-| `P` | Öncelikleri açar veya kapatır (`use_priority`) |
-| `b` | Hesapların kullanıma göre nasıl seçileceğini belirler ([stratejiler](/docs/account-selection#choosing-by-usage)): şu anda en çok pay, haftalık sıfırlanması en yakın, 5 saatlik sıfırlanması en yakın ya da eşit haftalık kullanım; `auto_strategy` olarak kaydedilir. Terminal yaklaşık 100 sütun veya daha genişse alttaki tuş satırı bu tuşu da gösterir (`b for how n chooses`) |
-| `w` | [`auto_switch`](/features/auto-switch) ayarını açar veya kapatır (Linux ve macOS). Açmadan önce sorar; ayar, ondan sonra başlatılan oturumlara uygulanır |
+| `p` | Hesabın [önceliğini](/docs/account-selection#priority) ayarlar: 1 veya daha büyük, küçük sayı önce kullanılır; boş bırakırsanız öncelik yoktur. Öncelikler yalnızca [Settings sekmesinde](#the-settings-tab) açıkken geçerlidir |
 | `x` | Hesabı kaldırır (önce sorar, Hayır seçili gelir) |
 
 ## Health sekmesi
@@ -108,7 +106,7 @@ Health sekmesi, açtığınızda [`ccam doctor`](/features/doctor) denetimlerini
 Agents sekmesi, [`ccam agents`](/features/agents) komutunun yazdırdıklarını gösterir: tüm hesapların arka plan oturumlarını ve açık oturumlarını, her birinin ait olduğu hesapla birlikte. Sekmeyi ilk açtığınızda, `r` tuşuna bastığınızda, bir oturum durdurulduktan sonra ve yapılandırma değiştiğinde tüm hesapların Claude Code'una aynı anda sorar (`claude agents --json`, her biri için 15 saniyelik zaman aşımıyla). Hepsi yanıt verene kadar `Asking every account's Claude Code for its sessions…` yazar.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Her hesabın MCP girişleri kendine aittir; bu yüzden beş hesabın yüklediği
 Satırlar her hesap yanıt verdikçe `Checking 3 accounts…` satırının altında belirir. Tüm hesaplar yanıt verince ccam her satır için o satırın hesabı olarak `claude mcp login <server> --no-browser` komutunu çalıştırır, aynı anda en fazla altı tane; diğerleri yer açılana kadar `queued` gösterir.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ Bir claude.ai bağlayıcısı Claude hesabına bağlıdır; bu yüzden aynı Cla
 SSH ile bağlandığınız bir makinede tarayıcı başka bir bilgisayarda çalışır. Onay verdikten sonra tarayıcı açılmayan bir `http://localhost:…/callback?code=…&state=…` adresine gider ve sekme `On a remote machine, press p and paste the address from the browser after approving.` iletisini gösterir. `p` bu adresi alır ve bekleyen girişe iletir. ccam önce adresin seçili satırın geçerli bağlantısına ait olduğunu denetler; başka bir satırın ya da süresi dolmuş bir bağlantının adresini `this redirect URL belongs to another sign-in or an expired link` iletisiyle reddeder. Bağlayıcıda yapıştırılacak bir adres yoktur.
 
 Girişler siz başka sekmelere bakarken de sürer. Kontrol paneli kapanınca durur; bir hesap eklemek ya da giriş yapmak için terminali devrettiğinde de durur. Denetlenemeyen bir hesap için listenin altına `could not check: claude mcp list did not finish within 1m0s` gibi bir satır eklenir. Hiçbir girişe gerek yoksa sekme `Every account is signed in to every MCP server it loads.` iletisini gösterir.
+
+## Settings sekmesi
+
+Settings sekmesi, tek bir hesabı değil bütün hesapları ilgilendiren seçimleri tutar. `↑`/`↓` sekmenin altı satırı arasında gezinir, `Enter` seçili satırı değiştirir. Her değişiklik hemen `config.toml` dosyasına kaydedilir ve durum satırı neyin değiştiğini söyler.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` satırı `use_priority` ayarını açar veya kapatır. Hesabın numarasını Accounts sekmesinde `p` tuşuyla verirsiniz; numaralar yalnızca bu satır açıkken geçerlidir ([Öncelik](/docs/account-selection#priority)). Durum satırı `priority is on: the lowest number with room goes first` veya `priority is off: accounts are chosen by usage alone` der.
+- `Choose accounts by` altındaki dört satır [stratejilerdir](/docs/account-selection#choosing-by-usage); işaretli olan geçerlidir. Başka bir satırda `Enter` o stratejiyi seçer ve `auto_strategy` olarak kaydeder: `Most room now` satırı `headroom`, `Weekly reset soonest` satırı `expiring-weekly`, `5-hour reset soonest` satırı `expiring`, `Even weekly use` satırı `balance` olarak kaydedilir. `headroom` varsayılan olduğu için `Most room now` satırını seçmek `auto_strategy` ayarını dosyadan kaldırır. Durum satırı örneğin `accounts are now chosen by weekly reset soonest (expiring-weekly)` der. İşaretli satırda `Enter` hiçbir şey yazmaz. `config.toml` dosyasında ccam'in tanımadığı bir `auto_strategy` değeri varsa hiçbir satır işaretli olmaz; herhangi bir satırı seçmek bu değeri değiştirir.
+- `auto_switch` satırı aynı adlı ayarı açar veya kapatır (Linux ve macOS). `Enter` ayarı hemen kapatır. Açmadan önce sorar; çünkü ayar oturumlarınızı hesaplar arasında taşır ve bunun Anthropic'in koşullarına uyup uymadığına siz karar verirsiniz ([ayrıntılar](/features/auto-switch#anthropic-s-terms)). Ayar, ondan sonra başlatılan oturumlara uygulanır. Windows bu ayarı yok sayar: satır soluk gösterilir ve `ignored on Windows` yazar; `Enter` bunu söyler ve hiçbir şey kaydetmez.
 
 ## Grupları değiştirme
 

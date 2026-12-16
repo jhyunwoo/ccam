@@ -4,7 +4,7 @@ description: "ターミナルでccamを実行すると、アカウント、グ�
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 引数なしの`ccam`は、標準入力と標準出力がターミナルなら全画面のダッシュボードを開き、そうでなければ`ccam list`と同じ一覧を出力します。ダッシュボードにはすべてのアカウントが使用量やグループとともに並び、コマンドと同じ操作をここで行えます。起動、追加、ログイン、グループの変更、フォルダーのルールの設定、バックグラウンドセッションの一覧表示、点検と修復です。アカウントを起動するか、バックグラウンドセッションにアタッチするとダッシュボードは閉じます。アカウントの追加やログインでは少しの間ターミナルを明け渡し、終わるとダッシュボードに戻ります。
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-タブ名の下の行は、今のタブの役割を1文で説明します。幅の広いターミナルでは、Accountsタブに各アカウントのメールアドレスも表示されます。幅がおよそ90列以上のターミナルでは、どのタブでも、タブの行の末尾に[`auto_switch`](/features/auto-switch)が有効かどうかが表示されます（LinuxとmacOSのみ。Windowsでは無視されます）。Accountsタブで`w`を押すと、有効と無効を切り替えられます。有効にしている場合は、動作に足りないものをHealthタブが挙げます。必要なのは、Claude Code 2.1.214以降と、Claudeのサブスクリプションでログインするすべてのアカウントで有効になっているccamプラグインです。[優先順位](/docs/account-selection#priority)が有効なあいだは、タブの行に余裕があれば`priority on`とも表示され、Accountsタブには`Prio`列が加わります（優先順位がないアカウントは`-`）。アカウントをデフォルト以外の[戦略](/docs/account-selection#choosing-by-usage)で選ぶときは、余裕があればタブの行に戦略名も表示されます：`by weekly reset`、`by 5-hour reset`、`by balance`。幅の狭いターミナルでは、先に`priority on`が、次に戦略名が省かれます。
+タブ名の下の行は、今のタブの役割を1文で説明します。幅の広いターミナルでは、Accountsタブに各アカウントのメールアドレスも表示されます。幅がおよそ100列以上のターミナルでは、どのタブでも、タブの行の末尾に[`auto_switch`](/features/auto-switch)が有効かどうかが表示されます（LinuxとmacOSのみ。Windowsでは無視されます）。[Settingsタブ](#the-settings-tab)で、有効と無効を切り替えられます。有効にしている場合は、動作に足りないものをHealthタブが挙げます。必要なのは、Claude Code 2.1.214以降と、Claudeのサブスクリプションでログインするすべてのアカウントで有効になっているccamプラグインです。[優先順位](/docs/account-selection#priority)が有効なあいだは、タブの行に余裕があれば`priority on`とも表示され、Accountsタブには`Prio`列が加わります（優先順位がないアカウントは`-`）。アカウントをデフォルト以外の[戦略](/docs/account-selection#choosing-by-usage)で選ぶときは、余裕があればタブの行に戦略名も表示されます：`by weekly reset`、`by 5-hour reset`、`by balance`。幅の狭いターミナルでは、先に`priority on`が、次に戦略名が省かれます。
 
 ダッシュボードは開くたびに、ccamの新しいリリースが出ていないかをバックグラウンドでGitHubに問い合わせます。最初の画面がこの問い合わせを待つことはなく、オフラインのときは何も表示しません。新しいリリースがあれば、タイトルの下の行で知らせます。
 
@@ -49,6 +49,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | [`ccam ext`](/features/ext)の表示内容。各拡張機能を提供元のグループとともに一度ずつ表示し、`off:`にはプラグインが有効になっていないアカウントを表示。このフォルダーだけに適用されるアカウント独自のサーバー、`This folder's project`、どのアカウントにも属さない問題も表示 | `r`で再読み込み |
 | Sign-ins | 各アカウントがまだサインインしていないMCPサーバーと、そのサインイン用のリンクと状態（後述） | `enter`でリンクを開く、`o`で待機中のリンクをすべて開く、`p`でリダイレクトURLを貼り付け、`x`でスキップ、`r`で確認し直す |
 | Health | [`ccam doctor`](/features/doctor)の報告内容を、アカウントごとのボックスで表示（後述） | `f`で選択中のボックスを修復、`F`ですべて修復（`doctor --fix`）、`↑`/`↓`でボックス間を移動 |
+| Settings | [優先順位](/docs/account-selection#priority)が有効かどうか、アカウントを[使用量で選ぶ](/docs/account-selection#choosing-by-usage)方法、[`auto_switch`](/features/auto-switch)が有効かどうか（後述） | `↑`/`↓`で移動、`enter`でオン・オフの切り替え、または選択 |
 
 `←`/`→`か`Tab`でタブを切り替え、`?`で今のタブのキーを一覧できます。`r`は短時間のキャッシュを使わずに使用量を取り直し、期限切れのアクセストークンも更新したうえで、Agents、Extensions、Sign-ins、Healthの各タブを読み込み直します。`q`か`Esc`で終了します。送信済みのトークン更新がある場合、終了はその応答を待ってからになります。サーバーがリフレッシュトークンを入れ替えている可能性があり、新しいログインはその応答の中にしかないからです。
 
@@ -69,10 +70,7 @@ sourceHash: "e86dcba766ab"
 | `f` | 今いるフォルダーで使うアカウントにします |
 | `e` | 名前を変更します |
 | `c` | ショートカットコマンドを設定または削除します |
-| `p` | [優先順位](/docs/account-selection#priority)を設定します。1以上で、小さい番号ほど先に使い、空にすると優先順位なしになります |
-| `P` | 優先順位のオンとオフを切り替えます（`use_priority`） |
-| `b` | 使用量でアカウントを選ぶ方法（[戦略](/docs/account-selection#choosing-by-usage)）を選びます：今いちばん余裕がある、週間のリセットが最も早い、5時間のリセットが最も早い、週間の使用量を均等にする。選んだ内容は`auto_strategy`として保存されます。幅がおよそ100列以上のターミナルでは、下端のキーの行に選んだ方法が表示されます（`b for how n chooses`） |
-| `w` | [`auto_switch`](/features/auto-switch)を有効または無効にします（LinuxとmacOS）。有効にするときは先に確認し、そのあとに起動したセッションから反映されます |
+| `p` | [優先順位](/docs/account-selection#priority)を設定します。1以上で、小さい番号ほど先に使い、空にすると優先順位なしになります。優先順位が働くのは、[Settingsタブ](#the-settings-tab)で有効にしているあいだだけです |
 | `x` | 削除します（先に確認し、最初はNoが選ばれています） |
 
 ## Healthタブ
@@ -108,7 +106,7 @@ Healthタブは、開いたときに[`ccam doctor`](/features/doctor)と同じ�
 Agentsタブには、[`ccam agents`](/features/agents)が出力する内容、つまりすべてのアカウントのバックグラウンドセッションと開いているセッションが、それぞれが属するアカウントとともに表示されます。タブを初めて開いたとき、`r`を押したとき、セッションを停止したあと、設定が変わったあとに、すべてのアカウントのClaude Codeへ同時に問い合わせ（`claude agents --json`、タイムアウトはそれぞれ15秒）、すべてが応答するまで`Asking every account's Claude Code for its sessions…`と表示します。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ MCPサーバーへのサインインはアカウントごとに別々なので�
 行は、`Checking 3 accounts…`の下に、アカウントが応答した順に現れます。すべてのアカウントが応答すると、ccamは行ごとにそのアカウントとして`claude mcp login <server> --no-browser`を実行します。同時に実行するのは6つまでで、残りの行は空きが出るまで`queued`と表示されます。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ claude.aiのコネクターはClaudeアカウントに付いているので、�
 SSHで接続したマシンでは、ブラウザーは別のコンピューターで動いています。承認するとブラウザーは`http://localhost:…/callback?code=…&state=…`というアドレスに移りますが、このページは読み込まれません。タブには`On a remote machine, press p and paste the address from the browser after approving.`と表示されます。`p`はそのアドレスを受け取り、待機中のサインインに渡します。ccamはまず、そのアドレスが選択中の行の現在のリンクのものかを確かめ、ほかの行のものや期限切れのリンクのものは`this redirect URL belongs to another sign-in or an expired link`と表示して受け付けません。コネクターには貼り付けるアドレスがありません。
 
 ほかのタブを見ている間も、サインインは動き続けます。止まるのはダッシュボードを閉じたときで、アカウントの追加やログインのためにターミナルを明け渡したときも止まります。確認できなかったアカウントについては、一覧の下に`could not check: claude mcp list did not finish within 1m0s`のような行が表示されます。サインインが必要なものがなければ、タブには`Every account is signed in to every MCP server it loads.`と表示されます。
+
+## Settingsタブ
+
+Settingsタブには、1つのアカウントではなく、すべてのアカウントに共通する設定が並びます。`↑`/`↓`で6つの行の間を移動し、`Enter`でカーソルのある行を変更します。変更はそのつど`config.toml`に保存され、ステータスラインに何が変わったかが表示されます。
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities`は、`use_priority`のオンとオフを切り替えます。アカウントの番号はAccountsタブの`p`で設定し、この行が有効なあいだだけ番号が働きます（[優先順位](/docs/account-selection#priority)）。ステータスラインには`priority is on: the lowest number with room goes first`または`priority is off: accounts are chosen by usage alone`と表示されます。
+- `Choose accounts by`の下の4つの行は[戦略](/docs/account-selection#choosing-by-usage)で、印の付いた行が今使われている戦略です。ほかの行で`Enter`を押すとその戦略を選び、`auto_strategy`として保存します。`Most room now`は`headroom`、`Weekly reset soonest`は`expiring-weekly`、`5-hour reset soonest`は`expiring`、`Even weekly use`は`balance`です。`headroom`がデフォルトなので、`Most room now`を選ぶと`auto_strategy`はファイルから削除されます。ステータスラインには、たとえば`accounts are now chosen by weekly reset soonest (expiring-weekly)`と表示されます。印の付いた行で`Enter`を押しても、何も書き込みません。`config.toml`にccamが知らない`auto_strategy`がある場合は、どの行にも印が付かず、どれかの行を選ぶとその値が置き換えられます。
+- `auto_switch`は、同名の設定を有効または無効にします（LinuxとmacOS）。無効にするときは、`Enter`を押すとすぐに切り替わります。有効にするときは、セッションをアカウント間で移すことになるため、先に確認します。それがAnthropicの規約に沿うかどうかは自分で判断します（[詳細](/features/auto-switch#anthropic-s-terms)）。そのあとに起動したセッションから反映されます。Windowsではこの設定は無視されます。行は薄い色で表示されて`ignored on Windows`と示され、`Enter`を押すとその旨が表示されるだけで、何も保存しません。
 
 ## グループの変更
 

@@ -4,7 +4,7 @@ description: "يفتح ccam في الطرفية لوحة تحكم بملء ال�
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 إذا شغّلت `ccam` دون وسائط وكان الإدخال القياسي والمخرج القياسي متصلين بطرفية، فتح لوحة تحكم بملء الشاشة؛ وإلا طبع ما يطبعه `ccam list`. تعرض اللوحة كل حساب مع استخدامه ومجموعاته، وتؤدي عمل الأوامر نفسها: التشغيل، والإضافة، وتسجيل الدخول، وتغيير المجموعات، وضبط قواعد المجلدات، وعرض الجلسات الخلفية، والفحص والإصلاح. وتُغلق اللوحة حين تشغّل حسابًا أو تتصل بجلسة خلفية، أما إضافة حساب أو تسجيل الدخول فيستعيران الطرفية لحظةً ثم تعود اللوحة.
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-يشرح السطر الذي تحت أسماء التبويبات، في جملة واحدة، الغرض من التبويب الحالي. وفي الطرفية الأعرض يعرض تبويب Accounts البريد الإلكتروني لكل حساب أيضًا. وإذا بلغ عرض الطرفية نحو 90 عمودًا أو أكثر، ترى في آخر سطر التبويبات، أيًّا كان التبويب، هل [`auto_switch`](/features/auto-switch) مفعّل (على Linux وmacOS؛ أما Windows فيتجاهله)؛ ويفعّله المفتاح `w` في تبويب Accounts أو يوقفه. وحين يكون مفعّلًا، يسرد تبويب Health ما ينقصه بعد: Claude Code 2.1.214 أو أحدث، والمكوّن الإضافي لـ ccam مفعّلًا في كل حساب يسجّل الدخول باشتراك Claude. وما دامت [الأولويات](/docs/account-selection#priority) مفعّلة، يعرض سطر التبويبات أيضًا `priority on` حيث يتسع المكان، ويضيف تبويب Accounts عمودًا اسمه `Prio` (والرمز `-` لمن لا أولوية له). وحين تُختار الحسابات وفق [استراتيجية](/docs/account-selection#choosing-by-usage) غير الافتراضية، يذكرها سطر التبويبات حيث يتسع المكان: `by weekly reset` أو `by 5-hour reset` أو `by balance`. وإذا ضاقت الطرفية، يسقط `priority on` أولًا ثم الاستراتيجية.
+يشرح السطر الذي تحت أسماء التبويبات، في جملة واحدة، الغرض من التبويب الحالي. وفي الطرفية الأعرض يعرض تبويب Accounts البريد الإلكتروني لكل حساب أيضًا. وإذا بلغ عرض الطرفية نحو 100 عمود أو أكثر، ترى في آخر سطر التبويبات، أيًّا كان التبويب، هل [`auto_switch`](/features/auto-switch) مفعّل (على Linux وmacOS؛ أما Windows فيتجاهله)؛ ويفعّله [تبويب Settings](#the-settings-tab) أو يوقفه. وحين يكون مفعّلًا، يسرد تبويب Health ما ينقصه بعد: Claude Code 2.1.214 أو أحدث، والمكوّن الإضافي لـ ccam مفعّلًا في كل حساب يسجّل الدخول باشتراك Claude. وما دامت [الأولويات](/docs/account-selection#priority) مفعّلة، يعرض سطر التبويبات أيضًا `priority on` حيث يتسع المكان، ويضيف تبويب Accounts عمودًا اسمه `Prio` (والرمز `-` لمن لا أولوية له). وحين تُختار الحسابات وفق [استراتيجية](/docs/account-selection#choosing-by-usage) غير الافتراضية، يذكرها سطر التبويبات حيث يتسع المكان: `by weekly reset` أو `by 5-hour reset` أو `by balance`. وإذا ضاقت الطرفية، يسقط `priority on` أولًا ثم الاستراتيجية.
 
 وفي كل مرة تُفتح فيها اللوحة، تسأل GitHub في الخلفية هل يوجد إصدار أحدث من ccam. ولا ينتظر الإطار الأول الجواب أبدًا، وإن لم تكن متصلًا بالإنترنت فلا يظهر شيء. وإذا وُجد إصدار أحدث، أوصى به سطر تحت العنوان:
 
@@ -49,6 +49,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | ما يعرضه [`ccam ext`](/features/ext): كل إضافة مرة واحدة مع المجموعات التي تأتي منها، و`off:` للحسابات التي لم يُفعَّل فيها مكوّن إضافي ما، وخوادم الحساب الخاصة التي تسري على هذا المجلد وحده، و`This folder's project`، والمشكلات التي لا تخص أي حساب | `r` لإعادة التحميل |
 | Sign-ins | خوادم MCP التي ما زال على كل حساب أن يسجّل الدخول إليها، مع رابط تسجيل الدخول وحالته (انظر أدناه) | `enter` لفتح الرابط، و`o` لفتح كل الروابط المنتظِرة، و`p` للصق عنوان إعادة التوجيه، و`x` للتخطي، و`r` لإعادة الفحص |
 | Health | ما يُبلغ عنه [`ccam doctor`](/features/doctor)، في مربع لكل حساب (انظر أدناه) | `f` لإصلاح المربع المحدد، و`F` لإصلاح الكل (`doctor --fix`)، و`↑`/`↓` للتنقل بين المربعات |
+| Settings | هل [الأولويات](/docs/account-selection#priority) مفعّلة، وكيف [تُختار الحسابات حسب الاستخدام](/docs/account-selection#choosing-by-usage)، وهل [`auto_switch`](/features/auto-switch) مفعّل (انظر أدناه) | `↑`/`↓` للتنقل، و`enter` للتفعيل أو الإيقاف أو الاختيار |
 
 تنتقل بين التبويبات بـ `←`/`→` أو `Tab`، ويسرد `?` مفاتيح التبويب الحالي. ويحدّث `r` أرقام الاستخدام متجاوزًا الذاكرة المؤقتة القصيرة ومجدّدًا رموز الوصول المنتهية، ويعيد تحميل تبويبات Agents وExtensions وSign-ins وHealth. ويُخرجك `q` أو `Esc` من اللوحة، لكن الخروج ينتظر أي تجديد أُرسل بالفعل: فربما استبدل الخادم رمز التحديث، ولا يحمل تسجيل الدخول الجديد إلا ردّه.
 
@@ -69,10 +70,7 @@ sourceHash: "e86dcba766ab"
 | `f` | يستخدمه في المجلد الحالي |
 | `e` | يعيد تسميته |
 | `c` | يعيّن أمره المختصر أو يزيله |
-| `p` | يعيّن [أولويته](/docs/account-selection#priority): 1 أو أكثر، والرقم الأقل يُستخدم أولًا؛ ويُترك فارغًا لإزالتها |
-| `P` | يفعّل الأولويات أو يوقفها (`use_priority`) |
-| `b` | يختار طريقة اختيار الحسابات حسب الاستخدام ([الاستراتيجيات](/docs/account-selection#choosing-by-usage)): أكبر هامش الآن، أو أقرب إعادة ضبط أسبوعية، أو أقرب إعادة ضبط لنافذة الخمس ساعات، أو استخدام أسبوعي متساوٍ؛ ويحفظه باسم `auto_strategy`. وفي طرفية عرضها نحو 100 عمود أو أكثر يذكره سطر المفاتيح في الأسفل (`b for how n chooses`) |
-| `w` | يفعّل [`auto_switch`](/features/auto-switch) أو يوقفه (على Linux وmacOS). ويسألك أولًا عند التفعيل، ويسري على الجلسات التي تبدأ بعد ذلك |
+| `p` | يعيّن [أولويته](/docs/account-selection#priority): 1 أو أكثر، والرقم الأقل يُستخدم أولًا؛ ويُترك فارغًا لإزالتها. ولا تُحتسب الأولويات إلا ما دامت مفعّلة في [تبويب Settings](#the-settings-tab) |
 | `x` | يزيله (يسألك أولًا، والخيار No محدد مسبقًا) |
 
 ## تبويب Health
@@ -108,7 +106,7 @@ sourceHash: "e86dcba766ab"
 يعرض تبويب Agents ما يطبعه [`ccam agents`](/features/agents): الجلسات الخلفية والجلسات المفتوحة لكل الحسابات، مع الحساب الذي تتبعه كل جلسة. ويسأل Claude Code في كل الحسابات دفعة واحدة (`claude agents --json`، بمهلة 15 ثانية لكل حساب) عند أول فتح للتبويب، وعند الضغط على `r`، وبعد إيقاف جلسة، وبعد أي تغيير في الإعدادات، ويعرض `Asking every account's Claude Code for its sessions…` حتى تردّ كلها.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ sourceHash: "e86dcba766ab"
 تظهر الصفوف كلما ردّ حساب، تحت `Checking 3 accounts…`. وحين تردّ كل الحسابات، يشغّل ccam الأمر `claude mcp login <server> --no-browser` بحساب كل صف، ستة في وقت واحد؛ ويظهر على البقية `queued` حتى يفرغ مكان.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ sourceHash: "e86dcba766ab"
 على جهاز تصل إليه عبر SSH، يعمل المتصفح على حاسوب آخر. فبعد أن توافق، ينتقل المتصفح إلى عنوان `http://localhost:…/callback?code=…&state=…` لا يُحمَّل، ويعرض التبويب `On a remote machine, press p and paste the address from the browser after approving.` فيأخذ `p` ذلك العنوان ويمرّره إلى تسجيل الدخول المنتظِر. ويتحقق ccam أولًا من أن العنوان يخص الرابط الحالي للصف المحدد، ويرفض العنوان الآتي من صف آخر أو من رابط منتهي الصلاحية بالرسالة `this redirect URL belongs to another sign-in or an expired link`. وليس للموصل عنوان يُلصق.
 
 تستمر تسجيلات الدخول في العمل وأنت تنظر في التبويبات الأخرى. وتتوقف حين تُغلق اللوحة، وكذلك حين تسلّم الطرفية لإضافة حساب أو لتسجيل الدخول. والحساب الذي تعذّر فحصه يظهر له سطر تحت القائمة، مثل `could not check: claude mcp list did not finish within 1m0s`. وإذا لم يكن هناك ما يحتاج إلى تسجيل دخول، عرض التبويب `Every account is signed in to every MCP server it loads.`
+
+## تبويب Settings
+
+يضم تبويب Settings الخيارات التي تسري على كل الحسابات لا على حساب واحد. وتنتقل بين صفوفه الستة بـ `↑`/`↓`، ويغيّر `Enter` الصف الذي عليه المؤشر. ويُحفظ كل تغيير في `config.toml` فورًا، ويذكر سطر الحالة ما تغيّر.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- يفعّل `Use priorities` الإعداد `use_priority` أو يوقفه. وتعيّن رقم الحساب بالمفتاح `p` في تبويب Accounts، ولا تُحتسب الأرقام إلا ما دام هذا الإعداد مفعّلًا ([الأولوية](/docs/account-selection#priority)). ويقول سطر الحالة `priority is on: the lowest number with room goes first` أو `priority is off: accounts are chosen by usage alone`.
+- الصفوف الأربعة تحت `Choose accounts by` هي [الاستراتيجيات](/docs/account-selection#choosing-by-usage)، والصف المعلَّم هو المستخدم. والضغط على `Enter` في صف آخر يختاره ويحفظه باسم `auto_strategy`: فالصف `Most room now` قيمته `headroom`، والصف `Weekly reset soonest` قيمته `expiring-weekly`، والصف `5-hour reset soonest` قيمته `expiring`، والصف `Even weekly use` قيمته `balance`. ولأن `headroom` هي القيمة الافتراضية، فاختيار `Most room now` يزيل `auto_strategy` من الملف. ويقول سطر الحالة مثلًا `accounts are now chosen by weekly reset soonest (expiring-weekly)`. أما `Enter` على الصف المعلَّم فلا يكتب شيئًا. وإذا احتوى `config.toml` على قيمة `auto_strategy` لا يعرفها ccam، فلا يُعلَّم أي صف، ويستبدلها اختيار أي صف.
+- يفعّل `auto_switch` الإعداد الذي يحمل الاسم نفسه أو يوقفه (على Linux وmacOS). ويوقفه `Enter` فورًا، أما عند التفعيل فيسألك أولًا لأنه ينقل جلساتك بين الحسابات، ومدى توافق ذلك مع شروط Anthropic قرار يعود إليك ([التفاصيل](/features/auto-switch#anthropic-s-terms)). ويسري على الجلسات التي تبدأ بعد ذلك. أما Windows فيتجاهل الإعداد: يظهر الصف باهتًا ويقول `ignored on Windows`، ويكتفي `Enter` بالتنبيه إلى ذلك ولا يحفظ شيئًا.
 
 ## تغيير المجموعات
 

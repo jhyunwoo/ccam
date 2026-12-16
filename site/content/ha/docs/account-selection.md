@@ -1,10 +1,10 @@
 ---
 title: "Yadda ccam ke zaɓar asusu"
 description: "Idan ba ka ambaci asusu ba, ccam yana zaɓar ɗaya bisa folda, bi da bi ko bisa amfani. Ga ƙa'idodin ccam next, --fallback, ccam pick, ccam agent da auto_switch."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 4
 translation: machine
-sourceHash: "fb30116017dd"
+sourceHash: "0b8bd0b59821"
 ---
 
 Idan ka ambaci asusu, kamar a `ccam work` ko da gajeren umarni kamar `ccwork`, ccam yana fara wannan asusun. A duk sauran farawa, ccam ne ke zaɓa maka asusu bisa ɗaya daga cikin ƙa'idodi uku: foldar da kake ciki, bi da bi, ko yawan abin da kowane asusu ya yi amfani da shi daga iyakokinsa. Wannan shafin yana bayyana ƙa'idodin uku, wace ƙa'ida kowane umarni ke bi, fifikon da za ka iya ba asusai, da asusan da ba a taɓa zaɓa ba.
@@ -62,7 +62,7 @@ ccam yana rarraba asusai zuwa matakai uku:
 2. **Ya wuce ma'auni**: asusun yana ƙasa da 100% amma ya kai ko ya wuce `auto_max_usage`. ccam yana amfani da irin waɗannan asusai ne kawai idan babu asusun da ke da sarari, kuma a lokacin dabarar `headroom` ce ke zaɓa. Idan ana rarraba aiki a kan asusai, asusun da aka zaɓa jim kaɗan da ya wuce yana komawa ƙarshe, ko da hakan zai sa a ɗauki wanda ya wuce `auto_max_usage` ([a ƙasa](#spreading-parallel-work)).
 3. **Ya cika**: wata tagarsa ta kai 100%, ko ccam bai san amfaninsa na awa 5 ba. ccam ba ya taɓa zaɓar irin wannan asusu, sai dai `--fallback`, da `ccam agent` idan yana ci gaba bayan iyaka, suna gwada asusan da ba a san amfaninsu ba a ƙarshe.
 
-Ka zaɓi dabarar a [dashboard](/features/dashboard) da `b`, wanda yake adana ta a matsayin `auto_strategy` a `config.toml`; `--strategy` yana soke ta don umarni ɗaya:
+Ka zaɓi dabarar a shafin Settings na [dashboard](/features/dashboard), wanda yake adana ta a matsayin `auto_strategy` a `config.toml`; `--strategy` yana soke ta don umarni ɗaya:
 
 | Dabara | Abin da take ɗauka | Ta dace da |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Ba kamar bi da bi ba, `--auto` zai iya zaɓar asusun da ka yi amfani da shi na �
 
 ## Fifiko
 
-Za ka iya gaya wa ccam asusan da zai yi amfani da su da farko. Ka ba asusu fifiko, cikakkiyar lamba ta 1 ko fiye: ƙaramar lamba tana zuwa da farko. Ana ƙirga fifiko ne kawai muddin `use_priority = true`, don haka za ka iya kashe shi ba tare da ya ɓace ba. A cikin [dashboard](/features/dashboard), `p` yana saita fifikon asusun da aka zaɓa, kuma `P` yana kunna ko kashe fifiko; ko kuma ka gyara `config.toml`:
+Za ka iya gaya wa ccam asusan da zai yi amfani da su da farko. Ka ba asusu fifiko, cikakkiyar lamba ta 1 ko fiye: ƙaramar lamba tana zuwa da farko. Ana ƙirga fifiko ne kawai muddin `use_priority = true`, don haka za ka iya kashe shi ba tare da ya ɓace ba. A cikin [dashboard](/features/dashboard), `p` a shafin Accounts yana saita fifikon asusun da aka zaɓa, kuma `Use priorities` a shafin Settings yana kunna ko kashe fifiko; ko kuma ka gyara `config.toml`:
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Saiti | Don umarni ɗaya | Tsoho |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, ko `b` a dashboard | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, ko shafin Settings na dashboard | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | babu | `false` |
 

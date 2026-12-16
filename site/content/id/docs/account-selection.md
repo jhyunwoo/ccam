@@ -1,10 +1,10 @@
 ---
 title: "Cara ccam memilih akun"
 description: "Tanpa nama akun, ccam memilih menurut folder, giliran, atau penggunaan. Inilah aturan di balik ccam next, --fallback, ccam pick, ccam agent, dan auto_switch."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 4
 translation: machine
-sourceHash: "fb30116017dd"
+sourceHash: "0b8bd0b59821"
 ---
 
 Jika Anda menyebutkan akun, seperti pada `ccam work` atau lewat pintasan seperti `ccwork`, ccam menjalankan akun itu. Pada peluncuran lainnya, ccam memilihkan akun untuk Anda dengan salah satu dari tiga aturan: menurut folder tempat Anda berada, secara bergiliran, atau menurut seberapa banyak batas setiap akun sudah terpakai. Halaman ini menjelaskan ketiga aturan itu, perintah mana memakai aturan yang mana, prioritas yang bisa Anda berikan ke akun, dan akun mana yang tidak pernah dipilih.
@@ -62,7 +62,7 @@ ccam membagi akun ke dalam tiga tingkat:
 2. **Di atas ambang**: di bawah 100%, tetapi sama dengan atau di atas `auto_max_usage`. Hanya dipakai jika tidak ada akun yang punya sisa kuota, dan saat itu strategi `headroom` yang memilih. Jika pekerjaan disebar ke beberapa akun, akun yang baru saja dipilih ditaruh paling akhir, meskipun karenanya ccam harus mengambil akun yang melewati `auto_max_usage` ([di bawah](#spreading-parallel-work)).
 3. **Penuh**: ada jendela yang sudah 100%, atau penggunaan 5 jamnya tidak diketahui ccam. Akun di tingkat ini tidak pernah dipilih. Pengecualiannya: `--fallback`, dan `ccam agent` yang melanjutkan setelah batas tercapai, tetap mencoba akun yang penggunaannya tidak diketahui sebagai pilihan terakhir.
 
-Pilih strategi di [dasbor](/features/dashboard) dengan `b`, yang menyimpannya sebagai `auto_strategy` di `config.toml`; `--strategy` menimpanya untuk satu perintah:
+Pilih strategi di tab Settings [dasbor](/features/dashboard), yang menyimpannya sebagai `auto_strategy` di `config.toml`; `--strategy` menimpanya untuk satu perintah:
 
 | Strategi | Yang diambil | Cocok untuk |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Berbeda dengan cara bergiliran, `--auto` bisa memilih akun yang terakhir Anda pa
 
 ## Prioritas
 
-Anda bisa memberi tahu ccam akun mana yang dipakai lebih dulu. Beri akun sebuah prioritas, yaitu bilangan bulat 1 atau lebih: angka yang lebih kecil dipakai lebih dulu. Prioritas hanya berlaku selama `use_priority = true`, jadi Anda bisa mematikannya tanpa kehilangan nilainya. Di [dasbor](/features/dashboard), `p` mengatur prioritas akun yang dipilih dan `P` menyalakan atau mematikan prioritas; atau ubah `config.toml`:
+Anda bisa memberi tahu ccam akun mana yang dipakai lebih dulu. Beri akun sebuah prioritas, yaitu bilangan bulat 1 atau lebih: angka yang lebih kecil dipakai lebih dulu. Prioritas hanya berlaku selama `use_priority = true`, jadi Anda bisa mematikannya tanpa kehilangan nilainya. Di [dasbor](/features/dashboard), `p` di tab Accounts mengatur prioritas akun yang dipilih, dan `Use priorities` di tab Settings menyalakan atau mematikan prioritas; atau ubah `config.toml`:
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Pengaturan | Untuk satu perintah | Default |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, atau `b` di dasbor | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, atau tab Settings di dasbor | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | tidak ada | `false` |
 

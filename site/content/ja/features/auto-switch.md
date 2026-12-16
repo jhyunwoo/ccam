@@ -4,7 +4,7 @@ description: "auto_switchを有効にすると、使用量の上限で止まっ�
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "35b87be8e047"
+sourceHash: "b0aba590dd87"
 ---
 
 `auto_switch = true`にすると（LinuxとmacOS）、Claude Codeがセッションを使用量の上限で止めたときに、ccamがそのセッションを自動で別のアカウントに移し、コマンドを入力しなくても会話がそのまま続きます。デフォルトでは無効で、実験的な機能です。有効にすると、利用しているプランの規約に違反するおそれがあります（[後述](#anthropic-s-terms)）。無効のままなら、`ccam next --continue`か`/ccam:switch`で自分で切り替えます（[上限に達したときの続け方](/features/next)）。
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## 有効にする
 
 1. すべてのアカウントで[ccamプラグイン](/docs/install#claude-code-plugin)を有効にし、Claude Code 2.1.214以降を使います。このバージョン以降のClaude Codeは、自分のプロセスID（`CLAUDE_PID`）をプラグインのフックに渡します。
-2. [ダッシュボード](/features/dashboard)のAccountsタブで`w`を押して確認するか、自分で`config.toml`の先頭、最初の`[[group]]`、`[[profile]]`、`[[folder]]`より上に設定を追加します。
+2. [ダッシュボード](/features/dashboard)でSettingsタブを開き、`auto_switch`を選んで`Enter`を押して確認するか、自分で`config.toml`の先頭、最初の`[[group]]`、`[[profile]]`、`[[folder]]`より上に設定を追加します。
 
    ```toml
    # ~/.config/ccam/config.toml

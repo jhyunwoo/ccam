@@ -4,7 +4,7 @@ description: "ccam kwenye terminal hufungua dashibodi ya skrini nzima: akaunti, 
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 `ccam` ikiendeshwa bila hoja hufungua dashibodi ya skrini nzima, mradi standard input na output ni terminal; vinginevyo huchapisha `ccam list`. Dashibodi huonyesha kila akaunti pamoja na matumizi na vikundi vyake, na hufanya kazi zile zile za amri: kuanzisha, kuongeza, kuingia, kubadilisha vikundi, kuweka kanuni za folda, kuorodhesha vipindi vya chinichini, kukagua na kurekebisha. Ukianzisha akaunti au ukifungua kipindi cha chinichini, dashibodi hufungwa. Ukiongeza akaunti au ukiingia, huiachia terminal kwa muda mfupi, kisha hurudi.
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Mstari ulio chini ya majina ya vichupo hueleza kwa sentensi moja kichupo cha sasa ni cha nini. Kwenye terminal pana zaidi, kichupo cha Accounts huonyesha pia barua pepe ya kila akaunti. Kwenye terminal yenye upana wa takriban safu wima 90 au zaidi, mwisho wa mstari wa vichupo huonyesha kwenye kila kichupo kama [`auto_switch`](/features/auto-switch) imewashwa (Linux na macOS; Windows huipuuza); `w` kwenye kichupo cha Accounts huiwasha au kuizima. Ikiwa imewashwa, kichupo cha Health huorodhesha kile inachohitaji bado: Claude Code 2.1.214 au mpya zaidi, na plugin ya ccam iliyowashwa katika kila akaunti inayoingia kwa usajili wa Claude. Wakati [vipaumbele](/docs/account-selection#priority) vimewashwa, mstari wa vichupo huonyesha pia `priority on` pale penye nafasi, na kichupo cha Accounts huongeza safu wima ya `Prio` (`-` kwa kisicho na kipaumbele). Akaunti zinapochaguliwa kwa [mkakati](/docs/account-selection#choosing-by-usage) usiokuwa wa chaguo-msingi, mstari wa vichupo huutaja pale penye nafasi: `by weekly reset`, `by 5-hour reset` au `by balance`. Terminal nyembamba huondoa `priority on` kwanza, kisha mkakati.
+Mstari ulio chini ya majina ya vichupo hueleza kwa sentensi moja kichupo cha sasa ni cha nini. Kwenye terminal pana zaidi, kichupo cha Accounts huonyesha pia barua pepe ya kila akaunti. Kwenye terminal yenye upana wa takriban safu wima 100 au zaidi, mwisho wa mstari wa vichupo huonyesha kwenye kila kichupo kama [`auto_switch`](/features/auto-switch) imewashwa (Linux na macOS; Windows huipuuza); [kichupo cha Settings](#the-settings-tab) huiwasha au kuizima. Ikiwa imewashwa, kichupo cha Health huorodhesha kile inachohitaji bado: Claude Code 2.1.214 au mpya zaidi, na plugin ya ccam iliyowashwa katika kila akaunti inayoingia kwa usajili wa Claude. Wakati [vipaumbele](/docs/account-selection#priority) vimewashwa, mstari wa vichupo huonyesha pia `priority on` pale penye nafasi, na kichupo cha Accounts huongeza safu wima ya `Prio` (`-` kwa kisicho na kipaumbele). Akaunti zinapochaguliwa kwa [mkakati](/docs/account-selection#choosing-by-usage) usiokuwa wa chaguo-msingi, mstari wa vichupo huutaja pale penye nafasi: `by weekly reset`, `by 5-hour reset` au `by balance`. Terminal nyembamba huondoa `priority on` kwanza, kisha mkakati.
 
 Kila inapofunguliwa, dashibodi huuliza GitHub chinichini kama kuna toleo jipya la ccam. Fremu ya kwanza haisubiri jibu hilo, na ukiwa nje ya mtandao hakuna kinachoonyeshwa. Toleo jipya likiwepo, mstari ulio chini ya kichwa hulipendekeza:
 
@@ -49,6 +49,7 @@ Kukiwa na akaunti mbili au zaidi, mstari ulio juu ya jedwali huonyesha ni kiasi 
 | Extensions | kile ambacho [`ccam ext`](/features/ext) huonyesha: kila kiendelezi mara moja tu pamoja na vikundi kinakotoka, `off:` akaunti ambazo plugin haijawashwa ndani yake, seva za akaunti yenyewe zinazotumika kwa folda hii pekee, `This folder's project`, na matatizo yasiyohusu akaunti yoyote | `r` pakia upya |
 | Sign-ins | seva za MCP ambazo kila akaunti bado inahitaji kuingia kwazo, pamoja na kiungo cha kuingia na hali yake (hapa chini) | `enter` fungua kiungo, `o` fungua viungo vyote vinavyosubiri, `p` bandika redirect URL, `x` ruka, `r` kagua tena |
 | Health | ripoti ya [`ccam doctor`](/features/doctor), kisanduku kimoja kwa kila akaunti (hapa chini) | `f` rekebisha kisanduku kilichochaguliwa, `F` rekebisha vyote (`doctor --fix`), `↑`/`↓` hama kati ya visanduku |
+| Settings | kama [vipaumbele](/docs/account-selection#priority) vimewashwa, jinsi [akaunti zinavyochaguliwa kwa matumizi](/docs/account-selection#choosing-by-usage) na kama [`auto_switch`](/features/auto-switch) imewashwa (hapa chini) | `↑`/`↓` hama, `enter` washa au zima, au chagua |
 
 `←`/`→` au `Tab` hubadili kichupo, na `?` huorodhesha vitufe vya kichupo cha sasa. `r` huonyesha upya matumizi bila kupitia cache fupi, huhuisha tokeni za ufikiaji zilizoisha muda, na hupakia upya vichupo vya Agents, Extensions, Sign-ins na Health. `q` au `Esc` hufunga dashibodi. Kufunga husubiri uhuishaji ambao tayari umetumwa: huenda seva imeshabadilisha refresh token, na jibu lake pekee ndilo lenye taarifa za kuingia.
 
@@ -69,10 +70,7 @@ Kukiwa na akaunti mbili au zaidi, mstari ulio juu ya jedwali huonyesha ni kiasi 
 | `f` | Itumie katika folda ya sasa |
 | `e` | Ibadilishe jina |
 | `c` | Weka au ondoa amri yake ya njia fupi |
-| `p` | Weka [kipaumbele](/docs/account-selection#priority) chake: 1 au zaidi, namba ndogo hutumika kwanza; acha tupu kwa kutokuwa nacho |
-| `P` | Washa au zima vipaumbele (`use_priority`) |
-| `b` | Chagua jinsi akaunti zinavyochaguliwa kwa matumizi ([mikakati](/docs/account-selection#choosing-by-usage)): nafasi kubwa zaidi kwa sasa, kuanza upya kwa wiki mapema zaidi, kuanza upya kwa saa 5 mapema zaidi, au matumizi ya wiki yenye usawa; huhifadhiwa kama `auto_strategy`. Kwenye terminal yenye upana wa takriban safu wima 100 au zaidi, mstari wa vitufe chini huitaja (`b for how n chooses`) |
-| `w` | Washa au zima [`auto_switch`](/features/auto-switch) (Linux na macOS). Kuiwasha huuliza kwanza; hutumika kwa vipindi vitakavyoanza baada ya hapo |
+| `p` | Weka [kipaumbele](/docs/account-selection#priority) chake: 1 au zaidi, namba ndogo hutumika kwanza; acha tupu kwa kutokuwa nacho. Vipaumbele huhesabiwa tu vikiwa vimewashwa kwenye [kichupo cha Settings](#the-settings-tab) |
 | `x` | Iondoe (huuliza kwanza, huku No ikiwa imechaguliwa) |
 
 ## Kichupo cha Health
@@ -108,7 +106,7 @@ Unapofungua kichupo cha Health, huendesha ukaguzi wa [`ccam doctor`](/features/d
 Kichupo cha Agents huonyesha kile ambacho [`ccam agents`](/features/agents) huchapisha: vipindi vya chinichini na vipindi vilivyo wazi vya kila akaunti, pamoja na akaunti inayomiliki kila kipindi. Huiuliza Claude Code ya kila akaunti kwa wakati mmoja (`claude agents --json`, kila moja ikisubiriwa kwa muda usiozidi sekunde 15) unapofungua kichupo kwa mara ya kwanza, unapobonyeza `r`, baada ya kusimamisha kipindi na baada ya usanidi kubadilika. Hadi zote zijibu, kichupo husema `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Kila akaunti huhifadhi taarifa zake yenyewe za kuingia kwenye seva za MCP, kwa h
 Mistari hujitokeza kadiri kila akaunti inavyojibu, chini ya `Checking 3 accounts…`. Akaunti zote zikishajibu, ccam huendesha `claude mcp login <server> --no-browser` kama akaunti ya kila mstari, sita kwa wakati mmoja; mistari mingine huonyesha `queued` hadi nafasi ipatikane.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ Connector ya claude.ai huja pamoja na akaunti ya Claude, kwa hiyo akaunti zilizo
 Kwenye mashine unayoifikia kupitia SSH, kivinjari huendeshwa kwenye kompyuta nyingine. Baada ya kuidhinisha, kivinjari huenda kwenye anwani ya `http://localhost:…/callback?code=…&state=…` ambayo haifunguki, na kichupo husema `On a remote machine, press p and paste the address from the browser after approving.` `p` hupokea anwani hiyo na kuipitisha kwa kuingia kunakosubiri. ccam hukagua kwanza kwamba anwani hiyo ni ya kiungo cha sasa cha mstari uliochaguliwa, na hukataa anwani ya mstari mwingine au ya kiungo kilichoisha muda kwa `this redirect URL belongs to another sign-in or an expired link`. Connector haina anwani ya kubandika.
 
 Michakato ya kuingia huendelea unapotazama vichupo vingine. Husimama dashibodi inapofungwa, hata inapokabidhi terminal ili kuongeza akaunti au kuingia. Akaunti ambayo haikuweza kukaguliwa hupata mstari chini ya orodha, kama `could not check: claude mcp list did not finish within 1m0s`. Kusipokuwa na kinachohitaji kuingia, kichupo husema `Every account is signed in to every MCP server it loads.`
+
+## Kichupo cha Settings
+
+Kichupo cha Settings huhifadhi chaguo zinazotumika kwa akaunti zote, si kwa akaunti moja. `↑`/`↓` husogeza kati ya mistari yake sita, na `Enter` hubadilisha mstari uliochaguliwa. Kila badiliko huhifadhiwa kwenye `config.toml` papo hapo, na mstari wa hali husema kilichobadilika.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` huwasha au huzima `use_priority`. Namba ya akaunti huwekwa kwa `p` kwenye kichupo cha Accounts, na namba hizo huhesabiwa tu wakati mpangilio huu umewashwa ([Kipaumbele](/docs/account-selection#priority)). Mstari wa hali husema `priority is on: the lowest number with room goes first` au `priority is off: accounts are chosen by usage alone`.
+- Mistari minne iliyo chini ya `Choose accounts by` ni [mikakati](/docs/account-selection#choosing-by-usage), na ule wenye alama ndio unaotumika. `Enter` kwenye mstari mwingine huuchagua na kuuhifadhi kama `auto_strategy`: `Most room now` ni `headroom`, `Weekly reset soonest` ni `expiring-weekly`, `5-hour reset soonest` ni `expiring` na `Even weekly use` ni `balance`. Kwa kuwa `headroom` ndiyo chaguo-msingi, kuchagua `Most room now` huondoa `auto_strategy` kwenye faili. Mstari wa hali husema, kwa mfano, `accounts are now chosen by weekly reset soonest (expiring-weekly)`. `Enter` kwenye mstari wenye alama haiandiki chochote. `config.toml` ikiwa na `auto_strategy` ambayo ccam haiijui, hakuna mstari wenye alama, na kuchagua mstari wowote huibadilisha.
+- `auto_switch` huwasha au huzima mpangilio wa jina hilo (Linux na macOS). `Enter` huuzima papo hapo. Kuuwasha huuliza kwanza, kwa sababu huhamisha vipindi vyako kati ya akaunti, na kama hilo linaendana na masharti ya Anthropic ni uamuzi wako ([maelezo](/features/auto-switch#anthropic-s-terms)). Hutumika kwa vipindi vitakavyoanza baada ya hapo. Windows huupuuza mpangilio huo: mstari hufifishwa na husema `ignored on Windows`, na `Enter` husema hivyo na haihifadhi chochote.
 
 ## Kubadilisha vikundi
 

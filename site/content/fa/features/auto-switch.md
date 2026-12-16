@@ -4,7 +4,7 @@ description: "با روشن بودن auto_switch، ccam نشست Claude Code ر�
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "35b87be8e047"
+sourceHash: "b0aba590dd87"
 ---
 
 با `auto_switch = true` (در Linux و macOS)، وقتی Claude Code نشستی را در سقف مصرف متوقف می‌کند، ccam خودش آن نشست را به حساب دیگری می‌برد و گفتگو بی‌آنکه فرمانی بدهید همان‌جا ادامه پیدا می‌کند. این قابلیت به‌طور پیش‌فرض خاموش و هنوز آزمایشی است و روشن کردنش ممکن است شرایط طرح شما را نقض کند ([پایین‌تر](#anthropic-s-terms)). بدون آن، خودتان با `ccam next --continue` یا `/ccam:switch` حساب را عوض می‌کنید ([ادامه کار هنگام رسیدن به سقف](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## روشن کردن
 
 1. [پلاگین ccam](/docs/install#claude-code-plugin) را در همه حساب‌ها روشن کنید و از Claude Code 2.1.214 یا جدیدتر استفاده کنید؛ این نسخه‌ها شناسه فرایند خود را به هوک پلاگین می‌دهند (`CLAUDE_PID`).
-2. در زبانه Accounts [داشبورد](/features/dashboard) کلید `w` را بزنید و تأیید کنید، یا خودتان تنظیم را در بالای `config.toml` اضافه کنید، بالاتر از نخستین `[[group]]`، `[[profile]]` یا `[[folder]]`:
+2. در [داشبورد](/features/dashboard) زبانه Settings را باز کنید، `auto_switch` را انتخاب کنید، `Enter` را بزنید و تأیید کنید؛ یا خودتان تنظیم را در بالای `config.toml` اضافه کنید، بالاتر از نخستین `[[group]]`، `[[profile]]` یا `[[folder]]`:
 
    ```toml
    # ~/.config/ccam/config.toml

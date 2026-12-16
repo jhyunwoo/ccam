@@ -4,7 +4,7 @@ description: "ટર્મિનલમાં ccam ચલાવતાં એક�
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 આર્ગ્યુમેન્ટ વગર `ccam` ચલાવો અને standard input તથા output ટર્મિનલ હોય, તો ફુલ-સ્ક્રીન ડેશબોર્ડ ખૂલે છે; નહીં તો ccam `ccam list` નું output છાપે છે. ડેશબોર્ડમાં દરેક એકાઉન્ટ તેના વપરાશ અને ગ્રુપ સાથે દેખાય છે, અને કમાન્ડથી થતાં કામ અહીંથી પણ થાય છે: Claude Code શરૂ કરવું, એકાઉન્ટ ઉમેરવું, લૉગિન કરવું, ગ્રુપ બદલવાં, ફોલ્ડરના નિયમો સેટ કરવા, બૅકગ્રાઉન્ડ સેશનની યાદી જોવી, તપાસ અને સમારકામ. Claude Code શરૂ કરો કે બૅકગ્રાઉન્ડ સેશન સાથે જોડાઓ, એટલે ડેશબોર્ડ બંધ થાય છે. એકાઉન્ટ ઉમેરતી કે લૉગિન કરતી વખતે ડેશબોર્ડ થોડી વાર માટે ટર્મિનલ ખાલી કરી આપે છે અને પછી પાછું આવે છે.
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-ટૅબનાં નામની નીચેની લાઇન એક વાક્યમાં કહે છે કે હાલનું ટૅબ શેના માટે છે. પહોળા ટર્મિનલ પર Accounts ટૅબમાં દરેક એકાઉન્ટનો ઇમેઇલ પણ દેખાય છે. ટર્મિનલ લગભગ 90 કૉલમ કે તેથી વધુ પહોળું હોય તો દરેક ટૅબ પર ટૅબવાળી લાઇનના છેડે લખેલું હોય છે કે [`auto_switch`](/features/auto-switch) ચાલુ છે કે નહીં (Linux અને macOS; Windows તેને અવગણે છે); Accounts ટૅબમાં `w` તેને ચાલુ કે બંધ કરે છે. એ ચાલુ હોય ત્યારે Health ટૅબમાં એની હજી બાકી રહેલી શરતો દેખાય છે: Claude Code 2.1.214 કે પછીનું વર્ઝન, અને Claude subscription થી સાઇન ઇન કરતા દરેક એકાઉન્ટમાં ચાલુ કરેલું ccam plugin. [પ્રાથમિકતાઓ](/docs/account-selection#priority) ચાલુ હોય ત્યારે જ્યાં જગ્યા હોય ત્યાં ટૅબવાળી લાઇન `priority on` પણ કહે છે, અને Accounts ટૅબમાં `Prio` કૉલમ ઉમેરાય છે (પ્રાથમિકતા ન હોય તો `-`). એકાઉન્ટ ડિફૉલ્ટ સિવાયની [વ્યૂહરચના](/docs/account-selection#choosing-by-usage) થી પસંદ થતાં હોય ત્યારે જ્યાં જગ્યા હોય ત્યાં ટૅબવાળી લાઇન તેનું નામ આપે છે: `by weekly reset`, `by 5-hour reset` કે `by balance`. સાંકડું ટર્મિનલ પહેલાં `priority on` કાઢી નાખે છે, પછી વ્યૂહરચના.
+ટૅબનાં નામની નીચેની લાઇન એક વાક્યમાં કહે છે કે હાલનું ટૅબ શેના માટે છે. પહોળા ટર્મિનલ પર Accounts ટૅબમાં દરેક એકાઉન્ટનો ઇમેઇલ પણ દેખાય છે. ટર્મિનલ લગભગ 100 કૉલમ કે તેથી વધુ પહોળું હોય તો દરેક ટૅબ પર ટૅબવાળી લાઇનના છેડે લખેલું હોય છે કે [`auto_switch`](/features/auto-switch) ચાલુ છે કે નહીં (Linux અને macOS; Windows તેને અવગણે છે); [Settings ટૅબ](#the-settings-tab) તેને ચાલુ કે બંધ કરે છે. એ ચાલુ હોય ત્યારે Health ટૅબમાં એની હજી બાકી રહેલી શરતો દેખાય છે: Claude Code 2.1.214 કે પછીનું વર્ઝન, અને Claude subscription થી સાઇન ઇન કરતા દરેક એકાઉન્ટમાં ચાલુ કરેલું ccam plugin. [પ્રાથમિકતાઓ](/docs/account-selection#priority) ચાલુ હોય ત્યારે જ્યાં જગ્યા હોય ત્યાં ટૅબવાળી લાઇન `priority on` પણ કહે છે, અને Accounts ટૅબમાં `Prio` કૉલમ ઉમેરાય છે (પ્રાથમિકતા ન હોય તો `-`). એકાઉન્ટ ડિફૉલ્ટ સિવાયની [વ્યૂહરચના](/docs/account-selection#choosing-by-usage) થી પસંદ થતાં હોય ત્યારે જ્યાં જગ્યા હોય ત્યાં ટૅબવાળી લાઇન તેનું નામ આપે છે: `by weekly reset`, `by 5-hour reset` કે `by balance`. સાંકડું ટર્મિનલ પહેલાં `priority on` કાઢી નાખે છે, પછી વ્યૂહરચના.
 
 ડેશબોર્ડ ખૂલે ત્યારે દર વખતે બૅકગ્રાઉન્ડમાં GitHub ને પૂછે છે કે ccam નું નવું રિલીઝ આવ્યું છે કે નહીં. પહેલી ફ્રેમ આ જવાબની રાહ જોતી નથી, અને તમે ઑફલાઇન હો તો કંઈ દેખાતું નથી. નવું રિલીઝ હોય તો શીર્ષકની નીચે એક લાઇન તેની ભલામણ કરે છે:
 
@@ -49,6 +49,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | [`ccam ext`](/features/ext) જે બતાવે છે તે: દરેક એક્સટેન્શન એક જ વાર, તે જે ગ્રુપમાંથી આવે છે તેની સાથે; `off:` પછી એ એકાઉન્ટ જેમાં plugin ચાલુ નથી; એકાઉન્ટના પોતાના સર્વર જે ફક્ત આ ફોલ્ડરમાં લાગુ પડે છે; `This folder's project`; અને કોઈ એકાઉન્ટની ન હોય તેવી સમસ્યાઓ | `r` ફરી લોડ કરવું |
 | Sign-ins | દરેક એકાઉન્ટે હજી જે MCP સર્વરમાં સાઇન ઇન કરવાનું બાકી છે તે, સાઇન-ઇનની લિંક અને તેની સ્થિતિ સાથે (નીચે જુઓ) | `enter` લિંક ખોલવી, `o` રાહ જોતી બધી લિંક ખોલવી, `p` redirect URL પેસ્ટ કરવું, `x` છોડી દેવું, `r` ફરી તપાસવું |
 | Health | [`ccam doctor`](/features/doctor) નાં તારણ, દરેક એકાઉન્ટનું એક બૉક્સ (નીચે જુઓ) | `f` પસંદ કરેલું બૉક્સ સુધારવું, `F` બધું સુધારવું (`doctor --fix`), `↑`/`↓` બૉક્સ વચ્ચે ખસવું |
+| Settings | [પ્રાથમિકતાઓ](/docs/account-selection#priority) ચાલુ છે કે નહીં, એકાઉન્ટ [વપરાશ પ્રમાણે કેવી રીતે પસંદ થાય છે](/docs/account-selection#choosing-by-usage) અને [`auto_switch`](/features/auto-switch) ચાલુ છે કે નહીં (નીચે જુઓ) | `↑`/`↓` ખસવું, `enter` ચાલુ કે બંધ કરવું, કે પસંદ કરવું |
 
 `←`/`→` કે `Tab` થી ટૅબ બદલાય છે, અને `?` હાલના ટૅબની બધી કી બતાવે છે. `r` ટૂંકી કૅશને બાજુએ મૂકીને વપરાશ ફરી મેળવે છે, મુદત પૂરી થયેલા access token રિન્યૂ કરે છે અને Agents, Extensions, Sign-ins તથા Health ટૅબ ફરી લોડ કરે છે. `q` કે `Esc` થી બહાર નીકળાય છે. રિન્યૂ કરવાની request પહેલેથી મોકલાઈ ગઈ હોય, તો બહાર નીકળતાં પહેલાં ccam તેના જવાબની રાહ જુએ છે: સર્વરે refresh token બદલી નાખ્યો હોઈ શકે, અને નવું લૉગિન ફક્ત એ જવાબમાં જ હોય છે.
 
@@ -69,10 +70,7 @@ sourceHash: "e86dcba766ab"
 | `f` | તેને હાલના ફોલ્ડરમાં વાપરે છે |
 | `e` | તેનું નામ બદલે છે |
 | `c` | તેનો શૉર્ટકટ કમાન્ડ સેટ કરે છે કે દૂર કરે છે |
-| `p` | તેની [પ્રાથમિકતા](/docs/account-selection#priority) સેટ કરે છે: 1 કે વધુ, નાનો નંબર પહેલાં વપરાય છે; ખાલી એટલે પ્રાથમિકતા નહીં |
-| `P` | પ્રાથમિકતાઓ ચાલુ કે બંધ કરે છે (`use_priority`) |
-| `b` | વપરાશ પ્રમાણે એકાઉન્ટ કેવી રીતે પસંદ થાય તે પસંદ કરે છે ([વ્યૂહરચનાઓ](/docs/account-selection#choosing-by-usage)): અત્યારે સૌથી વધુ જગ્યા, સાપ્તાહિક રીસેટ સૌથી વહેલો, 5 કલાકનો રીસેટ સૌથી વહેલો કે સરખો સાપ્તાહિક વપરાશ; `auto_strategy` તરીકે સેવ થાય છે. લગભગ 100 કૉલમ કે તેથી વધુ પહોળા ટર્મિનલ પર નીચેની કી લાઇન તેનું નામ આપે છે (`b for how n chooses`) |
-| `w` | [`auto_switch`](/features/auto-switch) ચાલુ કે બંધ કરે છે (Linux અને macOS). ચાલુ કરતાં પહેલાં પૂછે છે; ત્યાર પછી શરૂ થતાં સેશનમાં તે લાગુ પડે છે |
+| `p` | તેની [પ્રાથમિકતા](/docs/account-selection#priority) સેટ કરે છે: 1 કે વધુ, નાનો નંબર પહેલાં વપરાય છે; ખાલી એટલે પ્રાથમિકતા નહીં. પ્રાથમિકતાઓ ફક્ત ત્યારે જ ગણાય છે જ્યારે તે [Settings ટૅબ](#the-settings-tab) માં ચાલુ કરેલી હોય |
 | `x` | તેને દૂર કરે છે (પહેલાં પૂછે છે, અને No પસંદ કરેલું હોય છે) |
 
 ## Health ટૅબ
@@ -108,7 +106,7 @@ Health ટૅબ ખોલો ત્યારે તે [`ccam doctor`](/feature
 Agents ટૅબમાં [`ccam agents`](/features/agents) જે છાપે છે તે દેખાય છે: દરેક એકાઉન્ટનાં બૅકગ્રાઉન્ડ સેશન અને ખુલ્લાં સેશન, અને દરેક સેશન કયા એકાઉન્ટનું છે. ટૅબ પહેલી વાર ખોલો ત્યારે, `r` દબાવો ત્યારે, કોઈ સેશન બંધ કર્યા પછી અને કૉન્ફિગ બદલાયા પછી, ડેશબોર્ડ બધાં એકાઉન્ટના Claude Code ને એકસાથે પૂછે છે (`claude agents --json`, દરેક માટે 15 સેકન્ડનો timeout). બધાંનો જવાબ ન આવે ત્યાં સુધી `Asking every account's Claude Code for its sessions…` દેખાય છે.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Agents ટૅબમાં [`ccam agents`](/features/agents) જે છાપે 
 જેમ જેમ એકાઉન્ટ જવાબ આપે તેમ તેમ `Checking 3 accounts…` ની નીચે હરોળો આવતી જાય છે. બધાં એકાઉન્ટનો જવાબ આવી જાય પછી ccam દરેક હરોળ માટે એ જ એકાઉન્ટથી `claude mcp login <server> --no-browser` ચલાવે છે, એક સાથે છ; બાકીની હરોળોમાં જગ્યા ખાલી થાય ત્યાં સુધી `queued` દેખાય છે.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ claude.ai connector Claude એકાઉન્ટ સાથે આવે છે, 
 જે મશીન પર તમે SSH થી પહોંચો છો, ત્યાં બ્રાઉઝર બીજા કમ્પ્યુટર પર ચાલે છે. મંજૂરી આપ્યા પછી બ્રાઉઝર `http://localhost:…/callback?code=…&state=…` જેવા સરનામે જાય છે જે ખૂલતું નથી, અને ટૅબમાં `On a remote machine, press p and paste the address from the browser after approving.` દેખાય છે. `p` એ સરનામું લઈને રાહ જોતા લૉગિનને આપે છે. ccam પહેલાં તપાસે છે કે સરનામું પસંદ કરેલી હરોળની હાલની લિંકનું જ છે, અને બીજી હરોળનું કે મુદત પૂરી થયેલી લિંકનું સરનામું `this redirect URL belongs to another sign-in or an expired link` કહીને નકારે છે. connector માટે પેસ્ટ કરવા જેવું કોઈ સરનામું હોતું નથી.
 
 તમે બીજાં ટૅબ જોતા હો ત્યારે પણ સાઇન-ઇન ચાલુ રહે છે. ડેશબોર્ડ બંધ થાય ત્યારે તે અટકી જાય છે, એકાઉન્ટ ઉમેરવા કે લૉગિન કરવા માટે ડેશબોર્ડ ટર્મિનલ સોંપે ત્યારે પણ. જે એકાઉન્ટ તપાસી ન શકાયું તેના માટે યાદીની નીચે એક લાઇન આવે છે, જેમ કે `could not check: claude mcp list did not finish within 1m0s`. ક્યાંય સાઇન-ઇનની જરૂર ન હોય ત્યારે ટૅબમાં `Every account is signed in to every MCP server it loads.` દેખાય છે.
+
+## Settings ટૅબ
+
+Settings ટૅબમાં એવી પસંદગીઓ છે જે કોઈ એક એકાઉન્ટને નહીં, બધાં એકાઉન્ટને લાગુ પડે છે. `↑`/`↓` તેની છ હરોળ વચ્ચે ખસે છે અને `Enter` cursor નીચેની હરોળ બદલે છે. દરેક ફેરફાર તરત `config.toml` માં સેવ થાય છે, અને સ્ટેટસ લાઇન કહે છે કે શું બદલાયું.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` `use_priority` ને ચાલુ કે બંધ કરે છે. એકાઉન્ટનો નંબર તમે Accounts ટૅબમાં `p` થી સેટ કરો છો, અને એ નંબર ફક્ત ત્યારે જ ગણાય છે જ્યારે આ ચાલુ હોય ([પ્રાથમિકતા](/docs/account-selection#priority)). સ્ટેટસ લાઇન `priority is on: the lowest number with room goes first` કે `priority is off: accounts are chosen by usage alone` કહે છે.
+- `Choose accounts by` હેઠળની ચાર હરોળ [વ્યૂહરચનાઓ](/docs/account-selection#choosing-by-usage) છે, અને જેના પર નિશાની હોય તે હાલમાં વપરાય છે. બીજી હરોળ પર `Enter` દબાવો તો તે પસંદ થાય છે અને `auto_strategy` તરીકે સેવ થાય છે: `Most room now` એટલે `headroom`, `Weekly reset soonest` એટલે `expiring-weekly`, `5-hour reset soonest` એટલે `expiring` અને `Even weekly use` એટલે `balance`. `headroom` ડિફૉલ્ટ હોવાથી `Most room now` પસંદ કરો તો ફાઇલમાંથી `auto_strategy` દૂર થાય છે. સ્ટેટસ લાઇન, ઉદાહરણ તરીકે, `accounts are now chosen by weekly reset soonest (expiring-weekly)` કહે છે. નિશાનીવાળી હરોળ પર `Enter` કંઈ લખતું નથી. `config.toml` માં ccam ને ન ઓળખાતું `auto_strategy` હોય, તો કોઈ હરોળ પર નિશાની હોતી નથી, અને કોઈ પણ હરોળ પસંદ કરો તો તે તેને બદલી નાખે છે.
+- `auto_switch` એ જ નામનું સેટિંગ ચાલુ કે બંધ કરે છે (Linux અને macOS). `Enter` તેને તરત બંધ કરે છે. ચાલુ કરતાં પહેલાં પૂછે છે, કારણ કે તે તમારાં સેશન એક એકાઉન્ટથી બીજામાં ખસેડે છે, અને એ Anthropic ની શરતો સાથે બંધબેસે છે કે નહીં તે તમારે નક્કી કરવાનું છે ([વિગતો](/features/auto-switch#anthropic-s-terms)). ત્યાર પછી શરૂ થતાં સેશનમાં તે લાગુ પડે છે. Windows આ સેટિંગને અવગણે છે: હરોળ ઝાંખી દેખાય છે અને `ignored on Windows` કહે છે, અને `Enter` એ જ કહે છે અને કંઈ સેવ કરતું નથી.
 
 ## ગ્રુપ બદલવાં
 

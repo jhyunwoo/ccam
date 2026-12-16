@@ -4,7 +4,7 @@ description: "Dans un terminal, ccam ouvre un tableau de bord plein écran : com
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 Sans argument, `ccam` ouvre un tableau de bord plein écran lorsque l'entrée et la sortie standard sont un terminal ; sinon, il affiche la même chose que `ccam list`. Le tableau de bord présente chaque compte avec son utilisation et ses groupes, et fait tout ce que font les commandes : lancer un compte, en ajouter un, se connecter, modifier les groupes, définir des règles de dossier, lister les sessions en arrière-plan, vérifier et réparer. Il se ferme quand vous lancez un compte ou que vous vous rattachez à une session en arrière-plan. Pour ajouter un compte ou vous connecter, il vous cède le terminal un instant, puis revient.
@@ -12,7 +12,7 @@ Sans argument, `ccam` ouvre un tableau de bord plein écran lorsque l'entrée et
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ Sans argument, `ccam` ouvre un tableau de bord plein écran lorsque l'entrée et
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sous les noms des onglets, une ligne résume en une phrase à quoi sert l'onglet affiché. Dans un terminal plus large, l'onglet Accounts montre aussi l'adresse e-mail de chaque compte. Dans un terminal d'environ 90 colonnes ou plus, la fin de la ligne des onglets indique, quel que soit l'onglet, si [`auto_switch`](/features/auto-switch) est activé (Linux et macOS ; Windows l'ignore) ; `w` dans l'onglet Accounts l'active ou le désactive. Dans ce cas, l'onglet Health liste les conditions qui ne sont pas encore remplies : Claude Code 2.1.214 ou plus récent, et le plugin ccam activé dans chaque compte qui se connecte avec un abonnement Claude. Tant que les [priorités](/docs/account-selection#priority) sont activées, la ligne des onglets indique aussi `priority on` quand il y a de la place, et l'onglet Accounts ajoute une colonne `Prio` (`-` si aucune). Quand les comptes sont choisis selon une [stratégie](/docs/account-selection#choosing-by-usage) autre que celle par défaut, la ligne des onglets la nomme quand il y a de la place : `by weekly reset`, `by 5-hour reset` ou `by balance`. Un terminal étroit supprime d'abord `priority on`, puis la stratégie.
+Sous les noms des onglets, une ligne résume en une phrase à quoi sert l'onglet affiché. Dans un terminal plus large, l'onglet Accounts montre aussi l'adresse e-mail de chaque compte. Dans un terminal d'environ 100 colonnes ou plus, la fin de la ligne des onglets indique, quel que soit l'onglet, si [`auto_switch`](/features/auto-switch) est activé (Linux et macOS ; Windows l'ignore) ; l'[onglet Settings](#the-settings-tab) l'active ou le désactive. Dans ce cas, l'onglet Health liste les conditions qui ne sont pas encore remplies : Claude Code 2.1.214 ou plus récent, et le plugin ccam activé dans chaque compte qui se connecte avec un abonnement Claude. Tant que les [priorités](/docs/account-selection#priority) sont activées, la ligne des onglets indique aussi `priority on` quand il y a de la place, et l'onglet Accounts ajoute une colonne `Prio` (`-` si aucune). Quand les comptes sont choisis selon une [stratégie](/docs/account-selection#choosing-by-usage) autre que celle par défaut, la ligne des onglets la nomme quand il y a de la place : `by weekly reset`, `by 5-hour reset` ou `by balance`. Un terminal étroit supprime d'abord `priority on`, puis la stratégie.
 
 À chaque ouverture, le tableau de bord demande en arrière-plan à GitHub s'il existe une version plus récente de ccam. Le premier affichage n'attend jamais la réponse, et rien ne s'affiche si vous êtes hors ligne. Quand une nouvelle version existe, une ligne sous le titre la recommande :
 
@@ -49,6 +49,7 @@ Avec au moins deux comptes, la ligne au-dessus du tableau indique quelle part de
 | Extensions | ce que montre [`ccam ext`](/features/ext) : chaque extension une seule fois avec les groupes d'où elle vient, `off:` les comptes où un plugin n'est pas activé, les serveurs propres au compte qui ne valent que pour ce dossier, `This folder's project`, et les problèmes qui ne concernent aucun compte | `r` recharger |
 | Sign-ins | les serveurs MCP auxquels chaque compte doit encore se connecter, avec un lien de connexion et son état (voir plus bas) | `enter` ouvrir le lien, `o` ouvrir tous les liens en attente, `p` coller l'URL de redirection, `x` ignorer, `r` vérifier de nouveau |
 | Health | ce que signale [`ccam doctor`](/features/doctor), avec un encadré par compte (voir plus bas) | `f` réparer l'encadré sélectionné, `F` tout réparer (`doctor --fix`), `↑`/`↓` passer d'un encadré à l'autre |
+| Settings | si les [priorités](/docs/account-selection#priority) sont activées, comment les comptes sont [choisis selon l'utilisation](/docs/account-selection#choosing-by-usage) et si [`auto_switch`](/features/auto-switch) est activé (voir plus bas) | `↑`/`↓` se déplacer, `enter` activer ou désactiver, ou choisir |
 
 `←`/`→` ou `Tab` changent d'onglet, et `?` liste les touches de l'onglet affiché. `r` actualise l'utilisation sans passer par le cache de courte durée, renouvelle les jetons d'accès expirés et recharge les onglets Agents, Extensions, Sign-ins et Health. `q` ou `Esc` quitte. Si un renouvellement est déjà parti, ccam attend sa réponse avant de quitter : le serveur a peut-être remplacé le jeton de renouvellement, et seule cette réponse contient la connexion.
 
@@ -69,10 +70,7 @@ Avec au moins deux comptes, la ligne au-dessus du tableau indique quelle part de
 | `f` | L'utiliser dans le dossier courant |
 | `e` | Le renommer |
 | `c` | Définir ou supprimer sa commande raccourci |
-| `p` | Définir sa [priorité](/docs/account-selection#priority) : 1 ou plus, le nombre le plus bas est utilisé en premier ; vide pour aucune |
-| `P` | Activer ou désactiver les priorités (`use_priority`) |
-| `b` | Choisir comment les comptes sont choisis selon l'utilisation ([stratégies](/docs/account-selection#choosing-by-usage)) : le plus de marge maintenant, réinitialisation hebdomadaire la plus proche, réinitialisation sur 5 heures la plus proche ou utilisation hebdomadaire homogène ; enregistré comme `auto_strategy`. Dans un terminal d'environ 100 colonnes ou plus, la ligne de touches en bas de l'écran le mentionne (`b for how n chooses`) |
-| `w` | Activer ou désactiver [`auto_switch`](/features/auto-switch) (Linux et macOS). L'activation demande d'abord confirmation ; elle s'applique aux sessions lancées ensuite |
+| `p` | Définir sa [priorité](/docs/account-selection#priority) : 1 ou plus, le nombre le plus bas est utilisé en premier ; vide pour aucune. Les priorités ne comptent que tant qu'elles sont activées dans l'[onglet Settings](#the-settings-tab) |
 | `x` | Le supprimer (après confirmation, avec « No » présélectionné) |
 
 ## L'onglet Health
@@ -108,7 +106,7 @@ Avec au moins deux comptes, la ligne au-dessus du tableau indique quelle part de
 L'onglet Agents montre ce qu'affiche [`ccam agents`](/features/agents) : les sessions en arrière-plan et les sessions ouvertes de tous les comptes, avec le compte de chacune. Il interroge le Claude Code de tous les comptes en même temps (`claude agents --json`, avec un délai maximal de 15 secondes pour chacun) à la première ouverture de l'onglet, quand vous appuyez sur `r`, après un arrêt et après une modification de la configuration. Tant que tous n'ont pas répondu, il affiche `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Chaque compte garde ses propres connexions aux serveurs MCP : un serveur que cin
 Les lignes s'affichent sous `Checking 3 accounts…` au fur et à mesure que les comptes répondent. Une fois que tous ont répondu, ccam lance `claude mcp login <server> --no-browser` sous le compte de chaque ligne, six à la fois ; les autres lignes affichent `queued` jusqu'à ce qu'une place se libère.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ Un connecteur claude.ai est lié au compte Claude : les comptes qui corresponden
 Sur une machine à laquelle vous accédez par SSH, le navigateur tourne sur un autre ordinateur. Après votre approbation, il arrive sur une adresse `http://localhost:…/callback?code=…&state=…` qui ne se charge pas, et l'onglet affiche `On a remote machine, press p and paste the address from the browser after approving.` `p` prend cette adresse et la transmet à la connexion en attente. ccam vérifie d'abord que l'adresse correspond au lien actuel de la ligne sélectionnée, et refuse une adresse provenant d'une autre ligne ou d'un lien expiré avec `this redirect URL belongs to another sign-in or an expired link`. Un connecteur n'a pas d'adresse à coller.
 
 Les connexions continuent pendant que vous consultez d'autres onglets. Elles s'arrêtent à la fermeture du tableau de bord, y compris quand il cède le terminal pour ajouter un compte ou se connecter. Un compte qui n'a pas pu être vérifié reçoit une ligne sous la liste, par exemple `could not check: claude mcp list did not finish within 1m0s`. Quand aucune connexion n'est nécessaire, l'onglet affiche `Every account is signed in to every MCP server it loads.`
+
+## L'onglet Settings
+
+L'onglet Settings regroupe les choix qui valent pour tous les comptes, et non pour un seul. `↑`/`↓` se déplacent entre ses six lignes et `Enter` modifie la ligne sous le curseur. Chaque modification est enregistrée aussitôt dans `config.toml`, et la ligne d'état indique ce qui a changé.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` active ou désactive `use_priority`. Vous définissez le numéro d'un compte avec `p` dans l'onglet Accounts, et les numéros ne comptent que tant que ce réglage est activé ([Priorité](/docs/account-selection#priority)). La ligne d'état affiche `priority is on: the lowest number with room goes first` ou `priority is off: accounts are chosen by usage alone`.
+- Les quatre lignes sous `Choose accounts by` sont les [stratégies](/docs/account-selection#choosing-by-usage) ; celle qui est marquée est utilisée. `Enter` sur une autre ligne la choisit et l'enregistre comme `auto_strategy` : `Most room now` correspond à `headroom`, `Weekly reset soonest` à `expiring-weekly`, `5-hour reset soonest` à `expiring` et `Even weekly use` à `balance`. Comme `headroom` est la valeur par défaut, choisir `Most room now` supprime `auto_strategy` du fichier. La ligne d'état affiche, par exemple, `accounts are now chosen by weekly reset soonest (expiring-weekly)`. `Enter` sur la ligne marquée n'écrit rien. Quand `config.toml` contient pour `auto_strategy` une valeur que ccam ne connaît pas, aucune ligne n'est marquée, et choisir n'importe quelle ligne la remplace.
+- `auto_switch` active ou désactive le réglage du même nom (Linux et macOS). `Enter` le désactive aussitôt. L'activer demande d'abord confirmation, parce que ce réglage déplace vos sessions d'un compte à l'autre, et c'est à vous de juger si cela respecte les conditions d'Anthropic ([détails](/features/auto-switch#anthropic-s-terms)). Il s'applique aux sessions lancées ensuite. Windows ignore le réglage : la ligne est grisée et affiche `ignored on Windows`, et `Enter` l'indique sans rien enregistrer.
 
 ## Modifier les groupes
 

@@ -4,7 +4,7 @@ description: "Kung naka-on ang auto_switch, ililipat ng ccam sa ibang account mo
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "35b87be8e047"
+sourceHash: "b0aba590dd87"
 ---
 
 Kapag may `auto_switch = true` (Linux at macOS), kusang inililipat ng ccam sa ibang account ang session na pinahinto ng Claude Code sa usage limit, at doon nagpapatuloy ang usapan nang hindi ka na nagta-type ng command. Naka-off ito bilang default at eksperimental pa, at baka lumabag sa terms ng plan mo ang pag-on nito ([sa ibaba](#anthropic-s-terms)). Kapag hindi ito naka-on, ikaw mismo ang magsi-switch gamit ang `ccam next --continue` o `/ccam:switch` ([Pagpapatuloy sa limit](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## Paano ito i-on
 
 1. I-on ang [ccam plugin](/docs/install#claude-code-plugin) sa bawat account, at gumamit ng Claude Code 2.1.214 o mas bago, na nagpapasa ng process ID nito sa hook ng plugin (`CLAUDE_PID`).
-2. Pindutin ang `w` sa tab na Accounts ng [dashboard](/features/dashboard) at kumpirmahin, o idagdag mismo ang setting sa itaas ng `config.toml`, bago ang unang `[[group]]`, `[[profile]]` o `[[folder]]`:
+2. Sa [dashboard](/features/dashboard), buksan ang tab na Settings, piliin ang `auto_switch`, pindutin ang `Enter` at kumpirmahin; o idagdag mismo ang setting sa itaas ng `config.toml`, bago ang unang `[[group]]`, `[[profile]]` o `[[folder]]`:
 
    ```toml
    # ~/.config/ccam/config.toml

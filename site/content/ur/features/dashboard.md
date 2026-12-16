@@ -4,7 +4,7 @@ description: "ٹرمینل پر ccam ایک فل اسکرین ڈیش بورڈ ک
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 اگر اسٹینڈرڈ اِن پٹ اور آؤٹ پٹ ٹرمینل ہوں تو آرگیومنٹس کے بغیر `ccam` ایک فل اسکرین ڈیش بورڈ کھولتا ہے؛ ورنہ وہی فہرست پرنٹ کرتا ہے جو `ccam list` دکھاتا ہے۔ ڈیش بورڈ پر ہر اکاؤنٹ اپنے استعمال اور گروپس کے ساتھ نظر آتا ہے، اور وہ سب کام یہیں سے ہو جاتے ہیں جو کمانڈز کرتی ہیں: اکاؤنٹ شروع کرنا، نیا اکاؤنٹ شامل کرنا، لاگ اِن، گروپس بدلنا، فولڈر کے اصول مقرر کرنا، بیک گراؤنڈ سیشنز کی فہرست، جانچ اور مرمت۔ کوئی اکاؤنٹ شروع کرنے یا کسی بیک گراؤنڈ سیشن سے جڑنے پر ڈیش بورڈ بند ہو جاتا ہے۔ اکاؤنٹ شامل کرنے یا لاگ اِن کرنے کے لیے ڈیش بورڈ کچھ دیر کے لیے ٹرمینل چھوڑ دیتا ہے اور کام ختم ہوتے ہی واپس آ جاتا ہے۔
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-ٹیبز کے ناموں کے نیچے ایک جملہ بتاتا ہے کہ موجودہ ٹیب کس کام کا ہے۔ ٹرمینل چوڑا ہو تو Accounts ٹیب ہر اکاؤنٹ کی ای میل بھی دکھاتا ہے۔ ٹرمینل تقریباً 90 کالم یا اس سے زیادہ چوڑا ہو تو ہر ٹیب پر، ٹیبز والی لائن کے آخر میں نظر آتا ہے کہ [`auto_switch`](/features/auto-switch) آن ہے یا نہیں (Linux اور macOS پر؛ Windows اسے نظر انداز کرتا ہے)؛ Accounts ٹیب پر `w` اسے آن یا آف کرتا ہے۔ یہ آن ہو تو Health ٹیب وہ شرطیں گنواتا ہے جو ابھی پوری ہونی باقی ہیں: Claude Code 2.1.214 یا اس سے نیا ورژن، اور Claude سبسکرپشن سے سائن اِن کرنے والے ہر اکاؤنٹ میں ccam پلگ اِن کا آن ہونا۔ جب تک [ترجیحات](/docs/account-selection#priority) آن ہوں، جہاں جگہ ہو وہاں ٹیبز والی لائن `priority on` بھی بتاتی ہے، اور Accounts ٹیب میں `Prio` کا ایک کالم بڑھ جاتا ہے (`-` یعنی کوئی ترجیح نہیں)۔ جب اکاؤنٹس ڈیفالٹ کے علاوہ کسی [حکمتِ عملی](/docs/account-selection#choosing-by-usage) سے چنے جائیں تو جہاں جگہ ہو وہاں ٹیبز والی لائن اس کا نام بتاتی ہے: `by weekly reset`، `by 5-hour reset` یا `by balance`۔ ٹرمینل تنگ ہو تو پہلے `priority on` ہٹتا ہے، پھر حکمتِ عملی۔
+ٹیبز کے ناموں کے نیچے ایک جملہ بتاتا ہے کہ موجودہ ٹیب کس کام کا ہے۔ ٹرمینل چوڑا ہو تو Accounts ٹیب ہر اکاؤنٹ کی ای میل بھی دکھاتا ہے۔ ٹرمینل تقریباً 100 کالم یا اس سے زیادہ چوڑا ہو تو ہر ٹیب پر، ٹیبز والی لائن کے آخر میں نظر آتا ہے کہ [`auto_switch`](/features/auto-switch) آن ہے یا نہیں (Linux اور macOS پر؛ Windows اسے نظر انداز کرتا ہے)؛ [Settings ٹیب](#the-settings-tab) اسے آن یا آف کرتا ہے۔ یہ آن ہو تو Health ٹیب وہ شرطیں گنواتا ہے جو ابھی پوری ہونی باقی ہیں: Claude Code 2.1.214 یا اس سے نیا ورژن، اور Claude سبسکرپشن سے سائن اِن کرنے والے ہر اکاؤنٹ میں ccam پلگ اِن کا آن ہونا۔ جب تک [ترجیحات](/docs/account-selection#priority) آن ہوں، جہاں جگہ ہو وہاں ٹیبز والی لائن `priority on` بھی بتاتی ہے، اور Accounts ٹیب میں `Prio` کا ایک کالم بڑھ جاتا ہے (`-` یعنی کوئی ترجیح نہیں)۔ جب اکاؤنٹس ڈیفالٹ کے علاوہ کسی [حکمتِ عملی](/docs/account-selection#choosing-by-usage) سے چنے جائیں تو جہاں جگہ ہو وہاں ٹیبز والی لائن اس کا نام بتاتی ہے: `by weekly reset`، `by 5-hour reset` یا `by balance`۔ ٹرمینل تنگ ہو تو پہلے `priority on` ہٹتا ہے، پھر حکمتِ عملی۔
 
 ہر بار کھلتے وقت ڈیش بورڈ پس منظر میں GitHub سے پوچھتا ہے کہ ccam کی کوئی نئی ریلیز آئی ہے یا نہیں۔ پہلا فریم اس جواب کا انتظار نہیں کرتا، اور آپ آف لائن ہوں تو کچھ نظر نہیں آتا۔ نئی ریلیز ہو تو عنوان کے نیچے ایک لائن اسے انسٹال کرنے کا مشورہ دیتی ہے:
 
@@ -49,6 +49,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | وہی جو [`ccam ext`](/features/ext) دکھاتا ہے: ہر ایکسٹینشن ایک بار، ان گروپس کے ساتھ جن سے وہ آتی ہے؛ `off:` کے ساتھ وہ اکاؤنٹس جن میں وہ پلگ اِن آن نہیں؛ اکاؤنٹ کے اپنے وہ سرورز جو صرف اسی فولڈر پر لاگو ہوتے ہیں، `This folder's project`؛ اور وہ مسائل جو کسی اکاؤنٹ سے متعلق نہیں | `r` دوبارہ لوڈ کریں |
 | Sign-ins | وہ MCP سرورز جن میں ہر اکاؤنٹ کو ابھی سائن اِن کرنا ہے، سائن اِن لنک اور اس کی حالت کے ساتھ (نیچے دیکھیں) | `enter` لنک کھولیں، `o` انتظار کرنے والے سب لنکس کھولیں، `p` ری ڈائریکٹ URL پیسٹ کریں، `x` چھوڑ دیں، `r` دوبارہ چیک کریں |
 | Health | وہی جو [`ccam doctor`](/features/doctor) بتاتا ہے، ہر اکاؤنٹ کا الگ باکس (نیچے دیکھیں) | `f` منتخب باکس کی مرمت، `F` سب کی مرمت (`doctor --fix`)، `↑`/`↓` ایک باکس سے دوسرے پر جائیں |
+| Settings | [ترجیحات](/docs/account-selection#priority) آن ہیں یا نہیں، اکاؤنٹس [استعمال کے حساب سے](/docs/account-selection#choosing-by-usage) کیسے چنے جائیں، اور [`auto_switch`](/features/auto-switch) آن ہے یا نہیں (نیچے دیکھیں) | `↑`/`↓` اوپر نیچے جائیں، `enter` آن یا آف کریں، یا چنیں |
 
 `←`/`→` یا `Tab` سے ٹیب بدلتا ہے اور `?` موجودہ ٹیب کی کلیدیں دکھاتا ہے۔ `r` مختصر کیش کو نظر انداز کر کے استعمال تازہ کرتا ہے، جن ایکسیس ٹوکنز کی میعاد ختم ہو چکی ہو ان کی تجدید کرتا ہے، اور Agents، Extensions، Sign-ins اور Health ٹیبز دوبارہ لوڈ کرتا ہے۔ `q` یا `Esc` سے ڈیش بورڈ بند ہوتا ہے۔ اگر تجدید کی درخواست جا چکی ہو تو ڈیش بورڈ بند ہونے سے پہلے اس کے جواب کا انتظار کرتا ہے، کیونکہ ہو سکتا ہے سرور نے ریفریش ٹوکن بدل دیا ہو اور لاگ اِن اب صرف اسی جواب میں ہو۔
 
@@ -69,10 +70,7 @@ sourceHash: "e86dcba766ab"
 | `f` | اسے موجودہ فولڈر میں استعمال کرنا |
 | `e` | اس کا نام بدلنا |
 | `c` | اس کی شارٹ کٹ کمانڈ مقرر کرنا یا ہٹانا |
-| `p` | اس کی [ترجیح](/docs/account-selection#priority) مقرر کرنا: 1 یا اس سے بڑا نمبر، چھوٹا نمبر پہلے استعمال ہوتا ہے؛ خالی کا مطلب کوئی ترجیح نہیں |
-| `P` | ترجیحات کو آن یا آف کرنا (`use_priority`) |
-| `b` | استعمال کے حساب سے اکاؤنٹ چننے کا طریقہ چننا ([حکمتِ عملیاں](/docs/account-selection#choosing-by-usage)): فی الحال سب سے زیادہ گنجائش، ہفتہ وار ری سیٹ سب سے جلد، 5 گھنٹے کا ری سیٹ سب سے جلد، یا ہفتہ وار استعمال برابر رکھنا؛ `auto_strategy` کے طور پر محفوظ ہوتا ہے۔ ٹرمینل تقریباً 100 کالم یا اس سے زیادہ چوڑا ہو تو نیچے کی کیز والی لائن اس کا ذکر کرتی ہے (`b for how n chooses`) |
-| `w` | [`auto_switch`](/features/auto-switch) کو آن یا آف کرنا (Linux اور macOS پر)۔ آن کرنے سے پہلے پوچھتا ہے؛ یہ اس کے بعد شروع ہونے والے سیشنز پر لاگو ہوتا ہے |
+| `p` | اس کی [ترجیح](/docs/account-selection#priority) مقرر کرنا: 1 یا اس سے بڑا نمبر، چھوٹا نمبر پہلے استعمال ہوتا ہے؛ خالی کا مطلب کوئی ترجیح نہیں۔ ترجیحات صرف اس وقت گنی جاتی ہیں جب انہیں [Settings ٹیب](#the-settings-tab) میں آن کیا گیا ہو |
 | `x` | اسے ہٹانا (پہلے پوچھتا ہے، اور No پہلے سے منتخب ہوتا ہے) |
 
 ## Health ٹیب
@@ -108,7 +106,7 @@ Health ٹیب کھولتے ہی [`ccam doctor`](/features/doctor) والی جا�
 Agents ٹیب وہی دکھاتا ہے جو [`ccam agents`](/features/agents) پرنٹ کرتا ہے: ہر اکاؤنٹ کے بیک گراؤنڈ اور کھلے سیشنز، اور یہ کہ ہر سیشن کس اکاؤنٹ کا ہے۔ ٹیب پہلی بار کھولنے پر، `r` دبانے پر، کسی سیشن کو روکنے کے بعد اور کنفیگ بدلنے کے بعد یہ ہر اکاؤنٹ کے Claude Code سے ایک ساتھ پوچھتا ہے (`claude agents --json`، ہر ایک کے لیے 15 سیکنڈ کا ٹائم آؤٹ)، اور جب تک سب جواب نہ دے دیں، `Asking every account's Claude Code for its sessions…` دکھاتا ہے۔
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Agents ٹیب وہی دکھاتا ہے جو [`ccam agents`](/features/agents) پ
 جیسے جیسے اکاؤنٹس جواب دیتے ہیں، `Checking 3 accounts…` کے نیچے قطاریں آتی جاتی ہیں۔ سب اکاؤنٹس کے جواب آ جانے کے بعد ccam ہر قطار کے لیے اسی اکاؤنٹ سے `claude mcp login <server> --no-browser` چلاتا ہے، ایک وقت میں چھ؛ باقی قطاریں جگہ خالی ہونے تک `queued` دکھاتی ہیں۔
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ claude.ai کنیکٹر Claude اکاؤنٹ کے ساتھ آتا ہے، اس لی
 جس مشین تک آپ SSH سے پہنچتے ہیں، اس پر براؤزر کسی دوسرے کمپیوٹر پر چلتا ہے۔ منظوری کے بعد براؤزر `http://localhost:…/callback?code=…&state=…` جیسے ایڈریس پر جاتا ہے جو نہیں کھلتا، اور ٹیب `On a remote machine, press p and paste the address from the browser after approving.` دکھاتا ہے۔ `p` وہ ایڈریس لے کر انتظار کرنے والے لاگ اِن کو دے دیتا ہے۔ ccam پہلے دیکھتا ہے کہ ایڈریس منتخب قطار کے موجودہ لنک کا ہی ہے، اور کسی دوسری قطار یا ختم ہو چکے لنک کا ایڈریس `this redirect URL belongs to another sign-in or an expired link` کہہ کر رد کر دیتا ہے۔ کنیکٹر کا کوئی ایڈریس پیسٹ کرنے کے لیے نہیں ہوتا۔
 
 جب آپ دوسرے ٹیبز دیکھ رہے ہوں، تب بھی سائن اِن چلتے رہتے ہیں۔ ڈیش بورڈ بند ہونے پر یہ رک جاتے ہیں، اس وقت بھی جب ڈیش بورڈ اکاؤنٹ شامل کرنے یا لاگ اِن کے لیے ٹرمینل حوالے کرتا ہے۔ جس اکاؤنٹ کی جانچ نہ ہو سکی، اس کے لیے فہرست کے نیچے ایک لائن آتی ہے، جیسے `could not check: claude mcp list did not finish within 1m0s`۔ جب کسی سائن اِن کی ضرورت نہ ہو تو ٹیب `Every account is signed in to every MCP server it loads.` دکھاتا ہے۔
+
+## Settings ٹیب
+
+Settings ٹیب میں وہ سیٹنگز ہیں جو ہر اکاؤنٹ پر لاگو ہوتی ہیں، کسی ایک پر نہیں۔ `↑`/`↓` اس کی چھ قطاروں میں اوپر نیچے جاتے ہیں اور `Enter` کرسر والی قطار بدلتا ہے۔ ہر تبدیلی فوراً `config.toml` میں محفوظ ہو جاتی ہے، اور اسٹیٹس لائن بتاتی ہے کہ کیا بدلا۔
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` سے `use_priority` آن یا آف ہوتا ہے۔ اکاؤنٹ کا نمبر آپ Accounts ٹیب پر `p` سے مقرر کرتے ہیں، اور نمبر صرف اس وقت گنے جاتے ہیں جب یہ آن ہو ([ترجیح](/docs/account-selection#priority))۔ اسٹیٹس لائن `priority is on: the lowest number with room goes first` یا `priority is off: accounts are chosen by usage alone` کہتی ہے۔
+- `Choose accounts by` کے نیچے کی چار قطاریں [حکمتِ عملیاں](/docs/account-selection#choosing-by-usage) ہیں، اور نشان زدہ قطار استعمال میں ہے۔ کسی دوسری قطار پر `Enter` اسے چن لیتا ہے اور `auto_strategy` کے طور پر محفوظ کر دیتا ہے: `Most room now` یعنی `headroom`، `Weekly reset soonest` یعنی `expiring-weekly`، `5-hour reset soonest` یعنی `expiring` اور `Even weekly use` یعنی `balance`۔ چونکہ `headroom` ڈیفالٹ ہے، `Most room now` چننے پر ccam فائل سے `auto_strategy` ہٹا دیتا ہے۔ اسٹیٹس لائن مثلاً یہ کہتی ہے: `accounts are now chosen by weekly reset soonest (expiring-weekly)`۔ نشان زدہ قطار پر `Enter` کچھ نہیں لکھتا۔ اگر `config.toml` میں `auto_strategy` کی کوئی ایسی ویلیو ہو جسے ccam نہیں جانتا تو کوئی قطار نشان زدہ نہیں ہوتی، اور کوئی بھی قطار چننے سے وہ ویلیو بدل جاتی ہے۔
+- `auto_switch` اسی نام کی سیٹنگ کو آن یا آف کرتا ہے (Linux اور macOS پر)۔ `Enter` اسے فوراً آف کر دیتا ہے۔ آن کرنے سے پہلے پوچھتا ہے، کیونکہ یہ آپ کے سیشنز کو اکاؤنٹس کے درمیان منتقل کرتا ہے، اور یہ Anthropic کی شرائط کے مطابق ہے یا نہیں، یہ فیصلہ آپ کا ہے ([تفصیل](/features/auto-switch#anthropic-s-terms))۔ یہ اس کے بعد شروع ہونے والے سیشنز پر لاگو ہوتا ہے۔ Windows اس سیٹنگ کو نظر انداز کرتا ہے: قطار مدھم ہوتی ہے اور اس پر `ignored on Windows` لکھا ہوتا ہے، اور `Enter` یہی بتاتا ہے اور کچھ محفوظ نہیں کرتا۔
 
 ## گروپس بدلنا
 

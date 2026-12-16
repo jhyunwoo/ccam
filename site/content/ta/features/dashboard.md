@@ -4,7 +4,7 @@ description: "டெர்மினலில் ccam-இன் முழுத�
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 standard input-உம் output-உம் டெர்மினலாக இருக்கும்போது, arguments இல்லாமல் `ccam` இயக்கினால் முழுத்திரை டாஷ்போர்டு திறக்கும்; இல்லையென்றால் `ccam list` தரும் பட்டியலை அச்சிடும். டாஷ்போர்டில் ஒவ்வொரு கணக்கும் அதன் பயன்பாட்டுடனும் குழுக்களுடனும் தெரியும். கட்டளைகள் செய்யும் வேலைகளை இங்கிருந்தே செய்யலாம்: Claude Code-ஐத் தொடங்குதல், கணக்கைச் சேர்த்தல், உள்நுழைதல், குழுக்களை மாற்றுதல், கோப்புறை விதிகளை அமைத்தல், பின்னணி அமர்வுகளைப் பட்டியலிடுதல், சரிபார்த்தல், சரிசெய்தல். கணக்கைத் தொடங்கினாலோ பின்னணி அமர்வைத் திறந்தாலோ டாஷ்போர்டு மூடிவிடும். கணக்கைச் சேர்க்கும்போதும் உள்நுழையும்போதும் டெர்மினல் சிறிது நேரம் அந்த வேலைக்குச் செல்லும்; முடிந்ததும் டாஷ்போர்டுக்கே திரும்பும்.
@@ -12,7 +12,7 @@ standard input-உம் output-உம் டெர்மினலாக இர�
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ standard input-உம் output-உம் டெர்மினலாக இர�
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-தாவல் பெயர்களுக்குக் கீழே உள்ள வரி, இப்போதைய தாவல் எதற்கு என்பதை ஒரே வாக்கியத்தில் சொல்லும். டெர்மினல் அகலமாக இருந்தால், Accounts தாவலில் ஒவ்வொரு கணக்கின் மின்னஞ்சலும் தெரியும். டெர்மினல் சுமார் 90 நெடுவரிசைகள் அல்லது அதைவிட அகலமாக இருந்தால், [`auto_switch`](/features/auto-switch) இயக்கத்தில் உள்ளதா என்பது எல்லாத் தாவல்களிலும் தாவல் வரியின் முடிவில் தெரியும் (Linux, macOS; Windows இதைப் புறக்கணிக்கும்); Accounts தாவலில் `w` அதை இயக்கும் அல்லது முடக்கும். அது இயக்கத்தில் இருந்தால், அதற்கு இன்னும் என்ன தேவை என்பதை Health தாவல் பட்டியலிடும்: Claude Code 2.1.214 அல்லது அதற்குப் பிந்தைய பதிப்பு; Claude சந்தா மூலம் உள்நுழையும் ஒவ்வொரு கணக்கிலும் ccam plugin இயக்கத்தில் இருக்க வேண்டும். [முன்னுரிமைகள்](/docs/account-selection#priority) இயக்கத்தில் இருக்கும்போது, இடம் இருந்தால் தாவல் வரி `priority on` என்றும் சொல்லும்; Accounts தாவலில் `Prio` நெடுவரிசையும் சேரும் (முன்னுரிமை இல்லாவிட்டால் `-`). கணக்குகள் இயல்புநிலை அல்லாத [உத்தியால்](/docs/account-selection#choosing-by-usage) தேர்ந்தெடுக்கப்படும்போது, இடம் இருந்தால் தாவல் வரி அதன் பெயரைச் சொல்லும்: `by weekly reset`, `by 5-hour reset` அல்லது `by balance`. டெர்மினல் குறுகலாக இருந்தால் முதலில் `priority on` நீக்கப்படும், பிறகு உத்தி.
+தாவல் பெயர்களுக்குக் கீழே உள்ள வரி, இப்போதைய தாவல் எதற்கு என்பதை ஒரே வாக்கியத்தில் சொல்லும். டெர்மினல் அகலமாக இருந்தால், Accounts தாவலில் ஒவ்வொரு கணக்கின் மின்னஞ்சலும் தெரியும். டெர்மினல் சுமார் 100 நெடுவரிசைகள் அல்லது அதைவிட அகலமாக இருந்தால், [`auto_switch`](/features/auto-switch) இயக்கத்தில் உள்ளதா என்பது எல்லாத் தாவல்களிலும் தாவல் வரியின் முடிவில் தெரியும் (Linux, macOS; Windows இதைப் புறக்கணிக்கும்); [Settings தாவல்](#the-settings-tab) அதை இயக்கும் அல்லது முடக்கும். அது இயக்கத்தில் இருந்தால், அதற்கு இன்னும் என்ன தேவை என்பதை Health தாவல் பட்டியலிடும்: Claude Code 2.1.214 அல்லது அதற்குப் பிந்தைய பதிப்பு; Claude சந்தா மூலம் உள்நுழையும் ஒவ்வொரு கணக்கிலும் ccam plugin இயக்கத்தில் இருக்க வேண்டும். [முன்னுரிமைகள்](/docs/account-selection#priority) இயக்கத்தில் இருக்கும்போது, இடம் இருந்தால் தாவல் வரி `priority on` என்றும் சொல்லும்; Accounts தாவலில் `Prio` நெடுவரிசையும் சேரும் (முன்னுரிமை இல்லாவிட்டால் `-`). கணக்குகள் இயல்புநிலை அல்லாத [உத்தியால்](/docs/account-selection#choosing-by-usage) தேர்ந்தெடுக்கப்படும்போது, இடம் இருந்தால் தாவல் வரி அதன் பெயரைச் சொல்லும்: `by weekly reset`, `by 5-hour reset` அல்லது `by balance`. டெர்மினல் குறுகலாக இருந்தால் முதலில் `priority on` நீக்கப்படும், பிறகு உத்தி.
 
 திறக்கும் ஒவ்வொரு முறையும், புதிய ccam வெளியீடு வந்திருக்கிறதா என்று டாஷ்போர்டு பின்னணியில் GitHub-இடம் கேட்கும். முதல் திரை இந்தப் பதிலுக்காகக் காத்திருக்காது; இணைய இணைப்பு இல்லாதபோது எதுவும் தெரியாது. புதிய வெளியீடு இருந்தால், தலைப்புக்குக் கீழே ஒரு வரி அதைப் பரிந்துரைக்கும்:
 
@@ -51,6 +51,7 @@ standard input-உம் output-உம் டெர்மினலாக இர�
 | Extensions | [`ccam ext`](/features/ext) காட்டுபவை: ஒவ்வொரு நீட்டிப்பும் ஒருமுறை, அது வரும் குழுக்களுடன்; plugin இயக்கத்தில் இல்லாத கணக்குகளுக்கு `off:`; இந்தக் கோப்புறைக்கு மட்டும் பொருந்தும் கணக்கின் சொந்தச் சர்வர்கள்; `This folder's project`; எந்தக் கணக்கையும் சாராத சிக்கல்கள் | `r` மீண்டும் ஏற்றும் |
 | Sign-ins | ஒவ்வொரு கணக்கும் இன்னும் உள்நுழைய வேண்டிய MCP சர்வர்கள், உள்நுழைவு இணைப்புடனும் அதன் நிலையுடனும் (கீழே) | `enter` இணைப்பைத் திறக்கும், `o` காத்திருக்கும் எல்லா இணைப்புகளையும் திறக்கும், `p` redirect URL-ஐ ஒட்டும், `x` தவிர்க்கும், `r` மீண்டும் சரிபார்க்கும் |
 | Health | [`ccam doctor`](/features/doctor) தெரிவிப்பவை, கணக்குக்கு ஒரு பெட்டியாக (கீழே) | `f` தேர்ந்தெடுத்த பெட்டியைச் சரிசெய்யும், `F` எல்லாவற்றையும் சரிசெய்யும் (`doctor --fix`), `↑`/`↓` பெட்டிகளுக்கு இடையே நகரும் |
+| Settings | [முன்னுரிமைகள்](/docs/account-selection#priority) இயக்கத்தில் உள்ளனவா, கணக்குகள் [பயன்பாட்டின்படி](/docs/account-selection#choosing-by-usage) எப்படித் தேர்ந்தெடுக்கப்படும், [`auto_switch`](/features/auto-switch) இயக்கத்தில் உள்ளதா என்பவை (கீழே) | `↑`/`↓` நகரும், `enter` இயக்கும் அல்லது முடக்கும், அல்லது தேர்ந்தெடுக்கும் |
 
 `←`/`→` அல்லது `Tab` தாவல்களுக்கு இடையே மாற்றும். `?` இப்போதைய தாவலின் விசைகளைப் பட்டியலிடும். `r` பயன்பாட்டை மீண்டும் பெறும்: குறுகிய நேர cache-ஐத் தவிர்த்து, காலாவதியான access tokens-ஐப் புதுப்பித்து, Agents, Extensions, Sign-ins, Health தாவல்களையும் மீண்டும் ஏற்றும். `q` அல்லது `Esc` டாஷ்போர்டிலிருந்து வெளியேறும். token புதுப்பிப்புக் கோரிக்கை ஏற்கெனவே அனுப்பப்பட்டிருந்தால், அதன் பதில் வந்த பிறகே ccam வெளியேறும்: சர்வர் ஏற்கெனவே refresh token-ஐ மாற்றியிருக்கலாம்; புதிய உள்நுழைவு அதன் பதிலில் மட்டுமே இருக்கும்.
 
@@ -71,10 +72,7 @@ standard input-உம் output-உம் டெர்மினலாக இர�
 | `f` | இப்போதைய கோப்புறையில் அதைப் பயன்படுத்தும் |
 | `e` | அதன் பெயரை மாற்றும் |
 | `c` | அதன் குறுக்குவழிக் கட்டளையை அமைக்கும் அல்லது நீக்கும் |
-| `p` | அதன் [முன்னுரிமையை](/docs/account-selection#priority) அமைக்கும்: 1 அல்லது அதற்கு மேல், சிறிய எண் முதலில் பயன்படுத்தப்படும்; காலியாக விட்டால் முன்னுரிமை இல்லை |
-| `P` | முன்னுரிமைகளை இயக்கும் அல்லது முடக்கும் (`use_priority`) |
-| `b` | பயன்பாட்டின்படி கணக்குகள் எப்படித் தேர்ந்தெடுக்கப்படும் என்பதைத் தேர்ந்தெடுக்கும் ([உத்திகள்](/docs/account-selection#choosing-by-usage)): இப்போது அதிக இடம், வாராந்திர மீட்டமைப்பு மிக விரைவில், 5 மணி நேர மீட்டமைப்பு மிக விரைவில், அல்லது சமமான வாராந்திரப் பயன்பாடு; `auto_strategy` ஆகச் சேமிக்கப்படும். டெர்மினல் சுமார் 100 நெடுவரிசைகள் அல்லது அதைவிட அகலமாக இருந்தால், கீழே உள்ள விசை வரி இதைக் குறிப்பிடும் (`b for how n chooses`) |
-| `w` | [`auto_switch`](/features/auto-switch)-ஐ இயக்கும் அல்லது முடக்கும் (Linux, macOS). இயக்கும் முன் அது முதலில் கேட்கும்; அதன் பிறகு தொடங்கும் அமர்வுகளுக்கு மட்டுமே இது பொருந்தும் |
+| `p` | அதன் [முன்னுரிமையை](/docs/account-selection#priority) அமைக்கும்: 1 அல்லது அதற்கு மேல், சிறிய எண் முதலில் பயன்படுத்தப்படும்; காலியாக விட்டால் முன்னுரிமை இல்லை. முன்னுரிமைகள் [Settings தாவலில்](#the-settings-tab) இயக்கத்தில் இருக்கும்போது மட்டுமே கணக்கில் கொள்ளப்படும் |
 | `x` | அதை நீக்கும் (முதலில் கேட்கும்; No முன்பே தேர்வாகியிருக்கும்) |
 
 ## Health தாவல்
@@ -110,7 +108,7 @@ Health தாவல், திறந்ததும் [`ccam doctor`](/features
 [`ccam agents`](/features/agents) அச்சிடுவதையே Agents தாவல் காட்டும்: எல்லாக் கணக்குகளின் பின்னணி அமர்வுகளும் திறந்த அமர்வுகளும், ஒவ்வொன்றும் எந்தக் கணக்கைச் சேர்ந்தது என்பதுடன். தாவலை முதல் முறை திறக்கும்போதும், `r` அழுத்தும்போதும், ஓர் அமர்வை நிறுத்திய பிறகும், config மாறிய பிறகும் எல்லாக் கணக்குகளின் Claude Code-இடமும் ஒரே நேரத்தில் கேட்கும் (`claude agents --json`; ஒவ்வொன்றுக்கும் அதிகபட்சம் 15 வினாடிகள் காத்திருக்கும்). எல்லாம் பதில் அளிக்கும் வரை `Asking every account's Claude Code for its sessions…` என்று காட்டும்.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -134,7 +132,7 @@ MCP சர்வர்களுக்கான உள்நுழைவுகள
 ஒவ்வொரு கணக்கும் பதில் அளிக்க அளிக்க, `Checking 3 accounts…` என்பதன் கீழ் வரிசைகள் தோன்றும். எல்லாக் கணக்குகளும் பதில் அளித்ததும், ccam ஒவ்வொரு வரிசைக்கும் அதன் கணக்கில் `claude mcp login <server> --no-browser`-ஐ இயக்கும்; ஒரே நேரத்தில் ஆறு வரை இயங்கும். மற்ற வரிசைகள் இடம் கிடைக்கும் வரை `queued` எனக் காட்டும்.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -158,6 +156,33 @@ claude.ai connector, Claude கணக்குடன் சேர்ந்தே
 SSH வழியாக அணுகும் கணினியில், உலாவி வேறொரு கணினியில் இயங்கும். நீங்கள் அனுமதித்த பிறகு, உலாவி திறக்காத `http://localhost:…/callback?code=…&state=…` முகவரிக்குச் செல்லும்; தாவல் `On a remote machine, press p and paste the address from the browser after approving.` என்று சொல்லும். `p` அந்த முகவரியை வாங்கி, காத்திருக்கும் உள்நுழைவுக்கு அனுப்பும். அந்த முகவரி தேர்ந்தெடுத்த வரிசையின் இப்போதைய இணைப்புக்குரியதா என்பதை ccam முதலில் சரிபார்க்கும்; வேறொரு வரிசையின் முகவரியையோ காலாவதியான இணைப்பின் முகவரியையோ `this redirect URL belongs to another sign-in or an expired link` என்று சொல்லி மறுக்கும். connector-க்கு ஒட்ட வேண்டிய முகவரி இல்லை.
 
 நீங்கள் மற்ற தாவல்களைப் பார்க்கும்போதும் உள்நுழைவுகள் தொடர்ந்து இயங்கும். டாஷ்போர்டு மூடும்போது அவை நிற்கும்; கணக்கைச் சேர்க்கவோ உள்நுழையவோ டாஷ்போர்டு டெர்மினலை ஒப்படைக்கும்போதும் நிற்கும். சரிபார்க்க முடியாத கணக்குக்குப் பட்டியலின் கீழ் ஒரு வரி வரும்; எடுத்துக்காட்டாக `could not check: claude mcp list did not finish within 1m0s`. எதற்கும் உள்நுழைவு தேவையில்லை என்றால், தாவல் `Every account is signed in to every MCP server it loads.` என்று சொல்லும்.
+
+## Settings தாவல்
+
+Settings தாவலில் இருப்பவை ஒரு கணக்குக்கு அல்ல, எல்லாக் கணக்குகளுக்கும் பொருந்தும் தேர்வுகள். `↑`/`↓` அதன் ஆறு வரிசைகளுக்கு இடையே நகரும்; `Enter`, cursor இருக்கும் வரிசையை மாற்றும். ஒவ்வொரு மாற்றமும் உடனே `config.toml`-இல் சேமிக்கப்படும்; என்ன மாறியது என்பதை நிலை வரி சொல்லும்.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities`, `use_priority`-ஐ இயக்கும் அல்லது முடக்கும். கணக்கின் எண்ணை Accounts தாவலில் `p` மூலம் அமைக்கலாம்; இது இயக்கத்தில் இருக்கும்போது மட்டுமே எண்கள் கணக்கில் கொள்ளப்படும் ([முன்னுரிமை](/docs/account-selection#priority)). நிலை வரி `priority is on: the lowest number with room goes first` அல்லது `priority is off: accounts are chosen by usage alone` என்று சொல்லும்.
+- `Choose accounts by`-க்குக் கீழே உள்ள நான்கு வரிசைகள் [உத்திகள்](/docs/account-selection#choosing-by-usage); குறி உள்ள வரிசையே இப்போது பயன்பாட்டில் உள்ளது. வேறொரு வரிசையில் `Enter` அழுத்தினால் அதைத் தேர்ந்தெடுத்து `auto_strategy` ஆகச் சேமிக்கும்: `Most room now` என்பது `headroom`, `Weekly reset soonest` என்பது `expiring-weekly`, `5-hour reset soonest` என்பது `expiring`, `Even weekly use` என்பது `balance`. `headroom` இயல்புநிலை என்பதால், `Most room now`-ஐத் தேர்ந்தெடுத்தால் கோப்பிலிருந்து `auto_strategy` நீக்கப்படும். எடுத்துக்காட்டாக, நிலை வரி `accounts are now chosen by weekly reset soonest (expiring-weekly)` என்று சொல்லும். குறி உள்ள வரிசையில் `Enter` அழுத்தினால் எதுவும் எழுதப்படாது. `config.toml`-இல் ccam-க்குத் தெரியாத `auto_strategy` இருந்தால், எந்த வரிசைக்கும் குறி இருக்காது; எந்த வரிசையைத் தேர்ந்தெடுத்தாலும் அந்த மதிப்பு மாற்றப்படும்.
+- `auto_switch`, அதே பெயருள்ள அமைப்பை இயக்கும் அல்லது முடக்கும் (Linux, macOS). `Enter` அதை உடனே முடக்கும். இயக்கும் முன் அது முதலில் கேட்கும்: இது உங்கள் அமர்வுகளைக் கணக்குகளுக்கு இடையே நகர்த்தும்; அது Anthropic-இன் விதிமுறைகளுக்குப் பொருந்துமா என்பது உங்கள் முடிவு ([விவரங்கள்](/features/auto-switch#anthropic-s-terms)). அதன் பிறகு தொடங்கும் அமர்வுகளுக்கு மட்டுமே இது பொருந்தும். Windows இந்த அமைப்பைப் புறக்கணிக்கும்: அந்த வரிசை மங்கலாகத் தெரிந்து `ignored on Windows` என்று சொல்லும்; `Enter` அதைச் சொல்லுமே தவிர எதையும் சேமிக்காது.
 
 ## குழுக்களை மாற்றுதல்
 

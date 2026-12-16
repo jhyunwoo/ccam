@@ -4,7 +4,7 @@ description: "ccam w terminalu otwiera pełnoekranowy panel z kontami, grupami, 
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe wejście i wyjście są podłączone do terminala; w przeciwnym razie wypisuje to samo co `ccam list`. Panel pokazuje użycie i grupy każdego konta, a przy tym robi to samo co polecenia: uruchamia konta, dodaje je i loguje, zmienia grupy, ustawia reguły folderów, wyświetla sesje w tle, sprawdza i naprawia. Uruchomienie konta albo podłączenie się do sesji w tle zamyka panel. Przy dodawaniu konta lub logowaniu panel na chwilę oddaje terminal, a potem do niego wraca.
@@ -12,7 +12,7 @@ Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Wiersz pod nazwami kart jednym zdaniem wyjaśnia, do czego służy bieżąca karta. W szerszym terminalu karta Accounts pokazuje też adres e-mail każdego konta. W terminalu o szerokości około 90 kolumn lub większej koniec wiersza z kartami pokazuje na każdej karcie, czy włączone jest [`auto_switch`](/features/auto-switch) (Linux i macOS; Windows je ignoruje); `w` na karcie Accounts włącza je lub wyłącza. Gdy jest włączone, karta Health wymienia, czego mu jeszcze brakuje: Claude Code 2.1.214 lub nowszego oraz pluginu ccam włączonego na każdym koncie, które loguje się subskrypcją Claude. Gdy [priorytety](/docs/account-selection#priority) są włączone, wiersz z kartami mówi też `priority on`, jeśli jest na to miejsce, a karta Accounts dodaje kolumnę `Prio` (`-` oznacza brak). Gdy konta wybiera [strategia](/docs/account-selection#choosing-by-usage) inna niż domyślna, wiersz z kartami podaje jej nazwę, jeśli jest na to miejsce: `by weekly reset`, `by 5-hour reset` lub `by balance`. W wąskim terminalu znika najpierw `priority on`, potem strategia.
+Wiersz pod nazwami kart jednym zdaniem wyjaśnia, do czego służy bieżąca karta. W szerszym terminalu karta Accounts pokazuje też adres e-mail każdego konta. W terminalu o szerokości około 100 kolumn lub większej koniec wiersza z kartami pokazuje na każdej karcie, czy włączone jest [`auto_switch`](/features/auto-switch) (Linux i macOS; Windows je ignoruje); włącza je lub wyłącza [karta Settings](#the-settings-tab). Gdy jest włączone, karta Health wymienia, czego mu jeszcze brakuje: Claude Code 2.1.214 lub nowszego oraz pluginu ccam włączonego na każdym koncie, które loguje się subskrypcją Claude. Gdy [priorytety](/docs/account-selection#priority) są włączone, wiersz z kartami mówi też `priority on`, jeśli jest na to miejsce, a karta Accounts dodaje kolumnę `Prio` (`-` oznacza brak). Gdy konta wybiera [strategia](/docs/account-selection#choosing-by-usage) inna niż domyślna, wiersz z kartami podaje jej nazwę, jeśli jest na to miejsce: `by weekly reset`, `by 5-hour reset` lub `by balance`. W wąskim terminalu znika najpierw `priority on`, potem strategia.
 
 Przy każdym otwarciu panel sprawdza w tle na GitHub, czy jest nowsze wydanie ccam. Pierwszy ekran nigdy na to nie czeka, a bez dostępu do sieci nic się nie pojawia. Gdy nowsze wydanie jest dostępne, poleca je wiersz pod tytułem:
 
@@ -49,6 +49,7 @@ Przy dwóch lub więcej kontach wiersz nad tabelą pokazuje, jaka część limit
 | Extensions | to, co pokazuje [`ccam ext`](/features/ext): każde rozszerzenie raz, z grupami, z których pochodzi, `off:` z kontami, na których plugin nie jest włączony, własne serwery konta obowiązujące tylko w tym folderze, `This folder's project` oraz problemy, które nie dotyczą żadnego konta | `r` ponowne wczytanie |
 | Sign-ins | serwery MCP, do których każde konto musi się jeszcze zalogować, z linkiem do logowania i jego stanem (poniżej) | `enter` otwarcie linku, `o` otwarcie wszystkich oczekujących linków, `p` wklejenie adresu URL przekierowania, `x` pominięcie, `r` ponowne sprawdzenie |
 | Health | wyniki [`ccam doctor`](/features/doctor), w osobnej ramce dla każdego konta (poniżej) | `f` naprawa zaznaczonej ramki, `F` naprawa wszystkiego (`doctor --fix`), `↑`/`↓` przejście między ramkami |
+| Settings | czy [priorytety](/docs/account-selection#priority) są włączone, jak konta są [wybierane według użycia](/docs/account-selection#choosing-by-usage) i czy [`auto_switch`](/features/auto-switch) jest włączone (poniżej) | `↑`/`↓` przejście, `enter` włączenie lub wyłączenie albo wybór |
 
 `←`/`→` lub `Tab` przełączają karty, a `?` wyświetla klawisze bieżącej karty. `r` odświeża użycie z pominięciem krótkotrwałej pamięci podręcznej, odnawia wygasłe tokeny dostępu i ponownie wczytuje karty Agents, Extensions, Sign-ins i Health. `q` lub `Esc` zamyka panel. Przed zamknięciem panel czeka na odpowiedź na wysłane już odnowienie: serwer mógł wymienić token odświeżania, a ważny login jest tylko w tej odpowiedzi.
 
@@ -69,10 +70,7 @@ Przy dwóch lub więcej kontach wiersz nad tabelą pokazuje, jaka część limit
 | `f` | Przypisuje konto do bieżącego folderu |
 | `e` | Zmienia nazwę konta |
 | `c` | Ustawia lub usuwa polecenie skrótu konta |
-| `p` | Ustawia [priorytet](/docs/account-selection#priority) konta: 1 lub więcej, niższa liczba jest używana wcześniej; puste oznacza brak |
-| `P` | Włącza lub wyłącza priorytety (`use_priority`) |
-| `b` | Wybiera, jak konta są wybierane według użycia ([strategie](/docs/account-selection#choosing-by-usage)): największy zapas teraz, najbliższy reset tygodniowy, najbliższy reset 5-godzinny lub równomierne użycie tygodniowe; zapisuje wybór jako `auto_strategy`. W terminalu o szerokości około 100 kolumn lub większej wiersz klawiszy na dole je wymienia (`b for how n chooses`) |
-| `w` | Włącza lub wyłącza [`auto_switch`](/features/auto-switch) (Linux i macOS). Włączenie najpierw pyta o potwierdzenie; działa w sesjach uruchomionych od tej chwili |
+| `p` | Ustawia [priorytet](/docs/account-selection#priority) konta: 1 lub więcej, niższa liczba jest używana wcześniej; puste oznacza brak. Priorytety liczą się tylko wtedy, gdy są włączone na [karcie Settings](#the-settings-tab) |
 | `x` | Usuwa konto (najpierw pyta, z zaznaczonym No) |
 
 ## Karta Health
@@ -108,7 +106,7 @@ Po otwarciu karta Health wykonuje sprawdzenia [`ccam doctor`](/features/doctor) 
 Karta Agents pokazuje to, co wypisuje [`ccam agents`](/features/agents): sesje w tle i otwarte sesje wszystkich kont, każdą z kontem, do którego należy. Panel odpytuje naraz Claude Code wszystkich kont (`claude agents --json`, z limitem czasu 15 sekund dla każdego konta) przy pierwszym otwarciu karty, po `r`, po zatrzymaniu sesji i po zmianie konfiguracji. Dopóki nie odpowiedzą wszystkie konta, karta wyświetla `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Każde konto ma własne logowania do serwerów MCP, więc serwer, który wczytuj
 Wiersze pojawiają się w miarę, jak konta odpowiadają, pod napisem `Checking 3 accounts…`. Gdy odpowiedzą wszystkie, ccam uruchamia dla każdego wiersza `claude mcp login <server> --no-browser` jako jego konto, najwyżej sześć naraz; pozostałe wiersze pokazują `queued`, dopóki nie zwolni się miejsce.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ Konektor claude.ai należy do konta Claude, więc konta będące tym samym konte
 Na maszynie, z którą łączysz się przez SSH, przeglądarka działa na innym komputerze. Po zatwierdzeniu przechodzi na adres `http://localhost:…/callback?code=…&state=…`, który się nie wczytuje, a karta pokazuje `On a remote machine, press p and paste the address from the browser after approving.` `p` przyjmuje ten adres i przekazuje go oczekującemu logowaniu. Najpierw ccam sprawdza, czy adres należy do bieżącego linku zaznaczonego wiersza, a adres z innego wiersza lub z wygasłego linku odrzuca komunikatem `this redirect URL belongs to another sign-in or an expired link`. Konektor nie ma adresu do wklejenia.
 
 Logowania trwają, gdy przeglądasz inne karty. Zatrzymują się, gdy panel się zamyka, także wtedy, gdy oddaje terminal, żeby dodać konto lub się zalogować. Konto, którego nie udało się sprawdzić, dostaje linijkę pod listą, na przykład `could not check: claude mcp list did not finish within 1m0s`. Gdy żadne logowanie nie jest potrzebne, karta pokazuje `Every account is signed in to every MCP server it loads.`
+
+## Karta Settings
+
+Karta Settings zawiera wybory, które dotyczą wszystkich kont, a nie jednego. `↑`/`↓` przechodzą między jej sześcioma wierszami, a `Enter` zmienia wiersz pod kursorem. Każda zmiana jest od razu zapisywana w `config.toml`, a pasek stanu mówi, co się zmieniło.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` włącza lub wyłącza `use_priority`. Numer konta ustawiasz klawiszem `p` na karcie Accounts, a numery liczą się tylko wtedy, gdy ten wiersz jest włączony ([Priorytet](/docs/account-selection#priority)). Pasek stanu mówi `priority is on: the lowest number with room goes first` albo `priority is off: accounts are chosen by usage alone`.
+- Cztery wiersze pod `Choose accounts by` to [strategie](/docs/account-selection#choosing-by-usage), a oznaczona jest ta, która obowiązuje. `Enter` na innym wierszu wybiera ją i zapisuje jako `auto_strategy`: `Most room now` to `headroom`, `Weekly reset soonest` to `expiring-weekly`, `5-hour reset soonest` to `expiring`, a `Even weekly use` to `balance`. Ponieważ `headroom` jest wartością domyślną, wybór `Most room now` usuwa `auto_strategy` z pliku. Pasek stanu mówi na przykład `accounts are now chosen by weekly reset soonest (expiring-weekly)`. `Enter` na oznaczonym wierszu niczego nie zapisuje. Gdy `config.toml` zawiera `auto_strategy`, którego ccam nie zna, żaden wiersz nie jest oznaczony, a wybór dowolnego wiersza go zastępuje.
+- `auto_switch` włącza lub wyłącza ustawienie o tej samej nazwie (Linux i macOS). `Enter` wyłącza je od razu. Włączenie najpierw pyta o potwierdzenie, bo ccam przenosi wtedy sesje między kontami, a to, czy jest to zgodne z warunkami Anthropic, decydujesz ty ([szczegóły](/features/auto-switch#anthropic-s-terms)). Ustawienie obowiązuje w sesjach uruchomionych od tej chwili. Windows je ignoruje: wiersz jest przyciemniony i pokazuje `ignored on Windows`, a `Enter` mówi o tym i niczego nie zapisuje.
 
 ## Zmiana grup
 

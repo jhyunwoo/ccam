@@ -4,7 +4,7 @@ description: "ccam در ترمینال داشبوردی تمام‌صفحه از
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 اگر ورودی و خروجی استاندارد ترمینال باشند، `ccam` بدون آرگومان داشبوردی تمام‌صفحه باز می‌کند؛ در غیر این صورت همان خروجی `ccam list` را چاپ می‌کند. داشبورد همه حساب‌ها را با مصرف و گروه‌هایشان نشان می‌دهد و کار فرمان‌ها را هم انجام می‌دهد: اجرا، افزودن حساب، ورود، تغییر گروه‌ها، تعیین قواعد پوشه، فهرست کردن نشست‌های پس‌زمینه، بررسی و تعمیر. با اجرای یک حساب یا وصل شدن به نشستی پس‌زمینه، داشبورد بسته می‌شود؛ اما افزودن حساب یا ورود فقط چند لحظه ترمینال را در اختیار می‌گیرد و بعد به داشبورد برمی‌گردد.
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-خط زیر نام زبانه‌ها در یک جمله می‌گوید زبانه فعلی به چه کاری می‌آید. در ترمینال عریض‌تر، زبانه Accounts ایمیل هر حساب را هم نشان می‌دهد. در ترمینالی با عرض حدود ۹۰ ستون یا بیشتر، انتهای خط زبانه‌ها، در هر زبانه‌ای که باشید، نشان می‌دهد [`auto_switch`](/features/auto-switch) روشن است یا نه (در Linux و macOS؛ Windows آن را نادیده می‌گیرد)؛ `w` در زبانه Accounts آن را روشن یا خاموش می‌کند. اگر روشن باشد، زبانه Health فهرست می‌کند که هنوز چه چیزهایی برایش کم است: Claude Code 2.1.214 یا جدیدتر، و روشن بودن پلاگین ccam در هر حسابی که با اشتراک Claude وارد می‌شود. تا وقتی [اولویت‌ها](/docs/account-selection#priority) روشن باشند، خط زبانه‌ها هم، جایی که جا باشد، `priority on` را نشان می‌دهد و زبانه Accounts ستونی به نام `Prio` اضافه می‌کند (`-` یعنی اولویت ندارد). وقتی حساب‌ها با [راهبردی](/docs/account-selection#choosing-by-usage) غیر از پیش‌فرض انتخاب شوند، خط زبانه‌ها، جایی که جا باشد، نام آن را می‌آورد: `by weekly reset`، `by 5-hour reset` یا `by balance`. ترمینال باریک اول `priority on` را حذف می‌کند و بعد راهبرد را.
+خط زیر نام زبانه‌ها در یک جمله می‌گوید زبانه فعلی به چه کاری می‌آید. در ترمینال عریض‌تر، زبانه Accounts ایمیل هر حساب را هم نشان می‌دهد. در ترمینالی با عرض حدود ۱۰۰ ستون یا بیشتر، انتهای خط زبانه‌ها، در هر زبانه‌ای که باشید، نشان می‌دهد [`auto_switch`](/features/auto-switch) روشن است یا نه (در Linux و macOS؛ Windows آن را نادیده می‌گیرد)؛ [زبانه Settings](#the-settings-tab) آن را روشن یا خاموش می‌کند. اگر روشن باشد، زبانه Health فهرست می‌کند که هنوز چه چیزهایی برایش کم است: Claude Code 2.1.214 یا جدیدتر، و روشن بودن پلاگین ccam در هر حسابی که با اشتراک Claude وارد می‌شود. تا وقتی [اولویت‌ها](/docs/account-selection#priority) روشن باشند، خط زبانه‌ها هم، جایی که جا باشد، `priority on` را نشان می‌دهد و زبانه Accounts ستونی به نام `Prio` اضافه می‌کند (`-` یعنی اولویت ندارد). وقتی حساب‌ها با [راهبردی](/docs/account-selection#choosing-by-usage) غیر از پیش‌فرض انتخاب شوند، خط زبانه‌ها، جایی که جا باشد، نام آن را می‌آورد: `by weekly reset`، `by 5-hour reset` یا `by balance`. ترمینال باریک اول `priority on` را حذف می‌کند و بعد راهبرد را.
 
 داشبورد هر بار که باز می‌شود، در پس‌زمینه از GitHub می‌پرسد نسخه تازه‌تری از ccam منتشر شده است یا نه. نخستین قاب هیچ‌وقت منتظر این پاسخ نمی‌ماند و اگر آفلاین باشید، چیزی نشان نمی‌دهد. اگر نسخه تازه‌تری باشد، خطی زیر عنوان آن را پیشنهاد می‌کند:
 
@@ -49,6 +49,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | خروجی [`ccam ext`](/features/ext): هر افزونه یک بار با گروه‌هایی که از آن‌ها می‌آید، `off:` حساب‌هایی که پلاگینی در آن‌ها روشن نیست، سرورهای خود حساب که فقط در این پوشه اعمال می‌شوند، `This folder's project` و مشکلاتی که به هیچ حسابی مربوط نیستند | `r` بارگذاری دوباره |
 | Sign-ins | سرورهای MCP که هر حساب هنوز باید به آن‌ها وارد شود، با پیوند ورود و وضعیت آن (پایین‌تر) | `enter` باز کردن پیوند، `o` باز کردن همه پیوندهای در انتظار، `p` چسباندن نشانی بازگشت (redirect URL)، `x` رد کردن، `r` بررسی دوباره |
 | Health | گزارش [`ccam doctor`](/features/doctor) با یک کادر برای هر حساب (پایین‌تر) | `f` تعمیر کادر انتخاب‌شده، `F` تعمیر همه (`doctor --fix`)، `↑`/`↓` رفتن بین کادرها |
+| Settings | روشن بودن [اولویت‌ها](/docs/account-selection#priority)، اینکه حساب‌ها [بر اساس مصرف چطور انتخاب شوند](/docs/account-selection#choosing-by-usage) و روشن بودن [`auto_switch`](/features/auto-switch) (پایین‌تر) | `↑`/`↓` جابه‌جا شدن، `enter` روشن یا خاموش کردن، یا انتخاب کردن |
 
 با `←`/`→` یا `Tab` بین زبانه‌ها جابه‌جا می‌شوید و `?` کلیدهای زبانه فعلی را فهرست می‌کند. `r` مصرف را تازه می‌کند، بدون استفاده از حافظه نهان کوتاه‌مدت و با تمدید توکن‌های دسترسی منقضی‌شده، و زبانه‌های Agents، Extensions، Sign-ins و Health را هم دوباره بارگذاری می‌کند. `q` یا `Esc` از داشبورد خارج می‌شود. اگر درخواست تمدیدی فرستاده شده باشد، خروج منتظر پاسخش می‌ماند: ممکن است سرور توکن تمدید را عوض کرده باشد و ورود معتبر فقط در همان پاسخ باشد.
 
@@ -69,10 +70,7 @@ sourceHash: "e86dcba766ab"
 | `f` | حساب را در پوشه فعلی به کار می‌گیرد |
 | `e` | نام حساب را عوض می‌کند |
 | `c` | فرمان میان‌بر حساب را تعیین یا حذف می‌کند |
-| `p` | [اولویت](/docs/account-selection#priority) حساب را تعیین می‌کند: ۱ یا بیشتر، عدد کمتر اول استفاده می‌شود؛ خالی یعنی بدون اولویت |
-| `P` | اولویت‌ها را روشن یا خاموش می‌کند (`use_priority`) |
-| `b` | تعیین می‌کند حساب‌ها بر اساس مصرف چگونه انتخاب شوند ([راهبردها](/docs/account-selection#choosing-by-usage)): بیشترین ظرفیت در همین لحظه، نزدیک‌ترین بازنشانی هفتگی، نزدیک‌ترین بازنشانی ۵ ساعته یا مصرف هفتگی یکنواخت؛ به‌صورت `auto_strategy` ذخیره می‌شود. در ترمینالی با عرض حدود ۱۰۰ ستون یا بیشتر، خط کلیدهای پایین صفحه آن را نام می‌برد (`b for how n chooses`) |
-| `w` | [`auto_switch`](/features/auto-switch) را روشن یا خاموش می‌کند (در Linux و macOS). برای روشن کردن اول می‌پرسد؛ روی نشست‌هایی اعمال می‌شود که از آن لحظه به بعد شروع شوند |
+| `p` | [اولویت](/docs/account-selection#priority) حساب را تعیین می‌کند: ۱ یا بیشتر، عدد کمتر اول استفاده می‌شود؛ خالی یعنی بدون اولویت. اولویت‌ها فقط تا وقتی به حساب می‌آیند که در [زبانه Settings](#the-settings-tab) روشن شده باشند |
 | `x` | حساب را حذف می‌کند (اول می‌پرسد و No از پیش انتخاب شده است) |
 
 ## زبانه Health
@@ -108,7 +106,7 @@ sourceHash: "e86dcba766ab"
 زبانه Agents همان چیزی را نشان می‌دهد که [`ccam agents`](/features/agents) چاپ می‌کند: نشست‌های پس‌زمینه و نشست‌های باز همه حساب‌ها، همراه با حسابی که هر نشست به آن تعلق دارد. وقتی زبانه را نخستین بار باز می‌کنید، با `r`، پس از متوقف کردن نشستی و پس از هر تغییر در پیکربندی، از Claude Code همه حساب‌ها هم‌زمان می‌پرسد (`claude agents --json`، هر کدام با مهلت ۱۵ ثانیه) و تا همه پاسخ ندهند، `Asking every account's Claude Code for its sessions…` را نشان می‌دهد.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ sourceHash: "e86dcba766ab"
 ردیف‌ها با پاسخ هر حساب، زیر `Checking 3 accounts…` ظاهر می‌شوند. وقتی همه حساب‌ها پاسخ دادند، ccam برای هر ردیف فرمان `claude mcp login <server> --no-browser` را با حساب همان ردیف اجرا می‌کند، هر بار شش ورود هم‌زمان؛ بقیه تا خالی شدن جا `queued` نشان می‌دهند.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ sourceHash: "e86dcba766ab"
 روی ماشینی که با SSH به آن وصل می‌شوید، مرورگر روی کامپیوتر دیگری اجرا می‌شود. پس از تأیید، مرورگر به نشانی `http://localhost:…/callback?code=…&state=…` می‌رود که باز نمی‌شود، و زبانه می‌گوید `On a remote machine, press p and paste the address from the browser after approving.` `p` آن نشانی را می‌گیرد و به ورود در انتظار می‌دهد. ccam اول بررسی می‌کند که نشانی به پیوند فعلی ردیف انتخاب‌شده تعلق داشته باشد و نشانی ردیف دیگر یا پیوند منقضی‌شده را با `this redirect URL belongs to another sign-in or an expired link` رد می‌کند. کانکتور نشانی‌ای برای چسباندن ندارد.
 
 ورودها در زمانی که زبانه‌های دیگر را نگاه می‌کنید هم ادامه پیدا می‌کنند. با بسته شدن داشبورد متوقف می‌شوند، از جمله وقتی داشبورد ترمینال را برای افزودن حساب یا ورود واگذار می‌کند. برای حسابی که بررسی‌اش ممکن نبود، خطی زیر فهرست می‌آید، مثل `could not check: claude mcp list did not finish within 1m0s`. وقتی هیچ ورودی لازم نباشد، زبانه می‌گوید `Every account is signed in to every MCP server it loads.`
+
+## زبانه Settings
+
+زبانه Settings انتخاب‌هایی را نگه می‌دارد که برای همه حساب‌ها اعمال می‌شوند، نه برای یک حساب. با `↑`/`↓` بین شش ردیف آن جابه‌جا می‌شوید و `Enter` ردیفی را تغییر می‌دهد که مکان‌نما روی آن است. هر تغییر همان لحظه در `config.toml` ذخیره می‌شود و خط وضعیت می‌گوید چه چیزی عوض شد.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- ردیف `Use priorities` تنظیم `use_priority` را روشن یا خاموش می‌کند. عدد هر حساب را با `p` در زبانه Accounts تعیین می‌کنید و این عددها فقط تا وقتی این ردیف روشن باشد به حساب می‌آیند ([اولویت](/docs/account-selection#priority)). خط وضعیت می‌گوید `priority is on: the lowest number with room goes first` یا `priority is off: accounts are chosen by usage alone`.
+- چهار ردیف زیر `Choose accounts by` همان [راهبردها](/docs/account-selection#choosing-by-usage) هستند و ردیف علامت‌خورده همان است که استفاده می‌شود. `Enter` روی ردیف دیگری آن راهبرد را انتخاب می‌کند و به‌صورت `auto_strategy` ذخیره می‌کند: `Most room now` همان `headroom` است، `Weekly reset soonest` همان `expiring-weekly`، `5-hour reset soonest` همان `expiring` و `Even weekly use` همان `balance`. چون `headroom` پیش‌فرض است، با انتخاب `Most room now` تنظیم `auto_strategy` از فایل حذف می‌شود. خط وضعیت، برای نمونه، می‌گوید `accounts are now chosen by weekly reset soonest (expiring-weekly)`. `Enter` روی ردیف علامت‌خورده چیزی نمی‌نویسد. اگر در `config.toml` مقداری برای `auto_strategy` باشد که ccam نمی‌شناسد، هیچ ردیفی علامت ندارد و با انتخاب هر ردیف جایگزین می‌شود.
+- ردیف `auto_switch` تنظیمی را که هم‌نام آن است روشن یا خاموش می‌کند (در Linux و macOS). `Enter` آن را همان لحظه خاموش می‌کند. برای روشن کردن اول می‌پرسد، چون نشست‌هایتان را بین حساب‌ها جابه‌جا می‌کند و اینکه این کار با شرایط Anthropic سازگار است یا نه، با خودتان است ([جزئیات](/features/auto-switch#anthropic-s-terms)). روی نشست‌هایی اعمال می‌شود که از آن لحظه به بعد شروع شوند. Windows این تنظیم را نادیده می‌گیرد: ردیف کم‌رنگ است و می‌گوید `ignored on Windows`، و `Enter` همین را می‌گوید و چیزی ذخیره نمی‌کند.
 
 ## تغییر گروه‌ها
 

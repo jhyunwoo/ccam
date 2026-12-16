@@ -4,7 +4,7 @@ description: "开启 auto_switch 后，Claude Code 会话因用量限制停下�
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "35b87be8e047"
+sourceHash: "b0aba590dd87"
 ---
 
 设置 `auto_switch = true` 后（Linux 和 macOS），Claude Code 因用量限制停下会话时，ccam 会自己把会话移到另一个账号，不用你输入任何命令，对话就在那里接着进行。这个功能默认关闭，属于实验性功能，开启后可能违反你所用套餐的条款（[见下文](#anthropic-s-terms)）。不开启时，你可以用 `ccam next --continue` 或 `/ccam:switch` 自己切换（[达到用量限制后继续工作](/features/next)）。
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## 开启方法
 
 1. 在每个账号中开启 [ccam 插件](/docs/install#claude-code-plugin)，并使用 Claude Code 2.1.214 或更高版本，这些版本会把自己的进程 ID 传给插件的钩子（`CLAUDE_PID`）。
-2. 在[仪表盘](/features/dashboard)的 Accounts 选项卡按 `w` 并确认，或者自己在 `config.toml` 顶部、第一个 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之前加上这项设置：
+2. 在[仪表盘](/features/dashboard)中打开 Settings 选项卡，选中 `auto_switch`，按 `Enter` 并确认；或者自己在 `config.toml` 顶部、第一个 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之前加上这项设置：
 
    ```toml
    # ~/.config/ccam/config.toml

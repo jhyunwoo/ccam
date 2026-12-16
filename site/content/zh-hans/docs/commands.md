@@ -5,7 +5,7 @@ description: "ccam 的全部命令和选项，从 ccam add、ccam <name> 到 cca
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "a3f40f311947"
+sourceHash: "91e3203ed239"
 ---
 
 想知道一条命令会做什么而又不真正执行，就在命令前面加上 `--dry-run`，例如 `ccam --dry-run work`。启动 Claude Code 的命令（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）以及 `group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 都支持这个选项。`list`、`usage`、`share`、`ext` 这类只读命令也接受它，反正它们本来就不会改动任何东西。其余命令遇到它会直接拒绝，不会运行，`group rename` 也是如此。
@@ -73,7 +73,7 @@ sourceHash: "a3f40f311947"
 
 **Team 和 Enterprise 席位。** 自动选择账号（`ccam next`、`--fallback`、`ccam pick`、`ccam agent`、仪表盘中的 `n`，以及开启后的 [`auto_switch`](/features/auto-switch)）也会在同一个 Claude Team 或 Enterprise 组织的席位之间切换，这可能违反 Anthropic 的条款。依赖这项功能之前，请先阅读[常见问题](/docs/faq#am-i-allowed-to-use-several-claude-code-accounts)，并向你所在的组织和 Anthropic 确认。
 
-- `next --auto`、`--fallback`、`ccam pick` 和 `ccam agent` 的选择方式相同（[ccam 如何选择账号](/docs/account-selection)）：先看低于 `auto_max_usage`（`config.toml`，默认 100）的账号，再按 `auto_strategy`（`headroom`、`expiring`、`expiring-weekly` 或 `balance`；仪表盘中的 `b` 可以设置它）挑选，并把 `--model` 对应的每周时间窗口计算在内。它们从不选择已达 100% 的账号（Claude Code 报告已满的窗口在重置前按 100% 计），也从不选择 API 密钥登录的账号，并且只在出发账号所属的组织内选择（用 `--cross-org` 或 `cross_org = true` 扩大范围）。设置 `use_priority = true` 后，`priority` 数字最小且仍有余量的账号排在最前（[优先级](/docs/account-selection#priority)）。
+- `next --auto`、`--fallback`、`ccam pick` 和 `ccam agent` 的选择方式相同（[ccam 如何选择账号](/docs/account-selection)）：先看低于 `auto_max_usage`（`config.toml`，默认 100）的账号，再按 `auto_strategy`（`headroom`、`expiring`、`expiring-weekly` 或 `balance`；仪表盘的 Settings 选项卡可以设置它）挑选，并把 `--model` 对应的每周时间窗口计算在内。它们从不选择已达 100% 的账号（Claude Code 报告已满的窗口在重置前按 100% 计），也从不选择 API 密钥登录的账号，并且只在出发账号所属的组织内选择（用 `--cross-org` 或 `cross_org = true` 扩大范围）。设置 `use_priority = true` 后，`priority` 数字最小且仍有余量的账号排在最前（[优先级](/docs/account-selection#priority)）。
 - `--wait` 的值要写在 `=` 之后（`--wait=2h`）；用空格隔开会被拒绝，并给出提示。没有账号可选时，它们以退出码 75 退出；带 `--wait` 时，则等第一个账号重置。
 - 即使两个账号不共享对话历史，`ccam next --continue` 也能把对话带过去：这时由 Claude Code 把对话复制到新账号中。加上 `--brief` 时，新账号会改为开始一段新对话，起点是 ccam 为上一段对话写的摘要，写摘要时不借助任何模型（[`--brief`](/features/next#brief)）。
 - 和 `ccam <name>` 不同，`ccam next` 会解析自己的选项，所以 Claude Code 的选项要放在 `--` 之后；不这样写，ccam 就会以 `unknown flag` 停止。

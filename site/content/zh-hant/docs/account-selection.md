@@ -1,10 +1,10 @@
 ---
 title: "ccam 如何選擇帳號"
 description: "沒有指定帳號時，ccam 會依資料夾、輪流順序或用量選擇帳號。本頁說明 ccam next、--fallback、ccam pick、ccam agent 和 auto_switch 背後的規則。"
-updated: 2026-12-15
+updated: 2026-12-16
 order: 4
 translation: machine
-sourceHash: "fb30116017dd"
+sourceHash: "0b8bd0b59821"
 ---
 
 指定帳號時，例如 `ccam work` 或 `ccwork` 這類快捷指令，ccam 就啟動那個帳號。其他啟動方式則由 ccam 依三種規則之一替你選擇：你所在的資料夾、輪流，或各帳號的限制已經用掉多少。本頁說明這三種規則、哪個指令用哪一種、可以替帳號設定的優先順序，以及哪些帳號絕不會被選中。
@@ -62,7 +62,7 @@ ccam 把帳號分成三個等級：
 2. **超過**：低於 100%，但已達到或超過 `auto_max_usage`。只有在沒有帳號還有額度時才會用到，這時由 `headroom` 策略選擇。把工作分散到各帳號時，剛被選過的帳號一律排在最後，即使因此得改選超過 `auto_max_usage` 的帳號也一樣（[見下文](#spreading-parallel-work)）。
 3. **已滿**：有區間達到 100%，或 ccam 不知道它的 5 小時用量。這種帳號絕不會被選中，只有一個例外：`--fallback`，以及達到限制後繼續執行的 `ccam agent`，會在最後才嘗試用量未知的帳號。
 
-在[儀表板](/features/dashboard)按 `b` 選擇策略，它會儲存為 `config.toml` 中的 `auto_strategy`；單一指令可以用 `--strategy` 覆寫：
+在[儀表板](/features/dashboard)的 Settings 分頁選擇策略，它會儲存為 `config.toml` 中的 `auto_strategy`；單一指令可以用 `--strategy` 覆寫：
 
 | 策略 | 選擇 | 適合 |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Claude Code 曾經拒絕請求的區間，在重設前一律算作 100%，不論
 
 ## 優先順序
 
-你可以告訴 ccam 要先用哪些帳號。替帳號設定一個優先順序，也就是 1 或更大的整數：數字越小，越先使用。只有在 `use_priority = true` 時優先順序才會生效，所以關閉它不會遺失已設定的值。在[儀表板](/features/dashboard)中，`p` 會設定所選帳號的優先順序，`P` 會開啟或關閉優先順序；也可以直接編輯 `config.toml`：
+你可以告訴 ccam 要先用哪些帳號。替帳號設定一個優先順序，也就是 1 或更大的整數：數字越小，越先使用。只有在 `use_priority = true` 時優先順序才會生效，所以關閉它不會遺失已設定的值。在[儀表板](/features/dashboard)中，Accounts 分頁的 `p` 會設定所選帳號的優先順序，Settings 分頁的 `Use priorities` 會開啟或關閉優先順序；也可以直接編輯 `config.toml`：
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | 設定 | 單一指令的選項 | 預設值 |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`，或儀表板的 `b` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`，或儀表板的 Settings 分頁 | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | 無 | `false` |
 

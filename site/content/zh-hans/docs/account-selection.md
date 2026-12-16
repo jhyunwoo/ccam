@@ -1,10 +1,10 @@
 ---
 title: "ccam 如何选择账号"
 description: "不指定账号时，ccam 会按文件夹、轮流顺序或用量选出一个账号。本页说明 ccam next、--fallback、ccam pick、ccam agent 和 auto_switch 背后的规则。"
-updated: 2026-12-15
+updated: 2026-12-16
 order: 4
 translation: machine
-sourceHash: "fb30116017dd"
+sourceHash: "0b8bd0b59821"
 ---
 
 如果你指定了账号，例如运行 `ccam work`，或者用 `ccwork` 这样的快捷命令，ccam 就启动那个账号。其他启动都由 ccam 按三条规则之一替你选择：看你所在的文件夹、轮流使用，或者看每个账号已经用掉了多少限额。本页说明这三条规则、哪个命令用哪条规则、可以给账号设置的优先级，以及哪些账号永远不会入选。
@@ -62,7 +62,7 @@ ccam 把账号分成三档：
 2. **超出阈值**：低于 100%，但已达到或超过 `auto_max_usage`。只有在没有账号有余量时才会用到，这时由 `headroom` 策略选择。把工作分散到多个账号时，刚挑选过的账号排在最后，哪怕因此要选一个超过 `auto_max_usage` 的账号（[见下文](#spreading-parallel-work)）。
 3. **已满**：某个窗口已达 100%，或者 ccam 不知道它的 5 小时用量。这类账号从不入选，只有 `--fallback` 和达到限额后继续运行的 `ccam agent` 例外：它们会把用量未知的账号放在最后尝试。
 
-在[仪表盘](/features/dashboard)中按 `b` 选择策略，它会保存为 `config.toml` 中的 `auto_strategy`；单个命令可以用 `--strategy` 覆盖：
+在[仪表盘](/features/dashboard)的 Settings 选项卡中选择策略，它会保存为 `config.toml` 中的 `auto_strategy`；单个命令可以用 `--strategy` 覆盖：
 
 | 策略 | 选择 | 适合 |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Claude Code 拒绝过请求的窗口，在重置之前一律按 100% 计算，�
 
 ## 优先级
 
-你可以告诉 ccam 先用哪些账号。给账号设置一个优先级，即 1 或更大的整数：数字越小，越先使用。只有在 `use_priority = true` 时优先级才起作用，所以关掉它不会丢失已设置的优先级。在[仪表盘](/features/dashboard)中，`p` 设置所选账号的优先级，`P` 开启或关闭优先级；也可以直接编辑 `config.toml`：
+你可以告诉 ccam 先用哪些账号。给账号设置一个优先级，即 1 或更大的整数：数字越小，越先使用。只有在 `use_priority = true` 时优先级才起作用，所以关掉它不会丢失已设置的优先级。在[仪表盘](/features/dashboard)中，Accounts 选项卡上的 `p` 设置所选账号的优先级，Settings 选项卡中的 `Use priorities` 开启或关闭优先级；也可以直接编辑 `config.toml`：
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | 设置 | 用于单个命令 | 默认值 |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`，或仪表盘中的 `b` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`，或仪表盘的 Settings 选项卡 | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | 无 | `false` |
 

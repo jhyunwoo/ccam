@@ -1,10 +1,10 @@
 ---
 title: "Cómo elige ccam una cuenta"
 description: "Si no nombras ninguna cuenta, ccam elige una por carpeta, por turnos o por uso. Así deciden ccam next, --fallback, ccam pick, ccam agent y auto_switch."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 4
 translation: machine
-sourceHash: "fb30116017dd"
+sourceHash: "0b8bd0b59821"
 ---
 
 Cuando nombras una cuenta, como en `ccam work` o con un atajo como `ccwork`, ccam inicia esa cuenta. En cualquier otro inicio, ccam la elige por ti con una de tres reglas: la carpeta en la que estás, ir por turnos o cuánto ha usado cada cuenta de sus límites. Esta página explica las tres reglas, qué regla usa cada comando, qué prioridades puedes dar a las cuentas y qué cuentas no se eligen nunca.
@@ -62,7 +62,7 @@ ccam reparte las cuentas en tres niveles:
 2. **Por encima del tope**: por debajo del 100 %, pero en `auto_max_usage` o por encima. Solo se usan cuando ninguna cuenta tiene margen, y entonces elige la estrategia `headroom`. Cuando el trabajo se reparte entre las cuentas, una cuenta elegida hace un momento va la última, aunque eso suponga tomar una que supera `auto_max_usage` ([más abajo](#spreading-parallel-work)).
 3. **Llenas**: una ventana al 100 % o un uso de 5 horas que ccam desconoce. No se eligen nunca, salvo por un detalle: `--fallback`, y `ccam agent` cuando sigue después de un límite, prueban en último lugar las cuentas cuyo uso se desconoce.
 
-La estrategia se elige en el [panel](/features/dashboard) con `b`, que la guarda como `auto_strategy` en `config.toml`; `--strategy` la reemplaza para un solo comando:
+La estrategia se elige en la pestaña Settings del [panel](/features/dashboard), que la guarda como `auto_strategy` en `config.toml`; `--strategy` la reemplaza para un solo comando:
 
 | Estrategia | Qué cuenta toma | Útil para |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ A diferencia de ir por turnos, `--auto` puede elegir la última cuenta que usast
 
 ## Prioridad
 
-Puedes indicar a ccam qué cuentas usar primero. Da a una cuenta una prioridad, un número entero de 1 o más: se usa primero el número más bajo. Las prioridades solo cuentan mientras `use_priority = true`, así que puedes desactivarlas sin perderlas. En el [panel](/features/dashboard), `p` define la prioridad de la cuenta seleccionada y `P` activa y desactiva las prioridades; o edita `config.toml`:
+Puedes indicar a ccam qué cuentas usar primero. Da a una cuenta una prioridad, un número entero de 1 o más: se usa primero el número más bajo. Las prioridades solo cuentan mientras `use_priority = true`, así que puedes desactivarlas sin perderlas. En el [panel](/features/dashboard), `p` en la pestaña Accounts define la prioridad de la cuenta seleccionada y `Use priorities` en la pestaña Settings activa y desactiva las prioridades; o edita `config.toml`:
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Ajuste | Para un solo comando | Valor predeterminado |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` o `b` en el panel | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` o la pestaña Settings del panel | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | ninguna | `false` |
 

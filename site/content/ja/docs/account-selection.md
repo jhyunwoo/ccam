@@ -1,10 +1,10 @@
 ---
 title: "ccamがアカウントを選ぶしくみ"
 description: "アカウント名がないとき、ccamはフォルダー、順番、使用量のいずれかで選びます。ccam next、--fallback、ccam pick、ccam agent、auto_switchの選択規則を解説します。"
-updated: 2026-12-15
+updated: 2026-12-16
 order: 4
 translation: machine
-sourceHash: "fb30116017dd"
+sourceHash: "0b8bd0b59821"
 ---
 
 `ccam work`と入力するか、`ccwork`のようなショートカットを使ってアカウントを指定すれば、ccamはそのアカウントを起動します。それ以外の起動では、今いるフォルダー、順番に回す方法、各アカウントが上限をどれだけ使ったか、という3つの規則のいずれかでccamがアカウントを選びます。このページでは、それぞれの規則の内容、どのコマンドがどの規則を使うか、アカウントに付けられる優先順位、選ばれることのないアカウントはどれかを説明します。
@@ -62,7 +62,7 @@ ccamはアカウントを3つの段階に分けます。
 2. **超過**：100%未満だが、`auto_max_usage`以上。余裕ありのアカウントが1つもないときだけ使い、その場合は`headroom`戦略で選びます。作業を複数のアカウントに分散するときは、`auto_max_usage`を超えたアカウントを選ぶことになっても、直前に選ばれたアカウントを最後に回します（[後述](#spreading-parallel-work)）。
 3. **いっぱい**：100%の枠があるか、5時間の使用量がわからない。選ばれることはありません。ただし`--fallback`と、上限に達したあとに作業を続ける`ccam agent`は、使用量のわからないアカウントを最後に試します。
 
-戦略は[ダッシュボード](/features/dashboard)の`b`で選びます。選んだ戦略は`config.toml`の`auto_strategy`として保存されます。1回のコマンドだけ変えるなら`--strategy`を使います。
+戦略は[ダッシュボード](/features/dashboard)のSettingsタブで選びます。選んだ戦略は`config.toml`の`auto_strategy`として保存されます。1回のコマンドだけ変えるなら`--strategy`を使います。
 
 | 戦略 | 選ぶアカウント | 向いている用途 |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Claude Codeがリクエストを拒否した枠は、数値にかかわらず、
 
 ## 優先順位
 
-どのアカウントを先に使うか、ccamに伝えられます。アカウントに1以上の整数の優先順位を付けると、番号が小さいアカウントから使います。優先順位は`use_priority = true`のときだけ働くので、値を消さずに無効にできます。[ダッシュボード](/features/dashboard)では、`p`で選択中のアカウントの優先順位を設定し、`P`で優先順位のオンとオフを切り替えます。`config.toml`を直接編集してもかまいません。
+どのアカウントを先に使うか、ccamに伝えられます。アカウントに1以上の整数の優先順位を付けると、番号が小さいアカウントから使います。優先順位は`use_priority = true`のときだけ働くので、値を消さずに無効にできます。[ダッシュボード](/features/dashboard)では、Accountsタブの`p`で選択中のアカウントの優先順位を設定し、Settingsタブの`Use priorities`で優先順位のオンとオフを切り替えます。`config.toml`を直接編集してもかまいません。
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | 設定 | 1回のコマンドだけで指定 | デフォルト |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`、またはダッシュボードの`b` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`、またはダッシュボードのSettingsタブ | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | なし | `false` |
 

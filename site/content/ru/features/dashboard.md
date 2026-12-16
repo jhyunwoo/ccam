@@ -4,7 +4,7 @@ description: "В терминале ccam открывает полноэкран
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 `ccam` без аргументов открывает полноэкранную панель, если стандартный ввод и вывод подключены к терминалу; иначе команда выводит то же, что и `ccam list`. На панели видны все аккаунты, их использование и группы, а делать с неё можно то же, что и командами: запускать и добавлять аккаунты, входить в них, менять группы, задавать правила папок, смотреть фоновые сессии, проверять и исправлять установку. Запуск аккаунта или подключение к фоновой сессии закрывает панель. При добавлении аккаунта или входе панель ненадолго отдаёт терминал, а потом возвращается.
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Строка под названиями вкладок одним предложением объясняет, зачем нужна текущая вкладка. В широком терминале вкладка Accounts показывает ещё и email каждого аккаунта. Если терминал шириной примерно 90 столбцов или больше, то на любой вкладке в конце строки вкладок видно, включён ли [`auto_switch`](/features/auto-switch) (Linux и macOS; Windows его игнорирует); клавиша `w` на вкладке Accounts включает и выключает его. Если он включён, вкладка Health перечисляет, что ему ещё нужно: Claude Code 2.1.214 или новее и включённый плагин ccam в каждом аккаунте, который входит по подписке Claude. Пока [приоритеты](/docs/account-selection#priority) включены, строка вкладок, если хватает места, ещё и сообщает `priority on`, а вкладка Accounts получает столбец `Prio` (`-` означает, что приоритета нет). Если аккаунты выбираются по [стратегии](/docs/account-selection#choosing-by-usage), отличной от стратегии по умолчанию, строка вкладок, если хватает места, называет её: `by weekly reset`, `by 5-hour reset` или `by balance`. В узком терминале сначала пропадает `priority on`, затем стратегия.
+Строка под названиями вкладок одним предложением объясняет, зачем нужна текущая вкладка. В широком терминале вкладка Accounts показывает ещё и email каждого аккаунта. Если терминал шириной примерно 100 столбцов или больше, то на любой вкладке в конце строки вкладок видно, включён ли [`auto_switch`](/features/auto-switch) (Linux и macOS; Windows его игнорирует); включить и выключить его можно на [вкладке Settings](#the-settings-tab). Если он включён, вкладка Health перечисляет, что ему ещё нужно: Claude Code 2.1.214 или новее и включённый плагин ccam в каждом аккаунте, который входит по подписке Claude. Пока [приоритеты](/docs/account-selection#priority) включены, строка вкладок, если хватает места, ещё и сообщает `priority on`, а вкладка Accounts получает столбец `Prio` (`-` означает, что приоритета нет). Если аккаунты выбираются по [стратегии](/docs/account-selection#choosing-by-usage), отличной от стратегии по умолчанию, строка вкладок, если хватает места, называет её: `by weekly reset`, `by 5-hour reset` или `by balance`. В узком терминале сначала пропадает `priority on`, затем стратегия.
 
 При каждом открытии панель в фоне спрашивает у GitHub, не вышел ли новый выпуск ccam. Первый кадр этого ответа не ждёт, а без сети ничего не показывается. Если новый выпуск есть, строка под заголовком предлагает его установить:
 
@@ -49,6 +49,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | то же, что показывает [`ccam ext`](/features/ext): каждое расширение один раз вместе с группами, из которых оно приходит, `off:` — аккаунты, где плагин не включён, собственные серверы аккаунта, которые действуют только в этой папке, `This folder's project` и проблемы, не относящиеся ни к одному аккаунту | `r` — обновить |
 | Sign-ins | MCP-серверы, в которые каждому аккаунту ещё нужно войти, со ссылкой для входа и её состоянием (см. ниже) | `enter` — открыть ссылку, `o` — открыть все ожидающие ссылки, `p` — вставить URL перенаправления, `x` — пропустить, `r` — проверить заново |
 | Health | отчёт [`ccam doctor`](/features/doctor), по блоку на аккаунт (см. ниже) | `f` — исправить выбранный блок, `F` — исправить всё (`doctor --fix`), `↑`/`↓` — переход между блоками |
+| Settings | включены ли [приоритеты](/docs/account-selection#priority), как аккаунты [выбираются по использованию](/docs/account-selection#choosing-by-usage) и включён ли [`auto_switch`](/features/auto-switch) (см. ниже) | `↑`/`↓` — перемещение, `enter` — включить, выключить или выбрать |
 
 `←`/`→` или `Tab` переключают вкладки, `?` показывает клавиши текущей вкладки, а `q` или `Esc` закрывают панель. `r` заново запрашивает использование в обход короткого кэша, заодно обновляя истёкшие токены доступа, и перезагружает вкладки Agents, Extensions, Sign-ins и Health. Если запрос на обновление токена уже отправлен, выход дождётся ответа: сервер мог заменить токен обновления, и актуальные данные входа есть только в этом ответе.
 
@@ -69,10 +70,7 @@ sourceHash: "e86dcba766ab"
 | `f` | Назначает аккаунт для текущей папки |
 | `e` | Переименовывает аккаунт |
 | `c` | Задаёт или удаляет короткую команду аккаунта |
-| `p` | Задаёт [приоритет](/docs/account-selection#priority) аккаунта: от 1, чем меньше число, тем раньше он используется; пустое значение — без приоритета |
-| `P` | Включает и выключает приоритеты (`use_priority`) |
-| `b` | Выбирает, как аккаунты выбираются по использованию ([стратегии](/docs/account-selection#choosing-by-usage)): наибольший запас сейчас, ближайший недельный сброс, ближайший 5-часовой сброс или равномерный недельный расход; сохраняется как `auto_strategy`. Если терминал шириной примерно 100 столбцов или больше, строка клавиш внизу называет её (`b for how n chooses`) |
-| `w` | Включает или выключает [`auto_switch`](/features/auto-switch) (Linux и macOS). При включении сначала спрашивает; действует для сессий, запущенных после этого |
+| `p` | Задаёт [приоритет](/docs/account-selection#priority) аккаунта: от 1, чем меньше число, тем раньше он используется; пустое значение — без приоритета. Приоритеты учитываются, только пока они включены на [вкладке Settings](#the-settings-tab) |
 | `x` | Удаляет аккаунт (сначала спрашивает; по умолчанию выбрано No) |
 
 ## Вкладка Health
@@ -108,7 +106,7 @@ sourceHash: "e86dcba766ab"
 Вкладка Agents показывает то же, что выводит [`ccam agents`](/features/agents): фоновые и открытые сессии всех аккаунтов и для каждой — аккаунт, которому она принадлежит. Вкладка опрашивает Claude Code всех аккаунтов одновременно (`claude agents --json`, у каждого тайм-аут 15 секунд): при первом открытии, по `r`, после остановки сессии и после изменения конфигурации. Пока не ответят все, на вкладке написано `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ sourceHash: "e86dcba766ab"
 Строки появляются по мере того, как отвечают аккаунты, под надписью `Checking 3 accounts…`. Когда ответят все, ccam для каждой строки выполняет `claude mcp login <server> --no-browser` от имени её аккаунта, не больше шести одновременно; остальные строки показывают `queued`, пока не освободится место.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ sourceHash: "e86dcba766ab"
 Если вы подключаетесь к машине по SSH, браузер работает на другом компьютере. После подтверждения он переходит на адрес `http://localhost:…/callback?code=…&state=…`, который не открывается, а вкладка пишет `On a remote machine, press p and paste the address from the browser after approving.` `p` принимает этот адрес и передаёт его ожидающему входу. Сначала ccam проверяет, что адрес относится к текущей ссылке выбранной строки, а адрес из другой строки или от истёкшей ссылки отклоняет с сообщением `this redirect URL belongs to another sign-in or an expired link`. У коннектора адреса для вставки нет.
 
 Входы продолжаются, пока вы смотрите другие вкладки. Они останавливаются, когда панель закрывается, в том числе когда она на время отдаёт терминал, чтобы добавить аккаунт или войти. Для аккаунта, который не удалось проверить, под списком появляется строка, например `could not check: claude mcp list did not finish within 1m0s`. Если ни один вход не нужен, вкладка пишет `Every account is signed in to every MCP server it loads.`
+
+## Вкладка Settings
+
+На вкладке Settings собраны настройки, которые действуют на все аккаунты сразу, а не на один. `↑`/`↓` переходят между её шестью строками, а `Enter` меняет строку под курсором. Каждое изменение сразу сохраняется в `config.toml`, а строка состояния сообщает, что изменилось.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` включает или выключает `use_priority`. Номер аккаунта вы задаёте клавишей `p` на вкладке Accounts, и номера учитываются, только пока эта строка включена ([Приоритет](/docs/account-selection#priority)). Строка состояния сообщает `priority is on: the lowest number with room goes first` или `priority is off: accounts are chosen by usage alone`.
+- Четыре строки под `Choose accounts by` — это [стратегии](/docs/account-selection#choosing-by-usage); отмечена та, что используется. `Enter` на другой строке выбирает её и сохраняет как `auto_strategy`: `Most room now` — это `headroom`, `Weekly reset soonest` — `expiring-weekly`, `5-hour reset soonest` — `expiring`, а `Even weekly use` — `balance`. Так как `headroom` используется по умолчанию, выбор `Most room now` удаляет `auto_strategy` из файла. Строка состояния сообщает, например, `accounts are now chosen by weekly reset soonest (expiring-weekly)`. `Enter` на отмеченной строке ничего не записывает. Если в `config.toml` записан `auto_strategy`, которого ccam не знает, ни одна строка не отмечена, а выбор любой из них заменяет его.
+- `auto_switch` включает или выключает одноимённую настройку (Linux и macOS). `Enter` выключает её сразу. Перед включением ccam спрашивает подтверждение, потому что настройка переносит ваши сессии между аккаунтами, а соответствует ли это условиям Anthropic, решаете вы ([подробнее](/features/auto-switch#anthropic-s-terms)). Настройка действует для сессий, запущенных после этого. Windows её игнорирует: строка затемнена и показывает `ignored on Windows`, а `Enter` сообщает об этом и ничего не сохраняет.
 
 ## Изменение групп
 

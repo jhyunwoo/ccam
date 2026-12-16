@@ -4,7 +4,7 @@ description: "在终端中运行 ccam 会打开全屏仪表盘，显示账号、
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 不带参数运行 `ccam` 时，如果标准输入和标准输出都是终端，就会打开全屏仪表盘；否则输出 `ccam list` 的内容。仪表盘列出每个账号及其用量和所在的组，命令能做的事它也都能做：启动、添加账号、登录、更改组、设置文件夹规则、列出后台会话、检查和修复。启动账号或连接后台会话时，仪表盘会关闭；添加账号或登录时，它会把终端暂时交出去，完成后再回到仪表盘。
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-选项卡名称下面那一行用一句话说明当前选项卡的用途。终端较宽时，Accounts 选项卡还会显示每个账号的邮箱。终端宽度约 90 列或更宽时，无论在哪个选项卡，选项卡那一行的末尾都会显示 [`auto_switch`](/features/auto-switch) 是否开启（Linux 和 macOS；Windows 会忽略它）；在 Accounts 选项卡按 `w` 可以开启或关闭它。开启时，Health 选项卡会列出它还缺什么：Claude Code 2.1.214 或更高版本，以及在每个用 Claude 订阅登录的账号中启用 ccam 插件。[优先级](/docs/account-selection#priority)开启期间，选项卡那一行在有空位时还会显示 `priority on`，Accounts 选项卡会多出一列 `Prio`（没有优先级则显示 `-`）。按非默认的[策略](/docs/account-selection#choosing-by-usage)选择账号时，选项卡那一行在有空位时会显示策略名：`by weekly reset`、`by 5-hour reset` 或 `by balance`。终端较窄时，先去掉 `priority on`，再去掉策略名。
+选项卡名称下面那一行用一句话说明当前选项卡的用途。终端较宽时，Accounts 选项卡还会显示每个账号的邮箱。终端宽度约 100 列或更宽时，无论在哪个选项卡，选项卡那一行的末尾都会显示 [`auto_switch`](/features/auto-switch) 是否开启（Linux 和 macOS；Windows 会忽略它）；在 [Settings 选项卡](#the-settings-tab)中可以开启或关闭它。开启时，Health 选项卡会列出它还缺什么：Claude Code 2.1.214 或更高版本，以及在每个用 Claude 订阅登录的账号中启用 ccam 插件。[优先级](/docs/account-selection#priority)开启期间，选项卡那一行在有空位时还会显示 `priority on`，Accounts 选项卡会多出一列 `Prio`（没有优先级则显示 `-`）。按非默认的[策略](/docs/account-selection#choosing-by-usage)选择账号时，选项卡那一行在有空位时会显示策略名：`by weekly reset`、`by 5-hour reset` 或 `by balance`。终端较窄时，先去掉 `priority on`，再去掉策略名。
 
 仪表盘每次打开时，都会在后台向 GitHub 查询有没有更新的 ccam 版本；第一帧从不等待查询结果，离线时则什么也不显示。有新版本时，标题下方会多出一行推荐它：
 
@@ -49,6 +49,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | [`ccam ext`](/features/ext) 显示的内容：每个扩展只列一次，并注明来自哪些组；`off:` 列出没有启用某个插件的账号；账号自己的、只对当前文件夹有效的服务器；`This folder's project`；以及不属于任何账号的问题 | `r` 重新加载 |
 | Sign-ins | 每个账号还需要登录的 MCP 服务器，以及登录链接和它的状态（见下文） | `enter` 打开链接，`o` 打开所有等待中的链接，`p` 粘贴重定向 URL，`x` 跳过，`r` 重新检查 |
 | Health | [`ccam doctor`](/features/doctor) 报告的内容，每个账号一个框（见下文） | `f` 修复选中的框，`F` 全部修复（`doctor --fix`），`↑`/`↓` 在框之间移动 |
+| Settings | 是否开启[优先级](/docs/account-selection#priority)、账号[按用量选择](/docs/account-selection#choosing-by-usage)的方式，以及是否开启 [`auto_switch`](/features/auto-switch)（见下文） | `↑`/`↓` 移动，`enter` 开启、关闭或选择 |
 
 `←`/`→` 或 `Tab` 切换选项卡，`?` 列出当前选项卡的按键，`r` 刷新用量（绕过短时缓存，并为过期的访问令牌续期），同时重新加载 Agents、Extensions、Sign-ins 和 Health 选项卡，`q` 或 `Esc` 退出。如果续期请求已经发出，退出时会等它完成：服务器可能已经换掉了刷新令牌，只有它的响应里才有新的登录信息。
 
@@ -69,10 +70,7 @@ sourceHash: "e86dcba766ab"
 | `f` | 在当前文件夹中使用它 |
 | `e` | 重命名 |
 | `c` | 设置或删除它的快捷命令 |
-| `p` | 设置它的[优先级](/docs/account-selection#priority)：1 或更大，数字越小越先使用；留空表示没有 |
-| `P` | 开启或关闭优先级（`use_priority`） |
-| `b` | 选择按用量挑选账号的方式（[策略](/docs/account-selection#choosing-by-usage)）：当前余量最多、每周窗口最早重置、5 小时窗口最早重置或每周用量均衡；保存为 `auto_strategy`。终端宽度约 100 列或更宽时，底部的按键提示行会写出这个键（`b for how n chooses`） |
-| `w` | 开启或关闭 [`auto_switch`](/features/auto-switch)（Linux 和 macOS）。开启前会先询问；设置只对之后启动的会话生效 |
+| `p` | 设置它的[优先级](/docs/account-selection#priority)：1 或更大，数字越小越先使用；留空表示没有。优先级只有在 [Settings 选项卡](#the-settings-tab)中开启后才起作用 |
 | `x` | 删除它（会先询问，默认选中 No） |
 
 ## Health 选项卡
@@ -108,7 +106,7 @@ sourceHash: "e86dcba766ab"
 Agents 选项卡显示 [`ccam agents`](/features/agents) 输出的内容：每个账号的后台会话和打开的会话，以及各自所属的账号。第一次打开这个选项卡、按 `r`、停止会话之后以及配置变更之后，它会同时询问每个账号的 Claude Code（`claude agents --json`，每个超时 15 秒），在所有账号都回答之前显示 `Asking every account's Claude Code for its sessions…`。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Agents 选项卡显示 [`ccam agents`](/features/agents) 输出的内容：每�
 每个账号回答后，它的行就出现在 `Checking 3 accounts…` 下面。所有账号都回答后，ccam 会为每一行以对应账号运行 `claude mcp login <server> --no-browser`，一次最多六个；其余的行显示 `queued`，直到有空位。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ claude.ai 连接器跟随 Claude 账号，所以属于同一个 Claude 账号的
 在通过 SSH 访问的机器上，浏览器运行在另一台电脑上。批准后，浏览器会跳到一个打不开的 `http://localhost:…/callback?code=…&state=…` 地址，选项卡上会显示 `On a remote machine, press p and paste the address from the browser after approving.` 按 `p` 粘贴这个地址，ccam 会把它交给等待中的登录。ccam 会先检查这个地址是否属于选中行的当前链接；如果它来自另一行或已过期的链接，就以 `this redirect URL belongs to another sign-in or an expired link` 拒绝。连接器没有需要粘贴的地址。
 
 查看其他选项卡时，登录仍在继续。仪表盘关闭时登录会停止，为添加账号或登录而把终端交出去时也会停止。无法检查的账号会在列表下方多一行，比如 `could not check: claude mcp list did not finish within 1m0s`。如果没有需要登录的服务器，选项卡会显示 `Every account is signed in to every MCP server it loads.`
+
+## Settings 选项卡
+
+Settings 选项卡放的是适用于所有账号的选择，而不是针对某一个账号的。`↑`/`↓` 在它的六行之间移动，`Enter` 更改光标所在的那一行。每次更改都会立即保存到 `config.toml`，状态栏会说明改了什么。
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` 开启或关闭 `use_priority`。账号的数字用 Accounts 选项卡上的 `p` 设置，只有这一项开启时数字才起作用（[优先级](/docs/account-selection#priority)）。状态栏会显示 `priority is on: the lowest number with room goes first` 或 `priority is off: accounts are chosen by usage alone`。
+- `Choose accounts by` 下面的四行是[策略](/docs/account-selection#choosing-by-usage)，带标记的那一行是正在使用的。在另一行上按 `Enter` 会选中它，并保存为 `auto_strategy`：`Most room now` 对应 `headroom`，`Weekly reset soonest` 对应 `expiring-weekly`，`5-hour reset soonest` 对应 `expiring`，`Even weekly use` 对应 `balance`。因为 `headroom` 是默认值，选择 `Most room now` 会从文件中删除 `auto_strategy`。例如，状态栏会显示 `accounts are now chosen by weekly reset soonest (expiring-weekly)`。在带标记的那一行上按 `Enter` 不会写入任何内容。如果 `config.toml` 中的 `auto_strategy` 是 ccam 不认识的值，就没有任何一行带标记，选择任意一行都会替换它。
+- `auto_switch` 开启或关闭同名的设置（Linux 和 macOS）。`Enter` 会立即关闭它；开启前会先询问，因为它会在账号之间移动你的会话，这样做是否符合 Anthropic 的条款，由你自己决定（[详情](/features/auto-switch#anthropic-s-terms)）。设置只对之后启动的会话生效。Windows 会忽略这项设置：这一行变暗并显示 `ignored on Windows`，按 `Enter` 只会提示这一点，不保存任何内容。
 
 ## 更改组
 

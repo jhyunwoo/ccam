@@ -4,7 +4,7 @@ description: "إذا فعّلت auto_switch، ينقل ccam جلسة Claude Code
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "35b87be8e047"
+sourceHash: "b0aba590dd87"
 ---
 
 إذا ضبطت `auto_switch = true` (على Linux وmacOS)، ينقل ccam الجلسة بنفسه إلى حساب آخر حين يوقفها Claude Code عند حد الاستخدام، فتتواصل المحادثة هناك دون أي أمر منك. والميزة معطّلة افتراضيًا وتجريبية، وتفعيلها قد يخالف شروط خطتك ([انظر أدناه](#anthropic-s-terms)). ودونها تبدّل الحساب بنفسك باستخدام `ccam next --continue` أو `/ccam:switch` ([المتابعة عند بلوغ الحد](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## تفعيل الميزة
 
 1. فعّل [المكوّن الإضافي لـ ccam](/docs/install#claude-code-plugin) في كل حساب، واستخدم Claude Code 2.1.214 أو أحدث، إذ يمرّر هذا الإصدار معرّف عمليته إلى خطاف المكوّن الإضافي (`CLAUDE_PID`).
-2. اضغط `w` في تبويب Accounts من [لوحة التحكم](/features/dashboard) وأكّد، أو أضف الإعداد بنفسك في أعلى `config.toml`، فوق أول `[[group]]` أو `[[profile]]` أو `[[folder]]`:
+2. في [لوحة التحكم](/features/dashboard)، افتح تبويب Settings، وحدّد `auto_switch`، واضغط `Enter` وأكّد؛ أو أضف الإعداد بنفسك في أعلى `config.toml`، فوق أول `[[group]]` أو `[[profile]]` أو `[[folder]]`:
 
    ```toml
    # ~/.config/ccam/config.toml

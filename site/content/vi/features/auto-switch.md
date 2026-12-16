@@ -4,7 +4,7 @@ description: "Khi bật auto_switch, ccam chuyển phiên Claude Code bị dừn
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "35b87be8e047"
+sourceHash: "b0aba590dd87"
 ---
 
 Với `auto_switch = true` (Linux và macOS), khi Claude Code dừng một phiên vì chạm giới hạn sử dụng, ccam tự chuyển phiên đó sang tài khoản khác và cuộc hội thoại tiếp tục ở đó mà bạn không cần gõ lệnh nào. Tính năng này mặc định tắt và còn đang thử nghiệm; bật lên có thể vi phạm điều khoản của gói bạn dùng ([xem bên dưới](#anthropic-s-terms)). Khi không bật, bạn tự đổi tài khoản bằng `ccam next --continue` hoặc `/ccam:switch` ([Tiếp tục khi chạm giới hạn](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## Cách bật
 
 1. Bật [plugin ccam](/docs/install#claude-code-plugin) ở mọi tài khoản, và dùng Claude Code 2.1.214 trở lên; từ phiên bản này, Claude Code truyền ID tiến trình của mình cho hook của plugin (`CLAUDE_PID`).
-2. Nhấn `w` trên thẻ Accounts của [bảng điều khiển](/features/dashboard) rồi xác nhận, hoặc tự thêm thiết lập vào đầu `config.toml`, phía trên `[[group]]`, `[[profile]]` hoặc `[[folder]]` đầu tiên:
+2. Trong [bảng điều khiển](/features/dashboard), mở thẻ Settings, chọn `auto_switch`, nhấn `Enter` rồi xác nhận; hoặc tự thêm thiết lập vào đầu `config.toml`, phía trên `[[group]]`, `[[profile]]` hoặc `[[folder]]` đầu tiên:
 
    ```toml
    # ~/.config/ccam/config.toml

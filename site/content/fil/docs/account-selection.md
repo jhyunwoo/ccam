@@ -1,10 +1,10 @@
 ---
 title: "Paano pumipili ng account ang ccam"
 description: "Kapag walang pangalan ng account, pumipili ang ccam ayon sa folder, salitan o usage: patakaran ng ccam next, --fallback, ccam pick, ccam agent at auto_switch."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 4
 translation: machine
-sourceHash: "fb30116017dd"
+sourceHash: "0b8bd0b59821"
 ---
 
 Kapag binanggit mo ang pangalan ng account, gaya ng sa `ccam work`, o gumamit ka ng shortcut gaya ng `ccwork`, ang account na iyon ang sinisimulan ng ccam. Sa lahat ng iba pang pagsisimula, ccam ang pumipili para sa iyo, ayon sa isa sa tatlong patakaran: ang folder na kinaroroonan mo, ang pagsasalitan ng mga account, o kung gaano na kalaki ang nagamit ng bawat account sa mga limit nito. Ipinapaliwanag ng pahinang ito ang tatlong patakaran, kung aling command ang gumagamit ng alin, ang mga priority na puwede mong ibigay sa mga account, at kung aling mga account ang hindi kailanman pinipili.
@@ -62,7 +62,7 @@ Hinahati ng ccam ang mga account sa tatlong antas:
 2. **Lampas** (Over): mas mababa sa 100% pero nasa `auto_max_usage` na o lampas pa. Ginagamit lang kapag walang account na may natitira, at ang strategy na `headroom` ang pumipili sa kanila. Kapag ikinakalat ang trabaho sa mga account, inihuhuli ang account na kapipili lang, kahit lampas na sa `auto_max_usage` ang mapipiling account dahil dito ([sa ibaba](#spreading-parallel-work)).
 3. **Puno** (Full): may window na nasa 100%, o hindi alam ng ccam ang 5-oras na usage. Hindi kailanman pinipili, maliban sa isang kaso: sinusubukan ng `--fallback`, at ng `ccam agent` na nagpapatuloy pagkatapos ng limit, ang mga account na hindi alam ang usage bilang huling opsyon.
 
-Piliin ang strategy sa [dashboard](/features/dashboard) gamit ang `b`, na nagse-save nito bilang `auto_strategy` sa `config.toml`; ino-override ito ng `--strategy` para sa iisang command:
+Piliin ang strategy sa tab na Settings ng [dashboard](/features/dashboard), na nagse-save nito bilang `auto_strategy` sa `config.toml`; ino-override ito ng `--strategy` para sa iisang command:
 
 | Strategy | Kinukuha | Bagay para sa |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Hindi tulad ng salitan, puwedeng piliin ng `--auto` ang account na huli mong gin
 
 ## Priority
 
-Puwede mong sabihin sa ccam kung aling mga account ang gagamitin muna. Bigyan ng priority ang isang account, isang buong numero na 1 o higit pa: ang mas mababang numero ang unang gagamitin. Binibilang lang ang mga priority habang `use_priority = true`, kaya puwede mo silang i-off nang hindi nawawala ang mga ito. Sa [dashboard](/features/dashboard), itinatakda ng `p` ang priority ng napiling account at ino-on o ino-off ng `P` ang mga priority; o i-edit ang `config.toml`:
+Puwede mong sabihin sa ccam kung aling mga account ang gagamitin muna. Bigyan ng priority ang isang account, isang buong numero na 1 o higit pa: ang mas mababang numero ang unang gagamitin. Binibilang lang ang mga priority habang `use_priority = true`, kaya puwede mo silang i-off nang hindi nawawala ang mga ito. Sa [dashboard](/features/dashboard), itinatakda ng `p` sa tab na Accounts ang priority ng napiling account at ino-on o ino-off ng `Use priorities` sa tab na Settings ang mga priority; o i-edit ang `config.toml`:
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Setting | Para sa iisang command | Default |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, o `b` sa dashboard | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, o ang tab na Settings ng dashboard | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | wala | `false` |
 

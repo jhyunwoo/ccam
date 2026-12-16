@@ -4,7 +4,7 @@ description: "ccam trên terminal mở bảng điều khiển toàn màn hình g
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối số sẽ mở bảng điều khiển toàn màn hình; nếu không, lệnh in ra kết quả của `ccam list`. Bảng điều khiển hiển thị mọi tài khoản cùng mức sử dụng và nhóm của từng tài khoản, và làm được những việc các lệnh làm: khởi động, thêm tài khoản, đăng nhập, thay đổi nhóm, đặt quy tắc thư mục, liệt kê phiên chạy nền, kiểm tra và sửa lỗi. Khi bạn khởi động một tài khoản hoặc gắn vào một phiên chạy nền, bảng điều khiển đóng lại; khi bạn thêm tài khoản hoặc đăng nhập, bảng điều khiển tạm nhường terminal trong chốc lát rồi quay lại.
@@ -12,7 +12,7 @@ Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối s�
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối s�
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Dòng dưới tên các thẻ tóm tắt trong một câu công dụng của thẻ hiện tại. Trên terminal rộng hơn, thẻ Accounts hiển thị thêm email của từng tài khoản. Trên terminal rộng khoảng 90 cột trở lên, cuối dòng tên thẻ ở mọi thẻ cho biết [`auto_switch`](/features/auto-switch) đang bật hay tắt (Linux và macOS; Windows bỏ qua cài đặt này); phím `w` trên thẻ Accounts bật hoặc tắt tính năng này. Khi tính năng này bật, thẻ Health liệt kê những điều kiện còn thiếu: Claude Code 2.1.214 trở lên, và plugin ccam được bật trong mọi tài khoản đăng nhập bằng gói đăng ký Claude. Khi [mức ưu tiên](/docs/account-selection#priority) đang bật, dòng thẻ còn hiển thị `priority on` nếu còn chỗ, và thẻ Accounts thêm cột `Prio` (`-` nếu không có). Khi các tài khoản được chọn theo một [chiến lược](/docs/account-selection#choosing-by-usage) khác mặc định, dòng thẻ nêu tên chiến lược đó nếu còn chỗ: `by weekly reset`, `by 5-hour reset` hoặc `by balance`. Terminal hẹp bỏ `priority on` trước, rồi đến chiến lược.
+Dòng dưới tên các thẻ tóm tắt trong một câu công dụng của thẻ hiện tại. Trên terminal rộng hơn, thẻ Accounts hiển thị thêm email của từng tài khoản. Trên terminal rộng khoảng 100 cột trở lên, cuối dòng tên thẻ ở mọi thẻ cho biết [`auto_switch`](/features/auto-switch) đang bật hay tắt (Linux và macOS; Windows bỏ qua cài đặt này); [thẻ Settings](#the-settings-tab) bật hoặc tắt tính năng này. Khi tính năng này bật, thẻ Health liệt kê những điều kiện còn thiếu: Claude Code 2.1.214 trở lên, và plugin ccam được bật trong mọi tài khoản đăng nhập bằng gói đăng ký Claude. Khi [mức ưu tiên](/docs/account-selection#priority) đang bật, dòng thẻ còn hiển thị `priority on` nếu còn chỗ, và thẻ Accounts thêm cột `Prio` (`-` nếu không có). Khi các tài khoản được chọn theo một [chiến lược](/docs/account-selection#choosing-by-usage) khác mặc định, dòng thẻ nêu tên chiến lược đó nếu còn chỗ: `by weekly reset`, `by 5-hour reset` hoặc `by balance`. Terminal hẹp bỏ `priority on` trước, rồi đến chiến lược.
 
 Mỗi lần mở, bảng điều khiển hỏi GitHub trong nền xem đã có bản phát hành ccam mới hơn chưa; khung hình đầu tiên không bao giờ phải chờ việc này, và khi bạn không có mạng thì không hiện gì cả. Nếu có bản mới, một dòng dưới tiêu đề sẽ gợi ý cập nhật:
 
@@ -49,6 +49,7 @@ Khi có từ hai tài khoản trở lên, dòng phía trên bảng cho biết m�
 | Extensions | những gì [`ccam ext`](/features/ext) hiển thị: mỗi tiện ích mở rộng hiện một lần, kèm các nhóm cung cấp tiện ích đó, `off:` các tài khoản chưa bật một plugin, các máy chủ riêng của tài khoản chỉ áp dụng cho thư mục này, `This folder's project`, và các vấn đề không thuộc tài khoản nào | `r` tải lại |
 | Sign-ins | các máy chủ MCP mà từng tài khoản vẫn cần đăng nhập, kèm liên kết đăng nhập và trạng thái của liên kết đó (xem bên dưới) | `enter` mở liên kết, `o` mở mọi liên kết đang chờ, `p` dán URL chuyển hướng, `x` bỏ qua, `r` kiểm tra lại |
 | Health | những gì [`ccam doctor`](/features/doctor) báo cáo, mỗi tài khoản một hộp (xem bên dưới) | `f` sửa hộp đang chọn, `F` sửa tất cả (`doctor --fix`), `↑`/`↓` di chuyển giữa các hộp |
+| Settings | [mức ưu tiên](/docs/account-selection#priority) đang bật hay tắt, cách [chọn tài khoản theo mức sử dụng](/docs/account-selection#choosing-by-usage) và [`auto_switch`](/features/auto-switch) đang bật hay tắt (xem bên dưới) | `↑`/`↓` di chuyển, `enter` bật, tắt hoặc chọn |
 
 `←`/`→` hoặc `Tab` để chuyển thẻ, `?` liệt kê các phím của thẻ hiện tại, `r` làm mới mức sử dụng (bỏ qua bộ nhớ đệm ngắn hạn và gia hạn các access token đã hết hạn) đồng thời tải lại các thẻ Agents, Extensions, Sign-ins và Health, còn `q` hoặc `Esc` để thoát. Khi thoát, bảng điều khiển chờ lượt gia hạn đã gửi đi hoàn tất: máy chủ có thể đã thay refresh token, và chỉ phản hồi của máy chủ mới mang thông tin đăng nhập mới.
 
@@ -69,10 +70,7 @@ Khi có từ hai tài khoản trở lên, dòng phía trên bảng cho biết m�
 | `f` | Dùng tài khoản này trong thư mục hiện tại |
 | `e` | Đổi tên tài khoản |
 | `c` | Đặt hoặc xóa lệnh tắt của tài khoản |
-| `p` | Đặt [mức ưu tiên](/docs/account-selection#priority) của tài khoản: từ 1 trở lên, số nhỏ hơn được dùng trước; để trống nếu không đặt |
-| `P` | Bật hoặc tắt mức ưu tiên (`use_priority`) |
-| `b` | Chọn cách chọn tài khoản theo mức sử dụng ([các chiến lược](/docs/account-selection#choosing-by-usage)): còn nhiều hạn mức nhất lúc này, đặt lại hàng tuần sớm nhất, đặt lại 5 giờ sớm nhất hoặc dùng đều hạn mức hàng tuần; lưu thành `auto_strategy`. Trên terminal rộng khoảng 100 cột trở lên, dòng phím ở cuối màn hình nêu tên phím này (`b for how n chooses`) |
-| `w` | Bật hoặc tắt [`auto_switch`](/features/auto-switch) (Linux và macOS). Khi bật, ccam hỏi xác nhận trước; cài đặt áp dụng cho những phiên khởi động sau đó |
+| `p` | Đặt [mức ưu tiên](/docs/account-selection#priority) của tài khoản: từ 1 trở lên, số nhỏ hơn được dùng trước; để trống nếu không đặt. Mức ưu tiên chỉ có tác dụng khi đã bật trong [thẻ Settings](#the-settings-tab) |
 | `x` | Xóa tài khoản (hỏi trước, chọn sẵn No) |
 
 ## Thẻ Health
@@ -108,7 +106,7 @@ Khi bạn mở, thẻ Health chạy các mục kiểm tra của [`ccam doctor`](
 Thẻ Agents hiển thị những gì [`ccam agents`](/features/agents) in ra: phiên chạy nền và phiên đang mở của mọi tài khoản, kèm tài khoản sở hữu từng phiên. Thẻ hỏi Claude Code của mọi tài khoản cùng lúc (`claude agents --json`, mỗi tài khoản chờ tối đa 15 giây) khi bạn mở thẻ lần đầu, khi nhấn `r`, sau khi dừng một phiên và sau khi cấu hình thay đổi. Trong lúc chờ, thẻ hiện `Asking every account's Claude Code for its sessions…` cho đến khi mọi tài khoản đã trả lời.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Mỗi tài khoản giữ thông tin đăng nhập riêng vào các máy chủ MC
 Các dòng hiện ra dần khi từng tài khoản trả lời, bên dưới `Checking 3 accounts…`. Khi mọi tài khoản đã trả lời, ccam chạy `claude mcp login <server> --no-browser` dưới tài khoản của từng dòng, tối đa sáu dòng cùng lúc; các dòng còn lại hiện `queued` cho tới khi có chỗ trống.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ Một connector của claude.ai đi kèm tài khoản Claude, nên các tài kho
 Trên máy bạn truy cập qua SSH, trình duyệt chạy trên một máy tính khác. Sau khi bạn chấp thuận, trình duyệt chuyển tới một địa chỉ `http://localhost:…/callback?code=…&state=…` không tải được, và thẻ hiện `On a remote machine, press p and paste the address from the browser after approving.` `p` nhận địa chỉ đó và chuyển cho bước đăng nhập đang chờ. Trước hết ccam kiểm tra địa chỉ có thuộc liên kết hiện tại của dòng đang chọn không, và từ chối địa chỉ của dòng khác hoặc của liên kết đã hết hạn bằng `this redirect URL belongs to another sign-in or an expired link`. Connector không có địa chỉ nào để dán.
 
 Các bước đăng nhập vẫn tiếp tục khi bạn xem các thẻ khác. Chúng dừng khi bảng điều khiển đóng, kể cả khi bảng điều khiển nhường terminal để thêm tài khoản hoặc đăng nhập. Tài khoản không kiểm tra được sẽ có một dòng bên dưới danh sách, chẳng hạn `could not check: claude mcp list did not finish within 1m0s`. Khi không cần đăng nhập ở đâu cả, thẻ hiện `Every account is signed in to every MCP server it loads.`
+
+## Thẻ Settings
+
+Thẻ Settings chứa các lựa chọn áp dụng cho mọi tài khoản, không phải cho riêng một tài khoản. `↑`/`↓` di chuyển giữa sáu hàng của thẻ, còn `Enter` thay đổi hàng đang chọn. Mỗi thay đổi được lưu ngay vào `config.toml`, và dòng trạng thái cho biết điều gì đã đổi.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` bật hoặc tắt `use_priority`. Bạn đặt số của từng tài khoản bằng `p` trên thẻ Accounts, và các số này chỉ có tác dụng khi hàng này đang bật ([Mức ưu tiên](/docs/account-selection#priority)). Dòng trạng thái báo `priority is on: the lowest number with room goes first` hoặc `priority is off: accounts are chosen by usage alone`.
+- Bốn hàng dưới `Choose accounts by` là các [chiến lược](/docs/account-selection#choosing-by-usage); hàng được đánh dấu là chiến lược đang dùng. `Enter` trên một hàng khác sẽ chọn chiến lược đó và lưu thành `auto_strategy`: `Most room now` là `headroom`, `Weekly reset soonest` là `expiring-weekly`, `5-hour reset soonest` là `expiring` và `Even weekly use` là `balance`. Vì `headroom` là mặc định, chọn `Most room now` sẽ xóa `auto_strategy` khỏi tệp. Dòng trạng thái báo, chẳng hạn, `accounts are now chosen by weekly reset soonest (expiring-weekly)`. `Enter` trên hàng đã đánh dấu không ghi gì. Khi `config.toml` có một giá trị `auto_strategy` mà ccam không nhận ra, không hàng nào được đánh dấu, và chọn hàng nào cũng thay thế giá trị đó.
+- `auto_switch` bật hoặc tắt cài đặt cùng tên (Linux và macOS). `Enter` tắt ngay. Khi bật, ccam hỏi trước, vì tính năng này chuyển phiên của bạn giữa các tài khoản, và bạn tự quyết định tính năng đó có phù hợp với điều khoản của Anthropic hay không ([chi tiết](/features/auto-switch#anthropic-s-terms)). Cài đặt áp dụng cho những phiên khởi động sau đó. Windows bỏ qua cài đặt này: hàng hiện mờ và ghi `ignored on Windows`, còn `Enter` cũng báo như vậy và không lưu gì.
 
 ## Thay đổi nhóm
 

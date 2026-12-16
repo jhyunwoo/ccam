@@ -4,7 +4,7 @@ description: "Ukiwasha auto_switch, ccam huhamisha kipindi cha Claude Code kilic
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "35b87be8e047"
+sourceHash: "b0aba590dd87"
 ---
 
 Ukiweka `auto_switch = true` (Linux na macOS), ccam yenyewe huhamisha kipindi kwenda akaunti nyingine Claude Code inapokisimamisha kwenye kikomo cha matumizi, na mazungumzo huendelea huko bila kuandika amri yoyote. Mpangilio huu umezimwa kwa chaguo-msingi na bado ni wa majaribio, na kuuwasha kunaweza kuvunja masharti ya mpango wako ([tazama hapa chini](#anthropic-s-terms)). Bila mpangilio huu, unabadili akaunti mwenyewe kwa `ccam next --continue` au `/ccam:switch` ([Kuendelea kikomo kikifikiwa](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## Jinsi ya kuiwasha
 
 1. Washa [plugin ya ccam](/docs/install#claude-code-plugin) katika kila akaunti, na utumie Claude Code 2.1.214 au toleo jipya zaidi, ambalo hupitisha ID ya mchakato wake kwa hook ya plugin (`CLAUDE_PID`).
-2. Bonyeza `w` kwenye kichupo cha Accounts cha [dashibodi](/features/dashboard) na uthibitishe, au ongeza mpangilio huu mwenyewe juu kabisa ya `config.toml`, kabla ya `[[group]]`, `[[profile]]` au `[[folder]]` ya kwanza:
+2. Kwenye [dashibodi](/features/dashboard), fungua kichupo cha Settings, chagua `auto_switch`, bonyeza `Enter` na uthibitishe; au ongeza mpangilio huu mwenyewe juu kabisa ya `config.toml`, kabla ya `[[group]]`, `[[profile]]` au `[[folder]]` ya kwanza:
 
    ```toml
    # ~/.config/ccam/config.toml

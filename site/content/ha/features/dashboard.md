@@ -4,7 +4,7 @@ description: "A terminal, ccam yana buɗe dashboard mai cike allo: asusai, rukun
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 Idan ka gudanar da `ccam` ba tare da arguments ba, kuma standard input da output terminal ne, yana buɗe dashboard mai cike allo. In ba haka ba, sai ya buga jerin `ccam list`. Dashboard yana nuna kowane asusu tare da amfaninsa da rukunoninsa, kuma yana yin abin da umarnan ke yi: fara asusu, ƙara asusu, shiga, canza rukunoni, saita ƙa'idodin foldoji, lissafa zaman bayan fage, dubawa da gyarawa. Idan ka fara asusu, ko ka haɗa da zaman bayan fage, dashboard yana rufewa. Idan kuwa ka ƙara asusu ko ka shiga, dashboard yana miƙa terminal ɗin na ɗan lokaci, sannan ya dawo.
@@ -12,7 +12,7 @@ Idan ka gudanar da `ccam` ba tare da arguments ba, kuma standard input da output
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ Idan ka gudanar da `ccam` ba tare da arguments ba, kuma standard input da output
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Layin da ke ƙarƙashin sunayen shafuka yana bayyana a jimla ɗaya abin da shafin da kake ciki yake yi. A terminal mai faɗi, shafin Accounts yana kuma nuna imel ɗin kowane asusu. Idan terminal ɗin ya kai faɗin kusan ginshiƙi 90 ko fiye, ƙarshen layin shafuka yana nuna a kowane shafi ko [`auto_switch`](/features/auto-switch) yana kunne (Linux da macOS; Windows yana watsi da shi); `w` a shafin Accounts yana kunna ko kashe shi. Idan yana kunne, shafin Health yana lissafa abin da ya rage masa kafin ya yi aiki: Claude Code 2.1.214 ko sabo, da plugin ɗin ccam a kunne a kowane asusu da ke shiga da tsarin biyan kuɗi na Claude. Muddin [fifiko](/docs/account-selection#priority) yana kunne, layin shafuka yana kuma nuna `priority on` idan akwai sarari, kuma shafin Accounts yana ƙara ginshiƙin `Prio` (`-` idan babu). Idan ana zaɓar asusai da [dabara](/docs/account-selection#choosing-by-usage) wadda ba tsoho ba, layin shafuka yana ambaton ta idan akwai sarari: `by weekly reset`, `by 5-hour reset` ko `by balance`. Terminal mai kunkuntar faɗi yana fara cire `priority on`, sannan dabarar.
+Layin da ke ƙarƙashin sunayen shafuka yana bayyana a jimla ɗaya abin da shafin da kake ciki yake yi. A terminal mai faɗi, shafin Accounts yana kuma nuna imel ɗin kowane asusu. Idan terminal ɗin ya kai faɗin kusan ginshiƙi 100 ko fiye, ƙarshen layin shafuka yana nuna a kowane shafi ko [`auto_switch`](/features/auto-switch) yana kunne (Linux da macOS; Windows yana watsi da shi); [shafin Settings](#the-settings-tab) yana kunna ko kashe shi. Idan yana kunne, shafin Health yana lissafa abin da ya rage masa kafin ya yi aiki: Claude Code 2.1.214 ko sabo, da plugin ɗin ccam a kunne a kowane asusu da ke shiga da tsarin biyan kuɗi na Claude. Muddin [fifiko](/docs/account-selection#priority) yana kunne, layin shafuka yana kuma nuna `priority on` idan akwai sarari, kuma shafin Accounts yana ƙara ginshiƙin `Prio` (`-` idan babu). Idan ana zaɓar asusai da [dabara](/docs/account-selection#choosing-by-usage) wadda ba tsoho ba, layin shafuka yana ambaton ta idan akwai sarari: `by weekly reset`, `by 5-hour reset` ko `by balance`. Terminal mai kunkuntar faɗi yana fara cire `priority on`, sannan dabarar.
 
 Duk lokacin da dashboard ya buɗe, yana tambayar GitHub a bayan fage ko akwai sabon sakin ccam. Firam na farko ba ya jiran amsar, kuma idan ba ka da intanet, ba ya nuna komai. Idan akwai sabon saki, layin da ke ƙarƙashin taken yana ba ka shawarar girka shi:
 
@@ -49,6 +49,7 @@ Idan akwai asusai biyu ko fiye, layin da ke sama da teburin yana nuna yawan iyak
 | Extensions | abin da [`ccam ext`](/features/ext) ke nunawa: kowane extension sau ɗaya tare da rukunonin da yake fitowa daga cikinsu, `off:` asusan da ba a kunna wani plugin a cikinsu ba, sabobin asusun na kansa da ke aiki a wannan foldar kaɗai, `This folder's project`, da matsalolin da ba na wani asusu ba | `r` sake lodawa |
 | Sign-ins | sabobin MCP da kowane asusu bai shiga ba tukuna, tare da mahaɗin shiga da matsayinsa (a ƙasa) | `enter` buɗe mahaɗin, `o` buɗe duk mahaɗan da ke jira, `p` liƙa redirect URL, `x` tsallake, `r` sake dubawa |
 | Health | sakamakon [`ccam doctor`](/features/doctor), a akwati ɗaya ga kowane asusu (a ƙasa) | `f` gyara akwatin da aka zaɓa, `F` gyara duka (`doctor --fix`), `↑`/`↓` matsawa tsakanin akwatuna |
+| Settings | ko [fifiko](/docs/account-selection#priority) yana kunne, yadda ake [zaɓar asusai bisa amfani](/docs/account-selection#choosing-by-usage), da ko [`auto_switch`](/features/auto-switch) yana kunne (a ƙasa) | `↑`/`↓` matsawa, `enter` kunnawa ko kashewa, ko zaɓa |
 
 `←`/`→` ko `Tab` suna sauya shafi, kuma `?` yana lissafa maɓallan shafin da kake ciki. `r` yana sabunta amfani: sai ya tsallake gajeren cache, ya sabunta access token ɗin da suka ƙare, sannan ya sake loda shafukan Agents, Extensions, Sign-ins da Health. `q` ko `Esc` yana fita. Idan an riga an aika buƙatar sabunta token, fitar tana jiran amsar: wataƙila sabar ta riga ta maye gurbin refresh token, kuma amsar ce kaɗai ke ɗauke da bayanan shigar.
 
@@ -69,10 +70,7 @@ Idan akwai asusai biyu ko fiye, layin da ke sama da teburin yana nuna yawan iyak
 | `f` | Yi amfani da shi a foldar da kake ciki |
 | `e` | Sauya masa suna |
 | `c` | Saita ko cire gajeren umarninsa |
-| `p` | Saita [fifikonsa](/docs/account-selection#priority): 1 ko fiye, ƙaramar lamba tana zuwa da farko; ka bar shi babu komai idan babu |
-| `P` | Kunna ko kashe fifiko (`use_priority`) |
-| `b` | Zaɓi yadda ake zaɓar asusai bisa amfani ([dabaru](/docs/account-selection#choosing-by-usage)): mafi sarari yanzu, sake saitin mako mafi kusa, sake saitin awa 5 mafi kusa, ko amfanin mako daidai-wa-daida; ana adana shi a matsayin `auto_strategy`. A terminal mai faɗin kusan ginshiƙi 100 ko fiye, layin maɓallai da ke ƙasa yana ambaton sa (`b for how n chooses`) |
-| `w` | Kunna ko kashe [`auto_switch`](/features/auto-switch) (Linux da macOS). Kunna shi yana fara tambaya; yana aiki ne a zaman da aka fara daga lokacin |
+| `p` | Saita [fifikonsa](/docs/account-selection#priority): 1 ko fiye, ƙaramar lamba tana zuwa da farko; ka bar shi babu komai idan babu. Ana ƙirga fifiko ne kawai muddin an kunna shi a [shafin Settings](#the-settings-tab) |
 | `x` | Cire shi (yana fara tambaya, kuma No ne aka zaɓa) |
 
 ## Shafin Health
@@ -108,7 +106,7 @@ Shafin Health yana gudanar da dubawar [`ccam doctor`](/features/doctor) idan ka 
 Shafin Agents yana nuna abin da [`ccam agents`](/features/agents) ke bugawa: zaman bayan fage da zaman da ke buɗe na kowane asusu, tare da asusun da kowanne ke ƙarƙashinsa. Yana tambayar Claude Code na dukan asusai lokaci ɗaya (`claude agents --json`, kowanne da iyakar lokaci ta daƙiƙa 15) a farkon buɗe shafin, idan ka danna `r`, bayan an dakatar da zama, da kuma bayan an canza config. Har sai duka sun amsa, yana cewa `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Kowane asusu yana shiga sabobin MCP daban da sauran asusai, don haka sabar da as
 Layuka suna bayyana yayin da kowane asusu ke amsawa, a ƙarƙashin `Checking 3 accounts…`. Da zarar duk asusai sun amsa, ccam yana gudanar da `claude mcp login <server> --no-browser` da asusun kowane layi, guda shida a lokaci ɗaya; sauran suna nuna `queued` har sai wuri ya samu.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ Connector na claude.ai yana zuwa tare da asusun Claude, don haka asusai da suke 
 A na'urar da kake haɗawa da ita ta SSH, burauzar tana aiki a wata kwamfuta. Bayan ka amince, tana zuwa adireshin `http://localhost:…/callback?code=…&state=…` wanda ba ya buɗewa, kuma shafin yana cewa `On a remote machine, press p and paste the address from the browser after approving.` `p` yana karɓar wannan adireshin ya miƙa shi ga shigar da ke jira. ccam yana fara dubawa ko adireshin na mahaɗin yanzu ne na layin da aka zaɓa, kuma yana ƙin adireshin wani layi ko na mahaɗin da ya ƙare da `this redirect URL belongs to another sign-in or an expired link`. Connector ba shi da adireshin da za a liƙa.
 
 Shigar tana ci gaba da gudana yayin da kake duba wasu shafuka. Tana tsayawa idan dashboard ya rufe, har ma lokacin da ya miƙa terminal don ƙara asusu ko shiga. Asusun da ba a iya dubawa ba yana samun layi a ƙarƙashin jerin, kamar `could not check: claude mcp list did not finish within 1m0s`. Idan babu abin da ke buƙatar shiga, shafin yana cewa `Every account is signed in to every MCP server it loads.`
+
+## Shafin Settings
+
+Shafin Settings yana ɗauke da zaɓuɓɓukan da suke aiki ga dukan asusai, ba ga asusu ɗaya ba. `↑`/`↓` suna matsawa tsakanin layukansa shida, kuma `Enter` yana canza layin da cursor yake kansa. Ana adana kowane canji a `config.toml` nan take, kuma layin matsayi yana faɗar abin da ya canza.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` yana kunna ko kashe `use_priority`. Kana saita lambar asusu da `p` a shafin Accounts, kuma ana ƙirga lambobin ne kawai muddin wannan yana kunne ([Fifiko](/docs/account-selection#priority)). Layin matsayi yana cewa `priority is on: the lowest number with room goes first` ko `priority is off: accounts are chosen by usage alone`.
+- Layuka huɗu da ke ƙarƙashin `Choose accounts by` su ne [dabaru](/docs/account-selection#choosing-by-usage), kuma wadda aka yi wa alama ita ce ake amfani da ita. `Enter` a kan wani layi yana zaɓar dabarar da ke kansa, ya adana ta a matsayin `auto_strategy`: `Most room now` shi ne `headroom`, `Weekly reset soonest` shi ne `expiring-weekly`, `5-hour reset soonest` shi ne `expiring`, `Even weekly use` kuma shi ne `balance`. Saboda `headroom` shi ne tsoho, zaɓar `Most room now` yana cire `auto_strategy` daga fayil ɗin. Layin matsayi yana cewa, misali, `accounts are now chosen by weekly reset soonest (expiring-weekly)`. `Enter` a kan layin da aka yi wa alama ba ya rubuta komai. Idan `config.toml` yana ɗauke da `auto_strategy` da ccam bai sani ba, babu layin da aka yi wa alama, kuma zaɓar kowane layi yana maye gurbinsa.
+- `auto_switch` yana kunna ko kashe saitin mai suna iri ɗaya (Linux da macOS). `Enter` yana kashe shi nan take. Kunna shi yana fara tambaya, saboda yana matsar da zamanka tsakanin asusai, kuma kai ne ke yanke shawara ko hakan ya dace da sharuɗɗan Anthropic ([cikakken bayani](/features/auto-switch#anthropic-s-terms)). Yana aiki ne a zaman da aka fara daga lokacin. Windows yana watsi da saitin: layin yana dusashe kuma yana cewa `ignored on Windows`, kuma `Enter` yana faɗin haka ba tare da adana komai ba.
 
 ## Canza rukunoni
 

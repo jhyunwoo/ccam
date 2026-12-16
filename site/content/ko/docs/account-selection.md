@@ -1,10 +1,10 @@
 ---
 title: 계정 선택 방식
 description: "계정 이름을 주지 않으면 ccam이 폴더, 순서, 사용량 중 하나로 계정을 고릅니다. ccam next, --fallback, ccam pick, ccam agent, auto_switch의 선택 규칙을 설명합니다."
-updated: 2026-12-15
+updated: 2026-12-16
 order: 4
 translation: reviewed
-sourceHash: "fb30116017dd"
+sourceHash: "0b8bd0b59821"
 ---
 
 `ccam work`나 `ccwork` 같은 단축 명령처럼 계정을 직접 지정하면 ccam은 그 계정을 시작합니다. 그 밖의 실행에서는 ccam이 세 가지 규칙 중 하나로 계정을 대신 고릅니다. 지금 있는 폴더, 순서대로 돌기, 각 계정이 한도를 얼마나 썼는지입니다. 이 페이지는 세 규칙이 어떻게 동작하는지, 어떤 명령이 어떤 규칙을 쓰는지, 계정에 줄 수 있는 우선순위, 어떤 계정은 절대 고르지 않는지를 설명합니다.
@@ -62,7 +62,7 @@ ccam은 계정을 세 단계로 나눕니다.
 2. **초과(Over)**: 100%는 아니지만 `auto_max_usage` 이상인 계정. 여유 단계에 계정이 하나도 없을 때만 쓰며, 이때는 `headroom` 전략으로 고릅니다. 작업을 여러 계정에 나눌 때는 방금 고른 계정을 뒤로 미루므로, 그 때문에 `auto_max_usage`를 넘은 계정을 고르게 될 수도 있습니다([아래](#spreading-parallel-work)).
 3. **가득 참(Full)**: 한도 중 하나가 100%이거나 5시간 사용량을 알 수 없는 계정. 고르지 않습니다. 다만 `--fallback`과, 한도에 걸린 뒤 이어서 실행하는 `ccam agent`는 사용량을 알 수 없는 계정을 마지막에 시도합니다.
 
-전략은 [대시보드](/features/dashboard)에서 `b`로 고르며, `config.toml`의 `auto_strategy`로 저장됩니다. 명령 하나에만 다른 전략을 쓰려면 `--strategy`를 씁니다.
+전략은 [대시보드](/features/dashboard)의 Settings 탭에서 고르며, `config.toml`의 `auto_strategy`로 저장됩니다. 명령 하나에만 다른 전략을 쓰려면 `--strategy`를 씁니다.
 
 | 전략 | 고르는 계정 | 이럴 때 좋습니다 |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Claude Code가 요청을 거부한 한도는 숫자가 어떻든 초기화될 �
 
 ## 우선순위
 
-어떤 계정을 먼저 쓸지 ccam에 알려 줄 수 있습니다. 계정에 1 이상의 정수인 우선순위를 주면 번호가 낮은 계정을 먼저 씁니다. 우선순위는 `use_priority = true`일 때만 적용되므로, 값을 지우지 않고 기능만 끌 수 있습니다. [대시보드](/features/dashboard)에서는 `p`로 선택한 계정의 우선순위를 정하고 `P`로 우선순위를 켜고 끕니다. `config.toml`을 직접 고쳐도 됩니다.
+어떤 계정을 먼저 쓸지 ccam에 알려 줄 수 있습니다. 계정에 1 이상의 정수인 우선순위를 주면 번호가 낮은 계정을 먼저 씁니다. 우선순위는 `use_priority = true`일 때만 적용되므로, 값을 지우지 않고 기능만 끌 수 있습니다. [대시보드](/features/dashboard)에서는 Accounts 탭의 `p`로 선택한 계정의 우선순위를 정하고, Settings 탭의 `Use priorities`로 우선순위를 켜고 끕니다. `config.toml`을 직접 고쳐도 됩니다.
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | 설정 | 명령 하나에만 쓸 때 | 기본값 |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` 또는 대시보드의 `b` | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` 또는 대시보드의 Settings 탭 | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | 없음 | `false` |
 

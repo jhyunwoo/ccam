@@ -4,7 +4,7 @@ description: "auto_switch ఆన్‌లో ఉంటే, వినియోగ
 updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "35b87be8e047"
+sourceHash: "b0aba590dd87"
 ---
 
 `auto_switch = true` పెడితే (Linux, macOS), Claude Code ఒక సెషన్‌ను వినియోగ పరిమితి దగ్గర ఆపినప్పుడు ccam దాన్ని తానే మరో ఖాతాకు తరలిస్తుంది; మీరు ఏ కమాండ్ ఇవ్వకుండానే సంభాషణ అక్కడ కొనసాగుతుంది. ఇది డిఫాల్ట్‌గా ఆఫ్‌లో ఉంటుంది, ఇంకా ప్రయోగ దశలో ఉంది; దీన్ని ఆన్ చేస్తే మీ ప్లాన్ నిబంధనలను ఉల్లంఘించినట్టు కావచ్చు ([కింద](#anthropic-s-terms) చూడండి). ఇది ఆఫ్‌లో ఉంటే `ccam next --continue` లేదా `/ccam:switch` తో మీరే ఖాతా మారాలి ([పరిమితి వచ్చినప్పుడు కొనసాగించడం](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## ఆన్ చేయడం
 
 1. ప్రతి ఖాతాలో [ccam ప్లగిన్](/docs/install#claude-code-plugin) ఆన్ చేయండి. Claude Code 2.1.214 లేదా తర్వాతి వెర్షన్ వాడండి; ఈ వెర్షన్ నుంచే Claude Code తన ప్రాసెస్ ID ని (`CLAUDE_PID`) ప్లగిన్ హుక్‌కు అందిస్తుంది.
-2. [డాష్‌బోర్డ్](/features/dashboard) లోని Accounts ట్యాబ్‌లో `w` నొక్కి నిర్ధారించండి, లేదా `config.toml` పైభాగంలో, మొదటి `[[group]]`, `[[profile]]` లేదా `[[folder]]` కంటే ముందు, ఈ సెట్టింగ్‌ను మీరే చేర్చండి:
+2. [డాష్‌బోర్డ్](/features/dashboard) లో Settings ట్యాబ్ తెరిచి, `auto_switch` ను ఎంచుకుని, `Enter` నొక్కి నిర్ధారించండి; లేదా `config.toml` పైభాగంలో, మొదటి `[[group]]`, `[[profile]]` లేదా `[[folder]]` కంటే ముందు, ఈ సెట్టింగ్‌ను మీరే చేర్చండి:
 
    ```toml
    # ~/.config/ccam/config.toml

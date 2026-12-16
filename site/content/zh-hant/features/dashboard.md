@@ -4,7 +4,7 @@ description: "在終端機執行 ccam 會開啟全螢幕儀表板，集中顯示
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "e86dcba766ab"
+sourceHash: "3d97219dea37"
 ---
 
 標準輸入和輸出都是終端機時，不帶參數執行 `ccam` 會開啟全螢幕儀表板；否則會印出和 `ccam list` 相同的內容。儀表板列出每個帳號的用量和群組，指令能做的事它也都能做：啟動、新增帳號、登入、變更群組、設定資料夾規則、列出背景工作階段、檢查和修復。啟動帳號或連接背景工作階段時，儀表板會關閉；新增帳號或登入時，則會暫時把終端機交出去，完成後再回到儀表板。
@@ -12,7 +12,7 @@ sourceHash: "e86dcba766ab"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "e86dcba766ab"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-分頁名稱下方那一行，用一句話說明目前分頁的用途。終端機夠寬時，Accounts 分頁還會顯示每個帳號的電子郵件。終端機寬度約 90 欄以上時，每個分頁的分頁列尾端都會顯示 [`auto_switch`](/features/auto-switch) 是否開啟（僅限 Linux 和 macOS，Windows 會忽略這項設定），在 Accounts 分頁按 `w` 可以開啟或關閉它。開啟時，Health 分頁會列出還缺少的條件：Claude Code 2.1.214 以上版本，以及每個用 Claude 訂閱登入的帳號都要開啟 ccam 外掛。[優先順序](/docs/account-selection#priority)開啟期間，分頁列在有空間時還會顯示 `priority on`，Accounts 分頁會多出一欄 `Prio`（沒有優先順序則顯示 `-`）。帳號是依預設以外的[策略](/docs/account-selection#choosing-by-usage)選擇時，分頁列在有空間時會顯示策略名稱：`by weekly reset`、`by 5-hour reset` 或 `by balance`。終端機太窄時，會先去掉 `priority on`，再去掉策略。
+分頁名稱下方那一行，用一句話說明目前分頁的用途。終端機夠寬時，Accounts 分頁還會顯示每個帳號的電子郵件。終端機寬度約 100 欄以上時，每個分頁的分頁列尾端都會顯示 [`auto_switch`](/features/auto-switch) 是否開啟（僅限 Linux 和 macOS，Windows 會忽略這項設定），在 [Settings 分頁](#the-settings-tab)可以開啟或關閉它。開啟時，Health 分頁會列出還缺少的條件：Claude Code 2.1.214 以上版本，以及每個用 Claude 訂閱登入的帳號都要開啟 ccam 外掛。[優先順序](/docs/account-selection#priority)開啟期間，分頁列在有空間時還會顯示 `priority on`，Accounts 分頁會多出一欄 `Prio`（沒有優先順序則顯示 `-`）。帳號是依預設以外的[策略](/docs/account-selection#choosing-by-usage)選擇時，分頁列在有空間時會顯示策略名稱：`by weekly reset`、`by 5-hour reset` 或 `by balance`。終端機太窄時，會先去掉 `priority on`，再去掉策略。
 
 儀表板每次開啟時，都會在背景向 GitHub 查詢有沒有較新的 ccam 發行版本。第一個畫面不會等查詢結果，離線時也不會顯示任何東西。有新版本時，標題下方會多一行建議你更新：
 
@@ -49,6 +49,7 @@ sourceHash: "e86dcba766ab"
 | Extensions | [`ccam ext`](/features/ext) 顯示的內容：每個擴充功能只列一次，並附上來源群組；`off:` 後面是沒有開啟該外掛的帳號；另外還有帳號自己設定、只在這個資料夾生效的伺服器、`This folder's project`，以及不屬於任何帳號的問題 | `r` 重新載入 |
 | Sign-ins | 每個帳號還需要登入的 MCP 伺服器，以及登入連結和它的狀態（見下文） | `enter` 開啟連結，`o` 開啟所有等待中的連結，`p` 貼上重新導向 URL，`x` 略過，`r` 重新檢查 |
 | Health | [`ccam doctor`](/features/doctor) 回報的內容，每個帳號一個方框（見下文） | `f` 修復選取的方框，`F` 全部修復（`doctor --fix`），`↑`/`↓` 在方框之間移動 |
+| Settings | [優先順序](/docs/account-selection#priority)是否開啟、帳號[依用量選擇](/docs/account-selection#choosing-by-usage)的方式，以及 [`auto_switch`](/features/auto-switch) 是否開啟（見下文） | `↑`/`↓` 移動，`enter` 開啟或關閉，或選擇 |
 
 `←`/`→` 或 `Tab` 切換分頁，`?` 列出目前分頁的按鍵。`r` 會略過短暫的快取重新查詢用量、更新過期的存取權杖，並重新載入 Agents、Extensions、Sign-ins 和 Health 分頁。`q` 或 `Esc` 結束儀表板。如果已經送出權杖更新請求，結束時會等它完成：伺服器可能已經換掉更新權杖，只有它的回應裡才有新的登入資訊。
 
@@ -69,10 +70,7 @@ sourceHash: "e86dcba766ab"
 | `f` | 在目前的資料夾使用這個帳號 |
 | `e` | 重新命名 |
 | `c` | 設定或移除快捷指令 |
-| `p` | 設定這個帳號的[優先順序](/docs/account-selection#priority)：1 或更大，數字越小越先使用；留空表示沒有 |
-| `P` | 開啟或關閉優先順序（`use_priority`） |
-| `b` | 選擇依用量選擇帳號的方式（[策略](/docs/account-selection#choosing-by-usage)）：現在剩餘額度最多、每週區間最早重設、5 小時區間最早重設，或平均使用每週額度；會儲存為 `auto_strategy`。終端機寬度約 100 欄以上時，底部的按鍵列會顯示這個按鍵（`b for how n chooses`） |
-| `w` | 開啟或關閉 [`auto_switch`](/features/auto-switch)（僅限 Linux 和 macOS）。開啟前會先詢問，變更只會套用到之後啟動的工作階段 |
+| `p` | 設定這個帳號的[優先順序](/docs/account-selection#priority)：1 或更大，數字越小越先使用；留空表示沒有。只有在 [Settings 分頁](#the-settings-tab)中開啟時，優先順序才會生效 |
 | `x` | 移除帳號（會先詢問，預設選取 No） |
 
 ## Health 分頁
@@ -108,7 +106,7 @@ sourceHash: "e86dcba766ab"
 Agents 分頁顯示 [`ccam agents`](/features/agents) 印出的內容：每個帳號的背景工作階段和開啟中的工作階段，以及各自所屬的帳號。第一次開啟這個分頁、按下 `r`、停止工作階段之後，以及設定變更之後，它都會同時詢問每個帳號的 Claude Code（`claude agents --json`，每個帳號的逾時為 15 秒），所有帳號回應之前會顯示 `Asking every account's Claude Code for its sessions…`。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -132,7 +130,7 @@ Agents 分頁顯示 [`ccam agents`](/features/agents) 印出的內容：每個�
 每個帳號回應之後，它的列就會出現在 `Checking 3 accounts…` 下方。所有帳號都回應之後，ccam 會為每一列以該帳號執行 `claude mcp login <server> --no-browser`，一次最多六個；其他列在有空位之前會顯示 `queued`。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -156,6 +154,33 @@ claude.ai 連接器屬於 Claude 帳號，所以屬於同一個 Claude 帳號的
 在透過 SSH 連線的機器上，瀏覽器是在另一台電腦上執行。核准之後，瀏覽器會前往一個無法載入的 `http://localhost:…/callback?code=…&state=…` 位址，分頁上會顯示 `On a remote machine, press p and paste the address from the browser after approving.` 按下 `p` 貼上這個位址，ccam 會把它交給等待中的登入。ccam 會先確認這個位址屬於選取列目前的連結；如果它來自另一列或已過期的連結，就會以 `this redirect URL belongs to another sign-in or an expired link` 拒絕。連接器沒有需要貼上的位址。
 
 查看其他分頁時，登入仍會繼續進行。儀表板關閉時登入會停止，為了新增帳號或登入而把終端機交出去時也會停止。無法檢查的帳號會在清單下方多一行，例如 `could not check: claude mcp list did not finish within 1m0s`。如果沒有需要登入的伺服器，分頁會顯示 `Every account is signed in to every MCP server it loads.`
+
+## Settings 分頁
+
+Settings 分頁放的是適用於所有帳號、而不是單一帳號的選擇。`↑`/`↓` 在它的六列之間移動，`Enter` 會變更游標所在的那一列。每項變更都會立刻儲存到 `config.toml`，狀態列會說明改了什麼。
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` 會開啟或關閉 `use_priority`。帳號的優先順序數字在 Accounts 分頁用 `p` 設定，這些數字只有在這一列開啟時才會生效（[優先順序](/docs/account-selection#priority)）。狀態列會顯示 `priority is on: the lowest number with room goes first` 或 `priority is off: accounts are chosen by usage alone`。
+- `Choose accounts by` 底下的四列是[策略](/docs/account-selection#choosing-by-usage)，有標記的那一列是目前使用的策略。在其他列按 `Enter` 會選擇它，並儲存為 `auto_strategy`：`Most room now` 是 `headroom`，`Weekly reset soonest` 是 `expiring-weekly`，`5-hour reset soonest` 是 `expiring`，`Even weekly use` 是 `balance`。因為 `headroom` 是預設值，選擇 `Most room now` 會從檔案中移除 `auto_strategy`。狀態列會顯示類似 `accounts are now chosen by weekly reset soonest (expiring-weekly)` 的訊息。在有標記的那一列按 `Enter` 不會寫入任何東西。如果 `config.toml` 中的 `auto_strategy` 是 ccam 不認得的值，就沒有任何一列有標記，選擇任何一列都會取代它。
+- `auto_switch` 會開啟或關閉同名的設定（僅限 Linux 和 macOS）。按 `Enter` 會立刻關閉它；開啟前則會先詢問，因為它會在帳號之間移動你的工作階段，這樣做是否符合 Anthropic 的條款，由你自己決定（[詳細說明](/features/auto-switch#anthropic-s-terms)）。變更只會套用到之後啟動的工作階段。Windows 會忽略這項設定：這一列會以淡色顯示並標示 `ignored on Windows`，按 `Enter` 只會說明這一點，不會儲存任何東西。
 
 ## 變更群組
 
