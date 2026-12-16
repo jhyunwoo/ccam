@@ -1,10 +1,10 @@
 ---
 title: "आपोआप खाते बदलणे"
 description: "auto_switch चालू असेल तर वापर मर्यादेवर थांबलेले Claude Code सत्र ccam जागा असलेल्या तुमच्या दुसऱ्या खात्यावर हलवते आणि संभाषण तिथे पुढे चालू ठेवते."
-updated: 2026-11-29
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7d4963767c95"
+sourceHash: "35b87be8e047"
 ---
 
 `auto_switch = true` असेल (Linux आणि macOS), तर Claude Code ने एखादे सत्र वापर मर्यादेवर थांबवले की ccam ते सत्र स्वतःच दुसऱ्या खात्यावर हलवते, आणि तुम्ही कोणतीही कमांड न देता संभाषण तिथे पुढे चालू राहते. हे वैशिष्ट्य डीफॉल्टनुसार बंद आणि प्रायोगिक आहे, आणि ते चालू केल्याने तुमच्या प्लॅनच्या अटींचे उल्लंघन होऊ शकते ([खाली](#anthropic-s-terms)). ते चालू नसेल तर खाते तुम्हाला स्वतः `ccam next --continue` किंवा `/ccam:switch` ने बदलावे लागते ([मर्यादेवर पुढे चालू ठेवणे](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## हे कसे चालू करायचे
 
 1. प्रत्येक खात्यात [ccam plugin](/docs/install#claude-code-plugin) चालू करा, आणि Claude Code 2.1.214 किंवा नंतरची आवृत्ती वापरा. या आवृत्तीपासून Claude Code आपला process ID plugin च्या hook ला देते (`CLAUDE_PID`).
-2. `config.toml` च्या सुरुवातीला, पहिल्या `[[group]]`, `[[profile]]` किंवा `[[folder]]` च्या वर, ही सेटिंग जोडा:
+2. [डॅशबोर्ड](/features/dashboard) च्या Accounts टॅबवर `w` दाबा आणि पुष्टी करा, किंवा ही सेटिंग तुम्हीच `config.toml` च्या सुरुवातीला, पहिल्या `[[group]]`, `[[profile]]` किंवा `[[folder]]` च्या वर जोडा:
 
    ```toml
    # ~/.config/ccam/config.toml

@@ -4,7 +4,7 @@ description: "ターミナルでccamを実行すると、アカウント、グ�
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "4fde336e59ec"
+sourceHash: "e86dcba766ab"
 ---
 
 引数なしの`ccam`は、標準入力と標準出力がターミナルなら全画面のダッシュボードを開き、そうでなければ`ccam list`と同じ一覧を出力します。ダッシュボードにはすべてのアカウントが使用量やグループとともに並び、コマンドと同じ操作をここで行えます。起動、追加、ログイン、グループの変更、フォルダーのルールの設定、バックグラウンドセッションの一覧表示、点検と修復です。アカウントを起動するか、バックグラウンドセッションにアタッチするとダッシュボードは閉じます。アカウントの追加やログインでは少しの間ターミナルを明け渡し、終わるとダッシュボードに戻ります。
@@ -24,7 +24,7 @@ sourceHash: "4fde336e59ec"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-タブ名の下の行は、今のタブの役割を1文で説明します。幅の広いターミナルでは、Accountsタブに各アカウントのメールアドレスも表示されます。幅がおよそ90列以上のターミナルでは、どのタブでも、タブの行の末尾に[`auto_switch`](/features/auto-switch)が有効かどうかが表示されます（LinuxとmacOSのみ。Windowsでは無視されます）。有効にしている場合は、動作に足りないものをHealthタブが挙げます。必要なのは、Claude Code 2.1.214以降と、Claudeのサブスクリプションでログインするすべてのアカウントで有効になっているccamプラグインです。[優先順位](/docs/account-selection#priority)が有効なあいだは、タブの行に余裕があれば`priority on`とも表示され、Accountsタブには`Prio`列が加わります（優先順位がないアカウントは`-`）。アカウントをデフォルト以外の[戦略](/docs/account-selection#choosing-by-usage)で選ぶときは、余裕があればタブの行に戦略名も表示されます：`by weekly reset`、`by 5-hour reset`、`by balance`。幅の狭いターミナルでは、先に`priority on`が、次に戦略名が省かれます。
+タブ名の下の行は、今のタブの役割を1文で説明します。幅の広いターミナルでは、Accountsタブに各アカウントのメールアドレスも表示されます。幅がおよそ90列以上のターミナルでは、どのタブでも、タブの行の末尾に[`auto_switch`](/features/auto-switch)が有効かどうかが表示されます（LinuxとmacOSのみ。Windowsでは無視されます）。Accountsタブで`w`を押すと、有効と無効を切り替えられます。有効にしている場合は、動作に足りないものをHealthタブが挙げます。必要なのは、Claude Code 2.1.214以降と、Claudeのサブスクリプションでログインするすべてのアカウントで有効になっているccamプラグインです。[優先順位](/docs/account-selection#priority)が有効なあいだは、タブの行に余裕があれば`priority on`とも表示され、Accountsタブには`Prio`列が加わります（優先順位がないアカウントは`-`）。アカウントをデフォルト以外の[戦略](/docs/account-selection#choosing-by-usage)で選ぶときは、余裕があればタブの行に戦略名も表示されます：`by weekly reset`、`by 5-hour reset`、`by balance`。幅の狭いターミナルでは、先に`priority on`が、次に戦略名が省かれます。
 
 ダッシュボードは開くたびに、ccamの新しいリリースが出ていないかをバックグラウンドでGitHubに問い合わせます。最初の画面がこの問い合わせを待つことはなく、オフラインのときは何も表示しません。新しいリリースがあれば、タイトルの下の行で知らせます。
 
@@ -71,7 +71,8 @@ sourceHash: "4fde336e59ec"
 | `c` | ショートカットコマンドを設定または削除します |
 | `p` | [優先順位](/docs/account-selection#priority)を設定します。1以上で、小さい番号ほど先に使い、空にすると優先順位なしになります |
 | `P` | 優先順位のオンとオフを切り替えます（`use_priority`） |
-| `b` | 使用量でアカウントを選ぶ方法（[戦略](/docs/account-selection#choosing-by-usage)）を選びます：今いちばん余裕がある、週間のリセットが最も早い、5時間のリセットが最も早い、週間の使用量を均等にする。選んだ内容は`auto_strategy`として保存されます |
+| `b` | 使用量でアカウントを選ぶ方法（[戦略](/docs/account-selection#choosing-by-usage)）を選びます：今いちばん余裕がある、週間のリセットが最も早い、5時間のリセットが最も早い、週間の使用量を均等にする。選んだ内容は`auto_strategy`として保存されます。幅がおよそ100列以上のターミナルでは、下端のキーの行に選んだ方法が表示されます（`b for how n chooses`） |
+| `w` | [`auto_switch`](/features/auto-switch)を有効または無効にします（LinuxとmacOS）。有効にするときは先に確認し、そのあとに起動したセッションから反映されます |
 | `x` | 削除します（先に確認し、最初はNoが選ばれています） |
 
 ## Healthタブ

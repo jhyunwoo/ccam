@@ -1,10 +1,10 @@
 ---
 title: "Perpindahan akun otomatis"
 description: "Jika auto_switch aktif, ccam memindahkan sesi Claude Code yang terhenti karena batas penggunaan ke akun lain yang punya sisa kuota, lalu melanjutkan percakapan."
-updated: 2026-11-29
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7d4963767c95"
+sourceHash: "35b87be8e047"
 ---
 
 Dengan `auto_switch = true` (Linux dan macOS), ccam memindahkan sesi ke akun lain dengan sendirinya saat Claude Code menghentikan sesi itu karena batas penggunaan, dan percakapan berlanjut di sana tanpa perlu perintah dari Anda. Fitur ini nonaktif secara default dan masih eksperimental, dan mengaktifkannya bisa melanggar ketentuan paket Anda ([di bawah](#anthropic-s-terms)). Tanpa fitur ini, Anda berpindah sendiri dengan `ccam next --continue` atau `/ccam:switch` ([Melanjutkan saat batas tercapai](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## Cara mengaktifkan
 
 1. Aktifkan [plugin ccam](/docs/install#claude-code-plugin) di setiap akun, dan pakai Claude Code 2.1.214 atau yang lebih baru, yang meneruskan ID prosesnya ke hook plugin (`CLAUDE_PID`).
-2. Tambahkan pengaturan ini di bagian atas `config.toml`, di atas `[[group]]`, `[[profile]]`, atau `[[folder]]` yang pertama:
+2. Tekan `w` di tab Accounts pada [dasbor](/features/dashboard) lalu konfirmasi, atau tambahkan sendiri pengaturan ini di bagian atas `config.toml`, di atas `[[group]]`, `[[profile]]`, atau `[[folder]]` yang pertama:
 
    ```toml
    # ~/.config/ccam/config.toml

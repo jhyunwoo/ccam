@@ -4,7 +4,7 @@ description: "在终端中运行 ccam 会打开全屏仪表盘，显示账号、
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "4fde336e59ec"
+sourceHash: "e86dcba766ab"
 ---
 
 不带参数运行 `ccam` 时，如果标准输入和标准输出都是终端，就会打开全屏仪表盘；否则输出 `ccam list` 的内容。仪表盘列出每个账号及其用量和所在的组，命令能做的事它也都能做：启动、添加账号、登录、更改组、设置文件夹规则、列出后台会话、检查和修复。启动账号或连接后台会话时，仪表盘会关闭；添加账号或登录时，它会把终端暂时交出去，完成后再回到仪表盘。
@@ -24,7 +24,7 @@ sourceHash: "4fde336e59ec"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-选项卡名称下面那一行用一句话说明当前选项卡的用途。终端较宽时，Accounts 选项卡还会显示每个账号的邮箱。终端宽度约 90 列或更宽时，无论在哪个选项卡，选项卡那一行的末尾都会显示 [`auto_switch`](/features/auto-switch) 是否开启（Linux 和 macOS；Windows 会忽略它）。开启时，Health 选项卡会列出它还缺什么：Claude Code 2.1.214 或更高版本，以及在每个用 Claude 订阅登录的账号中启用 ccam 插件。[优先级](/docs/account-selection#priority)开启期间，选项卡那一行在有空位时还会显示 `priority on`，Accounts 选项卡会多出一列 `Prio`（没有优先级则显示 `-`）。按非默认的[策略](/docs/account-selection#choosing-by-usage)选择账号时，选项卡那一行在有空位时会显示策略名：`by weekly reset`、`by 5-hour reset` 或 `by balance`。终端较窄时，先去掉 `priority on`，再去掉策略名。
+选项卡名称下面那一行用一句话说明当前选项卡的用途。终端较宽时，Accounts 选项卡还会显示每个账号的邮箱。终端宽度约 90 列或更宽时，无论在哪个选项卡，选项卡那一行的末尾都会显示 [`auto_switch`](/features/auto-switch) 是否开启（Linux 和 macOS；Windows 会忽略它）；在 Accounts 选项卡按 `w` 可以开启或关闭它。开启时，Health 选项卡会列出它还缺什么：Claude Code 2.1.214 或更高版本，以及在每个用 Claude 订阅登录的账号中启用 ccam 插件。[优先级](/docs/account-selection#priority)开启期间，选项卡那一行在有空位时还会显示 `priority on`，Accounts 选项卡会多出一列 `Prio`（没有优先级则显示 `-`）。按非默认的[策略](/docs/account-selection#choosing-by-usage)选择账号时，选项卡那一行在有空位时会显示策略名：`by weekly reset`、`by 5-hour reset` 或 `by balance`。终端较窄时，先去掉 `priority on`，再去掉策略名。
 
 仪表盘每次打开时，都会在后台向 GitHub 查询有没有更新的 ccam 版本；第一帧从不等待查询结果，离线时则什么也不显示。有新版本时，标题下方会多出一行推荐它：
 
@@ -71,7 +71,8 @@ sourceHash: "4fde336e59ec"
 | `c` | 设置或删除它的快捷命令 |
 | `p` | 设置它的[优先级](/docs/account-selection#priority)：1 或更大，数字越小越先使用；留空表示没有 |
 | `P` | 开启或关闭优先级（`use_priority`） |
-| `b` | 选择按用量挑选账号的方式（[策略](/docs/account-selection#choosing-by-usage)）：当前余量最多、每周窗口最早重置、5 小时窗口最早重置或每周用量均衡；保存为 `auto_strategy` |
+| `b` | 选择按用量挑选账号的方式（[策略](/docs/account-selection#choosing-by-usage)）：当前余量最多、每周窗口最早重置、5 小时窗口最早重置或每周用量均衡；保存为 `auto_strategy`。终端宽度约 100 列或更宽时，底部的按键提示行会写出这个键（`b for how n chooses`） |
+| `w` | 开启或关闭 [`auto_switch`](/features/auto-switch)（Linux 和 macOS）。开启前会先询问；设置只对之后启动的会话生效 |
 | `x` | 删除它（会先询问，默认选中 No） |
 
 ## Health 选项卡

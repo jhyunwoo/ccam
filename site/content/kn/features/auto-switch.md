@@ -1,10 +1,10 @@
 ---
 title: "ಸ್ವಯಂಚಾಲಿತ ಖಾತೆ ಬದಲಾವಣೆ"
 description: "auto_switch ಆನ್ ಆಗಿದ್ದರೆ, ccam ಬಳಕೆಯ ಮಿತಿಯಲ್ಲಿ ನಿಂತ Claude Code ಸೆಷನ್ ಅನ್ನು ಅವಕಾಶ ಉಳಿದಿರುವ ನಿಮ್ಮ ಇನ್ನೊಂದು ಖಾತೆಗೆ ಸರಿಸಿ, ಸಂಭಾಷಣೆಯನ್ನು ಅಲ್ಲೇ ಮುಂದುವರಿಸುತ್ತದೆ."
-updated: 2026-11-29
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7d4963767c95"
+sourceHash: "35b87be8e047"
 ---
 
 `auto_switch = true` ಇದ್ದರೆ (Linux ಮತ್ತು macOS), Claude Code ಬಳಕೆಯ ಮಿತಿಯಲ್ಲಿ ಸೆಷನ್ ಅನ್ನು ನಿಲ್ಲಿಸಿದಾಗ ccam ಅದನ್ನು ತಾನೇ ಇನ್ನೊಂದು ಖಾತೆಗೆ ಸ್ಥಳಾಂತರಿಸುತ್ತದೆ; ನೀವು ಯಾವ ಕಮಾಂಡ್ ಅನ್ನೂ ಕೊಡದೆ ಸಂಭಾಷಣೆ ಅಲ್ಲಿ ಮುಂದುವರಿಯುತ್ತದೆ. ಈ ಸೌಲಭ್ಯ ಡೀಫಾಲ್ಟ್ ಆಗಿ ಆಫ್ ಆಗಿರುತ್ತದೆ ಮತ್ತು ಇನ್ನೂ ಪ್ರಾಯೋಗಿಕ ಹಂತದಲ್ಲಿದೆ; ಆನ್ ಮಾಡುವುದು ನಿಮ್ಮ ಪ್ಲಾನ್‌ನ ನಿಯಮಗಳಿಗೆ ವಿರುದ್ಧವಾಗಿರಬಹುದು ([ಕೆಳಗೆ](#anthropic-s-terms)). ಆನ್ ಮಾಡದಿದ್ದರೆ, `ccam next --continue` ಅಥವಾ `/ccam:switch` ಬಳಸಿ ನೀವೇ ಖಾತೆ ಬದಲಾಯಿಸಬೇಕು ([ಮಿತಿ ತಲುಪಿದಾಗ ಮುಂದುವರಿಸುವುದು](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## ಆನ್ ಮಾಡುವುದು
 
 1. ಪ್ರತಿ ಖಾತೆಯಲ್ಲೂ [ccam ಪ್ಲಗಿನ್](/docs/install#claude-code-plugin) ಆನ್ ಮಾಡಿ; Claude Code 2.1.214 ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿ ಬಳಸಿ. ಈ ಆವೃತ್ತಿಗಳು ತಮ್ಮ ಪ್ರೊಸೆಸ್ ID ಯನ್ನು ಪ್ಲಗಿನ್‌ನ ಹುಕ್‌ಗೆ ಕೊಡುತ್ತವೆ (`CLAUDE_PID`).
-2. `config.toml` ನ ಮೇಲ್ಭಾಗದಲ್ಲಿ (ಮೊದಲ `[[group]]`, `[[profile]]` ಅಥವಾ `[[folder]]` ಗಿಂತ ಮೇಲೆ) ಈ ಸೆಟ್ಟಿಂಗ್ ಸೇರಿಸಿ:
+2. [ಡ್ಯಾಶ್‌ಬೋರ್ಡ್](/features/dashboard) ನ Accounts ಟ್ಯಾಬ್‌ನಲ್ಲಿ `w` ಒತ್ತಿ ದೃಢೀಕರಿಸಿ, ಅಥವಾ ನೀವೇ `config.toml` ನ ಮೇಲ್ಭಾಗದಲ್ಲಿ (ಮೊದಲ `[[group]]`, `[[profile]]` ಅಥವಾ `[[folder]]` ಗಿಂತ ಮೇಲೆ) ಈ ಸೆಟ್ಟಿಂಗ್ ಸೇರಿಸಿ:
 
    ```toml
    # ~/.config/ccam/config.toml

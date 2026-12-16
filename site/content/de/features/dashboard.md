@@ -4,7 +4,7 @@ description: "ccam öffnet im Terminal ein Dashboard im Vollbild mit Konten, Gru
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "4fde336e59ec"
+sourceHash: "e86dcba766ab"
 ---
 
 Rufst du `ccam` ohne Argumente auf und sind Standardein- und -ausgabe ein Terminal, öffnet sich ein Dashboard im Vollbild. Andernfalls gibt ccam die Liste von `ccam list` aus. Das Dashboard zeigt alle Konten mit ihrer Nutzung und ihren Gruppen und kann, was auch die Befehle können: Claude Code starten, Konten hinzufügen, anmelden, Gruppen ändern, Ordnerregeln festlegen, Hintergrundsitzungen auflisten, prüfen und reparieren. Startest du ein Konto oder verbindest du dich mit einer Hintergrundsitzung, schließt sich das Dashboard. Beim Hinzufügen eines Kontos und bei der Anmeldung gibt es das Terminal kurz ab und kehrt danach zurück.
@@ -24,7 +24,7 @@ Rufst du `ccam` ohne Argumente auf und sind Standardein- und -ausgabe ein Termin
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Unter den Tab-Namen steht in einem Satz, wofür der aktuelle Tab da ist. In einem breiteren Terminal zeigt der Tab Accounts außerdem die E-Mail-Adresse jedes Kontos. Ist das Terminal etwa 90 Spalten breit oder breiter, siehst du am Ende der Tab-Zeile auf jedem Tab, ob [`auto_switch`](/features/auto-switch) eingeschaltet ist (Linux und macOS; Windows ignoriert die Einstellung). Ist es eingeschaltet, listet der Tab Health auf, was dafür noch fehlt: Claude Code 2.1.214 oder neuer und das eingeschaltete ccam-Plugin in jedem Konto, das sich mit einem Claude-Abo anmeldet. Solange [Prioritäten](/docs/account-selection#priority) eingeschaltet sind, steht in der Tab-Zeile außerdem `priority on`, wo Platz ist, und der Tab Accounts hat eine Spalte `Prio` (`-` für keine). Wählt ccam Konten nach einer anderen [Strategie](/docs/account-selection#choosing-by-usage) als der Standardstrategie, nennt die Tab-Zeile sie, wo Platz ist: `by weekly reset`, `by 5-hour reset` oder `by balance`. Ein schmales Terminal lässt zuerst `priority on` weg, dann die Strategie.
+Unter den Tab-Namen steht in einem Satz, wofür der aktuelle Tab da ist. In einem breiteren Terminal zeigt der Tab Accounts außerdem die E-Mail-Adresse jedes Kontos. Ist das Terminal etwa 90 Spalten breit oder breiter, siehst du am Ende der Tab-Zeile auf jedem Tab, ob [`auto_switch`](/features/auto-switch) eingeschaltet ist (Linux und macOS; Windows ignoriert die Einstellung); mit `w` auf dem Tab Accounts schaltest du sie ein oder aus. Ist es eingeschaltet, listet der Tab Health auf, was dafür noch fehlt: Claude Code 2.1.214 oder neuer und das eingeschaltete ccam-Plugin in jedem Konto, das sich mit einem Claude-Abo anmeldet. Solange [Prioritäten](/docs/account-selection#priority) eingeschaltet sind, steht in der Tab-Zeile außerdem `priority on`, wo Platz ist, und der Tab Accounts hat eine Spalte `Prio` (`-` für keine). Wählt ccam Konten nach einer anderen [Strategie](/docs/account-selection#choosing-by-usage) als der Standardstrategie, nennt die Tab-Zeile sie, wo Platz ist: `by weekly reset`, `by 5-hour reset` oder `by balance`. Ein schmales Terminal lässt zuerst `priority on` weg, dann die Strategie.
 
 Bei jedem Öffnen fragt das Dashboard im Hintergrund bei GitHub nach, ob es ein neueres ccam-Release gibt. Das erste Bild wartet nie auf die Antwort, und ohne Internetverbindung erscheint einfach nichts. Gibt es eines, weist eine Zeile unter dem Titel darauf hin:
 
@@ -71,7 +71,8 @@ Mit `←`/`→` oder `Tab` wechselst du den Tab, und `?` listet die Tasten des a
 | `c` | Kurzbefehl festlegen oder entfernen |
 | `p` | [Priorität](/docs/account-selection#priority) festlegen: 1 oder mehr, eine niedrigere Zahl wird zuerst verwendet; leer für keine |
 | `P` | Prioritäten ein- oder ausschalten (`use_priority`) |
-| `b` | Festlegen, wie ccam Konten nach Nutzung wählt ([Strategien](/docs/account-selection#choosing-by-usage)): der meiste Spielraum im Moment, frühester Wochen-Reset, frühester 5-Stunden-Reset oder gleichmäßige Wochennutzung; gespeichert als `auto_strategy` |
+| `b` | Festlegen, wie ccam Konten nach Nutzung wählt ([Strategien](/docs/account-selection#choosing-by-usage)): der meiste Spielraum im Moment, frühester Wochen-Reset, frühester 5-Stunden-Reset oder gleichmäßige Wochennutzung; gespeichert als `auto_strategy`. Ist das Terminal etwa 100 Spalten breit oder breiter, nennt die Tastenzeile unten die Taste (`b for how n chooses`) |
+| `w` | [`auto_switch`](/features/auto-switch) ein- oder ausschalten (Linux und macOS). Das Einschalten fragt vorher nach und gilt für Sitzungen, die danach starten |
 | `x` | Entfernen (fragt vorher nach, No ist vorausgewählt) |
 
 ## Der Tab Health

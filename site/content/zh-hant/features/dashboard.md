@@ -4,7 +4,7 @@ description: "在終端機執行 ccam 會開啟全螢幕儀表板，集中顯示
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "4fde336e59ec"
+sourceHash: "e86dcba766ab"
 ---
 
 標準輸入和輸出都是終端機時，不帶參數執行 `ccam` 會開啟全螢幕儀表板；否則會印出和 `ccam list` 相同的內容。儀表板列出每個帳號的用量和群組，指令能做的事它也都能做：啟動、新增帳號、登入、變更群組、設定資料夾規則、列出背景工作階段、檢查和修復。啟動帳號或連接背景工作階段時，儀表板會關閉；新增帳號或登入時，則會暫時把終端機交出去，完成後再回到儀表板。
@@ -24,7 +24,7 @@ sourceHash: "4fde336e59ec"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-分頁名稱下方那一行，用一句話說明目前分頁的用途。終端機夠寬時，Accounts 分頁還會顯示每個帳號的電子郵件。終端機寬度約 90 欄以上時，每個分頁的分頁列尾端都會顯示 [`auto_switch`](/features/auto-switch) 是否開啟（僅限 Linux 和 macOS，Windows 會忽略這項設定）。開啟時，Health 分頁會列出還缺少的條件：Claude Code 2.1.214 以上版本，以及每個用 Claude 訂閱登入的帳號都要開啟 ccam 外掛。[優先順序](/docs/account-selection#priority)開啟期間，分頁列在有空間時還會顯示 `priority on`，Accounts 分頁會多出一欄 `Prio`（沒有優先順序則顯示 `-`）。帳號是依預設以外的[策略](/docs/account-selection#choosing-by-usage)選擇時，分頁列在有空間時會顯示策略名稱：`by weekly reset`、`by 5-hour reset` 或 `by balance`。終端機太窄時，會先去掉 `priority on`，再去掉策略。
+分頁名稱下方那一行，用一句話說明目前分頁的用途。終端機夠寬時，Accounts 分頁還會顯示每個帳號的電子郵件。終端機寬度約 90 欄以上時，每個分頁的分頁列尾端都會顯示 [`auto_switch`](/features/auto-switch) 是否開啟（僅限 Linux 和 macOS，Windows 會忽略這項設定），在 Accounts 分頁按 `w` 可以開啟或關閉它。開啟時，Health 分頁會列出還缺少的條件：Claude Code 2.1.214 以上版本，以及每個用 Claude 訂閱登入的帳號都要開啟 ccam 外掛。[優先順序](/docs/account-selection#priority)開啟期間，分頁列在有空間時還會顯示 `priority on`，Accounts 分頁會多出一欄 `Prio`（沒有優先順序則顯示 `-`）。帳號是依預設以外的[策略](/docs/account-selection#choosing-by-usage)選擇時，分頁列在有空間時會顯示策略名稱：`by weekly reset`、`by 5-hour reset` 或 `by balance`。終端機太窄時，會先去掉 `priority on`，再去掉策略。
 
 儀表板每次開啟時，都會在背景向 GitHub 查詢有沒有較新的 ccam 發行版本。第一個畫面不會等查詢結果，離線時也不會顯示任何東西。有新版本時，標題下方會多一行建議你更新：
 
@@ -71,7 +71,8 @@ sourceHash: "4fde336e59ec"
 | `c` | 設定或移除快捷指令 |
 | `p` | 設定這個帳號的[優先順序](/docs/account-selection#priority)：1 或更大，數字越小越先使用；留空表示沒有 |
 | `P` | 開啟或關閉優先順序（`use_priority`） |
-| `b` | 選擇依用量選擇帳號的方式（[策略](/docs/account-selection#choosing-by-usage)）：現在剩餘額度最多、每週區間最早重設、5 小時區間最早重設，或平均使用每週額度；會儲存為 `auto_strategy` |
+| `b` | 選擇依用量選擇帳號的方式（[策略](/docs/account-selection#choosing-by-usage)）：現在剩餘額度最多、每週區間最早重設、5 小時區間最早重設，或平均使用每週額度；會儲存為 `auto_strategy`。終端機寬度約 100 欄以上時，底部的按鍵列會顯示這個按鍵（`b for how n chooses`） |
+| `w` | 開啟或關閉 [`auto_switch`](/features/auto-switch)（僅限 Linux 和 macOS）。開啟前會先詢問，變更只會套用到之後啟動的工作階段 |
 | `x` | 移除帳號（會先詢問，預設選取 No） |
 
 ## Health 分頁

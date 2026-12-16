@@ -4,7 +4,7 @@ description: "ccam w terminalu otwiera pełnoekranowy panel z kontami, grupami, 
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "4fde336e59ec"
+sourceHash: "e86dcba766ab"
 ---
 
 Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe wejście i wyjście są podłączone do terminala; w przeciwnym razie wypisuje to samo co `ccam list`. Panel pokazuje użycie i grupy każdego konta, a przy tym robi to samo co polecenia: uruchamia konta, dodaje je i loguje, zmienia grupy, ustawia reguły folderów, wyświetla sesje w tle, sprawdza i naprawia. Uruchomienie konta albo podłączenie się do sesji w tle zamyka panel. Przy dodawaniu konta lub logowaniu panel na chwilę oddaje terminal, a potem do niego wraca.
@@ -24,7 +24,7 @@ Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Wiersz pod nazwami kart jednym zdaniem wyjaśnia, do czego służy bieżąca karta. W szerszym terminalu karta Accounts pokazuje też adres e-mail każdego konta. W terminalu o szerokości około 90 kolumn lub większej koniec wiersza z kartami pokazuje na każdej karcie, czy włączone jest [`auto_switch`](/features/auto-switch) (Linux i macOS; Windows je ignoruje). Gdy jest włączone, karta Health wymienia, czego mu jeszcze brakuje: Claude Code 2.1.214 lub nowszego oraz pluginu ccam włączonego na każdym koncie, które loguje się subskrypcją Claude. Gdy [priorytety](/docs/account-selection#priority) są włączone, wiersz z kartami mówi też `priority on`, jeśli jest na to miejsce, a karta Accounts dodaje kolumnę `Prio` (`-` oznacza brak). Gdy konta wybiera [strategia](/docs/account-selection#choosing-by-usage) inna niż domyślna, wiersz z kartami podaje jej nazwę, jeśli jest na to miejsce: `by weekly reset`, `by 5-hour reset` lub `by balance`. W wąskim terminalu znika najpierw `priority on`, potem strategia.
+Wiersz pod nazwami kart jednym zdaniem wyjaśnia, do czego służy bieżąca karta. W szerszym terminalu karta Accounts pokazuje też adres e-mail każdego konta. W terminalu o szerokości około 90 kolumn lub większej koniec wiersza z kartami pokazuje na każdej karcie, czy włączone jest [`auto_switch`](/features/auto-switch) (Linux i macOS; Windows je ignoruje); `w` na karcie Accounts włącza je lub wyłącza. Gdy jest włączone, karta Health wymienia, czego mu jeszcze brakuje: Claude Code 2.1.214 lub nowszego oraz pluginu ccam włączonego na każdym koncie, które loguje się subskrypcją Claude. Gdy [priorytety](/docs/account-selection#priority) są włączone, wiersz z kartami mówi też `priority on`, jeśli jest na to miejsce, a karta Accounts dodaje kolumnę `Prio` (`-` oznacza brak). Gdy konta wybiera [strategia](/docs/account-selection#choosing-by-usage) inna niż domyślna, wiersz z kartami podaje jej nazwę, jeśli jest na to miejsce: `by weekly reset`, `by 5-hour reset` lub `by balance`. W wąskim terminalu znika najpierw `priority on`, potem strategia.
 
 Przy każdym otwarciu panel sprawdza w tle na GitHub, czy jest nowsze wydanie ccam. Pierwszy ekran nigdy na to nie czeka, a bez dostępu do sieci nic się nie pojawia. Gdy nowsze wydanie jest dostępne, poleca je wiersz pod tytułem:
 
@@ -71,7 +71,8 @@ Przy dwóch lub więcej kontach wiersz nad tabelą pokazuje, jaka część limit
 | `c` | Ustawia lub usuwa polecenie skrótu konta |
 | `p` | Ustawia [priorytet](/docs/account-selection#priority) konta: 1 lub więcej, niższa liczba jest używana wcześniej; puste oznacza brak |
 | `P` | Włącza lub wyłącza priorytety (`use_priority`) |
-| `b` | Wybiera, jak konta są wybierane według użycia ([strategie](/docs/account-selection#choosing-by-usage)): największy zapas teraz, najbliższy reset tygodniowy, najbliższy reset 5-godzinny lub równomierne użycie tygodniowe; zapisuje wybór jako `auto_strategy` |
+| `b` | Wybiera, jak konta są wybierane według użycia ([strategie](/docs/account-selection#choosing-by-usage)): największy zapas teraz, najbliższy reset tygodniowy, najbliższy reset 5-godzinny lub równomierne użycie tygodniowe; zapisuje wybór jako `auto_strategy`. W terminalu o szerokości około 100 kolumn lub większej wiersz klawiszy na dole je wymienia (`b for how n chooses`) |
+| `w` | Włącza lub wyłącza [`auto_switch`](/features/auto-switch) (Linux i macOS). Włączenie najpierw pyta o potwierdzenie; działa w sesjach uruchomionych od tej chwili |
 | `x` | Usuwa konto (najpierw pyta, z zaznaczonym No) |
 
 ## Karta Health
