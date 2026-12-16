@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.27.0",
+    "date": "2026-12-16",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.27.0",
+    "notes": "<p>The <code>ccam</code> dashboard has a Settings tab for how accounts are chosen and what ccam does at a usage limit. Update with <code>ccam update</code>.</p>\n<ul>\n<li><strong>A Settings tab.</strong> The dashboard&#39;s last tab holds the three settings that apply to every account: <code>Use priorities</code> (<code>use_priority</code>), the four ways to choose accounts (<code>auto_strategy</code>: most room now, weekly reset soonest, 5-hour reset soonest, even weekly use) and <code>auto_switch</code>. <code>↑</code>/<code>↓</code> move between the rows and <code>Enter</code> turns one on or off, or chooses it; each change is saved to <code>config.toml</code> at once. Turning <code>auto_switch</code> on still asks first, and Windows, which ignores it, shows the row dimmed. See <a href=\"https://ccam.dev/en/features/dashboard#the-settings-tab\">the Settings tab</a>.</li>\n<li><strong><code>P</code>, <code>b</code> and <code>w</code> moved to the Settings tab.</strong> They no longer work on the Accounts tab; pressing one there says <code>P, b and w moved to the Settings tab</code>. <code>p</code> still sets the selected account&#39;s priority number.</li>\n<li><strong>Every tab name fits in 80 columns.</strong> On a terminal narrower than about 84 columns the tab names close up, so the eighth tab fits. The <code>auto_switch on</code>/<code>off</code> label at the end of the tab line now needs a terminal about 100 columns wide.</li>\n</ul>\n<h3>New</h3>\n<ul>\n<li>A Settings tab for priorities, the strategy and auto_switch</li>\n</ul>\n<h3>Fixed</h3>\n<ul>\n<li>Keep the p hint whole at 80 columns, say where P, b and w went</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.26.0",
     "date": "2026-12-16",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.26.0",
