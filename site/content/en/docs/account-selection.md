@@ -1,7 +1,7 @@
 ---
 title: How ccam picks an account
 description: "When you name no account, ccam chooses one by folder, by turn or by usage. The rules behind ccam next, --fallback, ccam pick, ccam agent and auto_switch."
-updated: 2026-12-15
+updated: 2026-12-16
 published: 2026-11-29
 order: 4
 translation: source
@@ -62,7 +62,7 @@ ccam sorts the accounts into three tiers:
 2. **Over**: below 100% but at or over `auto_max_usage`. Used only when no account has room, and then the `headroom` strategy chooses. When work is spread over the accounts, an account picked a moment ago goes last even if that means taking one over `auto_max_usage` ([below](#spreading-parallel-work)).
 3. **Full**: a window at 100%, or 5-hour usage that ccam does not know. Never chosen, except that `--fallback`, and `ccam agent` going on after a limit, try accounts with unknown usage last.
 
-Choose the strategy in the [dashboard](/features/dashboard) with `b`, which saves it as `auto_strategy` in `config.toml`; `--strategy` overrides it for one command:
+Choose the strategy in the [dashboard](/features/dashboard)'s Settings tab, which saves it as `auto_strategy` in `config.toml`; `--strategy` overrides it for one command:
 
 | Strategy | Takes | Good for |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Unlike taking turns, `--auto` can choose the account you used last if it still h
 
 ## Priority
 
-You can tell ccam which accounts to use first. Give an account a priority, a whole number of 1 or more: a lower number is used first. Priorities only count while `use_priority = true`, so you can turn them off without losing them. In the [dashboard](/features/dashboard), `p` sets the selected account's priority and `P` turns priorities on and off; or edit `config.toml`:
+You can tell ccam which accounts to use first. Give an account a priority, a whole number of 1 or more: a lower number is used first. Priorities only count while `use_priority = true`, so you can turn them off without losing them. In the [dashboard](/features/dashboard), `p` on the Accounts tab sets the selected account's priority and `Use priorities` in the Settings tab turns priorities on and off; or edit `config.toml`:
 
 ```toml
 use_priority = true
@@ -168,7 +168,7 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Setting | For one command | Default |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
-| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, or `b` in the dashboard | `headroom` |
+| `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, or the dashboard's Settings tab | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | none | `false` |
 

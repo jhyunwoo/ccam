@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## Turn it on
 
 1. Turn on the [ccam plugin](/docs/install#claude-code-plugin) in every account, and use Claude Code 2.1.214 or later, which passes its process ID to the plugin's hook (`CLAUDE_PID`).
-2. Press `w` on the Accounts tab of the [dashboard](/features/dashboard) and confirm, or add the setting yourself at the top of `config.toml`, above the first `[[group]]`, `[[profile]]` or `[[folder]]`:
+2. In the [dashboard](/features/dashboard), open the Settings tab, select `auto_switch`, press `Enter` and confirm; or add the setting yourself at the top of `config.toml`, above the first `[[group]]`, `[[profile]]` or `[[folder]]`:
 
    ```toml
    # ~/.config/ccam/config.toml

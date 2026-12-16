@@ -11,7 +11,7 @@ translation: source
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -23,7 +23,7 @@ translation: source
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On a terminal about 90 columns or wider, the end of the tab line shows on every tab whether [`auto_switch`](/features/auto-switch) is on (Linux and macOS; Windows ignores it); `w` on the Accounts tab turns it on or off. When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription. While [priorities](/docs/account-selection#priority) are on, the tab line also says `priority on` where there is room, and the Accounts tab adds a `Prio` column (`-` for none). When accounts are chosen by a [strategy](/docs/account-selection#choosing-by-usage) other than the default, the tab line names it where there is room: `by weekly reset`, `by 5-hour reset` or `by balance`. A narrow terminal drops `priority on` first, then the strategy.
+The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On a terminal about 100 columns or wider, the end of the tab line shows on every tab whether [`auto_switch`](/features/auto-switch) is on (Linux and macOS; Windows ignores it); the [Settings tab](#the-settings-tab) turns it on or off. When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription. While [priorities](/docs/account-selection#priority) are on, the tab line also says `priority on` where there is room, and the Accounts tab adds a `Prio` column (`-` for none). When accounts are chosen by a [strategy](/docs/account-selection#choosing-by-usage) other than the default, the tab line names it where there is room: `by weekly reset`, `by 5-hour reset` or `by balance`. A narrow terminal drops `priority on` first, then the strategy.
 
 Each time it opens, the dashboard asks GitHub in the background whether a newer ccam release exists; the first frame never waits for it, and when you are offline, nothing is shown. When there is one, a line under the title recommends it:
 
@@ -48,6 +48,7 @@ With two or more accounts, the line above the table shows how much of all accoun
 | Extensions | what [`ccam ext`](/features/ext) shows, each extension once with the groups it comes from, `off:` the accounts where a plugin is not turned on, the account's own servers that apply to this folder only, `This folder's project`, and problems that belong to no account | `r` reload |
 | Sign-ins | the MCP servers each account still has to sign in to, with a sign-in link and its state (below) | `enter` open the link, `o` open every waiting link, `p` paste the redirect URL, `x` skip, `r` check again |
 | Health | what [`ccam doctor`](/features/doctor) reports, as a box per account (below) | `f` repair the selected box, `F` repair all (`doctor --fix`), `↑`/`↓` move between boxes |
+| Settings | whether [priorities](/docs/account-selection#priority) are on, how accounts are [chosen by usage](/docs/account-selection#choosing-by-usage) and whether [`auto_switch`](/features/auto-switch) is on (below) | `↑`/`↓` move, `enter` turn on or off, or choose |
 
 `←`/`→` or `Tab` switch tabs, `?` lists the keys of the current tab, `r` refreshes usage, bypassing the short cache and renewing expired access tokens, and loads the Agents, Extensions, Sign-ins and Health tabs again, and `q` or `Esc` quits. Quitting waits for a renewal already sent: the server may have replaced the refresh token, and only its answer holds the login.
 
@@ -68,10 +69,7 @@ With two or more accounts, the line above the table shows how much of all accoun
 | `f` | Use it in the current folder |
 | `e` | Rename it |
 | `c` | Set or remove its shortcut command |
-| `p` | Set its [priority](/docs/account-selection#priority): 1 or more, a lower number used first; empty for none |
-| `P` | Turn priorities on or off (`use_priority`) |
-| `b` | Choose how accounts are chosen by usage ([strategies](/docs/account-selection#choosing-by-usage)): most room now, weekly reset soonest, 5-hour reset soonest or even weekly use; saved as `auto_strategy`. On a terminal about 100 columns or wider the key line at the bottom names it (`b for how n chooses`) |
-| `w` | Turn [`auto_switch`](/features/auto-switch) on or off (Linux and macOS). Turning it on asks first; it applies to sessions started from then on |
+| `p` | Set its [priority](/docs/account-selection#priority): 1 or more, a lower number used first; empty for none. Priorities only count while they are turned on in the [Settings tab](#the-settings-tab) |
 | `x` | Remove it (asks first, with No selected) |
 
 ## The Health tab
@@ -107,7 +105,7 @@ The Health tab runs the checks of [`ccam doctor`](/features/doctor) when you ope
 The Agents tab shows what [`ccam agents`](/features/agents) prints: the background sessions and open sessions of every account, with the account each belongs to. It asks every account's Claude Code at once (`claude agents --json`, each with a 15-second timeout) when you first open the tab, on `r`, after a stop, and after a change to the config, and says `Asking every account's Claude Code for its sessions…` until all have answered.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -131,7 +129,7 @@ Each account keeps its own sign-ins to MCP servers, so a server that five accoun
 Rows appear as each account answers, under `Checking 3 accounts…`. Once every account has answered, ccam runs `claude mcp login <server> --no-browser` as the account for each row, six at a time; the others show `queued` until a place frees up.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   auto_switch off
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -155,6 +153,33 @@ A claude.ai connector comes with the Claude account, so accounts that are the sa
 On a machine you reach over SSH, the browser runs on another computer. After you approve, it goes to a `http://localhost:…/callback?code=…&state=…` address that does not load, and the tab says `On a remote machine, press p and paste the address from the browser after approving.` `p` takes that address and passes it to the waiting login. ccam first checks that the address belongs to the selected row's current link, and refuses one from another row or an expired link with `this redirect URL belongs to another sign-in or an expired link`. A connector has no address to paste.
 
 The sign-ins keep running while you look at other tabs. They stop when the dashboard closes, also when it hands the terminal over to add an account or log in. An account that could not be checked gets a line under the list, such as `could not check: claude mcp list did not finish within 1m0s`. When nothing needs a sign-in, the tab says `Every account is signed in to every MCP server it loads.`
+
+## The Settings tab
+
+The Settings tab holds the choices that apply to every account, not to one. `↑`/`↓` move between its six rows and `Enter` changes the row under the cursor. Each change is saved to `config.toml` at once, and the status line says what changed.
+
+```console
+  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ How ccam chooses accounts and what it does at a usage limit.
+
+ Priority
+ ❯ [✔] Use priorities        lowest priority number first (p on Accounts)
+
+ Choose accounts by
+   (●) Most room now         the least 5-hour use, then weekly
+   ( ) Weekly reset soonest  waste no weekly quota
+   ( ) 5-hour reset soonest  waste no 5-hour quota
+   ( ) Even weekly use       the most weekly quota left per day
+
+ At a usage limit
+   [ ] auto_switch           move a session to another account with room
+
+ enter to change · ↑/↓ to move · ? for shortcuts
+```
+
+- `Use priorities` turns `use_priority` on or off. You set an account's number with `p` on the Accounts tab, and the numbers only count while this is on ([Priority](/docs/account-selection#priority)). The status line says `priority is on: the lowest number with room goes first` or `priority is off: accounts are chosen by usage alone`.
+- The four rows under `Choose accounts by` are the [strategies](/docs/account-selection#choosing-by-usage), and the marked one is in use. `Enter` on another row chooses it and saves it as `auto_strategy`: `Most room now` is `headroom`, `Weekly reset soonest` is `expiring-weekly`, `5-hour reset soonest` is `expiring` and `Even weekly use` is `balance`. Because `headroom` is the default, choosing `Most room now` removes `auto_strategy` from the file. The status line says, for example, `accounts are now chosen by weekly reset soonest (expiring-weekly)`. `Enter` on the marked row writes nothing. When `config.toml` holds an `auto_strategy` that ccam does not know, no row is marked, and choosing any row replaces it.
+- `auto_switch` turns the setting of the same name on or off (Linux and macOS). `Enter` turns it off at once. Turning it on asks first, because it moves your sessions between accounts, and whether that fits Anthropic's terms is your call ([details](/features/auto-switch#anthropic-s-terms)). It applies to sessions started from then on. Windows ignores the setting: the row is dimmed and says `ignored on Windows`, and `Enter` says so and saves nothing.
 
 ## Changing groups
 
