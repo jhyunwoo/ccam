@@ -1,10 +1,10 @@
 ---
 title: "การสลับบัญชีอัตโนมัติ"
 description: "เมื่อเปิด auto_switch ไว้ ccam จะย้ายเซสชัน Claude Code ที่หยุดเพราะถึงขีดจำกัดการใช้งานไปยังบัญชีอื่นของคุณที่ยังเหลือโควตา แล้วสนทนาต่อที่บัญชีนั้น"
-updated: 2026-11-29
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7d4963767c95"
+sourceHash: "35b87be8e047"
 ---
 
 ถ้าตั้ง `auto_switch = true` ไว้ (Linux และ macOS) เมื่อ Claude Code หยุดเซสชันเพราะถึงขีดจำกัดการใช้งาน ccam จะย้ายเซสชันไปยังบัญชีอื่นให้เอง และการสนทนาจะไปต่อที่บัญชีนั้นโดยคุณไม่ต้องสั่งอะไรเลย ความสามารถนี้ปิดไว้เป็นค่าเริ่มต้นและยังเป็นแบบทดลอง และการเปิดใช้อาจละเมิดข้อกำหนดของแพ็กเกจที่คุณใช้ ([ดูด้านล่าง](#anthropic-s-terms)) ถ้าไม่เปิด คุณก็สลับบัญชีเองได้ด้วย `ccam next --continue` หรือ `/ccam:switch` ([ทำงานต่อเมื่อถึงขีดจำกัด](/features/next))
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## วิธีเปิดใช้
 
 1. เปิด[ปลั๊กอิน ccam](/docs/install#claude-code-plugin)ในทุกบัญชี และใช้ Claude Code 2.1.214 ขึ้นไป ซึ่งส่ง ID ของโปรเซสให้ hook ของปลั๊กอิน (`CLAUDE_PID`)
-2. เพิ่มการตั้งค่านี้ไว้ส่วนบนสุดของ `config.toml` เหนือ `[[group]]`, `[[profile]]` หรือ `[[folder]]` ตัวแรก:
+2. กด `w` ในแท็บ Accounts ของ[แดชบอร์ด](/features/dashboard)แล้วยืนยัน หรือเพิ่มการตั้งค่านี้เองไว้ส่วนบนสุดของ `config.toml` เหนือ `[[group]]`, `[[profile]]` หรือ `[[folder]]` ตัวแรก:
 
    ```toml
    # ~/.config/ccam/config.toml

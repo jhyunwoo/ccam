@@ -1,10 +1,10 @@
 ---
 title: "Otomatik hesap değiştirme"
 description: "auto_switch açıkken ccam, kullanım limitinde duran bir Claude Code oturumunu payı kalan başka bir hesabınıza taşır ve konuşmayı orada sürdürür."
-updated: 2026-11-29
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7d4963767c95"
+sourceHash: "35b87be8e047"
 ---
 
 `auto_switch = true` ayarlıyken (Linux ve macOS), Claude Code bir oturumu kullanım limitinde durdurduğunda ccam oturumu kendiliğinden başka bir hesaba taşır; konuşma da sizden komut beklemeden orada sürer. Ayar varsayılan olarak kapalıdır ve deneyseldir; açarsanız planınızın koşullarını ihlal edebilirsiniz ([aşağıda](#anthropic-s-terms)). Ayar kapalıyken hesabı kendiniz `ccam next --continue` ya da `/ccam:switch` ile değiştirirsiniz ([Limit dolduğunda devam etme](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## Özelliği açma
 
 1. Her hesapta [ccam eklentisini](/docs/install#claude-code-plugin) açın ve Claude Code 2.1.214 veya sonrasını kullanın; bu sürümler süreç kimliğini eklentinin hook'una iletir (`CLAUDE_PID`).
-2. Ayarı `config.toml` dosyasının en üstüne, ilk `[[group]]`, `[[profile]]` veya `[[folder]]` satırının üstüne ekleyin:
+2. [Kontrol panelinin](/features/dashboard) Accounts sekmesinde `w` tuşuna basıp onaylayın ya da ayarı kendiniz `config.toml` dosyasının en üstüne, ilk `[[group]]`, `[[profile]]` veya `[[folder]]` satırının üstüne ekleyin:
 
    ```toml
    # ~/.config/ccam/config.toml

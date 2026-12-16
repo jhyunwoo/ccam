@@ -4,7 +4,7 @@ description: "ccam trên terminal mở bảng điều khiển toàn màn hình g
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "4fde336e59ec"
+sourceHash: "e86dcba766ab"
 ---
 
 Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối số sẽ mở bảng điều khiển toàn màn hình; nếu không, lệnh in ra kết quả của `ccam list`. Bảng điều khiển hiển thị mọi tài khoản cùng mức sử dụng và nhóm của từng tài khoản, và làm được những việc các lệnh làm: khởi động, thêm tài khoản, đăng nhập, thay đổi nhóm, đặt quy tắc thư mục, liệt kê phiên chạy nền, kiểm tra và sửa lỗi. Khi bạn khởi động một tài khoản hoặc gắn vào một phiên chạy nền, bảng điều khiển đóng lại; khi bạn thêm tài khoản hoặc đăng nhập, bảng điều khiển tạm nhường terminal trong chốc lát rồi quay lại.
@@ -24,7 +24,7 @@ Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối s�
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Dòng dưới tên các thẻ tóm tắt trong một câu công dụng của thẻ hiện tại. Trên terminal rộng hơn, thẻ Accounts hiển thị thêm email của từng tài khoản. Trên terminal rộng khoảng 90 cột trở lên, cuối dòng tên thẻ ở mọi thẻ cho biết [`auto_switch`](/features/auto-switch) đang bật hay tắt (Linux và macOS; Windows bỏ qua cài đặt này). Khi tính năng này bật, thẻ Health liệt kê những điều kiện còn thiếu: Claude Code 2.1.214 trở lên, và plugin ccam được bật trong mọi tài khoản đăng nhập bằng gói đăng ký Claude. Khi [mức ưu tiên](/docs/account-selection#priority) đang bật, dòng thẻ còn hiển thị `priority on` nếu còn chỗ, và thẻ Accounts thêm cột `Prio` (`-` nếu không có). Khi các tài khoản được chọn theo một [chiến lược](/docs/account-selection#choosing-by-usage) khác mặc định, dòng thẻ nêu tên chiến lược đó nếu còn chỗ: `by weekly reset`, `by 5-hour reset` hoặc `by balance`. Terminal hẹp bỏ `priority on` trước, rồi đến chiến lược.
+Dòng dưới tên các thẻ tóm tắt trong một câu công dụng của thẻ hiện tại. Trên terminal rộng hơn, thẻ Accounts hiển thị thêm email của từng tài khoản. Trên terminal rộng khoảng 90 cột trở lên, cuối dòng tên thẻ ở mọi thẻ cho biết [`auto_switch`](/features/auto-switch) đang bật hay tắt (Linux và macOS; Windows bỏ qua cài đặt này); phím `w` trên thẻ Accounts bật hoặc tắt tính năng này. Khi tính năng này bật, thẻ Health liệt kê những điều kiện còn thiếu: Claude Code 2.1.214 trở lên, và plugin ccam được bật trong mọi tài khoản đăng nhập bằng gói đăng ký Claude. Khi [mức ưu tiên](/docs/account-selection#priority) đang bật, dòng thẻ còn hiển thị `priority on` nếu còn chỗ, và thẻ Accounts thêm cột `Prio` (`-` nếu không có). Khi các tài khoản được chọn theo một [chiến lược](/docs/account-selection#choosing-by-usage) khác mặc định, dòng thẻ nêu tên chiến lược đó nếu còn chỗ: `by weekly reset`, `by 5-hour reset` hoặc `by balance`. Terminal hẹp bỏ `priority on` trước, rồi đến chiến lược.
 
 Mỗi lần mở, bảng điều khiển hỏi GitHub trong nền xem đã có bản phát hành ccam mới hơn chưa; khung hình đầu tiên không bao giờ phải chờ việc này, và khi bạn không có mạng thì không hiện gì cả. Nếu có bản mới, một dòng dưới tiêu đề sẽ gợi ý cập nhật:
 
@@ -71,7 +71,8 @@ Khi có từ hai tài khoản trở lên, dòng phía trên bảng cho biết m�
 | `c` | Đặt hoặc xóa lệnh tắt của tài khoản |
 | `p` | Đặt [mức ưu tiên](/docs/account-selection#priority) của tài khoản: từ 1 trở lên, số nhỏ hơn được dùng trước; để trống nếu không đặt |
 | `P` | Bật hoặc tắt mức ưu tiên (`use_priority`) |
-| `b` | Chọn cách chọn tài khoản theo mức sử dụng ([các chiến lược](/docs/account-selection#choosing-by-usage)): còn nhiều hạn mức nhất lúc này, đặt lại hàng tuần sớm nhất, đặt lại 5 giờ sớm nhất hoặc dùng đều hạn mức hàng tuần; lưu thành `auto_strategy` |
+| `b` | Chọn cách chọn tài khoản theo mức sử dụng ([các chiến lược](/docs/account-selection#choosing-by-usage)): còn nhiều hạn mức nhất lúc này, đặt lại hàng tuần sớm nhất, đặt lại 5 giờ sớm nhất hoặc dùng đều hạn mức hàng tuần; lưu thành `auto_strategy`. Trên terminal rộng khoảng 100 cột trở lên, dòng phím ở cuối màn hình nêu tên phím này (`b for how n chooses`) |
+| `w` | Bật hoặc tắt [`auto_switch`](/features/auto-switch) (Linux và macOS). Khi bật, ccam hỏi xác nhận trước; cài đặt áp dụng cho những phiên khởi động sau đó |
 | `x` | Xóa tài khoản (hỏi trước, chọn sẵn No) |
 
 ## Thẻ Health

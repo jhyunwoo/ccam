@@ -277,6 +277,13 @@ func (b backend) SetUsePriority(on bool) (*config.Config, error) {
 	})
 }
 
+func (b backend) SetAutoSwitch(on bool) (*config.Config, error) {
+	return b.update(func(c *config.Config) error {
+		c.AutoSwitch = on
+		return nil
+	})
+}
+
 func (b backend) SetStrategy(s string) (*config.Config, error) {
 	if err := (usage.Policy{Strategy: s}).Check(); err != nil {
 		return nil, err

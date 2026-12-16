@@ -4,7 +4,7 @@ description: "In un terminale, ccam apre una dashboard a schermo intero con acco
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "4fde336e59ec"
+sourceHash: "e86dcba766ab"
 ---
 
 `ccam` senza argomenti apre una dashboard a schermo intero quando standard input e standard output sono un terminale; altrimenti stampa l'elenco di `ccam list`. La dashboard mostra tutti gli account, con utilizzo e gruppi, e da lì fai quello che fanno i comandi: avviare, aggiungere, fare il login, cambiare i gruppi, impostare le regole per cartella, elencare le sessioni in background, controllare e riparare. Quando avvii un account o ti colleghi a una sessione in background, la dashboard si chiude; quando aggiungi un account o fai il login, ti lascia il terminale per un momento e poi ricompare.
@@ -24,7 +24,7 @@ sourceHash: "4fde336e59ec"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sotto i nomi delle schede, una riga spiega in una frase a cosa serve la scheda corrente. In un terminale più largo, la scheda Accounts mostra anche l'email di ogni account. In un terminale largo almeno 90 colonne circa, in fondo alla riga delle schede vedi, in ogni scheda, se [`auto_switch`](/features/auto-switch) è attivo (Linux e macOS; Windows lo ignora). Quando è attivo, la scheda Health elenca cosa manca ancora perché funzioni: Claude Code 2.1.214 o versioni successive e il plugin di ccam attivato in ogni account che accede con un abbonamento Claude. Finché le [priorità](/docs/account-selection#priority) sono attive, la riga delle schede mostra anche `priority on` dove c'è spazio, e la scheda Accounts aggiunge una colonna `Prio` (`-` se non c'è). Quando gli account sono scelti con una [strategia](/docs/account-selection#choosing-by-usage) diversa da quella predefinita, la riga delle schede la nomina dove c'è spazio: `by weekly reset`, `by 5-hour reset` o `by balance`. Un terminale stretto toglie prima `priority on`, poi la strategia.
+Sotto i nomi delle schede, una riga spiega in una frase a cosa serve la scheda corrente. In un terminale più largo, la scheda Accounts mostra anche l'email di ogni account. In un terminale largo almeno 90 colonne circa, in fondo alla riga delle schede vedi, in ogni scheda, se [`auto_switch`](/features/auto-switch) è attivo (Linux e macOS; Windows lo ignora); `w` nella scheda Accounts lo attiva o lo disattiva. Quando è attivo, la scheda Health elenca cosa manca ancora perché funzioni: Claude Code 2.1.214 o versioni successive e il plugin di ccam attivato in ogni account che accede con un abbonamento Claude. Finché le [priorità](/docs/account-selection#priority) sono attive, la riga delle schede mostra anche `priority on` dove c'è spazio, e la scheda Accounts aggiunge una colonna `Prio` (`-` se non c'è). Quando gli account sono scelti con una [strategia](/docs/account-selection#choosing-by-usage) diversa da quella predefinita, la riga delle schede la nomina dove c'è spazio: `by weekly reset`, `by 5-hour reset` o `by balance`. Un terminale stretto toglie prima `priority on`, poi la strategia.
 
 Ogni volta che si apre, la dashboard chiede a GitHub, in background, se esiste una release più recente di ccam. La prima schermata non aspetta mai la risposta, e se sei offline non compare nulla. Se la release c'è, una riga sotto il titolo consiglia di installarla:
 
@@ -71,7 +71,8 @@ Con `←`/`→` o `Tab` cambi scheda, e con `?` vedi i tasti della scheda corren
 | `c` | Imposta o rimuove il suo comando scorciatoia |
 | `p` | Imposta la sua [priorità](/docs/account-selection#priority): 1 o più, il numero più basso viene usato per primo; vuoto per nessuna |
 | `P` | Attiva o disattiva le priorità (`use_priority`) |
-| `b` | Sceglie come vengono scelti gli account in base all'utilizzo ([strategie](/docs/account-selection#choosing-by-usage)): più margine ora, azzeramento settimanale più vicino, azzeramento su 5 ore più vicino o utilizzo settimanale uniforme; salvato come `auto_strategy` |
+| `b` | Sceglie come vengono scelti gli account in base all'utilizzo ([strategie](/docs/account-selection#choosing-by-usage)): più margine ora, azzeramento settimanale più vicino, azzeramento su 5 ore più vicino o utilizzo settimanale uniforme; salvato come `auto_strategy`. In un terminale largo almeno 100 colonne circa, la riga dei tasti in fondo la nomina (`b for how n chooses`) |
+| `w` | Attiva o disattiva [`auto_switch`](/features/auto-switch) (Linux e macOS). Prima di attivarlo chiede conferma; vale per le sessioni avviate da quel momento |
 | `x` | Lo rimuove (prima chiede conferma, con No già selezionato) |
 
 ## La scheda Health

@@ -48,6 +48,8 @@ type Backend interface {
 	// SetStrategy sets auto_strategy, how accounts are chosen by usage;
 	// headroom is saved as the default (empty).
 	SetStrategy(s string) (*config.Config, error)
+	// SetAutoSwitch turns auto_switch on or off.
+	SetAutoSwitch(on bool) (*config.Config, error)
 	Remove(name string) (*config.Config, string, error)
 	// SameLogin names another account (or plain claude) whose folder holds
 	// the account's login, which Remove therefore does not log out; or "".
@@ -883,7 +885,7 @@ func (d *Dashboard) keysLine(w int) string {
 	var keys []string
 	switch d.tab {
 	case tabAccounts:
-		keys = []string{"enter to launch", "n for most room", "r to refresh", "a to add", "s for groups"}
+		keys = []string{"enter to launch", "n for most room", "r to refresh", "a to add", "b for how n chooses", "s for groups"}
 	case tabAgents:
 		keys = []string{"enter to attach", "x to stop", "r to reload"}
 	case tabGroups:
@@ -934,6 +936,9 @@ func (d *Dashboard) helpView(w int) []string {
 			{"p", "priority (lower first)"}, {"P", "turn priority on or off"},
 			{"b", "how accounts are chosen"},
 		}...)
+		if d.goos != "windows" { // which ignores auto_switch
+			rows = append(rows, [2]string{"w", "turn auto_switch on or off"})
+		}
 	case tabAgents:
 		rows = append(rows, [][2]string{{"enter", "attach the background session"}, {"x", "stop the background session"}}...)
 	case tabGroups:

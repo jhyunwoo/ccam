@@ -1,10 +1,10 @@
 ---
 title: "自動切換帳號"
 description: "開啟 auto_switch 後，Claude Code 工作階段因用量限制而停止時，ccam 會把它移到你另一個還有額度的帳號，並在那裡接續對話。"
-updated: 2026-11-29
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7d4963767c95"
+sourceHash: "35b87be8e047"
 ---
 
 設定 `auto_switch = true`（Linux 和 macOS）後，Claude Code 因用量限制而停止工作階段時，ccam 會自行把工作階段移到另一個帳號，不需要你下任何指令，對話就會在那裡繼續。這項功能預設關閉，屬於實驗性功能，開啟後可能違反你所用方案的條款（[見下文](#anthropic-s-terms)）。沒有開啟時，請自己用 `ccam next --continue` 或 `/ccam:switch` 切換（[達到限制時繼續工作](/features/next)）。
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## 開啟方式
 
 1. 在每個帳號中開啟 [ccam 外掛](/docs/install#claude-code-plugin)，並使用 Claude Code 2.1.214 或更新版本；這些版本會把自己的行程 ID 傳給外掛的 hook（`CLAUDE_PID`）。
-2. 在 `config.toml` 的最上方、第一個 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之前加入這項設定：
+2. 在[儀表板](/features/dashboard)的 Accounts 分頁按 `w` 並確認，或自行在 `config.toml` 的最上方、第一個 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之前加入這項設定：
 
    ```toml
    # ~/.config/ccam/config.toml

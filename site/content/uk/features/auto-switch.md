@@ -1,10 +1,10 @@
 ---
 title: "Автоматичне перемикання"
 description: "З увімкненим auto_switch ccam переносить сеанс Claude Code, зупинений на ліміті використання, в інший ваш обліковий запис із запасом і продовжує там розмову."
-updated: 2026-11-29
+updated: 2026-12-16
 order: 5
 translation: machine
-sourceHash: "7d4963767c95"
+sourceHash: "35b87be8e047"
 ---
 
 З `auto_switch = true` (Linux і macOS) ccam сам переносить сеанс до іншого облікового запису, коли Claude Code зупиняє його на ліміті використання, і розмова триває там без жодної команди від вас. За замовчуванням ця експериментальна можливість вимкнена, а її ввімкнення може порушувати умови вашого плану ([нижче](#anthropic-s-terms)). Без неї ви перемикаєтеся самі — командою `ccam next --continue` або `/ccam:switch` ([Продовження роботи після ліміту](/features/next)).
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## Як увімкнути
 
 1. Увімкніть [плагін ccam](/docs/install#claude-code-plugin) у кожному обліковому записі й працюйте з Claude Code 2.1.214 або новішим: починаючи з цієї версії, Claude Code передає хуку плагіна ідентифікатор свого процесу (`CLAUDE_PID`).
-2. Додайте налаштування на початок `config.toml`, над першим `[[group]]`, `[[profile]]` або `[[folder]]`:
+2. Натисніть `w` на вкладці Accounts [панелі керування](/features/dashboard) і підтвердьте або додайте налаштування самі на початок `config.toml`, над першим `[[group]]`, `[[profile]]` або `[[folder]]`:
 
    ```toml
    # ~/.config/ccam/config.toml

@@ -4,7 +4,7 @@ description: "터미널에서 ccam을 실행하면 계정, 그룹, 폴더 규칙
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "4fde336e59ec"
+sourceHash: "e86dcba766ab"
 ---
 
 표준 입력과 출력이 터미널이면 인자 없는 `ccam`은 전체 화면 대시보드를 열고, 아니면 `ccam list`를 출력합니다. 대시보드는 모든 계정의 사용량과 그룹을 보여 주고, 명령으로 하는 일을 그대로 할 수 있습니다. 실행, 계정 추가, 로그인, 그룹 변경, 폴더 규칙 설정, 백그라운드 세션 목록, 점검과 복구까지 됩니다. 계정을 실행하거나 백그라운드 세션에 붙으면 대시보드가 닫히고, 계정을 추가하거나 로그인할 때는 잠시 터미널을 넘겼다가 대시보드로 돌아옵니다.
@@ -24,7 +24,7 @@ sourceHash: "4fde336e59ec"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-탭 이름 아래 줄은 지금 탭이 무엇을 하는지 한 문장으로 알려 줍니다. 터미널이 넓으면 Accounts 탭에 계정마다 이메일도 나옵니다. 터미널이 약 90열 이상이면 모든 탭에서 탭 줄 끝에 [`auto_switch`](/features/auto-switch)가 켜져 있는지 표시됩니다(Linux와 macOS. Windows에서는 무시합니다). 켜져 있으면 Health 탭이 아직 필요한 것을 알려 줍니다. Claude Code 2.1.214 이상, 그리고 Claude 구독으로 로그인하는 모든 계정에서 켠 ccam 플러그인입니다. [우선순위](/docs/account-selection#priority)가 켜져 있는 동안에는 탭 줄에 자리가 있으면 `priority on`도 표시되고, Accounts 탭에는 `Prio` 열이 추가됩니다(없으면 `-`). 기본이 아닌 [전략](/docs/account-selection#choosing-by-usage)으로 계정을 고르는 중이면 탭 줄에 자리가 있을 때 그 이름이 `by weekly reset`, `by 5-hour reset`, `by balance` 중 하나로 표시됩니다. 터미널이 좁으면 `priority on`을 먼저 줄이고, 그다음 전략을 줄입니다.
+탭 이름 아래 줄은 지금 탭이 무엇을 하는지 한 문장으로 알려 줍니다. 터미널이 넓으면 Accounts 탭에 계정마다 이메일도 나옵니다. 터미널이 약 90열 이상이면 모든 탭에서 탭 줄 끝에 [`auto_switch`](/features/auto-switch)가 켜져 있는지 표시됩니다(Linux와 macOS. Windows에서는 무시합니다). Accounts 탭에서 `w`를 누르면 켜고 끌 수 있습니다. 켜져 있으면 Health 탭이 아직 필요한 것을 알려 줍니다. Claude Code 2.1.214 이상, 그리고 Claude 구독으로 로그인하는 모든 계정에서 켠 ccam 플러그인입니다. [우선순위](/docs/account-selection#priority)가 켜져 있는 동안에는 탭 줄에 자리가 있으면 `priority on`도 표시되고, Accounts 탭에는 `Prio` 열이 추가됩니다(없으면 `-`). 기본이 아닌 [전략](/docs/account-selection#choosing-by-usage)으로 계정을 고르는 중이면 탭 줄에 자리가 있을 때 그 이름이 `by weekly reset`, `by 5-hour reset`, `by balance` 중 하나로 표시됩니다. 터미널이 좁으면 `priority on`을 먼저 줄이고, 그다음 전략을 줄입니다.
 
 대시보드는 열릴 때마다 백그라운드에서 GitHub에 새 ccam 릴리스가 있는지 물어봅니다. 첫 화면은 이 답을 기다리지 않으며, 오프라인이면 아무것도 표시하지 않습니다. 새 릴리스가 있으면 제목 아래 줄에서 권합니다.
 
@@ -71,7 +71,8 @@ sourceHash: "4fde336e59ec"
 | `c` | 단축 명령 정하기 또는 지우기 |
 | `p` | [우선순위](/docs/account-selection#priority) 정하기: 1 이상, 번호가 낮을수록 먼저 씀, 비우면 없음 |
 | `P` | 우선순위 켜고 끄기(`use_priority`) |
-| `b` | 사용량으로 계정을 고르는 방식([전략](/docs/account-selection#choosing-by-usage))을 선택. 지금 가장 여유가 많은 계정, 주간 초기화가 가장 빠른 계정, 5시간 초기화가 가장 빠른 계정, 주간 사용량을 고르게 쓰기 중에서 고르며 `auto_strategy`로 저장됨 |
+| `b` | 사용량으로 계정을 고르는 방식([전략](/docs/account-selection#choosing-by-usage))을 선택. 지금 가장 여유가 많은 계정, 주간 초기화가 가장 빠른 계정, 5시간 초기화가 가장 빠른 계정, 주간 사용량을 고르게 쓰기 중에서 고르며 `auto_strategy`로 저장됨. 터미널이 약 100열 이상이면 맨 아래 키 안내 줄에 이 키가 표시됨(`b for how n chooses`) |
+| `w` | [`auto_switch`](/features/auto-switch)를 켜거나 끔(Linux와 macOS). 켤 때는 먼저 확인하며, 그 뒤에 시작하는 세션부터 적용됨 |
 | `x` | 삭제(먼저 묻고, No가 선택된 상태) |
 
 ## Health 탭

@@ -23,7 +23,7 @@ translation: source
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On a terminal about 90 columns or wider, the end of the tab line shows on every tab whether [`auto_switch`](/features/auto-switch) is on (Linux and macOS; Windows ignores it). When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription. While [priorities](/docs/account-selection#priority) are on, the tab line also says `priority on` where there is room, and the Accounts tab adds a `Prio` column (`-` for none). When accounts are chosen by a [strategy](/docs/account-selection#choosing-by-usage) other than the default, the tab line names it where there is room: `by weekly reset`, `by 5-hour reset` or `by balance`. A narrow terminal drops `priority on` first, then the strategy.
+The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On a terminal about 90 columns or wider, the end of the tab line shows on every tab whether [`auto_switch`](/features/auto-switch) is on (Linux and macOS; Windows ignores it); `w` on the Accounts tab turns it on or off. When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription. While [priorities](/docs/account-selection#priority) are on, the tab line also says `priority on` where there is room, and the Accounts tab adds a `Prio` column (`-` for none). When accounts are chosen by a [strategy](/docs/account-selection#choosing-by-usage) other than the default, the tab line names it where there is room: `by weekly reset`, `by 5-hour reset` or `by balance`. A narrow terminal drops `priority on` first, then the strategy.
 
 Each time it opens, the dashboard asks GitHub in the background whether a newer ccam release exists; the first frame never waits for it, and when you are offline, nothing is shown. When there is one, a line under the title recommends it:
 
@@ -70,7 +70,8 @@ With two or more accounts, the line above the table shows how much of all accoun
 | `c` | Set or remove its shortcut command |
 | `p` | Set its [priority](/docs/account-selection#priority): 1 or more, a lower number used first; empty for none |
 | `P` | Turn priorities on or off (`use_priority`) |
-| `b` | Choose how accounts are chosen by usage ([strategies](/docs/account-selection#choosing-by-usage)): most room now, weekly reset soonest, 5-hour reset soonest or even weekly use; saved as `auto_strategy` |
+| `b` | Choose how accounts are chosen by usage ([strategies](/docs/account-selection#choosing-by-usage)): most room now, weekly reset soonest, 5-hour reset soonest or even weekly use; saved as `auto_strategy`. On a terminal about 100 columns or wider the key line at the bottom names it (`b for how n chooses`) |
+| `w` | Turn [`auto_switch`](/features/auto-switch) on or off (Linux and macOS). Turning it on asks first; it applies to sessions started from then on |
 | `x` | Remove it (asks first, with No selected) |
 
 ## The Health tab

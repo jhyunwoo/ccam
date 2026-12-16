@@ -4,7 +4,7 @@ description: "ccam kwenye terminal hufungua dashibodi ya skrini nzima: akaunti, 
 updated: 2026-12-16
 order: 10
 translation: machine
-sourceHash: "4fde336e59ec"
+sourceHash: "e86dcba766ab"
 ---
 
 `ccam` ikiendeshwa bila hoja hufungua dashibodi ya skrini nzima, mradi standard input na output ni terminal; vinginevyo huchapisha `ccam list`. Dashibodi huonyesha kila akaunti pamoja na matumizi na vikundi vyake, na hufanya kazi zile zile za amri: kuanzisha, kuongeza, kuingia, kubadilisha vikundi, kuweka kanuni za folda, kuorodhesha vipindi vya chinichini, kukagua na kurekebisha. Ukianzisha akaunti au ukifungua kipindi cha chinichini, dashibodi hufungwa. Ukiongeza akaunti au ukiingia, huiachia terminal kwa muda mfupi, kisha hurudi.
@@ -24,7 +24,7 @@ sourceHash: "4fde336e59ec"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Mstari ulio chini ya majina ya vichupo hueleza kwa sentensi moja kichupo cha sasa ni cha nini. Kwenye terminal pana zaidi, kichupo cha Accounts huonyesha pia barua pepe ya kila akaunti. Kwenye terminal yenye upana wa takriban safu wima 90 au zaidi, mwisho wa mstari wa vichupo huonyesha kwenye kila kichupo kama [`auto_switch`](/features/auto-switch) imewashwa (Linux na macOS; Windows huipuuza). Ikiwa imewashwa, kichupo cha Health huorodhesha kile inachohitaji bado: Claude Code 2.1.214 au mpya zaidi, na plugin ya ccam iliyowashwa katika kila akaunti inayoingia kwa usajili wa Claude. Wakati [vipaumbele](/docs/account-selection#priority) vimewashwa, mstari wa vichupo huonyesha pia `priority on` pale penye nafasi, na kichupo cha Accounts huongeza safu wima ya `Prio` (`-` kwa kisicho na kipaumbele). Akaunti zinapochaguliwa kwa [mkakati](/docs/account-selection#choosing-by-usage) usiokuwa wa chaguo-msingi, mstari wa vichupo huutaja pale penye nafasi: `by weekly reset`, `by 5-hour reset` au `by balance`. Terminal nyembamba huondoa `priority on` kwanza, kisha mkakati.
+Mstari ulio chini ya majina ya vichupo hueleza kwa sentensi moja kichupo cha sasa ni cha nini. Kwenye terminal pana zaidi, kichupo cha Accounts huonyesha pia barua pepe ya kila akaunti. Kwenye terminal yenye upana wa takriban safu wima 90 au zaidi, mwisho wa mstari wa vichupo huonyesha kwenye kila kichupo kama [`auto_switch`](/features/auto-switch) imewashwa (Linux na macOS; Windows huipuuza); `w` kwenye kichupo cha Accounts huiwasha au kuizima. Ikiwa imewashwa, kichupo cha Health huorodhesha kile inachohitaji bado: Claude Code 2.1.214 au mpya zaidi, na plugin ya ccam iliyowashwa katika kila akaunti inayoingia kwa usajili wa Claude. Wakati [vipaumbele](/docs/account-selection#priority) vimewashwa, mstari wa vichupo huonyesha pia `priority on` pale penye nafasi, na kichupo cha Accounts huongeza safu wima ya `Prio` (`-` kwa kisicho na kipaumbele). Akaunti zinapochaguliwa kwa [mkakati](/docs/account-selection#choosing-by-usage) usiokuwa wa chaguo-msingi, mstari wa vichupo huutaja pale penye nafasi: `by weekly reset`, `by 5-hour reset` au `by balance`. Terminal nyembamba huondoa `priority on` kwanza, kisha mkakati.
 
 Kila inapofunguliwa, dashibodi huuliza GitHub chinichini kama kuna toleo jipya la ccam. Fremu ya kwanza haisubiri jibu hilo, na ukiwa nje ya mtandao hakuna kinachoonyeshwa. Toleo jipya likiwepo, mstari ulio chini ya kichwa hulipendekeza:
 
@@ -71,7 +71,8 @@ Kukiwa na akaunti mbili au zaidi, mstari ulio juu ya jedwali huonyesha ni kiasi 
 | `c` | Weka au ondoa amri yake ya njia fupi |
 | `p` | Weka [kipaumbele](/docs/account-selection#priority) chake: 1 au zaidi, namba ndogo hutumika kwanza; acha tupu kwa kutokuwa nacho |
 | `P` | Washa au zima vipaumbele (`use_priority`) |
-| `b` | Chagua jinsi akaunti zinavyochaguliwa kwa matumizi ([mikakati](/docs/account-selection#choosing-by-usage)): nafasi kubwa zaidi kwa sasa, kuanza upya kwa wiki mapema zaidi, kuanza upya kwa saa 5 mapema zaidi, au matumizi ya wiki yenye usawa; huhifadhiwa kama `auto_strategy` |
+| `b` | Chagua jinsi akaunti zinavyochaguliwa kwa matumizi ([mikakati](/docs/account-selection#choosing-by-usage)): nafasi kubwa zaidi kwa sasa, kuanza upya kwa wiki mapema zaidi, kuanza upya kwa saa 5 mapema zaidi, au matumizi ya wiki yenye usawa; huhifadhiwa kama `auto_strategy`. Kwenye terminal yenye upana wa takriban safu wima 100 au zaidi, mstari wa vitufe chini huitaja (`b for how n chooses`) |
+| `w` | Washa au zima [`auto_switch`](/features/auto-switch) (Linux na macOS). Kuiwasha huuliza kwanza; hutumika kwa vipindi vitakavyoanza baada ya hapo |
 | `x` | Iondoe (huuliza kwanza, huku No ikiwa imechaguliwa) |
 
 ## Kichupo cha Health
