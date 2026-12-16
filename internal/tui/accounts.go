@@ -325,6 +325,8 @@ func (d *Dashboard) accountsKey(k tea.KeyPressMsg) tea.Cmd {
 		d.after(cfg, err, msg)
 	case "b":
 		d.dlg = d.strategyDialog()
+	case "w":
+		d.autoSwitch()
 	case "o":
 		d.dlg = d.launchOptions(p.Name)
 	case "u":
@@ -443,6 +445,27 @@ func (d *Dashboard) priorityDialog(p *config.Profile) dialog {
 		}
 		d.after(cfg, nil, msg)
 		return nil, nil
+	})
+}
+
+// autoSwitch turns auto_switch off at once and on after asking: moving
+// sessions between accounts is the user's call (doctor's auto_switch check
+// says the same). Windows ignores the setting, so there nothing is saved.
+func (d *Dashboard) autoSwitch() {
+	if d.goos == "windows" {
+		d.notice = notice{text: "auto_switch is ignored on Windows", err: true}
+		return
+	}
+	if d.cfg.AutoSwitch {
+		cfg, err := d.be.SetAutoSwitch(false)
+		d.after(cfg, err, "auto_switch is off: a session stays on its account at a usage limit")
+		return
+	}
+	body := "At a usage limit, ccam moves an interactive session it started to another account like the one it leaves (a seat of the same organization, or another personal plan) with room. Only sessions started from now on are moved (earlier ones only with relay = true), and the Health tab says what else it needs. Whether that fits Anthropic's terms is your call: https://ccam.dev/en/features/auto-switch"
+	d.dlg = newConfirm("Turn auto_switch on?", body, "Yes, turn it on", func(d *Dashboard) tea.Cmd {
+		cfg, err := d.be.SetAutoSwitch(true)
+		d.after(cfg, err, "auto_switch is on: new sessions move to another account at a limit")
+		return nil
 	})
 }
 

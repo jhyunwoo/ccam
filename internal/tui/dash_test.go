@@ -194,6 +194,9 @@ func (f *fake) SetPriority(a string, n int) (*config.Config, error) {
 func (f *fake) SetUsePriority(on bool) (*config.Config, error) {
 	return f.change(fmt.Sprint("use priority ", on), func(c *config.Config) error { c.UsePriority = on; return nil })
 }
+func (f *fake) SetAutoSwitch(on bool) (*config.Config, error) {
+	return f.change(fmt.Sprint("auto switch ", on), func(c *config.Config) error { c.AutoSwitch = on; return nil })
+}
 func (f *fake) SetStrategy(s string) (*config.Config, error) {
 	return f.change("strategy "+s, func(c *config.Config) error {
 		c.AutoStrategy = strings.TrimPrefix(s, usage.Headroom) // headroom is the default, ""
@@ -981,7 +984,8 @@ func TestAccountsKeyLineFits(t *testing.T) {
 		width int
 		want  string
 	}{
-		{120, " enter to launch · n for most room · r to refresh · a to add · s for groups · ? for shortcuts"},
+		{120, " enter to launch · n for most room · r to refresh · a to add · b for how n chooses · s for groups · ? for shortcuts"},
+		{100, " enter to launch · n for most room · r to refresh · a to add · b for how n chooses · ? for shortcuts"},
 		{80, " enter to launch · n for most room · r to refresh · a to add · ? for shortcuts"},
 		{40, " enter to launch · ? for shortcuts"},
 	} {
@@ -1165,6 +1169,47 @@ func TestPriority(t *testing.T) {
 	m = press(t, m, "P")
 	if f.cfg.UsePriority || strings.Contains(screen(m), "priority on") || strings.Contains(screen(m), "Prio") {
 		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+}
+
+// w turns auto_switch on after asking, since moving sessions between
+// accounts is the user's call, and off at once; the tab line and ? follow.
+// Windows ignores the setting, so there w changes nothing and ? leaves it out.
+func TestAutoSwitchKey(t *testing.T) {
+	f := newFake(t)
+	open := func(goos string) tea.Model {
+		d := dash(f)
+		d.goos = goos
+		d.Update(tea.WindowSizeMsg{Width: 120, Height: 30})
+		return drain(d, d.Init())
+	}
+	m := open("linux")
+	if s := screen(press(t, m, "?")); !strings.Contains(s, "turn auto_switch on or off") {
+		t.Fatal(s)
+	}
+	m = press(t, open("linux"), "w")
+	if s := screen(m); f.cfg.AutoSwitch || !strings.Contains(s, "Turn auto_switch on?") || !strings.Contains(s, "https://ccam.dev/en/features/auto-switch") {
+		t.Fatalf("%v\n%s", f.calls, s)
+	}
+	m = press(t, m, "esc")
+	if f.cfg.AutoSwitch || len(f.calls) != 0 {
+		t.Fatalf("esc: %v", f.calls)
+	}
+	m = press(t, m, "w", "enter")
+	if !f.cfg.AutoSwitch || !strings.Contains(screen(m), "auto_switch is on: ") || !strings.HasSuffix(tabLineOf(m), "auto_switch on") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	m = press(t, m, "w")
+	if f.cfg.AutoSwitch || !strings.Contains(screen(m), "auto_switch is off: ") || !strings.HasSuffix(tabLineOf(m), "auto_switch off") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	calls := len(f.calls)
+	m = press(t, open("windows"), "w")
+	if s := screen(m); f.cfg.AutoSwitch || len(f.calls) != calls || !strings.Contains(s, "auto_switch is ignored on Windows") {
+		t.Fatalf("%v\n%s", f.calls, s)
+	}
+	if s := screen(press(t, open("windows"), "?")); strings.Contains(s, "auto_switch") {
+		t.Fatal(s)
 	}
 }
 

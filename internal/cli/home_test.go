@@ -108,6 +108,23 @@ func TestDashboardUsageSaysWhoHoldsAReset(t *testing.T) {
 	}
 }
 
+// The dashboard's w saves auto_switch, and nothing when it is off.
+func TestBackendSetAutoSwitch(t *testing.T) {
+	c := newTestCLI(t, nil)
+	e, _ := c.env()
+	b := backend{e: e}
+	for _, on := range []bool{true, false} {
+		cfg, err := b.SetAutoSwitch(on)
+		if err != nil || cfg.AutoSwitch != on {
+			t.Fatalf("%v: %v, %+v", on, err, cfg)
+		}
+		saved, err := os.ReadFile(c.p.ConfigFile())
+		if err != nil || strings.Contains(string(saved), "auto_switch = true") != on || strings.Contains(string(saved), "auto_switch = false") {
+			t.Fatalf("%v: %v\n%s", on, err, saved)
+		}
+	}
+}
+
 // The dashboard's b saves the strategy as auto_strategy: headroom, the
 // default, as nothing, and a strategy ccam does not know not at all.
 func TestBackendSetStrategy(t *testing.T) {
