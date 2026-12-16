@@ -134,11 +134,11 @@ func TestKoreanKeysMatchEnglish(t *testing.T) {
 		keys []string
 	}{
 		{dashRun, []string{"r"}}, {dashRun, []string{"k"}}, {dashRun, []string{"k", "j"}}, {dashRun, []string{"g"}},
-		{dashRun, []string{"n"}}, {dashRun, []string{"p"}}, {dashRun, []string{"o"}},
+		{dashRun, []string{"n"}}, {dashRun, []string{"p"}}, {dashRun, []string{"P"}}, {dashRun, []string{"o"}},
 		{dashRun, []string{"o", "j"}}, {dashRun, []string{"u"}}, {dashRun, []string{"a"}}, {dashRun, []string{"l"}},
 		{dashRun, []string{"s"}}, {dashRun, []string{"s", "j", "x"}}, {dashRun, []string{"d"}}, {dashRun, []string{"f"}},
 		{dashRun, []string{"e"}}, {dashRun, []string{"c"}}, {dashRun, []string{"x"}}, {dashRun, []string{"x", "j"}},
-		{dashRun, []string{"x", "q"}},
+		{dashRun, []string{"x", "q"}}, {dashRun, []string{"b"}}, {dashRun, []string{"w"}},
 		{dashRun, right(1, "x")}, {dashRun, right(1, "j", "enter")},
 		{dashRun, right(2, "n")}, {dashRun, right(2, "e")}, {dashRun, right(2, "x")},
 		{dashRun, right(2, "enter", "x")}, {dashRun, right(2, "enter", "j", "x")},

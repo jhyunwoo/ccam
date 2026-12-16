@@ -315,6 +315,10 @@ func (d *Dashboard) accountsKey(k tea.KeyPressMsg) tea.Cmd {
 		return d.mostRoom()
 	case "p":
 		d.dlg = d.priorityDialog(p)
+	case "P", "b", "w":
+		// They were the keys of use_priority, the strategy and auto_switch
+		// until v0.26.0; the notice says where they went.
+		d.notice = notice{text: "P, b and w moved to the Settings tab", err: true}
 	case "o":
 		d.dlg = d.launchOptions(p.Name)
 	case "u":
@@ -408,7 +412,7 @@ func (d *Dashboard) priorityDialog(p *config.Profile) dialog {
 	if now > 0 {
 		value = strconv.Itoa(now)
 	}
-	hint := "1 or more, a lower number first, while priorities are on (Settings tab); leave it empty for none"
+	hint := "1 or more, lower first, while priorities are on (Settings tab); empty for none"
 	return newInputDialog("Priority of "+name, hint, value, "", func(d *Dashboard, v string) (tea.Cmd, error) {
 		n := 0
 		if v != "" {

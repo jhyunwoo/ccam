@@ -1805,8 +1805,9 @@ func TestSettingsFit80(t *testing.T) {
 	}
 }
 
-// P, b and w moved to the Settings tab: on Accounts they do nothing, the
-// help and the key line no longer name them, and p points to the tab.
+// P, b and w moved to the Settings tab: on Accounts they only say so (no
+// call, no dialog), the help and the key line no longer name them, and p
+// points to the tab, its whole hint in 80 columns.
 func TestAccountsKeysMoved(t *testing.T) {
 	f := newFake(t)
 	open := func() (*Dashboard, tea.Model) {
@@ -1820,8 +1821,8 @@ func TestAccountsKeysMoved(t *testing.T) {
 	for _, k := range []string{"P", "b", "w"} {
 		d, m := open()
 		got := press(t, m, k)
-		if len(f.calls) != 0 || d.dlg != nil || screen(got) != before {
-			t.Fatalf("%s: calls %v, dialog %v\n%s", k, f.calls, d.dlg, screen(got))
+		if len(f.calls) != 0 || d.dlg != nil || noticeOf(got) != (notice{text: "P, b and w moved to the Settings tab", err: true}) {
+			t.Fatalf("%s: calls %v, dialog %v, notice %+v\n%s", k, f.calls, d.dlg, noticeOf(got), screen(got))
 		}
 	}
 	_, m = open()
@@ -1838,6 +1839,15 @@ func TestAccountsKeysMoved(t *testing.T) {
 	_, m = open()
 	if s := screen(press(t, m, "p")); !strings.Contains(s, "Settings tab") {
 		t.Errorf("p does not point to the Settings tab:\n%s", s)
+	}
+	// The hint is one line, so a narrow screen would cut its end: the
+	// instruction to leave the field empty must stay.
+	d := dash(f)
+	d.Update(tea.WindowSizeMsg{Width: 80, Height: 30})
+	m = press(t, drain(d, d.Init()), "p")
+	const hint = "1 or more, lower first, while priorities are on (Settings tab); empty for none"
+	if s := screen(m); !strings.Contains(s, hint) || strings.Contains(lineHolding(m, "empty for none"), symMore) {
+		t.Errorf("at 80 columns the hint of p is cut:\n%s", s)
 	}
 }
 

@@ -51,6 +51,9 @@ const settingsPriorityRow, settingsFirstStrategyRow = 0, 1
 
 func settingsAutoSwitchRow() int { return settingsFirstStrategyRow + len(strategies) }
 
+// settingsView is the six options under their three headings, and the line
+// the cursor's row is on. The headings are only lines, so that line is not
+// the row's number.
 func (d *Dashboard) settingsView(w int) ([]string, int) {
 	t := d.theme
 	sel := d.cursor[tabSettings]
