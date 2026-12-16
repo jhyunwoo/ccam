@@ -491,7 +491,7 @@ func TestTabsHelpAndHealth(t *testing.T) {
 	if !strings.Contains(screen(m), "Shortcuts") {
 		t.Fatal(screen(m))
 	}
-	m = press(t, m, "x", "left") // any key closes the help; left wraps to Health
+	m = press(t, m, "x", "left", "left") // any key closes the help; left wraps to Settings, then Health
 	if s := screen(m); !strings.Contains(s, "fine") || !strings.Contains(s, "everything looks fine") {
 		t.Fatal(s)
 	}
@@ -548,7 +548,8 @@ func TestScreensFit(t *testing.T) {
 		{}, {"?"}, {"u"}, {"o"}, {"s"}, {"x"}, {"a"}, {"e"},
 		{"right"}, {"right", "?"}, {"right", "x"}, {"right", "down", "x"},
 		{"right", "right"}, {"right", "right", "enter"}, {"right", "right", "n"}, {"right", "right", "down", "x"},
-		{"right", "right", "right"}, {"right", "right", "right", "n"}, {"left", "left"}, {"left", "left", "left"}, {"left"}, {"left", "f"},
+		{"right", "right", "right"}, {"right", "right", "right", "n"}, {"left", "left", "left", "left"}, {"left", "left", "left"}, {"left", "left"},
+		{"left", "left", "f"}, {"left"}, {"left", "end", "enter"}, // Settings, and the confirm dialog of its last row
 	}
 	for _, width := range []int{80, 60} {
 		for _, keys := range screens {
@@ -984,8 +985,9 @@ func TestAccountsKeyLineFits(t *testing.T) {
 		width int
 		want  string
 	}{
-		{120, " enter to launch · n for most room · r to refresh · a to add · b for how n chooses · s for groups · ? for shortcuts"},
-		{100, " enter to launch · n for most room · r to refresh · a to add · b for how n chooses · ? for shortcuts"},
+		{120, " enter to launch · n for most room · r to refresh · a to add · s for groups · ? for shortcuts"},
+		{93, " enter to launch · n for most room · r to refresh · a to add · s for groups · ? for shortcuts"},
+		{92, " enter to launch · n for most room · r to refresh · a to add · ? for shortcuts"},
 		{80, " enter to launch · n for most room · r to refresh · a to add · ? for shortcuts"},
 		{40, " enter to launch · ? for shortcuts"},
 	} {
@@ -1081,14 +1083,17 @@ func TestTabLineSaysWhetherAutoSwitchIsOn(t *testing.T) {
 		f.cfg.AutoSwitch = tc.on
 		d := dash(f)
 		d.goos = tc.goos
-		d.width = 90 // with the Sign-ins tab, the label needs 89 or 90 columns
+		d.width = 101 // with the Settings tab, the label needs 100 or 101 columns
 		for tab := range tabNames {
 			d.tab = tab
 			plain, raw := tabLine(d)
 			n := strings.Count(screen(d), "auto_switch")
+			if tab == tabSettings {
+				n-- // the tab has a row of its own for the setting
+			}
 			before, labelled := strings.CutSuffix(plain, tc.label)
 			if tc.label == "" && n != 0 || tc.label != "" && (n != 1 || !labelled || ansi.StringWidth(plain) != d.width-1 ||
-				!strings.HasSuffix(strings.TrimRight(before, " "), "Health") || !strings.HasSuffix(raw, tc.styled(d.theme))) {
+				!strings.HasSuffix(strings.TrimRight(before, " "), "Settings") || !strings.HasSuffix(raw, tc.styled(d.theme))) {
 				t.Fatalf("%s, auto_switch %v, tab %d: %q", tc.goos, tc.on, tab, plain)
 			}
 		}
@@ -1099,17 +1104,17 @@ func TestTabLineSaysWhetherAutoSwitchIsOn(t *testing.T) {
 		}
 	}
 	// Narrower than the label needs, it is left out, not cut: "on" needs
-	// 89 columns and "off" 90.
+	// 100 columns and "off" 101.
 	for _, tc := range []struct {
 		on    bool
 		label string
 		least int
-	}{{true, "auto_switch on", 89}, {false, "auto_switch off", 90}} {
+	}{{true, "auto_switch on", 100}, {false, "auto_switch off", 101}} {
 		f.cfg.AutoSwitch = tc.on
 		d := dash(f)
 		d.goos = "linux"
 		d.width = tc.least - 1
-		if plain, _ := tabLine(d); !strings.HasSuffix(strings.TrimRight(plain, " "), "Health") || strings.Contains(screen(d), "auto_s") {
+		if plain, _ := tabLine(d); !strings.HasSuffix(strings.TrimRight(plain, " "), "Settings") || strings.Contains(screen(d), "auto_s") {
 			t.Fatalf("%d columns: %q", d.width, plain)
 		}
 		d.width = tc.least
@@ -1119,8 +1124,9 @@ func TestTabLineSaysWhetherAutoSwitchIsOn(t *testing.T) {
 	}
 }
 
-// P turns use_priority on and off, p sets the selected account's priority,
-// and n then takes the lowest number with room.
+// The Settings tab's Use priorities row turns use_priority on and off, p
+// sets the selected account's priority, and n then takes the lowest number
+// with room.
 func TestPriority(t *testing.T) {
 	f := newFake(t)
 	w := func(p float64) usage.Window { return usage.Window{Percent: p, Known: true} }
@@ -1152,7 +1158,7 @@ func TestPriority(t *testing.T) {
 	d = dash(f)
 	d.Update(tea.WindowSizeMsg{Width: 120, Height: 24}) // room for "priority on" in the tab line
 	m = drain(d, d.Init())
-	m = press(t, m, "P")
+	m = press(t, m, "left", "enter", "right") // Settings, turn it on, Accounts
 	if !f.cfg.UsePriority || !strings.Contains(screen(m), "priority on") || !strings.Contains(screen(m), "Prio") {
 		t.Fatalf("%v\n%s", f.calls, screen(m))
 	}
@@ -1166,50 +1172,9 @@ func TestPriority(t *testing.T) {
 	if f.cfg.Profiles[0].Priority != 0 || !strings.Contains(screen(m), "personal has no priority") {
 		t.Fatalf("%v\n%s", f.calls, screen(m))
 	}
-	m = press(t, m, "P")
+	m = press(t, m, "left", "enter", "right")
 	if f.cfg.UsePriority || strings.Contains(screen(m), "priority on") || strings.Contains(screen(m), "Prio") {
 		t.Fatalf("%v\n%s", f.calls, screen(m))
-	}
-}
-
-// w turns auto_switch on after asking, since moving sessions between
-// accounts is the user's call, and off at once; the tab line and ? follow.
-// Windows ignores the setting, so there w changes nothing and ? leaves it out.
-func TestAutoSwitchKey(t *testing.T) {
-	f := newFake(t)
-	open := func(goos string) tea.Model {
-		d := dash(f)
-		d.goos = goos
-		d.Update(tea.WindowSizeMsg{Width: 120, Height: 30})
-		return drain(d, d.Init())
-	}
-	m := open("linux")
-	if s := screen(press(t, m, "?")); !strings.Contains(s, "turn auto_switch on or off") {
-		t.Fatal(s)
-	}
-	m = press(t, open("linux"), "w")
-	if s := screen(m); f.cfg.AutoSwitch || !strings.Contains(s, "Turn auto_switch on?") || !strings.Contains(s, "https://ccam.dev/en/features/auto-switch") {
-		t.Fatalf("%v\n%s", f.calls, s)
-	}
-	m = press(t, m, "esc")
-	if f.cfg.AutoSwitch || len(f.calls) != 0 {
-		t.Fatalf("esc: %v", f.calls)
-	}
-	m = press(t, m, "w", "enter")
-	if !f.cfg.AutoSwitch || !strings.Contains(screen(m), "auto_switch is on: ") || !strings.HasSuffix(tabLineOf(m), "auto_switch on") {
-		t.Fatalf("%v\n%s", f.calls, screen(m))
-	}
-	m = press(t, m, "w")
-	if f.cfg.AutoSwitch || !strings.Contains(screen(m), "auto_switch is off: ") || !strings.HasSuffix(tabLineOf(m), "auto_switch off") {
-		t.Fatalf("%v\n%s", f.calls, screen(m))
-	}
-	calls := len(f.calls)
-	m = press(t, open("windows"), "w")
-	if s := screen(m); f.cfg.AutoSwitch || len(f.calls) != calls || !strings.Contains(s, "auto_switch is ignored on Windows") {
-		t.Fatalf("%v\n%s", f.calls, s)
-	}
-	if s := screen(press(t, open("windows"), "?")); strings.Contains(s, "auto_switch") {
-		t.Fatal(s)
 	}
 }
 
@@ -1224,135 +1189,6 @@ func tabLineOf(m tea.Model) string {
 	return ""
 }
 
-// b chooses how accounts are chosen by usage: the dialog starts on the
-// current strategy, another one is saved and named in the tab line, and n
-// then goes by it. A strategy ccam does not know counts as headroom.
-func TestStrategyDialog(t *testing.T) {
-	f := newFake(t)
-	now := time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC)
-	w := func(p float64, in time.Duration) usage.Window {
-		return usage.Window{Percent: p, Known: true, ResetsAt: now.Add(in)}
-	}
-	report := func(name string, five, week float64, weekIn time.Duration) usage.Report {
-		return usage.Report{Name: name, Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: w(five, time.Hour), Weekly: w(week, weekIn)}}
-	}
-	// From personal, headroom takes work (less of its 5 hours used) and
-	// expiring-weekly takes side (its week resets first).
-	f.usage["personal"] = report("personal", 10, 10, 72*time.Hour)
-	f.usage["work"] = report("work", 50, 10, 48*time.Hour)
-	f.usage["side"] = report("side", 60, 80, 24*time.Hour)
-	open := func() (*Dashboard, tea.Model) {
-		d := dash(f)
-		d.now = func() time.Time { return now }
-		d.goos = "linux"
-		d.Update(tea.WindowSizeMsg{Width: 120, Height: 30})
-		return d, drain(d, d.Init())
-	}
-	// The dialog's options come after the accounts, whose selected row
-	// has the same mark.
-	option := func(m tea.Model) string {
-		lines := strings.Split(screen(m), "\n")
-		for i := len(lines) - 1; i >= 0; i-- {
-			if strings.Contains(lines[i], symCursor) {
-				return lines[i]
-			}
-		}
-		return ""
-	}
-
-	d, m := open()
-	m = press(t, m, "b")
-	if s := screen(m); !strings.Contains(s, "Choose accounts by") || !strings.Contains(option(m), "Most room now") || !strings.Contains(option(m), "current") {
-		t.Fatal(s)
-	}
-	m = press(t, m, "j", "enter")
-	if f.cfg.AutoStrategy != "expiring-weekly" || f.calls[len(f.calls)-1] != "strategy expiring-weekly" ||
-		!strings.Contains(screen(m), "accounts are now chosen by weekly reset soonest (expiring-weekly)") ||
-		!strings.HasSuffix(tabLineOf(m), "by weekly reset · auto_switch off") {
-		t.Fatalf("%v\n%s", f.calls, screen(m))
-	}
-	press(t, m, "n")
-	if r := d.Result(); r.Profile != "side" {
-		t.Fatalf("expiring-weekly: %+v", r)
-	}
-
-	// The current one again writes nothing.
-	d, m = open()
-	calls := len(f.calls)
-	m = press(t, m, "b")
-	if !strings.Contains(option(m), "Weekly reset soonest") || !strings.Contains(option(m), "current") {
-		t.Fatal(screen(m))
-	}
-	m = press(t, m, "enter")
-	if len(f.calls) != calls {
-		t.Fatalf("%v", f.calls)
-	}
-	// Back to headroom: saved as the default, and no label.
-	m = press(t, m, "b", "k", "enter")
-	if f.calls[len(f.calls)-1] != "strategy headroom" || f.cfg.AutoStrategy != "" || strings.Contains(tabLineOf(m), "by ") {
-		t.Fatalf("%v\n%s", f.calls, screen(m))
-	}
-	press(t, m, "n")
-	if r := d.Result(); r.Profile != "work" {
-		t.Fatalf("headroom: %+v", r)
-	}
-
-	// headroom written out in config.toml is current too: choosing it
-	// again writes nothing (a write would drop the file's comments).
-	f.cfg.AutoStrategy = "headroom"
-	_, m = open()
-	calls = len(f.calls)
-	m = press(t, m, "b")
-	if !strings.Contains(option(m), "Most room now") || !strings.Contains(option(m), "current") {
-		t.Fatal(screen(m))
-	}
-	press(t, m, "enter")
-	if len(f.calls) != calls || f.cfg.AutoStrategy != "headroom" {
-		t.Fatalf("%v, saved %q", f.calls, f.cfg.AutoStrategy)
-	}
-
-	// A strategy ccam does not know, such as a typo in config.toml: no
-	// label, no option marked current, and choosing headroom fixes it.
-	f.cfg.AutoStrategy = "random"
-	_, m = open()
-	if strings.Contains(tabLineOf(m), "by ") {
-		t.Fatal(tabLineOf(m))
-	}
-	m = press(t, m, "b")
-	if !strings.Contains(option(m), "Most room now") || strings.Contains(screen(m), "current") {
-		t.Fatal(screen(m))
-	}
-	press(t, m, "enter")
-	if f.calls[len(f.calls)-1] != "strategy headroom" || f.cfg.AutoStrategy != "" {
-		t.Fatalf("%v, saved %q", f.calls, f.cfg.AutoStrategy)
-	}
-}
-
-// In an 80-column terminal every option of b is whole, the current mark
-// included, whichever strategy is current.
-func TestStrategyDialogFits80(t *testing.T) {
-	for _, s := range strategies {
-		f := newFake(t)
-		f.cfg.AutoStrategy = s.value
-		d := dash(f)
-		d.Update(tea.WindowSizeMsg{Width: 80, Height: 30})
-		m := press(t, drain(d, d.Init()), "b")
-		lines := strings.Split(screen(m), "\n")
-		i := slices.IndexFunc(lines, func(l string) bool { return strings.Contains(l, "1. Most room now") })
-		if i < 0 || i+4 > len(lines) {
-			t.Fatalf("%s:\n%s", s.value, screen(m))
-		}
-		for _, l := range lines[i : i+4] {
-			if strings.Contains(l, symMore) {
-				t.Errorf("%s: cut: %q", s.value, l)
-			}
-		}
-		if !strings.Contains(strings.Join(lines[i:i+4], "\n"), s.name+" ("+s.value+")") || !strings.Contains(screen(m), "current") {
-			t.Errorf("%s: no current mark:\n%s", s.value, strings.Join(lines[i:i+4], "\n"))
-		}
-	}
-}
-
 // In a narrow terminal the tab line's labels drop from the front, priority
 // first, then the strategy; none is cut.
 func TestStrategyLabelFits(t *testing.T) {
@@ -1364,7 +1200,7 @@ func TestStrategyLabelFits(t *testing.T) {
 		d.width = width
 		line := tabLineOf(d)
 		pri, by, sw := strings.Contains(line, "priority on"), strings.Contains(line, "by weekly reset"), strings.HasSuffix(line, "auto_switch off")
-		if ansi.StringWidth(line) > width-1 || pri && !by || by && !sw || !sw && !strings.HasSuffix(line, "Health") {
+		if ansi.StringWidth(line) > width-1 || pri && !by || by && !sw || !sw && !strings.HasSuffix(line, "Settings") {
 			t.Fatalf("%d columns: %q", width, line)
 		}
 		if width == 160 && !(pri && by && sw) {
@@ -1448,9 +1284,9 @@ func TestHomeDialogSkipAndEsc(t *testing.T) {
 
 func TestHomeDialogWaits(t *testing.T) {
 	f := newFake(t)
-	m := press(t, homeDash(f), "b")
+	m := press(t, homeDash(f), "o")
 	m, _ = m.Update(homeMsg{offer: anOffer})
-	if s := screen(m); !strings.Contains(s, "Choose accounts by") || strings.Contains(s, "~/.claude changed") {
+	if s := screen(m); !strings.Contains(s, "Launch personal") || strings.Contains(s, "~/.claude changed") {
 		t.Fatalf("%s", s)
 	}
 	m = press(t, m, "esc")
@@ -1616,8 +1452,8 @@ func TestHomeCopyReloadsTabs(t *testing.T) {
 	f := newFake(t)
 	f.homeRes = homesync.Result{Accounts: []string{"personal"}}
 	m, c := homeDashAt(f)
-	// Health, Sign-ins, Extensions, and back to Health.
-	m = press(t, m, "left", "left", "left", "right", "right")
+	// Settings, Health, Sign-ins, Extensions, and back to Health.
+	m = press(t, m, "left", "left", "left", "left", "right", "right")
 	if !m.(*Dashboard).loaded[tabExtensions] {
 		t.Fatal("Extensions was not opened")
 	}
@@ -1707,5 +1543,320 @@ func TestAccountsScrollCountsAccounts(t *testing.T) {
 	}
 	if !tested {
 		t.Fatal("no height hid an account with room for the heads")
+	}
+}
+
+// openSettings is a dashboard on the Settings tab, the last one: left wraps
+// to it from Accounts. goos is the system the dashboard believes it runs on.
+func openSettings(t *testing.T, f *fake, goos string, width, height int) (*Dashboard, tea.Model) {
+	t.Helper()
+	d := dash(f)
+	d.goos = goos
+	d.now = func() time.Time { return time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC) }
+	d.Update(tea.WindowSizeMsg{Width: width, Height: height})
+	return d, press(t, drain(d, d.Init()), "left")
+}
+
+// cursorLine is the last line of the screen that holds the cursor mark: on
+// the Settings tab its row, and in a dialog its option (which comes after).
+func cursorLine(m tea.Model) string {
+	lines := strings.Split(screen(m), "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		if strings.Contains(lines[i], symCursor) {
+			return lines[i]
+		}
+	}
+	return ""
+}
+
+// lineHolding is the first line of the screen that holds s, or "".
+func lineHolding(m tea.Model, s string) string {
+	for _, l := range strings.Split(screen(m), "\n") {
+		if strings.Contains(l, s) {
+			return l
+		}
+	}
+	return ""
+}
+
+// The Settings tab lists the choices that cover all accounts under three
+// headings; ↑/↓ move between the six options, never onto a heading.
+func TestSettingsTab(t *testing.T) {
+	f := newFake(t)
+	_, m := openSettings(t, f, "linux", 120, 30)
+	s := screen(m)
+	for _, want := range []string{"Priority", "Choose accounts by", "At a usage limit", "Use priorities", "auto_switch"} {
+		if !strings.Contains(s, want) {
+			t.Errorf("no %q:\n%s", want, s)
+		}
+	}
+	for _, st := range strategies {
+		if !strings.Contains(s, st.name) || !strings.Contains(s, st.about) {
+			t.Errorf("no strategy %q:\n%s", st.name, s)
+		}
+	}
+	if l := cursorLine(m); !strings.Contains(l, "Use priorities") {
+		t.Fatalf("the cursor starts on %q", l)
+	}
+	for _, tc := range []struct{ keys, want string }{
+		{"down", "Most room now"}, {"end", "auto_switch"}, {"home", "Use priorities"},
+	} {
+		m = press(t, m, tc.keys)
+		if l := cursorLine(m); !strings.Contains(l, tc.want) {
+			t.Fatalf("after %s the cursor is on %q, want %q", tc.keys, l, tc.want)
+		}
+	}
+	if m = press(t, m, "up"); !strings.Contains(cursorLine(m), "Use priorities") {
+		t.Fatalf("up at the top moved to %q", cursorLine(m))
+	}
+	// The cursor passes the six options, and skips the headings between them.
+	var seen []string
+	for range 6 {
+		seen = append(seen, strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(cursorLine(m)), symCursor)))
+		m = press(t, m, "down")
+	}
+	for i, want := range []string{"Use priorities", "Most room now", "Weekly reset soonest", "5-hour reset soonest", "Even weekly use", "auto_switch"} {
+		if !strings.Contains(seen[i], want) {
+			t.Errorf("row %d is %q, want %q", i, seen[i], want)
+		}
+	}
+	if !strings.Contains(cursorLine(m), "auto_switch") {
+		t.Errorf("down at the end moved to %q", cursorLine(m))
+	}
+	if s := screen(m); !strings.Contains(s, "enter to change") {
+		t.Errorf("no key line:\n%s", s)
+	}
+	if s := screen(press(t, m, "?")); !strings.Contains(s, "turn on or off, or choose") {
+		t.Errorf("no help row:\n%s", s)
+	}
+
+	// A short screen scrolls to the cursor.
+	_, m = openSettings(t, newFake(t), "linux", 80, 12)
+	m = press(t, m, "end")
+	if l := cursorLine(m); !strings.Contains(l, "auto_switch") {
+		t.Fatalf("at 80x12 the cursor row is out of view:\n%s", screen(m))
+	}
+}
+
+// Enter on Use priorities turns use_priority on and off, saved at once.
+func TestSettingsPriority(t *testing.T) {
+	f := newFake(t)
+	_, m := openSettings(t, f, "linux", 120, 30)
+	m = press(t, m, "enter")
+	if !f.cfg.UsePriority || f.calls[len(f.calls)-1] != "use priority true" ||
+		!strings.Contains(screen(m), "priority is on: the lowest number with room goes first") ||
+		!strings.Contains(lineHolding(m, "Use priorities"), "[✔]") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	m = press(t, m, "enter")
+	if f.cfg.UsePriority || f.calls[len(f.calls)-1] != "use priority false" ||
+		!strings.Contains(screen(m), "priority is off: accounts are chosen by usage alone") ||
+		strings.Contains(lineHolding(m, "Use priorities"), "[✔]") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+}
+
+// The settings cover all accounts, so they work with none.
+func TestSettingsWithNoAccounts(t *testing.T) {
+	f := newFake(t)
+	f.cfg = &config.Config{}
+	_, m := openSettings(t, f, "linux", 120, 30)
+	if !strings.Contains(screen(m), "Use priorities") {
+		t.Fatal(screen(m))
+	}
+	press(t, m, "enter")
+	if !f.cfg.UsePriority {
+		t.Fatalf("%v", f.calls)
+	}
+}
+
+// A strategy row sets how accounts are chosen by usage: the row is marked
+// when it is current, another one is saved and named in the tab line, and n
+// then goes by it. A strategy ccam does not know counts as headroom.
+func TestSettingsStrategy(t *testing.T) {
+	f := newFake(t)
+	now := time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC)
+	w := func(p float64, in time.Duration) usage.Window {
+		return usage.Window{Percent: p, Known: true, ResetsAt: now.Add(in)}
+	}
+	report := func(name string, five, week float64, weekIn time.Duration) usage.Report {
+		return usage.Report{Name: name, Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: w(five, time.Hour), Weekly: w(week, weekIn)}}
+	}
+	// From personal, headroom takes work (less of its 5 hours used) and
+	// expiring-weekly takes side (its week resets first).
+	f.usage["personal"] = report("personal", 10, 10, 72*time.Hour)
+	f.usage["work"] = report("work", 50, 10, 48*time.Hour)
+	f.usage["side"] = report("side", 60, 80, 24*time.Hour)
+
+	d, m := openSettings(t, f, "linux", 120, 30)
+	if l := lineHolding(m, "Most room now"); !strings.Contains(l, "(●)") {
+		t.Fatalf("the current strategy is not marked: %q", l)
+	}
+	m = press(t, m, "down", "down", "enter")
+	if f.cfg.AutoStrategy != "expiring-weekly" || f.calls[len(f.calls)-1] != "strategy expiring-weekly" ||
+		!strings.Contains(screen(m), "accounts are now chosen by weekly reset soonest (expiring-weekly)") ||
+		!strings.HasSuffix(tabLineOf(m), "by weekly reset · auto_switch off") ||
+		!strings.Contains(lineHolding(m, "Weekly reset soonest"), "(●)") || strings.Contains(lineHolding(m, "Most room now"), "(●)") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	press(t, m, "right", "n")
+	if r := d.Result(); r.Profile != "side" {
+		t.Fatalf("expiring-weekly: %+v", r)
+	}
+
+	// The current one again writes nothing.
+	d, m = openSettings(t, f, "linux", 120, 30)
+	calls := len(f.calls)
+	m = press(t, m, "down", "down", "enter")
+	if len(f.calls) != calls {
+		t.Fatalf("%v", f.calls)
+	}
+	// Back to headroom: saved as the default, and no label.
+	m = press(t, m, "up", "enter")
+	if f.calls[len(f.calls)-1] != "strategy headroom" || f.cfg.AutoStrategy != "" || strings.Contains(tabLineOf(m), "by ") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	press(t, m, "right", "n")
+	if r := d.Result(); r.Profile != "work" {
+		t.Fatalf("headroom: %+v", r)
+	}
+
+	// headroom written out in config.toml is current too: choosing it
+	// again writes nothing (a write would drop the file's comments).
+	f.cfg.AutoStrategy = "headroom"
+	_, m = openSettings(t, f, "linux", 120, 30)
+	calls = len(f.calls)
+	m = press(t, m, "down")
+	if l := lineHolding(m, "Most room now"); !strings.Contains(l, "(●)") {
+		t.Fatalf("%q\n%s", l, screen(m))
+	}
+	press(t, m, "enter")
+	if len(f.calls) != calls || f.cfg.AutoStrategy != "headroom" {
+		t.Fatalf("%v, saved %q", f.calls, f.cfg.AutoStrategy)
+	}
+
+	// A strategy ccam does not know, such as a typo in config.toml: no
+	// label, no row marked, and choosing headroom fixes it.
+	f.cfg.AutoStrategy = "random"
+	_, m = openSettings(t, f, "linux", 120, 30)
+	if strings.Contains(tabLineOf(m), "by ") || strings.Contains(screen(m), "(●)") {
+		t.Fatalf("%q\n%s", tabLineOf(m), screen(m))
+	}
+	press(t, m, "down", "enter")
+	if f.calls[len(f.calls)-1] != "strategy headroom" || f.cfg.AutoStrategy != "" {
+		t.Fatalf("%v, saved %q", f.calls, f.cfg.AutoStrategy)
+	}
+}
+
+// The auto_switch row turns it on after asking, since moving sessions
+// between accounts is the user's call, and off at once; the tab line follows.
+// Windows ignores the setting, so there the row says so and saves nothing.
+func TestSettingsAutoSwitch(t *testing.T) {
+	f := newFake(t)
+	_, m := openSettings(t, f, "linux", 120, 30)
+	m = press(t, m, "end", "enter")
+	if s := screen(m); f.cfg.AutoSwitch || len(f.calls) != 0 || !strings.Contains(s, "Turn auto_switch on?") || !strings.Contains(s, "https://ccam.dev/en/features/auto-switch") {
+		t.Fatalf("%v\n%s", f.calls, s)
+	}
+	m = press(t, m, "esc")
+	if f.cfg.AutoSwitch || len(f.calls) != 0 {
+		t.Fatalf("esc: %v", f.calls)
+	}
+	m = press(t, m, "enter", "enter")
+	if !f.cfg.AutoSwitch || !strings.Contains(screen(m), "auto_switch is on: ") || !strings.HasSuffix(tabLineOf(m), "auto_switch on") ||
+		!strings.Contains(lineHolding(m, "move a session"), "[✔]") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	m = press(t, m, "enter")
+	if f.cfg.AutoSwitch || !strings.Contains(screen(m), "auto_switch is off: ") || !strings.HasSuffix(tabLineOf(m), "auto_switch off") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+
+	f = newFake(t)
+	_, m = openSettings(t, f, "windows", 120, 30)
+	if l := lineHolding(m, "auto_switch"); !strings.Contains(l, "ignored on Windows") {
+		t.Fatalf("the row: %q", l)
+	}
+	m = press(t, m, "end", "enter")
+	if s := screen(m); f.cfg.AutoSwitch || len(f.calls) != 0 || !strings.Contains(s, "auto_switch is ignored on Windows") {
+		t.Fatalf("%v\n%s", f.calls, s)
+	}
+}
+
+// In an 80-column terminal every option of the Settings tab is whole, the
+// mark of the current strategy included, whichever strategy is current.
+func TestSettingsFit80(t *testing.T) {
+	for _, s := range strategies {
+		f := newFake(t)
+		f.cfg.AutoStrategy = s.value
+		_, m := openSettings(t, f, "linux", 80, 24)
+		out := screen(m)
+		if strings.Contains(out, symMore) {
+			t.Errorf("%s: cut:\n%s", s.value, out)
+		}
+		for _, want := range []string{"lowest priority number first (p on Accounts)", "move a session to another account with room", s.name, s.about} {
+			if !strings.Contains(out, want) {
+				t.Errorf("%s: no %q:\n%s", s.value, want, out)
+			}
+		}
+		if got := strings.Count(out, "(●)"); got != 1 || !strings.Contains(lineHolding(m, s.name), "(●)") {
+			t.Errorf("%s: the current strategy is not the one marked:\n%s", s.value, out)
+		}
+	}
+}
+
+// P, b and w moved to the Settings tab: on Accounts they do nothing, the
+// help and the key line no longer name them, and p points to the tab.
+func TestAccountsKeysMoved(t *testing.T) {
+	f := newFake(t)
+	open := func() (*Dashboard, tea.Model) {
+		d := dash(f)
+		d.goos = "linux"
+		d.Update(tea.WindowSizeMsg{Width: 120, Height: 30})
+		return d, drain(d, d.Init())
+	}
+	_, m := open()
+	before := screen(m)
+	for _, k := range []string{"P", "b", "w"} {
+		d, m := open()
+		got := press(t, m, k)
+		if len(f.calls) != 0 || d.dlg != nil || screen(got) != before {
+			t.Fatalf("%s: calls %v, dialog %v\n%s", k, f.calls, d.dlg, screen(got))
+		}
+	}
+	_, m = open()
+	help := screen(press(t, m, "?"))
+	for _, gone := range []string{"turn priority on or off", "how accounts are chosen", "auto_switch on or off"} {
+		if strings.Contains(help, gone) {
+			t.Errorf("the help still says %q:\n%s", gone, help)
+		}
+	}
+	lines := strings.Split(before, "\n")
+	if last := lines[len(lines)-1]; strings.Contains(last, "b for") {
+		t.Errorf("the key line still names b: %q", last)
+	}
+	_, m = open()
+	if s := screen(press(t, m, "p")); !strings.Contains(s, "Settings tab") {
+		t.Errorf("p does not point to the Settings tab:\n%s", s)
+	}
+}
+
+// At 80 columns the eight tab names are joined without a space between them
+// (each keeps its own padding) so that none is cut.
+func TestTabNamesFit80(t *testing.T) {
+	f := newFake(t)
+	d := dash(f)
+	d.width = 80
+	for tab := range tabNames {
+		d.tab = tab
+		line := tabLineOf(d)
+		if strings.Contains(line, symMore) {
+			t.Errorf("tab %d: cut: %q", tab, line)
+		}
+		for _, name := range tabNames {
+			if !strings.Contains(line, name) {
+				t.Errorf("tab %d: no %q in %q", tab, name, line)
+			}
+		}
 	}
 }

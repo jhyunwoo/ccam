@@ -315,18 +315,6 @@ func (d *Dashboard) accountsKey(k tea.KeyPressMsg) tea.Cmd {
 		return d.mostRoom()
 	case "p":
 		d.dlg = d.priorityDialog(p)
-	case "P":
-		on := !d.cfg.UsePriority
-		cfg, err := d.be.SetUsePriority(on)
-		msg := "priority is off: accounts are chosen by usage alone"
-		if on {
-			msg = "priority is on: the lowest number with room goes first"
-		}
-		d.after(cfg, err, msg)
-	case "b":
-		d.dlg = d.strategyDialog()
-	case "w":
-		d.autoSwitch()
 	case "o":
 		d.dlg = d.launchOptions(p.Name)
 	case "u":
@@ -420,7 +408,7 @@ func (d *Dashboard) priorityDialog(p *config.Profile) dialog {
 	if now > 0 {
 		value = strconv.Itoa(now)
 	}
-	hint := "1 or more, a lower number first, while priority is on (P); leave it empty for none"
+	hint := "1 or more, a lower number first, while priorities are on (Settings tab); leave it empty for none"
 	return newInputDialog("Priority of "+name, hint, value, "", func(d *Dashboard, v string) (tea.Cmd, error) {
 		n := 0
 		if v != "" {
@@ -441,31 +429,10 @@ func (d *Dashboard) priorityDialog(p *config.Profile) dialog {
 			msg = name + " has no priority now"
 		}
 		if !cfg.UsePriority {
-			msg += "; press P to turn priority on"
+			msg += "; turn priorities on in the Settings tab"
 		}
 		d.after(cfg, nil, msg)
 		return nil, nil
-	})
-}
-
-// autoSwitch turns auto_switch off at once and on after asking: moving
-// sessions between accounts is the user's call (doctor's auto_switch check
-// says the same). Windows ignores the setting, so there nothing is saved.
-func (d *Dashboard) autoSwitch() {
-	if d.goos == "windows" {
-		d.notice = notice{text: "auto_switch is ignored on Windows", err: true}
-		return
-	}
-	if d.cfg.AutoSwitch {
-		cfg, err := d.be.SetAutoSwitch(false)
-		d.after(cfg, err, "auto_switch is off: a session stays on its account at a usage limit")
-		return
-	}
-	body := "At a usage limit, ccam moves an interactive session it started to another account like the one it leaves (a seat of the same organization, or another personal plan) with room. Only sessions started from now on are moved (earlier ones only with relay = true), and the Health tab says what else it needs. Whether that fits Anthropic's terms is your call: https://ccam.dev/en/features/auto-switch"
-	d.dlg = newConfirm("Turn auto_switch on?", body, "Yes, turn it on", func(d *Dashboard) tea.Cmd {
-		cfg, err := d.be.SetAutoSwitch(true)
-		d.after(cfg, err, "auto_switch is on: new sessions move to another account at a limit")
-		return nil
 	})
 }
 
@@ -549,55 +516,6 @@ func (d *Dashboard) mostRoom() tea.Cmd {
 		return nil
 	}
 	return d.quit(Result{Action: Launch, Profile: best.Name})
-}
-
-// strategy is a way of choosing accounts by usage, as b offers it.
-type strategy struct {
-	value, name, about string
-	label              string // what the tab line says; "" for none
-}
-
-// strategies are the values of auto_strategy in the order b lists them.
-var strategies = []strategy{
-	{usage.Headroom, "Most room now", "the least 5-hour use, then weekly", ""},
-	{usage.ExpiringWeekly, "Weekly reset soonest", "waste no weekly quota", "by weekly reset"},
-	{usage.Expiring, "5-hour reset soonest", "waste no 5-hour quota", "by 5-hour reset"},
-	{usage.Balance, "Even weekly use", "the most weekly quota left per day", "by balance"},
-}
-
-// strategyIndex is the strategy of cfg in strategies: headroom when
-// auto_strategy is empty or not one ccam knows.
-func strategyIndex(cfg *config.Config) int {
-	for i, s := range strategies {
-		if s.value == cfg.AutoStrategy {
-			return i
-		}
-	}
-	return 0
-}
-
-// strategyDialog chooses auto_strategy, starting on the current one.
-func (d *Dashboard) strategyDialog() dialog {
-	cur := strategyIndex(d.cfg)
-	known := d.cfg.AutoStrategy == "" || strategies[cur].value == d.cfg.AutoStrategy
-	labels := make([]string, len(strategies))
-	for i, s := range strategies {
-		labels[i] = s.name + " (" + s.value + "): " + s.about
-		if i == cur && known {
-			labels[i] += symDot + "current"
-		}
-	}
-	body := "How n, next --auto, pick, agent and auto_switch choose an account (auto_strategy in config.toml)."
-	return &choiceDialog{title: "Choose accounts by", body: body, labels: labels, cursor: cur, onPick: func(d *Dashboard, i int) tea.Cmd {
-		// The current one stays: there is nothing to write.
-		if i == cur && known {
-			return nil
-		}
-		s := strategies[i]
-		cfg, err := d.be.SetStrategy(s.value)
-		d.after(cfg, err, "accounts are now chosen by "+strings.ToLower(s.name)+" ("+s.value+")")
-		return nil
-	}}
 }
 
 func (d *Dashboard) launchOptions(name string) dialog {

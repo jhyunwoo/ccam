@@ -28,14 +28,15 @@ func signFake(t *testing.T, names ...string) *fake {
 	return f
 }
 
-// openSignIns opens the Sign-ins tab (left of Health) in a 100x30 screen
-// and runs its checks; events already in f.events arrive after them.
+// openSignIns opens the Sign-ins tab (left wraps from Accounts to Settings,
+// Health, then Sign-ins) in a 100x30 screen and runs its checks; events
+// already in f.events arrive after them.
 func openSignIns(t *testing.T, f *fake, now time.Time) *Dashboard {
 	t.Helper()
 	d := dash(f)
 	d.now = func() time.Time { return now }
 	d.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
-	press(t, d, "left", "left")
+	press(t, d, "left", "left", "left")
 	if d.tab != tabSignIns {
 		t.Fatalf("tab %d", d.tab)
 	}
@@ -72,8 +73,8 @@ func count(calls []string, call string) int {
 }
 
 func TestSignInsTabPlace(t *testing.T) {
-	want := []string{"Accounts", "Agents", "Groups", "Folders", "Extensions", "Sign-ins", "Health"}
-	if !slices.Equal(tabNames, want) || tabNames[tabSignIns] != "Sign-ins" || tabNames[tabHealth] != "Health" {
+	want := []string{"Accounts", "Agents", "Groups", "Folders", "Extensions", "Sign-ins", "Health", "Settings"}
+	if !slices.Equal(tabNames, want) || tabNames[tabSignIns] != "Sign-ins" || tabNames[tabHealth] != "Health" || tabNames[tabSettings] != "Settings" {
 		t.Fatal(tabNames)
 	}
 }
@@ -504,6 +505,7 @@ func TestSignInsLinkReachesTheTerminal(t *testing.T) {
 	// Without a terminal (NoTTY) the renderer drops links; a real one keeps them.
 	tm := teatest.NewTestModel(t, dash(f), teatest.WithInitialTermSize(100, 24),
 		teatest.WithProgramOptions(tea.WithColorProfile(colorprofile.ANSI256)))
+	tm.Send(key("left"))
 	tm.Send(key("left"))
 	tm.Send(key("left"))
 	teatest.WaitFor(t, tm.Output(), func(b []byte) bool { return bytes.Contains(b, []byte("\x1b]8;")) && bytes.Contains(b, []byte(url)) },

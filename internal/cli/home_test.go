@@ -108,7 +108,7 @@ func TestDashboardUsageSaysWhoHoldsAReset(t *testing.T) {
 	}
 }
 
-// The dashboard's w saves auto_switch, and nothing when it is off.
+// The dashboard's Settings tab saves auto_switch, and nothing when it is off.
 func TestBackendSetAutoSwitch(t *testing.T) {
 	c := newTestCLI(t, nil)
 	e, _ := c.env()
@@ -125,8 +125,8 @@ func TestBackendSetAutoSwitch(t *testing.T) {
 	}
 }
 
-// The dashboard's b saves the strategy as auto_strategy: headroom, the
-// default, as nothing, and a strategy ccam does not know not at all.
+// The dashboard's Settings tab saves the strategy as auto_strategy: headroom,
+// the default, as nothing, and a strategy ccam does not know not at all.
 func TestBackendSetStrategy(t *testing.T) {
 	c := newTestCLI(t, nil)
 	e, _ := c.env()

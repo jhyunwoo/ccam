@@ -172,9 +172,10 @@ const (
 	tabExtensions
 	tabSignIns
 	tabHealth
+	tabSettings
 )
 
-var tabNames = []string{"Accounts", "Agents", "Groups", "Folders", "Extensions", "Sign-ins", "Health"}
+var tabNames = []string{"Accounts", "Agents", "Groups", "Folders", "Extensions", "Sign-ins", "Health", "Settings"}
 
 // tabAbout says in one line what each tab is for; it shows under the tabs.
 var tabAbout = []string{
@@ -185,6 +186,7 @@ var tabAbout = []string{
 	"Skills, commands, agents, plugins, MCP and hooks, and which accounts see them.",
 	"MCP servers each account still has to sign in to; open the links to sign in.",
 	"Checks Claude Code and each account's folder, login and links (ccam doctor).",
+	"How ccam chooses accounts and what it does at a usage limit.",
 }
 
 type (
@@ -249,7 +251,7 @@ type Dashboard struct {
 	width     int
 	height    int
 	tab       int
-	cursor    [7]int
+	cursor    [8]int
 
 	usage     map[string]*usage.Report
 	info      map[string]accInfo
@@ -265,7 +267,7 @@ type Dashboard struct {
 	extErr error
 	health []doctor.Finding
 	hErr   error
-	loaded [7]bool
+	loaded [8]bool
 	newer  string // a newer ccam release, offered with U
 	// agentsGen numbers the loads of agents: only the newest one's answer
 	// counts, as an account may answer an older one late.
@@ -381,6 +383,8 @@ func (d *Dashboard) rowCount(tab int) int {
 		return len(d.signins.keys)
 	case tabHealth:
 		return len(healthBoxes(d.health))
+	case tabSettings:
+		return settingsAutoSwitchRow() + 1
 	}
 	return 0
 }
@@ -615,6 +619,8 @@ func (d *Dashboard) key(k tea.KeyPressMsg) tea.Cmd {
 		return d.signinsKey(k)
 	case tabHealth:
 		return d.healthKey(k)
+	case tabSettings:
+		return d.settingsKey(k)
 	}
 	return d.moveCursor(k)
 }
@@ -712,6 +718,11 @@ func (d *Dashboard) render() string {
 		}
 	}
 	tabLine := " " + strings.Join(tabs, " ")
+	if ansi.StringWidth(tabLine) > w-1 {
+		// Eight names need 83 columns; each tab has its own padding, so
+		// without the space between them they fit in 80.
+		tabLine = " " + strings.Join(tabs, "")
+	}
 	// The labels go where there is room, the first dropped first: "priority
 	// on" with use_priority on, the strategy unless it is headroom, then
 	// auto_switch.
@@ -824,6 +835,8 @@ func (d *Dashboard) body(w int) ([]string, int) {
 		return d.extView(w), -1
 	case tabSignIns:
 		return d.signinsView(w)
+	case tabSettings:
+		return d.settingsView(w)
 	}
 	return d.healthView(w)
 }
@@ -885,7 +898,7 @@ func (d *Dashboard) keysLine(w int) string {
 	var keys []string
 	switch d.tab {
 	case tabAccounts:
-		keys = []string{"enter to launch", "n for most room", "r to refresh", "a to add", "b for how n chooses", "s for groups"}
+		keys = []string{"enter to launch", "n for most room", "r to refresh", "a to add", "s for groups"}
 	case tabAgents:
 		keys = []string{"enter to attach", "x to stop", "r to reload"}
 	case tabGroups:
@@ -902,6 +915,8 @@ func (d *Dashboard) keysLine(w int) string {
 		keys = []string{"enter open link", "o open all", "p paste redirect URL", "x skip", "r check again"}
 	case tabHealth:
 		keys = []string{"f to fix the selected box", "F to fix all", "r to check again"}
+	case tabSettings:
+		keys = []string{"enter to change", "↑/↓ to move"}
 	}
 	if !(d.tab == tabGroups && d.groups.editing) {
 		const more = "? for shortcuts"
@@ -933,12 +948,8 @@ func (d *Dashboard) helpView(w int) []string {
 			{"u", "usage details"}, {"a", "add an account"}, {"l", "log in again"}, {"s", "the account's groups"},
 			{"d", "make it the default"}, {"f", "use it in this folder"},
 			{"e", "rename"}, {"c", "shortcut command"}, {"x", "remove"},
-			{"p", "priority (lower first)"}, {"P", "turn priority on or off"},
-			{"b", "how accounts are chosen"},
+			{"p", "priority (lower first)"},
 		}...)
-		if d.goos != "windows" { // which ignores auto_switch
-			rows = append(rows, [2]string{"w", "turn auto_switch on or off"})
-		}
 	case tabAgents:
 		rows = append(rows, [][2]string{{"enter", "attach the background session"}, {"x", "stop the background session"}}...)
 	case tabGroups:
@@ -955,6 +966,8 @@ func (d *Dashboard) helpView(w int) []string {
 		}...)
 	case tabHealth:
 		rows = append(rows, [][2]string{{"↑/↓", "select a box"}, {"f", "repair the selected box"}, {"F", "repair all (doctor --fix)"}}...)
+	case tabSettings:
+		rows = append(rows, [2]string{"enter", "turn on or off, or choose"})
 	}
 	if d.newer != "" && !d.updated {
 		rows = append(rows, [2]string{"U", "update ccam to " + d.newer})
