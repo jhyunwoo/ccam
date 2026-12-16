@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.26.0",
+    "date": "2026-12-16",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.26.0",
+    "notes": "<p>The <code>ccam</code> dashboard can now turn <code>auto_switch</code> on and off, and its key line points to <code>b</code>. Update with <code>ccam update</code>.</p>\n<ul>\n<li><strong><code>w</code> turns <code>auto_switch</code> on or off.</strong> On the dashboard&#39;s Accounts tab, <code>w</code> saves <code>auto_switch</code> in <code>config.toml</code>, so the file needs no editing. Turning it on asks first: the dialog says what <code>auto_switch</code> does, that it applies to sessions started from then on, and links to <a href=\"https://ccam.dev/en/features/auto-switch\">its page</a>, because moving sessions between accounts is your call. Turning it off is immediate. Windows ignores <code>auto_switch</code>, so there <code>w</code> saves nothing and says so. <code>?</code> lists the key.</li>\n<li><strong>The key line names <code>b</code>.</strong> On a terminal 100 columns or wider, the Accounts tab&#39;s key line adds <code>b for how n chooses</code>, the key that chooses how ccam picks an account (<code>auto_strategy</code>). Narrower terminals show the same keys as before; <code>?</code> lists them all.</li>\n</ul>\n<p>Priorities were already set in the dashboard: <code>p</code> gives the selected account a priority and <code>P</code> turns priorities on or off.</p>\n<h3>New</h3>\n<ul>\n<li>W turns auto_switch on or off, and the key line names b</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.25.1",
     "date": "2026-12-15",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.25.1",
