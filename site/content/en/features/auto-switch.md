@@ -1,7 +1,7 @@
 ---
 title: Automatic switching
 description: "With auto_switch on, ccam moves a Claude Code session stopped at its usage limit to another of your accounts with room and continues the conversation there."
-updated: 2026-11-29
+updated: 2026-12-16
 published: 2026-11-29
 order: 5
 translation: source
@@ -20,7 +20,7 @@ ccam: personal hit its 5-hour limit; continuing this conversation as side
 ## Turn it on
 
 1. Turn on the [ccam plugin](/docs/install#claude-code-plugin) in every account, and use Claude Code 2.1.214 or later, which passes its process ID to the plugin's hook (`CLAUDE_PID`).
-2. Add the setting at the top of `config.toml`, above the first `[[group]]`, `[[profile]]` or `[[folder]]`:
+2. Press `w` on the Accounts tab of the [dashboard](/features/dashboard) and confirm, or add the setting yourself at the top of `config.toml`, above the first `[[group]]`, `[[profile]]` or `[[folder]]`:
 
    ```toml
    # ~/.config/ccam/config.toml
