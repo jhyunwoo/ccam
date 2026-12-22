@@ -136,13 +136,13 @@ func (f *Fetcher) fetchClaude(ctx context.Context, a Account, opt Options) Repor
 		return f.fallback(a, r, StatusError, "no way to run Claude Code for the usage")
 	}
 	// A login ccam cannot read may be renewed as well.
-	timeout := probeTimeout
+	probeCtx, cancel := context.WithTimeout(ctx, probeTimeout)
 	if c, ok := storedOAuth(data); err != nil || ok && c.ExpiresAt > 0 && f.Now().Add(renewMargin).UnixMilli() >= c.ExpiresAt {
-		timeout = renewProbeTimeout
+		cancel()
+		probeCtx, cancel = renewContext(ctx)
 	}
-	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	out, err := f.Probe(ctx, a)
+	out, err := f.Probe(probeCtx, a)
 	l, ok, perr := ParseProbe(out)
 	switch {
 	case perr != nil && err != nil:

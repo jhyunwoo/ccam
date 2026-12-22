@@ -92,7 +92,7 @@ type Options struct {
 	// does, see ProbeRequest), "cache" (saved values only), or "" for the
 	// Fetcher's Source.
 	Source  string
-	Refresh bool // refresh expired tokens (only when the profile is not running)
+	Refresh bool // refresh expired tokens (one in a file only when the profile is not running)
 }
 
 // Fetcher queries accounts in parallel over one shared HTTP client.
@@ -223,16 +223,20 @@ func (f *Fetcher) fetch(ctx context.Context, a Account, opt Options) Report {
 		if !opt.Refresh {
 			return f.fallback(a, r, StatusExpired, fmt.Sprintf("access token expired; `ccam %s` renews it when it starts", a.Name))
 		}
+		renew := f.refresh
 		if src == creds.Keychain {
-			return f.fallback(a, r, StatusExpired, fmt.Sprintf("token not renewed: ccam does not renew macOS Keychain logins; `ccam %s` renews it when it starts", a.Name))
+			renew = f.refreshByClaude
 		}
 		// Not bounded by the lookup's 3 s: a renewal may take as long as
 		// Claude Code lets its own (refreshTimeout).
-		if cred, err = f.refresh(ctx, a); err != nil {
+		if cred, err = renew(ctx, a); err != nil {
 			// Most refusals leave a working login (Claude Code renews it);
 			// a renewal ccam lost says so itself.
 			why := err.Error()
-			if !errors.Is(err, errLoginLost) {
+			switch {
+			case errors.Is(err, errLoginExpired):
+				why = loginExpired(a.Name)
+			case !errors.Is(err, errLoginLost):
 				why = "token not renewed: " + why
 			}
 			return f.fallback(a, r, StatusExpired, why)

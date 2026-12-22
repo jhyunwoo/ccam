@@ -1,7 +1,7 @@
 ---
 title: How ccam works
 description: "How ccam keeps each Claude Code account in its own folder, starts Claude Code in about 4 ms, shares files through links and knows every account's usage."
-updated: 2026-12-15
+updated: 2026-12-22
 published: 2026-11-29
 order: 3
 translation: source
@@ -84,7 +84,7 @@ By default nothing of ccam runs while you work: it replaces itself with Claude C
 ## What ccam never does
 
 - It never runs in the background or watches your usage. `auto_switch` acts only after Claude Code has stopped a session at its limit.
-- It never copies, shares or passes on a login, and never copies the sign-ins of MCP servers. It renews an expired access token only when you ask, with `ccam usage --refresh` or `r` in the dashboard, and then only for accounts that are not running.
+- It never copies, shares or passes on a login, and never copies the sign-ins of MCP servers. It renews an expired access token only in the dashboard and with `ccam usage --refresh`, and then only for accounts that are not running. A login in the macOS Keychain is renewed by Claude Code, which ccam starts for a moment.
 - It does not move an account's files while Claude Code is running as that account: group changes, renames and removals refuse until you quit the session.
 - It has no telemetry. Its only requests on its own are usage lookups with each account's own login and the dashboard's check on GitHub for a newer ccam release.
 

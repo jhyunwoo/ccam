@@ -50,6 +50,15 @@ const (
 // folder; rename, remove and logout take it too.
 func RefreshLock(sessionDir string) string { return sessionDir + ".refresh.lock" }
 
+// tryRefreshLock takes a's RefreshLock without waiting.
+func tryRefreshLock(a Account) (*lock.Flock, error) {
+	l, err := lock.TryFlock(RefreshLock(a.SessionDir))
+	if errors.Is(err, lock.ErrBusy) {
+		return nil, fmt.Errorf("another ccam process is using this login right now (a refresh, rename, remove or logout)")
+	}
+	return l, err
+}
+
 // refresh renews an expired access token. Refresh tokens rotate, so doing
 // this while Claude Code runs on the profile would log it out: it is
 // refused while a session ccam started, or any Claude Code process that
@@ -61,10 +70,7 @@ func (f *Fetcher) refresh(ctx context.Context, a Account) (oauthCred, error) {
 	}
 	// Serialize ccam's own refreshes of this account; everything below is
 	// checked under the lock so two ccams never rotate the token twice.
-	l, err := lock.TryFlock(RefreshLock(a.SessionDir))
-	if errors.Is(err, lock.ErrBusy) {
-		return oauthCred{}, fmt.Errorf("another ccam process is using this login right now (a refresh, rename, remove or logout)")
-	}
+	l, err := tryRefreshLock(a)
 	if err != nil {
 		return oauthCred{}, err
 	}
@@ -144,6 +150,61 @@ func (f *Fetcher) refresh(ctx context.Context, a Account) (oauthCred, error) {
 		got.refreshExpiresAt = now + int64(*tok.RefreshExpiresIn*1000)
 	}
 	return saveRenewed(path, rt, got, a.Name)
+}
+
+// renewGrace is how long a probe that renews a login goes on once its lookup
+// is cancelled (the dashboard is left) before it is asked to end: Claude Code
+// then waits only 2 s for a renewal in flight (2.1.355), and one cut off
+// loses the login. A variable for the tests.
+var renewGrace = 5 * time.Second
+
+// renewContext is the context of a probe that renews a login: it ends
+// renewGrace after ctx, or once the renewal has had its time.
+func renewContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	if ctx.Err() != nil {
+		return context.WithCancel(ctx) // given up already: starts nothing
+	}
+	probe, cancel := context.WithTimeout(context.WithoutCancel(ctx), renewProbeTimeout)
+	grace := renewGrace // read here: a test may change it before ctx ends
+	context.AfterFunc(ctx, func() { time.AfterFunc(grace, cancel) })
+	return probe, cancel
+}
+
+// refreshByClaude has Claude Code renew a login in the macOS Keychain, which
+// ccam only reads: a probe renews an expired access token as it starts, under
+// Claude Code's own locks, so running sessions stay logged in. The probe's
+// answer is not used, since it may be an older snapshot (2.1.355): ccam asks
+// the endpoint itself with the renewed token.
+func (f *Fetcher) refreshByClaude(ctx context.Context, a Account) (oauthCred, error) {
+	if f.Probe == nil {
+		return oauthCred{}, errors.New("no way to run Claude Code")
+	}
+	// One renewal at a time, and no rename, remove or logout during it.
+	l, err := tryRefreshLock(a)
+	if err != nil {
+		return oauthCred{}, err
+	}
+	defer l.Unlock()
+	cred, _, err := readCredentials(a.Dir, f.Home, f.Now())
+	if err != nil || !cred.expired(f.Now()) {
+		return cred, err // renewed by someone else meanwhile
+	}
+	if err := ctx.Err(); err != nil {
+		return oauthCred{}, err
+	}
+	probeCtx, cancel := renewContext(ctx)
+	defer cancel()
+	_, probeErr := f.Probe(probeCtx, a)
+	cred, _, err = readCredentials(a.Dir, f.Home, f.Now())
+	switch {
+	case err != nil:
+		return oauthCred{}, err
+	case !cred.expired(f.Now()):
+		return cred, nil
+	case probeErr != nil:
+		return oauthCred{}, fmt.Errorf("running Claude Code: %w", probeErr)
+	}
+	return oauthCred{}, errors.New("still expired after running Claude Code")
 }
 
 // lostRenewal is a renewal that was sent but whose answer ccam did not get:

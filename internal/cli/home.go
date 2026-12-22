@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -75,11 +77,17 @@ func runHome(e *env) error {
 				}
 			}
 		}()
+		release := holdSignals(prog.Quit)
 		final, err := prog.Run()
 		clock.Stop()
 		close(closed)
+		waited := time.AfterFunc(300*time.Millisecond, func() { e.printf("Finishing a usage lookup that may be renewing a login…\n") })
 		renew.end()
+		waited.Stop()
 		be.signins.Close() // kills the sign-ins still running
+		if s := release(); s != nil {
+			return exitError(128 + int(s.(syscall.Signal))) // as if the signal had ended ccam
+		}
 		if err != nil {
 			return err
 		}
@@ -142,12 +150,13 @@ func addFromAnswers(e *env, a tui.AddAnswers) error {
 // the commands.
 type backend struct {
 	e       *env
-	renew   *renewals       // nil: r renews no login
+	renew   *renewals       // nil: no login is renewed
 	signins *signin.Manager // nil: the Sign-ins tab signs in to nothing
 }
 
-// renewals are the lookups the dashboard's r makes, which renew an expired
-// login as `ccam usage --refresh` does. A renewal cut off once sent may lose
+// renewals are the lookups that renew an expired login as `ccam usage
+// --refresh` does: those the dashboard's r makes, and those it makes for the
+// expired logins it finds as it opens. A renewal cut off once sent may lose
 // the login (the server may have rotated the refresh token), so runHome ends
 // them before it goes on: lookups not yet renewing stop, and end waits for a
 // renewal in flight.
@@ -175,6 +184,36 @@ func (r *renewals) start() bool {
 	return true
 }
 
+// holdSignals keeps the signals that end ccam from doing so until release is
+// called, which returns the first one that came (nil: none). That one calls
+// quit. A login ccam renews itself is lost when ccam ends before it has saved
+// the answer.
+func holdSignals(quit func()) (release func() os.Signal) {
+	sig, done, stopped := make(chan os.Signal, 1), make(chan struct{}), make(chan struct{})
+	var first os.Signal
+	signal.Notify(sig, endSignals...)
+	go func() {
+		defer close(stopped)
+		select {
+		case first = <-sig:
+			quit()
+		case <-done:
+		}
+	}()
+	return func() os.Signal {
+		signal.Stop(sig)
+		close(done)
+		<-stopped
+		if first == nil {
+			select {
+			case first = <-sig:
+			default:
+			}
+		}
+		return first
+	}
+}
+
 func (r *renewals) end() {
 	r.mu.Lock()
 	r.cancel()
@@ -197,7 +236,7 @@ func (b backend) Usage(ctx context.Context, name string, fresh bool) usage.Repor
 		for _, a := range usageAccounts(b.e, cfg) {
 			if a.Name == name {
 				opt := usage.Options{NoCache: fresh}
-				// r renews an expired login too, except in a dry run.
+				// A fresh lookup renews an expired login too, except in a dry run.
 				if fresh && !b.e.dryRun && b.renew != nil && b.renew.start() {
 					defer b.renew.wg.Done()
 					ctx, opt.Refresh = b.renew.ctx, true

@@ -1,10 +1,10 @@
 ---
 title: 모든 계정 사용량 보기
 description: "ccam usage는 모든 Claude Code 계정의 5시간 한도, 주간 한도, 모델별 한도를 한 번에 보여 주고, ccam statusline은 Claude Code에 계정과 사용량을 표시합니다."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage`는 모든 계정이 각 한도를 얼마나 썼는지 한 번에 보여 줍니다. 5시간 한도, 주간 한도, 그리고 Fable 같은 모델별 주간 한도입니다. 긴 작업을 시작하기 전이나 Claude Code가 한도가 가깝다고 알려 줄 때, 어느 계정에 여유가 남았는지 확인하세요. `ccam statusline`은 작업하는 동안 Claude Code의 상태 표시줄에 계정 이름과 사용량을 띄웁니다. 사용량 뒤에 있는 토큰 수와 예상 비용은 `ccam ccusage`가 모든 계정의 대화에 [ccusage](https://ccusage.com)를 돌려 보여 줍니다([아래](#tokens-and-costs-ccam-ccusage)).
@@ -84,7 +84,7 @@ ccam usage --no-cache
 
 `--safe-mode`는 계정의 훅, MCP 서버, 플러그인이 시작되지 않게 하며, 세션도 저장되지 않습니다. 계정마다 Claude Code를 한 번(약 1초) 시작해야 하므로 `live`보다 느립니다. 계정에는 한꺼번에 물으며 각각 20초 제한을 두고, 60초 캐시도 평소처럼 적용됩니다.
 
-액세스 토큰이 만료됐거나 5분 안에 만료되는 로그인은 50초를 줍니다. Claude Code가 시작하면서 토큰을 갱신하는데, 갱신이 도중에 끊기면 로그인을 잃을 수 있기 때문입니다. 조회를 포기할 때는 Claude Code에 SIGTERM으로 종료를 요청하므로, 이미 시작한 갱신은 Claude Code가 마칩니다(Windows에는 SIGTERM이 없어 프로세스를 강제로 끝냅니다).
+액세스 토큰이 만료됐거나 5분 안에 만료되는 로그인은 50초를 줍니다. Claude Code가 시작하면서 토큰을 갱신하는데, 갱신이 도중에 끊기면 로그인을 잃을 수 있기 때문입니다. 조회를 포기할 때는 그런 갱신에 5초를 더 주고, 그다음 Claude Code에 SIGTERM으로 종료를 요청합니다. 이미 시작한 갱신이 있으면 Claude Code가 2초를 더 기다립니다(Windows에는 SIGTERM이 없어 프로세스를 강제로 끝냅니다).
 
 로그인이 완전히 만료된 계정은 Claude Code를 시작하지 않고 `` login expired → `ccam login <name>` ``을 보여 줍니다. Claude Code는 이 요청을 실험 기능으로 표시하므로, 답하지 않게 되면 ccam이 저장된 숫자를 보여 주고 `ccam doctor`가 알려 줍니다. Claude Code가 자기 조회에 실패했다고 답하면, 한도 없는 요금제로 보지 않고 저장된 숫자와 함께 `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`를 보여 줍니다.
 
@@ -92,13 +92,13 @@ ccam usage --no-cache
 
 ## 만료된 로그인
 
-액세스 토큰은 몇 시간 동안 유효하고, Claude Code가 시작할 때 갱신합니다. Claude Code 세션이 쓰고 있는 로그인을 갱신하면 그 세션이 로그아웃될 수 있으므로 ccam은 대신 갱신하지 않습니다. 액세스 토큰이 만료된 계정은 저장된 숫자가 있으면 그 위에 ``access token expired; `ccam <name>` renews it when it starts``를 보여 줍니다. `ccam <name>`으로 한 번 시작하면 Claude Code가 토큰을 갱신합니다. 리프레시 토큰이 만료됐거나 서버가 거부해서 Claude Code가 로그인을 지운 경우처럼 로그인이 완전히 만료되면 `` login expired → `ccam login <name>` ``이 나오며, 새로 로그인해야 합니다.
+액세스 토큰은 몇 시간 동안 유효하고, Claude Code가 시작할 때 갱신합니다. Claude Code 세션이 쓰고 있는 로그인을 갱신하면 그 세션이 로그아웃될 수 있으므로 `ccam usage`는 대신 갱신하지 않습니다. 액세스 토큰이 만료된 계정은 저장된 숫자가 있으면 그 위에 ``access token expired; `ccam <name>` renews it when it starts``를 보여 줍니다. `ccam <name>`으로 한 번 시작하면 Claude Code가 토큰을 갱신하고, `--refresh`를 줘도 됩니다. [대시보드](/features/dashboard)는 `--refresh`처럼 만료된 토큰을 갱신합니다. 리프레시 토큰이 만료됐거나 서버가 거부해서 Claude Code가 로그인을 지운 경우처럼 로그인이 완전히 만료되면 `` login expired → `ccam login <name>` ``이 나오며, 새로 로그인해야 합니다.
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh`는 만료된 액세스 토큰을 직접 갱신하지만, 어떤 방식으로 시작했든 Claude Code 세션이 실행 중이지 않은 계정에만 합니다. macOS 키체인에 저장된 로그인과 가져온 `~/.claude`의 로그인은 갱신하지 않으며, 갱신에 최대 30초가 걸릴 수 있습니다([토큰 갱신](#renewing-tokens)). 로그인 토큰을 다시 쓰는 옵션이므로 `--dry-run`과 함께 쓰면 `--dry-run cannot be combined with --refresh, which rewrites login tokens`로 거부합니다.
+`--refresh`는 만료된 액세스 토큰을 갱신합니다. macOS 키체인에 저장된 로그인은 ccam이 계정 폴더에서 Claude Code를 잠깐 시작해 Claude Code가 갱신하게 합니다. 그래서 실행 중인 계정과 가져온 계정에도 쓸 수 있고, 보통 몇 초(최대 50초)면 됩니다. 그 밖의 로그인은 ccam이 직접 갱신하지만, 어떤 방식으로 시작했든 Claude Code 세션이 실행 중이지 않은 계정에만 하고 가져온 `~/.claude`에는 하지 않으며, 최대 30초가 걸릴 수 있습니다([토큰 갱신](#renewing-tokens)). 로그인 토큰을 다시 쓰는 옵션이므로 `--dry-run`과 함께 쓰면 `--dry-run cannot be combined with --refresh, which rewrites login tokens`로 거부합니다.
 
 ## 상태 표시줄에 사용량 표시하기
 
@@ -185,15 +185,18 @@ Claude Code가 사용량 한도에서 턴을 멈추면 [ccam 플러그인](/docs
 
 ### 토큰 갱신
 
-리프레시 토큰은 갱신할 때마다 바뀝니다. 갱신하면 새 리프레시 토큰을 받고 이전 것은 무효가 됩니다. 같은 계정으로 Claude Code가 실행 중일 때 ccam이 로그인을 갱신하면 그 세션이 로그아웃됩니다. 그래서 `ccam usage`는 토큰을 읽기만 하고 쓰지 않으며, `--refresh`를 줄 때만 예외입니다. 이때 ccam은 다음과 같이 합니다.
+리프레시 토큰은 갱신할 때마다 바뀝니다. 갱신하면 새 리프레시 토큰을 받고 이전 것은 무효가 됩니다. 같은 계정으로 Claude Code가 실행 중일 때 ccam이 로그인을 갱신하면 그 세션이 로그아웃됩니다. 그래서 `ccam usage`는 토큰을 읽기만 하고 쓰지 않으며, `--refresh`를 줄 때만 예외입니다.
+
+ccam은 macOS 키체인에 절대 쓰지 않습니다. 키체인에 있는 로그인이 만료됐으면 [위](#usage-from-claude-code-itself)에서 설명한 요청으로 계정 폴더에서 Claude Code를 시작합니다. Claude Code가 시작하면서 자기 잠금 아래에서 로그인을 갱신하므로, 그 계정에서 실행 중인 세션은 로그인이 유지됩니다. 그다음 ccam이 갱신된 토큰으로 사용량 엔드포인트에 묻습니다. 한 로그인의 갱신은 한 번에 하나만 실행되고, 그동안 `ccam rename`, `remove`, `logout`은 거부합니다. Ctrl+C를 누르면 이미 시작한 갱신에 5초를 더 주고 나서 Claude Code에 종료를 요청합니다. 그 뒤에도 로그인이 만료된 상태이면 계정에 `token not renewed: still expired after running Claude Code`이 나옵니다.
+
+`.credentials.json`에 있는 로그인은 ccam이 다음과 같이 갱신합니다.
 
 1. `ccam import`로 제자리에 등록한 계정은 거부합니다. ccam이 모르는 사이에 일반 `claude`가 그 로그인을 쓸 수 있기 때문입니다.
-2. macOS 키체인에 저장된 로그인은 거부합니다.
-3. 잠금 파일 `~/.local/state/ccam/locks/profile-<name>.refresh.lock`을 잡아 두 ccam 프로세스가 같은 토큰을 함께 갱신하지 않게 합니다. 잠금이 잡혀 있는 동안 그 계정은 `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`로 표시됩니다. `ccam rename`, `remove`, `logout`도 이 잠금을 잡으며, 갱신이 진행 중이면 거부합니다.
-4. 잠금을 잡은 상태에서, 어떤 방식으로 시작했든(ccam, 일반 `claude`, IDE, 백그라운드 세션과 로그인을 직접 갱신하는 그 데몬) 계정의 세션이 실행 중이면 거부하고, 다른 프로세스가 이미 토큰을 갱신했다면 요청을 건너뜁니다.
-5. Claude Code가 계정 폴더에 자기 갱신 잠금(`.oauth_refresh.lock`, `<folder>.lock`)을 잡고 있으면 아무것도 보내지 않습니다. 바로 그때 Claude Code가 그 로그인을 갱신하고 있다는 뜻이기 때문입니다.
-6. 리프레시 토큰을 토큰 엔드포인트로 보내고, Claude Code가 자기 갱신에 주는 것과 같은 30초까지 답을 기다립니다. 한번 보낸 요청은 Ctrl+C로도 중단하지 않습니다. 서버가 이미 리프레시 토큰을 바꿨을 수 있고, 새 로그인은 그 응답에만 들어 있기 때문입니다. Ctrl+C나 행업은 다른 조회를 끝내며, ccam은 답을 저장한 뒤 끝납니다(Ctrl+C 뒤에는 130).
-7. Claude Code의 쓰기 잠금(`.storage-write.lock`) 아래에서, 그 시점의 `.credentials.json`에서 토큰 필드만 바꿔 저장합니다. 그사이 Claude Code가 쓴 것(MCP 로그인 등)은 그대로 두고, 그사이 Claude Code가 갱신한 로그인은 유지하며, 로그아웃을 되돌리지도 않습니다. 답에 새 리프레시 토큰의 수명이 있으면 Claude Code처럼 `refreshTokenExpiresAt`으로 저장합니다.
+2. 잠금 파일 `~/.local/state/ccam/locks/profile-<name>.refresh.lock`을 잡아 두 ccam 프로세스가 같은 토큰을 함께 갱신하지 않게 합니다. 잠금이 잡혀 있는 동안 그 계정은 `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`로 표시됩니다. `ccam rename`, `remove`, `logout`도 이 잠금을 잡으며, 갱신이 진행 중이면 거부합니다.
+3. 잠금을 잡은 상태에서, 어떤 방식으로 시작했든(ccam, 일반 `claude`, IDE, 백그라운드 세션과 로그인을 직접 갱신하는 그 데몬) 계정의 세션이 실행 중이면 거부하고, 다른 프로세스가 이미 토큰을 갱신했다면 요청을 건너뜁니다.
+4. Claude Code가 계정 폴더에 자기 갱신 잠금(`.oauth_refresh.lock`, `<folder>.lock`)을 잡고 있으면 아무것도 보내지 않습니다. 바로 그때 Claude Code가 그 로그인을 갱신하고 있다는 뜻이기 때문입니다.
+5. 리프레시 토큰을 토큰 엔드포인트로 보내고, Claude Code가 자기 갱신에 주는 것과 같은 30초까지 답을 기다립니다. 한번 보낸 요청은 Ctrl+C로도 중단하지 않습니다. 서버가 이미 리프레시 토큰을 바꿨을 수 있고, 새 로그인은 그 응답에만 들어 있기 때문입니다. Ctrl+C나 행업은 다른 조회를 끝내며, ccam은 답을 저장한 뒤 끝납니다(Ctrl+C 뒤에는 130).
+6. Claude Code의 쓰기 잠금(`.storage-write.lock`) 아래에서, 그 시점의 `.credentials.json`에서 토큰 필드만 바꿔 저장합니다. 그사이 Claude Code가 쓴 것(MCP 로그인 등)은 그대로 두고, 그사이 Claude Code가 갱신한 로그인은 유지하며, 로그아웃을 되돌리지도 않습니다. 답에 새 리프레시 토큰의 수명이 있으면 Claude Code처럼 `refreshTokenExpiresAt`으로 저장합니다.
 
 갱신이 되지 않으면 계정 줄이나 저장된 숫자 위에 이유를 보여 줍니다. 예를 들어 `token not renewed: a session is running`이 나오고, 요청은 보냈는데 답을 쓰거나 저장하지 못했다면 `login may be lost: …`와 함께, 그 뒤 Claude Code가 로그인을 요구하면 `ccam login <name>`을 실행하라고 안내합니다.
 
@@ -218,7 +221,7 @@ Windows에서는 ccam 경로를 슬래시와 홈 폴더를 뜻하는 `~`로 씁�
 ## 안전장치와 예외 상황
 
 - `ccam usage`는 `--refresh`를 주지 않는 한 토큰 파일을 바꾸지 않습니다. 액세스 토큰이 만료됐으면 `ccam <name>`으로 계정을 한 번 실행하세요. Claude Code가 갱신합니다. 로그인이 완전히 만료됐으면 `ccam login <name>`이 필요합니다.
-- `--refresh`는 실행 중인 계정(ccam 없이 시작한 Claude Code 포함), 가져온 계정, 키체인 로그인은 건드리지 않습니다. 갱신을 거부하면 저장된 숫자와 이유(`token not renewed: …`)를 보여 줍니다.
+- `--refresh`는 실행 중인 계정(ccam 없이 시작한 Claude Code 포함)이나 가져온 계정의 로그인 파일은 건드리지 않고, 키체인 로그인은 Claude Code에 맡깁니다. 갱신을 거부하면 저장된 숫자와 이유(`token not renewed: …`)를 보여 줍니다.
 - 사용량 엔드포인트는 공개 문서가 없어 바뀔 수 있습니다. 바뀌어도 저장된 숫자는 계속 보이고, `ccam doctor`가 형식 변경을 알려 줍니다.
 - 저장된 숫자도 답도 없으면 계정 줄에 `lookup failed:`와 이유가 나옵니다. 예를 들어 `--source cache`라면 `no saved usage`입니다.
 - 캐시 파일에는 비율과 초기화 시각만 들어 있고, 토큰은 절대 들어 있지 않습니다.

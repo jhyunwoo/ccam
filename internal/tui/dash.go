@@ -193,6 +193,7 @@ type (
 	usageMsg struct {
 		name   string
 		report usage.Report
+		fresh  bool
 	}
 	tickMsg struct{}
 	doneMsg struct {
@@ -400,15 +401,18 @@ func (d *Dashboard) Init() tea.Cmd {
 func (d *Dashboard) fetchAll(fresh bool) tea.Cmd {
 	cmds := make([]tea.Cmd, 0, len(d.cfg.Profiles))
 	for _, p := range d.cfg.Profiles {
-		name := p.Name
 		if fresh {
-			delete(d.usage, name)
+			delete(d.usage, p.Name)
 		}
-		cmds = append(cmds, func() tea.Msg {
-			return usageMsg{name: name, report: d.be.Usage(context.Background(), name, fresh)}
-		})
+		cmds = append(cmds, d.fetchUsage(p.Name, fresh))
 	}
 	return tea.Batch(cmds...)
+}
+
+func (d *Dashboard) fetchUsage(name string, fresh bool) tea.Cmd {
+	return func() tea.Msg {
+		return usageMsg{name: name, fresh: fresh, report: d.be.Usage(context.Background(), name, fresh)}
+	}
 }
 
 // tick runs the spinner while something is loading.
@@ -455,6 +459,17 @@ func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case usageMsg:
 		r := msg.report
 		d.usage[msg.name] = &r
+		if r.Status == usage.StatusExpired && !msg.fresh {
+			// The saved usage shows meanwhile; a fresh lookup renews the token.
+			// Not by itself when another folder holds the same login, which
+			// the renewal would log out.
+			return d, func() tea.Msg {
+				if d.be.SameLogin(msg.name) != "" {
+					return nil
+				}
+				return d.fetchUsage(msg.name, true)()
+			}
+		}
 		return d, nil
 	case doneMsg:
 		d.busy = ""

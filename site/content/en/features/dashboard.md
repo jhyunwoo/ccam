@@ -1,7 +1,7 @@
 ---
 title: The dashboard
 description: ccam on a terminal opens a full-screen dashboard of accounts, groups, folder rules, extensions and checks; every change shows its plan first.
-updated: 2026-12-16
+updated: 2026-12-22
 order: 10
 translation: source
 ---
@@ -33,7 +33,9 @@ Each time it opens, the dashboard asks GitHub in the background whether a newer 
 
 `U` asks first, then updates the way [`ccam update`](/features/update) does: the release is checked against its SHA-256 checksums and replaces ccam in one step. The dashboard you are in is still the old version, so quit and start `ccam` again. When the update cannot be done here, for example for a copy of ccam installed from the `.deb` package, the dashboard shows the same advice as `ccam update` and keeps the offer.
 
-The first frame draws from `config.toml` alone, in well under 100 ms; usage fills in as each account answers. Each limit has its own column: the 5-hour window, the weekly window for all models, and Fable's own weekly window; `-` means the account has no such window. A column shows the percentage used and how long until the window resets (`1h 40m`, `3d 6h`), counting down while the dashboard stays open; a terminal about 94 columns or wider also draws a bar in front of the percentage. A percentage turns yellow at 80% and red at 100%. `↻` marks an account that holds an unused limit reset, which Claude Code's `/limit-reset` can use. ccam knows this only from what Claude Code saved in the account's folder the last time it ran there within three days, so an account without the mark may still hold one, and the dashboard cannot tell how many. If a lookup fails, cached values are shown dimmed. A window Claude Code reported full shows 100% until its reset. An expired access token shows a faint `⚠ token expired` (Claude Code renews it at the next start, and `r` renews it now for an account that is not running, as `ccam usage --refresh` does), while `⚠ login expired` means the account needs `ccam login`.
+The first frame draws from `config.toml` alone, in well under 100 ms; usage fills in as each account answers. Each limit has its own column: the 5-hour window, the weekly window for all models, and Fable's own weekly window; `-` means the account has no such window. A column shows the percentage used and how long until the window resets (`1h 40m`, `3d 6h`), counting down while the dashboard stays open; a terminal about 94 columns or wider also draws a bar in front of the percentage. A percentage turns yellow at 80% and red at 100%. `↻` marks an account that holds an unused limit reset, which Claude Code's `/limit-reset` can use. ccam knows this only from what Claude Code saved in the account's folder the last time it ran there within three days, so an account without the mark may still hold one, and the dashboard cannot tell how many. If a lookup fails, cached values are shown dimmed. A window Claude Code reported full shows 100% until its reset.
+
+An account whose access token has expired, as it does after a few hours without use, shows its cached values dimmed at first; ccam renews the token meanwhile, as [`ccam usage --refresh`](/features/usage#expired-logins) does, and then shows the current ones. When the token could not be renewed, the values stay dimmed, or a faint `⚠ token expired` shows if there are none. Outside the macOS Keychain, for example, ccam does not renew the login of a running account. When another account's folder holds the same login, ccam renews it only when you press `r`, since the renewal logs the other account out. `⚠ login expired` means the account needs `ccam login`.
 
 With two or more accounts, the line above the table shows how much of all accounts' limits is used: for each window, the mean percentage of the accounts that report it, an account at its limit counting as 100%. `All accounts (2 of 3)` means one account has no data (still loading, logged out, or an API key); Fable counts only the accounts that have a Fable window. On a terminal narrower than about 75 columns this line shows its percentages without bars, and below about 62 columns it starts with `All (2 of 3)`. When the accounts do not all fit on the screen, this line and the column heads stay above them, and `↑ 2 more` and `↓ 1 more` count the accounts out of view.
 
@@ -50,7 +52,7 @@ With two or more accounts, the line above the table shows how much of all accoun
 | Health | what [`ccam doctor`](/features/doctor) reports, as a box per account (below) | `f` repair the selected box, `F` repair all (`doctor --fix`), `↑`/`↓` move between boxes |
 | Settings | whether [priorities](/docs/account-selection#priority) are on, how accounts are [chosen by usage](/docs/account-selection#choosing-by-usage) and whether [`auto_switch`](/features/auto-switch) is on (below) | `↑`/`↓` move, `enter` turn on or off, or choose |
 
-`←`/`→` or `Tab` switch tabs, `?` lists the keys of the current tab, `r` refreshes usage, bypassing the short cache and renewing expired access tokens, and loads the Agents, Extensions, Sign-ins and Health tabs again, and `q` or `Esc` quits. Quitting waits for a renewal already sent: the server may have replaced the refresh token, and only its answer holds the login.
+`←`/`→` or `Tab` switch tabs, `?` lists the keys of the current tab, `r` refreshes usage, bypassing the short cache and renewing expired access tokens, and loads the Agents, Extensions, Sign-ins and Health tabs again, and `q` or `Esc` quits. Quitting, or starting an account, waits for a renewal already sent: the server may have replaced the refresh token, and only its answer holds the login.
 
 ## Keys on the Accounts tab
 

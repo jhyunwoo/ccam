@@ -89,8 +89,11 @@ Read from the Claude Code 2.1.302 binary (the same JavaScript runs on every plat
   keeps it (`folder` in config.toml), `ccam remove` first runs `claude auth logout` there, which deletes the item, and
   `ccam add` stops when an item for the new folder's path still holds a login or MCP sign-ins (left by an older
   ccam; Claude Code's logout writes back an item with only the device key `coworkRemoteDevice`, which does not count),
-  naming the `security delete-generic-password` command. ccam itself still only reads the Keychain; `--refresh` is refused for
-  Keychain logins. Not yet checked on a real Mac with a real login.
+  naming the `security delete-generic-password` command. ccam itself still only reads the Keychain; `--refresh` and the
+  dashboard have Claude Code renew a Keychain login (the `get_usage` probe). Checked on a Mac with 2.1.355, a made-up login
+  and a local token server: the probe renews an expired access token as it starts and writes the item back; on SIGTERM it
+  waits 2 s for a renewal in flight, and an answer later than that is lost (the item keeps the spent refresh token). Its
+  `get_usage` answer may come from a saved snapshot (`Usage read answered from a snapshot`), so ccam asks the endpoint itself.
 
 ## Login
 

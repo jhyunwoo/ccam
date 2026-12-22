@@ -2,10 +2,10 @@
 title: 자주 묻는 질문
 metaTitle: "ccam FAQ: Claude Code 여러 계정 쓰기"
 description: "ccam, Claude Code 계정, 사용량 한도, 공유, 개인정보, 지원하는 시스템에 관해 자주 묻는 질문과 답입니다."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
-translation: reviewed
-sourceHash: "63d2a5791279"
+translation: machine
+sourceHash: "8a178916aab6"
 ---
 
 ## ccam은 Anthropic 공식 도구인가요?
@@ -40,7 +40,7 @@ sourceHash: "63d2a5791279"
 
 ## ccam이 제 로그인 정보를 보거나 외부로 보내나요?
 
-ccam은 Claude 로그인을 계정끼리 공유하거나 복사하지 않으며, MCP 서버 로그인도 복사하지 않습니다. 계정의 액세스 토큰은 Anthropic의 사용량 엔드포인트에 그 계정의 사용량을 물을 때만 읽습니다. `ccam usage`, 대시보드, `ccam doctor`, 그리고 자동 선택(`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, 세션이 한도에 걸렸을 때의 `auto_switch`)이 여기에 해당합니다. 만료된 토큰은 사용자가 요청할 때만, 즉 `ccam usage --refresh`나 대시보드의 `r`로만 갱신합니다. `usage_source = "claude"`라면 어디에도 토큰을 보내지 않고, 저장된 로그인(파일이나 macOS 키체인 항목)은 아직 쓸 수 있는지 확인할 때만 읽습니다. `ccam ext`와 `ccam doctor`는 계정의 MCP 로그인 이름만 읽고 토큰은 읽지 않습니다. ccam에는 텔레메트리가 없습니다. 이런 조회 말고 ccam이 스스로 보내는 요청은 대시보드가 GitHub에 새 ccam 릴리스를 확인하는 것뿐이며, 여기에는 사용자나 계정에 관한 정보가 담기지 않습니다.
+ccam은 Claude 로그인을 계정끼리 공유하거나 복사하지 않으며, MCP 서버 로그인도 복사하지 않습니다. 계정의 액세스 토큰은 Anthropic의 사용량 엔드포인트에 그 계정의 사용량을 물을 때만 읽습니다. `ccam usage`, 대시보드, `ccam doctor`, 그리고 자동 선택(`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, 세션이 한도에 걸렸을 때의 `auto_switch`)이 여기에 해당합니다. 만료된 토큰은 대시보드와 `ccam usage --refresh`에서만 갱신하며, macOS 키체인에 있는 로그인은 Claude Code가 갱신하게 합니다. `usage_source = "claude"`라면 어디에도 토큰을 보내지 않고, 저장된 로그인(파일이나 macOS 키체인 항목)은 아직 쓸 수 있는지 확인할 때만 읽습니다. `ccam ext`와 `ccam doctor`는 계정의 MCP 로그인 이름만 읽고 토큰은 읽지 않습니다. ccam에는 텔레메트리가 없습니다. 이런 조회 말고 ccam이 스스로 보내는 요청은 대시보드가 GitHub에 새 ccam 릴리스를 확인하는 것뿐이며, 여기에는 사용자나 계정에 관한 정보가 담기지 않습니다.
 
 ## 원격 서버에서는 어떻게 로그인하나요?
 

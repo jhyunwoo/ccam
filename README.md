@@ -150,7 +150,7 @@ $ ccam usage
 → Most headroom: work   (open it with ccam next --auto)
 ```
 
-Queries every account's usage in parallel with its own token (3 s per account, 60 s cache). The endpoint is undocumented and may change; on failure the last known or status-line values are shown and `ccam doctor` reports format changes. A window Claude Code reported full (through the plugin's hook) counts as 100% until its reset. Expired tokens are not refreshed unless you pass `--refresh` (a renewal may take up to 30 s), and never while that account is running, however Claude Code was started.
+Queries every account's usage in parallel with its own token (3 s per account, 60 s cache). The endpoint is undocumented and may change; on failure the last known or status-line values are shown and `ccam doctor` reports format changes. A window Claude Code reported full (through the plugin's hook) counts as 100% until its reset. Expired tokens are refreshed only with `--refresh` and when the dashboard opens: a login in the macOS Keychain by Claude Code, which ccam starts for a moment, any other by ccam (up to 30 s), and never while that account is running, however Claude Code was started.
 
 ## herdr and the Herdr app
 

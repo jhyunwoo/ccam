@@ -47,9 +47,10 @@ func expiredWork(t *testing.T, c *testCLI, answer func()) (cred string, sent cha
 	return cred, sent
 }
 
-// The dashboard's r renews an expired login, as `ccam usage --refresh`
-// does, so it shows the usage of now instead of the saved one. Opening the
-// dashboard renews nothing, and neither does a dry run.
+// A fresh lookup, which the dashboard makes on r and for an expired login it
+// finds as it opens, renews the login as `ccam usage --refresh` does, so it
+// shows the usage of now instead of the saved one. The first lookup renews
+// nothing, and neither does a dry run.
 func TestDashboardReloadRenewsLogin(t *testing.T) {
 	c := newTestCLI(t, nil)
 	cred, _ := expiredWork(t, c, func() {})
@@ -57,7 +58,7 @@ func TestDashboardReloadRenewsLogin(t *testing.T) {
 	b := backend{e: e, renew: newRenewals()}
 
 	if r := b.Usage(context.Background(), "work", false); r.Status != usage.StatusExpired {
-		t.Fatalf("opening the dashboard: %+v", r)
+		t.Fatalf("the first lookup: %+v", r)
 	}
 	e.dryRun = true
 	if r := b.Usage(context.Background(), "work", true); r.Status != usage.StatusExpired {

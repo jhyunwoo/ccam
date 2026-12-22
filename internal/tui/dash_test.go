@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 	"unicode/utf8"
@@ -34,6 +35,9 @@ type fake struct {
 	p       paths.Paths
 	cfg     *config.Config
 	usage   map[string]usage.Report
+	fresh   map[string]usage.Report // what a lookup with fresh answers, when set
+	mu      sync.Mutex              // guards asked: lookups run at once
+	asked   []string                // every Usage lookup
 	slow    time.Duration
 	running map[string]bool
 	calls   []string
@@ -96,6 +100,12 @@ func must(t *testing.T, err error) {
 
 func (f *fake) Usage(ctx context.Context, name string, fresh bool) usage.Report {
 	time.Sleep(f.slow)
+	f.mu.Lock()
+	f.asked = append(f.asked, fmt.Sprint(name, " ", fresh))
+	f.mu.Unlock()
+	if r, ok := f.fresh[name]; ok && fresh {
+		return r
+	}
 	if r, ok := f.usage[name]; ok {
 		return r
 	}
@@ -777,6 +787,39 @@ func TestRedrawCountsDown(t *testing.T) {
 	m, cmd := m.Update(Redraw{})
 	if s := screen(m); cmd != nil || !strings.Contains(s, " 50% 2h 9m") {
 		t.Fatalf("%v\n%s", cmd != nil, s)
+	}
+}
+
+// Opening the dashboard shows the saved usage of an account whose access
+// token has expired at once, then looks it up again as r does, which renews
+// the token: the account need not be started for its usage to be current. One
+// that still is expired is not asked a third time.
+func TestOpeningRenewsAnExpiredToken(t *testing.T) {
+	f := newFake(t)
+	report := func(s usage.Status, pct float64) usage.Report {
+		return usage.Report{Status: s, Limits: &usage.Limits{Weekly: usage.Window{Percent: pct, Known: true}}}
+	}
+	f.usage = map[string]usage.Report{"personal": report(usage.StatusExpired, 11), "work": report(usage.StatusOK, 22), "side": report(usage.StatusExpired, 33)}
+	f.fresh = map[string]usage.Report{"personal": report(usage.StatusOK, 44)}
+	d := dash(f)
+	d.width, d.height = 100, 30
+	m, renew := d.Update(d.fetchUsage("personal", false)())
+	if s := screen(m); !strings.Contains(s, " 11%") || renew == nil {
+		t.Fatalf("the saved usage waits for the renewal:\n%s", s)
+	}
+	if s := screen(drain(m, renew)); !strings.Contains(s, " 44%") || strings.Contains(s, " 11%") {
+		t.Fatalf("not renewed:\n%s", s)
+	}
+	f.asked = nil
+	drain(d, d.fetchAll(false))
+	if want := []string{"personal false", "personal true", "work false", "side false", "side true"}; !slices.Equal(f.asked, want) {
+		t.Fatalf("lookups %q, want %q", f.asked, want)
+	}
+	// Renewing a login another folder holds too would log that one out.
+	f.asked, f.same = nil, map[string]string{"personal": "work"}
+	drain(d, d.fetchUsage("personal", false))
+	if want := []string{"personal false"}; !slices.Equal(f.asked, want) {
+		t.Fatalf("a copied login: lookups %q, want %q", f.asked, want)
 	}
 }
 

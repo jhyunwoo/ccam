@@ -1,10 +1,10 @@
 ---
 title: ccam과 다른 Claude Code 계정 전환 도구 비교
 description: "claude-swap, CCS, clausona, clauth, CAAM, cux 등 Claude Code 계정 전환 도구와 ccam을 비교하고, 어떤 방식이 어떤 쓰임에 맞는지 설명합니다."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
-translation: reviewed
-sourceHash: "e94105aa2a58"
+translation: machine
+sourceHash: "a67314a8758c"
 ---
 
 Claude Code 계정 전환 도구는 두 방식 중 하나를 씁니다. 대부분은 `~/.claude` 폴더 하나 안에서 로그인을 바꿔 끼우므로 한 번에 한 계정만 활성 상태입니다. ccam을 포함한 나머지는 `CLAUDE_CONFIG_DIR`로 계정마다 폴더를 따로 주므로, 모든 계정이 로그인된 상태를 유지하고 여러 계정을 동시에 실행할 수 있습니다. ccam은 여기에 설정과 MCP 서버 공유를 더하고, 다른 계정의 폴더에서 대화를 이어 갈 수 있게 합니다.
@@ -54,7 +54,7 @@ ccswap은 Codex 로그인까지 관리하는 claude-swap의 포크입니다. [cl
 
 ccam은 Claude 로그인을 한 곳에서 다른 곳으로 절대 복사하지 않습니다. 계정마다 로그인은 자기 폴더에, macOS라면 그 폴더의 키체인 항목에 그대로 있고, 갱신은 Claude Code가 합니다. 따로 저장한 사본이 없으니 어긋날 일도 없습니다. `ccam import`로 등록한 기존 `~/.claude`는 일반 `claude`가 쓰는 키체인 항목을 그대로 쓰므로 어느 쪽으로 실행해도 로그인이 유지됩니다.
 
-ccam이 만료된 토큰을 직접 갱신하는 것은 사용자가 요청할 때, 즉 `ccam usage --refresh`나 대시보드의 `r`뿐입니다. 이때도 먼저 잠금을 잡고, 어떤 방식으로 시작했든(백그라운드 세션과 그 데몬 포함) 그 계정이 실행 중이거나 Claude Code가 그 로그인을 갱신하는 중이면 거부하므로, 실행 중인 세션 아래에서 토큰을 바꾸는 일이 없습니다.
+ccam이 만료된 토큰을 갱신하는 것은 대시보드와 `ccam usage --refresh`뿐입니다. macOS 키체인에 있는 로그인은 Claude Code를 잠깐 시작해 Claude Code가 토큰을 갱신하게 합니다. 그 밖의 로그인은 ccam이 직접 갱신하며, 이때는 먼저 잠금을 잡고, 어떤 방식으로 시작했든(백그라운드 세션과 그 데몬 포함) 그 계정이 실행 중이거나 Claude Code가 그 로그인을 갱신하는 중이면 거부하므로, 실행 중인 세션 아래에서 토큰을 바꾸는 일이 없습니다.
 
 ### 기본적으로 사용자와 Claude Code 사이에서 아무것도 실행되지 않습니다
 

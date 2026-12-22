@@ -120,7 +120,7 @@ func usageCmd(e *env) *cobra.Command {
 	cmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "show where the numbers came from")
 	cmd.Flags().StringVar(&opt.Source, "source", "", "live (ccam asks the usage endpoint), claude (Claude Code does, slower) or cache (saved values) (config: usage_source)")
 	cmd.Flags().BoolVar(&opt.NoCache, "no-cache", false, "ignore the 60-second cache")
-	cmd.Flags().BoolVar(&opt.Refresh, "refresh", false, "refresh expired tokens (only for accounts not running; a refresh may take up to 30 s)")
+	cmd.Flags().BoolVar(&opt.Refresh, "refresh", false, "refresh expired tokens (Claude Code refreshes a macOS Keychain login; others only for accounts not running; may take up to 50 s)")
 	return cmd
 }
 
@@ -178,7 +178,10 @@ func claudeProbe(e *env, cfg *config.Config) func(context.Context, usage.Account
 		// A probe given up (its time is over, Ctrl+C in --watch) asks Claude
 		// Code to end rather than kills it: on SIGTERM it finishes a token
 		// renewal it has started, and one cut off may lose the login.
-		// Windows has no such signal.
+		// Windows has no such signal. It runs in a process group of its own
+		// (not on Windows): a Ctrl+C on the terminal would otherwise end it
+		// at once.
+		ownGroup(c)
 		if runtime.GOOS != "windows" {
 			c.Cancel = func() error { return c.Process.Signal(syscall.SIGTERM) }
 		}

@@ -6,6 +6,9 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -44,5 +47,20 @@ func TestProbeLetsClaudeCodeFinish(t *testing.T) {
 	}
 	if took := time.Since(start); took > probeExitWait+2*time.Second {
 		t.Fatalf("took %v", took)
+	}
+}
+
+// The terminal sends Ctrl+C to every process of ccam's group. The probe has a
+// group of its own, so only ccam ends it, after the time a renewal gets.
+func TestProbeIsOutOfReachOfCtrlC(t *testing.T) {
+	c := newTestCLI(t, nil)
+	fake := filepath.Join(t.TempDir(), "claude")
+	if err := os.WriteFile(fake, []byte("#!/bin/sh\nexec ps -o pgid= -p $$\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	out, err := claudeProbe(&env{paths: c.p}, &config.Config{ClaudeBin: fake})(context.Background(), usage.Account{Name: "work", Dir: c.p.ProfileDir("work")})
+	pgid, perr := strconv.Atoi(strings.TrimSpace(string(out)))
+	if err != nil || perr != nil || pgid == syscall.Getpgrp() {
+		t.Fatalf("the probe's group is %q, ccam's %d (%v)", out, syscall.Getpgrp(), err)
 	}
 }
