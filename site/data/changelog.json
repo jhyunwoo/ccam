@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.27.1",
+    "date": "2026-12-22",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.27.1",
+    "notes": "<p>The dashboard shows current usage again for accounts you have not used for a while, on macOS too. Update with <code>ccam update</code>.</p>\n<ul>\n<li><strong>Expired tokens are renewed when the dashboard opens.</strong> An access token lasts a few hours, and an account left alone longer kept showing its last saved usage until you started it. The dashboard now shows the saved numbers dimmed at first, renews the token meanwhile and then shows the current ones. It does not renew the login of a running account (outside the macOS Keychain), and one that another account&#39;s folder holds too only when you press <code>r</code>, since that logs the other account out.</li>\n<li><strong><code>r</code> and <code>ccam usage --refresh</code> work for logins in the macOS Keychain.</strong> They used to refuse them. ccam starts Claude Code for a moment, which renews the login under its own locks, then asks for the usage with the new token. ccam still never writes to the Keychain, and running sessions stay signed in.</li>\n<li><strong>A renewal that has started is not cut off.</strong> Ctrl+C, closing the terminal window or quitting the dashboard waits until the new login is saved, usually a few seconds.</li>\n<li><strong><a href=\"https://ccam.dev/en/docs/skills\">Skills and plugins</a>.</strong> A new page explains each skill and command of ccam&#39;s Claude Code plugins: how to install them, what each one does, when to use it and what to say to Claude.</li>\n</ul>\n<p>Changes to know about: starting an account from the dashboard right after opening it can take a few seconds longer when tokens have expired, because it waits for the renewals. <code>ccam usage</code> without <code>--refresh</code> still renews nothing.</p>\n<h3>Fixed</h3>\n<ul>\n<li>The dashboard renews expired logins, also in the macOS Keychain</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.27.0",
     "date": "2026-12-16",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.27.0",
