@@ -2,10 +2,10 @@
 title: "Usanidi wa kwanza"
 metaTitle: "Kuanza: ongeza na ubadili akaunti za Claude Code"
 description: "Sanidi ccam tangu mwanzo: ongeza akaunti zako za Claude Code, leta mipangilio yako, ipe kila moja njia fupi kama ccwork, washa plugin na uangalie matumizi."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 Ukurasa huu unakuongoza kuanzia usakinishaji mpya hadi pale unapoweza kubadili akaunti kwa neno moja tu. Kwanza [sakinisha ccam](/docs/install); inahitaji Claude Code. Ikiwa tayari unatumia Claude Code, soma [Tayari unatumia ~/.claude?](#already-using-claude) mwishoni mwa ukurasa huu kabla ya kuanza.
@@ -95,7 +95,7 @@ Hatua mbili zaidi hurahisisha kushughulikia vikomo vya matumizi. Kwanza, sakinis
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-Plugin hukujulisha kipindi kinaposimama kwenye kikomo cha matumizi na hurekodi kikomo hicho ili ccam isichague akaunti hiyo tena mapema mno. Pia huongeza `/ccam:switch`, na kupitia `ccam agent` Claude anaweza kukabidhi sehemu za kazi kwa akaunti zako nyingine. Isakinishe mara moja tu: kikundi cha `default` hushiriki viendelezi na `settings.json`, hivyo kila akaunti iliyomo huipata plugin. `ccam ext` huonyesha akaunti zinazoipakia ([Plugin ya Claude Code](/docs/install#claude-code-plugin)).
+Plugin hukujulisha kipindi kinaposimama kwenye kikomo cha matumizi na hurekodi kikomo hicho ili ccam isichague akaunti hiyo tena mapema mno. Pia huongeza `/ccam:switch`, na kupitia `ccam agent` Claude anaweza kukabidhi sehemu za kazi kwa akaunti zako nyingine. Isakinishe mara moja tu: kikundi cha `default` hushiriki viendelezi na `settings.json`, hivyo kila akaunti iliyomo huipata plugin. `ccam ext` huonyesha akaunti zinazoipakia. [Skills na plugins](/docs/skills) huelezea kila skill na amri inafaa kwa nini.
 
 Kisha weka jina la akaunti na matumizi yake kwenye mstari wa hali (status line) wa Claude Code:
 

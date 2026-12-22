@@ -2,10 +2,10 @@
 title: "ccam इंस्टॉल करें"
 metaTitle: "Linux, macOS और Windows पर ccam इंस्टॉल करें"
 description: "ccam को Linux, macOS या Windows पर एक कमांड, .deb पैकेज या go install से इंस्टॉल करें और ccam update से अपडेट करें। पहले Claude Code इंस्टॉल होना चाहिए।"
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam आपके लिए Claude Code शुरू करता है, इसलिए पहले [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) इंस्टॉल करें और देख लें कि `claude --version` चलता है।
@@ -89,10 +89,12 @@ ccam का पूरा फ़ायदा उठाने के लिए cca
 
 - एक skill, जो लॉग इन करने वाली या फ़ाइलें दूसरी जगह ले जाने वाली कमांड सुझाता है, पर उन्हें कभी ख़ुद नहीं चलाता;
 - `/ccam:usage`, `/ccam:ext` और `/ccam:switch` कमांड;
-- skill `/ccam:agent-driven-development`, जो किसी implementation plan के tasks और उनके reviews [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) से चलाता है, ताकि योजना का उपयोग आपके दूसरे अकाउंट्स पर पड़े (अगर plugin पहले से इंस्टॉल है, तो उसे `/plugin update` से अपडेट करें);
+- skill `/ccam:agent-driven-development`, जो किसी implementation plan के tasks और उनके reviews [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) से चलाता है, ताकि योजना का उपयोग आपके दूसरे अकाउंट्स पर पड़े (अगर plugin पहले से इंस्टॉल है, तो [उसे अपडेट करें](/docs/skills#3-update-or-remove));
 - दो hooks ([विवरण](/features/next#inside-claude-code))। जब कोई session उपयोग सीमा पर रुकता है, तो पहला hook टर्मिनल में notification दिखाता है; Linux और macOS पर [`auto_switch`](/features/auto-switch) चालू हो, तो इसके बाद ccam उस session को गुंजाइश वाले किसी दूसरे अकाउंट पर ले जाता है। दूसरा hook `/ccam:switch [account]` से बातचीत को किसी दूसरे अकाउंट को सौंपने देता है।
 
 ये hooks `ccam` चलाते हैं, इसलिए ccam उस `PATH` में होना चाहिए जो Claude Code को दिखता है। plugin एक ही बार इंस्टॉल करें: जो अकाउंट किसी ग्रुप के ज़रिए एक्सटेंशन और `settings.json` साझा करते हैं, जैसे `default` ग्रुप वाले अकाउंट, वे सब इसे लोड कर लेते हैं। कौन-से अकाउंट इसे लोड करते हैं, यह `ccam ext` बताता है।
+
+[Skills और plugins](/docs/skills) में हर skill और कमांड के बारे में है: वह क्या करती है, कब इस्तेमाल करें और Claude से क्या कहें।
 
 ## Agents pane
 

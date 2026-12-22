@@ -1,10 +1,10 @@
 ---
 title: "Jinsi ccam inavyofanya kazi"
 description: "ccam huipa kila akaunti ya Claude Code folda yake, huanzisha Claude Code kwa takriban ms 4, hushiriki faili kwa viungo na hujua matumizi ya kila akaunti."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "814092136ff9"
+sourceHash: "d1b119bdb5a0"
 ---
 
 ccam ni kizinduzi (launcher). Huipa kila akaunti folda yake ya usanidi wa Claude Code, huanzisha Claude Code kwa folda hiyo, kisha hukaa kando: Claude Code hufanya kila kitu kingine kama kawaida. Ukizijua sehemu chache zinazohusika, utaweza kutabiri ccam itafanya nini: amri itatumia akaunti ipi, akaunti zinashiriki nini, namba za matumizi zinatoka wapi, na ni lini ccam bado inaendeshwa.
@@ -84,7 +84,7 @@ Kwa kawaida hakuna sehemu yoyote ya ccam inayoendeshwa unapofanya kazi, kwa saba
 ## Mambo ambayo ccam haifanyi kamwe
 
 - Haiendeshwi kamwe chinichini wala haifuatilii matumizi yako. `auto_switch` hutenda tu baada ya Claude Code kusimamisha kipindi kwenye kikomo chake.
-- Hainakili, haishiriki wala haipitishi taarifa za kuingia, na hainakili kuingia kwenye seva za MCP. Huhuisha tokeni ya ufikiaji iliyoisha muda pale tu unapoomba, kwa `ccam usage --refresh` au `r` kwenye dashibodi, na hata hapo kwa akaunti zisizoendeshwa tu.
+- Hainakili, haishiriki wala haipitishi taarifa za kuingia, na hainakili kuingia kwenye seva za MCP. Huhuisha tokeni ya ufikiaji iliyoisha muda kwenye dashibodi na kwa `ccam usage --refresh` tu, na hata hapo kwa akaunti zisizoendeshwa tu. Taarifa za kuingia zilizo katika Keychain ya macOS huhuishwa na Claude Code, ambayo ccam huianzisha kwa muda mfupi.
 - Haihamishi faili za akaunti wakati Claude Code inaendeshwa kama akaunti hiyo: mabadiliko ya vikundi, kubadilisha majina na kuondoa akaunti hukataliwa hadi ufunge kipindi.
 - Haina telemetry. Maombi pekee inayotuma kwa hiari yake ni ukaguzi wa matumizi kwa taarifa za kuingia za kila akaunti, na ukaguzi wa dashibodi kwenye GitHub kuona kama kuna toleo jipya la ccam.
 

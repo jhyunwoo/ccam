@@ -2,10 +2,10 @@
 title: "首次设置"
 metaTitle: "首次设置：添加和切换 Claude Code 账号"
 description: "从零开始设置 ccam：添加 Claude Code 账号，迁移现有设置，为每个账号配一个 ccwork 这样的快捷命令，开启插件并查看用量。"
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 本页带你从刚装好 ccam 开始，一步步配置到只输入一个词就能切换账号。请先[安装 ccam](/docs/install)；ccam 要配合 Claude Code 使用。如果你已经在用 Claude Code，开始之前请先读本页末尾的[已经在用 ~/.claude？](#already-using-claude)。
@@ -95,7 +95,7 @@ cat error.log | ccwork -p "what caused this?"
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-会话因用量限制停下时，插件会通知你，并记下这个账号已达到限额，免得 ccam 过早地再次选中它；它还会添加 `/ccam:switch`，并让 Claude 用 `ccam agent` 把任务的一部分交给你的其他账号。插件只需安装一次：`default` 组共享扩展和 `settings.json`，组里的每个账号都会得到这个插件。`ccam ext` 会显示哪些账号加载了它（[Claude Code 插件](/docs/install#claude-code-plugin)）。
+会话因用量限制停下时，插件会通知你，并记下这个账号已达到限额，免得 ccam 过早地再次选中它；它还会添加 `/ccam:switch`，并让 Claude 用 `ccam agent` 把任务的一部分交给你的其他账号。插件只需安装一次：`default` 组共享扩展和 `settings.json`，组里的每个账号都会得到这个插件。`ccam ext` 会显示哪些账号加载了它。[技能与插件](/docs/skills)介绍了每个技能和命令各有什么用处。
 
 然后把账号名和用量显示在 Claude Code 的状态栏中：
 

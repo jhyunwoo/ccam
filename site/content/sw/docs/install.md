@@ -2,10 +2,10 @@
 title: "Sakinisha ccam"
 metaTitle: "Sakinisha ccam kwenye Linux, macOS na Windows"
 description: "Sakinisha ccam kwenye Linux, macOS au Windows kwa amri moja, kifurushi cha .deb au go install, na uisasishe kwa ccam update. Sakinisha Claude Code kwanza."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam huanzisha Claude Code kwa niaba yako, hivyo sakinisha [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) kwanza na uhakikishe kwamba `claude --version` inafanya kazi.
@@ -89,10 +89,12 @@ Plugin huongeza:
 
 - skill inayopendekeza amri zinazoingia kwenye akaunti au zinazohamisha faili, lakini haiziendeshi kamwe;
 - amri `/ccam:usage`, `/ccam:ext` na `/ccam:switch`;
-- skill `/ccam:agent-driven-development`, inayoendesha kazi za mpango na mapitio yake kupitia [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), ili matumizi ya mpango huo yaangukie kwenye akaunti zako nyingine (ikiwa tayari unayo plugin, isasishe kwa `/plugin update`);
+- skill `/ccam:agent-driven-development`, inayoendesha kazi za mpango na mapitio yake kupitia [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), ili matumizi ya mpango huo yaangukie kwenye akaunti zako nyingine (ikiwa tayari unayo plugin, [isasishe](/docs/skills#3-update-or-remove));
 - hooks mbili ([maelezo zaidi](/features/next#inside-claude-code)). Moja huonyesha arifa kwenye terminal kipindi kinaposimama kwenye kikomo cha matumizi; kwenye Linux na macOS, [`auto_switch`](/features/auto-switch) ikiwa imewashwa, ccam kisha huhamishia kipindi hicho kwenye akaunti nyingine yenye nafasi. Nyingine huiwezesha `/ccam:switch [account]` kukabidhi mazungumzo kwa akaunti nyingine.
 
 Hooks huendesha `ccam`, hivyo ccam lazima iwe kwenye `PATH` ambayo Claude Code inaiona. Inatosha kusakinisha plugin mara moja: akaunti zote zinazoshiriki viendelezi na `settings.json` kupitia kikundi, kama kikundi cha `default` kinavyofanya, huipakia. `ccam ext` huonyesha akaunti zinazoipakia.
+
+[Skills na plugins](/docs/skills) huelezea kila skill na amri: inafanya nini, inafaa lini na cha kumwambia Claude.
 
 ## Kidirisha cha agents
 

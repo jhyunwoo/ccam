@@ -2,10 +2,10 @@
 title: "ccam kurulumu"
 metaTitle: "Linux, macOS ve Windows'ta ccam kurulumu"
 description: "ccam'i Linux, macOS veya Windows'a tek komutla, .deb paketiyle ya da go install ile kurun, ccam update ile güncelleyin. Önce Claude Code kurulu olmalıdır."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam, Claude Code'u sizin yerinize başlatır. Bu yüzden önce [Claude Code'u](https://docs.claude.com/en/docs/claude-code/overview) kurun ve `claude --version` komutunun çalıştığından emin olun.
@@ -89,10 +89,12 @@ Eklentinin ekledikleri:
 
 - giriş yapan veya dosya taşıyan komutları öneren ama bunları hiçbir zaman kendisi çalıştırmayan bir beceri;
 - `/ccam:usage`, `/ccam:ext` ve `/ccam:switch` komutları;
-- `/ccam:agent-driven-development` becerisi: bir planın görevlerini ve incelemelerini [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) ile çalıştırır; böylece planın kullanımı diğer hesaplarınıza düşer (eklenti zaten kuruluysa `/plugin update` ile güncelleyin);
+- `/ccam:agent-driven-development` becerisi: bir planın görevlerini ve incelemelerini [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) ile çalıştırır; böylece planın kullanımı diğer hesaplarınıza düşer (eklenti zaten kuruluysa [güncelleyin](/docs/skills#3-update-or-remove));
 - iki hook ([ayrıntılar](/features/next#inside-claude-code)). Biri, bir oturum kullanım limitinde durduğunda terminalde bildirim gösterir; Linux ve macOS'ta [`auto_switch`](/features/auto-switch) açıksa ccam ardından oturumu payı kalan başka bir hesaba taşır. Diğeri sayesinde `/ccam:switch [account]` konuşmayı başka bir hesaba devredebilir.
 
 Hook'lar `ccam` komutunu çalıştırdığı için ccam, Claude Code'un gördüğü `PATH` içinde olmalıdır. Eklentiyi bir kez kurmanız yeterlidir: `default` grubundaki gibi uzantıları ve `settings.json` dosyasını bir grup üzerinden paylaşan hesapların hepsi eklentiyi yükler. Hangi hesapların yüklediğini `ccam ext` gösterir.
+
+[Beceriler ve eklentiler](/docs/skills) sayfası her becerinin ve komutun ne yaptığını, ne zaman kullanılacağını ve Claude'a ne söyleneceğini anlatır.
 
 ## Ajanlar paneli
 

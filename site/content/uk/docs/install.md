@@ -2,10 +2,10 @@
 title: "Встановлення ccam"
 metaTitle: "Встановлення ccam на Linux, macOS і Windows"
 description: "Встановіть ccam на Linux, macOS або Windows однією командою, з пакета .deb чи через go install, а оновлюйте командою ccam update. Спершу потрібен Claude Code."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam сам запускає Claude Code, тому спершу встановіть [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) і переконайтеся, що команда `claude --version` працює.
@@ -89,10 +89,12 @@ ccam completion powershell >> $PROFILE
 
 - навичку, яка пропонує команди для входу чи переміщення файлів, але ніколи не виконує їх сама;
 - команди `/ccam:usage`, `/ccam:ext` і `/ccam:switch`;
-- навичку `/ccam:agent-driven-development`, яка виконує завдання плану та їхні перевірки через [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), тож використання за планом лягає на ваші інші облікові записи (якщо плагін у вас уже є, оновіть його командою `/plugin update`);
+- навичку `/ccam:agent-driven-development`, яка виконує завдання плану та їхні перевірки через [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), тож використання за планом лягає на ваші інші облікові записи (якщо плагін у вас уже є, [оновіть його](/docs/skills#3-update-or-remove));
 - два хуки ([докладніше](/features/next#inside-claude-code)). Перший показує сповіщення в терміналі, коли сеанс зупиняється на ліміті використання; на Linux і macOS з увімкненим [`auto_switch`](/features/auto-switch) ccam після цього переносить сеанс в інший обліковий запис, де є запас. Другий дає змогу передати розмову іншому обліковому запису командою `/ccam:switch [account]`.
 
 Хуки викликають `ccam`, тому він має бути в `PATH`, який бачить Claude Code. Плагін достатньо встановити один раз: його завантажують усі облікові записи, що спільно використовують розширення й `settings.json` через групу, як це робить група `default`. Які саме облікові записи його завантажують, показує `ccam ext`.
+
+[Навички та плагіни](/docs/skills) пояснюють кожну навичку й команду: що вона робить, коли нею користуватися і що сказати Claude.
 
 ## Панель агентів
 

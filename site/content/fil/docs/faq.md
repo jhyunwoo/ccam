@@ -2,10 +2,10 @@
 title: "Mga madalas itanong"
 metaTitle: "ccam FAQ: maraming Claude Code account"
 description: "Mga sagot tungkol sa ccam, mga Claude Code account, usage limit, pag-share, privacy at mga suportadong system."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## Opisyal bang tool ng Anthropic ang ccam?
@@ -40,7 +40,7 @@ Patakbuhin ang `ccam next --continue` sa folder: dinadala nito ang huling usapan
 
 ## Nakikita o ipinapadala ba ng ccam ang login ko?
 
-Hindi kailanman shine-share o kinokopya ng ccam ang Claude login mo sa pagitan ng mga account, at hindi rin nito kinokopya ang mga sign-in ng mga MCP server. Binabasa lang nito ang access token ng isang account para kunin sa usage endpoint ng Anthropic ang usage ng account na iyon: para sa `ccam usage`, sa dashboard, sa `ccam doctor` at sa awtomatikong pagpili (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, at `auto_switch` kapag naabot ng session ang limit nito). Nire-renew lang nito ang expired na token kapag hiniling mo, gamit ang `ccam usage --refresh` o ang `r` sa dashboard. Sa `usage_source = "claude"`, wala itong ipinapadalang token kahit saan, at binabasa lang nito ang naka-store na login (ang file, o ang entry sa macOS Keychain) para malaman kung gumagana pa ito. Binabasa ng `ccam ext` at `ccam doctor` ang mga pangalan ng mga MCP sign-in ng isang account, pero hindi ang mga token nito. Walang telemetry ang ccam. Bukod sa mga lookup na iyon, iisa lang ang request na kusa nitong ginagawa: ang pagtingin ng dashboard sa GitHub kung may mas bagong release ng ccam, na walang dalang anumang impormasyon tungkol sa iyo o sa mga account mo.
+Hindi kailanman shine-share o kinokopya ng ccam ang Claude login mo sa pagitan ng mga account, at hindi rin nito kinokopya ang mga sign-in ng mga MCP server. Binabasa lang nito ang access token ng isang account para kunin sa usage endpoint ng Anthropic ang usage ng account na iyon: para sa `ccam usage`, sa dashboard, sa `ccam doctor` at sa awtomatikong pagpili (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, at `auto_switch` kapag naabot ng session ang limit nito). Nire-renew lang nito ang expired na token sa dashboard at gamit ang `ccam usage --refresh`, at ipinapa-renew nito sa Claude Code ang login na nasa macOS Keychain. Sa `usage_source = "claude"`, wala itong ipinapadalang token kahit saan, at binabasa lang nito ang naka-store na login (ang file, o ang entry sa macOS Keychain) para malaman kung gumagana pa ito. Binabasa ng `ccam ext` at `ccam doctor` ang mga pangalan ng mga MCP sign-in ng isang account, pero hindi ang mga token nito. Walang telemetry ang ccam. Bukod sa mga lookup na iyon, iisa lang ang request na kusa nitong ginagawa: ang pagtingin ng dashboard sa GitHub kung may mas bagong release ng ccam, na walang dalang anumang impormasyon tungkol sa iyo o sa mga account mo.
 
 ## Paano mag-sign in sa remote server?
 

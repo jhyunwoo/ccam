@@ -1,10 +1,10 @@
 ---
 title: "Przełączanie kont Claude Code: ccam i inne narzędzia"
 description: "Jak ccam wypada na tle claude-swap, CCS, clausona, clauth, CAAM, cux i innych narzędzi do przełączania kont Claude Code i które podejście do czego pasuje."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 Narzędzia do przełączania kont Claude Code działają na jeden z dwóch sposobów. Większość podmienia login w jedynym folderze `~/.claude`, więc naraz aktywne jest tylko jedno konto. Inne, w tym ccam, dają każdemu kontu własny folder przez `CLAUDE_CONFIG_DIR`, więc wszystkie konta pozostają zalogowane i kilka może działać jednocześnie. ccam dodaje do tego współdzielone ustawienia i serwery MCP oraz kontynuację rozmowy w folderze innego konta.
@@ -54,7 +54,7 @@ ccswap to fork claude-swap, który zarządza też loginami Codex. [claude-accoun
 
 ccam nigdy nie kopiuje loginu Claude z jednego miejsca w drugie. Login każdego konta zostaje we własnym folderze, a w systemie macOS w osobnym elemencie pęku kluczy tego folderu, i odnawia go sam Claude Code. Nie ma zapisanej kopii, która mogłaby się rozsynchronizować. Istniejący `~/.claude` zarejestrowany przez `ccam import` zachowuje element pęku kluczy, którego używa zwykłe `claude`, więc pozostaje zalogowany bez względu na sposób uruchomienia.
 
-ccam sam odnawia wygasły token tylko na twoją prośbę: przez `ccam usage --refresh` albo `r` w panelu. Najpierw zakłada blokadę. Nie odnawia tokena, gdy konto działa, niezależnie od tego, jak uruchomiono Claude Code (także w sesjach w tle i ich demonie), ani gdy sam Claude Code właśnie odnawia ten login, więc nigdy nie wymienia tokena, którego używa działająca sesja.
+ccam odnawia wygasły token tylko w panelu i przez `ccam usage --refresh`. Dla loginu w pęku kluczy macOS na chwilę uruchamia Claude Code i każe mu odnowić token. Każdy inny login odnawia sam: najpierw zakłada blokadę. Nie odnawia tokena, gdy konto działa, niezależnie od tego, jak uruchomiono Claude Code (także w sesjach w tle i ich demonie), ani gdy sam Claude Code właśnie odnawia ten login, więc nigdy nie wymienia tokena, którego używa działająca sesja.
 
 ### Domyślnie nic nie działa między tobą a Claude Code
 

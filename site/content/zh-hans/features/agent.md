@@ -1,10 +1,10 @@
 ---
 title: "用其他账号运行子代理"
 description: "ccam agent 以你的另一个账号运行 Claude Code 任务的一部分，并返回 Claude 的回复，让一个长任务能用上多个账号的用量。"
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Claude Code 自带的子代理和启动它们的会话使用同一个账号，消耗的也是这个账号的用量。`ccam agent "<task>"` 则在同一个文件夹中，以你的另一个账号用 `claude -p` 运行任务，并输出 Claude 的最后一条回复。从 Claude Code 会话中调用时，它就像一个消耗其他账号用量的子代理。这样，一个长任务在会话自己的账号本该耗尽用量之后，仍能继续进行。在 [herdr 或 Herdr 应用](/guides/herdr)中，它还可以改在单独的窗格或终端里运行，你可以在那里看着它工作，并回答它的权限提示（[在 herdr 中](#in-herdr)）。
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ### 在其他账号上运行整份计划
 
-ccam 插件的技能 `/ccam:agent-driven-development` 运行实现计划的方式和 superpowers 的 subagent-driven development 一样：每个任务有一个实现者，每个任务之后有一次审查，最后还有一次全面审查。不同的是，它用 `ccam agent` 启动其中的每一个，于是这份计划的用量分散到你的其他账号上，而不是落在会话自己的账号上。要修复审查发现的问题时，它用 `--resume` 继续同一个代理，代理因此保留着自己的对话。没有账号还有余量时（退出码 75），这一项工作改由会话自己的子代理完成。插件的安装方式见 [Claude Code 插件](/docs/install#claude-code-plugin)；已经装过的话，运行 `/plugin update` 即可。
+ccam 插件的技能 `/ccam:agent-driven-development` 运行实现计划的方式和 superpowers 的 subagent-driven development 一样：每个任务有一个实现者，每个任务之后有一次审查，最后还有一次全面审查。不同的是，它用 `ccam agent` 启动其中的每一个，于是这份计划的用量分散到你的其他账号上，而不是落在会话自己的账号上。要修复审查发现的问题时，它用 `--resume` 继续同一个代理，代理因此保留着自己的对话。没有账号还有余量时（退出码 75），这一项工作改由会话自己的子代理完成。插件的安装方式见 [Claude Code 插件](/docs/install#claude-code-plugin)；已经装过的话，[更新插件](/docs/skills#3-update-or-remove)即可。
 
 ### 查看代理
 
@@ -160,7 +160,7 @@ ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2
 - **窗格无法启动 ccam 时（herdr）。** ccam 通过在窗格的 shell 中输入一条简短的 `ccam` 命令来启动代理，所以 `ccam` 必须在那个 shell 的 `PATH` 中。如果窗格没有启动它，ccam 会关闭为这次运行打开的窗格（`--resume` 重用的窗格保持打开），在标准错误中说明原因，并改为在后台运行任务。如果 ccam 已在窗格中启动，但 herdr 不认识代理的 Claude Code，ccam 会停止它，关闭窗格，并以 `1` 退出。如果窗格中的 ccam 在 Claude Code 运行之前就失败了（例如找不到 `claude`），窗格会带着这条错误保持打开，ccam 以 `1` 退出。Herdr 应用通过完整路径启动 ccam，不经过 shell，所以在那里 ccam 不必在任何 PATH 中。它失败时的结局相同：没能启动 ccam 的终端会被删除，任务改在后台运行；ccam 或 Claude Code 失败的终端会保留下来供你查看。
 - **在 herdr 之外与在 Windows 上。** 在 herdr 窗格和 Herdr 应用终端之外使用 `--pane` 会以 `2` 退出。在 Windows 上，它在后台运行代理，并在标准错误中说明，因为那里的 Claude Code 只能靠杀掉进程来结束。
 
-装好 [ccam 插件](/docs/install#claude-code-plugin)后，只要 Claude Code 在 herdr 或 Herdr 应用中运行，它的技能和 `/ccam:agent-driven-development` 就会给它们启动的代理加上 `--pane`，并在用完后关闭它们自己打开的 herdr 窗格（Herdr 应用的终端由 ccam 自己删除）。已经装过插件的话，运行 `/plugin update`。
+装好 [ccam 插件](/docs/install#claude-code-plugin)后，只要 Claude Code 在 herdr 或 Herdr 应用中运行，它的技能和 `/ccam:agent-driven-development` 就会给它们启动的代理加上 `--pane`，并在用完后关闭它们自己打开的 herdr 窗格（Herdr 应用的终端由 ccam 自己删除）。已经装过插件的话，[更新插件](/docs/skills#3-update-or-remove)。
 
 ## 工作原理
 

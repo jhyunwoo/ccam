@@ -1,10 +1,10 @@
 ---
 title: "Penggunaan semua akun"
 description: "ccam usage menampilkan batas 5 jam, mingguan, dan per model semua akun Claude Code sekaligus; ccam statusline menampilkan akun dan penggunaannya di Claude Code."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage` menampilkan seberapa banyak setiap batas sudah terpakai di semua akun sekaligus: batas 5 jam, batas mingguan, dan batas mingguan khusus setiap model (seperti Fable). Pakai perintah ini sebelum memulai tugas yang panjang, atau saat Claude Code memberi tahu bahwa batas sudah dekat, untuk melihat akun mana yang masih punya sisa kuota. `ccam statusline` menampilkan nama akun dan penggunaannya di status line Claude Code selama Anda bekerja. Untuk melihat token dan perkiraan biaya di balik penggunaan itu, `ccam ccusage` menjalankan [ccusage](https://ccusage.com) pada percakapan semua akun ([di bawah](#tokens-and-costs-ccam-ccusage)).
@@ -84,7 +84,7 @@ Dengan `usage_source = "claude"` di bagian atas `config.toml` (di atas `[[group]
 
 `--safe-mode` mencegah hook, server MCP, dan plugin akun itu dijalankan, dan tidak ada sesi yang disimpan. Setiap akun perlu menjalankan Claude Code satu kali (sekitar satu detik), jadi sumber ini lebih lambat daripada `live`. Semua akun ditanya sekaligus, masing-masing dengan batas waktu 20 detik, dan cache 60 detik berlaku seperti biasa.
 
-Login yang token aksesnya sudah kedaluwarsa, atau akan kedaluwarsa dalam 5 menit, mendapat 50 detik, karena Claude Code memperbaruinya saat dimulai, dan pembaruan yang terputus bisa menghilangkan login. Jika ccam berhenti menunggu, ccam meminta Claude Code keluar dengan SIGTERM, sehingga Claude Code sempat menyelesaikan pembaruan yang sudah dimulainya (Windows tidak punya SIGTERM, jadi di sana prosesnya dihentikan paksa).
+Login yang token aksesnya sudah kedaluwarsa, atau akan kedaluwarsa dalam 5 menit, mendapat 50 detik, karena Claude Code memperbaruinya saat dimulai, dan pembaruan yang terputus bisa menghilangkan login. Jika ccam berhenti menunggu, ccam memberi pembaruan seperti itu 5 detik lagi, lalu meminta Claude Code keluar dengan SIGTERM, dan Claude Code menunggu 2 detik lagi untuk pembaruan yang sudah dimulainya (Windows tidak punya SIGTERM, jadi di sana prosesnya dihentikan paksa).
 
 Login yang sudah kedaluwarsa sepenuhnya menampilkan `` login expired → `ccam login <name>` `` tanpa menjalankan Claude Code. Claude Code menandai permintaan ini sebagai eksperimental, jadi jika permintaan itu berhenti dijawab, ccam menampilkan angka tersimpan dan `ccam doctor` melaporkannya. Jika Claude Code menjawab bahwa pengecekannya sendiri gagal, ccam menampilkan angka tersimpan dengan `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, bukan paket tanpa batas.
 
@@ -92,13 +92,13 @@ Jika `--dry-run` dipakai, ccam tidak menjalankan Claude Code, karena Claude Code
 
 ## Login yang kedaluwarsa
 
-Token akses berlaku beberapa jam, dan Claude Code memperbaruinya saat dimulai. ccam tidak memperbaruinya untuk Anda, karena memperbarui login saat sesi Claude Code sedang memakainya bisa membuat sesi itu ter-logout. Akun yang token aksesnya sudah kedaluwarsa menampilkan ``access token expired; `ccam <name>` renews it when it starts``, di atas angka tersimpannya jika ada: jalankan akun itu sekali dengan `ccam <name>`, dan Claude Code akan memperbarui tokennya. Login yang sudah kedaluwarsa sepenuhnya, karena refresh token-nya kedaluwarsa atau Claude Code menghapusnya setelah server menolaknya, menampilkan `` login expired → `ccam login <name>` `` dan perlu login baru.
+Token akses berlaku beberapa jam, dan Claude Code memperbaruinya saat dimulai. `ccam usage` tidak memperbaruinya untuk Anda, karena memperbarui login saat sesi Claude Code sedang memakainya bisa membuat sesi itu ter-logout. Akun yang token aksesnya sudah kedaluwarsa menampilkan ``access token expired; `ccam <name>` renews it when it starts``, di atas angka tersimpannya jika ada: jalankan akun itu sekali dengan `ccam <name>` dan Claude Code akan memperbarui tokennya, atau tambahkan `--refresh`. [Dasbor](/features/dashboard) memperbarui token yang kedaluwarsa seperti `--refresh`. Login yang sudah kedaluwarsa sepenuhnya, karena refresh token-nya kedaluwarsa atau Claude Code menghapusnya setelah server menolaknya, menampilkan `` login expired → `ccam login <name>` `` dan perlu login baru.
 
 ```sh
 ccam usage --refresh
 ```
 
-Dengan `--refresh`, ccam memperbarui sendiri token akses yang kedaluwarsa, tetapi hanya untuk akun yang tidak punya sesi Claude Code yang sedang berjalan, bagaimanapun sesi itu dijalankan. Login yang tersimpan di Rantai Kunci (Keychain) macOS atau di `~/.claude` yang diimpor tidak pernah diperbarui, dan satu pembaruan bisa memakan waktu hingga 30 detik ([Memperbarui token](#renewing-tokens)). Opsi ini tidak bisa digabung dengan `--dry-run`, karena menulis ulang token login: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+Dengan `--refresh`, ccam memperbarui token akses yang kedaluwarsa. Login yang tersimpan di Rantai Kunci (Keychain) macOS diperbarui oleh Claude Code, yang dijalankan ccam sebentar di folder akun itu, jadi ini juga berlaku untuk akun yang sedang berjalan dan akun yang diimpor, dan biasanya hanya butuh beberapa detik (paling lama 50). Login lain diperbarui ccam sendiri, tetapi hanya untuk akun yang tidak punya sesi Claude Code yang sedang berjalan, bagaimanapun sesi itu dijalankan, dan tidak pernah di `~/.claude` yang diimpor; pembaruan itu bisa memakan waktu hingga 30 detik ([Memperbarui token](#renewing-tokens)). Opsi ini tidak bisa digabung dengan `--dry-run`, karena menulis ulang token login: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
 
 ## Penggunaan di status line
 
@@ -185,15 +185,18 @@ Jika tidak ada informasi lain, hanya catatan itulah yang ditampilkan untuk akun 
 
 ### Memperbarui token
 
-Refresh token berotasi: memperbaruinya memberi Anda refresh token baru dan membatalkan yang lama. Jika ccam memperbarui login saat Claude Code sedang berjalan sebagai akun yang sama, sesi itu akan ter-logout. Karena itu, `ccam usage` membaca token tetapi tidak pernah menulisnya, kecuali Anda menambahkan `--refresh`. Jika opsi itu dipakai, ccam:
+Refresh token berotasi: memperbaruinya memberi Anda refresh token baru dan membatalkan yang lama. Jika ccam memperbarui login saat Claude Code sedang berjalan sebagai akun yang sama, sesi itu akan ter-logout. Karena itu, `ccam usage` membaca token tetapi tidak pernah menulisnya, kecuali Anda menambahkan `--refresh`.
+
+ccam tidak pernah menulis ke Rantai Kunci macOS. Untuk login kedaluwarsa di sana, ccam menjalankan Claude Code di folder akun itu dengan permintaan yang dijelaskan [di atas](#usage-from-claude-code-itself): Claude Code memperbarui login saat dimulai, dengan lock-nya sendiri, sehingga sesi akun itu yang sedang berjalan tetap login. Setelah itu ccam menanyakan endpoint penggunaan dengan token yang baru. Hanya satu pembaruan untuk satu login yang berjalan pada satu waktu, dan `ccam rename`, `remove`, dan `logout` menolak berjalan selama itu. Setelah Ctrl+C, pembaruan yang sudah dimulai diberi 5 detik lagi sebelum ccam meminta Claude Code keluar. Jika login masih kedaluwarsa sesudahnya, akun menampilkan `token not renewed: still expired after running Claude Code`.
+
+Untuk login di `.credentials.json`, ccam:
 
 1. menolak akun yang didaftarkan di tempatnya dengan `ccam import`, karena `claude` biasa mungkin memakai login itu tanpa sepengetahuan ccam;
-2. menolak login yang tersimpan di Rantai Kunci macOS;
-3. mengambil file lock, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, sehingga dua proses ccam tidak pernah memperbarui token yang sama bersamaan; selama lock itu dipegang, akun menampilkan `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove`, dan `logout` juga mengambil lock ini, dan menolak berjalan selama pembaruan sedang berlangsung;
-4. sambil memegang lock, menolak jika ada sesi akun itu yang sedang berjalan, bagaimanapun sesi itu dijalankan (lewat ccam, `claude` biasa, IDE, atau sesi latar belakang beserta daemon di baliknya, yang memperbarui login sendiri), dan melewati permintaan jika proses lain sudah memperbarui token;
-5. tidak mengirim apa pun selama Claude Code memegang lock pembaruannya sendiri di folder akun (`.oauth_refresh.lock`, `<folder>.lock`), karena saat itu Claude Code sedang memperbarui login tersebut;
-6. mengirim refresh token ke endpoint token dan menunggu jawabannya hingga 30 detik, sama dengan waktu yang diberikan Claude Code untuk pembaruannya sendiri. Permintaan yang sudah terkirim tidak pernah dihentikan, bahkan oleh Ctrl+C: server mungkin sudah merotasi refresh token, dan hanya responsnya yang membawa login baru. Ctrl+C atau hangup mengakhiri pengecekan lainnya, dan ccam keluar (130 setelah Ctrl+C) begitu jawaban tersimpan;
-7. menyimpan sambil memegang lock tulis Claude Code (`.storage-write.lock`) dan hanya mengubah kolom token di `.credentials.json` sesuai isinya saat itu: apa yang ditulis Claude Code sementara itu (info masuk MCP) tetap ada, login yang diperbarui Claude Code sementara itu dipertahankan, dan logout tidak pernah dibatalkan. Jika jawaban menyebutkan masa berlaku refresh token yang baru, nilai itu disimpan sebagai `refreshTokenExpiresAt`, seperti yang dilakukan Claude Code.
+2. mengambil file lock, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, sehingga dua proses ccam tidak pernah memperbarui token yang sama bersamaan; selama lock itu dipegang, akun menampilkan `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove`, dan `logout` juga mengambil lock ini, dan menolak berjalan selama pembaruan sedang berlangsung;
+3. sambil memegang lock, menolak jika ada sesi akun itu yang sedang berjalan, bagaimanapun sesi itu dijalankan (lewat ccam, `claude` biasa, IDE, atau sesi latar belakang beserta daemon di baliknya, yang memperbarui login sendiri), dan melewati permintaan jika proses lain sudah memperbarui token;
+4. tidak mengirim apa pun selama Claude Code memegang lock pembaruannya sendiri di folder akun (`.oauth_refresh.lock`, `<folder>.lock`), karena saat itu Claude Code sedang memperbarui login tersebut;
+5. mengirim refresh token ke endpoint token dan menunggu jawabannya hingga 30 detik, sama dengan waktu yang diberikan Claude Code untuk pembaruannya sendiri. Permintaan yang sudah terkirim tidak pernah dihentikan, bahkan oleh Ctrl+C: server mungkin sudah merotasi refresh token, dan hanya responsnya yang membawa login baru. Ctrl+C atau hangup mengakhiri pengecekan lainnya, dan ccam keluar (130 setelah Ctrl+C) begitu jawaban tersimpan;
+6. menyimpan sambil memegang lock tulis Claude Code (`.storage-write.lock`) dan hanya mengubah kolom token di `.credentials.json` sesuai isinya saat itu: apa yang ditulis Claude Code sementara itu (info masuk MCP) tetap ada, login yang diperbarui Claude Code sementara itu dipertahankan, dan logout tidak pernah dibatalkan. Jika jawaban menyebutkan masa berlaku refresh token yang baru, nilai itu disimpan sebagai `refreshTokenExpiresAt`, seperti yang dilakukan Claude Code.
 
 Refresh yang tidak berhasil menyebutkan alasannya, di baris akun atau di atas angka tersimpannya: misalnya `token not renewed: a session is running`, atau `login may be lost: …` jika permintaan sudah terkirim tetapi jawabannya tidak bisa dipakai atau disimpan, disertai saran untuk menjalankan `ccam login <name>` jika Claude Code kemudian meminta Anda login.
 
@@ -218,7 +221,7 @@ Di Windows, path ke ccam ditulis dengan garis miring biasa dan `~` untuk folder 
 ## Keamanan dan kasus khusus
 
 - `ccam usage` tidak pernah mengubah file token kecuali Anda menambahkan `--refresh`. Jika token akses sudah kedaluwarsa, jalankan akun itu sekali dengan `ccam <name>`, dan Claude Code akan memperbaruinya. Login yang sudah kedaluwarsa sepenuhnya memerlukan `ccam login <name>`.
-- `--refresh` tidak pernah menyentuh akun yang sedang berjalan (bahkan jika Claude Code dijalankan tanpa ccam), akun yang diimpor, atau login di Rantai Kunci. Refresh yang ditolak menampilkan angka tersimpan beserta alasannya (`token not renewed: …`).
+- `--refresh` tidak pernah menyentuh file login akun yang sedang berjalan (bahkan jika Claude Code dijalankan tanpa ccam) atau akun yang diimpor, dan menyerahkan login di Rantai Kunci kepada Claude Code. Refresh yang ditolak menampilkan angka tersimpan beserta alasannya (`token not renewed: …`).
 - Endpoint penggunaan tidak didokumentasikan secara publik dan bisa berubah. Jika itu terjadi, Anda tetap melihat angka tersimpan, dan `ccam doctor` melaporkan perubahan format.
 - Jika tidak ada angka tersimpan dan tidak ada jawaban, baris akun menampilkan `lookup failed:` beserta alasannya, misalnya `no saved usage` dengan `--source cache`.
 - File cache hanya berisi persentase dan waktu reset, tidak pernah token.

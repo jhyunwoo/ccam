@@ -1,10 +1,10 @@
 ---
 title: "Nutzung aller Konten"
 description: "ccam usage zeigt die 5-Stunden-, Wochen- und Modelllimits aller Claude Code-Konten auf einmal, und ccam statusline bringt Konto und Nutzung in Claude Code."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage` zeigt für alle Konten auf einmal, wie viel von jedem Limit verbraucht ist: vom 5-Stunden-Limit, vom Wochenlimit und vom eigenen Wochenlimit jedes Modells (etwa Fable). Ruf den Befehl auf, bevor du eine lange Aufgabe beginnst oder wenn Claude Code meldet, dass ein Limit naht. So siehst du, welches Konto noch Spielraum hat. `ccam statusline` zeigt den Kontonamen und seine Nutzung in der Statuszeile von Claude Code, während du arbeitest. Für die Tokens und geschätzten Kosten hinter der Nutzung wertet `ccam ccusage` mit [ccusage](https://ccusage.com) die Gespräche aller Konten aus ([siehe unten](#tokens-and-costs-ccam-ccusage)).
@@ -84,7 +84,7 @@ Mit `usage_source = "claude"` am Anfang von `config.toml` (vor dem ersten `[[gro
 
 `--safe-mode` verhindert, dass Hooks, MCP-Server und Plugins des Kontos starten, und Claude Code speichert keine Sitzung. Jedes Konto braucht einen Start von Claude Code (etwa eine Sekunde), daher ist diese Quelle langsamer als `live`. ccam fragt die Konten gleichzeitig ab, jedes mit einem Timeout von 20 Sekunden, und der 60-Sekunden-Cache gilt wie gewohnt.
 
-Ist das Zugriffstoken einer Anmeldung abgelaufen oder läuft es in den nächsten 5 Minuten ab, bekommt die Abfrage 50 Sekunden. Claude Code erneuert das Token nämlich beim Start, und eine abgebrochene Erneuerung kann die Anmeldung kosten. Gibt ccam eine Abfrage auf, bittet es Claude Code mit SIGTERM, sich zu beenden, damit Claude Code eine begonnene Erneuerung noch abschließt (Windows kennt kein SIGTERM, dort wird der Prozess beendet).
+Ist das Zugriffstoken einer Anmeldung abgelaufen oder läuft es in den nächsten 5 Minuten ab, bekommt die Abfrage 50 Sekunden. Claude Code erneuert das Token nämlich beim Start, und eine abgebrochene Erneuerung kann die Anmeldung kosten. Gibt ccam eine Abfrage auf, gibt es einer solchen Erneuerung noch 5 Sekunden und bittet Claude Code dann mit SIGTERM, sich zu beenden. Darauf wartet Claude Code noch 2 Sekunden auf eine begonnene Erneuerung (Windows kennt kein SIGTERM, dort wird der Prozess beendet).
 
 Eine vollständig abgelaufene Anmeldung zeigt `` login expired → `ccam login <name>` ``, ohne dass ccam Claude Code startet. Claude Code kennzeichnet die Anfrage als experimentell. Antwortet es nicht mehr darauf, zeigt ccam die gespeicherten Zahlen, und `ccam doctor` meldet das Problem. Antwortet Claude Code, dass seine eigene Abfrage fehlgeschlagen ist, zeigt ccam die gespeicherten Zahlen mit `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)` und nicht etwa einen Tarif ohne Limits.
 
@@ -92,13 +92,13 @@ Mit `--dry-run` startet ccam Claude Code nicht, denn Claude Code schreibt in den
 
 ## Abgelaufene Anmeldungen
 
-Ein Zugriffstoken gilt ein paar Stunden, und Claude Code erneuert es beim Start. ccam erneuert es nicht für dich, denn wenn ccam eine Anmeldung erneuert, während eine Claude Code-Sitzung sie nutzt, kann das die Sitzung abmelden. Ein Konto mit abgelaufenem Zugriffstoken zeigt ``access token expired; `ccam <name>` renews it when it starts``, über seinen gespeicherten Zahlen, falls es welche gibt. Starte es einmal mit `ccam <name>`, dann erneuert Claude Code das Token. Eine Anmeldung kann auch vollständig ablaufen, wenn ihr Refresh-Token abläuft oder Claude Code sie löscht, nachdem der Server sie abgelehnt hat. Dann zeigt das Konto `` login expired → `ccam login <name>` `` und braucht eine neue Anmeldung.
+Ein Zugriffstoken gilt ein paar Stunden, und Claude Code erneuert es beim Start. `ccam usage` erneuert es nicht für dich, denn wenn ccam eine Anmeldung erneuert, während eine Claude Code-Sitzung sie nutzt, kann das die Sitzung abmelden. Ein Konto mit abgelaufenem Zugriffstoken zeigt ``access token expired; `ccam <name>` renews it when it starts``, über seinen gespeicherten Zahlen, falls es welche gibt. Starte es einmal mit `ccam <name>`, dann erneuert Claude Code das Token, oder gib `--refresh` an. Das [Dashboard](/features/dashboard) erneuert abgelaufene Tokens so wie `--refresh`. Eine Anmeldung kann auch vollständig ablaufen, wenn ihr Refresh-Token abläuft oder Claude Code sie löscht, nachdem der Server sie abgelehnt hat. Dann zeigt das Konto `` login expired → `ccam login <name>` `` und braucht eine neue Anmeldung.
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh` erneuert abgelaufene Zugriffstokens selbst, aber nur für Konten ohne laufende Claude Code-Sitzung, egal wie diese Sitzung gestartet wurde. Anmeldungen im macOS-Schlüsselbund oder in einem importierten `~/.claude` erneuert die Option nie, und eine Erneuerung kann bis zu 30 Sekunden dauern ([Tokens erneuern](#renewing-tokens)). Mit `--dry-run` lässt sich die Option nicht kombinieren, weil sie Anmeldetokens neu schreibt: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+`--refresh` erneuert abgelaufene Zugriffstokens. Eine Anmeldung im macOS-Schlüsselbund erneuert Claude Code, das ccam dafür kurz im Ordner des Kontos startet. Das funktioniert deshalb auch für laufende und importierte Konten und dauert meist ein paar Sekunden (höchstens 50). Jede andere Anmeldung erneuert ccam selbst, aber nur für Konten ohne laufende Claude Code-Sitzung, egal wie diese Sitzung gestartet wurde, und nie in einem importierten `~/.claude`. Das kann bis zu 30 Sekunden dauern ([Tokens erneuern](#renewing-tokens)). Mit `--dry-run` lässt sich die Option nicht kombinieren, weil sie Anmeldetokens neu schreibt: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
 
 ## Nutzung in der Statuszeile
 
@@ -185,15 +185,18 @@ Weiß ccam sonst nichts, zeigt das Konto allein den Eintrag (`source: the usage 
 
 ### Tokens erneuern
 
-Refresh-Tokens rotieren: Wer eines erneuert, bekommt ein neues Refresh-Token, und das alte wird ungültig. Würde ccam die Anmeldung erneuern, während Claude Code mit demselben Konto läuft, wäre diese Sitzung danach abgemeldet. Deshalb liest `ccam usage` Tokens nur und schreibt sie nie, außer du gibst `--refresh` an. Dann geht ccam so vor:
+Refresh-Tokens rotieren: Wer eines erneuert, bekommt ein neues Refresh-Token, und das alte wird ungültig. Würde ccam die Anmeldung erneuern, während Claude Code mit demselben Konto läuft, wäre diese Sitzung danach abgemeldet. Deshalb liest `ccam usage` Tokens nur und schreibt sie nie, außer du gibst `--refresh` an.
+
+ccam schreibt nie in den macOS-Schlüsselbund. Bei einer abgelaufenen Anmeldung dort startet es Claude Code im Ordner des Kontos mit der [oben](#usage-from-claude-code-itself) beschriebenen Anfrage: Claude Code erneuert die Anmeldung beim Start unter seinen eigenen Sperren, sodass laufende Sitzungen des Kontos angemeldet bleiben. Danach fragt ccam den Nutzungs-Endpunkt mit dem erneuerten Token ab. Es läuft immer nur eine Erneuerung einer Anmeldung, und `ccam rename`, `remove` und `logout` brechen währenddessen ab. Nach Ctrl+C bekommt eine bereits begonnene Erneuerung noch 5 Sekunden, bevor ccam Claude Code bittet, sich zu beenden. Ist die Anmeldung danach noch abgelaufen, zeigt das Konto `token not renewed: still expired after running Claude Code`.
+
+Bei einer Anmeldung in `.credentials.json` geht ccam so vor:
 
 1. ccam lehnt Konten ab, die mit `ccam import` an Ort und Stelle registriert wurden, denn einfaches `claude` kann diese Anmeldung nutzen, ohne dass ccam davon weiß.
-2. Anmeldungen im macOS-Schlüsselbund lehnt es ebenfalls ab.
-3. Es nimmt eine Sperrdatei, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, damit nie zwei ccam-Prozesse dasselbe Token erneuern. Solange ein anderer Prozess sie hält, zeigt das Konto `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` und `logout` nehmen die Sperre ebenfalls und brechen ab, solange eine Erneuerung läuft.
-4. Unter der Sperre bricht ccam ab, wenn eine Sitzung des Kontos läuft, egal wie sie gestartet wurde: über ccam, mit einfachem `claude`, aus einer IDE oder als Hintergrundsitzung samt dem Daemon dahinter, der die Anmeldung selbst erneuert. Hat ein anderer Prozess das Token schon erneuert, lässt es die Anfrage aus.
-5. Solange Claude Code seine eigenen Erneuerungssperren im Kontoordner hält (`.oauth_refresh.lock`, `<folder>.lock`), sendet ccam nichts: Dann erneuert Claude Code diese Anmeldung gerade selbst.
-6. ccam sendet das Refresh-Token an den Token-Endpunkt und wartet bis zu 30 Sekunden auf die Antwort, so lange, wie Claude Code seinen eigenen Erneuerungen Zeit gibt. Eine gesendete Anfrage bricht ccam nie ab, auch nicht bei Ctrl+C: Der Server hat das Refresh-Token vielleicht schon rotiert, und nur seine Antwort enthält die neue Anmeldung. Ctrl+C oder ein Hangup beendet die übrigen Abfragen, und ccam beendet sich (nach Ctrl+C mit 130), sobald die Antwort gespeichert ist.
-7. ccam speichert unter der Schreibsperre von Claude Code (`.storage-write.lock`) und ändert nur die Token-Felder von `.credentials.json` in ihrem dann aktuellen Stand. Was Claude Code inzwischen geschrieben hat (etwa eine MCP-Anmeldung), bleibt erhalten, ebenso eine Anmeldung, die Claude Code inzwischen erneuert hat. Eine Abmeldung macht ccam nie rückgängig. Nennt die Antwort die Lebensdauer des neuen Refresh-Tokens, speichert ccam sie wie Claude Code als `refreshTokenExpiresAt`.
+2. Es nimmt eine Sperrdatei, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, damit nie zwei ccam-Prozesse dasselbe Token erneuern. Solange ein anderer Prozess sie hält, zeigt das Konto `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` und `logout` nehmen die Sperre ebenfalls und brechen ab, solange eine Erneuerung läuft.
+3. Unter der Sperre bricht ccam ab, wenn eine Sitzung des Kontos läuft, egal wie sie gestartet wurde: über ccam, mit einfachem `claude`, aus einer IDE oder als Hintergrundsitzung samt dem Daemon dahinter, der die Anmeldung selbst erneuert. Hat ein anderer Prozess das Token schon erneuert, lässt es die Anfrage aus.
+4. Solange Claude Code seine eigenen Erneuerungssperren im Kontoordner hält (`.oauth_refresh.lock`, `<folder>.lock`), sendet ccam nichts: Dann erneuert Claude Code diese Anmeldung gerade selbst.
+5. ccam sendet das Refresh-Token an den Token-Endpunkt und wartet bis zu 30 Sekunden auf die Antwort, so lange, wie Claude Code seinen eigenen Erneuerungen Zeit gibt. Eine gesendete Anfrage bricht ccam nie ab, auch nicht bei Ctrl+C: Der Server hat das Refresh-Token vielleicht schon rotiert, und nur seine Antwort enthält die neue Anmeldung. Ctrl+C oder ein Hangup beendet die übrigen Abfragen, und ccam beendet sich (nach Ctrl+C mit 130), sobald die Antwort gespeichert ist.
+6. ccam speichert unter der Schreibsperre von Claude Code (`.storage-write.lock`) und ändert nur die Token-Felder von `.credentials.json` in ihrem dann aktuellen Stand. Was Claude Code inzwischen geschrieben hat (etwa eine MCP-Anmeldung), bleibt erhalten, ebenso eine Anmeldung, die Claude Code inzwischen erneuert hat. Eine Abmeldung macht ccam nie rückgängig. Nennt die Antwort die Lebensdauer des neuen Refresh-Tokens, speichert ccam sie wie Claude Code als `refreshTokenExpiresAt`.
 
 Klappt eine Erneuerung nicht, steht der Grund in der Kontozeile oder über den gespeicherten Zahlen, zum Beispiel `token not renewed: a session is running`. Wurde eine Anfrage gesendet, konnte ccam die Antwort aber nicht verwenden oder speichern, steht dort `login may be lost: …`, zusammen mit dem Rat, `ccam login <name>` auszuführen, falls Claude Code dich danach zur Anmeldung auffordert.
 
@@ -218,7 +221,7 @@ Unter Windows schreibt ccam den Pfad zu ccam mit Schrägstrichen und `~` für de
 ## Sicherheit und Sonderfälle
 
 - `ccam usage` ändert nie eine Token-Datei, außer du gibst `--refresh` an. Ist ein Zugriffstoken abgelaufen, starte das Konto einmal mit `ccam <name>`, dann erneuert Claude Code es. Eine vollständig abgelaufene Anmeldung braucht `ccam login <name>`.
-- `--refresh` fasst nie laufende Konten an (auch nicht, wenn Claude Code ohne ccam gestartet wurde), ebenso wenig importierte Konten oder Anmeldungen im Schlüsselbund. Eine abgelehnte Erneuerung zeigt die gespeicherten Zahlen und den Grund (`token not renewed: …`).
+- `--refresh` fasst nie die Anmeldedatei eines laufenden Kontos an (auch nicht, wenn Claude Code ohne ccam gestartet wurde) und nie die eines importierten Kontos. Anmeldungen im Schlüsselbund überlässt es Claude Code. Eine abgelehnte Erneuerung zeigt die gespeicherten Zahlen und den Grund (`token not renewed: …`).
 - Der Nutzungs-Endpunkt ist nicht öffentlich dokumentiert und kann sich ändern. Passiert das, siehst du weiterhin gespeicherte Zahlen, und `ccam doctor` meldet die Formatänderung.
 - Gibt es weder gespeicherte Zahlen noch eine Antwort, zeigt die Kontozeile `lookup failed:` und den Grund, zum Beispiel `no saved usage` mit `--source cache`.
 - Die Cache-Dateien enthalten nur Prozentwerte und Reset-Zeiten, nie Tokens.

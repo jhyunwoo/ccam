@@ -2,10 +2,10 @@
 title: "Häufig gestellte Fragen"
 metaTitle: "ccam-FAQ: mehrere Claude Code-Konten"
 description: "Antworten zu ccam, Claude Code-Konten, Nutzungslimits, Teilen, Datenschutz und unterstützten Systemen."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## Ist ccam ein offizielles Tool von Anthropic?
@@ -40,7 +40,7 @@ Führe im Ordner `ccam next --continue` aus: Das nimmt das letzte Gespräch des 
 
 ## Sieht oder sendet ccam meine Anmeldung?
 
-ccam teilt oder kopiert deine Claude-Anmeldung nie zwischen Konten und kopiert nie die Anmeldungen bei MCP-Servern. Das Zugriffstoken eines Kontos liest ccam nur, um beim Nutzungs-Endpunkt von Anthropic die Nutzung dieses Kontos abzufragen: für `ccam usage`, das Dashboard, `ccam doctor` und die automatische Auswahl (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback` und `auto_switch`, wenn eine Sitzung ihr Limit erreicht). Ein abgelaufenes Token erneuert es nur, wenn du darum bittest, mit `ccam usage --refresh` oder `r` im Dashboard. Mit `usage_source = "claude"` sendet es nirgendwohin ein Token und liest die gespeicherte Anmeldung (die Datei oder den Eintrag im Schlüsselbund von macOS) nur, um festzustellen, ob sie noch gültig ist. `ccam ext` und `ccam doctor` lesen die Namen der MCP-Anmeldungen eines Kontos, nie deren Tokens. ccam hat keine Telemetrie. Abgesehen von diesen Abfragen stellt es von sich aus nur eine einzige Anfrage: Das Dashboard fragt bei GitHub nach einem neueren ccam-Release, und diese Anfrage enthält nichts über dich oder deine Konten.
+ccam teilt oder kopiert deine Claude-Anmeldung nie zwischen Konten und kopiert nie die Anmeldungen bei MCP-Servern. Das Zugriffstoken eines Kontos liest ccam nur, um beim Nutzungs-Endpunkt von Anthropic die Nutzung dieses Kontos abzufragen: für `ccam usage`, das Dashboard, `ccam doctor` und die automatische Auswahl (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback` und `auto_switch`, wenn eine Sitzung ihr Limit erreicht). Ein abgelaufenes Token erneuert es nur im Dashboard und mit `ccam usage --refresh`, und eine Anmeldung im Schlüsselbund von macOS lässt es von Claude Code erneuern. Mit `usage_source = "claude"` sendet es nirgendwohin ein Token und liest die gespeicherte Anmeldung (die Datei oder den Eintrag im Schlüsselbund von macOS) nur, um festzustellen, ob sie noch gültig ist. `ccam ext` und `ccam doctor` lesen die Namen der MCP-Anmeldungen eines Kontos, nie deren Tokens. ccam hat keine Telemetrie. Abgesehen von diesen Abfragen stellt es von sich aus nur eine einzige Anfrage: Das Dashboard fragt bei GitHub nach einem neueren ccam-Release, und diese Anfrage enthält nichts über dich oder deine Konten.
 
 ## Wie melde ich mich auf einem entfernten Server an?
 

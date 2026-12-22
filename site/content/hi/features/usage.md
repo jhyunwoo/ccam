@@ -1,10 +1,10 @@
 ---
 title: "हर अकाउंट का उपयोग"
 description: "ccam usage हर Claude Code अकाउंट की 5 घंटे की, साप्ताहिक और मॉडल वाली सीमाएँ एक साथ दिखाता है; ccam statusline अकाउंट और उसका उपयोग Claude Code में दिखाता है।"
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage` सभी अकाउंट्स के लिए एक साथ दिखाता है कि हर सीमा का कितना हिस्सा इस्तेमाल हो चुका है: 5 घंटे की सीमा, साप्ताहिक सीमा और हर मॉडल की अपनी साप्ताहिक सीमा (जैसे Fable)। कोई लंबा काम शुरू करने से पहले, या जब Claude Code बताए कि कोई सीमा पास है, इसे चलाकर देख लें कि किस अकाउंट में गुंजाइश बची है। `ccam statusline` काम करते समय Claude Code की स्टेटस लाइन में अकाउंट का नाम और उसका उपयोग दिखाता है। इस उपयोग के पीछे के tokens और अनुमानित लागत जानने के लिए `ccam ccusage` हर अकाउंट की बातचीत पर [ccusage](https://ccusage.com) चलाता है ([नीचे देखें](#tokens-and-costs-ccam-ccusage))।
@@ -84,7 +84,7 @@ ccam usage --no-cache
 
 `--safe-mode` की वजह से अकाउंट के hooks, MCP सर्वर और plugins शुरू नहीं होते, और कोई session सेव नहीं होता। हर अकाउंट के लिए Claude Code को एक बार शुरू करना पड़ता है (लगभग एक सेकंड), इसलिए यह स्रोत `live` से धीमा है। ccam सभी अकाउंट्स से एक साथ पूछता है, हर अकाउंट के लिए 20 सेकंड का timeout रहता है, और 60 सेकंड वाला cache हमेशा की तरह लागू होता है।
 
-जिस लॉगिन का access token एक्सपायर हो चुका है, या 5 मिनट के भीतर एक्सपायर होने वाला है, उसे 50 सेकंड मिलते हैं। वजह यह है कि Claude Code शुरू होते समय token renew करता है, और बीच में कटे renewal से लॉगिन खो सकता है। अगर ccam किसी जाँच को बीच में छोड़ता है, तो वह SIGTERM भेजकर Claude Code से बंद होने को कहता है, ताकि Claude Code शुरू किया हुआ renewal पूरा कर ले (Windows में SIGTERM नहीं है, इसलिए वहाँ ccam process को सीधे ख़त्म कर देता है)।
+जिस लॉगिन का access token एक्सपायर हो चुका है, या 5 मिनट के भीतर एक्सपायर होने वाला है, उसे 50 सेकंड मिलते हैं। वजह यह है कि Claude Code शुरू होते समय token renew करता है, और बीच में कटे renewal से लॉगिन खो सकता है। अगर ccam किसी जाँच को बीच में छोड़ता है, तो वह ऐसे renewal को 5 सेकंड और देता है और फिर SIGTERM भेजकर Claude Code से बंद होने को कहता है; इस पर Claude Code शुरू किया हुआ renewal पूरा करने के लिए 2 सेकंड और रुकता है (Windows में SIGTERM नहीं है, इसलिए वहाँ ccam process को सीधे ख़त्म कर देता है)।
 
 जो लॉगिन पूरी तरह एक्सपायर हो चुका है, उस पर Claude Code शुरू किए बिना ही `` login expired → `ccam login <name>` `` दिखता है। Claude Code इस request को प्रायोगिक मानता है, इसलिए अगर वह जवाब देना बंद कर दे, तो ccam सेव की गई संख्याएँ दिखाता है और `ccam doctor` इसकी सूचना देता है। जब Claude Code जवाब देता है कि उसकी अपनी जाँच विफल हो गई, तो ccam सेव की गई संख्याओं के साथ `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)` दिखाता है; वह इसे बिना सीमा वाला प्लान नहीं मान लेता।
 
@@ -92,13 +92,13 @@ ccam usage --no-cache
 
 ## एक्सपायर हुए लॉगिन
 
-access token कुछ घंटे चलता है, और Claude Code शुरू होते समय उसे renew कर लेता है। ccam आपके लिए उसे renew नहीं करता, क्योंकि जब कोई Claude Code session उसी लॉगिन को इस्तेमाल कर रहा हो, तब renew करने से वह session साइन आउट हो सकता है। जिस अकाउंट का access token एक्सपायर हो चुका है, उस पर ``access token expired; `ccam <name>` renews it when it starts`` दिखता है, और अगर उसकी सेव की गई संख्याएँ हैं, तो यह लाइन उनके ऊपर आती है। अकाउंट को एक बार `ccam <name>` से शुरू करें, तो Claude Code token renew कर देगा। कोई लॉगिन पूरी तरह एक्सपायर भी हो सकता है: उसका refresh token एक्सपायर हो गया हो, या सर्वर के मना करने पर Claude Code ने उसे हटा दिया हो। ऐसे लॉगिन पर `` login expired → `ccam login <name>` `` दिखता है, और उसके लिए नया लॉगिन चाहिए।
+access token कुछ घंटे चलता है, और Claude Code शुरू होते समय उसे renew कर लेता है। `ccam usage` आपके लिए उसे renew नहीं करता, क्योंकि जब कोई Claude Code session उसी लॉगिन को इस्तेमाल कर रहा हो, तब renew करने से वह session साइन आउट हो सकता है। जिस अकाउंट का access token एक्सपायर हो चुका है, उस पर ``access token expired; `ccam <name>` renews it when it starts`` दिखता है, और अगर उसकी सेव की गई संख्याएँ हैं, तो यह लाइन उनके ऊपर आती है। अकाउंट को एक बार `ccam <name>` से शुरू करें, तो Claude Code token renew कर देगा, या `--refresh` दें। [डैशबोर्ड](/features/dashboard) एक्सपायर हुए tokens को वैसे ही renew करता है जैसे `--refresh` करता है। कोई लॉगिन पूरी तरह एक्सपायर भी हो सकता है: उसका refresh token एक्सपायर हो गया हो, या सर्वर के मना करने पर Claude Code ने उसे हटा दिया हो। ऐसे लॉगिन पर `` login expired → `ccam login <name>` `` दिखता है, और उसके लिए नया लॉगिन चाहिए।
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh` एक्सपायर हुए access tokens को ख़ुद renew करता है, लेकिन सिर्फ़ उन अकाउंट्स के लिए जिनका कोई Claude Code session नहीं चल रहा, चाहे वह session किसी भी तरह शुरू हुआ हो। macOS कीचेन में या import किए गए `~/.claude` में रखे लॉगिन यह कभी renew नहीं करता, और एक renewal में 30 सेकंड तक लग सकते हैं ([tokens renew करना](#renewing-tokens))। इसे `--dry-run` के साथ नहीं चलाया जा सकता, क्योंकि यह लॉगिन tokens दोबारा लिखता है: `--dry-run cannot be combined with --refresh, which rewrites login tokens`।
+`--refresh` एक्सपायर हुए access tokens renew करता है। macOS कीचेन में रखे लॉगिन को Claude Code renew करता है, जिसे ccam अकाउंट के फ़ोल्डर में कुछ देर के लिए शुरू करता है; इसलिए यह चल रहे और import किए गए अकाउंट्स के लिए भी काम करता है और आम तौर पर कुछ सेकंड लेता है (ज़्यादा से ज़्यादा 50)। बाक़ी हर लॉगिन को ccam ख़ुद renew करता है, लेकिन सिर्फ़ उन अकाउंट्स के लिए जिनका कोई Claude Code session नहीं चल रहा, चाहे वह session किसी भी तरह शुरू हुआ हो, और import किए गए `~/.claude` में कभी नहीं; इसमें 30 सेकंड तक लग सकते हैं ([tokens renew करना](#renewing-tokens))। इसे `--dry-run` के साथ नहीं चलाया जा सकता, क्योंकि यह लॉगिन tokens दोबारा लिखता है: `--dry-run cannot be combined with --refresh, which rewrites login tokens`।
 
 ## स्टेटस लाइन में उपयोग
 
@@ -185,15 +185,18 @@ endpoint दो फ़ॉर्मैट में जवाब देता ह
 
 ### tokens renew करना
 
-refresh tokens बदलते रहते हैं: एक को renew करने पर नया refresh token मिलता है और पुराना बेकार हो जाता है। अगर Claude Code उसी अकाउंट से चल रहा हो और उसी दौरान ccam लॉगिन renew कर दे, तो वह session साइन आउट हो जाएगा। इसलिए `ccam usage` tokens सिर्फ़ पढ़ता है, कभी लिखता नहीं, जब तक आप `--refresh` न दें। उस हालत में ccam:
+refresh tokens बदलते रहते हैं: एक को renew करने पर नया refresh token मिलता है और पुराना बेकार हो जाता है। अगर Claude Code उसी अकाउंट से चल रहा हो और उसी दौरान ccam लॉगिन renew कर दे, तो वह session साइन आउट हो जाएगा। इसलिए `ccam usage` tokens सिर्फ़ पढ़ता है, कभी लिखता नहीं, जब तक आप `--refresh` न दें।
+
+ccam macOS कीचेन में कभी नहीं लिखता। वहाँ के एक्सपायर हुए लॉगिन के लिए वह अकाउंट के फ़ोल्डर में Claude Code शुरू करता है, उसी request के साथ जो [ऊपर](#usage-from-claude-code-itself) बताई है: Claude Code शुरू होते समय अपने locks के साथ लॉगिन renew करता है, इसलिए अकाउंट के चल रहे sessions साइन इन बने रहते हैं। फिर ccam renew हुए token से usage endpoint से पूछता है। एक लॉगिन का एक समय में एक ही renewal चलता है, और तब तक `ccam rename`, `remove` और `logout` मना करते हैं। Ctrl+C के बाद, शुरू हो चुके renewal को 5 सेकंड और मिलते हैं, उसके बाद ccam Claude Code से बाहर निकलने को कहता है। उसके बाद भी लॉगिन एक्सपायर रहे, तो अकाउंट पर `token not renewed: still expired after running Claude Code` दिखता है।
+
+`.credentials.json` वाले लॉगिन के लिए ccam:
 
 1. `ccam import` से उसी जगह रजिस्टर हुए अकाउंट्स के लिए मना कर देता है, क्योंकि सीधे चलाया गया `claude` ccam की जानकारी के बिना वही लॉगिन इस्तेमाल कर सकता है;
-2. macOS कीचेन में रखे लॉगिन के लिए मना कर देता है;
-3. lock फ़ाइल `~/.local/state/ccam/locks/profile-<name>.refresh.lock` लेता है, ताकि दो ccam processes कभी एक ही token को renew न करें। जब तक यह lock किसी दूसरे process के पास है, अकाउंट पर `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)` दिखता है। `ccam rename`, `remove` और `logout` भी यही lock लेते हैं, और renewal चलते समय मना कर देते हैं;
-4. lock मिलने के बाद, अगर अकाउंट का कोई session चल रहा है, तो मना कर देता है, चाहे वह session किसी भी तरह शुरू हुआ हो (ccam से, सीधे `claude` से, किसी IDE से, या background session और उसके पीछे चलने वाले daemon से, जो लॉगिन ख़ुद renew करता है); और अगर किसी दूसरे process ने token पहले ही renew कर दिया है, तो request नहीं भेजता;
-5. जब तक अकाउंट फ़ोल्डर में Claude Code के अपने renewal locks (`.oauth_refresh.lock`, `<folder>.lock`) मौजूद हैं, कुछ नहीं भेजता, क्योंकि उस समय Claude Code ख़ुद वह लॉगिन renew कर रहा होता है;
-6. refresh token को token endpoint पर भेजता है और जवाब के लिए 30 सेकंड तक रुकता है, यानी उतना ही समय जितना Claude Code अपने renewals को देता है। भेजी जा चुकी request को ccam बीच में कभी नहीं रोकता, Ctrl+C पर भी नहीं: हो सकता है सर्वर refresh token बदल चुका हो, और नया लॉगिन सिर्फ़ उसके जवाब में आता है। Ctrl+C या hangup बाक़ी जाँचें रोक देता है, और जवाब सेव होते ही ccam बाहर निकल जाता है (Ctrl+C के बाद exit code 130 के साथ);
-7. Claude Code का write lock (`.storage-write.lock`) लेकर सेव करता है, और `.credentials.json` में, वह उस समय जैसी भी हो, सिर्फ़ token वाले fields बदलता है: इस बीच Claude Code ने जो लिखा (जैसे कोई MCP साइन-इन), वह बना रहता है; इस बीच Claude Code ने जो लॉगिन renew किया, वही रखा जाता है; और logout कभी पलटा नहीं जाता। अगर जवाब में नए refresh token की उम्र दी हो, तो ccam उसे Claude Code की तरह `refreshTokenExpiresAt` में रखता है।
+2. lock फ़ाइल `~/.local/state/ccam/locks/profile-<name>.refresh.lock` लेता है, ताकि दो ccam processes कभी एक ही token को renew न करें। जब तक यह lock किसी दूसरे process के पास है, अकाउंट पर `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)` दिखता है। `ccam rename`, `remove` और `logout` भी यही lock लेते हैं, और renewal चलते समय मना कर देते हैं;
+3. lock मिलने के बाद, अगर अकाउंट का कोई session चल रहा है, तो मना कर देता है, चाहे वह session किसी भी तरह शुरू हुआ हो (ccam से, सीधे `claude` से, किसी IDE से, या background session और उसके पीछे चलने वाले daemon से, जो लॉगिन ख़ुद renew करता है); और अगर किसी दूसरे process ने token पहले ही renew कर दिया है, तो request नहीं भेजता;
+4. जब तक अकाउंट फ़ोल्डर में Claude Code के अपने renewal locks (`.oauth_refresh.lock`, `<folder>.lock`) मौजूद हैं, कुछ नहीं भेजता, क्योंकि उस समय Claude Code ख़ुद वह लॉगिन renew कर रहा होता है;
+5. refresh token को token endpoint पर भेजता है और जवाब के लिए 30 सेकंड तक रुकता है, यानी उतना ही समय जितना Claude Code अपने renewals को देता है। भेजी जा चुकी request को ccam बीच में कभी नहीं रोकता, Ctrl+C पर भी नहीं: हो सकता है सर्वर refresh token बदल चुका हो, और नया लॉगिन सिर्फ़ उसके जवाब में आता है। Ctrl+C या hangup बाक़ी जाँचें रोक देता है, और जवाब सेव होते ही ccam बाहर निकल जाता है (Ctrl+C के बाद exit code 130 के साथ);
+6. Claude Code का write lock (`.storage-write.lock`) लेकर सेव करता है, और `.credentials.json` में, वह उस समय जैसी भी हो, सिर्फ़ token वाले fields बदलता है: इस बीच Claude Code ने जो लिखा (जैसे कोई MCP साइन-इन), वह बना रहता है; इस बीच Claude Code ने जो लॉगिन renew किया, वही रखा जाता है; और logout कभी पलटा नहीं जाता। अगर जवाब में नए refresh token की उम्र दी हो, तो ccam उसे Claude Code की तरह `refreshTokenExpiresAt` में रखता है।
 
 जो refresh पूरा नहीं हो पाता, उसका कारण अकाउंट की लाइन पर या उसकी सेव की गई संख्याओं के ऊपर दिखता है: जैसे `token not renewed: a session is running`, या अगर request भेजी गई पर उसका जवाब इस्तेमाल या सेव न हो सका, तो `login may be lost: …`, साथ में यह सलाह कि अगर इसके बाद Claude Code लॉग इन करने को कहे, तो `ccam login <name>` चलाएँ।
 
@@ -218,7 +221,7 @@ Windows पर ccam अपना पाथ forward slashes के साथ औ�
 ## सुरक्षा और विशेष स्थितियाँ
 
 - जब तक आप `--refresh` न दें, `ccam usage` token फ़ाइल कभी नहीं बदलता। access token एक्सपायर हो जाए, तो अकाउंट को एक बार `ccam <name>` से चलाएँ; Claude Code उसे renew कर देगा। पूरी तरह एक्सपायर हुए लॉगिन के लिए `ccam login <name>` चलाना होगा।
-- `--refresh` चल रहे अकाउंट्स (तब भी जब Claude Code ccam के बिना शुरू हुआ हो), import किए गए अकाउंट्स और कीचेन वाले लॉगिन को कभी नहीं छूता। जो refresh मना हो जाता है, उसके लिए सेव की गई संख्याएँ और कारण दिखते हैं (`token not renewed: …`)।
+- `--refresh` चल रहे अकाउंट (तब भी जब Claude Code ccam के बिना शुरू हुआ हो) या import किए गए अकाउंट की लॉगिन फ़ाइल को कभी नहीं छूता, और कीचेन वाले लॉगिन Claude Code पर छोड़ देता है। जो refresh मना हो जाता है, उसके लिए सेव की गई संख्याएँ और कारण दिखते हैं (`token not renewed: …`)।
 - usage endpoint का कोई सार्वजनिक दस्तावेज़ नहीं है और यह बदल सकता है। ऐसा होने पर भी आपको सेव की गई संख्याएँ दिखती रहती हैं, और `ccam doctor` फ़ॉर्मैट के बदलाव की सूचना देता है।
 - न सेव की गई संख्याएँ हों, न जवाब मिले, तो अकाउंट की लाइन पर `lookup failed:` और कारण दिखता है, जैसे `--source cache` के साथ `no saved usage`।
 - cache फ़ाइलों में सिर्फ़ प्रतिशत और रीसेट समय रहते हैं, tokens कभी नहीं।

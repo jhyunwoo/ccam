@@ -1,10 +1,10 @@
 ---
 title: "所有帳號的用量"
 description: "ccam usage 一次顯示所有 Claude Code 帳號的 5 小時限制、每週限制和各模型的限制，ccam statusline 則在 Claude Code 中顯示帳號和用量。"
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage` 會一次列出所有帳號在每項限制中各用了多少：5 小時限制、每週限制，以及各模型自己的每週限制（例如 Fable）。在開始長時間的任務之前，或 Claude Code 提醒你快到限制時，可以用它查看哪個帳號還有剩餘額度。`ccam statusline` 則會在你工作時，把帳號名稱和用量顯示在 Claude Code 的狀態列。如果想看用量背後的 token 數和預估費用，可以用 `ccam ccusage`，它會對每個帳號的對話執行 [ccusage](https://ccusage.com)（[見下文](#tokens-and-costs-ccam-ccusage)）。
@@ -84,7 +84,7 @@ ccam usage --no-cache
 
 `--safe-mode` 讓帳號的 hook、MCP 伺服器和外掛都不啟動，也不儲存任何工作階段。每個帳號都要啟動一次 Claude Code（大約一秒），所以這個來源比 `live` 慢。所有帳號會同時查詢，每個帳號的逾時為 20 秒，60 秒快取也照常適用。
 
-如果登入的存取權杖已經過期，或會在 5 分鐘內過期，逾時會放寬到 50 秒，因為 Claude Code 啟動時會更新權杖，而更新一旦被中斷，登入資訊可能就會遺失。ccam 放棄某次查詢時，會用 SIGTERM 要求 Claude Code 結束，讓它完成已經開始的更新（Windows 沒有 SIGTERM，所以在 Windows 上會直接終止行程）。
+如果登入的存取權杖已經過期，或會在 5 分鐘內過期，逾時會放寬到 50 秒，因為 Claude Code 啟動時會更新權杖，而更新一旦被中斷，登入資訊可能就會遺失。ccam 放棄某次查詢時，會先多給這樣的更新 5 秒，再用 SIGTERM 要求 Claude Code 結束，Claude Code 收到後會再多等 2 秒，讓已經開始的更新完成（Windows 沒有 SIGTERM，所以在 Windows 上會直接終止行程）。
 
 登入完全過期時，ccam 不會啟動 Claude Code，而是直接顯示 `` login expired → `ccam login <name>` ``。Claude Code 把這個請求標示為實驗性功能，所以如果它不再回應，ccam 會顯示已儲存的數字，`ccam doctor` 也會回報。如果 Claude Code 回報它自己的查詢失敗，ccam 會顯示已儲存的數字並附上 `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`，而不會把帳號顯示成沒有限制的方案。
 
@@ -92,13 +92,13 @@ ccam usage --no-cache
 
 ## 登入過期
 
-存取權杖的有效期限只有幾個小時，Claude Code 會在啟動時更新它。ccam 不會替你更新，因為如果 Claude Code 工作階段正在使用這份登入，這時更新可能會讓那個工作階段被登出。存取權杖已過期的帳號會顯示 ``access token expired; `ccam <name>` renews it when it starts``，如果有已儲存的數字，這一行會出現在數字上方：用 `ccam <name>` 啟動該帳號一次，Claude Code 就會更新權杖。如果登入已完全過期（更新權杖過期，或伺服器拒絕後 Claude Code 已清除它），帳號會顯示 `` login expired → `ccam login <name>` ``，需要重新登入。
+存取權杖的有效期限只有幾個小時，Claude Code 會在啟動時更新它。`ccam usage` 不會替你更新，因為如果 Claude Code 工作階段正在使用這份登入，這時更新可能會讓那個工作階段被登出。存取權杖已過期的帳號會顯示 ``access token expired; `ccam <name>` renews it when it starts``，如果有已儲存的數字，這一行會出現在數字上方：用 `ccam <name>` 啟動該帳號一次，Claude Code 就會更新權杖，或加上 `--refresh`。[儀表板](/features/dashboard)會像 `--refresh` 一樣更新過期的權杖。如果登入已完全過期（更新權杖過期，或伺服器拒絕後 Claude Code 已清除它），帳號會顯示 `` login expired → `ccam login <name>` ``，需要重新登入。
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh` 會自行更新過期的存取權杖，但只限於沒有任何 Claude Code 工作階段在執行的帳號，不論那個工作階段是怎麼啟動的。它絕不更新存放在 macOS 鑰匙圈或匯入的 `~/.claude` 中的登入資訊，而且一次更新最多可能需要 30 秒（[權杖更新](#renewing-tokens)）。它會改寫登入權杖，所以不能和 `--dry-run` 一起使用：`--dry-run cannot be combined with --refresh, which rewrites login tokens`。
+`--refresh` 會更新過期的存取權杖。存放在 macOS 鑰匙圈中的登入資訊，由 Claude Code 更新：ccam 會短暫地在帳號資料夾中啟動它，所以執行中的帳號和匯入的帳號也適用，通常只要幾秒（最多 50 秒）。其他登入資訊由 ccam 自己更新，但只限於沒有任何 Claude Code 工作階段在執行的帳號（不論那個工作階段是怎麼啟動的），而且絕不更新匯入的 `~/.claude`；這一次更新最多可能需要 30 秒（[權杖更新](#renewing-tokens)）。它會改寫登入權杖，所以不能和 `--dry-run` 一起使用：`--dry-run cannot be combined with --refresh, which rewrites login tokens`。
 
 ## 在狀態列顯示用量
 
@@ -185,15 +185,18 @@ Claude Code 因用量限制而停止某一輪時，[ccam 外掛](/docs/install#c
 
 ### 權杖更新
 
-更新權杖會輪替：每更新一次，就會拿到新的更新權杖，舊的則隨之失效。如果 ccam 在 Claude Code 以同一個帳號執行時更新登入，那個工作階段就會被登出。所以 `ccam usage` 只讀取權杖、從不寫入，除非你加上 `--refresh`。這時 ccam 會：
+更新權杖會輪替：每更新一次，就會拿到新的更新權杖，舊的則隨之失效。如果 ccam 在 Claude Code 以同一個帳號執行時更新登入，那個工作階段就會被登出。所以 `ccam usage` 只讀取權杖、從不寫入，除非你加上 `--refresh`。
+
+ccam 絕不寫入 macOS 鑰匙圈。遇到鑰匙圈中已過期的登入資訊，它會在帳號資料夾中啟動 Claude Code，送出[上面](#usage-from-claude-code-itself)說明的請求：Claude Code 啟動時會在自己的鎖之下更新登入資訊，所以該帳號正在執行的工作階段不會被登出。接著 ccam 用更新後的權杖查詢用量端點。同一份登入資訊同一時間只會進行一次更新，這段期間 `ccam rename`、`remove` 和 `logout` 會拒絕執行。按 Ctrl+C 後，已經開始的更新會再多給 5 秒，ccam 才會要求 Claude Code 結束。如果之後登入資訊仍然過期，帳號會顯示 `token not renewed: still expired after running Claude Code`。
+
+對於 `.credentials.json` 中的登入資訊，ccam 會：
 
 1. 拒絕以 `ccam import` 原地登錄的帳號，因為直接執行的 `claude` 可能會在 ccam 不知道的時候使用那份登入資訊；
-2. 拒絕存放在 macOS 鑰匙圈中的登入資訊；
-3. 取得鎖定檔 `~/.local/state/ccam/locks/profile-<name>.refresh.lock`，避免兩個 ccam 行程同時更新同一個權杖；鎖被占用時，帳號會顯示 `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`。`ccam rename`、`remove` 和 `logout` 也會取得這個鎖，並在更新進行期間拒絕執行；
-4. 持有鎖之後，只要該帳號有工作階段在執行就拒絕，不論它是怎麼啟動的（透過 ccam、直接執行 `claude`、IDE，或背景工作階段和它背後那個會自行更新登入的常駐程式）；如果另一個行程已經更新了權杖，就略過請求；
-5. Claude Code 在帳號資料夾中持有它自己的更新鎖（`.oauth_refresh.lock`、`<folder>.lock`）時，不送出任何請求：這表示 Claude Code 正在更新那份登入；
-6. 把更新權杖送到權杖端點，並等待回應最多 30 秒，這和 Claude Code 自己更新時給的時間相同。請求一旦送出就絕不中斷，即使按 Ctrl+C 也一樣：伺服器可能已經輪替了更新權杖，而新的登入資訊只在它的回應裡。Ctrl+C 或掛斷會結束其他查詢，等回應儲存好之後 ccam 才結束（按 Ctrl+C 後的結束代碼為 130）；
-7. 在 Claude Code 的寫入鎖（`.storage-write.lock`）下儲存，而且只變更 `.credentials.json` 當下內容中的權杖欄位：Claude Code 在這段期間寫入的內容（例如 MCP 登入）會保留，Claude Code 在這段期間更新的登入也會保留；如果這段期間帳號已經登出，ccam 也絕不會讓它恢復登入。如果回應提供了新更新權杖的有效期限，ccam 會像 Claude Code 一樣把它存為 `refreshTokenExpiresAt`。
+2. 取得鎖定檔 `~/.local/state/ccam/locks/profile-<name>.refresh.lock`，避免兩個 ccam 行程同時更新同一個權杖；鎖被占用時，帳號會顯示 `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`。`ccam rename`、`remove` 和 `logout` 也會取得這個鎖，並在更新進行期間拒絕執行；
+3. 持有鎖之後，只要該帳號有工作階段在執行就拒絕，不論它是怎麼啟動的（透過 ccam、直接執行 `claude`、IDE，或背景工作階段和它背後那個會自行更新登入的常駐程式）；如果另一個行程已經更新了權杖，就略過請求；
+4. Claude Code 在帳號資料夾中持有它自己的更新鎖（`.oauth_refresh.lock`、`<folder>.lock`）時，不送出任何請求：這表示 Claude Code 正在更新那份登入；
+5. 把更新權杖送到權杖端點，並等待回應最多 30 秒，這和 Claude Code 自己更新時給的時間相同。請求一旦送出就絕不中斷，即使按 Ctrl+C 也一樣：伺服器可能已經輪替了更新權杖，而新的登入資訊只在它的回應裡。Ctrl+C 或掛斷會結束其他查詢，等回應儲存好之後 ccam 才結束（按 Ctrl+C 後的結束代碼為 130）；
+6. 在 Claude Code 的寫入鎖（`.storage-write.lock`）下儲存，而且只變更 `.credentials.json` 當下內容中的權杖欄位：Claude Code 在這段期間寫入的內容（例如 MCP 登入）會保留，Claude Code 在這段期間更新的登入也會保留；如果這段期間帳號已經登出，ccam 也絕不會讓它恢復登入。如果回應提供了新更新權杖的有效期限，ccam 會像 Claude Code 一樣把它存為 `refreshTokenExpiresAt`。
 
 更新沒有成功時，會在帳號那一行或已儲存的數字上方說明原因，例如 `token not renewed: a session is running`；如果請求已經送出，但回應無法使用或儲存，則顯示 `login may be lost: …`，並建議你：如果 Claude Code 之後要求你登入，就執行 `ccam login <name>`。
 
@@ -218,7 +221,7 @@ Claude Code 會執行狀態列指令，並透過管線傳給它一份 JSON 文�
 ## 安全性和特殊情況
 
 - 除非你加上 `--refresh`，否則 `ccam usage` 絕不變更權杖檔案。存取權杖過期時，用 `ccam <name>` 執行該帳號一次，Claude Code 就會更新它。完全過期的登入則需要執行 `ccam login <name>`。
-- `--refresh` 絕不碰正在執行的帳號（即使 Claude Code 不是透過 ccam 啟動的）、匯入的帳號或鑰匙圈中的登入資訊。拒絕更新時，帳號會顯示已儲存的數字和原因（`token not renewed: …`）。
+- `--refresh` 絕不碰執行中帳號的登入檔案（即使 Claude Code 不是透過 ccam 啟動的）或匯入帳號的登入檔案，鑰匙圈中的登入資訊則交給 Claude Code。拒絕更新時，帳號會顯示已儲存的數字和原因（`token not renewed: …`）。
 - 用量端點沒有公開文件，隨時可能變更。即使變更了，你仍然看得到已儲存的數字，`ccam doctor` 也會回報格式已改變。
 - 既沒有已儲存的數字、也沒有回應時，帳號那一行會顯示 `lookup failed:` 和原因，例如加上 `--source cache` 時的 `no saved usage`。
 - 快取檔案只存放百分比和重設時間，絕不存放權杖。

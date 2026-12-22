@@ -2,10 +2,10 @@
 title: "常見問題"
 metaTitle: "ccam 常見問題：多個 Claude Code 帳號"
 description: "關於 ccam、Claude Code 帳號、用量限制、共用、隱私和支援的作業系統的常見問題與解答。"
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## ccam 是 Anthropic 的官方工具嗎？
@@ -40,7 +40,7 @@ sourceHash: "63d2a5791279"
 
 ## ccam 會看到或傳送我的登入資訊嗎？
 
-ccam 絕不會在帳號之間共用或複製你的 Claude 登入資訊，也絕不複製 MCP 伺服器的登入。它讀取帳號的存取權杖只有一個用途：向 Anthropic 的用量端點查詢該帳號的用量，供 `ccam usage`、儀表板、`ccam doctor` 和自動選擇使用（`ccam next --auto`、`ccam pick`、`ccam agent`、`--fallback`，以及工作階段達到限制時的 `auto_switch`）。只有在你要求時（執行 `ccam usage --refresh`，或在儀表板按 `r`），它才會更新過期的權杖；設定 `usage_source = "claude"` 時，它不會把權杖送到任何地方，讀取儲存的登入資訊（檔案，或 macOS 鑰匙圈中的項目）也只是為了判斷是否仍然有效。`ccam ext` 和 `ccam doctor` 只讀取帳號中 MCP 登入的名稱，絕不讀取權杖。ccam 沒有遙測。除了這些查詢，它唯一會自行發出的請求，是儀表板向 GitHub 檢查有沒有較新的 ccam 發行版本，其中不含任何關於你或你帳號的資訊。
+ccam 絕不會在帳號之間共用或複製你的 Claude 登入資訊，也絕不複製 MCP 伺服器的登入。它讀取帳號的存取權杖只有一個用途：向 Anthropic 的用量端點查詢該帳號的用量，供 `ccam usage`、儀表板、`ccam doctor` 和自動選擇使用（`ccam next --auto`、`ccam pick`、`ccam agent`、`--fallback`，以及工作階段達到限制時的 `auto_switch`）。它只會在儀表板中和執行 `ccam usage --refresh` 時更新過期的權杖，存放在 macOS 鑰匙圈中的登入資訊則交給 Claude Code 更新；設定 `usage_source = "claude"` 時，它不會把權杖送到任何地方，讀取儲存的登入資訊（檔案，或 macOS 鑰匙圈中的項目）也只是為了判斷是否仍然有效。`ccam ext` 和 `ccam doctor` 只讀取帳號中 MCP 登入的名稱，絕不讀取權杖。ccam 沒有遙測。除了這些查詢，它唯一會自行發出的請求，是儀表板向 GitHub 檢查有沒有較新的 ccam 發行版本，其中不含任何關於你或你帳號的資訊。
 
 ## 如何在遠端伺服器上登入？
 

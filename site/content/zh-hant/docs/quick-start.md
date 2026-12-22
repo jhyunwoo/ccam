@@ -2,10 +2,10 @@
 title: "初次設定"
 metaTitle: "初次設定：新增和切換 Claude Code 帳號"
 description: "從頭設定 ccam：新增你的 Claude Code 帳號、帶入現有的設定、為每個帳號建立 ccwork 這類快捷指令、開啟外掛，並查看用量。"
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 這一頁從剛安裝好的 ccam 開始，帶你設定到只要輸入一個詞就能切換帳號。請先[安裝 ccam](/docs/install)；ccam 需要搭配 Claude Code 使用。如果你已經在使用 Claude Code，開始之前請先閱讀本頁最後的[已經在使用 ~/.claude？](#already-using-claude)。
@@ -95,7 +95,7 @@ cat error.log | ccwork -p "what caused this?"
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-工作階段因用量限制而停止時，外掛會通知你，並記下這次限制，讓 ccam 不會太早又選到那個帳號。它還會加入 `/ccam:switch`，並讓 Claude 能用 `ccam agent` 把任務的一部分交給你的其他帳號。外掛只需安裝一次：`default` 群組會共用擴充功能和 `settings.json`，所以群組中的每個帳號都會取得外掛。`ccam ext` 會列出哪些帳號載入了外掛（[Claude Code 外掛](/docs/install#claude-code-plugin)）。
+工作階段因用量限制而停止時，外掛會通知你，並記下這次限制，讓 ccam 不會太早又選到那個帳號。它還會加入 `/ccam:switch`，並讓 Claude 能用 `ccam agent` 把任務的一部分交給你的其他帳號。外掛只需安裝一次：`default` 群組會共用擴充功能和 `settings.json`，所以群組中的每個帳號都會取得外掛。`ccam ext` 會列出哪些帳號載入了外掛。[技能與外掛](/docs/skills)說明每個技能和指令的用途。
 
 接著讓 Claude Code 的狀態列顯示帳號名稱和用量：
 

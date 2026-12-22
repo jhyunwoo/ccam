@@ -2,10 +2,10 @@
 title: "Domande frequenti"
 metaTitle: "FAQ di ccam: più account Claude Code"
 description: "Risposte su ccam, account Claude Code, limiti di utilizzo, condivisione, privacy e sistemi supportati."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## ccam è uno strumento ufficiale di Anthropic?
@@ -40,7 +40,7 @@ Esegui `ccam next --continue` nella cartella: porta l'ultima conversazione della
 
 ## ccam vede o invia il mio login?
 
-ccam non condivide e non copia mai il tuo login Claude da un account all'altro, e non copia mai gli accessi ai server MCP. Legge il token di accesso di un account solo per chiedere all'endpoint di utilizzo di Anthropic quanto ha consumato quell'account: per `ccam usage`, la dashboard, `ccam doctor` e la scelta automatica (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback` e `auto_switch` quando una sessione arriva al limite). Rinnova un token scaduto solo quando glielo chiedi, con `ccam usage --refresh` o con `r` nella dashboard; con `usage_source = "claude"` non invia alcun token e legge il login salvato (il file, o la voce nel Portachiavi di macOS) solo per capire se funziona ancora. `ccam ext` e `ccam doctor` leggono i nomi degli accessi ai server MCP di un account, mai i loro token. ccam non ha telemetria. A parte queste consultazioni, l'unica richiesta che fa di sua iniziativa è il controllo della dashboard su GitHub per vedere se esiste una release più recente di ccam, e questa richiesta non contiene nulla su di te o sui tuoi account.
+ccam non condivide e non copia mai il tuo login Claude da un account all'altro, e non copia mai gli accessi ai server MCP. Legge il token di accesso di un account solo per chiedere all'endpoint di utilizzo di Anthropic quanto ha consumato quell'account: per `ccam usage`, la dashboard, `ccam doctor` e la scelta automatica (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback` e `auto_switch` quando una sessione arriva al limite). Rinnova un token scaduto solo nella dashboard e con `ccam usage --refresh`, e fa rinnovare a Claude Code un login che si trova nel Portachiavi di macOS; con `usage_source = "claude"` non invia alcun token e legge il login salvato (il file, o la voce nel Portachiavi di macOS) solo per capire se funziona ancora. `ccam ext` e `ccam doctor` leggono i nomi degli accessi ai server MCP di un account, mai i loro token. ccam non ha telemetria. A parte queste consultazioni, l'unica richiesta che fa di sua iniziativa è il controllo della dashboard su GitHub per vedere se esiste una release più recente di ccam, e questa richiesta non contiene nulla su di te o sui tuoi account.
 
 ## Come accedo su un server remoto?
 

@@ -1,10 +1,10 @@
 ---
 title: "ccam nasıl çalışır"
 description: "ccam her Claude Code hesabını ayrı klasörde tutar, Claude Code'u yaklaşık 4 ms'de başlatır, dosyaları bağlantılarla paylaşır ve her hesabın kullanımını bilir."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "814092136ff9"
+sourceHash: "d1b119bdb5a0"
 ---
 
 ccam bir başlatıcıdır. Her hesaba ayrı bir Claude Code yapılandırma klasörü verir, Claude Code'u o klasörle başlatır ve sonra aradan çekilir: geri kalan her şeyi Claude Code her zamanki gibi yapar. İşin içindeki birkaç parçayı tanırsanız ccam'in ne yapacağını önceden kestirebilirsiniz: bir komutun hangi hesabı kullandığını, hesapların neleri paylaştığını, kullanım sayılarının nereden geldiğini ve ccam'in hangi durumlarda çalışmayı sürdürdüğünü.
@@ -84,7 +84,7 @@ Varsayılan olarak siz çalışırken ccam'in hiçbir parçası çalışmaz: cca
 ## ccam'in asla yapmadıkları
 
 - Arka planda çalışmaz, kullanımınızı izlemez. `auto_switch` ancak Claude Code bir oturumu limitinde durdurduktan sonra harekete geçer.
-- Bir girişi asla kopyalamaz, paylaşmaz ya da başkasına aktarmaz; MCP sunucularının girişlerini de kopyalamaz. Süresi dolmuş bir erişim tokenını yalnızca siz isterseniz, `ccam usage --refresh` ile ya da kontrol panelinde `r` tuşuyla yeniler ve bunu da yalnızca çalışmayan hesaplarda yapar.
+- Bir girişi asla kopyalamaz, paylaşmaz ya da başkasına aktarmaz; MCP sunucularının girişlerini de kopyalamaz. Süresi dolmuş bir erişim tokenını yalnızca kontrol panelinde ve `ccam usage --refresh` ile yeniler ve bunu da yalnızca çalışmayan hesaplarda yapar. macOS Anahtar Zinciri'ndeki bir girişi, ccam'in bir an başlattığı Claude Code yeniler.
 - Claude Code bir hesapla çalışırken o hesabın dosyalarını taşımaz: siz oturumdan çıkana kadar grup değişiklikleri, yeniden adlandırma ve kaldırma işlemleri reddedilir.
 - Telemetri içermez. Kendiliğinden yaptığı istekler yalnızca her hesabın kendi girişiyle yapılan kullanım sorguları ve kontrol panelinin daha yeni bir ccam sürümü olup olmadığını GitHub'da denetlemesidir.
 

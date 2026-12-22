@@ -2,10 +2,10 @@
 title: "安装 ccam"
 metaTitle: "在 Linux、macOS 和 Windows 上安装 ccam"
 description: "在 Linux、macOS 或 Windows 上用一条命令、.deb 软件包或 go install 安装 ccam，之后用 ccam update 更新。需要先装好 Claude Code。"
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam 负责替你启动 Claude Code，所以请先安装 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)，并确认 `claude --version` 能正常运行。
@@ -89,10 +89,12 @@ ccam completion powershell >> $PROFILE
 
 - 一个技能：会建议执行登录或移动文件的命令，但从不自己运行；
 - `/ccam:usage`、`/ccam:ext` 和 `/ccam:switch` 三个命令；
-- 技能 `/ccam:agent-driven-development`：它通过 [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) 运行计划中的各个任务和对应的审查，让这份计划的用量落在你的其他账号上（已经装过插件的话，用 `/plugin update` 更新）；
+- 技能 `/ccam:agent-driven-development`：它通过 [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) 运行计划中的各个任务和对应的审查，让这份计划的用量落在你的其他账号上（已经装过插件的话，[更新插件](/docs/skills#3-update-or-remove)）；
 - 两个钩子（[详情](/features/next#inside-claude-code)）。一个在会话因用量限制停下时显示终端通知；在 Linux 和 macOS 上，如果开启了 [`auto_switch`](/features/auto-switch)，ccam 随后会把会话移到另一个还有余量的账号。另一个让 `/ccam:switch [account]` 把对话交给另一个账号。
 
 钩子会运行 `ccam`，因此 ccam 必须在 Claude Code 看得到的 `PATH` 里。插件只需安装一次：像 `default` 组那样通过组共享扩展和 `settings.json` 的账号，都会加载它。`ccam ext` 会显示哪些账号加载了它。
+
+[技能与插件](/docs/skills)逐一介绍每个技能和命令：它做什么、什么时候用，以及对 Claude 说什么。
 
 ## Agents 窗格
 

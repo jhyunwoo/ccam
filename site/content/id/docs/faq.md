@@ -2,10 +2,10 @@
 title: "Pertanyaan yang sering diajukan"
 metaTitle: "FAQ ccam: beberapa akun Claude Code"
 description: "Jawaban seputar ccam, akun Claude Code, batas penggunaan, berbagi antarakun, privasi, dan sistem yang didukung."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## Apakah ccam alat resmi dari Anthropic?
@@ -40,7 +40,7 @@ Jalankan `ccam next --continue` di folder itu: perintah ini membawa percakapan t
 
 ## Apakah ccam melihat atau mengirim login saya?
 
-ccam tidak pernah membagikan atau menyalin login Claude Anda antarakun, dan tidak pernah menyalin info masuk server MCP. ccam membaca token akses sebuah akun hanya untuk menanyakan penggunaan akun itu ke endpoint penggunaan Anthropic: untuk `ccam usage`, dasbor, `ccam doctor`, dan pemilihan otomatis (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, serta `auto_switch` saat sesi mencapai batasnya). ccam hanya memperbarui token yang kedaluwarsa jika Anda memintanya, dengan `ccam usage --refresh` atau `r` di dasbor. Dengan `usage_source = "claude"`, ccam tidak mengirim token ke mana pun, dan membaca login yang tersimpan (file, atau entri Rantai Kunci macOS) hanya untuk mengetahui apakah login itu masih berfungsi. `ccam ext` dan `ccam doctor` membaca nama info masuk MCP sebuah akun, tidak pernah tokennya. ccam tidak punya telemetri. Selain pengecekan penggunaan itu, satu-satunya permintaan yang dikirim ccam atas inisiatif sendiri adalah pengecekan rilis ccam yang lebih baru di GitHub oleh dasbor, dan permintaan itu tidak membawa informasi apa pun tentang Anda atau akun Anda.
+ccam tidak pernah membagikan atau menyalin login Claude Anda antarakun, dan tidak pernah menyalin info masuk server MCP. ccam membaca token akses sebuah akun hanya untuk menanyakan penggunaan akun itu ke endpoint penggunaan Anthropic: untuk `ccam usage`, dasbor, `ccam doctor`, dan pemilihan otomatis (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, serta `auto_switch` saat sesi mencapai batasnya). ccam memperbarui token yang kedaluwarsa hanya di dasbor dan dengan `ccam usage --refresh`, dan meminta Claude Code memperbarui login yang ada di Rantai Kunci macOS. Dengan `usage_source = "claude"`, ccam tidak mengirim token ke mana pun, dan membaca login yang tersimpan (file, atau entri Rantai Kunci macOS) hanya untuk mengetahui apakah login itu masih berfungsi. `ccam ext` dan `ccam doctor` membaca nama info masuk MCP sebuah akun, tidak pernah tokennya. ccam tidak punya telemetri. Selain pengecekan penggunaan itu, satu-satunya permintaan yang dikirim ccam atas inisiatif sendiri adalah pengecekan rilis ccam yang lebih baru di GitHub oleh dasbor, dan permintaan itu tidak membawa informasi apa pun tentang Anda atau akun Anda.
 
 ## Bagaimana cara login di server jarak jauh?
 

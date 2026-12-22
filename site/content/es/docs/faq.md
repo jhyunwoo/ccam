@@ -2,10 +2,10 @@
 title: "Preguntas frecuentes"
 metaTitle: "Preguntas frecuentes: varias cuentas de Claude Code"
 description: "Respuestas sobre ccam, las cuentas de Claude Code, los límites de uso, el uso compartido, la privacidad y los sistemas compatibles."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## ¿ccam es una herramienta oficial de Anthropic?
@@ -40,7 +40,7 @@ Ejecuta `ccam next --continue` en la carpeta: lleva la última conversación de 
 
 ## ¿ccam ve o envía mi inicio de sesión?
 
-ccam nunca comparte ni copia tu inicio de sesión de Claude entre cuentas, y nunca copia los inicios de sesión de los servidores MCP. Solo lee el token de acceso de una cuenta para pedirle al endpoint de uso de Anthropic el uso de esa cuenta: para `ccam usage`, el panel, `ccam doctor` y la elección automática (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, y `auto_switch` cuando una sesión llega a su límite). Solo renueva un token vencido cuando se lo pides, con `ccam usage --refresh` o con `r` en el panel; con `usage_source = "claude"`, no envía ningún token a ningún sitio y lee el inicio de sesión guardado (el archivo o la entrada del Llavero de macOS) solo para saber si sigue siendo válido. `ccam ext` y `ccam doctor` leen los nombres de los inicios de sesión MCP de una cuenta, nunca sus tokens. ccam no tiene telemetría. Aparte de esas consultas, la única solicitud que hace por iniciativa propia es la comprobación en GitHub que hace el panel por si hay una versión más reciente de ccam, y no incluye nada sobre ti ni sobre tus cuentas.
+ccam nunca comparte ni copia tu inicio de sesión de Claude entre cuentas, y nunca copia los inicios de sesión de los servidores MCP. Solo lee el token de acceso de una cuenta para pedirle al endpoint de uso de Anthropic el uso de esa cuenta: para `ccam usage`, el panel, `ccam doctor` y la elección automática (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, y `auto_switch` cuando una sesión llega a su límite). Solo renueva un token vencido en el panel y con `ccam usage --refresh`, y hace que Claude Code renueve un inicio de sesión que está en el Llavero de macOS; con `usage_source = "claude"`, no envía ningún token a ningún sitio y lee el inicio de sesión guardado (el archivo o la entrada del Llavero de macOS) solo para saber si sigue siendo válido. `ccam ext` y `ccam doctor` leen los nombres de los inicios de sesión MCP de una cuenta, nunca sus tokens. ccam no tiene telemetría. Aparte de esas consultas, la única solicitud que hace por iniciativa propia es la comprobación en GitHub que hace el panel por si hay una versión más reciente de ccam, y no incluye nada sobre ti ni sobre tus cuentas.
 
 ## ¿Cómo inicio sesión en un servidor remoto?
 

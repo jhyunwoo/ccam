@@ -2,10 +2,10 @@
 title: "Configuração inicial"
 metaTitle: "Configuração inicial: trocar de conta no Claude Code"
 description: "Configure o ccam do zero: adicione suas contas do Claude Code, traga suas configurações, dê a cada uma um atalho como ccwork, ative o plugin e veja o uso."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 Esta página parte de uma instalação nova e termina com contas que você troca digitando uma só palavra. Antes, [instale o ccam](/docs/install); ele precisa do Claude Code. Se você já usa o Claude Code, leia [Já usa o ~/.claude?](#already-using-claude), no fim desta página, antes de começar.
@@ -95,7 +95,7 @@ Mais dois passos tornam mais fácil lidar com os limites de uso. Primeiro, insta
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-O plugin avisa quando uma sessão para em um limite de uso, registra o limite para que o ccam não escolha essa conta de novo cedo demais, adiciona o `/ccam:switch` e permite que o Claude passe partes de uma tarefa para as suas outras contas com `ccam agent`. Basta instalá-lo uma vez: o grupo `default` compartilha as extensões e o `settings.json`, então todas as contas dele recebem o plugin. O `ccam ext` mostra quais contas o carregam ([Plugin do Claude Code](/docs/install#claude-code-plugin)).
+O plugin avisa quando uma sessão para em um limite de uso, registra o limite para que o ccam não escolha essa conta de novo cedo demais, adiciona o `/ccam:switch` e permite que o Claude passe partes de uma tarefa para as suas outras contas com `ccam agent`. Basta instalá-lo uma vez: o grupo `default` compartilha as extensões e o `settings.json`, então todas as contas dele recebem o plugin. O `ccam ext` mostra quais contas o carregam. [Skills e plugins](/docs/skills) explica para que serve cada skill e cada comando.
 
 Depois, coloque o nome da conta e o uso dela na linha de status do Claude Code:
 

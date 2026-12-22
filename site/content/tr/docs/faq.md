@@ -2,10 +2,10 @@
 title: "Sık sorulan sorular"
 metaTitle: "ccam SSS: birden fazla Claude Code hesabı"
 description: "ccam, Claude Code hesapları, kullanım limitleri, paylaşım, gizlilik ve desteklenen sistemler hakkında sık sorulan soruların yanıtları."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## ccam resmi bir Anthropic aracı mı?
@@ -40,7 +40,7 @@ Klasörde `ccam next --continue` çalıştırın: komut klasörün son konuşmas
 
 ## ccam giriş bilgilerimi görür ya da bir yere gönderir mi?
 
-ccam, Claude girişinizi hesaplar arasında asla paylaşmaz ya da kopyalamaz; MCP sunucularının girişlerini de kopyalamaz. Bir hesabın erişim tokenını yalnızca o hesabın kullanımını Anthropic'in kullanım uç noktasına sormak için okur. Bunu `ccam usage`, kontrol paneli, `ccam doctor` ve otomatik seçim (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback` ve bir oturum limitine ulaştığında `auto_switch`) için yapar. Süresi dolmuş bir tokenı yalnızca siz isterseniz yeniler: `ccam usage --refresh` ile ya da kontrol panelinde `r` tuşuyla. `usage_source = "claude"` ayarında hiçbir yere token göndermez; kayıtlı girişi (dosyayı ya da macOS Anahtar Zinciri kaydını) yalnızca hâlâ geçerli olup olmadığını anlamak için okur. `ccam ext` ve `ccam doctor`, bir hesabın MCP girişlerinin yalnızca adlarını okur, tokenlarını asla okumaz. ccam'de telemetri yoktur. Bu sorguların dışında kendiliğinden yaptığı tek istek, kontrol panelinin GitHub'da daha yeni bir ccam sürümü olup olmadığına bakmasıdır; bu istek de sizinle ya da hesaplarınızla ilgili hiçbir bilgi taşımaz.
+ccam, Claude girişinizi hesaplar arasında asla paylaşmaz ya da kopyalamaz; MCP sunucularının girişlerini de kopyalamaz. Bir hesabın erişim tokenını yalnızca o hesabın kullanımını Anthropic'in kullanım uç noktasına sormak için okur. Bunu `ccam usage`, kontrol paneli, `ccam doctor` ve otomatik seçim (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback` ve bir oturum limitine ulaştığında `auto_switch`) için yapar. Süresi dolmuş bir tokenı yalnızca kontrol panelinde ve `ccam usage --refresh` ile yeniler; macOS Anahtar Zinciri'ndeki bir girişi ise Claude Code'a yenilettirir. `usage_source = "claude"` ayarında hiçbir yere token göndermez; kayıtlı girişi (dosyayı ya da macOS Anahtar Zinciri kaydını) yalnızca hâlâ geçerli olup olmadığını anlamak için okur. `ccam ext` ve `ccam doctor`, bir hesabın MCP girişlerinin yalnızca adlarını okur, tokenlarını asla okumaz. ccam'de telemetri yoktur. Bu sorguların dışında kendiliğinden yaptığı tek istek, kontrol panelinin GitHub'da daha yeni bir ccam sürümü olup olmadığına bakmasıdır; bu istek de sizinle ya da hesaplarınızla ilgili hiçbir bilgi taşımaz.
 
 ## Uzak bir sunucuda nasıl giriş yaparım?
 

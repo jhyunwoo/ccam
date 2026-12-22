@@ -2,10 +2,10 @@
 title: "ccam ইনস্টল করুন"
 metaTitle: "Linux, macOS ও Windows-এ ccam ইনস্টল করুন"
 description: "Linux, macOS বা Windows-এ একটি কমান্ডে, .deb প্যাকেজ বা go install দিয়ে ccam ইনস্টল করুন, আর ccam update দিয়ে আপডেট করুন। আগে Claude Code ইনস্টল থাকতে হবে।"
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam আপনার হয়ে Claude Code চালু করে, তাই আগে [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ইনস্টল করে নিন, আর দেখে নিন `claude --version` কাজ করছে কি না।
@@ -89,10 +89,12 @@ ccam-এর পুরো সুবিধা পেতে ccam প্লাগই
 
 - একটি স্কিল, যা লগইন করার বা ফাইল সরানোর কমান্ড প্রস্তাব করে, কিন্তু নিজে কখনও চালায় না;
 - `/ccam:usage`, `/ccam:ext` ও `/ccam:switch` কমান্ড;
-- স্কিল `/ccam:agent-driven-development`, যা কোনো ইমপ্লিমেন্টেশন পরিকল্পনার কাজগুলো আর সেগুলোর রিভিউ [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) দিয়ে চালায়, ফলে পরিকল্পনার ব্যবহার আপনার অন্য অ্যাকাউন্টগুলোতে গিয়ে পড়ে (প্লাগইন আগে থেকে থাকলে `/plugin update` দিয়ে আপডেট করুন);
+- স্কিল `/ccam:agent-driven-development`, যা কোনো ইমপ্লিমেন্টেশন পরিকল্পনার কাজগুলো আর সেগুলোর রিভিউ [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) দিয়ে চালায়, ফলে পরিকল্পনার ব্যবহার আপনার অন্য অ্যাকাউন্টগুলোতে গিয়ে পড়ে (প্লাগইন আগে থেকে থাকলে [আপডেট করুন](/docs/skills#3-update-or-remove));
 - দুটি হুক ([বিস্তারিত](/features/next#inside-claude-code))। প্রথমটি কোনো সেশন ব্যবহারের সীমায় থেমে গেলে টার্মিনালে নোটিফিকেশন দেখায়; Linux ও macOS-এ [`auto_switch`](/features/auto-switch) চালু থাকলে এরপর ccam সেশনটি জায়গা আছে এমন অন্য অ্যাকাউন্টে সরিয়ে নেয়। দ্বিতীয়টির সাহায্যে `/ccam:switch [account]` কথোপকথনটি অন্য অ্যাকাউন্টের হাতে তুলে দেয়।
 
 হুকগুলো `ccam` চালায়, তাই Claude Code যে `PATH` দেখে, তাতে ccam থাকতে হবে। প্লাগইনটি একবার ইনস্টল করলেই চলে: যেসব অ্যাকাউন্ট গ্রুপের মাধ্যমে এক্সটেনশন ও `settings.json` শেয়ার করে (যেমন `default` গ্রুপের অ্যাকাউন্টগুলো), সেগুলোর প্রতিটিই এটি লোড করে। কোন কোন অ্যাকাউন্ট এটি লোড করে, তা দেখায় `ccam ext`।
+
+[স্কিল ও প্লাগইন](/docs/skills) পাতায় প্রতিটি স্কিল ও কমান্ডের কথা আছে: সেটি কী করে, কখন কাজে লাগে আর Claude-কে কী বলতে হয়।
 
 ## এজেন্ট প্যানেল
 

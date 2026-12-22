@@ -2,10 +2,10 @@
 title: "Tambayoyin da ake yawan yi"
 metaTitle: "Tambayoyi game da ccam: asusun Claude Code da dama"
 description: "Amsoshi game da ccam, asusun Claude Code, iyakokin amfani, rabawa, sirri da tsarukan aiki da ccam ke tallafawa."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## Shin ccam kayan aikin Anthropic ne na hukuma?
@@ -40,7 +40,7 @@ Ka gudanar da `ccam next --continue` a cikin foldar: yana kai tattaunawar ƙarsh
 
 ## Shin ccam yana ganin bayanan shigata, ko yana aika su?
 
-ccam ba ya taɓa raba ko kwafar shigar Claude ɗinka tsakanin asusai, kuma ba ya taɓa kwafar shigar sabobin MCP. Yana karanta access token na asusu ne kawai don ya tambayi endpoint na amfani na Anthropic game da amfanin wannan asusun: don `ccam usage`, dashboard, `ccam doctor` da zaɓi na atomatik (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, da `auto_switch` idan zama ya kai iyakarsa). Yana sabunta token da ya ƙare ne kawai idan ka nema, da `ccam usage --refresh` ko `r` a dashboard. Da `usage_source = "claude"`, ba ya aika token zuwa ko'ina, kuma yana karanta shigar da aka ajiye (fayil ɗin, ko abin da ke Keychain na macOS) ne kawai don ya san ko har yanzu tana aiki. `ccam ext` da `ccam doctor` suna karanta sunayen shigar MCP na asusu, ba token ɗinsu ba. ccam ba shi da telemetry. Ban da waɗannan, buƙata ɗaya tilo da yake yi da kansa ita ce dubawar da dashboard ke yi a GitHub game da sabon sakin ccam, kuma ba ta ɗauke da wani bayani game da kai ko asusanka.
+ccam ba ya taɓa raba ko kwafar shigar Claude ɗinka tsakanin asusai, kuma ba ya taɓa kwafar shigar sabobin MCP. Yana karanta access token na asusu ne kawai don ya tambayi endpoint na amfani na Anthropic game da amfanin wannan asusun: don `ccam usage`, dashboard, `ccam doctor` da zaɓi na atomatik (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, da `auto_switch` idan zama ya kai iyakarsa). Yana sabunta token da ya ƙare ne kawai a dashboard da kuma da `ccam usage --refresh`, kuma yana sa Claude Code ya sabunta shigar da ke cikin Keychain na macOS. Da `usage_source = "claude"`, ba ya aika token zuwa ko'ina, kuma yana karanta shigar da aka ajiye (fayil ɗin, ko abin da ke Keychain na macOS) ne kawai don ya san ko har yanzu tana aiki. `ccam ext` da `ccam doctor` suna karanta sunayen shigar MCP na asusu, ba token ɗinsu ba. ccam ba shi da telemetry. Ban da waɗannan, buƙata ɗaya tilo da yake yi da kansa ita ce dubawar da dashboard ke yi a GitHub game da sabon sakin ccam, kuma ba ta ɗauke da wani bayani game da kai ko asusanka.
 
 ## Ta yaya zan shiga a sabar da ke nesa?
 

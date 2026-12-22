@@ -2,10 +2,10 @@
 title: "نصب ccam"
 metaTitle: "نصب ccam روی Linux، macOS و Windows"
 description: "ccam را روی Linux، macOS یا Windows با یک فرمان، بسته .deb یا go install نصب کنید و با ccam update به‌روز نگه دارید. پیش از آن Claude Code را نصب کنید."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam خودش Claude Code را برایتان اجرا می‌کند؛ پس اول [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) را نصب کنید و مطمئن شوید `claude --version` کار می‌کند.
@@ -89,10 +89,12 @@ ccam completion powershell >> $PROFILE
 
 - مهارتی که فرمان‌های ورود به حساب یا جابه‌جایی فایل‌ها را پیشنهاد می‌دهد، اما هرگز خودش اجرایشان نمی‌کند؛
 - فرمان‌های `/ccam:usage`، `/ccam:ext` و `/ccam:switch`؛
-- مهارت `/ccam:agent-driven-development` که کارهای یک طرح و بازبینی‌های آن‌ها را با [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) اجرا می‌کند تا مصرف طرح روی حساب‌های دیگرتان بیفتد (اگر پلاگین را از قبل دارید، با `/plugin update` به‌روزش کنید)؛
+- مهارت `/ccam:agent-driven-development` که کارهای یک طرح و بازبینی‌های آن‌ها را با [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) اجرا می‌کند تا مصرف طرح روی حساب‌های دیگرتان بیفتد (اگر پلاگین را از قبل دارید، [به‌روزش کنید](/docs/skills#3-update-or-remove))؛
 - دو هوک ([جزئیات](/features/next#inside-claude-code)). اولی وقتی نشستی در سقف مصرف متوقف شود، در ترمینال اعلان نشان می‌دهد؛ در Linux و macOS، اگر [`auto_switch`](/features/auto-switch) روشن باشد، ccam پس از آن نشست را به حساب دیگری که ظرفیت دارد منتقل می‌کند. با هوک دوم، `/ccam:switch [account]` می‌تواند گفتگو را به حساب دیگری بسپارد.
 
 هوک‌ها `ccam` را اجرا می‌کنند؛ پس Claude Code باید آن را در `PATH` خودش پیدا کند. پلاگین را فقط یک بار نصب کنید: همه حساب‌هایی که افزونه‌ها و `settings.json` را در یک گروه به اشتراک می‌گذارند (مثل گروه `default`) آن را بارگذاری می‌کنند. `ccam ext` نشان می‌دهد کدام حساب‌ها آن را بارگذاری می‌کنند.
+
+[مهارت‌ها و پلاگین‌ها](/docs/skills) توضیح می‌دهد هر مهارت و هر فرمان چه می‌کند، کی باید از آن استفاده کرد و به Claude چه باید گفت.
 
 ## پنل عامل‌ها
 

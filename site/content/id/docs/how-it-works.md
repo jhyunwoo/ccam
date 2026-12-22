@@ -1,10 +1,10 @@
 ---
 title: "Cara kerja ccam"
 description: "Cara ccam menaruh setiap akun Claude Code di folder sendiri, memulai Claude Code dalam sekitar 4 ms, berbagi file lewat tautan, dan tahu penggunaan semua akun."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "814092136ff9"
+sourceHash: "d1b119bdb5a0"
 ---
 
 ccam adalah peluncur (launcher). Setiap akun mendapat folder konfigurasi Claude Code sendiri; ccam menjalankan Claude Code dengan folder itu, lalu tidak ikut campur lagi, dan semua hal lain dikerjakan Claude Code seperti biasa. Bagian yang terlibat hanya sedikit, dan dengan mengenalnya Anda bisa memperkirakan apa yang dilakukan ccam: akun mana yang dipakai sebuah perintah, apa saja yang dibagikan antarakun, dari mana angka penggunaan berasal, dan kapan ccam masih berjalan.
@@ -84,7 +84,7 @@ Secara default, tidak ada bagian ccam yang berjalan selama Anda bekerja, karena 
 ## Yang tidak pernah dilakukan ccam
 
 - Tidak pernah berjalan di latar belakang atau memantau penggunaan Anda. `auto_switch` baru bertindak setelah Claude Code menghentikan sesi karena batasnya tercapai.
-- Tidak pernah menyalin, membagikan, atau meneruskan login, dan tidak pernah menyalin info masuk server MCP. Token akses yang kedaluwarsa hanya diperbarui jika Anda memintanya, dengan `ccam usage --refresh` atau `r` di dasbor, dan itu pun hanya untuk akun yang sedang tidak berjalan.
+- Tidak pernah menyalin, membagikan, atau meneruskan login, dan tidak pernah menyalin info masuk server MCP. Token akses yang kedaluwarsa hanya diperbarui di dasbor dan dengan `ccam usage --refresh`, dan itu pun hanya untuk akun yang sedang tidak berjalan. Login di Rantai Kunci macOS diperbarui oleh Claude Code, yang dijalankan ccam sebentar.
 - Tidak memindahkan file sebuah akun selama Claude Code sedang berjalan sebagai akun itu: perubahan grup, penggantian nama, dan penghapusan akun ditolak sampai Anda keluar dari sesi tersebut.
 - Tidak punya telemetri. Permintaan yang dikirim ccam atas inisiatif sendiri hanyalah pengecekan penggunaan dengan login masing-masing akun dan pengecekan rilis ccam yang lebih baru di GitHub oleh dasbor.
 

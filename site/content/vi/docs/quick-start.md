@@ -2,10 +2,10 @@
 title: "Thiết lập ban đầu"
 metaTitle: "Thiết lập ban đầu: thêm và đổi tài khoản Claude Code"
 description: "Thiết lập ccam từ đầu: thêm các tài khoản Claude Code, mang cài đặt cũ sang, đặt cho mỗi tài khoản một lệnh tắt như ccwork, bật plugin và xem mức sử dụng."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 Trang này hướng dẫn bạn từ lúc vừa cài đặt xong cho đến khi đổi tài khoản chỉ bằng một từ. Trước hết, hãy [cài đặt ccam](/docs/install) (ccam cần có Claude Code). Nếu bạn đã dùng Claude Code, hãy đọc phần [Bạn đã dùng ~/.claude?](#already-using-claude) ở cuối trang trước khi bắt đầu.
@@ -95,7 +95,7 @@ Hai bước nữa giúp bạn xử lý giới hạn sử dụng dễ dàng hơn.
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-Plugin báo cho bạn khi một phiên dừng lại vì chạm giới hạn sử dụng, ghi lại giới hạn đó để ccam không chọn lại tài khoản ấy quá sớm, thêm lệnh `/ccam:switch` và cho phép Claude giao bớt phần việc cho các tài khoản khác của bạn bằng `ccam agent`. Bạn chỉ cần cài một lần: nhóm `default` dùng chung tiện ích mở rộng và `settings.json`, nên mọi tài khoản trong nhóm đều có plugin. `ccam ext` cho biết tài khoản nào nạp plugin ([Plugin cho Claude Code](/docs/install#claude-code-plugin)).
+Plugin báo cho bạn khi một phiên dừng lại vì chạm giới hạn sử dụng, ghi lại giới hạn đó để ccam không chọn lại tài khoản ấy quá sớm, thêm lệnh `/ccam:switch` và cho phép Claude giao bớt phần việc cho các tài khoản khác của bạn bằng `ccam agent`. Bạn chỉ cần cài một lần: nhóm `default` dùng chung tiện ích mở rộng và `settings.json`, nên mọi tài khoản trong nhóm đều có plugin. `ccam ext` cho biết tài khoản nào nạp plugin. [Skill và plugin](/docs/skills) giải thích từng skill và lệnh dùng để làm gì.
 
 Sau đó, đưa tên tài khoản và mức sử dụng của tài khoản đó lên dòng trạng thái của Claude Code:
 

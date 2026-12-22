@@ -1,10 +1,10 @@
 ---
 title: "Tüm hesapların kullanımı"
 description: "ccam usage tüm Claude Code hesaplarının 5 saatlik, haftalık ve model limitlerini aynı anda gösterir; ccam statusline hesabı ve kullanımını Claude Code'a ekler."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage`, tüm hesaplarda her limitin ne kadarının kullanıldığını tek seferde gösterir: 5 saatlik limit, haftalık limit ve her modelin kendi haftalık limiti (Fable gibi). Uzun bir işe başlamadan önce ya da Claude Code bir limitin yaklaştığını söylediğinde hangi hesapta pay kaldığını görmek için kullanın. `ccam statusline` ise siz çalışırken hesap adını ve kullanımını Claude Code'un durum satırında gösterir. Kullanımın ardındaki tokenları ve tahmini maliyetleri görmek isterseniz `ccam ccusage`, [ccusage](https://ccusage.com) aracını tüm hesapların konuşmaları üzerinde çalıştırır ([aşağıda](#tokens-and-costs-ccam-ccusage)).
@@ -84,7 +84,7 @@ Başka bir değer `--source must be live, claude or cache` hatasıyla reddedilir
 
 `--safe-mode`, hesabın hook'larının, MCP sunucularının ve eklentilerinin başlamasını engeller; oturum da kaydedilmez. Her hesap için Claude Code'un bir kez başlaması gerektiğinden (yaklaşık bir saniye) bu kaynak `live` kaynağından yavaştır. Hesaplara aynı anda, her birine 20 saniyelik zaman aşımıyla sorulur ve 60 saniyelik önbellek her zamanki gibi geçerlidir.
 
-Erişim tokenının süresi dolmuş ya da 5 dakika içinde dolacak bir girişe 50 saniye verilir: Claude Code tokenı başlarken yeniler ve yarıda kesilen bir yenileme girişi kaybettirebilir. ccam bir sorgudan vazgeçerse Claude Code'dan SIGTERM ile çıkmasını ister; böylece Claude Code başladığı yenilemeyi tamamlar (Windows'ta SIGTERM olmadığından orada süreç sonlandırılır).
+Erişim tokenının süresi dolmuş ya da 5 dakika içinde dolacak bir girişe 50 saniye verilir: Claude Code tokenı başlarken yeniler ve yarıda kesilen bir yenileme girişi kaybettirebilir. ccam bir sorgudan vazgeçerse böyle bir yenilemeye 5 saniye daha tanır, sonra Claude Code'dan SIGTERM ile çıkmasını ister; Claude Code başladığı bir yenileme için buna yanıt olarak 2 saniye daha bekler (Windows'ta SIGTERM olmadığından orada süreç sonlandırılır).
 
 Süresi tamamen dolmuş bir girişte Claude Code başlatılmadan `` login expired → `ccam login <name>` `` gösterilir. Claude Code bu isteği deneysel olarak işaretler; yanıt vermeyi bırakırsa ccam kayıtlı sayıları gösterir ve `ccam doctor` durumu bildirir. Claude Code kendi sorgusunun başarısız olduğunu yanıtlarsa ccam, limitsiz bir plan göstermek yerine kayıtlı sayıları `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)` notuyla gösterir.
 
@@ -92,13 +92,13 @@ Claude Code hesabın klasörüne yazdığı için ccam `--dry-run` ile Claude Co
 
 ## Süresi dolmuş girişler
 
-Erişim tokenı birkaç saat geçerlidir ve Claude Code onu başlarken yeniler. Bir Claude Code oturumu girişi kullanırken yapılan bir yenileme o oturumdan çıkış yapılmasına yol açabileceği için ccam tokenı sizin yerinize yenilemez. Erişim tokenının süresi dolmuş bir hesapta, varsa kayıtlı sayıların üstünde ``access token expired; `ccam <name>` renews it when it starts`` görünür: hesabı bir kez `ccam <name>` ile başlatın, Claude Code tokenı yeniler. Yenileme tokenının süresi geçtiği ya da sunucu reddettiği için Claude Code'un sildiği, yani süresi tamamen dolmuş bir girişte `` login expired → `ccam login <name>` `` görünür; bu durumda yeniden giriş yapmanız gerekir.
+Erişim tokenı birkaç saat geçerlidir ve Claude Code onu başlarken yeniler. Bir Claude Code oturumu girişi kullanırken yapılan bir yenileme o oturumdan çıkış yapılmasına yol açabileceği için `ccam usage` tokenı sizin yerinize yenilemez. Erişim tokenının süresi dolmuş bir hesapta, varsa kayıtlı sayıların üstünde ``access token expired; `ccam <name>` renews it when it starts`` görünür: hesabı bir kez `ccam <name>` ile başlatın, Claude Code tokenı yeniler; ya da `--refresh` verin. [Kontrol paneli](/features/dashboard) de süresi dolmuş tokenları `--refresh` gibi yeniler. Yenileme tokenının süresi geçtiği ya da sunucu reddettiği için Claude Code'un sildiği, yani süresi tamamen dolmuş bir girişte `` login expired → `ccam login <name>` `` görünür; bu durumda yeniden giriş yapmanız gerekir.
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh` süresi dolmuş erişim tokenlarını kendisi yeniler, ancak bunu yalnızca çalışan bir Claude Code oturumu (nasıl başlatılmış olursa olsun) bulunmayan hesaplarda yapar. macOS Anahtar Zinciri'nde ya da içe aktarılmış bir `~/.claude` klasöründe saklanan girişleri asla yenilemez ve bir yenileme 30 saniyeye kadar sürebilir ([Tokenları yenileme](#renewing-tokens)). Giriş tokenlarını yeniden yazdığı için `--dry-run` ile birlikte kullanılamaz: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+`--refresh` süresi dolmuş erişim tokenlarını yeniler. macOS Anahtar Zinciri'nde saklanan bir girişi, ccam'in hesabın klasöründe bir an başlattığı Claude Code yeniler; bu yüzden çalışan ve içe aktarılmış hesaplarda da işe yarar ve genellikle birkaç saniye (en çok 50) sürer. Diğer girişleri ccam kendisi yeniler, ancak bunu yalnızca çalışan bir Claude Code oturumu (nasıl başlatılmış olursa olsun) bulunmayan hesaplarda yapar ve içe aktarılmış bir `~/.claude` klasöründe hiç yapmaz; bu 30 saniyeye kadar sürebilir ([Tokenları yenileme](#renewing-tokens)). Giriş tokenlarını yeniden yazdığı için `--dry-run` ile birlikte kullanılamaz: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
 
 ## Durum satırında kullanım
 
@@ -185,15 +185,18 @@ Başka bir bilgi yoksa hesabın gösterdiği tek şey kayıttır (`-v` ile `sour
 
 ### Tokenları yenileme
 
-Yenileme tokenları her yenilemede değişir: birini yenilediğinizde yeni bir yenileme tokenı alırsınız ve eskisi geçersiz olur. Claude Code aynı hesapla çalışırken ccam girişi yenileseydi o oturumdan çıkış yapılırdı. Bu yüzden `ccam usage` tokenları yalnızca okur; `--refresh` vermedikçe asla yazmaz. Bu seçenek verildiğinde ccam:
+Yenileme tokenları her yenilemede değişir: birini yenilediğinizde yeni bir yenileme tokenı alırsınız ve eskisi geçersiz olur. Claude Code aynı hesapla çalışırken ccam girişi yenileseydi o oturumdan çıkış yapılırdı. Bu yüzden `ccam usage` tokenları yalnızca okur; `--refresh` vermedikçe asla yazmaz.
+
+ccam macOS Anahtar Zinciri'ne asla yazmaz. Oradaki süresi dolmuş bir giriş için Claude Code'u hesabın klasöründe, [yukarıda](#usage-from-claude-code-itself) anlatılan istekle başlatır: Claude Code girişi başlarken kendi kilitleri altında yeniler; böylece hesabın çalışan oturumlarında giriş açık kalır. ccam ardından yenilenen tokenla kullanım uç noktasına sorar. Bir girişin aynı anda yalnızca bir yenilemesi çalışır ve `ccam rename`, `remove` ile `logout` bu sırada reddeder. Ctrl+C sonrasında başlamış bir yenileme, ccam Claude Code'dan çıkmasını istemeden önce 5 saniye daha alır. Giriş bundan sonra da süresi dolmuş görünüyorsa hesapta `token not renewed: still expired after running Claude Code` görünür.
+
+`.credentials.json` içindeki bir giriş için ccam:
 
 1. düz `claude` bu girişi ccam'in haberi olmadan kullanıyor olabileceği için `ccam import` ile yerinde kaydedilmiş hesapları reddeder;
-2. macOS Anahtar Zinciri'nde saklanan girişleri reddeder;
-3. iki ccam süreci aynı tokenı birlikte yenilemesin diye `~/.local/state/ccam/locks/profile-<name>.refresh.lock` kilit dosyasını alır; kilit tutulurken hesapta `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)` görünür. `ccam rename`, `remove` ve `logout` da bu kilidi alır ve bir yenileme sürerken reddeder;
-4. kilit altındayken hesabın bir oturumu çalışıyorsa reddeder; oturumun nasıl başlatıldığı önemli değildir (ccam üzerinden, düz `claude` ile, bir IDE'den ya da bir arka plan oturumu ve onun arkasında girişi kendisi yenileyen daemon). Tokenı başka bir süreç zaten yenilemişse isteği atlar;
-5. Claude Code hesap klasöründe kendi yenileme kilitlerini (`.oauth_refresh.lock`, `<folder>.lock`) tutuyorsa hiçbir şey göndermez: Claude Code o anda girişi yeniliyordur;
-6. yenileme tokenını token uç noktasına gönderir ve yanıtı, Claude Code'un kendi yenilemelerine tanıdığı süre olan 30 saniyeye kadar bekler. Gönderilmiş bir istek Ctrl+C ile bile asla kesilmez: sunucu yenileme tokenını çoktan değiştirmiş olabilir ve yeni giriş yalnızca bu yanıtla gelir. Ctrl+C ya da bir kapanma sinyali (hangup) diğer sorguları bitirir; ccam yanıt kaydedildikten sonra çıkar (Ctrl+C sonrasında 130 koduyla);
-7. Claude Code'un yazma kilidi (`.storage-write.lock`) altında kaydeder ve `.credentials.json` dosyasının o anki hâlinde yalnızca token alanlarını değiştirir: Claude Code'un bu arada yazdıkları (örneğin bir MCP girişi) kalır, Claude Code'un bu arada yenilediği bir giriş korunur ve yapılmış bir çıkış asla geri alınmaz. Yanıt yeni yenileme tokenının ömrünü bildiriyorsa bu değer, Claude Code'un yaptığı gibi `refreshTokenExpiresAt` olarak saklanır.
+2. iki ccam süreci aynı tokenı birlikte yenilemesin diye `~/.local/state/ccam/locks/profile-<name>.refresh.lock` kilit dosyasını alır; kilit tutulurken hesapta `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)` görünür. `ccam rename`, `remove` ve `logout` da bu kilidi alır ve bir yenileme sürerken reddeder;
+3. kilit altındayken hesabın bir oturumu çalışıyorsa reddeder; oturumun nasıl başlatıldığı önemli değildir (ccam üzerinden, düz `claude` ile, bir IDE'den ya da bir arka plan oturumu ve onun arkasında girişi kendisi yenileyen daemon). Tokenı başka bir süreç zaten yenilemişse isteği atlar;
+4. Claude Code hesap klasöründe kendi yenileme kilitlerini (`.oauth_refresh.lock`, `<folder>.lock`) tutuyorsa hiçbir şey göndermez: Claude Code o anda girişi yeniliyordur;
+5. yenileme tokenını token uç noktasına gönderir ve yanıtı, Claude Code'un kendi yenilemelerine tanıdığı süre olan 30 saniyeye kadar bekler. Gönderilmiş bir istek Ctrl+C ile bile asla kesilmez: sunucu yenileme tokenını çoktan değiştirmiş olabilir ve yeni giriş yalnızca bu yanıtla gelir. Ctrl+C ya da bir kapanma sinyali (hangup) diğer sorguları bitirir; ccam yanıt kaydedildikten sonra çıkar (Ctrl+C sonrasında 130 koduyla);
+6. Claude Code'un yazma kilidi (`.storage-write.lock`) altında kaydeder ve `.credentials.json` dosyasının o anki hâlinde yalnızca token alanlarını değiştirir: Claude Code'un bu arada yazdıkları (örneğin bir MCP girişi) kalır, Claude Code'un bu arada yenilediği bir giriş korunur ve yapılmış bir çıkış asla geri alınmaz. Yanıt yeni yenileme tokenının ömrünü bildiriyorsa bu değer, Claude Code'un yaptığı gibi `refreshTokenExpiresAt` olarak saklanır.
 
 Yenileme gerçekleşmezse nedeni hesap satırında ya da kayıtlı sayıların üstünde yazar: örneğin `token not renewed: a session is running`. İstek gönderildiği hâlde yanıtı kullanılamadıysa ya da kaydedilemediyse `login may be lost: …` görünür ve Claude Code ardından sizden giriş yapmanızı isterse `ccam login <name>` çalıştırmanız önerilir.
 
@@ -218,7 +221,7 @@ Windows'ta ccam'in yolu, hem Git Bash'in hem PowerShell'in anladığı biçimde 
 ## Güvenlik ve uç durumlar
 
 - `ccam usage`, `--refresh` vermedikçe token dosyalarını asla değiştirmez. Erişim tokenının süresi dolduysa hesabı bir kez `ccam <name>` ile çalıştırın, Claude Code tokenı yeniler. Süresi tamamen dolmuş bir giriş için `ccam login <name>` gerekir.
-- `--refresh`, çalışan hesaplara (Claude Code ccam olmadan başlatılmış olsa bile), içe aktarılmış hesaplara ve Anahtar Zinciri girişlerine asla dokunmaz. Yenileme reddedilirse kayıtlı sayılar, nedeniyle birlikte gösterilir (`token not renewed: …`).
+- `--refresh`, çalışan bir hesabın (Claude Code ccam olmadan başlatılmış olsa bile) ya da içe aktarılmış bir hesabın giriş dosyasına asla dokunmaz; Anahtar Zinciri girişlerini Claude Code'a bırakır. Yenileme reddedilirse kayıtlı sayılar, nedeniyle birlikte gösterilir (`token not renewed: …`).
 - Kullanım uç noktasının herkese açık bir belgesi yoktur ve değişebilir. Değişirse kayıtlı sayıları görmeye devam edersiniz; `ccam doctor` da biçim değişikliğini bildirir.
 - Ne kayıtlı sayı ne de yanıt varsa hesap satırında `lookup failed:` ve nedeni görünür; örneğin `--source cache` ile `no saved usage`.
 - Önbellek dosyaları yalnızca yüzdeleri ve sıfırlanma zamanlarını tutar; asla token tutmaz.

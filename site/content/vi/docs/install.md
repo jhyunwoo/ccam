@@ -2,10 +2,10 @@
 title: "Cài đặt ccam"
 metaTitle: "Cài đặt ccam trên Linux, macOS và Windows"
 description: "Cài ccam trên Linux, macOS hoặc Windows bằng một lệnh, gói .deb hoặc go install, rồi cập nhật bằng ccam update. Bạn cần cài Claude Code trước."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam khởi động Claude Code cho bạn, vì vậy hãy cài [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) trước và kiểm tra xem lệnh `claude --version` đã chạy được chưa.
@@ -89,10 +89,12 @@ Plugin thêm vào:
 
 - một skill gợi ý các lệnh đăng nhập hoặc di chuyển tệp, nhưng không bao giờ tự chạy chúng;
 - các lệnh `/ccam:usage`, `/ccam:ext` và `/ccam:switch`;
-- skill `/ccam:agent-driven-development`, chạy các tác vụ của một kế hoạch cùng các lần review của chúng qua [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), để mức sử dụng của kế hoạch rơi vào các tài khoản khác của bạn (nếu đã có plugin, hãy cập nhật bằng `/plugin update`);
+- skill `/ccam:agent-driven-development`, chạy các tác vụ của một kế hoạch cùng các lần review của chúng qua [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), để mức sử dụng của kế hoạch rơi vào các tài khoản khác của bạn (nếu đã có plugin, hãy [cập nhật plugin](/docs/skills#3-update-or-remove));
 - hai hook ([chi tiết](/features/next#inside-claude-code)). Hook thứ nhất hiện thông báo trên terminal khi một phiên dừng lại vì chạm giới hạn sử dụng; trên Linux và macOS, nếu bật [`auto_switch`](/features/auto-switch), sau đó ccam chuyển phiên đó sang một tài khoản khác còn hạn mức. Hook thứ hai cho phép `/ccam:switch [account]` chuyển cuộc hội thoại sang một tài khoản khác.
 
 Các hook chạy `ccam`, nên lệnh này phải nằm trong `PATH` mà Claude Code thấy được. Bạn chỉ cần cài plugin một lần: mọi tài khoản dùng chung tiện ích mở rộng và `settings.json` qua một nhóm, như nhóm `default`, đều nạp plugin. `ccam ext` cho biết tài khoản nào nạp plugin.
+
+[Skill và plugin](/docs/skills) giải thích từng skill và lệnh: skill hay lệnh đó làm gì, khi nào nên dùng và nên nói gì với Claude.
 
 ## Agents pane
 

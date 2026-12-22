@@ -1,10 +1,10 @@
 ---
 title: "Usage ng bawat account"
 description: "Sabay na ipinapakita ng ccam usage ang 5-oras, lingguhan at model na limit ng bawat account; inilalagay ng ccam statusline ang account at usage sa Claude Code."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 Ipinapakita ng `ccam usage`, para sa lahat ng account nang sabay-sabay, kung gaano na kalaki ang nagamit sa bawat limit: ang 5-oras na limit, ang lingguhang limit, at ang sariling lingguhang limit ng bawat model (gaya ng Fable). Gamitin ito bago ka magsimula ng mahabang task, o kapag sinabi ng Claude Code na malapit na ang isang limit, para makita kung aling account ang may natitira pa. Inilalagay naman ng `ccam statusline` ang pangalan ng account at ang usage nito sa status line ng Claude Code habang nagtatrabaho ka. Para sa mga token at tinatayang gastos sa likod ng usage, pinapatakbo ng `ccam ccusage` ang [ccusage](https://ccusage.com) sa mga usapan ng bawat account ([sa ibaba](#tokens-and-costs-ccam-ccusage)).
@@ -84,7 +84,7 @@ Kapag may `usage_source = "claude"` sa itaas ng `config.toml` (bago ang unang `[
 
 Pinipigilan ng `--safe-mode` na magsimula ang mga hook, MCP server at plugin ng account, at walang session na sine-save. Isang pagsisimula ng Claude Code (mga isang segundo) ang kailangan ng bawat account, kaya mas mabagal ang source na ito kaysa sa `live`. Sabay-sabay na tinatanong ang mga account, may 20 segundong timeout ang bawat isa, at gumagana ang 60 segundong cache gaya ng dati.
 
-50 segundo ang ibinibigay sa login na nag-expire na ang access token, o mag-e-expire sa loob ng 5 minuto, dahil nire-renew ito ng Claude Code habang nagsisimula, at puwedeng mawala ang login kapag naputol ang pag-renew. Kapag sinukuan ng ccam ang isang lookup, hinihiling nito sa Claude Code na lumabas gamit ang SIGTERM, para matapos ng Claude Code ang pag-renew na nasimulan na nito (walang SIGTERM ang Windows, kaya doon, tinatapos na lang ang process).
+50 segundo ang ibinibigay sa login na nag-expire na ang access token, o mag-e-expire sa loob ng 5 minuto, dahil nire-renew ito ng Claude Code habang nagsisimula, at puwedeng mawala ang login kapag naputol ang pag-renew. Kapag sinukuan ng ccam ang isang lookup, bibigyan muna nito ng 5 segundo pa ang ganoong pag-renew, at saka hihilingin sa Claude Code na lumabas gamit ang SIGTERM. Sa SIGTERM, naghihintay ang Claude Code ng 2 segundo pa para sa pag-renew na nasimulan na nito (walang SIGTERM ang Windows, kaya doon, tinatapos na lang ang process).
 
 Para sa login na tuluyan nang nag-expire, ipinapakita ang `` login expired → `ccam login <name>` `` nang hindi sinisimulan ang Claude Code. Experimental ang turing ng Claude Code sa request, kaya kapag huminto itong sumagot, ipinapakita ng ccam ang mga naka-save na numero at iniuulat ito ng `ccam doctor`. Kapag sumagot ang Claude Code na pumalya ang sarili nitong lookup, ipinapakita ng ccam ang mga naka-save na numero kasama ang `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, sa halip na magpakita ng plan na walang limit.
 
@@ -92,13 +92,13 @@ Sa `--dry-run`, hindi sinisimulan ng ccam ang Claude Code, dahil nagsusulat ang 
 
 ## Mga expired na login
 
-Ilang oras lang tumatagal ang isang access token, at nire-renew ito ng Claude Code kapag nagsisimula ito. Hindi ito nire-renew ng ccam para sa iyo, dahil kapag ni-renew ang login habang ginagamit ito ng isang Claude Code session, puwedeng mala-log out ang session na iyon. Ipinapakita ng account na nag-expire na ang access token ang ``access token expired; `ccam <name>` renews it when it starts``, sa itaas ng mga naka-save na numero nito kung mayroon: simulan ito nang isang beses gamit ang `ccam <name>` at ire-renew ng Claude Code ang token. Kapag tuluyan nang nag-expire ang login, dahil nag-expire ang refresh token nito o binura ito ng Claude Code matapos itong tanggihan ng server, `` login expired → `ccam login <name>` `` ang ipinapakita ng account, at kailangan nito ng bagong login.
+Ilang oras lang tumatagal ang isang access token, at nire-renew ito ng Claude Code kapag nagsisimula ito. Hindi ito nire-renew ng `ccam usage` para sa iyo, dahil kapag ni-renew ang login habang ginagamit ito ng isang Claude Code session, puwedeng mala-log out ang session na iyon. Ipinapakita ng account na nag-expire na ang access token ang ``access token expired; `ccam <name>` renews it when it starts``, sa itaas ng mga naka-save na numero nito kung mayroon: simulan ito nang isang beses gamit ang `ccam <name>` at ire-renew ng Claude Code ang token, o ipasa ang `--refresh`. Nire-renew ng [dashboard](/features/dashboard) ang mga expired na token gaya ng `--refresh`. Kapag tuluyan nang nag-expire ang login, dahil nag-expire ang refresh token nito o binura ito ng Claude Code matapos itong tanggihan ng server, `` login expired → `ccam login <name>` `` ang ipinapakita ng account, at kailangan nito ng bagong login.
 
 ```sh
 ccam usage --refresh
 ```
 
-Sa `--refresh`, ang ccam na mismo ang nagre-renew ng mga expired na access token, pero para lang sa mga account na walang tumatakbong Claude Code session, paano man sinimulan ang session na iyon. Hindi nito kailanman nire-renew ang mga login na naka-store sa macOS Keychain o sa isang in-import na `~/.claude`, at puwedeng tumagal nang hanggang 30 segundo ang isang pag-renew ([Pag-renew ng mga token](#renewing-tokens)). Hindi ito puwedeng isabay sa `--dry-run`, dahil isinusulat nitong muli ang mga login token: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+Nire-renew ng `--refresh` ang mga expired na access token. Ang login na naka-store sa macOS Keychain ay nire-renew ng Claude Code, na sandaling sinisimulan ng ccam sa folder ng account, kaya gumagana ito kahit sa mga tumatakbo at in-import na account, at karaniwang ilang segundo lang ang tagal (hanggang 50). Ang anumang ibang login, mismong ccam ang nagre-renew, pero para lang sa mga account na walang tumatakbong Claude Code session, paano man sinimulan ang session na iyon, at hindi kailanman sa isang in-import na `~/.claude`; puwedeng tumagal nang hanggang 30 segundo ang ganito ([Pag-renew ng mga token](#renewing-tokens)). Hindi ito puwedeng isabay sa `--dry-run`, dahil isinusulat nitong muli ang mga login token: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
 
 ## Usage sa status line
 
@@ -185,15 +185,18 @@ Kapag wala nang ibang alam, ang tala lang ang ipinapakita ng account (`source: t
 
 ### Pag-renew ng mga token
 
-Nagro-rotate ang mga refresh token: kapag ni-renew ang isa, may bago kang refresh token at hindi na valid ang luma. Kung ire-renew ng ccam ang login habang tumatakbo ang Claude Code bilang parehong account, mala-log out ang session na iyon. Kaya binabasa lang ng `ccam usage` ang mga token at hindi kailanman sinusulatan, maliban kung ipasa mo ang `--refresh`. Sa ganoong kaso, ganito ang ginagawa ng ccam:
+Nagro-rotate ang mga refresh token: kapag ni-renew ang isa, may bago kang refresh token at hindi na valid ang luma. Kung ire-renew ng ccam ang login habang tumatakbo ang Claude Code bilang parehong account, mala-log out ang session na iyon. Kaya binabasa lang ng `ccam usage` ang mga token at hindi kailanman sinusulatan, maliban kung ipasa mo ang `--refresh`.
+
+Hindi kailanman sumusulat ang ccam sa macOS Keychain. Para sa expired na login doon, sinisimulan nito ang Claude Code sa folder ng account gamit ang request na inilarawan [sa itaas](#usage-from-claude-code-itself): nire-renew ng Claude Code ang login habang nagsisimula ito, sa ilalim ng sarili nitong mga lock, kaya nananatiling naka-log in ang mga tumatakbong session ng account. Pagkatapos, itinatanong ng ccam sa usage endpoint ang usage gamit ang bagong token. Isang pag-renew lang ng isang login ang tumatakbo sa isang pagkakataon, at tumatanggi ang `ccam rename`, `remove` at `logout` habang may ganoon. Pagkatapos ng Ctrl+C, bibigyan ng 5 segundo pa ang pag-renew na nasimulan na bago hilingin ng ccam sa Claude Code na lumabas. Kung expired pa rin ang login pagkatapos, ipinapakita ng account ang `token not renewed: still expired after running Claude Code`.
+
+Para sa login sa `.credentials.json`, ganito ang ginagawa ng ccam:
 
 1. Tinatanggihan nito ang mga account na nirehistro kung nasaan ito gamit ang `ccam import`, dahil baka ginagamit ng karaniwang `claude` ang login na iyon nang hindi alam ng ccam.
-2. Tinatanggihan nito ang mga login na naka-store sa macOS Keychain.
-3. Kumukuha ito ng lock file, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, para hindi kailanman sabay na mag-renew ng parehong token ang dalawang ccam process; habang hawak ito, ipinapakita ng account ang `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. Kinukuha rin ito ng `ccam rename`, `remove` at `logout`, at tumatanggi ang mga ito habang may isinasagawang pag-renew.
-4. Habang hawak ang lock, tumatanggi ito kapag may tumatakbong session ng account, paano man ito sinimulan (sa ccam, sa karaniwang `claude`, sa isang IDE, o bilang background session kasama ang daemon sa likod nito, na mismong nagre-renew ng login), at nilalaktawan nito ang request kung ni-renew na ng ibang process ang token.
-5. Wala itong ipinapadala habang hawak ng Claude Code ang sarili nitong mga lock para sa pag-renew sa account folder (`.oauth_refresh.lock`, `<folder>.lock`): ibig sabihin, nire-renew ng Claude Code ang login na iyon sa mismong sandaling iyon.
-6. Ipinapadala nito ang refresh token sa token endpoint at naghihintay nang hanggang 30 segundo para sa sagot, ang parehong oras na ibinibigay ng Claude Code sa sarili nitong mga pag-renew. Kapag naipadala na, hindi na pinuputol ang request, kahit ng Ctrl+C: baka na-rotate na ng server ang refresh token, at ang sagot lang nito ang may dala ng bagong login. Tinatapos ng Ctrl+C o ng hangup ang ibang mga lookup, at lalabas ang ccam (130 pagkatapos ng Ctrl+C) kapag na-save na ang sagot.
-7. Nagse-save ito sa ilalim ng write lock ng Claude Code (`.storage-write.lock`), at ang mga token field lang ng `.credentials.json`, ayon sa laman nito sa sandaling iyon, ang binabago nito: nananatili ang anumang isinulat ng Claude Code habang naghihintay ang ccam (gaya ng MCP sign-in), pinapanatili ang login na ni-renew nito sa panahong iyon, at hindi kailanman binabawi ang logout. Kapag sinabi ng sagot kung gaano katagal ang bisa ng bagong refresh token, iniimbak ito bilang `refreshTokenExpiresAt`, gaya ng ginagawa ng Claude Code.
+2. Kumukuha ito ng lock file, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, para hindi kailanman sabay na mag-renew ng parehong token ang dalawang ccam process; habang hawak ito, ipinapakita ng account ang `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. Kinukuha rin ito ng `ccam rename`, `remove` at `logout`, at tumatanggi ang mga ito habang may isinasagawang pag-renew.
+3. Habang hawak ang lock, tumatanggi ito kapag may tumatakbong session ng account, paano man ito sinimulan (sa ccam, sa karaniwang `claude`, sa isang IDE, o bilang background session kasama ang daemon sa likod nito, na mismong nagre-renew ng login), at nilalaktawan nito ang request kung ni-renew na ng ibang process ang token.
+4. Wala itong ipinapadala habang hawak ng Claude Code ang sarili nitong mga lock para sa pag-renew sa account folder (`.oauth_refresh.lock`, `<folder>.lock`): ibig sabihin, nire-renew ng Claude Code ang login na iyon sa mismong sandaling iyon.
+5. Ipinapadala nito ang refresh token sa token endpoint at naghihintay nang hanggang 30 segundo para sa sagot, ang parehong oras na ibinibigay ng Claude Code sa sarili nitong mga pag-renew. Kapag naipadala na, hindi na pinuputol ang request, kahit ng Ctrl+C: baka na-rotate na ng server ang refresh token, at ang sagot lang nito ang may dala ng bagong login. Tinatapos ng Ctrl+C o ng hangup ang ibang mga lookup, at lalabas ang ccam (130 pagkatapos ng Ctrl+C) kapag na-save na ang sagot.
+6. Nagse-save ito sa ilalim ng write lock ng Claude Code (`.storage-write.lock`), at ang mga token field lang ng `.credentials.json`, ayon sa laman nito sa sandaling iyon, ang binabago nito: nananatili ang anumang isinulat ng Claude Code habang naghihintay ang ccam (gaya ng MCP sign-in), pinapanatili ang login na ni-renew nito sa panahong iyon, at hindi kailanman binabawi ang logout. Kapag sinabi ng sagot kung gaano katagal ang bisa ng bagong refresh token, iniimbak ito bilang `refreshTokenExpiresAt`, gaya ng ginagawa ng Claude Code.
 
 Kapag hindi natuloy ang pag-renew, sinasabi kung bakit, sa linya ng account o sa itaas ng mga naka-save na numero nito: halimbawa, `token not renewed: a session is running`, o `login may be lost: …` kapag naipadala ang request pero hindi nagamit o hindi na-save ang sagot nito, kasama ang payong patakbuhin ang `ccam login <name>` kung hilingin ng Claude Code na mag-log in ka.
 
@@ -218,7 +221,7 @@ Sa Windows, isinusulat ang path papunta sa ccam gamit ang forward slash at `~` p
 ## Kaligtasan at mga espesyal na kaso
 
 - Hindi kailanman binabago ng `ccam usage` ang token file maliban kung ipasa mo ang `--refresh`. Kapag nag-expire ang isang access token, patakbuhin nang isang beses ang account gamit ang `ccam <name>` at ire-renew ito ng Claude Code. Kailangan ng `ccam login <name>` para sa login na tuluyan nang nag-expire.
-- Hindi ginagalaw ng `--refresh` ang mga tumatakbong account (kahit sinimulan ang Claude Code nang walang ccam), ang mga in-import na account at ang mga Keychain login. Kapag tinanggihan ang pag-renew, ipinapakita ang mga naka-save na numero at ang dahilan (`token not renewed: …`).
+- Hindi ginagalaw ng `--refresh` ang login file ng tumatakbong account (kahit sinimulan ang Claude Code nang walang ccam) o ng in-import na account, at iniiwan nito sa Claude Code ang mga Keychain login. Kapag tinanggihan ang pag-renew, ipinapakita ang mga naka-save na numero at ang dahilan (`token not renewed: …`).
 - Hindi pampublikong dokumentado ang usage endpoint at puwede itong magbago. Kapag nangyari iyon, makikita mo pa rin ang mga naka-save na numero, at iuulat ng `ccam doctor` ang pagbabago sa format.
 - Kapag walang naka-save na numero at walang sagot, `lookup failed:` at ang dahilan ang ipinapakita sa linya ng account, halimbawa `no saved usage` kapag may `--source cache`.
 - Mga porsiyento at oras ng reset lang ang laman ng mga cache file, hindi kailanman mga token.

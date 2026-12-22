@@ -1,10 +1,10 @@
 ---
 title: "ccam 与其他 Claude Code 账号切换工具"
 description: "ccam 与 claude-swap、CCS、clausona、clauth、CAAM、cux 等 Claude Code 账号切换工具的对比，以及哪种做法适合哪种用途。"
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 切换 Claude Code 账号的工具，做法不外乎两种。大多数工具在唯一的 `~/.claude` 文件夹里替换登录信息，所以同一时间只有一个账号生效。另一些工具（ccam 也在其中）用 `CLAUDE_CONFIG_DIR` 给每个账号单独一个文件夹，所以每个账号都保持登录，还能同时运行好几个。ccam 还加上了共享的设置和 MCP 服务器，并能在另一个账号的文件夹里继续对话。
@@ -54,7 +54,7 @@ ccswap 是 claude-swap 的一个分支，还能管理 Codex 的登录。[claude-
 
 ccam 从不把 Claude 登录信息从一处复制到另一处。每个账号的登录信息都留在自己的文件夹里，在 macOS 上则留在这个文件夹专属的钥匙串条目中，续期由 Claude Code 负责。也就不存在可能不同步的保存副本。用 `ccam import` 注册的现有 `~/.claude` 继续使用直接运行 `claude` 时的那个钥匙串条目，所以无论用哪种方式启动，都保持登录。
 
-只有在你要求时，ccam 才会自己为过期的令牌续期，也就是运行 `ccam usage --refresh` 或在仪表盘中按 `r`。它会先加锁；只要这个账号正在运行（不管 Claude Code 是怎么启动的，包括后台会话及其守护进程），或者 Claude Code 自己正在为这份登录续期，它都会拒绝续期，所以绝不会在会话运行期间轮换令牌。
+ccam 只在仪表盘中和运行 `ccam usage --refresh` 时为过期的令牌续期。对于钥匙串中的登录信息，ccam 会短暂启动一下 Claude Code，让它来续期。其他登录信息由 ccam 自己续期：它会先加锁；只要这个账号正在运行（不管 Claude Code 是怎么启动的，包括后台会话及其守护进程），或者 Claude Code 自己正在为这份登录续期，它都会拒绝续期，所以绝不会在会话运行期间轮换令牌。
 
 ### 默认情况下，你和 Claude Code 之间什么也不运行
 

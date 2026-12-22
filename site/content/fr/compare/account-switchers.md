@@ -1,10 +1,10 @@
 ---
 title: "ccam et les autres sélecteurs de compte Claude Code"
 description: "ccam comparé à claude-swap, CCS, clausona, clauth, CAAM, cux et d'autres outils pour changer de compte Claude Code, et quelle approche convient à quel usage."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 Pour changer de compte Claude Code, les outils s'y prennent de deux façons. La plupart remplacent la connexion à l'intérieur de l'unique dossier `~/.claude` : un seul compte est alors actif à la fois. D'autres, dont ccam, donnent à chaque compte son propre dossier grâce à `CLAUDE_CONFIG_DIR` : chaque compte reste connecté, et plusieurs peuvent tourner en même temps. ccam y ajoute le partage des paramètres et des serveurs MCP, et sait poursuivre une conversation dans le dossier d'un autre compte.
@@ -54,7 +54,7 @@ ccswap est un fork de claude-swap qui gère aussi les connexions Codex. [claude-
 
 ccam ne copie jamais de connexion Claude d'un endroit à un autre. La connexion de chaque compte reste dans son propre dossier, ou sous macOS dans l'élément du trousseau propre à ce dossier, et c'est Claude Code qui la renouvelle. Aucune copie enregistrée ne risque donc de se désynchroniser. Un `~/.claude` existant enregistré avec `ccam import` garde l'élément du trousseau qu'utilise `claude` lancé directement : il reste connecté dans les deux cas.
 
-ccam ne renouvelle lui-même un jeton expiré que si vous le demandez, avec `ccam usage --refresh` ou `r` dans le tableau de bord. Il prend d'abord un verrou et refuse tant que ce compte tourne, quelle que soit la façon dont Claude Code a été lancé (sessions en arrière-plan et leur démon compris), et tant que Claude Code renouvelle lui-même cette connexion : il ne remplace donc jamais de jeton pendant qu'une session s'en sert.
+ccam ne renouvelle un jeton expiré que dans le tableau de bord et avec `ccam usage --refresh`. Pour une connexion dans le trousseau macOS, il démarre Claude Code un instant et lui fait renouveler le jeton. Toute autre connexion, il la renouvelle lui-même : il prend d'abord un verrou et refuse tant que ce compte tourne, quelle que soit la façon dont Claude Code a été lancé (sessions en arrière-plan et leur démon compris), et tant que Claude Code renouvelle lui-même cette connexion : il ne remplace donc jamais de jeton pendant qu'une session s'en sert.
 
 ### Par défaut, rien ne tourne entre vous et Claude Code
 

@@ -2,10 +2,10 @@
 title: "常见问题"
 metaTitle: "ccam 常见问题：使用多个 Claude Code 账号"
 description: "关于 ccam、Claude Code 账号、用量限制、共享、隐私以及支持哪些系统的常见问题解答。"
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## ccam 是 Anthropic 的官方工具吗？
@@ -40,7 +40,7 @@ sourceHash: "63d2a5791279"
 
 ## ccam 会查看或发送我的登录信息吗？
 
-ccam 从不在账号之间共享或复制你的 Claude 登录信息，也从不复制 MCP 服务器的登录。它读取账号的访问令牌，只是为了向 Anthropic 的用量接口查询这个账号的用量，用于 `ccam usage`、仪表盘、`ccam doctor` 和自动选择（`ccam next --auto`、`ccam pick`、`ccam agent`、`--fallback`，以及会话达到限额时的 `auto_switch`）。只有在你要求时，它才会为过期的令牌续期，也就是运行 `ccam usage --refresh` 或在仪表盘中按 `r`；设置 `usage_source = "claude"` 时，它不会把令牌发到任何地方，读取保存的登录信息（那个文件或 macOS 钥匙串中的条目）也只是为了判断它是否仍然有效。`ccam ext` 和 `ccam doctor` 会读取账号各个 MCP 登录的名称，但从不读取其中的令牌。ccam 没有遥测。除了这些查询，它唯一会主动发出的请求，是仪表盘向 GitHub 检查有没有更新的 ccam 版本，其中不带任何关于你或你账号的信息。
+ccam 从不在账号之间共享或复制你的 Claude 登录信息，也从不复制 MCP 服务器的登录。它读取账号的访问令牌，只是为了向 Anthropic 的用量接口查询这个账号的用量，用于 `ccam usage`、仪表盘、`ccam doctor` 和自动选择（`ccam next --auto`、`ccam pick`、`ccam agent`、`--fallback`，以及会话达到限额时的 `auto_switch`）。它只在仪表盘中和运行 `ccam usage --refresh` 时为过期的令牌续期，并让 Claude Code 为 macOS 钥匙串中的登录信息续期；设置 `usage_source = "claude"` 时，它不会把令牌发到任何地方，读取保存的登录信息（那个文件或 macOS 钥匙串中的条目）也只是为了判断它是否仍然有效。`ccam ext` 和 `ccam doctor` 会读取账号各个 MCP 登录的名称，但从不读取其中的令牌。ccam 没有遥测。除了这些查询，它唯一会主动发出的请求，是仪表盘向 GitHub 检查有没有更新的 ccam 版本，其中不带任何关于你或你账号的信息。
 
 ## 如何在远程服务器上登录？
 

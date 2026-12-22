@@ -2,10 +2,10 @@
 title: "Maswali yanayoulizwa mara kwa mara"
 metaTitle: "Maswali kuhusu ccam: akaunti kadhaa za Claude Code"
 description: "Majibu kuhusu ccam, akaunti za Claude Code, vikomo vya matumizi, kushiriki, faragha na mifumo inayotumika."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## Je, ccam ni zana rasmi ya Anthropic?
@@ -40,7 +40,7 @@ Endesha `ccam next --continue` ndani ya folda: huhamisha mazungumzo ya mwisho ya
 
 ## Je, ccam huona au hutuma taarifa zangu za kuingia?
 
-ccam haishiriki wala hainakili kamwe taarifa zako za kuingia za Claude kati ya akaunti, na hainakili kuingia kwenye seva za MCP. Husoma tokeni ya ufikiaji ya akaunti kwa sababu moja tu: kuuliza endpoint ya matumizi ya Anthropic kuhusu matumizi ya akaunti hiyo. Hufanya hivyo kwa `ccam usage`, dashibodi, `ccam doctor` na uchaguzi wa kiotomatiki (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, na `auto_switch` kipindi kinapofikia kikomo chake). Huhuisha tokeni iliyoisha muda pale tu unapoomba, kwa `ccam usage --refresh` au `r` kwenye dashibodi. Ukiweka `usage_source = "claude"`, haitumi tokeni popote, na husoma taarifa za kuingia zilizohifadhiwa (faili, au kipengele cha Keychain ya macOS) ili kujua tu kama bado zinafanya kazi. `ccam ext` na `ccam doctor` husoma majina ya seva za MCP ambazo akaunti imeingia, lakini hazisomi kamwe tokeni za kuingia huko. ccam haina telemetry. Mbali na ukaguzi huo, ombi pekee inalotuma yenyewe ni ukaguzi wa dashibodi kwenye GitHub kuona kama kuna toleo jipya la ccam, na ombi hilo halibebi chochote kukuhusu wewe wala akaunti zako.
+ccam haishiriki wala hainakili kamwe taarifa zako za kuingia za Claude kati ya akaunti, na hainakili kuingia kwenye seva za MCP. Husoma tokeni ya ufikiaji ya akaunti kwa sababu moja tu: kuuliza endpoint ya matumizi ya Anthropic kuhusu matumizi ya akaunti hiyo. Hufanya hivyo kwa `ccam usage`, dashibodi, `ccam doctor` na uchaguzi wa kiotomatiki (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, na `auto_switch` kipindi kinapofikia kikomo chake). Huhuisha tokeni iliyoisha muda kwenye dashibodi na kwa `ccam usage --refresh` tu, na huiachia Claude Code ihuishe taarifa za kuingia zilizo katika Keychain ya macOS. Ukiweka `usage_source = "claude"`, haitumi tokeni popote, na husoma taarifa za kuingia zilizohifadhiwa (faili, au kipengele cha Keychain ya macOS) ili kujua tu kama bado zinafanya kazi. `ccam ext` na `ccam doctor` husoma majina ya seva za MCP ambazo akaunti imeingia, lakini hazisomi kamwe tokeni za kuingia huko. ccam haina telemetry. Mbali na ukaguzi huo, ombi pekee inalotuma yenyewe ni ukaguzi wa dashibodi kwenye GitHub kuona kama kuna toleo jipya la ccam, na ombi hilo halibebi chochote kukuhusu wewe wala akaunti zako.
 
 ## Nitaingiaje kwenye seva ya mbali?
 

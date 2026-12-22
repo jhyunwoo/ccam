@@ -2,10 +2,10 @@
 title: "Câu hỏi thường gặp"
 metaTitle: "Hỏi đáp về ccam: dùng nhiều tài khoản Claude Code"
 description: "Giải đáp về ccam, tài khoản Claude Code, giới hạn sử dụng, dùng chung, quyền riêng tư và các hệ điều hành được hỗ trợ."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## ccam có phải công cụ chính thức của Anthropic không?
@@ -40,7 +40,7 @@ Chạy `ccam next --continue` trong thư mục đó: lệnh này mang cuộc h�
 
 ## ccam có xem hay gửi thông tin đăng nhập của tôi đi không?
 
-ccam không bao giờ dùng chung hay sao chép thông tin đăng nhập Claude của bạn giữa các tài khoản, và không bao giờ sao chép thông tin đăng nhập máy chủ MCP. ccam chỉ đọc access token của một tài khoản để hỏi endpoint mức sử dụng của Anthropic về mức sử dụng của chính tài khoản đó: cho `ccam usage`, bảng điều khiển, `ccam doctor` và việc chọn tự động (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, và `auto_switch` khi một phiên chạm giới hạn). ccam chỉ gia hạn token đã hết hạn khi bạn yêu cầu, bằng `ccam usage --refresh` hoặc phím `r` trên bảng điều khiển. Với `usage_source = "claude"`, ccam không gửi token đi đâu cả, và chỉ đọc thông tin đăng nhập đã lưu, tức tệp hoặc mục trong Chuỗi khóa (Keychain) của macOS, để biết thông tin đó còn dùng được không. `ccam ext` và `ccam doctor` đọc tên các máy chủ MCP mà tài khoản đã đăng nhập, không bao giờ đọc token. ccam không thu thập dữ liệu đo từ xa (telemetry). Ngoài các lượt tra cứu đó, yêu cầu duy nhất ccam tự gửi đi là khi bảng điều khiển hỏi GitHub xem có bản phát hành ccam mới hơn không, và yêu cầu này không mang theo thông tin gì về bạn hay các tài khoản của bạn.
+ccam không bao giờ dùng chung hay sao chép thông tin đăng nhập Claude của bạn giữa các tài khoản, và không bao giờ sao chép thông tin đăng nhập máy chủ MCP. ccam chỉ đọc access token của một tài khoản để hỏi endpoint mức sử dụng của Anthropic về mức sử dụng của chính tài khoản đó: cho `ccam usage`, bảng điều khiển, `ccam doctor` và việc chọn tự động (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, và `auto_switch` khi một phiên chạm giới hạn). ccam chỉ gia hạn token đã hết hạn trên bảng điều khiển và bằng `ccam usage --refresh`, và để Claude Code gia hạn thông tin đăng nhập nằm trong Chuỗi khóa (Keychain) của macOS. Với `usage_source = "claude"`, ccam không gửi token đi đâu cả, và chỉ đọc thông tin đăng nhập đã lưu, tức tệp hoặc mục trong Chuỗi khóa (Keychain) của macOS, để biết thông tin đó còn dùng được không. `ccam ext` và `ccam doctor` đọc tên các máy chủ MCP mà tài khoản đã đăng nhập, không bao giờ đọc token. ccam không thu thập dữ liệu đo từ xa (telemetry). Ngoài các lượt tra cứu đó, yêu cầu duy nhất ccam tự gửi đi là khi bảng điều khiển hỏi GitHub xem có bản phát hành ccam mới hơn không, và yêu cầu này không mang theo thông tin gì về bạn hay các tài khoản của bạn.
 
 ## Làm sao để đăng nhập trên máy chủ từ xa?
 

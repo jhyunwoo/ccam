@@ -1,10 +1,10 @@
 ---
 title: "So funktioniert ccam"
 description: "Wie ccam jedes Claude Code-Konto in einem eigenen Ordner hält, Claude Code in etwa 4 ms startet, Dateien über Links teilt und die Nutzung aller Konten kennt."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "814092136ff9"
+sourceHash: "d1b119bdb5a0"
 ---
 
 ccam ist ein Launcher. Es gibt jedem Konto einen eigenen Konfigurationsordner für Claude Code, startet Claude Code mit diesem Ordner und zieht sich dann zurück: Alles Weitere erledigt Claude Code wie gewohnt. Wenn du die wenigen beteiligten Bausteine kennst, kannst du vorhersagen, was ccam tut: welches Konto ein Befehl verwendet, was die Konten teilen, woher die Nutzungszahlen kommen und wann ccam noch läuft.
@@ -84,7 +84,7 @@ Standardmäßig läuft von ccam nichts, während du arbeitest: Es ersetzt sich d
 ## Was ccam nie tut
 
 - Es läuft nie im Hintergrund und beobachtet nie deine Nutzung. `auto_switch` greift erst ein, nachdem Claude Code eine Sitzung an ihrem Limit angehalten hat.
-- Es kopiert, teilt oder übergibt nie eine Anmeldung und kopiert nie die Anmeldungen bei MCP-Servern. Ein abgelaufenes Zugriffstoken erneuert es nur auf deinen Wunsch, mit `ccam usage --refresh` oder `r` im Dashboard, und auch dann nur für Konten, die gerade nicht laufen.
+- Es kopiert, teilt oder übergibt nie eine Anmeldung und kopiert nie die Anmeldungen bei MCP-Servern. Ein abgelaufenes Zugriffstoken erneuert es nur im Dashboard und mit `ccam usage --refresh`, und auch dann nur für Konten, die gerade nicht laufen. Eine Anmeldung im macOS-Schlüsselbund erneuert Claude Code, das ccam dafür kurz startet.
 - Es verschiebt keine Dateien eines Kontos, solange Claude Code mit diesem Konto läuft: Gruppenänderungen, Umbenennen und Entfernen lehnt es ab, bis du die Sitzung beendest.
 - Es hat keine Telemetrie. Von sich aus stellt es nur zwei Arten von Anfragen: Nutzungsabfragen mit der eigenen Anmeldung jedes Kontos und die Prüfung im Dashboard, ob es auf GitHub ein neueres ccam-Release gibt.
 

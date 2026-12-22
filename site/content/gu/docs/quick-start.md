@@ -2,10 +2,10 @@
 title: "શરૂઆતનું સેટઅપ"
 metaTitle: "શરૂઆતનું સેટઅપ: Claude Code એકાઉન્ટ ઉમેરો, સ્વિચ કરો"
 description: "ccam શરૂઆતથી સેટ કરો: Claude Code એકાઉન્ટ ઉમેરો, હાલનાં સેટિંગ્સ લાવો, દરેકને ccwork જેવો શૉર્ટકટ આપો, plugin ચાલુ કરો અને વપરાશ તપાસો."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 નવા ઇન્સ્ટૉલથી લઈને એક શબ્દથી એકાઉન્ટ સ્વિચ કરી શકો ત્યાં સુધીનાં બધાં પગલાં આ પેજ પર છે. પહેલાં [ccam ઇન્સ્ટૉલ કરો](/docs/install); ccam માટે Claude Code જરૂરી છે. તમે પહેલેથી Claude Code વાપરતા હો, તો શરૂ કરતાં પહેલાં આ પેજના અંતે [પહેલેથી ~/.claude વાપરો છો?](#already-using-claude) વાંચી લો.
@@ -95,7 +95,7 @@ cat error.log | ccwork -p "what caused this?"
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-કોઈ સેશન વપરાશ મર્યાદાએ અટકે ત્યારે plugin તમને જણાવે છે, અને એ મર્યાદા નોંધી રાખે છે, જેથી ccam એ એકાઉન્ટ બહુ વહેલું ફરી પસંદ ન કરે. તે `/ccam:switch` પણ ઉમેરે છે, અને Claude ને `ccam agent` વડે task ના ભાગ તમારાં બીજાં એકાઉન્ટને સોંપવા દે છે. plugin એક જ વાર ઇન્સ્ટૉલ કરો: `default` ગ્રુપ એક્સટેન્શન્સ અને `settings.json` શેર કરે છે, તેથી તેનાં બધાં એકાઉન્ટને plugin મળી જાય છે. કયાં એકાઉન્ટ તેને લોડ કરે છે તે `ccam ext` બતાવે છે ([Claude Code plugin](/docs/install#claude-code-plugin)).
+કોઈ સેશન વપરાશ મર્યાદાએ અટકે ત્યારે plugin તમને જણાવે છે, અને એ મર્યાદા નોંધી રાખે છે, જેથી ccam એ એકાઉન્ટ બહુ વહેલું ફરી પસંદ ન કરે. તે `/ccam:switch` પણ ઉમેરે છે, અને Claude ને `ccam agent` વડે task ના ભાગ તમારાં બીજાં એકાઉન્ટને સોંપવા દે છે. plugin એક જ વાર ઇન્સ્ટૉલ કરો: `default` ગ્રુપ એક્સટેન્શન્સ અને `settings.json` શેર કરે છે, તેથી તેનાં બધાં એકાઉન્ટને plugin મળી જાય છે. કયાં એકાઉન્ટ તેને લોડ કરે છે તે `ccam ext` બતાવે છે. [Skills અને plugins](/docs/skills) સમજાવે છે કે દરેક skill અને કમાન્ડ શેના માટે સારો છે.
 
 પછી એકાઉન્ટનું નામ અને તેનો વપરાશ Claude Code ની સ્ટેટસ લાઇનમાં મૂકો:
 

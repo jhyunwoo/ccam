@@ -1,10 +1,10 @@
 ---
 title: "Matumizi ya kila akaunti"
 description: "ccam usage huonyesha vikomo vya saa 5, vya wiki na vya model vya akaunti zote za Claude Code; ccam statusline huweka akaunti na matumizi ndani ya Claude Code."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage` huonyesha, kwa akaunti zote kwa pamoja, kiasi kilichotumika cha kila kikomo: kikomo cha saa 5, kikomo cha wiki, na kikomo cha wiki cha kila model (kama Fable). Itumie kabla ya kuanza kazi ndefu, au Claude Code inapokuambia kikomo kinakaribia, ili uone ni akaunti ipi bado ina nafasi. `ccam statusline` huweka jina la akaunti na matumizi yake kwenye mstari wa hali (status line) wa Claude Code unapofanya kazi. Ili kuona tokeni na makadirio ya gharama yanayounda matumizi hayo, `ccam ccusage` huendesha [ccusage](https://ccusage.com) kwenye mazungumzo ya kila akaunti ([tazama hapa chini](#tokens-and-costs-ccam-ccusage)).
@@ -84,7 +84,7 @@ Ukiweka `usage_source = "claude"` juu kabisa ya `config.toml` (kabla ya `[[group
 
 `--safe-mode` huzuia hooks, seva za MCP na plugins za akaunti zisianze, na hakuna kipindi kinachohifadhiwa. Kila akaunti huhitaji Claude Code kuanzishwa mara moja (takriban sekunde moja), hivyo chanzo hiki ni cha polepole kuliko `live`. Akaunti zote huulizwa kwa wakati mmoja, kila moja ikiwa na muda wa kusubiri wa sekunde 20, na cache ya sekunde 60 hutumika kama kawaida.
 
-Akaunti ambayo tokeni yake ya ufikiaji imeisha muda, au itaisha ndani ya dakika 5, hupewa sekunde 50, kwa sababu Claude Code huihuisha inapoanza, na uhuishaji uliokatizwa unaweza kupoteza taarifa za kuingia. ccam ikiacha ukaguzi, huiomba Claude Code itoke kwa SIGTERM, ili Claude Code imalize uhuishaji iliouanza (Windows haina SIGTERM, hivyo huko mchakato hukomeshwa).
+Akaunti ambayo tokeni yake ya ufikiaji imeisha muda, au itaisha ndani ya dakika 5, hupewa sekunde 50, kwa sababu Claude Code huihuisha inapoanza, na uhuishaji uliokatizwa unaweza kupoteza taarifa za kuingia. ccam ikiacha ukaguzi, huipa uhuishaji kama huo sekunde 5 zaidi, kisha huiomba Claude Code itoke kwa SIGTERM, na Claude Code husubiri sekunde 2 zaidi ili imalize uhuishaji iliouanza (Windows haina SIGTERM, hivyo huko mchakato hukomeshwa).
 
 Taarifa za kuingia zilizoisha muda kabisa huonyesha `` login expired → `ccam login <name>` `` bila kuanzisha Claude Code. Claude Code huliita ombi hili la majaribio; likiacha kujibiwa, ccam huonyesha namba zilizohifadhiwa na `ccam doctor` huripoti tatizo hilo. Claude Code ikijibu kwamba ukaguzi wake umeshindwa, ccam huonyesha namba zilizohifadhiwa pamoja na `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, badala ya kuonyesha mpango usio na vikomo.
 
@@ -92,13 +92,13 @@ Kwa `--dry-run`, ccam haianzishi Claude Code, kwa sababu Claude Code huandika kw
 
 ## Taarifa za kuingia zilizoisha muda
 
-Tokeni ya ufikiaji hudumu saa chache, na Claude Code huihuisha inapoanza. ccam haiihuishi kwa niaba yako, kwa sababu kuhuisha taarifa za kuingia wakati kipindi cha Claude Code kinazitumia kunaweza kukitoa kipindi hicho nje ya akaunti. Akaunti ambayo tokeni yake ya ufikiaji imeisha muda huonyesha ``access token expired; `ccam <name>` renews it when it starts``, juu ya namba zake zilizohifadhiwa ikiwa zipo: ianzishe mara moja tu kwa `ccam <name>`, na Claude Code itahuisha tokeni. Taarifa za kuingia zilizoisha muda kabisa, kwa sababu refresh token imeisha muda au Claude Code ilizifuta baada ya seva kuzikataa, huonyesha `` login expired → `ccam login <name>` `` na huhitaji kuingia upya.
+Tokeni ya ufikiaji hudumu saa chache, na Claude Code huihuisha inapoanza. `ccam usage` haiihuishi kwa niaba yako, kwa sababu kuhuisha taarifa za kuingia wakati kipindi cha Claude Code kinazitumia kunaweza kukitoa kipindi hicho nje ya akaunti. Akaunti ambayo tokeni yake ya ufikiaji imeisha muda huonyesha ``access token expired; `ccam <name>` renews it when it starts``, juu ya namba zake zilizohifadhiwa ikiwa zipo: ianzishe mara moja tu kwa `ccam <name>`, na Claude Code itahuisha tokeni, au toa `--refresh`. [Dashibodi](/features/dashboard) huhuisha tokeni zilizoisha muda kama `--refresh` inavyofanya. Taarifa za kuingia zilizoisha muda kabisa, kwa sababu refresh token imeisha muda au Claude Code ilizifuta baada ya seva kuzikataa, huonyesha `` login expired → `ccam login <name>` `` na huhitaji kuingia upya.
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh` huhuisha yenyewe tokeni za ufikiaji zilizoisha muda, lakini hufanya hivyo tu kwa akaunti zisizo na kipindi cha Claude Code kinachoendeshwa, bila kujali kipindi hicho kilianzishwa vipi. Haihuishi kamwe taarifa za kuingia zilizohifadhiwa katika Keychain ya macOS au katika `~/.claude` iliyosajiliwa pale ilipo, na uhuishaji unaweza kuchukua hadi sekunde 30 ([Kuhuisha tokeni](#renewing-tokens)). Haiwezi kutumika pamoja na `--dry-run`, kwa sababu huandika upya tokeni za kuingia: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+`--refresh` huhuisha tokeni za ufikiaji zilizoisha muda. Taarifa za kuingia zilizohifadhiwa katika Keychain ya macOS huhuishwa na Claude Code, ambayo ccam huianzisha kwa muda mfupi katika folda ya akaunti; kwa hiyo hufanya kazi pia kwa akaunti zinazoendeshwa na zilizosajiliwa pale zilipo, na kwa kawaida huchukua sekunde chache (kwa upeo sekunde 50). Taarifa nyingine zote za kuingia ccam huzihuisha yenyewe, lakini kwa akaunti zisizo na kipindi cha Claude Code kinachoendeshwa tu, bila kujali kipindi hicho kilianzishwa vipi, na kamwe si katika `~/.claude` iliyosajiliwa pale ilipo; hilo linaweza kuchukua hadi sekunde 30 ([Kuhuisha tokeni](#renewing-tokens)). Haiwezi kutumika pamoja na `--dry-run`, kwa sababu huandika upya tokeni za kuingia: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
 
 ## Matumizi kwenye mstari wa hali
 
@@ -185,15 +185,18 @@ Ikiwa hakuna kingine kinachojulikana, akaunti huonyesha rekodi hiyo pekee (`sour
 
 ### Kuhuisha tokeni
 
-Refresh token huzungushwa: kila uhuishaji hutoa refresh token mpya na kuibatilisha ile ya zamani. Kama ccam ingehuisha taarifa za kuingia wakati Claude Code inaendeshwa kama akaunti ile ile, kipindi hicho kingetolewa nje ya akaunti. Ndiyo maana `ccam usage` husoma tokeni lakini haiziandiki kamwe, usipotoa `--refresh`. Hapo ccam:
+Refresh token huzungushwa: kila uhuishaji hutoa refresh token mpya na kuibatilisha ile ya zamani. Kama ccam ingehuisha taarifa za kuingia wakati Claude Code inaendeshwa kama akaunti ile ile, kipindi hicho kingetolewa nje ya akaunti. Ndiyo maana `ccam usage` husoma tokeni lakini haiziandiki kamwe, usipotoa `--refresh`.
+
+ccam haiandiki kamwe kwenye Keychain ya macOS. Kwa taarifa za kuingia zilizoisha muda huko, huanzisha Claude Code katika folda ya akaunti kwa ombi lililoelezwa [hapo juu](#usage-from-claude-code-itself): Claude Code huhuisha taarifa hizo za kuingia inapoanza, chini ya kufuli zake yenyewe, hivyo vipindi vya akaunti vinavyoendeshwa hubaki vimeingia. Kisha ccam huuliza endpoint ya matumizi kwa tokeni iliyohuishwa. Uhuishaji mmoja tu wa taarifa za kuingia huendeshwa kwa wakati mmoja, na `ccam rename`, `remove` na `logout` hukataa wakati huo. Baada ya Ctrl+C, uhuishaji ulioanza hupewa sekunde 5 zaidi kabla ccam haijaiomba Claude Code itoke. Taarifa za kuingia zikiwa bado zimeisha muda baadaye, akaunti huonyesha `token not renewed: still expired after running Claude Code`.
+
+Kwa taarifa za kuingia zilizo katika `.credentials.json`, ccam:
 
 1. hukataa akaunti zilizosajiliwa pale zilipo kwa `ccam import`, kwa kuwa `claude` ya kawaida inaweza kutumia taarifa hizo za kuingia bila ccam kujua;
-2. hukataa taarifa za kuingia zilizohifadhiwa katika Keychain ya macOS;
-3. huchukua faili ya kufuli, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, ili michakato miwili ya ccam isihuishe tokeni ile ile kwa pamoja; kufuli ikiwa imeshikiliwa, akaunti huonyesha `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` na `logout` nazo huichukua, na hukataa wakati uhuishaji unaendelea;
-4. baada ya kuchukua kufuli, hukataa ikiwa kipindi cha akaunti hiyo kinaendeshwa, bila kujali kilianzishwa vipi (kupitia ccam, `claude` ya kawaida, IDE, au kipindi cha chinichini na daemon iliyo nyuma yake, ambayo huhuisha taarifa za kuingia yenyewe), na huruka ombi ikiwa mchakato mwingine tayari umehuisha tokeni;
-5. haitumi chochote wakati Claude Code imeshikilia kufuli zake za uhuishaji katika folda ya akaunti (`.oauth_refresh.lock`, `<folder>.lock`), kwani hilo humaanisha kwamba Claude Code inazihuisha taarifa hizo za kuingia wakati huo huo;
-6. hutuma refresh token kwenye endpoint ya tokeni na husubiri jibu hadi sekunde 30, muda ambao Claude Code huupa uhuishaji wake. Ombi likishatumwa halikatizwi kamwe, hata kwa Ctrl+C: huenda seva imeshabadilisha refresh token, na jibu lake pekee ndilo lenye taarifa mpya za kuingia. Ctrl+C au hangup humaliza ukaguzi mwingine, na ccam hutoka (kwa 130 baada ya Ctrl+C) jibu likishahifadhiwa;
-7. huhifadhi chini ya kufuli ya uandishi ya Claude Code (`.storage-write.lock`), na hubadilisha sehemu za tokeni pekee za `.credentials.json` kama ilivyo wakati huo: kile Claude Code ilichoandika katika muda huo (kuingia kwenye seva ya MCP) hubaki, taarifa za kuingia ambazo Claude Code ilizihuisha katika muda huo huachwa zilivyo, na kutoka kwenye akaunti hakutenguliwi kamwe. Jibu likitaja muda wa kuishi wa refresh token mpya, muda huo huhifadhiwa kama `refreshTokenExpiresAt`, jinsi Claude Code inavyofanya.
+2. huchukua faili ya kufuli, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, ili michakato miwili ya ccam isihuishe tokeni ile ile kwa pamoja; kufuli ikiwa imeshikiliwa, akaunti huonyesha `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` na `logout` nazo huichukua, na hukataa wakati uhuishaji unaendelea;
+3. baada ya kuchukua kufuli, hukataa ikiwa kipindi cha akaunti hiyo kinaendeshwa, bila kujali kilianzishwa vipi (kupitia ccam, `claude` ya kawaida, IDE, au kipindi cha chinichini na daemon iliyo nyuma yake, ambayo huhuisha taarifa za kuingia yenyewe), na huruka ombi ikiwa mchakato mwingine tayari umehuisha tokeni;
+4. haitumi chochote wakati Claude Code imeshikilia kufuli zake za uhuishaji katika folda ya akaunti (`.oauth_refresh.lock`, `<folder>.lock`), kwani hilo humaanisha kwamba Claude Code inazihuisha taarifa hizo za kuingia wakati huo huo;
+5. hutuma refresh token kwenye endpoint ya tokeni na husubiri jibu hadi sekunde 30, muda ambao Claude Code huupa uhuishaji wake. Ombi likishatumwa halikatizwi kamwe, hata kwa Ctrl+C: huenda seva imeshabadilisha refresh token, na jibu lake pekee ndilo lenye taarifa mpya za kuingia. Ctrl+C au hangup humaliza ukaguzi mwingine, na ccam hutoka (kwa 130 baada ya Ctrl+C) jibu likishahifadhiwa;
+6. huhifadhi chini ya kufuli ya uandishi ya Claude Code (`.storage-write.lock`), na hubadilisha sehemu za tokeni pekee za `.credentials.json` kama ilivyo wakati huo: kile Claude Code ilichoandika katika muda huo (kuingia kwenye seva ya MCP) hubaki, taarifa za kuingia ambazo Claude Code ilizihuisha katika muda huo huachwa zilivyo, na kutoka kwenye akaunti hakutenguliwi kamwe. Jibu likitaja muda wa kuishi wa refresh token mpya, muda huo huhifadhiwa kama `refreshTokenExpiresAt`, jinsi Claude Code inavyofanya.
 
 Uhuishaji usiofanikiwa husema sababu, kwenye mstari wa akaunti au juu ya namba zake zilizohifadhiwa: kwa mfano `token not renewed: a session is running`, au `login may be lost: …` wakati ombi lilitumwa lakini jibu lake halikuweza kutumika au kuhifadhiwa, pamoja na ushauri wa kuendesha `ccam login <name>` ikiwa baadaye Claude Code itakuomba uingie.
 
@@ -218,7 +221,7 @@ Kwenye Windows, njia ya ccam huandikwa kwa mikwaju ya mbele na `~` kwa folda ya 
 ## Usalama na hali maalum
 
 - `ccam usage` haibadilishi faili ya tokeni kamwe isipokuwa utoe `--refresh`. Tokeni ya ufikiaji ikiisha muda, endesha akaunti mara moja tu kwa `ccam <name>`, na Claude Code itaihuisha. Taarifa za kuingia zilizoisha muda kabisa huhitaji `ccam login <name>`.
-- `--refresh` haigusi kamwe akaunti zinazoendeshwa (hata kama Claude Code ilianzishwa bila ccam), akaunti zilizosajiliwa pale zilipo, wala taarifa za kuingia zilizo katika Keychain. Uhuishaji uliokataliwa huonyesha namba zilizohifadhiwa na sababu (`token not renewed: …`).
+- `--refresh` haigusi kamwe faili ya taarifa za kuingia ya akaunti inayoendeshwa (hata kama Claude Code ilianzishwa bila ccam) wala ya akaunti iliyosajiliwa pale ilipo, na huziachia Claude Code taarifa za kuingia zilizo katika Keychain. Uhuishaji uliokataliwa huonyesha namba zilizohifadhiwa na sababu (`token not renewed: …`).
 - Endpoint ya matumizi haina nyaraka za umma na inaweza kubadilika. Ikibadilika, bado utaona namba zilizohifadhiwa, na `ccam doctor` huripoti badiliko la muundo.
 - Ikiwa hakuna namba zilizohifadhiwa wala jibu, mstari wa akaunti huonyesha `lookup failed:` na sababu, kwa mfano `no saved usage` kwa `--source cache`.
 - Faili za cache huhifadhi asilimia na nyakati za kuanza upya pekee, kamwe si tokeni.

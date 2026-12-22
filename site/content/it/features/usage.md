@@ -1,10 +1,10 @@
 ---
 title: "L'utilizzo di ogni account"
 description: "ccam usage mostra insieme i limiti di 5 ore, settimanali e per modello di ogni account Claude Code, e ccam statusline porta account e utilizzo in Claude Code."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage` mostra, per tutti gli account insieme, quanto hanno già usato di ciascun limite: il limite di 5 ore, il limite settimanale e il limite settimanale proprio di ogni modello (come Fable). Usalo prima di iniziare un'attività lunga, o quando Claude Code avvisa che un limite è vicino, per vedere quale account ha ancora margine. `ccam statusline` mostra il nome dell'account e il suo utilizzo nella riga di stato di Claude Code mentre lavori. Per i token e i costi stimati che stanno dietro all'utilizzo, `ccam ccusage` esegue [ccusage](https://ccusage.com) sulle conversazioni di tutti gli account ([sotto](#tokens-and-costs-ccam-ccusage)).
@@ -84,7 +84,7 @@ Con `usage_source = "claude"` in cima a `config.toml` (sopra il primo `[[group]]
 
 `--safe-mode` impedisce che partano gli hook, i server MCP e i plugin dell'account, e nessuna sessione viene salvata. Ogni account richiede un avvio di Claude Code (circa un secondo), quindi questa fonte è più lenta di `live`. ccam interroga tutti gli account insieme, ciascuno con un timeout di 20 secondi, e la cache di 60 secondi vale come al solito.
 
-Se il token di accesso di un login è scaduto o scade entro 5 minuti, il timeout sale a 50 secondi: Claude Code rinnova il token mentre si avvia, e un rinnovo interrotto può far perdere il login. Se ccam rinuncia a una consultazione, chiede a Claude Code di uscire con SIGTERM, così Claude Code porta a termine un rinnovo già iniziato (Windows non ha SIGTERM, quindi lì il processo viene terminato).
+Se il token di accesso di un login è scaduto o scade entro 5 minuti, il timeout sale a 50 secondi: Claude Code rinnova il token mentre si avvia, e un rinnovo interrotto può far perdere il login. Se ccam rinuncia a una consultazione, a un rinnovo del genere concede altri 5 secondi e poi chiede a Claude Code di uscire con SIGTERM; Claude Code aspetta allora altri 2 secondi per un rinnovo già iniziato (Windows non ha SIGTERM, quindi lì il processo viene terminato).
 
 Un login scaduto del tutto mostra `` login expired → `ccam login <name>` `` senza avviare Claude Code. Claude Code contrassegna la richiesta come sperimentale: se smette di rispondere, ccam mostra i numeri salvati e `ccam doctor` lo segnala. Quando Claude Code risponde che la sua consultazione è fallita, ccam mostra i numeri salvati con `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, e non un piano senza limiti.
 
@@ -92,13 +92,13 @@ Con `--dry-run`, ccam non avvia Claude Code, perché Claude Code scrive nella ca
 
 ## Login scaduti
 
-Un token di accesso dura qualche ora, e Claude Code lo rinnova quando si avvia. ccam non lo rinnova al posto tuo, perché rinnovare un login mentre una sessione di Claude Code lo sta usando potrebbe disconnettere quella sessione. Un account con il token di accesso scaduto mostra ``access token expired; `ccam <name>` renews it when it starts``, sopra gli eventuali numeri salvati: avvialo una volta con `ccam <name>` e Claude Code rinnoverà il token. Un login scaduto del tutto, perché è scaduto il refresh token o perché Claude Code lo ha cancellato dopo un rifiuto del server, mostra `` login expired → `ccam login <name>` `` e richiede un nuovo login.
+Un token di accesso dura qualche ora, e Claude Code lo rinnova quando si avvia. `ccam usage` non lo rinnova al posto tuo, perché rinnovare un login mentre una sessione di Claude Code lo sta usando potrebbe disconnettere quella sessione. Un account con il token di accesso scaduto mostra ``access token expired; `ccam <name>` renews it when it starts``, sopra gli eventuali numeri salvati: avvialo una volta con `ccam <name>` e Claude Code rinnoverà il token, oppure passa `--refresh`. La [dashboard](/features/dashboard) rinnova i token scaduti come fa `--refresh`. Un login scaduto del tutto, perché è scaduto il refresh token o perché Claude Code lo ha cancellato dopo un rifiuto del server, mostra `` login expired → `ccam login <name>` `` e richiede un nuovo login.
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh` rinnova da sé i token di accesso scaduti, ma solo per gli account che non hanno una sessione di Claude Code in esecuzione, comunque sia stata avviata. Non rinnova mai i login salvati nel Portachiavi di macOS o in una `~/.claude` importata, e un rinnovo può richiedere fino a 30 secondi ([Rinnovare i token](#renewing-tokens)). Non si può combinare con `--dry-run`, perché riscrive i token di login: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+`--refresh` rinnova i token di accesso scaduti. Un login salvato nel Portachiavi di macOS lo rinnova Claude Code, che ccam avvia per un momento nella cartella dell'account: funziona quindi anche per gli account in esecuzione e importati, e di solito richiede pochi secondi (al massimo 50). Ogni altro login lo rinnova ccam da sé, ma solo per gli account che non hanno una sessione di Claude Code in esecuzione, comunque sia stata avviata, e mai in una `~/.claude` importata; può richiedere fino a 30 secondi ([Rinnovare i token](#renewing-tokens)). Non si può combinare con `--dry-run`, perché riscrive i token di login: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
 
 ## L'utilizzo nella riga di stato
 
@@ -185,15 +185,18 @@ Se ccam non sa nient'altro, l'account mostra solo la registrazione (`source: the
 
 ### Rinnovare i token
 
-I refresh token ruotano: quando ne rinnovi uno ottieni un nuovo refresh token, e quello vecchio smette di valere. Se ccam rinnovasse il login mentre Claude Code è in esecuzione con lo stesso account, quella sessione verrebbe disconnessa. Per questo `ccam usage` legge i token ma non li scrive mai, a meno che tu non passi `--refresh`. In quel caso ccam:
+I refresh token ruotano: quando ne rinnovi uno ottieni un nuovo refresh token, e quello vecchio smette di valere. Se ccam rinnovasse il login mentre Claude Code è in esecuzione con lo stesso account, quella sessione verrebbe disconnessa. Per questo `ccam usage` legge i token ma non li scrive mai, a meno che tu non passi `--refresh`.
+
+ccam non scrive mai nel Portachiavi di macOS. Per un login scaduto lì, avvia Claude Code nella cartella dell'account con la richiesta descritta [sopra](#usage-from-claude-code-itself): Claude Code rinnova il login mentre si avvia, con i propri lock, così le sessioni in esecuzione dell'account restano connesse. Poi ccam interroga l'endpoint di utilizzo con il token rinnovato. Un login può avere un solo rinnovo alla volta, e nel frattempo `ccam rename`, `remove` e `logout` si rifiutano di procedere. Dopo Ctrl+C, un rinnovo già iniziato ha altri 5 secondi prima che ccam chieda a Claude Code di uscire. Se dopo tutto questo il login risulta ancora scaduto, l'account mostra `token not renewed: still expired after running Claude Code`.
+
+Per un login in `.credentials.json`, ccam:
 
 1. rifiuta gli account registrati sul posto con `ccam import`, perché `claude` da solo potrebbe usare quel login a insaputa di ccam;
-2. rifiuta i login salvati nel Portachiavi di macOS;
-3. prende un file di lock, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, così due processi ccam non rinnovano mai entrambi lo stesso token; finché il lock è occupato, l'account mostra `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. Anche `ccam rename`, `remove` e `logout` prendono questo lock, e si rifiutano di procedere mentre è in corso un rinnovo;
-4. con il lock acquisito, si rifiuta se è in esecuzione una sessione dell'account, comunque sia stata avviata (tramite ccam, con `claude` da solo, da un IDE, oppure una sessione in background e il daemon che la gestisce, che rinnova il login da sé), e salta la richiesta se un altro processo ha già rinnovato il token;
-5. non invia nulla finché Claude Code tiene i propri lock di rinnovo nella cartella dell'account (`.oauth_refresh.lock`, `<folder>.lock`): vuol dire che Claude Code sta rinnovando quel login proprio in quel momento;
-6. invia il refresh token all'endpoint dei token e aspetta la risposta fino a 30 secondi, lo stesso tempo che Claude Code concede ai propri rinnovi. Una volta inviata, la richiesta non viene mai interrotta, nemmeno con Ctrl+C: il server potrebbe aver già ruotato il refresh token, e il nuovo login arriva solo con la sua risposta. Ctrl+C o un hangup terminano le altre consultazioni, e ccam esce (con 130 dopo Ctrl+C) una volta salvata la risposta;
-7. salva tenendo il lock di scrittura di Claude Code (`.storage-write.lock`) e modifica solo i campi del token in `.credentials.json`, così com'è in quel momento: ciò che Claude Code ha scritto nel frattempo (un accesso MCP) resta, un login che Claude Code ha rinnovato nel frattempo viene mantenuto, e un logout non viene mai annullato. Quando la risposta indica la durata del nuovo refresh token, ccam la salva come `refreshTokenExpiresAt`, come fa Claude Code.
+2. prende un file di lock, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, così due processi ccam non rinnovano mai entrambi lo stesso token; finché il lock è occupato, l'account mostra `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. Anche `ccam rename`, `remove` e `logout` prendono questo lock, e si rifiutano di procedere mentre è in corso un rinnovo;
+3. con il lock acquisito, si rifiuta se è in esecuzione una sessione dell'account, comunque sia stata avviata (tramite ccam, con `claude` da solo, da un IDE, oppure una sessione in background e il daemon che la gestisce, che rinnova il login da sé), e salta la richiesta se un altro processo ha già rinnovato il token;
+4. non invia nulla finché Claude Code tiene i propri lock di rinnovo nella cartella dell'account (`.oauth_refresh.lock`, `<folder>.lock`): vuol dire che Claude Code sta rinnovando quel login proprio in quel momento;
+5. invia il refresh token all'endpoint dei token e aspetta la risposta fino a 30 secondi, lo stesso tempo che Claude Code concede ai propri rinnovi. Una volta inviata, la richiesta non viene mai interrotta, nemmeno con Ctrl+C: il server potrebbe aver già ruotato il refresh token, e il nuovo login arriva solo con la sua risposta. Ctrl+C o un hangup terminano le altre consultazioni, e ccam esce (con 130 dopo Ctrl+C) una volta salvata la risposta;
+6. salva tenendo il lock di scrittura di Claude Code (`.storage-write.lock`) e modifica solo i campi del token in `.credentials.json`, così com'è in quel momento: ciò che Claude Code ha scritto nel frattempo (un accesso MCP) resta, un login che Claude Code ha rinnovato nel frattempo viene mantenuto, e un logout non viene mai annullato. Quando la risposta indica la durata del nuovo refresh token, ccam la salva come `refreshTokenExpiresAt`, come fa Claude Code.
 
 Un rinnovo che non va a buon fine spiega il motivo, sulla riga dell'account o sopra i suoi numeri salvati: per esempio `token not renewed: a session is running`, oppure `login may be lost: …` quando una richiesta è partita ma la sua risposta non si è potuta usare o salvare, con il consiglio di eseguire `ccam login <name>` se poi Claude Code ti chiede di fare il login.
 
@@ -218,7 +221,7 @@ Su Windows ccam scrive il proprio percorso con le barre normali e `~` per la car
 ## Sicurezza e casi limite
 
 - `ccam usage` non modifica mai un file di token, a meno che tu non passi `--refresh`. Quando un token di accesso è scaduto, avvia l'account una volta con `ccam <name>` e Claude Code lo rinnova. Un login scaduto del tutto richiede `ccam login <name>`.
-- `--refresh` non tocca mai gli account in esecuzione (nemmeno quando Claude Code è stato avviato senza ccam), gli account importati né i login nel Portachiavi. Un rinnovo rifiutato mostra i numeri salvati e il motivo (`token not renewed: …`).
+- `--refresh` non tocca mai il file di login di un account in esecuzione (nemmeno quando Claude Code è stato avviato senza ccam) o importato, e lascia a Claude Code i login nel Portachiavi. Un rinnovo rifiutato mostra i numeri salvati e il motivo (`token not renewed: …`).
 - L'endpoint di utilizzo non è documentato pubblicamente e potrebbe cambiare. Se succede, vedi comunque i numeri salvati, e `ccam doctor` segnala il cambio di formato.
 - Senza numeri salvati e senza risposta, la riga dell'account mostra `lookup failed:` e il motivo, per esempio `no saved usage` con `--source cache`.
 - I file di cache contengono solo percentuali e orari di azzeramento, mai token.

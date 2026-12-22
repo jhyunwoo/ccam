@@ -1,10 +1,10 @@
 ---
 title: "Paano gumagana ang ccam"
 description: "Paano inilalagay ng ccam sa sariling folder ang bawat Claude Code account, sinisimulan ito sa mga 4 ms, nagshe-share gamit ang link at alam ang usage ng lahat."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "814092136ff9"
+sourceHash: "d1b119bdb5a0"
 ---
 
 Launcher ang ccam. Binibigyan nito ang bawat account ng sariling config folder ng Claude Code, sinisimulan ang Claude Code gamit ang folder na iyon, at pagkatapos ay hindi na nakikialam: ang Claude Code na ang bahala sa lahat ng iba pa, gaya ng dati. Kaunti lang ang mga bahaging kasangkot, at kapag kilala mo ang mga ito, mahuhulaan mo ang gagawin ng ccam: kung aling account ang gagamitin ng isang command, ano ang shine-share ng mga account, saan galing ang mga numero ng usage at kailan tumatakbo pa ang ccam.
@@ -84,7 +84,7 @@ Bilang default, walang bahagi ng ccam na tumatakbo habang nagtatrabaho ka: pinap
 ## Ang hindi kailanman ginagawa ng ccam
 
 - Hindi ito tumatakbo sa background at hindi nito binabantayan ang usage mo. Kumikilos lang ang `auto_switch` pagkatapos pahintuin ng Claude Code ang isang session sa limit nito.
-- Hindi nito kinokopya, shine-share o ipinapasa kaninuman ang isang login, at hindi rin nito kinokopya ang mga sign-in ng mga MCP server. Nire-renew lang nito ang expired na access token kapag hiniling mo, gamit ang `ccam usage --refresh` o ang `r` sa dashboard, at para lang sa mga account na hindi tumatakbo.
+- Hindi nito kinokopya, shine-share o ipinapasa kaninuman ang isang login, at hindi rin nito kinokopya ang mga sign-in ng mga MCP server. Nire-renew lang nito ang expired na access token sa dashboard at gamit ang `ccam usage --refresh`, at para lang sa mga account na hindi tumatakbo. Ang login sa macOS Keychain ay nire-renew ng Claude Code, na sandaling sinisimulan ng ccam.
 - Hindi nito inililipat ang mga file ng isang account habang tumatakbo ang Claude Code bilang account na iyon: tumatanggi ang mga pagbabago sa group, pagpapalit ng pangalan at pag-alis hangga't hindi mo isinasara ang session.
 - Wala itong telemetry. Kusa lang itong nagpapadala ng request para sa mga usage lookup, gamit ang sariling login ng bawat account, at para sa pagtingin ng dashboard sa GitHub kung may mas bagong release ng ccam.
 

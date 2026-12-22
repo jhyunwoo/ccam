@@ -2,10 +2,10 @@
 title: "Instalar o ccam"
 metaTitle: "Instalar o ccam no Linux, no macOS e no Windows"
 description: "Instale o ccam no Linux, no macOS ou no Windows com um comando, um pacote .deb ou go install, e atualize com ccam update. Antes, instale o Claude Code."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 O ccam inicia o Claude Code para você, então instale primeiro o [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) e confirme que `claude --version` funciona.
@@ -89,10 +89,12 @@ Ele adiciona:
 
 - uma skill que sugere comandos que fazem login ou movem arquivos, mas nunca os executa;
 - os comandos `/ccam:usage`, `/ccam:ext` e `/ccam:switch`;
-- a skill `/ccam:agent-driven-development`, que executa as tarefas de um plano e as revisões delas pelo [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), de modo que o uso do plano cai nas suas outras contas (se você já tem o plugin, atualize-o com `/plugin update`);
+- a skill `/ccam:agent-driven-development`, que executa as tarefas de um plano e as revisões delas pelo [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), de modo que o uso do plano cai nas suas outras contas (se você já tem o plugin, [atualize-o](/docs/skills#3-update-or-remove));
 - dois hooks ([detalhes](/features/next#inside-claude-code)). Um mostra uma notificação no terminal quando uma sessão para em um limite de uso; no Linux e no macOS, com o [`auto_switch`](/features/auto-switch) ativado, o ccam em seguida move a sessão para outra conta com espaço. O outro permite que o `/ccam:switch [account]` passe a conversa para outra conta.
 
 Os hooks executam o `ccam`, então ele precisa estar no `PATH` que o Claude Code enxerga. Basta instalar o plugin uma vez: todas as contas que compartilham as extensões e o `settings.json` por meio de um grupo, como faz o grupo `default`, carregam o plugin. O `ccam ext` mostra quais contas o carregam.
+
+[Skills e plugins](/docs/skills) explica cada skill e cada comando: o que ele faz, quando usar e o que dizer ao Claude.
 
 ## Painel de agentes
 

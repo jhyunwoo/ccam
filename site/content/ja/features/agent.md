@@ -1,10 +1,10 @@
 ---
 title: "別のアカウントで動くサブエージェント"
 description: "ccam agentは、Claude Codeのタスクの一部を手持ちの別のアカウントで実行し、Claudeの応答を返します。1つの長いタスクで、複数のアカウントの使用量を使えます。"
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Claude Code標準のサブエージェントは、起動元のセッションと同じアカウントで動くので、そのアカウントの使用量を消費します。`ccam agent "<task>"`は、同じフォルダーで、手持ちの別のアカウントを使って`claude -p`でタスクを実行し、Claudeの最後の応答を表示します。Claude Codeのセッションから呼び出すと、別のアカウントの使用量を使うサブエージェントのように働くので、セッション自身のアカウントだけでは使用量が尽きてしまうような長いタスクも続けられます。[herdrやHerdrアプリ](/guides/herdr)の中では、代わりに専用のペインかターミナルで実行でき、その様子を見ながら権限プロンプトに答えられます（[herdrで使う](#in-herdr)）。
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ### 計画全体を別のアカウントで実行する
 
-ccamプラグインのスキル`/ccam:agent-driven-development`は、superpowersのsubagent-driven developmentと同じ流れで実装計画を実行します。タスクごとに実装担当、タスクごとにレビュー、最後に全体のレビューを置きますが、そのすべてを`ccam agent`で起動するので、計画の使用量はセッション自身のアカウントではなく、ほかのアカウントに分散します。レビューの指摘を直すときは、同じエージェントに`--resume`で続きを頼むので、エージェントは会話を保ったままです。余裕のあるアカウントがないとき（終了コード75）は、その1件だけセッション自身のサブエージェントで実行します。プラグインは[Claude Codeプラグイン](/docs/install#claude-code-plugin)の手順でインストールします。すでに入れている場合は、`/plugin update`を実行してください。
+ccamプラグインのスキル`/ccam:agent-driven-development`は、superpowersのsubagent-driven developmentと同じ流れで実装計画を実行します。タスクごとに実装担当、タスクごとにレビュー、最後に全体のレビューを置きますが、そのすべてを`ccam agent`で起動するので、計画の使用量はセッション自身のアカウントではなく、ほかのアカウントに分散します。レビューの指摘を直すときは、同じエージェントに`--resume`で続きを頼むので、エージェントは会話を保ったままです。余裕のあるアカウントがないとき（終了コード75）は、その1件だけセッション自身のサブエージェントで実行します。プラグインは[Claude Codeプラグイン](/docs/install#claude-code-plugin)の手順でインストールします。すでに入れている場合は、[アップデート](/docs/skills#3-update-or-remove)してください。
 
 ### エージェントの状況を見る
 
@@ -160,7 +160,7 @@ ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2
 - **ペインがccamを起動できないとき（herdr）。** ccamは、ペインのシェルに短い`ccam`コマンドを入力してエージェントを起動します。そのため、そのシェルの`PATH`に`ccam`が必要です。ペインがccamを起動しなかった場合、ccamはこの実行のために開いたペインを閉じ（`--resume`が再利用したペインは開いたままです）、理由を標準エラー出力に出して、代わりにタスクをバックグラウンドで実行します。ペインでccamは起動したのに、herdrがエージェントのClaude Codeを認識しない場合は、ccamはエージェントを止め、ペインを閉じて、終了コード`1`で終了します。ペインの中のccamがClaude Codeを起動する前に失敗した場合（たとえば`claude`が見つからないとき）は、ペインはそのエラーを表示した状態で開いたままになり、ccamは終了コード`1`で終了します。Herdrアプリは、シェルを通さずにccamをフルパスで起動するので、そこではccamがどのPATH上にもなくてかまいません。失敗したときの終わり方は同じです。ccamを起動しなかったターミナルは削除してタスクをバックグラウンドで実行し、ccamまたはClaude Codeが失敗したターミナルは、読めるように残します。
 - **herdrの外とWindows。** herdrのペインとHerdrアプリのターミナルの外で`--pane`を使うと、終了コード`2`で終了します。Windowsでは、エージェントをバックグラウンドで実行し、その旨を標準エラー出力に出します。Windowsでは、Claude Codeを終了する方法が強制終了しかないためです。
 
-[ccamプラグイン](/docs/install#claude-code-plugin)をインストールしていると、そのスキルと`/ccam:agent-driven-development`は、Claude Codeがherdrの中やHerdrアプリの中で動いているときは常に、起動するエージェントに`--pane`を付けます。また、自分で開いたherdrのペインは、用が済んだら閉じます（Herdrアプリのターミナルはccamが自分で削除します）。すでにプラグインを入れている場合は、`/plugin update`を実行してください。
+[ccamプラグイン](/docs/install#claude-code-plugin)をインストールしていると、そのスキルと`/ccam:agent-driven-development`は、Claude Codeがherdrの中やHerdrアプリの中で動いているときは常に、起動するエージェントに`--pane`を付けます。また、自分で開いたherdrのペインは、用が済んだら閉じます（Herdrアプリのターミナルはccamが自分で削除します）。すでにプラグインを入れている場合は、[アップデート](/docs/skills#3-update-or-remove)してください。
 
 ## しくみ
 

@@ -1,10 +1,10 @@
 ---
 title: "Come funziona ccam"
 description: "Come ccam dà a ogni account Claude Code la sua cartella, avvia Claude Code in circa 4 ms, condivide i file tramite link e conosce l'utilizzo di ogni account."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "814092136ff9"
+sourceHash: "d1b119bdb5a0"
 ---
 
 ccam è un launcher: dà a ogni account la sua cartella di configurazione di Claude Code, avvia Claude Code con quella cartella e poi si fa da parte. Tutto il resto lo fa Claude Code, come sempre. Conoscere i pochi pezzi in gioco ti aiuta a prevedere il comportamento di ccam: quale account usa un comando, cosa condividono gli account, da dove vengono i numeri dell'utilizzo e quando ccam è ancora in esecuzione.
@@ -84,7 +84,7 @@ Per impostazione predefinita, mentre lavori non c'è nessun processo di ccam in 
 ## Cosa ccam non fa mai
 
 - Non gira mai in background e non tiene d'occhio il tuo utilizzo. `auto_switch` interviene solo dopo che Claude Code ha fermato una sessione al suo limite.
-- Non copia, non condivide e non trasmette mai un login, e non copia mai gli accessi ai server MCP. Rinnova un token di accesso scaduto solo quando glielo chiedi, con `ccam usage --refresh` o con `r` nella dashboard, e anche allora solo per gli account che non sono in esecuzione.
+- Non copia, non condivide e non trasmette mai un login, e non copia mai gli accessi ai server MCP. Rinnova un token di accesso scaduto solo nella dashboard e con `ccam usage --refresh`, e anche allora solo per gli account che non sono in esecuzione. Un login nel Portachiavi di macOS lo rinnova Claude Code, che ccam avvia per un momento.
 - Non sposta i file di un account mentre Claude Code è in esecuzione con quell'account: ccam si rifiuta di cambiare i gruppi, rinominare o rimuovere l'account finché non chiudi la sessione.
 - Non ha telemetria. Le uniche richieste che fa di sua iniziativa sono le consultazioni dell'utilizzo, ognuna con il login del proprio account, e il controllo che la dashboard fa su GitHub per vedere se c'è una release più recente di ccam.
 

@@ -2,10 +2,10 @@
 title: "ccam installieren"
 metaTitle: "ccam unter Linux, macOS und Windows installieren"
 description: "ccam unter Linux, macOS oder Windows per Befehl, .deb-Paket oder go install installieren und mit ccam update aktualisieren. Vorher Claude Code installieren."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam startet Claude Code für dich. Installiere deshalb zuerst [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) und prüfe, ob `claude --version` funktioniert.
@@ -89,10 +89,12 @@ Das Plugin bringt Folgendes mit:
 
 - einen Skill, der Befehle zum Anmelden oder zum Verschieben von Dateien vorschlägt, sie aber nie selbst ausführt;
 - die Befehle `/ccam:usage`, `/ccam:ext` und `/ccam:switch`;
-- den Skill `/ccam:agent-driven-development`, der die Aufgaben eines Plans und ihre Reviews über [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) ausführt, sodass die Nutzung des Plans bei deinen anderen Konten landet (hast du das Plugin schon, aktualisiere es mit `/plugin update`);
+- den Skill `/ccam:agent-driven-development`, der die Aufgaben eines Plans und ihre Reviews über [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) ausführt, sodass die Nutzung des Plans bei deinen anderen Konten landet (hast du das Plugin schon, [aktualisiere es](/docs/skills#3-update-or-remove));
 - zwei Hooks ([Details](/features/next#inside-claude-code)). Der eine zeigt eine Benachrichtigung im Terminal, wenn eine Sitzung an einem Nutzungslimit anhält. Unter Linux und macOS verschiebt ccam die Sitzung dann bei eingeschaltetem [`auto_switch`](/features/auto-switch) in ein anderes Konto mit Spielraum. Der andere sorgt dafür, dass `/ccam:switch [account]` das Gespräch an ein anderes Konto übergeben kann.
 
 Die Hooks rufen `ccam` auf, deshalb muss ccam in dem `PATH` liegen, den Claude Code sieht. Du installierst das Plugin nur einmal: Alle Konten, die Erweiterungen und `settings.json` über eine Gruppe teilen, wie es die Gruppe `default` tut, laden es. `ccam ext` zeigt, welche Konten es laden.
+
+[Skills und Plugins](/docs/skills) erklärt jeden Skill und jeden Befehl: was er tut, wann du ihn brauchst und was du zu Claude sagst.
 
 ## Agenten-Bereich
 

@@ -1,10 +1,10 @@
 ---
 title: "Diğer hesaplarda alt ajanlar"
 description: "ccam agent, Claude Code görevinin bir kısmını başka bir hesabınızla çalıştırıp Claude'un yanıtını getirir; böylece uzun görev birkaç hesabın kullanımını harcar."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Claude Code'un kendi alt ajanları, onları başlatan oturumun hesabıyla çalışır ve o hesabın kullanımını harcar. `ccam agent "<task>"` ise bir görevi aynı klasörde diğer hesaplarınızdan biriyle `claude -p` üzerinden çalıştırır ve Claude'un son yanıtını yazdırır. Claude Code içinden çağrıldığında, başka bir hesabın kullanımını harcayan bir alt ajan gibi çalışır; böylece uzun bir görev, oturumun kendi hesabının limiti dolduktan sonra da sürebilir. [herdr ya da Herdr uygulaması](/guides/herdr) içinde ajan bunun yerine kendi panelinde ya da terminalinde çalışabilir; orada onu izler, izin istemlerini yanıtlarsınız ([herdr içinde](#in-herdr)).
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ### Bir planın tamamını diğer hesaplarda çalıştırma
 
-ccam eklentisinin `/ccam:agent-driven-development` becerisi, bir uygulama planını superpowers'ın alt ajanlı geliştirmesi gibi çalıştırır: her görev için bir uygulayıcı, her görevden sonra bir inceleme ve sonda kapsamlı bir inceleme. Fark şudur: hepsini `ccam agent` ile başlatır; böylece planın kullanımı oturumun kendi hesabına değil, diğer hesaplarınıza dağılır. Bir incelemenin bulduklarını düzeltmek için aynı ajana `--resume` ile devam görevi verir; ajan konuşmasını korur. Hiçbir hesapta pay kalmadığında (çıkış kodu 75) o işi oturumun kendi alt ajanıyla yapar. Eklentiyi [Claude Code eklentisi](/docs/install#claude-code-plugin) bölümündeki gibi kurun; zaten kuruluysa `/plugin update` çalıştırın.
+ccam eklentisinin `/ccam:agent-driven-development` becerisi, bir uygulama planını superpowers'ın alt ajanlı geliştirmesi gibi çalıştırır: her görev için bir uygulayıcı, her görevden sonra bir inceleme ve sonda kapsamlı bir inceleme. Fark şudur: hepsini `ccam agent` ile başlatır; böylece planın kullanımı oturumun kendi hesabına değil, diğer hesaplarınıza dağılır. Bir incelemenin bulduklarını düzeltmek için aynı ajana `--resume` ile devam görevi verir; ajan konuşmasını korur. Hiçbir hesapta pay kalmadığında (çıkış kodu 75) o işi oturumun kendi alt ajanıyla yapar. Eklentiyi [Claude Code eklentisi](/docs/install#claude-code-plugin) bölümündeki gibi kurun; zaten kuruluysa [güncelleyin](/docs/skills#3-update-or-remove).
 
 ### Ajanları izleme
 
@@ -160,7 +160,7 @@ ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2
 - **Panel ccam'i başlatamadığında (herdr).** ccam ajanı, panelin kabuğuna kısa bir `ccam` komutu yazarak başlatır; bu yüzden `ccam`, o kabuğun `PATH` içinde olmalıdır. Panel onu başlatmazsa ccam bu çalıştırma için açtığı paneli kapatır (`--resume` ile yeniden kullanılan panel açık kalır), nedenini standart hataya yazar ve görevi bunun yerine arka planda çalıştırır. ccam panelde başlamış ama herdr ajanın Claude Code'unu tanımamışsa ccam onu durdurur, paneli kapatır ve `1` koduyla çıkar. ccam panelde Claude Code çalışmadan önce başarısız olursa, örneğin `claude` bulunamadığı için, panel bu hatayla açık kalır ve ccam `1` koduyla çıkar. Herdr uygulaması ccam'i tam yoluyla, kabuk olmadan başlatır; bu yüzden orada ccam'in herhangi bir PATH içinde olması gerekmez. Hataları aynı şekilde biter: ccam'i başlatmayan terminal kaldırılır ve görev arka planda çalışır; ccam ya da Claude Code'un başarısız olduğu bir terminal ise okumanız için kalır.
 - **herdr dışında ve Windows'ta.** Bir herdr paneli ile Herdr uygulaması terminali dışında `--pane`, `2` koduyla çıkar. Windows'ta ajanı arka planda çalıştırır ve bunu standart hataya yazar; çünkü orada bir Claude Code ancak süreci sonlandırılarak bitirilebilir.
 
-[ccam eklentisi](/docs/install#claude-code-plugin) kuruluysa becerisi ve `/ccam:agent-driven-development`, Claude Code herdr ya da Herdr uygulaması içinde çalıştığında başlattıkları ajanlara `--pane` ekler ve açtıkları herdr panellerini işleri bitince kapatır (Herdr uygulaması terminalini ccam'in kendisi kaldırır). Eklenti zaten kuruluysa `/plugin update` çalıştırın.
+[ccam eklentisi](/docs/install#claude-code-plugin) kuruluysa becerisi ve `/ccam:agent-driven-development`, Claude Code herdr ya da Herdr uygulaması içinde çalıştığında başlattıkları ajanlara `--pane` ekler ve açtıkları herdr panellerini işleri bitince kapatır (Herdr uygulaması terminalini ccam'in kendisi kaldırır). Eklenti zaten kuruluysa [güncelleyin](/docs/skills#3-update-or-remove).
 
 ## Nasıl çalışır
 

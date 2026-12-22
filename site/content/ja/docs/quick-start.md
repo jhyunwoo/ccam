@@ -2,10 +2,10 @@
 title: "初期設定"
 metaTitle: "初期設定：Claude Codeアカウントの追加と切り替え"
 description: "ccamを一から設定します。Claude Codeのアカウントを追加して設定を引き継ぎ、ccworkのようなショートカットを付け、プラグインを有効にして使用量を確認します。"
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 このページでは、ccamをインストールした直後の状態から、短いコマンド1つでアカウントを切り替えられるようになるまでを順に説明します。先に[ccamをインストール](/docs/install)してください。ccamを使うにはClaude Codeが必要です。すでにClaude Codeを使っている場合は、始める前にこのページの最後にある[すでに~/.claudeを使っている場合](#already-using-claude)を読んでください。
@@ -95,7 +95,7 @@ cat error.log | ccwork -p "what caused this?"
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-プラグインは、セッションが使用量の上限で止まると知らせ、ccamがそのアカウントを早すぎるタイミングで再び選ばないよう、上限を記録します。さらに`/ccam:switch`を追加し、Claudeが`ccam agent`でタスクの一部をほかのアカウントに任せられるようにします。インストールは1回で十分です。`default`グループは拡張機能と`settings.json`を共有しているので、グループ内のすべてのアカウントにプラグインが入ります。どのアカウントが読み込んでいるかは`ccam ext`で確認できます（[Claude Codeプラグイン](/docs/install#claude-code-plugin)）。
+プラグインは、セッションが使用量の上限で止まると知らせ、ccamがそのアカウントを早すぎるタイミングで再び選ばないよう、上限を記録します。さらに`/ccam:switch`を追加し、Claudeが`ccam agent`でタスクの一部をほかのアカウントに任せられるようにします。インストールは1回で十分です。`default`グループは拡張機能と`settings.json`を共有しているので、グループ内のすべてのアカウントにプラグインが入ります。どのアカウントが読み込んでいるかは`ccam ext`で確認できます。[スキルとプラグイン](/docs/skills)では、各スキルとコマンドがどんな場面に向いているかを説明しています。
 
 次に、Claude Codeのステータスラインにアカウント名と使用量を表示します。
 

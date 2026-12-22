@@ -1,10 +1,10 @@
 ---
 title: "すべてのアカウントの使用量"
 description: "ccam usageは、すべてのClaude Codeアカウントの5時間、週間、モデルごとの上限を一度に表示します。ccam statuslineは、アカウントと使用量をClaude Codeに表示します。"
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage`は、すべてのアカウントについて、それぞれの上限をどれだけ使ったかを一度に表示します。対象は5時間の上限、週間の上限、そしてFableのようなモデルごとの週間の上限です。長いタスクを始める前や、上限が近いとClaude Codeが知らせてきたときに使えば、どのアカウントに余裕が残っているかがわかります。`ccam statusline`は、作業中のClaude Codeのステータスラインにアカウント名と使用量を表示します。使用量のもとになったトークンと推定コストを知りたいときは、`ccam ccusage`ですべてのアカウントの会話を対象に[ccusage](https://ccusage.com)を実行できます（[後述](#tokens-and-costs-ccam-ccusage)）。
@@ -84,7 +84,7 @@ ccam usage --no-cache
 
 `--safe-mode`を付けているので、アカウントのフック、MCPサーバー、プラグインは起動せず、セッションも保存されません。アカウントごとにClaude Codeを1回起動する（約1秒かかる）ので、この取得元は`live`より遅くなります。問い合わせはすべてのアカウントに同時に行い、それぞれのタイムアウトは20秒です。60秒のキャッシュも通常どおり使われます。
 
-アクセストークンの期限が切れているか、5分以内に切れるログインには、50秒まで待ちます。Claude Codeは起動時にトークンを更新するので、更新を途中で打ち切るとログインが失われるおそれがあるからです。ccamが問い合わせをあきらめるときは、SIGTERMでClaude Codeに終了を求めるので、Claude Codeは始めた更新を終えられます（WindowsにはSIGTERMがないため、プロセスを強制終了します）。
+アクセストークンの期限が切れているか、5分以内に切れるログインには、50秒まで待ちます。Claude Codeは起動時にトークンを更新するので、更新を途中で打ち切るとログインが失われるおそれがあるからです。ccamが問い合わせをあきらめるときは、そうした更新をさらに5秒待ってからSIGTERMでClaude Codeに終了を求め、Claude Codeはこれを受けると、始めた更新のためにさらに2秒待ちます（WindowsにはSIGTERMがないため、プロセスを強制終了します）。
 
 ログインの期限が完全に切れている場合は、Claude Codeを起動せずに`` login expired → `ccam login <name>` ``と表示します。Claude Codeはこのリクエストを実験的な機能としているため、いずれ応答しなくなるかもしれません。その場合、ccamは保存済みの数値を表示し、`ccam doctor`がそのことを報告します。Claude Codeが自分の問い合わせに失敗したと答えた場合も、ccamは上限のないプランとして扱わず、`the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`と一緒に保存済みの数値を表示します。
 
@@ -92,13 +92,13 @@ Claude Codeはアカウントのフォルダーに書き込むので、`--dry-ru
 
 ## ログインの期限切れ
 
-アクセストークンの有効期間は数時間で、Claude Codeが起動時に更新します。ccamが代わりに更新しないのは、Claude Codeのセッションが使っている最中にログインを更新すると、そのセッションがサインアウトされるおそれがあるからです。アクセストークンの期限が切れたアカウントには、保存済みの数値があればその上に``access token expired; `ccam <name>` renews it when it starts``と表示されます。`ccam <name>`で一度起動すれば、Claude Codeがトークンを更新します。リフレッシュトークンの期限が切れたか、サーバーに拒否されたあとにClaude Codeがログインを消去して、ログインの期限が完全に切れた場合は`` login expired → `ccam login <name>` ``と表示され、ログインし直す必要があります。
+アクセストークンの有効期間は数時間で、Claude Codeが起動時に更新します。`ccam usage`が代わりに更新しないのは、Claude Codeのセッションが使っている最中にログインを更新すると、そのセッションがサインアウトされるおそれがあるからです。アクセストークンの期限が切れたアカウントには、保存済みの数値があればその上に``access token expired; `ccam <name>` renews it when it starts``と表示されます。`ccam <name>`で一度起動すればClaude Codeがトークンを更新します。`--refresh`を付けても更新できます。[ダッシュボード](/features/dashboard)も、`--refresh`と同じように期限切れのトークンを更新します。リフレッシュトークンの期限が切れたか、サーバーに拒否されたあとにClaude Codeがログインを消去して、ログインの期限が完全に切れた場合は`` login expired → `ccam login <name>` ``と表示され、ログインし直す必要があります。
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh`を付けると、期限切れのアクセストークンをccam自身が更新します。ただし対象は、Claude Codeのセッションが動いていないアカウントだけです（セッションの起動方法は問いません）。macOSのキーチェーンに保存されたログインや、インポートした`~/.claude`のログインは更新しません。更新には最大30秒かかることがあります（[トークンの更新](#renewing-tokens)）。ログイントークンを書き換えるので、`--dry-run`とは一緒に使えません（`--dry-run cannot be combined with --refresh, which rewrites login tokens`）。
+`--refresh`を付けると、期限切れのアクセストークンを更新します。macOSのキーチェーンに保存されたログインは、ccamがアカウントのフォルダーで少しの間起動するClaude Codeが更新します。そのため、実行中のアカウントやインポートしたアカウントにも使え、たいていは数秒で終わります（最大50秒）。それ以外のログインはccamが自分で更新しますが、対象はClaude Codeのセッションが動いていないアカウントだけで（セッションの起動方法は問いません）、インポートした`~/.claude`は更新しません。こちらは最大30秒かかることがあります（[トークンの更新](#renewing-tokens)）。ログイントークンを書き換えるので、`--dry-run`とは一緒に使えません（`--dry-run cannot be combined with --refresh, which rewrites login tokens`）。
 
 ## ステータスラインでの使用量表示
 
@@ -185,15 +185,18 @@ Claude Codeが使用量の上限でターンを止めると、[ccamプラグイ�
 
 ### トークンの更新
 
-リフレッシュトークンは使うたびに入れ替わります。更新すると新しいリフレッシュトークンが発行され、古いものは無効になります。同じアカウントでClaude Codeが動いているときにccamがログインを更新すると、そのセッションはサインアウトされてしまいます。そのため`ccam usage`はトークンを読むだけで、`--refresh`を付けない限り書き込みません。このオプションを付けた場合、ccamは次のように動きます。
+リフレッシュトークンは使うたびに入れ替わります。更新すると新しいリフレッシュトークンが発行され、古いものは無効になります。同じアカウントでClaude Codeが動いているときにccamがログインを更新すると、そのセッションはサインアウトされてしまいます。そのため`ccam usage`はトークンを読むだけで、`--refresh`を付けない限り書き込みません。
+
+ccamがmacOSのキーチェーンに書き込むことはありません。キーチェーンにある期限切れのログインについては、[前述](#usage-from-claude-code-itself)のリクエストを付けて、アカウントのフォルダーでClaude Codeを起動します。Claude Codeは起動時に、自分のロックを取ったうえでログインを更新するので、アカウントの実行中のセッションはログインしたままです。そのあとccamは、更新されたトークンで使用量エンドポイントに問い合わせます。1つのログインについて更新が同時に走るのは1回だけで、その間は`ccam rename`、`remove`、`logout`が実行を拒否します。Ctrl+Cを押したとき、始まっている更新には、ccamがClaude Codeに終了を求める前にさらに5秒の猶予を与えます。それでもログインの期限が切れたままなら、そのアカウントには`token not renewed: still expired after running Claude Code`と表示されます。
+
+`.credentials.json`にあるログインについては、ccamは次のように動きます。
 
 1. `ccam import`でその場所のまま登録したアカウントは更新しません。素の`claude`が、ccamの知らないところでそのログインを使っている可能性があるからです。
-2. macOSのキーチェーンに保存されたログインは更新しません。
-3. ロックファイル`~/.local/state/ccam/locks/profile-<name>.refresh.lock`を取得し、2つのccamプロセスが同じトークンを二重に更新しないようにします。ロックが取られている間、そのアカウントには`token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`と表示されます。`ccam rename`、`remove`、`logout`もこのロックを取得するので、更新の最中はこれらのコマンドを実行できません。
-4. ロックを取得した状態で、そのアカウントのセッションが動いていれば更新しません。セッションの起動方法は問いません（ccam経由、素の`claude`、IDE、バックグラウンドセッションと、その裏で自分でログインを更新するデーモン）。別のプロセスがすでにトークンを更新していれば、リクエストを送りません。
-5. Claude Codeがアカウントのフォルダーで自分の更新用のロック（`.oauth_refresh.lock`、`<folder>.lock`）を取っている間は、何も送りません。そのときはClaude Codeがそのログインを更新している最中だからです。
-6. リフレッシュトークンをトークンエンドポイントにPOSTし、応答を最大30秒待ちます。これはClaude Codeが自分の更新で待つ時間と同じです。一度送ったリクエストは、Ctrl+Cを押しても中断しません。サーバーがすでにリフレッシュトークンを入れ替えている可能性があり、新しいログインはその応答でしか受け取れないからです。Ctrl+Cやハングアップでほかの問い合わせは終了し、応答を保存した時点でccamも終了します（Ctrl+Cの場合の終了コードは130）。
-7. Claude Codeの書き込みロック（`.storage-write.lock`）を取得して保存し、その時点の`.credentials.json`のうちトークンの項目だけを変更します。その間にClaude Codeが書き込んだもの（MCPのサインインなど）や、Claude Codeが更新したログインはそのまま残り、ログアウトが取り消されることもありません。応答に新しいリフレッシュトークンの有効期間が含まれていれば、Claude Codeと同じく`refreshTokenExpiresAt`として保存します。
+2. ロックファイル`~/.local/state/ccam/locks/profile-<name>.refresh.lock`を取得し、2つのccamプロセスが同じトークンを二重に更新しないようにします。ロックが取られている間、そのアカウントには`token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`と表示されます。`ccam rename`、`remove`、`logout`もこのロックを取得するので、更新の最中はこれらのコマンドを実行できません。
+3. ロックを取得した状態で、そのアカウントのセッションが動いていれば更新しません。セッションの起動方法は問いません（ccam経由、素の`claude`、IDE、バックグラウンドセッションと、その裏で自分でログインを更新するデーモン）。別のプロセスがすでにトークンを更新していれば、リクエストを送りません。
+4. Claude Codeがアカウントのフォルダーで自分の更新用のロック（`.oauth_refresh.lock`、`<folder>.lock`）を取っている間は、何も送りません。そのときはClaude Codeがそのログインを更新している最中だからです。
+5. リフレッシュトークンをトークンエンドポイントにPOSTし、応答を最大30秒待ちます。これはClaude Codeが自分の更新で待つ時間と同じです。一度送ったリクエストは、Ctrl+Cを押しても中断しません。サーバーがすでにリフレッシュトークンを入れ替えている可能性があり、新しいログインはその応答でしか受け取れないからです。Ctrl+Cやハングアップでほかの問い合わせは終了し、応答を保存した時点でccamも終了します（Ctrl+Cの場合の終了コードは130）。
+6. Claude Codeの書き込みロック（`.storage-write.lock`）を取得して保存し、その時点の`.credentials.json`のうちトークンの項目だけを変更します。その間にClaude Codeが書き込んだもの（MCPのサインインなど）や、Claude Codeが更新したログインはそのまま残り、ログアウトが取り消されることもありません。応答に新しいリフレッシュトークンの有効期間が含まれていれば、Claude Codeと同じく`refreshTokenExpiresAt`として保存します。
 
 更新できなかった場合は、アカウントの行か保存済みの数値の上にその理由を表示します。たとえば`token not renewed: a session is running`です。リクエストは送ったものの応答を使えなかった、または保存できなかった場合は`login may be lost: …`と表示し、その後Claude Codeからログインを求められたら`ccam login <name>`を実行するよう案内します。
 
@@ -218,7 +221,7 @@ Windowsでは、ccamへのパスをスラッシュ区切りで書き、ホーム
 ## 安全性と特殊なケース
 
 - `--refresh`を付けない限り、`ccam usage`がトークンファイルを変更することはありません。アクセストークンの期限が切れたら、`ccam <name>`でそのアカウントを一度起動すれば、Claude Codeが更新します。ログインの期限が完全に切れた場合は、`ccam login <name>`が必要です。
-- `--refresh`は、実行中のアカウント（ccamを使わずに起動したClaude Codeも含む）、インポートしたアカウント、キーチェーンのログインには一切触れません。更新を見送った場合は、保存済みの数値と理由（`token not renewed: …`）を表示します。
+- `--refresh`は、実行中のアカウント（ccamを使わずに起動したClaude Codeも含む）とインポートしたアカウントのログインファイルには一切触れず、キーチェーンのログインの更新はClaude Codeに任せます。更新を見送った場合は、保存済みの数値と理由（`token not renewed: …`）を表示します。
 - 使用量エンドポイントは公開ドキュメントがなく、変更される可能性があります。変更された場合でも保存済みの数値は表示され、`ccam doctor`が形式の変更を報告します。
 - 保存済みの数値も応答もない場合は、アカウントの行に`lookup failed:`と理由が表示されます。たとえば`--source cache`なら`no saved usage`です。
 - キャッシュファイルに保存されるのは使用率とリセット時刻だけで、トークンが入ることはありません。

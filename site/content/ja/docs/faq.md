@@ -2,10 +2,10 @@
 title: "よくある質問"
 metaTitle: "ccamのよくある質問：Claude Codeの複数アカウント"
 description: "ccam、Claude Codeのアカウント、使用量の上限、共有、プライバシー、対応システムについてよくある質問とその答えです。"
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## ccamはAnthropicの公式ツールですか？
@@ -40,7 +40,7 @@ sourceHash: "63d2a5791279"
 
 ## ccamはログイン情報を見たり送ったりしますか？
 
-ccamがClaudeのログインをアカウント間で共有したりコピーしたりすることはなく、MCPサーバーのサインインをコピーすることもありません。アカウントのアクセストークンを読むのは、Anthropicの使用量エンドポイントにそのアカウントの使用量を問い合わせるときだけです。対象は、`ccam usage`、ダッシュボード、`ccam doctor`、そして自動選択（`ccam next --auto`、`ccam pick`、`ccam agent`、`--fallback`、セッションが上限に達したときの`auto_switch`）です。期限切れのトークンを更新するのは、`ccam usage --refresh`やダッシュボードの`r`で指示したときだけです。`usage_source = "claude"`を設定すると、トークンをどこにも送らず、保存されたログイン（ファイル、またはmacOSのキーチェーンの項目）も、まだ有効かどうかを確かめるためだけに読みます。`ccam ext`と`ccam doctor`が読むのはアカウントのMCPサインインの名前だけで、トークンは読みません。ccamにテレメトリーはありません。これらの問い合わせのほかにccamが自分から送るリクエストは、ダッシュボードが新しいccamのリリースをGitHubで確かめるものだけで、ユーザーやそのアカウントについての情報は何も含みません。
+ccamがClaudeのログインをアカウント間で共有したりコピーしたりすることはなく、MCPサーバーのサインインをコピーすることもありません。アカウントのアクセストークンを読むのは、Anthropicの使用量エンドポイントにそのアカウントの使用量を問い合わせるときだけです。対象は、`ccam usage`、ダッシュボード、`ccam doctor`、そして自動選択（`ccam next --auto`、`ccam pick`、`ccam agent`、`--fallback`、セッションが上限に達したときの`auto_switch`）です。期限切れのトークンを更新するのは、ダッシュボードと`ccam usage --refresh`だけで、macOSのキーチェーンにあるログインはClaude Codeに更新させます。`usage_source = "claude"`を設定すると、トークンをどこにも送らず、保存されたログイン（ファイル、またはmacOSのキーチェーンの項目）も、まだ有効かどうかを確かめるためだけに読みます。`ccam ext`と`ccam doctor`が読むのはアカウントのMCPサインインの名前だけで、トークンは読みません。ccamにテレメトリーはありません。これらの問い合わせのほかにccamが自分から送るリクエストは、ダッシュボードが新しいccamのリリースをGitHubで確かめるものだけで、ユーザーやそのアカウントについての情報は何も含みません。
 
 ## リモートサーバーでログインするには？
 

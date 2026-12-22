@@ -2,10 +2,10 @@
 title: "Najczęściej zadawane pytania"
 metaTitle: "FAQ ccam: kilka kont Claude Code"
 description: "Odpowiedzi na pytania o ccam, konta Claude Code, limity użycia, współdzielenie, prywatność i obsługiwane systemy."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## Czy ccam to oficjalne narzędzie Anthropic?
@@ -40,7 +40,7 @@ Uruchom `ccam next --continue` w folderze projektu, a ostatnia rozmowa z tego fo
 
 ## Czy ccam widzi albo wysyła mój login?
 
-ccam nigdy nie współdzieli ani nie kopiuje loginu Claude między kontami i nigdy nie kopiuje logowań do serwerów MCP. Token dostępu konta odczytuje tylko po to, żeby zapytać endpoint użycia Anthropic o użycie tego konta: na potrzeby `ccam usage`, panelu, `ccam doctor` i automatycznego wyboru (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback` oraz `auto_switch`, gdy sesja osiągnie limit). Wygasły token odnawia tylko na twoją prośbę: przez `ccam usage --refresh` albo `r` w panelu. Przy `usage_source = "claude"` nigdzie nie wysyła tokena, a zapisany login (plik albo wpis w pęku kluczy macOS) odczytuje tylko po to, żeby sprawdzić, czy nadal działa. `ccam ext` i `ccam doctor` odczytują nazwy logowań MCP konta, nigdy ich tokeny. ccam nie ma telemetrii. Poza tymi zapytaniami jedyne żądanie, które wysyła z własnej inicjatywy, to sprawdzenie przez panel na GitHub, czy jest nowsze wydanie ccam; to żądanie nie zawiera niczego o tobie ani o twoich kontach.
+ccam nigdy nie współdzieli ani nie kopiuje loginu Claude między kontami i nigdy nie kopiuje logowań do serwerów MCP. Token dostępu konta odczytuje tylko po to, żeby zapytać endpoint użycia Anthropic o użycie tego konta: na potrzeby `ccam usage`, panelu, `ccam doctor` i automatycznego wyboru (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback` oraz `auto_switch`, gdy sesja osiągnie limit). Wygasły token odnawia tylko w panelu i przez `ccam usage --refresh`, a odnowienie loginu z pęku kluczy macOS zleca Claude Code. Przy `usage_source = "claude"` nigdzie nie wysyła tokena, a zapisany login (plik albo wpis w pęku kluczy macOS) odczytuje tylko po to, żeby sprawdzić, czy nadal działa. `ccam ext` i `ccam doctor` odczytują nazwy logowań MCP konta, nigdy ich tokeny. ccam nie ma telemetrii. Poza tymi zapytaniami jedyne żądanie, które wysyła z własnej inicjatywy, to sprawdzenie przez panel na GitHub, czy jest nowsze wydanie ccam; to żądanie nie zawiera niczego o tobie ani o twoich kontach.
 
 ## Jak zalogować się na zdalnym serwerze?
 

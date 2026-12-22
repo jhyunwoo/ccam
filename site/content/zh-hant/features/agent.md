@@ -1,10 +1,10 @@
 ---
 title: "其他帳號上的子代理"
 description: "ccam agent 會以你的另一個帳號執行 Claude Code 任務的一部分，並傳回 Claude 的回覆，讓一項長時間的任務能分用多個帳號的用量。"
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Claude Code 內建的子代理會沿用啟動它們的工作階段所用的帳號，所以花的是那個帳號的用量。`ccam agent "<task>"` 則會在同一個資料夾中，以你的另一個帳號用 `claude -p` 執行任務，並印出 Claude 的最後一則回覆。從 Claude Code 工作階段呼叫時，它就像一個花用另一個帳號用量的子代理，所以即使單靠工作階段本身的帳號早就會用完額度，長時間的任務仍能繼續下去。在 [herdr 或 Herdr 應用程式](/guides/herdr)中，它也可以改在獨立的窗格或終端機執行，讓你可以看著它工作，並回應它的權限提示（[在 herdr 中](#in-herdr)）。
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ### 一次把整份計畫交給其他帳號
 
-ccam 外掛的技能 `/ccam:agent-driven-development` 執行實作計畫的方式，和 superpowers 的 subagent-driven development 相同：每項任務各有一個實作者，每項任務之後各有一次審查，最後再做一次全面審查。不同的是，它用 `ccam agent` 啟動其中每一個，所以計畫的用量會分散到你的其他帳號，而不是花在工作階段本身的帳號上。要修正審查發現的問題時，它會用 `--resume` 接著交辦給同一個代理，讓代理保有它的對話。沒有任何帳號還有額度時（結束代碼 75），這項工作改由工作階段自己的子代理處理。外掛的安裝方式請參閱 [Claude Code 外掛](/docs/install#claude-code-plugin)；如果已經安裝，請執行 `/plugin update`。
+ccam 外掛的技能 `/ccam:agent-driven-development` 執行實作計畫的方式，和 superpowers 的 subagent-driven development 相同：每項任務各有一個實作者，每項任務之後各有一次審查，最後再做一次全面審查。不同的是，它用 `ccam agent` 啟動其中每一個，所以計畫的用量會分散到你的其他帳號，而不是花在工作階段本身的帳號上。要修正審查發現的問題時，它會用 `--resume` 接著交辦給同一個代理，讓代理保有它的對話。沒有任何帳號還有額度時（結束代碼 75），這項工作改由工作階段自己的子代理處理。外掛的安裝方式請參閱 [Claude Code 外掛](/docs/install#claude-code-plugin)；如果已經安裝，請[更新外掛](/docs/skills#3-update-or-remove)。
 
 ### 查看代理
 
@@ -160,7 +160,7 @@ ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2
 - **窗格無法啟動 ccam 時（herdr）。** ccam 是把一行簡短的 `ccam` 指令輸入窗格的 shell 來啟動代理，所以 `ccam` 必須在那個 shell 的 `PATH` 中。窗格沒有執行它時，ccam 會關閉這次執行開啟的窗格（`--resume` 重用的窗格會保持開啟），在標準錯誤說明原因，改在背景執行任務。ccam 已在窗格中啟動，但 herdr 認不出代理的 Claude Code 時，ccam 會停止它、關閉窗格，並以代碼 `1` 結束。窗格中的 ccam 在 Claude Code 執行之前就失敗時（例如找不到 `claude`），窗格會帶著該錯誤保持開啟，ccam 以代碼 `1` 結束。Herdr 應用程式用完整路徑啟動 ccam，不經過 shell，所以在那裡 ccam 不必在任何 PATH 中。它失敗時的結果相同：沒能啟動 ccam 的終端機會被移除，任務改在背景執行；ccam 或 Claude Code 失敗的終端機會保留下來，讓你查看。
 - **在 herdr 之外和 Windows 上。** 在 herdr 窗格和 Herdr 應用程式終端機之外使用 `--pane` 會以代碼 `2` 結束。在 Windows 上，它會在背景執行代理，並在標準錯誤說明，因為那裡的 Claude Code 只能靠終止行程來結束。
 
-安裝 [ccam 外掛](/docs/install#claude-code-plugin)後，只要 Claude Code 在 herdr 或 Herdr 應用程式中執行，外掛的技能和 `/ccam:agent-driven-development` 啟動的代理就會加上 `--pane`，並在用完後關閉它們開啟的 herdr 窗格（Herdr 應用程式的終端機由 ccam 自己移除）。如果已經安裝外掛，請執行 `/plugin update`。
+安裝 [ccam 外掛](/docs/install#claude-code-plugin)後，只要 Claude Code 在 herdr 或 Herdr 應用程式中執行，外掛的技能和 `/ccam:agent-driven-development` 啟動的代理就會加上 `--pane`，並在用完後關閉它們開啟的 herdr 窗格（Herdr 應用程式的終端機由 ccam 自己移除）。如果已經安裝外掛，請[更新外掛](/docs/skills#3-update-or-remove)。
 
 ## 運作方式
 

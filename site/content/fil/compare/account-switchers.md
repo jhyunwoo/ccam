@@ -1,10 +1,10 @@
 ---
 title: "Ang ccam at iba pang Claude Code account switcher"
 description: "Ang ccam kumpara sa claude-swap, CCS, clausona, clauth, CAAM, cux at iba pang Claude Code account switcher, at aling paraan ang bagay sa aling gamit."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 Dalawa ang paraang sinusunod ng mga tool sa pag-switch ng Claude Code account. Pinapalitan ng karamihan ang login sa loob ng iisang folder na `~/.claude`, kaya isang account lang ang aktibo sa bawat pagkakataon. Binibigyan naman ng iba, kasama ang ccam, ng sariling folder ang bawat account gamit ang `CLAUDE_CONFIG_DIR`, kaya nananatiling naka-sign in ang bawat account at puwedeng tumakbo nang sabay ang ilan. Nagdadagdag pa ang ccam ng shared na settings at MCP server, at itinutuloy nito ang usapan sa folder ng ibang account.
@@ -54,7 +54,7 @@ Fork ng claude-swap ang ccswap, at namamahala rin ito ng mga Codex login. Binibi
 
 Hindi kailanman kinokopya ng ccam ang isang Claude login mula sa isang lugar papunta sa iba. Nananatili ang login ng bawat account sa sarili nitong folder, o sa macOS, sa sariling Keychain item ng folder na iyon, at ang Claude Code ang nagre-renew nito. Walang naka-save na kopya na puwedeng mawala sa sync. Ginagamit pa rin ng dati nang `~/.claude` na inirehistro gamit ang `ccam import` ang Keychain item na ginagamit ng karaniwang `claude`, kaya naka-sign in ito alinman ang gamitin mo.
 
-Ang ccam mismo ang nagre-renew ng expired na token, pero kapag hiniling mo lang, gamit ang `ccam usage --refresh` o ang `r` sa dashboard. Kumukuha muna ito ng lock, at tumatanggi ito habang tumatakbo ang account na iyon, paano man sinimulan ang Claude Code (kasama ang mga background session at ang daemon nila), at habang nire-renew ng Claude Code mismo ang login na iyon. Kaya hindi nito pinapalitan ang token habang may session na gumagamit nito.
+Nire-renew lang ng ccam ang expired na token sa dashboard at gamit ang `ccam usage --refresh`. Para sa login sa macOS Keychain, sandali nitong sinisimulan ang Claude Code at ipinapa-renew rito ang token. Ang anumang ibang login, mismong ccam ang nagre-renew: kumukuha muna ito ng lock, at tumatanggi ito habang tumatakbo ang account na iyon, paano man sinimulan ang Claude Code (kasama ang mga background session at ang daemon nila), at habang nire-renew ng Claude Code mismo ang login na iyon. Kaya hindi nito pinapalitan ang token habang may session na gumagamit nito.
 
 ### Bilang default, walang tumatakbo sa pagitan mo at ng Claude Code
 

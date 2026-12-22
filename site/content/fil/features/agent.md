@@ -1,10 +1,10 @@
 ---
 title: "Mga subagent sa ibang account"
 description: "Pinapatakbo ng ccam agent sa ibang account mo ang bahagi ng Claude Code task at ibinabalik ang sagot ni Claude, kaya ilang account ang gamit ng mahabang task."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Tumatakbo ang sariling mga subagent ng Claude Code bilang account ng session na nagsimula sa kanila, kaya usage ng account na iyon ang nauubos nila. Pinapatakbo naman ng `ccam agent "<task>"` ang isang task gamit ang `claude -p` sa parehong folder, bilang ibang account mo, at ipi-print nito ang huling sagot ni Claude. Kapag tinawag mula sa isang Claude Code session, para itong subagent na gumagamit ng usage ng ibang account, kaya puwedeng magtuloy-tuloy ang isang mahabang task kahit naubusan na sana ng usage ang sariling account ng session. Sa loob ng [herdr o ng Herdr app](/guides/herdr), puwede itong patakbuhin sa halip sa sarili nitong pane o terminal, kung saan mo ito mapapanood at masasagot ang mga permission prompt nito ([Sa herdr](#in-herdr)).
@@ -75,7 +75,7 @@ Ipi-print ng `--dry-run` ang account na pipiliin sana ng ccam at ang command na 
 
 ### Pagpapatakbo ng buong plan sa ibang account
 
-Pinapatakbo ng skill ng ccam plugin na `/ccam:agent-driven-development` ang isang implementation plan gaya ng subagent-driven development ng superpowers, na may implementer para sa bawat task, review pagkatapos ng bawat task at malawak na review sa dulo, pero sinisimulan nito ang bawat isa gamit ang `ccam agent`, kaya sa iba mong account napupunta ang usage ng plan sa halip na sa sariling account ng session. Para ayusin ang mga natuklasan ng review, itinutuloy nito ang parehong agent gamit ang `--resume`, kaya napananatili ng agent ang usapan nito. Kapag walang account na may natitira (exit code 75), ang sariling subagent ng session ang gagamitin nito para sa trabahong iyon. I-install ang plugin ayon sa [Claude Code plugin](/docs/install#claude-code-plugin), o patakbuhin ang `/plugin update` kung mayroon ka na nito.
+Pinapatakbo ng skill ng ccam plugin na `/ccam:agent-driven-development` ang isang implementation plan gaya ng subagent-driven development ng superpowers, na may implementer para sa bawat task, review pagkatapos ng bawat task at malawak na review sa dulo, pero sinisimulan nito ang bawat isa gamit ang `ccam agent`, kaya sa iba mong account napupunta ang usage ng plan sa halip na sa sariling account ng session. Para ayusin ang mga natuklasan ng review, itinutuloy nito ang parehong agent gamit ang `--resume`, kaya napananatili ng agent ang usapan nito. Kapag walang account na may natitira (exit code 75), ang sariling subagent ng session ang gagamitin nito para sa trabahong iyon. I-install ang plugin ayon sa [Claude Code plugin](/docs/install#claude-code-plugin), o [i-update ito](/docs/skills#3-update-or-remove) kung mayroon ka na nito.
 
 ### Pagbabantay sa mga agent
 
@@ -160,7 +160,7 @@ Lumalabas ang ikalawang linya kapag huminto ang agent para sa permission prompt,
 - **Kapag hindi masimulan ng pane ang ccam (herdr).** Sinisimulan ng ccam ang agent sa pamamagitan ng pagta-type ng maikling `ccam` command sa shell ng pane, kaya dapat nasa `PATH` ng shell na iyon ang `ccam`. Kapag hindi ito nasimulan ng pane, isinasara ng ccam ang pane na binuksan nito para sa run na ito (nananatiling bukas ang pane na ginamit ulit ng `--resume`), sinasabi sa stderr kung bakit, at pinapatakbo na lang ang task sa background. Kapag nagsimula ang ccam sa pane pero hindi nakikilala ng herdr ang Claude Code ng agent, pinahihinto ito ng ccam, isinasara ang pane at lumalabas na may `1`. Kapag nag-fail ang ccam sa pane bago tumakbo ang Claude Code, halimbawa dahil hindi nahanap ang `claude`, nananatiling bukas ang pane kasama ang error na iyon, at lumalabas ang ccam na may `1`. Sinisimulan ng Herdr app ang ccam gamit ang buong path nito, nang walang shell, kaya hindi kailangang nasa anumang PATH ang ccam doon. Pareho ang mga paraan ng pagkabigo nito: inaalis ang terminal na hindi nakasimula ng ccam at pinapatakbo ang task sa background, at nananatili ang terminal kung saan nabigo ang ccam o ang Claude Code, para mabasa mo.
 - **Sa labas ng herdr at sa Windows.** Lumalabas na may `2` ang `--pane` sa labas ng herdr pane at ng terminal ng Herdr app. Sa Windows, pinapatakbo nito ang agent sa background at sinasabi iyon sa stderr, dahil sa pamamagitan lang ng pagpatay rito matatapos ang Claude Code doon.
 
-Kapag naka-install ang [ccam plugin](/docs/install#claude-code-plugin), idinaragdag ng skill nito at ng `/ccam:agent-driven-development` ang `--pane` sa mga agent na sinisimulan nila kapag tumatakbo ang Claude Code sa loob ng herdr o ng Herdr app, at isinasara nila ang mga herdr pane na binuksan nila kapag tapos na sila rito (inaalis mismo ng ccam ang terminal ng Herdr app). Patakbuhin ang `/plugin update` kung mayroon ka na ng plugin.
+Kapag naka-install ang [ccam plugin](/docs/install#claude-code-plugin), idinaragdag ng skill nito at ng `/ccam:agent-driven-development` ang `--pane` sa mga agent na sinisimulan nila kapag tumatakbo ang Claude Code sa loob ng herdr o ng Herdr app, at isinasara nila ang mga herdr pane na binuksan nila kapag tapos na sila rito (inaalis mismo ng ccam ang terminal ng Herdr app). Kung mayroon ka na ng plugin, [i-update ito](/docs/skills#3-update-or-remove).
 
 ## Paano ito gumagana
 

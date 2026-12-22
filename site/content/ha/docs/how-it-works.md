@@ -1,10 +1,10 @@
 ---
 title: "Yadda ccam ke aiki"
 description: "Yadda ccam ke ajiye kowane asusun Claude Code a foldarsa, yake fara Claude Code cikin kusan ms 4, yake raba fayiloli ta mahaɗai kuma yake sanin amfanin kowanne."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "814092136ff9"
+sourceHash: "d1b119bdb5a0"
 ---
 
 ccam kayan aikin farawa ne (launcher). Yana ba kowane asusu foldarsa ta saitin Claude Code, ya fara Claude Code da wannan foldar, sannan ya ja da baya: Claude Code ne ke yin sauran aikin kamar yadda ya saba. Idan ka san 'yan sassan da abin ya ƙunsa, za ka iya hango abin da ccam zai yi: wane asusu umarni zai yi amfani da shi, me asusai ke rabawa, daga ina lambobin amfani suke fitowa, da lokacin da ccam ke ci gaba da gudana.
@@ -84,7 +84,7 @@ Ta tsohuwa babu wani ɓangaren ccam da ke gudana yayin da kake aiki, domin yana 
 ## Abin da ccam ba ya taɓa yi
 
 - Ba ya gudana a bayan fage, kuma ba ya sa ido kan amfaninka. `auto_switch` yana aiki ne kawai bayan Claude Code ya dakatar da zama a iyakarsa.
-- Ba ya kwafa, ko raba, ko miƙa bayanan shiga ga wani, kuma ba ya kwafar shigar sabobin MCP. Yana sabunta access token da ya ƙare ne kawai idan ka nema, da `ccam usage --refresh` ko `r` a dashboard, kuma ko a lokacin sai ga asusan da ba sa aiki.
+- Ba ya kwafa, ko raba, ko miƙa bayanan shiga ga wani, kuma ba ya kwafar shigar sabobin MCP. Yana sabunta access token da ya ƙare ne kawai a dashboard da kuma da `ccam usage --refresh`, kuma ko a lokacin sai ga asusan da ba sa aiki. Claude Code ne ke sabunta shigar da ke cikin Keychain na macOS, wanda ccam ke fara wa na ɗan lokaci.
 - Ba ya matsar da fayilolin asusu yayin da Claude Code ke aiki da wannan asusun: yana ƙin canjin rukuni, sauya suna da cirewa har sai ka rufe zaman.
 - Ba shi da telemetry. Buƙatun da yake yi da kansa su ne kawai: neman amfani da bayanan shigar kowane asusu, da binciken da dashboard ke yi a GitHub don ganin ko akwai sabon sakin ccam.
 

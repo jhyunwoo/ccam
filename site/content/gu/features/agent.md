@@ -1,10 +1,10 @@
 ---
 title: "બીજાં એકાઉન્ટ પર subagents"
 description: "ccam agent Claude Code ના task નો એક ભાગ તમારા બીજા એકાઉન્ટ તરીકે ચલાવીને Claude નો જવાબ આપે છે, જેથી લાંબું task ઘણાં એકાઉન્ટનો વપરાશ વાપરી શકે."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Claude Code ના પોતાના subagents તેમને શરૂ કરનાર સેશનના એકાઉન્ટ તરીકે ચાલે છે, તેથી તેઓ એ જ એકાઉન્ટનો વપરાશ ખર્ચે છે. `ccam agent "<task>"` એ જ ફોલ્ડરમાં `claude -p` વડે task ને તમારા બીજા કોઈ એકાઉન્ટ તરીકે ચલાવે છે, અને Claude નો છેલ્લો જવાબ છાપે છે. Claude Code ના સેશનમાંથી બોલાવો, તો તે બીજા એકાઉન્ટનો વપરાશ ખર્ચતા subagent ની જેમ કામ કરે છે. આમ સેશનના પોતાના એકાઉન્ટનો વપરાશ જ્યાં ખૂટી ગયો હોત, ત્યાંથી આગળ પણ લાંબું task ચાલી શકે છે. [herdr કે Herdr app](/guides/herdr) ની અંદર તે એને બદલે પોતાના pane કે ટર્મિનલમાં ચાલી શકે છે, જ્યાં તમે તેને કામ કરતો જુઓ છો અને તેના permission prompt ના જવાબ આપો છો ([herdr માં](#in-herdr)).
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ### આખો plan બીજાં એકાઉન્ટ પર ચલાવવો
 
-ccam plugin નું skill `/ccam:agent-driven-development` implementation plan એવી રીતે ચલાવે છે જેમ superpowers નું subagent-driven development: દરેક task માટે એક implementer, દરેક task પછી એક review અને અંતે એક વ્યાપક review. પણ તે દરેકને `ccam agent` વડે શરૂ કરે છે, જેથી plan નો વપરાશ સેશનના પોતાના એકાઉન્ટને બદલે તમારાં બીજાં એકાઉન્ટ પર ફેલાય છે. review માં જે મળે તે સુધારવા તે એ જ agent ને `--resume` વડે આગળ ચલાવે છે, જેથી agent ની વાતચીત જળવાઈ રહે. કોઈ એકાઉન્ટમાં જગ્યા ન હોય (exit code 75), તો તે એ એક કામ સેશનના પોતાના subagent થી કરે છે. plugin [Claude Code plugin](/docs/install#claude-code-plugin) માં જણાવ્યા પ્રમાણે ઇન્સ્ટૉલ કરો, અથવા પહેલેથી હોય તો `/plugin update` ચલાવો.
+ccam plugin નું skill `/ccam:agent-driven-development` implementation plan એવી રીતે ચલાવે છે જેમ superpowers નું subagent-driven development: દરેક task માટે એક implementer, દરેક task પછી એક review અને અંતે એક વ્યાપક review. પણ તે દરેકને `ccam agent` વડે શરૂ કરે છે, જેથી plan નો વપરાશ સેશનના પોતાના એકાઉન્ટને બદલે તમારાં બીજાં એકાઉન્ટ પર ફેલાય છે. review માં જે મળે તે સુધારવા તે એ જ agent ને `--resume` વડે આગળ ચલાવે છે, જેથી agent ની વાતચીત જળવાઈ રહે. કોઈ એકાઉન્ટમાં જગ્યા ન હોય (exit code 75), તો તે એ એક કામ સેશનના પોતાના subagent થી કરે છે. plugin [Claude Code plugin](/docs/install#claude-code-plugin) માં જણાવ્યા પ્રમાણે ઇન્સ્ટૉલ કરો, અથવા પહેલેથી હોય તો તેને [અપડેટ કરો](/docs/skills#3-update-or-remove).
 
 ### agents પર નજર રાખવી
 
@@ -160,7 +160,7 @@ ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2
 - **જ્યારે pane ccam શરૂ ન કરી શકે (herdr).** ccam pane ના શેલમાં ટૂંકો `ccam` કમાન્ડ ટાઇપ કરીને agent શરૂ કરે છે, એટલે એ શેલના `PATH` માં `ccam` હોવું જોઈએ. pane તેને શરૂ ન કરે, તો ccam આ રન માટે પોતે ખોલેલો pane બંધ કરે છે (`--resume` એ ફરી વાપરેલો pane ખુલ્લો રહે છે), કારણ standard error પર જણાવે છે અને તેને બદલે task બૅકગ્રાઉન્ડમાં ચલાવે છે. pane માં ccam શરૂ થયું હોય પણ herdr agent ના Claude Code ને ઓળખે નહીં, તો ccam તેને અટકાવે છે, pane બંધ કરે છે અને code `1` સાથે બહાર નીકળે છે. pane માં ચાલતું ccam Claude Code ચાલે તે પહેલાં જ નિષ્ફળ ગયું હોય, જેમ કે `claude` ન મળ્યું હોય, તો pane એ ભૂલ સાથે ખુલ્લો રહે છે અને ccam `1` સાથે બહાર નીકળે છે. Herdr app ccam ને તેના પૂરા પાથ થી શરૂ કરે છે, શેલ વગર, એટલે ત્યાં ccam કોઈ PATH માં હોવું જરૂરી નથી. તેની નિષ્ફળતાઓ એ જ રીતે પૂરી થાય છે: જે ટર્મિનલે ccam શરૂ ન કર્યું તે કાઢી નાખવામાં આવે છે અને task બૅકગ્રાઉન્ડમાં ચાલે છે, અને જ્યાં ccam કે Claude Code નિષ્ફળ ગયું હોય તે ટર્મિનલ તમને વાંચવા માટે રહે છે.
 - **herdr ની બહાર અને Windows પર.** herdr ના pane અને Herdr app ના ટર્મિનલની બહાર `--pane` code `2` સાથે બહાર નીકળે છે. Windows પર તે agent ને બૅકગ્રાઉન્ડમાં ચલાવે છે અને standard error પર એમ જણાવે છે, કારણ કે ત્યાં Claude Code ને kill કરીને જ પૂરું કરી શકાય છે.
 
-[ccam plugin](/docs/install#claude-code-plugin) ઇન્સ્ટૉલ હોય, તો તેનું skill અને `/ccam:agent-driven-development` Claude Code herdr કે Herdr app ની અંદર ચાલતું હોય ત્યારે જે agents શરૂ કરે તેમાં `--pane` ઉમેરે છે, અને પોતે ખોલેલા herdr pane કામ પૂરું થયે બંધ કરે છે (Herdr app નું ટર્મિનલ ccam પોતે કાઢી નાખે છે). plugin પહેલેથી હોય, તો `/plugin update` ચલાવો.
+[ccam plugin](/docs/install#claude-code-plugin) ઇન્સ્ટૉલ હોય, તો તેનું skill અને `/ccam:agent-driven-development` Claude Code herdr કે Herdr app ની અંદર ચાલતું હોય ત્યારે જે agents શરૂ કરે તેમાં `--pane` ઉમેરે છે, અને પોતે ખોલેલા herdr pane કામ પૂરું થયે બંધ કરે છે (Herdr app નું ટર્મિનલ ccam પોતે કાઢી નાખે છે). plugin પહેલેથી હોય, તો તેને [અપડેટ કરો](/docs/skills#3-update-or-remove).
 
 ## કેવી રીતે કામ કરે છે
 

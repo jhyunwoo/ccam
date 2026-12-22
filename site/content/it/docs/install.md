@@ -2,10 +2,10 @@
 title: "Installare ccam"
 metaTitle: "Installare ccam su Linux, macOS e Windows"
 description: "Installa ccam su Linux, macOS o Windows con un comando, un pacchetto .deb o go install, e aggiornalo con ccam update. Claude Code deve essere già installato."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam avvia Claude Code al posto tuo, quindi installa prima [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) e controlla che `claude --version` funzioni.
@@ -89,10 +89,12 @@ Il plugin aggiunge:
 
 - una skill che suggerisce i comandi che fanno il login o spostano file, ma non li esegue mai;
 - i comandi `/ccam:usage`, `/ccam:ext` e `/ccam:switch`;
-- la skill `/ccam:agent-driven-development`, che esegue le attività di un piano e le relative revisioni tramite [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), così l'utilizzo del piano ricade sugli altri tuoi account (se hai già il plugin, aggiornalo con `/plugin update`);
+- la skill `/ccam:agent-driven-development`, che esegue le attività di un piano e le relative revisioni tramite [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), così l'utilizzo del piano ricade sugli altri tuoi account (se hai già il plugin, [aggiornalo](/docs/skills#3-update-or-remove));
 - due hook ([dettagli](/features/next#inside-claude-code)). Il primo mostra una notifica nel terminale quando una sessione si ferma per un limite di utilizzo; su Linux e macOS, se [`auto_switch`](/features/auto-switch) è attivo, ccam sposta poi la sessione su un altro account che ha margine. Con il secondo, `/ccam:switch [account]` passa la conversazione a un altro account.
 
 Gli hook eseguono `ccam`, quindi ccam deve trovarsi nel `PATH` che vede Claude Code. Il plugin va installato una volta sola: lo caricano tutti gli account che condividono le estensioni e `settings.json` tramite un gruppo, come fa il gruppo `default`. `ccam ext` mostra quali account lo caricano.
+
+[Skill e plugin](/docs/skills) spiega ogni skill e ogni comando: cosa fa, quando usarlo e cosa dire a Claude.
 
 ## Il pannello degli agenti
 

@@ -1,10 +1,10 @@
 ---
 title: "Claude Code-Konto wechseln: ccam und andere Tools"
 description: "Wie sich ccam von claude-swap, CCS, clausona, clauth, CAAM, cux und anderen Tools zum Kontowechsel in Claude Code unterscheidet und welcher Ansatz wozu passt."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 Tools zum Wechseln von Claude Code-Konten verfolgen einen von zwei Ansätzen. Die meisten tauschen die Anmeldung im einzigen `~/.claude`-Ordner aus, sodass immer nur ein Konto aktiv ist. Andere, darunter ccam, geben jedem Konto mit `CLAUDE_CONFIG_DIR` einen eigenen Ordner. So bleibt jedes Konto angemeldet, und mehrere können gleichzeitig laufen. ccam ergänzt geteilte Einstellungen und MCP-Server und setzt ein Gespräch im Ordner eines anderen Kontos fort.
@@ -54,7 +54,7 @@ ccswap ist ein Fork von claude-swap, der auch Codex-Anmeldungen verwaltet. [clau
 
 ccam kopiert nie eine Claude-Anmeldung von einem Ort an einen anderen. Die Anmeldung jedes Kontos bleibt in seinem eigenen Ordner, unter macOS im eigenen Schlüsselbundeintrag dieses Ordners, und Claude Code selbst erneuert sie. Es gibt keine gespeicherte Kopie, die aus dem Takt geraten kann. Ein vorhandenes `~/.claude`, das du mit `ccam import` registrierst, behält den Schlüsselbundeintrag, den einfaches `claude` verwendet, und bleibt so auf beiden Wegen angemeldet.
 
-Ein abgelaufenes Token erneuert ccam nur dann selbst, wenn du darum bittest: mit `ccam usage --refresh` oder `r` im Dashboard. Vorher setzt es eine Sperre und verweigert die Erneuerung, solange das Konto läuft, egal wie Claude Code gestartet wurde (auch Hintergrundsitzungen und ihr Daemon zählen), und solange Claude Code diese Anmeldung gerade selbst erneuert. So tauscht ccam nie ein Token unter einer laufenden Sitzung aus.
+Ein abgelaufenes Token erneuert ccam nur im Dashboard und mit `ccam usage --refresh`. Bei einer Anmeldung im macOS-Schlüsselbund startet es Claude Code kurz und lässt das Token von Claude Code erneuern. Jede andere Anmeldung erneuert ccam selbst: Vorher setzt es eine Sperre und verweigert die Erneuerung, solange das Konto läuft, egal wie Claude Code gestartet wurde (auch Hintergrundsitzungen und ihr Daemon zählen), und solange Claude Code diese Anmeldung gerade selbst erneuert. So tauscht ccam nie ein Token unter einer laufenden Sitzung aus.
 
 ### Standardmäßig läuft nichts zwischen dir und Claude Code
 

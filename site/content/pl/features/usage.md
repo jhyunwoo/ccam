@@ -1,10 +1,10 @@
 ---
 title: "Użycie wszystkich kont"
 description: "ccam usage pokazuje naraz limity 5-godzinne, tygodniowe i modeli dla każdego konta Claude Code, a ccam statusline wyświetla konto i jego użycie w Claude Code."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage` pokazuje naraz dla wszystkich kont, jaka część każdego limitu jest już wykorzystana: 5-godzinnego limitu, tygodniowego limitu i osobnego tygodniowego limitu każdego modelu (na przykład Fable). Przydaje się przed rozpoczęciem długiego zadania albo wtedy, gdy Claude Code ostrzega, że limit jest blisko: od razu widać, które konto ma jeszcze zapas. `ccam statusline` wyświetla podczas pracy nazwę konta i jego użycie na pasku stanu Claude Code. Tokeny i szacowane koszty, z których bierze się to użycie, pokazuje `ccam ccusage`: uruchamia [ccusage](https://ccusage.com) dla rozmów wszystkich kont ([niżej](#tokens-and-costs-ccam-ccusage)).
@@ -84,7 +84,7 @@ Przy `usage_source = "claude"` na początku `config.toml` (przed pierwszym `[[gr
 
 Dzięki `--safe-mode` hooki, serwery MCP i pluginy konta się nie uruchamiają, a żadna sesja nie zostaje zapisana. Każde konto wymaga jednego uruchomienia Claude Code (około sekundy), więc to źródło jest wolniejsze niż `live`. ccam pyta wszystkie konta naraz, każde z limitem czasu 20 sekund, a 60-sekundowa pamięć podręczna działa jak zwykle.
 
-Login, którego token dostępu wygasł albo wygaśnie w ciągu 5 minut, dostaje 50 sekund, bo Claude Code odnawia go przy starcie, a przerwane odnowienie może skończyć się utratą loginu. Jeśli ccam zrezygnuje z zapytania, prosi Claude Code o zakończenie sygnałem SIGTERM, żeby Claude Code dokończył rozpoczęte odnowienie (Windows nie ma SIGTERM, więc tam ccam po prostu kończy proces).
+Login, którego token dostępu wygasł albo wygaśnie w ciągu 5 minut, dostaje 50 sekund, bo Claude Code odnawia go przy starcie, a przerwane odnowienie może skończyć się utratą loginu. Jeśli ccam zrezygnuje z zapytania, daje takiemu odnowieniu jeszcze 5 sekund, a potem prosi Claude Code o zakończenie sygnałem SIGTERM; po nim Claude Code czeka jeszcze 2 sekundy na rozpoczęte odnowienie (Windows nie ma SIGTERM, więc tam ccam po prostu kończy proces).
 
 Przy loginie, który całkowicie wygasł, ccam pokazuje `` login expired → `ccam login <name>` `` i nie uruchamia Claude Code. Claude Code oznacza to żądanie jako eksperymentalne, więc jeśli przestanie na nie odpowiadać, ccam pokaże zapisane liczby, a `ccam doctor` zgłosi problem. Gdy Claude Code odpowie, że jego własne sprawdzenie się nie udało, ccam pokazuje zapisane liczby z komunikatem `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, a nie plan bez limitów.
 
@@ -92,13 +92,13 @@ Z `--dry-run` ccam nie uruchamia Claude Code, bo Claude Code zapisuje w folderze
 
 ## Wygasłe loginy
 
-Token dostępu jest ważny kilka godzin, a Claude Code odnawia go przy starcie. ccam nie odnawia go za ciebie, bo odnowienie loginu, którego właśnie używa sesja Claude Code, mogłoby tę sesję wylogować. Konto z wygasłym tokenem dostępu pokazuje ``access token expired; `ccam <name>` renews it when it starts`` (nad zapisanymi liczbami, jeśli takie są). Wystarczy raz uruchomić je przez `ccam <name>`, a Claude Code odnowi token. Gdy login całkowicie wygaśnie, bo wygasł jego token odświeżania albo Claude Code usunął go po tym, jak serwer go odrzucił, konto pokazuje `` login expired → `ccam login <name>` `` i trzeba zalogować się ponownie.
+Token dostępu jest ważny kilka godzin, a Claude Code odnawia go przy starcie. `ccam usage` nie odnawia go za ciebie, bo odnowienie loginu, którego właśnie używa sesja Claude Code, mogłoby tę sesję wylogować. Konto z wygasłym tokenem dostępu pokazuje ``access token expired; `ccam <name>` renews it when it starts`` (nad zapisanymi liczbami, jeśli takie są). Wystarczy raz uruchomić je przez `ccam <name>`, a Claude Code odnowi token, albo podać `--refresh`. [Panel](/features/dashboard) odnawia wygasłe tokeny tak jak `--refresh`. Gdy login całkowicie wygaśnie, bo wygasł jego token odświeżania albo Claude Code usunął go po tym, jak serwer go odrzucił, konto pokazuje `` login expired → `ccam login <name>` `` i trzeba zalogować się ponownie.
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh` sam odnawia wygasłe tokeny dostępu, ale tylko dla kont bez działającej sesji Claude Code, niezależnie od tego, jak ją uruchomiono. Nigdy nie odnawia loginów przechowywanych w pęku kluczy macOS ani w zaimportowanym `~/.claude`, a odnowienie może potrwać do 30 sekund ([Odnawianie tokenów](#renewing-tokens)). Nie da się go połączyć z `--dry-run`, bo nadpisuje tokeny logowania: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+`--refresh` odnawia wygasłe tokeny dostępu. Login przechowywany w pęku kluczy macOS odnawia Claude Code, który ccam na chwilę uruchamia w folderze konta, więc działa to także dla kont działających i zaimportowanych, a zwykle trwa kilka sekund (najwyżej 50). Każdy inny login ccam odnawia sam, ale tylko dla kont bez działającej sesji Claude Code, niezależnie od tego, jak ją uruchomiono, i nigdy w zaimportowanym `~/.claude`; może to potrwać do 30 sekund ([Odnawianie tokenów](#renewing-tokens)). Nie da się go połączyć z `--dry-run`, bo nadpisuje tokeny logowania: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
 
 ## Użycie na pasku stanu
 
@@ -185,15 +185,18 @@ Gdy nic więcej nie wiadomo, konto pokazuje sam zapis (z `-v`: `source: the usag
 
 ### Odnawianie tokenów
 
-Tokeny odświeżania podlegają rotacji: odnowienie daje nowy token odświeżania i unieważnia stary. Gdyby ccam odnowił login w czasie, gdy Claude Code działa jako to samo konto, ta sesja zostałaby wylogowana. Dlatego `ccam usage` tokeny tylko odczytuje i nigdy ich nie zapisuje, chyba że podasz `--refresh`. Wtedy ccam:
+Tokeny odświeżania podlegają rotacji: odnowienie daje nowy token odświeżania i unieważnia stary. Gdyby ccam odnowił login w czasie, gdy Claude Code działa jako to samo konto, ta sesja zostałaby wylogowana. Dlatego `ccam usage` tokeny tylko odczytuje i nigdy ich nie zapisuje, chyba że podasz `--refresh`.
+
+ccam nigdy nie zapisuje w pęku kluczy macOS. Dla wygasłego loginu z pęku kluczy uruchamia Claude Code w folderze konta z żądaniem opisanym [wyżej](#usage-from-claude-code-itself): Claude Code odnawia login przy starcie, pod własnymi blokadami, więc działające sesje konta pozostają zalogowane. Potem ccam pyta endpoint użycia z odnowionym tokenem. Jednocześnie trwa tylko jedno odnowienie danego loginu, a `ccam rename`, `remove` i `logout` w tym czasie odmawiają działania. Po Ctrl+C rozpoczęte odnowienie dostaje jeszcze 5 sekund, zanim ccam poprosi Claude Code o zakończenie. Jeśli login nadal jest wygasły, konto pokazuje `token not renewed: still expired after running Claude Code`.
+
+Dla loginu z `.credentials.json` ccam:
 
 1. odmawia odnowienia dla kont, których foldery `ccam import` zarejestrował bez przenoszenia, bo zwykłe `claude` może korzystać z tego loginu bez wiedzy ccam;
-2. odmawia odnowienia loginów przechowywanych w pęku kluczy macOS;
-3. zakłada plik blokady `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, żeby dwa procesy ccam nigdy nie odnawiały tego samego tokena jednocześnie; dopóki blokada jest założona, konto pokazuje `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` i `logout` też ją zakładają i odmawiają działania, gdy trwa odnawianie;
-4. po założeniu blokady odmawia odnowienia, jeśli działa jakakolwiek sesja tego konta, bez względu na to, jak ją uruchomiono: przez ccam, zwykłe `claude`, IDE albo jako sesję w tle (wraz z obsługującym ją demonem, który sam odnawia login); pomija też zapytanie, jeśli inny proces już odnowił token;
-5. niczego nie wysyła, dopóki Claude Code trzyma w folderze konta własne blokady odnawiania (`.oauth_refresh.lock`, `<folder>.lock`), bo oznacza to, że Claude Code właśnie odnawia ten login;
-6. wysyła token odświeżania do endpointu tokenów i czeka na odpowiedź do 30 sekund, czyli tyle, ile Claude Code daje własnym odnowieniom. Wysłanego żądania nic nie przerywa, nawet Ctrl+C: serwer mógł już wymienić token odświeżania, a nowy login jest tylko w jego odpowiedzi. Ctrl+C lub rozłączenie terminala kończy pozostałe zapytania, a ccam kończy pracę (z kodem 130 po Ctrl+C), gdy tylko zapisze odpowiedź;
-7. zapisuje wynik pod blokadą zapisu Claude Code (`.storage-write.lock`) i zmienia tylko pola tokenów w `.credentials.json` w jego aktualnej postaci: to, co Claude Code w międzyczasie zapisał (na przykład logowanie do serwera MCP), zostaje, login odnowiony w międzyczasie przez Claude Code zostaje zachowany, a wylogowania ccam nigdy nie cofa. Gdy odpowiedź podaje czas ważności nowego tokena odświeżania, ccam zapisuje go jako `refreshTokenExpiresAt`, tak jak robi to Claude Code.
+2. zakłada plik blokady `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, żeby dwa procesy ccam nigdy nie odnawiały tego samego tokena jednocześnie; dopóki blokada jest założona, konto pokazuje `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` i `logout` też ją zakładają i odmawiają działania, gdy trwa odnawianie;
+3. po założeniu blokady odmawia odnowienia, jeśli działa jakakolwiek sesja tego konta, bez względu na to, jak ją uruchomiono: przez ccam, zwykłe `claude`, IDE albo jako sesję w tle (wraz z obsługującym ją demonem, który sam odnawia login); pomija też zapytanie, jeśli inny proces już odnowił token;
+4. niczego nie wysyła, dopóki Claude Code trzyma w folderze konta własne blokady odnawiania (`.oauth_refresh.lock`, `<folder>.lock`), bo oznacza to, że Claude Code właśnie odnawia ten login;
+5. wysyła token odświeżania do endpointu tokenów i czeka na odpowiedź do 30 sekund, czyli tyle, ile Claude Code daje własnym odnowieniom. Wysłanego żądania nic nie przerywa, nawet Ctrl+C: serwer mógł już wymienić token odświeżania, a nowy login jest tylko w jego odpowiedzi. Ctrl+C lub rozłączenie terminala kończy pozostałe zapytania, a ccam kończy pracę (z kodem 130 po Ctrl+C), gdy tylko zapisze odpowiedź;
+6. zapisuje wynik pod blokadą zapisu Claude Code (`.storage-write.lock`) i zmienia tylko pola tokenów w `.credentials.json` w jego aktualnej postaci: to, co Claude Code w międzyczasie zapisał (na przykład logowanie do serwera MCP), zostaje, login odnowiony w międzyczasie przez Claude Code zostaje zachowany, a wylogowania ccam nigdy nie cofa. Gdy odpowiedź podaje czas ważności nowego tokena odświeżania, ccam zapisuje go jako `refreshTokenExpiresAt`, tak jak robi to Claude Code.
 
 Gdy odnowienie się nie powiedzie, ccam podaje przyczynę w wierszu konta albo nad jego zapisanymi liczbami, na przykład `token not renewed: a session is running` albo `login may be lost: …`, gdy żądanie zostało wysłane, ale jego odpowiedzi nie dało się użyć ani zapisać. W tym drugim przypadku ccam radzi uruchomić `ccam login <name>`, jeśli Claude Code poprosi potem o zalogowanie.
 
@@ -218,7 +221,7 @@ W systemie Windows ccam zapisuje swoją ścieżkę ze zwykłymi ukośnikami i z 
 ## Bezpieczeństwo i przypadki brzegowe
 
 - `ccam usage` nigdy nie zmienia pliku z tokenami, chyba że podasz `--refresh`. Gdy token dostępu wygaśnie, uruchom konto raz przez `ccam <name>`, a Claude Code go odnowi. Login, który całkowicie wygasł, wymaga `ccam login <name>`.
-- `--refresh` zawsze pomija działające konta (nawet gdy Claude Code uruchomiono bez ccam), zaimportowane konta i loginy z pęku kluczy. Gdy odnowienie zostanie odrzucone, konto pokazuje zapisane liczby i przyczynę (`token not renewed: …`).
+- `--refresh` nigdy nie rusza pliku logowania działającego konta (nawet gdy Claude Code uruchomiono bez ccam) ani zaimportowanego, a loginy z pęku kluczy zostawia Claude Code. Gdy odnowienie zostanie odrzucone, konto pokazuje zapisane liczby i przyczynę (`token not renewed: …`).
 - Endpoint użycia nie jest publicznie udokumentowany i może się zmienić. Wtedy nadal widzisz zapisane liczby, a `ccam doctor` zgłasza zmianę formatu.
 - Gdy nie ma ani zapisanych liczb, ani odpowiedzi, wiersz konta pokazuje `lookup failed:` i przyczynę, na przykład `no saved usage` przy `--source cache`.
 - Pliki pamięci podręcznej zawierają tylko procenty i czasy resetu, nigdy tokeny.

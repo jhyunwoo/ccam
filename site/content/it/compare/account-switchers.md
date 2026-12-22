@@ -1,10 +1,10 @@
 ---
 title: "Cambiare account Claude Code: ccam e le alternative"
 description: "Come si confronta ccam con claude-swap, CCS, clausona, clauth, CAAM, cux e altri strumenti per cambiare account Claude Code, e quale approccio scegliere."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 Gli strumenti per cambiare account Claude Code seguono uno di due approcci. La maggior parte scambia il login dentro l'unica cartella `~/.claude`, quindi è attivo un solo account alla volta. Altri, tra cui ccam, danno a ogni account una cartella tutta sua con `CLAUDE_CONFIG_DIR`, così ogni account resta connesso e puoi usarne diversi contemporaneamente. ccam in più condivide impostazioni e server MCP, e continua una conversazione nella cartella di un altro account.
@@ -54,7 +54,7 @@ ccswap è un fork di claude-swap che gestisce anche i login di Codex. Anche [cla
 
 ccam non copia mai un login Claude da un posto all'altro. Il login di ogni account resta nella sua cartella, o su macOS nell'elemento del Portachiavi di quella cartella, ed è Claude Code a rinnovarlo. Non esiste nessuna copia salvata che possa disallinearsi. Una `~/.claude` esistente registrata con `ccam import` mantiene l'elemento del Portachiavi che usa `claude` da solo, quindi resta connessa in entrambi i casi.
 
-ccam rinnova da sé un token scaduto solo quando glielo chiedi, con `ccam usage --refresh` o con `r` nella dashboard. Prima prende un lock, e si rifiuta di procedere mentre l'account è in esecuzione, comunque sia stato avviato Claude Code (sessioni in background e relativo daemon compresi), e mentre Claude Code stesso sta rinnovando quel login: così non ruota mai un token sotto una sessione attiva.
+ccam rinnova un token scaduto solo nella dashboard e con `ccam usage --refresh`. Per un login nel Portachiavi di macOS, avvia Claude Code per un momento e gli fa rinnovare il token. Ogni altro login lo rinnova da sé: prima prende un lock, e si rifiuta di procedere mentre l'account è in esecuzione, comunque sia stato avviato Claude Code (sessioni in background e relativo daemon compresi), e mentre Claude Code stesso sta rinnovando quel login: così non ruota mai un token sotto una sessione attiva.
 
 ### Per impostazione predefinita, tra te e Claude Code non c'è nulla
 

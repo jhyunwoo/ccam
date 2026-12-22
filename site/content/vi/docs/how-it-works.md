@@ -1,10 +1,10 @@
 ---
 title: "Cách ccam hoạt động"
 description: "ccam đặt mỗi tài khoản Claude Code vào thư mục riêng, khởi động Claude Code trong khoảng 4 ms, dùng chung tệp qua liên kết và nắm mức sử dụng của mọi tài khoản."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "814092136ff9"
+sourceHash: "d1b119bdb5a0"
 ---
 
 ccam là một trình khởi chạy: mỗi tài khoản có một thư mục cấu hình Claude Code riêng, ccam khởi động Claude Code với thư mục đó rồi đứng ngoài, để Claude Code lo mọi việc còn lại như thường lệ. Cơ chế này chỉ gồm vài thành phần. Nắm được chúng, bạn sẽ đoán trước được ccam làm gì, chẳng hạn một lệnh dùng tài khoản nào, các tài khoản dùng chung những gì, con số mức sử dụng lấy từ đâu và khi nào ccam vẫn đang chạy.
@@ -84,7 +84,7 @@ Theo mặc định, không phần nào của ccam chạy trong lúc bạn làm v
 ## Những việc ccam không bao giờ làm
 
 - ccam không bao giờ chạy nền hay theo dõi mức sử dụng của bạn. `auto_switch` chỉ hành động sau khi Claude Code đã dừng một phiên vì chạm giới hạn.
-- ccam không bao giờ sao chép, dùng chung hay chuyển giao thông tin đăng nhập, và cũng không sao chép thông tin đăng nhập máy chủ MCP. ccam chỉ gia hạn access token đã hết hạn khi bạn yêu cầu, bằng `ccam usage --refresh` hoặc phím `r` trên bảng điều khiển, và cũng chỉ cho những tài khoản hiện không chạy.
+- ccam không bao giờ sao chép, dùng chung hay chuyển giao thông tin đăng nhập, và cũng không sao chép thông tin đăng nhập máy chủ MCP. ccam chỉ gia hạn access token đã hết hạn trên bảng điều khiển và bằng `ccam usage --refresh`, và chỉ cho những tài khoản hiện không chạy. Thông tin đăng nhập trong Chuỗi khóa (Keychain) của macOS do Claude Code gia hạn, và ccam khởi động Claude Code trong chốc lát để việc đó xảy ra.
 - ccam không di chuyển tệp của một tài khoản khi Claude Code đang chạy bằng tài khoản đó: đổi nhóm, đổi tên hay xóa tài khoản đều bị từ chối cho đến khi bạn thoát phiên.
 - ccam không thu thập dữ liệu đo từ xa (telemetry). Những yêu cầu mạng duy nhất ccam tự gửi là các lượt tra cứu mức sử dụng, mỗi lượt bằng thông tin đăng nhập của chính tài khoản đó, và lượt kiểm tra của bảng điều khiển trên GitHub xem có bản phát hành ccam mới hơn không.
 

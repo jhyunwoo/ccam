@@ -1,10 +1,10 @@
 ---
 title: "ccam dan pengalih akun Claude Code lainnya"
 description: "Perbandingan ccam dengan claude-swap, CCS, clausona, clauth, CAAM, cux, dan alat lain untuk ganti akun Claude Code, serta kapan tiap pendekatan cocok dipakai."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 Alat untuk berganti akun Claude Code memakai salah satu dari dua pendekatan. Sebagian besar menukar login di dalam satu folder `~/.claude`, sehingga hanya satu akun yang aktif pada satu waktu. Sebagian lagi, termasuk ccam, memberi setiap akun folder sendiri dengan `CLAUDE_CONFIG_DIR`, sehingga semua akun tetap login dan beberapa akun bisa berjalan bersamaan. ccam menambahkan pengaturan dan server MCP bersama, dan bisa melanjutkan percakapan di folder akun lain.
@@ -54,7 +54,7 @@ ccswap adalah fork claude-swap yang juga mengelola login Codex. [claude-account]
 
 ccam tidak pernah menyalin login Claude dari satu tempat ke tempat lain. Login setiap akun tetap berada di foldernya sendiri, atau di macOS, di item Rantai Kunci (Keychain) milik folder itu, dan yang memperbaruinya adalah Claude Code. Tidak ada salinan tersimpan yang bisa tidak sinkron. `~/.claude` yang sudah ada dan didaftarkan dengan `ccam import` tetap memakai item Rantai Kunci yang dipakai `claude` biasa, jadi akun itu tetap login, dijalankan dengan cara mana pun.
 
-ccam hanya memperbarui sendiri token yang kedaluwarsa jika Anda memintanya, dengan `ccam usage --refresh` atau `r` di dasbor. ccam memegang lock lebih dulu, lalu menolak selama akun itu sedang berjalan, bagaimanapun Claude Code dijalankan (termasuk sesi latar belakang dan daemon-nya), dan selama Claude Code sendiri sedang memperbarui login tersebut. Dengan begitu, ccam tidak pernah mengganti token yang sedang dipakai sesi aktif.
+ccam memperbarui token yang kedaluwarsa hanya di dasbor dan dengan `ccam usage --refresh`. Untuk login di Rantai Kunci macOS, ccam menjalankan Claude Code sebentar dan meminta Claude Code memperbarui token. Login lain diperbarui ccam sendiri: ccam memegang lock lebih dulu, lalu menolak selama akun itu sedang berjalan, bagaimanapun Claude Code dijalankan (termasuk sesi latar belakang dan daemon-nya), dan selama Claude Code sendiri sedang memperbarui login tersebut. Dengan begitu, ccam tidak pernah mengganti token yang sedang dipakai sesi aktif.
 
 ### Secara default, tidak ada yang berjalan di antara Anda dan Claude Code
 

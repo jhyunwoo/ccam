@@ -1,10 +1,10 @@
 ---
 title: "Como o ccam funciona"
 description: "Como o ccam mantém cada conta do Claude Code na própria pasta, inicia o Claude Code em cerca de 4 ms, compartilha arquivos por links e sabe o uso de cada conta."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "814092136ff9"
+sourceHash: "d1b119bdb5a0"
 ---
 
 O ccam é um inicializador. Ele dá a cada conta uma pasta de configuração própria do Claude Code, inicia o Claude Code com essa pasta e depois sai de cena: o Claude Code cuida de todo o resto, como sempre. Conhecer as poucas peças envolvidas ajuda a prever o que o ccam faz: qual conta um comando usa, o que as contas compartilham, de onde vêm os números de uso e quando o ccam continua em execução.
@@ -84,7 +84,7 @@ Por padrão, nada do ccam fica rodando enquanto você trabalha, porque ele se su
 ## O que o ccam nunca faz
 
 - Nunca roda em segundo plano nem fica de olho no seu uso. O `auto_switch` só age depois que o Claude Code interrompe uma sessão no limite dela.
-- Nunca copia, compartilha nem repassa um login, e nunca copia os logins dos servidores MCP. Só renova um token de acesso expirado quando você pede, com `ccam usage --refresh` ou com `r` no painel, e mesmo assim só para contas que não estão em execução.
+- Nunca copia, compartilha nem repassa um login, e nunca copia os logins dos servidores MCP. Só renova um token de acesso expirado no painel e com `ccam usage --refresh`, e mesmo assim só para contas que não estão em execução. Um login no Acesso às Chaves do macOS é renovado pelo Claude Code, que o ccam inicia por um instante.
 - Não move os arquivos de uma conta enquanto o Claude Code estiver rodando como ela: alterações de grupo, renomeações e remoções são recusadas até você encerrar a sessão.
 - Não tem telemetria. As únicas solicitações que faz por conta própria são as consultas de uso, cada uma com o login da própria conta, e a verificação que o painel faz no GitHub em busca de uma versão mais nova do ccam.
 

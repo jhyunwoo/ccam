@@ -2,10 +2,10 @@
 title: "Установка ccam"
 metaTitle: "Установка ccam на Linux, macOS и Windows"
 description: "Установите ccam на Linux, macOS или Windows одной командой, из пакета .deb или через go install, а обновляйте командой ccam update. Сначала нужен Claude Code."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam запускает Claude Code за вас, поэтому сначала установите сам [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) и проверьте, что команда `claude --version` работает.
@@ -89,10 +89,12 @@ ccam completion powershell >> $PROFILE
 
 - навык, который предлагает команды для входа или перемещения файлов, но сам их никогда не выполняет;
 - команды `/ccam:usage`, `/ccam:ext` и `/ccam:switch`;
-- навык `/ccam:agent-driven-development`, который выполняет задачи плана и их ревью через [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), так что использование по плану ложится на ваши другие аккаунты (если плагин у вас уже установлен, обновите его командой `/plugin update`);
+- навык `/ccam:agent-driven-development`, который выполняет задачи плана и их ревью через [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), так что использование по плану ложится на ваши другие аккаунты (если плагин у вас уже установлен, [обновите его](/docs/skills#3-update-or-remove));
 - два хука ([подробнее](/features/next#inside-claude-code)). Первый показывает уведомление в терминале, когда сессия останавливается на лимите использования; в Linux и macOS при включённом [`auto_switch`](/features/auto-switch) ccam после этого переносит сессию в другой аккаунт, у которого есть запас. Второй нужен команде `/ccam:switch [account]`, чтобы передать разговор другому аккаунту.
 
 Хуки вызывают `ccam`, поэтому он должен быть в том `PATH`, который видит Claude Code. Плагин достаточно установить один раз: его загружают все аккаунты, у которых расширения и `settings.json` общие через группу, как в группе `default`. Какие аккаунты загружают плагин, показывает `ccam ext`.
+
+Каждый навык и каждую команду разбирает страница [«Навыки и плагины»](/docs/skills): что они делают, когда их использовать и что сказать Claude.
 
 ## Панель агентов
 

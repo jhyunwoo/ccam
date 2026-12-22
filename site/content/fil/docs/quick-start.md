@@ -2,10 +2,10 @@
 title: "Unang setup"
 metaTitle: "Unang setup: magdagdag at mag-switch ng account"
 description: "Unang setup ng ccam: idagdag ang mga Claude Code account, dalhin ang settings mo, bigyan sila ng shortcut gaya ng ccwork, i-on ang plugin at tingnan ang usage."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 Gagabayan ka ng pahinang ito mula sa bagong install hanggang sa makapag-switch ka na sa pagitan ng mga account mo gamit ang isang salita lang. Una, [i-install ang ccam](/docs/install); kailangan nito ang Claude Code. Kung gumagamit ka na ng Claude Code, basahin ang [Gumagamit ka na ba ng ~/.claude?](#already-using-claude) sa dulo ng pahinang ito bago ka magsimula.
@@ -95,7 +95,7 @@ Dalawa pang hakbang ang magpapadali sa pagharap sa mga usage limit. Una, i-insta
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-Sinasabihan ka ng plugin kapag huminto ang isang session sa usage limit, at itinatala nito ang limit para hindi piliin ulit ng ccam ang account na iyon nang masyadong maaga. Idinadagdag din nito ang `/ccam:switch`, at hinahayaan nito si Claude na ipasa ang mga bahagi ng isang task sa iba mo pang account gamit ang `ccam agent`. Isang beses mo lang itong i-install: shine-share ng group na `default` ang mga extension at `settings.json`, kaya makukuha ng bawat account doon ang plugin. Ipinapakita ng `ccam ext` kung aling mga account ang naglo-load nito ([Claude Code plugin](/docs/install#claude-code-plugin)).
+Sinasabihan ka ng plugin kapag huminto ang isang session sa usage limit, at itinatala nito ang limit para hindi piliin ulit ng ccam ang account na iyon nang masyadong maaga. Idinadagdag din nito ang `/ccam:switch`, at hinahayaan nito si Claude na ipasa ang mga bahagi ng isang task sa iba mo pang account gamit ang `ccam agent`. Isang beses mo lang itong i-install: shine-share ng group na `default` ang mga extension at `settings.json`, kaya makukuha ng bawat account doon ang plugin. Ipinapakita ng `ccam ext` kung aling mga account ang naglo-load nito. Ipinapaliwanag ng [Mga skill at plugin](/docs/skills) kung para saan ang bawat skill at command.
 
 Pagkatapos, ilagay ang pangalan ng account at ang usage nito sa status line ng Claude Code:
 

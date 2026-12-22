@@ -1,10 +1,10 @@
 ---
 title: "Subagen di akun lain"
 description: "ccam agent menjalankan sebagian tugas Claude Code sebagai akun lain Anda dan mengembalikan balasan Claude, jadi satu tugas panjang memakai kuota beberapa akun."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Subagen bawaan Claude Code berjalan sebagai akun sesi yang memulainya, jadi subagen itu memakai kuota akun tersebut. `ccam agent "<task>"` menjalankan sebuah tugas dengan `claude -p` di folder yang sama sebagai salah satu akun Anda yang lain, lalu mencetak balasan terakhir Claude. Jika dipanggil dari sesi Claude Code, perintah ini bekerja seperti subagen yang memakai kuota akun lain, sehingga satu tugas panjang tetap bisa berlanjut setelah akun sesi itu sendiri seharusnya sudah kehabisan kuota. Di dalam [herdr atau aplikasi Herdr](/guides/herdr), agen bisa berjalan di panel atau terminal tersendiri, sehingga Anda bisa memantaunya dan menjawab prompt izinnya ([Di herdr](#in-herdr)).
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ### Menjalankan seluruh rencana di akun lain
 
-Skill plugin ccam, `/ccam:agent-driven-development`, menjalankan rencana implementasi seperti subagent-driven development di superpowers: ada implementer untuk setiap tugas, review setelah setiap tugas, dan review menyeluruh di akhir. Bedanya, setiap langkah dimulai dengan `ccam agent`, sehingga penggunaan rencana itu tersebar ke akun Anda yang lain, bukan ke akun sesi itu sendiri. Untuk memperbaiki temuan review, skill ini menindaklanjuti agen yang sama dengan `--resume`, sehingga agen tetap memegang percakapannya. Jika tidak ada akun yang punya sisa kuota (kode keluar 75), pekerjaan itu dikerjakan oleh subagen sesi itu sendiri. Pasang plugin seperti yang dijelaskan di [Plugin Claude Code](/docs/install#claude-code-plugin), atau jalankan `/plugin update` jika Anda sudah memasangnya.
+Skill plugin ccam, `/ccam:agent-driven-development`, menjalankan rencana implementasi seperti subagent-driven development di superpowers: ada implementer untuk setiap tugas, review setelah setiap tugas, dan review menyeluruh di akhir. Bedanya, setiap langkah dimulai dengan `ccam agent`, sehingga penggunaan rencana itu tersebar ke akun Anda yang lain, bukan ke akun sesi itu sendiri. Untuk memperbaiki temuan review, skill ini menindaklanjuti agen yang sama dengan `--resume`, sehingga agen tetap memegang percakapannya. Jika tidak ada akun yang punya sisa kuota (kode keluar 75), pekerjaan itu dikerjakan oleh subagen sesi itu sendiri. Pasang plugin seperti yang dijelaskan di [Plugin Claude Code](/docs/install#claude-code-plugin), atau [perbarui plugin itu](/docs/skills#3-update-or-remove) jika Anda sudah memasangnya.
 
 ### Memantau agen
 
@@ -160,7 +160,7 @@ Baris kedua muncul saat agen berhenti untuk prompt izin, dan baris ketiga adalah
 - **Saat panel tidak bisa menjalankan ccam (herdr).** ccam memulai agen dengan mengetik perintah `ccam` yang pendek di shell panel, jadi `ccam` harus ada di `PATH` shell itu. Jika panel tidak menjalankannya, ccam menutup panel yang dibukanya untuk proses ini (panel yang dipakai ulang oleh `--resume` tetap terbuka), menyebutkan alasannya di error standar, dan menjalankan tugas di latar belakang sebagai gantinya. Jika ccam sudah berjalan di panel tetapi herdr tidak mengenali Claude Code milik agen, ccam menghentikannya, menutup panel, lalu keluar dengan kode `1`. Jika ccam di panel gagal sebelum Claude Code berjalan, misalnya karena `claude` tidak ditemukan, panel tetap terbuka dengan error itu, dan ccam keluar dengan kode `1`. Aplikasi Herdr memulai ccam lewat path lengkapnya, tanpa shell, jadi ccam tidak perlu ada di PATH mana pun di sana. Kegagalannya berakhir dengan cara yang sama: terminal yang tidak menjalankan ccam dihapus dan tugas berjalan di latar belakang, sedangkan terminal tempat ccam atau Claude Code gagal tetap ada agar Anda bisa membacanya.
 - **Di luar herdr dan di Windows.** `--pane` di luar panel herdr dan terminal aplikasi Herdr keluar dengan kode `2`. Di Windows, agen dijalankan di latar belakang dan hal itu disebutkan di error standar, karena Claude Code di sana hanya bisa diakhiri dengan mematikannya.
 
-Jika [plugin ccam](/docs/install#claude-code-plugin) terpasang, skill-nya dan `/ccam:agent-driven-development` menambahkan `--pane` ke agen yang mereka mulai setiap kali Claude Code berjalan di dalam herdr atau aplikasi Herdr, dan menutup panel herdr yang mereka buka setelah selesai (ccam sendiri yang menghapus terminal aplikasi Herdr). Jalankan `/plugin update` jika Anda sudah memasang plugin itu.
+Jika [plugin ccam](/docs/install#claude-code-plugin) terpasang, skill-nya dan `/ccam:agent-driven-development` menambahkan `--pane` ke agen yang mereka mulai setiap kali Claude Code berjalan di dalam herdr atau aplikasi Herdr, dan menutup panel herdr yang mereka buka setelah selesai (ccam sendiri yang menghapus terminal aplikasi Herdr). Jika Anda sudah memasang plugin itu, [perbarui](/docs/skills#3-update-or-remove).
 
 ## Cara kerjanya
 

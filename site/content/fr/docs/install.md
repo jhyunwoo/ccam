@@ -2,10 +2,10 @@
 title: "Installer ccam"
 metaTitle: "Installer ccam sous Linux, macOS et Windows"
 description: "Installez ccam sous Linux, macOS ou Windows en une commande, par paquet .deb ou go install, et mettez-le à jour avec ccam update. Installez d'abord Claude Code."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam lance Claude Code à votre place : installez donc d'abord [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) et vérifiez que `claude --version` fonctionne.
@@ -89,10 +89,12 @@ Il ajoute :
 
 - un skill qui suggère les commandes de connexion ou de déplacement de fichiers, sans jamais les exécuter ;
 - les commandes `/ccam:usage`, `/ccam:ext` et `/ccam:switch` ;
-- le skill `/ccam:agent-driven-development`, qui exécute les tâches d'un plan et leurs revues avec [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) : l'utilisation du plan retombe ainsi sur vos autres comptes (si vous avez déjà le plugin, mettez-le à jour avec `/plugin update`) ;
+- le skill `/ccam:agent-driven-development`, qui exécute les tâches d'un plan et leurs revues avec [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) : l'utilisation du plan retombe ainsi sur vos autres comptes (si vous avez déjà le plugin, [mettez-le à jour](/docs/skills#3-update-or-remove)) ;
 - deux hooks ([détails](/features/next#inside-claude-code)). Le premier affiche une notification dans le terminal quand une session s'arrête à une limite d'utilisation ; sous Linux et macOS, si [`auto_switch`](/features/auto-switch) est activé, ccam déplace ensuite la session vers un autre compte qui a de la marge. Le second permet à `/ccam:switch [account]` de passer la conversation à un autre compte.
 
 Les hooks exécutent `ccam`, qui doit donc se trouver dans le `PATH` que voit Claude Code. Une seule installation suffit : tous les comptes qui partagent les extensions et `settings.json` au sein d'un groupe, comme c'est le cas avec le groupe `default`, chargent le plugin. `ccam ext` indique quels comptes le chargent.
+
+[Skills et plugins](/docs/skills) explique chaque skill et chaque commande : ce qu'elle fait, quand l'utiliser et quoi dire à Claude.
 
 ## Volet des agents
 

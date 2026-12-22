@@ -2,10 +2,10 @@
 title: "Ersteinrichtung"
 metaTitle: "Einrichtung: Claude Code-Konten anlegen und wechseln"
 description: "ccam einrichten: Claude Code-Konten hinzufügen, Einstellungen übernehmen, Kurzbefehle wie ccwork anlegen, das Plugin einschalten und die Nutzung prüfen."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 Diese Seite führt dich von der frischen Installation bis zu Konten, zwischen denen du mit einem einzigen Wort wechselst. [Installiere zuerst ccam](/docs/install). ccam setzt Claude Code voraus. Nutzt du Claude Code schon, lies vor dem Start den Abschnitt [Du nutzt schon ~/.claude?](#already-using-claude) am Ende dieser Seite.
@@ -95,7 +95,7 @@ Zwei weitere Schritte machen dir den Umgang mit Nutzungslimits leichter. Install
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-Das Plugin benachrichtigt dich, wenn eine Sitzung an einem Nutzungslimit anhält, und hält das Limit fest, damit ccam dieses Konto nicht zu früh wieder wählt. Außerdem bringt es `/ccam:switch` mit und lässt Claude mit `ccam agent` Teile einer Aufgabe an deine anderen Konten abgeben. Du installierst es nur einmal: Die Gruppe `default` teilt Erweiterungen und `settings.json`, also bekommt jedes Konto darin das Plugin. `ccam ext` zeigt, welche Konten es laden ([Claude Code-Plugin](/docs/install#claude-code-plugin)).
+Das Plugin benachrichtigt dich, wenn eine Sitzung an einem Nutzungslimit anhält, und hält das Limit fest, damit ccam dieses Konto nicht zu früh wieder wählt. Außerdem bringt es `/ccam:switch` mit und lässt Claude mit `ccam agent` Teile einer Aufgabe an deine anderen Konten abgeben. Du installierst es nur einmal: Die Gruppe `default` teilt Erweiterungen und `settings.json`, also bekommt jedes Konto darin das Plugin. `ccam ext` zeigt, welche Konten es laden. [Skills und Plugins](/docs/skills) erklärt, wofür jeder Skill und jeder Befehl gut ist.
 
 Zeig dann den Kontonamen und seine Nutzung in der Statuszeile von Claude Code an:
 

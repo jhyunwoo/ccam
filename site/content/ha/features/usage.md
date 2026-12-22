@@ -1,10 +1,10 @@
 ---
 title: "Amfanin kowane asusu"
 description: "ccam usage yana nuna iyakokin awa 5, na mako da na model na kowane asusun Claude Code a lokaci ɗaya; ccam statusline yana saka asusu da amfaninsa a Claude Code."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage` yana nuna yawan abin da kowane asusu ya yi amfani da shi daga kowace iyaka, ga dukan asusai a lokaci ɗaya: iyakar awa 5, iyakar mako, da iyakar mako ta kowane model (kamar Fable). Ka duba shi kafin ka fara dogon aiki, ko idan Claude Code ya ce wata iyaka ta kusa, don ka ga asusun da ke da sauran sarari. `ccam statusline` kuma yana saka sunan asusun da amfaninsa a layin matsayi na Claude Code yayin da kake aiki. Idan kana son ganin tokens da ƙiyasin kuɗin da ke bayan wannan amfanin, `ccam ccusage` yana gudanar da [ccusage](https://ccusage.com) a kan tattaunawar kowane asusu ([a ƙasa](#tokens-and-costs-ccam-ccusage)).
@@ -84,7 +84,7 @@ Da `usage_source = "claude"` a saman `config.toml` (sama da `[[group]]`, `[[prof
 
 `--safe-mode` yana hana hooks, sabobin MCP da plugins na asusun farawa, kuma Claude Code ba ya ajiye zaman. Kowane asusu yana buƙatar farawar Claude Code ɗaya (kusan daƙiƙa ɗaya), don haka wannan hanya ta fi `live` jinkiri. ccam yana tambayar dukan asusai a lokaci ɗaya, kowanne da iyakar lokaci ta daƙiƙa 20, kuma cache na daƙiƙa 60 yana aiki kamar yadda aka saba.
 
-Shigar da access token ɗinta ya ƙare, ko zai ƙare cikin minti 5, tana samun daƙiƙa 50. Dalili kuwa, Claude Code yana sabunta token ɗin yayin da yake farawa, kuma idan aka katse sabuntawa a tsakiya, shigar za ta iya ɓacewa. Idan ccam ya haƙura da wani neman amfani, yana roƙon Claude Code ya fita da SIGTERM, don Claude Code ya kammala sabuntawar da ya fara (Windows ba shi da SIGTERM, shi ya sa a can ccam yake dakatar da process ɗin da ƙarfi).
+Shigar da access token ɗinta ya ƙare, ko zai ƙare cikin minti 5, tana samun daƙiƙa 50. Dalili kuwa, Claude Code yana sabunta token ɗin yayin da yake farawa, kuma idan aka katse sabuntawa a tsakiya, shigar za ta iya ɓacewa. Idan ccam ya haƙura da wani neman amfani, yana ba wannan sabuntawa ƙarin daƙiƙa 5, sannan ya roƙi Claude Code ya fita da SIGTERM, kuma Claude Code yana jira ƙarin daƙiƙa 2 don sabuntawar da ya fara (Windows ba shi da SIGTERM, shi ya sa a can ccam yake dakatar da process ɗin da ƙarfi).
 
 Shigar da ta ƙare gaba ɗaya tana nuna `` login expired → `ccam login <name>` `` ba tare da ccam ya fara Claude Code ba. Claude Code ya ayyana wannan buƙatar a matsayin ta gwaji, saboda haka idan ya daina amsa ta, ccam yana nuna lambobin da aka ajiye, `ccam doctor` kuma yana sanar da kai. Idan Claude Code ya amsa cewa nasa neman amfanin ya gaza, ccam yana nuna lambobin da aka ajiye tare da `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, maimakon ya nuna kamar tsarin ba shi da iyaka.
 
@@ -92,13 +92,13 @@ Da `--dry-run`, ccam ba ya fara Claude Code, domin Claude Code yana rubutu a fol
 
 ## Shigar da ta ƙare
 
-Access token yana ɗaukar 'yan awanni, kuma Claude Code yana sabunta shi idan ya fara. ccam ba ya sabunta maka shi, domin sabunta shiga yayin da zaman Claude Code ke amfani da ita zai iya fitar da wannan zaman daga shiga. Asusun da access token ɗinsa ya ƙare yana nuna ``access token expired; `ccam <name>` renews it when it starts``, a saman lambobinsa da aka ajiye idan akwai su: ka fara shi sau ɗaya da `ccam <name>`, Claude Code kuma zai sabunta token ɗin. Shigar da ta ƙare gaba ɗaya, wato refresh token ɗinta ya ƙare ko Claude Code ya share ta bayan sabar ta ƙi ta, tana nuna `` login expired → `ccam login <name>` ``, kuma tana buƙatar sabuwar shiga.
+Access token yana ɗaukar 'yan awanni, kuma Claude Code yana sabunta shi idan ya fara. `ccam usage` ba ya sabunta maka shi, domin sabunta shiga yayin da zaman Claude Code ke amfani da ita zai iya fitar da wannan zaman daga shiga. Asusun da access token ɗinsa ya ƙare yana nuna ``access token expired; `ccam <name>` renews it when it starts``, a saman lambobinsa da aka ajiye idan akwai su: ka fara shi sau ɗaya da `ccam <name>`, Claude Code kuma zai sabunta token ɗin, ko ka ba da `--refresh`. [Dashboard](/features/dashboard) yana sabunta tokens da suka ƙare kamar yadda `--refresh` ke yi. Shigar da ta ƙare gaba ɗaya, wato refresh token ɗinta ya ƙare ko Claude Code ya share ta bayan sabar ta ƙi ta, tana nuna `` login expired → `ccam login <name>` ``, kuma tana buƙatar sabuwar shiga.
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh` yana sabunta access tokens da suka ƙare da kansa, amma sai ga asusan da babu zaman Claude Code da ke gudana a cikinsu, ko ta yaya aka fara wannan zaman. Ba ya taɓa sabunta shigar da aka ajiye a Keychain na macOS ko a `~/.claude` da aka shigo da shi, kuma sabuntawa ɗaya na iya ɗaukar har daƙiƙa 30 ([Sabunta tokens](#renewing-tokens)). Ba za ka iya haɗa shi da `--dry-run` ba, domin yana sake rubuta tokens na shiga: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+`--refresh` yana sabunta access tokens da suka ƙare. Claude Code ne ke sabunta shigar da aka ajiye a Keychain na macOS, wanda ccam ke farawa na ɗan lokaci a foldar asusun, don haka yana aiki ga asusan da ke gudana da waɗanda aka shigo da su ma, kuma yawanci yana ɗaukar daƙiƙa kaɗan (har daƙiƙa 50 a mafi yawa). Duk wata shiga daban kuwa ccam yana sabunta ta da kansa, amma sai ga asusan da babu zaman Claude Code da ke gudana a cikinsu, ko ta yaya aka fara wannan zaman, kuma ba ya taɓa sabunta ta a `~/.claude` da aka shigo da shi; hakan na iya ɗaukar har daƙiƙa 30 ([Sabunta tokens](#renewing-tokens)). Ba za ka iya haɗa shi da `--dry-run` ba, domin yana sake rubuta tokens na shiga: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
 
 ## Amfani a layin matsayi
 
@@ -185,15 +185,18 @@ Idan babu wani abin da aka sani, rikodin kaɗai ne asusun ke nunawa (`source: th
 
 ### Sabunta tokens
 
-Refresh tokens suna juyawa: sabunta ɗaya yana ba ka sabon refresh token, ya kuma soke tsohon. Da ccam zai sabunta shigar yayin da Claude Code ke gudana da asusun, da wannan zaman ya fita daga shiga. Saboda haka `ccam usage` yana karanta tokens ne kawai, ba ya taɓa rubuta su, sai dai idan ka ba da `--refresh`. A lokacin, ccam:
+Refresh tokens suna juyawa: sabunta ɗaya yana ba ka sabon refresh token, ya kuma soke tsohon. Da ccam zai sabunta shigar yayin da Claude Code ke gudana da asusun, da wannan zaman ya fita daga shiga. Saboda haka `ccam usage` yana karanta tokens ne kawai, ba ya taɓa rubuta su, sai dai idan ka ba da `--refresh`.
+
+ccam ba ya taɓa rubutawa a Keychain na macOS. Ga shigar da ta ƙare a can, yana fara Claude Code a foldar asusun da buƙatar da aka bayyana [a sama](#usage-from-claude-code-itself): Claude Code yana sabunta shigar yayin da yake farawa, a ƙarƙashin kullensa, don haka zaman asusun da ke gudana suna nan a shiga. Sannan ccam yana tambayar endpoint na amfani da token ɗin da aka sabunta. Sabuntawar shiga ɗaya kawai ke gudana a lokaci guda, kuma `ccam rename`, `remove` da `logout` suna ƙin aiki a halin yanzu. Bayan Ctrl+C, sabuntawar da ta riga ta fara tana samun ƙarin daƙiƙa 5 kafin ccam ya roƙi Claude Code ya fita. Idan shigar har yanzu ta ƙare bayan haka, asusun yana nuna `token not renewed: still expired after running Claude Code`.
+
+Ga shigar da ke cikin `.credentials.json`, ccam:
 
 1. yana ƙin asusan da aka yi wa rajista a inda suke da `ccam import`, domin `claude` kai tsaye zai iya amfani da wannan shigar ba tare da ccam ya sani ba;
-2. yana ƙin shigar da aka ajiye a Keychain na macOS;
-3. yana ɗaukar fayil ɗin kulle, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, don kada processes biyu na ccam su sabunta token ɗaya a lokaci guda; yayin da wani ke riƙe da kullen, asusun yana nuna `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` da `logout` su ma suna ɗaukar wannan kullen, kuma suna ƙin aiki yayin da ake tsakiyar sabuntawa;
-4. a ƙarƙashin kullen, yana ƙi idan wani zaman asusun yana gudana, ko ta yaya aka fara shi (ta ccam, `claude` kai tsaye, IDE, ko zaman bayan fage da daemon da ke bayansa, wanda ke sabunta shigar da kansa), kuma yana tsallake buƙatar idan wani process ya riga ya sabunta token ɗin;
-5. ba ya aika komai yayin da Claude Code ke riƙe da nasa kullen sabuntawa a foldar asusun (`.oauth_refresh.lock`, `<folder>.lock`), domin hakan na nufin Claude Code yana sabunta wannan shigar a daidai lokacin;
-6. yana aika refresh token zuwa endpoint na token, sannan ya jira amsa har zuwa daƙiƙa 30, wato lokacin da Claude Code ke ba nasa sabuntawar. Da zarar ccam ya aika buƙata, ba ya katse ta, ko da Ctrl+C: mai yiwuwa sabar ta riga ta juya refresh token ɗin, kuma amsarta kaɗai ce ke ɗauke da sabuwar shigar. Ctrl+C ko hangup yana dakatar da sauran neman amfani, kuma ccam yana fita (da 130 bayan Ctrl+C) da zarar ya ajiye amsar;
-7. yana ajiyewa a ƙarƙashin kullen rubutu na Claude Code (`.storage-write.lock`), sannan ya canza filayen token kaɗai na `.credentials.json` kamar yadda fayil ɗin yake a lokacin: abin da Claude Code ya rubuta a tsakani (kamar shigar MCP) yana nan, shigar da Claude Code ya sabunta a tsakani ma tana nan, kuma idan an fita (logout) a tsakani, ccam ba ya dawo da shigar. Idan amsar ta faɗi tsawon rayuwar sabon refresh token, ccam yana ajiye shi da sunan `refreshTokenExpiresAt`, kamar yadda Claude Code ke yi.
+2. yana ɗaukar fayil ɗin kulle, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, don kada processes biyu na ccam su sabunta token ɗaya a lokaci guda; yayin da wani ke riƙe da kullen, asusun yana nuna `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` da `logout` su ma suna ɗaukar wannan kullen, kuma suna ƙin aiki yayin da ake tsakiyar sabuntawa;
+3. a ƙarƙashin kullen, yana ƙi idan wani zaman asusun yana gudana, ko ta yaya aka fara shi (ta ccam, `claude` kai tsaye, IDE, ko zaman bayan fage da daemon da ke bayansa, wanda ke sabunta shigar da kansa), kuma yana tsallake buƙatar idan wani process ya riga ya sabunta token ɗin;
+4. ba ya aika komai yayin da Claude Code ke riƙe da nasa kullen sabuntawa a foldar asusun (`.oauth_refresh.lock`, `<folder>.lock`), domin hakan na nufin Claude Code yana sabunta wannan shigar a daidai lokacin;
+5. yana aika refresh token zuwa endpoint na token, sannan ya jira amsa har zuwa daƙiƙa 30, wato lokacin da Claude Code ke ba nasa sabuntawar. Da zarar ccam ya aika buƙata, ba ya katse ta, ko da Ctrl+C: mai yiwuwa sabar ta riga ta juya refresh token ɗin, kuma amsarta kaɗai ce ke ɗauke da sabuwar shigar. Ctrl+C ko hangup yana dakatar da sauran neman amfani, kuma ccam yana fita (da 130 bayan Ctrl+C) da zarar ya ajiye amsar;
+6. yana ajiyewa a ƙarƙashin kullen rubutu na Claude Code (`.storage-write.lock`), sannan ya canza filayen token kaɗai na `.credentials.json` kamar yadda fayil ɗin yake a lokacin: abin da Claude Code ya rubuta a tsakani (kamar shigar MCP) yana nan, shigar da Claude Code ya sabunta a tsakani ma tana nan, kuma idan an fita (logout) a tsakani, ccam ba ya dawo da shigar. Idan amsar ta faɗi tsawon rayuwar sabon refresh token, ccam yana ajiye shi da sunan `refreshTokenExpiresAt`, kamar yadda Claude Code ke yi.
 
 Idan sabuntawa ba ta yi nasara ba, ccam yana faɗin dalili a layin asusun ko a saman lambobinsa da aka ajiye: misali `token not renewed: a session is running`, ko `login may be lost: …` idan an aika buƙata amma ba a iya amfani da amsarta ko ajiye ta ba. A wannan yanayi kuma yana ba ka shawarar gudanar da `ccam login <name>` idan Claude Code ya nemi ka shiga daga baya.
 
@@ -218,7 +221,7 @@ A Windows, ccam yana rubuta hanyarsa da forward slashes, da `~` a madadin foldar
 ## Tsaro da yanayi na musamman
 
 - `ccam usage` ba ya taɓa canza fayil ɗin token sai dai idan ka ba da `--refresh`. Idan access token ya ƙare, ka fara asusun sau ɗaya da `ccam <name>`, Claude Code kuma zai sabunta shi. Shigar da ta ƙare gaba ɗaya tana buƙatar `ccam login <name>`.
-- `--refresh` ba ya taɓa asusan da ke aiki (ko da an fara Claude Code ba ta ccam ba), asusan da aka shigo da su, ko shigar da ke Keychain. Idan ccam ya ƙi sabuntawa, yana nuna lambobin da aka ajiye da dalilin (`token not renewed: …`).
+- `--refresh` ba ya taɓa fayil ɗin shigar asusun da ke aiki (ko da an fara Claude Code ba ta ccam ba) ko na wanda aka shigo da shi, kuma yana bar wa Claude Code shigar da ke Keychain. Idan ccam ya ƙi sabuntawa, yana nuna lambobin da aka ajiye da dalilin (`token not renewed: …`).
 - Ba a rubuta bayanin endpoint na amfani a bainar jama'a ba, kuma yana iya canzawa. Idan ya canza, za ka ci gaba da ganin lambobin da aka ajiye, kuma `ccam doctor` zai sanar da kai canjin tsarin.
 - Idan babu lambobin da aka ajiye kuma babu amsa, layin asusun yana nuna `lookup failed:` da dalilin, misali `no saved usage` da `--source cache`.
 - Fayilolin cache suna riƙe kashi da lokutan sake saiti ne kawai, ba sa taɓa riƙe tokens.

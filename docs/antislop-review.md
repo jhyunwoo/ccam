@@ -154,4 +154,4 @@ Scope: the new page `content/en/docs/skills.md` and the changed parts of `docs/i
 | 65 | MEDIUM | R-36 | `docs/faq.md`, `docs/how-it-works.md`, `compare/account-switchers.md` | "Renews an expired token only when you ask" is no longer true: the dashboard renews on opening, and Claude Code renews a login in the macOS Keychain. | Reworded. |
 | 66 | LOW | readability | `features/dashboard.md` | The paragraph deferred as #57 grew to 282 words. | Split in two; the expired token has its own paragraph. |
 
-Checked and passing: no em or en dashes added; no buzzwords; the anchors of the new and changed links exist; titles and descriptions within their widths. `i18n-check` passes for English and Korean. The other 28 languages do not have the skills page yet, and it fails for their versions of the changed pages until they are translated.
+Checked and passing: no em or en dashes added; no buzzwords; the anchors of the new and changed links exist; titles and descriptions within their widths. `i18n-check --strict` passes in all 30 languages; the 28 other than English and Korean were translated afterwards, each checked against the English by a second agent.

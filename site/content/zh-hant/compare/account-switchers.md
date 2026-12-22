@@ -1,10 +1,10 @@
 ---
 title: "ccam 與其他 Claude Code 帳號切換工具"
 description: "ccam 與 claude-swap、CCS、clausona、clauth、CAAM、cux 等 Claude Code 帳號切換工具的比較，以及哪種做法適合哪種用途。"
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 切換 Claude Code 帳號的工具，大致分成兩種做法。多數工具在唯一的 `~/.claude` 資料夾裡替換登入資訊，所以同一時間只有一個帳號在使用。另一些工具（ccam 也是其中之一）則用 `CLAUDE_CONFIG_DIR` 給每個帳號一個獨立的資料夾，所以每個帳號都保持登入，也能同時執行好幾個。ccam 還提供共用的設定和 MCP 伺服器，並能在另一個帳號的資料夾接續對話。
@@ -54,7 +54,7 @@ ccswap 是 claude-swap 的分支，還能管理 Codex 的登入。[claude-accoun
 
 ccam 絕不把 Claude 的登入資訊從一個地方複製到另一個地方。每個帳號的登入資訊都留在自己的資料夾（在 macOS 上則是該資料夾專屬的鑰匙圈項目），並由 Claude Code 負責更新，所以不會有失去同步的副本。用 `ccam import` 登錄的現有 `~/.claude` 會繼續使用直接執行 `claude` 時的那個鑰匙圈項目，所以不論用哪種方式啟動，都會保持登入。
 
-只有在你要求時（執行 `ccam usage --refresh`，或在儀表板按 `r`），ccam 才會自己更新過期的權杖。它會先取得鎖，並在該帳號執行中時拒絕更新（不論 Claude Code 是怎麼啟動的，背景工作階段及其常駐程式也算）；Claude Code 本身正在更新那份登入資訊時也會拒絕，所以絕不會在執行中的工作階段底下輪替權杖。
+ccam 只會在儀表板中和執行 `ccam usage --refresh` 時更新過期的權杖。存放在 macOS 鑰匙圈中的登入資訊，ccam 會短暫啟動 Claude Code，讓它來更新權杖。其他登入資訊則由 ccam 自己更新：它會先取得鎖，並在該帳號執行中時拒絕更新（不論 Claude Code 是怎麼啟動的，背景工作階段及其常駐程式也算）；Claude Code 本身正在更新那份登入資訊時也會拒絕，所以絕不會在執行中的工作階段底下輪替權杖。
 
 ### 預設情況下，你和 Claude Code 之間沒有任何東西在執行
 

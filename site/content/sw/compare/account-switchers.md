@@ -1,10 +1,10 @@
 ---
 title: "ccam na vibadilisha akaunti vingine vya Claude Code"
 description: "ccam ikilinganishwa na claude-swap, CCS, clausona, clauth, CAAM, cux na zana nyingine za kubadili akaunti za Claude Code, na njia ipi inafaa matumizi gani."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 Zana za kubadili akaunti za Claude Code hufuata mojawapo ya njia mbili. Nyingi hubadilisha taarifa za kuingia ndani ya folda moja ya `~/.claude`, hivyo akaunti moja tu huwa hai kwa wakati mmoja. Nyingine, ikiwemo ccam, huipa kila akaunti folda yake kwa `CLAUDE_CONFIG_DIR`, hivyo kila akaunti hubaki imeingia na kadhaa zinaweza kuendeshwa kwa wakati mmoja. ccam huongeza mipangilio na seva za MCP zinazoshirikiwa, na huendeleza mazungumzo katika folda ya akaunti nyingine.
@@ -54,7 +54,7 @@ ccswap ni fork ya claude-swap inayosimamia pia taarifa za kuingia za Codex. [cla
 
 ccam kamwe hainakili taarifa za kuingia za Claude kutoka mahali pamoja kwenda pengine. Taarifa za kuingia za kila akaunti hubaki katika folda yake, au kwenye macOS katika kipengele cha Keychain cha folda hiyo, na Claude Code ndiyo programu inayozihuisha. Hakuna nakala iliyohifadhiwa inayoweza kupitwa na wakati. `~/.claude` iliyopo, ikisajiliwa kwa `ccam import`, hubaki na kipengele cha Keychain ambacho `claude` ya kawaida hutumia, kwa hiyo hubaki imeingia kwa njia zote mbili.
 
-ccam yenyewe huhuisha tokeni iliyoisha muda pale tu unapoomba, kwa `ccam usage --refresh` au `r` kwenye dashibodi. Huchukua kufuli kwanza, na hukataa wakati akaunti hiyo inaendeshwa, bila kujali Claude Code ilianzishwa vipi (vikiwemo vipindi vya chinichini na daemon yake), na pia wakati Claude Code yenyewe inahuisha taarifa hizo za kuingia. Kwa hiyo haibadilishi kamwe tokeni ambayo kipindi kinachoendelea kinaitumia.
+ccam huhuisha tokeni iliyoisha muda kwenye dashibodi na kwa `ccam usage --refresh` tu. Kwa taarifa za kuingia zilizo katika Keychain ya macOS, huanzisha Claude Code kwa muda mfupi na kuiachia ihuishe tokeni. Taarifa nyingine zote za kuingia huzihuisha yenyewe: huchukua kufuli kwanza, na hukataa wakati akaunti hiyo inaendeshwa, bila kujali Claude Code ilianzishwa vipi (vikiwemo vipindi vya chinichini na daemon yake), na pia wakati Claude Code yenyewe inahuisha taarifa hizo za kuingia. Kwa hiyo haibadilishi kamwe tokeni ambayo kipindi kinachoendelea kinaitumia.
 
 ### Kwa chaguo-msingi, hakuna kinachoendeshwa kati yako na Claude Code
 

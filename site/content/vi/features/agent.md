@@ -1,10 +1,10 @@
 ---
 title: "Subagent trên các tài khoản khác"
 description: "ccam agent chạy một phần tác vụ Claude Code bằng tài khoản khác của bạn và trả về câu trả lời của Claude, để một tác vụ dài dùng hạn mức của nhiều tài khoản."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Subagent có sẵn của Claude Code chạy bằng tài khoản của phiên đã khởi động chúng, nên tiêu vào hạn mức của chính tài khoản đó. `ccam agent "<task>"` chạy một tác vụ bằng `claude -p` trong cùng thư mục nhưng với một tài khoản khác của bạn, rồi in câu trả lời cuối cùng của Claude. Khi được gọi từ một phiên Claude Code, lệnh này hoạt động như một subagent tiêu hạn mức của tài khoản khác, nhờ đó một tác vụ dài vẫn chạy tiếp được sau thời điểm tài khoản của phiên lẽ ra đã hết hạn mức. Trong [herdr hoặc ứng dụng Herdr](/guides/herdr), agent có thể chạy trong một pane hoặc terminal riêng, nơi bạn theo dõi nó làm việc và trả lời các lời nhắc cấp quyền của nó ([Trong herdr](#in-herdr)).
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ### Chạy cả một kế hoạch trên các tài khoản khác
 
-Skill `/ccam:agent-driven-development` của plugin ccam chạy một kế hoạch triển khai giống như subagent-driven development của superpowers, với một agent triển khai cho mỗi tác vụ, một lần review sau mỗi tác vụ và một lần review tổng thể ở cuối, nhưng khởi động từng agent bằng `ccam agent`, nên mức sử dụng của kế hoạch được rải ra các tài khoản khác của bạn thay vì dồn vào tài khoản của phiên. Để sửa những gì lần review tìm ra, skill làm tiếp với chính agent đó bằng `--resume`, nên agent giữ nguyên cuộc hội thoại của nó. Khi không tài khoản nào còn hạn mức (mã thoát 75), skill giao việc đó cho subagent của chính phiên. Cài plugin theo hướng dẫn ở [Plugin cho Claude Code](/docs/install#claude-code-plugin), hoặc chạy `/plugin update` nếu bạn đã có plugin.
+Skill `/ccam:agent-driven-development` của plugin ccam chạy một kế hoạch triển khai giống như subagent-driven development của superpowers, với một agent triển khai cho mỗi tác vụ, một lần review sau mỗi tác vụ và một lần review tổng thể ở cuối, nhưng khởi động từng agent bằng `ccam agent`, nên mức sử dụng của kế hoạch được rải ra các tài khoản khác của bạn thay vì dồn vào tài khoản của phiên. Để sửa những gì lần review tìm ra, skill làm tiếp với chính agent đó bằng `--resume`, nên agent giữ nguyên cuộc hội thoại của nó. Khi không tài khoản nào còn hạn mức (mã thoát 75), skill giao việc đó cho subagent của chính phiên. Cài plugin theo hướng dẫn ở [Plugin cho Claude Code](/docs/install#claude-code-plugin), hoặc [cập nhật plugin](/docs/skills#3-update-or-remove) nếu bạn đã có plugin.
 
 ### Xem các agent
 
@@ -160,7 +160,7 @@ Dòng thứ hai xuất hiện khi agent dừng lại ở một lời nhắc cấ
 - **Khi pane không khởi động được ccam (herdr).** ccam khởi động agent bằng cách gõ một lệnh `ccam` ngắn vào shell của pane, nên `ccam` phải có trong `PATH` của shell đó. Khi pane không khởi động nó, ccam đóng pane mà nó đã mở cho lần chạy này (pane do `--resume` dùng lại thì vẫn mở), nêu lý do ở đầu ra lỗi chuẩn và chạy tác vụ ở chế độ nền thay vào đó. Khi ccam đã khởi động trong pane nhưng herdr không nhận ra Claude Code của agent, ccam dừng agent, đóng pane và thoát với mã `1`. Khi ccam trong pane thất bại trước khi Claude Code chạy, chẳng hạn vì không tìm thấy `claude`, pane vẫn mở cùng lỗi đó, và ccam thoát với mã `1`. Ứng dụng Herdr khởi động ccam bằng đường dẫn đầy đủ, không qua shell, nên ở đó ccam không cần nằm trong PATH nào. Các lỗi kết thúc theo cùng cách: ccam xóa terminal không khởi động được ccam và chạy tác vụ ở chế độ nền, còn terminal mà ccam hoặc Claude Code đã thất bại thì được để lại cho bạn đọc.
 - **Ngoài herdr và trên Windows.** `--pane` ngoài pane herdr và terminal của ứng dụng Herdr thoát với mã `2`. Trên Windows, lệnh chạy agent ở chế độ nền và nói rõ điều đó ở đầu ra lỗi chuẩn, vì Claude Code ở đó chỉ có thể kết thúc bằng cách kill tiến trình.
 
-Khi đã cài [plugin ccam](/docs/install#claude-code-plugin), skill của plugin và `/ccam:agent-driven-development` thêm `--pane` vào các agent mà chúng khởi động mỗi khi Claude Code chạy trong herdr hoặc ứng dụng Herdr, và đóng các pane herdr chúng đã mở khi xong việc (ccam tự xóa terminal của ứng dụng Herdr). Hãy chạy `/plugin update` nếu bạn đã có plugin.
+Khi đã cài [plugin ccam](/docs/install#claude-code-plugin), skill của plugin và `/ccam:agent-driven-development` thêm `--pane` vào các agent mà chúng khởi động mỗi khi Claude Code chạy trong herdr hoặc ứng dụng Herdr, và đóng các pane herdr chúng đã mở khi xong việc (ccam tự xóa terminal của ứng dụng Herdr). Nếu bạn đã có plugin, hãy [cập nhật plugin](/docs/skills#3-update-or-remove).
 
 ## Cách hoạt động
 

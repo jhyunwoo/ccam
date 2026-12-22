@@ -1,10 +1,10 @@
 ---
 title: "ccam 的運作方式"
 description: "ccam 如何把每個 Claude Code 帳號放在各自的資料夾、在約 4 ms 內啟動 Claude Code、用連結共用檔案，並掌握每個帳號的用量。"
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "814092136ff9"
+sourceHash: "d1b119bdb5a0"
 ---
 
 ccam 是個啟動器。它為每個帳號準備專屬的 Claude Code 設定資料夾，用這個資料夾啟動 Claude Code，接著就退到一旁，其餘的事都由 Claude Code 照常處理。了解其中的幾個環節，就能預料 ccam 會怎麼做，例如某個指令會用哪個帳號、帳號之間共用什麼、用量數字從哪裡來，以及 ccam 什麼時候還在執行。
@@ -84,7 +84,7 @@ Claude Code 因用量限制停止工作階段時，ccam 外掛會記錄哪個區
 ## ccam 絕不會做的事
 
 - 它絕不在背景執行，也不監看你的用量。`auto_switch` 只會在 Claude Code 因達到限制而停止工作階段之後才動作。
-- 它絕不複製、共用或轉交登入資訊，也絕不複製 MCP 伺服器的登入。只有在你要求時，也就是執行 `ccam usage --refresh` 或在儀表板按 `r`，它才會更新過期的存取權杖，而且只針對沒有在執行的帳號。
+- 它絕不複製、共用或轉交登入資訊，也絕不複製 MCP 伺服器的登入。它只會在儀表板中和執行 `ccam usage --refresh` 時更新過期的存取權杖，而且只針對沒有在執行的帳號。存放在 macOS 鑰匙圈中的登入資訊由 Claude Code 更新，ccam 只是短暫啟動它。
 - Claude Code 正以某個帳號執行時，它不會移動該帳號的檔案：變更群組、重新命名和移除都會拒絕執行，直到你結束工作階段。
 - 它沒有遙測。它主動發出的請求只有兩種：用每個帳號自己的登入資訊查詢用量，以及儀表板向 GitHub 查詢有沒有較新的 ccam 發行版本。
 

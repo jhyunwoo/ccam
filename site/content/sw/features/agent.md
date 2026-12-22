@@ -1,10 +1,10 @@
 ---
 title: "Subagents kwenye akaunti nyingine"
 description: "ccam agent huendesha sehemu ya kazi ya Claude Code kama akaunti yako nyingine na hurudisha jibu la Claude, ili kazi ndefu itumie matumizi ya akaunti kadhaa."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Subagents wa Claude Code yenyewe huendeshwa kama akaunti ya kipindi kinachowaanzisha, hivyo hutumia matumizi ya akaunti hiyo. `ccam agent "<task>"` huendesha kazi kwa `claude -p` katika folda ile ile, lakini kama akaunti yako nyingine, kisha huchapisha jibu la mwisho la Claude. Ikiitwa kutoka kwenye kipindi cha Claude Code, huwa kama subagent anayetumia matumizi ya akaunti nyingine. Hivyo kazi moja ndefu inaweza kuendelea hata pale ambapo akaunti ya kipindi chenyewe ingekuwa imefikia kikomo chake. Ndani ya [herdr au Herdr app](/guides/herdr), agent anaweza badala yake kuendeshwa kwenye kidirisha (pane) au terminal yake mwenyewe, ambapo unamtazama akifanya kazi na kujibu maombi yake ya ruhusa ([Katika herdr](#in-herdr)).
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ### Kuendesha mpango mzima kwenye akaunti nyingine
 
-Skill `/ccam:agent-driven-development` ya plugin ya ccam huendesha mpango wa utekelezaji kama subagent-driven development ya superpowers: mtekelezaji kwa kila kazi, mapitio baada ya kila kazi na mapitio mapana mwishoni. Tofauti ni kwamba huanzisha kila mmoja wao kwa `ccam agent`, hivyo matumizi ya mpango huo hugawanywa kwenye akaunti zako nyingine badala ya akaunti ya kipindi chenyewe. Ili kurekebisha kile ambacho mapitio yanagundua, humfuatilia agent yule yule kwa `--resume`, ili agent adumishe mazungumzo yake. Ikiwa hakuna akaunti yenye nafasi (msimbo wa kutoka 75), hufanya kazi hiyo moja kwa subagent wa kipindi chenyewe. Sakinisha plugin kama ilivyoelezwa katika [Plugin ya Claude Code](/docs/install#claude-code-plugin), au endesha `/plugin update` ikiwa tayari unayo.
+Skill `/ccam:agent-driven-development` ya plugin ya ccam huendesha mpango wa utekelezaji kama subagent-driven development ya superpowers: mtekelezaji kwa kila kazi, mapitio baada ya kila kazi na mapitio mapana mwishoni. Tofauti ni kwamba huanzisha kila mmoja wao kwa `ccam agent`, hivyo matumizi ya mpango huo hugawanywa kwenye akaunti zako nyingine badala ya akaunti ya kipindi chenyewe. Ili kurekebisha kile ambacho mapitio yanagundua, humfuatilia agent yule yule kwa `--resume`, ili agent adumishe mazungumzo yake. Ikiwa hakuna akaunti yenye nafasi (msimbo wa kutoka 75), hufanya kazi hiyo moja kwa subagent wa kipindi chenyewe. Sakinisha plugin kama ilivyoelezwa katika [Plugin ya Claude Code](/docs/install#claude-code-plugin), au [uisasishe](/docs/skills#3-update-or-remove) ikiwa tayari unayo.
 
 ### Kufuatilia agents
 
@@ -160,7 +160,7 @@ Mstari wa pili huonekana agent anaposimama kwa ombi la ruhusa, na wa tatu ni jib
 - **Kidirisha kisipoweza kuanzisha ccam (herdr).** ccam humwanzisha agent kwa kuandika amri fupi ya `ccam` kwenye shell ya kidirisha, kwa hiyo `ccam` lazima iwe kwenye `PATH` ya shell hiyo. Kidirisha kisipoianzisha, ccam hufunga kidirisha ilichofungua kwa uendeshaji huu (kidirisha ambacho `--resume` ilikitumia tena hubaki wazi), hueleza sababu kwenye standard error, na badala yake huendesha kazi chinichini. ccam ikianza kwenye kidirisha lakini herdr isipoitambua Claude Code ya agent, ccam huisimamisha, hufunga kidirisha na hutoka kwa msimbo `1`. ccam ikishindwa kwenye kidirisha kabla Claude Code haijaendeshwa, kwa mfano `claude` isipopatikana, kidirisha hubaki wazi na hitilafu hiyo, na ccam hutoka kwa msimbo `1`. Herdr app huanzisha ccam kwa njia yake kamili, bila shell, kwa hiyo ccam haihitaji kuwa kwenye PATH yoyote huko. Hitilafu zake huishia kwa njia zile zile: terminal ambayo haikuanzisha ccam huondolewa na kazi huendeshwa chinichini, na terminal ambamo ccam au Claude Code ilishindwa hubaki ili uisome.
 - **Nje ya herdr na kwenye Windows.** `--pane` nje ya kidirisha cha herdr na terminal ya Herdr app hutoka kwa msimbo `2`. Kwenye Windows huendesha agent chinichini na kusema hivyo kwenye standard error, kwa kuwa Claude Code huko inaweza kumalizwa kwa kuiua tu.
 
-Ukiwa umesakinisha [plugin ya ccam](/docs/install#claude-code-plugin), skill yake na `/ccam:agent-driven-development` huongeza `--pane` kwa agents wanaoanzishwa nazo kila Claude Code inapoendeshwa ndani ya herdr au Herdr app, na hufunga vidirisha vya herdr vilivyofunguliwa nazo mara zinapomaliza navyo (ccam yenyewe huondoa terminal ya Herdr app). Endesha `/plugin update` ikiwa tayari unayo plugin hiyo.
+Ukiwa umesakinisha [plugin ya ccam](/docs/install#claude-code-plugin), skill yake na `/ccam:agent-driven-development` huongeza `--pane` kwa agents wanaoanzishwa nazo kila Claude Code inapoendeshwa ndani ya herdr au Herdr app, na hufunga vidirisha vya herdr vilivyofunguliwa nazo mara zinapomaliza navyo (ccam yenyewe huondoa terminal ya Herdr app). Ikiwa tayari unayo plugin hiyo, [isasishe](/docs/skills#3-update-or-remove).
 
 ## Jinsi inavyofanya kazi
 

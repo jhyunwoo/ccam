@@ -2,10 +2,10 @@
 title: "ccam इन्स्टॉल करा"
 metaTitle: "Linux, macOS आणि Windows वर ccam इन्स्टॉल करा"
 description: "Linux, macOS किंवा Windows वर ccam एका कमांडने, .deb पॅकेजने किंवा go install ने इन्स्टॉल करा आणि ccam update ने अपडेट करा. आधी Claude Code इन्स्टॉल असावे."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam Claude Code सुरू करून देते, म्हणून आधी [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) इन्स्टॉल करा आणि `claude --version` चालते का ते तपासा.
@@ -89,10 +89,12 @@ ccam चा पुरेपूर फायदा घेण्यासाठी
 
 - एक skill: ते लॉग इन करणाऱ्या किंवा फाइल्स हलवणाऱ्या कमांड सुचवते, पण त्या कधीच स्वतः चालवत नाही;
 - `/ccam:usage`, `/ccam:ext` आणि `/ccam:switch` या कमांड;
-- `/ccam:agent-driven-development` हे skill: ते योजनेतील कामे आणि त्यांचे रिव्ह्यू [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) मधून चालवते, त्यामुळे योजनेचा वापर तुमच्या इतर खात्यांवर जातो (plugin आधीपासून असेल तर `/plugin update` ने अपडेट करा);
+- `/ccam:agent-driven-development` हे skill: ते योजनेतील कामे आणि त्यांचे रिव्ह्यू [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) मधून चालवते, त्यामुळे योजनेचा वापर तुमच्या इतर खात्यांवर जातो (plugin आधीपासून असेल तर [अपडेट करा](/docs/skills#3-update-or-remove));
 - दोन hooks ([तपशील](/features/next#inside-claude-code)). सत्र वापर मर्यादेवर थांबले की पहिला hook टर्मिनलमध्ये सूचना दाखवतो; Linux आणि macOS वर [`auto_switch`](/features/auto-switch) चालू असेल, तर त्यानंतर ccam ते सत्र जागा असलेल्या दुसऱ्या खात्यावर हलवते. दुसऱ्या hook मुळे `/ccam:switch [account]` ने संभाषण दुसऱ्या खात्याकडे सोपवता येते.
 
 हे hooks `ccam` चालवतात, म्हणून Claude Code ला दिसणाऱ्या `PATH` मध्ये ccam असायला हवे. plugin एकदाच इन्स्टॉल करा: एक्स्टेंशन्स आणि `settings.json` गटामार्फत शेअर करणारी सर्व खाती ते लोड करतात, आणि `default` गट नेमके हेच शेअर करतो. plugin कोणती खाती लोड करतात ते `ccam ext` दाखवते.
+
+[Skills आणि plugins](/docs/skills) मध्ये प्रत्येक skill आणि कमांड काय करते, ती केव्हा वापरायची आणि Claude ला काय सांगायचे ते सांगितले आहे.
 
 ## Agents pane
 

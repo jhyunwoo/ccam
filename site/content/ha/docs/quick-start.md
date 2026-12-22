@@ -2,10 +2,10 @@
 title: "Saitin farko"
 metaTitle: "Saitin farko: ƙara da sauya asusun Claude Code"
 description: "Saita ccam tun daga farko: ƙara asusanka na Claude Code, kawo saitunanka, ba kowanne gajeren umarni kamar ccwork, kunna plugin ɗin, ka kuma duba amfani."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 Wannan shafin zai bi da kai tun daga lokacin da ka gama girka ccam har ka kai ga asusan da za ka iya sauyawa tsakaninsu da kalma ɗaya. Ka fara [girka ccam](/docs/install); yana buƙatar Claude Code. Idan kana amfani da Claude Code tuni, ka karanta [Kana amfani da ~/.claude tuni?](#already-using-claude) a ƙarshen shafin kafin ka fara.
@@ -95,7 +95,7 @@ cat error.log | ccwork -p "what caused this?"
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-Plugin ɗin yana sanar da kai idan zama ya tsaya a iyakar amfani, ya rubuta iyakar don kada ccam ya sake zaɓar wannan asusun da wuri, ya ƙara `/ccam:switch`, kuma ya ba Claude damar miƙa sassan aiki ga sauran asusanka da `ccam agent`. Sau ɗaya kawai za ka girka shi: rukunin `default` yana raba extensions da `settings.json`, don haka kowane asusu da ke cikinsa yana samun plugin ɗin. `ccam ext` yana nuna asusan da ke loda shi ([Plugin na Claude Code](/docs/install#claude-code-plugin)).
+Plugin ɗin yana sanar da kai idan zama ya tsaya a iyakar amfani, ya rubuta iyakar don kada ccam ya sake zaɓar wannan asusun da wuri, ya ƙara `/ccam:switch`, kuma ya ba Claude damar miƙa sassan aiki ga sauran asusanka da `ccam agent`. Sau ɗaya kawai za ka girka shi: rukunin `default` yana raba extensions da `settings.json`, don haka kowane asusu da ke cikinsa yana samun plugin ɗin. `ccam ext` yana nuna asusan da ke loda shi. [Skills da plugins](/docs/skills) yana bayyana abin da kowane skill da umarni ke da amfani a kai.
 
 Sannan ka saka sunan asusun da amfaninsa a layin matsayi na Claude Code:
 

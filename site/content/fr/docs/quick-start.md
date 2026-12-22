@@ -2,10 +2,10 @@
 title: "Première configuration"
 metaTitle: "Démarrage : ajouter et changer de compte Claude Code"
 description: "Configurez ccam : ajoutez vos comptes Claude Code et donnez-leur un raccourci comme ccwork, reprenez vos paramètres, activez le plugin et suivez l'utilisation."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 Cette page vous guide de l'installation jusqu'au moment où vous passez d'un compte à l'autre d'un seul mot. Commencez par [installer ccam](/docs/install) ; il nécessite Claude Code. Si vous utilisez déjà Claude Code, lisez [Vous utilisez déjà ~/.claude ?](#already-using-claude), à la fin de cette page, avant de commencer.
@@ -95,7 +95,7 @@ Deux étapes supplémentaires facilitent la gestion des limites d'utilisation. I
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-Le plugin vous prévient quand une session s'arrête à une limite d'utilisation et note cette limite, pour que ccam ne choisisse pas de nouveau ce compte trop tôt. Il ajoute aussi `/ccam:switch`, et Claude peut alors confier des parties d'une tâche à vos autres comptes avec `ccam agent`. Une seule installation suffit : le groupe `default` partage les extensions et `settings.json`, donc tous ses comptes reçoivent le plugin. `ccam ext` indique quels comptes le chargent ([Plugin Claude Code](/docs/install#claude-code-plugin)).
+Le plugin vous prévient quand une session s'arrête à une limite d'utilisation et note cette limite, pour que ccam ne choisisse pas de nouveau ce compte trop tôt. Il ajoute aussi `/ccam:switch`, et Claude peut alors confier des parties d'une tâche à vos autres comptes avec `ccam agent`. Une seule installation suffit : le groupe `default` partage les extensions et `settings.json`, donc tous ses comptes reçoivent le plugin. `ccam ext` indique quels comptes le chargent. [Skills et plugins](/docs/skills) explique à quoi sert chaque skill et chaque commande.
 
 Affichez ensuite le nom du compte et son utilisation dans la ligne d'état de Claude Code :
 

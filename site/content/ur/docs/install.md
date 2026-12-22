@@ -2,10 +2,10 @@
 title: "ccam انسٹال کریں"
 metaTitle: "ccam کو Linux، macOS اور Windows پر انسٹال کریں"
 description: "ccam کو Linux، macOS یا Windows پر ایک کمانڈ، .deb پیکیج یا go install سے انسٹال کریں اور ccam update سے اپ ڈیٹ کریں۔ پہلے Claude Code انسٹال ہونا ضروری ہے۔"
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam آپ کے لیے Claude Code شروع کرتا ہے، اس لیے پہلے [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) انسٹال کریں اور دیکھ لیں کہ `claude --version` چلتا ہے۔
@@ -89,10 +89,12 @@ ccam سے پورا فائدہ اٹھانے کے لیے ccam پلگ اِن انس
 
 - ایک اسکل، جو لاگ اِن کرنے یا فائلیں منتقل کرنے والی کمانڈز تجویز تو کرتی ہے مگر خود کبھی نہیں چلاتی؛
 - کمانڈز `/ccam:usage`، `/ccam:ext` اور `/ccam:switch`؛
-- اسکل `/ccam:agent-driven-development`، جو پلان کے کام اور ان کے جائزے [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) سے چلاتی ہے، تاکہ پلان کا استعمال آپ کے دوسرے اکاؤنٹس پر پڑے (اگر آپ کے پاس پلگ اِن پہلے سے ہے تو اسے `/plugin update` سے اپ ڈیٹ کریں)؛
+- اسکل `/ccam:agent-driven-development`، جو پلان کے کام اور ان کے جائزے [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) سے چلاتی ہے، تاکہ پلان کا استعمال آپ کے دوسرے اکاؤنٹس پر پڑے (اگر آپ کے پاس پلگ اِن پہلے سے ہے تو [اسے اپ ڈیٹ کریں](/docs/skills#3-update-or-remove))؛
 - دو ہُکس ([تفصیل](/features/next#inside-claude-code))۔ جب کوئی سیشن استعمال کی حد پر رک جائے تو پہلا ہُک ٹرمینل میں اطلاع دکھاتا ہے؛ اگر Linux یا macOS پر [`auto_switch`](/features/auto-switch) آن ہو تو ccam پھر اس سیشن کو کسی ایسے دوسرے اکاؤنٹ پر لے جاتا ہے جس میں گنجائش ہو۔ دوسرے ہُک کی بدولت `/ccam:switch [account]` گفتگو کسی دوسرے اکاؤنٹ کے حوالے کر سکتا ہے۔
 
 ہُکس `ccam` چلاتے ہیں، اس لیے اسے اس `PATH` میں ہونا چاہیے جو Claude Code کو نظر آتا ہے۔ پلگ اِن ایک بار انسٹال کرنا کافی ہے: جو اکاؤنٹس کسی گروپ کے ذریعے ایکسٹینشنز اور `settings.json` شیئر کرتے ہیں، جیسے `default` گروپ کے اکاؤنٹس، وہ سب اسے لوڈ کر لیتے ہیں۔ کون سے اکاؤنٹس اسے لوڈ کرتے ہیں، یہ `ccam ext` دکھاتا ہے۔
+
+[اسکلز اور پلگ اِنز](/docs/skills) میں ہر اسکل اور کمانڈ کی وضاحت ہے: وہ کیا کرتی ہے، کب استعمال کریں اور Claude سے کیا کہیں۔
 
 ## ایجنٹس پین
 

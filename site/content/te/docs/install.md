@@ -2,10 +2,10 @@
 title: "ccam ఇన్‌స్టాల్ చేయడం"
 metaTitle: "Linux, macOS, Windows లో ccam ఇన్‌స్టాల్ చేయడం"
 description: "Linux, macOS, Windows లో ccam ను ఒకే కమాండ్‌తో, .deb ప్యాకేజీతో లేదా go install తో ఇన్‌స్టాల్ చేసి ccam update తో అప్‌డేట్ చేయండి. ముందు Claude Code ఉండాలి."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam మీకోసం Claude Code ను ప్రారంభిస్తుంది. కాబట్టి ముందుగా [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ఇన్‌స్టాల్ చేసి, `claude --version` పనిచేస్తోందో చూసుకోండి.
@@ -89,10 +89,12 @@ ccam ను పూర్తిగా వాడుకోవాలంటే ccam �
 
 - లాగిన్ చేసే, ఫైళ్లను తరలించే కమాండ్‌లను సూచించే ఒక స్కిల్. ఆ కమాండ్‌లను అది తానుగా ఎప్పుడూ రన్ చేయదు;
 - `/ccam:usage`, `/ccam:ext`, `/ccam:switch` కమాండ్‌లు;
-- `/ccam:agent-driven-development` స్కిల్. ఇది ఒక ప్లాన్‌లోని పనులను, వాటి రివ్యూలను [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) ద్వారా రన్ చేస్తుంది; దాంతో ప్లాన్ వినియోగం మీ ఇతర ఖాతాలపై పడుతుంది (ప్లగిన్ ఇప్పటికే ఉంటే `/plugin update` తో అప్‌డేట్ చేయండి);
+- `/ccam:agent-driven-development` స్కిల్. ఇది ఒక ప్లాన్‌లోని పనులను, వాటి రివ్యూలను [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) ద్వారా రన్ చేస్తుంది; దాంతో ప్లాన్ వినియోగం మీ ఇతర ఖాతాలపై పడుతుంది (ప్లగిన్ ఇప్పటికే ఉంటే, [అప్‌డేట్ చేయండి](/docs/skills#3-update-or-remove));
 - రెండు హుక్‌లు ([వివరాలు](/features/next#inside-claude-code)). సెషన్ వినియోగ పరిమితి దగ్గర ఆగిపోతే మొదటిది టెర్మినల్ నోటిఫికేషన్ చూపిస్తుంది; Linux, macOS లలో [`auto_switch`](/features/auto-switch) ఆన్‌లో ఉంటే, ఆ తర్వాత ccam ఆ సెషన్‌ను అవకాశం ఉన్న మరో ఖాతాకు తరలిస్తుంది. రెండోది `/ccam:switch [account]` తో సంభాషణను మరో ఖాతాకు అప్పగించేలా చేస్తుంది.
 
 హుక్‌లు `ccam` ను రన్ చేస్తాయి, కాబట్టి Claude Code చూసే `PATH` లో అది ఉండాలి. ప్లగిన్‌ను ఒక్కసారి ఇన్‌స్టాల్ చేస్తే చాలు: `default` గ్రూప్‌లాగా ఒక గ్రూప్‌లో ఎక్స్‌టెన్షన్లను, `settings.json` ను షేర్ చేసుకునే ఖాతాలన్నీ దాన్ని లోడ్ చేస్తాయి. ఏయే ఖాతాలు ప్లగిన్‌ను లోడ్ చేస్తున్నాయో `ccam ext` చూపిస్తుంది.
+
+[స్కిల్స్, ప్లగిన్‌లు](/docs/skills) పేజీ ప్రతి స్కిల్, కమాండ్ ఏం చేస్తుందో, ఎప్పుడు వాడాలో, Claude కు ఏమని చెప్పాలో వివరిస్తుంది.
 
 ## ఏజెంట్ల పేన్
 

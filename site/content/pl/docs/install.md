@@ -2,10 +2,10 @@
 title: "Instalacja ccam"
 metaTitle: "Instalacja ccam w systemach Linux, macOS i Windows"
 description: "Zainstaluj ccam w systemie Linux, macOS lub Windows jednym poleceniem, z pakietu .deb albo przez go install i aktualizuj przez ccam update. Wymaga Claude Code."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam uruchamia Claude Code za ciebie, więc najpierw zainstaluj [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) i sprawdź, czy działa `claude --version`.
@@ -89,10 +89,12 @@ Plugin dodaje:
 
 - skill, który proponuje polecenia logujące lub przenoszące pliki, ale nigdy sam ich nie uruchamia;
 - polecenia `/ccam:usage`, `/ccam:ext` i `/ccam:switch`;
-- skill `/ccam:agent-driven-development`, który uruchamia zadania planu i ich przeglądy przez [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), więc użycie planu trafia na twoje pozostałe konta (jeśli masz już plugin, zaktualizuj go poleceniem `/plugin update`);
+- skill `/ccam:agent-driven-development`, który uruchamia zadania planu i ich przeglądy przez [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), więc użycie planu trafia na twoje pozostałe konta (jeśli masz już plugin, [zaktualizuj go](/docs/skills#3-update-or-remove));
 - dwa hooki ([szczegóły](/features/next#inside-claude-code)). Pierwszy pokazuje powiadomienie w terminalu, gdy sesja zatrzyma się na limicie użycia; w systemach Linux i macOS przy włączonym [`auto_switch`](/features/auto-switch) ccam przenosi wtedy sesję na inne konto, które ma zapas. Drugi pozwala przekazać rozmowę innemu kontu poleceniem `/ccam:switch [account]`.
 
 Hooki uruchamiają `ccam`, więc ccam musi być w `PATH`, który widzi Claude Code. Plugin wystarczy zainstalować raz: ładują go wszystkie konta, które współdzielą przez grupę rozszerzenia i `settings.json`, tak jak konta w grupie `default`. `ccam ext` pokazuje, które konta go ładują.
+
+[Skille i pluginy](/docs/skills) wyjaśniają każdy skill i polecenie: co robi, kiedy go użyć i co powiedzieć Claude.
 
 ## Panel agentów
 

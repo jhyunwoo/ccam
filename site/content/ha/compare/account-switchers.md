@@ -1,10 +1,10 @@
 ---
 title: "ccam da sauran masu sauya asusun Claude Code"
 description: "Kwatanta ccam da claude-swap, CCS, clausona, clauth, CAAM, cux da sauran kayan aikin sauya asusun Claude Code, da hanyar da ta dace da kowane irin amfani."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 Kayan aikin sauya asusun Claude Code suna bin ɗaya daga cikin hanyoyi biyu. Yawancinsu suna musanya shiga a cikin foldar `~/.claude` guda ɗaya, don haka asusu ɗaya ne kawai ke aiki a lokaci guda. Wasu kuma, har da ccam, suna ba kowane asusu foldarsa ta `CLAUDE_CONFIG_DIR`, saboda haka kowane asusu yana kasancewa a shiga, kuma asusai da dama za su iya aiki tare. ccam yana ƙara raba saituna da sabobin MCP, yana kuma ci gaba da tattaunawa a foldar wani asusu.
@@ -54,7 +54,7 @@ ccswap fork ne na claude-swap, wanda ke sarrafa shigar Codex ma. [claude-account
 
 ccam ba ya taɓa kwafar shigar Claude daga wani wuri zuwa wani. Shigar kowane asusu tana zama a foldarsa, ko a macOS a cikin abin Keychain na wannan foldar, kuma Claude Code ne ke sabunta ta. Babu wani kwafi da aka ajiye wanda zai iya daina dacewa da ainihin shigar. `~/.claude` da kake da shi, idan ka yi masa rajista da `ccam import`, yana riƙe abin Keychain da `claude` kai tsaye ke amfani da shi, don haka yana kasancewa a shiga ko ta wace hanya ka fara shi.
 
-ccam yana sabunta token da ya ƙare da kansa ne kawai idan ka nema, da `ccam usage --refresh` ko `r` a dashboard. Yana fara ɗaukar kulle, kuma yana ƙi idan wannan asusun yana aiki, ko ta yaya aka fara Claude Code (har da zaman bayan fage da daemon ɗinsu), ko kuma idan Claude Code kansa yana sabunta wannan shigar. Ta haka ba ya taɓa canza token a ƙarƙashin zaman da ke gudana.
+ccam yana sabunta token da ya ƙare ne kawai a dashboard da kuma da `ccam usage --refresh`. Ga shigar da ke cikin Keychain na macOS, yana fara Claude Code na ɗan lokaci ya sa shi ya sabunta token ɗin. Duk wata shiga daban kuwa yana sabunta ta da kansa: yana fara ɗaukar kulle, kuma yana ƙi idan wannan asusun yana aiki, ko ta yaya aka fara Claude Code (har da zaman bayan fage da daemon ɗinsu), ko kuma idan Claude Code kansa yana sabunta wannan shigar. Ta haka ba ya taɓa canza token a ƙarƙashin zaman da ke gudana.
 
 ### Ta tsohuwa, babu abin da ke gudana tsakaninka da Claude Code
 

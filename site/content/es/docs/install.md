@@ -2,10 +2,10 @@
 title: "Instalar ccam"
 metaTitle: "Instalar ccam en Linux, macOS y Windows"
 description: "Instala ccam en Linux, macOS o Windows con un comando, un paquete .deb o go install, y actualízalo con ccam update. Antes debes tener instalado Claude Code."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam inicia Claude Code por ti, así que primero instala [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) y comprueba que `claude --version` funciona.
@@ -89,10 +89,12 @@ El plugin agrega:
 
 - un skill que sugiere los comandos que inician sesión o mueven archivos, pero nunca los ejecuta;
 - los comandos `/ccam:usage`, `/ccam:ext` y `/ccam:switch`;
-- el skill `/ccam:agent-driven-development`, que ejecuta las tareas de un plan y sus revisiones con [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), de modo que el uso del plan recaiga en tus otras cuentas (si ya tienes el plugin, actualízalo con `/plugin update`);
+- el skill `/ccam:agent-driven-development`, que ejecuta las tareas de un plan y sus revisiones con [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), de modo que el uso del plan recaiga en tus otras cuentas (si ya tienes el plugin, [actualízalo](/docs/skills#3-update-or-remove));
 - dos hooks ([detalles](/features/next#inside-claude-code)). Uno muestra una notificación en la terminal cuando una sesión se detiene por un límite de uso; en Linux y macOS, con [`auto_switch`](/features/auto-switch) activado, ccam mueve entonces la sesión a otra cuenta con margen. El otro permite que `/ccam:switch [account]` pase la conversación a otra cuenta.
 
 Los hooks ejecutan `ccam`, así que tiene que estar en el `PATH` que ve Claude Code. Basta con instalar el plugin una vez: lo cargan todas las cuentas que comparten las extensiones y `settings.json` a través de un grupo, como hace el grupo `default`. `ccam ext` muestra qué cuentas lo cargan.
+
+[Skills y plugins](/docs/skills) explica cada skill y cada comando: qué hace, cuándo usarlo y qué decirle a Claude.
 
 ## Panel de agentes
 

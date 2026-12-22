@@ -1,10 +1,10 @@
 ---
 title: "ccam ve diğer Claude Code hesap değiştirme araçları"
 description: "ccam'i claude-swap, CCS, clausona, clauth, CAAM, cux ve diğer Claude Code hesap değiştirme araçlarıyla karşılaştırın, hangi yaklaşımın neye uyduğunu görün."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 Claude Code hesaplarını değiştiren araçlar iki yoldan birini izler. Çoğu, tek `~/.claude` klasörünün içindeki girişi değiştirir; bu yüzden aynı anda yalnızca bir hesap etkin olur. ccam'in de aralarında bulunduğu diğerleri ise `CLAUDE_CONFIG_DIR` ile her hesaba kendi klasörünü verir. Böylece her hesapta giriş açık kalır ve birkaç hesap aynı anda çalışabilir. ccam buna paylaşılan ayarları ve MCP sunucularını ekler, bir konuşmayı da başka bir hesabın klasöründe sürdürür.
@@ -54,7 +54,7 @@ ccswap, claude-swap'ten çatallanmış (fork) bir araçtır ve Codex girişlerin
 
 ccam bir Claude girişini asla bir yerden başka bir yere kopyalamaz. Her hesabın girişi kendi klasöründe, macOS'ta ise o klasöre ait Anahtar Zinciri öğesinde durur; girişi yenileyen program da Claude Code'dur. Eşitliği bozulabilecek, saklanmış bir kopya yoktur. `ccam import` ile kaydedilen mevcut bir `~/.claude`, düz `claude` komutunun kullandığı Anahtar Zinciri öğesini korur; böylece hangi yoldan başlatırsanız başlatın giriş açık kalır.
 
-Süresi dolmuş bir tokenı ccam ancak siz isterseniz kendisi yeniler: `ccam usage --refresh` ile ya da kontrol panelinde `r` tuşuyla. Önce bir kilit alır. O hesap çalışıyorsa (Claude Code nasıl başlatılmış olursa olsun; arka plan oturumları ve onların daemon süreci de dahil) ya da Claude Code o girişi o sırada kendisi yeniliyorsa işlemi reddeder. Böylece çalışan bir oturumun tokenını asla değiştirmez.
+Süresi dolmuş bir tokenı ccam yalnızca kontrol panelinde ve `ccam usage --refresh` ile yeniler. macOS Anahtar Zinciri'ndeki bir giriş için Claude Code'u bir an başlatır ve tokenı onun yenilemesini sağlar. Diğer girişleri kendisi yeniler: önce bir kilit alır. O hesap çalışıyorsa (Claude Code nasıl başlatılmış olursa olsun; arka plan oturumları ve onların daemon süreci de dahil) ya da Claude Code o girişi o sırada kendisi yeniliyorsa işlemi reddeder. Böylece çalışan bir oturumun tokenını asla değiştirmez.
 
 ### Varsayılan olarak sizinle Claude Code arasında hiçbir şey çalışmaz
 

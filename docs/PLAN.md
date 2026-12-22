@@ -1157,11 +1157,11 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - 리뷰(다른 계정의 작업자)가 찾은 것: 프로브에 바로 가는 Ctrl+C, 잠금 없음, `usage_source = "claude"`의 유예 없음, 복사된 로그인의 자동 갱신, 유예 끝의 테스트 없음, "요청할 때만 갱신한다"고 적은 문서(FAQ, how-it-works, account-switchers, README). 모두 고쳤다. 두 번째 리뷰가 더 찾은 것: 테스트의 data race(`renewGrace`), 파일 로그인 갱신 중의 SIGHUP·Ctrl+C. 이것도 고쳤다. 가짜 claude와 pty로 확인: 갱신 중에 창을 닫거나 SIGHUP을 보내거나 `q` 뒤에 Ctrl+C를 두 번 눌러도 갱신이 저장된 뒤 129·129·130으로 끝난다.
 - 확인: 실제 Claude Code 2.1.355, 지어낸 만료 로그인(시험용 Keychain 항목), TLS를 스스로 끝내는 로컬 프록시로 토큰 요청 → Keychain 저장 → ccam의 live 조회까지. 실제 계정으로는 하지 않았다.
 - 테스트: usage `TestRefreshHasClaudeCodeRenewAKeychainLogin`·`TestRefreshSaysWhyAKeychainLoginWasNotRenewed`·`TestRefreshLetsClaudeCodeFinishARenewal`·`TestRefreshEndsAHangingRenewal`·`TestRefreshOfAKeychainLoginTakesTheLock`(macOS에서만, `security`를 흉내), cli `TestProbeIsOutOfReachOfCtrlC`·`TestHoldSignals`, tui `TestOpeningRenewsAnExpiredToken`.
-- 문서: 영어 features/usage, features/dashboard, docs/faq, docs/how-it-works, compare/account-switchers와 README 둘. 한국어도 함께 고쳤고, 나머지 28개 언어는 따로 고친다. 실행 경로(`ccam <이름>`)와 `Refresh` 없는 조회는 바뀌지 않았다.
+- 문서: 영어 features/usage, features/dashboard, docs/faq, docs/how-it-works, compare/account-switchers와 README 둘. 한국어도 함께 고쳤고, 나머지 28개 언어는 아래 스킬 페이지와 함께 옮겼다. 실행 경로(`ccam <이름>`)와 `Refresh` 없는 조회는 바뀌지 않았다.
 
 ## 2026-12-22: 사이트의 스킬과 플러그인 페이지
 
 - 소유자 요청: 각 스킬의 설치 방법과 설명을 자세히, 언제 쓰고 어떻게 활용하는지 사용자가 이해하기 쉽게.
 - `docs/skills`(Skills and plugins): 플러그인 셋(ccam, ccam-agents, ccam-herdr)과 그 안의 스킬·명령. 앞에 "하고 싶은 일 → 쓸 것" 표, 설치(설치·확인·갱신과 제거), 스킬마다 하는 일·쓸 때·말하는 법·알아 둘 점, 끝에 상황별 예와 스킬이 반응하지 않을 때. 사이드바 Getting started의 셋째. 설치와 처음 설정 페이지에서 잇는다. 설치 페이지의 절은 다른 페이지가 앵커로 가리키므로 그대로 두었다. `/plugin update`는 Claude Code에 없는 명령이라(갱신은 `/plugin`의 Installed 탭이나 `claude plugin update`) 설치·agent 페이지에서도 새 페이지의 갱신 절로 잇는다.
 - 대상은 이 저장소가 배포하는 플러그인이다. 소유자가 자기 계정에 둔 스킬(herdr-app, offload 등)은 넣지 않았다.
-- 영어와 한국어만 썼다. 나머지 28개 언어는 새 페이지가 없고, 바뀐 페이지의 코드·링크가 영어와 달라 번역을 맞출 때까지 `pnpm check`의 i18n 검사가 실패한다(배포 전에 번역해야 함).
+- 영어와 한국어를 먼저 쓰고, 나머지 28개 언어는 소유자의 요청으로 같은 날 옮겼다(새 페이지 하나와 두 항목에서 바뀐 여덟 쪽). 언어마다 번역 에이전트 하나가 옮기고 다른 하나가 영어와 문장별로 맞춰 고쳤다. `i18n-check --strict`가 30개 언어 모두 통과한다.

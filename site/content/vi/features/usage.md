@@ -1,10 +1,10 @@
 ---
 title: "Mức sử dụng của mọi tài khoản"
 description: "ccam usage hiện cùng lúc giới hạn 5 giờ, hàng tuần và theo mô hình của mọi tài khoản Claude Code. ccam statusline đưa tài khoản và mức sử dụng vào Claude Code."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage` cho bạn thấy cùng lúc mọi tài khoản đã dùng bao nhiêu trong từng giới hạn: giới hạn 5 giờ, giới hạn hàng tuần và giới hạn hàng tuần riêng của từng mô hình (như Fable). Hãy xem trước khi bắt đầu một tác vụ dài, hoặc khi Claude Code báo sắp chạm giới hạn, để biết tài khoản nào còn hạn mức. `ccam statusline` đưa tên tài khoản và mức sử dụng của tài khoản đó lên dòng trạng thái của Claude Code trong lúc bạn làm việc. Muốn xem số token và chi phí ước tính đằng sau mức sử dụng, hãy dùng `ccam ccusage`: lệnh này chạy [ccusage](https://ccusage.com) trên các cuộc hội thoại của mọi tài khoản ([xem bên dưới](#tokens-and-costs-ccam-ccusage)).
@@ -84,7 +84,7 @@ Với `usage_source = "claude"` ở đầu `config.toml` (phía trên `[[group]]
 
 `--safe-mode` ngăn hook, máy chủ MCP và plugin của tài khoản khởi động, và không phiên nào được lưu. Mỗi tài khoản cần khởi động Claude Code một lần (khoảng một giây), nên nguồn này chậm hơn `live`. ccam hỏi mọi tài khoản cùng lúc, mỗi tài khoản chờ tối đa 20 giây, và bộ nhớ đệm 60 giây vẫn áp dụng như thường.
 
-ccam chờ 50 giây cho thông tin đăng nhập có access token đã hết hạn hoặc sẽ hết hạn trong vòng 5 phút, vì Claude Code gia hạn token khi khởi động và một lần gia hạn bị cắt ngang có thể làm mất thông tin đăng nhập. Khi bỏ dở một lượt tra cứu, ccam yêu cầu Claude Code thoát bằng SIGTERM để Claude Code hoàn tất lần gia hạn đang làm (Windows không có SIGTERM, nên ở đó tiến trình bị buộc dừng).
+ccam chờ 50 giây cho thông tin đăng nhập có access token đã hết hạn hoặc sẽ hết hạn trong vòng 5 phút, vì Claude Code gia hạn token khi khởi động và một lần gia hạn bị cắt ngang có thể làm mất thông tin đăng nhập. Khi bỏ dở một lượt tra cứu, ccam cho lần gia hạn như vậy thêm 5 giây, rồi yêu cầu Claude Code thoát bằng SIGTERM; khi đó Claude Code chờ thêm 2 giây để hoàn tất lần gia hạn đã bắt đầu (Windows không có SIGTERM, nên ở đó tiến trình bị buộc dừng).
 
 Thông tin đăng nhập đã hết hạn hoàn toàn hiện `` login expired → `ccam login <name>` `` mà không khởi động Claude Code. Claude Code đánh dấu yêu cầu này là thử nghiệm, nên nếu một lúc nào đó Claude Code không trả lời yêu cầu này nữa, ccam hiện các con số đã lưu và `ccam doctor` báo lại việc đó. Khi Claude Code trả lời rằng lượt tra cứu của chính Claude Code thất bại, ccam hiện các con số đã lưu kèm `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, chứ không hiển thị như một gói không có giới hạn.
 
@@ -92,13 +92,13 @@ Với `--dry-run`, ccam không khởi động Claude Code, vì Claude Code ghi v
 
 ## Thông tin đăng nhập hết hạn
 
-Access token có hiệu lực vài giờ, và Claude Code gia hạn token khi khởi động. ccam không gia hạn thay bạn, vì gia hạn thông tin đăng nhập trong lúc một phiên Claude Code đang dùng có thể làm phiên đó bị đăng xuất. Tài khoản có access token đã hết hạn hiện ``access token expired; `ccam <name>` renews it when it starts``, phía trên các con số đã lưu nếu có: chỉ cần khởi động tài khoản một lần bằng `ccam <name>` là Claude Code gia hạn token. Thông tin đăng nhập đã hết hạn hoàn toàn, do refresh token hết hạn hoặc do Claude Code đã xóa sau khi máy chủ từ chối, hiện `` login expired → `ccam login <name>` `` và cần đăng nhập lại.
+Access token có hiệu lực vài giờ, và Claude Code gia hạn token khi khởi động. `ccam usage` không gia hạn thay bạn, vì gia hạn thông tin đăng nhập trong lúc một phiên Claude Code đang dùng có thể làm phiên đó bị đăng xuất. Tài khoản có access token đã hết hạn hiện ``access token expired; `ccam <name>` renews it when it starts``, phía trên các con số đã lưu nếu có: chỉ cần khởi động tài khoản một lần bằng `ccam <name>` là Claude Code gia hạn token, hoặc truyền `--refresh`. [Bảng điều khiển](/features/dashboard) gia hạn các token hết hạn giống như `--refresh`. Thông tin đăng nhập đã hết hạn hoàn toàn, do refresh token hết hạn hoặc do Claude Code đã xóa sau khi máy chủ từ chối, hiện `` login expired → `ccam login <name>` `` và cần đăng nhập lại.
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh` tự gia hạn các access token đã hết hạn, nhưng chỉ với tài khoản không có phiên Claude Code nào đang chạy, dù phiên đó được khởi động theo cách nào. Tùy chọn này không bao giờ gia hạn thông tin đăng nhập lưu trong Chuỗi khóa (Keychain) của macOS hoặc trong `~/.claude` đã nhập, và một lần gia hạn có thể mất tới 30 giây ([Gia hạn token](#renewing-tokens)). Không thể dùng tùy chọn này cùng `--dry-run`, vì tùy chọn này ghi lại token đăng nhập: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+`--refresh` gia hạn các access token đã hết hạn. Thông tin đăng nhập lưu trong Chuỗi khóa (Keychain) của macOS do Claude Code gia hạn: ccam khởi động Claude Code trong chốc lát ở thư mục của tài khoản, nên cách này dùng được cả cho tài khoản đang chạy lẫn tài khoản đã nhập, và thường mất vài giây (tối đa 50 giây). Thông tin đăng nhập nào khác thì ccam tự gia hạn, nhưng chỉ cho tài khoản không có phiên Claude Code nào đang chạy, dù phiên đó được khởi động theo cách nào, và không bao giờ trong `~/.claude` đã nhập; việc đó có thể mất tới 30 giây ([Gia hạn token](#renewing-tokens)). Không thể dùng tùy chọn này cùng `--dry-run`, vì tùy chọn này ghi lại token đăng nhập: `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
 
 ## Mức sử dụng trên dòng trạng thái
 
@@ -185,15 +185,18 @@ Khi không có thông tin nào khác, tài khoản chỉ hiện nội dung của
 
 ### Gia hạn token
 
-Refresh token được xoay vòng: mỗi lần gia hạn sẽ cấp refresh token mới và vô hiệu hóa token cũ. Nếu ccam gia hạn thông tin đăng nhập trong lúc Claude Code đang chạy bằng cùng tài khoản, phiên đó sẽ bị đăng xuất. Vì vậy, `ccam usage` chỉ đọc token và không bao giờ ghi, trừ khi bạn truyền `--refresh`. Khi đó, ccam:
+Refresh token được xoay vòng: mỗi lần gia hạn sẽ cấp refresh token mới và vô hiệu hóa token cũ. Nếu ccam gia hạn thông tin đăng nhập trong lúc Claude Code đang chạy bằng cùng tài khoản, phiên đó sẽ bị đăng xuất. Vì vậy, `ccam usage` chỉ đọc token và không bao giờ ghi, trừ khi bạn truyền `--refresh`.
+
+ccam không bao giờ ghi vào Chuỗi khóa (Keychain) của macOS. Với thông tin đăng nhập hết hạn nằm ở đó, ccam khởi động Claude Code trong thư mục của tài khoản bằng yêu cầu mô tả [ở trên](#usage-from-claude-code-itself): Claude Code gia hạn thông tin đăng nhập ngay khi khởi động, dưới các khóa riêng của Claude Code, nên các phiên đang chạy của tài khoản vẫn đăng nhập. Sau đó ccam hỏi endpoint mức sử dụng bằng token đã gia hạn. Mỗi lúc chỉ có một lần gia hạn chạy cho một thông tin đăng nhập, và trong lúc đó `ccam rename`, `remove` và `logout` từ chối chạy. Sau Ctrl+C, lần gia hạn đã bắt đầu được thêm 5 giây trước khi ccam yêu cầu Claude Code thoát. Nếu sau đó thông tin đăng nhập vẫn hết hạn, tài khoản hiện `token not renewed: still expired after running Claude Code`.
+
+Với thông tin đăng nhập trong `.credentials.json`, ccam:
 
 1. từ chối các tài khoản đăng ký tại chỗ bằng `ccam import`, vì lệnh `claude` thông thường có thể đang dùng thông tin đăng nhập đó mà ccam không biết;
-2. từ chối thông tin đăng nhập lưu trong Chuỗi khóa của macOS;
-3. giữ một tệp khóa, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, để hai tiến trình ccam không bao giờ cùng gia hạn một token; trong lúc khóa đang bị giữ, tài khoản hiện `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` và `logout` cũng giữ khóa này, và từ chối chạy khi đang có một lần gia hạn diễn ra;
-4. trong khi giữ khóa, từ chối nếu tài khoản có phiên đang chạy, dù phiên đó được khởi động theo cách nào (qua ccam, bằng `claude` thông thường, từ IDE, hay là phiên chạy nền cùng daemon đứng sau, vốn tự gia hạn thông tin đăng nhập), và bỏ qua yêu cầu nếu một tiến trình khác đã gia hạn token;
-5. không gửi gì khi Claude Code đang giữ các khóa gia hạn riêng trong thư mục tài khoản (`.oauth_refresh.lock`, `<folder>.lock`), vì lúc đó Claude Code đang gia hạn chính thông tin đăng nhập ấy;
-6. gửi refresh token tới endpoint token và chờ phản hồi tối đa 30 giây, bằng thời gian mà Claude Code dành cho những lần tự gia hạn. Yêu cầu đã gửi đi thì không bao giờ bị ngắt, kể cả bằng Ctrl+C: máy chủ có thể đã xoay vòng refresh token, và chỉ phản hồi của máy chủ mới mang thông tin đăng nhập mới. Ctrl+C hoặc tín hiệu hangup kết thúc các lượt tra cứu khác, và ccam thoát (với mã 130 sau Ctrl+C) khi đã lưu xong phản hồi;
-7. lưu trong khi giữ khóa ghi của Claude Code (`.storage-write.lock`) và chỉ thay đổi các trường token của `.credentials.json` theo trạng thái lúc đó: những gì Claude Code ghi trong lúc ấy (như thông tin đăng nhập máy chủ MCP) được giữ nguyên, thông tin đăng nhập mà Claude Code đã gia hạn trong lúc ấy được giữ lại, và một lần đăng xuất không bao giờ bị hoàn tác. Khi phản hồi cho biết thời hạn của refresh token mới, ccam lưu giá trị này vào `refreshTokenExpiresAt`, giống cách Claude Code làm.
+2. giữ một tệp khóa, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, để hai tiến trình ccam không bao giờ cùng gia hạn một token; trong lúc khóa đang bị giữ, tài khoản hiện `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` và `logout` cũng giữ khóa này, và từ chối chạy khi đang có một lần gia hạn diễn ra;
+3. trong khi giữ khóa, từ chối nếu tài khoản có phiên đang chạy, dù phiên đó được khởi động theo cách nào (qua ccam, bằng `claude` thông thường, từ IDE, hay là phiên chạy nền cùng daemon đứng sau, vốn tự gia hạn thông tin đăng nhập), và bỏ qua yêu cầu nếu một tiến trình khác đã gia hạn token;
+4. không gửi gì khi Claude Code đang giữ các khóa gia hạn riêng trong thư mục tài khoản (`.oauth_refresh.lock`, `<folder>.lock`), vì lúc đó Claude Code đang gia hạn chính thông tin đăng nhập ấy;
+5. gửi refresh token tới endpoint token và chờ phản hồi tối đa 30 giây, bằng thời gian mà Claude Code dành cho những lần tự gia hạn. Yêu cầu đã gửi đi thì không bao giờ bị ngắt, kể cả bằng Ctrl+C: máy chủ có thể đã xoay vòng refresh token, và chỉ phản hồi của máy chủ mới mang thông tin đăng nhập mới. Ctrl+C hoặc tín hiệu hangup kết thúc các lượt tra cứu khác, và ccam thoát (với mã 130 sau Ctrl+C) khi đã lưu xong phản hồi;
+6. lưu trong khi giữ khóa ghi của Claude Code (`.storage-write.lock`) và chỉ thay đổi các trường token của `.credentials.json` theo trạng thái lúc đó: những gì Claude Code ghi trong lúc ấy (như thông tin đăng nhập máy chủ MCP) được giữ nguyên, thông tin đăng nhập mà Claude Code đã gia hạn trong lúc ấy được giữ lại, và một lần đăng xuất không bao giờ bị hoàn tác. Khi phản hồi cho biết thời hạn của refresh token mới, ccam lưu giá trị này vào `refreshTokenExpiresAt`, giống cách Claude Code làm.
 
 Lần gia hạn nào không thành công đều nêu lý do, trên dòng của tài khoản hoặc phía trên các con số đã lưu: chẳng hạn `token not renewed: a session is running`, hoặc `login may be lost: …` khi yêu cầu đã được gửi nhưng phản hồi không dùng được hoặc không lưu được, kèm lời khuyên chạy `ccam login <name>` nếu sau đó Claude Code yêu cầu bạn đăng nhập.
 
@@ -218,7 +221,7 @@ Trên Windows, đường dẫn tới ccam được ghi bằng dấu gạch chéo
 ## An toàn và các trường hợp đặc biệt
 
 - `ccam usage` không bao giờ thay đổi tệp token, trừ khi bạn truyền `--refresh`. Khi access token đã hết hạn, hãy chạy tài khoản một lần bằng `ccam <name>` để Claude Code gia hạn. Thông tin đăng nhập đã hết hạn hoàn toàn thì cần `ccam login <name>`.
-- `--refresh` không bao giờ đụng tới tài khoản đang chạy (kể cả khi Claude Code được khởi động không qua ccam), tài khoản được nhập hay thông tin đăng nhập trong Chuỗi khóa. Lần gia hạn bị từ chối hiện các con số đã lưu cùng lý do (`token not renewed: …`).
+- `--refresh` không bao giờ đụng tới tệp đăng nhập của tài khoản đang chạy (kể cả khi Claude Code được khởi động không qua ccam) hay của tài khoản được nhập, và để Claude Code gia hạn thông tin đăng nhập trong Chuỗi khóa. Lần gia hạn bị từ chối hiện các con số đã lưu cùng lý do (`token not renewed: …`).
 - Endpoint mức sử dụng không có tài liệu công khai và có thể thay đổi. Khi endpoint thay đổi, bạn vẫn thấy các con số đã lưu, và `ccam doctor` báo định dạng đã thay đổi.
 - Khi không có con số đã lưu và cũng không có phản hồi, dòng của tài khoản hiện `lookup failed:` kèm lý do, chẳng hạn `no saved usage` khi dùng `--source cache`.
 - Các tệp bộ nhớ đệm chỉ chứa tỷ lệ phần trăm và thời điểm đặt lại, không bao giờ chứa token.

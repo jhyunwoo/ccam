@@ -2,10 +2,10 @@
 title: "ccam-ஐ நிறுவுதல்"
 metaTitle: "Linux, macOS, Windows-இல் ccam-ஐ நிறுவுதல்"
 description: "Linux, macOS, Windows-இல் ccam-ஐ ஒரே கட்டளை, .deb தொகுப்பு அல்லது go install மூலம் நிறுவி, ccam update-ஆல் புதுப்பியுங்கள். முதலில் Claude Code தேவை."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam, Claude Code-ஐத் தொடங்கி வைக்கும் கருவி. அதனால் முதலில் [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)-ஐ நிறுவி, `claude --version` வேலை செய்கிறதா என்று பாருங்கள்.
@@ -89,10 +89,12 @@ ccam-ஐ முழுமையாகப் பயன்படுத்த ccam p
 
 - உள்நுழையும் அல்லது கோப்புகளை நகர்த்தும் கட்டளைகளைப் பரிந்துரைக்கும், ஆனால் அவற்றைத் தானே இயக்காத ஒரு skill;
 - `/ccam:usage`, `/ccam:ext`, `/ccam:switch` கட்டளைகள்;
-- `/ccam:agent-driven-development` skill: இது ஒரு திட்டத்தின் பணிகளையும் அவற்றின் மதிப்பாய்வுகளையும் [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) வழியாக இயக்கும்; அதனால் திட்டத்தின் பயன்பாடு உங்கள் மற்ற கணக்குகளில் விழும் (plugin ஏற்கெனவே இருந்தால், `/plugin update` கொண்டு புதுப்பியுங்கள்);
+- `/ccam:agent-driven-development` skill: இது ஒரு திட்டத்தின் பணிகளையும் அவற்றின் மதிப்பாய்வுகளையும் [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) வழியாக இயக்கும்; அதனால் திட்டத்தின் பயன்பாடு உங்கள் மற்ற கணக்குகளில் விழும் (plugin ஏற்கெனவே இருந்தால், [புதுப்பியுங்கள்](/docs/skills#3-update-or-remove));
 - இரண்டு hooks ([விவரம்](/features/next#inside-claude-code)). ஓர் அமர்வு பயன்பாட்டு வரம்பில் நின்றால், முதல் hook டெர்மினலில் அறிவிப்பைக் காட்டும்; Linux, macOS-இல் [`auto_switch`](/features/auto-switch) இயக்கத்தில் இருந்தால், அதன் பிறகு ccam அந்த அமர்வை இடம் உள்ள வேறொரு கணக்குக்கு நகர்த்தும். இரண்டாவது hook, `/ccam:switch [account]` மூலம் உரையாடலை வேறொரு கணக்கிடம் ஒப்படைக்க உதவும்.
 
 இந்த hooks `ccam`-ஐ இயக்குவதால், Claude Code பார்க்கும் `PATH`-இல் ccam இருக்க வேண்டும். plugin-ஐ ஒருமுறை நிறுவினால் போதும்: `default` குழுவைப் போல, ஒரு குழு வழியாக நீட்டிப்புகளையும் `settings.json`-ஐயும் பகிரும் எல்லாக் கணக்குகளும் அதை ஏற்றும். எந்தெந்தக் கணக்குகள் அதை ஏற்றுகின்றன என்று `ccam ext` காட்டும்.
+
+[Skills-உம் plugins-உம்](/docs/skills) பக்கம் ஒவ்வொரு skill-ஐயும் கட்டளையையும் விளக்குகிறது: அது என்ன செய்யும், எப்போது பயன்படுத்த வேண்டும், Claude-இடம் என்ன சொல்ல வேண்டும்.
 
 ## Agents pane
 

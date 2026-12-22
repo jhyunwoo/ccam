@@ -2,10 +2,10 @@
 title: "Girka ccam"
 metaTitle: "Girka ccam a Linux, macOS da Windows"
 description: "Girka ccam a Linux, macOS ko Windows da umarni ɗaya, kunshin .deb ko go install, sannan ka sabunta shi da ccam update. Ka fara girka Claude Code tukuna."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam ne ke fara maka Claude Code, don haka ka fara girka [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) kafin komai, ka kuma tabbatar `claude --version` yana aiki.
@@ -89,10 +89,12 @@ Yana ƙara waɗannan:
 
 - skill da ke ba da shawarar umarnan da ke shigar da asusu ko matsar da fayiloli, amma ba ya taɓa gudanar da su da kansa;
 - umarnan `/ccam:usage`, `/ccam:ext` da `/ccam:switch`;
-- skill `/ccam:agent-driven-development`, wanda yake gudanar da ayyukan wani shiri da bita-bitansu ta [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), don amfanin shirin ya faɗa kan sauran asusanka (idan kana da plugin ɗin tuni, ka sabunta shi da `/plugin update`);
+- skill `/ccam:agent-driven-development`, wanda yake gudanar da ayyukan wani shiri da bita-bitansu ta [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), don amfanin shirin ya faɗa kan sauran asusanka (idan kana da plugin ɗin tuni, [ka sabunta shi](/docs/skills#3-update-or-remove));
 - hooks guda biyu ([cikakken bayani](/features/next#inside-claude-code)). Ɗaya yana nuna sanarwa a terminal idan zama ya tsaya a iyakar amfani; a Linux da macOS, idan [`auto_switch`](/features/auto-switch) yana kunne, sai ccam ya matsar da zaman zuwa wani asusu mai sarari. Ɗayan kuma yana ba `/ccam:switch [account]` damar miƙa tattaunawar ga wani asusu.
 
 Hooks ɗin suna gudanar da `ccam`, saboda haka dole ne ya kasance a cikin `PATH` da Claude Code ke gani. Sau ɗaya kawai za ka girka plugin ɗin: duk asusan da ke raba extensions da `settings.json` ta rukuni, kamar yadda rukunin `default` ke yi, za su loda shi. `ccam ext` yana nuna asusan da ke loda shi.
+
+[Skills da plugins](/docs/skills) yana bayyana kowane skill da umarni: abin da yake yi, lokacin amfani da shi da abin da za ka faɗa wa Claude.
 
 ## Agents pane
 

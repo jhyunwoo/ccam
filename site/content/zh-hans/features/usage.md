@@ -1,10 +1,10 @@
 ---
 title: "所有账号的用量"
 description: "ccam usage 一次显示所有 Claude Code 账号的 5 小时限额、每周限额和模型限额用了多少，ccam statusline 则在 Claude Code 中显示账号和用量。"
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage` 一次列出所有账号各项限额的使用情况：5 小时限额、每周限额，以及各模型自己的每周限额（例如 Fable）。开始长任务之前，或者 Claude Code 提示快到限额时，可以用它看看哪个账号还有余量。`ccam statusline` 则在你工作时把账号名和用量显示在 Claude Code 的状态栏里。如果想看用量背后的 token 数和估算费用，`ccam ccusage` 会对所有账号的对话运行 [ccusage](https://ccusage.com)（[见下文](#tokens-and-costs-ccam-ccusage)）。
@@ -84,7 +84,7 @@ ccam usage --no-cache
 
 `--safe-mode` 不让账号的钩子、MCP 服务器和插件启动，也不保存会话。每个账号都要启动一次 Claude Code（大约一秒），所以这种来源比 `live` 慢。所有账号同时查询，每个账号的超时为 20 秒，60 秒缓存照常生效。
 
-如果访问令牌已经过期，或者 5 分钟内就会过期，查询时限会放宽到 50 秒，因为 Claude Code 会在启动时续期，续期被中途打断可能导致登录信息丢失。ccam 放弃某次查询时，会用 SIGTERM 请 Claude Code 退出，让它把已经开始的续期做完（Windows 没有 SIGTERM，所以在 Windows 上会直接终止进程）。
+如果访问令牌已经过期，或者 5 分钟内就会过期，查询时限会放宽到 50 秒，因为 Claude Code 会在启动时续期，续期被中途打断可能导致登录信息丢失。ccam 放弃某次查询时，会再给这样的续期 5 秒，然后用 SIGTERM 请 Claude Code 退出，Claude Code 会为已经开始的续期再等 2 秒（Windows 没有 SIGTERM，所以在 Windows 上会直接终止进程）。
 
 登录已完全过期时，直接显示 `` login expired → `ccam login <name>` ``，不启动 Claude Code。Claude Code 把这个请求标为实验性功能，所以如果它不再响应，ccam 会显示保存的数据，`ccam doctor` 也会报告这个问题。如果 Claude Code 回答说它自己的查询失败了，ccam 会显示保存的数据，并附上 `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`，而不会当成没有限额的套餐。
 
@@ -92,13 +92,13 @@ ccam usage --no-cache
 
 ## 登录过期
 
-访问令牌的有效期只有几个小时，Claude Code 启动时会为它续期。ccam 不会替你续期，因为在 Claude Code 会话正在使用某份登录信息时续期，可能会把那个会话登出。访问令牌过期的账号会显示 ``access token expired; `ccam <name>` renews it when it starts``，如果有保存的数据，这一行显示在数据上方：用 `ccam <name>` 启动一次这个账号，Claude Code 就会为令牌续期。如果登录已完全过期（刷新令牌过期，或者服务器拒绝后 Claude Code 清除了它），则显示 `` login expired → `ccam login <name>` ``，需要重新登录。
+访问令牌的有效期只有几个小时，Claude Code 启动时会为它续期。`ccam usage` 不会替你续期，因为在 Claude Code 会话正在使用某份登录信息时续期，可能会把那个会话登出。访问令牌过期的账号会显示 ``access token expired; `ccam <name>` renews it when it starts``，如果有保存的数据，这一行显示在数据上方：用 `ccam <name>` 启动一次这个账号，Claude Code 就会为令牌续期，也可以加上 `--refresh`。[仪表盘](/features/dashboard)会像 `--refresh` 那样为过期的令牌续期。如果登录已完全过期（刷新令牌过期，或者服务器拒绝后 Claude Code 清除了它），则显示 `` login expired → `ccam login <name>` ``，需要重新登录。
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh` 会自己为过期的访问令牌续期，但只针对没有正在运行 Claude Code 会话的账号，不管会话是怎么启动的。它从不为保存在 macOS 钥匙串或导入的 `~/.claude` 中的登录续期，一次续期最多可能需要 30 秒（[令牌续期](#renewing-tokens)）。它会改写登录令牌，所以不能和 `--dry-run` 一起用：`--dry-run cannot be combined with --refresh, which rewrites login tokens`。
+`--refresh` 为过期的访问令牌续期。保存在 macOS 钥匙串中的登录信息由 Claude Code 续期：ccam 会在账号的文件夹中短暂启动它，所以对正在运行的账号和导入的账号也有效，通常只需几秒（最多 50 秒）。其他登录信息由 ccam 自己续期，但只针对没有正在运行 Claude Code 会话的账号，不管会话是怎么启动的，也从不用于导入的 `~/.claude`；这最多可能需要 30 秒（[令牌续期](#renewing-tokens)）。它会改写登录令牌，所以不能和 `--dry-run` 一起用：`--dry-run cannot be combined with --refresh, which rewrites login tokens`。
 
 ## 在状态栏中显示用量
 
@@ -185,15 +185,18 @@ Claude Code 因用量限制停下某一轮对话时，[ccam 插件](/docs/instal
 
 ### 令牌续期
 
-刷新令牌是轮换的：每续期一次就会得到新的刷新令牌，旧的随即失效。如果 ccam 在 Claude Code 正以同一账号运行时为登录续期，那个会话就会被登出。所以除非你加上 `--refresh`，`ccam usage` 只读取令牌，从不写入。加上它之后，ccam 会：
+刷新令牌是轮换的：每续期一次就会得到新的刷新令牌，旧的随即失效。如果 ccam 在 Claude Code 正以同一账号运行时为登录续期，那个会话就会被登出。所以除非你加上 `--refresh`，`ccam usage` 只读取令牌，从不写入。
+
+ccam 从不写入 macOS 钥匙串。对于钥匙串中已过期的登录信息，ccam 会在账号的文件夹中启动 Claude Code，并发送[上文](#usage-from-claude-code-itself)描述的请求：Claude Code 启动时在自己的锁之下为登录续期，所以这个账号正在运行的会话仍保持登录。随后 ccam 用续期后的令牌查询用量接口。同一份登录信息同一时间只会有一个续期在进行，其间 `ccam rename`、`remove` 和 `logout` 会拒绝执行。按 Ctrl+C 后，已经开始的续期还有 5 秒，之后 ccam 才请 Claude Code 退出。如果之后登录仍然过期，账号会显示 `token not renewed: still expired after running Claude Code`。
+
+对于 `.credentials.json` 中的登录信息，ccam 会：
 
 1. 拒绝用 `ccam import` 原地注册的账号，因为直接运行的 `claude` 可能在 ccam 不知情的情况下使用那份登录信息；
-2. 拒绝保存在 macOS 钥匙串中的登录；
-3. 获取锁文件 `~/.local/state/ccam/locks/profile-<name>.refresh.lock`，确保不会有两个 ccam 进程同时为同一个令牌续期；锁被占用期间，这个账号显示 `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`。`ccam rename`、`remove` 和 `logout` 也会获取这个锁，续期进行期间它们会拒绝执行；
-4. 拿到锁之后，如果这个账号有会话正在运行，就拒绝续期，不管会话是怎么启动的（通过 ccam、直接运行的 `claude`、IDE，或者后台会话及其背后会自行续期的守护进程）；如果另一个进程已经续期了令牌，就跳过请求；
-5. 如果 Claude Code 在账号文件夹中持有它自己的续期锁（`.oauth_refresh.lock`、`<folder>.lock`），就什么也不发送：这说明 Claude Code 此刻正在为这份登录续期；
-6. 把刷新令牌提交到令牌接口，最多等待 30 秒响应，这也是 Claude Code 给自己续期留的时间。请求一旦发出就不会中断，即使按 Ctrl+C 也一样：服务器可能已经轮换了刷新令牌，而新的登录信息只在它的响应里。Ctrl+C 或挂断会结束其他查询，ccam 在保存好响应后退出（按 Ctrl+C 后退出码为 130）；
-7. 在 Claude Code 的写入锁（`.storage-write.lock`）下保存，并且只修改 `.credentials.json` 当时内容中的令牌字段：Claude Code 在此期间写入的内容（例如 MCP 登录）保持不变，Claude Code 在此期间续期的登录会保留，已经退出的登录也绝不会被恢复。如果响应给出了新刷新令牌的有效期，ccam 会像 Claude Code 一样把它保存为 `refreshTokenExpiresAt`。
+2. 获取锁文件 `~/.local/state/ccam/locks/profile-<name>.refresh.lock`，确保不会有两个 ccam 进程同时为同一个令牌续期；锁被占用期间，这个账号显示 `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`。`ccam rename`、`remove` 和 `logout` 也会获取这个锁，续期进行期间它们会拒绝执行；
+3. 拿到锁之后，如果这个账号有会话正在运行，就拒绝续期，不管会话是怎么启动的（通过 ccam、直接运行的 `claude`、IDE，或者后台会话及其背后会自行续期的守护进程）；如果另一个进程已经续期了令牌，就跳过请求；
+4. 如果 Claude Code 在账号文件夹中持有它自己的续期锁（`.oauth_refresh.lock`、`<folder>.lock`），就什么也不发送：这说明 Claude Code 此刻正在为这份登录续期；
+5. 把刷新令牌提交到令牌接口，最多等待 30 秒响应，这也是 Claude Code 给自己续期留的时间。请求一旦发出就不会中断，即使按 Ctrl+C 也一样：服务器可能已经轮换了刷新令牌，而新的登录信息只在它的响应里。Ctrl+C 或挂断会结束其他查询，ccam 在保存好响应后退出（按 Ctrl+C 后退出码为 130）；
+6. 在 Claude Code 的写入锁（`.storage-write.lock`）下保存，并且只修改 `.credentials.json` 当时内容中的令牌字段：Claude Code 在此期间写入的内容（例如 MCP 登录）保持不变，Claude Code 在此期间续期的登录会保留，已经退出的登录也绝不会被恢复。如果响应给出了新刷新令牌的有效期，ccam 会像 Claude Code 一样把它保存为 `refreshTokenExpiresAt`。
 
 续期没有成功时，会在账号那一行或它保存的数据上方说明原因，例如 `token not renewed: a session is running`；如果请求已经发出，但响应无法使用或保存，则显示 `login may be lost: …`，并建议你在 Claude Code 随后要求登录时运行 `ccam login <name>`。
 
@@ -218,7 +221,7 @@ Claude Code 运行状态栏命令时，会通过管道传给它一个 JSON 文�
 ## 安全性与边界情况
 
 - 除非加上 `--refresh`，否则 `ccam usage` 从不修改令牌文件。访问令牌过期时，用 `ccam <name>` 运行一次这个账号，Claude Code 就会续期。登录完全过期时，需要运行 `ccam login <name>`。
-- `--refresh` 从不触碰正在运行的账号（即使 Claude Code 不是通过 ccam 启动的）、导入的账号或钥匙串中的登录。续期被拒绝时，显示保存的数据和原因（`token not renewed: …`）。
+- `--refresh` 从不触碰正在运行的账号（即使 Claude Code 不是通过 ccam 启动的）或导入账号的登录文件，钥匙串中的登录信息则交给 Claude Code。续期被拒绝时，显示保存的数据和原因（`token not renewed: …`）。
 - 用量接口没有公开文档，随时可能变化。即使它变了，你仍能看到保存的数据，`ccam doctor` 也会报告格式变化。
 - 既没有保存的数据，也没有收到响应时，账号那一行会显示 `lookup failed:` 和原因，例如使用 `--source cache` 时的 `no saved usage`。
 - 缓存文件只保存百分比和重置时间，从不保存令牌。

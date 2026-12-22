@@ -1,10 +1,10 @@
 ---
 title: "Comment fonctionne ccam"
 description: "Comment ccam range chaque compte dans son dossier, lance Claude Code en 4 ms environ, partage des fichiers par des liens et connaît l'utilisation de chacun."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "814092136ff9"
+sourceHash: "d1b119bdb5a0"
 ---
 
 ccam est un lanceur. Il donne à chaque compte son propre dossier de configuration Claude Code, lance Claude Code avec ce dossier, puis se retire : Claude Code fait tout le reste comme d'habitude. Connaître les quelques éléments en jeu vous aide à prévoir le comportement de ccam : avec quel compte s'exécute une commande, ce que partagent les comptes, d'où viennent les chiffres d'utilisation et quand ccam continue de tourner.
@@ -84,7 +84,7 @@ Par défaut, plus rien de ccam ne tourne pendant que vous travaillez : il s'est 
 ## Ce que ccam ne fait jamais
 
 - Il ne tourne jamais en arrière-plan et ne surveille pas votre utilisation. `auto_switch` n'agit que lorsque Claude Code a arrêté une session à sa limite.
-- Il ne copie, ne partage ni ne transmet jamais de connexion, et ne copie jamais les connexions aux serveurs MCP. Il ne renouvelle un jeton d'accès expiré que si vous le demandez, avec `ccam usage --refresh` ou `r` dans le tableau de bord, et seulement pour les comptes qui ne tournent pas.
+- Il ne copie, ne partage ni ne transmet jamais de connexion, et ne copie jamais les connexions aux serveurs MCP. Il ne renouvelle un jeton d'accès expiré que dans le tableau de bord et avec `ccam usage --refresh`, et seulement pour les comptes qui ne tournent pas. Une connexion dans le trousseau macOS est renouvelée par Claude Code, que ccam démarre un instant.
 - Il ne déplace pas les fichiers d'un compte pendant que Claude Code tourne avec ce compte : les modifications de groupe, les renommages et les suppressions sont refusés tant que vous n'avez pas quitté la session.
 - Il n'intègre aucune télémétrie. De lui-même, il n'envoie que deux sortes de requêtes : les consultations de l'utilisation, chacune avec la connexion du compte concerné, et la recherche sur GitHub d'une version plus récente de ccam, que fait le tableau de bord.
 

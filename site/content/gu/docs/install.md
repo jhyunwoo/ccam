@@ -2,10 +2,10 @@
 title: "ccam ઇન્સ્ટૉલ કરો"
 metaTitle: "Linux, macOS અને Windows પર ccam ઇન્સ્ટૉલ કરો"
 description: "Linux, macOS કે Windows પર ccam ને એક કમાન્ડ, .deb પેકેજ કે go install વડે ઇન્સ્ટૉલ કરો, અને ccam update વડે અપડેટ કરો. પહેલાં Claude Code ઇન્સ્ટૉલ હોવું જોઈએ."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam તમારા માટે Claude Code શરૂ કરે છે, એટલે પહેલાં [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ઇન્સ્ટૉલ કરો અને `claude --version` ચાલે છે કે નહીં તે તપાસી લો.
@@ -89,10 +89,12 @@ plugin આટલું ઉમેરે છે:
 
 - લૉગિન કરતા કે ફાઇલો ખસેડતા કમાન્ડ સૂચવતી, પણ તેમને જાતે ક્યારેય ન ચલાવતી એક skill;
 - `/ccam:usage`, `/ccam:ext` અને `/ccam:switch` કમાન્ડ;
-- `/ccam:agent-driven-development` skill, જે plan ના tasks અને તેમના reviews [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) વડે ચલાવે છે, જેથી plan નો વપરાશ તમારાં બીજાં એકાઉન્ટ પર પડે (plugin પહેલેથી હોય, તો તેને `/plugin update` વડે અપડેટ કરો);
+- `/ccam:agent-driven-development` skill, જે plan ના tasks અને તેમના reviews [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) વડે ચલાવે છે, જેથી plan નો વપરાશ તમારાં બીજાં એકાઉન્ટ પર પડે (plugin પહેલેથી હોય, તો તેને [અપડેટ કરો](/docs/skills#3-update-or-remove));
 - બે hooks ([વિગત](/features/next#inside-claude-code)). પહેલો hook કોઈ સેશન વપરાશ મર્યાદાએ અટકે ત્યારે ટર્મિનલમાં નોટિફિકેશન બતાવે છે; Linux અને macOS પર [`auto_switch`](/features/auto-switch) ચાલુ હોય, તો પછી ccam એ સેશનને જગ્યાવાળા બીજા એકાઉન્ટમાં ખસેડે છે. બીજો hook `/ccam:switch [account]` વડે વાતચીતને બીજા એકાઉન્ટને સોંપવા દે છે.
 
 hooks `ccam` ચલાવે છે, તેથી Claude Code જે `PATH` જુએ છે તેમાં તે હોવું જોઈએ. plugin એક જ વાર ઇન્સ્ટૉલ કરો: ગ્રુપ દ્વારા એક્સટેન્શન્સ અને `settings.json` શેર કરતાં બધાં એકાઉન્ટ તેને લોડ કરે છે, અને `default` ગ્રુપ આ બંને શેર કરે છે. કયાં એકાઉન્ટ તેને લોડ કરે છે તે `ccam ext` બતાવે છે.
+
+[Skills અને plugins](/docs/skills) દરેક skill અને કમાન્ડ સમજાવે છે: તે શું કરે છે, ક્યારે વાપરવો અને Claude ને શું કહેવું.
 
 ## Agents pane
 

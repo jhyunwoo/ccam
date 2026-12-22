@@ -2,10 +2,10 @@
 title: "Instal ccam"
 metaTitle: "Instal ccam di Linux, macOS, dan Windows"
 description: "Instal ccam di Linux, macOS, atau Windows dengan satu perintah, paket .deb, atau go install, lalu perbarui dengan ccam update. Claude Code harus terpasang dulu."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam menjalankan Claude Code untuk Anda, jadi instal [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) lebih dulu dan pastikan `claude --version` bisa dijalankan.
@@ -89,10 +89,12 @@ Plugin ini menambahkan:
 
 - skill yang menyarankan perintah untuk login atau memindahkan file, tetapi tidak pernah menjalankannya sendiri;
 - perintah `/ccam:usage`, `/ccam:ext`, dan `/ccam:switch`;
-- skill `/ccam:agent-driven-development`, yang menjalankan tugas-tugas dalam sebuah rencana beserta review-nya lewat [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), sehingga penggunaan rencana itu jatuh ke akun Anda yang lain (jika plugin sudah terpasang, perbarui dengan `/plugin update`);
+- skill `/ccam:agent-driven-development`, yang menjalankan tugas-tugas dalam sebuah rencana beserta review-nya lewat [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), sehingga penggunaan rencana itu jatuh ke akun Anda yang lain (jika plugin sudah terpasang, [perbarui plugin itu](/docs/skills#3-update-or-remove));
 - dua hook ([detail](/features/next#inside-claude-code)). Hook pertama menampilkan notifikasi di terminal saat sesi berhenti karena batas penggunaan; di Linux dan macOS, jika [`auto_switch`](/features/auto-switch) aktif, ccam lalu memindahkan sesi itu ke akun lain yang masih punya sisa kuota. Hook kedua memungkinkan `/ccam:switch [account]` menyerahkan percakapan ke akun lain.
 
 Kedua hook menjalankan `ccam`, jadi perintah itu harus ada di `PATH` yang dilihat Claude Code. Plugin cukup dipasang sekali: semua akun yang berbagi ekstensi dan `settings.json` lewat grup, seperti grup `default`, ikut memuatnya. `ccam ext` menunjukkan akun mana saja yang memuatnya.
+
+[Skill dan plugin](/docs/skills) menjelaskan setiap skill dan perintah: fungsinya, kapan dipakai, dan apa yang perlu Anda katakan ke Claude.
 
 ## Panel agen
 

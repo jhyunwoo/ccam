@@ -2,10 +2,10 @@
 title: "ติดตั้ง ccam"
 metaTitle: "ติดตั้ง ccam บน Linux, macOS และ Windows"
 description: "ติดตั้ง ccam บน Linux, macOS หรือ Windows ด้วยคำสั่งเดียว แพ็กเกจ .deb หรือ go install แล้วอัปเดตด้วย ccam update โดยต้องติดตั้ง Claude Code ไว้ก่อน"
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam เป็นตัวเปิด Claude Code ให้คุณ จึงต้องติดตั้ง [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ก่อน แล้วลองรัน `claude --version` ให้แน่ใจว่าใช้งานได้
@@ -89,10 +89,12 @@ ccam completion powershell >> $PROFILE
 
 - skill ที่แนะนำคำสั่งสำหรับเข้าสู่ระบบหรือย้ายไฟล์ แต่ไม่รันคำสั่งเหล่านั้นเอง
 - คำสั่ง `/ccam:usage`, `/ccam:ext` และ `/ccam:switch`
-- skill `/ccam:agent-driven-development` ซึ่งรันงานแต่ละงานของแผนและการรีวิวผ่าน [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) การใช้งานของแผนจึงไปตกที่บัญชีอื่นของคุณ (ถ้ามีปลั๊กอินอยู่แล้ว ให้อัปเดตด้วย `/plugin update`)
+- skill `/ccam:agent-driven-development` ซึ่งรันงานแต่ละงานของแผนและการรีวิวผ่าน [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) การใช้งานของแผนจึงไปตกที่บัญชีอื่นของคุณ (ถ้ามีปลั๊กอินอยู่แล้ว ให้[อัปเดต](/docs/skills#3-update-or-remove))
 - hook สองตัว ([รายละเอียด](/features/next#inside-claude-code)) ตัวแรกแสดงการแจ้งเตือนในเทอร์มินัลเมื่อเซสชันหยุดเพราะถึงขีดจำกัดการใช้งาน และบน Linux กับ macOS ถ้าเปิด [`auto_switch`](/features/auto-switch) ไว้ ccam จะย้ายเซสชันไปยังบัญชีอื่นที่ยังเหลือโควตาต่อให้ ส่วนอีกตัวทำให้ `/ccam:switch [account]` ส่งต่อการสนทนาไปยังบัญชีอื่นได้
 
 hook เหล่านี้เรียก `ccam` จึงต้องมี ccam อยู่ใน `PATH` ที่ Claude Code มองเห็น ติดตั้งปลั๊กอินครั้งเดียวก็พอ เพราะทุกบัญชีที่ใช้ส่วนขยายและ `settings.json` ร่วมกันผ่านกลุ่ม (อย่างที่กลุ่ม `default` ทำ) จะโหลดปลั๊กอินนี้ทั้งหมด ดูได้ด้วย `ccam ext` ว่าบัญชีไหนโหลดปลั๊กอินแล้วบ้าง
+
+[Skills และปลั๊กอิน](/docs/skills)อธิบาย skill และคำสั่งแต่ละตัวว่าทำอะไร ใช้เมื่อไร และต้องพูดอะไรกับ Claude
 
 ## แผงเอเจนต์
 

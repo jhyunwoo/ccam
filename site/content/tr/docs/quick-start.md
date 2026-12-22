@@ -2,10 +2,10 @@
 title: "İlk kurulum"
 metaTitle: "İlk kurulum: Claude Code hesabı ekleme ve değiştirme"
 description: "ccam'i baştan kurun: Claude Code hesaplarınızı ekleyin, ayarlarınızı taşıyın, her birine ccwork gibi bir kısayol verin, eklentiyi açın ve kullanımı izleyin."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 Bu sayfa sizi yeni bir kurulumdan, aralarında tek kelimeyle geçiş yapabileceğiniz hesaplara kadar götürür. Önce [ccam'i kurun](/docs/install); ccam'in çalışması için Claude Code gerekir. Claude Code'u zaten kullanıyorsanız başlamadan önce bu sayfanın sonundaki [Zaten ~/.claude kullanıyor musunuz?](#already-using-claude) bölümünü okuyun.
@@ -95,7 +95,7 @@ Kullanım limitleriyle başa çıkmayı kolaylaştıran iki adım daha var. Önc
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-Eklenti, bir oturum kullanım limitinde durduğunda size haber verir ve ccam o hesabı çok erken yeniden seçmesin diye limiti kaydeder. Ayrıca `/ccam:switch` komutunu ekler; Claude da eklenti sayesinde bir görevin parçalarını `ccam agent` ile diğer hesaplarınıza verebilir. Bir kez kurmanız yeterlidir: `default` grubu uzantıları ve `settings.json` dosyasını paylaştığı için gruptaki her hesap eklentiyi alır. Eklentiyi hangi hesapların yüklediğini `ccam ext` gösterir ([Claude Code eklentisi](/docs/install#claude-code-plugin)).
+Eklenti, bir oturum kullanım limitinde durduğunda size haber verir ve ccam o hesabı çok erken yeniden seçmesin diye limiti kaydeder. Ayrıca `/ccam:switch` komutunu ekler; Claude da eklenti sayesinde bir görevin parçalarını `ccam agent` ile diğer hesaplarınıza verebilir. Bir kez kurmanız yeterlidir: `default` grubu uzantıları ve `settings.json` dosyasını paylaştığı için gruptaki her hesap eklentiyi alır. Eklentiyi hangi hesapların yüklediğini `ccam ext` gösterir. [Beceriler ve eklentiler](/docs/skills) sayfası her becerinin ve komutun ne işe yaradığını anlatır.
 
 Ardından hesap adını ve kullanımını Claude Code'un durum satırına ekleyin:
 

@@ -1,10 +1,10 @@
 ---
 title: "Utilisation de tous les comptes"
 description: "ccam usage affiche les limites sur 5 heures, hebdomadaires et par modèle de tous vos comptes Claude Code ; ccam statusline montre le compte et son utilisation."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 3
 translation: machine
-sourceHash: "62f0b1b43203"
+sourceHash: "280466733786"
 ---
 
 `ccam usage` indique, pour tous les comptes à la fois, quelle part de chaque limite est consommée : la limite sur 5 heures, la limite hebdomadaire et la limite hebdomadaire propre à chaque modèle (comme Fable). Consultez-le avant de lancer une longue tâche, ou quand Claude Code annonce qu'une limite approche, pour voir quel compte a encore de la marge. Pendant que vous travaillez, `ccam statusline` affiche le nom du compte et son utilisation dans la ligne d'état de Claude Code. Pour connaître les jetons et les coûts estimés derrière cette utilisation, `ccam ccusage` exécute [ccusage](https://ccusage.com) sur les conversations de tous les comptes ([voir plus bas](#tokens-and-costs-ccam-ccusage)).
@@ -84,7 +84,7 @@ Avec `usage_source = "claude"` en haut de `config.toml` (au-dessus du premier `[
 
 `--safe-mode` empêche les hooks, les serveurs MCP et les plugins du compte de démarrer, et aucune session n'est enregistrée. Chaque compte demande un démarrage de Claude Code (environ une seconde) : cette source est donc plus lente que `live`. Tous les comptes sont interrogés en même temps, chacun avec un délai maximal de 20 secondes, et le cache de 60 secondes s'applique comme d'habitude.
 
-Une connexion dont le jeton d'accès a expiré, ou expire dans les 5 minutes, a droit à 50 secondes : Claude Code renouvelle ce jeton au démarrage, et un renouvellement interrompu peut faire perdre la connexion. Si ccam abandonne une consultation, il demande à Claude Code de se terminer avec SIGTERM, pour que Claude Code achève un renouvellement déjà commencé (Windows n'a pas de SIGTERM : le processus y est donc arrêté net).
+Une connexion dont le jeton d'accès a expiré, ou expire dans les 5 minutes, a droit à 50 secondes : Claude Code renouvelle ce jeton au démarrage, et un renouvellement interrompu peut faire perdre la connexion. Si ccam abandonne une consultation, il accorde 5 secondes de plus à un tel renouvellement, puis demande à Claude Code de se terminer avec SIGTERM ; Claude Code attend alors 2 secondes de plus pour achever un renouvellement déjà commencé (Windows n'a pas de SIGTERM : le processus y est donc arrêté net).
 
 Une connexion entièrement expirée affiche `` login expired → `ccam login <name>` `` sans que Claude Code soit lancé. Claude Code présente cette requête comme expérimentale : s'il cesse d'y répondre, ccam affiche les chiffres enregistrés et `ccam doctor` le signale. Quand Claude Code répond que sa propre consultation a échoué, ccam affiche les chiffres enregistrés avec `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, et non une offre sans limites.
 
@@ -92,13 +92,13 @@ Avec `--dry-run`, ccam ne lance pas Claude Code, qui écrirait dans le dossier d
 
 ## Connexions expirées
 
-Un jeton d'accès dure quelques heures, et Claude Code le renouvelle à son démarrage. ccam ne le renouvelle pas à votre place, car renouveler une connexion pendant qu'une session Claude Code l'utilise pourrait déconnecter cette session. Un compte dont le jeton d'accès a expiré affiche ``access token expired; `ccam <name>` renews it when it starts``, au-dessus de ses chiffres enregistrés s'il en a : lancez-le une fois avec `ccam <name>`, et Claude Code renouvellera le jeton. Une connexion entièrement expirée, parce que son jeton de renouvellement a expiré ou que Claude Code l'a effacée après un refus du serveur, affiche `` login expired → `ccam login <name>` `` et demande une nouvelle connexion.
+Un jeton d'accès dure quelques heures, et Claude Code le renouvelle à son démarrage. `ccam usage` ne le renouvelle pas à votre place, car renouveler une connexion pendant qu'une session Claude Code l'utilise pourrait déconnecter cette session. Un compte dont le jeton d'accès a expiré affiche ``access token expired; `ccam <name>` renews it when it starts``, au-dessus de ses chiffres enregistrés s'il en a : lancez-le une fois avec `ccam <name>`, et Claude Code renouvellera le jeton, ou passez `--refresh`. Le [tableau de bord](/features/dashboard) renouvelle les jetons expirés comme le fait `--refresh`. Une connexion entièrement expirée, parce que son jeton de renouvellement a expiré ou que Claude Code l'a effacée après un refus du serveur, affiche `` login expired → `ccam login <name>` `` et demande une nouvelle connexion.
 
 ```sh
 ccam usage --refresh
 ```
 
-`--refresh` renouvelle lui-même les jetons d'accès expirés, mais seulement pour les comptes sans session Claude Code en cours, quelle que soit la façon dont cette session a été lancée. Il ne renouvelle jamais les connexions stockées dans le trousseau macOS ou dans un `~/.claude` importé, et un renouvellement peut prendre jusqu'à 30 secondes ([Renouveler les jetons](#renewing-tokens)). Comme il réécrit les jetons de connexion, il ne se combine pas avec `--dry-run` : `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
+`--refresh` renouvelle les jetons d'accès expirés. Une connexion stockée dans le trousseau macOS est renouvelée par Claude Code, que ccam démarre un instant dans le dossier du compte : cela fonctionne donc aussi pour les comptes en cours d'exécution et les comptes importés, et prend en général quelques secondes (50 au plus). Toute autre connexion, ccam la renouvelle lui-même, mais seulement pour les comptes sans session Claude Code en cours, quelle que soit la façon dont cette session a été lancée, et jamais dans un `~/.claude` importé ; cela peut prendre jusqu'à 30 secondes ([Renouveler les jetons](#renewing-tokens)). Comme il réécrit les jetons de connexion, il ne se combine pas avec `--dry-run` : `--dry-run cannot be combined with --refresh, which rewrites login tokens`.
 
 ## L'utilisation dans la ligne d'état
 
@@ -185,15 +185,18 @@ Quand rien d'autre n'est connu, le compte n'affiche que le relevé (`source: the
 
 ### Renouveler les jetons
 
-Les jetons de renouvellement sont à usage unique : chaque renouvellement en fournit un nouveau et invalide l'ancien. Si ccam renouvelait la connexion pendant que Claude Code tournait avec le même compte, cette session serait déconnectée. `ccam usage` lit donc les jetons et ne les écrit jamais, sauf si vous passez `--refresh`. Dans ce cas, ccam :
+Les jetons de renouvellement sont à usage unique : chaque renouvellement en fournit un nouveau et invalide l'ancien. Si ccam renouvelait la connexion pendant que Claude Code tournait avec le même compte, cette session serait déconnectée. `ccam usage` lit donc les jetons et ne les écrit jamais, sauf si vous passez `--refresh`.
+
+ccam n'écrit jamais dans le trousseau macOS. Pour une connexion expirée qui s'y trouve, il démarre Claude Code dans le dossier du compte avec la requête décrite [ci-dessus](#usage-from-claude-code-itself) : Claude Code renouvelle la connexion à son démarrage, sous ses propres verrous, si bien que les sessions en cours du compte restent connectées. ccam interroge ensuite le point de terminaison d'utilisation avec le jeton renouvelé. Un seul renouvellement d'une connexion a lieu à la fois, et `ccam rename`, `remove` et `logout` refusent d'agir entre-temps. Après Ctrl+C, un renouvellement déjà commencé dispose de 5 secondes de plus avant que ccam demande à Claude Code de se terminer. Si la connexion est toujours expirée ensuite, le compte affiche `token not renewed: still expired after running Claude Code`.
+
+Pour une connexion dans `.credentials.json`, ccam :
 
 1. refuse les comptes enregistrés sur place avec `ccam import`, puisque `claude` lancé directement peut utiliser cette connexion à l'insu de ccam ;
-2. refuse les connexions stockées dans le trousseau macOS ;
-3. prend un fichier de verrou, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, pour que deux processus ccam ne renouvellent jamais le même jeton ; tant que ce verrou est pris, le compte affiche `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` et `logout` prennent aussi ce verrou, et refusent d'agir pendant un renouvellement ;
-4. sous le verrou, refuse si une session du compte est en cours, quelle que soit la façon dont elle a été lancée (par ccam, avec `claude` lancé directement, depuis un IDE, ou en session en arrière-plan, dont le démon renouvelle lui-même la connexion), et renonce à la requête si un autre processus a déjà renouvelé le jeton ;
-5. n'envoie rien tant que Claude Code détient ses propres verrous de renouvellement dans le dossier du compte (`.oauth_refresh.lock`, `<folder>.lock`) : Claude Code est alors en train de renouveler cette connexion ;
-6. envoie le jeton de renouvellement au point de terminaison des jetons et attend la réponse jusqu'à 30 secondes, le délai que Claude Code accorde à ses propres renouvellements. Une fois envoyée, une requête n'est jamais interrompue, même par Ctrl+C : le serveur a peut-être déjà remplacé le jeton de renouvellement, et seule sa réponse contient la nouvelle connexion. Ctrl+C ou la fermeture du terminal met fin aux autres consultations, et ccam quitte (avec le code 130 après Ctrl+C) une fois la réponse enregistrée ;
-7. enregistre sous le verrou d'écriture de Claude Code (`.storage-write.lock`) et ne modifie que les champs de jeton de `.credentials.json`, dans son état du moment : ce que Claude Code a écrit entre-temps (une connexion MCP) reste, une connexion que Claude Code a renouvelée entre-temps est conservée, et une déconnexion n'est jamais annulée. Quand la réponse indique la durée de vie du nouveau jeton de renouvellement, ccam l'enregistre dans `refreshTokenExpiresAt`, comme le fait Claude Code.
+2. prend un fichier de verrou, `~/.local/state/ccam/locks/profile-<name>.refresh.lock`, pour que deux processus ccam ne renouvellent jamais le même jeton ; tant que ce verrou est pris, le compte affiche `token not renewed: another ccam process is using this login right now (a refresh, rename, remove or logout)`. `ccam rename`, `remove` et `logout` prennent aussi ce verrou, et refusent d'agir pendant un renouvellement ;
+3. sous le verrou, refuse si une session du compte est en cours, quelle que soit la façon dont elle a été lancée (par ccam, avec `claude` lancé directement, depuis un IDE, ou en session en arrière-plan, dont le démon renouvelle lui-même la connexion), et renonce à la requête si un autre processus a déjà renouvelé le jeton ;
+4. n'envoie rien tant que Claude Code détient ses propres verrous de renouvellement dans le dossier du compte (`.oauth_refresh.lock`, `<folder>.lock`) : Claude Code est alors en train de renouveler cette connexion ;
+5. envoie le jeton de renouvellement au point de terminaison des jetons et attend la réponse jusqu'à 30 secondes, le délai que Claude Code accorde à ses propres renouvellements. Une fois envoyée, une requête n'est jamais interrompue, même par Ctrl+C : le serveur a peut-être déjà remplacé le jeton de renouvellement, et seule sa réponse contient la nouvelle connexion. Ctrl+C ou la fermeture du terminal met fin aux autres consultations, et ccam quitte (avec le code 130 après Ctrl+C) une fois la réponse enregistrée ;
+6. enregistre sous le verrou d'écriture de Claude Code (`.storage-write.lock`) et ne modifie que les champs de jeton de `.credentials.json`, dans son état du moment : ce que Claude Code a écrit entre-temps (une connexion MCP) reste, une connexion que Claude Code a renouvelée entre-temps est conservée, et une déconnexion n'est jamais annulée. Quand la réponse indique la durée de vie du nouveau jeton de renouvellement, ccam l'enregistre dans `refreshTokenExpiresAt`, comme le fait Claude Code.
 
 Un renouvellement qui n'aboutit pas en donne la raison, sur la ligne du compte ou au-dessus de ses chiffres enregistrés : par exemple `token not renewed: a session is running`, ou `login may be lost: …` quand une requête a été envoyée mais que sa réponse n'a pas pu être utilisée ou enregistrée, avec le conseil d'exécuter `ccam login <name>` si Claude Code vous demande ensuite de vous connecter.
 
@@ -218,7 +221,7 @@ Sous Windows, le chemin de ccam est écrit avec des barres obliques et `~` pour 
 ## Sécurité et cas particuliers
 
 - `ccam usage` ne modifie jamais les fichiers de jetons, sauf si vous passez `--refresh`. Quand un jeton d'accès a expiré, lancez le compte une fois avec `ccam <name>`, et Claude Code le renouvelle. Une connexion entièrement expirée demande `ccam login <name>`.
-- `--refresh` ne touche jamais aux comptes en cours d'utilisation (même quand Claude Code a été lancé sans ccam), aux comptes importés ni aux connexions du trousseau. Un renouvellement refusé affiche les chiffres enregistrés et la raison (`token not renewed: …`).
+- `--refresh` ne touche jamais au fichier de connexion d'un compte en cours d'utilisation (même quand Claude Code a été lancé sans ccam) ni à celui d'un compte importé, et laisse à Claude Code les connexions du trousseau. Un renouvellement refusé affiche les chiffres enregistrés et la raison (`token not renewed: …`).
 - Le point de terminaison d'utilisation n'est pas documenté publiquement et peut changer. Dans ce cas, vous voyez quand même les chiffres enregistrés, et `ccam doctor` signale le changement de format.
 - Sans chiffres enregistrés ni réponse, la ligne du compte affiche `lookup failed:` et la raison, par exemple `no saved usage` avec `--source cache`.
 - Les fichiers de cache ne contiennent que des pourcentages et des heures de réinitialisation, jamais de jetons.

@@ -1,10 +1,10 @@
 ---
 title: "Subagenten mit anderen Konten"
 description: "ccam agent gibt einen Teil einer Claude Code-Aufgabe an ein anderes Konto ab und liefert Claudes Antwort. So teilen sich mehrere Konten eine lange Aufgabe."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Die eingebauten Subagenten von Claude Code laufen mit dem Konto der Sitzung, die sie startet, und verbrauchen deshalb dessen Nutzung. `ccam agent "<task>"` dagegen führt eine Aufgabe mit `claude -p` im selben Ordner aus, aber mit einem anderen deiner Konten. Danach gibt der Befehl Claudes letzte Antwort aus. Ruft eine Claude Code-Sitzung den Befehl auf, arbeitet er wie ein Subagent, der die Nutzung eines anderen Kontos verbraucht. So kann eine lange Aufgabe auch dann weitergehen, wenn das Konto der Sitzung selbst schon am Limit wäre. In [herdr oder der Herdr-App](/guides/herdr) kann er stattdessen in einem eigenen Pane oder Terminal laufen, wo du ihm zusiehst und seine Berechtigungsabfragen beantwortest ([In herdr](#in-herdr)).
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ### Einen ganzen Plan mit anderen Konten ausführen
 
-Der Skill `/ccam:agent-driven-development` des ccam-Plugins führt einen Implementierungsplan so aus wie die „subagent-driven development“ von superpowers: mit einem Implementierer für jede Aufgabe, einem Review nach jeder Aufgabe und einem umfassenden Review am Ende. Er startet aber jeden dieser Schritte mit `ccam agent`, sodass die Nutzung des Plans auf deine anderen Konten verteilt wird statt auf das Konto der Sitzung. Um zu beheben, was ein Review findet, setzt er denselben Agenten mit `--resume` fort, damit der Agent sein Gespräch behält. Hat kein Konto Spielraum (Exit-Code 75), erledigt er genau diese eine Aufgabe stattdessen mit dem eigenen Subagenten der Sitzung. Installiere das Plugin wie unter [Claude Code-Plugin](/docs/install#claude-code-plugin) beschrieben, oder führe `/plugin update` aus, wenn du es schon hast.
+Der Skill `/ccam:agent-driven-development` des ccam-Plugins führt einen Implementierungsplan so aus wie die „subagent-driven development“ von superpowers: mit einem Implementierer für jede Aufgabe, einem Review nach jeder Aufgabe und einem umfassenden Review am Ende. Er startet aber jeden dieser Schritte mit `ccam agent`, sodass die Nutzung des Plans auf deine anderen Konten verteilt wird statt auf das Konto der Sitzung. Um zu beheben, was ein Review findet, setzt er denselben Agenten mit `--resume` fort, damit der Agent sein Gespräch behält. Hat kein Konto Spielraum (Exit-Code 75), erledigt er genau diese eine Aufgabe stattdessen mit dem eigenen Subagenten der Sitzung. Installiere das Plugin wie unter [Claude Code-Plugin](/docs/install#claude-code-plugin) beschrieben, oder [aktualisiere es](/docs/skills#3-update-or-remove), wenn du es schon hast.
 
 ### Agenten beobachten
 
@@ -160,7 +160,7 @@ Die zweite Zeile erscheint, wenn der Agent wegen einer Berechtigungsabfrage anh�
 - **Wenn das Pane ccam nicht starten kann (herdr).** ccam startet den Agenten, indem es einen kurzen `ccam`-Befehl in die Shell des Panes tippt, also muss `ccam` im `PATH` dieser Shell liegen. Startet das Pane ihn nicht, schließt ccam das Pane, das es für diesen Lauf geöffnet hat (ein Pane, das `--resume` wiederverwendet hat, bleibt offen), nennt den Grund auf der Standardfehlerausgabe und führt die Aufgabe stattdessen im Hintergrund aus. Ist ccam im Pane gestartet, erkennt herdr die Claude Code-Sitzung des Agenten aber nicht, beendet ccam sie, schließt das Pane und endet mit `1`. Schlägt ccam im Pane fehl, bevor Claude Code läuft, zum Beispiel weil `claude` nicht gefunden wurde, bleibt das Pane mit diesem Fehler offen, und ccam endet mit `1`. Die Herdr-App startet ccam über seinen vollständigen Pfad, ohne Shell, sodass ccam dort in keinem PATH liegen muss. Dort enden Fehler genauso: Das Terminal, das ccam nicht gestartet hat, wird entfernt und die Aufgabe läuft im Hintergrund, und ein Terminal, in dem ccam oder Claude Code fehlgeschlagen ist, bleibt zum Nachlesen stehen.
 - **Außerhalb von herdr und unter Windows.** `--pane` außerhalb eines herdr-Panes und eines Terminals der Herdr-App endet mit `2`. Unter Windows führt es den Agenten im Hintergrund aus und sagt das auf der Standardfehlerausgabe, weil sich Claude Code dort nur durch Abbrechen des Prozesses beenden lässt.
 
-Ist das [ccam-Plugin](/docs/install#claude-code-plugin) installiert, ergänzen sein Skill und `/ccam:agent-driven-development` bei den Agenten, die sie starten, `--pane`, sobald Claude Code in herdr oder der Herdr-App läuft, und schließen die herdr-Panes, die sie geöffnet haben, wenn sie damit fertig sind (ccam entfernt ein Terminal der Herdr-App selbst). Führe `/plugin update` aus, wenn du das Plugin schon hast.
+Ist das [ccam-Plugin](/docs/install#claude-code-plugin) installiert, ergänzen sein Skill und `/ccam:agent-driven-development` bei den Agenten, die sie starten, `--pane`, sobald Claude Code in herdr oder der Herdr-App läuft, und schließen die herdr-Panes, die sie geöffnet haben, wenn sie damit fertig sind (ccam entfernt ein Terminal der Herdr-App selbst). Hast du das Plugin schon, [aktualisiere es](/docs/skills#3-update-or-remove).
 
 ## So funktioniert es
 

@@ -2,10 +2,10 @@
 title: "ccamのインストール"
 metaTitle: "Linux、macOS、Windowsにccamをインストール"
 description: "Linux、macOS、Windowsに、コマンド1つ、.debパッケージ、go installのいずれかでccamをインストールし、ccam updateで更新します。先にClaude Codeが必要です。"
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccamはClaude Codeを起動するツールなので、先に[Claude Code](https://docs.claude.com/en/docs/claude-code/overview)をインストールし、`claude --version`が実行できることを確認してください。
@@ -89,10 +89,12 @@ ccamを十分に活用するには、ccamプラグインをインストールし
 
 - ログインやファイルの移動を伴うコマンドを提案するだけで、自分では実行しないスキル
 - `/ccam:usage`、`/ccam:ext`、`/ccam:switch`の各コマンド
-- スキル`/ccam:agent-driven-development`。計画のタスクとそのレビューを[`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts)で実行するので、計画の使用量はほかのアカウントにかかります（すでにプラグインを入れている場合は、`/plugin update`で更新してください）
+- スキル`/ccam:agent-driven-development`。計画のタスクとそのレビューを[`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts)で実行するので、計画の使用量はほかのアカウントにかかります（すでにプラグインを入れている場合は、[アップデート](/docs/skills#3-update-or-remove)してください）
 - 2つのフック（[詳細](/features/next#inside-claude-code)）。1つは、セッションが使用量の上限で止まったときにターミナルに通知を表示します。LinuxとmacOSで[`auto_switch`](/features/auto-switch)を有効にしていれば、続いてccamがそのセッションを余裕のある別のアカウントに移します。もう1つは、`/ccam:switch [account]`で会話を別のアカウントに引き渡せるようにします。
 
 フックは`ccam`を実行するので、ccamはClaude Codeから見える`PATH`上に置く必要があります。プラグインのインストールは1回で済みます。`default`グループのように、グループで拡張機能と`settings.json`を共有しているアカウントは、どれもこのプラグインを読み込むからです。どのアカウントが読み込んでいるかは`ccam ext`で確認できます。
+
+[スキルとプラグイン](/docs/skills)では、各スキルとコマンドの働き、使う場面、Claudeへの頼み方を説明しています。
 
 ## Agentsペイン
 

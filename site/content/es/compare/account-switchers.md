@@ -1,10 +1,10 @@
 ---
 title: "ccam y otros selectores de cuentas de Claude Code"
 description: "ccam frente a claude-swap, CCS, clausona, clauth, CAAM, cux y otras herramientas para cambiar de cuenta en Claude Code, y qué enfoque conviene en cada caso."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 Las herramientas para cambiar de cuenta en Claude Code siguen uno de dos enfoques. La mayoría intercambia el inicio de sesión dentro de la única carpeta `~/.claude`, de modo que solo hay una cuenta activa en cada momento. Otras, entre ellas ccam, dan a cada cuenta su propia carpeta con `CLAUDE_CONFIG_DIR`, de modo que todas las cuentas mantienen la sesión iniciada y varias pueden ejecutarse a la vez. ccam agrega configuración y servidores MCP compartidos, y continúa una conversación en la carpeta de otra cuenta.
@@ -54,7 +54,7 @@ ccswap es una bifurcación de claude-swap que también gestiona inicios de sesi�
 
 ccam nunca copia un inicio de sesión de Claude de un sitio a otro. El inicio de sesión de cada cuenta se queda en su carpeta, o en macOS en el elemento del Llavero propio de esa carpeta, y quien lo renueva es Claude Code. No hay ninguna copia guardada que pueda desincronizarse. Un `~/.claude` existente registrado con `ccam import` conserva el elemento del Llavero que usa `claude` a secas, así que la sesión sigue iniciada en ambos casos.
 
-ccam solo renueva por sí mismo un token vencido cuando se lo pides, con `ccam usage --refresh` o con `r` en el panel. Antes toma un bloqueo, y se niega mientras esa cuenta esté en ejecución, sin importar cómo se haya iniciado Claude Code (incluidas las sesiones en segundo plano y su daemon), y mientras el propio Claude Code esté renovando ese inicio de sesión. Así, nunca rota un token mientras una sesión lo está usando.
+ccam renueva un token vencido solo en el panel y con `ccam usage --refresh`. Si el inicio de sesión está en el Llavero de macOS, inicia Claude Code un momento y hace que él renueve el token. Cualquier otro inicio de sesión lo renueva ccam por sí mismo: antes toma un bloqueo, y se niega mientras esa cuenta esté en ejecución, sin importar cómo se haya iniciado Claude Code (incluidas las sesiones en segundo plano y su daemon), y mientras el propio Claude Code esté renovando ese inicio de sesión. Así, nunca rota un token mientras una sesión lo está usando.
 
 ### De forma predeterminada, no hay nada entre tú y Claude Code
 

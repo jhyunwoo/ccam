@@ -1,10 +1,10 @@
 ---
 title: "Subagents a kan wasu asusai"
 description: "ccam agent yana gudanar da ɓangaren aikin Claude Code da wani asusunka, ya dawo da amsar Claude, don dogon aiki ɗaya ya kashe amfanin asusai da dama."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Claude Code yana da nasa subagents, amma suna gudana ne da asusun zaman da ya fara su, shi ya sa amfanin wannan asusun suke kashewa. `ccam agent "<task>"` kuwa yana gudanar da aiki da `claude -p` a cikin wannan foldar, amma da wani daga cikin asusanka, sannan ya buga amsar Claude ta ƙarshe. Idan aka kira shi daga zaman Claude Code, yana aiki kamar subagent da ke kashe amfanin wani asusu dabam, don haka dogon aiki ɗaya zai iya ci gaba har bayan lokacin da amfanin asusun zaman zai ƙare. A cikin [herdr ko Herdr app](/guides/herdr), yana iya gudana a cikin pane ko terminal na kansa maimakon haka, inda kake kallon aikinsa kuma ka amsa tambayoyin izininsa ([A cikin herdr](#in-herdr)).
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ### Gudanar da cikakken shiri a kan wasu asusai
 
-Skill na plugin ɗin ccam `/ccam:agent-driven-development` yana gudanar da shirin aiwatarwa kamar yadda subagent-driven development na superpowers ke yi, wato da mai aiwatarwa ga kowane aiki, bita bayan kowane aiki da bita mai faɗi a ƙarshe, amma yana fara kowanne daga cikinsu da `ccam agent`, don amfanin shirin ya bazu a kan sauran asusanka maimakon na zaman da kansa. Don gyara abin da bita ya gano, yana ci gaba da wannan agent ɗin da `--resume`, don agent ɗin ya riƙe tattaunawarsa. Idan babu asusun da ke da sarari (lambar fita 75), yana yin wannan aikin ɗaya da subagent na zaman da kansa. Ka girka plugin ɗin kamar yadda aka bayyana a [plugin na Claude Code](/docs/install#claude-code-plugin), ko ka gudanar da `/plugin update` idan kana da shi tuni.
+Skill na plugin ɗin ccam `/ccam:agent-driven-development` yana gudanar da shirin aiwatarwa kamar yadda subagent-driven development na superpowers ke yi, wato da mai aiwatarwa ga kowane aiki, bita bayan kowane aiki da bita mai faɗi a ƙarshe, amma yana fara kowanne daga cikinsu da `ccam agent`, don amfanin shirin ya bazu a kan sauran asusanka maimakon na zaman da kansa. Don gyara abin da bita ya gano, yana ci gaba da wannan agent ɗin da `--resume`, don agent ɗin ya riƙe tattaunawarsa. Idan babu asusun da ke da sarari (lambar fita 75), yana yin wannan aikin ɗaya da subagent na zaman da kansa. Ka girka plugin ɗin kamar yadda aka bayyana a [plugin na Claude Code](/docs/install#claude-code-plugin), ko [ka sabunta shi](/docs/skills#3-update-or-remove) idan kana da shi tuni.
 
 ### Kallon agents
 
@@ -160,7 +160,7 @@ Layi na biyu yana bayyana idan agent ya tsaya don tambayar izini, na uku kuma sh
 - **Idan pane ya kasa fara ccam (herdr).** ccam yana fara agent ɗin ta hanyar rubuta wani umarnin `ccam` gajere a shell na pane, don haka dole ne `ccam` ya kasance a `PATH` na wannan shell ɗin. Idan pane bai fara shi ba, ccam yana rufe pane da ya buɗe don wannan gudun (pane da `--resume` ya sake amfani da shi yana nan a buɗe), yana faɗin dalili a standard error, sannan ya gudanar da aikin a bayan fage maimakon haka. Idan ccam ya fara a pane amma herdr bai gane Claude Code ɗin agent ɗin ba, ccam yana dakatar da shi, ya rufe pane, ya kuma fita da `1`. Idan ccam da ke pane ɗin ya gaza kafin Claude Code ya gudana, misali saboda ba a samu `claude` ba, pane ɗin yana nan a buɗe tare da wannan kuskure, ccam kuma yana fita da `1`. Herdr app yana fara ccam da cikakkiyar hanyarsa, ba tare da shell ba, don haka ba sai ccam ya kasance a wani PATH a can ba. Kasawarsa tana ƙarewa ta hanyoyi iri ɗaya: ana cire terminal da bai fara ccam ba ana kuma gudanar da aikin a bayan fage, kuma terminal da ccam ko Claude Code suka gaza a cikinsa yana nan don ka karanta.
 - **A wajen herdr da kan Windows.** `--pane` a wajen pane na herdr da terminal na Herdr app yana fita da `2`. A kan Windows yana gudanar da agent a bayan fage yana faɗin hakan a standard error, domin Claude Code a can ba za a iya kawo ƙarshensa ba sai ta kashe shi.
 
-Idan [plugin ɗin ccam](/docs/install#claude-code-plugin) yana nan, skill ɗinsa da `/ccam:agent-driven-development` suna ƙara `--pane` ga agents da suke fara duk lokacin da Claude Code ke gudana a cikin herdr ko Herdr app, kuma suna rufe panes na herdr da suka buɗe da zarar sun gama da su (ccam da kansa yana cire terminal na Herdr app). Ka gudanar da `/plugin update` idan kana da plugin ɗin tuni.
+Idan [plugin ɗin ccam](/docs/install#claude-code-plugin) yana nan, skill ɗinsa da `/ccam:agent-driven-development` suna ƙara `--pane` ga agents da suke fara duk lokacin da Claude Code ke gudana a cikin herdr ko Herdr app, kuma suna rufe panes na herdr da suka buɗe da zarar sun gama da su (ccam da kansa yana cire terminal na Herdr app). Idan kana da plugin ɗin tuni, [ka sabunta shi](/docs/skills#3-update-or-remove).
 
 ## Yadda yake aiki
 

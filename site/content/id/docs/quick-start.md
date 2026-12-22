@@ -2,10 +2,10 @@
 title: "Penyiapan pertama"
 metaTitle: "Penyiapan pertama: tambah dan ganti akun Claude Code"
 description: "Siapkan ccam dari awal: tambahkan akun Claude Code, bawa pengaturan lama, beri setiap akun pintasan seperti ccwork, aktifkan plugin, dan cek penggunaan."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 Halaman ini memandu Anda mulai dari ccam yang baru terinstal sampai punya beberapa akun yang bisa dipakai bergantian cukup dengan satu kata. [Instal ccam](/docs/install) lebih dulu; ccam memerlukan Claude Code. Jika Anda sudah memakai Claude Code, baca [Sudah memakai ~/.claude?](#already-using-claude) di akhir halaman ini sebelum mulai.
@@ -95,7 +95,7 @@ Dua langkah lagi agar batas penggunaan lebih mudah ditangani. Pertama, pasang pl
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-Plugin ini memberi tahu Anda saat sesi berhenti karena batas penggunaan, mencatat batas itu agar ccam tidak terlalu cepat memilih akun itu lagi, menambahkan `/ccam:switch`, dan memungkinkan Claude menyerahkan sebagian tugas ke akun Anda yang lain dengan `ccam agent`. Cukup pasang sekali: grup `default` membagikan ekstensi dan `settings.json`, jadi setiap akun di dalamnya ikut mendapat plugin ini. `ccam ext` menunjukkan akun mana saja yang memuatnya ([Plugin Claude Code](/docs/install#claude-code-plugin)).
+Plugin ini memberi tahu Anda saat sesi berhenti karena batas penggunaan, mencatat batas itu agar ccam tidak terlalu cepat memilih akun itu lagi, menambahkan `/ccam:switch`, dan memungkinkan Claude menyerahkan sebagian tugas ke akun Anda yang lain dengan `ccam agent`. Cukup pasang sekali: grup `default` membagikan ekstensi dan `settings.json`, jadi setiap akun di dalamnya ikut mendapat plugin ini. `ccam ext` menunjukkan akun mana saja yang memuatnya. [Skill dan plugin](/docs/skills) menjelaskan kegunaan setiap skill dan perintah.
 
 Lalu tampilkan nama akun dan penggunaannya di status line Claude Code:
 

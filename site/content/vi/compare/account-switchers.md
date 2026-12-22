@@ -1,10 +1,10 @@
 ---
 title: "ccam và các công cụ đổi tài khoản Claude Code khác"
 description: "So sánh ccam với claude-swap, CCS, clausona, clauth, CAAM, cux và các công cụ đổi tài khoản Claude Code khác, và cách làm nào hợp với nhu cầu nào."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 Các công cụ đổi tài khoản Claude Code đi theo một trong hai hướng. Phần lớn hoán đổi thông tin đăng nhập bên trong thư mục `~/.claude` duy nhất, nên mỗi lúc chỉ một tài khoản hoạt động. Một số khác, trong đó có ccam, cho mỗi tài khoản một thư mục riêng bằng `CLAUDE_CONFIG_DIR`, nên tài khoản nào cũng giữ được trạng thái đăng nhập và nhiều tài khoản có thể chạy cùng lúc. ccam còn thêm khả năng dùng chung cài đặt và máy chủ MCP, và làm tiếp một cuộc hội thoại trong thư mục của tài khoản khác.
@@ -54,7 +54,7 @@ ccswap là một bản fork của claude-swap, quản lý thêm cả thông tin 
 
 ccam không bao giờ sao chép thông tin đăng nhập Claude từ nơi này sang nơi khác. Thông tin đăng nhập của mỗi tài khoản nằm trong thư mục riêng, hoặc trên macOS là trong mục Chuỗi khóa (Keychain) riêng của thư mục đó, và chính Claude Code là chương trình gia hạn thông tin đó. Không có bản sao đã lưu nào có thể bị lệch. Một `~/.claude` có sẵn đăng ký bằng `ccam import` vẫn giữ mục Chuỗi khóa mà lệnh `claude` thông thường dùng, nên dù chạy theo cách nào, tài khoản vẫn giữ trạng thái đăng nhập.
 
-ccam chỉ tự gia hạn token đã hết hạn khi bạn yêu cầu, bằng `ccam usage --refresh` hoặc phím `r` trên bảng điều khiển. ccam lấy khóa trước, và từ chối gia hạn nếu tài khoản đó đang chạy, bất kể Claude Code khởi động theo cách nào (kể cả phiên chạy nền và daemon của chúng), hoặc nếu chính Claude Code đang gia hạn thông tin đăng nhập đó, nên ccam không bao giờ xoay vòng token trong lúc một phiên vẫn đang dùng token đó.
+ccam chỉ gia hạn token đã hết hạn trên bảng điều khiển và bằng `ccam usage --refresh`. Với thông tin đăng nhập trong Chuỗi khóa (Keychain) của macOS, ccam khởi động Claude Code trong chốc lát và để Claude Code gia hạn token. Thông tin đăng nhập nào khác thì ccam tự gia hạn: ccam lấy khóa trước, và từ chối gia hạn nếu tài khoản đó đang chạy, bất kể Claude Code khởi động theo cách nào (kể cả phiên chạy nền và daemon của chúng), hoặc nếu chính Claude Code đang gia hạn thông tin đăng nhập đó, nên ccam không bao giờ xoay vòng token trong lúc một phiên vẫn đang dùng token đó.
 
 ### Theo mặc định, không có gì chạy chen giữa bạn và Claude Code
 

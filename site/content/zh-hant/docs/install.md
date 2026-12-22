@@ -2,10 +2,10 @@
 title: "安裝 ccam"
 metaTitle: "在 Linux、macOS 和 Windows 上安裝 ccam"
 description: "在 Linux、macOS 或 Windows 上用一行指令、.deb 套件或 go install 安裝 ccam，之後用 ccam update 更新。請先安裝 Claude Code。"
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam 會替你啟動 Claude Code，所以請先安裝 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)，並確認 `claude --version` 能正常執行。
@@ -89,10 +89,12 @@ ccam completion powershell >> $PROFILE
 
 - 一個技能：會建議登入或移動檔案的指令，但從不自己執行；
 - `/ccam:usage`、`/ccam:ext` 和 `/ccam:switch` 這幾個指令；
-- 技能 `/ccam:agent-driven-development`：它會透過 [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) 執行計畫中的各項任務和審查，讓計畫的用量落在你的其他帳號上（如果已經安裝外掛，請用 `/plugin update` 更新）；
+- 技能 `/ccam:agent-driven-development`：它會透過 [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts) 執行計畫中的各項任務和審查，讓計畫的用量落在你的其他帳號上（如果已經安裝外掛，請[更新外掛](/docs/skills#3-update-or-remove)）；
 - 兩個 hook（[詳細說明](/features/next#inside-claude-code)）。第一個會在工作階段因用量限制而停止時顯示終端機通知；在 Linux 和 macOS 上開啟 [`auto_switch`](/features/auto-switch) 時，ccam 接著會把工作階段移到另一個還有額度的帳號。第二個讓 `/ccam:switch [account]` 能把對話交給另一個帳號。
 
 這些 hook 會執行 `ccam`，所以 ccam 必須位於 Claude Code 看得到的 `PATH` 中。外掛只需安裝一次：透過群組共用擴充功能和 `settings.json` 的帳號（`default` 群組就是如此）都會載入它。`ccam ext` 會列出哪些帳號載入了外掛。
+
+[技能與外掛](/docs/skills)說明每個技能和指令：它做什麼、什麼時候用，以及要對 Claude 說什麼。
 
 ## 代理窗格
 

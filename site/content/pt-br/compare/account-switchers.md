@@ -1,10 +1,10 @@
 ---
 title: "Trocar de conta no Claude Code: ccam e alternativas"
 description: "Como o ccam se compara a claude-swap, CCS, clausona, clauth, CAAM, cux e outras ferramentas de troca de conta do Claude Code, e qual abordagem escolher."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "e94105aa2a58"
+sourceHash: "a67314a8758c"
 ---
 
 As ferramentas para trocar de conta no Claude Code seguem uma de duas abordagens. A maioria troca o login dentro da única pasta `~/.claude`, e por isso só uma conta fica ativa por vez. Outras, como o ccam, dão a cada conta uma pasta própria com `CLAUDE_CONFIG_DIR`: assim, todas as contas continuam com login feito e várias podem rodar ao mesmo tempo. O ccam ainda acrescenta configurações e servidores MCP compartilhados e continua uma conversa na pasta de outra conta.
@@ -54,7 +54,7 @@ O ccswap é um fork do claude-swap que também gerencia logins do Codex. [claude
 
 O ccam nunca copia um login do Claude de um lugar para outro. O login de cada conta fica na pasta dela ou, no macOS, no item do Acesso às Chaves próprio dessa pasta, e quem o renova é o Claude Code. Não existe cópia salva que possa ficar dessincronizada. Um `~/.claude` que você já tinha e registrou com `ccam import` mantém o item do Acesso às Chaves que o `claude` simples usa, então o login continua funcionando nos dois casos.
 
-O ccam só renova por conta própria um token expirado quando você pede, com `ccam usage --refresh` ou com `r` no painel. Antes, ele obtém um bloqueio e se recusa a continuar enquanto aquela conta estiver em execução, não importa como o Claude Code foi iniciado (inclusive sessões em segundo plano e o daemon delas), e enquanto o próprio Claude Code estiver renovando aquele login. Assim, ele nunca troca o token de uma conta que tem uma sessão ativa.
+O ccam só renova um token expirado no painel e com `ccam usage --refresh`. Para um login no Acesso às Chaves do macOS, ele inicia o Claude Code por um instante e faz com que ele renove o token. Qualquer outro login o próprio ccam renova: antes, ele obtém um bloqueio e se recusa a continuar enquanto aquela conta estiver em execução, não importa como o Claude Code foi iniciado (inclusive sessões em segundo plano e o daemon delas), e enquanto o próprio Claude Code estiver renovando aquele login. Assim, ele nunca troca o token de uma conta que tem uma sessão ativa.
 
 ### Por padrão, nada roda entre você e o Claude Code
 

@@ -2,10 +2,10 @@
 title: "Questions fréquentes"
 metaTitle: "FAQ ccam : plusieurs comptes Claude Code"
 description: "Réponses aux questions sur ccam, les comptes Claude Code, les limites d'utilisation, le partage, la confidentialité et les systèmes pris en charge."
-updated: 2026-11-29
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "63d2a5791279"
+sourceHash: "8a178916aab6"
 ---
 
 ## ccam est-il un outil officiel d'Anthropic ?
@@ -40,7 +40,7 @@ Exécutez `ccam next --continue` dans le dossier : la commande fait passer la de
 
 ## ccam voit-il ou envoie-t-il mes identifiants ?
 
-ccam ne partage ni ne copie jamais votre connexion Claude d'un compte à l'autre, et ne copie jamais les connexions aux serveurs MCP. Il ne lit le jeton d'accès d'un compte que pour demander l'utilisation de ce compte au point de terminaison d'utilisation d'Anthropic : pour `ccam usage`, le tableau de bord, `ccam doctor` et les choix automatiques (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, et `auto_switch` quand une session atteint sa limite). Il ne renouvelle un jeton expiré que si vous le demandez, avec `ccam usage --refresh` ou `r` dans le tableau de bord ; avec `usage_source = "claude"`, il n'envoie aucun jeton nulle part et ne lit la connexion enregistrée (le fichier, ou l'entrée du trousseau macOS) que pour savoir si elle fonctionne encore. `ccam ext` et `ccam doctor` lisent les noms des connexions MCP d'un compte, jamais leurs jetons. ccam n'a aucune télémétrie. En dehors de ces consultations, la seule requête qu'il envoie de lui-même est la recherche, par le tableau de bord, d'une version plus récente de ccam sur GitHub, et elle ne transmet rien sur vous ni sur vos comptes.
+ccam ne partage ni ne copie jamais votre connexion Claude d'un compte à l'autre, et ne copie jamais les connexions aux serveurs MCP. Il ne lit le jeton d'accès d'un compte que pour demander l'utilisation de ce compte au point de terminaison d'utilisation d'Anthropic : pour `ccam usage`, le tableau de bord, `ccam doctor` et les choix automatiques (`ccam next --auto`, `ccam pick`, `ccam agent`, `--fallback`, et `auto_switch` quand une session atteint sa limite). Il ne renouvelle un jeton expiré que dans le tableau de bord et avec `ccam usage --refresh`, et fait renouveler par Claude Code une connexion qui se trouve dans le trousseau macOS ; avec `usage_source = "claude"`, il n'envoie aucun jeton nulle part et ne lit la connexion enregistrée (le fichier, ou l'entrée du trousseau macOS) que pour savoir si elle fonctionne encore. `ccam ext` et `ccam doctor` lisent les noms des connexions MCP d'un compte, jamais leurs jetons. ccam n'a aucune télémétrie. En dehors de ces consultations, la seule requête qu'il envoie de lui-même est la recherche, par le tableau de bord, d'une version plus récente de ccam sur GitHub, et elle ne transmet rien sur vous ni sur vos comptes.
 
 ## Comment se connecter sur un serveur distant ?
 
