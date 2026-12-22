@@ -4,7 +4,7 @@
 // Groups only decide where a page is listed; URLs keep their section folder.
 // Every English page must appear here exactly once (scripts/check-links.ts).
 export const nav = [
-  { key: "start", pages: ["docs/install", "docs/quick-start"] },
+  { key: "start", pages: ["docs/install", "docs/quick-start", "docs/skills"] },
   { key: "core", pages: ["features/accounts", "features/launch", "features/usage", "features/next", "features/auto-switch", "features/agent"] },
   { key: "how", pages: ["docs/how-it-works", "docs/account-selection", "features/share"] },
   { key: "more", pages: ["features/shortcuts", "features/folder", "features/dashboard", "features/mcp", "features/migrate", "features/pick", "features/agents", "features/api", "features/ext", "features/doctor", "features/update"] },

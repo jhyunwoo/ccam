@@ -2,10 +2,10 @@
 title: ccam 설치
 metaTitle: Linux, macOS, Windows에 ccam 설치
 description: "Linux, macOS, Windows에서 명령 한 줄이나 .deb 패키지, go install로 ccam을 설치하고 ccam update로 업데이트합니다. Claude Code가 먼저 설치되어 있어야 합니다."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 1
 translation: machine
-sourceHash: "917d953c0ef5"
+sourceHash: "674f843e4a05"
 ---
 
 ccam은 Claude Code를 대신 실행해 주는 도구이므로 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)를 먼저 설치하고 `claude --version`이 동작하는지 확인하세요.
@@ -89,10 +89,12 @@ ccam을 제대로 쓰려면 ccam 플러그인을 설치하세요. 사용량 한�
 
 - 스킬: 로그인하거나 파일을 옮기는 명령은 제안만 하고 직접 실행하지 않습니다.
 - 명령: `/ccam:usage`, `/ccam:ext`, `/ccam:switch`.
-- 스킬 `/ccam:agent-driven-development`: 계획의 작업과 리뷰를 [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts)로 실행해, 계획의 사용량이 내 다른 계정에 쌓이게 합니다. 이미 플러그인이 있다면 `/plugin update`로 업데이트하세요.
+- 스킬 `/ccam:agent-driven-development`: 계획의 작업과 리뷰를 [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts)로 실행해, 계획의 사용량이 내 다른 계정에 쌓이게 합니다. 이미 플러그인이 있다면 [업데이트](/docs/skills#3-update-or-remove)하세요.
 - 훅 두 개([자세히](/features/next#inside-claude-code)). 하나는 세션이 사용량 한도에 걸리면 터미널 알림을 띄웁니다. Linux와 macOS에서 [`auto_switch`](/features/auto-switch)를 켜 두었다면 ccam이 이어서 세션을 여유 있는 다른 계정으로 옮깁니다. 다른 하나는 `/ccam:switch [account]`로 대화를 다른 계정에 넘길 수 있게 합니다.
 
 훅이 `ccam`을 실행하므로 Claude Code가 보는 `PATH`에 ccam이 있어야 합니다. 플러그인은 한 번만 설치하면 됩니다. `default` 그룹처럼 확장 기능과 `settings.json`을 그룹으로 공유하는 계정은 모두 플러그인을 불러옵니다. 어느 계정이 플러그인을 불러오는지는 `ccam ext`로 확인합니다.
+
+[스킬과 플러그인](/docs/skills)에서 스킬과 명령마다 하는 일, 쓸 때, Claude에게 할 말을 설명합니다.
 
 ## 에이전트 패널
 

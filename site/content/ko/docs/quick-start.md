@@ -2,10 +2,10 @@
 title: 처음 설정하기
 metaTitle: "처음 설정하기: Claude Code 계정 추가와 전환"
 description: "ccam을 처음부터 설정합니다. Claude Code 계정을 추가하고, 기존 설정을 가져오고, ccwork 같은 단축 명령을 만들고, 플러그인을 켜고, 사용량을 확인합니다."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: machine
-sourceHash: "7ecd4619bbf0"
+sourceHash: "7582b43ac07f"
 ---
 
 설치를 막 마친 상태에서 시작해, 명령 한 단어로 계정을 바꿔 가며 쓸 수 있을 때까지 안내합니다. 먼저 [ccam을 설치](/docs/install)하세요. Claude Code가 설치되어 있어야 합니다. 이미 Claude Code를 쓰고 있다면 시작하기 전에 이 페이지 끝의 [이미 ~/.claude를 쓰고 있다면](#already-using-claude)을 읽어 보세요.
@@ -95,7 +95,7 @@ cat error.log | ccwork -p "what caused this?"
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-플러그인을 설치하면 세션이 사용량 한도에 걸렸을 때 알려 주고, 그 계정을 너무 일찍 다시 고르지 않도록 한도를 기록합니다. `/ccam:switch`도 생기고, Claude가 `ccam agent`로 작업 일부를 다른 계정에 맡길 수 있게 됩니다. 설치는 한 번이면 됩니다. `default` 그룹이 확장 기능과 `settings.json`을 공유하므로 그룹의 모든 계정에 플러그인이 들어갑니다. 어느 계정이 플러그인을 불러오는지는 `ccam ext`로 확인합니다([Claude Code 플러그인](/docs/install#claude-code-plugin)).
+플러그인을 설치하면 세션이 사용량 한도에 걸렸을 때 알려 주고, 그 계정을 너무 일찍 다시 고르지 않도록 한도를 기록합니다. `/ccam:switch`도 생기고, Claude가 `ccam agent`로 작업 일부를 다른 계정에 맡길 수 있게 됩니다. 설치는 한 번이면 됩니다. `default` 그룹이 확장 기능과 `settings.json`을 공유하므로 그룹의 모든 계정에 플러그인이 들어갑니다. 어느 계정이 플러그인을 불러오는지는 `ccam ext`로 확인합니다. 스킬과 명령을 어디에 쓰면 좋은지는 [스킬과 플러그인](/docs/skills)에서 설명합니다.
 
 그다음 Claude Code의 상태 표시줄에 계정 이름과 사용량을 띄웁니다.
 

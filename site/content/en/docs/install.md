@@ -2,7 +2,7 @@
 title: Install ccam
 metaTitle: Install ccam on Linux, macOS and Windows
 description: Install ccam on Linux, macOS or Windows with one command, a .deb package or go install, and update it with ccam update. Claude Code must be installed first.
-updated: 2026-12-05
+updated: 2026-12-22
 published: 2026-10-19
 order: 1
 translation: source
@@ -89,10 +89,12 @@ It adds:
 
 - a skill that suggests commands that log in or move files but never runs them;
 - the commands `/ccam:usage`, `/ccam:ext` and `/ccam:switch`;
-- the skill `/ccam:agent-driven-development`, which runs a plan's tasks and their reviews through [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), so the plan's usage lands on your other accounts (if you already have the plugin, update it with `/plugin update`);
+- the skill `/ccam:agent-driven-development`, which runs a plan's tasks and their reviews through [`ccam agent`](/features/agent#running-a-whole-plan-on-other-accounts), so the plan's usage lands on your other accounts (if you already have the plugin, [update it](/docs/skills#3-update-or-remove));
 - two hooks ([details](/features/next#inside-claude-code)). One shows a terminal notification when a session stops at a usage limit; on Linux and macOS, with [`auto_switch`](/features/auto-switch) on, ccam then moves the session to another account with room. The other lets `/ccam:switch [account]` hand the conversation to another account.
 
 The hooks run `ccam`, so it must be on the `PATH` Claude Code sees. Install the plugin once: accounts that share extensions and `settings.json` through a group, as the `default` group does, all load it. `ccam ext` shows which accounts load it.
+
+[Skills and plugins](/docs/skills) explains each skill and command: what it does, when to use it and what to say to Claude.
 
 ## Agents pane
 

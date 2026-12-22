@@ -141,3 +141,17 @@ Scope: the `## Set it up` section of `content/en/guides/herdr.md`, rewritten as 
 | 61 | LOW | R-36 | `content/en/guides/herdr.md` | No way to see that setup worked; `resume_agents_on_restore = false` in herdr's config turns restores off and was not mentioned. | A last step: the sidebar name, the `labels` and `keep` fields of `hc get`, a restore test with `herdr server stop` and its warning, and the setting. Problems and fixes names the setting too. |
 
 Checked and passing: no em or en dashes added; no buzzwords; no paragraph over 150 words; the one changed link target points at the new heading's anchor; `i18n-check --strict` passes for all 29 translations.
+
+## Audit 010, 2026-12-22 (skills page and token renewal)
+
+Scope: the new page `content/en/docs/skills.md` and the changed parts of `docs/install.md`, `docs/quick-start.md`, `docs/faq.md`, `docs/how-it-works.md`, `compare/account-switchers.md`, `features/agent.md`, `features/usage.md` and `features/dashboard.md`, with their Korean pages. The rules were applied by reading, plus scans for dashes, buzzwords and long paragraphs. A second reader checked every statement of the skills page against the plugins, ccam's source and Claude Code's documentation.
+
+| # | Priority | Rule | File | Finding | Action |
+|---|---|---|---|---|---|
+| 62 | HIGH | R-36 | `docs/skills.md`, `docs/install.md`, `features/agent.md` | `/plugin update` was given as a command to type in a session. Claude Code has no such command: a plugin is updated on the **Installed** tab of `/plugin` or with `claude plugin update`. | The skills page describes both; the other two pages link to that section. |
+| 63 | HIGH | R-36 | `docs/skills.md` | The page suggested handing out work without saying that agents in the default permission mode cannot change files, which accounts can help, or what the terms say about other seats. | A list "Before you hand out work" with the three points. |
+| 64 | MEDIUM | R-36 | `docs/skills.md` | Several statements were too strong: every review finding is fixed before the next task, the skill stops only before merges and pushes, the Herdr app shows the account, ccam takes a good account when none is named. | Corrected from the plan skill, `guides/herdr.md` and `internal/next/next.go`. |
+| 65 | MEDIUM | R-36 | `docs/faq.md`, `docs/how-it-works.md`, `compare/account-switchers.md` | "Renews an expired token only when you ask" is no longer true: the dashboard renews on opening, and Claude Code renews a login in the macOS Keychain. | Reworded. |
+| 66 | LOW | readability | `features/dashboard.md` | The paragraph deferred as #57 grew to 282 words. | Split in two; the expired token has its own paragraph. |
+
+Checked and passing: no em or en dashes added; no buzzwords; the anchors of the new and changed links exist; titles and descriptions within their widths. `i18n-check` passes for English and Korean. The other 28 languages do not have the skills page yet, and it fails for their versions of the changed pages until they are translated.

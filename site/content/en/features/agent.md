@@ -1,7 +1,7 @@
 ---
 title: Subagents on other accounts
 description: ccam agent runs part of a Claude Code task as another of your accounts and returns Claude's reply, so one long task uses the usage of several accounts.
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: source
 ---
@@ -74,7 +74,7 @@ ccam --dry-run agent "…"
 
 ### Running a whole plan on other accounts
 
-The ccam plugin's skill `/ccam:agent-driven-development` runs an implementation plan the way superpowers' subagent-driven development does, with an implementer for each task, a review after each task and a broad review at the end, but starts every one of them with `ccam agent`, so the plan's usage is spread over your other accounts instead of the session's own. To fix what a review finds, it follows the same agent up with `--resume`, so the agent keeps its conversation. When no account has room (exit code 75), it does that one job with the session's own subagent instead. Install the plugin as described in [Claude Code plugin](/docs/install#claude-code-plugin), or run `/plugin update` if you already have it.
+The ccam plugin's skill `/ccam:agent-driven-development` runs an implementation plan the way superpowers' subagent-driven development does, with an implementer for each task, a review after each task and a broad review at the end, but starts every one of them with `ccam agent`, so the plan's usage is spread over your other accounts instead of the session's own. To fix what a review finds, it follows the same agent up with `--resume`, so the agent keeps its conversation. When no account has room (exit code 75), it does that one job with the session's own subagent instead. Install the plugin as described in [Claude Code plugin](/docs/install#claude-code-plugin), or [update it](/docs/skills#3-update-or-remove) if you already have it.
 
 ### Watching agents
 
@@ -159,7 +159,7 @@ The second line appears when the agent stops for a permission prompt, and the th
 - **When the pane cannot start ccam (herdr).** ccam starts the agent by typing a short `ccam` command into the pane's shell, so `ccam` must be on that shell's `PATH`. When the pane does not start it, ccam closes the pane it opened for this run (a pane that `--resume` reused stays open), says why on stderr and runs the task in the background instead. When ccam started in the pane but herdr does not recognize the agent's Claude Code, ccam stops it, closes the pane and exits with `1`. When ccam in the pane failed before Claude Code ran, for example because `claude` was not found, the pane stays open with that error, and ccam exits with `1`. The Herdr app starts ccam by its full path, without a shell, so ccam need not be on any PATH there. Its failures end the same ways: the terminal that did not start ccam is removed and the task runs in the background, and a terminal where ccam or Claude Code failed stays for you to read.
 - **Outside herdr and on Windows.** `--pane` outside a herdr pane and a Herdr app terminal exits with `2`. On Windows it runs the agent in the background and says so on stderr, since a Claude Code there can only be ended by killing it.
 
-With the [ccam plugin](/docs/install#claude-code-plugin) installed, its skill and `/ccam:agent-driven-development` add `--pane` to the agents they start whenever Claude Code runs inside herdr or the Herdr app, and close the herdr panes they opened once they are done with them (ccam removes a Herdr app terminal itself). Run `/plugin update` if you already have the plugin.
+With the [ccam plugin](/docs/install#claude-code-plugin) installed, its skill and `/ccam:agent-driven-development` add `--pane` to the agents they start whenever Claude Code runs inside herdr or the Herdr app, and close the herdr panes they opened once they are done with them (ccam removes a Herdr app terminal itself). If you already have the plugin, [update it](/docs/skills#3-update-or-remove).
 
 ## How it works
 

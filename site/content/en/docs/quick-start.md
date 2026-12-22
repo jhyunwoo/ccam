@@ -2,7 +2,7 @@
 title: First setup
 metaTitle: "First setup: add and switch Claude Code accounts"
 description: "Set up ccam from the start: add your Claude Code accounts, bring over your settings, give each a shortcut such as ccwork, turn on the plugin and check usage."
-updated: 2026-12-05
+updated: 2026-12-22
 order: 2
 translation: source
 ---
@@ -94,7 +94,7 @@ Two more steps make usage limits easier to handle. First, install the ccam plugi
 /plugin install ccam --marketplace jhyunwoo/ccam
 ```
 
-The plugin tells you when a session stops at a usage limit, records the limit so ccam does not choose that account again too early, adds `/ccam:switch` and lets Claude hand parts of a task to your other accounts with `ccam agent`. Install it once: the `default` group shares extensions and `settings.json`, so every account in it gets the plugin. `ccam ext` shows which accounts load it ([Claude Code plugin](/docs/install#claude-code-plugin)).
+The plugin tells you when a session stops at a usage limit, records the limit so ccam does not choose that account again too early, adds `/ccam:switch` and lets Claude hand parts of a task to your other accounts with `ccam agent`. Install it once: the `default` group shares extensions and `settings.json`, so every account in it gets the plugin. `ccam ext` shows which accounts load it. [Skills and plugins](/docs/skills) explains what each skill and command is good for.
 
 Then put the account name and its usage in Claude Code's status line:
 

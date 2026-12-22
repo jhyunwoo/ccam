@@ -1,10 +1,10 @@
 ---
 title: 다른 계정에 작업 맡기기 (ccam agent)
 description: "ccam agent는 Claude Code 작업의 일부를 내 다른 계정으로 실행하고 Claude의 답을 돌려줍니다. 긴 작업 하나가 여러 계정의 사용량을 나눠 쓸 수 있습니다."
-updated: 2026-12-15
+updated: 2026-12-22
 order: 6
 translation: machine
-sourceHash: "5214391c48a1"
+sourceHash: "9e994d2f3275"
 ---
 
 Claude Code의 서브에이전트는 자신을 시작한 세션의 계정으로 실행되므로 그 계정의 사용량을 씁니다. `ccam agent "<task>"`는 같은 폴더에서 내 다른 계정으로 `claude -p`를 실행해 작업을 처리하고, Claude의 마지막 답을 출력합니다. Claude Code 세션에서 부르면 다른 계정의 사용량을 쓰는 서브에이전트처럼 동작하므로, 세션 계정의 사용량이 바닥날 시점이 지나도 긴 작업을 계속할 수 있습니다. [herdr나 Herdr 앱](/guides/herdr) 안에서는 대신 전용 패널이나 터미널에서 에이전트를 실행해, 작업하는 모습을 지켜보고 권한 프롬프트에 직접 답할 수도 있습니다([herdr에서](#in-herdr)).
@@ -75,7 +75,7 @@ ccam --dry-run agent "…"
 
 ### 계획 전체를 다른 계정에서 실행하기
 
-ccam 플러그인의 스킬 `/ccam:agent-driven-development`는 superpowers의 서브에이전트 기반 개발처럼 구현 계획을 실행합니다. 작업마다 구현자를 두고, 작업이 끝날 때마다 리뷰하고, 마지막에 전체 리뷰를 합니다. 다만 이 모두를 `ccam agent`로 시작하므로 계획의 사용량이 세션 계정이 아니라 내 다른 계정에 나뉩니다. 리뷰에서 나온 문제를 고칠 때는 같은 에이전트에 `--resume`으로 후속 작업을 맡겨 에이전트가 대화를 그대로 유지합니다. 여유 있는 계정이 없으면(종료 코드 75) 그 작업만 세션 자신의 서브에이전트가 처리합니다. 플러그인은 [Claude Code 플러그인](/docs/install#claude-code-plugin)에 나온 대로 설치하고, 이미 있다면 `/plugin update`를 실행하세요.
+ccam 플러그인의 스킬 `/ccam:agent-driven-development`는 superpowers의 서브에이전트 기반 개발처럼 구현 계획을 실행합니다. 작업마다 구현자를 두고, 작업이 끝날 때마다 리뷰하고, 마지막에 전체 리뷰를 합니다. 다만 이 모두를 `ccam agent`로 시작하므로 계획의 사용량이 세션 계정이 아니라 내 다른 계정에 나뉩니다. 리뷰에서 나온 문제를 고칠 때는 같은 에이전트에 `--resume`으로 후속 작업을 맡겨 에이전트가 대화를 그대로 유지합니다. 여유 있는 계정이 없으면(종료 코드 75) 그 작업만 세션 자신의 서브에이전트가 처리합니다. 플러그인은 [Claude Code 플러그인](/docs/install#claude-code-plugin)에 나온 대로 설치하고, 이미 있다면 [업데이트](/docs/skills#3-update-or-remove)하세요.
 
 ### 에이전트 확인하기
 
@@ -160,7 +160,7 @@ ccam: agent finished as side; follow up with: ccam agent --pane --resume 3f2c9a2
 - **패널이 ccam을 시작하지 못할 때(herdr).** ccam은 패널의 셸에 짧은 `ccam` 명령을 입력해 에이전트를 시작하므로, 그 셸의 `PATH`에 `ccam`이 있어야 합니다. 패널이 시작하지 못하면 ccam은 이번 실행을 위해 연 패널을 닫고(`--resume`이 다시 쓴 패널은 열어 둡니다) 이유를 표준 오류에 출력한 뒤 작업을 대신 백그라운드에서 실행합니다. 패널에서 ccam은 시작됐는데 herdr가 에이전트의 Claude Code를 인식하지 못하면 ccam은 에이전트를 멈추고 패널을 닫은 다음 `1`로 끝납니다. 패널 안의 ccam이 Claude Code를 실행하기 전에 실패하면(예: `claude`를 찾지 못한 경우) 패널은 그 오류를 보여 준 채 열려 있고, ccam은 `1`로 끝납니다. Herdr 앱은 셸을 거치지 않고 ccam을 전체 경로로 시작하므로, 거기서는 ccam이 어떤 PATH에도 있을 필요가 없습니다. 실패했을 때 끝나는 방식은 같습니다. ccam을 시작하지 못한 터미널은 지우고 작업을 백그라운드에서 실행하며, ccam이나 Claude Code가 실패한 터미널은 읽을 수 있도록 남겨 둡니다.
 - **herdr 밖과 Windows.** herdr 패널과 Herdr 앱 터미널 밖에서 `--pane`을 쓰면 `2`로 끝납니다. Windows에서는 에이전트를 백그라운드에서 실행하고 표준 오류에 그렇게 알립니다. Windows의 Claude Code는 강제로 종료하는 방법으로만 끝낼 수 있기 때문입니다.
 
-[ccam 플러그인](/docs/install#claude-code-plugin)을 설치했다면 플러그인의 스킬과 `/ccam:agent-driven-development`는 Claude Code가 herdr나 Herdr 앱 안에서 실행될 때마다 자기가 시작하는 에이전트에 `--pane`을 붙이고, 일을 마친 뒤에는 자기가 연 herdr 패널을 닫습니다(Herdr 앱 터미널은 ccam이 직접 지웁니다). 이미 플러그인이 있다면 `/plugin update`를 실행하세요.
+[ccam 플러그인](/docs/install#claude-code-plugin)을 설치했다면 플러그인의 스킬과 `/ccam:agent-driven-development`는 Claude Code가 herdr나 Herdr 앱 안에서 실행될 때마다 자기가 시작하는 에이전트에 `--pane`을 붙이고, 일을 마친 뒤에는 자기가 연 herdr 패널을 닫습니다(Herdr 앱 터미널은 ccam이 직접 지웁니다). 이미 플러그인이 있다면 [업데이트](/docs/skills#3-update-or-remove)하세요.
 
 ## 동작 방식
 
