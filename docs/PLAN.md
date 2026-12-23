@@ -1166,6 +1166,18 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - 대상은 이 저장소가 배포하는 플러그인이다. 소유자가 자기 계정에 둔 스킬(herdr-app, offload 등)은 넣지 않았다.
 - 영어와 한국어를 먼저 쓰고, 나머지 28개 언어는 소유자의 요청으로 같은 날 옮겼다(새 페이지 하나와 두 항목에서 바뀐 여덟 쪽). 언어마다 번역 에이전트 하나가 옮기고 다른 하나가 영어와 문장별로 맞춰 고쳤다. `i18n-check --strict`가 30개 언어 모두 통과한다.
 
+## 2026-12-23: ccam-agents의 폴링 비용과 동시 작업 개수
+
+- 증상(소유자): 이 Mac이 느리다. 측정해 보니 Claude Code 25개쯤이 각자 `ccam agent --list --session … --json`을 2초마다 띄웠고(초당 8회 이상), 한 번마다 `state/agent`의 기록 1,313개(30일치)를 모두 열어 CPU를 약 75~100 ms 썼다. 실행 중인 작업자는 4개뿐이었다.
+- 플러그인 `ccam-agents` 0.2.2: 살아 있는(`starting`·`running`·`waiting`) `ccam agent`가 있을 때만 2초마다 묻고, 없으면 10초마다 묻는다(`IDLE_LOOKS`). 목록 조회가 실패해도 같은 주기를 따른다. 처음 보는 대화 id가 나오거나(`/clear`, `/resume`) 화면이 떨어졌다 다시 붙으면 다음 확인 때 바로 묻는다. 하위 에이전트 실행의 정리(`reconcile`)는 프로세스를 띄우지 않으므로 그대로 2초마다 한다. 대가: 새 `ccam agent`가 패널과 상태 줄에 나타나기까지 최대 10초. 한도에 걸린 `--pane` 작업자가 다음 계정으로 옮겨 가는 사이(기록이 `moved`뿐인 동안)에 물으면 이어 받은 실행도 그만큼 늦게 보인다.
+- Bash의 `tool.call`에 훅을 걸어 `ccam agent` 시작을 알아채는 방법은 쓰지 않았다. 플러그인 API 문서에 따르면 그런 훅은 통과만 시켜도 그 도구의 일부 동작(플러그인이 대신 처리하는 호출의 실시간 출력 등)을 끄고, 늦어도 10초면 보이는 표시에 그만한 값어치가 없다.
+- `ccam agent --list --session`: `state/agent/callers`에 기록마다 쓴 시각(mtime)과 부른 세션을 적어 두고, 다른 세션의 기록은 그 뒤로 바뀌지 않았으면 열지 않는다. 새로 읽은 기록이 64개(`agentCallersMin`) 이상일 때만 이 파일을 다시 쓴다. 없거나 깨졌으면 전처럼 모두 연다. `--dry-run`은 쓰지 않는다. `--session` 없는 목록은 그대로다.
+- 벤치마크 `BenchmarkAgentListSession`(기록 1,300개): 88.8 ms → 22.9 ms(-74%, p=0.002, 부하가 높은 Mac에서). 실행 경로(`ccam <이름>`)는 바뀌지 않았다.
+- 플러그인 `ccam` 0.7.1: ccam 스킬에 "How many agents at once" 절. 작업자를 둘 이상 띄우기 전에 CPU 스레드·메모리·부하를 보고(macOS·Linux·Windows 명령), 빌드·테스트·브라우저 작업은 스레드/4와 메모리 GB/4 중 작은 쪽, 읽기·검토만 하면 /2로 정한다. 이미 바쁘면 하나만 띄우고, 사용자가 동시 개수를 말하면 그 수를 쓴다.
+- 스킬 시험(하위 에이전트, 실행 없이 명령만 답함): 절이 없을 때 같은 부탁에 8개(사양을 보지 않음), 2개, 3개(어림)로 갈렸다. 절을 넣은 뒤 표대로 정했고, "all in parallel"을 사용자가 정한 개수로 읽은 한 번 때문에 그 문장을 고쳤다.
+- 리뷰(다른 작업자): 중요 0, 사소 7. 위의 옮겨 가는 사이 하나는 대가로 남기고 나머지는 고쳤다(실패하는 조회가 2초마다 반복, 다시 붙은 화면이 10초 기다림, `--dry-run`의 쓰기, 스킬의 바쁠 때 규칙과 Linux 메모리 열, 이 절의 틀린 문장 둘).
+- 테스트: cli `TestAgentListReadsOtherSessionsOnce`·`TestAgentListSeesChangesAfterCallersFile`·`TestAgentListDryRunWritesNoCallersFile`, 플러그인 `asks ccam every 10 s while none of its agents is live` 등 다섯.
+
 ## 2026-12-23: `--no-auto-switch`, 한 세션을 시작한 계정에 두기
 
 - 소유자 요청: auto_switch를 켜 둔 채로도 Claude Security 스캔처럼 한 계정, 한 세션에서 끝까지 돌아야 하는 작업을 위한 시작 플래그. 설계는 docs/superpowers/specs/2026-12-23-no-auto-switch-design.md.
