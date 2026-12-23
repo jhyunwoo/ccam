@@ -15,6 +15,9 @@ import { isLive, layout } from './flow'
 const PANE = 'ccam-agents'
 const TITLE = 'ccam agents'
 const PERIOD = 2000
+// Looks that leave ccam out while no agent it listed is live, so it runs
+// every 10 s: each run costs the computer a process, in every open session.
+const IDLE_LOOKS = 4
 // After ccam turns out missing or too old to list agents.
 const SLOW_PERIOD = 60_000
 // While a run is live: the spinner, the elapsed times and the bar heads move.
@@ -81,6 +84,8 @@ const setError = async ($: EngineInterface, text: string) => {
 let timer: Timer | undefined
 let period = 0
 let isPolling = false
+// How many more looks leave ccam out.
+let idle = 0
 // null until this copy of the module has set the status once.
 let shownStatus: string | undefined | null = null
 let redraw: Timer | undefined
@@ -244,6 +249,7 @@ const look = async ($: EngineInterface): Promise<number> => {
   // surface later, so every look asks again.
   if ((await $.session.surfaces()).length === 0) {
     stopRedraw()
+    idle = 0
     return PERIOD
   }
   // A failed check or refresh waits for the next look; ccam is still asked
@@ -254,6 +260,11 @@ const look = async ($: EngineInterface): Promise<number> => {
   } finally {
     await refresh($).catch(() => undefined)
   }
+}
+
+// Leaves ccam out of the next looks unless an agent in list is live.
+const rest = (list: readonly CcamAgent[]) => {
+  idle = list.some(one => isLive(one.state)) ? 0 : IDLE_LOOKS
 }
 
 const askCcam = async ($: EngineInterface): Promise<number> => {
@@ -267,6 +278,11 @@ const askCcam = async ($: EngineInterface): Promise<number> => {
   if (!ids.includes(id)) {
     ids = [...ids, id].slice(-MAX_SESSIONS)
     await update($, sessions, () => ids)
+    idle = 0
+  }
+  if (idle > 0) {
+    idle--
+    return PERIOD
   }
 
   let ran: ProcessRunResult
@@ -287,11 +303,13 @@ const askCcam = async ($: EngineInterface): Promise<number> => {
       $,
       `ccam agent --list failed: ${firstLine(ran.stderr) || `exit code ${ran.exitCode}`}`,
     )
+    rest(await read($, agents))
     return PERIOD
   }
   const list = parse(ran.stdout)
   if (list === undefined) {
     await setError($, 'ccam agent --list did not print a JSON list.')
+    rest(await read($, agents))
     return PERIOD
   }
 
@@ -299,6 +317,7 @@ const askCcam = async ($: EngineInterface): Promise<number> => {
   if (JSON.stringify(list) !== JSON.stringify(await read($, agents))) {
     await update($, agents, () => list)
   }
+  rest(list)
 
   return PERIOD
 }

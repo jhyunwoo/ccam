@@ -204,6 +204,71 @@ test("lists this session's agents on every surface", async ($, on) => {
   }
 })
 
+test('asks ccam every 10 s while none of its agents is live', async ($, on) => {
+  const { clock, world } = engine(on)
+  world.answer = listing([agent({ state: 'done', ended_at: '2026-12-05T09:59:00Z' })])
+  await $.session.start(START)
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(1)
+
+  await clock.advance(9_999)
+  expect(world.runs).toHaveLength(1)
+  await clock.advance(1)
+  expect(world.runs).toHaveLength(2)
+})
+
+test('asks ccam every 2 s while one of its agents is live', async ($, on) => {
+  const { clock, world } = engine(on)
+  await $.session.start(START)
+  for (const state of ['starting', 'running', 'waiting']) {
+    world.answer = listing([agent({ state })])
+    await clock.advance(10_000)
+    const before = world.runs.length
+    await clock.advance(6000)
+    expect(world.runs).toHaveLength(before + 3)
+  }
+})
+
+test('asks ccam at the next look when the conversation changes', async ($, on) => {
+  const { clock, world } = engine(on)
+  await $.session.start(START)
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(1)
+
+  world.transcriptPath = '/home/me/.claude/projects/-repo/s-2.jsonl'
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(2)
+})
+
+test('a listing that keeps failing is asked for every 10 s while no agent is live', async ($, on) => {
+  const { clock, world } = engine(on)
+  await $.session.start(START)
+  for (const answer of [
+    { exitCode: 1, stdout: '', stderr: 'ccam: cannot read the records\n' },
+    { exitCode: 0, stdout: 'not json', stderr: '' },
+  ]) {
+    world.answer = answer
+    await clock.advance(10_000)
+    const before = world.runs.length
+    await clock.advance(20_000)
+    expect(world.runs).toHaveLength(before + 2)
+  }
+})
+
+test('asks ccam at once when a surface attaches again', async ($, on) => {
+  const { clock, world } = engine(on)
+  await $.session.start(START)
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(1)
+
+  world.surfaces = []
+  await clock.advance(20_000)
+  expect(world.runs).toHaveLength(1)
+  world.surfaces = ['desktop']
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(2)
+})
+
 test('opens the pane once at the first agent', async ($, on) => {
   const { clock, world } = engine(on)
   await $.session.start(START)
@@ -211,7 +276,7 @@ test('opens the pane once at the first agent', async ($, on) => {
   expect(world.opens).toEqual([])
 
   world.answer = listing([agent({})])
-  await clock.advance(2000)
+  await clock.advance(10_000)
   expect(world.opens).toEqual(['ccam-agents'])
 
   await clock.advance(2000)
@@ -278,11 +343,12 @@ test('old ccam slows the poll and says so', async ($, on) => {
 
   await clock.advance(59_999)
   expect(world.runs).toHaveLength(1)
-  world.answer = listing([])
+  world.answer = listing([agent({})])
   await clock.advance(1)
   expect(world.runs).toHaveLength(2)
 
-  // Once ccam answers, the line goes and the poll is back to every 2 s.
+  // Once ccam answers, the line goes and, with an agent live, the poll is
+  // back to every 2 s.
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /newer ccam/ })).toBeUndefined()
   await ui.unmount()
@@ -465,6 +531,7 @@ test('a failed listing keeps the last list under the error', async ($, on) => {
 
 test('skips a poll while one is still running', async ($, on) => {
   const { clock, world } = engine(on)
+  world.answer = listing([agent({})])
   await $.session.start(START)
 
   world.lateMs = 5000
@@ -749,7 +816,7 @@ test('names the account once a ccam agent does', async ($, on) => {
     agent({ caller: 'home' }),
     agent({ session_id: 'a-2', caller: '', started_at: '2026-12-05T09:59:00Z' }),
   ])
-  await clock.advance(2000)
+  await clock.advance(10_000)
   expect(await header()).toMatch(/^◆ main · home  idle/)
 })
 
