@@ -2,7 +2,10 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -157,6 +160,128 @@ func TestAgentListShowsPane(t *testing.T) {
 	out, errOut, code = c.run("", "agent", "--list", "--json")
 	if code != 0 || !strings.Contains(out, `"pane": "w1:p4"`) {
 		t.Fatalf("json list: %d %q %s", code, out, errOut)
+	}
+}
+
+// saveCalled saves the record of an agent that session called and returns its id.
+func saveCalled(t *testing.T, e *env, n int, session, title string) string {
+	t.Helper()
+	id := fmt.Sprintf("33333333-3333-4333-8333-%012d", n)
+	rec := agentRecord{Account: "work", Cwd: "/repo", Transcript: "/x.jsonl", Title: title, CallerSession: session, State: agentDone, At: time.Now()}
+	if err := saveAgentRecord(e, id, rec); err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+func listedTitles(t *testing.T, e *env, session string) string {
+	t.Helper()
+	list, err := listAgentRecords(e, []string{session}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var titles []string
+	for _, ent := range list {
+		titles = append(titles, ent.Title)
+	}
+	slices.Sort(titles)
+	return strings.Join(titles, "|")
+}
+
+// The ccam-agents plugin lists one session's agents every few seconds, so a
+// record of another session is read once, and again only when it changed.
+func TestAgentListReadsOtherSessionsOnce(t *testing.T) {
+	c := newTestCLI(t, nil)
+	e, _ := c.env()
+	saveCalled(t, e, 0, "s-mine", "mine")
+	var other string
+	for n := range agentCallersMin {
+		other = saveCalled(t, e, n+1, "s-other", "other")
+	}
+	if got := listedTitles(t, e, "s-mine"); got != "mine" {
+		t.Fatalf("first list: %q", got)
+	}
+
+	// Only a list that opens the record can see this: its time is unchanged.
+	path := filepath.Join(agentDir(e), other+".json")
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(path)
+	if err := os.WriteFile(path, bytes.ReplaceAll(data, []byte("s-other"), []byte("s-mine")), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(path, info.ModTime(), info.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	if got := listedTitles(t, e, "s-mine"); got != "mine" {
+		t.Fatalf("an unchanged record of another session was read again: %q", got)
+	}
+}
+
+// What the list remembers never hides a change: a record that went over to
+// this session, one that ended, a new one, or a damaged callers file.
+func TestAgentListSeesChangesAfterCallersFile(t *testing.T) {
+	c := newTestCLI(t, nil)
+	e, _ := c.env()
+	saveCalled(t, e, 0, "s-mine", "mine")
+	for n := range agentCallersMin {
+		saveCalled(t, e, n+1, "s-other", "other")
+	}
+	listedTitles(t, e, "s-mine")
+	if _, err := os.Stat(agentCallersPath(e)); err != nil {
+		t.Fatalf("no callers file: %v", err)
+	}
+
+	saveCalled(t, e, 0, "s-mine", "mine, ended")
+	saveCalled(t, e, 1, "s-mine", "resumed here")
+	saveCalled(t, e, agentCallersMin+1, "s-mine", "new")
+	const want = "mine, ended|new|resumed here"
+	if got := listedTitles(t, e, "s-mine"); got != want {
+		t.Fatalf("after changes: %q, want %q", got, want)
+	}
+	if err := os.WriteFile(agentCallersPath(e), []byte("{broken"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := listedTitles(t, e, "s-mine"); got != want {
+		t.Fatalf("with a damaged callers file: %q, want %q", got, want)
+	}
+}
+
+// --dry-run changes nothing, the callers file included.
+func TestAgentListDryRunWritesNoCallersFile(t *testing.T) {
+	c := newTestCLI(t, nil)
+	e, _ := c.env()
+	for n := range agentCallersMin {
+		saveCalled(t, e, n, "s-mine", "mine")
+	}
+	e.dryRun = true
+	listedTitles(t, e, "s-mine")
+	if _, err := os.Stat(agentCallersPath(e)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("--dry-run wrote the callers file: %v", err)
+	}
+}
+
+func BenchmarkAgentListSession(b *testing.B) {
+	b.Setenv("CCAM_HOME", b.TempDir())
+	e := &env{paths: paths.FromEnv(), stdout: io.Discard, stderr: io.Discard}
+	if err := os.MkdirAll(agentDir(e), 0o700); err != nil {
+		b.Fatal(err)
+	}
+	for n := range 1300 {
+		data, _ := json.MarshalIndent(agentRecord{
+			Account: "work", Cwd: "/repo", Transcript: "/x.jsonl", Title: "task", CallerSession: fmt.Sprintf("s-%d", n%50), State: agentDone, At: time.Now(),
+		}, "", "  ")
+		if err := os.WriteFile(filepath.Join(agentDir(e), fmt.Sprintf("33333333-3333-4333-8333-%012d.json", n)), data, 0o600); err != nil {
+			b.Fatal(err)
+		}
+	}
+	b.ResetTimer()
+	for b.Loop() {
+		if list, err := listAgentRecords(e, []string{"s-1"}, time.Now()); err != nil || len(list) != 26 {
+			b.Fatal(len(list), err)
+		}
 	}
 }
 

@@ -13,12 +13,27 @@ import (
 	"time"
 
 	"github.com/jhyunwoo/ccam/internal/clean"
+	"github.com/jhyunwoo/ccam/internal/fsutil"
 	"github.com/jhyunwoo/ccam/internal/lock"
 )
 
 // agentListWindow is how far back ccam agent --list looks when no session is
 // named; an agent that is still running is listed whatever its age.
 const agentListWindow = 24 * time.Hour
+
+// agentCallersMin is how many records a list has to have read anew before it
+// writes the callers file again: reading fewer costs less than writing it.
+const agentCallersMin = 64
+
+// agentCallersPath is the callers file: which session called each agent, so
+// that the list of one session's agents opens only their records.
+func agentCallersPath(e *env) string { return filepath.Join(agentDir(e), "callers") }
+
+// agentCaller is what the callers file keeps of one record.
+type agentCaller struct {
+	Mod     int64  `json:"mod"`     // when the record was written, in Unix nanoseconds
+	Session string `json:"session"` // its caller_session
+}
 
 // agentListEntry is one agent conversation as ccam agent --list --json
 // prints it.
@@ -58,7 +73,9 @@ func runAgentList(e *env, sessions []string, asJSON bool) error {
 // listAgentRecords reads the records in state/agent, newest first. Without
 // sessions it keeps those started in the last agentListWindow and those still
 // running; with sessions, every record of an agent that Claude Code session
-// (caller_session) called.
+// (caller_session) called. The ccam-agents plugin asks for that every few
+// seconds, so a record the callers file has under another session is not
+// opened unless it was written since.
 func listAgentRecords(e *env, sessions []string, now time.Time) ([]agentListEntry, error) {
 	files, err := os.ReadDir(agentDir(e))
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -68,19 +85,47 @@ func listAgentRecords(e *env, sessions []string, now time.Time) ([]agentListEntr
 		agentListEntry
 		at time.Time
 	}
+	var known map[string]agentCaller
+	callers, learned := map[string]agentCaller{}, 0
+	if len(sessions) > 0 {
+		// Without a readable file every record is opened, as the first time.
+		if data, err := os.ReadFile(agentCallersPath(e)); err == nil {
+			_ = json.Unmarshal(data, &known)
+		}
+	}
 	var got []found
 	for _, f := range files {
 		id, ok := strings.CutSuffix(f.Name(), ".json")
 		if !ok || !sessionID(id) {
 			continue
 		}
+		var mod int64 // taken before the record is read: a write in between shows next time
+		if len(sessions) > 0 {
+			info, err := f.Info()
+			if err != nil {
+				continue
+			}
+			mod = info.ModTime().UnixNano()
+			if c, ok := known[id]; ok && c.Mod == mod {
+				callers[id] = c
+				if !slices.Contains(sessions, c.Session) {
+					continue
+				}
+			}
+		}
 		data, err := os.ReadFile(filepath.Join(agentDir(e), f.Name()))
 		var rec agentRecord
 		if err != nil || json.Unmarshal(data, &rec) != nil {
 			continue
 		}
-		if len(sessions) > 0 && !slices.Contains(sessions, rec.CallerSession) {
-			continue
+		if len(sessions) > 0 {
+			if _, ok := callers[id]; !ok {
+				callers[id] = agentCaller{mod, rec.CallerSession}
+				learned++
+			}
+			if !slices.Contains(sessions, rec.CallerSession) {
+				continue
+			}
 		}
 		state, live := agentStateOf(e, id, rec.State)
 		if len(sessions) == 0 && !live && now.Sub(rec.At) > agentListWindow {
@@ -95,6 +140,10 @@ func listAgentRecords(e *env, sessions []string, now time.Time) ([]agentListEntr
 			ent.EndedAt = rec.Ended.UTC().Format(time.RFC3339)
 		}
 		got = append(got, found{ent, rec.At})
+	}
+	if learned >= agentCallersMin && !e.dryRun {
+		data, _ := json.Marshal(callers)
+		_ = fsutil.AtomicWrite(agentCallersPath(e), data, 0o600) // unwritten, the next list opens them again
 	}
 	slices.SortStableFunc(got, func(a, b found) int { return b.at.Compare(a.at) })
 	var list []agentListEntry
@@ -113,8 +162,7 @@ func agentStateOf(e *env, id, stored string) (state string, live bool) {
 	case agentDone, agentFailed, agentMoved, agentStopped:
 		return stored, false
 	}
-	// Probing a lock file that is not there would create it, and listing
-	// must not write anything.
+	// Probing a lock file that is not there would create it.
 	if _, err := os.Stat(agentLockPath(e, id)); err != nil {
 		return agentStopped, false
 	}
