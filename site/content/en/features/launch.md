@@ -1,7 +1,7 @@
 ---
 title: Switching accounts
 description: "Start Claude Code as any account with ccam <name>, its number, a shortcut such as ccwork or the dashboard. Arguments go to claude unchanged."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: source
 ---
@@ -30,7 +30,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccam does not read the arguments after the account name. It passes them to `claude` in the same order, so `ccam work --resume` runs `claude --resume` as `work`, and `ccam work --help` shows Claude Code's help. A `--` after the name is optional. Standard input, the exit code and signals behave as with `claude`, so you can pipe input in and run it from scripts.
 
-ccam reads its own options only before the account name: `--dry-run` and `--fallback` (below), `-v` or `--version` as the first argument, which prints `ccam <version>`, and `-h` or `--help`, which shows ccam's help as `ccam --help` or `ccam run --help`. After the name, every argument belongs to Claude Code, including `--dry-run` and `--help`.
+ccam reads its own options only before the account name: `--dry-run` and `--fallback` (below), `--no-auto-switch`, which [keeps the session on its account](/features/auto-switch#keep-one-session-on-its-account) when `auto_switch` is on, `-v` or `--version` as the first argument, which prints `ccam <version>`, and `-h` or `--help`, which shows ccam's help as `ccam --help` or `ccam run --help`. After the name, every argument belongs to Claude Code, including `--dry-run` and `--help`.
 
 ### Shortcut commands
 

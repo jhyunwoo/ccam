@@ -1165,3 +1165,10 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - `docs/skills`(Skills and plugins): 플러그인 셋(ccam, ccam-agents, ccam-herdr)과 그 안의 스킬·명령. 앞에 "하고 싶은 일 → 쓸 것" 표, 설치(설치·확인·갱신과 제거), 스킬마다 하는 일·쓸 때·말하는 법·알아 둘 점, 끝에 상황별 예와 스킬이 반응하지 않을 때. 사이드바 Getting started의 셋째. 설치와 처음 설정 페이지에서 잇는다. 설치 페이지의 절은 다른 페이지가 앵커로 가리키므로 그대로 두었다. `/plugin update`는 Claude Code에 없는 명령이라(갱신은 `/plugin`의 Installed 탭이나 `claude plugin update`) 설치·agent 페이지에서도 새 페이지의 갱신 절로 잇는다.
 - 대상은 이 저장소가 배포하는 플러그인이다. 소유자가 자기 계정에 둔 스킬(herdr-app, offload 등)은 넣지 않았다.
 - 영어와 한국어를 먼저 쓰고, 나머지 28개 언어는 소유자의 요청으로 같은 날 옮겼다(새 페이지 하나와 두 항목에서 바뀐 여덟 쪽). 언어마다 번역 에이전트 하나가 옮기고 다른 하나가 영어와 문장별로 맞춰 고쳤다. `i18n-check --strict`가 30개 언어 모두 통과한다.
+
+## 2026-12-23: `--no-auto-switch`, 한 세션을 시작한 계정에 두기
+
+- 소유자 요청: auto_switch를 켜 둔 채로도 Claude Security 스캔처럼 한 계정, 한 세션에서 끝까지 돌아야 하는 작업을 위한 시작 플래그. 설계는 docs/superpowers/specs/2026-12-23-no-auto-switch-design.md.
+- `ccam --no-auto-switch [이름]`과 `ccam run --no-auto-switch`(계정 이름 앞에만)는 claude의 환경에 `CCAM_NO_AUTO_SWITCH=1`을 넣고, `ccam hook stop-failure`는 이것이 있으면 `eligible`에서 `stayPinned`로 세션을 둔다. 한도 기록과 메모는 그대로 남긴다. auto_switch가 꺼져 있거나 옮기지 않는 한도(지출 한도 등)면 알림도 전과 같다.
+- relay는 그대로 띄운다. relay를 빼면 `/ccam:switch`가 스스로 옮기지 못하게 되기 때문이다. relay의 hop은 숨은 `ccam next --no-auto-switch`로 표시를 이어 가고, `resumeArgv`(herdr·herdr-core 복원)는 `ccam run --no-auto-switch <계정> …`을 만든다. `buildEnv`는 물려받은 표시를 지워, 세션 안에서 띄운 다른 ccam에는 이어지지 않는다.
+- `--fallback`과 함께 쓰면 오류. 단축 명령, 대시보드, `ccam attach`로 시작한 세션에는 붙일 수 없다.

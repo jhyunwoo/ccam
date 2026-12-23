@@ -1,7 +1,7 @@
 ---
 title: Automatic switching
 description: "With auto_switch on, ccam moves a Claude Code session stopped at its usage limit to another of your accounts with room and continues the conversation there."
-updated: 2026-12-16
+updated: 2026-12-23
 published: 2026-11-29
 order: 5
 translation: source
@@ -86,6 +86,21 @@ When the last account conditions leave out every account with room, the notifica
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 The hook learns that a conversation runs as an agent from the `agent` setting, or from the row naming the agent that Claude Code writes into the conversation from time to time and when the session ends. If so far only the session's `--agent` names it, and the chosen account does not share the agents, `ccam next --continue` starts nothing and keeps the note, and a second desktop notification says ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` The error on standard error adds: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## Keep one session on its account
+
+A move restarts Claude Code, and the agents and workflows running at that moment stop. For work that has to stay in one session on one account, such as a long security scan, start the session with `--no-auto-switch`:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+The option goes before the account name, so a shortcut such as `ccwork` cannot take it; use `ccam --no-auto-switch work` instead. It holds for that session only: `auto_switch` stays on for the others. You cannot add it to a session that is already running: type `/exit`, then resume the conversation with the second command.
+
+At a usage limit the session stays where it is, and the notification says so: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` Claude Code then handles the limit itself; from version 2.1.234 it waits in the session and continues after a 5-hour reset. ccam records the limit as usual, so automatic choices skip the account until then.
+
+You can still move the conversation yourself with `/ccam:switch` or `ccam next --continue`. After `/ccam:switch` the relay starts the session on the new account with `--no-auto-switch` too; `ccam next --continue` starts it without. `--no-auto-switch` and `--fallback` do not work together.
 
 ## What a move costs
 

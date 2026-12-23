@@ -2,7 +2,7 @@
 title: Command reference
 metaTitle: ccam command reference
 description: Every ccam command and option, from ccam add and ccam <name> to ccam usage, ccam next and ccam doctor.
-updated: 2026-12-16
+updated: 2026-12-23
 published: 2026-10-19
 order: 5
 translation: source
@@ -43,6 +43,8 @@ Put `--dry-run` before a command to see what it would do without doing it, for e
 - `ccam use work` makes `work` the default account.
 
 `--fallback` before the account name, as in `ccam --fallback work -p "fix the tests"`, is for `-p`/`--print` runs. When the account reaches its usage limit, ccam runs the same command again as the logged-in account with the most room and prints only the output of the run that finished. See [Accounts by folder](/features/folder) and [Run again at the limit](/features/next#run-again-at-the-limit).
+
+`--no-auto-switch` before the account name, as in `ccam --no-auto-switch work`, keeps that session on its account at a usage limit while `auto_switch = true` moves the others. See [Keep one session on its account](/features/auto-switch#keep-one-session-on-its-account).
 
 A shortcut such as `ccwork` starts its account the same way: `ccwork --resume` does what `ccam work --resume` does. See [Shortcuts](/docs/commands#shortcuts) below.
 
