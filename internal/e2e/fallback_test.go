@@ -57,6 +57,12 @@ func TestFallbackRunsAgainOnAnotherAccountAtTheLimit(t *testing.T) {
 	if r.code != 75 || ranAs() != "work,personal" || !strings.Contains(r.stdout, "hit your limit") || !strings.Contains(r.stderr, "no other logged-in account has room") {
 		t.Fatalf("all limited: %+v", r)
 	}
+	// --fallback is there to change the account, --no-auto-switch to keep it.
+	r = h.run("", env, "ccam", "--fallback", "--no-auto-switch", "personal", "-p", "x")
+	if r.code != 1 || r.stderr != "ccam: --fallback runs the command again as another account and --no-auto-switch keeps the session on one; use only one of them\n" {
+		t.Fatalf("%+v", r)
+	}
+
 	// --wait without --fallback is refused; a bad duration too.
 	if r := h.run("", env, "ccam", "--wait", "work", "-p", "x"); r.code == 0 || !strings.Contains(r.stderr, "--fallback") || ranAs() != "" {
 		t.Fatalf("--wait alone: %+v", r)

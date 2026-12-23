@@ -1117,16 +1117,20 @@ func shimsCmd(e *env) *cobra.Command {
 func runCmd(e *env) *cobra.Command {
 	// Only reached for `ccam help run`; real runs never get to cobra.
 	return &cobra.Command{
-		Use:   "run [--dry-run] [--fallback] [name|number] [claude args]",
+		Use:   "run [--dry-run] [--fallback] [--no-auto-switch] [name|number] [claude args]",
 		Short: "Run claude as that account (same as `ccam <name>`)",
 		Long: "Runs Claude Code as the account. Without a name: the account set for this folder\n" +
 			"(ccam folder), else the default one (ccam use). Everything after the name goes to\n" +
 			"claude unchanged.\n\n" +
-			"  --dry-run   print the environment and command instead of running it\n" +
-			"  --fallback  for -p/--print runs: when the account reaches its usage limit, run\n" +
-			"              the same command again as the logged-in account with the most room\n" +
-			"              (output is held until a run finishes)",
-		Example:            "  ccam run work --resume\n  ccam run --fallback work -p \"fix the tests\"\n  ccam --fallback -p \"summarise\" < notes.txt",
+			"  --dry-run         print the environment and command instead of running it\n" +
+			"  --fallback        for -p/--print runs: when the account reaches its usage limit, run\n" +
+			"                    the same command again as the logged-in account with the most room\n" +
+			"                    (output is held until a run finishes)\n" +
+			"  --no-auto-switch  with auto_switch = true in config.toml: at a usage limit, leave this\n" +
+			"                    session on its account instead of moving it to another one, for work\n" +
+			"                    that a restart would cut off. /ccam:switch still moves it\n\n" +
+			"These go before the name.",
+		Example:            "  ccam run work --resume\n  ccam run --fallback work -p \"fix the tests\"\n  ccam --fallback -p \"summarise\" < notes.txt\n  ccam --no-auto-switch work",
 		DisableFlagParsing: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			sel := ""

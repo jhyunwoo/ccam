@@ -98,8 +98,9 @@ func TestEnvReplacesConfigDir(t *testing.T) {
 	// the outer relay and stop its own claude. An inherited Remote Control
 	// session id (a shell of a Claude Code that is connected) would make the
 	// hook take this session for a connected one: Claude Code sets it itself.
+	// An inherited --no-auto-switch was the outer session's.
 	env := buildEnv([]string{"A=1", "CLAUDE_CONFIG_DIR=/old", "CCAM_PROFILE=x", "CCAM_RELAY=2:1", "CLAUDE_SECURESTORAGE_CONFIG_DIR=/y",
-		"CLAUDE_CODE_BRIDGE_SESSION_ID=cse_parent"}, "/new", "work", false)
+		"CLAUDE_CODE_BRIDGE_SESSION_ID=cse_parent", "CCAM_NO_AUTO_SWITCH=1"}, "/new", "work", false)
 	want := []string{"A=1", "CLAUDE_CONFIG_DIR=/new", "CCAM_PROFILE=work"}
 	if !reflect.DeepEqual(env, want) {
 		t.Fatalf("%q", env)

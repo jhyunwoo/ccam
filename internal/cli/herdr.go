@@ -57,7 +57,9 @@ func herdrResumeArgv(account, id string, userArgs []string, mode, effort string)
 // account: `ccam run <account> --resume <id>` with the claude args a relay
 // hop would give the session after it (launcher.HopArgs: what the session
 // started with that resuming does not restore, its permission mode and
-// effort; bypass only when the session started with it or allowed it).
+// effort; bypass only when the session started with it or allowed it). A
+// session started with --no-auto-switch (the hook inherits its mark) is
+// restored with it: `ccam run --no-auto-switch <account> …`.
 //
 // fits says whether the host that keeps the command (herdr, herdr-core) takes
 // an argv. When it refuses those args (a ' in a system prompt for herdr, a
@@ -65,7 +67,11 @@ func herdrResumeArgv(account, id string, userArgs []string, mode, effort string)
 // the state alone, the mode and effort (and the bypass the original args
 // allowed), and says no when even that does not fit.
 func resumeArgv(account, id string, userArgs []string, mode, effort string, fits func([]string) bool) ([]string, bool) {
-	base := []string{"ccam", "run", account, "--resume", id}
+	base := []string{"ccam", "run"}
+	if os.Getenv(launcher.NoAutoSwitchEnv) != "" {
+		base = append(base, "--no-auto-switch")
+	}
+	base = append(base, account, "--resume", id)
 	args, _ := launcher.HopArgs(userArgs, mode, effort)
 	if argv := append(slices.Clone(base), args...); fits(argv) {
 		return argv, true

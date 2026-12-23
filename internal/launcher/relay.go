@@ -162,6 +162,9 @@ func (pl *Plan) hop(t *handoff.Ticket) error {
 	if t.Reason == handoff.Switch && t.Target == "" {
 		argv = append(argv, "--auto")
 	}
+	if NoAutoSwitch {
+		argv = append(argv, "--no-auto-switch")
+	}
 	if t.Reason == handoff.Limit {
 		// The hook ended Claude Code without a word (auto_switch): say it here.
 		notice, line := limitHop(t, time.Now())

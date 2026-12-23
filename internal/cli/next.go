@@ -25,7 +25,7 @@ import (
 )
 
 func nextCmd(e *env) *cobra.Command {
-	var cont, auto, brief, dsp bool
+	var cont, auto, brief, dsp, stay bool
 	var noteFile string
 	var choice choiceFlags
 	cmd := &cobra.Command{
@@ -199,12 +199,15 @@ func nextCmd(e *env) *cobra.Command {
 				// that fails leaves it for the next try.
 				used = func() { handoff.Remove(t.File()) }
 			}
+			launcher.NoAutoSwitch = stay
 			return launcher.LaunchThen(e.paths, cfg, to.Name, args, e.dryRun, e.stdout, used)
 		},
 	}
 	cmd.Flags().BoolVarP(&cont, "continue", "c", false, "continue this folder's last conversation on the next account")
 	cmd.Flags().StringVar(&noteFile, "note", "", "with --continue: continue the session that left this note (used by the relay)")
 	_ = cmd.Flags().MarkHidden("note")
+	cmd.Flags().BoolVar(&stay, "no-auto-switch", false, "auto_switch leaves the session on its account (used by the relay)")
+	_ = cmd.Flags().MarkHidden("no-auto-switch")
 	cmd.Flags().BoolVar(&brief, "brief", false, "with --continue: start a new conversation that reads ccam's summary of the last one instead of resuming it")
 	cmd.Flags().BoolVar(&auto, "auto", false, "pick the account by usage (most room)")
 	cmd.Flags().BoolVar(&dsp, "dsp", false, "run claude with --dangerously-skip-permissions")

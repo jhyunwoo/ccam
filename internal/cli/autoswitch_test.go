@@ -57,6 +57,11 @@ func TestEligible(t *testing.T) {
 		{"no relay", func(f *limitFacts) { f.relayed = false }, stayNotRelayed},
 		{"Remote Control, no relay", func(f *limitFacts) { f.remote, f.relayed = true, false }, stayRemote},
 		{"not the relay's claude", func(f *limitFacts) { f.child = false }, stayOff},
+		{"--no-auto-switch", func(f *limitFacts) { f.pinned = true }, stayPinned},
+		{"--no-auto-switch, nothing else known", func(f *limitFacts) { f.pinned, f.relayed, f.child, f.plan = true, false, false, nil }, stayPinned},
+		{"--no-auto-switch, resets in 9 minutes", func(f *limitFacts) { f.pinned, f.resetsIn = true, 9*time.Minute }, stayPinned},
+		{"--no-auto-switch, auto_switch off", func(f *limitFacts) { f.pinned, f.on = true, false }, stayOff},
+		{"--no-auto-switch, a spend limit", func(f *limitFacts) { f.pinned, f.kind = true, handoff.Credits }, stayOff},
 	} {
 		f := base
 		if c.edit != nil {
@@ -80,6 +85,7 @@ func TestStayNotes(t *testing.T) {
 		{stayRemote, true, hit + ". This session is connected to Remote Control and would not reconnect as another account, so ccam leaves it here."},
 		{stayNotRelayed, false, hit + ". This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`."},
 		{stayUnknownPlan, false, hit + ". ccam does not know p1's plan, so auto_switch leaves this session."},
+		{stayPinned, false, hit + ". This session was started with --no-auto-switch, so it stays on p1."},
 		{stayOff, false, ""},
 		{moves, false, ""},
 	} {
@@ -550,6 +556,16 @@ func TestAutoSwitchHook(t *testing.T) {
 	if !fileThere(filepath.Join(c.p.State, "picks", "side")) || !fileThere(filepath.Join(c.p.State, "usage", "personal.limit.json")) {
 		t.Fatal("no pick mark or no limit record")
 	}
+
+	// A session started with --no-auto-switch stays, its limit recorded all
+	// the same.
+	fresh(reset)
+	t.Setenv("CCAM_NO_AUTO_SWITCH", "1")
+	stays("--no-auto-switch", hook(msg), hit+". This session was started with --no-auto-switch, so it stays on personal.")
+	if !fileThere(filepath.Join(c.p.State, "usage", "personal.limit.json")) {
+		t.Fatal("no limit record")
+	}
+	t.Setenv("CCAM_NO_AUTO_SWITCH", "")
 
 	// Seats of one organization stand in for each other (D7 b), with no
 	// login recorded in config.toml.

@@ -107,7 +107,7 @@ var exe = map[bool]string{true: ".exe"}[runtime.GOOS == "windows"]
 // sessionEnv are what Claude Code and ccam give the processes of a session,
 // which the developer's own may have exported: ccam's hooks and relay read
 // them, so no test inherits them.
-var sessionEnv = []string{"CCAM_PROFILE", "CCAM_RELAY", "CLAUDE_CONFIG_DIR", "CLAUDE_PID", "CLAUDE_EFFORT", "CLAUDE_PROJECT_DIR",
+var sessionEnv = []string{"CCAM_PROFILE", "CCAM_RELAY", "CCAM_NO_AUTO_SWITCH", "CLAUDE_CONFIG_DIR", "CLAUDE_PID", "CLAUDE_EFFORT", "CLAUDE_PROJECT_DIR",
 	"CLAUDE_CODE_SESSION_ATTENDED", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_BRIDGE_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "CCAM_AGENT",
 	"HERDR_ENV", "HERDR_PANE_ID", "HERDR_BIN_PATH", "HERDR_SOCKET_PATH"}
 
@@ -294,6 +294,12 @@ func TestDryRunAndErrors(t *testing.T) {
 		want, args = "$env:CLAUDE_CONFIG_DIR='"+h.profileDir("work")+"';", " -ArgumentList '-c' "
 	}
 	if !strings.Contains(out, want) || !strings.Contains(out, args) {
+		t.Fatalf("dry run: %s", out)
+	}
+	if strings.Contains(out, "CCAM_NO_AUTO_SWITCH") {
+		t.Fatalf("dry run: %s", out)
+	}
+	if out := h.ok("ccam", "--no-auto-switch", "--dry-run", "work", "-c"); !strings.Contains(out, "CCAM_NO_AUTO_SWITCH=") || !strings.Contains(out, args) {
 		t.Fatalf("dry run: %s", out)
 	}
 	if _, err := os.Stat(h.log); err == nil {

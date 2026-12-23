@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jhyunwoo/ccam/internal/launcher"
 )
 
 // The calls below are what `ccam agent --pane` asks herdr-core (`hc`), the
@@ -168,7 +170,7 @@ func hcTerminalVar(name string) bool {
 func hcSessionVar(name string) bool {
 	switch name {
 	case "CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_PID",
-		"CCAM_PROFILE", "CCAM_RELAY", agentEnv:
+		"CCAM_PROFILE", "CCAM_RELAY", launcher.NoAutoSwitchEnv, agentEnv:
 		return true
 	}
 	return false

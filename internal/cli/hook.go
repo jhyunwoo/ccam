@@ -87,7 +87,8 @@ func hookCmd(e *env) *cobra.Command {
 			"unattended session (-p, background).\n\n" +
 			"With auto_switch = true in config.toml (Linux, macOS), stop-failure also ends Claude Code when another\n" +
 			"account like this one has room (a seat of the same Team or Enterprise organization, or another personal\n" +
-			"plan), and the ccam process running alongside the session continues the conversation there.",
+			"plan), and the ccam process running alongside the session continues the conversation there. A session\n" +
+			"started with `ccam --no-auto-switch <account>` stays.",
 		Args:      cobra.ExactArgs(1),
 		ValidArgs: []string{"stop-failure", "switch", "herdr"},
 		RunE: func(cmd *cobra.Command, args []string) error {

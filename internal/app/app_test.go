@@ -41,10 +41,20 @@ func TestParse(t *testing.T) {
 		{[]string{"ccam", "--wait=30m", "--fallback", "-p", "x"}, route{kind: routeLaunch, args: []string{"-p", "x"}, fallback: true, wait: "30m"}},
 		{[]string{"ccam", "run", "--fallback", "--wait=2h", "work", "-p"}, route{kind: routeLaunch, sel: "work", args: []string{"-p"}, fallback: true, wait: "2h"}},
 		{[]string{"ccam", "work", "--wait"}, route{kind: routeLaunch, sel: "work", args: []string{"--wait"}}}, // claude's argument
+		{[]string{"ccam", "--no-auto-switch", "work", "-c"}, route{kind: routeLaunch, sel: "work", args: []string{"-c"}, stay: true}},
+		{[]string{"ccam", "--no-auto-switch"}, route{kind: routeLaunch, stay: true}},
+		{[]string{"ccam", "--no-auto-switch", "--agent", "x"}, route{kind: routeLaunch, args: []string{"--agent", "x"}, stay: true}},
+		{[]string{"ccam", "run", "--no-auto-switch", "work", "-c"}, route{kind: routeLaunch, sel: "work", args: []string{"-c"}, stay: true}},
+		{[]string{"ccam", "run", "--no-auto-switch"}, route{kind: routeLaunch, stay: true}},
+		{[]string{"ccam", "--dry-run", "--no-auto-switch", "work"}, route{kind: routeLaunch, sel: "work", dry: true, stay: true}},
+		{[]string{"ccam", "--no-auto-switch", "--dry-run", "work"}, route{kind: routeLaunch, sel: "work", dry: true, stay: true}},
+		{[]string{"ccam", "--no-auto-switch", "--fallback", "work", "-p"}, route{kind: routeLaunch, sel: "work", args: []string{"-p"}, fallback: true, stay: true}},
+		{[]string{"ccam", "work", "--no-auto-switch"}, route{kind: routeLaunch, sel: "work", args: []string{"--no-auto-switch"}}}, // claude's argument
+		{[]string{"ccam", "--no-auto-switch", "usage"}, route{kind: routeCLI, args: []string{"--no-auto-switch"}}},
 	}
 	for _, c := range cases {
 		got := parse(c.argv)
-		if got.kind != c.want.kind || got.sel != c.want.sel || got.dry != c.want.dry || got.fallback != c.want.fallback || got.wait != c.want.wait || !sameArgs(got.args, c.want.args) {
+		if got.kind != c.want.kind || got.sel != c.want.sel || got.dry != c.want.dry || got.fallback != c.want.fallback || got.wait != c.want.wait || got.stay != c.want.stay || !sameArgs(got.args, c.want.args) {
 			t.Errorf("%q:\n got %+v\nwant %+v", c.argv, got, c.want)
 		}
 	}

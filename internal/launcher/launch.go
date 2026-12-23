@@ -43,6 +43,16 @@ func LaunchWith(p paths.Paths, cfg *config.Config, sel string, args []string, dr
 // rather than sent to Claude Code.
 var Unattended bool
 
+// NoAutoSwitch marks the session of this launch as one auto_switch leaves on
+// its account at a usage limit (--no-auto-switch): claude gets
+// NoAutoSwitchEnv, which the plugins' hooks inherit from it.
+var NoAutoSwitch bool
+
+// NoAutoSwitchEnv is "1" in the environment of a session started with
+// --no-auto-switch. A ccam started inside the session does not pass it on
+// (buildEnv).
+const NoAutoSwitchEnv = "CCAM_NO_AUTO_SWITCH"
+
 // LaunchThen is LaunchWith that calls ready (unless nil or dry) once
 // everything is set for claude to start.
 func LaunchThen(p paths.Paths, cfg *config.Config, sel string, args []string, dry bool, stdout io.Writer, ready func()) error {
@@ -54,6 +64,9 @@ func LaunchThen(p paths.Paths, cfg *config.Config, sel string, args []string, dr
 	pl, err := Ready(p, cfg, sel, args, dry)
 	if err != nil {
 		return err
+	}
+	if NoAutoSwitch {
+		pl.Env = append(pl.Env, NoAutoSwitchEnv+"=1")
 	}
 	if dry {
 		return pl.DryRun(stdout)

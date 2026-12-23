@@ -35,6 +35,7 @@ var nearReset = 15 * time.Minute
 // at a usage limit of a plan's window, which it recorded, for eligible.
 type limitFacts struct {
 	on       bool             // auto_switch = true, and not on Windows
+	pinned   bool             // the session was started with --no-auto-switch
 	kind     string           // handoff.Classify of Claude Code's message
 	resetsIn time.Duration    // until the window resets; 0 when unknown
 	remote   bool             // the session is connected to Remote Control (D11)
@@ -48,6 +49,7 @@ type stay int
 
 const (
 	stayOff         stay = iota // off, or no limit it moves: the usual notification
+	stayPinned                  // started with --no-auto-switch
 	stayNear                    // the window resets within nearReset
 	stayRemote                  // connected to Remote Control (D11)
 	stayNotRelayed              // no relay of this protocol, or no CLAUDE_PID
@@ -56,15 +58,17 @@ const (
 )
 
 // eligible says whether auto_switch may move a session that stopped at a
-// usage limit, or why it leaves it there (plan 4.3, D7 b, D11). A reset
-// near at hand comes first, as Remote Control then needs a word of its own;
-// Remote Control before the relay, which `claude remote-control` sessions
-// never have; a claude that is not the relay's own, or has ended, gets the
-// usual notification.
+// usage limit, or why it leaves it there (plan 4.3, D7 b, D11). The person's
+// --no-auto-switch comes first; then a reset near at hand, as Remote Control
+// then needs a word of its own; Remote Control before the relay, which
+// `claude remote-control` sessions never have; a claude that is not the
+// relay's own, or has ended, gets the usual notification.
 func eligible(f limitFacts) stay {
 	switch {
 	case !f.on, f.kind != handoff.Account && f.kind != handoff.Model, f.resetsIn <= 0:
 		return stayOff
+	case f.pinned:
+		return stayPinned
 	case f.resetsIn <= nearReset:
 		return stayNear
 	case f.remote:
@@ -84,6 +88,8 @@ func eligible(f limitFacts) stay {
 // names the window.
 func stayNote(s stay, f limitFacts, account, label, hit string) string {
 	switch s {
+	case stayPinned:
+		return hit + ". This session was started with --no-auto-switch, so it stays on " + account + "."
 	case stayNear:
 		near := handoff.HitLimit(account, label, "") + ", which resets in " + usage.Duration(f.resetsIn)
 		if f.remote {
@@ -303,7 +309,7 @@ func autoSwitch(e *env, in hookInput, t handoff.Ticket, lim transcript.Limit, st
 		return false, ""
 	}
 	now := clock()
-	f := limitFacts{on: cfg.AutoSwitch && runtime.GOOS != "windows", kind: handoff.Classify(cmp.Or(in.LastMessage, lim.Text))}
+	f := limitFacts{on: cfg.AutoSwitch && runtime.GOOS != "windows", pinned: os.Getenv(launcher.NoAutoSwitchEnv) != "", kind: handoff.Classify(cmp.Or(in.LastMessage, lim.Text))}
 	if usage.WindowModel(lim.Window) != "" {
 		f.kind = handoff.Model // a model's week, also the Fable allowance's "You're out of usage credits"
 	}
@@ -315,7 +321,7 @@ func autoSwitch(e *env, in hookInput, t handoff.Ticket, lim transcript.Limit, st
 	claude, _ := strconv.Atoi(os.Getenv("CLAUDE_PID"))
 	var child int
 	var started string
-	if f.on { // nothing more is read while auto_switch is off
+	if f.on && !f.pinned { // nothing more is read for a session that stays anyway
 		// Claude Code keeps CLAUDE_CODE_BRIDGE_SESSION_ID in its environment,
 		// which hooks inherit, while Remote Control is connected.
 		f.remote = os.Getenv("CLAUDE_CODE_BRIDGE_SESSION_ID") != "" || transcript.RemoteControl(in.Transcript)

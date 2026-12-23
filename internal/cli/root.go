@@ -187,7 +187,8 @@ func newRoot(e *env) *cobra.Command {
 		Long: "ccam adds and switches between several Claude Code accounts.\n\n" +
 			"  ccam <name|number> [claude args]  run Claude Code as that account\n" +
 			"  <shortcut> [claude args]          run by a shortcut command (ccam shortcut)\n" +
-			"  ccam --fallback <name> -p \"…\"     run again as another account at a usage limit (ccam help run)",
+			"  ccam --fallback <name> -p \"…\"     run again as another account at a usage limit (ccam help run)\n" +
+			"  ccam --no-auto-switch <name>      stay on that account even with auto_switch on",
 		Version:       version(),
 		SilenceUsage:  true,
 		SilenceErrors: true,

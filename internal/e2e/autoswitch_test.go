@@ -334,6 +334,41 @@ func TestAutoSwitchOff(t *testing.T) {
 	h.leftAlone(project, conv, usual)
 }
 
+// --no-auto-switch keeps one session on its account at a limit that
+// auto_switch would move it at; the limit is noted and recorded all the same.
+func TestNoAutoSwitchStays(t *testing.T) {
+	h, project := autoHarness(t)
+	conv := h.conversation("personal", project, "s1")
+	h.usageNow(map[string]int{"personal": 5, "work": 12})
+	shown := h.onTerminal(project, ccamBin+" --no-auto-switch personal --model opus", "", h.limitEnv("personal", conv)...)
+	runs, terms := runsIn(filepath.Join(h.home, "runs")), runsIn(filepath.Join(h.home, "terms"))
+	if says := "This session was started with --no-auto-switch, so it stays on personal."; !slices.Equal(runs, []string{"personal"}) || len(terms) != 0 || !strings.Contains(shown, says) {
+		t.Fatalf("ran as %q, SIGTERM ended %q; want the terminal to say %q:\n%s", runs, terms, says, shown)
+	}
+	if _, args := h.called(); !slices.Equal(args, []string{"--model", "opus"}) {
+		t.Fatalf("claude got %q", args)
+	}
+	if !slices.Equal(h.notes("personal"), []string{"s1.json"}) || !h.limited("personal") {
+		t.Fatalf("notes %q, limit recorded: %v", h.notes("personal"), h.limited("personal"))
+	}
+}
+
+// /ccam:switch still moves such a session, and the session it goes on in
+// has the mark too, so its hook leaves it on the new account.
+func TestNoAutoSwitchSurvivesASwitch(t *testing.T) {
+	h, project := autoHarness(t)
+	conv := h.conversation("personal", project, "s1")
+	envFile, runs := filepath.Join(h.home, "env"), filepath.Join(h.home, "runs")
+	shown := h.onTerminal(project, ccamBin+" --no-auto-switch personal", "", h.switchEnv("personal", "work", conv, "FAKE_SWITCH_STOPPED=1",
+		"FAKE_ENV_FILE="+envFile, "FAKE_ENV_NAMES=CCAM_NO_AUTO_SWITCH", "FAKE_RUNS="+runs)...)
+	if dir, args := h.called(); dir != h.profileDir("work") || !slices.Equal(args, []string{"--resume", conv, "--fork-session"}) || !slices.Equal(runsIn(runs), []string{"personal", "work"}) {
+		t.Fatalf("ran as %q, the last claude in %s with %q:\n%s", runsIn(runs), dir, args, shown)
+	}
+	if b, _ := os.ReadFile(envFile); string(b) != "CCAM_NO_AUTO_SWITCH=1\n" {
+		t.Fatalf("work's claude had %q", b)
+	}
+}
+
 // A chain of limits moves on to the next personal plan with room each
 // time, never back to one before its reset (its limit record stands over
 // its saved 5%), and stays on the last when none has room. With shared

@@ -76,6 +76,18 @@ func TestHerdrResumeArgv(t *testing.T) {
 	}
 }
 
+// A session started with --no-auto-switch is restored with it, also when the
+// host refuses the carried flags.
+func TestHerdrResumeArgvKeepsNoAutoSwitch(t *testing.T) {
+	t.Setenv("CCAM_NO_AUTO_SWITCH", "1")
+	want := []string{"ccam", "run", "--no-auto-switch", "work", "--resume", "s1", "--permission-mode", "plan"}
+	for _, userArgs := range [][]string{nil, {"--append-system-prompt", "don't"}} {
+		if got, ok := herdrResumeArgv("work", "s1", userArgs, "plan", ""); !ok || !slices.Equal(got, want) {
+			t.Errorf("%q: %q %v, want %q", userArgs, got, ok, want)
+		}
+	}
+}
+
 func TestHerdrRulesLimits(t *testing.T) {
 	if !herdrArgvOK([]string{"ccam", "run", "a", "--resume", "s1"}) {
 		t.Fatal("a plain command is refused")
