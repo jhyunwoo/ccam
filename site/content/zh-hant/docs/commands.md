@@ -2,10 +2,10 @@
 title: "指令參考"
 metaTitle: "ccam 指令參考"
 description: "ccam 所有指令和選項的說明，從 ccam add、ccam <name> 到 ccam usage、ccam next 和 ccam doctor。"
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 在指令前加上 `--dry-run`，可以看到它會做什麼，但不會真的執行，例如 `ccam --dry-run work`。啟動 Claude Code 時（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）可以用，`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 也可以。只讀取資料的指令（例如 `list`、`usage`、`share` 和 `ext`）也接受這個選項，只是它們本來就不會變更任何東西。其餘指令遇到它會拒絕執行，`group rename` 也是。
@@ -43,6 +43,8 @@ Claude Code 正以某個帳號執行時（不論是怎麼啟動的，背景工�
 - `ccam use work` 把 `work` 設為預設帳號。
 
 寫在帳號名稱前面的 `--fallback`（例如 `ccam --fallback work -p "fix the tests"`）用於 `-p`/`--print` 執行。帳號達到用量限制時，ccam 會改以已登入且剩餘額度最多的帳號，再執行一次同樣的指令，並只印出完成的那一次的輸出。請參閱[依資料夾使用帳號](/features/folder)和[達到限制時重新執行](/features/next#run-again-at-the-limit)。
+
+在帳號名稱前面加上 `--no-auto-switch`，例如 `ccam --no-auto-switch work`，即使 `auto_switch = true` 會移動其他工作階段，這個工作階段達到用量限制時仍會留在原本的帳號。請參閱[讓某個工作階段留在同一個帳號](/features/auto-switch#keep-one-session-on-its-account)。
 
 `ccwork` 這類快捷指令也用同樣的方式啟動對應的帳號：`ccwork --resume` 的效果就和 `ccam work --resume` 相同。請參閱下方的[快捷指令](/docs/commands#shortcuts)。
 

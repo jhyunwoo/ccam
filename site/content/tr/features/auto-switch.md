@@ -1,10 +1,10 @@
 ---
 title: "Otomatik hesap değiştirme"
 description: "auto_switch açıkken ccam, kullanım limitinde duran bir Claude Code oturumunu payı kalan başka bir hesabınıza taşır ve konuşmayı orada sürdürür."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 `auto_switch = true` ayarlıyken (Linux ve macOS), Claude Code bir oturumu kullanım limitinde durdurduğunda ccam oturumu kendiliğinden başka bir hesaba taşır; konuşma da sizden komut beklemeden orada sürer. Ayar varsayılan olarak kapalıdır ve deneyseldir; açarsanız planınızın koşullarını ihlal edebilirsiniz ([aşağıda](#anthropic-s-terms)). Ayar kapalıyken hesabı kendiniz `ccam next --continue` ya da `/ccam:switch` ile değiştirirsiniz ([Limit dolduğunda devam etme](/features/next)).
@@ -57,7 +57,7 @@ Başlamış bir taşımayı durdurmak için Claude Code kapanırken Ctrl+C'ye ba
 
 ccam bir oturumu yalnızca şu koşulların hepsi sağlanıyorsa taşır:
 
-1. Oturumu ccam bir terminalde başlatmıştır ve yanında çalışmaya devam eder. `auto_switch` ayarını açtıktan sonra başlattığınız etkileşimli oturumlar bu koşulu sağlar. Ayar açılmadan önce ya da ccam'in eski bir sürümüyle başlatılmış bir oturum, ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` ile biten bir bildirim alır. Gözetimsiz oturumlar (`-p` çalıştırmaları ve arka plan oturumları), `claude remote-control` ve ccam olmadan başlatılan Claude Code asla taşınmaz.
+1. Oturumu ccam bir terminalde [`--no-auto-switch`](#keep-one-session-on-its-account) olmadan başlatmıştır ve yanında çalışmaya devam eder. `auto_switch` ayarını açtıktan sonra başlattığınız etkileşimli oturumlar bu koşulu sağlar. Ayar açılmadan önce ya da ccam'in eski bir sürümüyle başlatılmış bir oturum, ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` ile biten bir bildirim alır. Gözetimsiz oturumlar (`-p` çalıştırmaları ve arka plan oturumları), `claude remote-control` ve ccam olmadan başlatılan Claude Code asla taşınmaz.
 2. Hesapta ccam eklentisi açıktır ve hesap Claude Code 2.1.214 veya sonrasını çalıştırır.
 3. Claude Code, hesabın 5 saatlik, haftalık, Opus, Sonnet veya Fable limiti için reddedilen isteği sıfırlanma zamanıyla birlikte konuşmaya yazmıştır.
    - Bir Fable modeli haftalık kotasını tükettiğinde Claude Code `You've hit your Fable limit` ya da `You're out of usage credits` der ve reddedilen istekte Fable haftası belirtilir. Bu Fable limitidir; sonraki hesabın kendi Fable haftasında payı kalmış olmalıdır.
@@ -86,6 +86,21 @@ Payı kalan hesapların hepsi yukarıdaki son hesap koşullarına takılırsa bi
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 Hook, konuşmanın bir ajan olarak çalıştığını `agent` ayarından ya da Claude Code'un konuşmaya zaman zaman ve oturum bittiğinde yazdığı, ajanın adını veren satırdan öğrenir. Ajanın adını şimdiye kadar yalnızca oturumun `--agent` seçeneği veriyorsa ve seçilen hesap ajanları paylaşmıyorsa `ccam next --continue` hiçbir şey başlatmaz ve notu saklar. İkinci bir masaüstü bildirimi de şunu söyler: ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` Standart hataya yazılan hata mesajı ayrıca şunu ekler: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## Bir oturumu kendi hesabında tutma
+
+Bir taşıma Claude Code'u yeniden başlatır ve o anda çalışan ajanlar ile iş akışları durur. Uzun bir güvenlik taraması gibi tek bir hesapta tek bir oturumda kalması gereken işler için oturumu `--no-auto-switch` ile başlatın:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+Seçenek hesap adından önce yazılır, bu yüzden `ccwork` gibi bir kısayol onu alamaz; bunun yerine `ccam --no-auto-switch work` kullanın. Yalnızca o oturum için geçerlidir: diğerlerinde `auto_switch` açık kalır. Zaten çalışan bir oturuma ekleyemezsiniz: `/exit` yazın, ardından konuşmayı ikinci komutla sürdürün.
+
+Kullanım limitinde oturum olduğu yerde kalır ve bildirim bunu söyler: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` Bu durumda limiti Claude Code kendisi ele alır; 2.1.234 sürümünden itibaren oturumda bekler ve 5 saatlik sıfırlanmadan sonra devam eder. Oturum Remote Control'e bağlıysa bu geçerli değildir: o zaman sıfırlanmadan sonra bir istem gönderin. ccam limiti her zamanki gibi kaydeder; bu yüzden otomatik seçimler o zamana kadar hesabı atlar.
+
+Konuşmayı yine `/ccam:switch` ya da `ccam next --continue` ile kendiniz taşıyabilirsiniz. `/ccam:switch` sonrasında aktarıcı, oturumu yeni hesapta da `--no-auto-switch` ile başlatır; `ccam next --continue` ise onsuz başlatır. `--no-auto-switch` ile `--fallback` birlikte çalışmaz.
 
 ## Taşımanın bedeli
 

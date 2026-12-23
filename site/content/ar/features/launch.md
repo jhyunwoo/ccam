@@ -1,10 +1,10 @@
 ---
 title: "التبديل بين الحسابات"
 description: "شغّل Claude Code بأي حساب عبر ccam <name> أو رقم الحساب أو أمر مختصر مثل ccwork أو لوحة التحكم، وتصل الوسائط إلى claude دون تغيير."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 تبدّل الحساب بأن تشغّل Claude Code بالحساب الذي تريده: `ccam work`، أو `ccam 2`، أو أمر مختصر مثل `ccwork`، أو لوحة التحكم. ويصل كل ما يأتي بعد الاسم إلى `claude` دون تغيير، فاستخدمه حيثما كنت ستكتب `claude`: في الطرفية، أو في سكربت، أو مع إدخال يصله عبر أنبوب. وتبقى الجلسة على حسابها حتى تنتهي؛ ولنقل محادثة إلى حساب آخر، راجع [المتابعة عند بلوغ الحد](/features/next).
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 لا يقرأ ccam الوسائط التي تأتي بعد اسم الحساب، بل يمرّرها إلى `claude` بالترتيب نفسه. فيشغّل `ccam work --resume` الأمر `claude --resume` بالحساب `work`، ويعرض `ccam work --help` مساعدة Claude Code. ووضع `--` بعد الاسم اختياري. ويتصرف الإدخال القياسي ورمز الخروج والإشارات كما لو شغّلت `claude` مباشرة، فتستطيع أن تمرّر إليه إدخالًا عبر أنبوب وأن تشغّله من السكربتات.
 
-ولا يقرأ ccam خياراته هو إلا قبل اسم الحساب، وهي: `--dry-run` و`--fallback` (انظر أدناه)، و`-v` أو `--version` إذا جاء وسيطًا أول، فيطبع `ccam <version>`، و`-h` أو `--help` الذي يعرض مساعدة ccam كما يعرضها `ccam --help` أو `ccam run --help`. أما بعد الاسم فكل وسيط يخص Claude Code، ومن ذلك `--dry-run` و`--help`.
+ولا يقرأ ccam خياراته هو إلا قبل اسم الحساب، وهي: `--dry-run` و`--fallback` (انظر أدناه)، و`--no-auto-switch` الذي [يبقي الجلسة على حسابها](/features/auto-switch#keep-one-session-on-its-account) حين يكون `auto_switch` مفعّلًا، و`-v` أو `--version` إذا جاء وسيطًا أول، فيطبع `ccam <version>`، و`-h` أو `--help` الذي يعرض مساعدة ccam كما يعرضها `ccam --help` أو `ccam run --help`. أما بعد الاسم فكل وسيط يخص Claude Code، ومن ذلك `--dry-run` و`--help`.
 
 ### الأوامر المختصرة
 

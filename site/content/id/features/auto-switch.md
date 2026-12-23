@@ -1,10 +1,10 @@
 ---
 title: "Perpindahan akun otomatis"
 description: "Jika auto_switch aktif, ccam memindahkan sesi Claude Code yang terhenti karena batas penggunaan ke akun lain yang punya sisa kuota, lalu melanjutkan percakapan."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 Dengan `auto_switch = true` (Linux dan macOS), ccam memindahkan sesi ke akun lain dengan sendirinya saat Claude Code menghentikan sesi itu karena batas penggunaan, dan percakapan berlanjut di sana tanpa perlu perintah dari Anda. Fitur ini nonaktif secara default dan masih eksperimental, dan mengaktifkannya bisa melanggar ketentuan paket Anda ([di bawah](#anthropic-s-terms)). Tanpa fitur ini, Anda berpindah sendiri dengan `ccam next --continue` atau `/ccam:switch` ([Melanjutkan saat batas tercapai](/features/next)).
@@ -57,7 +57,7 @@ Untuk menghentikan perpindahan yang sudah dimulai, tekan Ctrl+C saat Claude Code
 
 ccam hanya memindahkan sesi jika semua syarat berikut terpenuhi:
 
-1. ccam memulai sesi itu di terminal dan tetap berjalan di sampingnya. Syarat ini terpenuhi untuk sesi interaktif yang Anda mulai setelah mengaktifkan `auto_switch`. Sesi yang dimulai sebelumnya, atau di bawah ccam versi lama, mendapat notifikasi yang diakhiri dengan ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` Sesi tanpa pengawasan (proses `-p` dan sesi latar belakang), `claude remote-control`, dan Claude Code yang dijalankan tanpa ccam tidak pernah dipindahkan.
+1. ccam memulai sesi itu di terminal, tanpa [`--no-auto-switch`](#keep-one-session-on-its-account), dan tetap berjalan di sampingnya. Syarat ini terpenuhi untuk sesi interaktif yang Anda mulai setelah mengaktifkan `auto_switch`. Sesi yang dimulai sebelumnya, atau di bawah ccam versi lama, mendapat notifikasi yang diakhiri dengan ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` Sesi tanpa pengawasan (proses `-p` dan sesi latar belakang), `claude remote-control`, dan Claude Code yang dijalankan tanpa ccam tidak pernah dipindahkan.
 2. Akun itu mengaktifkan plugin ccam dan menjalankan Claude Code 2.1.214 atau yang lebih baru.
 3. Claude Code menulis permintaan yang ditolak ke percakapan, beserta waktu reset-nya, untuk batas 5 jam, mingguan, Opus, Sonnet, atau Fable akun itu.
    - Saat model Fable sudah menghabiskan jatah mingguannya, Claude Code menampilkan `You've hit your Fable limit` atau `You're out of usage credits`, dan permintaan yang ditolak menyebut jendela mingguan Fable. Itulah batas Fable, dan akun berikutnya harus punya sisa kuota di jendela mingguan Fable miliknya sendiri.
@@ -86,6 +86,21 @@ Jika syarat terakhir untuk akun tujuan menyingkirkan semua akun yang punya sisa 
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 Hook mengetahui bahwa percakapan berjalan sebagai agen dari pengaturan `agent`, atau dari baris berisi nama agen yang ditulis Claude Code ke percakapan sesekali dan saat sesi berakhir. Jika sejauh ini hanya `--agent` sesi itu yang menyebutkannya, dan akun yang dipilih tidak berbagi agen, `ccam next --continue` tidak menjalankan apa pun dan menyimpan catatannya, lalu notifikasi desktop kedua berbunyi ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` Pesan galat di error standar menambahkan: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## Menahan satu sesi di akunnya
+
+Perpindahan memulai ulang Claude Code, dan agen serta workflow yang sedang berjalan saat itu berhenti. Untuk pekerjaan yang harus tetap dalam satu sesi di satu akun, misalnya pemindaian keamanan yang panjang, mulai sesinya dengan `--no-auto-switch`:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+Opsi ini diletakkan sebelum nama akun, jadi perintah pintasan seperti `ccwork` tidak bisa menerimanya; pakai `ccam --no-auto-switch work` sebagai gantinya. Opsi ini hanya berlaku untuk sesi itu: `auto_switch` tetap aktif untuk sesi lainnya. Anda tidak bisa menambahkannya ke sesi yang sudah berjalan: ketik `/exit`, lalu lanjutkan percakapan dengan perintah kedua.
+
+Saat batas penggunaan tercapai, sesi tetap di tempatnya, dan notifikasi memberitahukannya: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` Claude Code lalu menangani batas itu sendiri; mulai versi 2.1.234, ia menunggu di dalam sesi dan melanjutkan setelah reset batas 5 jam, kecuali jika sesi terhubung ke Remote Control: dalam hal itu, kirim prompt setelah reset. ccam mencatat batas itu seperti biasa, jadi pilihan otomatis melewati akun tersebut sampai saat itu.
+
+Anda tetap bisa memindahkan percakapan sendiri dengan `/ccam:switch` atau `ccam next --continue`. Setelah `/ccam:switch`, relay memulai sesi di akun baru dengan `--no-auto-switch` juga; `ccam next --continue` memulainya tanpa opsi itu. `--no-auto-switch` dan `--fallback` tidak bisa dipakai bersamaan.
 
 ## Biaya sebuah perpindahan
 

@@ -1,10 +1,10 @@
 ---
 title: "Awtomatikong pag-switch"
 description: "Kung naka-on ang auto_switch, ililipat ng ccam sa ibang account mong may natitira ang Claude Code session na huminto sa usage limit at doon itutuloy ang usapan."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 Kapag may `auto_switch = true` (Linux at macOS), kusang inililipat ng ccam sa ibang account ang session na pinahinto ng Claude Code sa usage limit, at doon nagpapatuloy ang usapan nang hindi ka na nagta-type ng command. Naka-off ito bilang default at eksperimental pa, at baka lumabag sa terms ng plan mo ang pag-on nito ([sa ibaba](#anthropic-s-terms)). Kapag hindi ito naka-on, ikaw mismo ang magsi-switch gamit ang `ccam next --continue` o `/ccam:switch` ([Pagpapatuloy sa limit](/features/next)).
@@ -57,7 +57,7 @@ Para pigilan ang paglipat na nagsimula na, pindutin ang Ctrl+C habang nagsasara 
 
 Inililipat lang ng ccam ang session kapag totoo ang lahat ng ito:
 
-1. Sinimulan ng ccam ang session sa isang terminal, at tumatakbo pa rin ang ccam kasabay ng session. Totoo ito sa mga interactive session na sinimulan mo pagkatapos i-on ang `auto_switch`. Kapag sinimulan ang session bago noon, o sa ilalim ng mas lumang ccam, nagtatapos sa ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` ang notification na nakukuha nito. Hindi kailanman inililipat ang mga session na walang nagbabantay (mga `-p` run at background session), ang `claude remote-control`, at ang Claude Code na sinimulan nang walang ccam.
+1. Sinimulan ng ccam ang session sa isang terminal nang walang [`--no-auto-switch`](#keep-one-session-on-its-account), at tumatakbo pa rin ang ccam kasabay ng session. Totoo ito sa mga interactive session na sinimulan mo pagkatapos i-on ang `auto_switch`. Kapag sinimulan ang session bago noon, o sa ilalim ng mas lumang ccam, nagtatapos sa ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` ang notification na nakukuha nito. Hindi kailanman inililipat ang mga session na walang nagbabantay (mga `-p` run at background session), ang `claude remote-control`, at ang Claude Code na sinimulan nang walang ccam.
 2. Naka-on ang ccam plugin sa account, at Claude Code 2.1.214 o mas bago ang pinapatakbo nito.
 3. Isinulat ng Claude Code sa usapan ang tinanggihang request, kasama ang oras ng reset, para sa 5-oras, lingguhan, Opus, Sonnet o Fable na limit ng account na iyon.
    - Kapag naubos na ng isang Fable model ang lingguhang allowance nito, sinasabi ng Claude Code ang `You've hit your Fable limit` o `You're out of usage credits`, at ang lingguhang window ng Fable ang tinutukoy ng tinanggihang request. Iyon ang Fable limit, at kailangang may natitira pa ang susunod na account sa sarili nitong lingguhang window ng Fable.
@@ -86,6 +86,21 @@ Kapag hindi pumasa sa mga huling kondisyon sa itaas ang bawat account na may nat
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 Nalalaman ng hook na tumatakbo bilang agent ang usapan mula sa setting na `agent`, o mula sa hilerang tumutukoy sa agent, na isinusulat ng Claude Code sa usapan paminsan-minsan at kapag natapos ang session. Kung ang `--agent` pa lang ng session ang tumutukoy rito, at hindi shine-share ng napiling account ang mga agent, walang sinisimulan ang `ccam next --continue` at pinapanatili nito ang tala. Sinasabi naman ng ikalawang desktop notification ang ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` Idinadagdag pa ng error sa standard error: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## Panatilihin ang isang session sa account nito
+
+Nire-restart ng paglipat ang Claude Code, at humihinto ang mga agent at workflow na tumatakbo sa sandaling iyon. Para sa trabahong kailangang manatili sa iisang session sa iisang account, gaya ng mahabang security scan, simulan ang session nang may `--no-auto-switch`:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+Inilalagay ang option bago ang pangalan ng account, kaya hindi ito matatanggap ng shortcut gaya ng `ccwork`; gamitin na lang ang `ccam --no-auto-switch work`. Para lang ito sa session na iyon: naka-on pa rin ang `auto_switch` para sa iba. Hindi mo ito maidadagdag sa session na tumatakbo na: i-type ang `/exit`, saka ituloy ang usapan gamit ang ikalawang command.
+
+Sa usage limit, nananatili ang session kung nasaan ito, at sinasabi iyon ng notification: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` Pagkatapos, ang Claude Code na mismo ang humahawak sa limit; mula sa bersyon 2.1.234, naghihintay ito sa session at nagpapatuloy pagkatapos ng 5-oras na reset, maliban kung nakakonekta ang session sa Remote Control: kung ganoon, magpadala ng prompt pagkatapos ng reset. Itinatala ng ccam ang limit gaya ng dati, kaya nilalaktawan ng mga awtomatikong pagpili ang account hanggang doon.
+
+Puwede mo pa ring ilipat ang usapan nang ikaw mismo gamit ang `/ccam:switch` o `ccam next --continue`. Pagkatapos ng `/ccam:switch`, sinisimulan din ng relay ang session sa bagong account nang may `--no-auto-switch`; sinisimulan naman ito ng `ccam next --continue` nang wala nito. Hindi gumagana nang magkasama ang `--no-auto-switch` at `--fallback`.
 
 ## Ano ang kapalit ng paglipat
 

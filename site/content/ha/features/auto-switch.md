@@ -1,10 +1,10 @@
 ---
 title: "Sauya asusu ta atomatik"
 description: "Idan auto_switch yana kunne, ccam yana matsar da zaman Claude Code da ya tsaya a iyakar amfani zuwa wani asusunka mai sarari, ya ci gaba da tattaunawar a can."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 Da `auto_switch = true` (Linux da macOS), idan Claude Code ya dakatar da zama a iyakar amfani, ccam da kansa yana matsar da zaman zuwa wani asusu, kuma tattaunawar tana ci gaba a can ba tare da ka ba da wani umarni ba. A kashe yake ta tsohuwa, kuma na gwaji ne; kunna shi zai iya saɓa wa sharuɗɗan tsarinka ([a ƙasa](#anthropic-s-terms)). Idan ba ka kunna shi ba, sai ka sauya da kanka ta `ccam next --continue` ko `/ccam:switch` ([Ci gaba idan an kai iyaka](/features/next)).
@@ -57,7 +57,7 @@ Don dakatar da sauyawar da ta fara, ka danna Ctrl+C yayin da Claude Code ke rufe
 
 ccam yana matsar da zama ne kawai idan duk waɗannan sun cika:
 
-1. ccam ne ya fara zaman a terminal, kuma yana ci gaba da gudana tare da shi. Haka yake ga zaman mu'amala da ka fara bayan ka kunna `auto_switch`. Zaman da aka fara kafin haka, ko ƙarƙashin tsohon ccam, yana samun sanarwa da ke ƙarewa da ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` ccam ba ya taɓa matsar da zaman da babu mai kula da su (gudun `-p` da zaman bayan fage), `claude remote-control`, ko Claude Code da aka fara ba ta ccam ba.
+1. ccam ne ya fara zaman a terminal, ba tare da [`--no-auto-switch`](#keep-one-session-on-its-account) ba, kuma yana ci gaba da gudana tare da shi. Haka yake ga zaman mu'amala da ka fara bayan ka kunna `auto_switch`. Zaman da aka fara kafin haka, ko ƙarƙashin tsohon ccam, yana samun sanarwa da ke ƙarewa da ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` ccam ba ya taɓa matsar da zaman da babu mai kula da su (gudun `-p` da zaman bayan fage), `claude remote-control`, ko Claude Code da aka fara ba ta ccam ba.
 2. Asusun yana da plugin ɗin ccam a kunne, kuma yana amfani da Claude Code 2.1.214 ko sabo.
 3. Claude Code ya rubuta buƙatar da aka ƙi a cikin tattaunawar, tare da lokacin da iyakar za ta sake saitawa, ga iyakar awa 5, ta mako, ta Opus, ta Sonnet ko ta Fable ta wannan asusun.
    - Idan wani model na Fable ya cinye kasonsa na mako, Claude Code yana cewa `You've hit your Fable limit` ko `You're out of usage credits`, kuma buƙatar da aka ƙi tana ambaton makon Fable. Wannan ita ce iyakar Fable, kuma asusu na gaba yana buƙatar sarari a cikin makonsa na Fable.
@@ -86,6 +86,21 @@ Idan sharuɗɗan asusu na ƙarshe da aka lissafa a sama suka cire duk asusun da 
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 Hook ɗin yana sanin cewa tattaunawa tana gudana a ƙarƙashin agent daga saitin `agent`, ko daga layin da ke ambaton agent ɗin, wanda Claude Code ke rubutawa a cikin tattaunawar lokaci-lokaci da kuma lokacin da zaman ya ƙare. Idan zuwa yanzu `--agent` na zaman ne kaɗai ke ambaton agent ɗin, kuma asusun da aka zaɓa ba ya raba agents ɗin, `ccam next --continue` ba ya fara komai, sai dai ya riƙe bayanin, kuma sanarwar desktop ta biyu tana cewa ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` Kuskuren da ke fitowa a standard error yana ƙara da: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## Riƙe zama ɗaya a asusunsa
+
+Sauyawa tana sake farawa da Claude Code, kuma agents da workflows da suke gudana a lokacin suna tsayawa. Ga aikin da dole ne ya kasance a zama ɗaya a asusu ɗaya, kamar dogon binciken tsaro, ka fara zaman da `--no-auto-switch`:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+Zaɓin yana zuwa kafin sunan asusun, don haka gajeren umarni kamar `ccwork` ba zai iya ɗaukarsa ba; yi amfani da `ccam --no-auto-switch work` maimakon haka. Yana aiki ga wannan zaman ne kawai: `auto_switch` yana nan a kunne ga sauran. Ba za ka iya ƙara shi ga zaman da ya riga yana gudana ba: rubuta `/exit`, sannan ka ci gaba da tattaunawar da umarni na biyu.
+
+A iyakar amfani, zaman yana nan a inda yake, kuma sanarwar tana faɗin haka: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` Daga nan Claude Code yana kula da iyakar da kansa; daga siga 2.1.234 yana jira a cikin zaman kuma ya ci gaba bayan sake saitin iyakar awa 5, sai dai idan an haɗa zaman da Remote Control: a wannan yanayin ka aika prompt bayan sake saitin. ccam yana rubuta iyakar kamar yadda ya saba, don haka zaɓen atomatik yana tsallake asusun har zuwa lokacin.
+
+Har yanzu za ka iya matsar da tattaunawar da kanka da `/ccam:switch` ko `ccam next --continue`. Bayan `/ccam:switch`, relay yana fara zaman a sabon asusun da `--no-auto-switch` ma; `ccam next --continue` yana fara shi ba tare da shi ba. `--no-auto-switch` da `--fallback` ba sa aiki tare.
 
 ## Abin da sauyawa ke jawowa
 

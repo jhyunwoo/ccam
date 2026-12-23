@@ -1,10 +1,10 @@
 ---
 title: "达到用量限制时自动切换账号"
 description: "开启 auto_switch 后，Claude Code 会话因用量限制停下时，ccam 会把它移到你另一个还有余量的账号，在那里继续对话。"
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 设置 `auto_switch = true` 后（Linux 和 macOS），Claude Code 因用量限制停下会话时，ccam 会自己把会话移到另一个账号，不用你输入任何命令，对话就在那里接着进行。这个功能默认关闭，属于实验性功能，开启后可能违反你所用套餐的条款（[见下文](#anthropic-s-terms)）。不开启时，你可以用 `ccam next --continue` 或 `/ccam:switch` 自己切换（[达到用量限制后继续工作](/features/next)）。
@@ -57,7 +57,7 @@ A subagent hit your usage limit and ccam moved this conversation to another acco
 
 只有以下条件全部满足时，ccam 才会移动会话：
 
-1. 会话由 ccam 在终端中启动，并且 ccam 一直在它旁边运行。开启 `auto_switch` 之后启动的交互式会话都满足这一条。在此之前启动的会话，或者在旧版 ccam 下启动的会话，会收到一条以 ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` 结尾的通知。无人值守的会话（`-p` 运行和后台会话）、`claude remote-control` 以及不通过 ccam 启动的 Claude Code 永远不会被移动。
+1. 会话由 ccam 在终端中启动，启动时没有加 [`--no-auto-switch`](#keep-one-session-on-its-account)，并且 ccam 一直在它旁边运行。开启 `auto_switch` 之后启动的交互式会话都满足这一条。在此之前启动的会话，或者在旧版 ccam 下启动的会话，会收到一条以 ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` 结尾的通知。无人值守的会话（`-p` 运行和后台会话）、`claude remote-control` 以及不通过 ccam 启动的 Claude Code 永远不会被移动。
 2. 这个账号开启了 ccam 插件，并且运行 Claude Code 2.1.214 或更高版本。
 3. Claude Code 已把被拒绝的请求连同重置时间写入对话，并且触发的是这个账号的 5 小时、每周、Opus、Sonnet 或 Fable 限额。
    - Fable 模型用完每周额度时，Claude Code 会显示 `You've hit your Fable limit` 或 `You're out of usage credits`，被拒绝的请求会注明是 Fable 的每周窗口。这就是 Fable 限额，下一个账号必须在它自己的 Fable 每周窗口中还有余量。
@@ -86,6 +86,21 @@ ccam 的选择方式和 [`ccam next --auto`](/docs/account-selection#choosing-by
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 钩子通过 `agent` 设置得知对话以某个代理运行，或者从对话中指明代理的那一行得知；这一行由 Claude Code 不时写入，会话结束时也会写入。如果目前只有会话的 `--agent` 指明了代理，而选中的账号又不共享这些代理，`ccam next --continue` 就不会启动任何东西，并保留交接记录，同时第二条桌面通知会说明：``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` 标准错误上的错误信息还会补充：``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``。
+
+## 让某个会话留在同一个账号上
+
+移动会话会重启 Claude Code，当时正在运行的代理和工作流都会停止。如果某项工作必须在一个账号的一个会话里完成，比如耗时很长的安全扫描，请用 `--no-auto-switch` 启动会话：
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+这个选项要放在账号名之前，所以 `ccwork` 这样的快捷命令无法带上它，请改用 `ccam --no-auto-switch work`。它只对这一个会话生效：其他会话的 `auto_switch` 仍然开启。已经在运行的会话无法加上它：输入 `/exit`，然后用第二条命令恢复对话。
+
+达到用量限制时，会话会留在原处，通知也会说明这一点：`ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.`。之后由 Claude Code 自己处理这个限制；从 2.1.234 版本起，它会在会话中等待，并在 5 小时限额重置后继续，但如果会话连接到了 Remote Control，则需要在重置后发送一条提示词。ccam 照常记录这个限额，所以在重置之前，自动选择会跳过这个账号。
+
+你仍然可以用 `/ccam:switch` 或 `ccam next --continue` 自己移动对话。用 `/ccam:switch` 时，接力在新账号上启动会话时同样带上 `--no-auto-switch`；`ccam next --continue` 启动时则不带。`--no-auto-switch` 和 `--fallback` 不能同时使用。
 
 ## 移动的代价
 

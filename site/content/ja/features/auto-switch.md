@@ -1,10 +1,10 @@
 ---
 title: "アカウントの自動切り替え"
 description: "auto_switchを有効にすると、使用量の上限で止まったClaude Codeのセッションを、ccamが余裕のある別のアカウントに移し、そこで会話を続けます。"
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 `auto_switch = true`にすると（LinuxとmacOS）、Claude Codeがセッションを使用量の上限で止めたときに、ccamがそのセッションを自動で別のアカウントに移し、コマンドを入力しなくても会話がそのまま続きます。デフォルトでは無効で、実験的な機能です。有効にすると、利用しているプランの規約に違反するおそれがあります（[後述](#anthropic-s-terms)）。無効のままなら、`ccam next --continue`か`/ccam:switch`で自分で切り替えます（[上限に達したときの続け方](/features/next)）。
@@ -57,7 +57,7 @@ A subagent hit your usage limit and ccam moved this conversation to another acco
 
 ccamがセッションを移すのは、次の条件をすべて満たすときだけです。
 
-1. ccamがターミナルでそのセッションを起動し、並行して動き続けていること。`auto_switch`を有効にしたあとに起動した対話型のセッションなら、この条件を満たします。有効にする前に起動したセッションや、古いccamで起動したセッションには、``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.``で終わる通知が表示されます。無人のセッション（`-p`での実行とバックグラウンドセッション）、`claude remote-control`、ccamを使わずに起動したClaude Codeは移しません。
+1. ccamが[`--no-auto-switch`](#keep-one-session-on-its-account)なしでターミナルにそのセッションを起動し、並行して動き続けていること。`auto_switch`を有効にしたあとに起動した対話型のセッションなら、この条件を満たします。有効にする前に起動したセッションや、古いccamで起動したセッションには、``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.``で終わる通知が表示されます。無人のセッション（`-p`での実行とバックグラウンドセッション）、`claude remote-control`、ccamを使わずに起動したClaude Codeは移しません。
 2. そのアカウントでccamプラグインが有効になっていて、Claude Code 2.1.214以降を使っていること。
 3. Claude Codeが、拒否されたリクエストをリセット時刻と一緒に会話に書き込んでいること。対象は、そのアカウントの5時間、週間、Opus、Sonnet、Fableの上限です。
    - Fableのモデルが週間の割り当てを使い切ると、Claude Codeは`You've hit your Fable limit`または`You're out of usage credits`と表示し、拒否されたリクエストにはFableの週間の枠が記されます。これがFableの上限で、移動先のアカウントには、そのアカウント自身のFableの週間の枠に余裕が必要です。
@@ -86,6 +86,21 @@ ccamは[`ccam next --auto`](/docs/account-selection#choosing-by-usage)と同じ�
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 フックは、会話がエージェントとして動いていることを、`agent`設定か、Claude Codeが会話にときどき（およびセッションの終了時に）書き込むエージェント名の行から知ります。今のところセッションの`--agent`にしかエージェントが示されておらず、選んだアカウントがエージェントを共有していない場合、`ccam next --continue`は何も起動せずにメモを残します。このとき2つ目のデスクトップ通知が``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.``と知らせ、標準エラー出力のエラーには``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``が付け加えられます。
+
+## 1つのセッションを同じアカウントに残す
+
+セッションを移すとClaude Codeが再起動し、その時点で実行中のエージェントとワークフローは止まります。長時間のセキュリティスキャンのように、1つのアカウントの1つのセッションで続ける必要がある作業は、`--no-auto-switch`を付けてセッションを起動してください。
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+このオプションはアカウント名より前に置くため、`ccwork`などのショートカットには付けられません。代わりに`ccam --no-auto-switch work`を使ってください。効果はそのセッションだけで、ほかのセッションでは`auto_switch`が有効なままです。すでに実行中のセッションには追加できません。`/exit`と入力してから、2つ目のコマンドで会話を再開してください。
+
+使用量の上限に達してもセッションはそのまま残り、通知がそのことを知らせます：`ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.`。その後の上限への対応はClaude Code自身が行います。バージョン2.1.234以降はセッション内で待機し、5時間の上限がリセットされたあとに続行します。ただし、セッションがRemote Controlに接続されている場合は、リセット後にプロンプトを送ってください。ccamは通常どおり上限を記録するので、それまで自動での選択はこのアカウントを飛ばします。
+
+`/ccam:switch`や`ccam next --continue`で会話を自分で移すことは引き続きできます。`/ccam:switch`のあと、リレーは新しいアカウントでも`--no-auto-switch`を付けてセッションを起動します。`ccam next --continue`は付けずに起動します。`--no-auto-switch`と`--fallback`は併用できません。
 
 ## 移動のコスト
 

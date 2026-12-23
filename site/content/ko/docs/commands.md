@@ -2,10 +2,10 @@
 title: 명령어 레퍼런스
 metaTitle: ccam 명령어 레퍼런스
 description: "ccam add와 ccam <name>부터 ccam usage, ccam next, ccam doctor까지 ccam의 모든 명령과 옵션을 정리했습니다."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 명령이 실제로 무엇을 할지 실행하지 않고 보려면 명령 앞에 `--dry-run`을 붙이세요. 예를 들면 `ccam --dry-run work`입니다. Claude Code를 시작하는 명령(`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`)과 `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix`에서 동작합니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이지만 어차피 아무것도 바꾸지 않습니다. 나머지 명령은 `group rename`을 포함해 실행하지 않고 거부합니다.
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - `ccam use work`는 `work`를 기본 계정으로 정합니다.
 
 `ccam --fallback work -p "fix the tests"`처럼 계정 이름 앞에 쓰는 `--fallback`은 `-p`/`--print` 실행용입니다. 계정이 사용량 한도에 걸리면 여유가 가장 많은 로그인된 계정으로 같은 명령을 다시 실행하고, 끝까지 실행된 쪽의 출력만 내보냅니다. [폴더별 계정](/features/folder)과 [한도에서 다시 실행](/features/next#run-again-at-the-limit)을 참고하세요.
+
+`ccam --no-auto-switch work`처럼 계정 이름 앞에 `--no-auto-switch`를 주면, `auto_switch = true`가 다른 세션을 옮기는 동안에도 그 세션은 사용량 한도에서 자기 계정에 남습니다. [세션 하나를 한 계정에 그대로 두기](/features/auto-switch#keep-one-session-on-its-account)를 참고하세요.
 
 `ccwork` 같은 단축 명령도 같은 방식으로 계정을 시작합니다. `ccwork --resume`은 `ccam work --resume`과 같습니다. 아래 [단축 명령](/docs/commands#shortcuts)을 참고하세요.
 

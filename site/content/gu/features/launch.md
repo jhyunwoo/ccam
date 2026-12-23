@@ -1,10 +1,10 @@
 ---
 title: "એકાઉન્ટ સ્વિચ કરવું"
 description: "ccam <name>, તેના નંબર, ccwork જેવા શૉર્ટકટ કે ડેશબોર્ડ વડે કોઈ પણ એકાઉન્ટ તરીકે Claude Code શરૂ કરો. આર્ગ્યુમેન્ટ જેમના તેમ claude ને જાય છે."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 એકાઉન્ટ સ્વિચ કરવા માટે જોઈતા એકાઉન્ટ તરીકે Claude Code શરૂ કરો: `ccam work`, `ccam 2`, `ccwork` જેવો શૉર્ટકટ, કે ડેશબોર્ડ. નામ પછીનું બધું જેમનું તેમ `claude` ને જાય છે, તેથી જ્યાં તમે `claude` લખતા હો ત્યાં ccam વાપરી શકો: ટર્મિનલમાં, સ્ક્રિપ્ટમાં, કે pipe થી input આપીને. સેશન પૂરું થાય ત્યાં સુધી એ જ એકાઉન્ટ પર રહે છે; વાતચીતને બીજા એકાઉન્ટ પર લઈ જવા માટે [મર્યાદાએ પહોંચ્યા પછી ચાલુ રાખવું](/features/next) જુઓ.
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 એકાઉન્ટના નામ પછીના આર્ગ્યુમેન્ટ ccam વાંચતું નથી. તે એ જ ક્રમમાં `claude` ને આપી દે છે, એટલે `ccam work --resume` એ `work` તરીકે `claude --resume` ચલાવે છે, અને `ccam work --help` Claude Code ની મદદ બતાવે છે. નામ પછી `--` મૂકવું વૈકલ્પિક છે. standard input, exit code અને signals `claude` ની જેમ જ વર્તે છે, તેથી pipe થી input આપી શકો છો અને સ્ક્રિપ્ટમાંથી પણ ચલાવી શકો છો.
 
-ccam પોતાના ઓપ્શન ફક્ત એકાઉન્ટના નામ પહેલાં જ વાંચે છે: `--dry-run` અને `--fallback` (નીચે જુઓ); પહેલા આર્ગ્યુમેન્ટ તરીકે `ccam <version>` છાપતા `-v` કે `--version`; અને `ccam --help` કે `ccam run --help` તરીકે ccam ની મદદ બતાવતા `-h` કે `--help`. નામ પછીનો દરેક આર્ગ્યુમેન્ટ Claude Code નો ગણાય છે, `--dry-run` અને `--help` પણ.
+ccam પોતાના ઓપ્શન ફક્ત એકાઉન્ટના નામ પહેલાં જ વાંચે છે: `--dry-run` અને `--fallback` (નીચે જુઓ); `--no-auto-switch`, જે `auto_switch` ચાલુ હોય ત્યારે [સેશનને તેના એકાઉન્ટ પર જ રાખે છે](/features/auto-switch#keep-one-session-on-its-account); પહેલા આર્ગ્યુમેન્ટ તરીકે `ccam <version>` છાપતા `-v` કે `--version`; અને `ccam --help` કે `ccam run --help` તરીકે ccam ની મદદ બતાવતા `-h` કે `--help`. નામ પછીનો દરેક આર્ગ્યુમેન્ટ Claude Code નો ગણાય છે, `--dry-run` અને `--help` પણ.
 
 ### શૉર્ટકટ કમાન્ડ
 

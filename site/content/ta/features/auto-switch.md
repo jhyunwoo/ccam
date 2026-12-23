@@ -1,10 +1,10 @@
 ---
 title: "தானியங்கிக் கணக்கு மாற்றம்"
 description: "auto_switch இயக்கத்தில் இருந்தால், பயன்பாட்டு வரம்பில் நின்ற Claude Code அமர்வை இடம் மீதமுள்ள உங்கள் வேறொரு கணக்குக்கு ccam நகர்த்தி, அங்கே உரையாடலைத் தொடரும்."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 `auto_switch = true` என்று அமைத்தால் (Linux, macOS), Claude Code ஓர் அமர்வைப் பயன்பாட்டு வரம்பில் நிறுத்தும்போது ccam அதைத் தானாகவே வேறொரு கணக்குக்கு நகர்த்தும்; நீங்கள் எந்தக் கட்டளையும் தராமலே உரையாடல் அங்கே தொடரும். இயல்பாக இது முடக்கப்பட்டிருக்கும்; இன்னும் சோதனை நிலையில்தான் உள்ளது. இயக்கத்தில் வைத்தால், உங்கள் திட்டத்தின் விதிமுறைகளை மீற நேரலாம் ([கீழே](#anthropic-s-terms)). முடக்கியே வைத்திருந்தால், `ccam next --continue` அல்லது `/ccam:switch` கொண்டு நீங்களே கணக்கு மாறலாம் ([வரம்பை எட்டியதும் தொடர்தல்](/features/next)).
@@ -57,7 +57,7 @@ A subagent hit your usage limit and ccam moved this conversation to another acco
 
 இவை அனைத்தும் பொருந்தினால் மட்டுமே ccam ஓர் அமர்வை நகர்த்தும்:
 
-1. ccam அந்த அமர்வை ஒரு டெர்மினலில் தொடங்கி, அதனுடன் சேர்ந்து இயங்கிக்கொண்டிருக்க வேண்டும். `auto_switch`-ஐ இயக்கத்தில் வைத்த பிறகு நீங்கள் தொடங்கும் interactive அமர்வுகளுக்கு இது பொருந்தும். அதற்கு முன்போ, பழைய ccam-இன் கீழோ தொடங்கிய அமர்வுக்கு வரும் அறிவிப்பு ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` என்று முடியும். கவனிப்பின்றி இயங்கும் அமர்வுகளையும் (`-p` இயக்கங்கள், பின்னணி அமர்வுகள்), `claude remote-control`-ஐயும், ccam இல்லாமல் தொடங்கிய Claude Code-ஐயும் ccam ஒருபோதும் நகர்த்தாது.
+1. ccam அந்த அமர்வை [`--no-auto-switch`](#keep-one-session-on-its-account) இல்லாமல் ஒரு டெர்மினலில் தொடங்கி, அதனுடன் சேர்ந்து இயங்கிக்கொண்டிருக்க வேண்டும். `auto_switch`-ஐ இயக்கத்தில் வைத்த பிறகு நீங்கள் தொடங்கும் interactive அமர்வுகளுக்கு இது பொருந்தும். அதற்கு முன்போ, பழைய ccam-இன் கீழோ தொடங்கிய அமர்வுக்கு வரும் அறிவிப்பு ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` என்று முடியும். கவனிப்பின்றி இயங்கும் அமர்வுகளையும் (`-p` இயக்கங்கள், பின்னணி அமர்வுகள்), `claude remote-control`-ஐயும், ccam இல்லாமல் தொடங்கிய Claude Code-ஐயும் ccam ஒருபோதும் நகர்த்தாது.
 2. கணக்கில் ccam plugin இயக்கத்தில் இருக்க வேண்டும்; அதன் Claude Code பதிப்பு 2.1.214 அல்லது அதற்குப் பிந்தையதாக இருக்க வேண்டும்.
 3. அந்தக் கணக்கின் 5 மணி நேர, வாராந்திர, Opus, Sonnet அல்லது Fable வரம்பால் மறுக்கப்பட்ட கோரிக்கையை, வரம்பு மீட்டமைக்கப்படும் நேரத்துடன் Claude Code உரையாடலில் எழுதியிருக்க வேண்டும்.
    - ஒரு Fable model தன் வாராந்திர ஒதுக்கீட்டைத் தீர்த்துவிட்டால், Claude Code `You've hit your Fable limit` அல்லது `You're out of usage credits` என்று சொல்லும்; மறுக்கப்பட்ட கோரிக்கை Fable வாரத்தைக் குறிப்பிடும். இதுதான் Fable வரம்பு. அடுத்த கணக்கிலும் அதன் சொந்த Fable வாரத்தில் இடம் இருக்க வேண்டும்.
@@ -86,6 +86,21 @@ A subagent hit your usage limit and ccam moved this conversation to another acco
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 உரையாடல் ஓர் agent ஆக இயங்குகிறது என்பதை hook `agent` அமைப்பிலிருந்து அறியும்; அல்லது, Claude Code அவ்வப்போதும் அமர்வு முடியும்போதும் உரையாடலில் எழுதும், agent-இன் பெயரைக் குறிப்பிடும் வரியிலிருந்து அறியும். இதுவரை அமர்வின் `--agent` மட்டுமே அதைக் குறிப்பிட்டிருந்து, தேர்ந்தெடுத்த கணக்கு agents-ஐப் பகிராவிட்டால், `ccam next --continue` எதையும் தொடங்காமல் குறிப்பை வைத்திருக்கும். அப்போது இரண்டாவது desktop அறிவிப்பு இப்படிச் சொல்லும்: ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` standard error-இல் வரும் பிழைச் செய்தி இதையும் சேர்க்கும்: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## ஓர் அமர்வை அதன் கணக்கிலேயே வைத்திருத்தல்
+
+அமர்வை நகர்த்தும்போது Claude Code மீண்டும் தொடங்கும்; அந்த நேரத்தில் இயங்கும் agents, workflows நின்றுவிடும். ஒரு நீண்ட பாதுகாப்பு ஆய்வு (security scan) போல, ஒரே கணக்கில் ஒரே அமர்வில் இருந்தாக வேண்டிய பணிக்கு, அமர்வை `--no-auto-switch`-உடன் தொடங்குங்கள்:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+இந்த option கணக்குப் பெயருக்கு முன் வர வேண்டும்; அதனால் `ccwork` போன்ற குறுக்குவழியால் அதை ஏற்க முடியாது. அதற்குப் பதிலாக `ccam --no-auto-switch work`-ஐப் பயன்படுத்துங்கள். அது அந்த அமர்வுக்கு மட்டுமே பொருந்தும்: மற்ற அமர்வுகளுக்கு `auto_switch` இயக்கத்திலேயே இருக்கும். ஏற்கெனவே இயங்கிக்கொண்டிருக்கும் அமர்வில் இதைச் சேர்க்க முடியாது: `/exit` தட்டச்சு செய்து, பிறகு இரண்டாவது கட்டளையால் உரையாடலைத் தொடருங்கள்.
+
+பயன்பாட்டு வரம்பு வந்தால் அமர்வு இருக்கும் இடத்திலேயே இருக்கும்; அறிவிப்பும் அதைச் சொல்லும்: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` அதன் பிறகு Claude Code-ஏ வரம்பைக் கையாளும்; 2.1.234 பதிப்பு முதல் அது அமர்விலேயே காத்திருந்து 5 மணி நேர மீட்டமைப்புக்குப் பிறகு தொடரும். ஆனால் அமர்வு Remote Control-உடன் இணைந்திருந்தால் அப்படித் தொடராது: அப்போது மீட்டமைப்புக்குப் பிறகு ஒரு prompt அனுப்புங்கள். ccam வழக்கம்போல வரம்பைப் பதிவுசெய்யும்; அதனால் அதுவரை தானியங்கித் தேர்வுகள் இந்தக் கணக்கைத் தவிர்க்கும்.
+
+`/ccam:switch` அல்லது `ccam next --continue` கொண்டு உரையாடலை நீங்களே இன்னும் நகர்த்தலாம். `/ccam:switch`-க்குப் பிறகு relay புதிய கணக்கிலும் அமர்வை `--no-auto-switch`-உடன் தொடங்கும்; `ccam next --continue` அது இல்லாமல் தொடங்கும். `--no-auto-switch`-உம் `--fallback`-உம் ஒன்றாக வேலை செய்யாது.
 
 ## ஒரு நகர்வுக்குக் கொடுக்கும் விலை
 

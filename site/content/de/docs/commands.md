@@ -2,10 +2,10 @@
 title: "Befehlsreferenz"
 metaTitle: "ccam-Befehlsreferenz"
 description: "Alle Befehle und Optionen von ccam, von ccam add und ccam <name> bis zu ccam usage, ccam next und ccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 Setze `--dry-run` vor einen Befehl, um zu sehen, was er tun würde, ohne dass er es tut, zum Beispiel `ccam --dry-run work`. Das geht beim Starten von Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) und bei `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` und `doctor --fix`. Befehle, die nur lesen, etwa `list`, `usage`, `share` und `ext`, nehmen die Option an und ändern ohnehin nichts. Alle übrigen lehnen sie ab und laufen dann gar nicht, auch `group rename`.
@@ -43,6 +43,8 @@ Setze `--dry-run` vor einen Befehl, um zu sehen, was er tun würde, ohne dass er
 - `ccam use work` macht `work` zum Standardkonto.
 
 `--fallback` vor dem Kontonamen, wie in `ccam --fallback work -p "fix the tests"`, ist für Durchläufe mit `-p`/`--print` gedacht. Erreicht das Konto sein Nutzungslimit, führt ccam denselben Befehl erneut mit dem angemeldeten Konto aus, das den meisten Spielraum hat, und gibt nur die Ausgabe des Durchlaufs aus, der zu Ende gelaufen ist. Siehe [Konten nach Ordner](/features/folder) und [Am Limit erneut ausführen](/features/next#run-again-at-the-limit).
+
+`--no-auto-switch` vor dem Kontonamen, wie in `ccam --no-auto-switch work`, hält diese Sitzung an einem Nutzungslimit in ihrem Konto, während `auto_switch = true` die anderen verschiebt. Siehe [Eine Sitzung in ihrem Konto halten](/features/auto-switch#keep-one-session-on-its-account).
 
 Ein Kurzbefehl wie `ccwork` startet sein Konto auf dieselbe Weise: `ccwork --resume` tut dasselbe wie `ccam work --resume`. Siehe [Kurzbefehle](/docs/commands#shortcuts) weiter unten.
 

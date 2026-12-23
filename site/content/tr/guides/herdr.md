@@ -1,10 +1,10 @@
 ---
 title: "ccam ile herdr ve Herdr uygulamasını kullanma"
 description: "ccam'i herdr veya Herdr uygulamasında kullanın: her panelin hesabını görün, yeniden başlatmadan sonra konuşmayı geri alın, işi diğer hesaplara devredin."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) ve Herdr uygulaması, birkaç Claude Code oturumunu tek ekranda toplar. ccam ikisiyle de çalışır; böylece her oturum kendi hesabını korur. Üç şey elde edersiniz:
@@ -184,10 +184,11 @@ Oturum olduğu gibi geri gelir:
 
 - **İzin modu ve efor.** Tur bittiğinde oturumun içinde bulunduğu mod (Shift+Tab ile değiştirdiğiniz mod dahil) ve oturumun efor düzeyi. `default` da yazılır; böylece hesabın `permissions.defaultMode` ayarı geri yüklenen oturuma başka bir mod vermez.
 - **`--resume` ile geri gelmeyen başlatma seçenekleri.** Oturumu başlatırken verdiğiniz seçenekler: `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` ile araç ve sistem istemi seçenekleri gibi. İstem, `--worktree` ve bir konuşma seçen seçenekler dışarıda bırakılır. Paylaşılan MCP sunucuları için komutta seçenek gerekmez, çünkü `ccam run` onları yeniden ekler.
+- **`--no-auto-switch`.** Bu seçenekle başlattığınız oturum, geri yüklemeden sonra da [kendi hesabında](/features/auto-switch#keep-one-session-on-its-account) kalır.
 - **Bypass modu yalnızca oturum ona girebiliyorsa.** Oturum `bypassPermissions` modunda (`--dangerously-skip-permissions` veya `--permission-mode bypassPermissions`) ya da `--allow-dangerously-skip-permissions` ile başladıysa bypass geri gelir. Bunlar olmadan başlayan oturum, konuşma dosyası ne derse desin bypass olmadan geri yüklenir. ccam bunu hook'un girdisinden, ortam değişkenlerinden ya da konuşma dosyasından değil, Claude Code sürecinin kendi başlatma seçeneklerinden okur; çünkü oturumda çalışan bir komut bunları taklit edebilir ya da düzenleyebilir.
 - **Windows'ta daha azı geri gelir.** Orada ccam başka bir sürecin başlatma seçeneklerini okuyamaz; bu yüzden komut izin modunu ve eforu taşır, ama hiçbir başlatma seçeneği taşımaz ve asla bypass içermez. Windows'taki Herdr uygulaması etiketi alır, geri yükleme almaz.
 
-ccam komutu, başka bir hesaba geçişte (`relay`, `auto_switch`) kurduğu şekilde kurar; bu yüzden geri yükleme ile geçiş aynı seçenekleri aynı şekilde ele alır. Bir seçenek geri yükleme komutunun sınırlarını aşarsa (herdr içinde sistem isteminde bir `'` ya da ikisinde de 64'ten fazla argüman), komut yalnızca modu ve eforu tutar.
+ccam komutu, başka bir hesaba geçişte (`relay`, `auto_switch`) kurduğu şekilde kurar; bu yüzden geri yükleme ile geçiş aynı seçenekleri aynı şekilde ele alır. Bir seçenek geri yükleme komutunun sınırlarını aşarsa (herdr içinde sistem isteminde bir `'` ya da ikisinde de 64'ten fazla argüman), komut yalnızca modu, eforu ve `--no-auto-switch` seçeneğini tutar.
 
 ## İşi diğer hesaplarınıza devretme
 

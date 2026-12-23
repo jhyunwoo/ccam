@@ -2,10 +2,10 @@
 title: "Referensi perintah"
 metaTitle: "Referensi perintah ccam"
 description: "Semua perintah dan opsi ccam, dari ccam add dan ccam <name> sampai ccam usage, ccam next, dan ccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 Tulis `--dry-run` sebelum perintah untuk melihat apa yang akan dilakukannya tanpa benar-benar menjalankannya, misalnya `ccam --dry-run work`. Opsi ini berlaku saat menjalankan Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) dan untuk `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, serta `doctor --fix`. Perintah yang hanya membaca, seperti `list`, `usage`, `share`, dan `ext`, menerimanya dan memang tidak mengubah apa pun. Perintah lainnya menolak berjalan jika diberi opsi ini, termasuk `group rename`.
@@ -43,6 +43,8 @@ Tanpa folder, `ccam import` mencari `~/.claude` dan `~/.claude-*`, lalu menanyak
 - `ccam use work` menjadikan `work` akun default.
 
 `--fallback` sebelum nama akun, seperti pada `ccam --fallback work -p "fix the tests"`, ditujukan untuk proses `-p`/`--print`. Saat akun mencapai batas penggunaannya, ccam menjalankan lagi perintah yang sama sebagai akun dengan sisa kuota terbanyak di antara akun yang sudah login, dan hanya mencetak output dari proses yang selesai. Lihat [Akun per folder](/features/folder) dan [Jalankan ulang saat batas tercapai](/features/next#run-again-at-the-limit).
+
+`--no-auto-switch` sebelum nama akun, seperti pada `ccam --no-auto-switch work`, menahan sesi itu di akunnya saat batas penggunaan tercapai, sementara `auto_switch = true` memindahkan sesi lainnya. Lihat [Menahan satu sesi di akunnya](/features/auto-switch#keep-one-session-on-its-account).
 
 Pintasan seperti `ccwork` menjalankan akunnya dengan cara yang sama: `ccwork --resume` sama dengan `ccam work --resume`. Lihat [Pintasan](/docs/commands#shortcuts) di bawah.
 

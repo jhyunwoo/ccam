@@ -1,10 +1,10 @@
 ---
 title: "अकाउंट का अपने-आप स्विच होना"
 description: "auto_switch चालू होने पर, उपयोग सीमा पर रुके Claude Code session को ccam गुंजाइश वाले आपके किसी दूसरे अकाउंट पर ले जाता है और बातचीत वहीं जारी रखता है।"
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 अगर `auto_switch = true` है (Linux और macOS) और Claude Code किसी session को उपयोग सीमा पर रोकता है, तो ccam उस session को ख़ुद दूसरे अकाउंट पर ले जाता है, और बातचीत आपकी किसी कमांड के बिना वहीं जारी रहती है। यह सुविधा प्रायोगिक है और डिफ़ॉल्ट रूप से बंद रहती है। इसे चालू करना आपके प्लान की शर्तों का उल्लंघन हो सकता है ([नीचे देखें](#anthropic-s-terms))। इसके बिना आप `ccam next --continue` या `/ccam:switch` से ख़ुद स्विच करते हैं ([सीमा पर काम जारी रखना](/features/next))।
@@ -57,7 +57,7 @@ A subagent hit your usage limit and ccam moved this conversation to another acco
 
 ccam किसी session को सिर्फ़ तब दूसरे अकाउंट पर ले जाता है जब ये सारी शर्तें पूरी हों:
 
-1. session ccam ने टर्मिनल में शुरू किया हो और ccam उसके साथ-साथ चल रहा हो। `auto_switch` चालू करने के बाद शुरू किए गए interactive sessions पर यह शर्त पूरी होती है। जो session इससे पहले, या ccam के पुराने वर्ज़न से, शुरू हुआ था, उसे ऐसा notification मिलता है जिसके आख़िर में ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` लिखा होता है। बिना निगरानी वाले sessions (`-p` runs और background sessions), `claude remote-control` और ccam के बिना शुरू हुआ Claude Code कभी दूसरे अकाउंट पर नहीं जाते।
+1. session ccam ने टर्मिनल में, [`--no-auto-switch`](#keep-one-session-on-its-account) के बिना, शुरू किया हो और ccam उसके साथ-साथ चल रहा हो। `auto_switch` चालू करने के बाद शुरू किए गए interactive sessions पर यह शर्त पूरी होती है। जो session इससे पहले, या ccam के पुराने वर्ज़न से, शुरू हुआ था, उसे ऐसा notification मिलता है जिसके आख़िर में ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` लिखा होता है। बिना निगरानी वाले sessions (`-p` runs और background sessions), `claude remote-control` और ccam के बिना शुरू हुआ Claude Code कभी दूसरे अकाउंट पर नहीं जाते।
 2. अकाउंट में ccam plugin चालू हो और उसमें Claude Code 2.1.214 या उसके बाद का वर्ज़न चल रहा हो।
 3. Claude Code ने मना हुई request को, रीसेट के समय के साथ, बातचीत में लिखा हो, और वह request उस अकाउंट की 5 घंटे, साप्ताहिक, Opus, Sonnet या Fable वाली सीमा की वजह से मना हुई हो।
    - जब कोई Fable मॉडल अपना साप्ताहिक हिस्सा ख़त्म कर चुका हो, तो Claude Code `You've hit your Fable limit` या `You're out of usage credits` कहता है, और मना हुई request में Fable वाले हफ़्ते का ज़िक्र होता है। यह Fable की सीमा है, और अगले अकाउंट के अपने Fable वाले हफ़्ते में गुंजाइश होनी चाहिए।
@@ -86,6 +86,21 @@ ccam उसी तरह चुनता है जैसे [`ccam next --auto`
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 बातचीत किसी agent के रूप में चल रही है, यह hook को `agent` सेटिंग से पता चलता है, या उस पंक्ति से जिसमें Claude Code agent का नाम लिखता है; यह पंक्ति Claude Code बातचीत में समय-समय पर और session ख़त्म होने पर लिखता है। अगर अब तक सिर्फ़ session का `--agent` उस agent का नाम बताता है, और चुना गया अकाउंट agents साझा नहीं करता, तो `ccam next --continue` कुछ भी शुरू नहीं करता और नोट बनाए रखता है। तब दूसरा desktop notification कहता है: ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` standard error पर आने वाली त्रुटि में यह भी जुड़ता है: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``।
+
+## एक session को एक ही अकाउंट पर रखना
+
+स्विच करने पर Claude Code दोबारा शुरू होता है, और उस समय चल रहे agents और workflows रुक जाते हैं। जिस काम को एक ही अकाउंट पर एक ही session में रहना है, जैसे लंबी सुरक्षा जाँच (security scan), उसके लिए session को `--no-auto-switch` के साथ शुरू करें:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+यह विकल्प अकाउंट के नाम से पहले आता है, इसलिए `ccwork` जैसा शॉर्टकट इसे नहीं ले सकता; उसकी जगह `ccam --no-auto-switch work` इस्तेमाल करें। यह सिर्फ़ उसी session पर लागू होता है: बाक़ी के लिए `auto_switch` चालू रहता है। पहले से चल रहे session में आप इसे नहीं जोड़ सकते: `/exit` लिखें, फिर दूसरी कमांड से बातचीत फिर शुरू करें।
+
+उपयोग सीमा पर session जहाँ है वहीं रहता है, और notification यही बताता है: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` इसके बाद Claude Code सीमा को ख़ुद सँभालता है; version 2.1.234 से वह session में इंतज़ार करता है और 5 घंटे की सीमा रीसेट होने के बाद काम जारी रखता है, जब तक कि session Remote Control से जुड़ा न हो: तब रीसेट के बाद कोई prompt भेजें। ccam सीमा को हमेशा की तरह दर्ज करता है, इसलिए अपने-आप होने वाले चुनाव तब तक इस अकाउंट को छोड़ देते हैं।
+
+आप अब भी `/ccam:switch` या `ccam next --continue` से बातचीत ख़ुद दूसरे अकाउंट पर ले जा सकते हैं। `/ccam:switch` के बाद relay नए अकाउंट पर भी session को `--no-auto-switch` के साथ शुरू करता है; `ccam next --continue` उसे इसके बिना शुरू करता है। `--no-auto-switch` और `--fallback` एक साथ काम नहीं करते।
 
 ## स्विच की क़ीमत
 

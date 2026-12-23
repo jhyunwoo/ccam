@@ -1,10 +1,10 @@
 ---
 title: "ccamでherdrとHerdrアプリを使う"
 description: "herdrとHerdrアプリでccamを使います。ペインやターミナルごとのアカウントの確認、再起動後の会話の復元、ほかのアカウントへの作業の任せ方を説明します。"
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr)とHerdrアプリは、どちらも複数のClaude Codeセッションを1つの画面に並べます。ccamはこの両方と連携するので、各セッションは自分のアカウントのままです。できることは3つあります。
@@ -184,10 +184,11 @@ hc keep $HC_TERMINAL_ID
 
 - **権限モードとeffortレベル。** ターンの終了時にセッションが入っていたモード（Shift+Tabで変えたものも含みます）と、そのeffortレベルです。`default`も明示的に書き込むので、アカウントの`permissions.defaultMode`設定によって、復元したセッションがほかのモードになることはありません。
 - **`--resume`が戻さない起動オプション。** セッションを起動したときに指定したオプションです。たとえば`--add-dir`、`--mcp-config`、`--settings`、`--plugin-dir`、ツールとシステムプロンプトのオプションがあります。プロンプト、`--worktree`、会話を選ぶオプションは含めません。共有MCPサーバーは`ccam run`があらためて追加するので、コマンドにオプションを入れる必要はありません。
+- **`--no-auto-switch`。** このオプションを付けて起動したセッションは、復元後も[そのアカウントに残ります](/features/auto-switch#keep-one-session-on-its-account)。
 - **bypassモードは、セッションがそのモードに入れた場合だけ。** セッションが`bypassPermissions`モード（`--dangerously-skip-permissions`または`--permission-mode bypassPermissions`）で起動した場合、または`--allow-dangerously-skip-permissions`を付けて起動した場合は戻ります。これらなしで起動したセッションは、会話ファイルに何と書いてあっても、bypassなしで復元されます。ccamはこれを、Claude Codeプロセス自身の起動オプションから読み取ります。フックの入力、その環境変数、会話ファイルからは読み取りません。セッション内で動くコマンドは、これらを偽造したり書き換えたりできるからです。
 - **Windowsで戻るものは少ない。** Windowsではccamがほかのプロセスの起動オプションを読めないため、コマンドには権限モードとeffortレベルだけが入り、起動オプションは入らず、bypassも戻りません。WindowsのHerdrアプリでは、ラベルは付きますが、復元はされません。
 
-ccamは、別のアカウントへの引き継ぎ（`relay`、`auto_switch`）と同じ方法でコマンドを作ります。そのため、復元と引き継ぎは同じオプションを同じように扱います。復元コマンドの制限に引っかかるオプションがある場合（herdrではシステムプロンプト内の`'`、どちらでも64個を超える引数）、コマンドにはモードとeffortレベルだけが残ります。
+ccamは、別のアカウントへの引き継ぎ（`relay`、`auto_switch`）と同じ方法でコマンドを作ります。そのため、復元と引き継ぎは同じオプションを同じように扱います。復元コマンドの制限に引っかかるオプションがある場合（herdrではシステムプロンプト内の`'`、どちらでも64個を超える引数）、コマンドにはモード、effortレベル、`--no-auto-switch`だけが残ります。
 
 ## ほかのアカウントに作業を任せる
 

@@ -1,10 +1,10 @@
 ---
 title: "Kutumia herdr na Herdr app na ccam"
 description: "Tumia ccam kwenye herdr au Herdr app: ona akaunti ya kila kidirisha au terminal, rudisha mazungumzo baada ya kuanza upya, na ukabidhi kazi kwa akaunti nyingine."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) na Herdr app zote huweka vipindi kadhaa vya Claude Code kwenye skrini moja. ccam hufanya kazi na zote mbili, hivyo kila kipindi huhifadhi akaunti yake. Unapata mambo matatu:
@@ -184,10 +184,11 @@ Kipindi hurudi kama kilivyokuwa:
 
 - **Hali ya ruhusa na kiwango cha juhudi (effort).** Hali ambayo kipindi kilikuwa nayo zamu ilipoisha, ikiwemo ile uliyobadilisha kwa Shift+Tab, na kiwango chake cha juhudi. ccam huandika `default` pia, ili mpangilio wa `permissions.defaultMode` wa akaunti usikipe kipindi kilichorejeshwa hali nyingine.
 - **Chaguo za kuanza ambazo `--resume` haizirejeshi.** Chaguo ulizotoa ulipoanzisha kipindi, kama `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` na chaguo za zana na za system prompt. Prompt, `--worktree` na chaguo zinazochagua mazungumzo huachwa. Seva za MCP zinazoshirikiwa hazihitaji chaguo katika amri, kwa sababu `ccam run` huziongeza tena.
+- **`--no-auto-switch`.** Kipindi ulichokianzisha kwa chaguo hili hubaki [kwenye akaunti yake](/features/auto-switch#keep-one-session-on-its-account) hata baada ya kurejesha.
 - **Hali ya bypass tu kama kipindi kingeweza kuingia katika hali hiyo.** Hurejea ikiwa kipindi kilianza katika hali ya `bypassPermissions` (`--dangerously-skip-permissions` au `--permission-mode bypassPermissions`) au kwa `--allow-dangerously-skip-permissions`. Kipindi kilichoanza bila chaguo hizo hurejeshwa bila bypass, faili ya mazungumzo ikisema chochote. ccam husoma hili kutoka kwenye chaguo za kuanza za mchakato wa Claude Code wenyewe, si kutoka kwenye pembejeo ya hook, vigezo vyake vya mazingira wala faili ya mazungumzo, ambavyo amri inayoendeshwa kwenye kipindi inaweza kughushi au kuhariri.
 - **Windows hurejesha kidogo.** ccam haiwezi kusoma chaguo za kuanza za mchakato mwingine huko, kwa hiyo amri hubeba hali ya ruhusa na effort lakini hakuna chaguo za kuanza, na kamwe bypass. Herdr app kwenye Windows hupata lebo bila kurejesha.
 
-ccam huunda amri kwa njia ile ile inayotumia kwa ajili ya kuhamia akaunti nyingine (`relay`, `auto_switch`), kwa hiyo urejeshaji na uhamisho hushughulikia chaguo zile zile kwa njia ile ile. Chaguo likivunja mipaka ya amri ya kurejesha (`'` katika system prompt kwenye herdr, au zaidi ya hoja 64 kwenye yoyote kati ya hizo mbili), amri hubakiza hali ya ruhusa na effort tu.
+ccam huunda amri kwa njia ile ile inayotumia kwa ajili ya kuhamia akaunti nyingine (`relay`, `auto_switch`), kwa hiyo urejeshaji na uhamisho hushughulikia chaguo zile zile kwa njia ile ile. Chaguo likivunja mipaka ya amri ya kurejesha (`'` katika system prompt kwenye herdr, au zaidi ya hoja 64 kwenye yoyote kati ya hizo mbili), amri hubakiza hali ya ruhusa, effort na `--no-auto-switch` tu.
 
 ## Kukabidhi kazi kwa akaunti zako nyingine
 

@@ -2,10 +2,10 @@
 title: "कमांड संदर्भ"
 metaTitle: "ccam कमांड संदर्भ"
 description: "ccam add आणि ccam <name> पासून ccam usage, ccam next आणि ccam doctor पर्यंत, ccam च्या सगळ्या कमांड्स आणि त्यांचे पर्याय."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 कमांड प्रत्यक्ष न चालवता ती काय करेल ते पाहायचे असेल, तर कमांडच्या आधी `--dry-run` लिहा, उदाहरणार्थ `ccam --dry-run work`. Claude Code सुरू करताना (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) आणि `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` आणि `doctor --fix` सोबत हे चालते. `list`, `usage`, `share` आणि `ext` सारख्या फक्त वाचणाऱ्या कमांड्स हा पर्याय स्वीकारतात, आणि तशाही त्या काहीच बदलत नाहीत. `group rename` सह बाकीच्या कमांड्स हा पर्याय दिला तर चालत नाहीत, तो नाकारतात.
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - `ccam use work` `work` ला डीफॉल्ट खाते करते.
 
 `ccam --fallback work -p "fix the tests"` प्रमाणे खात्याच्या नावाआधी लिहिलेले `--fallback` हे `-p`/`--print` रनसाठी आहे. खाते वापर मर्यादेला पोहोचले की ccam तीच कमांड लॉग इन असलेल्या आणि सर्वात जास्त जागा असलेल्या खात्याने पुन्हा चालवते, आणि पूर्ण झालेल्या रनचेच आउटपुट छापते. [फोल्डरनुसार खाती](/features/folder) आणि [मर्यादेवर पुन्हा चालवणे](/features/next#run-again-at-the-limit) पाहा.
+
+`ccam --no-auto-switch work` प्रमाणे खात्याच्या नावाआधी लिहिलेले `--no-auto-switch`, `auto_switch = true` इतर सत्रे हलवत असताना, ते सत्र वापर मर्यादा आल्यावर त्याच्याच खात्यावर ठेवते. [एक सत्र त्याच्याच खात्यावर ठेवणे](/features/auto-switch#keep-one-session-on-its-account) पाहा.
 
 `ccwork` सारखा शॉर्टकटही त्याचे खाते याच पद्धतीने सुरू करतो: `ccwork --resume` आणि `ccam work --resume` एकच काम करतात. खालचा [शॉर्टकट](/docs/commands#shortcuts) विभाग पाहा.
 

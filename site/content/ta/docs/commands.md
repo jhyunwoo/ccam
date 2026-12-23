@@ -2,10 +2,10 @@
 title: "கட்டளைக் குறிப்பு"
 metaTitle: "ccam கட்டளைக் குறிப்பு"
 description: "ccam add, ccam <name> முதல் ccam usage, ccam next, ccam doctor வரை, ccam-இன் எல்லாக் கட்டளைகளும் options-உம் ஒரே இடத்தில்."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 ஒரு கட்டளை என்ன செய்யும் என்பதை, அதைச் செய்யாமலே பார்க்க, கட்டளைக்கு முன் `--dry-run` வையுங்கள்; எடுத்துக்காட்டாக `ccam --dry-run work`. Claude Code-ஐத் தொடங்கும்போது (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) இது வேலை செய்யும்; `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix` கட்டளைகளிலும் வேலை செய்யும். `list`, `usage`, `share`, `ext` போலப் படிக்க மட்டுமே செய்யும் கட்டளைகள் இதை ஏற்றுக்கொள்ளும்; அவை எப்படியும் எதையும் மாற்றுவதில்லை. மற்ற கட்டளைகள், `group rename` உட்பட, இயங்குவதற்குப் பதிலாக இதை மறுத்துவிடும்.
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - `ccam use work`, `work`-ஐ இயல்புநிலைக் கணக்காக்கும்.
 
 `ccam --fallback work -p "fix the tests"`-இல் உள்ளது போல, கணக்குப் பெயருக்கு முன் வரும் `--fallback`, `-p`/`--print` இயக்கங்களுக்கானது. கணக்கு அதன் பயன்பாட்டு வரம்பை எட்டினால், உள்நுழைந்துள்ள கணக்குகளில் அதிக இடம் மீதமுள்ள கணக்கில் ccam அதே கட்டளையை மீண்டும் இயக்கும்; முழுமையாக முடிந்த இயக்கத்தின் output-ஐ மட்டுமே அச்சிடும். [கோப்புறை வாரியான கணக்குகள்](/features/folder), [வரம்பை எட்டியதும் மீண்டும் இயக்குதல்](/features/next#run-again-at-the-limit) பக்கங்களைப் பாருங்கள்.
+
+`ccam --no-auto-switch work`-இல் உள்ளது போல, கணக்குப் பெயருக்கு முன் வரும் `--no-auto-switch`, `auto_switch = true` மற்ற அமர்வுகளை நகர்த்தும்போதும், பயன்பாட்டு வரம்பில் அந்த அமர்வை அதன் கணக்கிலேயே வைத்திருக்கும். [ஓர் அமர்வை அதன் கணக்கிலேயே வைத்திருத்தல்](/features/auto-switch#keep-one-session-on-its-account) பாருங்கள்.
 
 `ccwork` போன்ற குறுக்குவழியும் தன் கணக்கை இதே வழியில் தொடங்கும்: `ccam work --resume` செய்வதையே `ccwork --resume`-உம் செய்யும். கீழே உள்ள [குறுக்குவழிகள்](/docs/commands#shortcuts) பகுதியைப் பாருங்கள்.
 

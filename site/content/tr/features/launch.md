@@ -1,10 +1,10 @@
 ---
 title: "Hesap değiştirme"
 description: "Claude Code'u istediğiniz hesapla ccam <name>, hesap numarası, ccwork gibi bir kısayol ya da kontrol paneliyle başlatın. Argümanlar claude'a olduğu gibi gider."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 Hesap değiştirmek için Claude Code'u istediğiniz hesapla başlatırsınız: `ccam work`, `ccam 2`, `ccwork` gibi bir kısayol ya da kontrol paneliyle. Addan sonra yazdığınız her şey `claude` komutuna olduğu gibi iletilir; bu yüzden ccam'i `claude` yazacağınız her yerde kullanabilirsiniz: terminalde, bir betikte ya da girdiyi boruyla aktarırken. Bir oturum, bitene kadar kendi hesabında kalır. Bir konuşmayı başka bir hesaba taşımak için [Limit dolduğunda devam etme](/features/next) sayfasına bakın.
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccam hesap adından sonraki argümanları okumaz, aynı sırayla `claude` komutuna iletir. Yani `ccam work --resume`, `work` hesabıyla `claude --resume` çalıştırır; `ccam work --help` de Claude Code'un yardımını gösterir. Addan sonra `--` yazmak isteğe bağlıdır. Standart girdi, çıkış kodu ve sinyaller `claude` ile aynı şekilde davranır; böylece girdiyi boruyla aktarabilir ve komutu betiklerden çalıştırabilirsiniz.
 
-ccam kendi seçeneklerini yalnızca hesap adından önce okur: `--dry-run` ve `--fallback` (aşağıda), ilk argüman olarak verildiğinde `ccam <version>` yazdıran `-v` veya `--version` ve ccam'in yardımını `ccam --help` ya da `ccam run --help` olarak gösteren `-h` veya `--help`. Addan sonra gelen her argüman (`--dry-run` ve `--help` dahil) Claude Code'a aittir.
+ccam kendi seçeneklerini yalnızca hesap adından önce okur: `--dry-run` ve `--fallback` (aşağıda), `auto_switch` açıkken [oturumu kendi hesabında tutan](/features/auto-switch#keep-one-session-on-its-account) `--no-auto-switch`, ilk argüman olarak verildiğinde `ccam <version>` yazdıran `-v` veya `--version` ve ccam'in yardımını `ccam --help` ya da `ccam run --help` olarak gösteren `-h` veya `--help`. Addan sonra gelen her argüman (`--dry-run` ve `--help` dahil) Claude Code'a aittir.
 
 ### Kısayol komutları
 

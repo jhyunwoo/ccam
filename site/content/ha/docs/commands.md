@@ -2,10 +2,10 @@
 title: "Bayanin umarnai"
 metaTitle: "Bayanin umarnan ccam"
 description: "Kowane umarni da zaɓi na ccam, tun daga ccam add da ccam <name> har zuwa ccam usage, ccam next da ccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi ba, misali `ccam --dry-run work`. Yana aiki wajen fara Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), da kuma tare da `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` da `doctor --fix`. Umarnan da karatu kawai suke yi, kamar `list`, `usage`, `share` da `ext`, suna karɓar sa, amma dama ba sa canza komai. Sauran suna ƙin sa maimakon su gudana, har da `group rename`.
@@ -43,6 +43,8 @@ Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi
 - `ccam use work` yana mai da `work` asusun tsoho.
 
 `--fallback` a gaban sunan asusun, kamar a `ccam --fallback work -p "fix the tests"`, na gudun `-p`/`--print` ne. Idan asusun ya kai iyakar amfaninsa, ccam yana sake gudanar da umarnin da asusun da ya fi sarari a cikin asusan da ke da shiga, sannan ya buga output na gudun da ya kammala kaɗai. Duba [Asusai bisa folda](/features/folder) da [Sake gudanarwa a iyaka](/features/next#run-again-at-the-limit).
+
+`--no-auto-switch` a gaban sunan asusun, kamar a `ccam --no-auto-switch work`, yana riƙe wannan zaman a asusunsa a iyakar amfani, yayin da `auto_switch = true` yake matsar da sauran. Duba [Riƙe zama ɗaya a asusunsa](/features/auto-switch#keep-one-session-on-its-account).
 
 Gajeren umarni kamar `ccwork` yana fara asusunsa haka nan: `ccwork --resume` yana yin abin da `ccam work --resume` ke yi. Duba [Gajerun umarni](/docs/commands#shortcuts) a ƙasa.
 

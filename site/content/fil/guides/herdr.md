@@ -1,10 +1,10 @@
 ---
 title: "Paggamit ng herdr at ng Herdr app sa ccam"
 description: "Gamitin ang ccam sa herdr o sa Herdr app: tingnan ang account ng bawat pane, ibalik ang usapan pagkatapos mag-restart, at ipasa ang trabaho sa ibang account."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 Ang [herdr](https://github.com/ogulcancelik/herdr) at ang Herdr app ay parehong naglalagay ng ilang Claude Code session sa iisang screen. Gumagana ang ccam sa dalawa, kaya may sariling account ang bawat session. Tatlong bagay ang makukuha mo:
@@ -184,10 +184,11 @@ Bumabalik ang session gaya ng dati:
 
 - **Permission mode at effort.** Ang mode ng session nang matapos ang turn, kasama ang binago mo gamit ang Shift+Tab, at ang effort level nito. Isinusulat din ang `default`, kaya hindi nagbibigay ng ibang mode sa naibalik na session ang setting na `permissions.defaultMode` ng account.
 - **Mga start flag na hindi naibabalik ng `--resume`.** Ang mga flag na ibinigay mo nang simulan mo ang session, gaya ng `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` at ang mga flag ng tool at system prompt. Hindi isinasama ang prompt, ang `--worktree` at ang mga flag na pumipili ng usapan. Hindi kailangan ng flag sa command para sa mga shared na MCP server, dahil muli silang idinaragdag ng `ccam run`.
+- **`--no-auto-switch`.** Ang session na sinimulan mo nang may ganito ay nananatili [sa account nito](/features/auto-switch#keep-one-session-on-its-account) kahit pagkatapos ng restore.
 - **Bypass mode, kung makakapasok lang doon ang session.** Babalik ito kung nagsimula ang session sa `bypassPermissions` mode (`--dangerously-skip-permissions` o `--permission-mode bypassPermissions`) o may `--allow-dangerously-skip-permissions`. Ang session na nagsimula nang wala ang mga ito ay ibinabalik nang walang bypass, anuman ang sabi ng conversation file. Binabasa ito ng ccam mula sa mga start flag ng mismong process ng Claude Code, hindi mula sa input ng hook, sa mga environment variable nito o sa conversation file, na puwedeng pekein o i-edit ng command na tumatakbo sa session.
 - **Mas kaunti ang naibabalik sa Windows.** Hindi mababasa ng ccam doon ang mga start flag ng ibang process, kaya dala ng command ang permission mode at effort pero walang start flag at hindi kailanman bypass. Label lang ang nakukuha ng Herdr app sa Windows, at walang restore.
 
-Binubuo ng ccam ang command sa paraang ginagamit nito para sa paglipat sa ibang account (`relay`, `auto_switch`), kaya pareho ang pagtrato ng restore at ng paglipat sa mga flag. Kapag lumampas ang isang flag sa mga limitasyon para sa restore command (isang `'` sa system prompt sa herdr, o mahigit 64 na argument sa alinman), mode at effort lang ang itinatabi ng command.
+Binubuo ng ccam ang command sa paraang ginagamit nito para sa paglipat sa ibang account (`relay`, `auto_switch`), kaya pareho ang pagtrato ng restore at ng paglipat sa mga flag. Kapag lumampas ang isang flag sa mga limitasyon para sa restore command (isang `'` sa system prompt sa herdr, o mahigit 64 na argument sa alinman), mode, effort at `--no-auto-switch` lang ang itinatabi ng command.
 
 ## Ipasa ang trabaho sa iba mong account
 

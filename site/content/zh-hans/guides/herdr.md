@@ -1,10 +1,10 @@
 ---
 title: "在 ccam 中使用 herdr 和 Herdr 应用"
 description: "在 herdr 和 Herdr 应用中使用 ccam：查看每个窗格或终端以哪个账号运行，重启后找回对话，并把任务交给你的其他账号。"
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) 和 Herdr 应用都能把多个 Claude Code 会话放在同一个屏幕上。ccam 与这两者都能配合，所以每个会话都保留自己的账号。你能得到三样东西：
@@ -184,10 +184,11 @@ hc keep $HC_TERMINAL_ID
 
 - **权限模式和推理强度。** 这一轮结束时会话所处的模式（包括你用 Shift+Tab 改过的），以及它的推理强度。`default` 也会写出来，这样账号的 `permissions.defaultMode` 设置就不会让恢复的会话进入别的模式。
 - **`--resume` 不会带回的启动选项。** 你启动会话时给的选项，比如 `--add-dir`、`--mcp-config`、`--settings`、`--plugin-dir`，以及工具和系统提示词相关的选项。提示词、`--worktree` 和用来选择对话的选项不会带上。共享的 MCP 服务器不需要在命令中加选项，因为 `ccam run` 会重新添加它们。
+- **`--no-auto-switch`。** 用它启动的会话，恢复之后同样[留在原账号上](/features/auto-switch#keep-one-session-on-its-account)。
 - **只有会话本来能进入 bypass 模式时才恢复它。** 如果会话以 `bypassPermissions` 模式启动（`--dangerously-skip-permissions` 或 `--permission-mode bypassPermissions`），或带有 `--allow-dangerously-skip-permissions`，就会恢复 bypass 模式。没有这些而启动的会话，不论对话文件怎么写，都会不带 bypass 恢复。ccam 从 Claude Code 进程自己的启动选项中读取这一点，而不是从钩子的输入、它的环境变量或对话文件中读取，因为会话里运行的命令可以伪造或修改它们。
 - **Windows 上带回的内容更少。** ccam 在 Windows 上无法读取另一个进程的启动选项，所以命令只带权限模式和推理强度，不带任何启动选项，也从不带 bypass。Windows 上的 Herdr 应用只有标签，没有恢复。
 
-ccam 构建这条命令的方式，和切换到另一个账号时（`relay`、`auto_switch`）相同，所以恢复和切换对相同的选项处理一致。如果某个选项超出了恢复命令的限制（herdr 中系统提示词里的 `'`，或者在任何一个里参数超过 64 个），命令就只保留模式和推理强度。
+ccam 构建这条命令的方式，和切换到另一个账号时（`relay`、`auto_switch`）相同，所以恢复和切换对相同的选项处理一致。如果某个选项超出了恢复命令的限制（herdr 中系统提示词里的 `'`，或者在任何一个里参数超过 64 个），命令就只保留模式、推理强度和 `--no-auto-switch`。
 
 ## 把任务交给你的其他账号
 

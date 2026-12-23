@@ -2,10 +2,10 @@
 title: "Komut başvurusu"
 metaTitle: "ccam komut başvurusu"
 description: "ccam'in bütün komutları ve seçenekleri bir arada: ccam add ve ccam <name> ile başlayıp ccam usage, ccam next ve ccam doctor'a kadar."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 Bir komutun ne yapacağını, o işi gerçekten yapmadan görmek için önüne `--dry-run` yazın; örneğin `ccam --dry-run work`. Bu seçenek Claude Code'u başlatan komutlarda (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) ve `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ile `doctor --fix` komutlarında çalışır. `list`, `usage`, `share` ve `ext` gibi yalnızca okuyan komutlar seçeneği kabul eder; zaten hiçbir şeyi değiştirmezler. Geri kalan komutlar ise çalışmak yerine seçeneği reddeder; `group rename` de bunlardan biridir.
@@ -43,6 +43,8 @@ Klasör verilmeden çalıştırılan `ccam import`, `~/.claude` ve `~/.claude-*`
 - `ccam use work`, `work` hesabını varsayılan hesap yapar.
 
 Hesap adından önce yazılan `--fallback` (örneğin `ccam --fallback work -p "fix the tests"`) `-p`/`--print` çalıştırmaları içindir. Hesap kullanım limitine ulaşırsa ccam aynı komutu giriş yapılmış hesaplar arasında en çok payı kalanla yeniden çalıştırır ve yalnızca tamamlanan çalıştırmanın çıktısını yazdırır. Ayrıntılar için [Klasöre göre hesaplar](/features/folder) sayfasına ve [Limitte yeniden çalıştırma](/features/next#run-again-at-the-limit) bölümüne bakın.
+
+Hesap adından önce yazılan `--no-auto-switch` (örneğin `ccam --no-auto-switch work`), `auto_switch = true` diğer oturumları taşırken o oturumu kullanım limitinde kendi hesabında tutar. [Bir oturumu kendi hesabında tutma](/features/auto-switch#keep-one-session-on-its-account) bölümüne bakın.
 
 `ccwork` gibi bir kısayol da kendi hesabını aynı şekilde başlatır: `ccwork --resume`, `ccam work --resume` ile aynı işi yapar. Aşağıdaki [Kısayollar](/docs/commands#shortcuts) bölümüne bakın.
 

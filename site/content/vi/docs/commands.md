@@ -2,10 +2,10 @@
 title: "Tham chiếu lệnh"
 metaTitle: "Tham chiếu lệnh ccam"
 description: "Mọi lệnh và tùy chọn của ccam, từ ccam add và ccam <name> đến ccam usage, ccam next và ccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
@@ -43,6 +43,8 @@ Khi `ccam` nhận đối số mà không có tên tài khoản, chẳng hạn `c
 - `ccam use work` đặt `work` làm tài khoản mặc định.
 
 `--fallback` đặt trước tên tài khoản, như trong `ccam --fallback work -p "fix the tests"`, dành cho các lần chạy `-p`/`--print`. Khi tài khoản chạm giới hạn sử dụng, ccam chạy lại đúng lệnh đó bằng tài khoản đã đăng nhập còn nhiều hạn mức nhất, và chỉ in đầu ra của lần chạy đã hoàn tất. Xem [Tài khoản theo thư mục](/features/folder) và [Chạy lại khi chạm giới hạn](/features/next#run-again-at-the-limit).
+
+`--no-auto-switch` đặt trước tên tài khoản, như trong `ccam --no-auto-switch work`, giữ phiên đó ở lại tài khoản của nó khi chạm giới hạn sử dụng, trong khi `auto_switch = true` vẫn chuyển các phiên khác. Xem [Giữ một phiên ở lại tài khoản của nó](/features/auto-switch#keep-one-session-on-its-account).
 
 Lệnh tắt như `ccwork` khởi động tài khoản tương ứng theo cùng cách: `ccwork --resume` làm đúng việc của `ccam work --resume`. Xem [Lệnh tắt](/docs/commands#shortcuts) bên dưới.
 

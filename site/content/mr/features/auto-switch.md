@@ -1,10 +1,10 @@
 ---
 title: "आपोआप खाते बदलणे"
 description: "auto_switch चालू असेल तर वापर मर्यादेवर थांबलेले Claude Code सत्र ccam जागा असलेल्या तुमच्या दुसऱ्या खात्यावर हलवते आणि संभाषण तिथे पुढे चालू ठेवते."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 `auto_switch = true` असेल (Linux आणि macOS), तर Claude Code ने एखादे सत्र वापर मर्यादेवर थांबवले की ccam ते सत्र स्वतःच दुसऱ्या खात्यावर हलवते, आणि तुम्ही कोणतीही कमांड न देता संभाषण तिथे पुढे चालू राहते. हे वैशिष्ट्य डीफॉल्टनुसार बंद आणि प्रायोगिक आहे, आणि ते चालू केल्याने तुमच्या प्लॅनच्या अटींचे उल्लंघन होऊ शकते ([खाली](#anthropic-s-terms)). ते चालू नसेल तर खाते तुम्हाला स्वतः `ccam next --continue` किंवा `/ccam:switch` ने बदलावे लागते ([मर्यादेवर पुढे चालू ठेवणे](/features/next)).
@@ -57,7 +57,7 @@ A subagent hit your usage limit and ccam moved this conversation to another acco
 
 पुढील सगळ्या अटी पूर्ण झाल्या तरच ccam सत्र हलवते:
 
-1. सत्र ccam ने टर्मिनलमध्ये सुरू केलेले असावे, आणि ccam त्याच्यासोबत चालू असावे. `auto_switch` चालू केल्यानंतर तुम्ही सुरू केलेल्या interactive सत्रांसाठी ही अट पूर्ण होते. त्याआधी, किंवा ccam च्या जुन्या आवृत्तीखाली सुरू झालेल्या सत्राला मिळणाऱ्या सूचनेच्या शेवटी ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` असते. कोणी समोर नसताना चालणारी सत्रे (`-p` रन आणि पार्श्वभूमीतील सत्रे), `claude remote-control` आणि ccam शिवाय सुरू केलेले Claude Code ccam कधीच हलवत नाही.
+1. सत्र ccam ने टर्मिनलमध्ये [`--no-auto-switch`](#keep-one-session-on-its-account) शिवाय सुरू केलेले असावे, आणि ccam त्याच्यासोबत चालू असावे. `auto_switch` चालू केल्यानंतर तुम्ही सुरू केलेल्या interactive सत्रांसाठी ही अट पूर्ण होते. त्याआधी, किंवा ccam च्या जुन्या आवृत्तीखाली सुरू झालेल्या सत्राला मिळणाऱ्या सूचनेच्या शेवटी ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` असते. कोणी समोर नसताना चालणारी सत्रे (`-p` रन आणि पार्श्वभूमीतील सत्रे), `claude remote-control` आणि ccam शिवाय सुरू केलेले Claude Code ccam कधीच हलवत नाही.
 2. खात्यात ccam plugin चालू असावे, आणि ते खाते Claude Code 2.1.214 किंवा नंतरची आवृत्ती चालवत असावे.
 3. त्या खात्याच्या 5 तासांच्या, साप्ताहिक, Opus, Sonnet किंवा Fable मर्यादेमुळे नाकारलेली विनंती, ती मर्यादा रीसेट होण्याच्या वेळेसह, Claude Code ने संभाषणात लिहिलेली असावी.
    - Fable मॉडेलने आपली साप्ताहिक मुभा संपवली की Claude Code `You've hit your Fable limit` किंवा `You're out of usage credits` असे सांगते, आणि नाकारलेल्या विनंतीत Fable चा आठवडा नमूद असतो. हीच Fable मर्यादा आहे. अशा वेळी पुढच्या खात्याच्या स्वतःच्या Fable आठवड्यात जागा असावी लागते.
@@ -86,6 +86,21 @@ ccam [`ccam next --auto`](/docs/account-selection#choosing-by-usage) प्र�
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 संभाषण agent म्हणून चालते हे hook ला `agent` सेटिंगवरून कळते. Claude Code वेळोवेळी आणि सत्र संपताना संभाषणात agent चे नाव असलेली ओळ लिहिते; त्या ओळीवरूनही ते कळते. आतापर्यंत फक्त सत्राच्या `--agent` मध्येच agent चे नाव असेल, आणि निवडलेले खाते agents शेअर करत नसेल, तर `ccam next --continue` काहीच सुरू करत नाही आणि नोंद तशीच ठेवते. मग दुसरी desktop सूचना ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` असे सांगते. standard error वरच्या त्रुटीत आणखी हे असते: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## एक सत्र त्याच्याच खात्यावर ठेवणे
+
+सत्र हलवताना Claude Code पुन्हा सुरू होते, आणि त्या क्षणी चालू असलेले agents आणि workflows बंद पडतात. जे काम एकाच खात्यावरील एकाच सत्रात राहणे गरजेचे आहे, जसे एखादा लांब security scan, त्यासाठी सत्र `--no-auto-switch` सह सुरू करा:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+हा पर्याय खात्याच्या नावाआधी लिहावा लागतो, त्यामुळे `ccwork` सारखा शॉर्टकट तो घेऊ शकत नाही; त्याऐवजी `ccam --no-auto-switch work` वापरा. तो फक्त त्याच सत्राला लागू होतो: इतर सत्रांसाठी `auto_switch` चालूच राहते. आधीच चालू असलेल्या सत्राला तो जोडता येत नाही: `/exit` टाइप करा, मग दुसऱ्या कमांडने संभाषण पुन्हा सुरू करा.
+
+वापर मर्यादा आल्यावर सत्र आहे तिथेच राहते, आणि सूचना तसे सांगते: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` मग Claude Code मर्यादा स्वतः हाताळते; आवृत्ती 2.1.234 पासून ते सत्रातच थांबून राहते आणि 5 तासांची मर्यादा रीसेट झाली की पुढे सुरू होते. सत्र Remote Control ला जोडलेले असेल तर मात्र तसे होत नाही: तेव्हा रीसेटनंतर एक prompt पाठवा. ccam मर्यादेची नोंद नेहमीप्रमाणे करते, त्यामुळे तोपर्यंत आपोआप होणाऱ्या निवडी हे खाते वगळतात.
+
+तरीही तुम्ही `/ccam:switch` किंवा `ccam next --continue` ने संभाषण स्वतः हलवू शकता. `/ccam:switch` नंतर relay नव्या खात्यावरचे सत्रही `--no-auto-switch` सह सुरू करते; `ccam next --continue` ते त्याशिवाय सुरू करते. `--no-auto-switch` आणि `--fallback` एकत्र चालत नाहीत.
 
 ## सत्र हलवण्याची किंमत
 

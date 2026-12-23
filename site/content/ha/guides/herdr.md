@@ -1,10 +1,10 @@
 ---
 title: "Amfani da herdr da Herdr app tare da ccam"
 description: "Yi amfani da ccam a herdr ko Herdr app: duba asusun kowane pane ko terminal, dawo da tattaunawa bayan sake farawa, ka kuma ba wasu asusunka aiki."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) da Herdr app dukansu suna sanya zaman Claude Code da yawa a allo ɗaya. ccam yana aiki da su duka biyu, don haka kowane zama yana riƙe asusunsa. Kana samun abubuwa uku:
@@ -184,10 +184,11 @@ Zaman yana dawowa yadda yake:
 
 - **Yanayin izini da matakin ƙoƙari.** Yanayin da zaman yake ciki lokacin da amsa ta ƙare, har da wanda ka canza da Shift+Tab, da matakin ƙoƙarinsa. Ana rubuta `default` ma, don saitin `permissions.defaultMode` na asusun kada ya ba zaman da aka mayar wani yanayi daban.
 - **Zaɓuɓɓukan farawa da `--resume` ba ya dawo da su.** Zaɓuɓɓukan da ka bayar lokacin da ka fara zaman, kamar `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` da zaɓuɓɓukan tools da system prompt. Ba a saka prompt, `--worktree` da zaɓuɓɓukan da suke zaɓar tattaunawa ba. Sabobin MCP da ake rabawa ba sa buƙatar wani zaɓi a cikin umarnin, domin `ccam run` yana sake ƙara su.
+- **`--no-auto-switch`.** Zaman da ka fara da shi yana nan [a asusunsa](/features/auto-switch#keep-one-session-on-its-account) bayan mayarwa ma.
 - **Yanayin bypass sai idan zaman zai iya shiga shi.** Yana dawowa idan zaman ya fara a yanayin `bypassPermissions` (`--dangerously-skip-permissions` ko `--permission-mode bypassPermissions`) ko tare da `--allow-dangerously-skip-permissions`. Zaman da ya fara ba tare da su ba ana mayar da shi ba tare da bypass ba, duk abin da fayil ɗin tattaunawa ya ce. ccam yana karanta wannan daga zaɓuɓɓukan farawa na process ɗin Claude Code kansa, ba daga abin da aka ba hook ɗin ba, ba daga environment variables ɗinsa ba, ba kuma daga fayil ɗin tattaunawa ba, waɗanda umarnin da ke gudana a cikin zaman zai iya ƙirƙira ko gyarawa.
 - **Windows yana dawo da ƙasa.** A can ccam ba zai iya karanta zaɓuɓɓukan farawa na wani process ba, don haka umarnin yana ɗauke da yanayin izini da matakin ƙoƙari amma babu zaɓuɓɓukan farawa, kuma ba ya ɗauke da bypass ko kaɗan. Herdr app a Windows yana samun label ne kawai, babu mayarwa.
 
-ccam yana gina umarnin kamar yadda yake yi wajen sauya zuwa wani asusu (`relay`, `auto_switch`), don haka mayarwa da sauyawa suna kula da zaɓuɓɓuka iri ɗaya ta hanya ɗaya. Idan wani zaɓi ya karya iyakokin umarnin mayarwa (`'` a cikin system prompt a herdr, ko fiye da arguments 64 a ɗayansu), umarnin yana riƙe yanayi da matakin ƙoƙari kawai.
+ccam yana gina umarnin kamar yadda yake yi wajen sauya zuwa wani asusu (`relay`, `auto_switch`), don haka mayarwa da sauyawa suna kula da zaɓuɓɓuka iri ɗaya ta hanya ɗaya. Idan wani zaɓi ya karya iyakokin umarnin mayarwa (`'` a cikin system prompt a herdr, ko fiye da arguments 64 a ɗayansu), umarnin yana riƙe yanayi, matakin ƙoƙari da `--no-auto-switch` kawai.
 
 ## Ba wasu asusunka aiki
 

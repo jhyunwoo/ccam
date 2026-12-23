@@ -2,10 +2,10 @@
 title: "Sanggunian ng mga command"
 metaTitle: "Sanggunian ng mga command ng ccam"
 description: "Bawat command at option ng ccam, mula sa ccam add at ccam <name> hanggang sa ccam usage, ccam next at ccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 Ilagay ang `--dry-run` bago ang command para makita ang gagawin nito nang hindi talaga ito ginagawa, halimbawa `ccam --dry-run work`. Gumagana ito sa pagsisimula ng Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) at sa `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` at `doctor --fix`. Tinatanggap ito ng mga command na nagbabasa lang, gaya ng `list`, `usage`, `share` at `ext`, at wala rin namang binabago ang mga ito. Tinatanggihan ito ng iba sa halip na tumakbo, kasama ang `group rename`.
@@ -43,6 +43,8 @@ Kapag may mga argument ang `ccam` pero walang pangalan ng account, gaya ng `ccam
 - Ginagawang default na account ng `ccam use work` ang `work`.
 
 Para sa mga `-p`/`--print` run ang `--fallback` bago ang pangalan ng account, gaya ng sa `ccam --fallback work -p "fix the tests"`. Kapag naabot ng account ang usage limit nito, pinapatakbo ulit ng ccam ang parehong command bilang naka-log in na account na may pinakamaraming natitira, at ang output lang ng run na natapos ang ipi-print nito. Tingnan ang [Mga account ayon sa folder](/features/folder) at [Patakbuhin ulit sa limit](/features/next#run-again-at-the-limit).
+
+Ang `--no-auto-switch` bago ang pangalan ng account, gaya ng sa `ccam --no-auto-switch work`, ay nagpapanatili sa session na iyon sa account nito sa usage limit, habang inililipat ng `auto_switch = true` ang iba. Tingnan ang [Panatilihin ang isang session sa account nito](/features/auto-switch#keep-one-session-on-its-account).
 
 Ganito rin sinisimulan ng shortcut gaya ng `ccwork` ang account nito: ginagawa ng `ccwork --resume` ang ginagawa ng `ccam work --resume`. Tingnan ang [Mga shortcut](/docs/commands#shortcuts) sa ibaba.
 

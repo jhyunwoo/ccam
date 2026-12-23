@@ -1,10 +1,10 @@
 ---
 title: "切换账号"
 description: "用 ccam <name>、账号编号、ccwork 这样的快捷命令或仪表盘，以任意账号启动 Claude Code。后面的参数原样传给 claude。"
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 切换账号，就是以你想用的账号启动 Claude Code：`ccam work`、`ccam 2`、`ccwork` 这样的快捷命令，或者仪表盘。名称后面的所有内容都原样传给 `claude`，所以凡是你会输入 `claude` 的地方都能用它：终端里、脚本里，或者通过管道输入。会话结束之前一直使用同一个账号；要把对话转到另一个账号，参见[达到用量限制后继续工作](/features/next)。
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccam 不读取账号名之后的参数，而是按原来的顺序传给 `claude`。所以 `ccam work --resume` 会以 `work` 运行 `claude --resume`，`ccam work --help` 显示的是 Claude Code 的帮助。名称后面的 `--` 可写可不写。标准输入、退出码和信号的行为都和 `claude` 一样，所以既可以用管道输入，也可以在脚本中运行。
 
-ccam 只在账号名之前读取自己的选项：`--dry-run` 和 `--fallback`（见下文）；作为第一个参数的 `-v` 或 `--version`，打印 `ccam <version>`；以及 `-h` 或 `--help`，以 `ccam --help` 或 `ccam run --help` 的形式显示 ccam 的帮助。账号名之后的每个参数都属于 Claude Code，包括 `--dry-run` 和 `--help`。
+ccam 只在账号名之前读取自己的选项：`--dry-run` 和 `--fallback`（见下文）；`--no-auto-switch`，它在 `auto_switch` 开启时[让会话留在自己的账号上](/features/auto-switch#keep-one-session-on-its-account)；作为第一个参数的 `-v` 或 `--version`，打印 `ccam <version>`；以及 `-h` 或 `--help`，以 `ccam --help` 或 `ccam run --help` 的形式显示 ccam 的帮助。账号名之后的每个参数都属于 Claude Code，包括 `--dry-run` 和 `--help`。
 
 ### 快捷命令
 

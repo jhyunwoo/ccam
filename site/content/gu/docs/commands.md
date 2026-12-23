@@ -2,10 +2,10 @@
 title: "કમાન્ડ સંદર્ભ"
 metaTitle: "ccam કમાન્ડ સંદર્ભ"
 description: "ccam નો દરેક કમાન્ડ અને ઓપ્શન, ccam add અને ccam <name> થી લઈને ccam usage, ccam next અને ccam doctor સુધી."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 કોઈ કમાન્ડ ખરેખર ચલાવ્યા વગર તે શું કરશે તે જોવું હોય, તો `ccam --dry-run work` ની જેમ તેની આગળ `--dry-run` મૂકો. Claude Code શરૂ કરતા કમાન્ડ (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) સાથે તે ચાલે છે, અને `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` તથા `doctor --fix` સાથે પણ. `list`, `usage`, `share` અને `ext` જેવા ફક્ત વાંચતા કમાન્ડ તેને સ્વીકારે છે, અને આમેય કંઈ બદલતા નથી. `group rename` સહિત બાકીના કમાન્ડ ચાલવાને બદલે તેને નકારે છે.
@@ -43,6 +43,8 @@ Claude Code કોઈ એકાઉન્ટ તરીકે ચાલતું �
 - `ccam use work` `work` ને ડિફૉલ્ટ એકાઉન્ટ બનાવે છે.
 
 `ccam --fallback work -p "fix the tests"` ની જેમ એકાઉન્ટના નામ પહેલાં મૂકેલું `--fallback` `-p`/`--print` વાળા run માટે છે. એકાઉન્ટ વપરાશ મર્યાદાએ પહોંચે ત્યારે ccam એ જ કમાન્ડ લૉગિન થયેલાં એકાઉન્ટમાંથી સૌથી વધુ જગ્યાવાળા એકાઉન્ટ તરીકે ફરી ચલાવે છે, અને ફક્ત પૂરા થયેલા run નું output છાપે છે. [ફોલ્ડર પ્રમાણે એકાઉન્ટ](/features/folder) અને [મર્યાદાએ ફરી ચલાવવું](/features/next#run-again-at-the-limit) જુઓ.
+
+`ccam --no-auto-switch work` ની જેમ એકાઉન્ટના નામ પહેલાં મૂકેલું `--no-auto-switch`, `auto_switch = true` બીજાં સેશનને ખસેડતું હોય ત્યારે પણ, વપરાશ મર્યાદા આવે ત્યારે તે સેશનને તેના એકાઉન્ટ પર જ રાખે છે. [એક સેશનને તેના એકાઉન્ટ પર જ રાખવું](/features/auto-switch#keep-one-session-on-its-account) જુઓ.
 
 `ccwork` જેવો શૉર્ટકટ પોતાનું એકાઉન્ટ આ જ રીતે શરૂ કરે છે: `ccwork --resume` એ જ કરે છે જે `ccam work --resume` કરે છે. નીચે [શૉર્ટકટ](/docs/commands#shortcuts) જુઓ.
 

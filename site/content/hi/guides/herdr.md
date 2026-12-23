@@ -1,10 +1,10 @@
 ---
 title: "ccam के साथ herdr और Herdr ऐप इस्तेमाल करना"
 description: "herdr या Herdr ऐप में ccam इस्तेमाल करें। देखें कि हर pane या टर्मिनल किस अकाउंट से चल रहा है, बातचीत वापस पाएँ, और काम दूसरे अकाउंट्स को दें।"
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) और Herdr ऐप, दोनों एक ही स्क्रीन पर कई Claude Code session रखते हैं। ccam दोनों के साथ काम करता है, इसलिए हर session अपना अकाउंट बनाए रखता है। आपको तीन चीज़ें मिलती हैं:
@@ -184,10 +184,11 @@ session वैसा ही लौट आता है जैसा था:
 
 - **Permission mode और effort।** turn ख़त्म होते समय session जिस mode में था, उसमें Shift+Tab से बदला गया mode भी शामिल है, और उसका effort level। `default` भी लिखा जाता है, ताकि अकाउंट की `permissions.defaultMode` सेटिंग वापस लाए गए session को कोई दूसरा mode न दे दे।
 - **शुरू करने के वे flags जो `--resume` वापस नहीं लाता।** session शुरू करते समय आपने जो flags दिए थे, जैसे `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` और tool व system prompt वाले flags। prompt, `--worktree` और बातचीत चुनने वाले flags छोड़ दिए जाते हैं। साझा MCP सर्वरों के लिए कमांड में किसी flag की ज़रूरत नहीं, क्योंकि `ccam run` उन्हें फिर जोड़ देता है।
+- **`--no-auto-switch`।** इसके साथ शुरू किया गया session वापस लाए जाने के बाद भी [अपने अकाउंट पर](/features/auto-switch#keep-one-session-on-its-account) रहता है।
 - **Bypass mode सिर्फ़ तब, जब session उसमें जा सकता था।** यह तब लौटता है जब session `bypassPermissions` mode में शुरू हुआ था (`--dangerously-skip-permissions` या `--permission-mode bypassPermissions`) या `--allow-dangerously-skip-permissions` के साथ। जो session इनके बिना शुरू हुआ था, वह बिना bypass के वापस लाया जाता है, बातचीत की फ़ाइल कुछ भी कहे। ccam यह Claude Code process के अपने शुरू करने के flags से पढ़ता है, hook के input, उसके environment variables या बातचीत की फ़ाइल से नहीं, क्योंकि session में चलने वाली कोई कमांड इन्हें नकली बना सकती है या बदल सकती है।
 - **Windows पर कम चीज़ें लौटती हैं।** वहाँ ccam किसी दूसरे process के शुरू करने के flags नहीं पढ़ सकता, इसलिए कमांड में permission mode और effort होते हैं, पर शुरू करने का कोई flag नहीं और bypass कभी नहीं। Windows पर Herdr ऐप को label मिलता है, वापस लाना नहीं।
 
-ccam कमांड उसी तरह बनाता है जैसे दूसरे अकाउंट पर जाने (hop) के लिए बनाता है (`relay`, `auto_switch`), इसलिए वापस लाना और अकाउंट बदलना, दोनों एक जैसे flags को एक जैसा बरतते हैं। अगर कोई flag वापस लाने की कमांड की सीमाएँ तोड़ता है (herdr में system prompt में `'`, या दोनों में 64 से ज़्यादा आर्ग्युमेंट), तो कमांड में सिर्फ़ mode और effort रहते हैं।
+ccam कमांड उसी तरह बनाता है जैसे दूसरे अकाउंट पर जाने (hop) के लिए बनाता है (`relay`, `auto_switch`), इसलिए वापस लाना और अकाउंट बदलना, दोनों एक जैसे flags को एक जैसा बरतते हैं। अगर कोई flag वापस लाने की कमांड की सीमाएँ तोड़ता है (herdr में system prompt में `'`, या दोनों में 64 से ज़्यादा आर्ग्युमेंट), तो कमांड में सिर्फ़ mode, effort और `--no-auto-switch` रहते हैं।
 
 ## काम अपने दूसरे अकाउंट्स को दें
 

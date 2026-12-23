@@ -1,10 +1,10 @@
 ---
 title: "التبديل التلقائي"
 description: "إذا فعّلت auto_switch، ينقل ccam جلسة Claude Code التي توقفت عند حد الاستخدام إلى حساب آخر من حساباتك لديه هامش، ويتابع المحادثة هناك."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 إذا ضبطت `auto_switch = true` (على Linux وmacOS)، ينقل ccam الجلسة بنفسه إلى حساب آخر حين يوقفها Claude Code عند حد الاستخدام، فتتواصل المحادثة هناك دون أي أمر منك. والميزة معطّلة افتراضيًا وتجريبية، وتفعيلها قد يخالف شروط خطتك ([انظر أدناه](#anthropic-s-terms)). ودونها تبدّل الحساب بنفسك باستخدام `ccam next --continue` أو `/ccam:switch` ([المتابعة عند بلوغ الحد](/features/next)).
@@ -57,7 +57,7 @@ A subagent hit your usage limit and ccam moved this conversation to another acco
 
 لا ينقل ccam الجلسة إلا إذا تحققت كل الشروط التالية:
 
-1. أن يكون ccam قد بدأ الجلسة في طرفية ولا يزال يعمل بجانبها. وهذا شأن الجلسات التفاعلية التي تبدؤها بعد تفعيل `auto_switch`. أما الجلسة التي بدأت قبل ذلك، أو تحت إصدار أقدم من ccam، فيصلها إشعار ينتهي بـ ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` ولا تُنقل أبدًا الجلسات التي تعمل دون إشراف (تشغيلات `-p` والجلسات الخلفية)، ولا `claude remote-control`، ولا Claude Code الذي بدأ دون ccam.
+1. أن يكون ccam قد بدأ الجلسة في طرفية دون [`--no-auto-switch`](#keep-one-session-on-its-account)، ولا يزال يعمل بجانبها. وهذا شأن الجلسات التفاعلية التي تبدؤها بعد تفعيل `auto_switch`. أما الجلسة التي بدأت قبل ذلك، أو تحت إصدار أقدم من ccam، فيصلها إشعار ينتهي بـ ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` ولا تُنقل أبدًا الجلسات التي تعمل دون إشراف (تشغيلات `-p` والجلسات الخلفية)، ولا `claude remote-control`، ولا Claude Code الذي بدأ دون ccam.
 2. أن يكون المكوّن الإضافي لـ ccam مفعّلًا في الحساب، وأن يعمل فيه Claude Code 2.1.214 أو أحدث.
 3. أن يكون Claude Code قد كتب الطلب المرفوض في المحادثة، مع موعد إعادة الضبط، لحد الخمس ساعات أو الحد الأسبوعي أو حد Opus أو Sonnet أو Fable في ذلك الحساب.
    - إذا استنفد نموذج Fable حصته الأسبوعية، يقول Claude Code `You've hit your Fable limit` أو `You're out of usage credits`، ويذكر الطلب المرفوض أسبوع Fable. فهذا هو حد Fable، ويحتاج الحساب التالي إلى هامش في أسبوع Fable الخاص به.
@@ -86,6 +86,21 @@ A subagent hit your usage limit and ccam moved this conversation to another acco
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 ويعرف الخطاف أن المحادثة تعمل بوكيل من الإعداد `agent`، أو من الصف الذي يذكر الوكيل ويكتبه Claude Code في المحادثة بين حين وآخر وعند انتهاء الجلسة. فإن لم يكن يذكر الوكيلَ حتى الآن إلا الخيار `--agent` في الجلسة، وكان الحساب المختار لا يشارك الوكلاء، لا يبدأ `ccam next --continue` أي شيء ويُبقي الملاحظة، ويظهر إشعار ثانٍ على سطح المكتب يقول ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` وتضيف رسالة الخطأ على الخطأ القياسي: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## إبقاء جلسة على حساب واحد
+
+يعيد النقل تشغيل Claude Code، فتتوقف الوكلاء وسير العمل (workflows) الجارية في تلك اللحظة. وإذا كان عملك يجب أن يبقى في جلسة واحدة على حساب واحد، مثل فحص أمني طويل، فابدأ الجلسة بـ `--no-auto-switch`:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+يأتي الخيار قبل اسم الحساب، لذا لا يقبله أمر مختصر مثل `ccwork`؛ استخدم `ccam --no-auto-switch work` بدلًا منه. وهو يسري على تلك الجلسة وحدها: يبقى `auto_switch` مفعّلًا للجلسات الأخرى. ولا يمكنك إضافته إلى جلسة تعمل بالفعل: اكتب `/exit`، ثم استأنف المحادثة بالأمر الثاني.
+
+وعند بلوغ حد الاستخدام تبقى الجلسة حيث هي، ويذكر الإشعار ذلك: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` وعندئذ يتعامل Claude Code مع الحد بنفسه؛ فمن الإصدار 2.1.234 ينتظر في الجلسة ويتابع بعد إعادة ضبط حد الخمس ساعات، إلا إذا كانت الجلسة متصلة بـ Remote Control: فأرسل حينئذ مطالبة بعد إعادة الضبط. ويسجّل ccam الحد كالمعتاد، لذا تتخطى الاختيارات التلقائية هذا الحساب حتى ذلك الحين.
+
+ولا يزال بإمكانك نقل المحادثة بنفسك بـ `/ccam:switch` أو `ccam next --continue`. فبعد `/ccam:switch` يبدأ الترحيل الجلسة على الحساب الجديد بـ `--no-auto-switch` أيضًا، أما `ccam next --continue` فيبدؤها دونه. ولا يعمل `--no-auto-switch` و`--fallback` معًا.
 
 ## كلفة النقل
 

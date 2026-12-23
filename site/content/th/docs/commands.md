@@ -2,10 +2,10 @@
 title: "ข้อมูลอ้างอิงคำสั่ง"
 metaTitle: "ข้อมูลอ้างอิงคำสั่ง ccam"
 description: "คำสั่งและตัวเลือกทั้งหมดของ ccam ตั้งแต่ ccam add และ ccam <name> ไปจนถึง ccam usage, ccam next และ ccam doctor"
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 ใส่ `--dry-run` ไว้หน้าคำสั่งเพื่อดูว่าคำสั่งจะทำอะไรโดยไม่ลงมือทำจริง เช่น `ccam --dry-run work` ใช้ได้ตอนเริ่ม Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) และใช้กับ `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` และ `doctor --fix` ได้ คำสั่งที่อ่านอย่างเดียว เช่น `list`, `usage`, `share` และ `ext` รับตัวเลือกนี้ได้ และไม่เปลี่ยนอะไรอยู่แล้ว ส่วนคำสั่งที่เหลือจะปฏิเสธแทนที่จะรัน รวมถึง `group rename` ด้วย
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - `ccam use work` ตั้ง `work` เป็นบัญชีเริ่มต้น
 
 `--fallback` ที่อยู่หน้าชื่อบัญชี เช่น `ccam --fallback work -p "fix the tests"` ใช้กับการรันแบบ `-p`/`--print` เมื่อบัญชีถึงขีดจำกัดการใช้งาน ccam จะรันคำสั่งเดิมอีกครั้งด้วยบัญชีที่เข้าสู่ระบบอยู่และเหลือโควตามากที่สุด แล้วพิมพ์เฉพาะเอาต์พุตของรอบที่รันจนจบ ดู[บัญชีตามโฟลเดอร์](/features/folder) และ[รันอีกครั้งเมื่อถึงขีดจำกัด](/features/next#run-again-at-the-limit)
+
+`--no-auto-switch` ที่อยู่หน้าชื่อบัญชี เช่น `ccam --no-auto-switch work` จะให้เซสชันนั้นอยู่กับบัญชีเดิมเมื่อถึงขีดจำกัดการใช้งาน ขณะที่ `auto_switch = true` ยังย้ายเซสชันอื่น ดู[ให้เซสชันหนึ่งอยู่กับบัญชีเดิม](/features/auto-switch#keep-one-session-on-its-account)
 
 คำสั่งลัดอย่าง `ccwork` ก็เริ่มบัญชีของตัวเองแบบเดียวกัน `ccwork --resume` ทำงานเหมือน `ccam work --resume` ดู[คำสั่งลัด](/docs/commands#shortcuts)ด้านล่าง
 

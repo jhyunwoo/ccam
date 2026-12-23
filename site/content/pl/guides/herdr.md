@@ -1,10 +1,10 @@
 ---
 title: "herdr i aplikacja Herdr z ccam"
 description: "Używaj ccam w herdr lub aplikacji Herdr: sprawdź konto każdego panelu lub terminala, odzyskaj rozmowy po restarcie i przekazuj pracę innym kontom."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) i aplikacja Herdr umieszczają kilka sesji Claude Code na jednym ekranie. ccam działa z obiema, więc każda sesja zachowuje własne konto. Dostajesz trzy rzeczy:
@@ -184,10 +184,11 @@ Sesja wraca taka, jaka była:
 
 - **Tryb uprawnień i poziom wysiłku.** Tryb, w którym była sesja po zakończeniu tury, w tym tryb zmieniony przez Shift+Tab, oraz jej poziom wysiłku. `default` też jest zapisywany, więc ustawienie `permissions.defaultMode` konta nie nadaje przywróconej sesji innego trybu.
 - **Opcje startowe, których `--resume` nie przywraca.** Opcje podane przy uruchamianiu sesji, takie jak `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` oraz opcje narzędzi i promptu systemowego. Pomijane są prompt, `--worktree` i opcje wybierające rozmowę. Współdzielone serwery MCP nie potrzebują opcji w poleceniu, bo `ccam run` dodaje je ponownie.
+- **`--no-auto-switch`.** Sesja uruchomiona z tą opcją także po przywróceniu zostaje [na swoim koncie](/features/auto-switch#keep-one-session-on-its-account).
 - **Tryb bypass tylko wtedy, gdy sesja mogła do niego wejść.** Wraca, jeśli sesja została uruchomiona w trybie `bypassPermissions` (`--dangerously-skip-permissions` albo `--permission-mode bypassPermissions`) albo z `--allow-dangerously-skip-permissions`. Sesja uruchomiona bez nich jest przywracana bez trybu bypass, cokolwiek mówi plik rozmowy. ccam odczytuje to z opcji startowych samego procesu Claude Code, a nie z danych wejściowych hooka, jego zmiennych środowiskowych ani pliku rozmowy, które polecenie działające w sesji mogłoby podrobić lub zmienić.
 - **W systemie Windows wraca mniej.** ccam nie może tam odczytać opcji startowych innego procesu, więc polecenie zawiera tryb uprawnień i poziom wysiłku, ale żadnych opcji startowych i nigdy trybu bypass. Aplikacja Herdr w systemie Windows dostaje etykietę, ale nie przywracanie.
 
-ccam buduje to polecenie tak samo jak przy przełączeniu na inne konto (`relay`, `auto_switch`), więc przywracanie i przełączenie traktują te same opcje tak samo. Jeśli opcja przekracza limity polecenia przywracania (znak `'` w prompcie systemowym w herdr albo ponad 64 argumenty w obu), polecenie zachowuje tylko tryb uprawnień i poziom wysiłku.
+ccam buduje to polecenie tak samo jak przy przełączeniu na inne konto (`relay`, `auto_switch`), więc przywracanie i przełączenie traktują te same opcje tak samo. Jeśli opcja przekracza limity polecenia przywracania (znak `'` w prompcie systemowym w herdr albo ponad 64 argumenty w obu), polecenie zachowuje tylko tryb uprawnień, poziom wysiłku i `--no-auto-switch`.
 
 ## Przekazywanie pracy innym kontom
 

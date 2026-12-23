@@ -2,10 +2,10 @@
 title: "Opis poleceń"
 metaTitle: "Opis poleceń ccam"
 description: "Wszystkie polecenia i opcje ccam, od ccam add i ccam <name> po ccam usage, ccam next i ccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 Żeby zobaczyć, co polecenie by zrobiło, ale go nie wykonywać, dodaj przed nim `--dry-run`, na przykład `ccam --dry-run work`. Opcja działa przy uruchamianiu Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) oraz z `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` i `doctor --fix`. Polecenia, które tylko odczytują dane, takie jak `list`, `usage`, `share` i `ext`, przyjmują ją, ale i tak niczego nie zmieniają. Pozostałe, w tym `group rename`, odrzucają ją, zamiast się wykonać.
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - `ccam use work` ustawia `work` jako konto domyślne.
 
 `--fallback` przed nazwą konta, jak w `ccam --fallback work -p "fix the tests"`, służy do przebiegów `-p`/`--print`. Gdy konto osiągnie limit użycia, ccam uruchamia to samo polecenie ponownie jako zalogowane konto z największym zapasem i wypisuje tylko wyjście przebiegu, który się zakończył. Zobacz [Konta według folderu](/features/folder) i [Ponowne uruchomienie po osiągnięciu limitu](/features/next#run-again-at-the-limit).
+
+`--no-auto-switch` przed nazwą konta, jak w `ccam --no-auto-switch work`, pozostawia tę sesję na jej koncie po osiągnięciu limitu użycia, podczas gdy `auto_switch = true` przenosi pozostałe. Zobacz [Pozostawienie jednej sesji na jej koncie](/features/auto-switch#keep-one-session-on-its-account).
 
 Skrót taki jak `ccwork` uruchamia swoje konto w ten sam sposób: `ccwork --resume` robi to samo co `ccam work --resume`. Zobacz [Skróty](/docs/commands#shortcuts) poniżej.
 

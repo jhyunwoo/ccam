@@ -2,10 +2,10 @@
 title: "Référence des commandes"
 metaTitle: "Référence des commandes ccam"
 description: "Toutes les commandes et options de ccam, de ccam add et ccam <name> à ccam usage, ccam next et ccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 Placez `--dry-run` avant une commande pour voir ce qu'elle ferait sans rien exécuter, par exemple `ccam --dry-run work`. L'option fonctionne au lancement de Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) et avec `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` et `doctor --fix`. Les commandes qui ne font que lire, comme `list`, `usage`, `share` et `ext`, l'acceptent et ne modifient rien de toute façon. Les autres la refusent plutôt que de s'exécuter, `group rename` compris.
@@ -43,6 +43,8 @@ Avec des arguments mais sans nom de compte, comme dans `ccam -p "summarise"`, `c
 - `ccam use work` fait de `work` le compte par défaut.
 
 Placée avant le nom du compte, comme dans `ccam --fallback work -p "fix the tests"`, l'option `--fallback` sert aux exécutions `-p`/`--print`. Quand le compte atteint sa limite d'utilisation, ccam relance la même commande avec le compte connecté qui a le plus de marge et n'affiche que la sortie de l'exécution qui a abouti. Voir [Comptes par dossier](/features/folder) et [Relancer quand la limite est atteinte](/features/next#run-again-at-the-limit).
+
+Placée avant le nom du compte, comme dans `ccam --no-auto-switch work`, l'option `--no-auto-switch` garde cette session sur son compte à une limite d'utilisation, tandis que `auto_switch = true` déplace les autres. Voir [Garder une session sur son compte](/features/auto-switch#keep-one-session-on-its-account).
 
 Un raccourci comme `ccwork` lance son compte de la même façon : `ccwork --resume` fait la même chose que `ccam work --resume`. Voir [Raccourcis](/docs/commands#shortcuts) plus bas.
 

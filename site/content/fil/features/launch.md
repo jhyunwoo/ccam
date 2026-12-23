@@ -1,10 +1,10 @@
 ---
 title: "Pag-switch ng account"
 description: "Simulan ang Claude Code bilang alinmang account sa ccam <name>, numero nito, shortcut gaya ng ccwork o dashboard. Ipinapasa nang buo sa claude ang argument."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 Para mag-switch ng account, simulan ang Claude Code bilang account na gusto mo: `ccam work`, `ccam 2`, isang shortcut gaya ng `ccwork`, o ang dashboard. Ipinapasa nang walang pagbabago sa `claude` ang lahat ng kasunod ng pangalan, kaya magagamit mo ito saanman mo karaniwang ita-type ang `claude`: sa terminal, sa script, o kapag may input na ipina-pipe. Nananatili sa account nito ang isang session hanggang matapos ito; para dalhin ang isang usapan sa ibang account, tingnan ang [Pagpapatuloy sa limit](/features/next).
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 Hindi binabasa ng ccam ang mga argument na kasunod ng pangalan ng account. Ipinapasa nito ang mga iyon sa `claude` sa parehong pagkakasunod-sunod, kaya pinapatakbo ng `ccam work --resume` ang `claude --resume` bilang `work`, at ipinapakita ng `ccam work --help` ang help ng Claude Code. Opsyonal ang `--` pagkatapos ng pangalan. Gaya ng sa `claude` ang kilos ng standard input, exit code at mga signal, kaya puwede kang mag-pipe ng input at patakbuhin ito mula sa mga script.
 
-Binabasa lang ng ccam ang sarili nitong mga option kapag nasa unahan ng pangalan ng account ang mga ito: ang `--dry-run` at `--fallback` (sa ibaba), ang `-v` o `--version` bilang unang argument, na nagpi-print ng `ccam <version>`, at ang `-h` o `--help`, na nagpapakita ng help ng ccam bilang `ccam --help` o `ccam run --help`. Pagkatapos ng pangalan, sa Claude Code na ang bawat argument, kasama ang `--dry-run` at `--help`.
+Binabasa lang ng ccam ang sarili nitong mga option kapag nasa unahan ng pangalan ng account ang mga ito: ang `--dry-run` at `--fallback` (sa ibaba), ang `--no-auto-switch`, na [nagpapanatili sa session sa account nito](/features/auto-switch#keep-one-session-on-its-account) kapag naka-on ang `auto_switch`, ang `-v` o `--version` bilang unang argument, na nagpi-print ng `ccam <version>`, at ang `-h` o `--help`, na nagpapakita ng help ng ccam bilang `ccam --help` o `ccam run --help`. Pagkatapos ng pangalan, sa Claude Code na ang bawat argument, kasama ang `--dry-run` at `--help`.
 
 ### Mga shortcut command
 

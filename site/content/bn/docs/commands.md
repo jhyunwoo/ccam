@@ -2,10 +2,10 @@
 title: "কমান্ড রেফারেন্স"
 metaTitle: "ccam কমান্ড রেফারেন্স"
 description: "ccam add ও ccam <name> থেকে শুরু করে ccam usage, ccam next ও ccam doctor পর্যন্ত, ccam-এর প্রতিটি কমান্ড ও অপশন এক জায়গায়।"
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 কোনো কমান্ড আসলে না চালিয়ে সেটি কী করত তা দেখতে চাইলে কমান্ডের আগে `--dry-run` দিন, যেমন `ccam --dry-run work`। Claude Code চালু করার কমান্ডে (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) এটি কাজ করে, আর কাজ করে `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ও `doctor --fix`-এর সঙ্গেও। `list`, `usage`, `share` ও `ext`-এর মতো যে কমান্ডগুলো শুধু পড়ে, সেগুলো অপশনটি মেনে নেয়; এমনিতেও এগুলো কিছু বদলায় না। `group rename`-সহ বাকি কমান্ডগুলো এই অপশন পেলে চলে না, সরাসরি ফিরিয়ে দেয়।
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - `ccam use work` চালালে `work` ডিফল্ট অ্যাকাউন্ট হয়।
 
 `ccam --fallback work -p "fix the tests"`-এর মতো অ্যাকাউন্টের নামের আগে বসানো `--fallback` অপশনটি `-p`/`--print` রানের জন্য। অ্যাকাউন্টটি ব্যবহারের সীমায় পৌঁছালে ccam একই কমান্ড আবার চালায়, এবার লগইন করা যে অ্যাকাউন্টে সবচেয়ে বেশি জায়গা আছে সেটি হিসেবে, আর প্রিন্ট করে শুধু শেষ হওয়া রানের আউটপুট। আরও জানতে [ফোল্ডার অনুযায়ী অ্যাকাউন্ট](/features/folder) ও [সীমায় পৌঁছালে আবার চালানো](/features/next#run-again-at-the-limit) দেখুন।
+
+অ্যাকাউন্টের নামের আগে `--no-auto-switch`, যেমন `ccam --no-auto-switch work`, ব্যবহারের সীমায় পৌঁছালেও ওই সেশনটিকে তার অ্যাকাউন্টেই রাখে, আর `auto_switch = true` বাকিগুলোকে সরায়। [একটি সেশনকে একটি অ্যাকাউন্টেই রাখা](/features/auto-switch#keep-one-session-on-its-account) দেখুন।
 
 `ccwork`-এর মতো শর্টকাটও তার অ্যাকাউন্ট একইভাবে চালু করে: `ccam work --resume` যা করে, `ccwork --resume`-ও ঠিক তা-ই করে। নিচে [শর্টকাট](/docs/commands#shortcuts) দেখুন।
 

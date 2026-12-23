@@ -1,10 +1,10 @@
 ---
 title: "Memakai herdr dan aplikasi Herdr dengan ccam"
 description: "Pakai ccam di herdr atau aplikasi Herdr. Lihat akun tiap panel atau terminal, buka kembali percakapan setelah dimulai ulang, dan serahkan tugas ke akun lain."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) dan aplikasi Herdr sama-sama menampilkan beberapa sesi Claude Code dalam satu layar. ccam bekerja dengan keduanya, sehingga setiap sesi tetap memakai akunnya sendiri. Anda mendapat tiga hal:
@@ -184,10 +184,11 @@ Sesi kembali seperti sebelumnya:
 
 - **Mode izin dan effort.** Mode yang dipakai sesi saat giliran selesai, termasuk mode yang Anda ubah dengan Shift+Tab, dan tingkat effort sesi. `default` juga ditulis eksplisit, jadi pengaturan `permissions.defaultMode` akun tidak membuat sesi yang dipulihkan memakai mode lain.
 - **Flag awal yang tidak dikembalikan oleh `--resume`.** Flag yang Anda berikan saat memulai sesi, seperti `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir`, serta flag untuk alat dan prompt sistem. Prompt, `--worktree`, dan flag yang memilih percakapan tidak disertakan. Server MCP bersama tidak butuh flag di perintah, karena `ccam run` menambahkannya lagi.
+- **`--no-auto-switch`.** Sesi yang Anda mulai dengan opsi ini tetap [di akunnya](/features/auto-switch#keep-one-session-on-its-account) juga setelah dipulihkan.
 - **Mode bypass hanya jika sesi memang bisa memasukinya.** Mode ini kembali jika sesi dimulai dalam mode `bypassPermissions` (`--dangerously-skip-permissions` atau `--permission-mode bypassPermissions`) atau dengan `--allow-dangerously-skip-permissions`. Sesi yang dimulai tanpa itu dipulihkan tanpa bypass, apa pun isi file percakapannya. ccam membaca ini dari flag awal proses Claude Code itu sendiri, bukan dari input hook, variabel lingkungan hook, atau file percakapan, karena perintah yang berjalan di dalam sesi bisa memalsukan atau mengubahnya.
 - **Di Windows yang dikembalikan lebih sedikit.** ccam tidak bisa membaca flag awal proses lain di sana, jadi perintahnya memuat mode izin dan effort, tetapi tanpa flag awal dan tidak pernah memuat bypass. Aplikasi Herdr di Windows mendapat label tetapi tidak ada pemulihan.
 
-ccam menyusun perintah dengan cara yang sama seperti untuk perpindahan ke akun lain (`relay`, `auto_switch`), jadi pemulihan dan perpindahan memperlakukan flag yang sama dengan cara yang sama. Jika sebuah flag melanggar batas untuk perintah pemulihan (karakter `'` di prompt sistem pada herdr, atau lebih dari 64 argumen di keduanya), perintah hanya menyimpan mode izin dan effort.
+ccam menyusun perintah dengan cara yang sama seperti untuk perpindahan ke akun lain (`relay`, `auto_switch`), jadi pemulihan dan perpindahan memperlakukan flag yang sama dengan cara yang sama. Jika sebuah flag melanggar batas untuk perintah pemulihan (karakter `'` di prompt sistem pada herdr, atau lebih dari 64 argumen di keduanya), perintah hanya menyimpan mode izin, effort, dan `--no-auto-switch`.
 
 ## Menyerahkan tugas ke akun Anda yang lain
 

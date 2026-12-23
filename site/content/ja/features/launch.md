@@ -1,10 +1,10 @@
 ---
 title: "アカウントの切り替え"
 description: "ccam <name>、番号、ccworkのようなショートカット、ダッシュボードのどれかで、好きなアカウントのClaude Codeを起動します。引数はそのままclaudeに渡ります。"
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 アカウントを切り替えるには、使いたいアカウントでClaude Codeを起動します。方法は`ccam work`、`ccam 2`、`ccwork`のようなショートカット、ダッシュボードのいずれかです。名前のあとに書いたものはすべてそのまま`claude`に渡るので、ターミナルでも、スクリプトでも、パイプで入力を渡すときでも、`claude`と入力するところならどこでも使えます。セッションは終了するまで同じアカウントのままです。会話を別のアカウントに引き継ぐ方法は、[上限に達したときの続け方](/features/next)を参照してください。
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccamはアカウント名のあとにある引数を読まずに、同じ順番のまま`claude`に渡します。そのため、`ccam work --resume`は`work`アカウントで`claude --resume`を実行し、`ccam work --help`はClaude Codeのヘルプを表示します。名前のあとの`--`は省略できます。標準入力、終了コード、シグナルは`claude`と同じように扱われるので、パイプで入力を渡したり、スクリプトから実行したりできます。
 
-ccamが自分のオプションとして読むのは、アカウント名より前にあるものだけです。対象は`--dry-run`と`--fallback`（後述）、最初の引数に置いた`-v`または`--version`（`ccam <version>`を表示）、そして`-h`または`--help`（`ccam --help`や`ccam run --help`の形でccamのヘルプを表示）です。名前のあとにある引数は、`--dry-run`や`--help`も含めてすべてClaude Codeのオプションとして扱われます。
+ccamが自分のオプションとして読むのは、アカウント名より前にあるものだけです。対象は`--dry-run`と`--fallback`（後述）、`auto_switch`が有効なときに[セッションをそのアカウントに残す](/features/auto-switch#keep-one-session-on-its-account)`--no-auto-switch`、最初の引数に置いた`-v`または`--version`（`ccam <version>`を表示）、そして`-h`または`--help`（`ccam --help`や`ccam run --help`の形でccamのヘルプを表示）です。名前のあとにある引数は、`--dry-run`や`--help`も含めてすべてClaude Codeのオプションとして扱われます。
 
 ### ショートカットコマンド
 

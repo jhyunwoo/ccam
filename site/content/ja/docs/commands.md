@@ -2,10 +2,10 @@
 title: "コマンドリファレンス"
 metaTitle: "ccamコマンドリファレンス"
 description: "ccam addやccam <name>から、ccam usage、ccam next、ccam doctorまで、ccamのすべてのコマンドとオプションをまとめています。"
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 コマンドの前に`--dry-run`を付けると、実際には実行せずに、何をするかだけを確認できます（例：`ccam --dry-run work`）。使えるのは、Claude Codeを起動するとき（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）と、`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall`、`doctor --fix`です。`list`、`usage`、`share`、`ext`のように読み取るだけのコマンドは、このオプションを受け付けますが、もともと何も変更しません。それ以外のコマンドは、`group rename`も含めてこのオプションを受け付けず、実行しません。
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - `ccam use work`は、`work`をデフォルトのアカウントにします。
 
 `ccam --fallback work -p "fix the tests"`のようにアカウント名の前に置く`--fallback`は、`-p`/`--print`での実行用です。アカウントが使用量の上限に達すると、ccamはログイン済みで最も余裕があるアカウントで同じコマンドを実行し直し、最後まで終わった実行の出力だけを表示します。詳しくは[フォルダーごとのアカウント](/features/folder)と[上限に達したら再実行する](/features/next#run-again-at-the-limit)を参照してください。
+
+`ccam --no-auto-switch work`のようにアカウント名の前に`--no-auto-switch`を付けると、`auto_switch = true`でほかのセッションが移される場合でも、そのセッションは使用量の上限に達しても同じアカウントに残ります。詳しくは[1つのセッションを同じアカウントに残す](/features/auto-switch#keep-one-session-on-its-account)を参照してください。
 
 `ccwork`のようなショートカットも、同じようにそのアカウントを起動します。`ccwork --resume`は`ccam work --resume`と同じ動作です。詳しくは後述の[ショートカット](/docs/commands#shortcuts)を参照してください。
 

@@ -2,10 +2,10 @@
 title: "مرجع الأوامر"
 metaTitle: "مرجع أوامر ccam"
 description: "كل أوامر ccam وخياراتها، من ccam add وccam <name> إلى ccam usage وccam next وccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 ضع `--dry-run` قبل أي أمر لترى ما سيفعله دون أن يفعله، مثل `ccam --dry-run work`. ويعمل ذلك عند تشغيل Claude Code (`ccam <name>` و`ccam run` و`ccam next` و`ccam agent` و`ccam attach` و`ccam ccusage`)، ومع `group` و`migrate` و`folder` و`shortcut` و`pick` و`update` و`uninstall` و`doctor --fix`. أما الأوامر التي تقرأ فقط، مثل `list` و`usage` و`share` و`ext`، فتقبله ولا تغيّر شيئًا في كل الأحوال. وترفضه بقية الأوامر بدلًا من أن تعمل، ومنها `group rename`.
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - يجعل `ccam use work` الحساب `work` الحسابَ الافتراضي.
 
 والخيار `--fallback` قبل اسم الحساب، كما في `ccam --fallback work -p "fix the tests"`، مخصص لتشغيلات `-p`/`--print`: فحين يبلغ الحساب حد الاستخدام، يعيد ccam تشغيل الأمر نفسه بالحساب المسجَّل دخوله صاحب أكبر هامش، ولا يطبع إلا مخرجات التشغيل الذي اكتمل. راجع [الحسابات حسب المجلد](/features/folder) و[إعادة التشغيل عند بلوغ الحد](/features/next#run-again-at-the-limit).
+
+والخيار `--no-auto-switch` قبل اسم الحساب، كما في `ccam --no-auto-switch work`، يبقي تلك الجلسة على حسابها عند بلوغ حد الاستخدام، بينما ينقل `auto_switch = true` الجلسات الأخرى. راجع [إبقاء جلسة على حساب واحد](/features/auto-switch#keep-one-session-on-its-account).
 
 ويشغّل الأمر المختصر مثل `ccwork` حسابه بالطريقة نفسها: يفعل `ccwork --resume` ما يفعله `ccam work --resume`. راجع [الأوامر المختصرة](/docs/commands#shortcuts) أدناه.
 

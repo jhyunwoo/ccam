@@ -1,10 +1,10 @@
 ---
 title: "Kubadili akaunti"
 description: "Anzisha Claude Code kama akaunti yoyote kwa ccam <name>, namba yake, njia fupi kama ccwork au dashibodi. Hoja huenda kwa claude bila kubadilishwa."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 Unabadili akaunti kwa kuanzisha Claude Code kama akaunti unayoitaka: `ccam work`, `ccam 2`, njia fupi kama `ccwork`, au dashibodi. Kila kitu kinachofuata jina huenda kwa `claude` bila kubadilishwa, hivyo unaweza kutumia ccam popote ambapo ungeandika `claude`: kwenye terminal, katika script, au ukipitisha ingizo kwa pipe. Kipindi hubaki kwenye akaunti yake hadi kiishe; ili kuhamishia mazungumzo kwenye akaunti nyingine, tazama [Kuendelea kikomo kikifikiwa](/features/next).
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccam haisomi hoja zinazofuata jina la akaunti. Huzipitisha kwa `claude` kwa mpangilio ule ule, hivyo `ccam work --resume` huendesha `claude --resume` kama `work`, na `ccam work --help` huonyesha msaada wa Claude Code. `--` baada ya jina ni hiari. Standard input, msimbo wa kutoka (exit code) na ishara (signals) hutenda kama ilivyo kwa `claude`, hivyo unaweza kupitisha ingizo kwa pipe na kuiendesha kutoka kwenye script.
 
-ccam husoma chaguo zake yenyewe kabla ya jina la akaunti tu: `--dry-run` na `--fallback` (tazama hapa chini), `-v` au `--version` kama hoja ya kwanza, inayochapisha `ccam <version>`, na `-h` au `--help`, inayoonyesha msaada wa ccam kama `ccam --help` au `ccam run --help`. Baada ya jina, kila hoja ni ya Claude Code, zikiwemo `--dry-run` na `--help`.
+ccam husoma chaguo zake yenyewe kabla ya jina la akaunti tu: `--dry-run` na `--fallback` (tazama hapa chini), `--no-auto-switch`, ambayo [hubakiza kipindi kwenye akaunti yake](/features/auto-switch#keep-one-session-on-its-account) wakati `auto_switch` imewashwa, `-v` au `--version` kama hoja ya kwanza, inayochapisha `ccam <version>`, na `-h` au `--help`, inayoonyesha msaada wa ccam kama `ccam --help` au `ccam run --help`. Baada ya jina, kila hoja ni ya Claude Code, zikiwemo `--dry-run` na `--help`.
 
 ### Amri za njia fupi
 

@@ -1,10 +1,10 @@
 ---
 title: "Cambiare account"
 description: "Avvia Claude Code con qualsiasi account tramite ccam <name>, il suo numero, una scorciatoia come ccwork o la dashboard. Gli argomenti vanno a claude invariati."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 Per cambiare account, avvii Claude Code con l'account che ti serve: `ccam work`, `ccam 2`, una scorciatoia come `ccwork` oppure la dashboard. Tutto ciò che segue il nome arriva a `claude` invariato, quindi puoi usare ccam ovunque scriveresti `claude`: in un terminale, in uno script o con un input passato tramite pipe. Una sessione resta sul suo account finché non termina; per portare una conversazione su un altro account, vedi [Continuare al limite](/features/next).
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccam non legge gli argomenti che seguono il nome dell'account: li passa a `claude` nello stesso ordine. Così `ccam work --resume` esegue `claude --resume` con l'account `work`, e `ccam work --help` mostra l'aiuto di Claude Code. Un `--` dopo il nome è facoltativo. Standard input, codice di uscita e segnali si comportano come con `claude`, quindi puoi passare un input tramite pipe e usare il comando negli script.
 
-ccam legge le proprie opzioni solo prima del nome dell'account: `--dry-run` e `--fallback` (descritte più sotto), `-v` o `--version` come primo argomento, che stampa `ccam <version>`, e `-h` o `--help`, che mostra l'aiuto di ccam, come `ccam --help` o `ccam run --help`. Dopo il nome, ogni argomento appartiene a Claude Code, compresi `--dry-run` e `--help`.
+ccam legge le proprie opzioni solo prima del nome dell'account: `--dry-run` e `--fallback` (descritte più sotto), `--no-auto-switch`, che [tiene la sessione sul suo account](/features/auto-switch#keep-one-session-on-its-account) quando `auto_switch` è attivo, `-v` o `--version` come primo argomento, che stampa `ccam <version>`, e `-h` o `--help`, che mostra l'aiuto di ccam, come `ccam --help` o `ccam run --help`. Dopo il nome, ogni argomento appartiene a Claude Code, compresi `--dry-run` e `--help`.
 
 ### Comandi scorciatoia
 

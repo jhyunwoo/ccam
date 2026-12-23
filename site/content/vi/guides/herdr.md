@@ -1,10 +1,10 @@
 ---
 title: "Dùng herdr và ứng dụng Herdr với ccam"
 description: "Dùng ccam trong herdr hoặc ứng dụng Herdr: xem tài khoản của từng pane hay terminal, lấy lại cuộc hội thoại sau khi khởi động lại, giao việc cho tài khoản khác."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) và ứng dụng Herdr đều đặt nhiều phiên Claude Code lên cùng một màn hình. ccam hoạt động với cả hai, nên mỗi phiên giữ tài khoản của riêng mình. Bạn nhận được ba điều:
@@ -184,10 +184,11 @@ Phiên trở lại như trước:
 
 - **Chế độ quyền và effort.** Chế độ mà phiên đang ở khi lượt kết thúc, kể cả chế độ bạn đã đổi bằng Shift+Tab, cùng mức effort của phiên. `default` cũng được ghi ra, để cài đặt `permissions.defaultMode` của tài khoản không đưa phiên được khôi phục vào một chế độ khác.
 - **Các cờ khởi động mà `--resume` không mang lại.** Các cờ bạn đưa vào khi khởi động phiên, chẳng hạn `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` và các cờ về công cụ và system prompt. Prompt, `--worktree` và các cờ chọn cuộc hội thoại bị bỏ ra. Máy chủ MCP dùng chung không cần cờ nào trong lệnh, vì `ccam run` thêm lại chúng.
+- **`--no-auto-switch`.** Phiên bạn khởi động với tùy chọn này vẫn ở lại [tài khoản của nó](/features/auto-switch#keep-one-session-on-its-account) cả sau khi khôi phục.
 - **Chế độ bypass chỉ trở lại khi phiên có thể vào chế độ đó.** Chế độ này trở lại nếu phiên đã khởi động ở chế độ `bypassPermissions` (`--dangerously-skip-permissions` hoặc `--permission-mode bypassPermissions`) hoặc với `--allow-dangerously-skip-permissions`. Phiên khởi động mà không có chúng được khôi phục không có bypass, bất kể tệp hội thoại ghi gì. ccam đọc điều này từ các cờ khởi động của chính tiến trình Claude Code, không đọc từ đầu vào của hook, biến môi trường của hook hay tệp hội thoại, những thứ mà một lệnh chạy trong phiên có thể làm giả hoặc sửa.
 - **Windows khôi phục ít hơn.** Ở đó ccam không đọc được cờ khởi động của tiến trình khác, nên lệnh có chế độ quyền và mức effort nhưng không có cờ khởi động nào và không bao giờ có bypass. Ứng dụng Herdr trên Windows có nhãn nhưng không có khôi phục.
 
-ccam dựng lệnh theo cách ccam làm khi chuyển sang tài khoản khác (`relay`, `auto_switch`), nên khôi phục và chuyển tài khoản xử lý cùng một cờ theo cùng một cách. Nếu một cờ vượt giới hạn cho lệnh khôi phục (một `'` trong system prompt trong herdr, hoặc hơn 64 đối số ở cả hai), lệnh chỉ giữ chế độ và mức effort.
+ccam dựng lệnh theo cách ccam làm khi chuyển sang tài khoản khác (`relay`, `auto_switch`), nên khôi phục và chuyển tài khoản xử lý cùng một cờ theo cùng một cách. Nếu một cờ vượt giới hạn cho lệnh khôi phục (một `'` trong system prompt trong herdr, hoặc hơn 64 đối số ở cả hai), lệnh chỉ giữ chế độ, mức effort và `--no-auto-switch`.
 
 ## Giao việc cho các tài khoản khác của bạn
 

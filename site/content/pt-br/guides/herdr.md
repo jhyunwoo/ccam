@@ -1,10 +1,10 @@
 ---
 title: "Usar o herdr e o app Herdr com o ccam"
 description: "Use o ccam no herdr ou no app Herdr. Veja qual conta cada painel usa, recupere as conversas depois de reiniciar e passe trabalho a outras contas."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 O [herdr](https://github.com/ogulcancelik/herdr) e o app Herdr colocam várias sessões do Claude Code em uma só tela. O ccam funciona com os dois, então cada sessão mantém a própria conta. Você ganha três coisas:
@@ -184,10 +184,11 @@ A sessão volta como estava:
 
 - **Modo de permissão e esforço.** O modo em que a sessão estava quando o turno terminou, inclusive um que você mudou com Shift+Tab, e o nível de esforço dela. O `default` também é escrito, para que a configuração `permissions.defaultMode` da conta não dê outro modo à sessão restaurada.
 - **Opções de inicialização que o `--resume` não traz de volta.** As opções que você passou ao iniciar a sessão, como `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` e as opções de ferramentas e de prompt de sistema. O prompt, o `--worktree` e as opções que escolhem uma conversa ficam de fora. Os servidores MCP compartilhados não precisam de opção no comando, porque o `ccam run` os adiciona de novo.
+- **`--no-auto-switch`.** Uma sessão que você iniciou com essa opção continua [na conta dela](/features/auto-switch#keep-one-session-on-its-account) também depois da restauração.
 - **Modo bypass só se a sessão pudesse entrar nele.** Ele volta se a sessão começou no modo `bypassPermissions` (`--dangerously-skip-permissions` ou `--permission-mode bypassPermissions`) ou com `--allow-dangerously-skip-permissions`. Uma sessão iniciada sem elas é restaurada sem bypass, seja qual for o conteúdo do arquivo da conversa. O ccam lê isso das opções de inicialização do próprio processo do Claude Code, e não da entrada do hook, das variáveis de ambiente dele ou do arquivo da conversa, que um comando executado na sessão poderia forjar ou editar.
 - **O Windows traz menos.** Lá o ccam não consegue ler as opções de inicialização de outro processo, então o comando leva o modo de permissão e o esforço, mas nenhuma opção de inicialização e nunca o bypass. O app Herdr no Windows recebe o rótulo e nenhuma restauração.
 
-O ccam monta o comando do mesmo jeito que faz na troca para outra conta (`relay`, `auto_switch`), então uma restauração e uma troca tratam as mesmas opções da mesma forma. Se uma opção passa dos limites de um comando de restauração (um `'` em um prompt de sistema no herdr, ou mais de 64 argumentos em qualquer um dos dois), o comando mantém só o modo e o esforço.
+O ccam monta o comando do mesmo jeito que faz na troca para outra conta (`relay`, `auto_switch`), então uma restauração e uma troca tratam as mesmas opções da mesma forma. Se uma opção passa dos limites de um comando de restauração (um `'` em um prompt de sistema no herdr, ou mais de 64 argumentos em qualquer um dos dois), o comando mantém só o modo, o esforço e `--no-auto-switch`.
 
 ## Passar trabalho para as suas outras contas
 

@@ -2,10 +2,10 @@
 title: "Справочник команд"
 metaTitle: "Справочник команд ccam"
 description: "Все команды и параметры ccam: от ccam add и ccam <name> до ccam usage, ccam next и ccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 Чтобы посмотреть, что сделает команда, не выполняя её, поставьте перед ней `--dry-run`, например `ccam --dry-run work`. Это работает при запуске Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) и с командами `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` и `doctor --fix`. Команды, которые только читают, например `list`, `usage`, `share` и `ext`, этот параметр принимают, но они и так ничего не меняют. Остальные команды, в том числе `group rename`, с ним отказываются выполняться.
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - `ccam use work` назначает `work` аккаунтом по умолчанию.
 
 `--fallback` перед именем аккаунта, как в `ccam --fallback work -p "fix the tests"`, нужен для запусков с `-p`/`--print`. Когда аккаунт достигает лимита использования, ccam снова выполняет ту же команду от имени аккаунта с выполненным входом и наибольшим запасом и выводит только результат завершившегося запуска. Подробнее — на страницах [«Аккаунты по папкам»](/features/folder) и [«Повторный запуск при лимите»](/features/next#run-again-at-the-limit).
+
+`--no-auto-switch` перед именем аккаунта, как в `ccam --no-auto-switch work`, оставляет эту сессию на её аккаунте при лимите использования, тогда как `auto_switch = true` переносит остальные. Подробнее — в разделе [«Как оставить одну сессию на её аккаунте»](/features/auto-switch#keep-one-session-on-its-account).
 
 Короткая команда, например `ccwork`, запускает свой аккаунт так же: `ccwork --resume` делает то же, что `ccam work --resume`. Подробнее — в разделе [«Короткие команды»](/docs/commands#shortcuts) ниже.
 

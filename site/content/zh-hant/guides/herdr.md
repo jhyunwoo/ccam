@@ -1,10 +1,10 @@
 ---
 title: "搭配 ccam 使用 herdr 和 Herdr 應用程式"
 description: "在 herdr 和 Herdr 應用程式中使用 ccam：查看每個窗格或終端機以哪個帳號執行，重新啟動後找回對話，並把任務交給你的其他帳號。"
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) 和 Herdr 應用程式都能把多個 Claude Code 工作階段放在同一個畫面上。ccam 兩者都能搭配，所以每個工作階段都保有自己的帳號。你會得到三樣東西：
@@ -184,10 +184,11 @@ hc keep $HC_TERMINAL_ID
 
 - **權限模式和推理強度。** 這一輪結束時工作階段所處的模式（包括你用 Shift+Tab 切換過的模式），以及它的推理強度。`default` 也會寫出來，所以帳號的 `permissions.defaultMode` 設定不會讓還原的工作階段改用其他模式。
 - **`--resume` 不會帶回的啟動旗標。** 你啟動工作階段時給的旗標，例如 `--add-dir`、`--mcp-config`、`--settings`、`--plugin-dir`，以及工具和系統提示詞的旗標。提示詞、`--worktree` 和用來選擇對話的旗標不會帶入。共用的 MCP 伺服器不需要在指令中加旗標，因為 `ccam run` 會再加一次。
+- **`--no-auto-switch`。** 用它啟動的工作階段，還原後同樣會[留在原本的帳號](/features/auto-switch#keep-one-session-on-its-account)。
 - **只有工作階段本來就能進入時，才會有 bypass 模式。** 如果工作階段是以 `bypassPermissions` 模式啟動（`--dangerously-skip-permissions` 或 `--permission-mode bypassPermissions`），或帶有 `--allow-dangerously-skip-permissions`，這個模式就會恢復。沒有這些條件而啟動的工作階段，不論對話記錄檔寫了什麼，還原時都不會有 bypass。ccam 是從 Claude Code 行程本身的啟動旗標讀取這項資訊，而不是從 hook 的輸入、hook 的環境變數或對話記錄檔讀取，因為工作階段中執行的指令可能偽造或修改這些內容。
 - **Windows 上帶回的內容較少。** ccam 在 Windows 上無法讀取另一個行程的啟動旗標，所以指令會帶權限模式和推理強度，但沒有啟動旗標，也絕不會有 bypass。Windows 上的 Herdr 應用程式只有標籤，沒有還原。
 
-ccam 建立這個指令的方式，和換到另一個帳號時（`relay`、`auto_switch`）相同，所以還原和換帳號對相同的旗標處理方式一致。如果某個旗標超出還原指令的限制（herdr 中系統提示詞裡的 `'`，或兩者之中任何一個的參數超過 64 個），指令就只保留權限模式和推理強度。
+ccam 建立這個指令的方式，和換到另一個帳號時（`relay`、`auto_switch`）相同，所以還原和換帳號對相同的旗標處理方式一致。如果某個旗標超出還原指令的限制（herdr 中系統提示詞裡的 `'`，或兩者之中任何一個的參數超過 64 個），指令就只保留權限模式、推理強度和 `--no-auto-switch`。
 
 ## 把任務交給你的其他帳號
 

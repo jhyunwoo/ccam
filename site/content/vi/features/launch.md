@@ -1,10 +1,10 @@
 ---
 title: "Đổi tài khoản"
 description: "Khởi động Claude Code bằng tài khoản bất kỳ qua ccam <name>, số thứ tự, lệnh tắt như ccwork hoặc bảng điều khiển. Đối số được chuyển nguyên vẹn cho claude."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 Để đổi tài khoản, bạn khởi động Claude Code bằng tài khoản mình muốn: `ccam work`, `ccam 2`, một lệnh tắt như `ccwork`, hoặc bảng điều khiển. Mọi thứ sau tên tài khoản được chuyển nguyên vẹn cho `claude`, nên bạn dùng được ở bất cứ đâu mình vẫn gõ `claude`: trong terminal, trong script, hay khi pipe dữ liệu vào. Mỗi phiên ở nguyên trên tài khoản của mình cho đến khi kết thúc. Để mang cuộc hội thoại sang tài khoản khác, hãy xem [Tiếp tục khi chạm giới hạn](/features/next).
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccam không đọc các đối số đứng sau tên tài khoản mà chuyển chúng cho `claude` theo đúng thứ tự, nên `ccam work --resume` chạy `claude --resume` bằng tài khoản `work`, và `ccam work --help` hiện trợ giúp của Claude Code. Dấu `--` sau tên là không bắt buộc. Đầu vào chuẩn, mã thoát và tín hiệu hoạt động như với `claude`, nên bạn có thể pipe dữ liệu vào và chạy lệnh từ script.
 
-ccam chỉ đọc tùy chọn của riêng mình khi chúng đứng trước tên tài khoản: `--dry-run` và `--fallback` (xem bên dưới), `-v` hoặc `--version` ở vị trí đối số đầu tiên để in `ccam <version>`, và `-h` hoặc `--help` để hiện trợ giúp của ccam khi viết thành `ccam --help` hoặc `ccam run --help`. Sau tên tài khoản, mọi đối số đều thuộc về Claude Code, kể cả `--dry-run` và `--help`.
+ccam chỉ đọc tùy chọn của riêng mình khi chúng đứng trước tên tài khoản: `--dry-run` và `--fallback` (xem bên dưới), `--no-auto-switch` để [giữ phiên ở lại tài khoản của nó](/features/auto-switch#keep-one-session-on-its-account) khi `auto_switch` đang bật, `-v` hoặc `--version` ở vị trí đối số đầu tiên để in `ccam <version>`, và `-h` hoặc `--help` để hiện trợ giúp của ccam khi viết thành `ccam --help` hoặc `ccam run --help`. Sau tên tài khoản, mọi đối số đều thuộc về Claude Code, kể cả `--dry-run` và `--help`.
 
 ### Lệnh tắt
 

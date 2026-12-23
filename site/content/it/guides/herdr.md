@@ -1,10 +1,10 @@
 ---
 title: "Usare herdr e l'app Herdr con ccam"
 description: "Usa ccam in herdr o nell'app Herdr. Vedi quale account usa ogni pannello, ritrova le conversazioni dopo un riavvio e dai lavoro ad altri account."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) e l'app Herdr mettono più sessioni di Claude Code su un solo schermo. ccam funziona con entrambi, così ogni sessione mantiene il proprio account. Ottieni tre cose:
@@ -184,10 +184,11 @@ La sessione torna com'era:
 
 - **Modalità dei permessi ed effort.** La modalità in cui si trovava la sessione alla fine del turno, anche se l'hai cambiata con Shift+Tab, e il suo livello di effort. Viene scritto anche `default`, così l'impostazione `permissions.defaultMode` dell'account non dà un'altra modalità alla sessione ripristinata.
 - **Le opzioni di avvio che `--resume` non ripristina.** Le opzioni che hai dato avviando la sessione, come `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` e le opzioni per gli strumenti e per il prompt di sistema. Il prompt, `--worktree` e le opzioni che scelgono una conversazione restano fuori. I server MCP condivisi non hanno bisogno di nessuna opzione nel comando, perché `ccam run` li aggiunge di nuovo.
+- **`--no-auto-switch`.** Una sessione che hai avviato con questa opzione resta [sul suo account](/features/auto-switch#keep-one-session-on-its-account) anche dopo il ripristino.
 - **La modalità bypass solo se la sessione poteva entrarci.** Torna se la sessione è partita in modalità `bypassPermissions` (`--dangerously-skip-permissions` o `--permission-mode bypassPermissions`) oppure con `--allow-dangerously-skip-permissions`. Una sessione partita senza queste opzioni viene ripristinata senza bypass, qualunque cosa dica il file della conversazione. ccam lo legge dalle opzioni di avvio del processo di Claude Code stesso, non dall'input dell'hook, dalle sue variabili d'ambiente o dal file della conversazione, che un comando eseguito nella sessione potrebbe falsificare o modificare.
 - **Su Windows si ripristina meno.** Lì ccam non può leggere le opzioni di avvio di un altro processo, quindi il comando contiene la modalità dei permessi e l'effort ma nessuna opzione di avvio e mai il bypass. L'app Herdr su Windows riceve l'etichetta e nessun ripristino.
 
-ccam costruisce il comando come fa per il passaggio a un altro account (`relay`, `auto_switch`), quindi un ripristino e un passaggio trattano le stesse opzioni allo stesso modo. Se un'opzione supera i limiti di un comando di ripristino (un `'` in un prompt di sistema in herdr, o più di 64 argomenti in uno dei due), il comando conserva solo la modalità e l'effort.
+ccam costruisce il comando come fa per il passaggio a un altro account (`relay`, `auto_switch`), quindi un ripristino e un passaggio trattano le stesse opzioni allo stesso modo. Se un'opzione supera i limiti di un comando di ripristino (un `'` in un prompt di sistema in herdr, o più di 64 argomenti in uno dei due), il comando conserva solo la modalità, l'effort e `--no-auto-switch`.
 
 ## Dare lavoro ai tuoi altri account
 

@@ -2,10 +2,10 @@
 title: "Marejeo ya amri"
 metaTitle: "Marejeo ya amri za ccam"
 description: "Kila amri na chaguo la ccam, kuanzia ccam add na ccam <name> hadi ccam usage, ccam next na ccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 Weka `--dry-run` kabla ya amri ili kuona ingefanya nini bila kuifanya, kwa mfano `ccam --dry-run work`. Hutumika unapoanzisha Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) na pamoja na `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` na `doctor --fix`. Amri zinazosoma tu, kama `list`, `usage`, `share` na `ext`, huikubali, lakini hazibadilishi chochote kwa vyovyote vile. Amri nyingine zote huikataa badala ya kuendeshwa, ikiwemo `group rename`.
@@ -43,6 +43,8 @@ Weka `--dry-run` kabla ya amri ili kuona ingefanya nini bila kuifanya, kwa mfano
 - `ccam use work` huifanya `work` kuwa akaunti chaguo-msingi.
 
 `--fallback` kabla ya jina la akaunti, kama katika `ccam --fallback work -p "fix the tests"`, ni kwa ajili ya uendeshaji wa `-p`/`--print`. Akaunti ikifikia kikomo chake cha matumizi, ccam huendesha amri ile ile tena kama akaunti iliyoingia yenye nafasi kubwa zaidi, na huchapisha matokeo ya uendeshaji uliokamilika pekee. Tazama [Akaunti kwa folda](/features/folder) na [Endesha tena kikomo kikifikiwa](/features/next#run-again-at-the-limit).
+
+`--no-auto-switch` kabla ya jina la akaunti, kama katika `ccam --no-auto-switch work`, hubakiza kipindi hicho kwenye akaunti yake kikomo cha matumizi kikifikiwa, huku `auto_switch = true` ikihamisha vingine. Tazama [Kubakiza kipindi kimoja kwenye akaunti yake](/features/auto-switch#keep-one-session-on-its-account).
 
 Njia fupi kama `ccwork` huanzisha akaunti yake kwa namna ile ile: `ccwork --resume` hufanya kile ambacho `ccam work --resume` hufanya. Tazama [Njia fupi](/docs/commands#shortcuts) hapa chini.
 

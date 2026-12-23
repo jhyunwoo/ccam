@@ -1,10 +1,10 @@
 ---
 title: "جابه‌جایی خودکار حساب"
 description: "با روشن بودن auto_switch، ccam نشست Claude Code را که در سقف مصرف متوقف شده به حساب دیگری که ظرفیت دارد می‌برد و گفتگو را همان‌جا ادامه می‌دهد."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 با `auto_switch = true` (در Linux و macOS)، وقتی Claude Code نشستی را در سقف مصرف متوقف می‌کند، ccam خودش آن نشست را به حساب دیگری می‌برد و گفتگو بی‌آنکه فرمانی بدهید همان‌جا ادامه پیدا می‌کند. این قابلیت به‌طور پیش‌فرض خاموش و هنوز آزمایشی است و روشن کردنش ممکن است شرایط طرح شما را نقض کند ([پایین‌تر](#anthropic-s-terms)). بدون آن، خودتان با `ccam next --continue` یا `/ccam:switch` حساب را عوض می‌کنید ([ادامه کار هنگام رسیدن به سقف](/features/next)).
@@ -57,7 +57,7 @@ A subagent hit your usage limit and ccam moved this conversation to another acco
 
 ccam فقط وقتی نشستی را جابه‌جا می‌کند که همه این شرط‌ها برقرار باشند:
 
-1. ccam نشست را در ترمینال راه انداخته باشد و کنارش در حال اجرا بماند. این شرط برای نشست‌های تعاملی‌ای برقرار است که پس از روشن کردن `auto_switch` باز می‌کنید. نشستی که پیش از آن یا با نسخه قدیمی‌تری از ccam باز شده باشد، اعلانی می‌گیرد که با این جمله تمام می‌شود: ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` نشست‌های بدون حضور کاربر (اجراهای `-p` و نشست‌های پس‌زمینه)، `claude remote-control` و Claude Code اجراشده بدون ccam هرگز جابه‌جا نمی‌شوند.
+1. ccam نشست را در ترمینال، بدون [`--no-auto-switch`](#keep-one-session-on-its-account)، راه انداخته باشد و کنارش در حال اجرا بماند. این شرط برای نشست‌های تعاملی‌ای برقرار است که پس از روشن کردن `auto_switch` باز می‌کنید. نشستی که پیش از آن یا با نسخه قدیمی‌تری از ccam باز شده باشد، اعلانی می‌گیرد که با این جمله تمام می‌شود: ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` نشست‌های بدون حضور کاربر (اجراهای `-p` و نشست‌های پس‌زمینه)، `claude remote-control` و Claude Code اجراشده بدون ccam هرگز جابه‌جا نمی‌شوند.
 2. پلاگین ccam در حساب روشن باشد و حساب با Claude Code 2.1.214 یا جدیدتر اجرا شود.
 3. Claude Code درخواست ردشده را همراه با زمان بازنشانی‌اش در گفتگو نوشته باشد و این درخواست به سقف ۵ ساعته، هفتگی، Opus، Sonnet یا Fable همان حساب مربوط باشد.
    - وقتی یک مدل Fable سهمیه هفتگی‌اش را تمام کرده باشد، Claude Code پیام `You've hit your Fable limit` یا `You're out of usage credits` را نشان می‌دهد و درخواست ردشده هفته Fable را نام می‌برد. این همان سقف Fable است و حساب بعدی باید در هفته Fable خودش ظرفیت داشته باشد.
@@ -86,6 +86,21 @@ ccam مثل [`ccam next --auto`](/docs/account-selection#choosing-by-usage) ان
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 هوک از تنظیم `agent` می‌فهمد که گفتگو در قالب یک عامل اجرا می‌شود، یا از سطری که نام عامل را دارد و Claude Code گاه‌به‌گاه و هنگام پایان نشست در گفتگو می‌نویسد. اگر تا آن لحظه فقط `--agent` نشست نام عامل را آورده باشد و حساب انتخاب‌شده عامل‌ها را به اشتراک نگذارد، `ccam next --continue` چیزی را اجرا نمی‌کند و یادداشت را نگه می‌دارد، و اعلان دسکتاپ دومی می‌گوید ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` خطایی که در خطای استاندارد چاپ می‌شود این را هم اضافه می‌کند: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## نگه داشتن یک نشست روی یک حساب
+
+جابه‌جایی Claude Code را دوباره راه‌اندازی می‌کند و عامل‌ها و workflowهایی که در آن لحظه در حال اجرا هستند متوقف می‌شوند. برای کاری که باید در یک نشست و روی یک حساب بماند، مثل یک اسکن امنیتی طولانی، نشست را با `--no-auto-switch` شروع کنید:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+این گزینه پیش از نام حساب می‌آید، پس میان‌بری مثل `ccwork` نمی‌تواند آن را بگیرد؛ به جای آن `ccam --no-auto-switch work` را به کار ببرید. این گزینه فقط برای همان نشست برقرار است: `auto_switch` برای بقیه روشن می‌ماند. نمی‌توانید آن را به نشستی که در حال اجراست اضافه کنید: `/exit` را تایپ کنید و سپس گفتگو را با فرمان دوم از سر بگیرید.
+
+هنگام رسیدن به سقف مصرف، نشست همان‌جا که هست می‌ماند و اعلان هم همین را می‌گوید: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` سپس Claude Code خودش با سقف کنار می‌آید؛ از نسخه 2.1.234 به بعد در نشست منتظر می‌ماند و پس از بازنشانی سقف ۵ ساعته ادامه می‌دهد، مگر اینکه نشست به Remote Control وصل باشد: در این صورت پس از بازنشانی یک پرامپت بفرستید. ccam سقف را مثل همیشه ثبت می‌کند، پس انتخاب‌های خودکار تا آن زمان از این حساب می‌گذرند.
+
+همچنان می‌توانید خودتان با `/ccam:switch` یا `ccam next --continue` گفتگو را جابه‌جا کنید. پس از `/ccam:switch`، رله نشست را روی حساب تازه هم با `--no-auto-switch` شروع می‌کند؛ `ccam next --continue` آن را بدون این گزینه شروع می‌کند. `--no-auto-switch` و `--fallback` با هم کار نمی‌کنند.
 
 ## هزینه جابه‌جایی
 

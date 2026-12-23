@@ -1,10 +1,10 @@
 ---
 title: "Trocar de conta"
 description: "Inicie o Claude Code como qualquer conta com ccam <name>, o número dela, um atalho como ccwork ou o painel. Os argumentos vão para o claude sem alterações."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 Para trocar de conta, inicie o Claude Code como a conta que você quer usar: com `ccam work`, com `ccam 2`, com um atalho como `ccwork` ou pelo painel. Tudo o que vem depois do nome vai para o `claude` sem alterações, então você pode usar o ccam em qualquer lugar onde digitaria `claude`: em um terminal, em um script ou com uma entrada enviada por pipe. Uma sessão fica na mesma conta até terminar; para levar uma conversa para outra conta, consulte [Continuar ao atingir o limite](/features/next).
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 O ccam não lê os argumentos que vêm depois do nome da conta. Ele os passa para o `claude` na mesma ordem: `ccam work --resume` executa `claude --resume` como `work`, e `ccam work --help` mostra a ajuda do Claude Code. Um `--` depois do nome é opcional. A entrada padrão, o código de saída e os sinais se comportam como no `claude`, então você pode enviar uma entrada por pipe e usar o comando em scripts.
 
-O ccam só lê as próprias opções antes do nome da conta: `--dry-run` e `--fallback` (veja abaixo), `-v` ou `--version` como primeiro argumento, que imprime `ccam <version>`, e `-h` ou `--help`, que mostra a ajuda do ccam quando escrito como `ccam --help` ou `ccam run --help`. Depois do nome, todos os argumentos pertencem ao Claude Code, inclusive `--dry-run` e `--help`.
+O ccam só lê as próprias opções antes do nome da conta: `--dry-run` e `--fallback` (veja abaixo), `--no-auto-switch`, que [mantém a sessão na conta dela](/features/auto-switch#keep-one-session-on-its-account) quando o `auto_switch` está ativo, `-v` ou `--version` como primeiro argumento, que imprime `ccam <version>`, e `-h` ou `--help`, que mostra a ajuda do ccam quando escrito como `ccam --help` ou `ccam run --help`. Depois do nome, todos os argumentos pertencem ao Claude Code, inclusive `--dry-run` e `--help`.
 
 ### Comandos de atalho
 

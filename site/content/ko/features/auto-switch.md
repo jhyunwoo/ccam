@@ -1,10 +1,10 @@
 ---
 title: 한도 도달 시 계정 자동 전환
 description: "auto_switch를 켜면 Claude Code 세션이 사용량 한도에 걸렸을 때 ccam이 여유 있는 다른 계정으로 세션을 옮겨 대화를 이어 갑니다."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: reviewed
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 `auto_switch = true`로 설정하면(Linux와 macOS) Claude Code가 세션을 사용량 한도에서 멈췄을 때 ccam이 알아서 세션을 다른 계정으로 옮기고, 명령을 입력하지 않아도 그 계정에서 대화가 이어집니다. 기본값은 꺼짐이고 실험 기능이며, 켜면 요금제 약관을 어길 수 있습니다([아래](#anthropic-s-terms)). 켜지 않았다면 `ccam next --continue`나 `/ccam:switch`로 직접 전환합니다([한도에 걸렸을 때 이어 가기](/features/next)).
@@ -57,7 +57,7 @@ A subagent hit your usage limit and ccam moved this conversation to another acco
 
 ccam은 다음 조건을 모두 만족할 때만 세션을 옮깁니다.
 
-1. ccam이 터미널에서 세션을 시작했고 그 옆에서 계속 실행 중입니다. `auto_switch`를 켠 뒤 시작한 대화형 세션이라면 해당합니다. 그 전에 시작했거나 이전 버전 ccam으로 시작한 세션에는 ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.``로 끝나는 알림이 갑니다. 무인 세션(`-p` 실행과 백그라운드 세션), `claude remote-control`, ccam 없이 시작한 Claude Code는 옮기지 않습니다.
+1. ccam이 [`--no-auto-switch`](#keep-one-session-on-its-account) 없이 터미널에서 세션을 시작했고 그 옆에서 계속 실행 중입니다. `auto_switch`를 켠 뒤 시작한 대화형 세션이라면 해당합니다. 그 전에 시작했거나 이전 버전 ccam으로 시작한 세션에는 ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.``로 끝나는 알림이 갑니다. 무인 세션(`-p` 실행과 백그라운드 세션), `claude remote-control`, ccam 없이 시작한 Claude Code는 옮기지 않습니다.
 2. 계정에서 ccam 플러그인을 켜 두었고 Claude Code 2.1.214 이상을 씁니다.
 3. Claude Code가 거부한 요청을 초기화 시각과 함께 대화에 기록했고, 그 한도가 그 계정의 5시간, 주간, Opus, Sonnet, Fable 한도 중 하나입니다.
    - Fable 모델이 주간 허용량을 다 쓰면 Claude Code는 `You've hit your Fable limit`이나 `You're out of usage credits`라고 말하며, 거부된 요청에 Fable 주간 한도가 적혀 있습니다. 이것이 Fable 한도이며, 다음 계정은 자신의 Fable 주간 한도에 여유가 있어야 합니다.
@@ -86,6 +86,21 @@ ccam은 [`ccam next --auto`](/docs/account-selection#choosing-by-usage)처럼 `a
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 훅은 `agent` 설정이나, Claude Code가 이따금 그리고 세션이 끝날 때 대화에 적는 에이전트 이름 줄을 보고 대화가 에이전트로 실행 중인지 압니다. 아직 세션의 `--agent`에만 에이전트가 적혀 있고 고른 계정이 에이전트를 공유하지 않으면, `ccam next --continue`는 아무것도 시작하지 않고 메모를 남겨 둡니다. 이때 두 번째 데스크톱 알림이 ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.``라고 알리고, 표준 오류의 오류 메시지가 ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``를 덧붙입니다.
+
+## 세션 하나를 한 계정에 그대로 두기
+
+세션을 옮기면 Claude Code가 다시 시작되고, 그 순간 실행 중이던 에이전트와 워크플로는 멈춥니다. 긴 보안 스캔처럼 한 계정의 한 세션에서 계속해야 하는 작업이라면 `--no-auto-switch`로 세션을 시작하세요.
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+이 옵션은 계정 이름 앞에 둡니다. 그래서 `ccwork` 같은 단축 명령에는 붙일 수 없으니 `ccam --no-auto-switch work`를 쓰세요. 옵션은 그 세션에만 적용되며 다른 세션에는 `auto_switch`가 계속 켜져 있습니다. 이미 실행 중인 세션에는 추가할 수 없습니다. `/exit`를 입력한 다음 두 번째 명령으로 대화를 다시 여세요.
+
+사용량 한도에 걸려도 세션은 그 자리에 남고, 알림이 그 사실을 알려 줍니다. `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` 그다음에는 Claude Code가 직접 한도를 처리합니다. 2.1.234 버전부터는 세션 안에서 기다리다가 5시간 한도가 초기화되면 이어 갑니다. 단, 세션이 Remote Control에 연결되어 있으면 초기화된 뒤에 프롬프트를 보내야 합니다. ccam은 평소처럼 한도를 기록하므로, 그때까지 자동 선택에서는 이 계정을 건너뜁니다.
+
+`/ccam:switch`나 `ccam next --continue`로 대화를 직접 옮기는 것은 계속 가능합니다. `/ccam:switch` 뒤에는 릴레이가 새 계정에서도 `--no-auto-switch`를 붙여 세션을 시작하고, `ccam next --continue`는 이 옵션 없이 시작합니다. `--no-auto-switch`와 `--fallback`은 함께 쓸 수 없습니다.
 
 ## 옮길 때 드는 비용
 

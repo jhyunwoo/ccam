@@ -1,10 +1,10 @@
 ---
 title: 계정 전환
 description: "ccam <name>, 계정 번호, ccwork 같은 단축 명령, 대시보드로 원하는 계정의 Claude Code를 시작합니다. 뒤에 쓴 인자는 그대로 claude에 전달됩니다."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: reviewed
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 계정을 바꾸려면 원하는 계정으로 Claude Code를 시작하면 됩니다. `ccam work`, `ccam 2`, `ccwork` 같은 단축 명령, 또는 대시보드를 쓰세요. 이름 뒤에 쓴 내용은 모두 그대로 `claude`에 전달되므로, `claude`를 입력하던 곳이면 어디서든 쓸 수 있습니다. 터미널에서도, 스크립트에서도, 입력을 파이프로 넘길 때도 마찬가지입니다. 세션은 끝날 때까지 처음 계정을 그대로 씁니다. 대화를 다른 계정으로 옮기려면 [한도에 걸렸을 때 이어 가기](/features/next)를 참고하세요.
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccam은 계정 이름 뒤의 인자를 읽지 않고 같은 순서로 `claude`에 넘깁니다. 그래서 `ccam work --resume`은 `work` 계정으로 `claude --resume`을 실행하고, `ccam work --help`는 Claude Code의 도움말을 보여 줍니다. 이름 뒤의 `--`는 써도 되고 안 써도 됩니다. 표준 입력, 종료 코드, 시그널은 `claude`와 똑같이 동작하므로 입력을 파이프로 넘기거나 스크립트에서 실행해도 됩니다.
 
-ccam은 계정 이름 앞에 있는 자체 옵션만 읽습니다. `--dry-run`과 `--fallback`(아래), 첫 인자로 쓰면 `ccam <version>`을 출력하는 `-v`나 `--version`, `ccam --help`나 `ccam run --help`로 ccam 도움말을 보여 주는 `-h`나 `--help`가 그렇습니다. 이름 뒤의 인자는 `--dry-run`과 `--help`를 포함해 모두 Claude Code의 것입니다.
+ccam은 계정 이름 앞에 있는 자체 옵션만 읽습니다. `--dry-run`과 `--fallback`(아래), `auto_switch`가 켜져 있을 때 [세션을 그 계정에 그대로 두는](/features/auto-switch#keep-one-session-on-its-account) `--no-auto-switch`, 첫 인자로 쓰면 `ccam <version>`을 출력하는 `-v`나 `--version`, `ccam --help`나 `ccam run --help`로 ccam 도움말을 보여 주는 `-h`나 `--help`가 그렇습니다. 이름 뒤의 인자는 `--dry-run`과 `--help`를 포함해 모두 Claude Code의 것입니다.
 
 ### 단축 명령
 

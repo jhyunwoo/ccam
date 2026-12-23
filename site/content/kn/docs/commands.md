@@ -2,10 +2,10 @@
 title: "ಕಮಾಂಡ್ ಉಲ್ಲೇಖ"
 metaTitle: "ccam ಕಮಾಂಡ್ ಉಲ್ಲೇಖ"
 description: "ccam add ಮತ್ತು ccam <name> ನಿಂದ ಹಿಡಿದು ccam usage, ccam next, ccam doctor ವರೆಗೆ, ccam ನ ಪ್ರತಿ ಕಮಾಂಡ್ ಮತ್ತು ಪ್ರತಿ ಆಯ್ಕೆ."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 ಕಮಾಂಡ್ ನಿಜವಾಗಿ ಏನನ್ನೂ ಮಾಡದೆ, ಅದು ಏನು ಮಾಡಲಿದೆ ಎಂದು ನೋಡಬೇಕಿದ್ದರೆ ಕಮಾಂಡ್‌ಗಿಂತ ಮೊದಲು `--dry-run` ಹಾಕಿ; ಉದಾಹರಣೆಗೆ `ccam --dry-run work`. Claude Code ಅನ್ನು ಆರಂಭಿಸುವ ಕಮಾಂಡ್‌ಗಳಲ್ಲಿ (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), ಹಾಗೂ `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ಮತ್ತು `doctor --fix` ಜೊತೆ ಇದು ಕೆಲಸ ಮಾಡುತ್ತದೆ. `list`, `usage`, `share` ಮತ್ತು `ext` ನಂತಹ ಓದುವುದನ್ನಷ್ಟೇ ಮಾಡುವ ಕಮಾಂಡ್‌ಗಳು ಇದನ್ನು ಒಪ್ಪುತ್ತವೆ; ಅವು ಹೇಗೂ ಏನನ್ನೂ ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಉಳಿದ ಕಮಾಂಡ್‌ಗಳು (`group rename` ಕೂಡ) ಇದನ್ನು ಕೊಟ್ಟರೆ ರನ್ ಆಗದೆ ನಿರಾಕರಿಸುತ್ತವೆ.
@@ -43,6 +43,8 @@ Claude Code ಅನ್ನು ಹೇಗೆ ಆರಂಭಿಸಿದ್ದರೂ �
 - `ccam use work` ರನ್ ಮಾಡಿದರೆ `work` ಡೀಫಾಲ್ಟ್ ಖಾತೆಯಾಗುತ್ತದೆ.
 
 ಖಾತೆಯ ಹೆಸರಿಗಿಂತ ಮೊದಲು ಬರುವ `--fallback` (ಉದಾಹರಣೆಗೆ `ccam --fallback work -p "fix the tests"`) `-p`/`--print` ರನ್‌ಗಳಿಗೆ ಇರುವ ಆಯ್ಕೆ. ಖಾತೆ ತನ್ನ ಬಳಕೆಯ ಮಿತಿ ತಲುಪಿದಾಗ, ಲಾಗಿನ್ ಆಗಿರುವ ಖಾತೆಗಳಲ್ಲಿ ಅತಿ ಹೆಚ್ಚು ಅವಕಾಶ ಉಳಿದಿರುವ ಖಾತೆಯಾಗಿ ccam ಅದೇ ಕಮಾಂಡ್ ಅನ್ನು ಮತ್ತೆ ರನ್ ಮಾಡಿ, ಮುಗಿದ ರನ್‌ನ ಔಟ್‌ಪುಟ್ ಅನ್ನು ಮಾತ್ರ ಮುದ್ರಿಸುತ್ತದೆ. [ಫೋಲ್ಡರ್‌ವಾರು ಖಾತೆಗಳು](/features/folder) ಮತ್ತು [ಮಿತಿಯಲ್ಲಿ ಮತ್ತೆ ರನ್ ಮಾಡುವುದು](/features/next#run-again-at-the-limit) ನೋಡಿ.
+
+ಖಾತೆಯ ಹೆಸರಿಗಿಂತ ಮೊದಲು ಬರುವ `--no-auto-switch` (ಉದಾಹರಣೆಗೆ `ccam --no-auto-switch work`), `auto_switch = true` ಉಳಿದ ಸೆಷನ್‌ಗಳನ್ನು ಸ್ಥಳಾಂತರಿಸುವಾಗಲೂ, ಬಳಕೆಯ ಮಿತಿ ತಲುಪಿದಾಗ ಆ ಸೆಷನ್ ಅನ್ನು ಅದರ ಖಾತೆಯಲ್ಲೇ ಇರಿಸುತ್ತದೆ. [ಒಂದು ಸೆಷನ್ ಅನ್ನು ಅದರ ಖಾತೆಯಲ್ಲೇ ಇರಿಸುವುದು](/features/auto-switch#keep-one-session-on-its-account) ನೋಡಿ.
 
 `ccwork` ನಂತಹ ಶಾರ್ಟ್‌ಕಟ್ ಕೂಡ ತನ್ನ ಖಾತೆಯನ್ನು ಇದೇ ರೀತಿ ಆರಂಭಿಸುತ್ತದೆ: `ccwork --resume` ಮತ್ತು `ccam work --resume` ಎರಡೂ ಒಂದೇ ಕೆಲಸ ಮಾಡುತ್ತವೆ. ಕೆಳಗಿನ [ಶಾರ್ಟ್‌ಕಟ್‌ಗಳು](/docs/commands#shortcuts) ನೋಡಿ.
 

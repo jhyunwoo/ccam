@@ -2,10 +2,10 @@
 title: "命令参考"
 metaTitle: "ccam 命令参考"
 description: "ccam 的全部命令和选项，从 ccam add、ccam <name> 到 ccam usage、ccam next 和 ccam doctor，都在这里。"
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 想知道一条命令会做什么而又不真正执行，就在命令前面加上 `--dry-run`，例如 `ccam --dry-run work`。启动 Claude Code 的命令（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）以及 `group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 都支持这个选项。`list`、`usage`、`share`、`ext` 这类只读命令也接受它，反正它们本来就不会改动任何东西。其余命令遇到它会直接拒绝，不会运行，`group rename` 也是如此。
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - `ccam use work` 把 `work` 设为默认账号。
 
 写在账号名之前的 `--fallback`（如 `ccam --fallback work -p "fix the tests"`）用于 `-p`/`--print` 运行。账号达到用量限制时，ccam 会以余量最多的已登录账号重新运行同一条命令，并只输出最终跑完的那次运行的结果。参见[按文件夹使用账号](/features/folder)和[达到限额时重新运行](/features/next#run-again-at-the-limit)。
+
+在账号名之前加 `--no-auto-switch`，例如 `ccam --no-auto-switch work`，那么即使 `auto_switch = true` 会移动其他会话，这个会话达到用量限制时仍留在原账号上。参见[让某个会话留在同一个账号上](/features/auto-switch#keep-one-session-on-its-account)。
 
 `ccwork` 这样的快捷命令也以同样的方式启动对应的账号：`ccwork --resume` 和 `ccam work --resume` 效果相同。参见下文的[快捷命令](/docs/commands#shortcuts)。
 

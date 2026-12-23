@@ -1,10 +1,10 @@
 ---
 title: "Berpindah akun"
 description: "Jalankan Claude Code sebagai akun mana pun dengan ccam <name>, nomornya, pintasan seperti ccwork, atau dasbor. Argumen diteruskan ke claude tanpa diubah."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 Untuk berpindah akun, jalankan Claude Code sebagai akun yang Anda inginkan: `ccam work`, `ccam 2`, pintasan seperti `ccwork`, atau dasbor. Semua yang ada setelah nama akun diteruskan ke `claude` tanpa diubah, jadi pakailah di mana pun Anda biasa mengetik `claude`: di terminal, di skrip, atau dengan input dari pipe. Sesi tetap memakai akunnya sampai berakhir; untuk membawa percakapan ke akun lain, lihat [Melanjutkan saat batas tercapai](/features/next).
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccam tidak membaca argumen setelah nama akun. Semuanya diteruskan ke `claude` dengan urutan yang sama, jadi `ccam work --resume` menjalankan `claude --resume` sebagai `work`, dan `ccam work --help` menampilkan bantuan Claude Code. `--` setelah nama boleh ditulis, boleh juga tidak. Input standar, kode keluar, dan sinyal berperilaku sama seperti pada `claude`, jadi Anda bisa mengalirkan input lewat pipe dan menjalankannya dari skrip.
 
-ccam hanya membaca opsinya sendiri sebelum nama akun: `--dry-run` dan `--fallback` (lihat di bawah), `-v` atau `--version` sebagai argumen pertama, yang mencetak `ccam <version>`, serta `-h` atau `--help`, yang menampilkan bantuan ccam jika ditulis sebagai `ccam --help` atau `ccam run --help`. Setelah nama akun, setiap argumen menjadi milik Claude Code, termasuk `--dry-run` dan `--help`.
+ccam hanya membaca opsinya sendiri sebelum nama akun: `--dry-run` dan `--fallback` (lihat di bawah), `--no-auto-switch`, yang [menahan sesi di akunnya](/features/auto-switch#keep-one-session-on-its-account) saat `auto_switch` aktif, `-v` atau `--version` sebagai argumen pertama, yang mencetak `ccam <version>`, serta `-h` atau `--help`, yang menampilkan bantuan ccam jika ditulis sebagai `ccam --help` atau `ccam run --help`. Setelah nama akun, setiap argumen menjadi milik Claude Code, termasuk `--dry-run` dan `--help`.
 
 ### Perintah pintasan
 

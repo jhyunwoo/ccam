@@ -1,10 +1,10 @@
 ---
 title: "自動切換帳號"
 description: "開啟 auto_switch 後，Claude Code 工作階段因用量限制而停止時，ccam 會把它移到你另一個還有額度的帳號，並在那裡接續對話。"
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 設定 `auto_switch = true`（Linux 和 macOS）後，Claude Code 因用量限制而停止工作階段時，ccam 會自行把工作階段移到另一個帳號，不需要你下任何指令，對話就會在那裡繼續。這項功能預設關閉，屬於實驗性功能，開啟後可能違反你所用方案的條款（[見下文](#anthropic-s-terms)）。沒有開啟時，請自己用 `ccam next --continue` 或 `/ccam:switch` 切換（[達到限制時繼續工作](/features/next)）。
@@ -57,7 +57,7 @@ A subagent hit your usage limit and ccam moved this conversation to another acco
 
 只有在以下條件全部成立時，ccam 才會移動工作階段：
 
-1. 工作階段是 ccam 在終端機中啟動的，而且 ccam 在它旁邊持續執行。開啟 `auto_switch` 之後啟動的互動式工作階段都符合這一點。在那之前、或在較舊版 ccam 下啟動的工作階段，收到的通知會以 ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` 結尾。無人看管的工作階段（`-p` 執行和背景工作階段）、`claude remote-control`，以及不是透過 ccam 啟動的 Claude Code，ccam 都絕不會移動。
+1. 工作階段是 ccam 在終端機中啟動的，啟動時沒有加 [`--no-auto-switch`](#keep-one-session-on-its-account)，而且 ccam 在它旁邊持續執行。開啟 `auto_switch` 之後啟動的互動式工作階段都符合這一點。在那之前、或在較舊版 ccam 下啟動的工作階段，收到的通知會以 ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` 結尾。無人看管的工作階段（`-p` 執行和背景工作階段）、`claude remote-control`，以及不是透過 ccam 啟動的 Claude Code，ccam 都絕不會移動。
 2. 帳號已開啟 ccam 外掛，並執行 Claude Code 2.1.214 或更新版本。
 3. Claude Code 已把被拒絕的請求連同重設時間寫入對話，而且這次限制是該帳號的 5 小時、每週、Opus、Sonnet 或 Fable 限制。
    - Fable 模型用完每週額度時，Claude Code 會顯示 `You've hit your Fable limit` 或 `You're out of usage credits`，而被拒絕的請求會指明 Fable 的每週區間。這就是 Fable 限制，下一個帳號必須在它自己的 Fable 每週區間中還有額度。
@@ -86,6 +86,21 @@ ccam 的選擇方式和 [`ccam next --auto`](/docs/account-selection#choosing-by
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 hook 會從兩個地方得知對話以某個代理執行：`agent` 設定，或指明代理的那筆資料列（Claude Code 會不時把它寫入對話，工作階段結束時也會寫入）。如果到目前為止只有工作階段的 `--agent` 指明了代理，而選中的帳號沒有共用這些代理，`ccam next --continue` 就不會啟動任何東西，並保留交接記錄，第二則桌面通知會顯示 ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` 標準錯誤中的錯誤訊息還會加上：``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``。
+
+## 讓某個工作階段留在同一個帳號
+
+移動工作階段時 Claude Code 會重新啟動，當下正在執行的代理和工作流程會停止。如果某項工作必須在同一個帳號的同一個工作階段中完成，例如耗時很久的安全掃描，請用 `--no-auto-switch` 啟動工作階段：
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+這個選項要放在帳號名稱前面，所以 `ccwork` 這類快捷指令無法帶上它，請改用 `ccam --no-auto-switch work`。它只對那個工作階段有效：其他工作階段的 `auto_switch` 仍然開啟。已經在執行的工作階段無法加上它：輸入 `/exit`，再用第二個指令接續對話。
+
+達到用量限制時，工作階段會留在原處，通知也會說明這一點：`ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.`。之後由 Claude Code 自行處理這項限制；從 2.1.234 版起，它會在工作階段中等待，並在 5 小時限制重設後繼續，但如果工作階段連接到 Remote Control，則要在重設後自己送出提示詞。ccam 照常記錄這項限制，所以在重設之前，自動選擇會略過這個帳號。
+
+你仍然可以用 `/ccam:switch` 或 `ccam next --continue` 自己移動對話。使用 `/ccam:switch` 之後，接力在新帳號上啟動工作階段時同樣會帶上 `--no-auto-switch`；`ccam next --continue` 啟動時則不帶。`--no-auto-switch` 和 `--fallback` 不能一起使用。
 
 ## 移動的代價
 

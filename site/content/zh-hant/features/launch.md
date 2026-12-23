@@ -1,10 +1,10 @@
 ---
 title: "切換帳號"
 description: "用 ccam <name>、帳號編號、ccwork 這類快捷指令或儀表板，以任一帳號啟動 Claude Code。後面的參數會原封不動地傳給 claude。"
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 要切換帳號，就以你想用的帳號啟動 Claude Code：`ccam work`、`ccam 2`、`ccwork` 這類快捷指令，或儀表板。名稱後面的所有內容都會原封不動地傳給 `claude`，所以凡是你會輸入 `claude` 的地方都能改用它：終端機、腳本，或搭配管線輸入。工作階段在結束之前都會留在同一個帳號；若想把對話帶到另一個帳號，請參閱[達到限制時繼續工作](/features/next)。
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccam 不會讀取帳號名稱後面的參數，而是依原本的順序傳給 `claude`。所以 `ccam work --resume` 會以 `work` 執行 `claude --resume`，`ccam work --help` 顯示的則是 Claude Code 的說明。名稱後面的 `--` 可加可不加。標準輸入、結束代碼和訊號的行為都和 `claude` 相同，所以你可以用管線傳入資料，也能在腳本中執行。
 
-ccam 只在帳號名稱前面讀取自己的選項：`--dry-run` 和 `--fallback`（見下文）；`-v` 或 `--version`，作為第一個參數時會印出 `ccam <version>`；以及 `-h` 或 `--help`，寫成 `ccam --help` 或 `ccam run --help` 時會顯示 ccam 的說明。名稱後面的每個參數都屬於 Claude Code，`--dry-run` 和 `--help` 也不例外。
+ccam 只在帳號名稱前面讀取自己的選項：`--dry-run` 和 `--fallback`（見下文）；`--no-auto-switch`，它會在 `auto_switch` 開啟時[讓工作階段留在原本的帳號](/features/auto-switch#keep-one-session-on-its-account)；`-v` 或 `--version`，作為第一個參數時會印出 `ccam <version>`；以及 `-h` 或 `--help`，寫成 `ccam --help` 或 `ccam run --help` 時會顯示 ccam 的說明。名稱後面的每個參數都屬於 Claude Code，`--dry-run` 和 `--help` 也不例外。
 
 ### 快捷指令
 

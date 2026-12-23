@@ -1,10 +1,10 @@
 ---
 title: "Utiliser herdr et l'application Herdr avec ccam"
 description: "Dans herdr ou l'application Herdr, ccam montre le compte de chaque volet, rouvre vos conversations après un redémarrage et confie des tâches à d'autres comptes."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) et l'application Herdr affichent plusieurs sessions Claude Code sur un même écran. ccam fonctionne avec les deux, si bien que chaque session garde son propre compte. Vous obtenez trois choses :
@@ -184,10 +184,11 @@ La session revient comme elle était :
 
 - **Mode de permission et niveau d'effort.** Le mode dans lequel la session se trouvait à la fin du tour, y compris un mode que vous avez changé avec Shift+Tab, et son niveau d'effort. `default` est aussi écrit explicitement, pour que le paramètre `permissions.defaultMode` du compte ne donne pas à la session restaurée un autre mode.
 - **Options de démarrage que `--resume` ne rétablit pas.** Les options que vous avez données au démarrage de la session, comme `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` et les options d'outils et de prompt système. Le prompt, `--worktree` et les options qui choisissent une conversation sont écartés. Les serveurs MCP partagés n'ont pas besoin d'option dans la commande, car `ccam run` les ajoute de nouveau.
+- **`--no-auto-switch`.** Une session démarrée avec cette option reste [sur son compte](/features/auto-switch#keep-one-session-on-its-account) après la restauration aussi.
 - **Le mode bypass seulement si la session pouvait y entrer.** Il revient si la session a démarré en mode `bypassPermissions` (`--dangerously-skip-permissions` ou `--permission-mode bypassPermissions`) ou avec `--allow-dangerously-skip-permissions`. Une session démarrée sans ces options est restaurée sans bypass, quoi que dise le fichier de conversation. ccam le lit dans les options de démarrage du processus Claude Code lui-même, et non dans l'entrée du hook, ses variables d'environnement ou le fichier de conversation, qu'une commande exécutée dans la session pourrait falsifier ou modifier.
 - **Windows rétablit moins.** ccam n'y peut pas lire les options de démarrage d'un autre processus, donc la commande porte le mode de permission et le niveau d'effort, mais aucune option de démarrage et jamais bypass. L'application Herdr sous Windows reçoit l'étiquette et aucune restauration.
 
-ccam construit la commande comme pour un passage à un autre compte (`relay`, `auto_switch`) : une restauration et un passage traitent donc les mêmes options de la même façon. Si une option dépasse les limites d'une commande de restauration (un `'` dans un prompt système dans herdr, ou plus de 64 arguments dans l'un ou l'autre), la commande ne garde que le mode et le niveau d'effort.
+ccam construit la commande comme pour un passage à un autre compte (`relay`, `auto_switch`) : une restauration et un passage traitent donc les mêmes options de la même façon. Si une option dépasse les limites d'une commande de restauration (un `'` dans un prompt système dans herdr, ou plus de 64 arguments dans l'un ou l'autre), la commande ne garde que le mode, le niveau d'effort et `--no-auto-switch`.
 
 ## Confier du travail à vos autres comptes
 

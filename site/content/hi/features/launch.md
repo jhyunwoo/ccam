@@ -1,10 +1,10 @@
 ---
 title: "अकाउंट स्विच करना"
 description: "ccam <name>, अकाउंट के नंबर, ccwork जैसे शॉर्टकट या डैशबोर्ड से किसी भी अकाउंट से Claude Code शुरू करें। आर्ग्युमेंट बिना बदले claude तक पहुँचते हैं।"
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 अकाउंट बदलने के लिए Claude Code को उसी अकाउंट से शुरू करें जो आपको चाहिए: `ccam work` से, `ccam 2` से, `ccwork` जैसे शॉर्टकट से या डैशबोर्ड से। नाम के बाद आप जो भी लिखें, वह बिना बदले `claude` तक पहुँचता है। इसलिए जहाँ भी आप `claude` टाइप करते, वहाँ इसे इस्तेमाल करें: टर्मिनल में, स्क्रिप्ट में, या pipe से input देते समय। session जब तक चलता है, अपने अकाउंट पर ही रहता है। किसी बातचीत को दूसरे अकाउंट पर ले जाना हो, तो [सीमा पर काम जारी रखना](/features/next) देखें।
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 अकाउंट के नाम के बाद वाले आर्ग्युमेंट ccam नहीं पढ़ता, बल्कि उन्हें उसी क्रम में `claude` को दे देता है। इसलिए `ccam work --resume`, `work` अकाउंट से `claude --resume` चलाता है, और `ccam work --help` Claude Code की help दिखाता है। नाम के बाद `--` लगाना ज़रूरी नहीं है। standard input, exit code और signals ठीक वैसे ही काम करते हैं जैसे `claude` के साथ, इसलिए आप pipe से input दे सकते हैं और इसे स्क्रिप्ट से भी चला सकते हैं।
 
-ccam अपने विकल्प सिर्फ़ अकाउंट के नाम से पहले पढ़ता है: `--dry-run` और `--fallback` (नीचे देखें); पहले आर्ग्युमेंट के रूप में `-v` या `--version`, जो `ccam <version>` प्रिंट करता है; और `-h` या `--help`, जो `ccam --help` या `ccam run --help` लिखने पर ccam की अपनी help दिखाता है। नाम के बाद आने वाला हर आर्ग्युमेंट, `--dry-run` और `--help` भी, Claude Code के लिए होता है।
+ccam अपने विकल्प सिर्फ़ अकाउंट के नाम से पहले पढ़ता है: `--dry-run` और `--fallback` (नीचे देखें); `--no-auto-switch`, जो `auto_switch` चालू होने पर [session को उसके अकाउंट पर रखता है](/features/auto-switch#keep-one-session-on-its-account); पहले आर्ग्युमेंट के रूप में `-v` या `--version`, जो `ccam <version>` प्रिंट करता है; और `-h` या `--help`, जो `ccam --help` या `ccam run --help` लिखने पर ccam की अपनी help दिखाता है। नाम के बाद आने वाला हर आर्ग्युमेंट, `--dry-run` और `--help` भी, Claude Code के लिए होता है।
 
 ### शॉर्टकट कमांड
 

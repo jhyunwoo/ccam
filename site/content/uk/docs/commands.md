@@ -2,10 +2,10 @@
 title: "Довідник команд"
 metaTitle: "Довідник команд ccam"
 description: "Усі команди й параметри ccam: від ccam add і ccam <name> до ccam usage, ccam next і ccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 Щоб побачити, що зробить команда, не виконуючи її, поставте перед нею `--dry-run`, наприклад `ccam --dry-run work`. Так можна перевірити запуск Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), а також `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` і `doctor --fix`. Команди, які лише читають (`list`, `usage`, `share`, `ext` тощо), цей параметр приймають, але й так нічого не змінюють. Решта команд, зокрема `group rename`, його відхиляють і не виконуються.
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - `ccam use work` робить `work` обліковим записом за замовчуванням.
 
 `--fallback` перед назвою облікового запису, як у `ccam --fallback work -p "fix the tests"`, призначено для запусків із `-p`/`--print`. Коли обліковий запис досягає ліміту використання, ccam ще раз виконує ту саму команду від імені облікового запису з найбільшим запасом серед тих, де виконано вхід, і виводить лише результат запуску, що завершився. Докладніше — на сторінках [Облікові записи за теками](/features/folder) і [Повторний запуск після ліміту](/features/next#run-again-at-the-limit).
+
+`--no-auto-switch` перед назвою облікового запису, як у `ccam --no-auto-switch work`, залишає цей сеанс у його обліковому записі на ліміті використання, тоді як `auto_switch = true` переносить решту. Докладніше — у розділі [Як залишити один сеанс у його обліковому записі](/features/auto-switch#keep-one-session-on-its-account).
 
 Коротка команда на зразок `ccwork` запускає свій обліковий запис так само: `ccwork --resume` робить те саме, що й `ccam work --resume`. Див. розділ [Короткі команди](/docs/commands#shortcuts) нижче.
 

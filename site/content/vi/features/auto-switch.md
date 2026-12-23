@@ -1,10 +1,10 @@
 ---
 title: "Tự động đổi tài khoản"
 description: "Khi bật auto_switch, ccam chuyển phiên Claude Code bị dừng vì giới hạn sử dụng sang một tài khoản khác của bạn còn hạn mức và tiếp tục cuộc hội thoại ở đó."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 Với `auto_switch = true` (Linux và macOS), khi Claude Code dừng một phiên vì chạm giới hạn sử dụng, ccam tự chuyển phiên đó sang tài khoản khác và cuộc hội thoại tiếp tục ở đó mà bạn không cần gõ lệnh nào. Tính năng này mặc định tắt và còn đang thử nghiệm; bật lên có thể vi phạm điều khoản của gói bạn dùng ([xem bên dưới](#anthropic-s-terms)). Khi không bật, bạn tự đổi tài khoản bằng `ccam next --continue` hoặc `/ccam:switch` ([Tiếp tục khi chạm giới hạn](/features/next)).
@@ -57,7 +57,7 @@ Nếu tài khoản mới cũng chạm giới hạn, quá trình trên lặp lạ
 
 ccam chỉ chuyển phiên khi mọi điều kiện sau đều đúng:
 
-1. ccam đã khởi động phiên trong terminal và đang chạy song song với phiên đó. Điều kiện này đúng với các phiên tương tác bạn khởi động sau khi bật `auto_switch`. Phiên khởi động trước đó, hoặc bằng một phiên bản ccam cũ hơn, nhận thông báo kết thúc bằng ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` Các phiên không có người theo dõi (lần chạy `-p` và phiên chạy nền), `claude remote-control` và Claude Code khởi động không qua ccam không bao giờ bị chuyển.
+1. ccam đã khởi động phiên trong terminal, không kèm [`--no-auto-switch`](#keep-one-session-on-its-account), và đang chạy song song với phiên đó. Điều kiện này đúng với các phiên tương tác bạn khởi động sau khi bật `auto_switch`. Phiên khởi động trước đó, hoặc bằng một phiên bản ccam cũ hơn, nhận thông báo kết thúc bằng ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` Các phiên không có người theo dõi (lần chạy `-p` và phiên chạy nền), `claude remote-control` và Claude Code khởi động không qua ccam không bao giờ bị chuyển.
 2. Tài khoản đã bật plugin ccam và chạy Claude Code 2.1.214 trở lên.
 3. Claude Code đã ghi yêu cầu bị từ chối vào cuộc hội thoại, kèm thời điểm đặt lại, cho giới hạn 5 giờ, hàng tuần, Opus, Sonnet hoặc Fable của tài khoản đó.
    - Khi một mô hình Fable đã dùng hết hạn mức hàng tuần, Claude Code báo `You've hit your Fable limit` hoặc `You're out of usage credits`, và yêu cầu bị từ chối ghi rõ là tuần của Fable. Đó là giới hạn Fable, và tài khoản kế tiếp phải còn hạn mức trong giới hạn Fable hàng tuần của chính tài khoản đó.
@@ -86,6 +86,21 @@ Khi các điều kiện cuối cùng mà tài khoản phải đáp ứng (nêu �
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 Hook biết cuộc hội thoại chạy với một agent nhờ thiết lập `agent`, hoặc nhờ dòng nêu tên agent mà Claude Code thỉnh thoảng ghi vào cuộc hội thoại và ghi khi phiên kết thúc. Nếu đến lúc đó chỉ có `--agent` của phiên nêu tên agent, và tài khoản được chọn không dùng chung các agent, `ccam next --continue` không khởi động gì và giữ lại ghi chú, rồi một thông báo thứ hai trên màn hình hiện ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` Thông báo lỗi trên đầu ra lỗi chuẩn còn thêm: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## Giữ một phiên ở lại tài khoản của nó
+
+Mỗi lần chuyển, Claude Code khởi động lại, và các agent cùng workflow đang chạy lúc đó sẽ dừng. Với công việc phải nằm trọn trong một phiên trên một tài khoản, chẳng hạn một lượt quét bảo mật dài, hãy khởi động phiên với `--no-auto-switch`:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+Tùy chọn này đứng trước tên tài khoản, nên lệnh tắt như `ccwork` không nhận được nó; thay vào đó hãy dùng `ccam --no-auto-switch work`. Nó chỉ áp dụng cho phiên đó: `auto_switch` vẫn bật cho các phiên khác. Bạn không thể thêm nó vào một phiên đang chạy: gõ `/exit`, rồi tiếp tục cuộc hội thoại bằng lệnh thứ hai.
+
+Khi chạm giới hạn sử dụng, phiên ở nguyên chỗ cũ, và thông báo cho biết điều đó: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` Sau đó Claude Code tự xử lý giới hạn; từ phiên bản 2.1.234, nó chờ ngay trong phiên và tiếp tục sau khi giới hạn 5 giờ đặt lại, trừ khi phiên đang kết nối với Remote Control: khi đó hãy gửi một prompt sau lần đặt lại. ccam ghi nhận giới hạn như thường lệ, nên các lựa chọn tự động bỏ qua tài khoản này cho đến lúc đó.
+
+Bạn vẫn có thể tự chuyển cuộc hội thoại bằng `/ccam:switch` hoặc `ccam next --continue`. Sau `/ccam:switch`, relay cũng khởi động phiên trên tài khoản mới với `--no-auto-switch`; `ccam next --continue` thì khởi động phiên không kèm tùy chọn này. `--no-auto-switch` và `--fallback` không dùng cùng nhau được.
 
 ## Cái giá của một lần chuyển
 

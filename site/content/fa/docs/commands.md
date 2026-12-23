@@ -2,10 +2,10 @@
 title: "مرجع فرمان‌ها"
 metaTitle: "مرجع فرمان‌های ccam"
 description: "همه فرمان‌ها و گزینه‌های ccam، از ccam add و ccam <name> تا ccam usage، ccam next و ccam doctor."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "91e3203ed239"
+sourceHash: "8ae3296beec6"
 ---
 
 برای اینکه ببینید فرمانی چه می‌کند بی‌آنکه واقعاً انجامش دهد، `--dry-run` را پیش از آن بگذارید؛ مثلاً `ccam --dry-run work`. این گزینه هنگام اجرای Claude Code (`ccam <name>`، `ccam run`، `ccam next`، `ccam agent`، `ccam attach`، `ccam ccusage`) و همراه `group`، `migrate`، `folder`، `shortcut`، `pick`، `update`، `uninstall` و `doctor --fix` کار می‌کند. فرمان‌هایی که فقط می‌خوانند، مثل `list`، `usage`، `share` و `ext`، آن را می‌پذیرند و در هر صورت چیزی را تغییر نمی‌دهند. بقیه، از جمله `group rename`، به‌جای اجرا آن را رد می‌کنند.
@@ -43,6 +43,8 @@ sourceHash: "91e3203ed239"
 - `ccam use work` حساب `work` را پیش‌فرض می‌کند.
 
 `--fallback` پیش از نام حساب، مثل `ccam --fallback work -p "fix the tests"`، برای اجراهای `-p`/`--print` است. وقتی حساب به سقف مصرفش برسد، ccam همان فرمان را دوباره با حسابی اجرا می‌کند که ورود معتبر و بیشترین ظرفیت را دارد، و فقط خروجی اجرایی را چاپ می‌کند که تا آخر رفته است. [حساب‌ها بر اساس پوشه](/features/folder) و [اجرای دوباره هنگام رسیدن به سقف](/features/next#run-again-at-the-limit) را ببینید.
+
+`--no-auto-switch` پیش از نام حساب، مثل `ccam --no-auto-switch work`، آن نشست را هنگام رسیدن به سقف مصرف روی حسابش نگه می‌دارد، در حالی که `auto_switch = true` بقیه را جابه‌جا می‌کند. [نگه داشتن یک نشست روی یک حساب](/features/auto-switch#keep-one-session-on-its-account) را ببینید.
 
 میان‌بری مثل `ccwork` حسابش را به همین شکل اجرا می‌کند: `ccwork --resume` همان کار `ccam work --resume` را انجام می‌دهد. بخش [میان‌برها](/docs/commands#shortcuts) را در ادامه ببینید.
 

@@ -1,10 +1,10 @@
 ---
 title: ccam으로 herdr와 Herdr 앱 쓰기
 description: "herdr와 Herdr 앱에서 ccam을 쓰는 방법입니다. 패널이나 터미널마다 어느 계정을 쓰는지 확인하고, 재시작한 뒤 대화를 되찾고, 다른 계정에 작업을 맡깁니다."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr)와 Herdr 앱은 모두 Claude Code 세션 여러 개를 한 화면에 보여 줍니다. ccam은 둘 다에서 동작하므로 각 세션이 자기 계정을 유지합니다. 다음 세 가지를 얻을 수 있습니다.
@@ -184,10 +184,11 @@ hc keep $HC_TERMINAL_ID
 
 - **권한 모드와 effort.** 턴이 끝났을 때 세션이 있던 모드와 effort 수준입니다. Shift+Tab으로 바꾼 모드도 포함됩니다. `default`도 그대로 적어 넣으므로, 계정의 `permissions.defaultMode` 설정 때문에 복원된 세션이 다른 모드로 열리는 일은 없습니다.
 - **`--resume`이 되살리지 못하는 시작 옵션.** 세션을 시작할 때 준 옵션으로, `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir`, 도구와 시스템 프롬프트 옵션 등이 있습니다. 프롬프트, `--worktree`, 대화를 고르는 옵션은 빠집니다. 공유 MCP 서버는 `ccam run`이 다시 추가하므로 명령에 옵션이 필요 없습니다.
+- **`--no-auto-switch`.** 이 옵션으로 시작한 세션은 복원한 뒤에도 [그 계정에 그대로](/features/auto-switch#keep-one-session-on-its-account) 남습니다.
 - **bypass 모드는 세션이 들어갈 수 있었을 때만.** 세션이 `bypassPermissions` 모드(`--dangerously-skip-permissions` 또는 `--permission-mode bypassPermissions`)로 시작했거나 `--allow-dangerously-skip-permissions`와 함께 시작했다면 bypass가 돌아옵니다. 이 옵션 없이 시작한 세션은 대화 파일에 뭐라고 적혀 있든 bypass 없이 복원됩니다. ccam은 이 정보를 Claude Code 프로세스 자체의 시작 옵션에서 읽습니다. 훅의 입력, 환경 변수, 대화 파일에서는 읽지 않습니다. 세션 안에서 실행되는 명령이 이들을 위조하거나 고칠 수 있기 때문입니다.
 - **Windows에서는 돌아오는 것이 더 적습니다.** Windows에서는 ccam이 다른 프로세스의 시작 옵션을 읽을 수 없으므로, 명령에 권한 모드와 effort 수준은 들어가지만 시작 옵션은 없고 bypass도 절대 들어가지 않습니다. Windows의 Herdr 앱은 레이블만 받고 복원은 되지 않습니다.
 
-ccam은 다른 계정으로 옮길 때(`relay`, `auto_switch`)와 같은 방식으로 명령을 만듭니다. 그래서 복원할 때와 옮길 때 같은 옵션을 같은 방식으로 다룹니다. 옵션 하나가 복원 명령의 제한을 어기면(herdr에서는 시스템 프롬프트 안의 `'`, 어느 쪽이든 64개를 넘는 인자) 명령에는 모드와 effort 수준만 남습니다.
+ccam은 다른 계정으로 옮길 때(`relay`, `auto_switch`)와 같은 방식으로 명령을 만듭니다. 그래서 복원할 때와 옮길 때 같은 옵션을 같은 방식으로 다룹니다. 옵션 하나가 복원 명령의 제한을 어기면(herdr에서는 시스템 프롬프트 안의 `'`, 어느 쪽이든 64개를 넘는 인자) 명령에는 모드, effort 수준, `--no-auto-switch`만 남습니다.
 
 ## 다른 계정에 작업 맡기기
 

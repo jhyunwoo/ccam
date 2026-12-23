@@ -1,10 +1,10 @@
 ---
 title: "Sauya asusai"
 description: "Fara Claude Code da kowane asusu ta ccam <name>, lambarsa, gajeren umarni kamar ccwork ko dashboard. Arguments suna zuwa claude ba tare da canji ba."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 Don sauya asusu, ka fara Claude Code da asusun da kake so: `ccam work`, `ccam 2`, gajeren umarni kamar `ccwork`, ko dashboard. Duk abin da ke bayan sunan yana zuwa `claude` ba tare da canji ba, don haka ka yi amfani da shi a duk inda za ka rubuta `claude`: a terminal, a rubutun umarni, ko tare da shigarwa ta bututu (pipe). Zama yana ci gaba a kan asusunsa har ya ƙare. Don ka kai tattaunawa zuwa wani asusu, duba [Ci gaba idan an kai iyaka](/features/next).
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccam ba ya karanta arguments da ke bayan sunan asusun. Yana miƙa su ga `claude` a tsarinsu, don haka `ccam work --resume` yana gudanar da `claude --resume` da asusun `work`, `ccam work --help` kuma yana nuna taimakon Claude Code. `--` bayan sunan ba dole ba ne. Standard input, lambar fita da signals suna aiki kamar yadda suke a `claude`, saboda haka za ka iya tura shigarwa ta bututu, ka kuma gudanar da shi daga rubutun umarni.
 
-ccam yana karanta zaɓuɓɓukansa ne kawai kafin sunan asusun: `--dry-run` da `--fallback` (a ƙasa), `-v` ko `--version` a matsayin argument na farko, wanda ke buga `ccam <version>`, da `-h` ko `--help`, wanda ke nuna taimakon ccam kamar `ccam --help` ko `ccam run --help`. Bayan sunan, kowane argument na Claude Code ne, har da `--dry-run` da `--help`.
+ccam yana karanta zaɓuɓɓukansa ne kawai kafin sunan asusun: `--dry-run` da `--fallback` (a ƙasa), `--no-auto-switch`, wanda yake [riƙe zaman a asusunsa](/features/auto-switch#keep-one-session-on-its-account) idan `auto_switch` yana kunne, `-v` ko `--version` a matsayin argument na farko, wanda ke buga `ccam <version>`, da `-h` ko `--help`, wanda ke nuna taimakon ccam kamar `ccam --help` ko `ccam run --help`. Bayan sunan, kowane argument na Claude Code ne, har da `--dry-run` da `--help`.
 
 ### Gajerun umarni
 

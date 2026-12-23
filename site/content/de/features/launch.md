@@ -1,10 +1,10 @@
 ---
 title: "Konten wechseln"
 description: "Claude Code mit jedem Konto starten: mit ccam <name>, der Kontonummer, einem Kurzbefehl wie ccwork oder dem Dashboard. Argumente gehen unverändert an claude."
-updated: 2026-11-29
+updated: 2026-12-23
 order: 2
 translation: machine
-sourceHash: "70384e6bf441"
+sourceHash: "014dfbe79986"
 ---
 
 Du wechselst das Konto, indem du Claude Code mit dem Konto startest, das du brauchst: mit `ccam work`, `ccam 2`, einem Kurzbefehl wie `ccwork` oder über das Dashboard. Alles nach dem Namen geht unverändert an `claude`. Du kannst ccam also überall verwenden, wo du sonst `claude` tippst: im Terminal, in einem Skript oder mit Eingaben aus einer Pipe. Eine Sitzung bleibt bis zu ihrem Ende beim selben Konto. Wie du ein Gespräch in ein anderes Konto mitnimmst, steht unter [Am Limit weitermachen](/features/next).
@@ -31,7 +31,7 @@ cat log.txt | ccam work -p "find the cause"
 
 ccam liest die Argumente nach dem Kontonamen nicht, sondern übergibt sie in derselben Reihenfolge an `claude`. `ccam work --resume` führt also `claude --resume` mit dem Konto `work` aus, und `ccam work --help` zeigt die Hilfe von Claude Code. Ein `--` nach dem Namen ist optional. Standardeingabe, Exit-Code und Signale verhalten sich wie bei `claude`. Du kannst also Eingaben per Pipe übergeben und ccam in Skripten aufrufen.
 
-Seine eigenen Optionen liest ccam nur vor dem Kontonamen: `--dry-run` und `--fallback` (siehe unten), `-v` oder `--version` als erstes Argument, das `ccam <version>` ausgibt, sowie `-h` oder `--help`, die als `ccam --help` oder `ccam run --help` die Hilfe von ccam zeigen. Nach dem Namen gehört jedes Argument Claude Code, auch `--dry-run` und `--help`.
+Seine eigenen Optionen liest ccam nur vor dem Kontonamen: `--dry-run` und `--fallback` (siehe unten), `--no-auto-switch`, das [die Sitzung in ihrem Konto hält](/features/auto-switch#keep-one-session-on-its-account), wenn `auto_switch` an ist, `-v` oder `--version` als erstes Argument, das `ccam <version>` ausgibt, sowie `-h` oder `--help`, die als `ccam --help` oder `ccam run --help` die Hilfe von ccam zeigen. Nach dem Namen gehört jedes Argument Claude Code, auch `--dry-run` und `--help`.
 
 ### Kurzbefehle
 

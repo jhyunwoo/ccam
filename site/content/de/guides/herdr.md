@@ -1,10 +1,10 @@
 ---
 title: "herdr und die Herdr-App mit ccam nutzen"
 description: "Nutze ccam in herdr oder der Herdr-App. Sieh, welches Konto jedes Pane nutzt, hol Gespräche nach einem Neustart zurück und gib Arbeit an andere Konten ab."
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: machine
-sourceHash: "f45b7a5a0854"
+sourceHash: "068b2e3b14d8"
 ---
 
 [herdr](https://github.com/ogulcancelik/herdr) und die Herdr-App zeigen beide mehrere Claude Code-Sitzungen auf einem Bildschirm. ccam funktioniert mit beiden, sodass jede Sitzung ihr eigenes Konto behält. Du bekommst drei Dinge:
@@ -184,10 +184,11 @@ Die Sitzung kommt so zurück, wie sie war:
 
 - **Berechtigungsmodus und Effort-Stufe.** Der Modus, in dem die Sitzung am Ende der Runde war, auch ein Modus, den du mit Shift+Tab gewechselt hast, und ihre Effort-Stufe. `default` wird ebenfalls ausgeschrieben, damit die Einstellung `permissions.defaultMode` des Kontos der wiederhergestellten Sitzung keinen anderen Modus gibt.
 - **Startoptionen, die `--resume` nicht zurückbringt.** Die Optionen, die du beim Start der Sitzung angegeben hast, etwa `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` sowie die Optionen für Tools und System-Prompt. Der Prompt, `--worktree` und die Optionen, die ein Gespräch auswählen, fehlen im Befehl. Die geteilten MCP-Server brauchen keine Option im Befehl, weil `ccam run` sie wieder ergänzt.
+- **`--no-auto-switch`.** Eine Sitzung, die du damit gestartet hast, bleibt auch nach der Wiederherstellung [in ihrem Konto](/features/auto-switch#keep-one-session-on-its-account).
 - **Bypass nur, wenn die Sitzung ihn aktivieren konnte.** Er kommt zurück, wenn die Sitzung im Modus `bypassPermissions` gestartet wurde (`--dangerously-skip-permissions` oder `--permission-mode bypassPermissions`) oder mit `--allow-dangerously-skip-permissions`. Eine Sitzung, die ohne diese Optionen gestartet wurde, wird ohne Bypass wiederhergestellt, was auch immer die Gesprächsdatei sagt. ccam liest das aus den Startoptionen des Claude Code-Prozesses selbst, nicht aus der Eingabe des Hooks, seinen Umgebungsvariablen oder der Gesprächsdatei. Ein Befehl in der Sitzung könnte sie fälschen oder ändern.
 - **Unter Windows kommt weniger zurück.** ccam kann dort die Startoptionen eines anderen Prozesses nicht lesen, daher enthält der Befehl den Berechtigungsmodus und die Effort-Stufe, aber keine Startoptionen und nie Bypass. Die Herdr-App unter Windows bekommt das Label und keine Wiederherstellung.
 
-ccam baut den Befehl so, wie es das bei einem Wechsel zu einem anderen Konto tut (`relay`, `auto_switch`), sodass eine Wiederherstellung und ein Wechsel dieselben Optionen gleich behandeln. Verstößt eine Option gegen die Grenzen für einen Wiederherstellungsbefehl (ein `'` in einem System-Prompt in herdr oder mehr als 64 Argumente in einem von beiden), behält der Befehl nur Modus und Effort-Stufe.
+ccam baut den Befehl so, wie es das bei einem Wechsel zu einem anderen Konto tut (`relay`, `auto_switch`), sodass eine Wiederherstellung und ein Wechsel dieselben Optionen gleich behandeln. Verstößt eine Option gegen die Grenzen für einen Wiederherstellungsbefehl (ein `'` in einem System-Prompt in herdr oder mehr als 64 Argumente in einem von beiden), behält der Befehl nur Modus, Effort-Stufe und `--no-auto-switch`.
 
 ## Arbeit an deine anderen Konten abgeben
 

@@ -1,10 +1,10 @@
 ---
 title: "Kubadili akaunti kiotomatiki"
 description: "Ukiwasha auto_switch, ccam huhamisha kipindi cha Claude Code kilichofikia kikomo cha matumizi hadi akaunti yako nyingine yenye nafasi na kuendeleza mazungumzo."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 Ukiweka `auto_switch = true` (Linux na macOS), ccam yenyewe huhamisha kipindi kwenda akaunti nyingine Claude Code inapokisimamisha kwenye kikomo cha matumizi, na mazungumzo huendelea huko bila kuandika amri yoyote. Mpangilio huu umezimwa kwa chaguo-msingi na bado ni wa majaribio, na kuuwasha kunaweza kuvunja masharti ya mpango wako ([tazama hapa chini](#anthropic-s-terms)). Bila mpangilio huu, unabadili akaunti mwenyewe kwa `ccam next --continue` au `/ccam:switch` ([Kuendelea kikomo kikifikiwa](/features/next)).
@@ -57,7 +57,7 @@ Ili kusimamisha uhamisho ulioanza, bonyeza Ctrl+C wakati Claude Code inafungwa: 
 
 ccam huhamisha kipindi pale tu masharti haya yote yanapotimia:
 
-1. ccam ilianzisha kipindi katika terminal, na inaendelea kuendeshwa kando yake. Sharti hili hutimia kwa vipindi shirikishi unavyovianzisha baada ya kuwasha `auto_switch`. Kipindi kilichoanzishwa kabla ya hapo, au chini ya ccam ya zamani, hupata arifa inayoishia na ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` Vipindi visivyo na mtu anayevifuatilia (uendeshaji wa `-p` na vipindi vya chinichini), `claude remote-control`, na Claude Code iliyoanzishwa bila ccam havihamishwi kamwe.
+1. ccam ilianzisha kipindi katika terminal, bila [`--no-auto-switch`](#keep-one-session-on-its-account), na inaendelea kuendeshwa kando yake. Sharti hili hutimia kwa vipindi shirikishi unavyovianzisha baada ya kuwasha `auto_switch`. Kipindi kilichoanzishwa kabla ya hapo, au chini ya ccam ya zamani, hupata arifa inayoishia na ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` Vipindi visivyo na mtu anayevifuatilia (uendeshaji wa `-p` na vipindi vya chinichini), `claude remote-control`, na Claude Code iliyoanzishwa bila ccam havihamishwi kamwe.
 2. Akaunti imewasha plugin ya ccam na huendesha Claude Code 2.1.214 au toleo jipya zaidi.
 3. Claude Code iliandika ombi lililokataliwa ndani ya mazungumzo, pamoja na muda wa kuanza upya, kwa kikomo cha saa 5, cha wiki, cha Opus, cha Sonnet au cha Fable cha akaunti hiyo.
    - Model ya Fable inapomaliza kiwango chake cha wiki, Claude Code husema `You've hit your Fable limit` au `You're out of usage credits`, na ombi lililokataliwa hutaja wiki ya Fable. Hicho ndicho kikomo cha Fable, na akaunti inayofuata lazima iwe na nafasi katika wiki yake ya Fable.
@@ -86,6 +86,21 @@ Masharti ya mwisho ambayo akaunti lazima itimize yanapoacha nje kila akaunti yen
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 Hook hujua kwamba mazungumzo yanaendeshwa kama agent kutokana na mpangilio wa `agent`, au kutokana na mstari unaomtaja agent, ambao Claude Code huuandika ndani ya mazungumzo mara kwa mara na kipindi kinapoisha. Ikiwa hadi sasa ni `--agent` ya kipindi pekee inayomtaja, na akaunti iliyochaguliwa haishiriki agents, `ccam next --continue` haianzishi chochote, maelezo hubaki, na arifa ya pili ya desktop husema ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` Ujumbe wa hitilafu kwenye standard error huongeza: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## Kubakiza kipindi kimoja kwenye akaunti yake
+
+Uhamisho huanzisha Claude Code upya, na agents na workflows zinazoendeshwa wakati huo husimama. Kwa kazi inayopaswa kubaki katika kipindi kimoja kwenye akaunti moja, kama uchanganuzi mrefu wa usalama, anzisha kipindi kwa `--no-auto-switch`:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+Chaguo hili huwekwa kabla ya jina la akaunti, hivyo njia fupi kama `ccwork` haiwezi kulipokea; badala yake tumia `ccam --no-auto-switch work`. Linahusu kipindi hicho tu: `auto_switch` hubaki imewashwa kwa vingine. Huwezi kuliongeza kwenye kipindi ambacho tayari kinaendeshwa: andika `/exit`, kisha endeleza mazungumzo kwa amri ya pili.
+
+Kikomo cha matumizi kikifikiwa, kipindi hubaki kilipo, na arifa husema hivyo: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` Kisha Claude Code hushughulikia kikomo yenyewe; kuanzia toleo 2.1.234 husubiri ndani ya kipindi na kuendelea baada ya kikomo cha saa 5 kuanza upya, isipokuwa kipindi kikiwa kimeunganishwa na Remote Control: hapo tuma prompt baada ya muda wa kuanza upya. ccam hurekodi kikomo kama kawaida, hivyo uchaguzi wa kiotomatiki huiruka akaunti hiyo hadi wakati huo.
+
+Bado unaweza kuhamisha mazungumzo mwenyewe kwa `/ccam:switch` au `ccam next --continue`. Baada ya `/ccam:switch`, relay huanzisha kipindi kwenye akaunti mpya kwa `--no-auto-switch` pia; `ccam next --continue` hukianzisha bila chaguo hilo. `--no-auto-switch` na `--fallback` hazifanyi kazi pamoja.
 
 ## Gharama ya uhamisho
 

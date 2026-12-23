@@ -1,10 +1,10 @@
 ---
 title: "Cambio automático de cuenta"
 description: "Con auto_switch activado, ccam mueve una sesión de Claude Code detenida por su límite de uso a otra de tus cuentas con margen y continúa allí la conversación."
-updated: 2026-12-16
+updated: 2026-12-23
 order: 5
 translation: machine
-sourceHash: "b0aba590dd87"
+sourceHash: "f66755ece864"
 ---
 
 Con `auto_switch = true` (Linux y macOS), ccam mueve una sesión a otra cuenta por sí mismo cuando Claude Code la detiene por un límite de uso, y la conversación sigue en esa cuenta sin que tengas que escribir ningún comando. Está desactivado de forma predeterminada, es experimental y activarlo puede infringir los términos de tu plan ([más abajo](#anthropic-s-terms)). Si no lo activas, cambias tú de cuenta con `ccam next --continue` o `/ccam:switch` ([Continuar al llegar al límite](/features/next)).
@@ -57,7 +57,7 @@ Para detener un cambio que ya ha empezado, pulsa Ctrl+C mientras Claude Code se 
 
 ccam solo mueve una sesión cuando se cumplen todas estas condiciones:
 
-1. ccam inició la sesión en una terminal y sigue ejecutándose junto a ella. Esto se cumple en las sesiones interactivas que inicias después de activar `auto_switch`. Una sesión iniciada antes, o con una versión anterior de ccam, recibe una notificación que termina con ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` Las sesiones desatendidas (ejecuciones `-p` y sesiones en segundo plano), `claude remote-control` y Claude Code iniciado sin ccam nunca se mueven.
+1. ccam inició la sesión en una terminal, sin [`--no-auto-switch`](#keep-one-session-on-its-account), y sigue ejecutándose junto a ella. Esto se cumple en las sesiones interactivas que inicias después de activar `auto_switch`. Una sesión iniciada antes, o con una versión anterior de ccam, recibe una notificación que termina con ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` Las sesiones desatendidas (ejecuciones `-p` y sesiones en segundo plano), `claude remote-control` y Claude Code iniciado sin ccam nunca se mueven.
 2. La cuenta tiene activado el plugin de ccam y ejecuta Claude Code 2.1.214 o posterior.
 3. Claude Code escribió en la conversación la solicitud rechazada, con la hora a la que se restablece, por el límite de 5 horas, semanal, de Opus, de Sonnet o de Fable de esa cuenta.
    - Cuando un modelo Fable ha agotado su asignación semanal, Claude Code dice `You've hit your Fable limit` o `You're out of usage credits`, y la solicitud rechazada nombra la semana de Fable. Ese es el límite de Fable, y la cuenta siguiente necesita margen en su propia semana de Fable.
@@ -86,6 +86,21 @@ Si las últimas condiciones que debe cumplir la cuenta dejan fuera a todas las c
 - `This conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so auto_switch did not move it there.`
 
 El hook sabe que una conversación se ejecuta con un agente por el ajuste `agent` o por la fila que nombra al agente y que Claude Code escribe en la conversación de vez en cuando y al terminar la sesión. Si hasta ese momento solo lo nombra el `--agent` de la sesión, y la cuenta elegida no comparte los agentes, `ccam next --continue` no inicia nada y conserva la nota, y una segunda notificación de escritorio dice ``ccam: this conversation runs as agent "reviewer", and side does not share personal's agents, plugins and settings, so ccam did not move it there.`` El error que aparece en la salida de error estándar agrega: ``Its note stays: `ccam next --continue` continues it later, and `ccam personal --resume <session id>` continues it as personal after the reset``.
+
+## Mantener una sesión en su cuenta
+
+Un cambio reinicia Claude Code, y los agentes y flujos de trabajo que se estén ejecutando en ese momento se detienen. Para un trabajo que tiene que quedarse en una sola sesión y en una sola cuenta, como un análisis de seguridad largo, inicia la sesión con `--no-auto-switch`:
+
+```sh
+ccam --no-auto-switch work
+ccam run --no-auto-switch work --resume
+```
+
+La opción va antes del nombre de la cuenta, así que un atajo como `ccwork` no puede recibirla; usa `ccam --no-auto-switch work` en su lugar. Vale solo para esa sesión: `auto_switch` sigue activado para las demás. No puedes agregarla a una sesión que ya se está ejecutando: escribe `/exit` y luego reanuda la conversación con el segundo comando.
+
+Al llegar a un límite de uso, la sesión se queda donde está, y la notificación lo dice: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` Claude Code gestiona entonces el límite por su cuenta; a partir de la versión 2.1.234 espera en la sesión y continúa después del restablecimiento de un límite de 5 horas, salvo que la sesión esté conectada a Remote Control: en ese caso, envía un prompt después del restablecimiento. ccam registra el límite como siempre, así que la selección automática omite la cuenta hasta entonces.
+
+Todavía puedes mover la conversación tú mismo con `/ccam:switch` o `ccam next --continue`. Después de `/ccam:switch`, el relevo inicia la sesión en la nueva cuenta también con `--no-auto-switch`; `ccam next --continue` la inicia sin él. `--no-auto-switch` y `--fallback` no funcionan juntos.
 
 ## Qué cuesta un cambio
 
