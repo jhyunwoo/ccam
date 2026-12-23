@@ -99,7 +99,7 @@ func TestSkillsUsePanesInHerdr(t *testing.T) {
 		}
 	}
 	// Installed copies only update on a version change.
-	for plugin, version := range map[string]string{"ccam": "0.7.0", "ccam-agents": "0.2.2", "ccam-herdr": "0.2.0"} {
+	for plugin, version := range map[string]string{"ccam": "0.7.1", "ccam-agents": "0.2.2", "ccam-herdr": "0.2.0"} {
 		if manifest := read(filepath.Join("..", plugin, ".claude-plugin", "plugin.json")); !strings.Contains(manifest, `"version": "`+version+`"`) {
 			t.Errorf("%s plugin.json is not version %s:\n%s", plugin, version, manifest)
 		}
@@ -136,7 +136,7 @@ func TestSkillsUseHerdrApp(t *testing.T) {
 		}
 	}
 	for _, name := range []string{"ccam", "ccam-herdr"} {
-		version := map[string]string{"ccam": "0.7.0", "ccam-herdr": "0.2.0"}[name]
+		version := map[string]string{"ccam": "0.7.1", "ccam-herdr": "0.2.0"}[name]
 		if manifest := read("plugins", name, ".claude-plugin", "plugin.json"); !strings.Contains(manifest, `"version": "`+version+`"`) {
 			t.Errorf("%s plugin.json is not version %s:\n%s", name, version, manifest)
 		}

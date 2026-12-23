@@ -31,6 +31,32 @@ When a session stops at a usage limit, the ccam plugin notes it the same way, an
 
 With `auto_switch = true` in ccam's `config.toml` (Linux, macOS; off by default), ccam continues the conversation on another account by itself when Claude Code stops the session at a usage limit and another account like this one has room. The new session then starts with: "Your usage limit was reached and ccam moved this conversation to another account. Continue the task you were working on when the limit was reached; do not repeat work that is already complete." When you see that message, carry on from where the conversation stopped. A subagent that stops at the limit counts too, also while you wait for it; the new session then starts with: "A subagent hit your usage limit and ccam moved this conversation to another account. The subagents, workflows and background commands that were running then have stopped, and their results may be missing: run again what the task still needs, then continue it; do not repeat work that is already complete." Background shells, dev servers and agents started before the move have stopped; start again only what the task still needs.
 
+## How many agents at once
+
+Accounts with room are not the only limit: every agent and `claude -p` worker runs on this computer, with the builds, tests and browsers it starts. Too many at once slow each other down until tests time out. Before you start more than one, check this computer:
+
+```sh
+sysctl -n hw.ncpu hw.memsize vm.loadavg; memory_pressure | tail -1    # macOS
+nproc; free -m; cat /proc/loadavg                                     # Linux, WSL
+powershell -NoProfile -Command "Get-CimInstance Win32_Processor | Format-List NumberOfLogicalProcessors,LoadPercentage; Get-CimInstance Win32_OperatingSystem | Format-List TotalVisibleMemorySize,FreePhysicalMemory"    # Windows
+```
+
+Have at most this many running at once, the smaller of the two columns, rounded down, and at least 1:
+
+| What the agents do | CPU threads | Memory in GB |
+|---|---|---|
+| build, run tests, a dev server or a browser | threads / 4 | GB / 4 |
+| only read, review or write text | threads / 2 | GB / 2 |
+
+So 12 threads and 16 GB carry 3 agents that run tests, or 6 that review; 4 threads and 8 GB carry 1 or 2.
+
+- Agents of this session that are still running count toward the number.
+- When the computer is busy already (the first load figure is at or above the number of threads, on Windows `LoadPercentage` is 80 or more, or less than 20% of the memory is free, on Linux the `available` column), the number is 1, whatever the table says: start none while an agent of this session still runs.
+- Start the remaining tasks one by one as agents end. Look at the load again before each, since the number may have changed.
+- Tell agents that build or test to use few processes of their own, for example `--maxWorkers=2` or `go test -p 2`.
+- When the user says how many agents to run at the same time ("5 at once"), in this conversation or in their CLAUDE.md, use that number. "All in parallel", or the number of tasks, does not say how many: use the table and start the rest as agents end.
+- Tell the user in one line how many you start and why, for example "3 at a time: 12 threads, 16 GB".
+
 ## Hand parts of a task to another account
 
 `ccam agent` runs a task with `claude -p` as another of the user's accounts, in this folder, and prints Claude's last reply: a subagent that uses that account's usage instead of this session's, so the task as a whole lasts longer. Use it when the user asks you to use their other accounts (in this conversation or in their CLAUDE.md); otherwise use your own subagents.
@@ -39,7 +65,7 @@ With `auto_switch = true` in ccam's `config.toml` (Linux, macOS; off by default)
 ccam agent "<the task, with everything the agent needs to know>"
 ```
 
-- Start it with the Bash tool's `run_in_background: true`: an agent can take longer than a command in the foreground may run. You are told when it ends; its output then holds the agent's last reply and ccam's lines. Agents started together get different accounts.
+- Start it with the Bash tool's `run_in_background: true`: an agent can take longer than a command in the foreground may run. You are told when it ends; its output then holds the agent's last reply and ccam's lines. Agents started together get different accounts; how many this computer carries is in "How many agents at once".
 - The agent does not see this conversation. Write the task so it stands alone: the goal, the files, what to leave alone, and what to reply with (for example "reply with the files you changed and why").
 - It works in this session's permission mode and effort, never more. Agents that edit the same files at once overwrite each other's work: give each its own part, or its own git worktree (run it from there).
 - ccam's first line names the agent's session. `ccam agent --resume <id> "<follow-up>"` continues that conversation, with what the agent learned, also after it stopped.
@@ -68,7 +94,7 @@ ccam agent --pane "<the task, with everything the agent needs to know>"
 
 ## Run work on other accounts
 
-For non-interactive work, start a new `claude -p` through ccam. Pick the account with `ccam pick`; calls made close together return different accounts, so parallel workers spread out:
+For non-interactive work, start a new `claude -p` through ccam. Pick the account with `ccam pick`; calls made close together return different accounts, so parallel workers spread out ("How many agents at once" says how many to start):
 
 ```sh
 ccam "$(ccam pick)" -p "fix the failing test in pkg/parse" --output-format json
