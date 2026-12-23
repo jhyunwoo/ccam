@@ -266,9 +266,9 @@ func (pl *Plan) dryRun(w io.Writer, environ []string) error {
 }
 
 // envChanges compares the plan's environment with the one ccam inherited:
-// set holds what a launch adds or changes (CLAUDE_CONFIG_DIR and
-// CCAM_PROFILE always, so the line stands on its own), unset the names it
-// drops. Inherited values a launch keeps are not printed, so a key in the
+// set holds what a launch adds or changes (CLAUDE_CONFIG_DIR, CCAM_PROFILE
+// and the mark of --no-auto-switch always, so the line stands on its own),
+// unset the names it drops. Inherited values a launch keeps are not printed, so a key in the
 // shell is never echoed.
 func (pl *Plan) envChanges(environ []string) (set, unset []string) {
 	before := make(map[string]string, len(environ))
@@ -280,7 +280,7 @@ func (pl *Plan) envChanges(environ []string) (set, unset []string) {
 	for _, kv := range pl.Env {
 		k, v := cutEnv(kv)
 		kept[k] = true
-		if old, ok := before[k]; !ok || old != v || k == "CLAUDE_CONFIG_DIR" || k == "CCAM_PROFILE" {
+		if old, ok := before[k]; !ok || old != v || k == "CLAUDE_CONFIG_DIR" || k == "CCAM_PROFILE" || k == NoAutoSwitchEnv {
 			set = append(set, kv)
 		}
 	}

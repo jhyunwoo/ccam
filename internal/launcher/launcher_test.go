@@ -165,6 +165,16 @@ func TestDryRunLeavesNamesThatBeginWithEquals(t *testing.T) {
 	}
 }
 
+func TestDryRunShowsWhatThePlanSets(t *testing.T) {
+	// Also where the shell has the same values, as in a session started with
+	// --no-auto-switch: the line is for any shell.
+	env := []string{"A=1", "CLAUDE_CONFIG_DIR=/p", "CCAM_PROFILE=work", "CCAM_NO_AUTO_SWITCH=1"}
+	pl := &Plan{Env: env}
+	if set, unset := pl.envChanges(env); !reflect.DeepEqual(set, env[1:]) || len(unset) != 0 {
+		t.Fatalf("set %q, unset %q", set, unset)
+	}
+}
+
 // A program that starts in a folder of its own (ccusage's bun x and npx)
 // has a dry run that starts it there too: in a subshell for sh, which
 // leaves the shell where it is, and with Start-Process's -WorkingDirectory

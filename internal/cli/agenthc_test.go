@@ -791,7 +791,7 @@ func TestOpenLaunchFileEnv(t *testing.T) {
 		t.Setenv("CCAM_TEST_MARKER", "s3cr3t")
 		// What belongs to the caller's terminal and session stays out of the file.
 		dropped := []string{"OSC7577_TOKEN", "HC_TERMINAL_ID", "HC_SESSION", "TERM", "TERM_PROGRAM", "TERM_PROGRAM_VERSION", "COLORTERM",
-			"CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_PID", "CCAM_PROFILE", "CCAM_RELAY", agentEnv}
+			"CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_PID", "CCAM_PROFILE", "CCAM_RELAY", "CCAM_NO_AUTO_SWITCH", agentEnv}
 		for _, name := range dropped {
 			t.Setenv(name, "caller-"+name)
 		}

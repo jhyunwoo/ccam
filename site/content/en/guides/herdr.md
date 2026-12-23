@@ -1,7 +1,7 @@
 ---
 title: Using herdr and the Herdr app with ccam
 description: Use ccam in herdr or the Herdr app. See which account each pane or terminal uses, get conversations back after a restart, and hand work to other accounts.
-updated: 2026-12-14
+updated: 2026-12-23
 order: 0
 translation: source
 ---
@@ -183,10 +183,11 @@ The session comes back as it was:
 
 - **Permission mode and effort.** The mode the session was in when the turn ended, including one you changed with Shift+Tab, and its effort level. `default` is written out too, so the account's `permissions.defaultMode` setting does not give the restored session another mode.
 - **Start flags that `--resume` does not bring back.** The flags you gave when you started the session, such as `--add-dir`, `--mcp-config`, `--settings`, `--plugin-dir` and the tool and system prompt flags. The prompt, `--worktree` and the flags that choose a conversation are left out. The shared MCP servers need no flag in the command, because `ccam run` adds them again.
+- **`--no-auto-switch`.** A session you started with it stays [on its account](/features/auto-switch#keep-one-session-on-its-account) after the restore too.
 - **Bypass mode only when the session could enter it.** It comes back if the session started in `bypassPermissions` mode (`--dangerously-skip-permissions` or `--permission-mode bypassPermissions`) or with `--allow-dangerously-skip-permissions`. A session that started without them is restored without bypass, whatever the conversation file says. ccam reads this from the start flags of the Claude Code process itself, not from the hook's input, its environment variables or the conversation file, which a command running in the session could forge or edit.
 - **Windows brings back less.** ccam cannot read another process's start flags there, so the command carries the permission mode and effort but no start flags and never bypass. The Herdr app on Windows gets the label and no restore.
 
-ccam builds the command the way it does for a hop to another account (`relay`, `auto_switch`), so a restore and a hop treat the same flags the same way. If a flag breaks the limits for a restore command (a `'` in a system prompt in herdr, or more than 64 arguments in either), the command keeps only the mode and effort.
+ccam builds the command the way it does for a hop to another account (`relay`, `auto_switch`), so a restore and a hop treat the same flags the same way. If a flag breaks the limits for a restore command (a `'` in a system prompt in herdr, or more than 64 arguments in either), the command keeps only the mode, the effort and `--no-auto-switch`.
 
 ## Hand work to your other accounts
 

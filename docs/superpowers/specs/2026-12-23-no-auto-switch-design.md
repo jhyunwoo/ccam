@@ -36,4 +36,4 @@
 
 ## 문서
 
-도움말, README 둘, 사이트의 features/auto-switch, features/launch, docs/commands(영어와 번역), PLAN.md, CLAUDE.md의 auto_switch 규칙. 릴리스와 배포는 하지 않는다.
+도움말, README 둘, 사이트의 features/auto-switch, features/launch, docs/commands, guides/herdr(영어와 번역), PLAN.md, CLAUDE.md의 auto_switch 규칙. 릴리스와 배포는 하지 않는다.

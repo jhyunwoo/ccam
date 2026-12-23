@@ -57,7 +57,7 @@ To stop a move that has started, press Ctrl+C while Claude Code closes: ``ccam: 
 
 ccam moves a session only when all of these hold:
 
-1. ccam started the session in a terminal and keeps running alongside it. This holds for the interactive sessions you start after turning `auto_switch` on. A session started before, or under an older ccam, gets a notification that ends ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` Unattended sessions (`-p` runs and background sessions), `claude remote-control` and Claude Code started without ccam are never moved.
+1. ccam started the session in a terminal, without [`--no-auto-switch`](#keep-one-session-on-its-account), and keeps running alongside it. This holds for the interactive sessions you start after turning `auto_switch` on. A session started before, or under an older ccam, gets a notification that ends ``This session started before auto_switch was on or under an older ccam, so ccam cannot move it: type /exit, then run `ccam next --continue`.`` Unattended sessions (`-p` runs and background sessions), `claude remote-control` and Claude Code started without ccam are never moved.
 2. The account has the ccam plugin turned on and runs Claude Code 2.1.214 or later.
 3. Claude Code wrote the refused request into the conversation, with the time it resets, for that account's 5-hour, weekly, Opus, Sonnet or Fable limit.
    - When a Fable model has used up its weekly allowance, Claude Code says `You've hit your Fable limit` or `You're out of usage credits`, and the refused request names the Fable week. That is the Fable limit, and the next account needs room in its own Fable week.
@@ -98,7 +98,7 @@ ccam run --no-auto-switch work --resume
 
 The option goes before the account name, so a shortcut such as `ccwork` cannot take it; use `ccam --no-auto-switch work` instead. It holds for that session only: `auto_switch` stays on for the others. You cannot add it to a session that is already running: type `/exit`, then resume the conversation with the second command.
 
-At a usage limit the session stays where it is, and the notification says so: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` Claude Code then handles the limit itself; from version 2.1.234 it waits in the session and continues after a 5-hour reset. ccam records the limit as usual, so automatic choices skip the account until then.
+At a usage limit the session stays where it is, and the notification says so: `ccam: work hit its 5-hour limit (resets 3:45pm). This session was started with --no-auto-switch, so it stays on work.` Claude Code then handles the limit itself; from version 2.1.234 it waits in the session and continues after a 5-hour reset, unless the session is connected to Remote Control: then send a prompt after the reset. ccam records the limit as usual, so automatic choices skip the account until then.
 
 You can still move the conversation yourself with `/ccam:switch` or `ccam next --continue`. After `/ccam:switch` the relay starts the session on the new account with `--no-auto-switch` too; `ccam next --continue` starts it without. `--no-auto-switch` and `--fallback` do not work together.
 
