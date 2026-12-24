@@ -11,10 +11,8 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/jhyunwoo/ccam/internal/config"
-	"github.com/jhyunwoo/ccam/internal/creds"
 	"github.com/jhyunwoo/ccam/internal/fsutil"
 	"github.com/jhyunwoo/ccam/internal/lock"
-	"github.com/jhyunwoo/ccam/internal/profile"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
 
@@ -74,7 +72,7 @@ func pickCmd(e *env) *cobra.Command {
 			var profs []*config.Profile
 			for i := range cfg.Profiles {
 				prof := &cfg.Profiles[i]
-				if creds.Has(profile.Dir(e.paths, prof), e.paths.Home) && org.fits(base, prof) {
+				if hasLogin(e, prof) && org.fits(base, prof) {
 					profs = append(profs, prof)
 				}
 			}
@@ -120,22 +118,40 @@ func pickCmd(e *env) *cobra.Command {
 // pickPath records when an account was last picked.
 func pickPath(e *env, name string) string { return filepath.Join(e.paths.State, "picks", name) }
 
+// picksLock is held while an account is chosen and marked as picked.
+func picksLock(e *env) string { return filepath.Join(e.paths.State, "picks.lock") }
+
+// notePick records that account name was picked now.
+func notePick(e *env, name string, now time.Time) {
+	_ = fsutil.WriteFast(pickPath(e, name), []byte(now.UTC().Format(time.RFC3339)))
+}
+
+// dropPick takes back what notePick recorded at at, unless account name was
+// picked again since.
+func dropPick(e *env, name string, at time.Time) {
+	path := pickPath(e, name)
+	if data, err := os.ReadFile(path); err == nil && string(data) == at.UTC().Format(time.RFC3339) {
+		_ = os.Remove(path)
+	}
+}
+
 // pickOnce chooses under a lock, so concurrent picks see each other's
-// choice: accounts picked within recentPick come last.
+// choice: accounts picked within recentPick come last. The usage is looked up
+// before it, so that a slow lookup holds up nobody else's choice.
 func pickOnce(e *env, cfg *config.Config, profs []*config.Profile, p usage.Policy) (*config.Profile, *usage.Report, []*usage.Report, error) {
-	l, err := waitLock(filepath.Join(e.paths.State, "picks.lock"), 30*time.Second)
+	reports := reportsOf(e, cfg, profs, usage.Options{})
+	l, err := waitLock(picksLock(e), 30*time.Second)
 	if err != nil {
 		return nil, nil, nil, err
 	}
 	defer l.Unlock()
-	reports := reportsOf(e, cfg, profs, usage.Options{})
 	now := clock()
 	best := spread(e, p, reports, now)
 	if best == nil {
 		return nil, nil, reports, nil
 	}
 	if !e.dryRun {
-		_ = fsutil.WriteFast(pickPath(e, best.Name), []byte(now.UTC().Format(time.RFC3339)))
+		notePick(e, best.Name, now)
 	}
 	prof, _ := cfg.Find(best.Name)
 	return prof, best, reports, nil

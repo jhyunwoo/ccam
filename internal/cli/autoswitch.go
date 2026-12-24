@@ -11,8 +11,6 @@ import (
 	"time"
 
 	"github.com/jhyunwoo/ccam/internal/config"
-	"github.com/jhyunwoo/ccam/internal/creds"
-	"github.com/jhyunwoo/ccam/internal/fsutil"
 	"github.com/jhyunwoo/ccam/internal/handoff"
 	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/mcp"
@@ -121,6 +119,7 @@ type target struct {
 	// limit the same way (sameAgents): they may lack agent, or define it
 	// otherwise.
 	otherAgents []string
+	picked      time.Time // when to was marked as picked
 }
 
 // autoTarget chooses the account to carry on a conversation of folder that
@@ -130,7 +129,7 @@ type target struct {
 // has no usage credits on (D4), a login Claude Code can renew and, when
 // the conversation runs as agent (not ""), loads from's agents the same
 // way (sameAgents); chosen by p, the accounts picked within recentPick last
-// (spread). Usage is looked up live, or taken as saved with usage_source =
+// (spread), and marked as picked. Usage is looked up live, or taken as saved with usage_source =
 // "claude": a hook starts no Claude Code. The choice is given up when ctx
 // ends; macOS Keychain reads do not follow ctx, hence the goroutine.
 func autoTarget(ctx context.Context, e *env, cfg *config.Config, from *config.Profile, folder, agent string, p usage.Policy) (target, error) {
@@ -185,6 +184,16 @@ func autoTarget(ctx context.Context, e *env, cfg *config.Config, from *config.Pr
 				ok = append(ok, r)
 			}
 		}
+		// Sessions that stop at one limit choose one after another, each
+		// seeing what the one before took (spread): on time of its own, as
+		// a mark later than now would not count. Without the lock the
+		// choice is made all the same, in the time that is left.
+		if end, has := ctx.Deadline(); has {
+			if l, err := waitLock(picksLock(e), time.Until(end)/2); err == nil {
+				defer l.Unlock()
+			}
+		}
+		now := clock()
 		for {
 			best := spread(e, p, ok, now)
 			if best == nil {
@@ -192,7 +201,7 @@ func autoTarget(ctx context.Context, e *env, cfg *config.Config, from *config.Pr
 			}
 			// Nobody may be there to log in again: an account whose login
 			// Claude Code cannot renew is left out.
-			if to, _ := cfg.Find(best.Name); creds.Has(profile.Dir(e.paths, to), e.paths.Home) {
+			if to, _ := cfg.Find(best.Name); hasLogin(e, to) {
 				tg.to, tg.why = to, p.Why(best, ok, now)
 				if top := p.Choose(ok, now); top != best {
 					// spread passed over top, which another session took a
@@ -201,6 +210,10 @@ func autoTarget(ctx context.Context, e *env, cfg *config.Config, from *config.Pr
 				}
 				if best.Source != "live" && !best.At.IsZero() && best.At.Before(now) {
 					tg.why += "; saved " + usage.Duration(now.Sub(best.At)) + " ago"
+				}
+				if ctx.Err() == nil { // past the deadline the choice is not used
+					notePick(e, best.Name, now)
+					tg.picked = now
 				}
 				done <- tg
 				return
@@ -355,6 +368,12 @@ func autoSwitch(e *env, in hookInput, t handoff.Ticket, lim transcript.Limit, st
 	case tg.to == nil:
 		return false, tg.note(hit, t.Account, f.plan, lim.ResetsAt, now)
 	}
+	stays := true // the session goes nowhere, so the account it chose is free again
+	defer func() {
+		if stays {
+			dropPick(e, tg.to.Name, tg.picked)
+		}
+	}()
 	// Not once the person has moved on, nor once the process is not the one
 	// looked at (it ended, or its pid is another's now). A subagent's limit
 	// is not in the session's conversation, only the prompts are.
@@ -382,8 +401,7 @@ func autoSwitch(e *env, in hookInput, t handoff.Ticket, lim transcript.Limit, st
 	if handoff.Save(e.paths.State, t) != nil {
 		return false, ""
 	}
-	// Other sessions that stop now take another account first (spread).
-	_ = fsutil.WriteFast(pickPath(e, tg.to.Name), []byte(now.UTC().Format(time.RFC3339)))
+	stays = false
 	if launcher.Terminate(claude, relay, child, started) != nil {
 		// No hop: the person carries on by hand, unless /ccam:switch saved
 		// its note over this one meanwhile.

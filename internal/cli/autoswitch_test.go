@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -735,6 +736,9 @@ func TestAutoSwitchHook(t *testing.T) {
 	if moved, say := autoSwitch(e, in, tk, lim, time.Now(), hit); moved || say != "" || len(calls) != 0 || fileThere(handoff.Path(c.p.State, "personal", "s1")) {
 		t.Fatalf("prompted after the limit: %v %q %v", moved, say, calls)
 	}
+	if fileThere(filepath.Join(c.p.State, "picks", "side")) {
+		t.Fatal("the account of a session that stays is still marked as picked")
+	}
 
 	// The note naming the chosen account cannot be saved: nothing is ended,
 	// or the relay would find nothing to carry the conversation on with.
@@ -1060,5 +1064,38 @@ func TestAutoSwitchHookFableAllowance(t *testing.T) {
 	limitConversation(t, conv, time.Now().Add(-time.Second), reset)
 	if out := hook("You've hit your session limit · resets 3:30am (Asia/Seoul)"); out != "" || len(calls) != 1 || note().Chosen != "side" {
 		t.Fatalf("Opus: %q %v %+v", out, calls, note())
+	}
+}
+
+// Sessions that stop at one limit together do not all go to the account with
+// the most room: each choice sees the ones before it.
+func TestAutoTargetsAtOnceSpread(t *testing.T) {
+	c := newTestCLI(t, map[string]int{"personal": 90, "work": 40, "side": 10})
+	folder, _ := filepath.EvalSymlinks(t.TempDir())
+	for name, id := range map[string]string{"personal": "1", "work": "2", "side": "3"} {
+		logInTrusting(t, c.p.ProfileDir(name), "u"+id, "o"+id, "claude_max", folder)
+	}
+	e, cfg := c.env()
+	from, _ := cfg.Find("personal")
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	got := map[string]int{}
+	for range 2 {
+		wg.Go(func() {
+			tg, err := autoTarget(ctx, e, cfg, from, folder, "", usage.Policy{})
+			if err != nil || tg.to == nil {
+				t.Errorf("%v %+v", err, tg)
+				return
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			got[tg.to.Name]++
+		})
+	}
+	wg.Wait()
+	if got["side"] != 1 || got["work"] != 1 {
+		t.Fatalf("two sessions went to %v", got)
 	}
 }
