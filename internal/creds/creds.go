@@ -17,9 +17,13 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
+	"github.com/jhyunwoo/ccam/internal/fsutil"
+	"github.com/jhyunwoo/ccam/internal/lock"
 	"github.com/jhyunwoo/ccam/internal/profile"
 )
 
@@ -30,6 +34,9 @@ var (
 	// Windows Credential Manager, which ccam does not read: whether it is
 	// logged in cannot be told.
 	ErrCredentialManager = errors.New("the login is kept in Windows Credential Manager, which ccam cannot read")
+	// ErrKeychain means the macOS Keychain did not answer, so whether the
+	// folder is logged in cannot be told now.
+	ErrKeychain = errors.New("the macOS Keychain did not answer")
 )
 
 // Source says where Read found the login.
@@ -75,6 +82,78 @@ func Has(dir, home string) bool {
 	}
 	return Judge(data, time.Now()) == ""
 }
+
+// keychainTimeout bounds one call of the security command, which can hang
+// on a locked or busy Keychain.
+var keychainTimeout = 3 * time.Second // replaced in tests
+
+// savedFor is how long HasSaved goes by a login it found working.
+const savedFor = time.Minute
+
+// HasSaved is Has for the choices many ccams make at once: on macOS each Has
+// starts a security process, so a login found working is kept in file, as
+// the time and loginStamp, never anything of the login, and stands for a
+// minute unless the login may have changed since. A Keychain that does not
+// answer says nothing against a login that worked before. Elsewhere it is
+// Has.
+func HasSaved(dir, home, file string) bool {
+	stamp := loginStamp(dir, home)
+	if stamp == "" {
+		return Has(dir, home)
+	}
+	fresh, worked := savedLogin(file, stamp)
+	if fresh {
+		return true
+	}
+	l, err := lock.TryFlock(LoginLock(file))
+	if errors.Is(err, lock.ErrBusy) {
+		// Another ccam asks the Keychain now, which may take keychainTimeout.
+		// It writes the file or, when the login does not work, removes it; a
+		// file it left as it was tells nothing (it was killed).
+		began := time.Now()
+		l, err = lock.WaitFlock(LoginLock(file), keychainTimeout)
+		fresh, worked = savedLogin(file, stamp)
+		if info, serr := os.Stat(file); worked && (err != nil || serr == nil && info.ModTime().After(began)) {
+			fresh = true
+		}
+	}
+	if err == nil {
+		defer l.Unlock()
+	}
+	if fresh {
+		return true
+	}
+	data, _, err := Read(dir, home)
+	switch {
+	case errors.Is(err, ErrKeychain):
+		if worked {
+			now := time.Now()
+			_ = os.Chtimes(file, now, now) // for the ones that wait: the answer stays as it was
+		}
+		return worked
+	case err != nil || Judge(data, time.Now()) != "":
+		os.Remove(file)
+		return false
+	}
+	_ = fsutil.WriteFast(file, []byte(strconv.FormatInt(time.Now().UnixNano(), 10)+"\n"+stamp))
+	return true
+}
+
+// savedLogin reads HasSaved's file: worked says that it found a login
+// working once, fresh that this still stands.
+func savedLogin(file, stamp string) (fresh, worked bool) {
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return false, false
+	}
+	at, was, _ := strings.Cut(string(data), "\n")
+	ns, err := strconv.ParseInt(at, 10, 64)
+	age := time.Since(time.Unix(0, ns))
+	return err == nil && was == stamp && age >= 0 && age < savedFor, true
+}
+
+// LoginLock is the lock of a HasSaved file.
+func LoginLock(file string) string { return file + ".lock" }
 
 // APIKey reports whether dir is logged in with an API key (a Console
 // login): Claude Code keeps the key in .claude.json, and the login file, if

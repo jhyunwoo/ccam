@@ -10,6 +10,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/jhyunwoo/ccam/internal/config"
+	"github.com/jhyunwoo/ccam/internal/creds"
 	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/profile"
 	"github.com/jhyunwoo/ccam/internal/session"
@@ -233,6 +234,12 @@ func untilRoom(e *env, p usage.Policy, wait time.Duration, none string, try func
 		fmt.Fprintf(e.stderr, "ccam: no account has room; waiting until %s\n", at.Local().Format("15:04"))
 		sleep(at.Sub(now))
 	}
+}
+
+// hasLogin reports whether p has a working Claude login (creds.Has), as an
+// automatic choice asks it of every account.
+func hasLogin(e *env, p *config.Profile) bool {
+	return creds.HasSaved(profile.Dir(e.paths, p), e.paths.Home, usage.LoginPath(usageStateDir(e), p.Name))
 }
 
 // reportsOf fetches the usage of profs at once, in their order.

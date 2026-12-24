@@ -107,12 +107,18 @@ func ParseProbe(out []byte) (l Limits, ok bool, err error) {
 // the login to Claude Code alone.
 func (f *Fetcher) fetchClaude(ctx context.Context, a Account, opt Options) Report {
 	r := Report{Name: a.Name, Slot: a.Slot, Priority: a.Priority}
+	began := f.Now()
 	if !opt.NoCache {
 		if c, ok := f.readCache(a.Name, "claude"); ok && fresh(c.At, f.Now()) {
 			r.Status, r.Limits, r.Source, r.At, r.lookup = StatusOK, c.Limits, "claude", c.At, c
 			return r
 		}
 	}
+	return f.oneLookup(ctx, a, r, "claude", opt, began, func() Report { return f.probe(ctx, a, r) })
+}
+
+// probe has Claude Code look up a's usage.
+func (f *Fetcher) probe(ctx context.Context, a Account, r Report) Report {
 	// One read (a Keychain call on macOS) tells both whether there is a
 	// login and whether Claude Code will renew it first. A login ccam cannot
 	// read (Windows Credential Manager) Claude Code reads itself.

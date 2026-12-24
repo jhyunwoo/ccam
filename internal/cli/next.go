@@ -366,7 +366,7 @@ func candidates(e *env, cfg *config.Config, logins bool) []next.Candidate {
 		out = append(out, next.Candidate{
 			Profile:  p,
 			LastUsed: launcher.LastUsed(e.paths, p.Name),
-			LoggedIn: logins && creds.Has(profile.Dir(e.paths, p), e.paths.Home),
+			LoggedIn: logins && hasLogin(e, p),
 			Priority: cfg.PriorityOf(p.Name),
 		})
 	}

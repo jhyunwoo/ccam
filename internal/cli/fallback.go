@@ -14,11 +14,9 @@ import (
 	"time"
 
 	"github.com/jhyunwoo/ccam/internal/config"
-	"github.com/jhyunwoo/ccam/internal/creds"
 	"github.com/jhyunwoo/ccam/internal/handoff"
 	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/paths"
-	"github.com/jhyunwoo/ccam/internal/profile"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
 
@@ -341,7 +339,7 @@ func targetIn(e *env, cfg *config.Config, org *orgs, from *config.Profile, tried
 	var profs []*config.Profile
 	for i := range cfg.Profiles {
 		prof := &cfg.Profiles[i]
-		if tried[prof.Name] || !creds.Has(profile.Dir(e.paths, prof), e.paths.Home) || !fits(prof) {
+		if tried[prof.Name] || !hasLogin(e, prof) || !fits(prof) {
 			continue
 		}
 		if resumes(args) {

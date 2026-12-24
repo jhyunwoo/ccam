@@ -21,3 +21,7 @@ func Read(dir, home string) ([]byte, Source, error) {
 	}
 	return data, src, err
 }
+
+// loginStamp is "": reading the login file costs no more than looking up
+// what an earlier read said (HasSaved).
+func loginStamp(dir, home string) string { return "" }

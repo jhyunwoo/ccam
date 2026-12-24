@@ -197,12 +197,23 @@ func (f *Fetcher) fetch(ctx context.Context, a Account, opt Options) Report {
 		}
 		return r
 	}
+	began := f.Now()
 	if !opt.NoCache {
 		if c, ok := f.readCache(a.Name, "live"); ok && fresh(c.At, f.Now()) {
 			r.Status, r.Limits, r.Source, r.At, r.lookup = StatusOK, c.Limits, "live", c.At, c
 			return r
 		}
 	}
+	if opt.Refresh {
+		// It may renew the login first, which takes long and has a lock of
+		// its own (creds.RefreshLock); nobody else is to wait for that.
+		return f.lookUp(ctx, a, r, opt)
+	}
+	return f.oneLookup(ctx, a, r, "live", opt, began, func() Report { return f.lookUp(ctx, a, r, opt) })
+}
+
+// lookUp asks the usage endpoint about a.
+func (f *Fetcher) lookUp(ctx context.Context, a Account, r Report, opt Options) Report {
 	cred, src, err := readCredentials(a.Dir, f.Home, f.Now())
 	switch {
 	case errors.Is(err, errLoginExpired):
@@ -382,11 +393,12 @@ func (f *Fetcher) cachePath(name, src string) string {
 	return filepath.Join(f.StateDir, name+"."+src+".json")
 }
 
-// CachePaths lists the cache files of account name in stateDir, its limit
-// record among them.
+// CachePaths lists the files kept of account name in stateDir: its caches,
+// its limit record and what ccam's lookups share.
 func CachePaths(stateDir, name string) []string {
 	f := Fetcher{StateDir: stateDir}
-	return []string{f.cachePath(name, "live"), f.cachePath(name, "claude"), f.cachePath(name, "statusline"), f.pausePath(name), f.limitPath(name)}
+	return []string{f.cachePath(name, "live"), f.cachePath(name, "claude"), f.cachePath(name, "statusline"), f.pausePath(name), f.limitPath(name),
+		f.lookupLock(name, "live"), f.lookupLock(name, "claude"), f.outcomePath(name, "live"), f.outcomePath(name, "claude"), LoginPath(stateDir, name), creds.LoginLock(LoginPath(stateDir, name))}
 }
 
 // The endpoint answers HTTP 429 when asked too often. ccam then leaves the
