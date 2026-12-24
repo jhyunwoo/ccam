@@ -75,13 +75,31 @@ func MarshalJSON(v any) ([]byte, error) {
 }
 
 // WriteFast is for state that is cheap to lose (last_used, caches): no fsync.
+// Like AtomicWrite it renames a temp file over path, so that the other ccams
+// of a busy machine never read a file that is empty or half written.
 func WriteFast(path string, data []byte) error {
-	err := os.WriteFile(path, data, 0o600)
+	dir, base := filepath.Split(path)
+	f, err := os.CreateTemp(dir, "."+base+".tmp*")
 	if errors.Is(err, fs.ErrNotExist) {
-		if err = os.MkdirAll(filepath.Dir(path), 0o700); err == nil {
-			err = os.WriteFile(path, data, 0o600)
+		if err = os.MkdirAll(dir, 0o700); err == nil {
+			f, err = os.CreateTemp(dir, "."+base+".tmp*")
 		}
 	}
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(data)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		if err = os.Rename(f.Name(), path); err == nil {
+			return nil
+		}
+		// Windows does not replace a file another ccam has open to read.
+		err = os.WriteFile(path, data, 0o600)
+	}
+	os.Remove(f.Name())
 	return err
 }
 

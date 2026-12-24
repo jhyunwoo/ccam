@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
+	"sync"
 	"testing"
 )
 
@@ -261,5 +263,51 @@ func TestReadRegularTakesOnlyBoundedRegularFiles(t *testing.T) {
 	}
 	if _, err := ReadRegular(link, 8); err == nil {
 		t.Error("a link to a device was read")
+	}
+}
+
+// A reader never sees a file that WriteFast is writing: empty or in part.
+func TestWriteFastIsNeverHalfWritten(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state", "f.json")
+	long, short := strings.Repeat("a", 64<<10), "b"
+	if err := WriteFast(path, []byte(long)); err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	stop := make(chan struct{})
+	for range 4 {
+		wg.Go(func() {
+			for {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				// Windows may refuse a file that is being replaced.
+				if got, err := os.ReadFile(path); err == nil && string(got) != long && string(got) != short && runtime.GOOS != "windows" {
+					t.Errorf("read %d bytes", len(got))
+					return
+				}
+			}
+		})
+	}
+	for i := range 400 {
+		text := long
+		if i%2 == 0 {
+			text = short
+		}
+		if err := WriteFast(path, []byte(text)); err != nil {
+			t.Error(err)
+			break
+		}
+	}
+	close(stop)
+	wg.Wait()
+	info, err := os.Stat(path)
+	if err != nil || perms && info.Mode().Perm() != 0o600 {
+		t.Fatalf("%v %v", info, err)
+	}
+	if entries, _ := os.ReadDir(filepath.Dir(path)); len(entries) != 1 {
+		t.Fatalf("temp files left behind: %v", entries)
 	}
 }
