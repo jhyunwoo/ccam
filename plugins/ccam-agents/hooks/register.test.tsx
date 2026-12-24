@@ -94,6 +94,12 @@ const engine = (on: On) => {
     placed: true,
     panesFail: false,
     invalidations: 0,
+    // The marks folder of a ccam that has one, and the marks in it.
+    marksDir: '',
+    marks: {} as Record<string, number>,
+    marksFail: false,
+    // A ccam that does not know --marks.
+    unmarked: false,
   }
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('command.register', (_, e) => ({ value: { command: e.name } }))
@@ -101,9 +107,23 @@ const engine = (on: On) => {
   on('session.info', () => ({
     value: { transcriptPath: world.transcriptPath },
   }))
+  on('fs.stat', (_, e) => {
+    const mtimeMs = world.marks[e.path]
+    if (world.marksFail || mtimeMs === undefined) {
+      return { deny: `stat failed: ${world.marksFail ? 'EACCES' : 'ENOENT'}` }
+    }
+
+    return { value: { kind: 'file', size: 21, mtimeMs, isLink: false } }
+  })
   on('process.run', async (_, e) => {
     world.runs.push(e.argv)
-    const answer = world.answer
+    let answer = world.answer
+    if (world.unmarked && e.argv.includes('--marks')) {
+      answer = { exitCode: 1, stdout: '', stderr: 'ccam: unknown flag: --marks\n' }
+    } else if (world.marksDir !== '' && answer !== 'missing' && answer.exitCode === 0) {
+      const agents: unknown = JSON.parse(answer.stdout)
+      answer = { ...answer, stdout: JSON.stringify({ marks: world.marksDir, agents }) }
+    }
     if (world.lateMs > 0) {
       await clock.sleep(world.lateMs)
     }
@@ -193,7 +213,7 @@ test("lists this session's agents on every surface", async ($, on) => {
   await clock.advance(2000)
 
   expect(world.runs).toEqual([
-    ['ccam', 'agent', '--list', '--session', 's-1', '--json'],
+    ['ccam', 'agent', '--list', '--session', 's-1', '--json', '--marks'],
   ])
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface })
@@ -227,6 +247,81 @@ test('asks ccam every 2 s while one of its agents is live', async ($, on) => {
     await clock.advance(6000)
     expect(world.runs).toHaveLength(before + 3)
   }
+})
+
+test('leaves ccam alone until it marks a change of an agent', async ($, on) => {
+  const { clock, world } = engine(on)
+  world.marksDir = '/state/agent/marks'
+  await $.session.start(START)
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(1)
+  await clock.advance(200_000)
+  expect(world.runs).toHaveLength(1)
+
+  // Another session's agents are no reason to ask.
+  world.marks['/state/agent/marks/s-9'] = 1
+  await clock.advance(20_000)
+  expect(world.runs).toHaveLength(1)
+
+  // An agent starts: asked at the next look, then every 10 s while it is
+  // live, as one that is killed leaves no mark.
+  world.marks['/state/agent/marks/s-1'] = 1
+  world.answer = listing([agent({})])
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(2)
+  await clock.advance(20_000)
+  expect(world.runs).toHaveLength(4)
+
+  // It ends: shown at the next look, and ccam is left alone again.
+  world.marks['/state/agent/marks/s-1'] = 2
+  world.answer = listing([agent({ state: 'done', ended_at: '2026-12-05T10:03:00Z' })])
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(5)
+  await clock.advance(200_000)
+  expect(world.runs).toHaveLength(5)
+
+  // In case a mark went unwritten.
+  await clock.advance(100_000)
+  expect(world.runs).toHaveLength(6)
+})
+
+test('marks that cannot be read leave ccam asked every 10 s', async ($, on) => {
+  const { clock, world } = engine(on)
+  world.marksDir = '/state/agent/marks'
+  world.marksFail = true
+  await $.session.start(START)
+  await clock.advance(20_000)
+  const before = world.runs.length
+  await clock.advance(60_000)
+  expect(world.runs.length - before).toBeGreaterThanOrEqual(5)
+  expect(world.runs.length - before).toBeLessThanOrEqual(6)
+})
+
+test('a ccam that could not start is asked again although no mark changes', async ($, on) => {
+  const { clock, world } = engine(on)
+  world.marksDir = '/state/agent/marks'
+  await $.session.start(START)
+  await clock.advance(4000)
+  expect(world.runs).toHaveLength(1)
+
+  // No process to spare just when an agent starts.
+  world.marks['/state/agent/marks/s-1'] = 1
+  world.answer = 'missing'
+  await clock.advance(2000)
+  expect(world.runs).toHaveLength(2)
+  world.answer = listing([agent({})])
+  await clock.advance(60_000)
+  expect(world.runs).toHaveLength(3)
+})
+
+test('an older ccam is asked without --marks from then on', async ($, on) => {
+  const { clock, world } = engine(on)
+  world.unmarked = true
+  world.answer = listing([agent({})])
+  await $.session.start(START)
+  await clock.advance(4000)
+  const plain = ['ccam', 'agent', '--list', '--session', 's-1', '--json']
+  expect(world.runs).toEqual([[...plain, '--marks'], plain, plain])
 })
 
 test('asks ccam at the next look when the conversation changes', async ($, on) => {
@@ -313,7 +408,7 @@ test('remembers earlier session ids', async ($, on) => {
   await clock.advance(2000)
 
   expect(world.runs.at(-1)).toEqual([
-    'ccam', 'agent', '--list', '--session', 's-1', '--session', 's-2', '--json',
+    'ccam', 'agent', '--list', '--session', 's-1', '--session', 's-2', '--json', '--marks',
   ])
 
   // At most 20 are kept: s-1 and s-2 give way to s-3 ... s-22.

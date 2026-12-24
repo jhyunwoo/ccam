@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -298,5 +299,117 @@ func TestAgentNoneWithPane(t *testing.T) {
 	a.pane = true
 	if got := a.none("no account"); got != "no account" {
 		t.Fatalf("pane agent: %q", got)
+	}
+}
+
+// Every change of an agent's record leaves a mark for the session that called
+// it, and for no other: the ccam-agents plugin runs ccam only then.
+func TestAgentChangesMarkTheirCaller(t *testing.T) {
+	c := newTestCLI(t, nil)
+	e, _ := c.env()
+	saveCalled(t, e, 0, "s-mine", "mine")
+	mark := filepath.Join(agentMarksDir(e), "s-mine")
+	first, err := os.ReadFile(mark)
+	if err != nil {
+		t.Fatal(err)
+	}
+	saveCalled(t, e, 1, "s-other", "other")
+	if now, _ := os.ReadFile(mark); !bytes.Equal(now, first) {
+		t.Fatal("another session's agent marked this one")
+	}
+	time.Sleep(20 * time.Millisecond) // Windows' clock is coarse
+	saveCalled(t, e, 0, "s-mine", "mine, ended")
+	if now, _ := os.ReadFile(mark); bytes.Equal(now, first) {
+		t.Fatal("a changed record left no mark")
+	}
+	// Another session resumes the agent: it leaves the list of this one.
+	before, _ := os.ReadFile(mark)
+	time.Sleep(20 * time.Millisecond)
+	saveCalled(t, e, 0, "s-other", "resumed there")
+	if now, _ := os.ReadFile(mark); bytes.Equal(now, before) {
+		t.Fatal("an agent another session took over left no mark")
+	}
+	saveCalled(t, e, 0, "s-mine", "mine again")
+	// A record that no Claude Code session called has nobody to tell, and a
+	// session id that is no file name marks nothing.
+	saveCalled(t, e, 2, "", "by hand")
+	saveCalled(t, e, 3, "../../s-evil", "evil")
+	marks, err := os.ReadDir(agentMarksDir(e))
+	if err != nil || len(marks) != 2 {
+		t.Fatalf("%v %v", marks, err)
+	}
+
+	// The plugin asks where the marks are; without --marks the list is as
+	// older plugins read it.
+	out, errOut, code := c.run("", "agent", "--list", "--session", "s-mine", "--json", "--marks")
+	var with agentListMarks
+	if err := json.Unmarshal([]byte(out), &with); code != 0 || err != nil || with.Marks != agentMarksDir(e) || len(with.Agents) != 1 {
+		t.Fatalf("%d %v %s %s", code, err, out, errOut)
+	}
+	out, _, _ = c.run("", "agent", "--list", "--session", "s-none", "--json", "--marks")
+	if !strings.Contains(out, `"agents": []`) {
+		t.Fatalf("no agents: %s", out)
+	}
+	out, _, _ = c.run("", "agent", "--list", "--session", "s-mine", "--json")
+	var plain []agentListEntry
+	if err := json.Unmarshal([]byte(out), &plain); err != nil || len(plain) != 1 {
+		t.Fatalf("%v %s", err, out)
+	}
+}
+
+// Records and marks older than agentKeep go with the first record a ccam
+// saves; the marks' folder itself stays.
+func TestAgentPrune(t *testing.T) {
+	c := newTestCLI(t, nil)
+	e, _ := c.env()
+	id := saveCalled(t, e, 0, "s-old", "old")
+	old := time.Now().Add(-agentKeep - time.Hour)
+	record, mark := filepath.Join(agentDir(e), id+".json"), filepath.Join(agentMarksDir(e), "s-old")
+	for _, path := range []string{record, mark, agentMarksDir(e)} {
+		if err := os.Chtimes(path, old, old); err != nil {
+			t.Fatal(err)
+		}
+	}
+	e, _ = c.env() // the next ccam
+	saveCalled(t, e, 1, "s-new", "new")
+	if fileThere(record) || fileThere(mark) || !fileThere(filepath.Join(agentMarksDir(e), "s-new")) {
+		t.Fatalf("record %v, mark %v", fileThere(record), fileThere(mark))
+	}
+}
+
+// A list that could not read a record fails rather than leave the agent out,
+// as the plugin takes a list for the whole; a lock that cannot be tried does
+// not make a running agent a stopped one.
+func TestAgentListWhenFilesFail(t *testing.T) {
+	c := newTestCLI(t, nil)
+	e, _ := c.env()
+	id := "44444444-4444-4444-8444-444444444444"
+	rec := agentRecord{Account: "work", Cwd: "/repo", Transcript: "/x.jsonl", Title: "run", CallerSession: "s-mine", State: agentRunning, At: time.Now()}
+	if err := saveAgentRecord(e, id, rec); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(agentLockPath(e, id), 0o700); err != nil { // a folder opens as no lock
+		t.Fatal(err)
+	}
+	if list, err := listAgentRecords(e, []string{"s-mine"}, time.Now()); err != nil || len(list) != 1 || list[0].State != agentRunning {
+		t.Fatalf("%+v %v", list, err)
+	}
+	record := filepath.Join(agentDir(e), id+".json")
+	if err := errors.Join(os.Remove(record), os.Mkdir(record, 0o700)); err != nil { // reads as an error
+		t.Fatal(err)
+	}
+	if list, err := listAgentRecords(e, []string{"s-mine"}, time.Now()); err == nil {
+		t.Fatalf("a list without the record: %+v", list)
+	}
+
+	// One nobody lets this user read is left out, as it always would be.
+	if runtime.GOOS == "windows" || os.Getuid() == 0 {
+		return
+	}
+	if err := errors.Join(os.Remove(record), os.WriteFile(record, nil, 0)); err != nil {
+		t.Fatal(err)
+	}
+	if list, err := listAgentRecords(e, []string{"s-mine"}, time.Now()); err != nil || len(list) != 0 {
+		t.Fatalf("%+v %v", list, err)
 	}
 }

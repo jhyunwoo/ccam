@@ -15,8 +15,14 @@ import { isLive, layout } from './flow'
 const PANE = 'ccam-agents'
 const TITLE = 'ccam agents'
 const PERIOD = 2000
-// Looks that leave ccam out while no agent it listed is live, so it runs
-// every 10 s: each run costs the computer a process, in every open session.
+// Each run of ccam costs the computer a process, in every open session, so
+// most looks leave it out: with a ccam that marks which sessions' agents
+// changed, all until the mark changes (a look at a file, no process). As an
+// agent that was killed leaves no mark, ccam is still asked every 10 s while
+// one is live, and every 5 min otherwise, in case a mark went unwritten.
+const MARKED_LIVE_LOOKS = 4
+const MARKED_IDLE_LOOKS = 149
+// With an older ccam: every 2 s while an agent is live, else every 10 s.
 const IDLE_LOOKS = 4
 // After ccam turns out missing or too old to list agents.
 const SLOW_PERIOD = 60_000
@@ -42,11 +48,19 @@ const firstLine = (text: string) =>
     .replace(/[\u0000-\u001f\u007f-\u009f]/g, '')
     .trim()
 
-const parse = (stdout: string): CcamAgent[] | undefined => {
-  try {
-    const value: unknown = JSON.parse(stdout)
+// What ccam printed: the list, and with --marks the folder of the marks.
+type Listing = { marks: string; agents: CcamAgent[] }
 
-    return Array.isArray(value) ? (value as CcamAgent[]) : undefined
+const parse = (stdout: string): Listing | undefined => {
+  try {
+    const value = JSON.parse(stdout) as CcamAgent[] | Partial<Listing> | null
+    if (Array.isArray(value)) {
+      return { marks: '', agents: value }
+    }
+
+    return Array.isArray(value?.agents)
+      ? { marks: value.marks ?? '', agents: value.agents }
+      : undefined
   } catch {
     return undefined
   }
@@ -86,6 +100,12 @@ let period = 0
 let isPolling = false
 // How many more looks leave ccam out.
 let idle = 0
+// Where ccam marks the sessions whose agents changed, '' until it has said.
+let marks = ''
+// The marks of this session's ids as they were before ccam was last asked.
+let seen = ''
+// This ccam is older than the marks.
+let isUnmarked = false
 // null until this copy of the module has set the status once.
 let shownStatus: string | undefined | null = null
 let redraw: Timer | undefined
@@ -262,10 +282,49 @@ const look = async ($: EngineInterface): Promise<number> => {
   }
 }
 
-// Leaves ccam out of the next looks unless an agent in list is live.
+// Leaves ccam out of the next looks, by whether an agent in list is live.
 const rest = (list: readonly CcamAgent[]) => {
-  idle = list.some(one => isLive(one.state)) ? 0 : IDLE_LOOKS
+  const live = list.some(one => isLive(one.state))
+  idle =
+    marks === '' ? (live ? 0 : IDLE_LOOKS) : live ? MARKED_LIVE_LOOKS : MARKED_IDLE_LOOKS
 }
+
+// The marks of ids as they stand; a session without agents has none. Where
+// they cannot be looked at, ccam is asked as if it left none.
+const marksOf = async ($: EngineInterface, ids: readonly string[]) => {
+  if (marks === '') {
+    return seen
+  }
+  try {
+    const found = await Promise.all(
+      ids.map(async id => {
+        try {
+          const { mtimeMs, size } = await $.fs.stat(`${marks}/${id}`)
+
+          return `${id} ${mtimeMs} ${size};`
+        } catch (failure) {
+          if (/ failed: ENOENT$/.test(String(failure))) {
+            return ''
+          }
+          throw failure
+        }
+      }),
+    )
+
+    return found.join('')
+  } catch {
+    marks = ''
+    idle = Math.min(idle, IDLE_LOOKS)
+
+    return seen
+  }
+}
+
+const runList = ($: EngineInterface, ids: readonly string[]) =>
+  $.process.run([
+    'ccam', 'agent', '--list', ...ids.flatMap(one => ['--session', one]), '--json',
+    ...(isUnmarked ? [] : ['--marks']),
+  ])
 
 const askCcam = async ($: EngineInterface): Promise<number> => {
   const { transcriptPath } = await $.session.info()
@@ -280,16 +339,23 @@ const askCcam = async ($: EngineInterface): Promise<number> => {
     await update($, sessions, () => ids)
     idle = 0
   }
-  if (idle > 0) {
+  // Taken before ccam reads the records: a change in between shows next time.
+  const current = await marksOf($, ids)
+  if (idle > 0 && current === seen) {
     idle--
     return PERIOD
   }
+  seen = current
+  // Asked again at the next look unless ccam answers (rest).
+  idle = 0
 
   let ran: ProcessRunResult
   try {
-    ran = await $.process.run([
-      'ccam', 'agent', '--list', ...ids.flatMap(one => ['--session', one]), '--json',
-    ])
+    ran = await runList($, ids)
+    if (ran.exitCode !== 0 && ran.stderr.includes('unknown flag: --marks')) {
+      isUnmarked = true
+      ran = await runList($, ids)
+    }
   } catch {
     await setError($, 'ccam was not found on the PATH.')
     return SLOW_PERIOD
@@ -303,21 +369,24 @@ const askCcam = async ($: EngineInterface): Promise<number> => {
       $,
       `ccam agent --list failed: ${firstLine(ran.stderr) || `exit code ${ran.exitCode}`}`,
     )
+    marks = ''
     rest(await read($, agents))
     return PERIOD
   }
-  const list = parse(ran.stdout)
-  if (list === undefined) {
+  const listing = parse(ran.stdout)
+  if (listing === undefined) {
     await setError($, 'ccam agent --list did not print a JSON list.')
+    marks = ''
     rest(await read($, agents))
     return PERIOD
   }
 
   await setError($, '')
-  if (JSON.stringify(list) !== JSON.stringify(await read($, agents))) {
-    await update($, agents, () => list)
+  if (JSON.stringify(listing.agents) !== JSON.stringify(await read($, agents))) {
+    await update($, agents, () => listing.agents)
   }
-  rest(list)
+  marks = listing.marks
+  rest(listing.agents)
 
   return PERIOD
 }

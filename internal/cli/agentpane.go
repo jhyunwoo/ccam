@@ -1070,6 +1070,7 @@ func (w *herdrWorker) stop() {
 func (w *herdrWorker) discard() {
 	e := w.a.e
 	_ = os.Remove(filepath.Join(agentDir(e), w.id+".json"))
+	markAgentCaller(e, w.rec.CallerSession)
 	_ = os.Remove(agentLaunchPath(e, w.id))
 	releaseAgentLock(e, w.id, w.lk)
 	if w.opened {

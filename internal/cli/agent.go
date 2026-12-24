@@ -17,7 +17,6 @@ import (
 
 	"github.com/jhyunwoo/ccam/internal/clean"
 	"github.com/jhyunwoo/ccam/internal/config"
-	"github.com/jhyunwoo/ccam/internal/creds"
 	"github.com/jhyunwoo/ccam/internal/fsutil"
 	"github.com/jhyunwoo/ccam/internal/handoff"
 	"github.com/jhyunwoo/ccam/internal/launcher"
@@ -83,7 +82,7 @@ type agentOutput struct {
 }
 
 func agentCmd(e *env) *cobra.Command {
-	var asJSON, list, pane bool
+	var asJSON, list, pane, marks bool
 	var model, resume, inPane string
 	var sessions []string
 	var choice choiceFlags
@@ -148,7 +147,7 @@ func agentCmd(e *env) *cobra.Command {
 						return fmt.Errorf("--session %q is not a session id", id)
 					}
 				}
-				return runAgentList(e, sessions, asJSON)
+				return runAgentList(e, sessions, asJSON, marks)
 			}
 			if os.Getenv(agentEnv) != "" {
 				return errors.New("ccam agent runs inside an agent here, which cannot start agents of its own; do the task yourself")
@@ -226,6 +225,8 @@ func agentCmd(e *env) *cobra.Command {
 	cmd.Flags().BoolVar(&pane, "pane", false, "run the agent as an interactive Claude Code in a new herdr pane (a new terminal in the Herdr app) beside this one")
 	cmd.Flags().BoolVar(&list, "list", false, "list the agents of the last 24 hours or still running: account, state and task")
 	cmd.Flags().StringArrayVar(&sessions, "session", nil, "with --list, only the agents this Claude Code session called, whatever their age (repeatable)")
+	cmd.Flags().BoolVar(&marks, "marks", false, "with --list --json, also say where the marks of changed agents are (used by the ccam-agents plugin)")
+	_ = cmd.Flags().MarkHidden("marks")
 	choice.add(cmd)
 	// The entry that `ccam agent --pane` has the pane it opens run: typed into a
 	// herdr pane, started by hc in a Herdr app terminal.
@@ -355,7 +356,7 @@ func (a *agentRun) candidates() []*config.Profile {
 		if !a.pane && a.caller != nil && prof.Name == a.caller.Name {
 			continue
 		}
-		if creds.Has(profile.Dir(a.e.paths, prof), a.e.paths.Home) && a.org.fits(a.caller, prof) {
+		if hasLogin(a.e, prof) && a.org.fits(a.caller, prof) {
 			out = append(out, prof)
 		}
 	}
@@ -673,23 +674,57 @@ func agentDir(e *env) string { return filepath.Join(e.paths.State, "agent") }
 // agentLockPath is the file an agent conversation holds a lock on while it runs.
 func agentLockPath(e *env, id string) string { return filepath.Join(agentDir(e), id+".lock") }
 
-// saveAgentRecord writes the record of the agent conversation id, and
-// drops records older than agentKeep.
+// agentMarksDir holds a file per Claude Code session that called agents, named
+// after it and written anew whenever a record of one of them changes. The
+// ccam-agents plugin looks at its session's file, which costs no process, and
+// runs ccam agent --list only when that says there is something new.
+func agentMarksDir(e *env) string { return filepath.Join(agentDir(e), "marks") }
+
+// markAgentCaller says that a record of an agent session called has changed.
+// Call it after the change. Unwritten, the plugin sees the change late.
+func markAgentCaller(e *env, session string) {
+	if sessionID(session) {
+		_ = fsutil.WriteFast(filepath.Join(agentMarksDir(e), session), []byte(clock().UTC().Format(time.RFC3339Nano)+"\n"))
+	}
+}
+
+// saveAgentRecord writes the record of the agent conversation id, and, the
+// first time a ccam does, drops records older than agentKeep.
 func saveAgentRecord(e *env, id string, rec agentRecord) error {
 	dir := agentDir(e)
-	if entries, err := os.ReadDir(dir); err == nil {
-		now := clock()
-		for _, ent := range entries {
-			if info, err := ent.Info(); err == nil && now.Sub(info.ModTime()) > agentKeep {
-				_ = os.Remove(filepath.Join(dir, ent.Name()))
-			}
-		}
+	if !e.pruned {
+		e.pruned = true
+		pruneAgents(dir)
+		pruneAgents(agentMarksDir(e))
 	}
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
+	path := filepath.Join(dir, id+".json")
+	var was agentRecord
+	if old, err := os.ReadFile(path); err == nil {
+		_ = json.Unmarshal(old, &was)
+	}
 	data, _ := json.MarshalIndent(rec, "", "  ")
-	return fsutil.AtomicWrite(filepath.Join(dir, id+".json"), append(data, '\n'), 0o600)
+	if err := fsutil.AtomicWrite(path, append(data, '\n'), 0o600); err != nil {
+		return err
+	}
+	markAgentCaller(e, rec.CallerSession)
+	if was.CallerSession != rec.CallerSession {
+		markAgentCaller(e, was.CallerSession) // another session resumed the agent: it leaves this one's list
+	}
+	return nil
+}
+
+// pruneAgents removes the files in dir last written before agentKeep.
+func pruneAgents(dir string) {
+	entries, _ := os.ReadDir(dir)
+	now := clock()
+	for _, ent := range entries {
+		if info, err := ent.Info(); err == nil && !ent.IsDir() && now.Sub(info.ModTime()) > agentKeep {
+			_ = os.Remove(filepath.Join(dir, ent.Name()))
+		}
+	}
 }
 
 // loadAgentRecord reads the record of the agent conversation id.

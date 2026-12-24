@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -52,8 +53,15 @@ type agentListEntry struct {
 	EndedAt       string `json:"ended_at"`   // "" while running or waiting
 }
 
-// runAgentList is ccam agent --list: the list as JSON, or as a table.
-func runAgentList(e *env, sessions []string, asJSON bool) error {
+// agentListMarks is what ccam agent --list --json --marks prints.
+type agentListMarks struct {
+	Marks  string           `json:"marks"` // agentMarksDir
+	Agents []agentListEntry `json:"agents"`
+}
+
+// runAgentList is ccam agent --list: the list as JSON (with marks, together
+// with where the marks are), or as a table.
+func runAgentList(e *env, sessions []string, asJSON, marks bool) error {
 	list, err := listAgentRecords(e, sessions, clock())
 	if err != nil {
 		return err
@@ -62,7 +70,11 @@ func runAgentList(e *env, sessions []string, asJSON bool) error {
 		if list == nil {
 			list = []agentListEntry{}
 		}
-		data, _ := json.MarshalIndent(list, "", "  ")
+		var out any = list
+		if marks {
+			out = agentListMarks{agentMarksDir(e), list}
+		}
+		data, _ := json.MarshalIndent(out, "", "  ")
 		e.printf("%s\n", data)
 		return nil
 	}
@@ -73,8 +85,8 @@ func runAgentList(e *env, sessions []string, asJSON bool) error {
 // listAgentRecords reads the records in state/agent, newest first. Without
 // sessions it keeps those started in the last agentListWindow and those still
 // running; with sessions, every record of an agent that Claude Code session
-// (caller_session) called. The ccam-agents plugin asks for that every few
-// seconds, so a record the callers file has under another session is not
+// (caller_session) called. The ccam-agents plugin of every open session asks
+// for that, an older one every few seconds, so a record the callers file has under another session is not
 // opened unless it was written since.
 func listAgentRecords(e *env, sessions []string, now time.Time) ([]agentListEntry, error) {
 	files, err := os.ReadDir(agentDir(e))
@@ -114,6 +126,9 @@ func listAgentRecords(e *env, sessions []string, now time.Time) ([]agentListEntr
 			}
 		}
 		data, err := os.ReadFile(filepath.Join(agentDir(e), f.Name()))
+		if err != nil && !errors.Is(err, fs.ErrNotExist) && !errors.Is(err, fs.ErrPermission) {
+			return nil, err // no file handle to spare: a list without it would be taken for the whole
+		}
 		var rec agentRecord
 		if err != nil || json.Unmarshal(data, &rec) != nil {
 			continue
@@ -168,10 +183,10 @@ func agentStateOf(e *env, id, stored string) (state string, live bool) {
 	}
 	lk, err := lock.TryFlock(agentLockPath(e, id))
 	switch {
-	case errors.Is(err, lock.ErrBusy):
-		return cmp.Or(stored, agentRunning), true
 	case err == nil:
 		lk.Unlock() // the file stays for the 30-day prune
+	case !errors.Is(err, fs.ErrPermission): // held, or it cannot be told now
+		return cmp.Or(stored, agentRunning), true
 	}
 	return agentStopped, false
 }

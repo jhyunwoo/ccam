@@ -77,6 +77,7 @@ type env struct {
 	stdout io.Writer
 	stderr io.Writer
 	dryRun bool
+	pruned bool // saveAgentRecord has dropped the old records
 }
 
 // lines is where prompts and a login's relay read stdin's lines, so that a
