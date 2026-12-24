@@ -1184,3 +1184,22 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - `ccam --no-auto-switch [이름]`과 `ccam run --no-auto-switch`(계정 이름 앞에만)는 claude의 환경에 `CCAM_NO_AUTO_SWITCH=1`을 넣고, `ccam hook stop-failure`는 이것이 있으면 `eligible`에서 `stayPinned`로 세션을 둔다. 한도 기록과 메모는 그대로 남긴다. auto_switch가 꺼져 있거나 옮기지 않는 한도(지출 한도 등)면 알림도 전과 같다.
 - relay는 그대로 띄운다. relay를 빼면 `/ccam:switch`가 스스로 옮기지 못하게 되기 때문이다. relay의 hop은 숨은 `ccam next --no-auto-switch`로 표시를 이어 가고, `resumeArgv`(herdr·herdr-core 복원)는 `ccam run --no-auto-switch <계정> …`을 만든다. `buildEnv`는 물려받은 표시를 지워, 세션 안에서 띄운 다른 ccam에는 이어지지 않는다.
 - `--fallback`과 함께 쓰면 오류. 단축 명령, 대시보드, `ccam attach`로 시작한 세션에는 붙일 수 없다.
+
+## 2026-12-24: Claude Code 30개 이상을 함께 돌릴 때의 비용
+
+- 소유자 요청: ccam으로 세션 30개 이상을 돌릴 때 중복 프로세스를 없애고, 컴퓨터가 극한으로 바쁠 때도 ccam이 제대로 동작하게 한다. 필요하면 Rust로 바꿔도 된다.
+- 측정(이 Mac, 12스레드, 세션 약 13개): 40초 동안 초당 10.7개의 프로세스가 시작됐고 그중 6.5개가 `ccam-agents`의 `ccam agent --list`였다. `ccam pick`은 계정마다 `security`를 띄워 한 번에 CPU 75 ms를 썼다(`ccam version`은 7 ms).
+- Rust로 바꾸지 않는다. 아무것도 하지 않는 프로그램의 시작 CPU가 Go 2.9 ms, Rust 2.3 ms로 0.6 ms 차이뿐이고, 비용은 프로세스 하나의 무게가 아니라 개수에서 나온다.
+- 표식(`state/agent/marks/<부른 세션 id>`): `saveAgentRecord`가 기록을 쓴 뒤 부른 세션의 표식을 새로 쓴다(기록을 지우는 `--pane` 정리도). `ccam agent --list --json --marks`(숨은 플래그)는 `{marks, agents}`로 그 폴더를 알려 준다. `ccam-agents` 0.2.3은 2초마다 `$.fs.stat`으로 표식만 보고(프로세스 없음) 바뀌었을 때만 ccam을 띄운다. 강제 종료된 작업자는 표식을 남기지 못하므로 살아 있는 작업자가 있으면 10초마다, 없으면 5분마다 한 번은 묻는다. `--marks`를 모르는 ccam과는 0.2.2의 주기(2초·10초)로, 옛 플러그인과 새 ccam은 전과 같은 배열로 동작한다. 새 작업자가 패널에 나타나는 시간은 최대 10초에서 2초로 줄었다.
+- 사용량 조회는 계정마다 한 번(`usage/share.go`): `<이름>.live.lock`(claude 조회는 `.claude.lock`)을 잡은 ccam만 조회하고 나머지는 기다려 그 결과를 쓴다. 조회의 시작·끝 시각과 결과(실패 포함)를 `<이름>.live.outcome.json`으로 나눠, 30개가 차례로 다시 실패하지 않는다. 부르기 시작한 뒤에 끝난 조회의 결과만 받고, `--no-cache`는 부른 뒤에 시작한 조회의 결과만 받는다. 기한이 있는 쪽(훅)은 남은 시간의 절반까지만 기다리고 저장값을 쓴다. 토큰을 갱신할 수 있는 조회(`--refresh`, 대시보드의 r)는 오래 걸리므로 이 잠금을 쓰지 않는다(갱신에는 자기 잠금이 있다). 잡은 쪽이 죽으면 잠금이 풀려 다음이 조회한다.
+- 로그인 확인(`creds.HasSaved`, macOS만): 되는 로그인으로 확인한 시각과, 로그인 Keychain 파일·`.credentials.json`의 mtime·크기만 `<이름>.login`에 적고(토큰은 적지 않음) 1분 동안, 그 파일들이 그대로일 때만 쓴다. 로그아웃 상태는 저장하지 않는다. 묻는 것도 한 번에 한 ccam만 한다.
+- 답하지 않는 Keychain(3초 초과, fork 실패, `security`가 강제 종료됨)은 `creds.ErrKeychain`이다. 전에는 "로그인 없음"으로 읽혀, 바쁠 때 멀쩡한 계정이 후보에서 빠졌다. 이제 사용량은 저장값으로, 로그인은 전에 되던 것이면 되는 것으로 본다.
+- `fsutil.WriteFast`는 임시 파일에 쓰고 이름을 바꾼다(fsync는 여전히 없음). 전에는 제자리에서 잘라 쓰므로 다른 ccam이 빈 캐시를 읽을 수 있었다. 한 번에 약 0.1 ms 더 든다.
+- 계정 선택: `auto_switch`도 `picks.lock` 안에서 고르고 표시한다. 전에는 같은 한도에 함께 멈춘 세션들이 서로의 선택을 못 보고 모두 한 계정으로 갔다. 잠금은 남은 시간의 절반까지만 기다린다. `ccam pick`은 조회를 잠금 밖에서 먼저 한다.
+- relay의 hop처럼 메모가 대화를 정해 주면 `lastConversation`은 모든 계정의 대화 폴더를 훑지 않는다. 30일 지난 작업자 기록 정리는 ccam 프로세스마다 처음 한 번만 한다.
+- `ccam agent --list`는 파일 핸들 부족 등으로 기록을 못 읽으면 실패한다(권한이 없는 기록은 전처럼 건너뜀). 빠진 목록을 플러그인이 전부로 믿고 오래 두지 않게 하려는 것이다. 잠금을 시험해 볼 수 없으면 `stopped`가 아니라 도는 것으로 본다.
+- 결과(30개를 동시에, 같은 임시 CCAM_HOME): `ccam pick`의 `security` 프로세스 150 → 5개(1분 안에 다시 부르면 0개), CPU 2,384 → 381 ms(다시 부르면 2,246 → 219 ms). 작업자가 없는 세션의 `ccam agent --list`는 2초(0.2.1)·10초(0.2.2)마다 → 5분마다. 실제 Claude Code에 새 플러그인을 붙여, 시작 때 한 번과 표식이 바뀐 직후 한 번만 도는 것을 확인했다. 실행 경로(`ccam <이름>`, 번갈아 1,000쌍)는 +0.12 ms(중앙값 4.11 → 4.25 ms), `BenchmarkLaunchPath`·`BenchmarkFetchCache`는 차이 없음(p=0.94, 0.70).
+- 리뷰(다른 작업자): 중간 4, 낮음 4. 모두 고쳤고, 재검토에서 나온 낮음 2도 고쳤다.
+- 테스트: usage `share_test.go`, creds `TestHasSavedAsksTheKeychainOnce`·`TestSilentKeychainIsNotLoggedOut`, fsutil `TestWriteFastIsNeverHalfWritten`, cli `TestAutoTargetsAtOnceSpread`·`TestAgentChangesMarkTheirCaller`·`TestAgentPrune`·`TestAgentListWhenFilesFail`, 플러그인 넷. 전체를 `-race`로, 바뀐 패키지를 linux-server·windows-server에서 돌렸다.
+- 하지 않은 것: relay의 메모리 줄이기(기다리는 relay는 5~18 MB, 작은 시험 프로그램에서 가비지 정리로 줄지 않았음), 상태 줄 저장 건너뛰기(프로세스 시작 비용에 묻힘).
+- 남은 것: 2분 안에 모든 계정이 한 번씩 골라졌으면 `spread`는 가장 여유 있는 계정을 다시 고른다. 동시에 30개를 고르면 계정 다섯 중 하나에 26개가 간다. 순서를 바꾸는 일이라 소유자가 정한다.
