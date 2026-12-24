@@ -27,6 +27,26 @@ type conversation struct {
 // (ranLast), else the one used last. note, when not nil, is the note to
 // carry on whatever else went on since (the relay passes its session's own).
 func lastConversation(e *env, cfg *config.Config, cands []next.Candidate, cwd string, note *handoff.Ticket) (*conversation, error) {
+	// followed is the conversation of note t, which is followed only to its
+	// own account's conversation.
+	followed := func(t *handoff.Ticket) (*conversation, bool) {
+		p, found := cfg.Find(t.Account)
+		if !found || !ownTranscript(e, p, t.SessionID, t.Transcript) {
+			return nil, false
+		}
+		path := t.Transcript
+		if real, err := filepath.EvalSymlinks(path); err == nil {
+			path = real
+		}
+		return &conversation{path: path, owner: p, cwd: cwd, ticket: t}, true
+	}
+	if note != nil {
+		// Whatever else went on since, so the folder's other conversations,
+		// often hundreds, are not read.
+		if conv, ok := followed(note); ok {
+			return conv, nil
+		}
+	}
 	order := slices.Clone(cands)
 	slices.SortStableFunc(order, func(a, b next.Candidate) int { return b.LastUsed.Compare(a.LastUsed) })
 	var dirs []string
@@ -58,18 +78,11 @@ func lastConversation(e *env, cfg *config.Config, cands []next.Candidate, cwd st
 	// exact conversation, unless a conversation went on more than 2 minutes
 	// after it. Rows Claude Code writes at /exit do not count: the person
 	// may type /exit long after the note.
-	t, ok := note, note != nil
-	if !ok {
-		t, ok = handoff.ForFolder(e.paths.State, cwd, time.Now())
-	}
-	if ok {
-		// A note is followed only to its own account's conversation.
-		if p, found := cfg.Find(t.Account); found && ownTranscript(e, p, t.SessionID, t.Transcript) && (note != nil || best == nil || !at.After(t.At.Add(2*time.Minute))) {
-			path := t.Transcript
-			if real, err := filepath.EvalSymlinks(path); err == nil {
-				path = real
+	if note == nil {
+		if t, ok := handoff.ForFolder(e.paths.State, cwd, time.Now()); ok && (best == nil || !at.After(t.At.Add(2*time.Minute))) {
+			if conv, ok := followed(t); ok {
+				return conv, nil
 			}
-			return &conversation{path: path, owner: p, cwd: cwd, ticket: t}, nil
 		}
 	}
 	if best == nil {
