@@ -135,6 +135,7 @@ func Main(argv []string) int {
 	}
 	r := parse(argv)
 	if r.kind == routeCLI {
+		withoutMallocLogging(argv)
 		return cli.Execute(r.args)
 	}
 	if r.wait != "" && !r.fallback {

@@ -1203,3 +1203,10 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - 테스트: usage `share_test.go`, creds `TestHasSavedAsksTheKeychainOnce`·`TestSilentKeychainIsNotLoggedOut`, fsutil `TestWriteFastIsNeverHalfWritten`, cli `TestAutoTargetsAtOnceSpread`·`TestAgentChangesMarkTheirCaller`·`TestAgentPrune`·`TestAgentListWhenFilesFail`, 플러그인 넷. 전체를 `-race`로, 바뀐 패키지를 linux-server·windows-server에서 돌렸다.
 - 하지 않은 것: relay의 메모리 줄이기(기다리는 relay는 5~18 MB, 작은 시험 프로그램에서 가비지 정리로 줄지 않았음), 상태 줄 저장 건너뛰기(프로세스 시작 비용에 묻힘).
 - 남은 것: 2분 안에 모든 계정이 한 번씩 골라졌으면 `spread`는 가장 여유 있는 계정을 다시 고른다. 동시에 30개를 고르면 계정 다섯 중 하나에 26개가 간다. 순서를 바꾸는 일이라 소유자가 정한다.
+
+## 2026-12-25: 대시보드 위에 찍히던 MallocStackLogging 줄
+
+- 증상(소유자): macOS에서 대시보드 위에 `ccam(<pid>) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.`가 계정 수만큼 겹쳐 찍힌다.
+- 원인: 환경에 `MallocStackLogging`으로 시작하는 변수가 있으면(값이 `0`이어도) macOS의 malloc이 기록 프레임워크를 불러온다. 그러면 ccam이 `security` 등을 띄우려고 fork한 자식이 exec하기 전에 이 줄을 터미널에 쓴다. 프로그램을 띄우기 전이라 `cmd.Stderr`로는 막을 수 없다.
+- 고침: malloc은 `main` 전에 변수를 읽으므로, 하위 명령과 대시보드(`routeCLI`)는 이 변수가 있을 때만 변수를 빼고 자신을 다시 exec한다(`withoutMallocLogging`). 실행 경로(`ccam <이름>`)는 바뀌지 않는다. 첫 프로세스가 `main` 전에 쓰는 한 줄(`could not tag MSL-related memory…`)은 막을 수 없지만 대시보드가 그려지기 전이다.
+- 테스트: app `TestDropMallocLogging`, e2e `TestMallocStackLoggingDoesNotWriteOverCcam`(macOS에서만, pty).
