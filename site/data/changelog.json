@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.28.2",
+    "date": "2026-12-25",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.28.2",
+    "notes": "<p>A fix for macOS. Update with <code>ccam update</code>.</p>\n<ul>\n<li><strong>No more malloc lines over the dashboard.</strong> With a <code>MallocStackLogging</code> variable in the environment, whatever its value, macOS wrote <code>ccam(…) MallocStackLogging: can&#39;t turn off malloc stack logging because it was not enabled.</code> to the terminal each time ccam started another program, such as the Keychain lookup of each account, and the lines landed all over the dashboard. The dashboard and ccam&#39;s subcommands now run without these variables. <code>ccam &lt;account&gt;</code> still passes them on to Claude Code as before.</li>\n</ul>\n<h3>Fixed</h3>\n<ul>\n<li>No MallocStackLogging lines over the dashboard on macOS</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.28.1",
     "date": "2026-12-24",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.28.1",
