@@ -218,7 +218,7 @@ func TestOutputHasNoHangul(t *testing.T) {
 		{"ccam", "mcp", "add-json", "bad", "[]"},
 		{"ccam", "mcp", "remove", "nothere"},
 		{"ccam", "usage", "--source", "bogus"},
-		{"ccam", "completion", "fish"},
+		{"ccam", "completion", "tcsh"},
 		{"ccam", "import", "/nonexistent"},
 		{"ccam", "migrate", "/nonexistent"},
 		{"ccam", "shortcut", "work", "Bad"},

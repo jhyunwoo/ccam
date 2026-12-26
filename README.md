@@ -113,7 +113,7 @@ Signing in on a remote machine over SSH: the browser on your computer ends on a 
 | `ccam uninstall` | Remove every account (logged out first), the shortcuts, ccam's folders and ccam itself; an imported folder stays |
 | `ccam shims install` | Recreate the shortcut links, for example after moving ccam |
 | `ccam version` | Print the version (also `ccam -v`) |
-| `ccam completion bash\|zsh\|powershell` | Shell completion |
+| `ccam completion bash\|zsh\|fish\|powershell` | Shell completion |
 
 Put `--dry-run` first to print what would happen (`ccam --dry-run work`). It works for launching (`ccam <name>`, `run`, `next`, `agent`, `attach`, `ccusage`), `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` and `doctor --fix`. Commands that only read, such as `list`, `usage`, `share` and `ext`, accept it and change nothing anyway; the rest refuse it rather than run for real.
 

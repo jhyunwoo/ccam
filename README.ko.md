@@ -111,7 +111,7 @@ SSH로 접속한 원격 서버에서 로그인할 때는 내 컴퓨터의 브라
 | `ccam uninstall` | 모든 계정(먼저 로그아웃), 단축 명령, ccam 폴더, ccam 자신을 지움. 가져온 폴더는 그대로 |
 | `ccam shims install` | 단축 명령 링크를 다시 만듦 (ccam을 옮긴 뒤 등) |
 | `ccam version` | 버전 출력 (`ccam -v`도 같음) |
-| `ccam completion bash\|zsh\|powershell` | 자동완성 |
+| `ccam completion bash\|zsh\|fish\|powershell` | 자동완성 |
 
 앞에 `--dry-run`을 붙이면 실행하지 않고 할 일만 보여줍니다 (`ccam --dry-run work`). 실행(`ccam <이름>`, `run`, `next`, `agent`, `attach`, `ccusage`), `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix`에서 쓸 수 있습니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이되 어차피 아무것도 바꾸지 않고, 나머지는 실제로 실행하는 대신 거절합니다.
 
