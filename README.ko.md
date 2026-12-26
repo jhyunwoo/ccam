@@ -26,7 +26,7 @@
 - **프로젝트마다 맞는 계정.** `ccam folder work ~/code/company`로 그 폴더에서 이름 없이 실행하면 `work`가 열립니다.
 - **정적 바이너리 하나입니다.** Linux, macOS, Windows를 지원하고, 설치할 런타임이 없고, 설치와 업데이트는 체크섬을 확인하며, 텔레메트리가 없습니다.
 
-claude-swap, CCS, clauth, CAAM, cux 등과의 비교: [ccam.dev/ko/compare/account-switchers](https://ccam.dev/ko/compare/account-switchers).
+Paradev, claude-swap, CCS, clauth, CAAM, cux 등과의 비교: [ccam.dev/ko/compare/account-switchers](https://ccam.dev/ko/compare/account-switchers).
 
 ## 설치
 
@@ -177,7 +177,7 @@ $ ccam usage
 
 ## 성능
 
-`ccam <이름>`은 `config.toml` 하나만 읽고 `lstat`으로 링크를 확인한 뒤 `exec`로 `claude`가 됩니다. 일반 노트북에서 ccam이 더하는 시간은 p95 약 4 ms, 메모리는 8 MB입니다. `exec`이 없는 Windows에서는 같은 콘솔로 `claude.exe`를 띄우고 끝날 때까지 기다리고, `relay = true`나 `auto_switch = true`면 Linux·macOS에서도 대화형 세션을 자식 프로세스로 띄우고 옆에서 기다립니다. `CCAM_TRACE=1`이면 단계별 시간을, `CCAM_PPROF=<파일>`이면 CPU 프로파일을 남깁니다.
+`ccam <이름>`은 `config.toml` 하나만 읽고 `lstat`으로 링크를 확인한 뒤 `exec`로 `claude`가 됩니다. 일반 노트북에서 ccam이 더하는 시간은 p95 약 4 ms, 메모리는 12 MB입니다. `exec`이 없는 Windows에서는 같은 콘솔로 `claude.exe`를 띄우고 끝날 때까지 기다리고, `relay = true`나 `auto_switch = true`면 Linux·macOS에서도 대화형 세션을 자식 프로세스로 띄우고 옆에서 기다립니다. `CCAM_TRACE=1`이면 단계별 시간을, `CCAM_PPROF=<파일>`이면 CPU 프로파일을 남깁니다.
 
 ## 문제 해결
 

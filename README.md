@@ -26,7 +26,7 @@ All program output (messages, prompts, help) is in English.
 - **The right account per project.** `ccam folder work ~/code/company` makes name-less launches there use `work`.
 - **One static binary.** Linux, macOS and Windows, no runtime to install, checksum-verified install and update, no telemetry.
 
-How this compares with claude-swap, CCS, clauth, CAAM, cux and others: [ccam.dev/en/compare/account-switchers](https://ccam.dev/en/compare/account-switchers).
+How this compares with Paradev, claude-swap, CCS, clauth, CAAM, cux and others: [ccam.dev/en/compare/account-switchers](https://ccam.dev/en/compare/account-switchers).
 
 ## Install
 
@@ -179,7 +179,7 @@ Setting `CCAM_HOME` moves every path under it (for tests).
 
 ## Performance
 
-`ccam <name>` reads one file, checks links with `lstat`, and `exec`s into `claude`: about 4 ms p95 added on a typical laptop, 8 MB peak memory. On Windows, which has no `exec`, ccam starts `claude.exe` with the same console and waits for it; with `relay = true` or `auto_switch = true`, ccam starts interactive sessions as a child and waits beside them on Linux and macOS too. `CCAM_TRACE=1` prints per-step timings; `CCAM_PPROF=<file>` writes a CPU profile.
+`ccam <name>` reads one file, checks links with `lstat`, and `exec`s into `claude`: about 4 ms p95 added on a typical laptop, 12 MB peak memory. On Windows, which has no `exec`, ccam starts `claude.exe` with the same console and waits for it; with `relay = true` or `auto_switch = true`, ccam starts interactive sessions as a child and waits beside them on Linux and macOS too. `CCAM_TRACE=1` prints per-step timings; `CCAM_PPROF=<file>` writes a CPU profile.
 
 ## Troubleshooting
 
