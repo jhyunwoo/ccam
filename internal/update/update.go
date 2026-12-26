@@ -22,6 +22,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -50,7 +51,7 @@ var errNotFound = errors.New("not found")
 type Updater struct {
 	Releases     string // see DefaultReleases
 	Current      string // running version, such as 0.2.0 (goreleaser drops the v)
-	Exe          string // running binary with symlinks resolved
+	Exe          string // running binary with symlinks resolved (see fsutil.BrewLink)
 	GOOS, GOARCH string
 	Client       *http.Client
 	SystemDirs   []string               // binaries here belong to a package manager
@@ -175,8 +176,8 @@ func Run(ctx context.Context, u *Updater, o Options, out io.Writer) error {
 		fmt.Fprintf(out, "ccam %s is available (you have %s). Run `ccam update`.\n", want, orDev(u.Current))
 		return nil
 	}
-	if u.Managed() {
-		return u.managedError(tag)
+	if m := u.Manager(); m != nil {
+		return u.managedError(m, tag)
 	}
 	if err := writable(filepath.Dir(u.Exe)); err != nil {
 		return fmt.Errorf("cannot replace %s: %w.\nRerun the install script, which installs ccam in ~/.local/bin:\n  %s", u.Exe, err, installScript(u.GOOS))
@@ -442,20 +443,36 @@ func extract(archive []byte) ([]byte, error) {
 	}
 }
 
-// Managed reports whether a package manager owns the binary.
-func (u *Updater) Managed() bool {
-	dir := filepath.Dir(u.Exe)
-	for _, d := range u.SystemDirs {
-		if dir == d {
-			return true
-		}
-	}
-	return u.PackageOwned != nil && u.PackageOwned(u.Exe)
+// Manager is the package manager that owns a ccam binary.
+type Manager struct {
+	Upgrade string // the command that updates ccam, "" for a system package
+	Remove  string // the command that removes it
 }
 
-func (u *Updater) managedError(tag string) error {
+// Manager returns the package manager that owns the binary, or nil.
+func (u *Updater) Manager() *Manager {
+	real, err := filepath.EvalSymlinks(u.Exe)
+	if err != nil {
+		real = u.Exe
+	}
+	switch {
+	case u.GOOS != "windows" && strings.Contains(real, "/Cellar/"):
+		return &Manager{Upgrade: "brew upgrade ccam", Remove: "brew uninstall ccam"}
+	case u.GOOS == "windows" && strings.Contains(strings.ToLower(real), `\winget\packages\`):
+		return &Manager{Upgrade: "winget upgrade jhyunwoo.ccam", Remove: "winget uninstall jhyunwoo.ccam"}
+	case slices.Contains(u.SystemDirs, filepath.Dir(u.Exe)) || u.PackageOwned != nil && u.PackageOwned(u.Exe):
+		return &Manager{Remove: "sudo apt remove ccam"}
+	}
+	return nil
+}
+
+func (u *Updater) managedError(m *Manager, tag string) error {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s was installed by a package, so `ccam update` leaves it alone.\n", u.Exe)
+	if m.Upgrade != "" {
+		fmt.Fprintf(&b, "Update it with:\n  %s", m.Upgrade)
+		return errors.New(b.String())
+	}
 	if u.GOOS == "linux" {
 		deb := "ccam_" + strings.TrimPrefix(tag, "v") + "_linux_" + u.GOARCH + ".deb"
 		fmt.Fprintf(&b, "To update the .deb, download %s from %s/tag/%s and run:\n  sudo apt install ./%s\n", deb, u.Releases, tag, deb)

@@ -34,7 +34,8 @@ func uninstallCmd(e *env) *cobra.Command {
 			"A folder registered in place (ccam import), such as ~/.claude, stays for plain\n" +
 			"claude: it leaves its groups with a copy of what they share, and the ccam status\n" +
 			"line in its settings.json gives way to the one it wrapped, if any.\n\n" +
-			"A ccam installed from the .deb package stays: remove it with `sudo apt remove ccam`.\n" +
+			"A ccam that Homebrew, winget or the .deb package installed stays: remove it with\n" +
+			"`brew uninstall ccam`, `winget uninstall jhyunwoo.ccam` or `sudo apt remove ccam`.\n" +
 			"On Windows a running program cannot delete itself: ccam says which file to delete.",
 		Example: "  ccam --dry-run uninstall   # show what would be removed\n" +
 			"  ccam uninstall",
@@ -64,7 +65,7 @@ func runUninstall(e *env, yes bool) error {
 	if err != nil {
 		return err
 	}
-	owned := update.New(version(), self, runtime.GOOS, runtime.GOARCH).Managed()
+	owner := update.New(version(), self, runtime.GOOS, runtime.GOARCH).Manager()
 	e.printf("This removes ccam:\n")
 	var names, shortcuts []string
 	for i := range cfg.Profiles {
@@ -92,8 +93,8 @@ func runUninstall(e *env, yes bool) error {
 		e.printf("  folder %s\n", f)
 	}
 	switch {
-	case owned:
-		e.printf("  %s stays: a package installed it (sudo apt remove ccam)\n", self)
+	case owner != nil:
+		e.printf("  %s stays: a package installed it (%s)\n", self, owner.Remove)
 	case runtime.GOOS == "windows":
 		e.printf("  %s: delete it yourself once this ends\n", self)
 	default:
@@ -139,8 +140,8 @@ func runUninstall(e *env, yes bool) error {
 		e.printf("✓ %s deleted\n", f)
 	}
 	switch {
-	case owned:
-		e.printf("ccam's data is gone; remove the package with: sudo apt remove ccam\n")
+	case owner != nil:
+		e.printf("ccam's data is gone; remove the package with: %s\n", owner.Remove)
 	case runtime.GOOS == "windows":
 		e.printf("ccam's data is gone; delete the command with: Remove-Item %s\n", launcher.PSString(self))
 	default:

@@ -12,6 +12,7 @@ import (
 
 	"github.com/charmbracelet/x/term"
 
+	"github.com/jhyunwoo/ccam/internal/fsutil"
 	"github.com/jhyunwoo/ccam/internal/handoff"
 	"github.com/jhyunwoo/ccam/internal/paths"
 	"github.com/jhyunwoo/ccam/internal/session"
@@ -154,6 +155,7 @@ func (pl *Plan) hop(t *handoff.Ticket) error {
 	if err != nil {
 		return err
 	}
+	self = fsutil.BrewLink(self) // the version this session started with may be gone
 	args, dropped := HopArgs(pl.UserArgs, transcript.PermissionMode(t.Transcript), t.Effort)
 	if len(dropped) > 0 {
 		fmt.Fprintf(os.Stderr, "ccam: not carried over: %s\n", strings.Join(dropped, ", "))

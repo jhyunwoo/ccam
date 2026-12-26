@@ -546,3 +546,25 @@ func TestRedirectOffHTTPSRefused(t *testing.T) {
 		t.Fatalf("binary %q", got)
 	}
 }
+
+// Homebrew and winget keep their own record of the version, so an update goes
+// through them.
+func TestPackageManagerInstallRefused(t *testing.T) {
+	for _, c := range []struct{ goos, path, want string }{
+		{"darwin", "Cellar/ccam/0.2.0/bin/ccam", "brew upgrade ccam"},
+		{"linux", "Cellar/ccam/0.2.0/bin/ccam", "brew upgrade ccam"},
+		{"windows", `\Microsoft\WinGet\Packages\jhyunwoo.ccam_Microsoft.Winget.Source_8wekyb3d8bbwe\ccam.exe`, "winget upgrade jhyunwoo.ccam"},
+	} {
+		u := setup(t, "0.2.0", release())
+		u.GOOS = c.goos
+		if c.goos == "windows" {
+			u.Exe = `C:\Users\me\AppData\Local` + c.path
+		} else {
+			u.Exe = filepath.Join(filepath.Dir(u.Exe), c.path)
+		}
+		_, err := run(t, u, Options{})
+		if err == nil || !strings.HasSuffix(err.Error(), "leaves it alone.\nUpdate it with:\n  "+c.want) {
+			t.Errorf("%s: %v", c.goos, err)
+		}
+	}
+}

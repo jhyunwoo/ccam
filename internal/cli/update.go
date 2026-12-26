@@ -23,8 +23,8 @@ func updateCmd(e *env) *cobra.Command {
 			"commands link to ccam, so they use the new version too.\n\n" +
 			"The dashboard (ccam on a terminal) also asks for the latest release each time\n" +
 			"it opens and offers this update; ccam never updates without your say-so.\n" +
-			"A ccam installed from the .deb package is left to apt: the command prints how\n" +
-			"to install the new .deb instead.",
+			"A ccam that Homebrew, winget or the .deb package installed is left to them: the\n" +
+			"command prints how to update it there.",
 		Example: "  ccam update                    # install the latest release\n" +
 			"  ccam update --check            # only say whether a newer release exists\n" +
 			"  ccam update --version v0.2.0   # install that release (also an older one)\n" +

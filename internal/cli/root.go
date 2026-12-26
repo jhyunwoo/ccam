@@ -172,13 +172,17 @@ func (e *env) confirm(question string) bool {
 	return ans == "y" || ans == "yes"
 }
 
-// ccamPath is the real ccam binary, which every shim links to.
+// ccamPath is the real ccam binary, which every shim links to; for one that
+// Homebrew installed, the path that stays across upgrades.
 func ccamPath() (string, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return "", err
 	}
-	return filepath.EvalSymlinks(exe)
+	if exe, err = filepath.EvalSymlinks(exe); err != nil {
+		return "", err
+	}
+	return fsutil.BrewLink(exe), nil
 }
 
 func newRoot(e *env) *cobra.Command {
