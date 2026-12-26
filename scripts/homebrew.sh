@@ -23,7 +23,6 @@ download() {
 class Ccam < Formula
   desc "Several Claude Code accounts on one computer"
   homepage "https://ccam.dev"
-  version "${tag#v}"
   license "MIT"
 
   on_macos do
