@@ -1,11 +1,11 @@
 ---
 title: "Sakinisha ccam"
 metaTitle: "Sakinisha ccam kwenye Linux, macOS na Windows"
-description: "Sakinisha ccam kwenye Linux, macOS au Windows kwa amri moja, kifurushi cha .deb au go install, na uisasishe kwa ccam update. Sakinisha Claude Code kwanza."
-updated: 2026-12-26
+description: "Sakinisha ccam kwenye Linux, macOS au Windows kwa amri moja, Homebrew, .deb au go install, na uisasishe kwa ccam update. Sakinisha Claude Code kwanza."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam huanzisha Claude Code kwa niaba yako, hivyo sakinisha [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) kwanza na uhakikishe kwamba `claude --version` inafanya kazi.
@@ -37,6 +37,14 @@ Script hupakua `ccam_windows_<arch>.zip`, hukagua checksum yake ya SHA-256 na hu
 - Ndani ya WSL, ccam hufanya kazi kama kwenye mfumo mwingine wowote wa Linux.
 
 ## Njia nyingine za kusakinisha
+
+**Homebrew.** Kwenye macOS na Linux:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+Njia fupi kama `ccwork` bado huundwa katika `~/.local/bin`, hivyo folda hiyo lazima iwe kwenye `PATH` yako. Huendelea kufanya kazi baada ya `brew upgrade`.
 
 **Kifurushi cha Debian na Ubuntu.** Pakua `ccam_<version>_linux_amd64.deb` kutoka [ukurasa wa matoleo](https://github.com/jhyunwoo/ccam/releases) kisha ukisakinishe:
 
@@ -146,6 +154,12 @@ Kuendesha script ya usakinishaji tena pia husasisha nakala iliyo katika `~/.loca
 
 **Windows.** `ccam update` hupakua `.zip` ya Windows. Kwenye Windows programu inayoendeshwa haiwezi kubadilishwa, hivyo binary ya zamani hubadilishwa jina kuwa `ccam.exe.old`, na sasisho linalofuata huifuta; kipindi kikiwa bado kinaendeshwa kutoka `ccam.exe.old` ya awali, jina huwa `ccam.exe.old-<time>`. Njia fupi zilizo hard links husasishwa mara baada ya hapo. Kuendesha `install.ps1` tena hufanya vivyo hivyo, hata kipindi cha Claude Code kikiwa bado kinaendeshwa kutoka binary ya zamani, na huchapisha `OK 2 shortcuts now run the new ccam` inaposasisha njia fupi zilizo hard links.
 
+**Homebrew.** `ccam update` huiachia Homebrew kazi ya kusasisha ccam iliyosakinishwa na Homebrew. Isasishe kwa:
+
+```sh
+brew upgrade ccam
+```
+
 **Kifurushi cha Debian na Ubuntu.** `ccam update` haibadilishi `/usr/bin/ccam` iliyosakinishwa na apt; badala yake huchapisha hatua hizi. Pakua `ccam_<version>_linux_amd64.deb` mpya kutoka [ukurasa wa matoleo](https://github.com/jhyunwoo/ccam/releases) na ukisakinishe juu ya kile cha zamani:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - Folda ya `~/.claude` [uliyoisajili](/docs/commands) hubaki pale ilipo kwa ajili ya `claude` ya kawaida. Ikiwa iko katika kikundi, hupata tena nakala ya kila kitu ilichoshiriki. Mstari wa hali wa ccam huondolewa katika `settings.json` yake, na mstari wa hali ambao ccam iliufunika, ikiwa ulikuwepo, hurudi mahali pake. Ikiwa ina plugin ya ccam, ccam huchapisha amri ya `/plugin uninstall` unayopaswa kuendesha ndani ya Claude Code.
 - Amri za njia fupi, `~/.config/ccam`, `~/.local/share/ccam` (pamoja na folda ya taka ya ccam) na `~/.local/state/ccam` hufutwa, kisha amri ya `ccam` yenyewe.
 
-ccam hukataa kuendelea wakati akaunti yoyote inaendeshwa; kwanza funga vipindi vyake vya Claude Code. `/usr/bin/ccam` iliyosakinishwa na apt hubaki; iondoe baadaye kwa `sudo apt remove ccam`. Kwenye Windows programu inayoendeshwa haiwezi kujifuta yenyewe, hivyo `ccam uninstall` humalizia kwa kuchapisha amri ya `Remove-Item` inayofuta `ccam.exe`.
+ccam hukataa kuendelea wakati akaunti yoyote inaendeshwa; kwanza funga vipindi vyake vya Claude Code. `/usr/bin/ccam` iliyosakinishwa na apt hubaki; iondoe baadaye kwa `sudo apt remove ccam`. Iliyosakinishwa na Homebrew pia hubaki: `brew uninstall ccam`. Kwenye Windows programu inayoendeshwa haiwezi kujifuta yenyewe, hivyo `ccam uninstall` humalizia kwa kuchapisha amri ya `Remove-Item` inayofuta `ccam.exe`.

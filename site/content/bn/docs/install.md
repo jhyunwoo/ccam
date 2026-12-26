@@ -1,11 +1,11 @@
 ---
 title: "ccam ইনস্টল করুন"
 metaTitle: "Linux, macOS ও Windows-এ ccam ইনস্টল করুন"
-description: "Linux, macOS বা Windows-এ একটি কমান্ডে, .deb প্যাকেজ বা go install দিয়ে ccam ইনস্টল করুন, আর ccam update দিয়ে আপডেট করুন। আগে Claude Code ইনস্টল থাকতে হবে।"
-updated: 2026-12-26
+description: "Linux, macOS বা Windows-এ একটি কমান্ডে, Homebrew, .deb বা go install দিয়ে ccam ইনস্টল করুন, আর ccam update দিয়ে আপডেট করুন। আগে Claude Code ইনস্টল থাকতে হবে।"
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam আপনার হয়ে Claude Code চালু করে, তাই আগে [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ইনস্টল করে নিন, আর দেখে নিন `claude --version` কাজ করছে কি না।
@@ -37,6 +37,14 @@ irm https://ccam.dev/install.ps1 | iex
 - WSL-এর ভেতরে ccam অন্য যেকোনো Linux সিস্টেমের মতোই কাজ করে।
 
 ## ইনস্টলের অন্য উপায়
+
+**Homebrew।** macOS ও Linux-এ:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+`ccwork`-এর মতো শর্টকাটগুলো তখনও `~/.local/bin`-এই তৈরি হয়, তাই ফোল্ডারটি আপনার `PATH`-এ থাকতে হবে। `brew upgrade`-এর পরেও সেগুলো কাজ করতে থাকে।
 
 **Debian ও Ubuntu প্যাকেজ।** [রিলিজ পাতা](https://github.com/jhyunwoo/ccam/releases) থেকে `ccam_<version>_linux_amd64.deb` ডাউনলোড করে ইনস্টল করুন:
 
@@ -146,6 +154,12 @@ ccam --dry-run update
 
 **Windows।** `ccam update` Windows-এর `.zip` ডাউনলোড করে। Windows-এ চলমান প্রোগ্রাম বদলানো যায় না, তাই ccam পুরোনো বাইনারির নাম বদলে `ccam.exe.old` করে দেয়, আর পরের আপডেট সেটি মুছে ফেলে। আগের কোনো `ccam.exe.old` থেকে তখনও কোনো সেশন চললে নামটি হয় `ccam.exe.old-<time>`। হার্ড লিংক শর্টকাটগুলো এর ঠিক পরেই নতুন করে তৈরি হয়। পুরোনো বাইনারি থেকে কোনো Claude Code সেশন তখনও চলতে থাকলেও `install.ps1` আবার চালাতে পারেন; এটিও একইভাবে কাজ করে, আর হার্ড লিংক শর্টকাটগুলো নতুন করে তৈরি করলে প্রিন্ট করে `OK 2 shortcuts now run the new ccam`।
 
+**Homebrew।** Homebrew-এর ইনস্টল করা ccam `ccam update` নিজে বদলায় না, Homebrew-এর ওপরেই ছেড়ে দেয়। সেটি এভাবে আপডেট করুন:
+
+```sh
+brew upgrade ccam
+```
+
 **Debian ও Ubuntu প্যাকেজ।** `ccam update` apt-এর ইনস্টল করা `/usr/bin/ccam` বদলায় না, বরং এই ধাপগুলো প্রিন্ট করে। [রিলিজ পাতা](https://github.com/jhyunwoo/ccam/releases) থেকে নতুন `ccam_<version>_linux_amd64.deb` ডাউনলোড করে পুরোনোটির ওপরে ইনস্টল করুন:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - আপনার [ইমপোর্ট করা](/docs/commands) `~/.claude` ফোল্ডার যেখানে আছে সেখানেই থাকে, যাতে সাধারণ `claude` সেটি ব্যবহার করতে পারে। ফোল্ডারটি কোনো গ্রুপে থাকলে যা যা শেয়ার করত, তার একটি করে কপি ফিরে পায়। ccam আগের কোনো স্ট্যাটাস লাইন মুড়ে রেখে থাকলে ফোল্ডারের `settings.json`-এ ccam-এর স্ট্যাটাস লাইনের জায়গায় সেটিই ফিরে আসে। ফোল্ডারটিতে ccam প্লাগইন থাকলে Claude Code-এ চালানোর জন্য ccam `/plugin uninstall` কমান্ডটি প্রিন্ট করে দেয়।
 - শর্টকাট কমান্ডগুলো, `~/.config/ccam`, `~/.local/share/ccam` (ccam-এর ট্র্যাশসহ) ও `~/.local/state/ccam` মুছে যায়, সবশেষে `ccam` কমান্ডটি নিজেও।
 
-কোনো অ্যাকাউন্ট চলতে থাকলে ccam আনইনস্টল করে না; আগে সেই অ্যাকাউন্টের Claude Code সেশনগুলো বন্ধ করুন। apt-এর ইনস্টল করা `/usr/bin/ccam` থেকে যায়; পরে `sudo apt remove ccam` দিয়ে সেটি সরান। Windows-এ চলমান প্রোগ্রাম নিজেকে মুছতে পারে না, তাই `ccam uninstall` শেষে `ccam.exe` মোছার `Remove-Item` কমান্ডটি প্রিন্ট করে দেয়।
+কোনো অ্যাকাউন্ট চলতে থাকলে ccam আনইনস্টল করে না; আগে সেই অ্যাকাউন্টের Claude Code সেশনগুলো বন্ধ করুন। apt-এর ইনস্টল করা `/usr/bin/ccam` থেকে যায়; পরে `sudo apt remove ccam` দিয়ে সেটি সরান। Homebrew-এর ইনস্টল করা ccam-ও থেকে যায়: `brew uninstall ccam` চালান। Windows-এ চলমান প্রোগ্রাম নিজেকে মুছতে পারে না, তাই `ccam uninstall` শেষে `ccam.exe` মোছার `Remove-Item` কমান্ডটি প্রিন্ট করে দেয়।

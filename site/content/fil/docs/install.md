@@ -1,11 +1,11 @@
 ---
 title: "I-install ang ccam"
 metaTitle: "I-install ang ccam sa Linux, macOS at Windows"
-description: "I-install ang ccam sa Linux, macOS o Windows sa isang command, .deb package o go install, at i-update ito sa ccam update. Kailangan munang may Claude Code."
-updated: 2026-12-26
+description: "I-install ang ccam sa Linux, macOS o Windows sa isang command, Homebrew, .deb o go install, at i-update ito sa ccam update. Kailangan munang may Claude Code."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 Sinisimulan ng ccam ang Claude Code para sa iyo, kaya i-install muna ang [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) at tiyaking gumagana ang `claude --version`.
@@ -37,6 +37,14 @@ Dina-download nito ang `ccam_windows_<arch>.zip`, sinusuri ang SHA-256 checksum 
 - Sa loob ng WSL, gumagana ang ccam gaya ng sa anumang ibang Linux system.
 
 ## Iba pang paraan ng pag-install
+
+**Homebrew.** Sa macOS at Linux:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+Sa `~/.local/bin` pa rin ginagawa ang mga shortcut gaya ng `ccwork`, kaya kailangang nasa `PATH` mo ang folder na iyon. Gumagana pa rin ang mga ito pagkatapos ng `brew upgrade`.
 
 **Package para sa Debian at Ubuntu.** I-download ang `ccam_<version>_linux_amd64.deb` mula sa [pahina ng mga release](https://github.com/jhyunwoo/ccam/releases) at i-install ito:
 
@@ -146,6 +154,12 @@ Naa-update din ang kopya sa `~/.local/bin` kapag pinatakbo mo ulit ang install s
 
 **Windows.** Dina-download ng `ccam update` ang `.zip` para sa Windows. Hindi mapapalitan sa Windows ang program na tumatakbo, kaya ginagawang `ccam.exe.old` ang pangalan ng lumang binary, at buburahin ito ng susunod na update; kung may session pang tumatakbo mula sa mas naunang `ccam.exe.old`, `ccam.exe.old-<time>` ang ipinapangalan. Nire-renew agad pagkatapos ang mga shortcut na hard link. Ganito rin gumagana ang muling pagpapatakbo ng `install.ps1`, kahit may Claude Code session pang tumatakbo mula sa lumang binary, at ipi-print nito ang `OK 2 shortcuts now run the new ccam` kapag nire-renew nito ang mga shortcut na hard link.
 
+**Homebrew.** Ipinauubaya ng `ccam update` sa Homebrew ang ccam na in-install nito. I-update ito gamit ang:
+
+```sh
+brew upgrade ccam
+```
+
 **Package para sa Debian at Ubuntu.** Hindi pinapalitan ng `ccam update` ang `/usr/bin/ccam` na in-install ng apt; ipi-print na lang nito ang mga hakbang na ito. I-download ang bagong `ccam_<version>_linux_amd64.deb` mula sa [pahina ng mga release](https://github.com/jhyunwoo/ccam/releases) at i-install ito sa ibabaw ng luma:
 
 ```sh
@@ -167,4 +181,4 @@ Ipinapakita lang ng `ccam --dry-run uninstall` ang listahang iyon at walang inaa
 - Naiiwan kung nasaan ito ang `~/.claude` folder na [in-import](/docs/commands) mo, para sa karaniwang `claude`. Kung nasa isang group ito, ibinabalik dito ang kopya ng lahat ng shine-share nito. Kung nagwa-wrap ang ccam ng isang status line, iyon ang ibinabalik kapalit ng status line ng ccam sa `settings.json` nito. Kung may ccam plugin ito, ipi-print ng ccam ang command na `/plugin uninstall` na patatakbuhin mo sa Claude Code.
 - Binubura ang mga shortcut command, ang `~/.config/ccam`, ang `~/.local/share/ccam` (kasama ang trash ng ccam) at ang `~/.local/state/ccam`, at panghuli ang command na `ccam` mismo.
 
-Tumatanggi ang ccam habang may tumatakbong account, kaya isara muna ang mga Claude Code session nito. Naiiwan ang `/usr/bin/ccam` na in-install ng apt; alisin ito pagkatapos gamit ang `sudo apt remove ccam`. Sa Windows, hindi kayang burahin ng tumatakbong program ang sarili nito, kaya sa dulo, ipi-print ng `ccam uninstall` ang command na `Remove-Item` para sa `ccam.exe`.
+Tumatanggi ang ccam habang may tumatakbong account, kaya isara muna ang mga Claude Code session nito. Naiiwan ang `/usr/bin/ccam` na in-install ng apt; alisin ito pagkatapos gamit ang `sudo apt remove ccam`. Naiiwan din ang in-install ng Homebrew: `brew uninstall ccam`. Sa Windows, hindi kayang burahin ng tumatakbong program ang sarili nito, kaya sa dulo, ipi-print ng `ccam uninstall` ang command na `Remove-Item` para sa `ccam.exe`.

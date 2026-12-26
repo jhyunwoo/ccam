@@ -1,8 +1,8 @@
 ---
 title: Install ccam
 metaTitle: Install ccam on Linux, macOS and Windows
-description: Install ccam on Linux, macOS or Windows with one command, a .deb package or go install, and update it with ccam update. Claude Code must be installed first.
-updated: 2026-12-26
+description: Install ccam on Linux, macOS or Windows with one command, Homebrew, a .deb or go install, and update it with ccam update. Claude Code must be installed first.
+updated: 2026-12-27
 published: 2026-10-19
 order: 1
 translation: source
@@ -37,6 +37,14 @@ It downloads `ccam_windows_<arch>.zip`, checks its SHA-256 checksum and puts `cc
 - Inside WSL, ccam works as it does on any other Linux system.
 
 ## Other ways to install
+
+**Homebrew.** On macOS and Linux:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+Shortcuts such as `ccwork` are still created in `~/.local/bin`, so that folder must be on your `PATH`. They keep working after `brew upgrade`.
 
 **Debian and Ubuntu package.** Download `ccam_<version>_linux_amd64.deb` from the [releases page](https://github.com/jhyunwoo/ccam/releases) and install it:
 
@@ -146,6 +154,12 @@ Running the install script again also updates the copy in `~/.local/bin`. If you
 
 **Windows.** `ccam update` downloads the `.zip` for Windows. A running program cannot be replaced on Windows, so the old binary is renamed to `ccam.exe.old`, which the next update deletes; while a session is still running from an earlier `ccam.exe.old`, the name is `ccam.exe.old-<time>`. Shortcuts that are hard links are renewed right after. Running `install.ps1` again works the same way, even while a Claude Code session is still running from the old binary, and prints `OK 2 shortcuts now run the new ccam` when it renews hard-linked shortcuts.
 
+**Homebrew.** `ccam update` leaves a ccam that Homebrew installed to it. Update it with:
+
+```sh
+brew upgrade ccam
+```
+
 **Debian and Ubuntu package.** `ccam update` does not replace a `/usr/bin/ccam` that apt installed, and prints these steps instead. Download the new `ccam_<version>_linux_amd64.deb` from the [releases page](https://github.com/jhyunwoo/ccam/releases) and install it over the old one:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - A `~/.claude` folder that you [imported](/docs/commands) stays where it is for plain `claude`. If it is in a group, it gets back a copy of everything it shared. The ccam status line in its `settings.json` gives way to the status line ccam wrapped, if there was one. If it has the ccam plugin, ccam prints the `/plugin uninstall` command to run in Claude Code.
 - The shortcut commands, `~/.config/ccam`, `~/.local/share/ccam` (with ccam's trash) and `~/.local/state/ccam` are deleted, then the `ccam` command itself.
 
-ccam refuses while an account is running; quit its Claude Code sessions first. A `/usr/bin/ccam` that apt installed stays; remove it afterwards with `sudo apt remove ccam`. On Windows a running program cannot delete itself, so `ccam uninstall` ends by printing the `Remove-Item` command for `ccam.exe`.
+ccam refuses while an account is running; quit its Claude Code sessions first. A `/usr/bin/ccam` that apt installed stays; remove it afterwards with `sudo apt remove ccam`. One that Homebrew installed stays too: `brew uninstall ccam`. On Windows a running program cannot delete itself, so `ccam uninstall` ends by printing the `Remove-Item` command for `ccam.exe`.

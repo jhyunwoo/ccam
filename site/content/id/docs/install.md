@@ -1,11 +1,11 @@
 ---
 title: "Instal ccam"
 metaTitle: "Instal ccam di Linux, macOS, dan Windows"
-description: "Instal ccam di Linux, macOS, atau Windows dengan satu perintah, paket .deb, atau go install, lalu perbarui dengan ccam update. Claude Code harus terpasang dulu."
-updated: 2026-12-26
+description: "Instal ccam di Linux, macOS, atau Windows dengan satu perintah, Homebrew, .deb, atau go install, lalu perbarui dengan ccam update. Pasang Claude Code dulu."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam menjalankan Claude Code untuk Anda, jadi instal [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) lebih dulu dan pastikan `claude --version` bisa dijalankan.
@@ -37,6 +37,14 @@ Skrip ini mengunduh `ccam_windows_<arch>.zip`, memeriksa checksum SHA-256-nya, l
 - Di dalam WSL, ccam bekerja seperti di sistem Linux lainnya.
 
 ## Cara instal lainnya
+
+**Homebrew.** Di macOS dan Linux:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+Pintasan seperti `ccwork` tetap dibuat di `~/.local/bin`, jadi folder itu harus ada di `PATH` Anda. Pintasan itu tetap berfungsi setelah `brew upgrade`.
 
 **Paket Debian dan Ubuntu.** Unduh `ccam_<version>_linux_amd64.deb` dari [halaman rilis](https://github.com/jhyunwoo/ccam/releases), lalu instal:
 
@@ -146,6 +154,12 @@ Menjalankan skrip instalasi sekali lagi juga memperbarui salinan di `~/.local/bi
 
 **Windows.** `ccam update` mengunduh `.zip` untuk Windows. Di Windows, program yang sedang berjalan tidak bisa diganti, jadi biner lama diganti namanya menjadi `ccam.exe.old` dan baru dihapus pada pembaruan berikutnya. Jika masih ada sesi yang berjalan dari `ccam.exe.old` sebelumnya, namanya menjadi `ccam.exe.old-<time>`. Pintasan yang berupa hard link langsung diperbarui sesudahnya. Menjalankan `install.ps1` lagi bekerja dengan cara yang sama, bahkan saat sesi Claude Code masih berjalan dari biner lama, dan menampilkan `OK 2 shortcuts now run the new ccam` setelah memperbarui pintasan hard link.
 
+**Homebrew.** `ccam update` menyerahkan pembaruan ccam yang dipasang Homebrew kepada Homebrew. Perbarui dengan:
+
+```sh
+brew upgrade ccam
+```
+
 **Paket Debian dan Ubuntu.** `ccam update` tidak mengganti `/usr/bin/ccam` yang dipasang apt, tetapi menampilkan langkah berikut. Unduh `ccam_<version>_linux_amd64.deb` yang baru dari [halaman rilis](https://github.com/jhyunwoo/ccam/releases), lalu instal di atas versi lama:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - Folder `~/.claude` yang Anda [impor](/docs/commands) tetap di tempatnya agar `claude` biasa masih bisa memakainya. Jika folder itu ada di sebuah grup, folder itu mendapat kembali salinan semua yang dibagikannya. Status line ccam di `settings.json`-nya diganti dengan status line yang sebelumnya dibungkus ccam, jika ada. Jika folder itu memasang plugin ccam, ccam menampilkan perintah `/plugin uninstall` yang perlu dijalankan di Claude Code.
 - Perintah pintasan, `~/.config/ccam`, `~/.local/share/ccam` (beserta folder sampah ccam), dan `~/.local/state/ccam` dihapus, disusul perintah `ccam` itu sendiri.
 
-ccam menolak menghapus selama masih ada akun yang berjalan; tutup dulu sesi Claude Code akun itu. `/usr/bin/ccam` yang dipasang apt tidak ikut terhapus; hapus sesudahnya dengan `sudo apt remove ccam`. Di Windows, program yang sedang berjalan tidak bisa menghapus dirinya sendiri, jadi `ccam uninstall` diakhiri dengan menampilkan perintah `Remove-Item` untuk `ccam.exe`.
+ccam menolak menghapus selama masih ada akun yang berjalan; tutup dulu sesi Claude Code akun itu. `/usr/bin/ccam` yang dipasang apt tidak ikut terhapus; hapus sesudahnya dengan `sudo apt remove ccam`. ccam yang dipasang Homebrew juga tidak ikut terhapus: `brew uninstall ccam`. Di Windows, program yang sedang berjalan tidak bisa menghapus dirinya sendiri, jadi `ccam uninstall` diakhiri dengan menampilkan perintah `Remove-Item` untuk `ccam.exe`.

@@ -1221,3 +1221,18 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - 하지 않은 것: 2번 VS Code의 폴더별 계정(`claudeProcessWrapper`)은 이 Mac에 VS Code가 없어 확인할 수 없다. 4번의 Homebrew·winget은 바깥 저장소와 계정이 필요하다. 6번 Windows의 `auto_switch`는 대화형 claude를 끝낼 방법이 강제 종료뿐이라 두었다. 셋 다 소유자가 정한다.
 - 리뷰(다른 작업자): 중간 1(`auto_max_usage`를 모두 넘으면 모델의 주간 한도를 빼고 나눔), 낮음 3(대시보드의 되풀이 질문, `dropPick` 뒤의 mtime, 도움말). 모두 고쳤다.
 - 테스트: usage `TestPolicyShare`, cli `TestPickSharesManyWorkersByRoom`·`TestRecentPicks`, e2e `TestWizardOffersToCopyClaudeHome`(pty), 사이트 `the home page lists ccam's strengths…`.
+
+## 2026-12-27: Homebrew, winget, VS Code
+
+- 소유자 요청: 2026-12-26에 남긴 Homebrew·winget과 VS Code의 폴더별 계정을 모두 진행하고, 릴리스와 사이트 배포까지 한다.
+- Homebrew: 탭 `jhyunwoo/homebrew-tap`의 `Formula/ccam.rb`(릴리스의 바이너리를 받는 formula). `scripts/homebrew.sh`가 `checksums.txt`로 쓰고 `scripts/release.sh`가 마지막에 부른다. goreleaser의 `brews`는 폐기 예정이고, cask는 서명하지 않은 바이너리에 격리 속성이 붙어 쓰지 않았다.
+- `brew upgrade`는 옛 버전 폴더(`Cellar/ccam/<버전>`)를 지운다. 단축 명령, 상태 줄, 기다리는 relay가 그 안의 ccam을 가리키면 깨지므로 `fsutil.BrewLink`로 업그레이드 뒤에도 남는 `<prefix>/opt/ccam/…` 경로를 쓴다.
+- `ccam update`·`ccam uninstall`은 Homebrew나 winget이 설치한 ccam을 건드리지 않고 그쪽 명령을 보여 준다(`update.Manager`).
+- winget: `scripts/winget.sh`가 매니페스트를 쓴다. 새 버전마다 microsoft/winget-pkgs에 PR을 내야 하고 심사가 있어 릴리스에서 자동으로 하지 않는다. windows-server에서 `winget validate`는 통과했고, `winget install --manifest`는 관리자가 켜는 설정(LocalManifestFiles)이 꺼져 있어 해 보지 못했다. 사이트 설치 문서에는 PR이 받아들여진 뒤에 적는다.
+- VS Code(1.151, 확장 2.1.358, macOS에서 격리된 HOME으로 확인): 계정마다 VS Code 프로필을 하나 두고 `claudeCode.environmentVariables`에 `CLAUDE_CONFIG_DIR`을 넣는다. 폴더와 프로필의 연결은 VS Code가 기억해 창 둘에서 두 계정이 함께 돌고 재시작해도 남는다. 계정 폴더는 `ccam list --json`의 `dir`로 알 수 있어 새 명령은 만들지 않고 안내(`guides/vs-code`)만 썼다.
+  - `CLAUDE_CONFIG_DIR=… code <폴더>`: 새로 고침에는 남지만, 그 VS Code에서 나중에 여는 폴더가 모두 그 계정이 되고 재시작하면 사라진다.
+  - `claudeCode.claudeProcessWrapper`: 권한 모드가 `default`로 시작하고(anthropics/claude-code#99263), 세션 삭제와 터미널 도구가 꺼진다.
+  - 두 설정 모두 `machine` 범위라 프로젝트의 `.vscode/settings.json`에서는 무시된다.
+- 다른 계정으로 이어 가기: VS Code 확장은 2.1.347부터 거절하고 복사본을 제안한다(#117760, 같은 Team 조직의 좌석끼리도 #118046, 오류 `stored_login_refused`). 터미널의 Claude Code에서는 2026-12-26까지 이런 거절이 없었지만, 같은 검사가 터미널에도 켜지면 `ccam next --continue`와 `auto_switch`가 막힌다. 지켜볼 것.
+- 사이트 테스트 `docs sidebar lists the groups…`는 2026-12-22에 더한 `docs/skills`를 몰라 실패하고 있었다. 시작 페이지를 `docs/skills`로 바꿨다.
+- 테스트: fsutil `TestBrewLink`, update `TestPackageManagerInstallRefused`, e2e `TestShortcutSurvivesBrewUpgrade`(고친 부분을 빼면 실패하는 것을 확인).

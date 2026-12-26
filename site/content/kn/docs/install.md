@@ -1,11 +1,11 @@
 ---
 title: "ccam ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ"
 metaTitle: "Linux, macOS ಮತ್ತು Windows ನಲ್ಲಿ ccam ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ"
-description: "Linux, macOS ಅಥವಾ Windows ನಲ್ಲಿ ಒಂದೇ ಕಮಾಂಡ್, .deb ಪ್ಯಾಕೇಜ್ ಅಥವಾ go install ಬಳಸಿ ccam ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ, ccam update ನಿಂದ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ. ಮೊದಲು Claude Code ಬೇಕು."
-updated: 2026-12-26
+description: "Linux, macOS ಅಥವಾ Windows ನಲ್ಲಿ ಒಂದೇ ಕಮಾಂಡ್, Homebrew, .deb ಅಥವಾ go install ಬಳಸಿ ccam ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ, ccam update ನಿಂದ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ. ಮೊದಲು Claude Code ಬೇಕು."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam ನಿಮಗಾಗಿ Claude Code ಅನ್ನು ಆರಂಭಿಸುವ ಟೂಲ್. ಹಾಗಾಗಿ ಮೊದಲು [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ, `claude --version` ಕೆಲಸ ಮಾಡುತ್ತದೆಯೇ ಎಂದು ನೋಡಿಕೊಳ್ಳಿ.
@@ -37,6 +37,14 @@ irm https://ccam.dev/install.ps1 | iex
 - WSL ಒಳಗೆ ccam ಬೇರೆ ಯಾವುದೇ Linux ಸಿಸ್ಟಮ್‌ನಲ್ಲಿ ಇದ್ದಂತೆಯೇ ಕೆಲಸ ಮಾಡುತ್ತದೆ.
 
 ## ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುವ ಇತರ ವಿಧಾನಗಳು
+
+**Homebrew.** macOS ಮತ್ತು Linux ನಲ್ಲಿ:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+`ccwork` ನಂತಹ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳು ಆಗಲೂ `~/.local/bin` ನಲ್ಲೇ ರಚನೆಯಾಗುತ್ತವೆ; ಹಾಗಾಗಿ ಆ ಫೋಲ್ಡರ್ ನಿಮ್ಮ `PATH` ನಲ್ಲಿ ಇರಬೇಕು. `brew upgrade` ನಂತರವೂ ಅವು ಕೆಲಸ ಮಾಡುತ್ತಲೇ ಇರುತ್ತವೆ.
 
 **Debian ಮತ್ತು Ubuntu ಪ್ಯಾಕೇಜ್.** [ಬಿಡುಗಡೆಗಳ ಪುಟದಿಂದ](https://github.com/jhyunwoo/ccam/releases) `ccam_<version>_linux_amd64.deb` ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ:
 
@@ -146,6 +154,12 @@ ccam --dry-run update
 
 **Windows.** `ccam update` Windows ಗಾಗಿ ಇರುವ `.zip` ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ. Windows ನಲ್ಲಿ ರನ್ ಆಗುತ್ತಿರುವ ಪ್ರೋಗ್ರಾಂ ಅನ್ನು ಬದಲಾಯಿಸಲು ಆಗುವುದಿಲ್ಲ. ಹಾಗಾಗಿ ಹಳೆಯ ಬೈನರಿಯ ಹೆಸರು `ccam.exe.old` ಎಂದು ಬದಲಾಗುತ್ತದೆ; ಮುಂದಿನ ಅಪ್‌ಡೇಟ್ ಅದನ್ನು ಅಳಿಸುತ್ತದೆ. ಹಿಂದಿನ `ccam.exe.old` ನಿಂದ ಯಾವುದಾದರೂ ಸೆಷನ್ ಇನ್ನೂ ರನ್ ಆಗುತ್ತಿದ್ದರೆ, ಹೆಸರು `ccam.exe.old-<time>` ಆಗುತ್ತದೆ. ಅಪ್‌ಡೇಟ್ ಆದ ಕೂಡಲೇ ಹಾರ್ಡ್ ಲಿಂಕ್ ಆಗಿರುವ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳೂ ನವೀಕರಣಗೊಳ್ಳುತ್ತವೆ. ಹಳೆಯ ಬೈನರಿಯಿಂದ Claude Code ಸೆಷನ್ ಇನ್ನೂ ರನ್ ಆಗುತ್ತಿದ್ದರೂ, `install.ps1` ಅನ್ನು ಮತ್ತೆ ರನ್ ಮಾಡಿದಾಗ ಇದೇ ರೀತಿ ನಡೆಯುತ್ತದೆ. ಹಾರ್ಡ್ ಲಿಂಕ್ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳನ್ನು ನವೀಕರಿಸಿದಾಗ ಅದು `OK 2 shortcuts now run the new ccam` ಎಂದು ಮುದ್ರಿಸುತ್ತದೆ.
 
+**Homebrew.** Homebrew ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ ccam ಅನ್ನು `ccam update` ಬದಲಾಯಿಸುವುದಿಲ್ಲ; ಅದನ್ನು Homebrew ಗೇ ಬಿಡುತ್ತದೆ. ಅದನ್ನು ಹೀಗೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ:
+
+```sh
+brew upgrade ccam
+```
+
 **Debian ಮತ್ತು Ubuntu ಪ್ಯಾಕೇಜ್.** apt ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ `/usr/bin/ccam` ಅನ್ನು `ccam update` ಬದಲಾಯಿಸುವುದಿಲ್ಲ; ಅದರ ಬದಲು ಈ ಹಂತಗಳನ್ನು ಮುದ್ರಿಸುತ್ತದೆ. [ಬಿಡುಗಡೆಗಳ ಪುಟದಿಂದ](https://github.com/jhyunwoo/ccam/releases) ಹೊಸ `ccam_<version>_linux_amd64.deb` ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ, ಹಳೆಯದರ ಮೇಲೆಯೇ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - ನೀವು [ಇಂಪೋರ್ಟ್ ಮಾಡಿದ](/docs/commands) `~/.claude` ಫೋಲ್ಡರ್ ಸಾಮಾನ್ಯ `claude` ಗಾಗಿ ಇದ್ದಲ್ಲೇ ಉಳಿಯುತ್ತದೆ. ಅದು ಯಾವುದಾದರೂ ಗುಂಪಿನಲ್ಲಿದ್ದರೆ, ಅದು ಹಂಚಿಕೊಂಡಿದ್ದ ಎಲ್ಲದರ ನಕಲು ಅದಕ್ಕೆ ವಾಪಸ್ ಸಿಗುತ್ತದೆ. ccam ತನ್ನ ಸ್ಟೇಟಸ್ ಲೈನ್‌ನೊಳಗೆ ಹಿಂದಿನ ಸ್ಟೇಟಸ್ ಲೈನ್ ಒಂದನ್ನು ಸೇರಿಸಿಕೊಂಡಿದ್ದರೆ, ಫೋಲ್ಡರ್‌ನ `settings.json` ನಲ್ಲಿ ccam ಸ್ಟೇಟಸ್ ಲೈನ್‌ನ ಜಾಗಕ್ಕೆ ಆ ಹಳೆಯದು ಮರಳುತ್ತದೆ. ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ccam ಪ್ಲಗಿನ್ ಇದ್ದರೆ, Claude Code ನಲ್ಲಿ ರನ್ ಮಾಡಬೇಕಾದ `/plugin uninstall` ಕಮಾಂಡ್ ಅನ್ನು ccam ಮುದ್ರಿಸುತ್ತದೆ.
 - ಶಾರ್ಟ್‌ಕಟ್ ಕಮಾಂಡ್‌ಗಳು, `~/.config/ccam`, `~/.local/share/ccam` (ccam ನ ಕಸದ ಫೋಲ್ಡರ್ ಸಹಿತ) ಮತ್ತು `~/.local/state/ccam` ಅಳಿಸಿಹೋಗುತ್ತವೆ; ಕೊನೆಗೆ `ccam` ಕಮಾಂಡ್ ಕೂಡ.
 
-ಯಾವುದಾದರೂ ಖಾತೆ ರನ್ ಆಗುತ್ತಿರುವಾಗ ccam ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಒಪ್ಪುವುದಿಲ್ಲ; ಮೊದಲು ಆ ಖಾತೆಯ Claude Code ಸೆಷನ್‌ಗಳನ್ನು ಮುಚ್ಚಿ. apt ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ `/usr/bin/ccam` ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ; ಆಮೇಲೆ ಅದನ್ನು `sudo apt remove ccam` ಬಳಸಿ ತೆಗೆದುಹಾಕಿ. Windows ನಲ್ಲಿ ರನ್ ಆಗುತ್ತಿರುವ ಪ್ರೋಗ್ರಾಂ ತನ್ನನ್ನು ತಾನೇ ಅಳಿಸಲಾರದು. ಹಾಗಾಗಿ `ccam uninstall` ಕೊನೆಯಲ್ಲಿ `ccam.exe` ಗಾಗಿ `Remove-Item` ಕಮಾಂಡ್ ಅನ್ನು ಮುದ್ರಿಸುತ್ತದೆ.
+ಯಾವುದಾದರೂ ಖಾತೆ ರನ್ ಆಗುತ್ತಿರುವಾಗ ccam ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಒಪ್ಪುವುದಿಲ್ಲ; ಮೊದಲು ಆ ಖಾತೆಯ Claude Code ಸೆಷನ್‌ಗಳನ್ನು ಮುಚ್ಚಿ. apt ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ `/usr/bin/ccam` ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ; ಆಮೇಲೆ ಅದನ್ನು `sudo apt remove ccam` ಬಳಸಿ ತೆಗೆದುಹಾಕಿ. Homebrew ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ ccam ಕೂಡ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ: `brew uninstall ccam` ರನ್ ಮಾಡಿ. Windows ನಲ್ಲಿ ರನ್ ಆಗುತ್ತಿರುವ ಪ್ರೋಗ್ರಾಂ ತನ್ನನ್ನು ತಾನೇ ಅಳಿಸಲಾರದು. ಹಾಗಾಗಿ `ccam uninstall` ಕೊನೆಯಲ್ಲಿ `ccam.exe` ಗಾಗಿ `Remove-Item` ಕಮಾಂಡ್ ಅನ್ನು ಮುದ್ರಿಸುತ್ತದೆ.

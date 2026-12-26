@@ -1,11 +1,11 @@
 ---
 title: "Instalar ccam"
 metaTitle: "Instalar ccam en Linux, macOS y Windows"
-description: "Instala ccam en Linux, macOS o Windows con un comando, un paquete .deb o go install, y actualízalo con ccam update. Antes debes tener instalado Claude Code."
-updated: 2026-12-26
+description: "Instala ccam en Linux, macOS o Windows con un comando, Homebrew, un paquete .deb o go install, y actualízalo con ccam update. Requiere tener Claude Code."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam inicia Claude Code por ti, así que primero instala [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) y comprueba que `claude --version` funciona.
@@ -37,6 +37,14 @@ El script descarga `ccam_windows_<arch>.zip`, comprueba su suma de verificación
 - En WSL, ccam funciona igual que en cualquier otro sistema Linux.
 
 ## Otras formas de instalar
+
+**Homebrew.** En macOS y Linux:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+Los atajos como `ccwork` se siguen creando en `~/.local/bin`, así que esa carpeta debe estar en tu `PATH`. Siguen funcionando después de `brew upgrade`.
 
 **Paquete para Debian y Ubuntu.** Descarga `ccam_<version>_linux_amd64.deb` de la [página de versiones](https://github.com/jhyunwoo/ccam/releases) e instálalo:
 
@@ -146,6 +154,12 @@ Volver a ejecutar el script de instalación también actualiza la copia de `~/.l
 
 **Windows.** `ccam update` descarga el `.zip` para Windows. En Windows no se puede reemplazar un programa en ejecución, así que el binario antiguo pasa a llamarse `ccam.exe.old`, y la siguiente actualización lo elimina; si todavía hay una sesión que se ejecuta desde un `ccam.exe.old` anterior, el nombre es `ccam.exe.old-<time>`. Justo después se renuevan los atajos que son enlaces duros. Volver a ejecutar `install.ps1` funciona igual, aunque una sesión de Claude Code siga ejecutándose desde el binario antiguo, e imprime `OK 2 shortcuts now run the new ccam` cuando renueva atajos que son enlaces duros.
 
+**Homebrew.** `ccam update` deja en manos de Homebrew un ccam instalado con Homebrew. Actualízalo con:
+
+```sh
+brew upgrade ccam
+```
+
 **Paquete para Debian y Ubuntu.** `ccam update` no reemplaza un `/usr/bin/ccam` instalado con apt; en su lugar, muestra estos pasos. Descarga el nuevo `ccam_<version>_linux_amd64.deb` de la [página de versiones](https://github.com/jhyunwoo/ccam/releases) e instálalo encima del anterior:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - Una carpeta `~/.claude` que hayas [importado](/docs/commands) se queda donde está, para que `claude` a secas la siga usando. Si está en un grupo, recupera una copia de todo lo que compartía. En su `settings.json`, la línea de estado de ccam deja paso a la línea de estado que ccam envolvía, si la había. Si tiene el plugin de ccam, ccam imprime el comando `/plugin uninstall` que debes ejecutar en Claude Code.
 - Se eliminan los atajos, `~/.config/ccam`, `~/.local/share/ccam` (con la papelera de ccam) y `~/.local/state/ccam`, y por último el propio comando `ccam`.
 
-ccam se niega a desinstalar mientras haya una cuenta en ejecución; cierra antes sus sesiones de Claude Code. Un `/usr/bin/ccam` instalado con apt se queda; quítalo después con `sudo apt remove ccam`. En Windows, un programa en ejecución no puede eliminarse a sí mismo, así que `ccam uninstall` termina imprimiendo el comando `Remove-Item` para `ccam.exe`.
+ccam se niega a desinstalar mientras haya una cuenta en ejecución; cierra antes sus sesiones de Claude Code. Un `/usr/bin/ccam` instalado con apt se queda; quítalo después con `sudo apt remove ccam`. Uno instalado con Homebrew también se queda: `brew uninstall ccam`. En Windows, un programa en ejecución no puede eliminarse a sí mismo, así que `ccam uninstall` termina imprimiendo el comando `Remove-Item` para `ccam.exe`.

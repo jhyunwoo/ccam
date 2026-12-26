@@ -1,11 +1,11 @@
 ---
 title: "ccamのインストール"
 metaTitle: "Linux、macOS、Windowsにccamをインストール"
-description: "Linux、macOS、Windowsに、コマンド1つ、.debパッケージ、go installのいずれかでccamをインストールし、ccam updateで更新します。先にClaude Codeが必要です。"
-updated: 2026-12-26
+description: "Linux、macOS、Windowsに、コマンド1つ、Homebrew、.deb、go installのいずれかでccamをインストールし、ccam updateで更新します。先にClaude Codeが必要です。"
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccamはClaude Codeを起動するツールなので、先に[Claude Code](https://docs.claude.com/en/docs/claude-code/overview)をインストールし、`claude --version`が実行できることを確認してください。
@@ -37,6 +37,14 @@ irm https://ccam.dev/install.ps1 | iex
 - WSLの中でも、ccamはほかのLinuxシステムと同じように動きます。
 
 ## そのほかのインストール方法
+
+**Homebrew。** macOSとLinuxで使えます。
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+`ccwork`などのショートカットは、この場合も`~/.local/bin`に作成されるので、このフォルダーが`PATH`に入っている必要があります。`brew upgrade`のあとも、ショートカットはそのまま使えます。
 
 **DebianとUbuntuのパッケージ。** [リリースページ](https://github.com/jhyunwoo/ccam/releases)から`ccam_<version>_linux_amd64.deb`をダウンロードして、インストールします。
 
@@ -146,6 +154,12 @@ ccam --dry-run update
 
 **Windows。** `ccam update`はWindows用の`.zip`をダウンロードします。Windowsでは実行中のプログラムを置き換えられないため、古いバイナリは`ccam.exe.old`という名前に変わり、次のアップデートで削除されます。以前の`ccam.exe.old`からまだセッションが動いている間は、名前が`ccam.exe.old-<time>`になります。ハードリンクになっているショートカットは、その直後に作り直されます。`install.ps1`をもう一度実行した場合も同じように動き、古いバイナリでClaude Codeのセッションが動いていても更新できます。ハードリンクのショートカットを作り直したときは、`OK 2 shortcuts now run the new ccam`と表示します。
 
+**Homebrew。** Homebrewでインストールしたccamの更新は、`ccam update`では行わず、Homebrewに任せます。次のコマンドで更新してください。
+
+```sh
+brew upgrade ccam
+```
+
 **DebianとUbuntuのパッケージ。** `ccam update`は、aptでインストールした`/usr/bin/ccam`を置き換えず、代わりに次の手順を表示します。[リリースページ](https://github.com/jhyunwoo/ccam/releases)から新しい`ccam_<version>_linux_amd64.deb`をダウンロードし、古いパッケージに上書きしてインストールします。
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - [インポートした](/docs/commands)`~/.claude`フォルダーは、素の`claude`で使えるように、その場所に残します。グループに入っていれば、共有していたものすべてのコピーをフォルダーに戻します。フォルダーの`settings.json`にあるccamのステータスラインは、ccamがラップしていたステータスラインがあればそれに戻します。ccamプラグインが入っている場合は、Claude Codeで実行する`/plugin uninstall`コマンドを表示します。
 - ショートカットコマンド、`~/.config/ccam`、`~/.local/share/ccam`（ccamのごみ箱を含む）、`~/.local/state/ccam`を削除し、最後に`ccam`コマンド自体を削除します。
 
-実行中のアカウントがあると、ccamはアンインストールを拒否します。先にそのアカウントのClaude Codeのセッションを終了してください。aptでインストールした`/usr/bin/ccam`は残るので、あとで`sudo apt remove ccam`で削除してください。Windowsでは実行中のプログラムが自分自身を削除できないため、`ccam uninstall`は最後に`ccam.exe`を削除する`Remove-Item`コマンドを表示して終わります。
+実行中のアカウントがあると、ccamはアンインストールを拒否します。先にそのアカウントのClaude Codeのセッションを終了してください。aptでインストールした`/usr/bin/ccam`は残るので、あとで`sudo apt remove ccam`で削除してください。Homebrewでインストールしたものも残るので、`brew uninstall ccam`で削除してください。Windowsでは実行中のプログラムが自分自身を削除できないため、`ccam uninstall`は最後に`ccam.exe`を削除する`Remove-Item`コマンドを表示して終わります。

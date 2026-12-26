@@ -1,11 +1,11 @@
 ---
 title: "ccam kurulumu"
 metaTitle: "Linux, macOS ve Windows'ta ccam kurulumu"
-description: "ccam'i Linux, macOS veya Windows'a tek komutla, .deb paketiyle ya da go install ile kurun, ccam update ile güncelleyin. Önce Claude Code kurulu olmalıdır."
-updated: 2026-12-26
+description: "ccam'i Linux, macOS veya Windows'a tek komutla, Homebrew, .deb paketi ya da go install ile kurun, ccam update ile güncelleyin. Önce Claude Code kurulu olmalı."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam, Claude Code'u sizin yerinize başlatır. Bu yüzden önce [Claude Code'u](https://docs.claude.com/en/docs/claude-code/overview) kurun ve `claude --version` komutunun çalıştığından emin olun.
@@ -37,6 +37,14 @@ Betik `ccam_windows_<arch>.zip` dosyasını indirir, SHA-256 sağlama toplamın�
 - WSL içinde ccam, diğer Linux sistemlerindeki gibi çalışır.
 
 ## Diğer kurulum yolları
+
+**Homebrew.** macOS ve Linux'ta:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+`ccwork` gibi kısayollar yine `~/.local/bin` klasöründe oluşturulur; bu yüzden bu klasörün `PATH` içinde olması gerekir. `brew upgrade` sonrasında da çalışmaya devam ederler.
 
 **Debian ve Ubuntu paketi.** `ccam_<version>_linux_amd64.deb` dosyasını [sürümler sayfasından](https://github.com/jhyunwoo/ccam/releases) indirip kurun:
 
@@ -146,6 +154,12 @@ Kurulum betiğini yeniden çalıştırırsanız `~/.local/bin` içindeki kopya d
 
 **Windows.** `ccam update`, Windows için `.zip` dosyasını indirir. Windows'ta çalışan bir program değiştirilemediği için eski ikili dosyanın adı `ccam.exe.old` yapılır ve bir sonraki güncelleme bu dosyayı siler. Önceki bir `ccam.exe.old` dosyasından çalışan bir oturum hâlâ açıksa ad `ccam.exe.old-<time>` olur. Sabit bağlantı olan kısayollar hemen ardından yenilenir. `install.ps1` betiğini yeniden çalıştırdığınızda da aynı şey olur (bir Claude Code oturumu hâlâ eski ikili dosyadan çalışıyor olsa bile); betik sabit bağlantılı kısayolları yenilediğinde `OK 2 shortcuts now run the new ccam` yazdırır.
 
+**Homebrew.** `ccam update`, Homebrew ile kurulmuş bir ccam'i Homebrew'a bırakır. Onu şu komutla güncelleyin:
+
+```sh
+brew upgrade ccam
+```
+
 **Debian ve Ubuntu paketi.** `ccam update`, apt ile kurulmuş bir `/usr/bin/ccam` dosyasını değiştirmez; bunun yerine şu adımları yazdırır: yeni `ccam_<version>_linux_amd64.deb` dosyasını [sürümler sayfasından](https://github.com/jhyunwoo/ccam/releases) indirin ve eskisinin üzerine kurun:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - [İçe aktardığınız](/docs/commands) bir `~/.claude` klasörü, düz `claude` kullanmaya devam edebilmeniz için yerinde kalır. Klasör bir gruptaysa paylaştığı her şeyin bir kopyasını geri alır. `settings.json` dosyasındaki ccam durum satırı, ccam'in sarmaladığı bir durum satırı varsa yerini ona bırakır. Klasörde ccam eklentisi kuruluysa ccam, Claude Code içinde çalıştırmanız gereken `/plugin uninstall` komutunu yazdırır.
 - Kısayol komutları, `~/.config/ccam`, `~/.local/share/ccam` (ccam'in çöp klasörü dahil) ve `~/.local/state/ccam` silinir; en son da `ccam` komutunun kendisi.
 
-Çalışan bir hesap varsa ccam kaldırmayı reddeder; önce o hesabın Claude Code oturumlarını kapatın. apt ile kurulmuş bir `/usr/bin/ccam` yerinde kalır; onu ardından `sudo apt remove ccam` ile kaldırın. Windows'ta çalışan bir program kendini silemez; bu yüzden `ccam uninstall` son olarak `ccam.exe` için `Remove-Item` komutunu yazdırır.
+Çalışan bir hesap varsa ccam kaldırmayı reddeder; önce o hesabın Claude Code oturumlarını kapatın. apt ile kurulmuş bir `/usr/bin/ccam` yerinde kalır; onu ardından `sudo apt remove ccam` ile kaldırın. Homebrew ile kurulmuş olan da yerinde kalır: `brew uninstall ccam`. Windows'ta çalışan bir program kendini silemez; bu yüzden `ccam uninstall` son olarak `ccam.exe` için `Remove-Item` komutunu yazdırır.

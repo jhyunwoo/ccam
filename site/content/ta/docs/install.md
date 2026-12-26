@@ -1,11 +1,11 @@
 ---
 title: "ccam-ஐ நிறுவுதல்"
 metaTitle: "Linux, macOS, Windows-இல் ccam-ஐ நிறுவுதல்"
-description: "Linux, macOS, Windows-இல் ccam-ஐ ஒரே கட்டளை, .deb தொகுப்பு அல்லது go install மூலம் நிறுவி, ccam update-ஆல் புதுப்பியுங்கள். முதலில் Claude Code தேவை."
-updated: 2026-12-26
+description: "Linux, macOS, Windows-இல் ccam-ஐ ஒரே கட்டளை, Homebrew, .deb அல்லது go install மூலம் நிறுவி, ccam update-ஆல் புதுப்பியுங்கள். முதலில் Claude Code தேவை."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam, Claude Code-ஐத் தொடங்கி வைக்கும் கருவி. அதனால் முதலில் [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)-ஐ நிறுவி, `claude --version` வேலை செய்கிறதா என்று பாருங்கள்.
@@ -37,6 +37,14 @@ irm https://ccam.dev/install.ps1 | iex
 - WSL-க்குள், மற்ற Linux கணினிகளில் போலவே ccam வேலை செய்யும்.
 
 ## நிறுவ வேறு வழிகள்
+
+**Homebrew.** macOS, Linux-இல்:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+`ccwork` போன்ற குறுக்குவழிகள் அப்போதும் `~/.local/bin`-இல்தான் உருவாகும்; அதனால் அந்தக் கோப்புறை உங்கள் `PATH`-இல் இருக்க வேண்டும். `brew upgrade`-க்குப் பிறகும் அவை தொடர்ந்து வேலை செய்யும்.
 
 **Debian, Ubuntu தொகுப்பு.** [வெளியீடுகள் பக்கத்திலிருந்து](https://github.com/jhyunwoo/ccam/releases) `ccam_<version>_linux_amd64.deb`-ஐப் பதிவிறக்கி நிறுவுங்கள்:
 
@@ -146,6 +154,12 @@ ccam --dry-run update
 
 **Windows.** `ccam update` Windows-க்கான `.zip`-ஐப் பதிவிறக்கும். Windows-இல் இயங்கிக்கொண்டிருக்கும் நிரலை மாற்ற முடியாது. அதனால் ccam பழைய binary-இன் பெயரை `ccam.exe.old` என்று மாற்றும்; அடுத்த புதுப்பிப்பு அதை நீக்கும். முந்தைய `ccam.exe.old`-இலிருந்து ஓர் அமர்வு இன்னும் இயங்கிக்கொண்டிருந்தால், பெயர் `ccam.exe.old-<time>` ஆக இருக்கும். hard link ஆக உள்ள குறுக்குவழிகளையும் உடனே புதுப்பிக்கும். பழைய binary-இலிருந்து ஒரு Claude Code அமர்வு இன்னும் இயங்கிக்கொண்டிருந்தாலும், `install.ps1`-ஐ மீண்டும் இயக்கினால் இதே மாதிரி நடக்கும்; hard link குறுக்குவழிகளைப் புதுப்பிக்கும்போது `OK 2 shortcuts now run the new ccam` என்று அச்சிடும்.
 
+**Homebrew.** Homebrew நிறுவிய ccam-ஐ `ccam update` மாற்றாது; அதை Homebrew-இடமே விட்டுவிடும். அதை இப்படிப் புதுப்பியுங்கள்:
+
+```sh
+brew upgrade ccam
+```
+
 **Debian, Ubuntu தொகுப்பு.** apt நிறுவிய `/usr/bin/ccam`-ஐ `ccam update` மாற்றாது; அதற்குப் பதிலாக இந்தப் படிகளை அச்சிடும். [வெளியீடுகள் பக்கத்திலிருந்து](https://github.com/jhyunwoo/ccam/releases) புதிய `ccam_<version>_linux_amd64.deb`-ஐப் பதிவிறக்கி, பழையதன் மேலேயே நிறுவுங்கள்:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - நீங்கள் [இறக்குமதி செய்த](/docs/commands) `~/.claude` கோப்புறை, வெறும் `claude`-க்காக இருக்கும் இடத்திலேயே இருக்கும். அது ஒரு குழுவில் இருந்தால், தான் பகிர்ந்த எல்லாவற்றின் நகலும் அதற்குத் திரும்பக் கிடைக்கும். ccam முன்பு சுற்றிய (wrap செய்த) நிலை வரி ஒன்று இருந்தால், அதன் `settings.json`-இல் உள்ள ccam நிலை வரி விலகி, அந்தப் பழைய நிலை வரி திரும்ப வரும். அதில் ccam plugin இருந்தால், Claude Code-இல் இயக்க வேண்டிய `/plugin uninstall` கட்டளையை ccam அச்சிடும்.
 - குறுக்குவழிக் கட்டளைகள், `~/.config/ccam`, `~/.local/share/ccam` (ccam-இன் குப்பைக் கோப்புறையுடன்), `~/.local/state/ccam` ஆகியவை நீக்கப்படும்; கடைசியாக `ccam` கட்டளையும் நீக்கப்படும்.
 
-ஏதாவது ஒரு கணக்கு இயங்கிக்கொண்டிருந்தால் ccam மறுக்கும்; முதலில் அதன் Claude Code அமர்வுகளை மூடுங்கள். apt நிறுவிய `/usr/bin/ccam` அப்படியே இருக்கும்; பிறகு `sudo apt remove ccam` கொண்டு அதை நீக்குங்கள். Windows-இல் இயங்கும் நிரல் தன்னைத் தானே நீக்க முடியாது. அதனால் `ccam uninstall` இறுதியில் `ccam.exe`-க்கான `Remove-Item` கட்டளையை அச்சிடும்.
+ஏதாவது ஒரு கணக்கு இயங்கிக்கொண்டிருந்தால் ccam மறுக்கும்; முதலில் அதன் Claude Code அமர்வுகளை மூடுங்கள். apt நிறுவிய `/usr/bin/ccam` அப்படியே இருக்கும்; பிறகு `sudo apt remove ccam` கொண்டு அதை நீக்குங்கள். Homebrew நிறுவிய ccam-உம் அப்படியே இருக்கும்: `brew uninstall ccam` இயக்குங்கள். Windows-இல் இயங்கும் நிரல் தன்னைத் தானே நீக்க முடியாது. அதனால் `ccam uninstall` இறுதியில் `ccam.exe`-க்கான `Remove-Item` கட்டளையை அச்சிடும்.

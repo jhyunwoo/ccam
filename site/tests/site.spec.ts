@@ -160,7 +160,7 @@ test("on this page links to every section heading", async ({ page }) => {
 });
 
 test("docs sidebar lists the groups in reading order, and next crosses groups", async ({ page }) => {
-  await page.goto("/en/docs/quick-start");
+  await page.goto("/en/docs/skills");
   await expect(page.locator(".sidebar .group-title")).toHaveText(["Getting started", "Core features", "How it works", "More features", "Guides", "Reference", "Blog"]);
   await expect(page.locator(".pager .next")).toHaveAttribute("href", "/en/features/accounts");
 });

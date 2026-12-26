@@ -1,11 +1,11 @@
 ---
 title: ccam 설치
 metaTitle: Linux, macOS, Windows에 ccam 설치
-description: "Linux, macOS, Windows에서 명령 한 줄이나 .deb 패키지, go install로 ccam을 설치하고 ccam update로 업데이트합니다. Claude Code가 먼저 설치되어 있어야 합니다."
-updated: 2026-12-26
+description: "Linux, macOS, Windows에서 명령 한 줄이나 Homebrew, .deb 패키지, go install로 ccam을 설치하고 ccam update로 업데이트합니다. Claude Code를 먼저 설치하세요."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam은 Claude Code를 대신 실행해 주는 도구이므로 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)를 먼저 설치하고 `claude --version`이 동작하는지 확인하세요.
@@ -37,6 +37,14 @@ irm https://ccam.dev/install.ps1 | iex
 - WSL 안에서는 다른 Linux와 똑같이 동작합니다.
 
 ## 다른 설치 방법
+
+**Homebrew.** macOS와 Linux에서 씁니다.
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+`ccwork` 같은 단축 명령은 이때도 `~/.local/bin`에 만들어지므로 이 폴더가 `PATH`에 있어야 합니다. `brew upgrade` 뒤에도 그대로 동작합니다.
 
 **Debian·Ubuntu 패키지.** [릴리스 페이지](https://github.com/jhyunwoo/ccam/releases)에서 `ccam_<version>_linux_amd64.deb`를 내려받아 설치합니다.
 
@@ -146,6 +154,12 @@ ccam --dry-run update
 
 **Windows.** `ccam update`는 Windows용 `.zip`을 내려받습니다. Windows에서는 실행 중인 프로그램을 교체할 수 없으므로 기존 바이너리 이름을 `ccam.exe.old`로 바꾸고, 다음 업데이트 때 지웁니다. 이전 `ccam.exe.old`로 실행 중인 세션이 남아 있으면 이름이 `ccam.exe.old-<time>`이 됩니다. 하드 링크로 만든 단축 명령은 업데이트 직후 새로 만듭니다. `install.ps1`을 다시 실행해도 똑같이 동작하며, 이전 바이너리로 Claude Code 세션이 실행 중이어도 됩니다. 하드 링크 단축 명령을 새로 만들면 `OK 2 shortcuts now run the new ccam`을 출력합니다.
 
+**Homebrew.** Homebrew로 설치한 ccam은 `ccam update`가 교체하지 않습니다. 아래 명령으로 업데이트하세요.
+
+```sh
+brew upgrade ccam
+```
+
 **Debian·Ubuntu 패키지.** `ccam update`는 apt가 설치한 `/usr/bin/ccam`을 교체하지 않고 대신 아래 단계를 안내합니다. [릴리스 페이지](https://github.com/jhyunwoo/ccam/releases)에서 새 `ccam_<version>_linux_amd64.deb`를 내려받아 기존 패키지 위에 설치하세요.
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - [가져온](/docs/commands) `~/.claude` 폴더는 일반 `claude`가 계속 쓸 수 있도록 제자리에 둡니다. 그룹에 속해 있었다면 공유하던 항목을 모두 복사해 돌려줍니다. `settings.json`에 들어 있던 ccam 상태 표시줄은 ccam이 감싸고 있던 원래 상태 표시줄이 있으면 그 상태 표시줄로 되돌립니다. ccam 플러그인이 설치되어 있으면 Claude Code에서 실행할 `/plugin uninstall` 명령을 알려 줍니다.
 - 단축 명령, `~/.config/ccam`, `~/.local/share/ccam`(ccam 휴지통 포함), `~/.local/state/ccam`을 지운 뒤 마지막으로 `ccam` 명령을 지웁니다.
 
-계정이 실행 중이면 거부하므로 먼저 그 계정의 Claude Code 세션을 종료하세요. apt로 설치한 `/usr/bin/ccam`은 남으니 나중에 `sudo apt remove ccam`으로 지우세요. Windows에서는 실행 중인 프로그램이 자신을 지울 수 없으므로 `ccam uninstall`이 마지막에 `ccam.exe`를 지우는 `Remove-Item` 명령을 출력합니다.
+계정이 실행 중이면 거부하므로 먼저 그 계정의 Claude Code 세션을 종료하세요. apt로 설치한 `/usr/bin/ccam`은 남으니 나중에 `sudo apt remove ccam`으로 지우세요. Homebrew로 설치한 ccam도 남으며, `brew uninstall ccam`으로 지웁니다. Windows에서는 실행 중인 프로그램이 자신을 지울 수 없으므로 `ccam uninstall`이 마지막에 `ccam.exe`를 지우는 `Remove-Item` 명령을 출력합니다.

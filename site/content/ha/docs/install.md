@@ -1,11 +1,11 @@
 ---
 title: "Girka ccam"
 metaTitle: "Girka ccam a Linux, macOS da Windows"
-description: "Girka ccam a Linux, macOS ko Windows da umarni ɗaya, kunshin .deb ko go install, sannan ka sabunta shi da ccam update. Ka fara girka Claude Code tukuna."
-updated: 2026-12-26
+description: "Girka ccam a Linux, macOS ko Windows da umarni ɗaya, Homebrew, .deb ko go install, sannan ka sabunta shi da ccam update. Ka fara girka Claude Code tukuna."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam ne ke fara maka Claude Code, don haka ka fara girka [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) kafin komai, ka kuma tabbatar `claude --version` yana aiki.
@@ -37,6 +37,14 @@ Umarnin yana sauke `ccam_windows_<arch>.zip`, ya duba checksum ɗinsa na SHA-256
 - A cikin WSL, ccam yana aiki kamar yadda yake aiki a kowane tsarin Linux.
 
 ## Wasu hanyoyin girkawa
+
+**Homebrew.** A macOS da Linux:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+Har yanzu ana ƙirƙirar gajerun umarni kamar `ccwork` a `~/.local/bin`, don haka dole wannan foldar ta kasance cikin `PATH` ɗinka. Suna ci gaba da aiki bayan `brew upgrade`.
 
 **Kunshin Debian da Ubuntu.** Sauke `ccam_<version>_linux_amd64.deb` daga [shafin saki](https://github.com/jhyunwoo/ccam/releases), sannan ka girka shi:
 
@@ -146,6 +154,12 @@ Sake gudanar da rubutun girkawa shi ma yana sabunta kwafin da ke `~/.local/bin`.
 
 **Windows.** `ccam update` yana sauke `.zip` na Windows. A Windows ba a iya maye gurbin shirin da ke gudana, don haka ccam yana sauya sunan tsohon binary zuwa `ccam.exe.old`, wanda sabuntawa ta gaba za ta goge; idan wani zama yana gudana daga `ccam.exe.old` na baya, sunan zai zama `ccam.exe.old-<time>`. Nan take bayan haka, ccam yana sabunta gajerun umarnin da suke hard links. Sake gudanar da `install.ps1` yana aiki haka ma, ko da zaman Claude Code yana gudana daga tsohon binary, kuma yana buga `OK 2 shortcuts now run the new ccam` idan ya sabunta gajerun umarnin da suke hard links.
 
+**Homebrew.** `ccam update` yana bar wa Homebrew sabunta ccam da Homebrew ya girka. Ka sabunta shi da:
+
+```sh
+brew upgrade ccam
+```
+
 **Kunshin Debian da Ubuntu.** `ccam update` ba ya maye gurbin `/usr/bin/ccam` da apt ya girka; maimakon haka yana buga waɗannan matakan. Sauke sabon `ccam_<version>_linux_amd64.deb` daga [shafin saki](https://github.com/jhyunwoo/ccam/releases), sannan ka girka shi a kan tsohon:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - Foldar `~/.claude` da ka [shigo da ita](/docs/commands) tana nan a inda take, don `claude` kai tsaye ya ci gaba da amfani da ita. Idan tana cikin rukuni, za ta sake samun kwafin duk abin da take rabawa. Layin matsayi na ccam da ke cikin `settings.json` ɗinta zai koma layin matsayin da ccam ya naɗe, idan akwai shi. Idan tana da plugin ɗin ccam, ccam zai buga umarnin `/plugin uninstall` da za ka gudanar a Claude Code.
 - Yana goge gajerun umarni, `~/.config/ccam`, `~/.local/share/ccam` (tare da sharar ccam) da `~/.local/state/ccam`, sannan daga ƙarshe umarnin `ccam` kansa.
 
-ccam ba zai yi wannan ba yayin da wani asusu ke aiki; ka fara rufe zaman Claude Code nasa. `/usr/bin/ccam` da apt ya girka yana nan; ka cire shi daga baya da `sudo apt remove ccam`. A Windows shirin da ke gudana ba zai iya goge kansa ba, don haka `ccam uninstall` yana ƙarewa da buga umarnin `Remove-Item` na `ccam.exe`.
+ccam ba zai yi wannan ba yayin da wani asusu ke aiki; ka fara rufe zaman Claude Code nasa. `/usr/bin/ccam` da apt ya girka yana nan; ka cire shi daga baya da `sudo apt remove ccam`. Wanda Homebrew ya girka shi ma yana nan: `brew uninstall ccam`. A Windows shirin da ke gudana ba zai iya goge kansa ba, don haka `ccam uninstall` yana ƙarewa da buga umarnin `Remove-Item` na `ccam.exe`.

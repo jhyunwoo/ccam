@@ -1,11 +1,11 @@
 ---
 title: "ติดตั้ง ccam"
 metaTitle: "ติดตั้ง ccam บน Linux, macOS และ Windows"
-description: "ติดตั้ง ccam บน Linux, macOS หรือ Windows ด้วยคำสั่งเดียว แพ็กเกจ .deb หรือ go install แล้วอัปเดตด้วย ccam update โดยต้องติดตั้ง Claude Code ไว้ก่อน"
-updated: 2026-12-26
+description: "ติดตั้ง ccam บน Linux, macOS หรือ Windows ด้วยคำสั่งเดียว Homebrew ไฟล์ .deb หรือ go install แล้วอัปเดตด้วย ccam update โดยต้องติดตั้ง Claude Code ไว้ก่อน"
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam เป็นตัวเปิด Claude Code ให้คุณ จึงต้องติดตั้ง [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ก่อน แล้วลองรัน `claude --version` ให้แน่ใจว่าใช้งานได้
@@ -37,6 +37,14 @@ irm https://ccam.dev/install.ps1 | iex
 - ใน WSL ก็ใช้ ccam ได้เหมือนบน Linux ระบบอื่น
 
 ## วิธีติดตั้งแบบอื่น
+
+**Homebrew** บน macOS และ Linux:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+ccam ยังคงสร้างคำสั่งลัดอย่าง `ccwork` ไว้ใน `~/.local/bin` โฟลเดอร์นี้จึงต้องอยู่ใน `PATH` ของคุณ และคำสั่งลัดยังใช้ได้ตามเดิมหลังรัน `brew upgrade`
 
 **แพ็กเกจสำหรับ Debian และ Ubuntu** ดาวน์โหลด `ccam_<version>_linux_amd64.deb` จาก[หน้า Releases](https://github.com/jhyunwoo/ccam/releases) แล้วติดตั้ง:
 
@@ -146,6 +154,12 @@ ccam --dry-run update
 
 **Windows** `ccam update` จะดาวน์โหลดไฟล์ `.zip` สำหรับ Windows และเนื่องจาก Windows ไม่ยอมให้แทนที่โปรแกรมที่กำลังทำงานอยู่ ccam จึงเปลี่ยนชื่อไบนารีเดิมเป็น `ccam.exe.old` ซึ่งการอัปเดตครั้งถัดไปจะลบทิ้ง แต่ถ้ายังมีเซสชันที่รันจาก `ccam.exe.old` ตัวก่อนหน้าอยู่ ชื่อจะเป็น `ccam.exe.old-<time>` แทน จากนั้น ccam จะสร้างคำสั่งลัดที่เป็นฮาร์ดลิงก์ใหม่ทันที การรัน `install.ps1` ซ้ำก็ทำงานแบบเดียวกัน แม้จะยังมีเซสชัน Claude Code ที่รันจากไบนารีเดิมอยู่ และเมื่อสร้างคำสั่งลัดที่เป็นฮาร์ดลิงก์ใหม่แล้ว สคริปต์จะพิมพ์ `OK 2 shortcuts now run the new ccam`
 
+**Homebrew** ถ้าติดตั้ง ccam ผ่าน Homebrew `ccam update` จะปล่อยให้ Homebrew เป็นผู้อัปเดต ให้อัปเดตด้วยคำสั่งนี้:
+
+```sh
+brew upgrade ccam
+```
+
 **แพ็กเกจสำหรับ Debian และ Ubuntu** `ccam update` จะไม่แทนที่ `/usr/bin/ccam` ที่ติดตั้งผ่าน apt แต่จะพิมพ์ขั้นตอนต่อไปนี้ให้แทน: ดาวน์โหลด `ccam_<version>_linux_amd64.deb` ตัวใหม่จาก[หน้า Releases](https://github.com/jhyunwoo/ccam/releases) แล้วติดตั้งทับตัวเดิม:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - โฟลเดอร์ `~/.claude` ที่คุณ[นำเข้า](/docs/commands)ไว้จะยังอยู่ที่เดิม เพื่อให้ `claude` แบบปกติใช้ต่อได้ ถ้าโฟลเดอร์นี้อยู่ในกลุ่ม จะได้สำเนาของทุกอย่างที่เคยใช้ร่วมกันกลับคืนมา ccam จะเอาแถบสถานะของตัวเองออกจาก `settings.json` ของโฟลเดอร์ แล้วคืนแถบสถานะเดิมที่ ccam ครอบไว้ (ถ้ามี) และถ้าโฟลเดอร์มีปลั๊กอิน ccam อยู่ ccam จะพิมพ์คำสั่ง `/plugin uninstall` ไว้ให้รันใน Claude Code
 - ลบคำสั่งลัดทั้งหมด รวมทั้ง `~/.config/ccam`, `~/.local/share/ccam` (รวมถังขยะของ ccam) และ `~/.local/state/ccam` แล้วจึงลบคำสั่ง `ccam` เองเป็นอย่างสุดท้าย
 
-ถ้ามีบัญชีใดกำลังทำงานอยู่ ccam จะไม่ยอมถอนการติดตั้ง ให้ปิดเซสชัน Claude Code ของบัญชีนั้นก่อน ส่วน `/usr/bin/ccam` ที่ติดตั้งผ่าน apt จะยังอยู่ ให้ลบทีหลังด้วย `sudo apt remove ccam` และบน Windows โปรแกรมที่กำลังทำงานลบตัวเองไม่ได้ `ccam uninstall` จึงจบด้วยการพิมพ์คำสั่ง `Remove-Item` สำหรับลบ `ccam.exe`
+ถ้ามีบัญชีใดกำลังทำงานอยู่ ccam จะไม่ยอมถอนการติดตั้ง ให้ปิดเซสชัน Claude Code ของบัญชีนั้นก่อน ส่วน `/usr/bin/ccam` ที่ติดตั้งผ่าน apt จะยังอยู่ ให้ลบทีหลังด้วย `sudo apt remove ccam` ตัวที่ติดตั้งผ่าน Homebrew ก็ยังอยู่เช่นกัน ให้ลบด้วย `brew uninstall ccam` และบน Windows โปรแกรมที่กำลังทำงานลบตัวเองไม่ได้ `ccam uninstall` จึงจบด้วยการพิมพ์คำสั่ง `Remove-Item` สำหรับลบ `ccam.exe`

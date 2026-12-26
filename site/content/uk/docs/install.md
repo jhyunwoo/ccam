@@ -1,11 +1,11 @@
 ---
 title: "Встановлення ccam"
 metaTitle: "Встановлення ccam на Linux, macOS і Windows"
-description: "Встановіть ccam на Linux, macOS або Windows однією командою, з пакета .deb чи через go install, а оновлюйте командою ccam update. Спершу потрібен Claude Code."
-updated: 2026-12-26
+description: "Встановіть ccam на Linux, macOS або Windows однією командою, через Homebrew, .deb чи go install, а оновлюйте командою ccam update. Спершу потрібен Claude Code."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam сам запускає Claude Code, тому спершу встановіть [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) і переконайтеся, що команда `claude --version` працює.
@@ -37,6 +37,14 @@ irm https://ccam.dev/install.ps1 | iex
 - У WSL ccam працює так само, як у будь-якій іншій системі Linux.
 
 ## Інші способи встановлення
+
+**Homebrew.** На macOS і Linux:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+Короткі команди на кшталт `ccwork` і тут створюються в `~/.local/bin`, тому ця тека має бути в `PATH`. Після `brew upgrade` вони працюють і далі.
 
 **Пакет для Debian і Ubuntu.** Завантажте `ccam_<version>_linux_amd64.deb` зі [сторінки випусків](https://github.com/jhyunwoo/ccam/releases) і встановіть його:
 
@@ -146,6 +154,12 @@ ccam --dry-run update
 
 **Windows.** `ccam update` завантажує `.zip` для Windows. Запущену програму Windows замінити не дає, тому ccam перейменовує старий виконуваний файл на `ccam.exe.old`, а наступне оновлення його видаляє; якщо з попереднього `ccam.exe.old` ще працює якийсь сеанс, старий файл отримує назву `ccam.exe.old-<time>`. Короткі команди, створені як жорсткі посилання, ccam оновлює одразу після цього. Повторний запуск `install.ps1` діє так само, навіть поки сеанс Claude Code ще працює зі старого виконуваного файлу, а коли оновлює короткі команди, створені як жорсткі посилання, виводить `OK 2 shortcuts now run the new ccam`.
 
+**Homebrew.** Якщо ccam встановлено через Homebrew, `ccam update` його не чіпає й лишає оновлення Homebrew. Оновіть його так:
+
+```sh
+brew upgrade ccam
+```
+
 **Пакет для Debian і Ubuntu.** `/usr/bin/ccam`, встановлений через apt, `ccam update` не замінює, а натомість виводить такі кроки. Завантажте новий `ccam_<version>_linux_amd64.deb` зі [сторінки випусків](https://github.com/jhyunwoo/ccam/releases) і встановіть його поверх старого:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - Тека `~/.claude`, яку ви [імпортували](/docs/commands), залишається на місці для звичайного `claude`. Якщо вона входить до групи, то отримує назад копію всього, що спільно використовувала. Рядок стану ccam у її `settings.json` поступається місцем рядку стану, який обгортав ccam, якщо такий був. Якщо в ній встановлено плагін ccam, ccam виводить команду `/plugin uninstall`, яку треба виконати в Claude Code.
 - Видаляються короткі команди, `~/.config/ccam`, `~/.local/share/ccam` (разом із кошиком ccam) і `~/.local/state/ccam`, а наостанок і сама команда `ccam`.
 
-Поки працює хоч один обліковий запис, ccam відмовляється видаляти; спершу завершіть його сеанси Claude Code. `/usr/bin/ccam`, встановлений через apt, залишається; видаліть його потім командою `sudo apt remove ccam`. У Windows запущена програма не може видалити сама себе, тому наприкінці `ccam uninstall` виводить команду `Remove-Item` для `ccam.exe`.
+Поки працює хоч один обліковий запис, ccam відмовляється видаляти; спершу завершіть його сеанси Claude Code. `/usr/bin/ccam`, встановлений через apt, залишається; видаліть його потім командою `sudo apt remove ccam`. Встановлений через Homebrew теж залишається: `brew uninstall ccam`. У Windows запущена програма не може видалити сама себе, тому наприкінці `ccam uninstall` виводить команду `Remove-Item` для `ccam.exe`.

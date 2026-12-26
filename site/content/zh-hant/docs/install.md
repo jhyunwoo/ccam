@@ -1,11 +1,11 @@
 ---
 title: "安裝 ccam"
 metaTitle: "在 Linux、macOS 和 Windows 上安裝 ccam"
-description: "在 Linux、macOS 或 Windows 上用一行指令、.deb 套件或 go install 安裝 ccam，之後用 ccam update 更新。請先安裝 Claude Code。"
-updated: 2026-12-26
+description: "在 Linux、macOS 或 Windows 上用一行指令、Homebrew、.deb 或 go install 安裝 ccam，之後用 ccam update 更新。請先安裝 Claude Code。"
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam 會替你啟動 Claude Code，所以請先安裝 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)，並確認 `claude --version` 能正常執行。
@@ -37,6 +37,14 @@ irm https://ccam.dev/install.ps1 | iex
 - 在 WSL 中，ccam 的運作方式和在其他 Linux 系統上相同。
 
 ## 其他安裝方式
+
+**Homebrew。** 在 macOS 和 Linux 上：
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+`ccwork` 這類快捷指令仍然會建立在 `~/.local/bin` 中，所以這個資料夾必須在你的 `PATH` 中。執行 `brew upgrade` 之後，它們照樣能用。
 
 **Debian 和 Ubuntu 套件。** 從[發行版本頁面](https://github.com/jhyunwoo/ccam/releases)下載 `ccam_<version>_linux_amd64.deb` 並安裝：
 
@@ -146,6 +154,12 @@ ccam --dry-run update
 
 **Windows。** `ccam update` 會下載 Windows 版的 `.zip`。Windows 無法替換執行中的程式，所以舊的執行檔會改名為 `ccam.exe.old`，等下次更新時再刪除；如果還有工作階段在執行更早的 `ccam.exe.old`，名稱則會是 `ccam.exe.old-<time>`。以永久連結建立的快捷指令會緊接著更新。再次執行 `install.ps1` 也是同樣的做法，即使還有 Claude Code 工作階段在執行舊的執行檔也沒關係；更新以永久連結建立的快捷指令時，它會印出 `OK 2 shortcuts now run the new ccam`。
 
+**Homebrew。** 由 Homebrew 安裝的 ccam，`ccam update` 不會更新，而是交給 Homebrew 處理。用以下指令更新：
+
+```sh
+brew upgrade ccam
+```
+
 **Debian 和 Ubuntu 套件。** `ccam update` 不會替換由 apt 安裝的 `/usr/bin/ccam`，而是改為印出以下步驟：從[發行版本頁面](https://github.com/jhyunwoo/ccam/releases)下載新的 `ccam_<version>_linux_amd64.deb`，直接覆蓋舊版安裝：
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - 把你[匯入](/docs/commands)的 `~/.claude` 資料夾留在原處，讓你照樣直接執行 `claude`。如果這個資料夾屬於某個群組，會取回所有共用項目的副本。資料夾中 `settings.json` 的 ccam 狀態列，會換回 ccam 原本包裝的狀態列（如果有的話）。如果資料夾裝了 ccam 外掛，ccam 會印出要在 Claude Code 中執行的 `/plugin uninstall` 指令。
 - 刪除快捷指令、`~/.config/ccam`、`~/.local/share/ccam`（包括 ccam 的垃圾桶）和 `~/.local/state/ccam`，最後刪除 `ccam` 指令本身。
 
-只要還有帳號在執行，ccam 就不會解除安裝；請先結束該帳號的 Claude Code 工作階段。由 apt 安裝的 `/usr/bin/ccam` 會保留下來，之後請用 `sudo apt remove ccam` 移除。在 Windows 上，執行中的程式無法刪除自己，所以 `ccam uninstall` 最後會印出刪除 `ccam.exe` 的 `Remove-Item` 指令。
+只要還有帳號在執行，ccam 就不會解除安裝；請先結束該帳號的 Claude Code 工作階段。由 apt 安裝的 `/usr/bin/ccam` 會保留下來，之後請用 `sudo apt remove ccam` 移除。由 Homebrew 安裝的 ccam 也會保留：用 `brew uninstall ccam` 移除。在 Windows 上，執行中的程式無法刪除自己，所以 `ccam uninstall` 最後會印出刪除 `ccam.exe` 的 `Remove-Item` 指令。

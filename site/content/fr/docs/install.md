@@ -1,11 +1,11 @@
 ---
 title: "Installer ccam"
 metaTitle: "Installer ccam sous Linux, macOS et Windows"
-description: "Installez ccam sous Linux, macOS ou Windows en une commande, par paquet .deb ou go install, et mettez-le à jour avec ccam update. Installez d'abord Claude Code."
-updated: 2026-12-26
+description: "Installez ccam sous Linux, macOS ou Windows : une commande, Homebrew, paquet .deb ou go install. Mise à jour avec ccam update. Installez d'abord Claude Code."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam lance Claude Code à votre place : installez donc d'abord [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) et vérifiez que `claude --version` fonctionne.
@@ -37,6 +37,14 @@ Le script télécharge `ccam_windows_<arch>.zip`, vérifie sa somme de contrôle
 - Dans WSL, ccam fonctionne comme sur n'importe quel autre système Linux.
 
 ## Autres méthodes d'installation
+
+**Homebrew.** Sous macOS et Linux :
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+Les raccourcis comme `ccwork` sont toujours créés dans `~/.local/bin` : ce dossier doit donc figurer dans votre `PATH`. Ils continuent de fonctionner après `brew upgrade`.
 
 **Paquet Debian et Ubuntu.** Téléchargez `ccam_<version>_linux_amd64.deb` depuis la [page des versions](https://github.com/jhyunwoo/ccam/releases), puis installez-le :
 
@@ -146,6 +154,12 @@ Relancer le script d'installation met aussi à jour la copie de `~/.local/bin`. 
 
 **Windows.** `ccam update` télécharge le `.zip` pour Windows. Windows ne permet pas de remplacer un programme en cours d'exécution : l'ancien binaire est donc renommé en `ccam.exe.old`, que la mise à jour suivante supprime ; si une session tourne encore à partir d'un `ccam.exe.old` plus ancien, le nom devient `ccam.exe.old-<time>`. Les raccourcis qui sont des liens physiques sont renouvelés juste après. Relancer `install.ps1` fonctionne de la même façon, même si une session Claude Code tourne encore avec l'ancien binaire, et affiche `OK 2 shortcuts now run the new ccam` lorsqu'il renouvelle des raccourcis en liens physiques.
 
+**Homebrew.** `ccam update` laisse à Homebrew un ccam que Homebrew a installé. Mettez-le à jour avec :
+
+```sh
+brew upgrade ccam
+```
+
 **Paquet Debian et Ubuntu.** `ccam update` ne remplace pas un `/usr/bin/ccam` installé par apt : il affiche à la place les étapes à suivre. Téléchargez le nouveau `ccam_<version>_linux_amd64.deb` depuis la [page des versions](https://github.com/jhyunwoo/ccam/releases) et installez-le par-dessus l'ancien :
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - Un dossier `~/.claude` que vous avez [importé](/docs/commands) reste en place pour `claude` lancé directement. S'il fait partie d'un groupe, il récupère une copie de tout ce qu'il partageait. Dans son `settings.json`, la ligne d'état de ccam cède la place à celle que ccam enveloppait, s'il y en avait une. Si le plugin ccam y est installé, ccam affiche la commande `/plugin uninstall` à exécuter dans Claude Code.
 - ccam supprime enfin les commandes raccourcis, `~/.config/ccam`, `~/.local/share/ccam` (corbeille de ccam comprise) et `~/.local/state/ccam`, puis la commande `ccam` elle-même.
 
-ccam refuse de désinstaller tant qu'un compte est en cours d'utilisation : quittez d'abord ses sessions Claude Code. Un `/usr/bin/ccam` installé par apt reste en place ; supprimez-le ensuite avec `sudo apt remove ccam`. Sous Windows, un programme en cours d'exécution ne peut pas se supprimer lui-même : `ccam uninstall` se termine donc en affichant la commande `Remove-Item` à exécuter pour `ccam.exe`.
+ccam refuse de désinstaller tant qu'un compte est en cours d'utilisation : quittez d'abord ses sessions Claude Code. Un `/usr/bin/ccam` installé par apt reste en place ; supprimez-le ensuite avec `sudo apt remove ccam`. Un ccam installé par Homebrew reste aussi en place : `brew uninstall ccam`. Sous Windows, un programme en cours d'exécution ne peut pas se supprimer lui-même : `ccam uninstall` se termine donc en affichant la commande `Remove-Item` à exécuter pour `ccam.exe`.

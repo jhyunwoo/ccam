@@ -1,11 +1,11 @@
 ---
 title: "تثبيت ccam"
 metaTitle: "تثبيت ccam على Linux وmacOS وWindows"
-description: "ثبّت ccam على Linux أو macOS أو Windows بأمر واحد أو بحزمة .deb أو بالأمر go install، وحدّثه بالأمر ccam update. يجب تثبيت Claude Code أولًا."
-updated: 2026-12-26
+description: "ثبّت ccam على Linux أو macOS أو Windows بأمر واحد أو عبر Homebrew أو بحزمة .deb أو بالأمر go install، وحدّثه بالأمر ccam update. يجب تثبيت Claude Code أولًا."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 يشغّل ccam برنامج Claude Code نيابةً عنك، لذا ثبّت [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) أولًا، وتأكد من أن الأمر `claude --version` يعمل.
@@ -37,6 +37,14 @@ irm https://ccam.dev/install.ps1 | iex
 - داخل WSL، يعمل ccam كما يعمل على أي نظام Linux آخر.
 
 ## طرق أخرى للتثبيت
+
+**Homebrew.** على macOS وLinux:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+تُنشأ الأوامر المختصرة مثل `ccwork` في `~/.local/bin` هنا أيضًا، لذا يجب أن يكون هذا المجلد ضمن `PATH` لديك. وتظل تعمل بعد `brew upgrade`.
 
 **حزمة Debian وUbuntu.** نزّل `ccam_<version>_linux_amd64.deb` من [صفحة الإصدارات](https://github.com/jhyunwoo/ccam/releases) ثم ثبّتها:
 
@@ -146,6 +154,12 @@ ccam --dry-run update
 
 **Windows.** ينزّل `ccam update` ملف `.zip` المخصص لـ Windows. ولا يمكن استبدال برنامج قيد التشغيل على Windows، لذا يغيّر ccam اسم الملف التنفيذي القديم إلى `ccam.exe.old`، ويحذفه التحديث التالي؛ وإذا كانت جلسة لا تزال تعمل من ملف `ccam.exe.old` أقدم، يصبح الاسم `ccam.exe.old-<time>`. ثم تُجدَّد فورًا الأوامر المختصرة المنشأة بروابط صلبة (hard links). وإذا شغّلت `install.ps1` مرة أخرى عمل بالطريقة نفسها، حتى لو كانت جلسة Claude Code لا تزال تعمل من الملف التنفيذي القديم، ويطبع `OK 2 shortcuts now run the new ccam` حين يجدّد الأوامر المختصرة المنشأة بروابط صلبة.
 
+**Homebrew.** إذا ثبّت Homebrew برنامج ccam، يترك `ccam update` تحديثه لـ Homebrew. حدّثه بهذا الأمر:
+
+```sh
+brew upgrade ccam
+```
+
 **حزمة Debian وUbuntu.** لا يستبدل `ccam update` الملف `/usr/bin/ccam` الذي ثبّته apt، بل يطبع هذه الخطوات بدلًا من ذلك: نزّل الحزمة الجديدة `ccam_<version>_linux_amd64.deb` من [صفحة الإصدارات](https://github.com/jhyunwoo/ccam/releases) وثبّتها فوق القديمة:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - أما مجلد `~/.claude` الذي [استوردته](/docs/commands) فيبقى في مكانه ليستخدمه `claude` العادي. وإذا كان في مجموعة، يستعيد نسخة من كل ما كان يشاركه. وإذا كان ccam قد غلّف سطر حالة سابقًا في ملف `settings.json` للمجلد، يعود ذلك السطر ليحل محل سطر حالة ccam. وإذا كان المكوّن الإضافي لـ ccam مثبّتًا فيه، يطبع ccam الأمر `/plugin uninstall` لتشغّله في Claude Code.
 - تُحذف الأوامر المختصرة و`~/.config/ccam` و`~/.local/share/ccam` (ومعه مجلد المهملات في ccam) و`~/.local/state/ccam`، ثم الأمر `ccam` نفسه.
 
-ويرفض ccam إلغاء التثبيت ما دام أحد الحسابات قيد التشغيل؛ فأغلق جلسات Claude Code التي تعمل به أولًا. أما `/usr/bin/ccam` الذي ثبّته apt فيبقى؛ أزله بعد ذلك بالأمر `sudo apt remove ccam`. وعلى Windows لا يستطيع البرنامج قيد التشغيل أن يحذف نفسه، لذا ينتهي `ccam uninstall` بطباعة أمر `Remove-Item` الذي يحذف `ccam.exe`.
+ويرفض ccam إلغاء التثبيت ما دام أحد الحسابات قيد التشغيل؛ فأغلق جلسات Claude Code التي تعمل به أولًا. أما `/usr/bin/ccam` الذي ثبّته apt فيبقى؛ أزله بعد ذلك بالأمر `sudo apt remove ccam`. ويبقى كذلك ما ثبّته Homebrew: `brew uninstall ccam`. وعلى Windows لا يستطيع البرنامج قيد التشغيل أن يحذف نفسه، لذا ينتهي `ccam uninstall` بطباعة أمر `Remove-Item` الذي يحذف `ccam.exe`.

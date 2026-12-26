@@ -1,11 +1,11 @@
 ---
 title: "Cài đặt ccam"
 metaTitle: "Cài đặt ccam trên Linux, macOS và Windows"
-description: "Cài ccam trên Linux, macOS hoặc Windows bằng một lệnh, gói .deb hoặc go install, rồi cập nhật bằng ccam update. Bạn cần cài Claude Code trước."
-updated: 2026-12-26
+description: "Cài ccam trên Linux, macOS hoặc Windows bằng một lệnh, Homebrew, gói .deb hoặc go install, rồi cập nhật bằng ccam update. Bạn cần cài Claude Code trước."
+updated: 2026-12-27
 order: 1
 translation: machine
-sourceHash: "fd1ec13f3c0f"
+sourceHash: "fb3980110aab"
 ---
 
 ccam khởi động Claude Code cho bạn, vì vậy hãy cài [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) trước và kiểm tra xem lệnh `claude --version` đã chạy được chưa.
@@ -37,6 +37,14 @@ Script tải `ccam_windows_<arch>.zip`, kiểm tra mã băm SHA-256 và đặt `
 - Trong WSL, ccam hoạt động như trên mọi hệ thống Linux khác.
 
 ## Các cách cài đặt khác
+
+**Homebrew.** Trên macOS và Linux:
+
+```sh
+brew install jhyunwoo/tap/ccam
+```
+
+Các lệnh tắt như `ccwork` vẫn được tạo trong `~/.local/bin`, nên thư mục này phải có trong `PATH` của bạn. Các lệnh tắt vẫn chạy được sau khi `brew upgrade`.
 
 **Gói Debian và Ubuntu.** Tải `ccam_<version>_linux_amd64.deb` từ [trang phát hành](https://github.com/jhyunwoo/ccam/releases) rồi cài đặt:
 
@@ -146,6 +154,12 @@ Chạy lại script cài đặt cũng cập nhật bản ccam trong `~/.local/bi
 
 **Windows.** `ccam update` tải tệp `.zip` dành cho Windows. Windows không cho thay một chương trình đang chạy, nên ccam đổi tên tệp thực thi cũ thành `ccam.exe.old` và lần cập nhật sau sẽ xóa tệp này; nếu vẫn còn phiên đang chạy từ một `ccam.exe.old` trước đó, tên mới là `ccam.exe.old-<time>`. Ngay sau đó, ccam làm mới các lệnh tắt là liên kết cứng (hard link). Chạy lại `install.ps1` cũng hoạt động như vậy, kể cả khi một phiên Claude Code vẫn đang chạy từ tệp thực thi cũ, và script in `OK 2 shortcuts now run the new ccam` khi làm mới các lệnh tắt là liên kết cứng.
 
+**Homebrew.** Với bản ccam do Homebrew cài, `ccam update` để Homebrew lo việc cập nhật. Hãy cập nhật bằng:
+
+```sh
+brew upgrade ccam
+```
+
 **Gói Debian và Ubuntu.** `ccam update` không thay tệp `/usr/bin/ccam` do apt cài, mà in ra các bước sau. Tải `ccam_<version>_linux_amd64.deb` mới từ [trang phát hành](https://github.com/jhyunwoo/ccam/releases) rồi cài đè lên bản cũ:
 
 ```sh
@@ -167,4 +181,4 @@ ccam uninstall
 - Thư mục `~/.claude` mà bạn đã [nhập](/docs/commands) vẫn ở nguyên chỗ để lệnh `claude` thông thường tiếp tục dùng. Nếu thư mục này thuộc một nhóm, thư mục nhận lại bản sao của mọi thứ từng dùng chung. Dòng trạng thái của ccam trong `settings.json` của thư mục nhường chỗ lại cho dòng trạng thái mà ccam đã bọc, nếu có. Nếu thư mục có plugin ccam, ccam in ra lệnh `/plugin uninstall` để bạn chạy trong Claude Code.
 - ccam xóa các lệnh tắt, `~/.config/ccam`, `~/.local/share/ccam` (cùng thùng rác của ccam) và `~/.local/state/ccam`, sau cùng là chính lệnh `ccam`.
 
-ccam từ chối gỡ khi còn tài khoản đang chạy; hãy thoát các phiên Claude Code của tài khoản đó trước. ccam để nguyên tệp `/usr/bin/ccam` do apt cài; hãy gỡ tệp này sau bằng `sudo apt remove ccam`. Trên Windows, chương trình đang chạy không thể tự xóa chính mình, nên `ccam uninstall` kết thúc bằng cách in ra lệnh `Remove-Item` cho `ccam.exe`.
+ccam từ chối gỡ khi còn tài khoản đang chạy; hãy thoát các phiên Claude Code của tài khoản đó trước. ccam để nguyên tệp `/usr/bin/ccam` do apt cài; hãy gỡ tệp này sau bằng `sudo apt remove ccam`. Bản do Homebrew cài cũng được để nguyên: `brew uninstall ccam`. Trên Windows, chương trình đang chạy không thể tự xóa chính mình, nên `ccam uninstall` kết thúc bằng cách in ra lệnh `Remove-Item` cho `ccam.exe`.
