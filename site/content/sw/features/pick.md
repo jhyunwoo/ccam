@@ -1,10 +1,10 @@
 ---
 title: "Kuchagua akaunti kwa ajili ya script"
 description: "ccam pick huchapisha akaunti yenye nafasi kubwa zaidi kwa script, huwapa workers wanaoanzishwa pamoja akaunti tofauti, na hutoka kwa 75 kukiwa hakuna nafasi."
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 `ccam pick` huchapisha jina la akaunti iliyoingia yenye nafasi kubwa zaidi, ili script iweze kuanzisha Claude Code kwa akaunti hiyo. Workers wanaoanzishwa kwa wakati mmoja kila mmoja hupata akaunti tofauti maadamu akaunti za kutosha zina nafasi, hivyo kundi la kazi za `claude -p` husambaa kwenye akaunti zako badala ya kumaliza nafasi ya akaunti moja.
@@ -85,7 +85,7 @@ Akaunti ikifikia kikomo chake katikati ya kazi, `--fallback` iliyowekwa kabla ya
 2. Huchukua kufuli (`~/.local/state/ccam/picks.lock`), ili chaguzi zinazoendeshwa kwa wakati mmoja zifanyike moja baada ya nyingine.
 3. Huangalia matumizi ya kila akaunti kwa wakati mmoja, kwa njia ile ile ambayo `ccam usage` hufanya, pamoja na cache ya sekunde 60. Dirisha ambalo Claude Code iliripoti kuwa limejaa huhesabiwa kuwa 100% hadi lianze upya ([rekodi ya kikomo](/features/usage#the-limit-record)), hivyo akaunti iliyofikia kikomo chake sasa hivi huachwa nje hata kama namba zake zilizohifadhiwa bado zinaonyesha nafasi.
 4. Akaunti zilizochaguliwa ndani ya dakika 2 zilizopita, iwe na `ccam pick`, na `ccam agent`, au na [`auto_switch`](/features/auto-switch) ilipohamishia kipindi huko (`~/.local/state/ccam/picks/<name>`; uchaguzi wenye muhuri wa muda wa wakati ujao hauhesabiwi), huachwa nje kwanza, na [kanuni za uchaguzi](/docs/account-selection#choosing-by-usage) za `ccam next --auto` huchagua kati ya zilizobaki: zilizo chini ya `auto_max_usage` kwanza, kwa mkakati, na kamwe si akaunti iliyo kwenye 100%. Hatua hii ikiruka akaunti ambayo kanuni zingeichagua vinginevyo, `reason` ya `--json` husema hivyo: `30% of its 5 hours used; work was picked a moment ago`.
-5. Ikiwa kila akaunti yenye nafasi ilichaguliwa hivi karibuni, kanuni huchagua tena kati ya zote, hivyo ukiwa na akaunti tatu, worker wa nne hushiriki mojawapo.
+5. Ikiwa kila akaunti yenye nafasi ilichaguliwa hivi karibuni, workers wanaofuata huenda pale ambapo kila mmoja anabakiwa na nafasi kubwa zaidi: ccam hugawanya nafasi iliyonayo akaunti (hadi `auto_max_usage`) kwa idadi ya workers waliotumwa huko ndani ya dakika 2 zilizopita, akiwemo mpya. Zikiwa na nafasi ya pointi za asilimia 80, 80 na 40, workers kumi hugawanyika 4, 4 na 2.
 6. Uchaguzi hurekodiwa na kufuli huachiliwa, kisha jina huchapishwa.
 
 Muda huu wa dakika 2 ni muhimu kwa sababu matumizi ya kazi mpya huchukua muda kabla ya kuonekana kwenye namba: bila hivyo, workers watano wanaoanzishwa pamoja wote wangeona akaunti ile ile kuwa yenye nafasi kubwa zaidi.

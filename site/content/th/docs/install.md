@@ -2,10 +2,10 @@
 title: "ติดตั้ง ccam"
 metaTitle: "ติดตั้ง ccam บน Linux, macOS และ Windows"
 description: "ติดตั้ง ccam บน Linux, macOS หรือ Windows ด้วยคำสั่งเดียว แพ็กเกจ .deb หรือ go install แล้วอัปเดตด้วย ccam update โดยต้องติดตั้ง Claude Code ไว้ก่อน"
-updated: 2026-12-22
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "674f843e4a05"
+sourceHash: "fd1ec13f3c0f"
 ---
 
 ccam เป็นตัวเปิด Claude Code ให้คุณ จึงต้องติดตั้ง [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ก่อน แล้วลองรัน `claude --version` ให้แน่ใจว่าใช้งานได้
@@ -69,6 +69,7 @@ $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
 ccam completion zsh > "${fpath[1]}/_ccam"
+ccam completion fish > ~/.config/fish/completions/ccam.fish
 ```
 
 ```powershell

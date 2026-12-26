@@ -58,6 +58,33 @@
       "resets": "{time}后重置",
       "mostRoom": "余量最多：{name}"
     },
+    "strengthsTitle": "ccam 擅长什么",
+    "strengths": [
+      {
+        "title": "所有账号保持登录",
+        "body": "每个账号都有自己的文件夹和登录信息，因此工作账号和个人账号的会话可以同时运行。ccam 从不复制登录信息。"
+      },
+      {
+        "title": "设置一次，处处可用",
+        "body": "账号之间共享设置、MCP 服务器、CLAUDE.md 和扩展。共享哪些内容由你决定，可以逐项、逐组选择。"
+      },
+      {
+        "title": "达到上限，对话也能继续",
+        "body": "在余量最多的账号上继续同一段对话。在 Linux 和 macOS 上，ccam 还可以自动完成这一步。"
+      },
+      {
+        "title": "中间不隔任何东西",
+        "body": "通过 ccam 启动只多花约 4 毫秒。没有代理，Claude Code 的请求从不经过 ccam。"
+      },
+      {
+        "title": "为脚本和并行代理而设计",
+        "body": "ccam 给每个任务分配有余量的账号，任务达到上限时还可以换一个账号重新运行。"
+      },
+      {
+        "title": "免费，功能齐全",
+        "body": "一个程序支持 Linux、macOS 和 Windows，采用 MIT 许可证。无需注册，没有遥测。可以看看它与其他工具的对比。"
+      }
+    ],
     "flowTitle": "工作原理",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "由 Claude Code 中 ccam 插件的钩子调用（用量限制、/ccam:switch）",
     "update": "核对校验和后，把 ccam 更新到最新版本",
     "uninstall": "删除所有账号、快捷命令、ccam 的文件夹以及 ccam 本身",
-    "completion": "输出 bash、zsh 或 PowerShell 的补全脚本"
+    "completion": "输出 bash、zsh、fish 或 PowerShell 的补全脚本"
   },
   "copy": {
     "copy": "复制",

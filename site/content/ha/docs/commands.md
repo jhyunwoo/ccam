@@ -2,10 +2,10 @@
 title: "Bayanin umarnai"
 metaTitle: "Bayanin umarnan ccam"
 description: "Kowane umarni da zaɓi na ccam, tun daga ccam add da ccam <name> har zuwa ccam usage, ccam next da ccam doctor."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi ba, misali `ccam --dry-run work`. Yana aiki wajen fara Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), da kuma tare da `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` da `doctor --fix`. Umarnan da karatu kawai suke yi, kamar `list`, `usage`, `share` da `ext`, suna karɓar sa, amma dama ba sa canza komai. Sauran suna ƙin sa maimakon su gudana, har da `group rename`.
@@ -132,7 +132,7 @@ ccam ba ya kwafar shigar sabobin MCP, domin shigar da aka kwafa tana fitar da sa
 - `ccam update` yana girka saki mafi sabo na ccam, `ccam update --check` kuma faɗin ko akwai sabon saki kawai yake yi.
 - `ccam uninstall` yana cire kowane asusu, foldojin ccam da ccam kansa.
 - `ccam version`, `ccam -v` da `ccam --version` suna buga sigar ccam.
-- `ccam completion bash` yana buga rubutun completion na bash; `zsh` da `powershell` suna aiki haka nan.
+- `ccam completion bash` yana buga rubutun completion na bash; `zsh`, `fish` da `powershell` suna aiki haka nan.
 
 `ccam update` yana duba SHA-256 checksum na sakin kafin ya maye gurbin ccam, `--version v0.2.0` kuma yana girka takamaiman saki. ccam da aka girka daga kunshin `.deb` kuwa, da apt ake sabunta shi. Duba [sabuntawa](/docs/install#update).
 

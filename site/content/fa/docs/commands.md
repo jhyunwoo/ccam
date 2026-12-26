@@ -2,10 +2,10 @@
 title: "مرجع فرمان‌ها"
 metaTitle: "مرجع فرمان‌های ccam"
 description: "همه فرمان‌ها و گزینه‌های ccam، از ccam add و ccam <name> تا ccam usage، ccam next و ccam doctor."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 برای اینکه ببینید فرمانی چه می‌کند بی‌آنکه واقعاً انجامش دهد، `--dry-run` را پیش از آن بگذارید؛ مثلاً `ccam --dry-run work`. این گزینه هنگام اجرای Claude Code (`ccam <name>`، `ccam run`، `ccam next`، `ccam agent`، `ccam attach`، `ccam ccusage`) و همراه `group`، `migrate`، `folder`، `shortcut`، `pick`، `update`، `uninstall` و `doctor --fix` کار می‌کند. فرمان‌هایی که فقط می‌خوانند، مثل `list`، `usage`، `share` و `ext`، آن را می‌پذیرند و در هر صورت چیزی را تغییر نمی‌دهند. بقیه، از جمله `group rename`، به‌جای اجرا آن را رد می‌کنند.
@@ -132,7 +132,7 @@ sourceHash: "8ae3296beec6"
 - `ccam update` آخرین نسخه ccam را نصب می‌کند و `ccam update --check` فقط می‌گوید نسخه تازه‌تری هست یا نه.
 - `ccam uninstall` همه حساب‌ها، پوشه‌های ccam و خود ccam را حذف می‌کند.
 - `ccam version`، `ccam -v` و `ccam --version` نسخه را چاپ می‌کنند.
-- `ccam completion bash` اسکریپت تکمیل خودکار bash را چاپ می‌کند؛ `zsh` و `powershell` هم به همین شکل کار می‌کنند.
+- `ccam completion bash` اسکریپت تکمیل خودکار bash را چاپ می‌کند؛ `zsh`، `fish` و `powershell` هم به همین شکل کار می‌کنند.
 
 `ccam update` پیش از جایگزین کردن ccam، checksum SHA-256 نسخه را بررسی می‌کند و `--version v0.2.0` نسخه مشخصی را نصب می‌کند. اگر ccam را از بسته `.deb` نصب کرده‌اید، به‌جای آن با apt به‌روزش کنید. [به‌روزرسانی](/docs/install#update) را ببینید.
 

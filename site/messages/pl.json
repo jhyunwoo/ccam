@@ -58,6 +58,33 @@
       "resets": "reset za {time}",
       "mostRoom": "Największy zapas: {name}"
     },
+    "strengthsTitle": "Mocne strony ccam",
+    "strengths": [
+      {
+        "title": "Wszystkie konta pozostają zalogowane",
+        "body": "Każde konto ma własny folder i login, więc sesja służbowa i prywatna działają obok siebie. ccam nigdy nie kopiuje loginu."
+      },
+      {
+        "title": "Ustaw raz, korzystaj wszędzie",
+        "body": "Konta współdzielą ustawienia, serwery MCP, CLAUDE.md i rozszerzenia. Sam wybierasz, co jest współdzielone, element po elemencie i grupa po grupie."
+      },
+      {
+        "title": "Limit nie kończy rozmowy",
+        "body": "Kontynuuj tę samą rozmowę na koncie z największym zapasem. W systemach Linux i macOS ccam może to też robić sam."
+      },
+      {
+        "title": "Nic po drodze",
+        "body": "Uruchomienie przez ccam trwa około 4 milisekund dłużej. Nie ma proxy, a żądania Claude Code nigdy nie przechodzą przez ccam."
+      },
+      {
+        "title": "Dla skryptów i równoległych agentów",
+        "body": "ccam daje każdemu workerowi konto z zapasem i może uruchomić zadanie ponownie na innym koncie, gdy trafi ono na limit."
+      },
+      {
+        "title": "Za darmo, ze wszystkimi funkcjami",
+        "body": "Jeden program dla Linux, macOS i Windows, na licencji MIT. Bez rejestracji i bez telemetrii. Zobacz, jak wypada na tle innych narzędzi."
+      }
+    ],
     "flowTitle": "Jak to działa",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Uruchamiane przez hooki pluginu ccam w Claude Code (limity użycia, /ccam:switch)",
     "update": "Aktualizuje ccam do najnowszego wydania po sprawdzeniu sumy kontrolnej",
     "uninstall": "Usuwa wszystkie konta, skróty, foldery ccam i sam ccam",
-    "completion": "Wypisuje skrypt uzupełniania dla bash, zsh lub PowerShell"
+    "completion": "Wypisuje skrypt uzupełniania dla bash, zsh, fish lub PowerShell"
   },
   "copy": {
     "copy": "Kopiuj",

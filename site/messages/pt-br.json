@@ -58,6 +58,33 @@
       "resets": "reinicia em {time}",
       "mostRoom": "Mais folga: {name}"
     },
+    "strengthsTitle": "O que o ccam faz bem",
+    "strengths": [
+      {
+        "title": "Todas as contas continuam conectadas",
+        "body": "Cada conta tem a própria pasta e o próprio login, então uma sessão de trabalho e uma pessoal rodam lado a lado. O ccam nunca copia um login."
+      },
+      {
+        "title": "Configure uma vez, use em todas",
+        "body": "As contas compartilham configurações, servidores MCP, CLAUDE.md e extensões. Você escolhe o que é compartilhado, item por item e grupo por grupo."
+      },
+      {
+        "title": "Um limite não encerra a conversa",
+        "body": "Continue a mesma conversa na conta com mais espaço. No Linux e no macOS, o ccam também pode fazer isso sozinho."
+      },
+      {
+        "title": "Nada no meio do caminho",
+        "body": "Iniciar pelo ccam leva cerca de 4 milissegundos a mais. Não há proxy, e as requisições do Claude Code nunca passam pelo ccam."
+      },
+      {
+        "title": "Feito para scripts e agentes em paralelo",
+        "body": "O ccam dá a cada worker uma conta com espaço e pode executar um job de novo em outra conta quando ele atinge um limite."
+      },
+      {
+        "title": "Grátis, com todos os recursos",
+        "body": "Um único programa para Linux, macOS e Windows, sob a licença MIT. Sem cadastro e sem telemetria. Veja como ele se compara a outras ferramentas."
+      }
+    ],
     "flowTitle": "Como funciona",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Executado pelos hooks do plugin do ccam no Claude Code (limites de uso, /ccam:switch)",
     "update": "Atualiza o ccam para a versão mais recente depois de verificar o checksum",
     "uninstall": "Remove todas as contas, os atalhos, as pastas do ccam e o próprio ccam",
-    "completion": "Imprime o preenchimento automático para bash, zsh ou PowerShell"
+    "completion": "Imprime o preenchimento automático para bash, zsh, fish ou PowerShell"
   },
   "copy": {
     "copy": "Copiar",

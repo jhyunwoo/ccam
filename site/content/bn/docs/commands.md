@@ -2,10 +2,10 @@
 title: "কমান্ড রেফারেন্স"
 metaTitle: "ccam কমান্ড রেফারেন্স"
 description: "ccam add ও ccam <name> থেকে শুরু করে ccam usage, ccam next ও ccam doctor পর্যন্ত, ccam-এর প্রতিটি কমান্ড ও অপশন এক জায়গায়।"
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 কোনো কমান্ড আসলে না চালিয়ে সেটি কী করত তা দেখতে চাইলে কমান্ডের আগে `--dry-run` দিন, যেমন `ccam --dry-run work`। Claude Code চালু করার কমান্ডে (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) এটি কাজ করে, আর কাজ করে `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ও `doctor --fix`-এর সঙ্গেও। `list`, `usage`, `share` ও `ext`-এর মতো যে কমান্ডগুলো শুধু পড়ে, সেগুলো অপশনটি মেনে নেয়; এমনিতেও এগুলো কিছু বদলায় না। `group rename`-সহ বাকি কমান্ডগুলো এই অপশন পেলে চলে না, সরাসরি ফিরিয়ে দেয়।
@@ -132,7 +132,7 @@ MCP সাইন-ইন কপি হয় না, কারণ কপি ক�
 - `ccam update` ccam-এর সর্বশেষ রিলিজ ইনস্টল করে, আর `ccam update --check` শুধু নতুন রিলিজ আছে কি না, তা জানায়।
 - `ccam uninstall` সব অ্যাকাউন্ট, ccam-এর ফোল্ডারগুলো আর ccam নিজেকেও সরিয়ে দেয়।
 - `ccam version`, `ccam -v` ও `ccam --version` সংস্করণ প্রিন্ট করে।
-- `ccam completion bash` bash-এর জন্য কমপ্লিশন স্ক্রিপ্ট প্রিন্ট করে; `zsh` ও `powershell`-ও একইভাবে কাজ করে।
+- `ccam completion bash` bash-এর জন্য কমপ্লিশন স্ক্রিপ্ট প্রিন্ট করে; `zsh`, `fish` ও `powershell`-ও একইভাবে কাজ করে।
 
 ccam বদলানোর আগে `ccam update` রিলিজের SHA-256 চেকসাম মিলিয়ে দেখে, আর `--version v0.2.0` দিলে নির্দিষ্ট একটি রিলিজ ইনস্টল হয়। `.deb` প্যাকেজ থেকে ইনস্টল করা ccam আপডেট করতে হয় apt দিয়ে। [আপডেট](/docs/install#update) অংশ দেখুন।
 

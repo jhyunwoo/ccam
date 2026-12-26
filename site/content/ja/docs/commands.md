@@ -2,10 +2,10 @@
 title: "コマンドリファレンス"
 metaTitle: "ccamコマンドリファレンス"
 description: "ccam addやccam <name>から、ccam usage、ccam next、ccam doctorまで、ccamのすべてのコマンドとオプションをまとめています。"
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 コマンドの前に`--dry-run`を付けると、実際には実行せずに、何をするかだけを確認できます（例：`ccam --dry-run work`）。使えるのは、Claude Codeを起動するとき（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）と、`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall`、`doctor --fix`です。`list`、`usage`、`share`、`ext`のように読み取るだけのコマンドは、このオプションを受け付けますが、もともと何も変更しません。それ以外のコマンドは、`group rename`も含めてこのオプションを受け付けず、実行しません。
@@ -132,7 +132,7 @@ MCPのサインインはコピーしません。コピーしたサインイン�
 - `ccam update`はccamの最新リリースをインストールし、`ccam update --check`は新しいリリースがあるかどうかを知らせるだけです。
 - `ccam uninstall`は、すべてのアカウント、ccamのフォルダー、ccam自体を削除します。
 - `ccam version`、`ccam -v`、`ccam --version`はバージョンを表示します。
-- `ccam completion bash`はbash用の補完スクリプトを出力します。`zsh`と`powershell`も同じように使えます。
+- `ccam completion bash`はbash用の補完スクリプトを出力します。`zsh`、`fish`、`powershell`も同じように使えます。
 
 `ccam update`は、ccamを置き換える前にリリースのSHA-256チェックサムを確かめます。`--version v0.2.0`を付けると、特定のリリースをインストールします。`.deb`パッケージでインストールしたccamは、代わりにaptで更新します。詳しくは[アップデート](/docs/install#update)を参照してください。
 

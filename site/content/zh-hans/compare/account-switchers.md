@@ -4,7 +4,7 @@ description: "ccam 与 Paradev、claude-swap、CCS、clausona、clauth、CAAM、
 updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "dc8afa277d16"
+sourceHash: "4a9dccc73f44"
 ---
 
 切换 Claude Code 账号的工具，做法不外乎两种。大多数工具在唯一的 `~/.claude` 文件夹里替换登录信息，所以同一时间只有一个账号生效。另一些工具（ccam 也在其中）用 `CLAUDE_CONFIG_DIR` 给每个账号单独一个文件夹，所以每个账号都保持登录，还能同时运行好几个。ccam 还加上了共享的设置和 MCP 服务器，并能在另一个账号的文件夹里继续对话。Paradev 是用来运行多个编程代理的桌面应用，账号切换只是它的功能之一。
@@ -84,6 +84,16 @@ ccswap 是 claude-swap 的一个分支，还能管理 Codex 的登录。[claude-
 | CAAM | 支持许多代理、重试 `claude -p`、冷却时间和健康评分、通过 SSH 同步 | 用 `--fallback` 重试，并用限额记录跳过已满的账号；不支持其他代理，没有同步 |
 | cux | 自动继续已停止的会话、每个项目一个账号池、API 错误后重试 | `auto_switch`，以及[每个文件夹一个账号](/features/folder)；没有账号池，API 错误后不重试 |
 | CCSwitcher、Claude Switcher | 在 macOS 菜单栏中查看用量和切换 | 在终端、[仪表盘](/features/dashboard)和 Claude Code 的状态栏中查看用量；没有菜单栏应用 |
+
+## Orca、T3 Code 和 cc-switch
+
+这三款桌面应用能做的事远不止切换账号，因此没有列入上面的表格。它们都是免费的，采用 MIT 许可证，可在 macOS、Windows 和 Linux 上运行。以下信息取自它们自己的文档和源代码（2026-12-26）；没有安装或运行过其中任何一款。
+
+- **[Orca](https://github.com/stablyai/orca)** 在一个窗口中运行多种代理，并提供手机应用。你添加的每个 Claude 账号都有自己的文件夹，选择另一个账号只对新会话生效。它显示每个账号的用量，还能在达到上限时把会话移到下一个账号；文档中描述的是 Codex 的这项功能，而源代码也支持 Claude。除非你关闭该选项，否则它会以随机标识符发送使用数据。
+- **[T3 Code](https://github.com/pingdotgg/t3code)** 可以从桌面、浏览器或手机控制 Claude Code、Codex 和其他代理。要使用第二个 Claude 账号，需要创建一个文件夹，用 `CLAUDE_CONFIG_DIR` 在其中登录，再到设置中添加。对话会一直留在开始它的文件夹中，而且刻意不提供自动切换。除非你关闭该选项，否则它会发送一些使用数据。
+- **[cc-switch](https://github.com/farion1231/cc-switch)** 用于切换 Claude Code、Codex 和其他工具使用的提供商和模型。如果有多个 Claude 订阅，它可以一次性替换所有终端和编辑器的登录信息，或者在某个账号自己的文件夹中打开终端。它显示订阅的剩余额度，并且在设计上不会在某个账号快用完时更换账号。
+
+ccam 只管账号，就在你已经在用的终端里：它逐项共享配置，换一个账号继续对话，并为脚本挑选账号。如果想要一个围绕代理的应用，请选 Orca 或 T3 Code；如果经常更换提供商和模型，请选 cc-switch。
 
 ## Paradev 还是 ccam？
 

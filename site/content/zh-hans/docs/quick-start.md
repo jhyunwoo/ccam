@@ -2,10 +2,10 @@
 title: "首次设置"
 metaTitle: "首次设置：添加和切换 Claude Code 账号"
 description: "从零开始设置 ccam：添加 Claude Code 账号，迁移现有设置，为每个账号配一个 ccwork 这样的快捷命令，开启插件并查看用量。"
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 本页带你从刚装好 ccam 开始，一步步配置到只输入一个词就能切换账号。请先[安装 ccam](/docs/install)；ccam 要配合 Claude Code 使用。如果你已经在用 Claude Code，开始之前请先读本页末尾的[已经在用 ~/.claude？](#already-using-claude)。
@@ -25,13 +25,13 @@ ccam add
 
 ## 2. 迁移现有设置
 
-如果以前用过 Claude Code，你的设置、`CLAUDE.md` 和扩展都在 `~/.claude` 里，MCP 服务器则在 `~/.claude.json` 里。把它们复制到共享的 `default` 组，每个账号就都能用上：
+如果以前用过 Claude Code，你的设置、`CLAUDE.md` 和扩展都在 `~/.claude` 里，MCP 服务器则在 `~/.claude.json` 里。添加第一个账号后，向导会提议把它们复制到共享的 `default` 组，让每个账号都能用上。如果你当时选择了不复制，或者添加账号时没有使用向导，请自己运行：
 
 ```sh
 ccam migrate
 ```
 
-ccam 会先列出要复制的内容，征得你的同意后再复制。它只读取 `~/.claude`，从不复制登录信息；除非你加上 `--history`，否则不会复制对话历史。详情参见[复制现有配置](/features/share#copy-an-existing-setup)。
+无论哪种方式，ccam 都会先列出要复制的内容，征得你的同意后再复制。它只读取 `~/.claude`，从不复制登录信息；除非你加上 `--history`，否则不会复制对话历史。详情参见[复制现有配置](/features/share#copy-an-existing-setup)。
 
 ## 3. 添加第二个账号
 

@@ -1,10 +1,10 @@
 ---
 title: "新增帳號"
 description: "用 ccam add 新增 Claude Code 帳號、在遠端機器上登入、用 ccam import 登錄現有的資料夾，以及列出、重新命名或移除帳號。"
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 每個 ccam 帳號都是一個獨立的 Claude Code 設定資料夾，有自己的登入資訊。`ccam add` 會建立帳號並完成登入，`ccam import` 則會登錄你現有的資料夾，例如 `~/.claude`。本頁也說明如何列出、重新命名和移除帳號。
@@ -168,7 +168,7 @@ Claude Code 正以該帳號執行時，這兩個指令都會拒絕執行。[重�
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` 會印出 zsh 的自動補齊腳本，也能補齊帳號名稱；上面的範例把它存到 zsh `fpath` 的第一個資料夾。`bash` 和 `powershell` 的用法相同，其他 shell 則會失敗並顯示 `only bash, zsh and powershell are supported`。
+`ccam completion zsh` 會印出 zsh 的自動補齊腳本，也能補齊帳號名稱；上面的範例把它存到 zsh `fpath` 的第一個資料夾。`bash`、`fish` 和 `powershell` 的用法相同，其他 shell 則會失敗並顯示 `only bash, zsh, fish and powershell are supported`。
 
 ## 運作方式
 

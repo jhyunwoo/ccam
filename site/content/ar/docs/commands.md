@@ -2,10 +2,10 @@
 title: "مرجع الأوامر"
 metaTitle: "مرجع أوامر ccam"
 description: "كل أوامر ccam وخياراتها، من ccam add وccam <name> إلى ccam usage وccam next وccam doctor."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 ضع `--dry-run` قبل أي أمر لترى ما سيفعله دون أن يفعله، مثل `ccam --dry-run work`. ويعمل ذلك عند تشغيل Claude Code (`ccam <name>` و`ccam run` و`ccam next` و`ccam agent` و`ccam attach` و`ccam ccusage`)، ومع `group` و`migrate` و`folder` و`shortcut` و`pick` و`update` و`uninstall` و`doctor --fix`. أما الأوامر التي تقرأ فقط، مثل `list` و`usage` و`share` و`ext`، فتقبله ولا تغيّر شيئًا في كل الأحوال. وترفضه بقية الأوامر بدلًا من أن تعمل، ومنها `group rename`.
@@ -132,7 +132,7 @@ sourceHash: "8ae3296beec6"
 - يثبّت `ccam update` أحدث إصدار من ccam، ويكتفي `ccam update --check` بإخبارك هل يوجد إصدار أحدث.
 - يزيل `ccam uninstall` كل الحسابات ومجلدات ccam وccam نفسه.
 - تطبع `ccam version` و`ccam -v` و`ccam --version` رقم الإصدار.
-- يطبع `ccam completion bash` سكربت الإكمال التلقائي لـ bash، ويعمل `zsh` و`powershell` بالطريقة نفسها.
+- يطبع `ccam completion bash` سكربت الإكمال التلقائي لـ bash، ويعمل `zsh` و`fish` و`powershell` بالطريقة نفسها.
 
 يتحقق `ccam update` من مجموع التحقق SHA-256 للإصدار قبل أن يستبدل ccam، ويثبّت `--version v0.2.0` إصدارًا بعينه. أما نسخة ccam المثبّتة من حزمة `.deb` فتُحدَّث بـ apt بدلًا من ذلك. راجع [التحديث](/docs/install#update).
 

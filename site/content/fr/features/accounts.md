@@ -1,10 +1,10 @@
 ---
 title: "Ajouter des comptes"
 description: "Ajoutez des comptes Claude Code avec ccam add, même à distance, enregistrez vos dossiers avec ccam import, puis listez, renommez ou supprimez vos comptes."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 Chaque compte ccam est un dossier de configuration Claude Code distinct, avec sa propre connexion. `ccam add` crée un compte et le connecte, et `ccam import` enregistre un dossier que vous avez déjà, comme `~/.claude`. Cette page explique aussi comment lister, renommer et supprimer des comptes.
@@ -168,7 +168,7 @@ Les deux commandes refusent d'agir tant que Claude Code tourne avec ce compte. [
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` affiche un script de complétion zsh qui complète aussi les noms de comptes ; l'exemple l'enregistre dans le premier dossier du `fpath` de zsh. `bash` et `powershell` fonctionnent de la même façon, et tout autre shell échoue avec `only bash, zsh and powershell are supported`.
+`ccam completion zsh` affiche un script de complétion zsh qui complète aussi les noms de comptes ; l'exemple l'enregistre dans le premier dossier du `fpath` de zsh. `bash`, `fish` et `powershell` fonctionnent de la même façon, et tout autre shell échoue avec `only bash, zsh, fish and powershell are supported`.
 
 ## Fonctionnement
 

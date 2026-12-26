@@ -4,7 +4,7 @@ description: "ccam w porównaniu z Paradev, claude-swap, CCS, clausona, clauth, 
 updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "dc8afa277d16"
+sourceHash: "4a9dccc73f44"
 ---
 
 Narzędzia do przełączania kont Claude Code działają na jeden z dwóch sposobów. Większość podmienia login w jedynym folderze `~/.claude`, więc naraz aktywne jest tylko jedno konto. Inne, w tym ccam, dają każdemu kontu własny folder przez `CLAUDE_CONFIG_DIR`, więc wszystkie konta pozostają zalogowane i kilka może działać jednocześnie. ccam dodaje do tego współdzielone ustawienia i serwery MCP oraz kontynuację rozmowy w folderze innego konta. Paradev to aplikacja desktopowa do uruchamiania wielu agentów programistycznych, w której przełączanie kont jest jedną z funkcji.
@@ -84,6 +84,16 @@ Subskrypcje Claude opłacasz Anthropic w każdym przypadku. Żadne narzędzie z 
 | CAAM | Wielu agentów, ponawianie `claude -p`, czasy odczekania i oceny kondycji kont, synchronizacja przez SSH | Ponawianie przez `--fallback` i zapis limitu, który pomija pełne konta; bez innych agentów, bez synchronizacji |
 | cux | Samodzielnie kontynuuje zatrzymaną sesję, pula kont na projekt, ponawianie po błędach API | `auto_switch` i [jedno konto na folder](/features/folder); bez pul, bez ponawiania po błędach API |
 | CCSwitcher, Claude Switcher | Użycie i przełączanie na pasku menu macOS | Użycie w terminalu, [panel](/features/dashboard) i pasek stanu Claude Code; bez aplikacji na pasku menu |
+
+## Orca, T3 Code i cc-switch
+
+Te trzy aplikacje desktopowe robią znacznie więcej niż przełączanie kont, dlatego nie ma ich w powyższych tabelach. Wszystkie są darmowe, na licencji MIT, i działają w systemach macOS, Windows i Linux. Informacje pochodzą z ich własnej dokumentacji i kodu źródłowego, stan na 26 grudnia 2026; żadnej nie zainstalowano ani nie uruchomiono.
+
+- **[Orca](https://github.com/stablyai/orca)** uruchamia wiele rodzajów agentów w jednym oknie i ma aplikację na telefon. Każde dodane konto Claude dostaje własny folder, a wybór innego konta dotyczy nowych sesji. Pokazuje użycie wszystkich kont i może przy limicie przenieść sesję na następne; dokumentacja opisuje to dla Codex, a kod źródłowy obejmuje też Claude. Wysyła dane o użyciu pod losowymi identyfikatorami, chyba że to wyłączysz.
+- **[T3 Code](https://github.com/pingdotgg/t3code)** steruje Claude Code, Codex i innymi agentami z komputera, przeglądarki lub telefonu. Dla drugiego konta Claude tworzysz folder, logujesz się w nim z `CLAUDE_CONFIG_DIR` i dodajesz go w ustawieniach. Rozmowa zostaje przy folderze, w którym się zaczęła, a automatycznego przełączania celowo nie ma. Wysyła część danych o użyciu, chyba że to wyłączysz.
+- **[cc-switch](https://github.com/farion1231/cc-switch)** przełącza dostawcę i model, z których korzystają Claude Code, Codex i inne narzędzia. Przy kilku subskrypcjach Claude albo podmienia login naraz we wszystkich terminalach i edytorach, albo otwiera terminal we własnym folderze konta. Pokazuje pozostały limit i celowo nie zmienia konta, gdy któreś się wyczerpuje.
+
+ccam zajmuje się tylko kontami, w terminalu, którego już używasz: współdzieli konfigurację element po elemencie, kontynuuje rozmowę na innym koncie i wybiera konta dla skryptów. Jeśli chcesz aplikacji wokół swoich agentów, wybierz Orca lub T3 Code; jeśli często zmieniasz dostawców i modele, cc-switch.
 
 ## Paradev czy ccam?
 

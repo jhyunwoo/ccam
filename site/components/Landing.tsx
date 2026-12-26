@@ -13,6 +13,16 @@ import { UsageBoard } from "./UsageBoard";
 // The feature page behind each "How it works" step, in the order of landing.flow.
 const flowFeatures = ["accounts", "launch", "share", "usage", "next", "doctor"];
 
+// What stands above each strength and the page behind it, in the order of landing.strengths.
+const strengths: { show: string[]; section: string; slug: string }[] = [
+  { show: ["ccwork", "ccpersonal"], section: "features", slug: "accounts" },
+  { show: ["settings.json", "CLAUDE.md", "skills/"], section: "features", slug: "share" },
+  { show: ["ccam next --auto --continue"], section: "features", slug: "next" },
+  { show: ["ccam work", "claude"], section: "features", slug: "launch" },
+  { show: ["ccam \"$(ccam pick)\" -p"], section: "features", slug: "pick" },
+  { show: ["MIT"], section: "compare", slug: "account-switchers" },
+];
+
 export function landingAlternates(): Record<string, string> {
   return Object.fromEntries(locales.filter((l) => hasMessages(l.code)).map((l) => [l.code, homePath(l.code)]));
 }
@@ -82,6 +92,27 @@ export function Landing({ locale }: { locale: string }) {
               ))}
             </ol>
           </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="strengths">
+        <div className="wrap">
+          <h2 id="strengths" className="section-title display">{m.landing.strengthsTitle}</h2>
+          <ul className="strengths">
+            {m.landing.strengths.map((s, i) => (
+              <li key={strengths[i].slug}>
+                <p className="strength-show" aria-hidden="true">
+                  {strengths[i].show.map((c) => (
+                    <code key={c} dir="ltr">{c}</code>
+                  ))}
+                </p>
+                <h3>
+                  <a href={pagePath(locale, strengths[i].section, strengths[i].slug)}>{s.title}</a>
+                </h3>
+                <p>{s.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

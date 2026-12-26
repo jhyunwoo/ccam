@@ -2,10 +2,10 @@
 title: "ccam ইনস্টল করুন"
 metaTitle: "Linux, macOS ও Windows-এ ccam ইনস্টল করুন"
 description: "Linux, macOS বা Windows-এ একটি কমান্ডে, .deb প্যাকেজ বা go install দিয়ে ccam ইনস্টল করুন, আর ccam update দিয়ে আপডেট করুন। আগে Claude Code ইনস্টল থাকতে হবে।"
-updated: 2026-12-22
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "674f843e4a05"
+sourceHash: "fd1ec13f3c0f"
 ---
 
 ccam আপনার হয়ে Claude Code চালু করে, তাই আগে [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ইনস্টল করে নিন, আর দেখে নিন `claude --version` কাজ করছে কি না।
@@ -69,6 +69,7 @@ $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
 ccam completion zsh > "${fpath[1]}/_ccam"
+ccam completion fish > ~/.config/fish/completions/ccam.fish
 ```
 
 ```powershell

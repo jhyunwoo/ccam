@@ -2,10 +2,10 @@
 title: "Referencia de comandos"
 metaTitle: "Referencia de comandos de ccam"
 description: "Todos los comandos y opciones de ccam, desde ccam add y ccam <name> hasta ccam usage, ccam next y ccam doctor."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 Pon `--dry-run` delante de un comando para ver lo que haría sin hacerlo, por ejemplo `ccam --dry-run work`. Funciona al iniciar Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) y con `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` y `doctor --fix`. Los comandos que solo leen, como `list`, `usage`, `share` y `ext`, lo aceptan, aunque de todos modos no cambian nada. Los demás lo rechazan en lugar de ejecutarse, `group rename` incluido.
@@ -132,7 +132,7 @@ Los inicios de sesión de servidores MCP no se copian, porque un inicio de sesi�
 - `ccam update` instala la versión más reciente de ccam, y `ccam update --check` solo te dice si hay una más nueva.
 - `ccam uninstall` quita todas las cuentas, las carpetas de ccam y el propio ccam.
 - `ccam version`, `ccam -v` y `ccam --version` imprimen la versión.
-- `ccam completion bash` imprime un script de autocompletado para bash; `zsh` y `powershell` funcionan igual.
+- `ccam completion bash` imprime un script de autocompletado para bash; `zsh`, `fish` y `powershell` funcionan igual.
 
 `ccam update` comprueba la suma de verificación SHA-256 de la versión antes de reemplazar ccam, y `--version v0.2.0` instala una versión concreta. Si instalaste ccam con el paquete `.deb`, actualízalo con apt. Consulta [Actualizar](/docs/install#update).
 

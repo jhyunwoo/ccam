@@ -2,10 +2,10 @@
 title: "कमांड संदर्भ"
 metaTitle: "ccam कमांड संदर्भ"
 description: "ccam की हर कमांड और हर विकल्प, ccam add और ccam <name> से लेकर ccam usage, ccam next और ccam doctor तक।"
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 कोई कमांड क्या करेगी, यह उसे चलाए बिना देखना हो, तो उसके आगे `--dry-run` लगाएँ, जैसे `ccam --dry-run work`। यह Claude Code शुरू करने वाली कमांड (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) के साथ काम करता है, और `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` और `doctor --fix` के साथ भी। सिर्फ़ पढ़ने वाली कमांड (जैसे `list`, `usage`, `share` और `ext`) इसके साथ भी चल जाती हैं, और वैसे भी कुछ नहीं बदलतीं। बाक़ी कमांड, `group rename` समेत, इसके साथ चलने से मना कर देती हैं।
@@ -132,7 +132,7 @@ MCP साइन-इन कॉपी नहीं होते, क्यों�
 - `ccam update` ccam की सबसे नई रिलीज़ इंस्टॉल करता है, और `ccam update --check` सिर्फ़ बताता है कि नई रिलीज़ है या नहीं।
 - `ccam uninstall` हर अकाउंट, ccam के फ़ोल्डर और ख़ुद ccam को हटा देता है।
 - `ccam version`, `ccam -v` और `ccam --version` वर्ज़न प्रिंट करते हैं।
-- `ccam completion bash` bash के लिए completion स्क्रिप्ट प्रिंट करता है; `zsh` और `powershell` भी इसी तरह काम करते हैं।
+- `ccam completion bash` bash के लिए completion स्क्रिप्ट प्रिंट करता है; `zsh`, `fish` और `powershell` भी इसी तरह काम करते हैं।
 
 ccam को बदलने से पहले `ccam update` रिलीज़ का SHA-256 checksum जाँचता है, और `--version v0.2.0` कोई ख़ास रिलीज़ इंस्टॉल करता है। `.deb` पैकेज से इंस्टॉल किया गया ccam इसकी जगह apt से अपडेट होता है। [अपडेट](/docs/install#update) देखें।
 

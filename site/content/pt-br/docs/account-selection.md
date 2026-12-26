@@ -1,10 +1,10 @@
 ---
 title: "Como o ccam escolhe uma conta"
 description: "Sem um nome de conta, o ccam escolhe uma pela pasta, por revezamento ou pelo uso. Veja as regras de ccam next, --fallback, ccam pick, ccam agent e auto_switch."
-updated: 2026-12-16
+updated: 2026-12-26
 order: 4
 translation: machine
-sourceHash: "0b8bd0b59821"
+sourceHash: "d5cad15f1028"
 ---
 
 Quando você informa uma conta, por exemplo em `ccam work` ou com um atalho como `ccwork`, o ccam inicia essa conta. Em qualquer outra inicialização, ele escolhe uma por você seguindo uma de três regras: a pasta em que você está, o revezamento entre as contas ou quanto cada conta já usou dos próprios limites. Esta página explica as três regras, qual comando usa cada uma, as prioridades que você pode dar às contas e quais contas nunca são escolhidas.
@@ -127,7 +127,7 @@ Quando essa regra não deixa nenhuma conta para uma escolha pelo uso, o ccam avi
 
 ## Distribuir trabalho em paralelo
 
-O uso de um job novo demora um pouco para aparecer nos números, então workers iniciados juntos veriam todos a mesma conta como a de mais espaço. O `ccam pick` e o `ccam agent` registram cada escolha em `~/.local/state/ccam/picks/<name>` e colocam as contas escolhidas nos últimos 2 minutos depois das outras. Por isso, workers iniciados juntos recebem contas diferentes enquanto houver contas suficientes com espaço. Quando todas as contas com espaço foram escolhidas há pouco, as regras voltam a escolher entre todas elas: com três contas, um quarto worker divide uma delas. O `auto_switch` registra as trocas que faz da mesma forma.
+O uso de um job novo demora um pouco para aparecer nos números, então workers iniciados juntos veriam todos a mesma conta como a de mais espaço. O `ccam pick` e o `ccam agent` registram cada escolha em `~/.local/state/ccam/picks/<name>` e colocam as contas escolhidas nos últimos 2 minutos depois das outras. Por isso, workers iniciados juntos recebem contas diferentes enquanto houver contas suficientes com espaço. Quando todas as contas com espaço foram escolhidas há pouco, os próximos workers são distribuídos de acordo com o espaço que resta em cada conta, contando as escolhas recentes ([Como funciona](/features/pick#how-it-works)). O `auto_switch` registra as trocas que faz da mesma forma.
 
 As escolhas acontecem uma de cada vez, sob um bloqueio (`~/.local/state/ccam/picks.lock`), então dois scripts que começam juntos veem a escolha um do outro. Uma escolha não reserva a conta; use `--fallback` em um job que precise sobreviver a um limite. A estratégia `balance` também distribui as sessões, já que cada sessão em execução desconta da própria conta.
 

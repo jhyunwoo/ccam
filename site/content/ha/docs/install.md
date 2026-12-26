@@ -2,10 +2,10 @@
 title: "Girka ccam"
 metaTitle: "Girka ccam a Linux, macOS da Windows"
 description: "Girka ccam a Linux, macOS ko Windows da umarni ɗaya, kunshin .deb ko go install, sannan ka sabunta shi da ccam update. Ka fara girka Claude Code tukuna."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "674f843e4a05"
+sourceHash: "fd1ec13f3c0f"
 ---
 
 ccam ne ke fara maka Claude Code, don haka ka fara girka [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) kafin komai, ka kuma tabbatar `claude --version` yana aiki.
@@ -69,6 +69,7 @@ $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
 ccam completion zsh > "${fpath[1]}/_ccam"
+ccam completion fish > ~/.config/fish/completions/ccam.fish
 ```
 
 ```powershell

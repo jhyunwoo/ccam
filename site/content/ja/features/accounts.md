@@ -1,10 +1,10 @@
 ---
 title: "アカウントの追加"
 description: "ccam addでClaude Codeのアカウントを追加する方法、リモートマシンでのサインイン、ccam importでの既存フォルダーの登録、一覧表示、名前の変更、削除を説明します。"
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 ccamのアカウントは、それぞれが独立したClaude Codeの設定フォルダーで、ログインも別々です。`ccam add`はアカウントを作成してサインインまで済ませ、`ccam import`は`~/.claude`のような既存のフォルダーを登録します。このページでは、アカウントの一覧表示、名前の変更、削除も説明します。
@@ -168,7 +168,7 @@ ccam remove personal
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh`は、アカウント名も補完するzsh用の補完スクリプトを出力します。上の例では、zshの`fpath`の最初のフォルダーに保存しています。`bash`と`powershell`も同じように使えます。それ以外のシェルを指定すると、`only bash, zsh and powershell are supported`と表示して失敗します。
+`ccam completion zsh`は、アカウント名も補完するzsh用の補完スクリプトを出力します。上の例では、zshの`fpath`の最初のフォルダーに保存しています。`bash`、`fish`、`powershell`も同じように使えます。それ以外のシェルを指定すると、`only bash, zsh, fish and powershell are supported`と表示して失敗します。
 
 ## しくみ
 

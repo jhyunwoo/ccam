@@ -2,10 +2,10 @@
 title: "ccam kurulumu"
 metaTitle: "Linux, macOS ve Windows'ta ccam kurulumu"
 description: "ccam'i Linux, macOS veya Windows'a tek komutla, .deb paketiyle ya da go install ile kurun, ccam update ile güncelleyin. Önce Claude Code kurulu olmalıdır."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "674f843e4a05"
+sourceHash: "fd1ec13f3c0f"
 ---
 
 ccam, Claude Code'u sizin yerinize başlatır. Bu yüzden önce [Claude Code'u](https://docs.claude.com/en/docs/claude-code/overview) kurun ve `claude --version` komutunun çalıştığından emin olun.
@@ -69,6 +69,7 @@ $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
 ccam completion zsh > "${fpath[1]}/_ccam"
+ccam completion fish > ~/.config/fish/completions/ccam.fish
 ```
 
 ```powershell

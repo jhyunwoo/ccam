@@ -85,6 +85,16 @@ Your Claude subscriptions are paid to Anthropic in every case. No tool on this p
 | cux | Continues a stopped session by itself, a pool of accounts per project, retries after API errors | `auto_switch`, and [one account per folder](/features/folder); no pools, no retries after API errors |
 | CCSwitcher, Claude Switcher | Usage and switching in the macOS menu bar | Usage in the terminal, the [dashboard](/features/dashboard) and Claude Code's status line; no menu bar app |
 
+## Orca, T3 Code and cc-switch
+
+These three desktop apps do much more than switch accounts, so they are not in the tables above. All are free and under the MIT license, and run on macOS, Windows and Linux. Taken from their own documentation and source code on 2026-12-26; none was installed or run.
+
+- **[Orca](https://github.com/stablyai/orca)** runs many kinds of agents in one window, with a phone app. Each Claude account you add gets its own folder, and choosing another account applies to new sessions. It shows the usage of every account, and can move a session to the next one at a limit; the documentation describes that for Codex, and the source covers Claude too. It sends usage data under random identifiers unless you turn that off.
+- **[T3 Code](https://github.com/pingdotgg/t3code)** controls Claude Code, Codex and other agents from a desktop, a browser or a phone. For a second Claude account, you create a folder, sign in there with `CLAUDE_CONFIG_DIR` and add it in the settings. A conversation stays with the folder it started in, and there is deliberately no automatic switching. It sends some usage data unless you turn that off.
+- **[cc-switch](https://github.com/farion1231/cc-switch)** switches the provider and model that Claude Code, Codex and other tools use. With several Claude subscriptions, it either swaps the login for every terminal and editor at once or opens a terminal in an account's own folder. It shows the quota left, and by design does not change accounts when one runs low.
+
+ccam does only the accounts, in the terminal you already use: it shares the setup item by item, continues a conversation as another account, and picks accounts for scripts. For an app around your agents, choose Orca or T3 Code; to change providers and models often, cc-switch.
+
 ## Paradev or ccam?
 
 Paradev (formerly Superset) is a workspace, and ccam is a launcher. Both can give each account its own folder, show the 5-hour and weekly usage of every account, share settings, extensions and MCP servers, and continue a conversation as another account. They differ in the following:

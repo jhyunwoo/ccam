@@ -2,10 +2,10 @@
 title: "Penyiapan pertama"
 metaTitle: "Penyiapan pertama: tambah dan ganti akun Claude Code"
 description: "Siapkan ccam dari awal: tambahkan akun Claude Code, bawa pengaturan lama, beri setiap akun pintasan seperti ccwork, aktifkan plugin, dan cek penggunaan."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Halaman ini memandu Anda mulai dari ccam yang baru terinstal sampai punya beberapa akun yang bisa dipakai bergantian cukup dengan satu kata. [Instal ccam](/docs/install) lebih dulu; ccam memerlukan Claude Code. Jika Anda sudah memakai Claude Code, baca [Sudah memakai ~/.claude?](#already-using-claude) di akhir halaman ini sebelum mulai.
@@ -25,13 +25,13 @@ Wizard menanyakan nama, seperti `personal` atau `work`, item apa saja yang dibag
 
 ## 2. Bawa pengaturan yang sudah ada
 
-Jika Anda pernah memakai Claude Code, pengaturan, `CLAUDE.md`, dan ekstensi Anda tersimpan di `~/.claude`, sedangkan server MCP-nya ada di `~/.claude.json`. Salin semuanya ke grup bersama `default` agar setiap akun mendapatkannya:
+Jika Anda pernah memakai Claude Code, pengaturan, `CLAUDE.md`, dan ekstensi Anda tersimpan di `~/.claude`, sedangkan server MCP-nya ada di `~/.claude.json`. Setelah akun pertama, wizard menawarkan untuk menyalin semuanya ke grup bersama `default` agar setiap akun mendapatkannya. Jika Anda menolak, atau menambahkan akun tanpa wizard, jalankan sendiri:
 
 ```sh
 ccam migrate
 ```
 
-ccam menampilkan apa yang akan disalin dan meminta persetujuan dulu. ccam hanya membaca `~/.claude`, tidak pernah menyalin login, dan tidak menyertakan riwayat percakapan kecuali Anda menambahkan `--history`. Detailnya ada di [menyalin penyiapan yang sudah ada](/features/share#copy-an-existing-setup).
+Dengan cara mana pun, ccam menampilkan apa yang akan disalin dan meminta persetujuan dulu. ccam hanya membaca `~/.claude`, tidak pernah menyalin login, dan tidak menyertakan riwayat percakapan kecuali Anda menambahkan `--history`. Detailnya ada di [menyalin penyiapan yang sudah ada](/features/share#copy-an-existing-setup).
 
 ## 3. Tambahkan akun kedua
 

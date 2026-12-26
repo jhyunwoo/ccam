@@ -1,10 +1,10 @@
 ---
 title: "ఖాతాలను జోడించడం"
 description: "ccam add తో Claude Code ఖాతాలను జోడించడం, రిమోట్ మెషీన్‌లో సైన్ ఇన్, ccam import తో ఉన్న ఫోల్డర్ల నమోదు, ఖాతాల జాబితా, పేరు మార్పు, తొలగింపు."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 ప్రతి ccam ఖాతా సొంత లాగిన్ ఉన్న ఒక వేరే Claude Code కాన్ఫిగ్ ఫోల్డర్. `ccam add` కొత్త ఖాతాను సృష్టించి దానిలో సైన్ ఇన్ చేస్తుంది. `ccam import` మాత్రం `~/.claude` వంటి, మీ దగ్గర ఇప్పటికే ఉన్న ఫోల్డర్‌ను నమోదు చేస్తుంది. ఖాతాల జాబితా చూడటం, పేరు మార్చడం, తీసివేయడం కూడా ఈ పేజీలో ఉన్నాయి.
@@ -168,7 +168,7 @@ ccam remove personal
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` ఖాతా పేర్లను కూడా పూర్తిచేసే zsh కంప్లీషన్ స్క్రిప్ట్‌ను ప్రింట్ చేస్తుంది; ఉదాహరణలో దాన్ని zsh `fpath` లోని మొదటి ఫోల్డర్‌లో సేవ్ చేశాం. `bash`, `powershell` కూడా ఇలాగే పనిచేస్తాయి. వేరే ఏ షెల్‌కైనా `only bash, zsh and powershell are supported` అనే ఎర్రర్ వస్తుంది.
+`ccam completion zsh` ఖాతా పేర్లను కూడా పూర్తిచేసే zsh కంప్లీషన్ స్క్రిప్ట్‌ను ప్రింట్ చేస్తుంది; ఉదాహరణలో దాన్ని zsh `fpath` లోని మొదటి ఫోల్డర్‌లో సేవ్ చేశాం. `bash`, `fish`, `powershell` కూడా ఇలాగే పనిచేస్తాయి. వేరే ఏ షెల్‌కైనా `only bash, zsh, fish and powershell are supported` అనే ఎర్రర్ వస్తుంది.
 
 ## ఇది ఎలా పనిచేస్తుంది
 

@@ -1,7 +1,7 @@
 ---
 title: Adding accounts
 description: "Add Claude Code accounts with ccam add, sign in on a remote machine, register folders you already have with ccam import, and list, rename or remove accounts."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: source
 ---
@@ -167,7 +167,7 @@ Both commands refuse while Claude Code is running as the account. [Rename and re
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` prints a zsh completion script that also completes account names; the example saves it in the first folder of zsh's `fpath`. `bash` and `powershell` work the same way, and any other shell fails with `only bash, zsh and powershell are supported`.
+`ccam completion zsh` prints a zsh completion script that also completes account names; the example saves it in the first folder of zsh's `fpath`. `bash`, `fish` and `powershell` work the same way, and any other shell fails with `only bash, zsh, fish and powershell are supported`.
 
 ## How it works
 

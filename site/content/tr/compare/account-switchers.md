@@ -4,7 +4,7 @@ description: "ccam'i Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux ve d
 updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "dc8afa277d16"
+sourceHash: "4a9dccc73f44"
 ---
 
 Claude Code hesaplarını değiştiren araçlar iki yoldan birini izler. Çoğu, tek `~/.claude` klasörünün içindeki girişi değiştirir; bu yüzden aynı anda yalnızca bir hesap etkin olur. ccam'in de aralarında bulunduğu diğerleri ise `CLAUDE_CONFIG_DIR` ile her hesaba kendi klasörünü verir. Böylece her hesapta giriş açık kalır ve birkaç hesap aynı anda çalışabilir. ccam buna paylaşılan ayarları ve MCP sunucularını ekler, bir konuşmayı da başka bir hesabın klasöründe sürdürür. Paradev, birçok kodlama ajanını çalıştırmak için bir masaüstü uygulamasıdır; hesap değiştirme de özellikleri arasındadır.
@@ -84,6 +84,16 @@ Claude abonelikleri her durumda Anthropic'e ödenir. Bu sayfadaki hiçbir araç 
 | CAAM | Birçok ajan, `claude -p` yeniden denemeleri, bekleme süreleri ve sağlık puanları, SSH üzerinden eşitleme | `--fallback` ile yeniden deneme ve dolu hesapları atlayan bir limit kaydı; başka ajan yok, eşitleme yok |
 | cux | Durmuş bir oturumu kendiliğinden sürdürür, proje başına bir hesap havuzu, API hatalarından sonra yeniden deneme | `auto_switch` ve [klasör başına bir hesap](/features/folder); havuz yok, API hatalarından sonra yeniden deneme yok |
 | CCSwitcher, Claude Switcher | macOS menü çubuğunda kullanım ve hesap değiştirme | Terminalde kullanım, [kontrol paneli](/features/dashboard) ve Claude Code'un durum satırı; menü çubuğu uygulaması yok |
+
+## Orca, T3 Code ve cc-switch
+
+Bu üç masaüstü uygulaması hesap değiştirmekten çok daha fazlasını yapar; bu yüzden yukarıdaki tablolarda yer almazlar. Hepsi ücretsiz ve MIT lisanslıdır; macOS, Windows ve Linux'ta çalışır. Bilgiler 26 Aralık 2026 tarihinde kendi belgelerinden ve kaynak kodlarından alındı; hiçbiri kurulmadı veya çalıştırılmadı.
+
+- **[Orca](https://github.com/stablyai/orca)** birçok türde ajanı tek pencerede çalıştırır ve bir telefon uygulaması vardır. Eklediğiniz her Claude hesabı kendi klasörünü alır; başka bir hesap seçmek yeni oturumlar için geçerlidir. Her hesabın kullanımını gösterir ve limite gelindiğinde bir oturumu sıradaki hesaba taşıyabilir; belgeler bunu Codex için anlatır, kaynak kod Claude'u da kapsar. Siz kapatmadıkça rastgele tanımlayıcılarla kullanım verisi gönderir.
+- **[T3 Code](https://github.com/pingdotgg/t3code)** Claude Code'u, Codex'i ve diğer ajanları masaüstünden, tarayıcıdan veya telefondan yönetir. İkinci bir Claude hesabı için bir klasör oluşturur, `CLAUDE_CONFIG_DIR` ile orada oturum açar ve ayarlardan eklersiniz. Bir konuşma, başladığı klasörde kalır; otomatik geçiş bilerek konmamıştır. Siz kapatmadıkça bir miktar kullanım verisi gönderir.
+- **[cc-switch](https://github.com/farion1231/cc-switch)** Claude Code, Codex ve diğer araçların kullandığı sağlayıcıyı ve modeli değiştirir. Birden fazla Claude aboneliğinde ya girişi tüm terminaller ve düzenleyiciler için bir anda değiştirir ya da bir hesabın kendi klasöründe bir terminal açar. Kalan kotayı gösterir ve tasarımı gereği, biri azaldığında hesap değiştirmez.
+
+ccam yalnızca hesaplarla ilgilenir, hem de zaten kullandığınız terminalde: kurulumu öğe öğe paylaşır, bir konuşmayı başka bir hesapla sürdürür ve betikler için hesap seçer. Ajanlarınızın çevresinde bir uygulama istiyorsanız Orca veya T3 Code'u, sağlayıcı ve modeli sık değiştiriyorsanız cc-switch'i seçin.
 
 ## Paradev mi, ccam mi?
 

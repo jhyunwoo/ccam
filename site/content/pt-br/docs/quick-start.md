@@ -2,10 +2,10 @@
 title: "Configuração inicial"
 metaTitle: "Configuração inicial: trocar de conta no Claude Code"
 description: "Configure o ccam do zero: adicione suas contas do Claude Code, traga suas configurações, dê a cada uma um atalho como ccwork, ative o plugin e veja o uso."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Esta página parte de uma instalação nova e termina com contas que você troca digitando uma só palavra. Antes, [instale o ccam](/docs/install); ele precisa do Claude Code. Se você já usa o Claude Code, leia [Já usa o ~/.claude?](#already-using-claude), no fim desta página, antes de começar.
@@ -25,13 +25,13 @@ O assistente pede um nome, como `personal` ou `work`, e pergunta quais itens a c
 
 ## 2. Traga as configurações que você já tem
 
-Se você já usava o Claude Code, suas configurações, o `CLAUDE.md` e as extensões estão em `~/.claude`, e os servidores MCP estão em `~/.claude.json`. Copie esses itens para o grupo compartilhado `default`, para que todas as contas os recebam:
+Se você já usava o Claude Code, suas configurações, o `CLAUDE.md` e as extensões estão em `~/.claude`, e os servidores MCP estão em `~/.claude.json`. Depois da primeira conta, o assistente oferece copiar esses itens para o grupo compartilhado `default`, para que todas as contas os recebam. Se você recusou, ou adicionou a conta sem o assistente, execute o comando por conta própria:
 
 ```sh
 ccam migrate
 ```
 
-O ccam mostra o que vai copiar e pede confirmação antes. Ele só lê o `~/.claude`, nunca copia um login e deixa o histórico de conversas de fora, a menos que você adicione `--history`. Os detalhes estão em [copiar uma configuração existente](/features/share#copy-an-existing-setup).
+Nos dois casos, o ccam mostra o que vai copiar e pede confirmação antes. Ele só lê o `~/.claude`, nunca copia um login e deixa o histórico de conversas de fora, a menos que você adicione `--history`. Os detalhes estão em [copiar uma configuração existente](/features/share#copy-an-existing-setup).
 
 ## 3. Adicione a segunda conta
 

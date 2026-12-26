@@ -1,10 +1,10 @@
 ---
 title: "Thêm tài khoản"
 description: "Thêm tài khoản Claude Code bằng ccam add, đăng nhập trên máy từ xa, đăng ký thư mục có sẵn bằng ccam import, và liệt kê, đổi tên hoặc xóa tài khoản."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 Mỗi tài khoản ccam là một thư mục cấu hình Claude Code riêng, có thông tin đăng nhập riêng. `ccam add` tạo tài khoản và đăng nhập cho tài khoản đó, còn `ccam import` đăng ký một thư mục bạn đã có sẵn, chẳng hạn `~/.claude`. Trang này cũng hướng dẫn cách liệt kê, đổi tên và xóa tài khoản.
@@ -168,7 +168,7 @@ Cả hai lệnh đều từ chối khi Claude Code đang chạy bằng tài kho�
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` in ra script tự động hoàn thành cho zsh, và script này hoàn thành được cả tên tài khoản. Ví dụ trên lưu script vào thư mục đầu tiên trong `fpath` của zsh. `bash` và `powershell` cũng dùng như vậy; shell khác sẽ báo lỗi `only bash, zsh and powershell are supported`.
+`ccam completion zsh` in ra script tự động hoàn thành cho zsh, và script này hoàn thành được cả tên tài khoản. Ví dụ trên lưu script vào thư mục đầu tiên trong `fpath` của zsh. `bash`, `fish` và `powershell` cũng dùng như vậy; shell khác sẽ báo lỗi `only bash, zsh, fish and powershell are supported`.
 
 ## Cách hoạt động
 

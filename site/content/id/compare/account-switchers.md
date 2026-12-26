@@ -4,7 +4,7 @@ description: "Perbandingan ccam dengan Paradev, claude-swap, CCS, clausona, clau
 updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "dc8afa277d16"
+sourceHash: "4a9dccc73f44"
 ---
 
 Alat untuk berganti akun Claude Code memakai salah satu dari dua pendekatan. Sebagian besar menukar login di dalam satu folder `~/.claude`, sehingga hanya satu akun yang aktif pada satu waktu. Sebagian lagi, termasuk ccam, memberi setiap akun folder sendiri dengan `CLAUDE_CONFIG_DIR`, sehingga semua akun tetap login dan beberapa akun bisa berjalan bersamaan. ccam menambahkan pengaturan dan server MCP bersama, dan bisa melanjutkan percakapan di folder akun lain. Paradev adalah aplikasi desktop untuk menjalankan banyak agen coding, dengan pergantian akun sebagai salah satu fiturnya.
@@ -84,6 +84,16 @@ Dalam semua kasus, langganan Claude Anda dibayar ke Anthropic. Tidak ada alat di
 | CAAM | Banyak agen, percobaan ulang `claude -p`, masa tunggu dan skor kesehatan, sinkronisasi lewat SSH | Percobaan ulang dengan `--fallback`, dan catatan batas yang melewati akun yang penuh; tanpa agen lain, tanpa sinkronisasi |
 | cux | Melanjutkan sesi yang terhenti dengan sendirinya, kumpulan akun per proyek, percobaan ulang setelah galat API | `auto_switch`, dan [satu akun per folder](/features/folder); tanpa kumpulan akun, tanpa percobaan ulang setelah galat API |
 | CCSwitcher, Claude Switcher | Penggunaan dan pergantian akun di menu bar macOS | Penggunaan di terminal, [dasbor](/features/dashboard), dan status line Claude Code; tanpa aplikasi menu bar |
+
+## Orca, T3 Code, dan cc-switch
+
+Ketiga aplikasi desktop ini bisa jauh lebih banyak daripada sekadar pindah akun, jadi tidak masuk dalam tabel di atas. Semuanya gratis dengan lisensi MIT, dan berjalan di macOS, Windows, dan Linux. Informasinya diambil dari dokumentasi dan kode sumber masing-masing pada 2026-12-26; tidak ada yang dipasang atau dijalankan.
+
+- **[Orca](https://github.com/stablyai/orca)** menjalankan berbagai jenis agen dalam satu jendela, dan punya aplikasi ponsel. Setiap akun Claude yang Anda tambahkan mendapat folder sendiri, dan memilih akun lain berlaku untuk sesi baru. Orca menampilkan penggunaan setiap akun, dan bisa memindahkan sesi ke akun berikutnya saat kena batas; dokumentasinya menjelaskan hal itu untuk Codex, dan kode sumbernya juga mencakup Claude. Orca mengirim data penggunaan dengan pengenal acak kecuali Anda mematikannya.
+- **[T3 Code](https://github.com/pingdotgg/t3code)** mengendalikan Claude Code, Codex, dan agen lain dari desktop, browser, atau ponsel. Untuk akun Claude kedua, Anda membuat folder, login di sana dengan `CLAUDE_CONFIG_DIR`, lalu menambahkannya di pengaturan. Percakapan tetap berada di folder tempat ia dimulai, dan pindah akun otomatis sengaja tidak disediakan. T3 Code mengirim sebagian data penggunaan kecuali Anda mematikannya.
+- **[cc-switch](https://github.com/farion1231/cc-switch)** mengganti penyedia dan model yang dipakai Claude Code, Codex, dan alat lain. Dengan beberapa langganan Claude, cc-switch menukar login untuk semua terminal dan editor sekaligus, atau membuka terminal di folder milik satu akun. Aplikasi ini menampilkan sisa kuota langganan, dan memang dirancang untuk tidak mengganti akun saat salah satunya hampir habis.
+
+ccam hanya mengurus akun, di terminal yang sudah Anda pakai: ccam membagikan penyiapan item demi item, melanjutkan percakapan sebagai akun lain, dan memilih akun untuk skrip. Untuk aplikasi yang mewadahi agen Anda, pilih Orca atau T3 Code; untuk sering mengganti penyedia dan model, pilih cc-switch.
 
 ## Paradev atau ccam?
 

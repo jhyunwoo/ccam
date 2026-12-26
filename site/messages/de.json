@@ -58,6 +58,33 @@
       "resets": "Reset in {time}",
       "mostRoom": "Größter Spielraum: {name}"
     },
+    "strengthsTitle": "Was ccam gut macht",
+    "strengths": [
+      {
+        "title": "Alle Konten bleiben angemeldet",
+        "body": "Jedes Konto hat seinen eigenen Ordner und seine eigene Anmeldung, sodass eine berufliche und eine private Sitzung nebeneinander laufen. ccam kopiert nie eine Anmeldung."
+      },
+      {
+        "title": "Einmal einrichten, überall nutzen",
+        "body": "Die Konten teilen Einstellungen, MCP-Server, CLAUDE.md und Erweiterungen. Was geteilt wird, wählst du selbst, Eintrag für Eintrag und Gruppe für Gruppe."
+      },
+      {
+        "title": "Ein Limit beendet das Gespräch nicht",
+        "body": "Mach im selben Gespräch auf dem Konto mit dem meisten Spielraum weiter. Unter Linux und macOS kann ccam das auch von selbst tun."
+      },
+      {
+        "title": "Nichts dazwischen",
+        "body": "Der Start über ccam dauert etwa 4 Millisekunden länger. Es gibt keinen Proxy, und die Anfragen von Claude Code laufen nie über ccam."
+      },
+      {
+        "title": "Gemacht für Skripte und parallele Agenten",
+        "body": "ccam gibt jedem Worker ein Konto mit Spielraum und kann einen Job auf einem anderen Konto erneut ausführen, wenn er an ein Limit stößt."
+      },
+      {
+        "title": "Kostenlos, mit allen Funktionen",
+        "body": "Ein Programm für Linux, macOS und Windows unter der MIT-Lizenz. Keine Registrierung und keine Telemetrie. Sieh dir an, wie es im Vergleich zu anderen Tools abschneidet."
+      }
+    ],
     "flowTitle": "So funktioniert es",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Wird von den Hooks des ccam-Plugins in Claude Code ausgeführt (Nutzungslimits, /ccam:switch)",
     "update": "Aktualisiert ccam auf das neueste Release und prüft vorher dessen Prüfsumme",
     "uninstall": "Entfernt alle Konten, die Kurzbefehle, die Ordner von ccam und ccam selbst",
-    "completion": "Gibt die Vervollständigung für bash, zsh oder PowerShell aus"
+    "completion": "Gibt die Vervollständigung für bash, zsh, fish oder PowerShell aus"
   },
   "copy": {
     "copy": "Kopieren",

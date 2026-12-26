@@ -4,7 +4,7 @@ description: "ccam ikilinganishwa na Paradev, claude-swap, CCS, clausona, clauth
 updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "dc8afa277d16"
+sourceHash: "4a9dccc73f44"
 ---
 
 Zana za kubadili akaunti za Claude Code hufuata mojawapo ya njia mbili. Nyingi hubadilisha taarifa za kuingia ndani ya folda moja ya `~/.claude`, hivyo akaunti moja tu huwa hai kwa wakati mmoja. Nyingine, ikiwemo ccam, huipa kila akaunti folda yake kwa `CLAUDE_CONFIG_DIR`, hivyo kila akaunti hubaki imeingia na kadhaa zinaweza kuendeshwa kwa wakati mmoja. ccam huongeza mipangilio na seva za MCP zinazoshirikiwa, na huendeleza mazungumzo katika folda ya akaunti nyingine. Paradev ni programu ya desktop ya kuendesha agents wengi wa kuandika msimbo, na kubadili akaunti ni mojawapo ya vipengele vyake.
@@ -84,6 +84,16 @@ Usajili (subscription) wako wa Claude hulipwa kwa Anthropic katika kila hali. Ha
 | CAAM | Agents wengi, kujaribu tena `claude -p`, cooldowns na health scores, usawazishaji kupitia SSH | Hujaribu tena kwa `--fallback`, na rekodi ya kikomo inayoruka akaunti zilizojaa; hakuna agents wengine, hakuna usawazishaji |
 | cux | Huendeleza kipindi kilichosimama chenyewe, pool ya akaunti kwa kila mradi, kujaribu tena baada ya hitilafu za API | `auto_switch`, na [akaunti moja kwa kila folda](/features/folder); hakuna pools, hakuna kujaribu tena baada ya hitilafu za API |
 | CCSwitcher, Claude Switcher | Matumizi na kubadili akaunti kwenye menu bar ya macOS | Matumizi kwenye terminal, [dashibodi](/features/dashboard) na mstari wa hali (status line) wa Claude Code; hakuna programu ya menu bar |
+
+## Orca, T3 Code na cc-switch
+
+Programu hizi tatu za desktop hufanya mengi zaidi ya kubadili akaunti, kwa hivyo hazimo kwenye majedwali yaliyo juu. Zote ni za bure na ziko chini ya leseni ya MIT, na hufanya kazi kwenye macOS, Windows na Linux. Maelezo yametoka kwenye nyaraka zake zenyewe na msimbo wake wa chanzo tarehe 2026-12-26; hakuna iliyosakinishwa wala kuendeshwa.
+
+- **[Orca](https://github.com/stablyai/orca)** huendesha aina nyingi za agents katika dirisha moja, na ina programu ya simu. Kila akaunti ya Claude unayoongeza hupata folda yake, na kuchagua akaunti nyingine hutumika kwa vipindi vipya. Huonyesha matumizi ya kila akaunti, na inaweza kuhamishia kipindi kwenye akaunti inayofuata kinapofikia kikomo; nyaraka zinaeleza hilo kwa Codex, na msimbo wa chanzo unahusisha Claude pia. Hutuma data ya matumizi chini ya vitambulisho vya nasibu usipoizima.
+- **[T3 Code](https://github.com/pingdotgg/t3code)** hudhibiti Claude Code, Codex na agents wengine kutoka kwenye desktop, kivinjari au simu. Kwa akaunti ya pili ya Claude, unaunda folda, unaingia humo kwa `CLAUDE_CONFIG_DIR` na kuiongeza kwenye mipangilio. Mazungumzo hubaki na folda yalipoanzia, na kwa makusudi hakuna kubadili kiotomatiki. Hutuma baadhi ya data ya matumizi usipoizima.
+- **[cc-switch](https://github.com/farion1231/cc-switch)** hubadili mtoa huduma na modeli ambazo Claude Code, Codex na zana nyingine hutumia. Ukiwa na usajili kadhaa wa Claude, ama hubadilisha taarifa za kuingia kwa kila terminal na editor kwa mara moja, au hufungua terminal katika folda ya akaunti yenyewe. Huonyesha kiasi cha mgao kilichobaki kwenye usajili, na kwa usanifu haibadili akaunti mmoja unapokaribia kuisha.
+
+ccam hushughulikia akaunti tu, kwenye terminal unayoitumia tayari: hushiriki usanidi kipengele kwa kipengele, huendeleza mazungumzo kama akaunti nyingine, na huchagua akaunti kwa script. Kwa programu inayozunguka agents wako, chagua Orca au T3 Code; ikiwa unabadili watoa huduma na modeli mara kwa mara, cc-switch.
 
 ## Paradev au ccam?
 

@@ -155,3 +155,15 @@ Scope: the new page `content/en/docs/skills.md` and the changed parts of `docs/i
 | 66 | LOW | readability | `features/dashboard.md` | The paragraph deferred as #57 grew to 282 words. | Split in two; the expired token has its own paragraph. |
 
 Checked and passing: no em or en dashes added; no buzzwords; the anchors of the new and changed links exist; titles and descriptions within their widths. `i18n-check --strict` passes in all 30 languages; the 28 other than English and Korean were translated afterwards, each checked against the English by a second agent.
+
+## Audit 011, 2026-12-26 (strengths on the home page, Orca, T3 Code and cc-switch)
+
+Scope: `landing.strengths` in `messages/*.json` and the changed passages of `features/pick.md`, `docs/account-selection.md`, `docs/quick-start.md` and `compare/account-switchers.md`. Read by hand (the antislop skills were not installed in the session): English and Korean in full, the home page texts of 22 other languages; the rest through the translators' reports and the checks. Statements about the three tools were checked against their documentation and source on 2026-12-26.
+
+| # | Priority | Rule | File | Finding | Action |
+|---|---|---|---|---|---|
+| 67 | MEDIUM | R-36 | `messages/en.json`, `messages/ko.json` | "Runs a job again on another account when it hits a limit" reads as if it always does; it needs `--fallback`. | "Can run a job again". |
+| 68 | LOW | R-36 | `messages/zh-hans.json` | The title said that a conversation is not interrupted at a limit. | It says that the conversation can go on. |
+| 69 | LOW | register | `messages/ru.json`, `messages/uk.json` | A title used a colloquial past form next to texts in the polite form. | Polite imperative. |
+
+Checked and passing: `i18n-check --strict` for all 30 languages; no em or en dashes added to the English.

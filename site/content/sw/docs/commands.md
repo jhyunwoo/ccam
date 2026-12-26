@@ -2,10 +2,10 @@
 title: "Marejeo ya amri"
 metaTitle: "Marejeo ya amri za ccam"
 description: "Kila amri na chaguo la ccam, kuanzia ccam add na ccam <name> hadi ccam usage, ccam next na ccam doctor."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 Weka `--dry-run` kabla ya amri ili kuona ingefanya nini bila kuifanya, kwa mfano `ccam --dry-run work`. Hutumika unapoanzisha Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) na pamoja na `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` na `doctor --fix`. Amri zinazosoma tu, kama `list`, `usage`, `share` na `ext`, huikubali, lakini hazibadilishi chochote kwa vyovyote vile. Amri nyingine zote huikataa badala ya kuendeshwa, ikiwemo `group rename`.
@@ -132,7 +132,7 @@ Taarifa za kuingia kwenye seva za MCP hazinakiliwi, kwa sababu nakala yake ingew
 - `ccam update` husakinisha toleo jipya zaidi la ccam, na `ccam update --check` husema tu kama kuna toleo jipya zaidi.
 - `ccam uninstall` huondoa kila akaunti, folda za ccam na ccam yenyewe.
 - `ccam version`, `ccam -v` na `ccam --version` huchapisha toleo.
-- `ccam completion bash` huchapisha script ya ukamilishaji (completion) kwa bash; `zsh` na `powershell` hufanya kazi vivyo hivyo.
+- `ccam completion bash` huchapisha script ya ukamilishaji (completion) kwa bash; `zsh`, `fish` na `powershell` hufanya kazi vivyo hivyo.
 
 `ccam update` hukagua checksum ya SHA-256 ya toleo kabla ya kuliweka mahali pa ccam, na `--version v0.2.0` husakinisha toleo mahususi. ccam iliyosakinishwa kutoka kifurushi cha `.deb` husasishwa kwa apt badala yake. Tazama [kusasisha](/docs/install#update).
 

@@ -58,6 +58,33 @@
       "resets": "si azzera tra {time}",
       "mostRoom": "Più margine: {name}"
     },
+    "strengthsTitle": "I punti di forza di ccam",
+    "strengths": [
+      {
+        "title": "Tutti gli account restano connessi",
+        "body": "Ogni account ha la sua cartella e il suo login, quindi una sessione di lavoro e una personale girano fianco a fianco. ccam non copia mai un login."
+      },
+      {
+        "title": "Configuri una volta, usi ovunque",
+        "body": "Gli account condividono impostazioni, server MCP, CLAUDE.md ed estensioni. Scegli tu cosa condividere, voce per voce e gruppo per gruppo."
+      },
+      {
+        "title": "Un limite non chiude la conversazione",
+        "body": "Continua la stessa conversazione sull'account con più margine. Su Linux e macOS, ccam può anche farlo da solo."
+      },
+      {
+        "title": "Niente in mezzo",
+        "body": "Avviare passando da ccam richiede circa 4 millisecondi in più. Non c'è nessun proxy, e le richieste di Claude Code non passano mai da ccam."
+      },
+      {
+        "title": "Fatto per script e agenti in parallelo",
+        "body": "ccam assegna a ogni worker un account con margine, e può rieseguire un job su un altro account quando raggiunge un limite."
+      },
+      {
+        "title": "Gratis, con tutte le funzioni",
+        "body": "Un unico programma per Linux, macOS e Windows, con licenza MIT. Nessuna registrazione e nessuna telemetria. Guarda il confronto con gli altri strumenti."
+      }
+    ],
     "flowTitle": "Come funziona",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Eseguito dagli hook del plugin di ccam in Claude Code (limiti di utilizzo, /ccam:switch)",
     "update": "Aggiorna ccam all'ultima release dopo averne verificato il checksum",
     "uninstall": "Rimuove tutti gli account, le scorciatoie, le cartelle di ccam e ccam stesso",
-    "completion": "Stampa lo script di completamento per bash, zsh o PowerShell"
+    "completion": "Stampa lo script di completamento per bash, zsh, fish o PowerShell"
   },
   "copy": {
     "copy": "Copia",

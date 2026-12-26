@@ -1,10 +1,10 @@
 ---
 title: "Ƙara asusai"
 description: "Ƙara asusun Claude Code da ccam add, shiga daga kwamfutar nesa, yi rajistar foldojin da kake da su da ccam import, ka kuma lissafa, sauya suna ko cire asusai."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 Kowane asusun ccam foldar saitin Claude Code ce ta daban, wadda ke da shigarta. `ccam add` yana ƙirƙirar asusu ya shigar da shi, `ccam import` kuma yana yin rajistar foldar da kake da ita tuni, kamar `~/.claude`. Wannan shafin yana kuma bayani kan lissafa asusai, sauya musu suna da cire su.
@@ -168,7 +168,7 @@ Duka umarnin biyu suna ƙin aiki yayin da Claude Code ke gudana da asusun. Sashe
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` yana buga rubutun completion na zsh wanda ke cike sunayen asusai ma; misalin yana ajiye shi a foldar farko ta `fpath` na zsh. `bash` da `powershell` suna aiki haka, kowane shell dabam kuma yana gazawa da `only bash, zsh and powershell are supported`.
+`ccam completion zsh` yana buga rubutun completion na zsh wanda ke cike sunayen asusai ma; misalin yana ajiye shi a foldar farko ta `fpath` na zsh. `bash`, `fish` da `powershell` suna aiki haka, kowane shell dabam kuma yana gazawa da `only bash, zsh, fish and powershell are supported`.
 
 ## Yadda yake aiki
 

@@ -1,10 +1,10 @@
 ---
 title: "Yadda ccam ke zaɓar asusu"
 description: "Idan ba ka ambaci asusu ba, ccam yana zaɓar ɗaya bisa folda, bi da bi ko bisa amfani. Ga ƙa'idodin ccam next, --fallback, ccam pick, ccam agent da auto_switch."
-updated: 2026-12-16
+updated: 2026-12-26
 order: 4
 translation: machine
-sourceHash: "0b8bd0b59821"
+sourceHash: "d5cad15f1028"
 ---
 
 Idan ka ambaci asusu, kamar a `ccam work` ko da gajeren umarni kamar `ccwork`, ccam yana fara wannan asusun. A duk sauran farawa, ccam ne ke zaɓa maka asusu bisa ɗaya daga cikin ƙa'idodi uku: foldar da kake ciki, bi da bi, ko yawan abin da kowane asusu ya yi amfani da shi daga iyakokinsa. Wannan shafin yana bayyana ƙa'idodin uku, wace ƙa'ida kowane umarni ke bi, fifikon da za ka iya ba asusai, da asusan da ba a taɓa zaɓa ba.
@@ -127,7 +127,7 @@ Idan wannan ƙa'idar ba ta bar wani asusu don zaɓi bisa amfani ba, ccam yana fa
 
 ## Rarraba ayyukan da ke gudana tare
 
-Amfanin sabon aiki yana ɗaukar ɗan lokaci kafin ya bayyana a lambobin, don haka workers da aka fara tare duk za su ga asusu ɗaya a matsayin wanda ya fi sarari. `ccam pick` da `ccam agent` suna rubuta kowane zaɓi a `~/.local/state/ccam/picks/<name>`, kuma suna saka asusan da aka zaɓa cikin minti 2 da suka wuce a bayan sauran. Saboda haka workers da aka fara tare suna samun asusai daban-daban muddin isassun asusai suna da sarari. Idan an zaɓi kowane asusu mai sarari kwanan nan, ƙa'idodin suna sake zaɓa a cikin dukansu: da asusu uku, worker na huɗu yana raba ɗaya daga cikinsu. `auto_switch` ma yana rubuta sauye-sauyensa haka.
+Amfanin sabon aiki yana ɗaukar ɗan lokaci kafin ya bayyana a lambobin, don haka workers da aka fara tare duk za su ga asusu ɗaya a matsayin wanda ya fi sarari. `ccam pick` da `ccam agent` suna rubuta kowane zaɓi a `~/.local/state/ccam/picks/<name>`, kuma suna saka asusan da aka zaɓa cikin minti 2 da suka wuce a bayan sauran. Saboda haka workers da aka fara tare suna samun asusai daban-daban muddin isassun asusai suna da sarari. Idan an zaɓi kowane asusu mai sarari kwanan nan, ana rarraba workers na gaba bisa sararin da ya rage wa kowane asusu, ana ƙirga zaɓe-zaɓen baya-bayan nan ([Yadda yake aiki](/features/pick#how-it-works)). `auto_switch` ma yana rubuta sauye-sauyensa haka.
 
 Zaɓuɓɓuka suna faruwa ɗaya bayan ɗaya ƙarƙashin kulle (`~/.local/state/ccam/picks.lock`), don haka rubutun umarni biyu da suka fara tare suna ganin zaɓin juna. Zaɓi ba ya keɓe asusun: aikin da dole ne ya jure iyaka, ka ba shi `--fallback`. Dabarar `balance` ma tana rarraba zama, domin kowane zama da ke gudana yana rage darajar asusunsa.
 

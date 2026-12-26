@@ -1,10 +1,10 @@
 ---
 title: "Jak ccam wybiera konto"
 description: "Gdy nie podasz konta, ccam wybiera je według folderu, po kolei albo według użycia. Zasady ccam next, --fallback, ccam pick, ccam agent i auto_switch."
-updated: 2026-12-16
+updated: 2026-12-26
 order: 4
 translation: machine
-sourceHash: "0b8bd0b59821"
+sourceHash: "d5cad15f1028"
 ---
 
 Gdy podasz konto, jak w `ccam work`, albo użyjesz skrótu takiego jak `ccwork`, ccam uruchamia właśnie to konto. Przy każdym innym uruchomieniu ccam wybiera konto za ciebie według jednej z trzech zasad: folderu, w którym jesteś, kolejności albo tego, jaką część swoich limitów zużyło każde konto. Ta strona opisuje te trzy zasady, pokazuje, które polecenie stosuje którą, wyjaśnia priorytety, jakie możesz nadać kontom, i wymienia konta, których ccam nigdy nie wybiera.
@@ -127,7 +127,7 @@ Gdy ta zasada nie zostawia żadnego konta do wyboru według użycia, ccam o tym 
 
 ## Rozkładanie równoległej pracy
 
-Użycie nowego zadania pojawia się w liczbach z opóźnieniem, więc workery uruchomione razem widziałyby to samo konto jako to z największym zapasem. `ccam pick` i `ccam agent` zapisują każdy wybór w `~/.local/state/ccam/picks/<name>` i stawiają konta wybrane w ciągu ostatnich 2 minut za pozostałymi. Dlatego workery uruchomione razem dostają różne konta, dopóki wystarczająco wiele kont ma zapas. Gdy każde konto z zapasem zostało niedawno wybrane, zasady znów wybierają spośród wszystkich: przy trzech kontach czwarty worker dostaje jedno z nich wspólnie z innym workerem. `auto_switch` zapisuje swoje przeniesienia tak samo.
+Użycie nowego zadania pojawia się w liczbach z opóźnieniem, więc workery uruchomione razem widziałyby to samo konto jako to z największym zapasem. `ccam pick` i `ccam agent` zapisują każdy wybór w `~/.local/state/ccam/picks/<name>` i stawiają konta wybrane w ciągu ostatnich 2 minut za pozostałymi. Dlatego workery uruchomione razem dostają różne konta, dopóki wystarczająco wiele kont ma zapas. Gdy każde konto z zapasem zostało niedawno wybrane, kolejne workery są rozdzielane według zapasu, jaki został na każdym koncie, z uwzględnieniem niedawnych wyborów ([Jak to działa](/features/pick#how-it-works)). `auto_switch` zapisuje swoje przeniesienia tak samo.
 
 Wybory odbywają się pojedynczo, pod blokadą (`~/.local/state/ccam/picks.lock`), więc dwa skrypty startujące razem widzą nawzajem swoje wybory. Wybór nie rezerwuje konta, więc zadaniu, które musi przetrwać limit, daj `--fallback`. Strategia `balance` też rozkłada sesje, bo każda uruchomiona sesja liczy się na niekorzyść swojego konta.
 

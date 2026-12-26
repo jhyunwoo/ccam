@@ -2,10 +2,10 @@
 title: "Referensi perintah"
 metaTitle: "Referensi perintah ccam"
 description: "Semua perintah dan opsi ccam, dari ccam add dan ccam <name> sampai ccam usage, ccam next, dan ccam doctor."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 Tulis `--dry-run` sebelum perintah untuk melihat apa yang akan dilakukannya tanpa benar-benar menjalankannya, misalnya `ccam --dry-run work`. Opsi ini berlaku saat menjalankan Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) dan untuk `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, serta `doctor --fix`. Perintah yang hanya membaca, seperti `list`, `usage`, `share`, dan `ext`, menerimanya dan memang tidak mengubah apa pun. Perintah lainnya menolak berjalan jika diberi opsi ini, termasuk `group rename`.
@@ -132,7 +132,7 @@ Info masuk MCP tidak disalin, karena info masuk hasil salinan akan membuat pemeg
 - `ccam update` menginstal rilis ccam terbaru, dan `ccam update --check` hanya memberi tahu apakah ada rilis yang lebih baru.
 - `ccam uninstall` menghapus semua akun, folder ccam, dan ccam itu sendiri.
 - `ccam version`, `ccam -v`, dan `ccam --version` mencetak versinya.
-- `ccam completion bash` mencetak skrip pelengkapan otomatis untuk bash; `zsh` dan `powershell` bekerja dengan cara yang sama.
+- `ccam completion bash` mencetak skrip pelengkapan otomatis untuk bash; `zsh`, `fish` dan `powershell` bekerja dengan cara yang sama.
 
 `ccam update` memeriksa checksum SHA-256 rilis sebelum menggantikan ccam, dan `--version v0.2.0` menginstal rilis tertentu. ccam yang diinstal dari paket `.deb` diperbarui lewat apt. Lihat [memperbarui](/docs/install#update).
 

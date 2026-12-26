@@ -1,10 +1,10 @@
 ---
 title: "Comment ccam choisit un compte"
 description: "Sans nom de compte, ccam choisit selon le dossier, le tour de rôle ou l'utilisation. Les règles de ccam next, --fallback, ccam pick, ccam agent et auto_switch."
-updated: 2026-12-16
+updated: 2026-12-26
 order: 4
 translation: machine
-sourceHash: "0b8bd0b59821"
+sourceHash: "d5cad15f1028"
 ---
 
 Quand vous nommez un compte, par exemple avec `ccam work` ou avec un raccourci comme `ccwork`, ccam lance ce compte. Pour tous les autres lancements, ccam en choisit un pour vous selon l'une de ces trois règles : le dossier où vous êtes, le tour de rôle, ou la part de ses limites que chaque compte a déjà consommée. Cette page présente ces trois règles, indique quelle commande applique laquelle, présente les priorités que vous pouvez donner aux comptes et dit quels comptes ne sont jamais choisis.
@@ -127,7 +127,7 @@ Quand cette règle ne laisse aucun compte pour un choix selon l'utilisation, cca
 
 ## Répartir le travail en parallèle
 
-L'utilisation d'une nouvelle tâche met un moment à apparaître dans les chiffres : des workers lancés ensemble verraient donc tous le même compte comme celui qui a le plus de marge. `ccam pick` et `ccam agent` enregistrent chaque choix dans `~/.local/state/ccam/picks/<name>` et font passer après les autres les comptes choisis au cours des 2 dernières minutes. Des workers lancés ensemble reçoivent ainsi des comptes différents, tant que suffisamment de comptes ont de la marge. Quand tous les comptes qui ont de la marge ont été choisis récemment, les règles choisissent de nouveau parmi tous : avec trois comptes, un quatrième worker partage l'un d'eux. `auto_switch` enregistre de la même façon les changements de compte qu'il effectue.
+L'utilisation d'une nouvelle tâche met un moment à apparaître dans les chiffres : des workers lancés ensemble verraient donc tous le même compte comme celui qui a le plus de marge. `ccam pick` et `ccam agent` enregistrent chaque choix dans `~/.local/state/ccam/picks/<name>` et font passer après les autres les comptes choisis au cours des 2 dernières minutes. Des workers lancés ensemble reçoivent ainsi des comptes différents, tant que suffisamment de comptes ont de la marge. Quand tous les comptes qui ont de la marge ont été choisis récemment, les workers suivants sont répartis selon la marge qui reste à chaque compte, en tenant compte des choix récents ([Fonctionnement](/features/pick#how-it-works)). `auto_switch` enregistre de la même façon les changements de compte qu'il effectue.
 
 Les choix se font un par un, sous un verrou (`~/.local/state/ccam/picks.lock`) : deux scripts qui démarrent ensemble voient chacun le choix de l'autre. Un choix ne réserve pas le compte ; donnez `--fallback` à une tâche qui doit survivre à une limite. La stratégie `balance` répartit elle aussi les sessions, puisque chaque session en cours est décomptée de son compte.
 

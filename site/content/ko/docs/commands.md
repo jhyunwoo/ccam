@@ -2,10 +2,10 @@
 title: 명령어 레퍼런스
 metaTitle: ccam 명령어 레퍼런스
 description: "ccam add와 ccam <name>부터 ccam usage, ccam next, ccam doctor까지 ccam의 모든 명령과 옵션을 정리했습니다."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 명령이 실제로 무엇을 할지 실행하지 않고 보려면 명령 앞에 `--dry-run`을 붙이세요. 예를 들면 `ccam --dry-run work`입니다. Claude Code를 시작하는 명령(`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`)과 `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix`에서 동작합니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이지만 어차피 아무것도 바꾸지 않습니다. 나머지 명령은 `group rename`을 포함해 실행하지 않고 거부합니다.
@@ -132,7 +132,7 @@ MCP 로그인은 복사하지 않습니다. 복사한 로그인은 다른 보유
 - `ccam update`는 최신 ccam 릴리스를 설치하고, `ccam update --check`는 더 새 릴리스가 있는지만 알려 줍니다.
 - `ccam uninstall`은 모든 계정, ccam 폴더, ccam 자신을 지웁니다.
 - `ccam version`, `ccam -v`, `ccam --version`은 버전을 출력합니다.
-- `ccam completion bash`는 bash용 자동 완성 스크립트를 출력하며, `zsh`와 `powershell`도 같은 방식으로 씁니다.
+- `ccam completion bash`는 bash용 자동 완성 스크립트를 출력하며, `zsh`, `fish`, `powershell`도 같은 방식으로 씁니다.
 
 `ccam update`는 ccam을 교체하기 전에 릴리스의 SHA-256 체크섬을 확인하며, `--version v0.2.0`처럼 특정 릴리스를 설치할 수도 있습니다. `.deb` 패키지로 설치한 ccam은 apt로 업데이트합니다. [업데이트](/docs/install#update)를 참고하세요.
 

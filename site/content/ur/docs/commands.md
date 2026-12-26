@@ -2,10 +2,10 @@
 title: "کمانڈز کا حوالہ"
 metaTitle: "ccam کمانڈز کا حوالہ"
 description: "ccam کی ہر کمانڈ اور ہر آپشن، ccam add اور ccam <name> سے لے کر ccam usage، ccam next اور ccam doctor تک۔"
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 کوئی کمانڈ اصل میں چلائے بغیر دیکھنا ہو کہ وہ کیا کرے گی، تو اس سے پہلے `--dry-run` لکھیں، مثلاً `ccam --dry-run work`۔ یہ Claude Code شروع کرنے والی کمانڈز (`ccam <name>`، `ccam run`، `ccam next`، `ccam agent`، `ccam attach`، `ccam ccusage`) کے ساتھ بھی کام کرتا ہے اور `group`، `migrate`، `folder`، `shortcut`، `pick`، `update`، `uninstall` اور `doctor --fix` کے ساتھ بھی۔ صرف پڑھنے والی کمانڈز، جیسے `list`، `usage`، `share` اور `ext`، اسے قبول کر لیتی ہیں، اور ویسے بھی کچھ نہیں بدلتیں۔ باقی کمانڈز، `group rename` سمیت، چلنے کے بجائے اسے رد کر دیتی ہیں۔
@@ -132,7 +132,7 @@ MCP کے سائن اِن کاپی نہیں ہوتے، کیونکہ کاپی کی
 - `ccam update` ccam کی تازہ ترین ریلیز انسٹال کرتا ہے، اور `ccam update --check` صرف یہ بتاتا ہے کہ کوئی نئی ریلیز آئی ہے یا نہیں۔
 - `ccam uninstall` تمام اکاؤنٹس، ccam کے فولڈرز اور خود ccam کو ہٹا دیتا ہے۔
 - `ccam version`، `ccam -v` اور `ccam --version` ورژن پرنٹ کرتے ہیں۔
-- `ccam completion bash` سے bash کا کمپلیشن اسکرپٹ پرنٹ ہوتا ہے؛ `zsh` اور `powershell` بھی اسی طرح کام کرتے ہیں۔
+- `ccam completion bash` سے bash کا کمپلیشن اسکرپٹ پرنٹ ہوتا ہے؛ `zsh`، `fish` اور `powershell` بھی اسی طرح کام کرتے ہیں۔
 
 `ccam update` پرانے ccam کی جگہ نیا رکھنے سے پہلے ریلیز کا SHA-256 چیک سم جانچتا ہے، اور `--version v0.2.0` کوئی خاص ریلیز انسٹال کرتا ہے۔ `.deb` پیکیج سے انسٹال کیا گیا ccam اس کے بجائے apt سے اپ ڈیٹ ہوتا ہے۔ [اپ ڈیٹ](/docs/install#update) دیکھیں۔
 

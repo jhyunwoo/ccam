@@ -1,10 +1,10 @@
 ---
 title: "Menambahkan akun"
 description: "Tambahkan akun Claude Code dengan ccam add, login di mesin jarak jauh, daftarkan folder yang ada lewat ccam import, lalu tampilkan, ganti nama, atau hapus akun."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 Setiap akun ccam adalah folder konfigurasi Claude Code terpisah dengan login-nya sendiri. `ccam add` membuat akun dan menjalankan login untuknya, sedangkan `ccam import` mendaftarkan folder yang sudah Anda punya, seperti `~/.claude`. Halaman ini juga membahas cara menampilkan daftar akun, mengganti nama akun, dan menghapusnya.
@@ -168,7 +168,7 @@ Kedua perintah ini menolak dijalankan selama Claude Code masih berjalan sebagai 
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` mencetak skrip pelengkapan otomatis untuk zsh yang juga melengkapi nama akun; contoh di atas menyimpannya di folder pertama dalam `fpath` zsh. `bash` dan `powershell` bekerja dengan cara yang sama, sedangkan shell lain gagal dengan `only bash, zsh and powershell are supported`.
+`ccam completion zsh` mencetak skrip pelengkapan otomatis untuk zsh yang juga melengkapi nama akun; contoh di atas menyimpannya di folder pertama dalam `fpath` zsh. `bash`, `fish` dan `powershell` bekerja dengan cara yang sama, sedangkan shell lain gagal dengan `only bash, zsh, fish and powershell are supported`.
 
 ## Cara kerjanya
 

@@ -1,10 +1,10 @@
 ---
 title: "Betikler için hesap seçme"
 description: "ccam pick bir betik için en çok payı kalan hesabı yazdırır, birlikte başlatılan işlere farklı hesaplar verir ve hiçbir hesapta pay yoksa 75 koduyla çıkar."
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 `ccam pick`, giriş yapılmış hesaplar arasında en çok payı kalanın adını yazdırır; bir betik de Claude Code'u bu hesapla başlatabilir. Yeterince hesapta pay kaldığı sürece aynı anda başlatılan işlerin her biri farklı bir hesap alır. Böylece bir dizi `claude -p` işi tek bir hesabı tüketmez, hesaplarınıza dağılır.
@@ -85,7 +85,7 @@ Hesap iş sürerken limitine ulaşırsa, hesap adından önce yazılan `--fallba
 2. Bir kilit alır (`~/.local/state/ccam/picks.lock`); böylece aynı anda çalışan seçimler sırayla yapılır.
 3. Tüm hesapların kullanımını `ccam usage` gibi aynı anda ve 60 saniyelik önbellekle sorgular. Claude Code'un dolu olarak bildirdiği pencere sıfırlanana kadar %100 sayılır ([limit kaydı](/features/usage#the-limit-record)); böylece limitine yeni ulaşmış bir hesap, kayıtlı sayıları hâlâ pay gösterse bile dışarıda kalır.
 4. Son 2 dakika içinde seçilmiş hesaplar önce dışarıda bırakılır: `ccam pick` ya da `ccam agent` ile seçilenler ve [`auto_switch`](/features/auto-switch) bir oturumu oraya taşıdığı için seçilmiş sayılanlar (`~/.local/state/ccam/picks/<name>`; zaman damgası gelecekte olan bir seçim sayılmaz). Kalanlar arasından `ccam next --auto` komutunun [seçim kuralları](/docs/account-selection#choosing-by-usage) seçer: önce `auto_max_usage` altındakiler, stratejiye göre; %100'deki bir hesap hiçbir zaman seçilmez. Bu adım, kuralların normalde seçeceği hesabı atlarsa `--json` çıktısındaki `reason` bunu söyler: `30% of its 5 hours used; work was picked a moment ago`.
-5. Payı kalan her hesap yakın zamanda seçilmişse kurallar yine hepsinin arasından seçer; üç hesap varsa dördüncü iş bunlardan birine düşer.
+5. Payı kalan her hesap yakın zamanda seçilmişse sonraki işler, her birine en çok payın kaldığı yere gider: ccam bir hesapta kalan payı (`auto_max_usage` değerine kadar), son 2 dakikada oraya gönderilen işlerin sayısına, yeni iş de dahil, böler. Payları 80, 80 ve 40 puan olan hesaplara on iş 4, 4 ve 2 olarak dağılır.
 6. Seçim kaydedilir, kilit bırakılır, ardından ad yazdırılır.
 
 Yeni bir işin kullanımı sayılara biraz geç yansıdığı için 2 dakikalık süre önemlidir: bu süre olmasaydı birlikte başlatılan beş işin hepsi en çok payı kalan hesap olarak aynı hesabı görürdü.

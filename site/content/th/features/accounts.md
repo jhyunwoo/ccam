@@ -1,10 +1,10 @@
 ---
 title: "การเพิ่มบัญชี"
 description: "เพิ่มบัญชี Claude Code ด้วย ccam add เข้าสู่ระบบบนเครื่องระยะไกล ลงทะเบียนโฟลเดอร์ที่มีอยู่แล้วด้วย ccam import และดูรายการ เปลี่ยนชื่อ หรือลบบัญชี"
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 บัญชี ccam แต่ละบัญชีคือโฟลเดอร์การตั้งค่า Claude Code แยกต่างหากที่มีการเข้าสู่ระบบของตัวเอง `ccam add` สร้างบัญชีใหม่และเข้าสู่ระบบให้ ส่วน `ccam import` ลงทะเบียนโฟลเดอร์ที่คุณมีอยู่แล้ว เช่น `~/.claude` หน้านี้ยังอธิบายการดูรายการบัญชี การเปลี่ยนชื่อ และการลบบัญชีด้วย
@@ -168,7 +168,7 @@ ccam remove personal
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` พิมพ์สคริปต์เติมคำอัตโนมัติสำหรับ zsh ซึ่งเติมชื่อบัญชีให้ด้วย ตัวอย่างด้านบนบันทึกสคริปต์ไว้ในโฟลเดอร์แรกของ `fpath` ของ zsh ส่วน `bash` และ `powershell` ใช้แบบเดียวกัน เชลล์อื่นจะล้มเหลวด้วยข้อความ `only bash, zsh and powershell are supported`
+`ccam completion zsh` พิมพ์สคริปต์เติมคำอัตโนมัติสำหรับ zsh ซึ่งเติมชื่อบัญชีให้ด้วย ตัวอย่างด้านบนบันทึกสคริปต์ไว้ในโฟลเดอร์แรกของ `fpath` ของ zsh ส่วน `bash`, `fish` และ `powershell` ใช้แบบเดียวกัน เชลล์อื่นจะล้มเหลวด้วยข้อความ `only bash, zsh, fish and powershell are supported`
 
 ## วิธีการทำงาน
 

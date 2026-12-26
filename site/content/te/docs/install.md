@@ -2,10 +2,10 @@
 title: "ccam ఇన్‌స్టాల్ చేయడం"
 metaTitle: "Linux, macOS, Windows లో ccam ఇన్‌స్టాల్ చేయడం"
 description: "Linux, macOS, Windows లో ccam ను ఒకే కమాండ్‌తో, .deb ప్యాకేజీతో లేదా go install తో ఇన్‌స్టాల్ చేసి ccam update తో అప్‌డేట్ చేయండి. ముందు Claude Code ఉండాలి."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "674f843e4a05"
+sourceHash: "fd1ec13f3c0f"
 ---
 
 ccam మీకోసం Claude Code ను ప్రారంభిస్తుంది. కాబట్టి ముందుగా [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) ఇన్‌స్టాల్ చేసి, `claude --version` పనిచేస్తోందో చూసుకోండి.
@@ -69,6 +69,7 @@ $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
 ccam completion zsh > "${fpath[1]}/_ccam"
+ccam completion fish > ~/.config/fish/completions/ccam.fish
 ```
 
 ```powershell

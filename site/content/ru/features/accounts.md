@@ -1,10 +1,10 @@
 ---
 title: "Добавление аккаунтов"
 description: "Добавление аккаунтов Claude Code через ccam add, вход на удалённой машине, регистрация имеющихся папок через ccam import, список, переименование и удаление."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 Каждый аккаунт ccam — это отдельная папка конфигурации Claude Code со своим входом. `ccam add` создаёт аккаунт и выполняет в нём вход, а `ccam import` регистрирует уже существующую папку, например `~/.claude`. Здесь же описано, как посмотреть список аккаунтов, переименовать и удалить их.
@@ -168,7 +168,7 @@ ccam remove personal
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` выводит скрипт автодополнения для zsh, который подставляет и имена аккаунтов; в примере скрипт сохраняется в первую папку из `fpath` zsh. `bash` и `powershell` работают так же, а для любой другой оболочки команда завершается ошибкой `only bash, zsh and powershell are supported`.
+`ccam completion zsh` выводит скрипт автодополнения для zsh, который подставляет и имена аккаунтов; в примере скрипт сохраняется в первую папку из `fpath` zsh. `bash`, `fish` и `powershell` работают так же, а для любой другой оболочки команда завершается ошибкой `only bash, zsh, fish and powershell are supported`.
 
 ## Как это работает
 

@@ -2,10 +2,10 @@
 title: "Opis poleceń"
 metaTitle: "Opis poleceń ccam"
 description: "Wszystkie polecenia i opcje ccam, od ccam add i ccam <name> po ccam usage, ccam next i ccam doctor."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 Żeby zobaczyć, co polecenie by zrobiło, ale go nie wykonywać, dodaj przed nim `--dry-run`, na przykład `ccam --dry-run work`. Opcja działa przy uruchamianiu Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) oraz z `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` i `doctor --fix`. Polecenia, które tylko odczytują dane, takie jak `list`, `usage`, `share` i `ext`, przyjmują ją, ale i tak niczego nie zmieniają. Pozostałe, w tym `group rename`, odrzucają ją, zamiast się wykonać.
@@ -132,7 +132,7 @@ ccam nie kopiuje logowań do serwerów MCP, bo skopiowane logowanie wylogowałob
 - `ccam update` instaluje najnowsze wydanie ccam, a `ccam update --check` tylko informuje, czy jest nowsze.
 - `ccam uninstall` usuwa wszystkie konta, foldery ccam i sam ccam.
 - `ccam version`, `ccam -v` i `ccam --version` wypisują wersję.
-- `ccam completion bash` wypisuje skrypt uzupełniania dla bash; `zsh` i `powershell` działają tak samo.
+- `ccam completion bash` wypisuje skrypt uzupełniania dla bash; `zsh`, `fish` i `powershell` działają tak samo.
 
 Zanim `ccam update` podmieni ccam, sprawdza sumę kontrolną SHA-256 wydania, a `--version v0.2.0` instaluje konkretne wydanie. ccam zainstalowany z pakietu `.deb` aktualizujesz zamiast tego przez apt. Zobacz sekcję [Aktualizacja](/docs/install#update).
 

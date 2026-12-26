@@ -1,10 +1,10 @@
 ---
 title: "Hesap ekleme"
 description: "ccam add ile Claude Code hesabı ekleyin, uzak makinede giriş yapın, mevcut klasörleri ccam import ile kaydedin; hesapları listeleyin, yeniden adlandırın, silin."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 Her ccam hesabı, kendi girişi olan ayrı bir Claude Code yapılandırma klasörüdür. `ccam add` yeni bir hesap oluşturup giriş yapar; `ccam import` ise `~/.claude` gibi zaten var olan bir klasörü kaydeder. Hesapları listelemeyi, yeniden adlandırmayı ve kaldırmayı da bu sayfada bulabilirsiniz.
@@ -168,7 +168,7 @@ Claude Code o hesapla çalışırken iki komut da reddeder. Neyin hangi sırayla
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh`, hesap adlarını da tamamlayan bir zsh tamamlama betiği yazdırır; örnekte betik, zsh `fpath` listesinin ilk klasörüne kaydedilir. `bash` ve `powershell` de aynı şekilde çalışır; başka bir kabuk verilirse komut `only bash, zsh and powershell are supported` hatasıyla başarısız olur.
+`ccam completion zsh`, hesap adlarını da tamamlayan bir zsh tamamlama betiği yazdırır; örnekte betik, zsh `fpath` listesinin ilk klasörüne kaydedilir. `bash`, `fish` ve `powershell` de aynı şekilde çalışır; başka bir kabuk verilirse komut `only bash, zsh, fish and powershell are supported` hatasıyla başarısız olur.
 
 ## Nasıl çalışır
 

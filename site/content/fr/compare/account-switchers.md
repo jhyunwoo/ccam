@@ -4,7 +4,7 @@ description: "ccam face à Paradev, claude-swap, CCS, clausona, clauth, CAAM, cu
 updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "dc8afa277d16"
+sourceHash: "4a9dccc73f44"
 ---
 
 Pour changer de compte Claude Code, les outils s'y prennent de deux façons. La plupart remplacent la connexion à l'intérieur de l'unique dossier `~/.claude` : un seul compte est alors actif à la fois. D'autres, dont ccam, donnent à chaque compte son propre dossier grâce à `CLAUDE_CONFIG_DIR` : chaque compte reste connecté, et plusieurs peuvent tourner en même temps. ccam y ajoute le partage des paramètres et des serveurs MCP, et sait poursuivre une conversation dans le dossier d'un autre compte. Paradev est une application de bureau pour faire tourner de nombreux agents de code, dont le changement de compte n'est qu'une des fonctions.
@@ -84,6 +84,16 @@ Dans tous les cas, vos abonnements Claude se paient à Anthropic. Aucun outil de
 | CAAM | De nombreux agents, des relances de `claude -p`, des périodes de repos et des scores de santé, une synchronisation par SSH | Relances avec `--fallback`, et un enregistrement de limite qui écarte les comptes pleins ; pas d'autres agents, pas de synchronisation |
 | cux | Poursuit seul une session arrêtée, un pool de comptes par projet, des relances après des erreurs d'API | `auto_switch`, et [un compte par dossier](/features/folder) ; pas de pools, pas de relances après des erreurs d'API |
 | CCSwitcher, Claude Switcher | L'utilisation et le changement de compte dans la barre des menus macOS | L'utilisation dans le terminal, le [tableau de bord](/features/dashboard) et la ligne d'état de Claude Code ; pas d'application dans la barre des menus |
+
+## Orca, T3 Code et cc-switch
+
+Ces trois applications de bureau font bien plus que changer de compte ; elles ne figurent donc pas dans les tableaux ci-dessus. Toutes sont gratuites, sous licence MIT, et fonctionnent sous macOS, Windows et Linux. Ces informations viennent de leur propre documentation et de leur code source, au 26 décembre 2026 ; aucune n'a été installée ni exécutée.
+
+- **[Orca](https://github.com/stablyai/orca)** fait tourner de nombreux types d'agents dans une seule fenêtre, avec une application pour téléphone. Chaque compte Claude que vous ajoutez a son propre dossier, et le choix d'un autre compte s'applique aux nouvelles sessions. Orca affiche l'utilisation de tous les comptes et peut faire passer une session au suivant quand une limite est atteinte ; la documentation le décrit pour Codex, et le code source couvre aussi Claude. Orca envoie des données d'utilisation sous des identifiants aléatoires, sauf si vous désactivez cet envoi.
+- **[T3 Code](https://github.com/pingdotgg/t3code)** pilote Claude Code, Codex et d'autres agents depuis un ordinateur, un navigateur ou un téléphone. Pour un deuxième compte Claude, vous créez un dossier, vous vous y connectez avec `CLAUDE_CONFIG_DIR` et vous l'ajoutez dans les réglages. Une conversation reste dans le dossier où elle a commencé, et l'absence de changement de compte automatique est délibérée. T3 Code envoie certaines données d'utilisation, sauf si vous désactivez cet envoi.
+- **[cc-switch](https://github.com/farion1231/cc-switch)** change le fournisseur et le modèle qu'utilisent Claude Code, Codex et d'autres outils. Avec plusieurs abonnements Claude, il remplace la connexion pour tous les terminaux et éditeurs à la fois, ou ouvre un terminal dans le dossier propre à un compte. Il affiche le quota restant et, par choix de conception, ne change pas de compte quand l'un d'eux s'épuise.
+
+ccam ne s'occupe que des comptes, dans le terminal que vous utilisez déjà : il partage la configuration élément par élément, poursuit une conversation avec un autre compte et choisit des comptes pour les scripts. Pour une application autour de vos agents, choisissez Orca ou T3 Code ; pour changer souvent de fournisseur et de modèle, cc-switch.
 
 ## Paradev ou ccam ?
 

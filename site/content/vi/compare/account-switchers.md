@@ -4,7 +4,7 @@ description: "ccam so với Paradev, claude-swap, CCS, clausona, clauth, CAAM, c
 updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "dc8afa277d16"
+sourceHash: "4a9dccc73f44"
 ---
 
 Các công cụ đổi tài khoản Claude Code đi theo một trong hai hướng. Phần lớn hoán đổi thông tin đăng nhập bên trong thư mục `~/.claude` duy nhất, nên mỗi lúc chỉ một tài khoản hoạt động. Một số khác, trong đó có ccam, cho mỗi tài khoản một thư mục riêng bằng `CLAUDE_CONFIG_DIR`, nên tài khoản nào cũng giữ được trạng thái đăng nhập và nhiều tài khoản có thể chạy cùng lúc. ccam còn thêm khả năng dùng chung cài đặt và máy chủ MCP, và làm tiếp một cuộc hội thoại trong thư mục của tài khoản khác. Paradev là một ứng dụng desktop để chạy nhiều coding agent, trong đó đổi tài khoản là một trong các tính năng.
@@ -84,6 +84,16 @@ Trong mọi trường hợp, gói đăng ký Claude của bạn vẫn trả cho 
 | CAAM | Nhiều agent, chạy lại `claude -p`, cooldown và điểm sức khỏe, đồng bộ qua SSH | Chạy lại bằng `--fallback`, và bản ghi giới hạn giúp bỏ qua tài khoản đã đầy; không có agent khác, không đồng bộ |
 | cux | Tự làm tiếp một phiên đã dừng, pool tài khoản cho từng dự án, chạy lại sau lỗi API | `auto_switch`, và [một tài khoản cho mỗi thư mục](/features/folder); không có pool, không chạy lại sau lỗi API |
 | CCSwitcher, Claude Switcher | Mức sử dụng và đổi tài khoản trên thanh menu macOS | Mức sử dụng trong terminal, [bảng điều khiển](/features/dashboard) và dòng trạng thái của Claude Code; không có ứng dụng thanh menu |
+
+## Orca, T3 Code và cc-switch
+
+Ba ứng dụng desktop này làm được nhiều hơn hẳn việc đổi tài khoản, nên không có trong các bảng ở trên. Cả ba đều miễn phí, theo giấy phép MIT và chạy trên macOS, Windows và Linux. Thông tin lấy từ tài liệu và mã nguồn của chính các dự án vào ngày 2026-12-26; không công cụ nào được cài đặt hay chạy thử.
+
+- **[Orca](https://github.com/stablyai/orca)** chạy nhiều loại agent trong một cửa sổ, kèm ứng dụng trên điện thoại. Mỗi tài khoản Claude bạn thêm có thư mục riêng, và việc chọn tài khoản khác chỉ áp dụng cho phiên mới. Orca hiển thị mức sử dụng của mọi tài khoản và có thể chuyển một phiên sang tài khoản kế tiếp khi chạm giới hạn; tài liệu mô tả tính năng này cho Codex, còn mã nguồn hỗ trợ cả Claude. Orca gửi dữ liệu sử dụng gắn với mã định danh ngẫu nhiên, trừ khi bạn tắt đi.
+- **[T3 Code](https://github.com/pingdotgg/t3code)** điều khiển Claude Code, Codex và các agent khác từ máy tính, trình duyệt hoặc điện thoại. Để dùng tài khoản Claude thứ hai, bạn tạo một thư mục, đăng nhập trong đó bằng `CLAUDE_CONFIG_DIR` rồi thêm vào phần cài đặt. Cuộc hội thoại ở lại với thư mục nơi nó bắt đầu, và ứng dụng cố ý không có tính năng tự động đổi tài khoản. T3 Code gửi một số dữ liệu sử dụng, trừ khi bạn tắt đi.
+- **[cc-switch](https://github.com/farion1231/cc-switch)** đổi nhà cung cấp và mô hình mà Claude Code, Codex và các công cụ khác dùng. Với nhiều gói đăng ký Claude, cc-switch hoặc hoán đổi thông tin đăng nhập cho mọi terminal và trình soạn thảo cùng lúc, hoặc mở một terminal trong thư mục riêng của một tài khoản. Ứng dụng hiển thị hạn mức còn lại của gói đăng ký, và theo thiết kế không đổi tài khoản khi một tài khoản sắp hết.
+
+ccam chỉ lo phần tài khoản, ngay trong terminal bạn đang dùng: ccam dùng chung thiết lập theo từng mục, tiếp tục cuộc hội thoại bằng tài khoản khác và chọn tài khoản cho script. Nếu muốn một ứng dụng bao quanh các agent, hãy chọn Orca hoặc T3 Code; nếu thường xuyên đổi nhà cung cấp và mô hình, hãy chọn cc-switch.
 
 ## Paradev hay ccam?
 

@@ -1,10 +1,10 @@
 ---
 title: "अकाउंट जोड़ना"
 description: "ccam add से Claude Code अकाउंट जोड़ें, रिमोट मशीन पर साइन इन करें, ccam import से मौजूदा फ़ोल्डर रजिस्टर करें, और अकाउंट्स की सूची देखें, नाम बदलें या हटाएँ।"
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 ccam का हर अकाउंट Claude Code का एक अलग कॉन्फ़िग फ़ोल्डर है, जिसका अपना लॉगिन होता है। `ccam add` नया अकाउंट बनाकर उसमें साइन इन करता है, और `ccam import` आपके पास पहले से मौजूद फ़ोल्डर, जैसे `~/.claude`, को रजिस्टर करता है। इस पेज में अकाउंट्स की सूची देखने, उनका नाम बदलने और उन्हें हटाने का तरीक़ा भी है।
@@ -168,7 +168,7 @@ ccam remove personal
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` zsh के लिए completion स्क्रिप्ट दिखाता है, जो अकाउंट के नाम भी पूरे करती है; ऊपर का उदाहरण इसे zsh के `fpath` के पहले फ़ोल्डर में सेव करता है। `bash` और `powershell` भी इसी तरह काम करते हैं, और किसी दूसरे shell के लिए `only bash, zsh and powershell are supported` त्रुटि आती है।
+`ccam completion zsh` zsh के लिए completion स्क्रिप्ट दिखाता है, जो अकाउंट के नाम भी पूरे करती है; ऊपर का उदाहरण इसे zsh के `fpath` के पहले फ़ोल्डर में सेव करता है। `bash`, `fish` और `powershell` भी इसी तरह काम करते हैं, और किसी दूसरे shell के लिए `only bash, zsh, fish and powershell are supported` त्रुटि आती है।
 
 ## यह कैसे काम करता है
 

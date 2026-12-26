@@ -1,10 +1,10 @@
 ---
 title: "Pagdaragdag ng mga account"
 description: "Magdagdag ng Claude Code account sa ccam add o ng dating folder sa ccam import, mag-sign in sa remote na makina, at ilista, i-rename o alisin ang mga account."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 Hiwalay na Claude Code config folder na may sariling login ang bawat ccam account. Gumagawa ang `ccam add` ng account at nagsa-sign in dito, at nirerehistro naman ng `ccam import` ang folder na mayroon ka na, gaya ng `~/.claude`. Saklaw rin ng pahinang ito ang paglista, pagpapalit ng pangalan at pag-alis ng mga account.
@@ -168,7 +168,7 @@ Parehong tumatanggi ang dalawang command habang tumatakbo ang Claude Code bilang
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-Nagpi-print ang `ccam completion zsh` ng zsh completion script na nagko-complete din ng mga pangalan ng account; sa halimbawa, sine-save ito sa unang folder ng `fpath` ng zsh. Ganoon din gumagana ang `bash` at `powershell`, at pumapalya ang anumang ibang shell na may `only bash, zsh and powershell are supported`.
+Nagpi-print ang `ccam completion zsh` ng zsh completion script na nagko-complete din ng mga pangalan ng account; sa halimbawa, sine-save ito sa unang folder ng `fpath` ng zsh. Ganoon din gumagana ang `bash`, `fish` at `powershell`, at pumapalya ang anumang ibang shell na may `only bash, zsh, fish and powershell are supported`.
 
 ## Paano ito gumagana
 

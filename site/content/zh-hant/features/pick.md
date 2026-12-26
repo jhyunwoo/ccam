@@ -1,10 +1,10 @@
 ---
 title: "為腳本選擇帳號"
 description: "ccam pick 為腳本印出剩餘額度最多的帳號，讓同時啟動的工作程序拿到不同帳號，沒有帳號還有額度時以 75 結束。"
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 `ccam pick` 會印出剩餘額度最多的已登入帳號名稱，讓腳本用它啟動 Claude Code。只要還有額度的帳號夠多，同時啟動的工作程序就會各自拿到不同的帳號，所以一批 `claude -p` 工作會分散到你的各個帳號，而不是把一個帳號用光。
@@ -85,7 +85,7 @@ ccam --fallback "$(ccam pick)" -p "…"
 2. 取得一個鎖（`~/.local/state/ccam/picks.lock`），讓同時進行的選擇依序執行。
 3. 以和 `ccam usage` 相同的方式同時查詢所有帳號的用量，並使用 60 秒的快取。Claude Code 回報已滿的區間在重設前都算作 100%（[上限記錄](/features/usage#the-limit-record)），所以剛達到限制的帳號，即使已儲存的數字仍顯示有額度，也會排除在外。
 4. 先排除過去 2 分鐘內選過的帳號，不論是 `ccam pick` 或 `ccam agent` 選的，還是 [`auto_switch`](/features/auto-switch) 把工作階段移到那裡（`~/.local/state/ccam/picks/<name>`；時間戳記在未來的選擇記錄不算數），再由 `ccam next --auto` 的[選擇規則](/docs/account-selection#choosing-by-usage)在其餘帳號中選擇：低於 `auto_max_usage` 的帳號優先、依策略選擇，絕不選用量 100% 的帳號。如果因此略過了規則原本會選的帳號，`--json` 的 `reason` 會說明這一點：`30% of its 5 hours used; work was picked a moment ago`。
-5. 如果還有額度的帳號最近都被選過，規則會再次在所有帳號中選擇，所以有三個帳號時，第四個工作程序會和別人共用其中一個。
+5. 如果還有額度的帳號最近都被選過，之後的工作程序會分到每個工作程序可用額度剩最多的帳號：ccam 把帳號的剩餘額度（以 `auto_max_usage` 為上限）除以過去 2 分鐘內分到該帳號的工作程序數（包含新的這一個）。剩餘額度為 80、80 和 40 個百分點時，十個工作程序會分成 4、4、2。
 6. 記錄這次選擇並釋放鎖，然後印出名稱。
 
 之所以要記住 2 分鐘，是因為新工作的用量要過一陣子才會反映在數字上：少了這段時間，同時啟動的五個工作程序都會把同一個帳號看成剩餘額度最多的帳號。

@@ -1,10 +1,10 @@
 ---
 title: "افزودن حساب‌ها"
 description: "با ccam add حساب Claude Code اضافه کنید، روی رایانه راه دور وارد شوید، پوشه‌های موجود را با ccam import ثبت کنید و حساب‌ها را فهرست، تغییر نام یا حذف کنید."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 هر حساب ccam یک پوشه پیکربندی جداگانه برای Claude Code است که ورود خودش را دارد. `ccam add` حساب تازه‌ای می‌سازد و وارد آن می‌شود، و `ccam import` پوشه‌ای را که از قبل دارید، مثل `~/.claude`، ثبت می‌کند. فهرست کردن، تغییر نام و حذف حساب‌ها هم در همین صفحه آمده است.
@@ -168,7 +168,7 @@ ccam remove personal
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` اسکریپت تکمیل خودکار zsh را چاپ می‌کند که نام حساب‌ها را هم کامل می‌کند؛ مثال بالا آن را در نخستین پوشه `fpath` در zsh ذخیره می‌کند. `bash` و `powershell` هم به همین شکل کار می‌کنند و هر شل دیگری با `only bash, zsh and powershell are supported` خطا می‌دهد.
+`ccam completion zsh` اسکریپت تکمیل خودکار zsh را چاپ می‌کند که نام حساب‌ها را هم کامل می‌کند؛ مثال بالا آن را در نخستین پوشه `fpath` در zsh ذخیره می‌کند. `bash`، `fish` و `powershell` هم به همین شکل کار می‌کنند و هر شل دیگری با `only bash, zsh, fish and powershell are supported` خطا می‌دهد.
 
 ## سازوکار
 

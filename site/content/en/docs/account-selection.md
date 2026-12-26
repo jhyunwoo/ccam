@@ -1,7 +1,7 @@
 ---
 title: How ccam picks an account
 description: "When you name no account, ccam chooses one by folder, by turn or by usage. The rules behind ccam next, --fallback, ccam pick, ccam agent and auto_switch."
-updated: 2026-12-16
+updated: 2026-12-26
 published: 2026-11-29
 order: 4
 translation: source
@@ -127,7 +127,7 @@ When this rule leaves no account for a choice by usage, ccam says so: `` no logg
 
 ## Spreading parallel work
 
-A new job's usage takes a while to show in the numbers, so workers started together would all see the same account as the one with the most room. `ccam pick` and `ccam agent` record each pick in `~/.local/state/ccam/picks/<name>` and put accounts picked in the last 2 minutes after the others. Workers started together therefore get different accounts while enough accounts have room. When every account with room was picked recently, the rules choose among all of them again: with three accounts, a fourth worker shares one of them. `auto_switch` records its moves the same way.
+A new job's usage takes a while to show in the numbers, so workers started together would all see the same account as the one with the most room. `ccam pick` and `ccam agent` record each pick in `~/.local/state/ccam/picks/<name>` and put accounts picked in the last 2 minutes after the others. Workers started together therefore get different accounts while enough accounts have room. When every account with room was picked recently, further workers are shared out by the room each account has left, counting the recent picks ([How it works](/features/pick#how-it-works)). `auto_switch` records its moves the same way.
 
 Picks happen one at a time under a lock (`~/.local/state/ccam/picks.lock`), so two scripts starting together see each other's pick. A pick does not reserve the account; give a job that must survive a limit `--fallback`. The `balance` strategy spreads sessions too, since each running session counts against its account.
 

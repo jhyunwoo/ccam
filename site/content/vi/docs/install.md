@@ -2,10 +2,10 @@
 title: "Cài đặt ccam"
 metaTitle: "Cài đặt ccam trên Linux, macOS và Windows"
 description: "Cài ccam trên Linux, macOS hoặc Windows bằng một lệnh, gói .deb hoặc go install, rồi cập nhật bằng ccam update. Bạn cần cài Claude Code trước."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "674f843e4a05"
+sourceHash: "fd1ec13f3c0f"
 ---
 
 ccam khởi động Claude Code cho bạn, vì vậy hãy cài [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) trước và kiểm tra xem lệnh `claude --version` đã chạy được chưa.
@@ -69,6 +69,7 @@ $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
 ccam completion zsh > "${fpath[1]}/_ccam"
+ccam completion fish > ~/.config/fish/completions/ccam.fish
 ```
 
 ```powershell

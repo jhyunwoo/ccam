@@ -2,10 +2,10 @@
 title: "Befehlsreferenz"
 metaTitle: "ccam-Befehlsreferenz"
 description: "Alle Befehle und Optionen von ccam, von ccam add und ccam <name> bis zu ccam usage, ccam next und ccam doctor."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 Setze `--dry-run` vor einen Befehl, um zu sehen, was er tun würde, ohne dass er es tut, zum Beispiel `ccam --dry-run work`. Das geht beim Starten von Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) und bei `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` und `doctor --fix`. Befehle, die nur lesen, etwa `list`, `usage`, `share` und `ext`, nehmen die Option an und ändern ohnehin nichts. Alle übrigen lehnen sie ab und laufen dann gar nicht, auch `group rename`.
@@ -132,7 +132,7 @@ Anmeldungen bei MCP-Servern kopiert ccam nicht, weil eine kopierte Anmeldung die
 - `ccam update` installiert das neueste ccam-Release, und `ccam update --check` sagt nur, ob es ein neueres gibt.
 - `ccam uninstall` entfernt alle Konten, die Ordner von ccam und ccam selbst.
 - `ccam version`, `ccam -v` und `ccam --version` geben die Version aus.
-- `ccam completion bash` gibt ein Vervollständigungsskript für bash aus. `zsh` und `powershell` funktionieren genauso.
+- `ccam completion bash` gibt ein Vervollständigungsskript für bash aus. `zsh`, `fish` und `powershell` funktionieren genauso.
 
 `ccam update` prüft die SHA-256-Prüfsumme des Releases, bevor es ccam ersetzt, und `--version v0.2.0` installiert ein bestimmtes Release. Eine Kopie von ccam aus dem `.deb`-Paket aktualisierst du stattdessen mit apt. Siehe [Aktualisieren](/docs/install#update).
 

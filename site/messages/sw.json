@@ -58,6 +58,33 @@
       "resets": "inaanza upya baada ya {time}",
       "mostRoom": "Yenye nafasi kubwa zaidi: {name}"
     },
+    "strengthsTitle": "Mambo ambayo ccam hufanya vizuri",
+    "strengths": [
+      {
+        "title": "Kila akaunti hubaki imeingia",
+        "body": "Kila akaunti ina folda yake na taarifa zake za kuingia, hivyo kipindi cha kazi na cha binafsi huendeshwa bega kwa bega. ccam hainakili kamwe taarifa za kuingia."
+      },
+      {
+        "title": "Sanidi mara moja, tumia kila mahali",
+        "body": "Akaunti hushiriki mipangilio, seva za MCP, CLAUDE.md na viendelezi. Unachagua kinachoshirikiwa, kipengele kwa kipengele na kikundi kwa kikundi."
+      },
+      {
+        "title": "Kikomo hakimalizi mazungumzo",
+        "body": "Endelea na mazungumzo yale yale kwenye akaunti yenye nafasi kubwa zaidi. Kwenye Linux na macOS, ccam inaweza pia kufanya hivyo yenyewe."
+      },
+      {
+        "title": "Hakuna kitu katikati",
+        "body": "Kuanzisha kupitia ccam huchukua takriban milisekunde 4 zaidi. Hakuna proxy, na maombi ya Claude Code kamwe hayapiti kwenye ccam."
+      },
+      {
+        "title": "Imeundwa kwa script na agents sambamba",
+        "body": "ccam humpa kila worker akaunti yenye nafasi, na inaweza kuendesha kazi tena kwenye akaunti nyingine inapofikia kikomo."
+      },
+      {
+        "title": "Bure, pamoja na kila kipengele",
+        "body": "Programu moja kwa Linux, macOS na Windows, chini ya leseni ya MIT. Hakuna kujisajili wala telemetry. Tazama inavyolinganishwa na zana nyingine."
+      }
+    ],
     "flowTitle": "Jinsi inavyofanya kazi",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Huendeshwa na hooks za plugin ya ccam ndani ya Claude Code (vikomo vya matumizi, /ccam:switch)",
     "update": "Sasisha ccam hadi toleo jipya zaidi baada ya kukagua checksum yake",
     "uninstall": "Ondoa kila akaunti, njia fupi, folda za ccam na ccam yenyewe",
-    "completion": "Chapisha script ya ukamilishaji (completion) ya bash, zsh au PowerShell"
+    "completion": "Chapisha script ya ukamilishaji (completion) ya bash, zsh, fish au PowerShell"
   },
   "copy": {
     "copy": "Nakili",

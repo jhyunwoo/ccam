@@ -1,10 +1,10 @@
 ---
 title: "Cómo elige ccam una cuenta"
 description: "Si no nombras ninguna cuenta, ccam elige una por carpeta, por turnos o por uso. Así deciden ccam next, --fallback, ccam pick, ccam agent y auto_switch."
-updated: 2026-12-16
+updated: 2026-12-26
 order: 4
 translation: machine
-sourceHash: "0b8bd0b59821"
+sourceHash: "d5cad15f1028"
 ---
 
 Cuando nombras una cuenta, como en `ccam work` o con un atajo como `ccwork`, ccam inicia esa cuenta. En cualquier otro inicio, ccam la elige por ti con una de tres reglas: la carpeta en la que estás, ir por turnos o cuánto ha usado cada cuenta de sus límites. Esta página explica las tres reglas, qué regla usa cada comando, qué prioridades puedes dar a las cuentas y qué cuentas no se eligen nunca.
@@ -127,7 +127,7 @@ Cuando esta regla no deja ninguna cuenta para una elección por uso, ccam lo ind
 
 ## Repartir el trabajo en paralelo
 
-El uso de un trabajo nuevo tarda un poco en reflejarse en las cifras, así que todos los workers que se inician a la vez verían la misma cuenta como la de más margen. `ccam pick` y `ccam agent` registran cada elección en `~/.local/state/ccam/picks/<name>` y ponen las cuentas elegidas en los últimos 2 minutos detrás de las demás. Por eso, los workers que se inician a la vez reciben cuentas distintas mientras haya suficientes cuentas con margen. Si todas las cuentas con margen se eligieron hace poco, las reglas vuelven a elegir entre todas ellas: con tres cuentas, un cuarto worker comparte una. `auto_switch` registra sus cambios de la misma forma.
+El uso de un trabajo nuevo tarda un poco en reflejarse en las cifras, así que todos los workers que se inician a la vez verían la misma cuenta como la de más margen. `ccam pick` y `ccam agent` registran cada elección en `~/.local/state/ccam/picks/<name>` y ponen las cuentas elegidas en los últimos 2 minutos detrás de las demás. Por eso, los workers que se inician a la vez reciben cuentas distintas mientras haya suficientes cuentas con margen. Si todas las cuentas con margen se eligieron hace poco, los siguientes workers se reparten según el margen que le queda a cada cuenta, contando las elecciones recientes ([Cómo funciona](/features/pick#how-it-works)). `auto_switch` registra sus cambios de la misma forma.
 
 Las elecciones se hacen de una en una, con un bloqueo (`~/.local/state/ccam/picks.lock`), de modo que dos scripts que arrancan a la vez ven la elección del otro. Una elección no reserva la cuenta; si un trabajo tiene que sobrevivir a un límite, dale `--fallback`. La estrategia `balance` también reparte las sesiones, porque cada sesión en ejecución cuenta en contra de su cuenta.
 

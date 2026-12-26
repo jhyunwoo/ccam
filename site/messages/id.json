@@ -58,6 +58,33 @@
       "resets": "di-reset dalam {time}",
       "mostRoom": "Sisa kuota terbanyak: {name}"
     },
+    "strengthsTitle": "Yang dikerjakan ccam dengan baik",
+    "strengths": [
+      {
+        "title": "Semua akun tetap login",
+        "body": "Setiap akun punya folder dan login sendiri, jadi sesi kerja dan sesi pribadi bisa berjalan berdampingan. ccam tidak pernah menyalin login."
+      },
+      {
+        "title": "Atur sekali, pakai di mana saja",
+        "body": "Akun-akun berbagi pengaturan, server MCP, CLAUDE.md, dan ekstensi. Anda yang memilih apa yang dibagikan, per item dan per grup."
+      },
+      {
+        "title": "Batas tidak mengakhiri percakapan",
+        "body": "Lanjutkan percakapan yang sama di akun dengan sisa kuota terbanyak. Di Linux dan macOS, ccam juga bisa melakukannya sendiri."
+      },
+      {
+        "title": "Tanpa perantara",
+        "body": "Memulai lewat ccam hanya butuh sekitar 4 milidetik lebih lama. Tidak ada proxy, dan permintaan Claude Code tidak pernah melewati ccam."
+      },
+      {
+        "title": "Untuk skrip dan agen paralel",
+        "body": "ccam memberi setiap worker akun yang masih punya sisa kuota, dan bisa menjalankan ulang pekerjaan di akun lain saat kena batas."
+      },
+      {
+        "title": "Gratis, dengan semua fitur",
+        "body": "Satu program untuk Linux, macOS, dan Windows, dengan lisensi MIT. Tanpa pendaftaran dan tanpa telemetri. Lihat perbandingannya dengan alat lain."
+      }
+    ],
     "flowTitle": "Cara kerjanya",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Dijalankan hook plugin ccam di Claude Code (batas penggunaan, /ccam:switch)",
     "update": "Memperbarui ccam ke rilis terbaru setelah memeriksa checksum-nya",
     "uninstall": "Menghapus semua akun, pintasan, folder ccam, dan ccam itu sendiri",
-    "completion": "Mencetak skrip pelengkapan otomatis untuk bash, zsh, atau PowerShell"
+    "completion": "Mencetak skrip pelengkapan otomatis untuk bash, zsh, fish, atau PowerShell"
   },
   "copy": {
     "copy": "Salin",

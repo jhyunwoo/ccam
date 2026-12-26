@@ -2,10 +2,10 @@
 title: "ಕಮಾಂಡ್ ಉಲ್ಲೇಖ"
 metaTitle: "ccam ಕಮಾಂಡ್ ಉಲ್ಲೇಖ"
 description: "ccam add ಮತ್ತು ccam <name> ನಿಂದ ಹಿಡಿದು ccam usage, ccam next, ccam doctor ವರೆಗೆ, ccam ನ ಪ್ರತಿ ಕಮಾಂಡ್ ಮತ್ತು ಪ್ರತಿ ಆಯ್ಕೆ."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 ಕಮಾಂಡ್ ನಿಜವಾಗಿ ಏನನ್ನೂ ಮಾಡದೆ, ಅದು ಏನು ಮಾಡಲಿದೆ ಎಂದು ನೋಡಬೇಕಿದ್ದರೆ ಕಮಾಂಡ್‌ಗಿಂತ ಮೊದಲು `--dry-run` ಹಾಕಿ; ಉದಾಹರಣೆಗೆ `ccam --dry-run work`. Claude Code ಅನ್ನು ಆರಂಭಿಸುವ ಕಮಾಂಡ್‌ಗಳಲ್ಲಿ (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), ಹಾಗೂ `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ಮತ್ತು `doctor --fix` ಜೊತೆ ಇದು ಕೆಲಸ ಮಾಡುತ್ತದೆ. `list`, `usage`, `share` ಮತ್ತು `ext` ನಂತಹ ಓದುವುದನ್ನಷ್ಟೇ ಮಾಡುವ ಕಮಾಂಡ್‌ಗಳು ಇದನ್ನು ಒಪ್ಪುತ್ತವೆ; ಅವು ಹೇಗೂ ಏನನ್ನೂ ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಉಳಿದ ಕಮಾಂಡ್‌ಗಳು (`group rename` ಕೂಡ) ಇದನ್ನು ಕೊಟ್ಟರೆ ರನ್ ಆಗದೆ ನಿರಾಕರಿಸುತ್ತವೆ.
@@ -132,7 +132,7 @@ Claude Code ಅನ್ನು ಹೇಗೆ ಆರಂಭಿಸಿದ್ದರೂ �
 - `ccam update` ccam ನ ಇತ್ತೀಚಿನ ಬಿಡುಗಡೆಯನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುತ್ತದೆ; `ccam update --check` ಹೊಸ ಬಿಡುಗಡೆ ಇದೆಯೇ ಎಂದು ಹೇಳುತ್ತದೆ ಅಷ್ಟೇ.
 - `ccam uninstall` ಪ್ರತಿ ಖಾತೆಯನ್ನು, ccam ನ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಮತ್ತು ccam ಅನ್ನೇ ತೆಗೆದುಹಾಕುತ್ತದೆ.
 - `ccam version`, `ccam -v` ಮತ್ತು `ccam --version` ಆವೃತ್ತಿಯನ್ನು ಮುದ್ರಿಸುತ್ತವೆ.
-- `ccam completion bash` bash ಗಾಗಿ completion ಸ್ಕ್ರಿಪ್ಟ್ ಮುದ್ರಿಸುತ್ತದೆ; `zsh` ಮತ್ತು `powershell` ಕೂಡ ಇದೇ ರೀತಿ ಕೆಲಸ ಮಾಡುತ್ತವೆ.
+- `ccam completion bash` bash ಗಾಗಿ completion ಸ್ಕ್ರಿಪ್ಟ್ ಮುದ್ರಿಸುತ್ತದೆ; `zsh`, `fish` ಮತ್ತು `powershell` ಕೂಡ ಇದೇ ರೀತಿ ಕೆಲಸ ಮಾಡುತ್ತವೆ.
 
 `ccam update` ccam ಅನ್ನು ಬದಲಾಯಿಸುವ ಮೊದಲು ಬಿಡುಗಡೆಯ SHA-256 ಚೆಕ್‌ಸಮ್ ಅನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ; `--version v0.2.0` ಒಂದು ನಿರ್ದಿಷ್ಟ ಬಿಡುಗಡೆಯನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುತ್ತದೆ. `.deb` ಪ್ಯಾಕೇಜ್‌ನಿಂದ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ ccam ಅನ್ನು ಇದರ ಬದಲು apt ಮೂಲಕ ಅಪ್‌ಡೇಟ್ ಮಾಡಬೇಕು. [ಅಪ್‌ಡೇಟ್](/docs/install#update) ನೋಡಿ.
 

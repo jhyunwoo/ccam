@@ -1,10 +1,10 @@
 ---
 title: "Choisir un compte pour les scripts"
 description: "ccam pick donne à un script le compte qui a le plus de marge, attribue des comptes différents aux workers lancés ensemble et quitte avec 75 si aucun n'en a."
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 `ccam pick` affiche le nom du compte connecté qui a le plus de marge, pour qu'un script puisse lancer Claude Code avec ce compte. Les workers lancés en même temps reçoivent chacun un compte différent tant que suffisamment de comptes ont de la marge : un lot de tâches `claude -p` se répartit ainsi sur vos comptes au lieu d'en épuiser un seul.
@@ -85,7 +85,7 @@ Si le compte atteint sa limite pendant la tâche, `--fallback` placé avant le n
 2. Il prend un verrou (`~/.local/state/ccam/picks.lock`) : des choix lancés en même temps se font ainsi l'un après l'autre.
 3. Il consulte l'utilisation de tous les comptes à la fois, comme `ccam usage`, avec le cache de 60 secondes. Une fenêtre que Claude Code a signalée pleine compte pour 100 % jusqu'à sa réinitialisation ([le relevé de limite](/features/usage#the-limit-record)) : un compte qui vient d'atteindre sa limite est donc exclu, même si ses chiffres enregistrés montrent encore de la marge.
 4. Les comptes choisis au cours des 2 dernières minutes, par `ccam pick`, par `ccam agent` ou par [`auto_switch`](/features/auto-switch) quand il y a déplacé une session (`~/.local/state/ccam/picks/<name>` ; un choix horodaté dans le futur ne compte pas), sont d'abord écartés, et les [règles de choix](/docs/account-selection#choosing-by-usage) de `ccam next --auto` choisissent parmi les autres : d'abord ceux sous `auto_max_usage`, selon la stratégie, jamais un compte à 100 %. Si cela écarte le compte que les règles auraient choisi sinon, la `reason` de `--json` le signale : `30% of its 5 hours used; work was picked a moment ago`.
-5. Si tous les comptes qui ont de la marge ont été choisis récemment, les règles choisissent de nouveau parmi tous : avec trois comptes, un quatrième worker partage donc l'un d'eux.
+5. Si tous les comptes qui ont de la marge ont été choisis récemment, les workers suivants vont là où il reste le plus de marge pour chacun : ccam divise la marge d'un compte (jusqu'à `auto_max_usage`) par le nombre de workers qui y ont été envoyés au cours des 2 dernières minutes, le nouveau compris. Avec 80, 80 et 40 points de marge, dix workers se répartissent en 4, 4 et 2.
 6. ccam enregistre le choix, libère le verrou, puis affiche le nom.
 
 Cette fenêtre de 2 minutes est nécessaire, car l'utilisation d'une nouvelle tâche met un moment à apparaître dans les chiffres : sans elle, cinq workers lancés ensemble verraient tous le même compte comme celui qui a le plus de marge.

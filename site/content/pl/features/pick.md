@@ -1,10 +1,10 @@
 ---
 title: "Wybór konta dla skryptów"
 description: "ccam pick wypisuje dla skryptu konto z największym zapasem, daje workerom uruchomionym razem różne konta i zwraca kod 75, gdy żadne nie ma zapasu."
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 `ccam pick` wypisuje nazwę zalogowanego konta z największym zapasem, żeby skrypt mógł uruchomić na nim Claude Code. Workery uruchomione jednocześnie dostają różne konta, dopóki wystarczająco wiele kont ma zapas, więc seria zadań `claude -p` rozkłada się na wszystkie konta, zamiast wyczerpywać jedno.
@@ -85,7 +85,7 @@ Jeśli konto osiągnie limit w trakcie zadania, `--fallback` przed nazwą konta 
 2. Zakłada blokadę (`~/.local/state/ccam/picks.lock`), więc wybory uruchomione jednocześnie odbywają się jeden po drugim.
 3. Sprawdza naraz użycie wszystkich kont, tak samo jak `ccam usage`, z 60-sekundową pamięcią podręczną. Okno, które Claude Code zgłosił jako pełne, liczy się jako 100% aż do resetu ([zapis limitu](/features/usage#the-limit-record)), więc konto, które właśnie osiągnęło limit, odpada, nawet jeśli zapisane liczby nadal pokazują zapas.
 4. ccam najpierw odkłada na bok konta wybrane w ciągu ostatnich 2 minut przez `ccam pick`, przez `ccam agent` albo przez [`auto_switch`](/features/auto-switch), który przeniósł tam sesję (`~/.local/state/ccam/picks/<name>`; wybór z datą z przyszłości się nie liczy). Spośród pozostałych kont wybierają [zasady wyboru](/docs/account-selection#choosing-by-usage) z `ccam next --auto`: najpierw konta poniżej `auto_max_usage`, według strategii, i nigdy konto na poziomie 100%. Jeśli przez to ccam pominie konto, które zasady wybrałyby bez tego kroku, informuje o tym pole `reason` w `--json`: `30% of its 5 hours used; work was picked a moment ago`.
-5. Jeśli wszystkie konta z zapasem wybrano niedawno, zasady znów wybierają spośród wszystkich, więc przy trzech kontach czwarty worker dostaje jedno z nich wspólnie z innym workerem.
+5. Jeśli wszystkie konta z zapasem wybrano niedawno, kolejne workery trafiają tam, gdzie na każdego zostaje najwięcej zapasu: ccam dzieli zapas konta (do `auto_max_usage`) przez liczbę workerów wysłanych na nie w ciągu ostatnich 2 minut, wliczając nowego. Przy zapasie 80, 80 i 40 punktów procentowych dziesięć workerów dzieli się na 4, 4 i 2.
 6. ccam zapisuje wybór, zwalnia blokadę i dopiero wtedy wypisuje nazwę.
 
 Okno 2 minut ma znaczenie, bo użycie nowego zadania pojawia się w liczbach z opóźnieniem. Bez niego pięć workerów uruchomionych razem widziałoby to samo konto jako konto z największym zapasem.

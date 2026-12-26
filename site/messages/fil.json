@@ -58,6 +58,33 @@
       "resets": "magre-reset sa loob ng {time}",
       "mostRoom": "Pinakamaraming natitira: {name}"
     },
+    "strengthsTitle": "Kung saan magaling ang ccam",
+    "strengths": [
+      {
+        "title": "Naka-log in ang bawat account",
+        "body": "May sariling folder at login ang bawat account, kaya sabay na tumatakbo ang session sa trabaho at ang personal. Hindi kailanman kumokopya ng login ang ccam."
+      },
+      {
+        "title": "I-set up nang isang beses, gamitin kahit saan",
+        "body": "Nagse-share ang mga account ng settings, mga MCP server, CLAUDE.md at mga extension. Ikaw ang pumipili kung ano ang isi-share, bawat item at bawat group."
+      },
+      {
+        "title": "Hindi tinatapos ng limit ang usapan",
+        "body": "Ituloy ang parehong usapan sa account na may pinakamaraming natitira. Sa Linux at macOS, puwede rin itong gawin ng ccam nang kusa."
+      },
+      {
+        "title": "Walang nakapagitna",
+        "body": "Mga 4 millisecond lang ang nadadagdag sa pagsisimula gamit ang ccam. Walang proxy, at hindi kailanman dumadaan sa ccam ang mga request ng Claude Code."
+      },
+      {
+        "title": "Para sa mga script at sabay-sabay na agent",
+        "body": "Binibigyan ng ccam ang bawat worker ng account na may natitira, at puwede nitong patakbuhin ulit ang job sa ibang account kapag naabot ang limit."
+      },
+      {
+        "title": "Libre, kasama ang lahat ng feature",
+        "body": "Iisang program para sa Linux, macOS at Windows, sa ilalim ng MIT license. Walang sign-up at walang telemetry. Tingnan kung paano ito maikukumpara sa ibang tool."
+      }
+    ],
     "flowTitle": "Paano ito gumagana",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Pinapatakbo ng mga hook ng ccam plugin sa Claude Code (mga usage limit, /ccam:switch)",
     "update": "I-update ang ccam sa pinakabagong release matapos suriin ang checksum nito",
     "uninstall": "Alisin ang bawat account, ang mga shortcut, ang mga folder ng ccam at ang ccam mismo",
-    "completion": "I-print ang completion para sa bash, zsh o PowerShell"
+    "completion": "I-print ang completion para sa bash, zsh, fish o PowerShell"
   },
   "copy": {
     "copy": "Kopyahin",

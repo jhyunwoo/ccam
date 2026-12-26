@@ -1,10 +1,10 @@
 ---
 title: "Konten hinzufügen"
 description: "Claude Code-Konten mit ccam add anlegen, über SSH anmelden, vorhandene Ordner mit ccam import registrieren und Konten auflisten, umbenennen oder entfernen."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 Jedes ccam-Konto ist ein eigener Claude Code-Konfigurationsordner mit eigener Anmeldung. `ccam add` legt ein Konto an und meldet es an, und `ccam import` registriert einen Ordner, den du schon hast, etwa `~/.claude`. Außerdem erfährst du hier, wie du Konten auflistest, umbenennst und entfernst.
@@ -168,7 +168,7 @@ Beide Befehle brechen ab, solange Claude Code mit dem Konto läuft. Was in welch
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` gibt ein Vervollständigungsskript für zsh aus, das auch Kontonamen ergänzt. Das Beispiel speichert es im ersten Ordner von `fpath`. Mit `bash` und `powershell` funktioniert es genauso. Jede andere Shell lehnt ccam mit `only bash, zsh and powershell are supported` ab.
+`ccam completion zsh` gibt ein Vervollständigungsskript für zsh aus, das auch Kontonamen ergänzt. Das Beispiel speichert es im ersten Ordner von `fpath`. Mit `bash`, `fish` und `powershell` funktioniert es genauso. Jede andere Shell lehnt ccam mit `only bash, zsh, fish and powershell are supported` ab.
 
 ## So funktioniert es
 

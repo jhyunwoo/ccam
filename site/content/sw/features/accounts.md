@@ -1,10 +1,10 @@
 ---
 title: "Kuongeza akaunti"
 description: "Ongeza akaunti za Claude Code kwa ccam add, ingia kwenye mashine ya mbali, sajili folda zilizopo kwa ccam import, na orodhesha, badilisha jina au ondoa akaunti."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 Kila akaunti ya ccam ni folda tofauti ya usanidi wa Claude Code, yenye taarifa zake za kuingia. `ccam add` huunda akaunti na kukuongoza kuingia, na `ccam import` husajili folda uliyo nayo tayari, kama `~/.claude`. Ukurasa huu pia unaeleza jinsi ya kuorodhesha akaunti, kuzibadilisha majina na kuziondoa.
@@ -168,7 +168,7 @@ Amri zote mbili hukataa wakati Claude Code inaendeshwa kama akaunti hiyo. [Kubad
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` huchapisha script ya ukamilishaji ya zsh inayokamilisha pia majina ya akaunti; mfano huu huihifadhi katika folda ya kwanza ya `fpath` ya zsh. `bash` na `powershell` hufanya kazi vivyo hivyo, na shell nyingine yoyote hushindwa kwa `only bash, zsh and powershell are supported`.
+`ccam completion zsh` huchapisha script ya ukamilishaji ya zsh inayokamilisha pia majina ya akaunti; mfano huu huihifadhi katika folda ya kwanza ya `fpath` ya zsh. `bash`, `fish` na `powershell` hufanya kazi vivyo hivyo, na shell nyingine yoyote hushindwa kwa `only bash, zsh, fish and powershell are supported`.
 
 ## Jinsi inavyofanya kazi
 

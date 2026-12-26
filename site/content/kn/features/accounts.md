@@ -1,10 +1,10 @@
 ---
 title: "ಖಾತೆಗಳನ್ನು ಸೇರಿಸುವುದು"
 description: "ccam add ನಿಂದ Claude Code ಖಾತೆ ಸೇರಿಸಿ, ರಿಮೋಟ್ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿ, ಇರುವ ಫೋಲ್ಡರ್ ccam import ನಿಂದ ನೋಂದಾಯಿಸಿ, ಖಾತೆಗಳ ಪಟ್ಟಿ ನೋಡಿ, ಮರುಹೆಸರಿಸಿ, ತೆಗೆಯಿರಿ."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 ccam ನಲ್ಲಿ ಪ್ರತಿ ಖಾತೆಯೂ ತನ್ನದೇ ಲಾಗಿನ್ ಇರುವ ಪ್ರತ್ಯೇಕ Claude Code ಕಾನ್ಫಿಗ್ ಫೋಲ್ಡರ್. `ccam add` ಹೊಸ ಖಾತೆಯನ್ನು ರಚಿಸಿ ಅದಕ್ಕೆ ಸೈನ್ ಇನ್ ಮಾಡುತ್ತದೆ; `ccam import` ನಿಮ್ಮ ಬಳಿ ಈಗಾಗಲೇ ಇರುವ `~/.claude` ನಂತಹ ಫೋಲ್ಡರ್ ಅನ್ನು ನೋಂದಾಯಿಸುತ್ತದೆ. ಖಾತೆಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡುವುದು, ಮರುಹೆಸರಿಸುವುದು ಮತ್ತು ತೆಗೆದುಹಾಕುವುದನ್ನೂ ಈ ಪುಟ ವಿವರಿಸುತ್ತದೆ.
@@ -168,7 +168,7 @@ ccam remove personal
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` ಖಾತೆಗಳ ಹೆಸರುಗಳನ್ನೂ ಪೂರ್ಣಗೊಳಿಸುವ zsh completion ಸ್ಕ್ರಿಪ್ಟ್ ಅನ್ನು ಮುದ್ರಿಸುತ್ತದೆ; ಉದಾಹರಣೆಯ ಕಮಾಂಡ್ ಅದನ್ನು zsh ನ `fpath` ನಲ್ಲಿರುವ ಮೊದಲ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಉಳಿಸುತ್ತದೆ. `bash` ಮತ್ತು `powershell` ಕೂಡ ಇದೇ ರೀತಿ ಕೆಲಸ ಮಾಡುತ್ತವೆ; ಬೇರೆ ಯಾವುದೇ ಶೆಲ್‌ಗೆ `only bash, zsh and powershell are supported` ಎಂಬ ದೋಷ ಬರುತ್ತದೆ.
+`ccam completion zsh` ಖಾತೆಗಳ ಹೆಸರುಗಳನ್ನೂ ಪೂರ್ಣಗೊಳಿಸುವ zsh completion ಸ್ಕ್ರಿಪ್ಟ್ ಅನ್ನು ಮುದ್ರಿಸುತ್ತದೆ; ಉದಾಹರಣೆಯ ಕಮಾಂಡ್ ಅದನ್ನು zsh ನ `fpath` ನಲ್ಲಿರುವ ಮೊದಲ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಉಳಿಸುತ್ತದೆ. `bash`, `fish` ಮತ್ತು `powershell` ಕೂಡ ಇದೇ ರೀತಿ ಕೆಲಸ ಮಾಡುತ್ತವೆ; ಬೇರೆ ಯಾವುದೇ ಶೆಲ್‌ಗೆ `only bash, zsh, fish and powershell are supported` ಎಂಬ ದೋಷ ಬರುತ್ತದೆ.
 
 ## ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ
 

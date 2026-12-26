@@ -1,10 +1,10 @@
 ---
 title: "Paano pumipili ng account ang ccam"
 description: "Kapag walang pangalan ng account, pumipili ang ccam ayon sa folder, salitan o usage: patakaran ng ccam next, --fallback, ccam pick, ccam agent at auto_switch."
-updated: 2026-12-16
+updated: 2026-12-26
 order: 4
 translation: machine
-sourceHash: "0b8bd0b59821"
+sourceHash: "d5cad15f1028"
 ---
 
 Kapag binanggit mo ang pangalan ng account, gaya ng sa `ccam work`, o gumamit ka ng shortcut gaya ng `ccwork`, ang account na iyon ang sinisimulan ng ccam. Sa lahat ng iba pang pagsisimula, ccam ang pumipili para sa iyo, ayon sa isa sa tatlong patakaran: ang folder na kinaroroonan mo, ang pagsasalitan ng mga account, o kung gaano na kalaki ang nagamit ng bawat account sa mga limit nito. Ipinapaliwanag ng pahinang ito ang tatlong patakaran, kung aling command ang gumagamit ng alin, ang mga priority na puwede mong ibigay sa mga account, at kung aling mga account ang hindi kailanman pinipili.
@@ -127,7 +127,7 @@ Kapag wala nang matirang account para sa pagpili ayon sa usage dahil sa patakara
 
 ## Pagkakalat ng sabay-sabay na trabaho
 
-Natatagalan bago lumabas sa mga numero ang usage ng bagong job, kaya iisang account sana ang makikita ng lahat ng sabay-sabay na sinimulang worker bilang may pinakamaraming natitira. Itinatala ng `ccam pick` at `ccam agent` ang bawat pick sa `~/.local/state/ccam/picks/<name>`, at inilalagay sa hulihan ang mga account na napili sa nakaraang 2 minuto. Kaya magkakaibang account ang napupunta sa mga sabay-sabay na sinimulang worker, hangga't may sapat na account na may natitira. Kapag kapipili lang sa lahat ng account na may natitira, muling pumipili ang mga patakaran sa kanilang lahat: kung tatlo ang account, makikihati ang ikaapat na worker sa isa sa mga ito. Ganito rin itinatala ng `auto_switch` ang mga paglipat nito.
+Natatagalan bago lumabas sa mga numero ang usage ng bagong job, kaya iisang account sana ang makikita ng lahat ng sabay-sabay na sinimulang worker bilang may pinakamaraming natitira. Itinatala ng `ccam pick` at `ccam agent` ang bawat pick sa `~/.local/state/ccam/picks/<name>`, at inilalagay sa hulihan ang mga account na napili sa nakaraang 2 minuto. Kaya magkakaibang account ang napupunta sa mga sabay-sabay na sinimulang worker, hangga't may sapat na account na may natitira. Kapag kapipili lang sa lahat ng account na may natitira, hinahati ang mga susunod na worker ayon sa natitira sa bawat account, at binibilang ang mga pick kamakailan ([Paano ito gumagana](/features/pick#how-it-works)). Ganito rin itinatala ng `auto_switch` ang mga paglipat nito.
 
 Isa-isang nangyayari ang mga pick sa ilalim ng lock (`~/.local/state/ccam/picks.lock`), kaya nakikita ng dalawang script na sabay na nagsimula ang pick ng isa't isa. Hindi inirereserba ng pick ang account; bigyan ng `--fallback` ang job na kailangang makaraos kahit maabot ang limit. Ikinakalat din ng strategy na `balance` ang mga session, dahil ibinabawas sa account ang bawat session na tumatakbo rito.
 

@@ -58,6 +58,33 @@
       "resets": "đặt lại sau {time}",
       "mostRoom": "Còn nhiều hạn mức nhất: {name}"
     },
+    "strengthsTitle": "ccam làm tốt những gì",
+    "strengths": [
+      {
+        "title": "Tài khoản nào cũng giữ đăng nhập",
+        "body": "Mỗi tài khoản có thư mục và thông tin đăng nhập riêng, nên phiên công việc và phiên cá nhân chạy song song được. ccam không bao giờ sao chép thông tin đăng nhập."
+      },
+      {
+        "title": "Thiết lập một lần, dùng ở mọi nơi",
+        "body": "Các tài khoản dùng chung cài đặt, máy chủ MCP, CLAUDE.md và tiện ích mở rộng. Bạn chọn dùng chung những gì, theo từng mục và từng nhóm."
+      },
+      {
+        "title": "Chạm giới hạn, hội thoại vẫn tiếp tục",
+        "body": "Làm tiếp đúng cuộc hội thoại đó trên tài khoản còn nhiều hạn mức nhất. Trên Linux và macOS, ccam còn có thể tự làm việc đó."
+      },
+      {
+        "title": "Không có gì chen giữa",
+        "body": "Khởi động qua ccam chỉ lâu hơn khoảng 4 mili giây. Không có proxy, và các request của Claude Code không bao giờ đi qua ccam."
+      },
+      {
+        "title": "Dành cho script và agent chạy song song",
+        "body": "ccam giao cho mỗi worker một tài khoản còn hạn mức, và có thể chạy lại tác vụ trên tài khoản khác khi nó chạm giới hạn."
+      },
+      {
+        "title": "Miễn phí, đủ mọi tính năng",
+        "body": "Một chương trình cho Linux, macOS và Windows, theo giấy phép MIT. Không cần đăng ký và không có telemetry. Xem ccam so với các công cụ khác ra sao."
+      }
+    ],
     "flowTitle": "Cách hoạt động",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Do các hook của plugin ccam trong Claude Code gọi (giới hạn sử dụng, /ccam:switch)",
     "update": "Cập nhật ccam lên bản phát hành mới nhất sau khi kiểm tra mã băm",
     "uninstall": "Xóa mọi tài khoản, các lệnh tắt, các thư mục của ccam và chính ccam",
-    "completion": "In script tự động hoàn thành lệnh cho bash, zsh hoặc PowerShell"
+    "completion": "In script tự động hoàn thành lệnh cho bash, zsh, fish hoặc PowerShell"
   },
   "copy": {
     "copy": "Sao chép",

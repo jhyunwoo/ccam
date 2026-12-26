@@ -2,7 +2,7 @@
 title: Command reference
 metaTitle: ccam command reference
 description: Every ccam command and option, from ccam add and ccam <name> to ccam usage, ccam next and ccam doctor.
-updated: 2026-12-23
+updated: 2026-12-26
 published: 2026-10-19
 order: 5
 translation: source
@@ -132,7 +132,7 @@ MCP sign-ins are not copied, since a copied sign-in logs the other holders out; 
 - `ccam update` installs the latest ccam release, and `ccam update --check` only says whether a newer one exists.
 - `ccam uninstall` removes every account, ccam's folders and ccam itself.
 - `ccam version`, `ccam -v` and `ccam --version` print the version.
-- `ccam completion bash` prints a completion script for bash; `zsh` and `powershell` work the same way.
+- `ccam completion bash` prints a completion script for bash; `zsh`, `fish` and `powershell` work the same way.
 
 `ccam update` checks the release's SHA-256 checksum before it replaces ccam, and `--version v0.2.0` installs a particular release. A copy of ccam installed from the `.deb` package is updated with apt instead. See [update](/docs/install#update).
 

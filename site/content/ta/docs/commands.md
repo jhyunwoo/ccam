@@ -2,10 +2,10 @@
 title: "கட்டளைக் குறிப்பு"
 metaTitle: "ccam கட்டளைக் குறிப்பு"
 description: "ccam add, ccam <name> முதல் ccam usage, ccam next, ccam doctor வரை, ccam-இன் எல்லாக் கட்டளைகளும் options-உம் ஒரே இடத்தில்."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 ஒரு கட்டளை என்ன செய்யும் என்பதை, அதைச் செய்யாமலே பார்க்க, கட்டளைக்கு முன் `--dry-run` வையுங்கள்; எடுத்துக்காட்டாக `ccam --dry-run work`. Claude Code-ஐத் தொடங்கும்போது (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) இது வேலை செய்யும்; `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix` கட்டளைகளிலும் வேலை செய்யும். `list`, `usage`, `share`, `ext` போலப் படிக்க மட்டுமே செய்யும் கட்டளைகள் இதை ஏற்றுக்கொள்ளும்; அவை எப்படியும் எதையும் மாற்றுவதில்லை. மற்ற கட்டளைகள், `group rename` உட்பட, இயங்குவதற்குப் பதிலாக இதை மறுத்துவிடும்.
@@ -132,7 +132,7 @@ MCP உள்நுழைவுகளை ccam நகலெடுக்காத�
 - `ccam update` சமீபத்திய ccam வெளியீட்டை நிறுவும்; `ccam update --check` புதிய வெளியீடு உள்ளதா என்று மட்டும் சொல்லும்.
 - `ccam uninstall` எல்லாக் கணக்குகளையும், ccam-இன் கோப்புறைகளையும், ccam-ஐயும் நீக்கும்.
 - `ccam version`, `ccam -v`, `ccam --version` பதிப்பை அச்சிடும்.
-- `ccam completion bash` bash-க்கான completion ஸ்கிரிப்டை அச்சிடும்; `zsh`, `powershell` இரண்டும் இதே போல வேலை செய்யும்.
+- `ccam completion bash` bash-க்கான completion ஸ்கிரிப்டை அச்சிடும்; `zsh`, `fish`, `powershell` மூன்றும் இதே போல வேலை செய்யும்.
 
 ccam-ஐ மாற்றும் முன், `ccam update` வெளியீட்டின் SHA-256 checksum-ஐச் சரிபார்க்கும்; `--version v0.2.0` குறிப்பிட்ட ஒரு வெளியீட்டை நிறுவும். `.deb` தொகுப்பிலிருந்து நிறுவிய ccam-ஐ அதற்குப் பதிலாக apt கொண்டு புதுப்பியுங்கள். [புதுப்பித்தல்](/docs/install#update) பகுதியைப் பாருங்கள்.
 

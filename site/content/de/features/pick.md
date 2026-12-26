@@ -1,10 +1,10 @@
 ---
 title: "Ein Konto für Skripte wählen"
 description: "ccam pick nennt Skripten das Konto mit dem meisten Spielraum, verteilt gleichzeitige Worker auf mehrere Konten und endet mit 75, wenn keines Spielraum hat."
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 `ccam pick` gibt den Namen des angemeldeten Kontos mit dem meisten Spielraum aus, damit ein Skript Claude Code damit starten kann. Gleichzeitig gestartete Worker bekommen jeweils ein anderes Konto, solange genug Konten Spielraum haben. So verteilt sich ein Stapel von `claude -p`-Jobs auf deine Konten, statt ein einzelnes aufzubrauchen.
@@ -85,7 +85,7 @@ Erreicht das Konto während des Jobs sein Limit, führt `--fallback` vor dem Kon
 2. Es nimmt eine Sperre (`~/.local/state/ccam/picks.lock`), damit gleichzeitige Aufrufe nacheinander wählen.
 3. Es fragt die Nutzung aller Konten gleichzeitig ab, genau wie `ccam usage`, mit dem 60-Sekunden-Cache. Ein Fenster, das Claude Code als voll gemeldet hat, zählt bis zu seinem Reset als 100 % ([der Limit-Eintrag](/features/usage#the-limit-record)). Ein Konto, das gerade sein Limit erreicht hat, fällt also heraus, auch wenn seine gespeicherten Zahlen noch Spielraum zeigen.
 4. ccam lässt zunächst Konten aus, die in den letzten 2 Minuten gewählt wurden, ob von `ccam pick`, von `ccam agent` oder von [`auto_switch`](/features/auto-switch), das eine Sitzung dorthin verschoben hat (`~/.local/state/ccam/picks/<name>`; eine Wahl mit einem Zeitstempel in der Zukunft zählt nicht). Unter den übrigen wählen die [Auswahlregeln](/docs/account-selection#choosing-by-usage) von `ccam next --auto`: zuerst Konten unter `auto_max_usage`, nach der Strategie, nie ein Konto bei 100 %. Überspringt ccam dadurch das Konto, das die Regeln sonst wählen würden, steht das in `reason` der Ausgabe von `--json`: `30% of its 5 hours used; work was picked a moment ago`.
-5. Wurden alle Konten mit Spielraum kürzlich gewählt, wählen die Regeln wieder unter allen. Bei drei Konten teilt sich ein vierter Worker also eines davon.
+5. Wurden alle Konten mit Spielraum kürzlich gewählt, gehen weitere Worker dorthin, wo für jeden am meisten Spielraum bleibt: ccam teilt den Spielraum eines Kontos (bis `auto_max_usage`) durch die Zahl der Worker, die in den letzten 2 Minuten dorthin geschickt wurden, den neuen mitgezählt. Bei 80, 80 und 40 Prozentpunkten Spielraum verteilen sich zehn Worker im Verhältnis 4, 4 und 2.
 6. ccam vermerkt die Wahl, gibt die Sperre frei und gibt dann den Namen aus.
 
 Das 2-Minuten-Fenster ist wichtig, weil die Nutzung eines neuen Jobs eine Weile braucht, bis sie in den Zahlen auftaucht: Ohne dieses Fenster sähen fünf gleichzeitig gestartete Worker alle dasselbe Konto als das mit dem meisten Spielraum.

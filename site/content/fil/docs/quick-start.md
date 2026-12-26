@@ -2,10 +2,10 @@
 title: "Unang setup"
 metaTitle: "Unang setup: magdagdag at mag-switch ng account"
 description: "Unang setup ng ccam: idagdag ang mga Claude Code account, dalhin ang settings mo, bigyan sila ng shortcut gaya ng ccwork, i-on ang plugin at tingnan ang usage."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Gagabayan ka ng pahinang ito mula sa bagong install hanggang sa makapag-switch ka na sa pagitan ng mga account mo gamit ang isang salita lang. Una, [i-install ang ccam](/docs/install); kailangan nito ang Claude Code. Kung gumagamit ka na ng Claude Code, basahin ang [Gumagamit ka na ba ng ~/.claude?](#already-using-claude) sa dulo ng pahinang ito bago ka magsimula.
@@ -25,13 +25,13 @@ Hihingin ng wizard ang pangalan, gaya ng `personal` o `work`, at itatanong kung 
 
 ## 2. Dalhin ang dati mong settings
 
-Kung nagamit mo na ang Claude Code dati, nasa `~/.claude` ang settings, `CLAUDE.md` at mga extension mo, at nasa `~/.claude.json` ang mga MCP server mo. Kopyahin ang mga ito sa shared na group na `default` para makuha ng bawat account:
+Kung nagamit mo na ang Claude Code dati, nasa `~/.claude` ang settings, `CLAUDE.md` at mga extension mo, at nasa `~/.claude.json` ang mga MCP server mo. Pagkatapos ng unang account, iaalok ng wizard na kopyahin ang mga ito sa shared na group na `default` para makuha ng bawat account. Kung tumanggi ka, o idinagdag mo ang account nang walang wizard, ikaw mismo ang magpatakbo nito:
 
 ```sh
 ccam migrate
 ```
 
-Ipinapakita muna ng ccam kung ano ang kokopyahin nito, saka ito nagtatanong. Binabasa lang nito ang `~/.claude`, hindi ito kailanman kumokopya ng login, at hindi nito isinasama ang kasaysayan ng usapan maliban kung idagdag mo ang `--history`. Nasa [pagkopya ng dati nang setup](/features/share#copy-an-existing-setup) ang mga detalye.
+Alinman sa dalawa, ipinapakita muna ng ccam kung ano ang kokopyahin nito, saka ito nagtatanong. Binabasa lang nito ang `~/.claude`, hindi ito kailanman kumokopya ng login, at hindi nito isinasama ang kasaysayan ng usapan maliban kung idagdag mo ang `--history`. Nasa [pagkopya ng dati nang setup](/features/share#copy-an-existing-setup) ang mga detalye.
 
 ## 3. Idagdag ang pangalawang account
 

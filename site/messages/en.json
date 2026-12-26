@@ -58,6 +58,33 @@
       "resets": "resets in {time}",
       "mostRoom": "Most headroom: {name}"
     },
+    "strengthsTitle": "What ccam does well",
+    "strengths": [
+      {
+        "title": "Every account stays signed in",
+        "body": "Each account has its own folder and login, so a work session and a personal one run side by side. ccam never copies a login."
+      },
+      {
+        "title": "Set up once, use everywhere",
+        "body": "Accounts share settings, MCP servers, CLAUDE.md and extensions. You choose what is shared, item by item and group by group."
+      },
+      {
+        "title": "A limit does not end the conversation",
+        "body": "Go on with the same conversation on the account that has the most room. On Linux and macOS, ccam can also do that by itself."
+      },
+      {
+        "title": "Nothing in between",
+        "body": "Starting through ccam takes about 4 milliseconds longer. There is no proxy, and Claude Code's requests never pass through ccam."
+      },
+      {
+        "title": "Made for scripts and parallel agents",
+        "body": "ccam gives each worker an account that has room, and can run a job again on another account when it hits a limit."
+      },
+      {
+        "title": "Free, with every feature",
+        "body": "One program for Linux, macOS and Windows, under the MIT license. No sign-up and no telemetry. See how it compares with other tools."
+      }
+    ],
     "flowTitle": "How it works",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Run by the ccam plugin's hooks in Claude Code (usage limits, /ccam:switch)",
     "update": "Update ccam to the latest release after checking its checksum",
     "uninstall": "Remove every account, the shortcuts, ccam's folders and ccam itself",
-    "completion": "Print bash, zsh or PowerShell completion"
+    "completion": "Print bash, zsh, fish or PowerShell completion"
   },
   "copy": {
     "copy": "Copy",

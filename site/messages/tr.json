@@ -58,6 +58,33 @@
       "resets": "{time} sonra sıfırlanır",
       "mostRoom": "En çok payı kalan: {name}"
     },
+    "strengthsTitle": "ccam'in güçlü yanları",
+    "strengths": [
+      {
+        "title": "Her hesapta oturum açık kalır",
+        "body": "Her hesabın kendi klasörü ve girişi vardır; böylece bir iş oturumu ile kişisel bir oturum yan yana çalışır. ccam girişleri asla kopyalamaz."
+      },
+      {
+        "title": "Bir kez kurun, her yerde kullanın",
+        "body": "Hesaplar ayarları, MCP sunucularını, CLAUDE.md dosyasını ve uzantıları paylaşır. Neyin paylaşılacağını öğe öğe ve grup grup siz seçersiniz."
+      },
+      {
+        "title": "Limit konuşmayı bitirmez",
+        "body": "Aynı konuşmaya en çok payı kalan hesapta devam edin. Linux ve macOS'ta ccam bunu kendiliğinden de yapabilir."
+      },
+      {
+        "title": "Arada hiçbir şey yok",
+        "body": "ccam üzerinden başlatmak yaklaşık 4 milisaniye daha uzun sürer. Proxy yoktur ve Claude Code'un istekleri asla ccam'den geçmez."
+      },
+      {
+        "title": "Betikler ve paralel ajanlar için",
+        "body": "ccam her işe payı kalan bir hesap verir; bir iş limite takıldığında onu başka bir hesapta yeniden çalıştırabilir."
+      },
+      {
+        "title": "Ücretsiz, tüm özellikleriyle",
+        "body": "Linux, macOS ve Windows için MIT lisanslı tek bir program. Kayıt ve telemetri yok. Diğer araçlarla karşılaştırmasına bakın."
+      }
+    ],
     "flowTitle": "Nasıl çalışır",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "ccam eklentisinin Claude Code'daki hook'ları bu komutu çalıştırır (kullanım limitleri, /ccam:switch)",
     "update": "Sağlama toplamını denetledikten sonra ccam'i en son sürüme günceller",
     "uninstall": "Tüm hesapları, kısayolları, ccam'in klasörlerini ve ccam'in kendisini kaldırır",
-    "completion": "bash, zsh veya PowerShell için tamamlama betiği yazdırır"
+    "completion": "bash, zsh, fish veya PowerShell için tamamlama betiği yazdırır"
   },
   "copy": {
     "copy": "Kopyala",

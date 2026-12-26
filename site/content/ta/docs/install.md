@@ -2,10 +2,10 @@
 title: "ccam-ஐ நிறுவுதல்"
 metaTitle: "Linux, macOS, Windows-இல் ccam-ஐ நிறுவுதல்"
 description: "Linux, macOS, Windows-இல் ccam-ஐ ஒரே கட்டளை, .deb தொகுப்பு அல்லது go install மூலம் நிறுவி, ccam update-ஆல் புதுப்பியுங்கள். முதலில் Claude Code தேவை."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "674f843e4a05"
+sourceHash: "fd1ec13f3c0f"
 ---
 
 ccam, Claude Code-ஐத் தொடங்கி வைக்கும் கருவி. அதனால் முதலில் [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)-ஐ நிறுவி, `claude --version` வேலை செய்கிறதா என்று பாருங்கள்.
@@ -69,6 +69,7 @@ $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
 ccam completion zsh > "${fpath[1]}/_ccam"
+ccam completion fish > ~/.config/fish/completions/ccam.fish
 ```
 
 ```powershell

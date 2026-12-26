@@ -2,10 +2,10 @@
 title: "Довідник команд"
 metaTitle: "Довідник команд ccam"
 description: "Усі команди й параметри ccam: від ccam add і ccam <name> до ccam usage, ccam next і ccam doctor."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 Щоб побачити, що зробить команда, не виконуючи її, поставте перед нею `--dry-run`, наприклад `ccam --dry-run work`. Так можна перевірити запуск Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), а також `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` і `doctor --fix`. Команди, які лише читають (`list`, `usage`, `share`, `ext` тощо), цей параметр приймають, але й так нічого не змінюють. Решта команд, зокрема `group rename`, його відхиляють і не виконуються.
@@ -132,7 +132,7 @@ sourceHash: "8ae3296beec6"
 - `ccam update` встановлює найновіший випуск ccam, а `ccam update --check` лише повідомляє, чи вийшов новіший.
 - `ccam uninstall` видаляє всі облікові записи, теки ccam і сам ccam.
 - `ccam version`, `ccam -v` і `ccam --version` виводять версію.
-- `ccam completion bash` виводить скрипт автодоповнення для bash; `zsh` і `powershell` працюють так само.
+- `ccam completion bash` виводить скрипт автодоповнення для bash; `zsh`, `fish` і `powershell` працюють так само.
 
 Перш ніж замінити ccam, `ccam update` перевіряє контрольну суму SHA-256 випуску, а `--version v0.2.0` встановлює конкретний випуск. ccam, встановлений із пакета `.deb`, натомість оновлюють через apt. Див. [Оновлення](/docs/install#update).
 

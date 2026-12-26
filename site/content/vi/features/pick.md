@@ -1,10 +1,10 @@
 ---
 title: "Chọn tài khoản cho script"
 description: "ccam pick in tài khoản còn nhiều hạn mức nhất cho script, cho worker chạy cùng lúc nhận tài khoản khác nhau, và thoát với mã 75 khi tất cả đã hết hạn mức."
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 `ccam pick` in tên tài khoản đã đăng nhập còn nhiều hạn mức nhất, để script khởi động Claude Code bằng tài khoản đó. Khi nhiều worker khởi động cùng lúc, mỗi worker nhận một tài khoản khác nhau, miễn là còn đủ tài khoản còn hạn mức; nhờ vậy một loạt tác vụ `claude -p` được trải ra trên các tài khoản của bạn thay vì vắt kiệt một tài khoản.
@@ -85,7 +85,7 @@ Nếu tài khoản chạm giới hạn giữa chừng, `--fallback` đặt trư�
 2. ccam lấy một khóa (`~/.local/state/ccam/picks.lock`), để các lần chọn chạy cùng lúc diễn ra lần lượt.
 3. ccam tra cứu mức sử dụng của mọi tài khoản cùng lúc, giống như `ccam usage`, với bộ nhớ đệm 60 giây. Giới hạn nào Claude Code đã báo là đầy thì được tính là 100% cho đến khi đặt lại ([bản ghi giới hạn](/features/usage#the-limit-record)), nên tài khoản vừa chạm giới hạn bị loại ra dù số liệu đã lưu vẫn cho thấy còn hạn mức.
 4. Các tài khoản vừa được chọn trong 2 phút gần nhất, qua `ccam pick`, `ccam agent` hoặc do [`auto_switch`](/features/auto-switch) chuyển một phiên sang (`~/.local/state/ccam/picks/<name>`; lần chọn có dấu thời gian ở tương lai không được tính), bị loại ra trước, rồi [quy tắc chọn](/docs/account-selection#choosing-by-usage) của `ccam next --auto` chọn trong số còn lại: ưu tiên tài khoản dưới `auto_max_usage`, theo chiến lược, và không bao giờ chọn tài khoản ở 100%. Nếu bước này bỏ qua tài khoản mà các quy tắc lẽ ra đã chọn, trường `reason` của `--json` cho biết: `30% of its 5 hours used; work was picked a moment ago`.
-5. Nếu mọi tài khoản còn hạn mức đều vừa được chọn, các quy tắc lại chọn trong tất cả các tài khoản đó, nên với ba tài khoản, worker thứ tư dùng chung một trong số đó.
+5. Nếu mọi tài khoản còn hạn mức đều vừa được chọn, các worker tiếp theo được đưa đến nơi còn nhiều hạn mức nhất cho mỗi worker: ccam lấy phần hạn mức còn lại của tài khoản (tính đến `auto_max_usage`) chia cho số worker được đưa đến đó trong 2 phút gần nhất, kể cả worker mới. Với 80, 80 và 40 điểm hạn mức còn lại, mười worker được chia thành 4, 4 và 2.
 6. ccam ghi lại lựa chọn và nhả khóa, rồi in tên tài khoản.
 
 Thời hạn 2 phút này quan trọng vì mức sử dụng của một tác vụ mới phải một lúc sau mới hiện trong các con số: nếu không có thời hạn này, năm worker khởi động cùng lúc đều sẽ thấy cùng một tài khoản là tài khoản còn nhiều hạn mức nhất.

@@ -2,10 +2,10 @@
 title: "Prima configurazione"
 metaTitle: "Per iniziare: aggiungi e cambia account Claude Code"
 description: "Configura ccam da zero: aggiungi gli account Claude Code, copia le impostazioni, crea scorciatoie come ccwork, attiva il plugin e controlla l'utilizzo."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Questa pagina ti porta da un'installazione appena fatta ad account tra cui passare con una sola parola. Prima di tutto [installa ccam](/docs/install), che richiede Claude Code. Se usi già Claude Code, leggi [Usi già ~/.claude?](#already-using-claude) in fondo alla pagina prima di cominciare.
@@ -25,13 +25,13 @@ La procedura guidata ti chiede un nome, come `personal` o `work`, quali elementi
 
 ## 2. Copia le impostazioni che hai già
 
-Se hai già usato Claude Code, le tue impostazioni, il `CLAUDE.md` e le estensioni sono in `~/.claude`, mentre i server MCP sono in `~/.claude.json`. Copiali nel gruppo condiviso `default`, così li ricevono tutti gli account:
+Se hai già usato Claude Code, le tue impostazioni, il `CLAUDE.md` e le estensioni sono in `~/.claude`, mentre i server MCP sono in `~/.claude.json`. Dopo il primo account, la procedura guidata propone di copiarli nel gruppo condiviso `default`, così li ricevono tutti gli account. Se hai risposto di no, o hai aggiunto l'account senza la procedura guidata, esegui tu il comando:
 
 ```sh
 ccam migrate
 ```
 
-ccam mostra cosa copierà e chiede conferma prima di farlo. Si limita a leggere `~/.claude`, non copia mai un login e lascia fuori la cronologia delle conversazioni, a meno che tu non aggiunga `--history`. Trovi i dettagli in [Copiare una configurazione esistente](/features/share#copy-an-existing-setup).
+In entrambi i casi, ccam mostra cosa copierà e chiede conferma prima di farlo. Si limita a leggere `~/.claude`, non copia mai un login e lascia fuori la cronologia delle conversazioni, a meno che tu non aggiunga `--history`. Trovi i dettagli in [Copiare una configurazione esistente](/features/share#copy-an-existing-setup).
 
 ## 3. Aggiungi il secondo account
 

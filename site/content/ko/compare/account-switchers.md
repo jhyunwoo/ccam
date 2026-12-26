@@ -4,7 +4,7 @@ description: "ccam을 Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux 등
 updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "dc8afa277d16"
+sourceHash: "4a9dccc73f44"
 ---
 
 Claude Code 계정 전환 도구는 두 방식 중 하나를 씁니다. 대부분은 `~/.claude` 폴더 하나 안에서 로그인을 바꿔 끼우므로 한 번에 한 계정만 활성 상태입니다. ccam을 포함한 나머지는 `CLAUDE_CONFIG_DIR`로 계정마다 폴더를 따로 주므로, 모든 계정이 로그인된 상태를 유지하고 여러 계정을 동시에 실행할 수 있습니다. ccam은 여기에 설정과 MCP 서버 공유를 더하고, 다른 계정의 폴더에서 대화를 이어 갈 수 있게 합니다. Paradev는 여러 코딩 에이전트를 실행하는 데스크톱 앱이며, 계정 전환은 그 기능 중 하나입니다.
@@ -84,6 +84,16 @@ Claude 구독료는 어느 경우든 Anthropic에 냅니다. 이 페이지의 �
 | CAAM | 여러 에이전트, `claude -p` 재시도, 쿨다운과 상태 점수, SSH 동기화 | `--fallback`으로 재시도, 가득 찬 계정을 건너뛰는 한도 기록. 다른 에이전트도 동기화도 없음 |
 | cux | 멈춘 세션을 알아서 이어 가기, 프로젝트별 계정 풀, API 오류 뒤 재시도 | `auto_switch`와 [폴더마다 계정 하나](/features/folder). 풀도 API 오류 뒤 재시도도 없음 |
 | CCSwitcher, Claude Switcher | macOS 메뉴 막대에서 사용량 확인과 전환 | 터미널, [대시보드](/features/dashboard), Claude Code 상태 표시줄에서 사용량 확인. 메뉴 막대 앱은 없음 |
+
+## Orca, T3 Code, cc-switch
+
+이 세 데스크톱 앱은 계정 전환 말고도 하는 일이 훨씬 많아 위 표에는 넣지 않았습니다. 모두 무료이고 MIT 라이선스이며 macOS, Windows, Linux에서 돌아갑니다. 2026-12-26에 각 프로젝트의 문서와 소스 코드를 보고 정리했으며, 설치하거나 실행해 보지는 않았습니다.
+
+- **[Orca](https://github.com/stablyai/orca)**는 여러 종류의 에이전트를 창 하나에서 돌리고 휴대폰 앱도 있습니다. 추가한 Claude 계정마다 폴더가 따로 생기고, 다른 계정을 고르면 새 세션부터 적용됩니다. 모든 계정의 사용량을 보여 주고, 한도에 걸린 세션을 다음 계정으로 옮길 수 있습니다. 문서는 이 기능을 Codex 기준으로 설명하지만 소스 코드는 Claude도 다룹니다. 끄지 않으면 임의의 식별자를 붙여 사용 데이터를 보냅니다.
+- **[T3 Code](https://github.com/pingdotgg/t3code)**는 데스크톱, 브라우저, 휴대폰에서 Claude Code, Codex 같은 에이전트를 다룹니다. 두 번째 Claude 계정을 쓰려면 폴더를 만들고 `CLAUDE_CONFIG_DIR`로 그 폴더에 로그인한 뒤 설정에서 추가합니다. 대화는 시작한 폴더에 머물고, 자동 전환은 일부러 넣지 않았습니다. 끄지 않으면 사용 데이터를 일부 보냅니다.
+- **[cc-switch](https://github.com/farion1231/cc-switch)**는 Claude Code, Codex 같은 도구가 쓰는 제공자와 모델을 바꿉니다. Claude 구독이 여러 개라면 모든 터미널과 편집기의 로그인을 한꺼번에 바꾸거나, 계정별 폴더로 터미널을 엽니다. 남은 사용량을 보여 주지만, 한도에 가까워져도 계정을 바꾸지 않도록 일부러 만들었습니다.
+
+ccam은 지금 쓰는 터미널에서 계정 일만 합니다. 설정을 항목별로 공유하고, 다른 계정으로 대화를 이어 가고, 스크립트가 쓸 계정을 골라 줍니다. 에이전트를 다룰 앱이 필요하면 Orca나 T3 Code가, 제공자와 모델을 자주 바꾼다면 cc-switch가 맞습니다.
 
 ## Paradev와 ccam 중 무엇이 맞을까요?
 

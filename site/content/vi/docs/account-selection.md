@@ -1,10 +1,10 @@
 ---
 title: "Cách ccam chọn tài khoản"
 description: "Khi không nêu tên tài khoản, ccam chọn theo thư mục, luân phiên hoặc theo mức sử dụng. Quy tắc của ccam next, --fallback, ccam pick, ccam agent và auto_switch."
-updated: 2026-12-16
+updated: 2026-12-26
 order: 4
 translation: machine
-sourceHash: "0b8bd0b59821"
+sourceHash: "d5cad15f1028"
 ---
 
 Khi bạn nêu tên tài khoản, như trong `ccam work`, hoặc dùng lệnh tắt như `ccwork`, ccam khởi động đúng tài khoản đó. Mọi lần khởi động khác đều để ccam tự chọn theo một trong ba quy tắc: thư mục bạn đang ở, luân phiên, hoặc mỗi tài khoản đã dùng bao nhiêu phần giới hạn của mình. Trang này giải thích ba quy tắc đó, lệnh nào dùng quy tắc nào, mức ưu tiên bạn có thể đặt cho tài khoản, và những tài khoản nào không bao giờ được chọn.
@@ -127,7 +127,7 @@ Khi quy tắc này khiến không còn tài khoản nào để chọn theo mức
 
 ## Chia việc chạy song song
 
-Mức sử dụng của một tác vụ mới phải một lúc sau mới hiện trong các con số, nên các worker khởi động cùng lúc đều sẽ thấy cùng một tài khoản là tài khoản còn nhiều hạn mức nhất. `ccam pick` và `ccam agent` ghi lại mỗi lần chọn trong `~/.local/state/ccam/picks/<name>` và xếp các tài khoản được chọn trong 2 phút gần nhất xuống sau các tài khoản khác. Nhờ vậy, các worker khởi động cùng lúc nhận những tài khoản khác nhau, miễn là còn đủ tài khoản còn hạn mức. Khi mọi tài khoản còn hạn mức đều vừa được chọn, các quy tắc lại chọn trong toàn bộ các tài khoản đó như thường: với ba tài khoản, worker thứ tư dùng chung một trong số đó. `auto_switch` cũng ghi lại các lần chuyển của mình theo cách này.
+Mức sử dụng của một tác vụ mới phải một lúc sau mới hiện trong các con số, nên các worker khởi động cùng lúc đều sẽ thấy cùng một tài khoản là tài khoản còn nhiều hạn mức nhất. `ccam pick` và `ccam agent` ghi lại mỗi lần chọn trong `~/.local/state/ccam/picks/<name>` và xếp các tài khoản được chọn trong 2 phút gần nhất xuống sau các tài khoản khác. Nhờ vậy, các worker khởi động cùng lúc nhận những tài khoản khác nhau, miễn là còn đủ tài khoản còn hạn mức. Khi mọi tài khoản còn hạn mức đều vừa được chọn, các worker tiếp theo được chia theo phần hạn mức còn lại của từng tài khoản, có tính cả những lần chọn gần đây ([Cách hoạt động](/features/pick#how-it-works)). `auto_switch` cũng ghi lại các lần chuyển của mình theo cách này.
 
 Các lần chọn diễn ra lần lượt dưới một khóa (`~/.local/state/ccam/picks.lock`), nên hai script khởi động cùng lúc vẫn thấy lựa chọn của nhau. ccam không giữ chỗ tài khoản đã chọn, nên tác vụ nào cần chạy tiếp được khi chạm giới hạn thì hãy thêm `--fallback`. Chiến lược `balance` cũng phân tán các phiên, vì mỗi phiên đang chạy đều bị trừ vào tài khoản tương ứng.
 

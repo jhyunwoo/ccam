@@ -2,10 +2,10 @@
 title: "Première configuration"
 metaTitle: "Démarrage : ajouter et changer de compte Claude Code"
 description: "Configurez ccam : ajoutez vos comptes Claude Code et donnez-leur un raccourci comme ccwork, reprenez vos paramètres, activez le plugin et suivez l'utilisation."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Cette page vous guide de l'installation jusqu'au moment où vous passez d'un compte à l'autre d'un seul mot. Commencez par [installer ccam](/docs/install) ; il nécessite Claude Code. Si vous utilisez déjà Claude Code, lisez [Vous utilisez déjà ~/.claude ?](#already-using-claude), à la fin de cette page, avant de commencer.
@@ -25,13 +25,13 @@ L'assistant vous demande un nom, par exemple `personal` ou `work`, les élément
 
 ## 2. Reprendre vos paramètres existants
 
-Si vous avez déjà utilisé Claude Code, vos paramètres, `CLAUDE.md` et vos extensions se trouvent dans `~/.claude`, et vos serveurs MCP dans `~/.claude.json`. Copiez-les dans le groupe partagé `default` pour que tous les comptes en profitent :
+Si vous avez déjà utilisé Claude Code, vos paramètres, `CLAUDE.md` et vos extensions se trouvent dans `~/.claude`, et vos serveurs MCP dans `~/.claude.json`. Après le premier compte, l'assistant propose de les copier dans le groupe partagé `default` pour que tous les comptes en profitent. Si vous avez refusé, ou ajouté le compte sans l'assistant, lancez la commande vous-même :
 
 ```sh
 ccam migrate
 ```
 
-ccam vous montre d'abord ce qu'il va copier et demande votre accord. Il se contente de lire `~/.claude`, ne copie jamais de connexion et laisse de côté l'historique des conversations, sauf si vous ajoutez `--history`. Pour plus de détails, voir [Copier une configuration existante](/features/share#copy-an-existing-setup).
+Dans les deux cas, ccam vous montre d'abord ce qu'il va copier et demande votre accord. Il se contente de lire `~/.claude`, ne copie jamais de connexion et laisse de côté l'historique des conversations, sauf si vous ajoutez `--history`. Pour plus de détails, voir [Copier une configuration existante](/features/share#copy-an-existing-setup).
 
 ## 3. Ajouter le deuxième compte
 

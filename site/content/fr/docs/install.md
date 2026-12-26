@@ -2,10 +2,10 @@
 title: "Installer ccam"
 metaTitle: "Installer ccam sous Linux, macOS et Windows"
 description: "Installez ccam sous Linux, macOS ou Windows en une commande, par paquet .deb ou go install, et mettez-le à jour avec ccam update. Installez d'abord Claude Code."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "674f843e4a05"
+sourceHash: "fd1ec13f3c0f"
 ---
 
 ccam lance Claude Code à votre place : installez donc d'abord [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) et vérifiez que `claude --version` fonctionne.
@@ -69,6 +69,7 @@ $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
 ccam completion zsh > "${fpath[1]}/_ccam"
+ccam completion fish > ~/.config/fish/completions/ccam.fish
 ```
 
 ```powershell

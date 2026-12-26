@@ -1,10 +1,10 @@
 ---
 title: "为脚本选择账号"
 description: "ccam pick 为脚本输出余量最多的账号，让同时启动的任务分到不同的账号，并在没有账号有余量时以 75 退出。"
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 `ccam pick` 输出已登录账号中余量最多的那个账号的名称，让脚本用它启动 Claude Code。只要有足够多的账号还有余量，同时启动的任务就会各自分到不同的账号，所以一批 `claude -p` 任务会分散到你的各个账号上，而不是耗尽其中一个。
@@ -85,7 +85,7 @@ ccam --fallback "$(ccam pick)" -p "…"
 2. 获取一个锁（`~/.local/state/ccam/picks.lock`），让同时运行的挑选依次进行。
 3. 像 `ccam usage` 一样同时查询每个账号的用量，并使用 60 秒缓存。Claude Code 报告已满的窗口在重置前按 100% 计算（[用量限制记录](/features/usage#the-limit-record)），所以刚达到限额的账号即使保存的数据还显示有余量，也会排除在外。
 4. 先排除最近 2 分钟内挑选过的账号，无论是 `ccam pick`、`ccam agent` 挑选的，还是 [`auto_switch`](/features/auto-switch) 把会话移过去的（`~/.local/state/ccam/picks/<name>`；时间戳在未来的挑选不算），再按 `ccam next --auto` 的[选择规则](/docs/account-selection#choosing-by-usage)在其余账号中挑选：优先选低于 `auto_max_usage` 的账号，按策略选择，从不选用量已达 100% 的账号。如果因此跳过了规则本来会选的账号，`--json` 的 `reason` 会说明这一点：`30% of its 5 hours used; work was picked a moment ago`。
-5. 如果每个有余量的账号最近都被挑选过，规则会重新在所有这些账号中选择，所以只有三个账号时，第四个任务会与其中一个共用账号。
+5. 如果每个有余量的账号最近都被挑选过，后续任务会分到每个任务能分得余量最多的账号：ccam 用账号的余量（以 `auto_max_usage` 为上限）除以最近 2 分钟内分到该账号的任务数（包括新任务）。当余量分别为 80、80 和 40 个百分点时，十个任务按 4、4、2 分配。
 6. 记录这次挑选并释放锁，然后输出账号名。
 
 之所以要记住 2 分钟，是因为新任务的用量要过一会儿才会反映在数据中：没有它，同时启动的五个任务都会把同一个账号看作余量最多的账号。

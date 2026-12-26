@@ -2,10 +2,10 @@
 title: "Komut başvurusu"
 metaTitle: "ccam komut başvurusu"
 description: "ccam'in bütün komutları ve seçenekleri bir arada: ccam add ve ccam <name> ile başlayıp ccam usage, ccam next ve ccam doctor'a kadar."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 Bir komutun ne yapacağını, o işi gerçekten yapmadan görmek için önüne `--dry-run` yazın; örneğin `ccam --dry-run work`. Bu seçenek Claude Code'u başlatan komutlarda (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) ve `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ile `doctor --fix` komutlarında çalışır. `list`, `usage`, `share` ve `ext` gibi yalnızca okuyan komutlar seçeneği kabul eder; zaten hiçbir şeyi değiştirmezler. Geri kalan komutlar ise çalışmak yerine seçeneği reddeder; `group rename` de bunlardan biridir.
@@ -132,7 +132,7 @@ Kopyalanan bir giriş, aynı girişi tutan diğer hesapların girişini düşür
 - `ccam update` en son ccam sürümünü kurar; `ccam update --check` yalnızca daha yeni bir sürüm olup olmadığını söyler.
 - `ccam uninstall` bütün hesapları, ccam'in klasörlerini ve ccam'in kendisini kaldırır.
 - `ccam version`, `ccam -v` ve `ccam --version` sürümü yazdırır.
-- `ccam completion bash`, bash için tamamlama betiğini yazdırır; `zsh` ve `powershell` için de aynı şekilde çalışır.
+- `ccam completion bash`, bash için tamamlama betiğini yazdırır; `zsh`, `fish` ve `powershell` için de aynı şekilde çalışır.
 
 `ccam update`, ccam'i değiştirmeden önce sürümün SHA-256 sağlama toplamını denetler; `--version v0.2.0` ise belirli bir sürümü kurar. `.deb` paketinden kurulmuş bir ccam ise apt ile güncellenir. Ayrıntılar için [güncelleme](/docs/install#update) bölümüne bakın.
 

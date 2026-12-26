@@ -58,6 +58,33 @@
       "resets": "réinitialisation dans {time}",
       "mostRoom": "Le plus de marge : {name}"
     },
+    "strengthsTitle": "Les points forts de ccam",
+    "strengths": [
+      {
+        "title": "Tous les comptes restent connectés",
+        "body": "Chaque compte a son propre dossier et sa propre connexion : une session professionnelle et une session personnelle tournent côte à côte. ccam ne copie jamais de connexion."
+      },
+      {
+        "title": "Configurez une fois, utilisez partout",
+        "body": "Les comptes partagent les paramètres, les serveurs MCP, CLAUDE.md et les extensions. Vous choisissez ce qui est partagé, élément par élément et groupe par groupe."
+      },
+      {
+        "title": "Une limite ne met pas fin à la conversation",
+        "body": "Poursuivez la même conversation sur le compte qui a le plus de marge. Sous Linux et macOS, ccam peut aussi le faire de lui-même."
+      },
+      {
+        "title": "Aucun intermédiaire",
+        "body": "Passer par ccam au lancement prend environ 4 millisecondes de plus. Il n'y a pas de proxy, et les requêtes de Claude Code ne passent jamais par ccam."
+      },
+      {
+        "title": "Conçu pour les scripts et les agents en parallèle",
+        "body": "ccam donne à chaque worker un compte qui a de la marge, et peut relancer une tâche sur un autre compte quand elle atteint une limite."
+      },
+      {
+        "title": "Gratuit, avec toutes les fonctionnalités",
+        "body": "Un seul programme pour Linux, macOS et Windows, sous licence MIT. Ni inscription ni télémétrie. Voyez comment il se compare aux autres outils."
+      }
+    ],
     "flowTitle": "Fonctionnement",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Appelée par les hooks du plugin ccam dans Claude Code (limites d'utilisation, /ccam:switch)",
     "update": "Mettre à jour ccam vers la dernière version après avoir vérifié sa somme de contrôle",
     "uninstall": "Supprimer tous les comptes, les raccourcis, les dossiers de ccam et ccam lui-même",
-    "completion": "Afficher le script de complétion pour bash, zsh ou PowerShell"
+    "completion": "Afficher le script de complétion pour bash, zsh, fish ou PowerShell"
   },
   "copy": {
     "copy": "Copier",

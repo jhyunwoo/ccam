@@ -1,10 +1,10 @@
 ---
 title: "Pagpili ng account para sa mga script"
 description: "Ipi-print ng ccam pick para sa script ang account na may pinakamaraming natitira, iba-iba ang account ng sabay na worker, at 75 ang exit code kapag wala."
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 Ipi-print ng `ccam pick` ang pangalan ng naka-log in na account na may pinakamaraming natitira, para masimulan ng isang script ang Claude Code gamit ito. Magkakaibang account ang napupunta sa mga worker na sabay-sabay na sinimulan, hangga't may sapat na account na may natitira, kaya kumakalat sa mga account mo ang isang batch ng mga `claude -p` job sa halip na simutin ang iisang account.
@@ -85,7 +85,7 @@ Kapag naabot ng account ang limit nito habang tumatakbo ang job, pinapatakbo uli
 2. Kumukuha ito ng lock (`~/.local/state/ccam/picks.lock`), kaya sunud-sunod na nangyayari ang mga pick na sabay na tumatakbo.
 3. Sabay-sabay nitong tinitingnan ang usage ng bawat account, gaya ng ginagawa ng `ccam usage`, gamit ang 60 segundong cache. Itinuturing na 100% ang window na iniulat ng Claude Code na puno, hanggang sa reset nito ([ang tala ng limit](/features/usage#the-limit-record)), kaya hindi isinasama ang account na kaaabot lang sa limit nito kahit may natitira pa sa mga naka-save nitong numero.
 4. Inaalis muna ang mga account na napili sa nakaraang 2 minuto, ng `ccam pick`, ng `ccam agent` o ng [`auto_switch`](/features/auto-switch) na naglipat ng session doon (`~/.local/state/ccam/picks/<name>`; hindi binibilang ang pick na may timestamp sa hinaharap), at pumipili sa iba pa ang mga [patakaran ng pagpili](/docs/account-selection#choosing-by-usage) ng `ccam next --auto`: nauuna ang mga mas mababa sa `auto_max_usage`, ayon sa strategy, at hindi kailanman ang account na nasa 100%. Kapag nalaktawan dahil dito ang account na pipiliin sana ng mga patakaran, sinasabi iyon ng `reason` ng `--json`: `30% of its 5 hours used; work was picked a moment ago`.
-5. Kapag kapipili lang sa lahat ng account na may natitira, muling pumipili ang mga patakaran sa kanilang lahat, kaya kung tatlo ang account, makikihati ang ikaapat na worker sa isa sa mga ito.
+5. Kapag kapipili lang sa lahat ng account na may natitira, ang mga susunod na worker ay napupunta kung saan pinakamalaki ang matitira sa bawat isa: hinahati ng ccam ang natitira sa account (hanggang `auto_max_usage`) sa bilang ng mga worker na ipinadala roon sa nakaraang 2 minuto, kasama ang bago. Kung 80, 80 at 40 point ang natitira, ang sampung worker ay hahatiin sa 4, 4 at 2.
 6. Itinatala ang pick at binibitawan ang lock, saka ipi-print ang pangalan.
 
 Mahalaga ang 2 minutong palugit dahil natatagalan bago lumabas sa mga numero ang usage ng bagong job: kung wala ito, iisang account ang makikita ng limang sabay-sabay na sinimulang worker bilang may pinakamaraming natitira.

@@ -1,10 +1,10 @@
 ---
 title: "Wie ccam ein Konto wählt"
 description: "Nennst du kein Konto, wählt ccam eines nach Ordner, reihum oder nach Nutzung. Die Regeln hinter ccam next, --fallback, ccam pick, ccam agent und auto_switch."
-updated: 2026-12-16
+updated: 2026-12-26
 order: 4
 translation: machine
-sourceHash: "0b8bd0b59821"
+sourceHash: "d5cad15f1028"
 ---
 
 Nennst du ein Konto, etwa mit `ccam work` oder einem Kurzbefehl wie `ccwork`, startet ccam genau dieses Konto. Bei jedem anderen Start wählt ccam für dich, und zwar nach einer von drei Regeln: nach dem Ordner, in dem du bist, reihum oder danach, wie viel jedes Konto von seinen Limits schon verbraucht hat. Diese Seite erklärt die drei Regeln, welcher Befehl welche Regel verwendet, welche Prioritäten du Konten geben kannst und welche Konten nie gewählt werden.
@@ -127,7 +127,7 @@ Lässt diese Regel für eine Wahl nach Nutzung kein Konto übrig, meldet ccam da
 
 ## Parallele Arbeit verteilen
 
-Bis die Nutzung eines neuen Jobs in den Zahlen auftaucht, dauert es eine Weile. Gleichzeitig gestartete Worker sähen deshalb alle dasselbe Konto als das mit dem meisten Spielraum. `ccam pick` und `ccam agent` vermerken jede Wahl in `~/.local/state/ccam/picks/<name>` und stellen Konten, die in den letzten 2 Minuten gewählt wurden, hinter die anderen. So bekommen gleichzeitig gestartete Worker verschiedene Konten, solange genug Konten Spielraum haben. Wurden alle Konten mit Spielraum kürzlich gewählt, wählen die Regeln wieder unter allen: Bei drei Konten teilt sich ein vierter Worker eines davon. `auto_switch` vermerkt seine Wechsel auf dieselbe Weise.
+Bis die Nutzung eines neuen Jobs in den Zahlen auftaucht, dauert es eine Weile. Gleichzeitig gestartete Worker sähen deshalb alle dasselbe Konto als das mit dem meisten Spielraum. `ccam pick` und `ccam agent` vermerken jede Wahl in `~/.local/state/ccam/picks/<name>` und stellen Konten, die in den letzten 2 Minuten gewählt wurden, hinter die anderen. So bekommen gleichzeitig gestartete Worker verschiedene Konten, solange genug Konten Spielraum haben. Wurden alle Konten mit Spielraum kürzlich gewählt, werden weitere Worker nach dem verbleibenden Spielraum der Konten verteilt, wobei die kürzliche Wahl mitzählt ([So funktioniert es](/features/pick#how-it-works)). `auto_switch` vermerkt seine Wechsel auf dieselbe Weise.
 
 ccam wählt immer nur für einen Aufruf auf einmal und hält dabei eine Sperre (`~/.local/state/ccam/picks.lock`). So sehen zwei gleichzeitig startende Skripte, was das jeweils andere gewählt hat. Eine Wahl reserviert das Konto nicht. Gib einem Job, der ein Limit überstehen muss, `--fallback` mit. Auch die Strategie `balance` verteilt Sitzungen, weil jede laufende Sitzung ihrem Konto angerechnet wird.
 

@@ -1,10 +1,10 @@
 ---
 title: "Scegliere un account per gli script"
 description: "ccam pick stampa l'account con più margine per uno script, dà account diversi ai worker avviati insieme ed esce con 75 quando nessuno ha margine."
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 `ccam pick` stampa il nome dell'account con più margine tra quelli connessi, così uno script può avviare Claude Code con quell'account. Finché abbastanza account hanno margine, i worker avviati nello stesso momento ricevono ciascuno un account diverso: in questo modo una serie di job `claude -p` si distribuisce sui tuoi account invece di esaurirne uno solo.
@@ -85,7 +85,7 @@ Se l'account raggiunge il limite durante il job, `--fallback` prima del nome del
 2. Prende un lock (`~/.local/state/ccam/picks.lock`), così le scelte fatte nello stesso momento avvengono una dopo l'altra.
 3. Consulta l'utilizzo di tutti gli account contemporaneamente, come fa `ccam usage`, con la cache di 60 secondi. Una finestra che Claude Code ha segnalato piena conta come 100% fino all'azzeramento ([la registrazione del limite](/features/usage#the-limit-record)), così un account che ha appena raggiunto il limite resta escluso anche se i numeri salvati mostrano ancora margine.
 4. Gli account scelti negli ultimi 2 minuti, da `ccam pick`, da `ccam agent` o da [`auto_switch`](/features/auto-switch) quando vi ha spostato una sessione (`~/.local/state/ccam/picks/<name>`; una scelta con un orario nel futuro non conta), vengono messi da parte per primi, e le [regole di scelta](/docs/account-selection#choosing-by-usage) di `ccam next --auto` scelgono tra gli altri: prima quelli sotto `auto_max_usage`, secondo la strategia, mai un account al 100%. Se così viene saltato l'account che le regole avrebbero scelto, il campo `reason` di `--json` lo dice: `30% of its 5 hours used; work was picked a moment ago`.
-5. Se tutti gli account con margine sono stati scelti di recente, le regole tornano a scegliere tra tutti, quindi con tre account un quarto worker ne condivide uno.
+5. Se tutti gli account con margine sono stati scelti di recente, i worker successivi vanno dove resta più margine per ciascuno: ccam divide il margine di un account (fino a `auto_max_usage`) per il numero di worker inviati lì negli ultimi 2 minuti, compreso quello nuovo. Con 80, 80 e 40 punti di margine, dieci worker si dividono in 4, 4 e 2.
 6. ccam registra la scelta e rilascia il lock, poi stampa il nome.
 
 La finestra di 2 minuti serve perché l'utilizzo di un nuovo job impiega un po' a comparire nei numeri: senza, cinque worker avviati insieme vedrebbero tutti lo stesso account come quello con più margine.

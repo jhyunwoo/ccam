@@ -58,6 +58,33 @@
       "resets": "{time} 後重設",
       "mostRoom": "剩餘額度最多：{name}"
     },
+    "strengthsTitle": "ccam 的拿手之處",
+    "strengths": [
+      {
+        "title": "每個帳號都保持登入",
+        "body": "每個帳號都有自己的資料夾和登入資訊，因此工作和個人的工作階段可以同時執行。ccam 絕不複製登入資訊。"
+      },
+      {
+        "title": "設定一次，到處可用",
+        "body": "帳號之間共用設定、MCP 伺服器、CLAUDE.md 和擴充功能。要共用什麼由你決定，可以逐項、逐群組選擇。"
+      },
+      {
+        "title": "達到上限，對話不會就此結束",
+        "body": "在剩餘額度最多的帳號上接續同一段對話。在 Linux 和 macOS 上，ccam 也能自動完成。"
+      },
+      {
+        "title": "中間不隔任何東西",
+        "body": "透過 ccam 啟動只多花約 4 毫秒。沒有代理伺服器，Claude Code 的請求絕不經過 ccam。"
+      },
+      {
+        "title": "為指令稿和平行代理而打造",
+        "body": "ccam 會給每個工作程序一個還有額度的帳號，工作達到上限時也能換另一個帳號重新執行。"
+      },
+      {
+        "title": "免費，功能完整",
+        "body": "一個程式支援 Linux、macOS 和 Windows，採用 MIT 授權。不必註冊，沒有遙測。看看它和其他工具的比較。"
+      }
+    ],
     "flowTitle": "運作方式",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "由 Claude Code 中 ccam 外掛的 hook 執行（用量限制、/ccam:switch）",
     "update": "檢查總和檢查碼後，把 ccam 更新到最新的發行版本",
     "uninstall": "移除所有帳號、快捷指令、ccam 的資料夾和 ccam 本身",
-    "completion": "印出 bash、zsh 或 PowerShell 的自動補齊腳本"
+    "completion": "印出 bash、zsh、fish 或 PowerShell 的自動補齊腳本"
   },
   "copy": {
     "copy": "複製",

@@ -1,10 +1,10 @@
 ---
 title: "Jinsi ccam inavyochagua akaunti"
 description: "Usipotaja akaunti, ccam huchagua moja kwa folda, kwa zamu au kwa matumizi. Hizi ndizo kanuni za ccam next, --fallback, ccam pick, ccam agent na auto_switch."
-updated: 2026-12-16
+updated: 2026-12-26
 order: 4
 translation: machine
-sourceHash: "0b8bd0b59821"
+sourceHash: "d5cad15f1028"
 ---
 
 Ukitaja akaunti, kama katika `ccam work` au kwa njia fupi kama `ccwork`, ccam huanzisha akaunti hiyo. Katika kila uanzishaji mwingine, ccam hukuchagulia akaunti kwa mojawapo ya kanuni tatu: kwa folda uliyomo, kwa zamu, au kwa kiasi ambacho kila akaunti imekwisha kutumia katika vikomo vyake. Ukurasa huu unaeleza kanuni hizo tatu, amri ipi hutumia kanuni ipi, vipaumbele unavyoweza kuzipa akaunti, na akaunti zipi hazichaguliwi kamwe.
@@ -127,7 +127,7 @@ Kanuni hii isipoacha akaunti yoyote ya kuchagua kwa matumizi, ccam husema hivyo:
 
 ## Kugawa kazi zinazoendeshwa sambamba
 
-Matumizi ya kazi mpya huchukua muda kabla ya kuonekana kwenye namba, hivyo workers wanaoanzishwa pamoja wote wangeona akaunti ile ile kuwa yenye nafasi kubwa zaidi. `ccam pick` na `ccam agent` hurekodi kila uchaguzi katika `~/.local/state/ccam/picks/<name>` na huweka akaunti zilizochaguliwa ndani ya dakika 2 zilizopita baada ya nyingine. Matokeo yake, workers wanaoanzishwa pamoja hupata akaunti tofauti maadamu akaunti za kutosha zina nafasi. Kila akaunti yenye nafasi ikiwa imechaguliwa hivi karibuni, kanuni huchagua tena kati ya zote: ukiwa na akaunti tatu, worker wa nne hushiriki mojawapo. `auto_switch` hurekodi uhamisho wake kwa njia hiyo hiyo.
+Matumizi ya kazi mpya huchukua muda kabla ya kuonekana kwenye namba, hivyo workers wanaoanzishwa pamoja wote wangeona akaunti ile ile kuwa yenye nafasi kubwa zaidi. `ccam pick` na `ccam agent` hurekodi kila uchaguzi katika `~/.local/state/ccam/picks/<name>` na huweka akaunti zilizochaguliwa ndani ya dakika 2 zilizopita baada ya nyingine. Matokeo yake, workers wanaoanzishwa pamoja hupata akaunti tofauti maadamu akaunti za kutosha zina nafasi. Kila akaunti yenye nafasi ikiwa imechaguliwa hivi karibuni, workers wanaofuata hugawanywa kulingana na nafasi iliyobaki kwa kila akaunti, pamoja na kuhesabu chaguzi za karibuni ([Jinsi inavyofanya kazi](/features/pick#how-it-works)). `auto_switch` hurekodi uhamisho wake kwa njia hiyo hiyo.
 
 Uchaguzi hufanyika mmoja baada ya mwingine chini ya kufuli (`~/.local/state/ccam/picks.lock`), hivyo script mbili zinazoanza pamoja kila moja huona uchaguzi wa nyingine. Uchaguzi hauihifadhi akaunti kwa ajili ya kazi hiyo; kwa kazi isiyopaswa kukwama kikomo kikifikiwa, tumia `--fallback`. Mkakati wa `balance` nao husambaza vipindi, kwa kuwa kila kipindi kinachoendeshwa huhesabiwa kwenye akaunti yake.
 

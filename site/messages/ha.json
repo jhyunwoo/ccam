@@ -58,6 +58,33 @@
       "resets": "sake saiti cikin {time}",
       "mostRoom": "Mafi yawan sarari: {name}"
     },
+    "strengthsTitle": "Abin da ccam ya ƙware a kai",
+    "strengths": [
+      {
+        "title": "Kowane asusu yana ci gaba da zama a shiga",
+        "body": "Kowane asusu yana da foldarsa da shigarsa, don haka zaman aiki da na kanka suna gudana gefe da gefe. ccam ba ya taɓa kwafar shiga."
+      },
+      {
+        "title": "Saita sau ɗaya, yi amfani a ko'ina",
+        "body": "Asusai suna raba saituna, sabobin MCP, CLAUDE.md da extensions. Kai ne kake zaɓar abin da ake rabawa, abu bayan abu da rukuni bayan rukuni."
+      },
+      {
+        "title": "Iyaka ba ta kawo ƙarshen tattaunawar",
+        "body": "Ci gaba da wannan tattaunawar a asusun da ya fi sarari. A Linux da macOS, ccam zai iya yin hakan da kansa ma."
+      },
+      {
+        "title": "Babu komai a tsakani",
+        "body": "Fara aiki ta ccam yana ɗaukar ƙarin kusan milliseconds 4. Babu proxy, kuma buƙatun Claude Code ba sa taɓa bi ta ccam."
+      },
+      {
+        "title": "An yi shi don rubutun umarni da agents masu aiki a lokaci guda",
+        "body": "ccam yana ba kowane worker asusu mai sarari, kuma zai iya sake gudanar da aiki a wani asusu idan ya kai iyaka."
+      },
+      {
+        "title": "Kyauta, tare da kowane fasali",
+        "body": "Shiri ɗaya don Linux, macOS da Windows, ƙarƙashin lasisin MIT. Babu rajista, babu telemetry. Duba yadda yake idan aka kwatanta da sauran kayan aiki."
+      }
+    ],
     "flowTitle": "Yadda yake aiki",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Hooks na plugin ɗin ccam a Claude Code ne ke gudanar da shi (iyakokin amfani, /ccam:switch)",
     "update": "Sabunta ccam zuwa saki mafi sabo bayan duba checksum ɗinsa",
     "uninstall": "Cire kowane asusu, gajerun umarni, foldojin ccam da ccam kansa",
-    "completion": "Buga completion na bash, zsh ko PowerShell"
+    "completion": "Buga completion na bash, zsh, fish ko PowerShell"
   },
   "copy": {
     "copy": "Kwafa",

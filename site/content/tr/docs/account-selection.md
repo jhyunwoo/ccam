@@ -1,10 +1,10 @@
 ---
 title: "ccam hesabı nasıl seçer"
 description: "Hesap adı vermediğinizde ccam klasöre, sıraya ya da kullanıma göre bir hesap seçer. ccam next, --fallback, ccam pick, ccam agent ve auto_switch'in kuralları."
-updated: 2026-12-16
+updated: 2026-12-26
 order: 4
 translation: machine
-sourceHash: "0b8bd0b59821"
+sourceHash: "d5cad15f1028"
 ---
 
 Bir hesabın adını verdiğinizde (örneğin `ccam work` ile ya da `ccwork` gibi bir kısayolla) ccam o hesabı başlatır. Diğer tüm başlatmalarda hesabı ccam sizin yerinize üç kuraldan biriyle seçer: bulunduğunuz klasöre göre, sırayla ya da her hesabın limitlerinin ne kadarını kullandığına göre. Bu sayfa üç kuralı, hangi komutun hangisini kullandığını, hesaplara verebileceğiniz öncelikleri ve hangi hesapların hiç seçilmediğini anlatır.
@@ -127,7 +127,7 @@ Bu kural kullanıma göre seçim için hiç hesap bırakmazsa ccam bunu söyler:
 
 ## Paralel işleri dağıtma
 
-Yeni bir işin kullanımı sayılara biraz geç yansır; bu yüzden birlikte başlatılan işlerin hepsi en çok payı kalan hesap olarak aynı hesabı görürdü. `ccam pick` ve `ccam agent` her seçimi `~/.local/state/ccam/picks/<name>` dosyasına kaydeder ve son 2 dakikada seçilmiş hesapları diğerlerinin arkasına koyar. Böylece yeterince hesapta pay kaldığı sürece birlikte başlatılan işler farklı hesaplar alır. Payı kalan her hesap yakın zamanda seçilmişse kurallar yine hepsinin arasından seçer: üç hesap varsa dördüncü iş bunlardan birine düşer. `auto_switch` da taşımalarını aynı şekilde kaydeder.
+Yeni bir işin kullanımı sayılara biraz geç yansır; bu yüzden birlikte başlatılan işlerin hepsi en çok payı kalan hesap olarak aynı hesabı görürdü. `ccam pick` ve `ccam agent` her seçimi `~/.local/state/ccam/picks/<name>` dosyasına kaydeder ve son 2 dakikada seçilmiş hesapları diğerlerinin arkasına koyar. Böylece yeterince hesapta pay kaldığı sürece birlikte başlatılan işler farklı hesaplar alır. Payı kalan her hesap yakın zamanda seçilmişse sonraki işler, yakın zamandaki seçimler de hesaba katılarak her hesapta kalan paya göre dağıtılır ([Nasıl çalışır](/features/pick#how-it-works)). `auto_switch` da taşımalarını aynı şekilde kaydeder.
 
 Seçimler bir kilit altında (`~/.local/state/ccam/picks.lock`) teker teker yapılır; böylece birlikte başlayan iki betik birbirinin seçimini görür. Seçim, hesabı ayırmaz; limite rağmen tamamlanması gereken bir işe `--fallback` verin. Çalışan her oturum kendi hesabının aleyhine sayıldığı için `balance` stratejisi de oturumları dağıtır.
 

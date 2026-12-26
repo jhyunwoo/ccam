@@ -2,10 +2,10 @@
 title: "Ersteinrichtung"
 metaTitle: "Einrichtung: Claude Code-Konten anlegen und wechseln"
 description: "ccam einrichten: Claude Code-Konten hinzufügen, Einstellungen übernehmen, Kurzbefehle wie ccwork anlegen, das Plugin einschalten und die Nutzung prüfen."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Diese Seite führt dich von der frischen Installation bis zu Konten, zwischen denen du mit einem einzigen Wort wechselst. [Installiere zuerst ccam](/docs/install). ccam setzt Claude Code voraus. Nutzt du Claude Code schon, lies vor dem Start den Abschnitt [Du nutzt schon ~/.claude?](#already-using-claude) am Ende dieser Seite.
@@ -25,13 +25,13 @@ Der Assistent fragt nach einem Namen wie `personal` oder `work`, danach, welche 
 
 ## 2. Vorhandene Einstellungen übernehmen
 
-Hast du Claude Code schon benutzt, liegen deine Einstellungen, `CLAUDE.md` und Erweiterungen in `~/.claude` und deine MCP-Server in `~/.claude.json`. Kopiere sie in die geteilte Gruppe `default`, damit jedes Konto sie bekommt:
+Hast du Claude Code schon benutzt, liegen deine Einstellungen, `CLAUDE.md` und Erweiterungen in `~/.claude` und deine MCP-Server in `~/.claude.json`. Nach dem ersten Konto bietet dir der Assistent an, sie in die geteilte Gruppe `default` zu kopieren, damit jedes Konto sie bekommt. Hast du abgelehnt oder das Konto ohne den Assistenten hinzugefügt, führe den Befehl selbst aus:
 
 ```sh
 ccam migrate
 ```
 
-ccam zeigt dir vorher, was es kopiert, und fragt nach. Es liest `~/.claude` nur, kopiert nie eine Anmeldung und lässt den Gesprächsverlauf weg, außer du gibst `--history` an. Details findest du unter [Eine vorhandene Einrichtung kopieren](/features/share#copy-an-existing-setup).
+In beiden Fällen zeigt dir ccam vorher, was es kopiert, und fragt nach. Es liest `~/.claude` nur, kopiert nie eine Anmeldung und lässt den Gesprächsverlauf weg, außer du gibst `--history` an. Details findest du unter [Eine vorhandene Einrichtung kopieren](/features/share#copy-an-existing-setup).
 
 ## 3. Das zweite Konto hinzufügen
 

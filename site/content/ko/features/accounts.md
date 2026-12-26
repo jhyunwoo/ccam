@@ -1,10 +1,10 @@
 ---
 title: 계정 추가
 description: "ccam add로 Claude Code 계정을 추가하고, 원격 컴퓨터에서 로그인하고, ccam import로 기존 폴더를 등록하고, 계정을 확인하거나 이름을 바꾸거나 삭제합니다."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: reviewed
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 ccam 계정은 저마다 로그인 정보를 가진 별도의 Claude Code 설정 폴더입니다. `ccam add`는 계정을 만들고 로그인까지 마치며, `ccam import`는 `~/.claude`처럼 이미 있는 폴더를 등록합니다. 계정 목록 확인, 이름 변경, 삭제도 이 페이지에서 다룹니다.
@@ -168,7 +168,7 @@ ccam remove personal
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh`는 계정 이름까지 자동 완성하는 zsh 스크립트를 출력합니다. 위 예시는 이 스크립트를 zsh `fpath`의 첫 번째 폴더에 저장합니다. `bash`와 `powershell`도 같은 방식으로 쓰고, 그 밖의 셸을 주면 `only bash, zsh and powershell are supported` 오류를 냅니다.
+`ccam completion zsh`는 계정 이름까지 자동 완성하는 zsh 스크립트를 출력합니다. 위 예시는 이 스크립트를 zsh `fpath`의 첫 번째 폴더에 저장합니다. `bash`, `fish`, `powershell`도 같은 방식으로 쓰고, 그 밖의 셸을 주면 `only bash, zsh, fish and powershell are supported` 오류를 냅니다.
 
 ## 동작 방식
 

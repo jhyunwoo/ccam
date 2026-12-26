@@ -2,10 +2,10 @@
 title: "Pierwsza konfiguracja"
 metaTitle: "Pierwsza konfiguracja: przełączanie kont Claude Code"
 description: "Skonfiguruj ccam od zera: dodaj konta Claude Code, przenieś ustawienia, nadaj kontom skróty takie jak ccwork, włącz plugin i sprawdzaj użycie."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Ta strona przeprowadzi cię od świeżej instalacji do kont, między którymi przełączasz się jednym słowem. Najpierw [zainstaluj ccam](/docs/install); do działania potrzebuje Claude Code. Jeśli już korzystasz z Claude Code, przed rozpoczęciem przeczytaj sekcję [Używasz już ~/.claude?](#already-using-claude) na końcu tej strony.
@@ -25,13 +25,13 @@ Kreator pyta o nazwę, na przykład `personal` lub `work`, o to, co konto ma wsp
 
 ## 2. Przenieś dotychczasowe ustawienia
 
-Jeśli korzystasz już z Claude Code, ustawienia, `CLAUDE.md` i rozszerzenia masz w `~/.claude`, a serwery MCP w `~/.claude.json`. Skopiuj je do współdzielonej grupy `default`, żeby dostało je każde konto:
+Jeśli korzystasz już z Claude Code, ustawienia, `CLAUDE.md` i rozszerzenia masz w `~/.claude`, a serwery MCP w `~/.claude.json`. Po dodaniu pierwszego konta kreator proponuje skopiowanie ich do współdzielonej grupy `default`, żeby dostało je każde konto. Jeśli odmówisz albo dodasz konto bez kreatora, uruchom polecenie samodzielnie:
 
 ```sh
 ccam migrate
 ```
 
-ccam pokazuje, co skopiuje, i najpierw pyta o zgodę. `~/.claude` tylko odczytuje, nigdy nie kopiuje loginu, a historię rozmów pomija, chyba że dodasz `--history`. Szczegóły opisuje sekcja [Kopiowanie istniejącej konfiguracji](/features/share#copy-an-existing-setup).
+W obu przypadkach ccam pokazuje, co skopiuje, i najpierw pyta o zgodę. `~/.claude` tylko odczytuje, nigdy nie kopiuje loginu, a historię rozmów pomija, chyba że dodasz `--history`. Szczegóły opisuje sekcja [Kopiowanie istniejącej konfiguracji](/features/share#copy-an-existing-setup).
 
 ## 3. Dodaj drugie konto
 

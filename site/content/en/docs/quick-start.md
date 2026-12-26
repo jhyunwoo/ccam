@@ -2,7 +2,7 @@
 title: First setup
 metaTitle: "First setup: add and switch Claude Code accounts"
 description: "Set up ccam from the start: add your Claude Code accounts, bring over your settings, give each a shortcut such as ccwork, turn on the plugin and check usage."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: source
 ---
@@ -24,13 +24,13 @@ The wizard asks for a name such as `personal` or `work`, which items the account
 
 ## 2. Bring over your existing settings
 
-If you have used Claude Code before, your settings, `CLAUDE.md` and extensions are in `~/.claude`, and your MCP servers are in `~/.claude.json`. Copy them into the shared `default` group so that every account gets them:
+If you have used Claude Code before, your settings, `CLAUDE.md` and extensions are in `~/.claude`, and your MCP servers are in `~/.claude.json`. After the first account, the wizard offers to copy them into the shared `default` group, so that every account gets them. If you said no, or added the account without the wizard, run it yourself:
 
 ```sh
 ccam migrate
 ```
 
-ccam shows what it will copy and asks first. It only reads `~/.claude`, never copies a login, and leaves conversation history out unless you add `--history`. See [copying an existing setup](/features/share#copy-an-existing-setup) for details.
+Either way, ccam shows what it will copy and asks first. It only reads `~/.claude`, never copies a login, and leaves conversation history out unless you add `--history`. See [copying an existing setup](/features/share#copy-an-existing-setup) for details.
 
 ## 3. Add the second account
 

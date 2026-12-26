@@ -1,10 +1,10 @@
 ---
 title: "Memilih akun untuk skrip"
 description: "ccam pick mencetak akun dengan sisa kuota terbanyak bagi skrip, memberi worker yang dimulai bersamaan akun berbeda, dan keluar dengan kode 75 jika semua penuh."
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 `ccam pick` mencetak nama akun dengan sisa kuota terbanyak di antara akun yang sudah login, agar skrip bisa menjalankan Claude Code dengan akun itu. Worker yang dimulai bersamaan masing-masing mendapat akun berbeda selama masih cukup akun yang punya sisa kuota, sehingga sekumpulan pekerjaan `claude -p` tersebar ke akun-akun Anda alih-alih menghabiskan satu akun saja.
@@ -85,7 +85,7 @@ Jika akun itu mencapai batasnya di tengah pekerjaan, `--fallback` yang ditulis s
 2. ccam mengambil lock (`~/.local/state/ccam/picks.lock`), sehingga pemilihan yang berjalan bersamaan dikerjakan bergantian.
 3. ccam mengecek penggunaan semua akun sekaligus, dengan cara yang sama seperti `ccam usage`, memakai cache 60 detik. Jendela yang dilaporkan penuh oleh Claude Code dihitung 100% sampai di-reset ([catatan batas](/features/usage#the-limit-record)), jadi akun yang baru saja mencapai batasnya tidak diikutkan meskipun angka tersimpannya masih menunjukkan sisa kuota.
 4. Akun yang dipilih dalam 2 menit terakhir, entah oleh `ccam pick`, oleh `ccam agent`, atau oleh [`auto_switch`](/features/auto-switch) yang memindahkan sesi ke sana (`~/.local/state/ccam/picks/<name>`; pilihan dengan stempel waktu di masa depan tidak dihitung), disisihkan lebih dulu, lalu [aturan pemilihan](/docs/account-selection#choosing-by-usage) `ccam next --auto` memilih di antara sisanya: akun di bawah `auto_max_usage` didahulukan, pilihan mengikuti strategi, dan akun di 100% tidak pernah dipilih. Jika langkah ini melewati akun yang sebenarnya akan dipilih aturan itu, `reason` di `--json` menyebutkannya: `30% of its 5 hours used; work was picked a moment ago`.
-5. Jika semua akun yang punya sisa kuota baru saja dipilih, aturan itu memilih lagi di antara semuanya, jadi dengan tiga akun, worker keempat berbagi salah satunya.
+5. Jika semua akun yang punya sisa kuota baru saja dipilih, worker berikutnya diarahkan ke tempat yang sisa kuotanya paling banyak untuk tiap worker: ccam membagi sisa kuota akun (sampai `auto_max_usage`) dengan jumlah worker yang dikirim ke sana dalam 2 menit terakhir, termasuk yang baru. Dengan sisa kuota 80, 80, dan 40 poin, sepuluh worker terbagi menjadi 4, 4, dan 2.
 6. Pilihan dicatat dan lock dilepas, lalu nama akun dicetak.
 
 Rentang 2 menit ini penting karena penggunaan dari pekerjaan baru butuh waktu untuk muncul di angka: tanpa rentang itu, lima worker yang dimulai bersamaan akan sama-sama melihat akun yang sama sebagai akun dengan sisa kuota terbanyak.

@@ -1,10 +1,10 @@
 ---
 title: "Escolher uma conta para scripts"
 description: "O ccam pick entrega a um script a conta com mais espaço, dá contas diferentes a workers iniciados juntos e sai com o código 75 quando nenhuma tem espaço."
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 O `ccam pick` imprime o nome da conta logada que tem mais espaço, para que um script inicie o Claude Code com ela. Workers iniciados ao mesmo tempo recebem, cada um, uma conta diferente enquanto houver contas suficientes com espaço; assim, um lote de jobs `claude -p` se distribui pelas suas contas em vez de esgotar uma só.
@@ -85,7 +85,7 @@ Se a conta atingir o limite durante o job, o `--fallback` antes do nome da conta
 2. Obtém um bloqueio (`~/.local/state/ccam/picks.lock`), para que escolhas simultâneas aconteçam uma depois da outra.
 3. Consulta o uso de todas as contas ao mesmo tempo, do mesmo jeito que o `ccam usage`, com o cache de 60 segundos. Uma janela que o Claude Code relatou como cheia vale 100% até o reinício ([o registro de limite](/features/usage#the-limit-record)), então uma conta que acabou de atingir o limite fica de fora mesmo que os números salvos dela ainda mostrem espaço.
 4. As contas escolhidas nos últimos 2 minutos, seja pelo `ccam pick`, pelo `ccam agent` ou pelo [`auto_switch`](/features/auto-switch) ao mover uma sessão para elas (`~/.local/state/ccam/picks/<name>`; uma escolha com horário no futuro não conta), saem da disputa primeiro, e as [regras de escolha](/docs/account-selection#choosing-by-usage) do `ccam next --auto` decidem entre as restantes: primeiro as que estão abaixo de `auto_max_usage`, conforme a estratégia, e nunca uma conta em 100%. Se isso deixar de fora a conta que as regras escolheriam, o `reason` do `--json` avisa: `30% of its 5 hours used; work was picked a moment ago`.
-5. Se todas as contas com espaço tiverem sido escolhidas há pouco, as regras voltam a escolher entre todas elas; assim, com três contas, um quarto worker divide uma delas.
+5. Se todas as contas com espaço tiverem sido escolhidas há pouco, os próximos workers vão para onde sobra mais espaço para cada um: o ccam divide o espaço de uma conta (até `auto_max_usage`) pelo número de workers enviados a ela nos últimos 2 minutos, incluindo o novo. Com 80, 80 e 40 pontos de espaço, dez workers se dividem em 4, 4 e 2.
 6. A escolha é registrada, o bloqueio é liberado e só então o nome é impresso.
 
 Esse intervalo de 2 minutos é importante porque o uso de um job novo demora um pouco para aparecer nos números: sem ele, cinco workers iniciados juntos veriam todos a mesma conta como a de mais espaço.

@@ -1,10 +1,10 @@
 ---
 title: "Cara ccam memilih akun"
 description: "Tanpa nama akun, ccam memilih menurut folder, giliran, atau penggunaan. Inilah aturan di balik ccam next, --fallback, ccam pick, ccam agent, dan auto_switch."
-updated: 2026-12-16
+updated: 2026-12-26
 order: 4
 translation: machine
-sourceHash: "0b8bd0b59821"
+sourceHash: "d5cad15f1028"
 ---
 
 Jika Anda menyebutkan akun, seperti pada `ccam work` atau lewat pintasan seperti `ccwork`, ccam menjalankan akun itu. Pada peluncuran lainnya, ccam memilihkan akun untuk Anda dengan salah satu dari tiga aturan: menurut folder tempat Anda berada, secara bergiliran, atau menurut seberapa banyak batas setiap akun sudah terpakai. Halaman ini menjelaskan ketiga aturan itu, perintah mana memakai aturan yang mana, prioritas yang bisa Anda berikan ke akun, dan akun mana yang tidak pernah dipilih.
@@ -127,7 +127,7 @@ Jika aturan ini tidak menyisakan satu akun pun untuk pilihan menurut penggunaan,
 
 ## Menyebar pekerjaan paralel
 
-Penggunaan dari pekerjaan baru butuh waktu untuk muncul di angka, jadi worker yang dimulai bersamaan akan melihat akun yang sama sebagai akun dengan sisa kuota terbanyak. `ccam pick` dan `ccam agent` mencatat setiap pilihan di `~/.local/state/ccam/picks/<name>` dan menaruh akun yang dipilih dalam 2 menit terakhir di belakang akun lain. Karena itu, worker yang dimulai bersamaan mendapat akun yang berbeda selama masih cukup akun yang punya sisa kuota. Jika semua akun yang punya sisa kuota baru saja dipilih, aturan itu memilih lagi di antara semuanya: dengan tiga akun, worker keempat berbagi salah satunya. `auto_switch` mencatat perpindahannya dengan cara yang sama.
+Penggunaan dari pekerjaan baru butuh waktu untuk muncul di angka, jadi worker yang dimulai bersamaan akan melihat akun yang sama sebagai akun dengan sisa kuota terbanyak. `ccam pick` dan `ccam agent` mencatat setiap pilihan di `~/.local/state/ccam/picks/<name>` dan menaruh akun yang dipilih dalam 2 menit terakhir di belakang akun lain. Karena itu, worker yang dimulai bersamaan mendapat akun yang berbeda selama masih cukup akun yang punya sisa kuota. Jika semua akun yang punya sisa kuota baru saja dipilih, worker berikutnya dibagi menurut sisa kuota tiap akun, dengan memperhitungkan pilihan terbaru ([Cara kerjanya](/features/pick#how-it-works)). `auto_switch` mencatat perpindahannya dengan cara yang sama.
 
 Pemilihan berjalan satu per satu dengan memegang lock (`~/.local/state/ccam/picks.lock`), sehingga dua skrip yang dimulai bersamaan melihat pilihan satu sama lain. Pilihan tidak memesan akun; beri `--fallback` pada pekerjaan yang harus tetap selesai meski kena batas. Strategi `balance` juga menyebar sesi, karena setiap sesi yang berjalan dihitung sebagai pengurang bagi akunnya.
 

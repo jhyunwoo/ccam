@@ -1,7 +1,7 @@
 ---
 title: Picking an account for scripts
 description: ccam pick prints the account with the most room for a script, gives workers started together different accounts, and exits 75 when none has room.
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: source
 ---
@@ -84,7 +84,7 @@ If the account reaches its limit during the job, `--fallback` before the account
 2. It takes a lock (`~/.local/state/ccam/picks.lock`), so picks running at the same time happen one after another.
 3. It looks up every account's usage at once, the same way `ccam usage` does, with the 60-second cache. A window Claude Code reported full counts as 100% until its reset ([the limit record](/features/usage#the-limit-record)), so an account that has just hit its limit is excluded even if its saved numbers still show room.
 4. Accounts picked within the last 2 minutes, by `ccam pick`, by `ccam agent` or by [`auto_switch`](/features/auto-switch) moving a session there (`~/.local/state/ccam/picks/<name>`; a pick with a future timestamp does not count), are left out first, and the [choice rules](/docs/account-selection#choosing-by-usage) of `ccam next --auto` pick among the rest: below `auto_max_usage` first, by the strategy, never an account at 100%. If this skips the account the rules would otherwise choose, the `reason` of `--json` says so: `30% of its 5 hours used; work was picked a moment ago`.
-5. If every account with room was picked recently, the rules choose among all of them again, so with three accounts, a fourth worker shares one of them.
+5. If every account with room was picked recently, further workers go where the most room is left for each: ccam divides the room an account has (up to `auto_max_usage`) by the workers sent there in the last 2 minutes, the new one included. With 80, 80 and 40 points of room, ten workers go 4, 4 and 2.
 6. The pick is recorded and the lock released, then the name is printed.
 
 The 2-minute window matters because a new job's usage takes a while to show in the numbers: without it, five workers started together would all see the same account as the one with the most room.

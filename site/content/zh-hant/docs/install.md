@@ -2,10 +2,10 @@
 title: "安裝 ccam"
 metaTitle: "在 Linux、macOS 和 Windows 上安裝 ccam"
 description: "在 Linux、macOS 或 Windows 上用一行指令、.deb 套件或 go install 安裝 ccam，之後用 ccam update 更新。請先安裝 Claude Code。"
-updated: 2026-12-22
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "674f843e4a05"
+sourceHash: "fd1ec13f3c0f"
 ---
 
 ccam 會替你啟動 Claude Code，所以請先安裝 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)，並確認 `claude --version` 能正常執行。
@@ -69,6 +69,7 @@ $env:CCAM_VERSION = 'v0.1.0'; irm https://ccam.dev/install.ps1 | iex
 ```sh
 ccam completion bash > ~/.local/share/bash-completion/completions/ccam
 ccam completion zsh > "${fpath[1]}/_ccam"
+ccam completion fish > ~/.config/fish/completions/ccam.fish
 ```
 
 ```powershell

@@ -2,10 +2,10 @@
 title: "Configuración inicial"
 metaTitle: "Configuración inicial: agrega cuentas de Claude Code"
 description: "Configura ccam desde cero: agrega tus cuentas de Claude Code, trae tu configuración, dale a cada una un atajo como ccwork, activa el plugin y consulta el uso."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Esta página te guía desde una instalación recién hecha hasta tener varias cuentas entre las que puedes cambiar con una sola palabra. Primero [instala ccam](/docs/install), que necesita Claude Code. Si ya usas Claude Code, lee [¿Ya usas ~/.claude?](#already-using-claude), al final de esta página, antes de empezar.
@@ -25,13 +25,13 @@ El asistente te pide un nombre, como `personal` o `work`, qué elementos debe co
 
 ## 2. Trae tu configuración actual
 
-Si ya usabas Claude Code, tu configuración, `CLAUDE.md` y tus extensiones están en `~/.claude`, y tus servidores MCP, en `~/.claude.json`. Cópialos al grupo compartido `default` para que todas las cuentas los tengan:
+Si ya usabas Claude Code, tu configuración, `CLAUDE.md` y tus extensiones están en `~/.claude`, y tus servidores MCP, en `~/.claude.json`. Después de la primera cuenta, el asistente ofrece copiarlos al grupo compartido `default` para que todas las cuentas los tengan. Si respondiste que no, o agregaste la cuenta sin el asistente, ejecútalo tú:
 
 ```sh
 ccam migrate
 ```
 
-ccam muestra lo que va a copiar y te pregunta antes. Solo lee `~/.claude`, nunca copia un inicio de sesión y deja fuera el historial de conversaciones salvo que agregues `--history`. Encontrarás los detalles en [copiar una configuración existente](/features/share#copy-an-existing-setup).
+En ambos casos, ccam muestra lo que va a copiar y te pregunta antes. Solo lee `~/.claude`, nunca copia un inicio de sesión y deja fuera el historial de conversaciones salvo que agregues `--history`. Encontrarás los detalles en [copiar una configuración existente](/features/share#copy-an-existing-setup).
 
 ## 3. Agrega la segunda cuenta
 

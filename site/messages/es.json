@@ -58,6 +58,33 @@
       "resets": "se restablece en {time}",
       "mostRoom": "Más margen: {name}"
     },
+    "strengthsTitle": "Lo que ccam hace bien",
+    "strengths": [
+      {
+        "title": "Todas las cuentas siguen con la sesión iniciada",
+        "body": "Cada cuenta tiene su propia carpeta y su propio inicio de sesión, así que una sesión de trabajo y una personal funcionan a la par. ccam nunca copia un inicio de sesión."
+      },
+      {
+        "title": "Configura una vez, úsalo en todas",
+        "body": "Las cuentas comparten la configuración, los servidores MCP, CLAUDE.md y las extensiones. Tú eliges qué se comparte, elemento por elemento y grupo por grupo."
+      },
+      {
+        "title": "Un límite no acaba con la conversación",
+        "body": "Sigue con la misma conversación en la cuenta con más margen. En Linux y macOS, ccam también puede hacerlo por sí solo."
+      },
+      {
+        "title": "Sin nada en medio",
+        "body": "Iniciar a través de ccam tarda unos 4 milisegundos más. No hay proxy, y las solicitudes de Claude Code nunca pasan por ccam."
+      },
+      {
+        "title": "Pensado para scripts y agentes en paralelo",
+        "body": "ccam da a cada worker una cuenta con margen, y puede volver a ejecutar un trabajo en otra cuenta cuando llega a un límite."
+      },
+      {
+        "title": "Gratis, con todas las funciones",
+        "body": "Un solo programa para Linux, macOS y Windows, con licencia MIT. Sin registro y sin telemetría. Mira cómo se compara con otras herramientas."
+      }
+    ],
     "flowTitle": "Cómo funciona",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "Lo ejecutan los hooks del plugin de ccam en Claude Code (límites de uso, /ccam:switch)",
     "update": "Actualiza ccam a la versión más reciente tras comprobar su suma de verificación",
     "uninstall": "Quita todas las cuentas, los atajos, las carpetas de ccam y el propio ccam",
-    "completion": "Imprime el script de autocompletado para bash, zsh o PowerShell"
+    "completion": "Imprime el script de autocompletado para bash, zsh, fish o PowerShell"
   },
   "copy": {
     "copy": "Copiar",

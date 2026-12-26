@@ -2,10 +2,10 @@
 title: "命令参考"
 metaTitle: "ccam 命令参考"
 description: "ccam 的全部命令和选项，从 ccam add、ccam <name> 到 ccam usage、ccam next 和 ccam doctor，都在这里。"
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 想知道一条命令会做什么而又不真正执行，就在命令前面加上 `--dry-run`，例如 `ccam --dry-run work`。启动 Claude Code 的命令（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）以及 `group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 都支持这个选项。`list`、`usage`、`share`、`ext` 这类只读命令也接受它，反正它们本来就不会改动任何东西。其余命令遇到它会直接拒绝，不会运行，`group rename` 也是如此。
@@ -132,7 +132,7 @@ MCP 登录不会复制，因为复制过去的登录会把其他持有者登出�
 - `ccam update` 安装最新版本的 ccam，`ccam update --check` 只告诉你有没有更新的版本。
 - `ccam uninstall` 删除所有账号、ccam 的文件夹以及 ccam 本身。
 - `ccam version`、`ccam -v` 和 `ccam --version` 输出版本号。
-- `ccam completion bash` 输出 bash 的补全脚本；`zsh` 和 `powershell` 用法相同。
+- `ccam completion bash` 输出 bash 的补全脚本；`zsh`、`fish` 和 `powershell` 用法相同。
 
 `ccam update` 在替换 ccam 之前会核对新版本的 SHA-256 校验和，`--version v0.2.0` 可以安装指定的版本。用 `.deb` 软件包安装的 ccam 则改用 apt 更新。参见[更新](/docs/install#update)。
 

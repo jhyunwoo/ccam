@@ -2,10 +2,10 @@
 title: "Usanidi wa kwanza"
 metaTitle: "Kuanza: ongeza na ubadili akaunti za Claude Code"
 description: "Sanidi ccam tangu mwanzo: ongeza akaunti zako za Claude Code, leta mipangilio yako, ipe kila moja njia fupi kama ccwork, washa plugin na uangalie matumizi."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Ukurasa huu unakuongoza kuanzia usakinishaji mpya hadi pale unapoweza kubadili akaunti kwa neno moja tu. Kwanza [sakinisha ccam](/docs/install); inahitaji Claude Code. Ikiwa tayari unatumia Claude Code, soma [Tayari unatumia ~/.claude?](#already-using-claude) mwishoni mwa ukurasa huu kabla ya kuanza.
@@ -25,13 +25,13 @@ Msaidizi wa usanidi (wizard) hukuuliza jina, kama `personal` au `work`, vipengel
 
 ## 2. Leta mipangilio yako iliyopo
 
-Ikiwa umewahi kutumia Claude Code, mipangilio yako, `CLAUDE.md` na viendelezi viko katika `~/.claude`, na seva zako za MCP ziko katika `~/.claude.json`. Vinakili kwenye kikundi cha `default` kinachoshirikiwa ili kila akaunti ivipate:
+Ikiwa umewahi kutumia Claude Code, mipangilio yako, `CLAUDE.md` na viendelezi viko katika `~/.claude`, na seva zako za MCP ziko katika `~/.claude.json`. Baada ya akaunti ya kwanza, msaidizi wa usanidi (wizard) hujitolea kuvinakili kwenye kikundi cha `default` kinachoshirikiwa, ili kila akaunti ivipate. Ikiwa ulikataa, au uliongeza akaunti bila wizard, endesha mwenyewe:
 
 ```sh
 ccam migrate
 ```
 
-ccam huonyesha kile itakachonakili na huuliza kwanza. Husoma `~/.claude` tu, na kamwe hainakili taarifa za kuingia. Historia ya mazungumzo hunakiliwa tu ukiongeza `--history`. Kwa undani zaidi, tazama [kunakili usanidi uliopo](/features/share#copy-an-existing-setup).
+Kwa vyovyote vile, ccam huonyesha kile itakachonakili na huuliza kwanza. Husoma `~/.claude` tu, na kamwe hainakili taarifa za kuingia. Historia ya mazungumzo hunakiliwa tu ukiongeza `--history`. Kwa undani zaidi, tazama [kunakili usanidi uliopo](/features/share#copy-an-existing-setup).
 
 ## 3. Ongeza akaunti ya pili
 

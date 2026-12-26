@@ -2,10 +2,10 @@
 title: "Thiết lập ban đầu"
 metaTitle: "Thiết lập ban đầu: thêm và đổi tài khoản Claude Code"
 description: "Thiết lập ccam từ đầu: thêm các tài khoản Claude Code, mang cài đặt cũ sang, đặt cho mỗi tài khoản một lệnh tắt như ccwork, bật plugin và xem mức sử dụng."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Trang này hướng dẫn bạn từ lúc vừa cài đặt xong cho đến khi đổi tài khoản chỉ bằng một từ. Trước hết, hãy [cài đặt ccam](/docs/install) (ccam cần có Claude Code). Nếu bạn đã dùng Claude Code, hãy đọc phần [Bạn đã dùng ~/.claude?](#already-using-claude) ở cuối trang trước khi bắt đầu.
@@ -25,13 +25,13 @@ Trình hướng dẫn hỏi tên tài khoản, chẳng hạn `personal` hoặc `
 
 ## 2. Mang cài đặt hiện có sang
 
-Nếu bạn đã từng dùng Claude Code thì cài đặt, `CLAUDE.md` và tiện ích mở rộng của bạn đang nằm trong `~/.claude`, còn máy chủ MCP nằm trong `~/.claude.json`. Hãy sao chép tất cả vào nhóm dùng chung `default` để tài khoản nào cũng có:
+Nếu bạn đã từng dùng Claude Code thì cài đặt, `CLAUDE.md` và tiện ích mở rộng của bạn đang nằm trong `~/.claude`, còn máy chủ MCP nằm trong `~/.claude.json`. Sau tài khoản đầu tiên, trình hướng dẫn đề nghị sao chép tất cả vào nhóm dùng chung `default` để tài khoản nào cũng có. Nếu bạn đã từ chối, hoặc thêm tài khoản mà không qua trình hướng dẫn, hãy tự chạy:
 
 ```sh
 ccam migrate
 ```
 
-ccam liệt kê những gì sẽ sao chép và hỏi bạn trước khi làm. Lệnh này chỉ đọc `~/.claude`, không bao giờ sao chép thông tin đăng nhập, và không mang lịch sử hội thoại sang trừ khi bạn thêm `--history`. Chi tiết có trong phần [sao chép thiết lập hiện có](/features/share#copy-an-existing-setup).
+Trong cả hai trường hợp, ccam liệt kê những gì sẽ sao chép và hỏi bạn trước khi làm. Lệnh này chỉ đọc `~/.claude`, không bao giờ sao chép thông tin đăng nhập, và không mang lịch sử hội thoại sang trừ khi bạn thêm `--history`. Chi tiết có trong phần [sao chép thiết lập hiện có](/features/share#copy-an-existing-setup).
 
 ## 3. Thêm tài khoản thứ hai
 

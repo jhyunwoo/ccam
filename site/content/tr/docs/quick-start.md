@@ -2,10 +2,10 @@
 title: "İlk kurulum"
 metaTitle: "İlk kurulum: Claude Code hesabı ekleme ve değiştirme"
 description: "ccam'i baştan kurun: Claude Code hesaplarınızı ekleyin, ayarlarınızı taşıyın, her birine ccwork gibi bir kısayol verin, eklentiyi açın ve kullanımı izleyin."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Bu sayfa sizi yeni bir kurulumdan, aralarında tek kelimeyle geçiş yapabileceğiniz hesaplara kadar götürür. Önce [ccam'i kurun](/docs/install); ccam'in çalışması için Claude Code gerekir. Claude Code'u zaten kullanıyorsanız başlamadan önce bu sayfanın sonundaki [Zaten ~/.claude kullanıyor musunuz?](#already-using-claude) bölümünü okuyun.
@@ -25,13 +25,13 @@ Sihirbaz `personal` veya `work` gibi bir ad ister, hesabın diğer hesaplarını
 
 ## 2. Mevcut ayarlarınızı taşıyın
 
-Claude Code'u daha önce kullandıysanız ayarlarınız, `CLAUDE.md` dosyanız ve uzantılarınız `~/.claude` içinde, MCP sunucularınız ise `~/.claude.json` içindedir. Her hesabın bunları alması için hepsini paylaşılan `default` grubuna kopyalayın:
+Claude Code'u daha önce kullandıysanız ayarlarınız, `CLAUDE.md` dosyanız ve uzantılarınız `~/.claude` içinde, MCP sunucularınız ise `~/.claude.json` içindedir. İlk hesaptan sonra sihirbaz, her hesabın bunları alması için hepsini paylaşılan `default` grubuna kopyalamayı önerir. Hayır dediyseniz ya da hesabı sihirbaz olmadan eklediyseniz komutu kendiniz çalıştırın:
 
 ```sh
 ccam migrate
 ```
 
-ccam neyi kopyalayacağını gösterir ve önce onayınızı ister. `~/.claude` klasörünü yalnızca okur, girişleri asla kopyalamaz ve `--history` eklemediğiniz sürece konuşma geçmişini dışarıda bırakır. Ayrıntılar için [mevcut bir kurulumu kopyalama](/features/share#copy-an-existing-setup) bölümüne bakın.
+Her iki durumda da ccam neyi kopyalayacağını gösterir ve önce onayınızı ister. `~/.claude` klasörünü yalnızca okur, girişleri asla kopyalamaz ve `--history` eklemediğiniz sürece konuşma geçmişini dışarıda bırakır. Ayrıntılar için [mevcut bir kurulumu kopyalama](/features/share#copy-an-existing-setup) bölümüne bakın.
 
 ## 3. İkinci hesabı ekleyin
 

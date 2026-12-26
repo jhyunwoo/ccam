@@ -2,10 +2,10 @@
 title: "初期設定"
 metaTitle: "初期設定：Claude Codeアカウントの追加と切り替え"
 description: "ccamを一から設定します。Claude Codeのアカウントを追加して設定を引き継ぎ、ccworkのようなショートカットを付け、プラグインを有効にして使用量を確認します。"
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 このページでは、ccamをインストールした直後の状態から、短いコマンド1つでアカウントを切り替えられるようになるまでを順に説明します。先に[ccamをインストール](/docs/install)してください。ccamを使うにはClaude Codeが必要です。すでにClaude Codeを使っている場合は、始める前にこのページの最後にある[すでに~/.claudeを使っている場合](#already-using-claude)を読んでください。
@@ -25,13 +25,13 @@ ccam add
 
 ## 2. 今までの設定を引き継ぐ
 
-以前からClaude Codeを使っていれば、設定、`CLAUDE.md`、拡張機能は`~/.claude`に、MCPサーバーは`~/.claude.json`に入っています。これらを共有の`default`グループにコピーして、すべてのアカウントで使えるようにしましょう。
+以前からClaude Codeを使っていれば、設定、`CLAUDE.md`、拡張機能は`~/.claude`に、MCPサーバーは`~/.claude.json`に入っています。最初のアカウントを追加すると、ウィザードがこれらを共有の`default`グループにコピーするかどうかを尋ねるので、コピーすればすべてのアカウントで使えます。断った場合や、ウィザードを使わずにアカウントを追加した場合は、自分で次を実行してください。
 
 ```sh
 ccam migrate
 ```
 
-ccamはコピーする内容を表示し、実行する前に確認を求めます。`~/.claude`は読み取るだけで、ログインをコピーすることはありません。会話履歴も、`--history`を付けない限りコピーしません。詳しくは[既存の環境をコピーする](/features/share#copy-an-existing-setup)を参照してください。
+どちらの場合も、ccamはコピーする内容を表示し、実行する前に確認を求めます。`~/.claude`は読み取るだけで、ログインをコピーすることはありません。会話履歴も、`--history`を付けない限りコピーしません。詳しくは[既存の環境をコピーする](/features/share#copy-an-existing-setup)を参照してください。
 
 ## 3. 2つ目のアカウントを追加する
 

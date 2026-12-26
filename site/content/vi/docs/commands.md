@@ -2,10 +2,10 @@
 title: "Tham chiếu lệnh"
 metaTitle: "Tham chiếu lệnh ccam"
 description: "Mọi lệnh và tùy chọn của ccam, từ ccam add và ccam <name> đến ccam usage, ccam next và ccam doctor."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
@@ -132,7 +132,7 @@ ccam không sao chép thông tin đăng nhập máy chủ MCP, vì bản sao s�
 - `ccam update` cài bản phát hành ccam mới nhất, còn `ccam update --check` chỉ cho biết đã có bản mới hơn hay chưa.
 - `ccam uninstall` xóa mọi tài khoản, các thư mục của ccam và chính ccam.
 - `ccam version`, `ccam -v` và `ccam --version` in ra phiên bản.
-- `ccam completion bash` in script tự động hoàn thành lệnh cho bash; `zsh` và `powershell` cũng dùng theo cách đó.
+- `ccam completion bash` in script tự động hoàn thành lệnh cho bash; `zsh`, `fish` và `powershell` cũng dùng theo cách đó.
 
 `ccam update` kiểm tra mã băm SHA-256 của bản phát hành trước khi thay ccam, còn `--version v0.2.0` cài một bản phát hành cụ thể. Nếu ccam được cài từ gói `.deb`, hãy cập nhật bằng apt. Xem [cập nhật](/docs/install#update).
 

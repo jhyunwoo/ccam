@@ -114,3 +114,10 @@ The owner could not find the features people use most, and the Korean pages read
 - **The root is written `https://ccam.dev`** (owner's request): canonical, hreflang, og:url, JSON-LD, sitemaps and llms.txt (`abs("/")`). A browser always asks for the root as `/`, so `ccam.dev/` and `ccam.dev` are one address and nothing redirects; links inside the site keep `href="/"`. check-static fails on any built file that writes `https://ccam.dev/` for the root.
 - **No redirect loops in browsers**: the old `/<path> → /<path>/` responses were sent with `Cache-Control: max-age=0` (checked on 2026-12-15), so no browser keeps them to loop against the new rule.
 - **One step to a page**: `scripts/check-static.ts` fails the build when a static rule in `_redirects` sends an address to another rule's source (a chain or a loop), to an address ending in `/`, or to something the site does not serve.
+
+## Strengths on the home page, 2026-12-26
+
+- **A section "What ccam does well"** at the owner's request, after the demo and before "How it works": the demo shows the problem, this says why ccam, the steps say how. Six items, each a statement, one or two plain sentences and a link to the page that explains it; the last one leads to the comparison.
+- **Hairlines instead of cards**, so it does not look like the guides below it. The chips above each title are commands and file names, the same in every language and hidden from screen readers; the order in `Landing.tsx` matches `landing.strengths`.
+- **Only claims that always hold**: "Claude Code's requests never pass through ccam" instead of "nothing runs alongside", which `relay`, `auto_switch` and Windows make untrue; moving a conversation by itself is limited to Linux and macOS.
+- **Orca, T3 Code and cc-switch** have a section of their own on the comparison page and are not in its tables: they do much more than switch accounts, and the tables are already ten tools wide.

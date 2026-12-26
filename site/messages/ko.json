@@ -58,6 +58,33 @@
       "resets": "{time} 후 초기화",
       "mostRoom": "여유가 가장 많은 계정: {name}"
     },
+    "strengthsTitle": "ccam의 강점",
+    "strengths": [
+      {
+        "title": "모든 계정이 로그인된 채로",
+        "body": "계정마다 폴더와 로그인이 따로 있어 회사 계정과 개인 계정을 동시에 쓸 수 있습니다. ccam은 로그인 정보를 복사하지 않습니다."
+      },
+      {
+        "title": "한 번 설정하면 모든 계정에서",
+        "body": "설정, MCP 서버, CLAUDE.md, 확장 기능을 계정끼리 공유합니다. 무엇을 공유할지는 항목별, 그룹별로 직접 고릅니다."
+      },
+      {
+        "title": "한도에 걸려도 대화는 계속",
+        "body": "여유가 가장 많은 계정에서 같은 대화를 이어 갑니다. Linux와 macOS에서는 ccam이 알아서 이어 가게 할 수도 있습니다."
+      },
+      {
+        "title": "중간에 끼어드는 것이 없습니다",
+        "body": "ccam을 거쳐 시작해도 약 4밀리초 더 걸릴 뿐입니다. 프록시가 없고, Claude Code의 요청은 ccam을 지나가지 않습니다."
+      },
+      {
+        "title": "스크립트와 병렬 에이전트에 맞게",
+        "body": "작업마다 여유 있는 계정을 골라 주고, 한도에 걸린 작업은 다른 계정에서 다시 실행하게 할 수 있습니다."
+      },
+      {
+        "title": "모든 기능이 무료",
+        "body": "Linux, macOS, Windows에서 쓰는 프로그램 하나이며 MIT 라이선스입니다. 가입도 텔레메트리도 없습니다. 다른 도구와 비교해 보세요."
+      }
+    ],
     "flowTitle": "작동 방식",
     "flow": [
       {
@@ -164,7 +191,7 @@
     "hook": "ccam 플러그인 훅이 Claude Code 안에서 실행하는 명령(사용량 한도, /ccam:switch)",
     "update": "체크섬을 확인한 뒤 ccam을 최신 릴리스로 업데이트",
     "uninstall": "모든 계정, 단축 명령, ccam 폴더, ccam 자체를 삭제",
-    "completion": "bash, zsh, PowerShell 자동 완성 스크립트 출력"
+    "completion": "bash, zsh, fish, PowerShell 자동 완성 스크립트 출력"
   },
   "copy": {
     "copy": "복사",

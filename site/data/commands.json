@@ -33,7 +33,7 @@
   },
   {
     "key": "completion",
-    "usage": "ccam completion bash|zsh|powershell"
+    "usage": "ccam completion bash|zsh|fish|powershell"
   },
   {
     "key": "doctor",

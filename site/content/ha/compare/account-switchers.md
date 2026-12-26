@@ -4,7 +4,7 @@ description: "ccam da Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux da 
 updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "dc8afa277d16"
+sourceHash: "4a9dccc73f44"
 ---
 
 Kayan aikin sauya asusun Claude Code suna bin ɗaya daga cikin hanyoyi biyu. Yawancinsu suna musanya shiga a cikin foldar `~/.claude` guda ɗaya, don haka asusu ɗaya ne kawai ke aiki a lokaci guda. Wasu kuma, har da ccam, suna ba kowane asusu foldarsa ta `CLAUDE_CONFIG_DIR`, saboda haka kowane asusu yana kasancewa a shiga, kuma asusai da dama za su iya aiki tare. ccam yana ƙara raba saituna da sabobin MCP, yana kuma ci gaba da tattaunawa a foldar wani asusu. Paradev manhaja ce ta desktop don gudanar da coding agents da yawa, kuma sauya asusu yana cikin fasalolinta.
@@ -84,6 +84,16 @@ A kowane hali, ana biyan kuɗin tsarin Claude naka ga Anthropic. Babu kayan aiki
 | CAAM | Agents da dama, sake gwada `claude -p`, cooldowns da health scores, sync ta SSH | Sake gwadawa da `--fallback`, da bayanin iyaka da ke tsallake asusan da suka cika; babu sauran agents, babu sync |
 | cux | Yana ci gaba da zaman da ya tsaya da kansa, tarin asusai ga kowane project, sake gwadawa bayan kuskuren API | `auto_switch`, da [asusu ɗaya ga kowace folda](/features/folder); babu tarin asusai, babu sake gwadawa bayan kuskuren API |
 | CCSwitcher, Claude Switcher | Amfani da sauyawa a menu bar na macOS | Amfani a terminal, [dashboard](/features/dashboard) da layin matsayi na Claude Code; babu manhajar menu bar |
+
+## Orca, T3 Code da cc-switch
+
+Waɗannan manhajojin desktop guda uku suna yin abubuwa da yawa fiye da sauya asusu, don haka ba sa cikin teburan da ke sama. Dukansu kyauta ne, ƙarƙashin lasisin MIT, kuma suna aiki a macOS, Windows da Linux. An ɗauko bayanin daga takardunsu da source code ɗinsu a 2026-12-26; ba a shigar ko gudanar da ko ɗaya ba.
+
+- **[Orca](https://github.com/stablyai/orca)** yana gudanar da nau'o'in agents da yawa a taga ɗaya, tare da manhajar waya. Kowane asusun Claude da ka ƙara yana samun foldarsa, kuma zaɓar wani asusu yana shafar sababbin zama. Yana nuna amfanin kowane asusu, kuma zai iya matsar da zama zuwa na gaba a iyaka; takardun sun bayyana hakan ga Codex, source code ɗin kuma ya haɗa da Claude ma. Yana aika bayanan amfani a ƙarƙashin lambobin shaida na bazuwar sai ka kashe hakan.
+- **[T3 Code](https://github.com/pingdotgg/t3code)** yana sarrafa Claude Code, Codex da sauran agents daga desktop, browser ko waya. Don asusun Claude na biyu, kai ne kake ƙirƙirar folda, ka shiga a can da `CLAUDE_CONFIG_DIR`, sannan ka ƙara ta a saituna. Tattaunawa tana zama a foldar da ta fara, kuma da gangan babu sauyawa ta atomatik. Yana aika wasu bayanan amfani sai ka kashe hakan.
+- **[cc-switch](https://github.com/farion1231/cc-switch)** yana sauya provider da model da Claude Code, Codex da sauran kayan aiki suke amfani da su. Idan akwai tsare-tsaren biyan kuɗi na Claude da yawa, ko dai ya musanya shiga ga kowane terminal da editor a lokaci ɗaya, ko ya buɗe terminal a foldar asusun. Yana nuna kason amfani da ya rage a tsarin biyan kuɗin, kuma da gangan aka tsara shi kada ya sauya asusu idan ɗaya yana kusa ƙarewa.
+
+ccam asusai kawai yake kula da su, a terminal ɗin da kake amfani da shi: yana raba saitin abu bayan abu, yana ci gaba da tattaunawa a matsayin wani asusu, kuma yana zaɓar asusai don rubutun umarni. Idan kana son manhaja a kewaye da agents ɗinka, zaɓi Orca ko T3 Code; idan kana yawan sauya providers da models, cc-switch.
 
 ## Paradev ko ccam?
 

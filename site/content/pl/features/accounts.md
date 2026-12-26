@@ -1,10 +1,10 @@
 ---
 title: "Dodawanie kont"
 description: "Dodawaj konta Claude Code (ccam add), loguj się na zdalnej maszynie, rejestruj istniejące foldery (ccam import) oraz wyświetlaj, przemianowuj i usuwaj konta."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 Każde konto ccam to osobny folder konfiguracji Claude Code z własnym loginem. `ccam add` tworzy konto i przeprowadza logowanie, a `ccam import` rejestruje folder, który już masz, na przykład `~/.claude`. Ta strona opisuje też wyświetlanie listy kont, zmianę ich nazw i usuwanie.
@@ -168,7 +168,7 @@ Oba polecenia odmawiają działania, dopóki Claude Code jest uruchomiony jako t
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` wypisuje skrypt uzupełniania dla zsh, który uzupełnia też nazwy kont; przykład zapisuje go w pierwszym folderze z listy `fpath` powłoki zsh. `bash` i `powershell` działają tak samo, a dla każdej innej powłoki polecenie kończy się błędem `only bash, zsh and powershell are supported`.
+`ccam completion zsh` wypisuje skrypt uzupełniania dla zsh, który uzupełnia też nazwy kont; przykład zapisuje go w pierwszym folderze z listy `fpath` powłoki zsh. `bash`, `fish` i `powershell` działają tak samo, a dla każdej innej powłoki polecenie kończy się błędem `only bash, zsh, fish and powershell are supported`.
 
 ## Jak to działa
 

@@ -1,10 +1,10 @@
 ---
 title: "கணக்குகளைச் சேர்த்தல்"
 description: "ccam add-ஆல் Claude Code கணக்குகளைச் சேர்க்க, தொலைநிலைக் கணினியில் உள்நுழைய, இருக்கும் கோப்புறைகளை ccam import-ஆல் பதிவுசெய்ய, பட்டியலிட, பெயர் மாற்ற, நீக்க."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 ஒவ்வொரு ccam கணக்கும் தனக்கென ஓர் உள்நுழைவு உள்ள தனி Claude Code config கோப்புறை. `ccam add` புதிய கணக்கை உருவாக்கி அதில் உள்நுழையும்; `ccam import`, `~/.claude` போல உங்களிடம் ஏற்கெனவே உள்ள கோப்புறையைப் பதிவுசெய்யும். கணக்குகளைப் பட்டியலிடுவது, பெயர் மாற்றுவது, நீக்குவது பற்றியும் இந்தப் பக்கம் விளக்குகிறது.
@@ -168,7 +168,7 @@ ccam remove personal
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` ஒரு zsh completion ஸ்கிரிப்டை அச்சிடும்; அது கணக்குப் பெயர்களையும் தானாக நிரப்பும். மேலே உள்ள எடுத்துக்காட்டு அதை zsh-இன் `fpath`-இல் உள்ள முதல் கோப்புறையில் சேமிக்கிறது. `bash`, `powershell` இரண்டும் இதே போல வேலை செய்யும்; வேறு எந்த shell-க்கும் `only bash, zsh and powershell are supported` என்ற பிழை வரும்.
+`ccam completion zsh` ஒரு zsh completion ஸ்கிரிப்டை அச்சிடும்; அது கணக்குப் பெயர்களையும் தானாக நிரப்பும். மேலே உள்ள எடுத்துக்காட்டு அதை zsh-இன் `fpath`-இல் உள்ள முதல் கோப்புறையில் சேமிக்கிறது. `bash`, `fish`, `powershell` மூன்றும் இதே போல வேலை செய்யும்; வேறு எந்த shell-க்கும் `only bash, zsh, fish and powershell are supported` என்ற பிழை வரும்.
 
 ## இது எப்படி வேலை செய்கிறது
 

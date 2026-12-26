@@ -1,10 +1,10 @@
 ---
 title: "Zaɓar asusu don rubutun umarni"
 description: "ccam pick yana buga asusun da ya fi sarari don rubutun umarni, ya ba workers da aka fara tare asusai daban-daban, sannan ya fita da 75 idan babu mai sarari."
-updated: 2026-12-15
+updated: 2026-12-26
 order: 13
 translation: machine
-sourceHash: "82b9b21d7ac4"
+sourceHash: "7a4df80bbca1"
 ---
 
 `ccam pick` yana buga sunan asusun da ya fi sarari a cikin asusan da aka shiga da su, don rubutun umarni ya fara Claude Code da shi. Workers da aka fara a lokaci ɗaya kowannensu yana samun asusu dabam muddin akwai isassun asusai masu sarari, don haka tarin ayyukan `claude -p` yana rarrabuwa a kan asusanka maimakon ya shanye asusu ɗaya.
@@ -85,7 +85,7 @@ Idan asusun ya kai iyakarsa a tsakiyar aikin, `--fallback` kafin sunan asusun ya
 2. Yana ɗaukar kulle (`~/.local/state/ccam/picks.lock`), don zaɓuɓɓukan da ke gudana a lokaci ɗaya su faru ɗaya bayan ɗaya.
 3. Yana neman amfanin kowane asusu a lokaci ɗaya, kamar yadda `ccam usage` ke yi, tare da cache na daƙiƙa 60. Tagar da Claude Code ya ce ta cika tana ƙirguwa a 100% har zuwa sake saitinta ([rikodin iyaka](/features/usage#the-limit-record)), don haka asusun da ya kai iyakarsa yanzu-yanzu ba ya shiga ciki, ko da lambobinsa da aka ajiye suna nuna sarari.
 4. Da farko yana ware asusan da aka zaɓa cikin minti 2 da suka wuce, ko ta `ccam pick`, ko ta `ccam agent`, ko kuma ta [`auto_switch`](/features/auto-switch) lokacin da ya matsar da zama zuwa can (`~/.local/state/ccam/picks/<name>`; zaɓin da lokacinsa na nan gaba ne ba ya ƙirguwa). Sannan [ƙa'idodin zaɓi](/docs/account-selection#choosing-by-usage) na `ccam next --auto` suna zaɓa a cikin sauran: waɗanda ke ƙasa da `auto_max_usage` da farko, bisa dabarar, kuma ba sa taɓa zaɓar asusun da ya kai 100%. Idan hakan ya tsallake asusun da ƙa'idodin za su zaɓa in ba don shi ba, `reason` na `--json` yana faɗin haka: `30% of its 5 hours used; work was picked a moment ago`.
-5. Idan an zaɓi kowane asusu mai sarari kwanan nan, ƙa'idodin suna sake zaɓa a cikin dukansu, don haka da asusu uku, worker na huɗu yana raba ɗaya daga cikinsu.
+5. Idan an zaɓi kowane asusu mai sarari kwanan nan, workers na gaba suna zuwa inda kowannensu zai fi samun sarari: ccam yana raba sararin da asusu ke da shi (har zuwa `auto_max_usage`) da adadin workers da aka tura can cikin minti 2 da suka wuce, har da sabon. Idan akwai sarari na maki 80, 80 da 40 cikin ɗari, workers goma suna rabuwa 4, 4 da 2.
 6. Yana rubuta zaɓin, ya saki kullen, sannan ya buga sunan.
 
 Tazarar minti 2 tana da muhimmanci domin amfanin sabon aiki yana ɗaukar ɗan lokaci kafin ya bayyana a lambobin: in babu ita, workers biyar da aka fara tare duk za su ga asusu ɗaya a matsayin wanda ya fi sarari.

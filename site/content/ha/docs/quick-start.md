@@ -2,10 +2,10 @@
 title: "Saitin farko"
 metaTitle: "Saitin farko: ƙara da sauya asusun Claude Code"
 description: "Saita ccam tun daga farko: ƙara asusanka na Claude Code, kawo saitunanka, ba kowanne gajeren umarni kamar ccwork, kunna plugin ɗin, ka kuma duba amfani."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 Wannan shafin zai bi da kai tun daga lokacin da ka gama girka ccam har ka kai ga asusan da za ka iya sauyawa tsakaninsu da kalma ɗaya. Ka fara [girka ccam](/docs/install); yana buƙatar Claude Code. Idan kana amfani da Claude Code tuni, ka karanta [Kana amfani da ~/.claude tuni?](#already-using-claude) a ƙarshen shafin kafin ka fara.
@@ -25,13 +25,13 @@ Mataimakin saitawa (wizard) zai tambaye ka suna kamar `personal` ko `work`, abub
 
 ## 2. Kawo saitunanka da ke akwai
 
-Idan ka taɓa amfani da Claude Code a baya, saitunanka, `CLAUDE.md` da extensions suna cikin `~/.claude`, sabobin MCP naka kuma suna cikin `~/.claude.json`. Kwafe su zuwa rukunin `default` da ake rabawa, don kowane asusu ya same su:
+Idan ka taɓa amfani da Claude Code a baya, saitunanka, `CLAUDE.md` da extensions suna cikin `~/.claude`, sabobin MCP naka kuma suna cikin `~/.claude.json`. Bayan asusu na farko, mataimakin saitawa yana tayin kwafe su zuwa rukunin `default` da ake rabawa, don kowane asusu ya same su. Idan ka ce a'a, ko ka ƙara asusun ba tare da mataimakin ba, gudanar da shi da kanka:
 
 ```sh
 ccam migrate
 ```
 
-ccam zai nuna maka abin da zai kwafa, ya tambaye ka kafin ya fara. Karanta `~/.claude` kawai yake yi, ba ya taɓa kwafar bayanan shiga, kuma ba ya haɗa da tarihin tattaunawa sai ka ƙara `--history`. Don cikakken bayani, duba [kwafar saitin da ke akwai](/features/share#copy-an-existing-setup).
+Ko ta wace hanya, ccam zai nuna maka abin da zai kwafa, ya tambaye ka kafin ya fara. Karanta `~/.claude` kawai yake yi, ba ya taɓa kwafar bayanan shiga, kuma ba ya haɗa da tarihin tattaunawa sai ka ƙara `--history`. Don cikakken bayani, duba [kwafar saitin da ke akwai](/features/share#copy-an-existing-setup).
 
 ## 3. Ƙara asusu na biyu
 

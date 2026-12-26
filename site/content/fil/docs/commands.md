@@ -2,10 +2,10 @@
 title: "Sanggunian ng mga command"
 metaTitle: "Sanggunian ng mga command ng ccam"
 description: "Bawat command at option ng ccam, mula sa ccam add at ccam <name> hanggang sa ccam usage, ccam next at ccam doctor."
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 Ilagay ang `--dry-run` bago ang command para makita ang gagawin nito nang hindi talaga ito ginagawa, halimbawa `ccam --dry-run work`. Gumagana ito sa pagsisimula ng Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) at sa `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` at `doctor --fix`. Tinatanggap ito ng mga command na nagbabasa lang, gaya ng `list`, `usage`, `share` at `ext`, at wala rin namang binabago ang mga ito. Tinatanggihan ito ng iba sa halip na tumakbo, kasama ang `group rename`.
@@ -132,7 +132,7 @@ Inililipat ng `ccam mcp import <account>` sa group nito ang mga server na ang ac
 - Ini-install ng `ccam update` ang pinakabagong release ng ccam, at sinasabi lang ng `ccam update --check` kung may mas bago.
 - Inaalis ng `ccam uninstall` ang bawat account, ang mga folder ng ccam at ang ccam mismo.
 - Ipi-print ng `ccam version`, `ccam -v` at `ccam --version` ang bersyon.
-- Ipi-print ng `ccam completion bash` ang completion script para sa bash; ganoon din gumagana ang `zsh` at `powershell`.
+- Ipi-print ng `ccam completion bash` ang completion script para sa bash; ganoon din gumagana ang `zsh`, `fish` at `powershell`.
 
 Sinusuri ng `ccam update` ang SHA-256 checksum ng release bago nito palitan ang ccam, at ini-install ng `--version v0.2.0` ang isang partikular na release. Gamit ang apt naman ina-update ang ccam na in-install mula sa `.deb` package. Tingnan ang [pag-update](/docs/install#update).
 

@@ -2,10 +2,10 @@
 title: 처음 설정하기
 metaTitle: "처음 설정하기: Claude Code 계정 추가와 전환"
 description: "ccam을 처음부터 설정합니다. Claude Code 계정을 추가하고, 기존 설정을 가져오고, ccwork 같은 단축 명령을 만들고, 플러그인을 켜고, 사용량을 확인합니다."
-updated: 2026-12-22
+updated: 2026-12-26
 order: 2
 translation: machine
-sourceHash: "7582b43ac07f"
+sourceHash: "a786d54356d8"
 ---
 
 설치를 막 마친 상태에서 시작해, 명령 한 단어로 계정을 바꿔 가며 쓸 수 있을 때까지 안내합니다. 먼저 [ccam을 설치](/docs/install)하세요. Claude Code가 설치되어 있어야 합니다. 이미 Claude Code를 쓰고 있다면 시작하기 전에 이 페이지 끝의 [이미 ~/.claude를 쓰고 있다면](#already-using-claude)을 읽어 보세요.
@@ -25,13 +25,13 @@ ccam add
 
 ## 2. 기존 설정 가져오기
 
-Claude Code를 써 왔다면 설정, `CLAUDE.md`, 확장 기능은 `~/.claude`에, MCP 서버는 `~/.claude.json`에 있습니다. 이것들을 공유 그룹인 `default`에 복사해 두면 모든 계정이 같은 설정을 씁니다.
+Claude Code를 써 왔다면 설정, `CLAUDE.md`, 확장 기능은 `~/.claude`에, MCP 서버는 `~/.claude.json`에 있습니다. 첫 계정을 추가하고 나면 마법사가 이것들을 공유 그룹인 `default`에 복사할지 묻습니다. 복사하면 모든 계정이 같은 설정을 씁니다. 그때 복사하지 않았거나 마법사 없이 계정을 추가했다면 직접 실행하세요.
 
 ```sh
 ccam migrate
 ```
 
-ccam은 무엇을 복사할지 먼저 보여 주고 확인을 받습니다. `~/.claude`는 읽기만 하고, 로그인 정보는 절대 복사하지 않으며, 대화 기록은 `--history`를 붙였을 때만 복사합니다. 자세한 내용은 [기존 설정 복사하기](/features/share#copy-an-existing-setup)를 참고하세요.
+어느 쪽이든 ccam은 무엇을 복사할지 먼저 보여 주고 확인을 받습니다. `~/.claude`는 읽기만 하고, 로그인 정보는 절대 복사하지 않으며, 대화 기록은 `--history`를 붙였을 때만 복사합니다. 자세한 내용은 [기존 설정 복사하기](/features/share#copy-an-existing-setup)를 참고하세요.
 
 ## 3. 두 번째 계정 추가
 

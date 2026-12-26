@@ -2,10 +2,10 @@
 title: "ข้อมูลอ้างอิงคำสั่ง"
 metaTitle: "ข้อมูลอ้างอิงคำสั่ง ccam"
 description: "คำสั่งและตัวเลือกทั้งหมดของ ccam ตั้งแต่ ccam add และ ccam <name> ไปจนถึง ccam usage, ccam next และ ccam doctor"
-updated: 2026-12-23
+updated: 2026-12-26
 order: 5
 translation: machine
-sourceHash: "8ae3296beec6"
+sourceHash: "28f919909806"
 ---
 
 ใส่ `--dry-run` ไว้หน้าคำสั่งเพื่อดูว่าคำสั่งจะทำอะไรโดยไม่ลงมือทำจริง เช่น `ccam --dry-run work` ใช้ได้ตอนเริ่ม Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) และใช้กับ `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` และ `doctor --fix` ได้ คำสั่งที่อ่านอย่างเดียว เช่น `list`, `usage`, `share` และ `ext` รับตัวเลือกนี้ได้ และไม่เปลี่ยนอะไรอยู่แล้ว ส่วนคำสั่งที่เหลือจะปฏิเสธแทนที่จะรัน รวมถึง `group rename` ด้วย
@@ -132,7 +132,7 @@ ccam ไม่คัดลอกการลงชื่อเข้าใช้
 - `ccam update` ติดตั้ง ccam รุ่นล่าสุด ส่วน `ccam update --check` แค่บอกว่ามีรุ่นใหม่กว่าหรือไม่
 - `ccam uninstall` ลบทุกบัญชี โฟลเดอร์ของ ccam และตัว ccam เอง
 - `ccam version`, `ccam -v` และ `ccam --version` พิมพ์เวอร์ชัน
-- `ccam completion bash` พิมพ์สคริปต์เติมคำอัตโนมัติสำหรับ bash ส่วน `zsh` และ `powershell` ก็ใช้แบบเดียวกัน
+- `ccam completion bash` พิมพ์สคริปต์เติมคำอัตโนมัติสำหรับ bash ส่วน `zsh`, `fish` และ `powershell` ก็ใช้แบบเดียวกัน
 
 `ccam update` ตรวจ checksum SHA-256 ของรุ่นนั้นก่อนแทนที่ ccam และ `--version v0.2.0` ติดตั้งรุ่นที่ระบุ ส่วน ccam ที่ติดตั้งจากแพ็กเกจ `.deb` ให้อัปเดตด้วย apt แทน ดู[การอัปเดต](/docs/install#update)
 

@@ -1,10 +1,10 @@
 ---
 title: "खाती जोडणे"
 description: "ccam add ने Claude Code खाती जोडा, रिमोट मशीनवर साइन इन करा, आधीपासून असलेले फोल्डर ccam import ने नोंदवा, आणि खात्यांची यादी पाहा, नाव बदला किंवा खाती काढा."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 प्रत्येक ccam खाते म्हणजे स्वतःचे लॉगिन असलेला Claude Code चा वेगळा config फोल्डर. `ccam add` नवीन खाते तयार करून त्यात साइन इन करते, आणि `ccam import` तुमच्याकडे आधीपासून असलेला `~/.claude` सारखा फोल्डर नोंदवते. खात्यांची यादी पाहणे, नाव बदलणे आणि खाती काढणे हेही याच पानावर आहे.
@@ -168,7 +168,7 @@ Claude Code त्या खात्याने चालू असतान�
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` zsh साठीची completion स्क्रिप्ट छापते; ती खात्यांची नावेही पूर्ण करते. वरचे उदाहरण ही स्क्रिप्ट zsh च्या `fpath` मधील पहिल्या फोल्डरमध्ये सेव्ह करते. `bash` आणि `powershell` साठीही हे असेच चालते; इतर कोणताही शेल दिला तर `only bash, zsh and powershell are supported` अशी त्रुटी येते.
+`ccam completion zsh` zsh साठीची completion स्क्रिप्ट छापते; ती खात्यांची नावेही पूर्ण करते. वरचे उदाहरण ही स्क्रिप्ट zsh च्या `fpath` मधील पहिल्या फोल्डरमध्ये सेव्ह करते. `bash`, `fish` आणि `powershell` साठीही हे असेच चालते; इतर कोणताही शेल दिला तर `only bash, zsh, fish and powershell are supported` अशी त्रुटी येते.
 
 ## हे कसे काम करते
 

@@ -1,10 +1,10 @@
 ---
 title: "એકાઉન્ટ ઉમેરવાં"
 description: "ccam add વડે Claude Code એકાઉન્ટ ઉમેરો, રિમોટ મશીન પર સાઇન ઇન કરો, ccam import વડે હાલનાં ફોલ્ડર રજિસ્ટર કરો, અને એકાઉન્ટ જુઓ, નામ બદલો કે દૂર કરો."
-updated: 2026-11-29
+updated: 2026-12-26
 order: 1
 translation: machine
-sourceHash: "bc1d19844cfa"
+sourceHash: "710d1d1f0a06"
 ---
 
 ccam નું દરેક એકાઉન્ટ પોતાના લૉગિન સાથેનું અલગ Claude Code કૉન્ફિગ ફોલ્ડર છે. `ccam add` નવું એકાઉન્ટ બનાવીને તેમાં સાઇન ઇન કરે છે, અને `ccam import` તમારી પાસે પહેલેથી હોય તેવું `~/.claude` જેવું ફોલ્ડર રજિસ્ટર કરે છે. એકાઉન્ટની યાદી જોવાની, નામ બદલવાની અને એકાઉન્ટ દૂર કરવાની રીત પણ આ પેજ પર છે.
@@ -168,7 +168,7 @@ Claude Code એ એકાઉન્ટ તરીકે ચાલતું હો�
 ccam completion zsh > "${fpath[1]}/_ccam"
 ```
 
-`ccam completion zsh` zsh માટેની completion સ્ક્રિપ્ટ છાપે છે, જે એકાઉન્ટનાં નામ પણ પૂરાં કરે છે. ઉપરના ઉદાહરણમાં સ્ક્રિપ્ટ zsh ના `fpath` ના પહેલા ફોલ્ડરમાં સેવ થાય છે. `bash` અને `powershell` પણ આ જ રીતે ચાલે છે; બીજા કોઈ શેલ માટે કમાન્ડ `only bash, zsh and powershell are supported` સાથે નિષ્ફળ જાય છે.
+`ccam completion zsh` zsh માટેની completion સ્ક્રિપ્ટ છાપે છે, જે એકાઉન્ટનાં નામ પણ પૂરાં કરે છે. ઉપરના ઉદાહરણમાં સ્ક્રિપ્ટ zsh ના `fpath` ના પહેલા ફોલ્ડરમાં સેવ થાય છે. `bash`, `fish` અને `powershell` પણ આ જ રીતે ચાલે છે; બીજા કોઈ શેલ માટે કમાન્ડ `only bash, zsh, fish and powershell are supported` સાથે નિષ્ફળ જાય છે.
 
 ## કેવી રીતે કામ કરે છે
 
