@@ -1210,3 +1210,14 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - 원인: 환경에 `MallocStackLogging`으로 시작하는 변수가 있으면(값이 `0`이어도) macOS의 malloc이 기록 프레임워크를 불러온다. 그러면 ccam이 `security` 등을 띄우려고 fork한 자식이 exec하기 전에 이 줄을 터미널에 쓴다. 프로그램을 띄우기 전이라 `cmd.Stderr`로는 막을 수 없다.
 - 고침: malloc은 `main` 전에 변수를 읽으므로, 하위 명령과 대시보드(`routeCLI`)는 이 변수가 있을 때만 변수를 빼고 자신을 다시 exec한다(`withoutMallocLogging`). 실행 경로(`ccam <이름>`)는 바뀌지 않는다. 첫 프로세스가 `main` 전에 쓰는 한 줄(`could not tag MSL-related memory…`)은 막을 수 없지만 대시보드가 그려지기 전이다.
 - 테스트: app `TestDropMallocLogging`, e2e `TestMallocStackLoggingDoesNotWriteOverCcam`(macOS에서만, pty).
+
+## 2026-12-26: 비슷한 서비스 조사 뒤의 개선
+
+- 소유자 요청: 조사에서 나온 개선점 여섯을 1번부터 적용하고, 홈페이지에 강점을 설명하는 섹션을 둔다.
+- 1번, 다른 계정으로 이어 갈 때의 계정 변경 확인 창(Claude Code 2.1.339부터): ccam에서는 뜨지 않아 바꾸지 않았다. 가짜 계정과 가짜 API로 `-p`와 대화형, `--resume <id>`와 `--fork-session`을 모두 돌려 창이 없었고, 이 Mac의 실제 기록에서도 `auto_switch`가 같은 세션 id로 옮긴 대화 100여 개가 2.1.346~2.1.358에서 바로 이어졌다(Team 좌석끼리만). 개인 요금제는 가짜 계정으로만 봤고, 2.1.341의 `claude -p` 중단은 Claude Code가 차례로 켜는 중이라 나중에 나타날 수 있다. 그때는 `--allow-account-switch`나 항상 fork가 답이다.
+- 3번, 작업을 고르게 나누기: 모든 계정이 2분 안에 골라졌으면 `spread`가 `Policy.Share`로 고른다. `auto_max_usage`(없으면 100)까지 남은 여유를 (최근에 고른 수 + 1)로 나눈 값이 가장 큰 계정이고, 같으면 정책이 고른다. 그래서 `picks/<이름>`은 최근 2분의 고른 시각을 한 줄에 하나씩 담는다(옛 ccam은 mtime만 보므로 함께 써도 된다). `dropPick`은 자기 시각 하나만 지운다. 전에는 30개 중 26개가 한 계정으로 갔다(2026-12-24의 남은 것).
+- 4번, 설치와 첫 설정: `ccam completion fish`. 첫 계정을 마법사로 추가하면 `Tip: run ccam migrate` 대신 바로 복사할지 묻고, y면 `ccam migrate`의 체크 목록과 계획으로 이어진다. 옵션을 준 `ccam add`는 스크립트에서도 쓰므로 전처럼 안내만 한다. 마법사에서 답하면(아니요 포함) `~/.claude`를 본 것으로 기록해 대시보드가 같은 것을 다시 묻지 않고, 대시보드에서 추가한 첫 계정은 돌아간 대시보드가 물으므로 마법사가 묻지 않는다.
+- 5번: 비교 페이지에 Orca, T3 Code, cc-switch 절을 더했다(문서와 소스 확인, 설치하지 않음).
+- 하지 않은 것: 2번 VS Code의 폴더별 계정(`claudeProcessWrapper`)은 이 Mac에 VS Code가 없어 확인할 수 없다. 4번의 Homebrew·winget은 바깥 저장소와 계정이 필요하다. 6번 Windows의 `auto_switch`는 대화형 claude를 끝낼 방법이 강제 종료뿐이라 두었다. 셋 다 소유자가 정한다.
+- 리뷰(다른 작업자): 중간 1(`auto_max_usage`를 모두 넘으면 모델의 주간 한도를 빼고 나눔), 낮음 3(대시보드의 되풀이 질문, `dropPick` 뒤의 mtime, 도움말). 모두 고쳤다.
+- 테스트: usage `TestPolicyShare`, cli `TestPickSharesManyWorkersByRoom`·`TestRecentPicks`, e2e `TestWizardOffersToCopyClaudeHome`(pty), 사이트 `the home page lists ccam's strengths…`.
