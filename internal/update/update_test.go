@@ -555,6 +555,9 @@ func TestPackageManagerInstallRefused(t *testing.T) {
 		{"linux", "Cellar/ccam/0.2.0/bin/ccam", "brew upgrade ccam"},
 		{"windows", `\Microsoft\WinGet\Packages\jhyunwoo.ccam_Microsoft.Winget.Source_8wekyb3d8bbwe\ccam.exe`, "winget upgrade jhyunwoo.ccam"},
 	} {
+		if runtime.GOOS == "windows" && c.goos != "windows" {
+			continue // its paths have no /Cellar/
+		}
 		u := setup(t, "0.2.0", release())
 		u.GOOS = c.goos
 		if c.goos == "windows" {
