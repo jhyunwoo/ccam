@@ -1,8 +1,8 @@
 #!/bin/sh
 # Releases ccam from this machine: scripts/release.sh vX.Y.Z [notes.md]
 # Runs scripts/ci.sh, tags main, publishes the GitHub release with
-# goreleaser and installs it the way users do. notes.md, when given, goes
-# above the commit list in the release notes.
+# goreleaser, installs it the way users do and updates the Homebrew tap.
+# notes.md, when given, goes above the commit list in the release notes.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -42,3 +42,4 @@ esac
 HOME="$tmp/home" "$tmp/home/.local/bin/ccam" --help |
   perl -CS -ne 'if (/\p{Hangul}/) { print "Hangul: $_"; $bad = 1 } END { exit($bad ? 1 : 0) }'
 echo "release: $tag published and installs"
+scripts/homebrew.sh "$tag"
