@@ -1,6 +1,7 @@
 package usage
 
 import (
+	"maps"
 	"strings"
 	"testing"
 	"time"
@@ -277,6 +278,36 @@ func TestPolicyWhyPriority(t *testing.T) {
 	}{{[]*Report{a, b}, true}, {[]*Report{b, c}, true}, {[]*Report{c, rep("e", 1, time.Hour, 1)}, false}} {
 		if got := (Policy{}).Ranked(k.in); got != k.want {
 			t.Errorf("Ranked(%s, %s) = %v, want %v", k.in[0].Name, k.in[1].Name, got, k.want)
+		}
+	}
+}
+
+// Share counts the room up to MaxUsage and, over it, up to 100%, in every
+// window the policy judges by, the model's too.
+func TestPolicyShare(t *testing.T) {
+	opus := func(pct float64) Scoped { return Scoped{Name: "Opus", Window: Window{Percent: pct, Known: true}} }
+	cases := []struct {
+		name   string
+		policy Policy
+		from   []*Report
+		want   map[string]int
+	}{
+		{"by room", Policy{}, []*Report{rep("a", 20, time.Hour, 10), rep("b", 60, time.Hour, 10)}, map[string]int{"a": 8, "b": 4}},
+		{"up to max", Policy{MaxUsage: 80}, []*Report{rep("a", 20, time.Hour, 10), rep("b", 70, time.Hour, 10), rep("over", 85, time.Hour, 10)}, map[string]int{"a": 11, "b": 1}},
+		{"over max, by the model's week", Policy{MaxUsage: 80, Model: "opus"}, []*Report{rep("a", 10, time.Hour, 10, opus(99)), rep("b", 50, time.Hour, 50, opus(82))}, map[string]int{"b": 12}},
+		{"full", Policy{}, []*Report{rep("a", 100, time.Hour, 10)}, map[string]int{"": 12}},
+	}
+	for _, c := range cases {
+		got := map[string]int{}
+		for range 12 {
+			name := ""
+			if r := c.policy.Share(c.from, func(r *Report) int { return got[r.Name] }, fixedNow); r != nil {
+				name = r.Name
+			}
+			got[name]++
+		}
+		if !maps.Equal(got, c.want) {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
 		}
 	}
 }

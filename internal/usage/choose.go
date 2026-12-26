@@ -134,6 +134,29 @@ func (p Policy) pool(reports []*Report) (rs []*Report, over bool) {
 	return overs, true
 }
 
+// Share returns the account to use when every one Choose would take was given
+// work a moment ago (taken says how often): among the same accounts, the one
+// with the most room left for each piece of work, the next one counted too.
+// Accounts with the same share are chosen between as Choose does.
+func (p Policy) Share(reports []*Report, taken func(*Report) int, now time.Time) *Report {
+	rs, over := p.pool(p.ranked(reports))
+	top, tied := p.max(), p
+	if over {
+		top, tied = 100, Policy{}
+	}
+	var most []*Report
+	best := 0.0
+	for _, r := range rs {
+		switch share := (top - p.peak(r)) / float64(taken(r)+1); {
+		case most == nil || share > best:
+			most, best = []*Report{r}, share
+		case share == best:
+			most = append(most, r)
+		}
+	}
+	return tied.best(most, now)
+}
+
 // Rank orders priorities: a lower number first, none (0) after every number.
 func Rank(r *Report) int {
 	if r.Priority <= 0 {

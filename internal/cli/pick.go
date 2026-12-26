@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -39,7 +41,8 @@ func pickCmd(e *env) *cobra.Command {
 		Short: "Print the account with the most room, for scripts and parallel workers",
 		Long: "Chooses a logged-in account by usage, the way next --auto does, and prints its\n" +
 			"name. Calls made within 2 minutes of each other get different accounts while\n" +
-			"there are enough accounts with room, so workers started together spread out.\n" +
+			"there are enough accounts with room, so workers started together spread out;\n" +
+			"further ones go where the most room is left for each.\n" +
 			"With --model, that model's weekly limit counts too. With no account to pick,\n" +
 			"ccam exits with code 75; --wait waits for an account to reset instead.",
 		Example: "  ccam \"$(ccam pick)\" -p \"fix the failing tests\"\n" +
@@ -121,17 +124,73 @@ func pickPath(e *env, name string) string { return filepath.Join(e.paths.State, 
 // picksLock is held while an account is chosen and marked as picked.
 func picksLock(e *env) string { return filepath.Join(e.paths.State, "picks.lock") }
 
-// notePick records that account name was picked now.
-func notePick(e *env, name string, now time.Time) {
-	_ = fsutil.WriteFast(pickPath(e, name), []byte(now.UTC().Format(time.RFC3339)))
+// recentPicks counts the picks of account name within recentPick. A pick dated
+// after now (the clock was set back) is not recent.
+func recentPicks(e *env, name string, now time.Time) int {
+	recent := func(at time.Time) bool { return !at.After(now) && now.Sub(at) < recentPick }
+	info, err := os.Stat(pickPath(e, name))
+	if err != nil {
+		return 0
+	}
+	times := pickTimes(e, name)
+	if len(times) == 0 {
+		times = []time.Time{info.ModTime()} // unreadable: at least one
+	}
+	n := 0
+	for _, at := range times {
+		if recent(at) {
+			n++
+		}
+	}
+	return n
 }
 
-// dropPick takes back what notePick recorded at at, unless account name was
-// picked again since.
+// pickTimes are the times notePick recorded for account name.
+func pickTimes(e *env, name string) []time.Time {
+	data, _ := os.ReadFile(pickPath(e, name))
+	var out []time.Time
+	for line := range strings.Lines(string(data)) {
+		if at, err := time.Parse(time.RFC3339, strings.TrimSpace(line)); err == nil {
+			out = append(out, at)
+		}
+	}
+	return out
+}
+
+// writePicks saves times, the latest last. An older ccam goes by the file's
+// time, so it is the latest pick's.
+func writePicks(e *env, name string, times []time.Time) {
+	var b strings.Builder
+	for _, at := range times {
+		b.WriteString(at.UTC().Format(time.RFC3339) + "\n")
+	}
+	last := times[len(times)-1]
+	if fsutil.WriteFast(pickPath(e, name), []byte(b.String())) == nil {
+		_ = os.Chtimes(pickPath(e, name), last, last)
+	}
+}
+
+// notePick records that account name was picked now, beside its other recent
+// picks.
+func notePick(e *env, name string, now time.Time) {
+	times := slices.DeleteFunc(pickTimes(e, name), func(at time.Time) bool { return at.After(now) || now.Sub(at) >= recentPick })
+	writePicks(e, name, append(times, now))
+}
+
+// dropPick takes back the pick notePick recorded at at; the account's other
+// picks stay.
 func dropPick(e *env, name string, at time.Time) {
-	path := pickPath(e, name)
-	if data, err := os.ReadFile(path); err == nil && string(data) == at.UTC().Format(time.RFC3339) {
-		_ = os.Remove(path)
+	if l, err := waitLock(picksLock(e), time.Second); err == nil {
+		defer l.Unlock()
+	}
+	times := pickTimes(e, name)
+	i := slices.IndexFunc(times, at.Truncate(time.Second).Equal)
+	switch {
+	case i < 0:
+	case len(times) == 1:
+		_ = os.Remove(pickPath(e, name))
+	default:
+		writePicks(e, name, slices.Delete(times, i, i+1))
 	}
 }
 
@@ -158,19 +217,20 @@ func pickOnce(e *env, cfg *config.Config, profs []*config.Profile, p usage.Polic
 }
 
 // spread chooses by p among reports, the accounts picked within recentPick
-// (by ccam pick, or by an auto_switch hook) last.
+// (by ccam pick, or by an auto_switch hook) last. When all of them were, it
+// shares the work out by the room they have, counting those picks.
 func spread(e *env, p usage.Policy, reports []*usage.Report, now time.Time) *usage.Report {
+	taken := map[*usage.Report]int{}
 	var fresh []*usage.Report
 	for _, r := range reports {
-		// A mark dated after now (the clock was set back) is not recent.
-		if info, err := os.Stat(pickPath(e, r.Name)); err != nil || info.ModTime().After(now) || now.Sub(info.ModTime()) >= recentPick {
+		if taken[r] = recentPicks(e, r.Name, now); taken[r] == 0 {
 			fresh = append(fresh, r)
 		}
 	}
 	if best := p.Choose(fresh, now); best != nil {
 		return best
 	}
-	return p.Choose(reports, now)
+	return p.Share(reports, func(r *usage.Report) int { return taken[r] }, now)
 }
 
 // waitLock takes the flock at path, retrying until timeout.

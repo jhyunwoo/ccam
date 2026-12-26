@@ -2,6 +2,7 @@ package cli
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -26,6 +27,62 @@ func TestPickSpreadsWorkersOverAccounts(t *testing.T) {
 	// picked recently, the lowest again.
 	if want := []string{"work", "personal", "side", "work"}; !slices.Equal(got, want) {
 		t.Fatalf("picked %v, want %v", got, want)
+	}
+}
+
+// Once every account was picked, more workers share them by the room each has
+// left, instead of all going to the one with the most.
+func TestPickSharesManyWorkersByRoom(t *testing.T) {
+	c := newTestCLI(t, map[string]int{"personal": 20, "work": 20, "side": 60})
+	got := map[string]int{}
+	for range 24 {
+		out, errOut, code := c.run("", "pick")
+		if code != 0 {
+			t.Fatalf("%d %s", code, errOut)
+		}
+		got[strings.TrimSpace(out)]++
+	}
+	// 80, 80 and 40 points of room.
+	if want := map[string]int{"personal": 10, "work": 10, "side": 4}; !maps.Equal(got, want) {
+		t.Fatalf("picked %v, want %v", got, want)
+	}
+}
+
+// A pick counts for 2 minutes, each on its own, and one taken back no longer
+// counts while the others do.
+func TestRecentPicks(t *testing.T) {
+	e := &env{paths: newTestCLI(t, nil).p}
+	now := time.Now().Truncate(time.Second)
+	count := func(at time.Time) int { return recentPicks(e, "work", at) }
+	if n := count(now); n != 0 {
+		t.Fatalf("never picked: %d", n)
+	}
+	for _, at := range []time.Time{now.Add(-3 * time.Minute), now.Add(-time.Minute), now, now} {
+		notePick(e, "work", at)
+	}
+	if n := count(now); n != 3 {
+		t.Errorf("picked three times in 2 minutes: %d", n)
+	}
+	if n := count(now.Add(90 * time.Second)); n != 2 {
+		t.Errorf("90 seconds later: %d", n)
+	}
+	dropPick(e, "work", now)
+	if n := count(now); n != 2 {
+		t.Errorf("after one was taken back: %d", n)
+	}
+	dropPick(e, "work", now)
+	// An older ccam goes by the file's time.
+	if info, err := os.Stat(pickPath(e, "work")); err != nil || !info.ModTime().Equal(now.Add(-time.Minute)) {
+		t.Errorf("the mark's time: %v %v", info, err)
+	}
+	dropPick(e, "work", now.Add(-time.Minute))
+	if n := count(now); n != 0 || fileThere(pickPath(e, "work")) {
+		t.Errorf("after all were taken back: %d", n)
+	}
+	// The mark of an older ccam, or one that cannot be read, is one pick.
+	markPicked(t, pickPath(e, "work"), now)
+	if n := count(now); n != 1 {
+		t.Errorf("a mark without times: %d", n)
 	}
 }
 
