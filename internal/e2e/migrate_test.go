@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 // seedClaude writes an existing Claude Code setup into the harness's
@@ -87,6 +88,52 @@ func TestMigrateDryRunChangesNothing(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(h.home, "data", "groups", "default", "settings.json")); err == nil {
 		t.Error("answering no copied anyway")
+	}
+}
+
+// After the first account the wizard asks to copy ~/.claude and goes on to
+// migrate's checklist and plan; no leaves it for later.
+func TestWizardOffersToCopyClaudeHome(t *testing.T) {
+	for _, yes := range []bool{true, false} {
+		h := newHarness(t)
+		home := h.seedClaude()
+		before := treeState(t, home)
+		term := h.startTerminal(h.home, ccamBin+" add personal", "FAKE_EMAIL=me@example.com", "TERM=xterm-256color")
+		step := func(shown, keys string) {
+			t.Helper()
+			term.shows(t, shown)
+			term.in.Write([]byte(keys))
+		}
+		step("sign in?", "\r")
+		step("Login tokens are never shared.", "\r")
+		step("Create a shortcut command", "\r")
+		step("Add this account?", "\r")
+		if yes {
+			step("into group default, for every account in it?", "y\n")
+			step("enter to show the plan", "\r")
+			step("Copy these into group default? [y/N]", "y\n")
+		} else {
+			step("into group default, for every account in it?", "\n")
+		}
+		out, err := term.wait(20 * time.Second)
+		if err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		_, err = os.Stat(filepath.Join(h.home, "data", "groups", "default", "skills", "review", "SKILL.md"))
+		if copied := err == nil; copied != yes || strings.Contains(out, "Not copied; `ccam migrate` does it later.") == yes || strings.Contains(out, "Tip:") {
+			t.Errorf("answered %v, copied %v:\n%s", yes, copied, out)
+		}
+		if !reflect.DeepEqual(before, treeState(t, home)) {
+			t.Error("~/.claude changed")
+		}
+		// The dashboard does not ask the same again.
+		term = h.startTerminal(h.home, ccamBin, "TERM=xterm-256color")
+		term.shows(t, "for shortcuts")
+		time.Sleep(2 * time.Second) // it looks at ~/.claude once it is drawn
+		term.in.Write([]byte("q"))
+		if out, err := term.wait(20 * time.Second); err != nil || strings.Contains(out, "Copy from ~/.claude") {
+			t.Errorf("the dashboard after answering %v: %v\n%s", yes, err, out)
+		}
 	}
 }
 

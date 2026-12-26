@@ -40,7 +40,8 @@ func addCmd(e *env) *cobra.Command {
 		Use:   "add [name]",
 		Short: "Add an account: create profile → log in → optional shortcut",
 		Long: "Run on a terminal without options, a wizard asks for the name, the groups\n" +
-			"and whether to create a shortcut command (and its name).\n" +
+			"and whether to create a shortcut command (and its name). After the first\n" +
+			"account it offers to copy your ~/.claude into group default, as `ccam migrate` does.\n" +
 			"Otherwise no shortcut is created unless --shortcut names one.\n\n" +
 			"The account joins group default (created to share MCP servers, settings,\n" +
 			"CLAUDE.md and extensions if there is none), the groups given with --group,\n" +
@@ -143,6 +144,7 @@ type newAccount struct {
 	login    bool
 	shortcut string
 	api      *config.API
+	wizard   bool // added by the wizard of `ccam add`, which may ask more
 }
 
 // joinNew puts a new account in groups, creating a missing one with items.
@@ -291,18 +293,51 @@ func addProfile(e *env, a newAccount) error {
 	}
 	e.printf("✓ %s (%s) added\n", name, accountLabel(prof))
 	printShortcut(e, prof)
-	if claudeDir := filepath.Join(e.paths.Home, ".claude"); len(cfg.Profiles) == 1 {
-		// Claude Code reads an account's own .claude.json, so the MCP
-		// servers plain claude has in ~/.claude.json are not there.
-		from, servers := migrate.HomeOnly(claudeDir, e.paths.Home, nil, nil)
+	if len(cfg.Profiles) == 1 {
+		return offerMigrate(e, cfg, a)
+	}
+	return nil
+}
+
+// offerMigrate tells after the first account that ~/.claude can be copied into
+// the shared group; after the wizard it asks, and starts `ccam migrate`.
+func offerMigrate(e *env, cfg *config.Config, a newAccount) error {
+	claudeDir := filepath.Join(e.paths.Home, ".claude")
+	// Claude Code reads an account's own .claude.json, so the MCP
+	// servers plain claude has in ~/.claude.json are not there.
+	from, servers := migrate.HomeOnly(claudeDir, e.paths.Home, nil, nil)
+	content := migrate.HasContent(claudeDir)
+	if _, shared := cfg.FindGroup("default"); a.wizard && shared && slices.Contains(a.groups, "default") && (content || len(servers) > 0) {
+		what := fmt.Sprintf("Claude Code settings (%s)", claudeDir)
 		switch {
-		case migrate.HasContent(claudeDir) && len(servers) > 0:
-			e.printf("Tip: run `ccam migrate` to copy your existing Claude Code settings (%s) and MCP servers (%s) into the shared group.\n", claudeDir, strings.Join(servers, ", "))
-		case migrate.HasContent(claudeDir):
-			e.printf("Tip: run `ccam migrate` to copy your existing Claude Code settings (%s) into the shared settings.\n", claudeDir)
-		case len(servers) > 0:
-			e.printf("Tip: the MCP servers in %s (%s) are not in ccam's accounts; `ccam migrate --mcp` copies them into the shared group.\n", from, strings.Join(servers, ", "))
+		case content && len(servers) > 0:
+			what += fmt.Sprintf(" and MCP servers (%s)", strings.Join(servers, ", "))
+		case !content:
+			what = fmt.Sprintf("MCP servers (%s) in %s", strings.Join(servers, ", "), from)
 		}
+		if e.confirm(fmt.Sprintf("Copy your existing %s into group default, for every account in it? You choose what; the originals stay as they are.", what)) {
+			m := migrateCmd(e)
+			if err := m.RunE(m, nil); err != nil { // the account is added all the same
+				fmt.Fprintf(e.stderr, "Could not copy: %v\nTry again later with `ccam migrate`.\n", err)
+				return nil
+			}
+		} else {
+			e.printf("Not copied; `ccam migrate` does it later.\n")
+		}
+		// The dashboard asks the same as it opens; this was the answer.
+		be := backend{e: e}
+		if o, err := be.HomeChanges(); err == nil && o != nil {
+			_ = be.SkipHome(o)
+		}
+		return nil
+	}
+	switch {
+	case content && len(servers) > 0:
+		e.printf("Tip: run `ccam migrate` to copy your existing Claude Code settings (%s) and MCP servers (%s) into the shared group.\n", claudeDir, strings.Join(servers, ", "))
+	case content:
+		e.printf("Tip: run `ccam migrate` to copy your existing Claude Code settings (%s) into the shared settings.\n", claudeDir)
+	case len(servers) > 0:
+		e.printf("Tip: the MCP servers in %s (%s) are not in ccam's accounts; `ccam migrate --mcp` copies them into the shared group.\n", from, strings.Join(servers, ", "))
 	}
 	return nil
 }

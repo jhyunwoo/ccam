@@ -103,7 +103,7 @@ func runHome(e *env) error {
 		case tui.Add:
 			err := errDryRun
 			if !e.dryRun {
-				err = addFromAnswers(e, res.Add)
+				err = addFromAnswers(e, res.Add, false) // the dashboard asks about ~/.claude itself
 			}
 			if err != nil {
 				fmt.Fprintln(e.stderr, "ccam:", err)
@@ -131,10 +131,10 @@ func addInteractive(e *env, cfg *config.Config, name string) error {
 	if err != nil {
 		return err
 	}
-	return addFromAnswers(e, ans)
+	return addFromAnswers(e, ans, true)
 }
 
-func addFromAnswers(e *env, a tui.AddAnswers) error {
+func addFromAnswers(e *env, a tui.AddAnswers, wizard bool) error {
 	if a.API != nil {
 		if _, err := ReadKeyForCheck(a.API); err != nil {
 			fmt.Fprintf(e.stderr, "Note: %v. Set it before starting the account.\n", err)
@@ -143,7 +143,7 @@ func addFromAnswers(e *env, a tui.AddAnswers) error {
 	if a.Login {
 		e.printf("→ Log in in your browser. ccam continues when you are done.\n")
 	}
-	return addProfile(e, newAccount{name: a.Name, groups: a.Groups, items: a.Items, login: a.Login, shortcut: a.Shortcut, api: a.API})
+	return addProfile(e, newAccount{name: a.Name, groups: a.Groups, items: a.Items, login: a.Login, shortcut: a.Shortcut, api: a.API, wizard: wizard})
 }
 
 // backend carries out what the dashboard asks for, with the same code as
