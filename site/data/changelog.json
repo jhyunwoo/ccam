@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.29.0",
+    "date": "2026-12-26",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.29.0",
+    "notes": "<p>Easier to set up, and many workers are spread evenly. Update with <code>ccam update</code>.</p>\n<ul>\n<li><strong>Homebrew.</strong> <code>brew install jhyunwoo/tap/ccam</code> on macOS and Linux. Shortcuts such as <code>ccwork</code> keep working after <code>brew upgrade</code>. <code>ccam update</code> and <code>ccam uninstall</code> leave a ccam that Homebrew or winget installed to them, and print the command to use.</li>\n<li><strong>Many workers at once go where there is room.</strong> <code>ccam pick</code> counts the picks of the last 2 minutes. Once every account had been picked, all further workers went to the one account with the most room: of 30 at once, 26 landed on one of five accounts. They are now shared out by the room each account has, also in <code>ccam agent</code> and <code>auto_switch</code>.</li>\n<li><strong>The first account brings your setup along.</strong> After the first account, the <code>ccam add</code> wizard asks whether to copy <code>~/.claude</code> (settings, CLAUDE.md, skills, history) into the group your accounts share. <code>~/.claude</code> itself stays as it is.</li>\n<li><strong>fish.</strong> <code>ccam completion fish</code> prints the completion script for fish.</li>\n</ul>\n<h3>New</h3>\n<ul>\n<li>ccam installed by Homebrew or winget</li>\n<li>The wizard offers to copy ~/.claude after the first account</li>\n<li>ccam completion fish</li>\n<li>Many workers are shared out by the room each account has</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.28.2",
     "date": "2026-12-25",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.28.2",
@@ -292,11 +298,5 @@
     "date": "2026-10-19",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.2.0",
     "notes": "<h3>New</h3>\n<ul>\n<li>Shortcuts are opt-in and named by the user</li>\n<li>ccam migrate copies an existing Claude Code setup into the shared group</li>\n</ul>\n<h3>Fixed</h3>\n<ul>\n<li>--no-login help reads as text, not a flag argument</li>\n<li>Rename help no longer says it updates shortcuts</li>\n</ul>\n"
-  },
-  {
-    "tag": "v0.1.0",
-    "date": "2026-10-19",
-    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.1.0",
-    "notes": "<h3>New</h3>\n<ul>\n<li>All program output is English</li>\n<li>Support macOS and other Linux distributions</li>\n<li>Phase 6 import, completion, PGO, CI, packaging and docs</li>\n<li>Phase 5 TUI picker, share toggles and add wizard</li>\n<li>Phase 4.5 usage lookup, status line collector, next --auto</li>\n<li>Phase 4 history lock and ccam next</li>\n<li>Phase 3 MCP sharing (flag and sync strategies)</li>\n<li>Phase 2 share engine, ccam share and doctor</li>\n<li>Phase 1 skeleton, profiles, launcher and shims</li>\n</ul>\n<h3>Fixed</h3>\n<ul>\n<li>Say &lt;name|number&gt; everywhere, not &lt;name|slot&gt;</li>\n<li>Finish interrupted share changes and keep plugins when joining a group</li>\n<li>Track running sessions by PID + start time instead of inherited flocks</li>\n<li>Address final review findings</li>\n</ul>\n"
   }
 ]
