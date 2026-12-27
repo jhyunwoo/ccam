@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.30.0",
+    "date": "2026-12-27",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.30.0",
+    "notes": "<p>Settings from the command line, tokens per account, a menu bar and Claude Desktop windows. Update with <code>ccam update</code>.</p>\n<ul>\n<li><strong><code>ccam config</code>.</strong> Shows and changes every setting, checked before it is saved. <code>ccam config set work.auto false</code> leaves an account out of automatic choices (also <code>t</code> on the dashboard&#39;s Accounts tab), <code>work.max_usage</code> gives it a usage line of its own, <code>work.slot</code> changes its number, and <code>auto_max_weekly</code> is a line for the weekly windows.</li>\n<li><strong><code>ccam tokens</code>.</strong> The tokens each account and each prompt sent and received, from the conversations on this computer. ccam now notes when it moves a conversation, so the requests after the move count for the new account.</li>\n<li><strong><code>ccam menubar install</code>.</strong> The usage of every account in the macOS menu bar, through <a href=\"https://github.com/swiftbar/SwiftBar\">SwiftBar</a>.</li>\n<li><strong><code>ccam desktop work</code>.</strong> A Claude Desktop window of its own for each account, on macOS and Windows. Experimental: Anthropic does not document the option it uses.</li>\n<li><strong>Usage.</strong> <code>ccam usage --usable-first</code> puts the accounts with room first, <code>ccam usage import</code> takes over what another computer measured, and a weekly line says <code>ahead of pace</code> when the week is being used up faster than it passes.</li>\n<li><strong>Setup-token accounts.</strong> <code>ccam add ci --token-from env:NAME</code> adds an account that signs in with a token from <code>claude setup-token</code>. ccam reads the token at each launch and does not store it. Automatic choices take such an account only with <code>cross_org = true</code> or <code>--cross-org</code>.</li>\n<li><strong>Fix: an API key stays with its account.</strong> Starting another account from inside an API key account&#39;s session passed the key on to it. It no longer does.</li>\n</ul>\n<h3>New</h3>\n<ul>\n<li>Settings, tokens, Claude Desktop windows and a menu bar for every account</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.29.0",
     "date": "2026-12-26",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.29.0",
@@ -292,11 +298,5 @@
     "date": "2026-10-19",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.3.0",
     "notes": "<h3>New</h3>\n<ul>\n<li>ccam update replaces the binary with the latest release</li>\n</ul>\n"
-  },
-  {
-    "tag": "v0.2.0",
-    "date": "2026-10-19",
-    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.2.0",
-    "notes": "<h3>New</h3>\n<ul>\n<li>Shortcuts are opt-in and named by the user</li>\n<li>ccam migrate copies an existing Claude Code setup into the shared group</li>\n</ul>\n<h3>Fixed</h3>\n<ul>\n<li>--no-login help reads as text, not a flag argument</li>\n<li>Rename help no longer says it updates shortcuts</li>\n</ul>\n"
   }
 ]
