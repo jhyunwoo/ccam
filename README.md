@@ -89,7 +89,7 @@ Signing in on a remote machine over SSH: the browser on your computer ends on a 
 | `ccam` | Full-screen dashboard (prints the list when not on a terminal) |
 | `ccam <name\|number> [claude args]` | Run `claude` as that account; args are passed through verbatim |
 | `<shortcut> [claude args]` | Launch through the account's shortcut command, if it has one |
-| `ccam add [name]` | Add an account (wizard on a terminal; `--no-login`, `--group <group>`, `--no-group`, `--shortcut <cmd>`; `--api --key-from env:NAME\|command:CMD` for an API key account, with `--base-url`, `--auth bearer` and `--model` for another endpoint) |
+| `ccam add [name]` | Add an account (wizard on a terminal; `--no-login`, `--group <group>`, `--no-group`, `--shortcut <cmd>`; `--api --key-from env:NAME\|command:CMD` for an API key account, with `--base-url`, `--auth bearer` and `--model` for another endpoint; `--token-from env:NAME\|command:CMD` for a token from `claude setup-token`) |
 | `ccam shortcut <name> [cmd] [--remove]` | Show, create, rename or remove an account's shortcut command |
 | `ccam list [--json]` | List accounts |
 | `ccam use <name>` | Default account for name-less runs such as `ccam -p "…"` |
@@ -103,7 +103,13 @@ Signing in on a remote machine over SSH: the browser on your computer ends on a 
 | `ccam attach <id\|name> [claude args]` | Open a background session as the account that started it (a unique start of the id, or part of its name, is enough) |
 | `ccam ext [name] [--json]` | Skills, commands, plugins, MCP servers and hooks each account loads, with their source and problems |
 | `ccam usage [--watch] [--json] [-v] [--source live\|claude\|cache]` | Usage (`ccam u`); `--source claude` lets Claude Code look it up, so ccam sends no token |
+| `ccam usage --usable-first` | Accounts with room first, then those at a limit (the one usable again soonest first), then those whose usage is unknown |
+| `ccam usage import <file\|-> [--hold 10m]` | Take over the usage another computer measured: `ccam usage --json \| ssh laptop ccam usage import - --hold 10m`. Accounts are matched by email and organization; no login is read or sent. `--hold` keeps this computer from looking them up for that long |
+| `ccam tokens [--hours 24] [--limit 25] [-a account] [--json]` | Tokens sent and received per account and per prompt, from the conversations on this computer. Numbers, times, models and folder names only, never the text. In a shared history, `?` stands for requests whose account nothing tells, such as those after a move made by a ccam older than this command |
 | `ccam ccusage [-a name[,name…]] [ccusage args]` | [ccusage](https://ccusage.com)'s token and cost reports over the conversations of every account, or of the accounts `-a` names (one that shares its history through a group brings the group's conversations). ccusage's own arguments go on as typed, and it also counts the other coding tools it finds unless you name one: `ccam ccusage claude daily`. `blocks` needs one account, as each has its own 5-hour windows: `ccam ccusage -a work blocks --active`. Runs an installed ccusage, else `bun x ccusage`, else `npx ccusage@latest`; those two start in ccam's own folder, so the folder you are in cannot choose what they run, and ccam passes them `./.ccusage/ccusage.json` or a relative `--config` by its full path |
+| `ccam config [list\|get\|set\|unset\|path]` | Show and change ccam's settings, checked before they are saved (see [Settings](#settings)) |
+| `ccam desktop [name] [--delete]` | Experimental, macOS and Windows: a Claude Desktop window of its own for each account (see [Claude Desktop](#claude-desktop)) |
+| `ccam menubar [install\|uninstall]` | macOS: usage and account actions in the menu bar, through [SwiftBar](https://github.com/swiftbar/SwiftBar) (`brew install swiftbar`) |
 | `ccam group [add\|set\|join\|leave\|show\|rename\|remove]` | Groups: what a set of accounts share; changes print a plan and ask first |
 | `ccam share <name>` | What an account shares, and through which group |
 | `ccam mcp add\|add-json\|list\|remove\|import` | Shared MCP servers |
@@ -119,7 +125,29 @@ Signing in on a remote machine over SSH: the browser on your computer ends on a 
 | `ccam version` | Print the version (also `ccam -v`) |
 | `ccam completion bash\|zsh\|fish\|powershell` | Shell completion |
 
-Put `--dry-run` first to print what would happen (`ccam --dry-run work`). It works for launching (`ccam <name>`, `run`, `next`, `agent`, `attach`, `ccusage`), `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` and `doctor --fix`. Commands that only read, such as `list`, `usage`, `share` and `ext`, accept it and change nothing anyway; the rest refuse it rather than run for real.
+Put `--dry-run` first to print what would happen (`ccam --dry-run work`). It works for launching (`ccam <name>`, `run`, `next`, `agent`, `attach`, `ccusage`), `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` and `doctor --fix`. Commands that only read, such as `list`, `usage`, `share` and `ext`, accept it and change nothing anyway; the rest refuse it rather than run for real.
+
+## Settings
+
+```bash
+ccam config                          # every setting and its value
+ccam config set auto_max_usage 80    # automatic choices prefer accounts below 80%
+ccam config set auto_max_weekly 97   # a line of its own for the weekly and model windows
+ccam config set work.auto false      # leave work out of automatic choices
+ccam config set work.max_usage 60    # work's own auto_max_usage
+ccam config set work.slot 1          # change its number; a number in use is swapped
+ccam config unset work.max_usage
+```
+
+`ccam config --help` lists every key. An account with `auto` off is never chosen by `ccam next`, `pick`, `agent`, `--fallback`, `auto_switch` or the dashboard's `n`; `ccam work` still starts it, and its own sessions still move away at a limit. In the dashboard, `t` on the Accounts tab turns it off and on. The usage lines are preferences: when every account is over its line, the one with the most room is taken, and an account at 100% never.
+
+**Setup-token accounts.** `ccam add ci --token-from env:CLAUDE_TOKEN_CI` (or `command:pass show claude/ci`) adds an account that signs in with a token from `claude setup-token`. ccam does not store the token: it reads it at each launch and passes it to Claude Code as `CLAUDE_CODE_OAUTH_TOKEN`. The usage endpoint does not answer such a token, so ccam shows what the status line and Claude Code's limit messages reported, and `usage not known yet` until then. Automatic choices take the account only once its usage is known and only with `--cross-org` (or `cross_org = true`), since ccam cannot tell whose subscription a token is, and `auto_switch` never moves a session to or from it.
+
+## Claude Desktop
+
+Experimental, macOS and Windows. `ccam desktop work` opens a Claude Desktop window for the account work, beside your normal one and those of your other accounts. Each window is the installed app started on a data folder of its own (`--user-data-dir`), so sign in once in each window; ccam copies no login and does not check which account you use there. Your normal Claude Desktop is not touched. Anthropic does not document this switch for Claude Desktop, so a later version may stop taking it.
+
+`ccam desktop` lists the windows with their size on disk, which can be several hundred megabytes each. `ccam remove` moves the window's folder to the trash, `ccam rename` renames it and `ccam desktop <name> --delete` deletes it; all refuse while the window is open. On Windows the app must be installed per user, and a closed window counts as open until File > Exit.
 
 ## Sharing
 
@@ -155,7 +183,7 @@ $ ccam usage
 → Most headroom: work   (open it with ccam next --auto)
 ```
 
-Queries every account's usage in parallel with its own token (3 s per account, 60 s cache). The endpoint is undocumented and may change; on failure the last known or status-line values are shown and `ccam doctor` reports format changes. A window Claude Code reported full (through the plugin's hook) counts as 100% until its reset. Expired tokens are refreshed only with `--refresh` and when the dashboard opens: a login in the macOS Keychain by Claude Code, which ccam starts for a moment, any other by ccam (up to 30 s), and never while that account is running, however Claude Code was started.
+Queries every account's usage in parallel with its own token (3 s per account, 60 s cache). The endpoint is undocumented and may change; on failure the last known or status-line values are shown and `ccam doctor` reports format changes. A weekly line ends with `ahead of pace` when the usage is 15 points or more over the share of the week that has passed (not in the week's first day). A window Claude Code reported full (through the plugin's hook) counts as 100% until its reset. Expired tokens are refreshed only with `--refresh` and when the dashboard opens: a login in the macOS Keychain by Claude Code, which ccam starts for a moment, any other by ccam (up to 30 s), and never while that account is running, however Claude Code was started.
 
 ## herdr and the Herdr app
 
@@ -174,6 +202,7 @@ In [herdr](https://github.com/ogulcancelik/herdr) or the Herdr app, each Claude 
 ~/.config/ccam/config.toml           accounts and sharing settings
 ~/.local/share/ccam/profiles/<name>/ each account's CLAUDE_CONFIG_DIR
 ~/.local/share/ccam/groups/<group>/  shared storage
+~/.local/share/ccam/desktop/<name>/  each account's Claude Desktop window (ccam desktop)
 ~/.local/state/ccam/                 usage cache, limit records, last-used times, notes
 ~/.local/state/ccam/locks/           session markers and lock files
 ~/.local/bin/<shortcut>              links to ccam (only for accounts that have one)

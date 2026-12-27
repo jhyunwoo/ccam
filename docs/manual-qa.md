@@ -183,6 +183,30 @@ Herdr 앱 0.1.21과 herdr-core 0.1.23 이상, ccam 플러그인 0.7.0과 ccam-he
 - [ ] 5시간이나 주간 사용률이 90% 이상이고 다른 계정이 있으면 상태줄 행 아래 둘째 줄에 `→ ccam next --auto --continue`가 보이고, 행이 잘리는 좁은 터미널에서도 이 줄은 보임
 - [ ] 네트워크를 끊고 `ccam usage` → 캐시 값과 "(cached)" 표시
 
+## Claude Desktop 창(`ccam desktop`, macOS·Windows)
+
+2026-12-27 현재 모두 미확인입니다. 자동 테스트는 가짜 앱으로만 돌았습니다.
+
+- [ ] `ccam desktop <계정>` → 평소 쓰는 앱 옆에 창이 따로 열리고 `~/.local/share/ccam/desktop/<계정>`에 파일이 생김. 안 되면 폴더가 비었다는 오류가 나옴
+- [ ] 다시 실행하면 `already open`과 함께 그 창(평소 앱이 아니라)이 앞으로 옴. 권한 질문이 없음
+- [ ] 로그인 → 종료 → `ccam desktop <계정>`에서 로그인이 남음. 종료 → `ccam rename` 뒤에도 남음
+- [ ] 창이 열린 동안 `ccam remove`·`rename`·`uninstall`·`desktop --delete`가 거절하고, Cmd-Q(Windows는 File > Exit) 뒤에는 됨
+- [ ] 창의 Code 탭 터미널에서 `env`에 `CLAUDE_CONFIG_DIR`·`CCAM_*`·`ANTHROPIC_*`가 없음
+- [ ] `find ~/.local/share/ccam/desktop/<계정> -type s`에 소켓이 있으면 경로가 104바이트보다 짧은지 확인
+
+## 메뉴 막대(`ccam menubar`, SwiftBar)
+
+2026-12-27 현재 미확인입니다. 형식은 SwiftBar 소스와 대조했습니다.
+
+- [ ] `brew install swiftbar` → 앱을 열어 폴더를 고름 → `ccam menubar install` → 메뉴 막대에 `<기본 계정> <5시간 %>`가 보임
+- [ ] 계정 하위 메뉴의 Open Claude Code, Make default, Leave out of automatic choice가 동작하고 메뉴가 새로 고쳐짐
+- [ ] `ccam menubar uninstall` → 메뉴에서 사라짐
+
+## setup-token 계정
+
+- [ ] `claude setup-token`으로 만든 토큰으로 `ccam add ci --token-from env:NAME` → `ccam ci`가 로그인 없이 열림
+- [ ] `ccam statusline install` 뒤 한 턴 → `ccam usage`에 그 계정의 사용량이 보임(보이지 않으면 자동 선택의 후보가 되지 않음)
+
 ## 점검
 
 - [ ] 공유 항목 자리에 실제 파일을 만들고 실행 → 멈춤 → `ccam doctor --fix` → 백업 후 정상

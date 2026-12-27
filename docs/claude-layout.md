@@ -214,6 +214,13 @@ Profile B with `projects/` symlinked to profile A's: a conversation made in A wa
 with `claude -p --continue` (B recalled a word only said in A). Sharing `projects/` also shares
 per-project auto-memory (`projects/<slug>/memory/`).
 
+### session-owner rows (2.1.346-2.1.358)
+
+A conversation file has rows `{"type":"session-owner","accountUuid","organizationUuid","sessionId","via"}`
+without a timestamp. They name the account the session started as and keep naming it: in 34 real
+conversations that ccam moved to another account under the same session id, every one had such rows
+after the move and none named another account. So they do not tell who wrote what after a move.
+
 ## Usage
 
 ### Live endpoint
@@ -258,6 +265,14 @@ On Windows, 2.1.309's PowerShell lookups (read in the binary) prefer pwsh.exe
 the status line goes through was not traced. So a status line command may meet PowerShell 7 or
 Windows PowerShell 5.1, which pass quoted arguments to programs differently; ccam's own text in it
 needs no quotes on Windows (`--wrap-base64`).
+
+### Setup tokens and rate_limit_event (2.1.358)
+
+- The usage endpoint does not answer a `claude setup-token` token (inference-only scope; from
+  claude-swap's README, not checked here).
+- stream-json has a `rate_limit_event` frame. Its `rate_limit_info` describes the limiting window only;
+  a per-window field marked `@internal` exists in the binary. Not established: its key names, and
+  whether `-p` emits it.
 
 ### npm install on Windows
 

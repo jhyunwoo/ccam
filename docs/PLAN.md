@@ -1236,3 +1236,17 @@ clausona(larcane97/clausona v0.12.0-beta) 조사에서 나온 단점을 보완�
 - 다른 계정으로 이어 가기: VS Code 확장은 2.1.347부터 거절하고 복사본을 제안한다(#117760, 같은 Team 조직의 좌석끼리도 #118046, 오류 `stored_login_refused`). 터미널의 Claude Code에서는 2026-12-26까지 이런 거절이 없었지만, 같은 검사가 터미널에도 켜지면 `ccam next --continue`와 `auto_switch`가 막힌다. 지켜볼 것.
 - 사이트 테스트 `docs sidebar lists the groups…`는 2026-12-22에 더한 `docs/skills`를 몰라 실패하고 있었다. 시작 페이지를 `docs/skills`로 바꿨다.
 - 테스트: fsutil `TestBrewLink`, update `TestPackageManagerInstallRefused`, e2e `TestShortcutSurvivesBrewUpgrade`(고친 부분을 빼면 실패하는 것을 확인).
+
+## 2026-12-27: claude-swap(realiti4/claude-swap)에 있는 기능
+
+- 소유자 요청: claude-swap이 하는 일을 ccam도 하게 한다. 비교와 요구 사항은 docs/superpowers/specs/2026-12-27-claude-swap-parity-design.md.
+- 소유자가 넣지 않기로 한 것: 한도 전에 정한 사용률에서 옮기기(`cswap auto`), 로그인을 복사하는 일(제자리 switch, export/import). 메뉴 막대는 따로 앱을 만들지 않고 SwiftBar 플러그인으로 한다.
+- 더한 명령: `ccam config`, `ccam desktop`, `ccam menubar`, `ccam tokens`, `ccam usage import`·`--usable-first`, `ccam add --token-from`. 예약 이름 `config`·`desktop`·`menubar`·`tokens`(이 이름의 계정은 `ccam run <이름>`으로 연다).
+- 계정 설정 `skip_auto`·`max_usage`와 전역 `auto_max_weekly`. `auto_max_weekly`를 정하면 `auto_max_usage`·`max_usage`는 5시간 창에만 쓴다. 번호(slot)를 바꾸면 config.toml의 계정 순서도 번호를 따른다.
+- `ahead of pace`: 주간 사용률이 지나간 시간 비율보다 15%p 이상 높을 때. 첫 24시간에는 보이지 않는다.
+- 다른 컴퓨터의 사용량은 `state/usage/<이름>.import.json`, 조회를 멈추는 시각은 `<이름>.hold`에 둔다. 한도 표시는 풀지 않는다.
+- `ccam menubar`는 5분마다 새로 고친다. 늘 떠 있는 메뉴가 1분마다 모든 계정을 조회하지 않게 하려는 것이다.
+- `ccam tokens`: Claude Code 2.1.346~2.1.358은 다른 계정이 같은 세션 id로 대화를 이어도 `session-owner` 행에 처음 계정을 그대로 적는다. 이 Mac에서 `auto_switch`가 옮긴 대화 34개를 세어 확인했다(모두 옮긴 뒤에도 행이 있고, 계정이 바뀐 것은 없음). 그래서 ccam이 옮길 때 `state/moves/<세션 id>`에 시각과 계정을 적고(180일 보관, rename·remove를 따라감) 그 기록으로 센다. 기록을 남기기 전에 `auto_switch`가 옮긴 대화는 이어 가기 프롬프트부터 `?`로 센다. `ccam <다른 계정> --resume <id>`로 직접 이은 대화는 흔적이 없어 처음 계정으로 센다. 하위 에이전트 파일에는 이 행이 없어(800개 확인) 세션의 계정으로 센다. 파일을 동시에 읽어 이 Mac의 24시간치가 19초에서 2.7초가 됐다.
+- 리뷰(다른 작업자 둘)에서 고친 것: setup-token·API 키 세션의 토큰이 그 안에서 띄운 다른 계정과 launch 파일로 넘어감(API 키는 전부터 그랬음), 풀린 한도가 import 뒤에 다시 100%가 됨, 오래된 파일을 다시 import하면 새 값으로 침, setup-token 계정이 모든 조직의 자동 선택에 들어감(이제 `--cross-org`나 `cross_org`가 있어야 함), 상태 줄 값의 나이로 나간 옛 모델 창, 대시보드 삭제 창의 Desktop 안내, 맞는 행이 없을 때의 `--hold 0`. 그대로 둔 것: `ccam add`가 빈 번호를 받아도 목록 끝에 붙는 것, `--usable-first`가 API 키 계정을 맨 뒤에 두는 것.
+- 하지 않은 것: setup-token 계정의 사용량을 작은 요청으로 재기(claude-swap의 usage_probe). `rate_limit_event`의 창별 필드가 `-p`에서 나오는지 실제 토큰 없이 확인할 수 없었다.
+- 확인하지 못한 것: 실제 Claude Desktop 창, SwiftBar에 보이는 모습, 실제 setup-token 계정(docs/manual-qa.md).
