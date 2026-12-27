@@ -85,6 +85,24 @@
         "body": "Programu moja kwa Linux, macOS na Windows, chini ya leseni ya MIT. Hakuna kujisajili wala telemetry. Tazama inavyolinganishwa na zana nyingine."
       }
     ],
+    "herdr": {
+      "title": "Bora zaidi pamoja na herdr na Herdr app",
+      "body": "Zote mbili huweka vipindi vingi vya Claude Code kwenye skrini moja. Kwa ccam, kila kipindi huendeshwa kama akaunti unayochagua, hivyo akaunti zako zote hufanya kazi sambamba. Unaiandaa mara moja tu kwa programu-jalizi mbili za Claude Code.",
+      "points": [
+        {
+          "title": "Unaona ni akaunti gani inayotumika",
+          "body": "herdr huonyesha akaunti kwenye upau wake wa kando, na terminal ya Herdr app huwa nayo kama lebo."
+        },
+        {
+          "title": "Mazungumzo hurudi baada ya kuanza upya",
+          "body": "Kwenye Linux na macOS, herdr au Herdr app inapoanza upya, mazungumzo hufunguka tena kama akaunti ile ile, pale ulipoishia."
+        },
+        {
+          "title": "Unatazama akaunti zako nyingine zikifanya kazi",
+          "body": "Kwenye Linux na macOS, Claude Code inaweza kukabidhi kazi kwa akaunti nyingine kwenye dirisha lake lenyewe. Unaitazama ikifanya kazi na kujibu maombi yake ya ruhusa."
+        }
+      ]
+    },
     "flowTitle": "Jinsi inavyofanya kazi",
     "flow": [
       {

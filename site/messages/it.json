@@ -85,6 +85,24 @@
         "body": "Un unico programma per Linux, macOS e Windows, con licenza MIT. Nessuna registrazione e nessuna telemetria. Guarda il confronto con gli altri strumenti."
       }
     ],
+    "herdr": {
+      "title": "Ancora meglio con herdr e l'app Herdr",
+      "body": "Entrambi mettono molte sessioni di Claude Code su un solo schermo. Con ccam ogni sessione gira con l'account che scegli, così tutti i tuoi account lavorano fianco a fianco. Si configura una volta sola, con due plugin di Claude Code.",
+      "points": [
+        {
+          "title": "Vedi quale account è in uso",
+          "body": "herdr mostra l'account nella barra laterale, e un terminale dell'app Herdr lo porta come etichetta."
+        },
+        {
+          "title": "Le conversazioni tornano dopo un riavvio",
+          "body": "Su Linux e macOS, quando herdr o l'app Herdr si riavvia, la conversazione si riapre con lo stesso account, da dove l'avevi lasciata."
+        },
+        {
+          "title": "Guardi lavorare i tuoi altri account",
+          "body": "Su Linux e macOS, Claude Code può dare un'attività a un altro account in una finestra a parte. Lo guardi lavorare e rispondi alle sue richieste di permesso."
+        }
+      ]
+    },
     "flowTitle": "Come funziona",
     "flow": [
       {

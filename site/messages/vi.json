@@ -85,6 +85,24 @@
         "body": "Một chương trình cho Linux, macOS và Windows, theo giấy phép MIT. Không cần đăng ký và không có telemetry. Xem ccam so với các công cụ khác ra sao."
       }
     ],
+    "herdr": {
+      "title": "Còn tốt hơn khi dùng với herdr và ứng dụng Herdr",
+      "body": "Cả hai đều đặt nhiều phiên Claude Code lên cùng một màn hình. Với ccam, mỗi phiên chạy bằng tài khoản bạn chọn, nên mọi tài khoản của bạn làm việc song song. Chỉ cần thiết lập một lần với hai plugin Claude Code.",
+      "points": [
+        {
+          "title": "Bạn thấy rõ đâu là tài khoản nào",
+          "body": "herdr hiển thị tài khoản trên thanh bên, còn terminal của ứng dụng Herdr mang tài khoản trong nhãn."
+        },
+        {
+          "title": "Cuộc hội thoại trở lại sau khi khởi động lại",
+          "body": "Trên Linux và macOS, khi herdr hoặc ứng dụng Herdr khởi động lại, cuộc hội thoại mở lại bằng cùng tài khoản, đúng chỗ bạn dừng."
+        },
+        {
+          "title": "Bạn theo dõi các tài khoản khác làm việc",
+          "body": "Trên Linux và macOS, Claude Code có thể giao tác vụ cho một tài khoản khác trong một cửa sổ riêng. Bạn theo dõi nó làm việc và trả lời các lời nhắc cấp quyền."
+        }
+      ]
+    },
     "flowTitle": "Cách hoạt động",
     "flow": [
       {

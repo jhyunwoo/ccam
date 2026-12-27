@@ -85,6 +85,24 @@
         "body": "Linux, macOS ve Windows için MIT lisanslı tek bir program. Kayıt ve telemetri yok. Diğer araçlarla karşılaştırmasına bakın."
       }
     ],
+    "herdr": {
+      "title": "herdr ve Herdr uygulamasıyla daha da iyi",
+      "body": "İkisi de birçok Claude Code oturumunu tek ekranda toplar. ccam ile her oturum seçtiğiniz hesapla çalışır; böylece tüm hesaplarınız yan yana çalışır. İki Claude Code eklentisiyle bir kez kurmanız yeterlidir.",
+      "points": [
+        {
+          "title": "Hangi hesap olduğunu görürsünüz",
+          "body": "herdr hesabı kenar çubuğunda gösterir; Herdr uygulamasındaki terminal ise hesabı etiket olarak taşır."
+        },
+        {
+          "title": "Konuşmalar yeniden başlatmadan sonra geri gelir",
+          "body": "Linux ve macOS'ta herdr veya Herdr uygulaması yeniden başladığında konuşma aynı hesapla, kaldığınız yerden açılır."
+        },
+        {
+          "title": "Diğer hesaplarınızın çalışmasını izlersiniz",
+          "body": "Linux ve macOS'ta Claude Code bir görevi kendi penceresinde başka bir hesaba devredebilir. Çalışmasını izler ve izin istemlerini yanıtlarsınız."
+        }
+      ]
+    },
     "flowTitle": "Nasıl çalışır",
     "flow": [
       {

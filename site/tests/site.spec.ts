@@ -198,8 +198,10 @@ test("search says when nothing matches, and closes with Escape", async ({ page }
 test("the home page lists ccam's strengths, each leading to a page that explains it", async ({ page, request }) => {
   await page.goto("/");
   const section = page.getByRole("region", { name: "What ccam does well" });
-  await expect(section.getByRole("heading", { level: 3 })).toHaveCount(6);
+  await expect(section.getByRole("heading", { level: 3 })).toHaveCount(7);
+  await expect(section.getByRole("heading", { level: 4 })).toHaveCount(3);
   const hrefs = await section.getByRole("link").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
-  expect(new Set(hrefs).size).toBe(6);
+  expect(new Set(hrefs).size).toBe(7);
+  expect(hrefs).toContain("/en/guides/herdr");
   for (const href of hrefs) expect((await request.get(href)).status(), href).toBe(200);
 });

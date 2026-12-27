@@ -23,6 +23,9 @@ const strengths: { show: string[]; section: string; slug: string }[] = [
   { show: ["MIT"], section: "compare", slug: "account-switchers" },
 ];
 
+// What stands beside each point about herdr and the Herdr app, in the order of landing.herdr.points.
+const herdrShow = ["claude · work", "ccam run work --resume", "ccam agent --pane"];
+
 export function landingAlternates(): Record<string, string> {
   return Object.fromEntries(locales.filter((l) => hasMessages(l.code)).map((l) => [l.code, homePath(l.code)]));
 }
@@ -113,6 +116,27 @@ export function Landing({ locale }: { locale: string }) {
               </li>
             ))}
           </ul>
+          <div className="with-herdr">
+            <div>
+              <h3>
+                <a href={pagePath(locale, "guides", "herdr")}>{m.landing.herdr.title}</a>
+              </h3>
+              <p>{m.landing.herdr.body}</p>
+            </div>
+            <ul>
+              {m.landing.herdr.points.map((p, i) => (
+                <li key={herdrShow[i]}>
+                  <p className="strength-show" aria-hidden="true">
+                    <code dir="ltr">{herdrShow[i]}</code>
+                  </p>
+                  <div>
+                    <h4>{p.title}</h4>
+                    <p>{p.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 

@@ -85,6 +85,24 @@
         "body": "Shiri ɗaya don Linux, macOS da Windows, ƙarƙashin lasisin MIT. Babu rajista, babu telemetry. Duba yadda yake idan aka kwatanta da sauran kayan aiki."
       }
     ],
+    "herdr": {
+      "title": "Ya fi kyau tare da herdr da Herdr app",
+      "body": "Dukansu suna sanya zaman Claude Code da yawa a allo ɗaya. Da ccam, kowane zama yana gudana da asusun da ka zaɓa, don haka duk asusunka suna aiki gefe da gefe. Sau ɗaya kawai za ka saita shi, da plugin biyu na Claude Code.",
+      "points": [
+        {
+          "title": "Kana ganin wane asusu ne",
+          "body": "herdr yana nuna asusun a sidebar ɗinsa, kuma terminal na Herdr app yana ɗauke da shi a matsayin label."
+        },
+        {
+          "title": "Tattaunawa tana dawowa bayan sake farawa",
+          "body": "A Linux da macOS, idan herdr ko Herdr app ya sake farawa, tattaunawar tana sake buɗewa da wannan asusun, daga inda ka tsaya."
+        },
+        {
+          "title": "Kana kallon sauran asusunka suna aiki",
+          "body": "A Linux da macOS, Claude Code zai iya ba wani asusu aiki a taga na kansa. Kana kallon yadda yake aiki, kana kuma amsa tambayoyin izininsa."
+        }
+      ]
+    },
     "flowTitle": "Yadda yake aiki",
     "flow": [
       {

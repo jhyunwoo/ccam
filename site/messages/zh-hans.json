@@ -85,6 +85,24 @@
         "body": "一个程序支持 Linux、macOS 和 Windows，采用 MIT 许可证。无需注册，没有遥测。可以看看它与其他工具的对比。"
       }
     ],
+    "herdr": {
+      "title": "搭配 herdr 和 Herdr 应用更好用",
+      "body": "两者都能把多个 Claude Code 会话放在同一个屏幕上。有了 ccam，每个会话都以你选择的账号运行，所有账号可以并排使用。只需用两个 Claude Code 插件设置一次。",
+      "points": [
+        {
+          "title": "一眼看出是哪个账号",
+          "body": "herdr 在侧边栏显示账号，Herdr 应用的终端则以标签标出账号。"
+        },
+        {
+          "title": "重启后对话还在",
+          "body": "在 Linux 和 macOS 上，herdr 或 Herdr 应用重启后，对话会以同一个账号从中断处重新打开。"
+        },
+        {
+          "title": "看着其他账号工作",
+          "body": "在 Linux 和 macOS 上，Claude Code 可以在单独的窗口中把任务交给另一个账号。你看着它工作，并回答它的权限提示。"
+        }
+      ]
+    },
     "flowTitle": "工作原理",
     "flow": [
       {

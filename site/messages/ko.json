@@ -85,6 +85,24 @@
         "body": "Linux, macOS, Windows에서 쓰는 프로그램 하나이며 MIT 라이선스입니다. 가입도 텔레메트리도 없습니다. 다른 도구와 비교해 보세요."
       }
     ],
+    "herdr": {
+      "title": "herdr, Herdr 앱과 함께 쓰면 더 좋습니다",
+      "body": "herdr와 Herdr 앱은 Claude Code 세션 여러 개를 한 화면에 보여 줍니다. ccam을 함께 쓰면 세션마다 원하는 계정으로 실행해 모든 계정을 나란히 쓸 수 있습니다. Claude Code 플러그인 두 개로 한 번만 설정하면 됩니다.",
+      "points": [
+        {
+          "title": "어느 계정인지 바로 보입니다",
+          "body": "herdr는 사이드바에 계정을 보여 주고, Herdr 앱의 터미널에는 계정이 레이블로 붙습니다."
+        },
+        {
+          "title": "재시작해도 대화가 돌아옵니다",
+          "body": "Linux와 macOS에서는 herdr나 Herdr 앱이 재시작되면 대화가 같은 계정으로, 멈춘 곳에서 다시 열립니다."
+        },
+        {
+          "title": "다른 계정이 일하는 모습을 지켜봅니다",
+          "body": "Linux와 macOS에서는 Claude Code가 별도의 창에서 다른 계정에 작업을 맡길 수 있습니다. 작업하는 모습을 지켜보면서 권한 프롬프트에 직접 답합니다."
+        }
+      ]
+    },
     "flowTitle": "작동 방식",
     "flow": [
       {
