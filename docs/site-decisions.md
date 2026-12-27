@@ -127,3 +127,9 @@ The owner could not find the features people use most, and the Korean pages read
 - **A block under the six strengths**, at the owner's request, says what ccam adds in herdr and the Herdr app: the account is visible, conversations come back after a restart, and another account's agent works in a window you watch. It is one statement with three points on the strengths' three columns, not a seventh item: a seventh would stand alone in its row and has no space for the three points. Only the statement links, to `/guides/herdr`.
 - **Limits in the text**: the restore and the agent's window say "On Linux and macOS" (the Herdr app on Windows restores nothing, and `--pane` runs in the background there). The Herdr app shows the account as a terminal label, not in its sidebar.
 - **Wording** in the 28 languages other than English and Korean follows each language's `guides/herdr`.
+
+## The home page leads with separate accounts, 2026-12-27
+
+- **Message**: work and personal accounts kept apart on one computer, the owner's choice for promoting ccam, instead of going on at a usage limit. The headline, the lede, the site description, the "In short" text and both READMEs say it; continuing at a limit stays among the strengths and in "How it works".
+- **Demo**: `ccwork`, `ccpersonal`, `ccam usage`, two accounts that stay signed in, instead of a session that stops at its limit. The READMEs' recording (`docs/demo.gif`, made by `scripts/demo.sh`) tells the same story.
+- **Wording**: never promise a way around a limit. In the other languages only the changed sentences were rewritten; the rest of the reviewed text stays.

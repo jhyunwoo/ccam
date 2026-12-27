@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager dan pengalih akun",
-    "description": "ccam (Claude Code Account Manager) adalah alat open source gratis untuk memakai beberapa akun Claude Code di satu komputer dan berpindah dengan satu perintah.",
+    "description": "ccam (Claude Code Account Manager), gratis dan open source, memisahkan akun Claude Code kerja dan pribadi di satu komputer. Pindah akun dengan satu perintah.",
     "titleSuffix": "ccam untuk Claude Code"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "Beralih antara tema terang dan gelap"
   },
   "facts": {
-    "what": "ccam adalah alat baris perintah gratis dan open source untuk memakai beberapa akun Claude Code di satu komputer dan berganti akun dengan satu perintah.",
-    "how": "Setiap akun menyimpan login-nya sendiri di CLAUDE_CONFIG_DIR yang terpisah. Server MCP, pengaturan, CLAUDE.md, ekstensi, dan riwayat percakapan bisa dibagikan antarakun, jadi Anda bisa melanjutkan percakapan di akun lain saat satu akun mencapai batas penggunaannya.",
+    "what": "ccam adalah alat baris perintah gratis dan open source yang memisahkan akun Claude Code kerja dan pribadi Anda di satu komputer dan berganti akun dengan satu perintah.",
+    "how": "Setiap akun menyimpan login-nya sendiri di CLAUDE_CONFIG_DIR yang terpisah. Server MCP, pengaturan, CLAUDE.md, ekstensi, dan riwayat percakapan bisa dibagikan antarakun.",
     "install": "Instal di Linux, macOS, atau Windows dengan satu perintah, lalu jalankan ccam add untuk setiap akun.",
     "official": "ccam adalah proyek tidak resmi: tidak berafiliasi dengan Anthropic dan tidak didukung Anthropic."
   },
   "landing": {
-    "headline": "Beberapa akun Claude Code. Satu terminal.",
-    "lede": "Tambahkan setiap akun sekali saja. Pindah akun dengan {command} atau pintasan seperti {shortcut}. Saat satu akun mencapai batasnya, lanjutkan percakapan yang sama di akun berikutnya.",
+    "headline": "Akun Claude Code kerja dan pribadi, tetap terpisah.",
+    "lede": "Tambahkan setiap akun sekali saja. Pindah akun dengan {command} atau pintasan seperti {shortcut}. Setiap akun menyimpan login-nya sendiri, dan semuanya bisa berjalan bersamaan.",
     "installLabel": "Instal di Linux atau macOS",
     "installWindowsLabel": "Di Windows, lewat PowerShell",
     "thenAdd": "Lalu tambahkan akun pertama Anda dengan {command}.",
     "readDocs": "Mulai",
-    "boardLabel": "Contoh sesi: saat satu akun mencapai batasnya, ccam melanjutkan percakapan di akun lain",
+    "boardLabel": "Contoh sesi: Claude Code dimulai sebagai akun kerja, lalu sebagai akun pribadi, dan ccam menampilkan penggunaan keduanya",
     "demo": {
-      "title": "Saat akun mencapai batasnya",
+      "title": "Ganti akun, tetap login di keduanya",
       "steps": [
         {
-          "command": "ccside",
-          "body": "Jalankan Claude Code sebagai salah satu akun Anda lewat pintasannya."
+          "command": "ccwork",
+          "body": "Jalankan Claude Code sebagai akun kerja Anda lewat pintasannya."
         },
         {
-          "command": "",
-          "body": "Akun itu mencapai batas 5 jam, dan Claude Code berhenti."
+          "command": "ccpersonal",
+          "body": "Jalankan sebagai akun pribadi Anda dengan cara yang sama. Keduanya tetap login."
         },
         {
           "command": "ccam usage",
           "body": "Lihat penggunaan 5 jam dan mingguan semua akun sekaligus."
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "Buka akun dengan sisa kuota terbanyak dan lanjutkan percakapan yang sama."
         }
       ]
     },

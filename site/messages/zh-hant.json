@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam：Claude Code Account Manager 與帳號切換工具",
-    "description": "ccam（Claude Code Account Manager）是免費的開放原始碼工具，讓你在一台電腦上使用多個 Claude Code 帳號，用一個指令就能切換。",
+    "description": "ccam（Claude Code Account Manager）是免費的開放原始碼工具，在一台電腦上把工作和個人 Claude Code 帳號分開，用一個指令就能切換。",
     "titleSuffix": "適用於 Claude Code 的 ccam"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "切換淺色和深色主題"
   },
   "facts": {
-    "what": "ccam 是免費的開放原始碼命令列工具，讓你在一台電腦上使用多個 Claude Code 帳號，並用一個指令在帳號之間切換。",
-    "how": "每個帳號的登入資訊各自保存在獨立的 CLAUDE_CONFIG_DIR。MCP 伺服器、設定、CLAUDE.md、擴充功能和對話記錄可以在帳號之間共用，所以某個帳號達到用量限制時，你可以換到另一個帳號接續同一段對話。",
+    "what": "ccam 是免費的開放原始碼命令列工具，在一台電腦上把你的工作和個人 Claude Code 帳號分開，並用一個指令切換。",
+    "how": "每個帳號的登入資訊各自保存在獨立的 CLAUDE_CONFIG_DIR。MCP 伺服器、設定、CLAUDE.md、擴充功能和對話記錄可以在帳號之間共用。",
     "install": "在 Linux、macOS 或 Windows 上用一個指令安裝，然後為每個帳號執行 ccam add。",
     "official": "ccam 是非官方專案，與 Anthropic 沒有關聯，也未獲得 Anthropic 認可。"
   },
   "landing": {
-    "headline": "多個 Claude Code 帳號，一個終端機。",
-    "lede": "每個帳號只要新增一次。用 {command} 或 {shortcut} 這類快捷指令切換。某個帳號達到限制時，在下一個帳號接續同一段對話。",
+    "headline": "工作和個人 Claude Code 帳號，互不混淆。",
+    "lede": "每個帳號只要新增一次。用 {command} 或 {shortcut} 這類快捷指令切換。每個帳號保有自己的登入資訊，也可以同時執行。",
     "installLabel": "在 Linux 或 macOS 上安裝",
     "installWindowsLabel": "在 Windows 的 PowerShell 中",
     "thenAdd": "接著用 {command} 新增第一個帳號。",
     "readDocs": "開始使用",
-    "boardLabel": "範例：一個帳號達到限制時，ccam 會在另一個帳號接續對話",
+    "boardLabel": "工作階段範例：先以工作帳號、再以個人帳號啟動 Claude Code，然後用 ccam 查看兩個帳號的用量",
     "demo": {
-      "title": "帳號達到限制時",
+      "title": "切換帳號，兩邊都保持登入",
       "steps": [
         {
-          "command": "ccside",
-          "body": "用快捷指令以你的某個帳號啟動 Claude Code。"
+          "command": "ccwork",
+          "body": "用快捷指令以工作帳號啟動 Claude Code。"
         },
         {
-          "command": "",
-          "body": "這個帳號達到 5 小時限制，Claude Code 隨之停止。"
+          "command": "ccpersonal",
+          "body": "用同樣的方式以個人帳號啟動。兩個帳號都保持登入。"
         },
         {
           "command": "ccam usage",
           "body": "一次查看所有帳號的 5 小時用量和每週用量。"
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "開啟剩餘額度最多的帳號，接續同一段對話。"
         }
       ]
     },

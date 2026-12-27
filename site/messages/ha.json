@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager da mai sauya asusu",
-    "description": "ccam (Claude Code Account Manager) kayan aikin kyauta ne, open-source, don ka yi amfani da asusun Claude Code da dama a kwamfuta ɗaya, ka sauya da umarni ɗaya.",
+    "description": "ccam (Claude Code Account Manager) kyauta ne, open-source: yana ware asusun Claude Code na aiki da na kanka a kwamfuta ɗaya, ka sauya da umarni ɗaya.",
     "titleSuffix": "ccam don Claude Code"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "Sauya tsakanin jigo mai haske da mai duhu"
   },
   "facts": {
-    "what": "ccam kayan aikin command-line ne na kyauta kuma open-source, wanda ke ba ka damar amfani da asusun Claude Code da dama a kwamfuta ɗaya, ka kuma sauya tsakaninsu da umarni ɗaya.",
-    "how": "Kowane asusu yana ajiye bayanan shigarsa a nasa CLAUDE_CONFIG_DIR. Asusai za su iya raba sabobin MCP, saituna, CLAUDE.md, extensions da tarihin tattaunawa, don haka idan wani asusu ya kai iyakar amfaninsa, za ka iya ci gaba da tattaunawar a wani asusu.",
+    "what": "ccam kayan aikin command-line ne na kyauta kuma open-source, wanda ke ajiye asusun Claude Code na aiki da na kanka daban-daban a kwamfuta ɗaya, kuma yana sauyawa tsakaninsu da umarni ɗaya.",
+    "how": "Kowane asusu yana ajiye bayanan shigarsa a nasa CLAUDE_CONFIG_DIR. Asusai za su iya raba sabobin MCP, saituna, CLAUDE.md, extensions da tarihin tattaunawa.",
     "install": "Ka girka shi a Linux, macOS ko Windows da umarni ɗaya, sannan ka gudanar da ccam add ga kowane asusu.",
     "official": "ccam aiki ne da ba na hukuma ba: ba shi da alaƙa da Anthropic, kuma Anthropic ba ta amince da shi ba."
   },
   "landing": {
-    "headline": "Asusun Claude Code da dama. Terminal ɗaya.",
-    "lede": "Ka ƙara kowane asusu sau ɗaya. Ka sauya da {command} ko gajeren umarni kamar {shortcut}. Idan wani asusu ya kai iyakarsa, ka ci gaba da wannan tattaunawar a asusu na gaba.",
+    "headline": "Asusun Claude Code na aiki da na kanka, kowanne daban.",
+    "lede": "Ka ƙara kowane asusu sau ɗaya. Ka sauya da {command} ko gajeren umarni kamar {shortcut}. Kowane asusu yana da shigarsa, kuma za su iya gudana a lokaci ɗaya.",
     "installLabel": "Girka a Linux ko macOS",
     "installWindowsLabel": "A Windows, a cikin PowerShell",
     "thenAdd": "Sannan ka ƙara asusunka na farko da {command}.",
     "readDocs": "Farawa",
-    "boardLabel": "Misalin zama: idan wani asusu ya kai iyakarsa, ccam yana ci gaba da tattaunawar a wani asusu",
+    "boardLabel": "Misalin zama: Claude Code ya fara da asusun aiki, sannan da na kanka, kuma ccam yana nuna amfanin duka biyun",
     "demo": {
-      "title": "Idan wani asusu ya kai iyakarsa",
+      "title": "Ka sauya asusu, ka ci gaba da kasancewa a shiga a duka biyun",
       "steps": [
         {
-          "command": "ccside",
-          "body": "Ka fara Claude Code da ɗaya daga cikin asusanka ta gajeren umarninsa."
+          "command": "ccwork",
+          "body": "Ka fara Claude Code da asusun aikinka ta gajeren umarninsa."
         },
         {
-          "command": "",
-          "body": "Wannan asusun ya kai iyakar awa 5, sai Claude Code ya tsaya."
+          "command": "ccpersonal",
+          "body": "Ka fara shi da asusun kanka ta wannan hanyar. Shigar duka biyun tana nan."
         },
         {
           "command": "ccam usage",
           "body": "Ka ga amfanin awa 5 da na mako na kowane asusu a lokaci ɗaya."
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "Ka buɗe asusun da ya fi sarari, ka ci gaba da wannan tattaunawar."
         }
       ]
     },

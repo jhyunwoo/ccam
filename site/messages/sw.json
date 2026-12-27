@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager na kibadilisha akaunti",
-    "description": "ccam (Claude Code Account Manager) ni zana huria ya bure inayokuwezesha kutumia akaunti kadhaa za Claude Code kwenye kompyuta moja na kubadili kwa amri moja.",
+    "description": "ccam (Claude Code Account Manager) ni zana huria ya bure: hutenganisha akaunti za Claude Code za kazi na binafsi kwenye kompyuta moja na hubadili kwa amri moja.",
     "titleSuffix": "ccam kwa Claude Code"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "Badili kati ya mandhari ya mwanga na ya giza"
   },
   "facts": {
-    "what": "ccam ni zana ya mstari wa amri, huria na ya bure, inayokuwezesha kutumia akaunti kadhaa za Claude Code kwenye kompyuta moja na kubadili kati yao kwa amri moja.",
-    "how": "Kila akaunti huhifadhi taarifa zake za kuingia katika CLAUDE_CONFIG_DIR yake tofauti. Seva za MCP, mipangilio, CLAUDE.md, viendelezi na historia ya mazungumzo vinaweza kushirikiwa kati ya akaunti, kwa hiyo akaunti moja ikifikia kikomo chake cha matumizi, unaweza kuendelea na mazungumzo kwenye akaunti nyingine.",
+    "what": "ccam ni zana ya mstari wa amri, huria na ya bure, inayotenganisha akaunti zako za Claude Code za kazi na binafsi kwenye kompyuta moja na kubadili kati yao kwa amri moja.",
+    "how": "Kila akaunti huhifadhi taarifa zake za kuingia katika CLAUDE_CONFIG_DIR yake tofauti. Seva za MCP, mipangilio, CLAUDE.md, viendelezi na historia ya mazungumzo vinaweza kushirikiwa kati ya akaunti.",
     "install": "Isakinishe kwenye Linux, macOS au Windows kwa amri moja, kisha endesha ccam add kwa kila akaunti.",
     "official": "ccam ni mradi usio rasmi; hauhusiani na Anthropic wala haujaidhinishwa nayo."
   },
   "landing": {
-    "headline": "Akaunti kadhaa za Claude Code. Terminal moja.",
-    "lede": "Ongeza kila akaunti mara moja tu. Badili kwa {command} au kwa njia fupi kama {shortcut}. Akaunti moja ikifikia kikomo chake, endelea na mazungumzo yale yale kwenye akaunti inayofuata.",
+    "headline": "Akaunti za Claude Code za kazi na binafsi, kila moja kivyake.",
+    "lede": "Ongeza kila akaunti mara moja tu. Badili kwa {command} au kwa njia fupi kama {shortcut}. Kila akaunti ina taarifa zake za kuingia, na zinaweza kuendeshwa kwa wakati mmoja.",
     "installLabel": "Sakinisha kwenye Linux au macOS",
     "installWindowsLabel": "Kwenye Windows, ndani ya PowerShell",
     "thenAdd": "Kisha ongeza akaunti yako ya kwanza kwa {command}.",
     "readDocs": "Anza sasa",
-    "boardLabel": "Mfano wa kipindi: akaunti moja ikifikia kikomo chake, ccam huendeleza mazungumzo kwenye akaunti nyingine",
+    "boardLabel": "Kipindi cha mfano: Claude Code inaanza kama akaunti ya kazi, kisha ya binafsi, na ccam inaonyesha matumizi ya zote mbili",
     "demo": {
-      "title": "Akaunti inapofikia kikomo chake",
+      "title": "Badili akaunti, baki umeingia katika zote mbili",
       "steps": [
         {
-          "command": "ccside",
-          "body": "Anzisha Claude Code kama mojawapo ya akaunti zako kwa njia fupi yake."
+          "command": "ccwork",
+          "body": "Anzisha Claude Code kama akaunti yako ya kazi kwa njia fupi yake."
         },
         {
-          "command": "",
-          "body": "Akaunti hiyo inafikia kikomo chake cha saa 5, na Claude Code inasimama."
+          "command": "ccpersonal",
+          "body": "Ianzishe kama akaunti yako ya binafsi kwa njia ile ile. Unabaki umeingia katika zote mbili."
         },
         {
           "command": "ccam usage",
           "body": "Tazama matumizi ya saa 5 na ya wiki ya akaunti zote kwa pamoja."
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "Fungua akaunti yenye nafasi kubwa zaidi na uendelee na mazungumzo yale yale."
         }
       ]
     },

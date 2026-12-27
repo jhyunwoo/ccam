@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Messages } from "../lib/i18n";
 import { format } from "../lib/i18n";
 import type { Locale } from "../i18n/locales";
@@ -6,7 +7,6 @@ import type { Locale } from "../i18n/locales";
 const rows = [
   { slot: 1, name: "personal", five: 72, week: 41, resets: 100 },
   { slot: 2, name: "work", five: 8, week: 19, resets: 252 },
-  { slot: 3, name: "side", five: 100, week: 68, resets: 22 },
 ];
 
 function duration(locale: Locale, minutes: number): string {
@@ -26,9 +26,12 @@ function Bar({ value, label }: { value: number; label: string }) {
   );
 }
 
-// The story: Claude Code on "side" hits its 5-hour limit, ccam usage shows the room left,
-// and ccam next continues the same conversation on "work". Numbers match the docs' sample output.
-const ASK = "refactor the parser and add tests";
+// The story: Claude Code starts as the work account, then as the personal one, each with its
+// own login, and ccam usage shows both. Numbers match the docs' sample output.
+const sessions = [
+  { command: "ccwork", account: "work", ask: "refactor the parser and add tests" },
+  { command: "ccpersonal", account: "personal", ask: "add a dark theme to my blog" },
+];
 
 /** Rendered in its final state; site.js replays it line by line (data-seq: pause after, ms) when it scrolls into view. */
 export function UsageBoard({ locale, m }: { locale: Locale; m: Messages }) {
@@ -43,19 +46,22 @@ export function UsageBoard({ locale, m }: { locale: Locale; m: Messages }) {
   return (
     <figure className="stage reveal" data-demo>
       <div className="term">
-        <p className="line" dir="ltr" data-seq="250" data-step="0">
-          <span className="ps">$</span>
-          <span data-type>ccside</span>
-        </p>
-        <div className="cc" dir="ltr" lang="en">
-          <p className="cc-head" data-seq="250">
-            <span className="cc-mark" aria-hidden="true">✻</span> Claude Code <span className="cc-acct">side</span>
-          </p>
-          <p className="cc-prompt" data-seq="700">
-            <span className="ps">&gt;</span> <span data-type>{ASK}</span>
-          </p>
-          <p className="cc-limit" data-seq="1000" data-step="1">5-hour limit reached · resets in 22m</p>
-        </div>
+        {sessions.map((c, i) => (
+          <Fragment key={c.command}>
+            <p className="line" dir="ltr" data-seq="250" data-step={i}>
+              <span className="ps">$</span>
+              <span data-type>{c.command}</span>
+            </p>
+            <div className="cc" dir="ltr" lang="en">
+              <p className="cc-head" data-seq="250">
+                <span className="cc-mark" aria-hidden="true">✻</span> Claude Code <span className="cc-acct">{c.account}</span>
+              </p>
+              <p className="cc-prompt" data-seq="900">
+                <span className="ps">&gt;</span> <span data-type>{c.ask}</span>
+              </p>
+            </div>
+          </Fragment>
+        ))}
         <p className="line" dir="ltr" data-seq="250" data-step="2">
           <span className="ps">$</span>
           <span data-type>ccam usage</span>
@@ -72,21 +78,6 @@ export function UsageBoard({ locale, m }: { locale: Locale; m: Messages }) {
           ))}
         </div>
         <p className="line note" data-seq="700">{format(locale, m.landing.board.mostRoom, { name: "work" })}</p>
-        <p className="line" dir="ltr" data-seq="400" data-step="3">
-          <span className="ps">$</span>
-          <span data-type>ccam next --auto --continue</span>
-        </p>
-        <div className="cc" dir="ltr" lang="en">
-          <p className="cc-head" data-seq="350">
-            <span className="cc-mark" aria-hidden="true">✻</span> Claude Code <span className="cc-acct">work</span>
-          </p>
-          <p className="cc-prompt" data-seq="500">
-            <span className="ps">&gt;</span> {ASK}
-          </p>
-          <p className="cc-status" data-seq="0">
-            {"[work] Opus  5h ▋░░░░░░░ 8% ↻3h12m  7d █▌░░░░░░ 19% ↻4d3h"}<span className="caret" aria-hidden="true" />
-          </p>
-        </div>
       </div>
       <figcaption>{m.landing.boardLabel}</figcaption>
     </figure>

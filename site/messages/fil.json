@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager at account switcher",
-    "description": "Libreng open-source tool ang ccam (Claude Code Account Manager) para magamit ang maraming Claude Code account sa isang computer at mag-switch sa isang command.",
+    "description": "Libre at open-source ang ccam (Claude Code Account Manager): hiwalay ang Claude Code account sa trabaho at personal sa isang computer, isang command ang switch.",
     "titleSuffix": "ccam para sa Claude Code"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "Lumipat sa light o dark na tema"
   },
   "facts": {
-    "what": "Libre at open-source na command-line tool ang ccam para magamit mo ang maraming Claude Code account sa iisang computer at makapag-switch sa pagitan nila gamit ang isang command.",
-    "how": "May sariling login ang bawat account sa hiwalay na CLAUDE_CONFIG_DIR. Puwedeng i-share sa pagitan ng mga account ang mga MCP server, settings, CLAUDE.md, extension at kasaysayan ng usapan, kaya maitutuloy mo ang usapan sa ibang account kapag naabot ng isa ang usage limit nito.",
+    "what": "Libre at open-source na command-line tool ang ccam na nagpapanatiling magkahiwalay sa mga Claude Code account mo sa trabaho at personal sa iisang computer, at nagsi-switch sa pagitan nila gamit ang isang command.",
+    "how": "May sariling login ang bawat account sa hiwalay na CLAUDE_CONFIG_DIR. Puwedeng i-share sa pagitan ng mga account ang mga MCP server, settings, CLAUDE.md, extension at kasaysayan ng usapan.",
     "install": "I-install ito sa Linux, macOS o Windows gamit ang isang command, saka patakbuhin ang ccam add para sa bawat account.",
     "official": "Hindi opisyal na proyekto ang ccam: wala itong kaugnayan sa Anthropic, at hindi ito inendorso ng Anthropic."
   },
   "landing": {
-    "headline": "Maraming Claude Code account. Iisang terminal.",
-    "lede": "Idagdag nang isang beses ang bawat account. Mag-switch gamit ang {command} o ang shortcut gaya ng {shortcut}. Kapag naabot ng isang account ang limit nito, ituloy ang parehong usapan sa susunod na account.",
+    "headline": "Mga Claude Code account sa trabaho at personal, magkahiwalay.",
+    "lede": "Idagdag nang isang beses ang bawat account. Mag-switch gamit ang {command} o ang shortcut gaya ng {shortcut}. May sariling login ang bawat account, at puwede silang tumakbo nang sabay.",
     "installLabel": "I-install sa Linux o macOS",
     "installWindowsLabel": "Sa Windows, sa PowerShell",
     "thenAdd": "Pagkatapos, idagdag ang una mong account gamit ang {command}.",
     "readDocs": "Magsimula",
-    "boardLabel": "Halimbawang session: kapag naabot ng isang account ang limit nito, itinutuloy ng ccam ang usapan sa ibang account",
+    "boardLabel": "Halimbawang session: nagsisimula ang Claude Code bilang account sa trabaho, saka bilang personal, at ipinapakita ng ccam ang usage ng dalawa",
     "demo": {
-      "title": "Kapag naabot ng account ang limit nito",
+      "title": "Mag-switch ng account, naka-log in pa rin sa dalawa",
       "steps": [
         {
-          "command": "ccside",
-          "body": "Simulan ang Claude Code bilang isa sa mga account mo gamit ang shortcut nito."
+          "command": "ccwork",
+          "body": "Simulan ang Claude Code bilang account mo sa trabaho gamit ang shortcut nito."
         },
         {
-          "command": "",
-          "body": "Naabot ng account na iyon ang 5-oras na limit nito, at huminto ang Claude Code."
+          "command": "ccpersonal",
+          "body": "Simulan din ito bilang personal mong account sa parehong paraan. Nananatiling naka-log in ang dalawa."
         },
         {
           "command": "ccam usage",
           "body": "Tingnan nang sabay-sabay ang 5-oras at lingguhang usage ng bawat account."
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "Buksan ang account na may pinakamaraming natitira at ituloy ang parehong usapan."
         }
       ]
     },

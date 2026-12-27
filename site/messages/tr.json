@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager ve hesap değiştirme aracı",
-    "description": "Ücretsiz ve açık kaynaklı ccam (Claude Code Account Manager) ile birden fazla Claude Code hesabını tek bilgisayarda kullanabilir, tek komutla geçebilirsiniz.",
+    "description": "Ücretsiz ve açık kaynaklı ccam (Claude Code Account Manager), iş ve kişisel Claude Code hesaplarını tek bilgisayarda ayrı tutar ve tek komutla geçiş yapar.",
     "titleSuffix": "Claude Code için ccam"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "Açık ve koyu tema arasında geçiş yap"
   },
   "facts": {
-    "what": "ccam ücretsiz, açık kaynaklı bir komut satırı aracıdır: birden fazla Claude Code hesabını tek bilgisayarda kullanabilir, hesaplar arasında tek komutla geçiş yapabilirsiniz.",
-    "how": "Her hesabın girişi ayrı bir CLAUDE_CONFIG_DIR klasöründe durur. MCP sunucuları, ayarlar, CLAUDE.md, uzantılar ve konuşma geçmişi hesaplar arasında paylaşılabilir; böylece bir hesap kullanım limitine ulaştığında konuşmaya başka bir hesapta devam edebilirsiniz.",
+    "what": "ccam ücretsiz, açık kaynaklı bir komut satırı aracıdır: iş ve kişisel Claude Code hesaplarınızı tek bilgisayarda birbirinden ayrı tutar ve aralarında tek komutla geçiş yapar.",
+    "how": "Her hesabın girişi ayrı bir CLAUDE_CONFIG_DIR klasöründe durur. MCP sunucuları, ayarlar, CLAUDE.md, uzantılar ve konuşma geçmişi hesaplar arasında paylaşılabilir.",
     "install": "Linux, macOS veya Windows'a tek komutla kurun, ardından her hesap için ccam add çalıştırın.",
     "official": "ccam resmi olmayan bir projedir; Anthropic ile bağlantılı değildir ve Anthropic'in onayını almamıştır."
   },
   "landing": {
-    "headline": "Birden fazla Claude Code hesabı. Tek terminal.",
-    "lede": "Her hesabı bir kez ekleyin. {command} ile ya da {shortcut} gibi bir kısayolla geçiş yapın. Bir hesap limitine ulaştığında aynı konuşmaya sıradaki hesapta devam edin.",
+    "headline": "İş ve kişisel Claude Code hesaplarınız, birbirinden ayrı.",
+    "lede": "Her hesabı bir kez ekleyin. {command} ile ya da {shortcut} gibi bir kısayolla geçiş yapın. Her hesap kendi girişini korur ve hesaplar aynı anda çalışabilir.",
     "installLabel": "Linux veya macOS'a kurun",
     "installWindowsLabel": "Windows'ta, PowerShell'de",
     "thenAdd": "Ardından ilk hesabınızı {command} ile ekleyin.",
     "readDocs": "Başlayın",
-    "boardLabel": "Örnek oturum: bir hesap limitine ulaştığında ccam konuşmayı başka bir hesapta sürdürür",
+    "boardLabel": "Örnek oturum: Claude Code önce iş hesabıyla, sonra kişisel hesapla başlar ve ccam ikisinin de kullanımını gösterir",
     "demo": {
-      "title": "Bir hesap limitine ulaştığında",
+      "title": "Hesap değiştirin, ikisinde de oturumunuz açık kalsın",
       "steps": [
         {
-          "command": "ccside",
-          "body": "Claude Code'u hesaplarınızdan biriyle, o hesabın kısayoluyla başlatın."
+          "command": "ccwork",
+          "body": "Kısayolunu kullanarak Claude Code'u iş hesabınızla başlatın."
         },
         {
-          "command": "",
-          "body": "O hesap 5 saatlik limitine ulaşır ve Claude Code durur."
+          "command": "ccpersonal",
+          "body": "Kişisel hesabınızla da aynı şekilde başlatın. İkisinde de girişiniz açık kalır."
         },
         {
           "command": "ccam usage",
           "body": "Tüm hesapların 5 saatlik ve haftalık kullanımını bir arada görün."
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "En çok payı kalan hesabı açın ve aynı konuşmaya kaldığınız yerden devam edin."
         }
       ]
     },

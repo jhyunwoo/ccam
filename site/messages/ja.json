@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam：Claude Codeの複数アカウント管理・切り替えツール",
-    "description": "ccam（Claude Code Account Manager）は、1台のコンピューターで複数のClaude Codeアカウントを使い分け、コマンド1つで切り替えられる無料のオープンソースツールです。",
+    "description": "ccam（Claude Code Account Manager）は、仕事用と個人用のClaude Codeアカウントを1台で分けて使い、コマンド1つで切り替える無料のオープンソースツールです。",
     "titleSuffix": "ccam（Claude Code用）"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "ライトテーマとダークテーマを切り替える"
   },
   "facts": {
-    "what": "ccamは、1台のコンピューターで複数のClaude Codeアカウントを使い分け、コマンド1つで切り替えられる、無料でオープンソースのコマンドラインツールです。",
-    "how": "各アカウントのログインは、それぞれ別のCLAUDE_CONFIG_DIRに保存されます。MCPサーバー、設定、CLAUDE.md、拡張機能、会話履歴はアカウント間で共有できるので、あるアカウントが使用量の上限に達しても、別のアカウントで会話を続けられます。",
+    "what": "ccamは、1台のコンピューターで仕事用と個人用のClaude Codeアカウントを混ぜずに使い分け、コマンド1つで切り替えられる、無料でオープンソースのコマンドラインツールです。",
+    "how": "各アカウントのログインは、それぞれ別のCLAUDE_CONFIG_DIRに保存されます。MCPサーバー、設定、CLAUDE.md、拡張機能、会話履歴はアカウント間で共有できます。",
     "install": "Linux、macOS、Windowsにコマンド1つでインストールし、アカウントごとにccam addを実行します。",
     "official": "ccamは非公式のプロジェクトで、Anthropicとは提携しておらず、Anthropicの承認も受けていません。"
   },
   "landing": {
-    "headline": "複数のClaude Codeアカウントを、1つのターミナルで。",
-    "lede": "アカウントは一度追加するだけです。{command}か、{shortcut}のようなショートカットで切り替えられます。あるアカウントが上限に達したら、次のアカウントで同じ会話を続けられます。",
+    "headline": "仕事用と個人用のClaude Codeアカウントを、混ぜずに使う。",
+    "lede": "アカウントは一度追加するだけです。{command}か、{shortcut}のようなショートカットで切り替えられます。ログインはアカウントごとに分かれていて、同時に使うこともできます。",
     "installLabel": "LinuxまたはmacOSにインストール",
     "installWindowsLabel": "WindowsではPowerShellで",
     "thenAdd": "次に、{command}で最初のアカウントを追加します。",
     "readDocs": "はじめる",
-    "boardLabel": "セッションの例：あるアカウントが上限に達すると、ccamが別のアカウントで会話を続けます",
+    "boardLabel": "セッションの例：Claude Codeを仕事用、続いて個人用のアカウントで起動し、ccamで両方の使用量を確認します",
     "demo": {
-      "title": "アカウントが上限に達したら",
+      "title": "切り替えても、両方ログインしたまま",
       "steps": [
         {
-          "command": "ccside",
-          "body": "いずれかのアカウントのショートカットで、Claude Codeを起動します。"
+          "command": "ccwork",
+          "body": "仕事用アカウントのショートカットで、Claude Codeを起動します。"
         },
         {
-          "command": "",
-          "body": "そのアカウントが5時間の上限に達し、Claude Codeが止まります。"
+          "command": "ccpersonal",
+          "body": "個人用アカウントも同じように起動します。どちらもログインしたままです。"
         },
         {
           "command": "ccam usage",
           "body": "すべてのアカウントの5時間と週間の使用量を、まとめて確認します。"
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "最も余裕があるアカウントを開き、同じ会話を続けます。"
         }
       ]
     },

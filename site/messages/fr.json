@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam : Claude Code Account Manager et sélecteur de compte",
-    "description": "ccam (Claude Code Account Manager) est un outil gratuit et open source : plusieurs comptes Claude Code sur un ordinateur, et une commande pour en changer.",
+    "description": "ccam (Claude Code Account Manager), gratuit et open source, sépare vos comptes Claude Code pro et perso sur un ordinateur ; une commande suffit pour en changer.",
     "titleSuffix": "ccam pour Claude Code"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "Basculer entre le thème clair et le thème sombre"
   },
   "facts": {
-    "what": "ccam est un outil en ligne de commande gratuit et open source pour utiliser plusieurs comptes Claude Code sur un même ordinateur et passer de l'un à l'autre d'une seule commande.",
-    "how": "Chaque compte garde sa propre connexion dans un CLAUDE_CONFIG_DIR distinct. Les comptes peuvent partager les serveurs MCP, les paramètres, CLAUDE.md, les extensions et l'historique des conversations : quand l'un d'eux atteint sa limite d'utilisation, vous poursuivez la conversation sur un autre.",
+    "what": "ccam est un outil en ligne de commande gratuit et open source qui garde vos comptes Claude Code professionnel et personnel séparés sur un même ordinateur et passe de l'un à l'autre d'une seule commande.",
+    "how": "Chaque compte garde sa propre connexion dans un CLAUDE_CONFIG_DIR distinct. Les comptes peuvent partager les serveurs MCP, les paramètres, CLAUDE.md, les extensions et l'historique des conversations.",
     "install": "Installez-le sous Linux, macOS ou Windows d'une seule commande, puis lancez ccam add pour chaque compte.",
     "official": "ccam est un projet non officiel, qui n'est ni affilié à Anthropic ni approuvé par l'entreprise."
   },
   "landing": {
-    "headline": "Plusieurs comptes Claude Code. Un seul terminal.",
-    "lede": "Ajoutez chaque compte une fois. Changez de compte avec {command} ou un raccourci comme {shortcut}. Quand un compte atteint sa limite, poursuivez la même conversation sur le suivant.",
+    "headline": "Vos comptes Claude Code pro et perso, bien séparés.",
+    "lede": "Ajoutez chaque compte une fois. Changez de compte avec {command} ou un raccourci comme {shortcut}. Chaque compte garde sa propre connexion, et ils peuvent tourner en même temps.",
     "installLabel": "Installer sous Linux ou macOS",
     "installWindowsLabel": "Sous Windows, dans PowerShell",
     "thenAdd": "Ajoutez ensuite votre premier compte avec {command}.",
     "readDocs": "Commencer",
-    "boardLabel": "Exemple de session : quand un compte atteint sa limite, ccam poursuit la conversation sur un autre",
+    "boardLabel": "Exemple de session : Claude Code démarre sur le compte professionnel, puis sur le compte personnel, et ccam affiche l'utilisation des deux",
     "demo": {
-      "title": "Quand un compte atteint sa limite",
+      "title": "Changez de compte, restez connecté aux deux",
       "steps": [
         {
-          "command": "ccside",
-          "body": "Lancez Claude Code sur l'un de vos comptes en tapant son raccourci."
+          "command": "ccwork",
+          "body": "Lancez Claude Code sur votre compte professionnel en tapant son raccourci."
         },
         {
-          "command": "",
-          "body": "Ce compte atteint sa limite sur 5 heures et Claude Code s'arrête."
+          "command": "ccpersonal",
+          "body": "Lancez-le de la même façon sur votre compte personnel. Les deux restent connectés."
         },
         {
           "command": "ccam usage",
           "body": "Voyez d'un coup d'œil l'utilisation sur 5 heures et sur la semaine de tous les comptes."
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "Ouvrez le compte qui a le plus de marge et reprenez la même conversation."
         }
       ]
     },

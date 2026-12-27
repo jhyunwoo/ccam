@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager para trocar de conta",
-    "description": "O ccam (Claude Code Account Manager) é gratuito e de código aberto: use várias contas do Claude Code no mesmo computador e troque de conta com um comando.",
+    "description": "O ccam (Claude Code Account Manager), gratuito e de código aberto, separa suas contas de trabalho e pessoal do Claude Code no mesmo PC e alterna com um comando.",
     "titleSuffix": "ccam para Claude Code"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "Alternar entre os temas claro e escuro"
   },
   "facts": {
-    "what": "O ccam é uma ferramenta de linha de comando gratuita e de código aberto para usar várias contas do Claude Code no mesmo computador e alternar entre elas com um único comando.",
-    "how": "Cada conta guarda o próprio login em um CLAUDE_CONFIG_DIR separado. Servidores MCP, configurações, CLAUDE.md, extensões e o histórico de conversas podem ser compartilhados entre as contas, então dá para continuar uma conversa em outra conta quando uma delas atinge o limite de uso.",
+    "what": "O ccam é uma ferramenta de linha de comando gratuita e de código aberto que mantém separadas suas contas de trabalho e pessoal do Claude Code no mesmo computador e alterna entre elas com um único comando.",
+    "how": "Cada conta guarda o próprio login em um CLAUDE_CONFIG_DIR separado. Servidores MCP, configurações, CLAUDE.md, extensões e o histórico de conversas podem ser compartilhados entre as contas.",
     "install": "Instale no Linux, no macOS ou no Windows com um comando e depois execute ccam add para cada conta.",
     "official": "O ccam é um projeto não oficial, sem afiliação com a Anthropic nem endosso dela."
   },
   "landing": {
-    "headline": "Várias contas do Claude Code. Um terminal.",
-    "lede": "Adicione cada conta uma vez. Troque de conta com {command} ou com um atalho como {shortcut}. Quando uma conta atingir o limite, continue a mesma conversa na próxima.",
+    "headline": "Contas de trabalho e pessoal do Claude Code, separadas.",
+    "lede": "Adicione cada conta uma vez. Troque de conta com {command} ou com um atalho como {shortcut}. Cada conta mantém o próprio login, e elas podem rodar ao mesmo tempo.",
     "installLabel": "Instalar no Linux ou no macOS",
     "installWindowsLabel": "No Windows, no PowerShell",
     "thenAdd": "Depois, adicione a sua primeira conta com {command}.",
     "readDocs": "Comece agora",
-    "boardLabel": "Sessão de exemplo: quando uma conta atinge o limite, o ccam continua a conversa em outra",
+    "boardLabel": "Sessão de exemplo: o Claude Code inicia com a conta de trabalho, depois com a pessoal, e o ccam mostra o uso das duas",
     "demo": {
-      "title": "Quando uma conta atinge o limite",
+      "title": "Troque de conta sem sair de nenhuma",
       "steps": [
         {
-          "command": "ccside",
-          "body": "Inicie o Claude Code como uma das suas contas pelo atalho dela."
+          "command": "ccwork",
+          "body": "Inicie o Claude Code com sua conta de trabalho pelo atalho dela."
         },
         {
-          "command": "",
-          "body": "Essa conta atinge o limite de 5 horas, e o Claude Code para."
+          "command": "ccpersonal",
+          "body": "Inicie com sua conta pessoal do mesmo jeito. As duas continuam conectadas."
         },
         {
           "command": "ccam usage",
           "body": "Veja o uso de 5 horas e o uso semanal de todas as contas de uma vez."
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "Abra a conta com mais espaço e retome a mesma conversa."
         }
       ]
     },

@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager zum Kontowechsel",
-    "description": "ccam (Claude Code Account Manager) ist ein kostenloses Open-Source-Tool: Du nutzt mehrere Claude Code-Konten auf einem Rechner und wechselst mit einem Befehl.",
+    "description": "ccam (Claude Code Account Manager), kostenlos und Open Source, trennt berufliche und private Claude Code-Konten auf einem Rechner und wechselt mit einem Befehl.",
     "titleSuffix": "ccam für Claude Code"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "Zwischen hellem und dunklem Design wechseln"
   },
   "facts": {
-    "what": "ccam ist ein kostenloses Open-Source-Kommandozeilentool, mit dem du mehrere Claude Code-Konten auf einem Computer nutzt und mit einem Befehl zwischen ihnen wechselst.",
-    "how": "Jedes Konto hat seine eigene Anmeldung in einem eigenen CLAUDE_CONFIG_DIR. MCP-Server, Einstellungen, CLAUDE.md, Erweiterungen und den Gesprächsverlauf können sich die Konten teilen. Erreicht ein Konto sein Nutzungslimit, kannst du das Gespräch deshalb in einem anderen fortsetzen.",
+    "what": "ccam ist ein kostenloses Open-Source-Kommandozeilentool, das deine beruflichen und privaten Claude Code-Konten auf einem Computer getrennt hält und mit einem Befehl zwischen ihnen wechselt.",
+    "how": "Jedes Konto hat seine eigene Anmeldung in einem eigenen CLAUDE_CONFIG_DIR. MCP-Server, Einstellungen, CLAUDE.md, Erweiterungen und den Gesprächsverlauf können sich die Konten teilen.",
     "install": "Installiere ccam unter Linux, macOS oder Windows mit einem Befehl und führe dann für jedes Konto ccam add aus.",
     "official": "ccam ist ein inoffizielles Projekt. Es steht in keiner Verbindung zu Anthropic und wird von Anthropic weder unterstützt noch empfohlen."
   },
   "landing": {
-    "headline": "Mehrere Claude Code-Konten. Ein Terminal.",
-    "lede": "Füge jedes Konto einmal hinzu. Wechsle mit {command} oder einem Kurzbefehl wie {shortcut}. Erreicht ein Konto sein Limit, machst du im nächsten mit demselben Gespräch weiter.",
+    "headline": "Berufliche und private Claude Code-Konten, sauber getrennt.",
+    "lede": "Füge jedes Konto einmal hinzu. Wechsle mit {command} oder einem Kurzbefehl wie {shortcut}. Jedes Konto behält seine eigene Anmeldung, und sie können gleichzeitig laufen.",
     "installLabel": "Unter Linux oder macOS installieren",
     "installWindowsLabel": "Unter Windows, in PowerShell",
     "thenAdd": "Füge dann dein erstes Konto mit {command} hinzu.",
     "readDocs": "Erste Schritte",
-    "boardLabel": "Beispielsitzung: Erreicht ein Konto sein Limit, setzt ccam das Gespräch mit einem anderen fort",
+    "boardLabel": "Beispielsitzung: Claude Code startet mit dem beruflichen, dann mit dem privaten Konto, und ccam zeigt die Nutzung beider",
     "demo": {
-      "title": "Wenn ein Konto sein Limit erreicht",
+      "title": "Konto wechseln, in beiden angemeldet bleiben",
       "steps": [
         {
-          "command": "ccside",
-          "body": "Starte Claude Code über den Kurzbefehl eines deiner Konten."
+          "command": "ccwork",
+          "body": "Starte Claude Code über den Kurzbefehl deines beruflichen Kontos."
         },
         {
-          "command": "",
-          "body": "Das Konto erreicht sein 5-Stunden-Limit, und Claude Code hält an."
+          "command": "ccpersonal",
+          "body": "Starte es genauso mit deinem privaten Konto. Beide bleiben angemeldet."
         },
         {
           "command": "ccam usage",
           "body": "Sieh dir die 5-Stunden- und die Wochennutzung aller Konten auf einen Blick an."
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "Öffne das Konto mit dem meisten Spielraum und mach im selben Gespräch weiter."
         }
       ]
     },

@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam: Claude Code Account Manager, công cụ đổi tài khoản",
-    "description": "ccam (Claude Code Account Manager) là công cụ miễn phí, mã nguồn mở để dùng nhiều tài khoản Claude Code trên một máy tính và đổi tài khoản chỉ bằng một lệnh.",
+    "description": "ccam (Claude Code Account Manager), miễn phí và mã nguồn mở, tách riêng tài khoản Claude Code công việc và cá nhân trên một máy tính, đổi chỉ bằng một lệnh.",
     "titleSuffix": "ccam cho Claude Code"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "Chuyển giữa giao diện sáng và tối"
   },
   "facts": {
-    "what": "ccam là công cụ dòng lệnh miễn phí, mã nguồn mở, giúp bạn dùng nhiều tài khoản Claude Code trên một máy tính và đổi qua lại giữa các tài khoản chỉ bằng một lệnh.",
-    "how": "Mỗi tài khoản giữ thông tin đăng nhập của mình trong một CLAUDE_CONFIG_DIR riêng. Máy chủ MCP, cài đặt, CLAUDE.md, tiện ích mở rộng và lịch sử hội thoại có thể dùng chung giữa các tài khoản, nên khi một tài khoản chạm giới hạn sử dụng, bạn có thể tiếp tục cuộc hội thoại trên tài khoản khác.",
+    "what": "ccam là công cụ dòng lệnh miễn phí, mã nguồn mở, giúp tách riêng tài khoản Claude Code công việc và cá nhân của bạn trên một máy tính và đổi qua lại chỉ bằng một lệnh.",
+    "how": "Mỗi tài khoản giữ thông tin đăng nhập của mình trong một CLAUDE_CONFIG_DIR riêng. Máy chủ MCP, cài đặt, CLAUDE.md, tiện ích mở rộng và lịch sử hội thoại có thể dùng chung giữa các tài khoản.",
     "install": "Cài ccam trên Linux, macOS hoặc Windows bằng một lệnh, rồi chạy ccam add cho từng tài khoản.",
     "official": "ccam là dự án không chính thức, không liên kết với Anthropic và không được Anthropic xác nhận."
   },
   "landing": {
-    "headline": "Nhiều tài khoản Claude Code. Một terminal.",
-    "lede": "Thêm mỗi tài khoản một lần. Đổi tài khoản bằng {command} hoặc một lệnh tắt như {shortcut}. Khi một tài khoản chạm giới hạn, bạn làm tiếp đúng cuộc hội thoại đó trên tài khoản kế tiếp.",
+    "headline": "Tài khoản Claude Code công việc và cá nhân, tách riêng.",
+    "lede": "Thêm mỗi tài khoản một lần. Đổi tài khoản bằng {command} hoặc một lệnh tắt như {shortcut}. Mỗi tài khoản giữ thông tin đăng nhập riêng và chúng có thể chạy cùng lúc.",
     "installLabel": "Cài đặt trên Linux hoặc macOS",
     "installWindowsLabel": "Trên Windows, trong PowerShell",
     "thenAdd": "Sau đó thêm tài khoản đầu tiên bằng {command}.",
     "readDocs": "Bắt đầu",
-    "boardLabel": "Phiên ví dụ: khi một tài khoản chạm giới hạn, ccam tiếp tục cuộc hội thoại trên tài khoản khác",
+    "boardLabel": "Phiên ví dụ: Claude Code khởi động bằng tài khoản công việc, rồi tài khoản cá nhân, và ccam hiển thị mức sử dụng của cả hai",
     "demo": {
-      "title": "Khi một tài khoản chạm giới hạn",
+      "title": "Đổi tài khoản, vẫn đăng nhập ở cả hai",
       "steps": [
         {
-          "command": "ccside",
-          "body": "Khởi động Claude Code bằng lệnh tắt của một trong các tài khoản của bạn."
+          "command": "ccwork",
+          "body": "Khởi động Claude Code bằng lệnh tắt của tài khoản công việc."
         },
         {
-          "command": "",
-          "body": "Tài khoản đó chạm giới hạn 5 giờ, và Claude Code dừng lại."
+          "command": "ccpersonal",
+          "body": "Khởi động bằng tài khoản cá nhân theo cách tương tự. Cả hai vẫn giữ trạng thái đăng nhập."
         },
         {
           "command": "ccam usage",
           "body": "Xem cùng lúc mức sử dụng 5 giờ và hàng tuần của mọi tài khoản."
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "Mở tài khoản còn nhiều hạn mức nhất và làm tiếp đúng cuộc hội thoại đó."
         }
       ]
     },

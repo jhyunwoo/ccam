@@ -2,7 +2,7 @@
   "site": {
     "name": "ccam",
     "title": "ccam：Claude Code 账号管理与切换工具",
-    "description": "ccam（Claude Code Account Manager）是一款免费的开源工具，让你在一台电脑上使用多个 Claude Code 账号，并用一条命令切换。",
+    "description": "ccam（Claude Code Account Manager）是一款免费的开源工具，在一台电脑上把工作和个人 Claude Code 账号分开，并用一条命令切换。",
     "titleSuffix": "适用于 Claude Code 的 ccam"
   },
   "nav": {
@@ -17,37 +17,33 @@
     "theme": "切换浅色和深色主题"
   },
   "facts": {
-    "what": "ccam 是一款免费的开源命令行工具，让你在一台电脑上使用多个 Claude Code 账号，并用一条命令切换。",
-    "how": "每个账号的登录信息都放在各自独立的 CLAUDE_CONFIG_DIR 中。MCP 服务器、设置、CLAUDE.md、扩展和对话历史可以在账号之间共享，所以一个账号达到用量限制时，你可以换到另一个账号继续对话。",
+    "what": "ccam 是一款免费的开源命令行工具，在一台电脑上把你的工作和个人 Claude Code 账号分开，并用一条命令切换。",
+    "how": "每个账号的登录信息都放在各自独立的 CLAUDE_CONFIG_DIR 中。MCP 服务器、设置、CLAUDE.md、扩展和对话历史可以在账号之间共享。",
     "install": "在 Linux、macOS 或 Windows 上用一条命令安装，然后为每个账号运行 ccam add。",
     "official": "ccam 是非官方项目，与 Anthropic 没有关联，也未获得 Anthropic 的认可。"
   },
   "landing": {
-    "headline": "多个 Claude Code 账号，一个终端。",
-    "lede": "每个账号只需添加一次。用 {command}，或 {shortcut} 这样的快捷命令切换。一个账号达到限额时，在下一个账号中继续同一段对话。",
+    "headline": "工作和个人 Claude Code 账号，互不混淆。",
+    "lede": "每个账号只需添加一次。用 {command}，或 {shortcut} 这样的快捷命令切换。每个账号保留自己的登录信息，也可以同时运行。",
     "installLabel": "在 Linux 或 macOS 上安装",
     "installWindowsLabel": "Windows 上请在 PowerShell 中运行",
     "thenAdd": "然后用 {command} 添加第一个账号。",
     "readDocs": "开始使用",
-    "boardLabel": "示例：一个账号达到限额时，ccam 在另一个账号上继续对话",
+    "boardLabel": "示例会话：先以工作账号、再以个人账号启动 Claude Code，然后用 ccam 查看两个账号的用量",
     "demo": {
-      "title": "账号达到限额时",
+      "title": "切换账号，两边都保持登录",
       "steps": [
         {
-          "command": "ccside",
-          "body": "用快捷命令以你的某个账号启动 Claude Code。"
+          "command": "ccwork",
+          "body": "用快捷命令以工作账号启动 Claude Code。"
         },
         {
-          "command": "",
-          "body": "这个账号达到了 5 小时限额，Claude Code 停了下来。"
+          "command": "ccpersonal",
+          "body": "用同样的方式以个人账号启动。两个账号都保持登录。"
         },
         {
           "command": "ccam usage",
           "body": "一次查看所有账号的 5 小时用量和每周用量。"
-        },
-        {
-          "command": "ccam next --auto --continue",
-          "body": "打开余量最多的账号，接着同一段对话继续。"
         }
       ]
     },
