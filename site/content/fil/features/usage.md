@@ -1,10 +1,10 @@
 ---
 title: "Usage ng bawat account"
 description: "Sabay na ipinapakita ng ccam usage ang 5-oras, lingguhan at model na limit ng bawat account; inilalagay ng ccam statusline ang account at usage sa Claude Code."
-updated: 2026-12-22
+updated: 2026-12-27
 order: 3
 translation: machine
-sourceHash: "280466733786"
+sourceHash: "964d690e841c"
 ---
 
 Ipinapakita ng `ccam usage`, para sa lahat ng account nang sabay-sabay, kung gaano na kalaki ang nagamit sa bawat limit: ang 5-oras na limit, ang lingguhang limit, at ang sariling lingguhang limit ng bawat model (gaya ng Fable). Gamitin ito bago ka magsimula ng mahabang task, o kapag sinabi ng Claude Code na malapit na ang isang limit, para makita kung aling account ang may natitira pa. Inilalagay naman ng `ccam statusline` ang pangalan ng account at ang usage nito sa status line ng Claude Code habang nagtatrabaho ka. Para sa mga token at tinatayang gastos sa likod ng usage, pinapatakbo ng `ccam ccusage` ang [ccusage](https://ccusage.com) sa mga usapan ng bawat account ([sa ibaba](#tokens-and-costs-ccam-ccusage)).
@@ -51,6 +51,16 @@ ccam usage --watch=10
 
 Iginuguhit ulit ng `--watch` ang ulat tuwing 60 segundo hanggang pindutin mo ang Ctrl+C, at tuwing 10 segundo naman ang `--watch=10`. 60 din ang ibig sabihin ng value na 0 o mas mababa. Inilalagay ang value pagkatapos ng `=`: tinatanggihan ang `--watch 10` kasama ang isang pahiwatig.
 
+### Mga account na may natitira muna
+
+```sh
+ccam usage --usable-first
+```
+
+Inililista ng `--usable-first` ang mga account na may natitira muna, saka ang mga nasa limit, simula sa unang magagamit ulit, saka ang mga hindi alam ang usage. Kapag wala ito, nakaayos ang mga account ayon sa numero.
+
+Nagtatapos sa `ahead of pace` ang linya ng lingguhang usage kapag nakagamit na ang account ng hindi bababa sa 15 puntos na higit sa bahagi ng linggo na lumipas na. Hindi ito lumalabas sa unang araw ng linggo.
+
 ### Mga detalye at JSON
 
 ```sh
@@ -89,6 +99,14 @@ Pinipigilan ng `--safe-mode` na magsimula ang mga hook, MCP server at plugin ng 
 Para sa login na tuluyan nang nag-expire, ipinapakita ang `` login expired → `ccam login <name>` `` nang hindi sinisimulan ang Claude Code. Experimental ang turing ng Claude Code sa request, kaya kapag huminto itong sumagot, ipinapakita ng ccam ang mga naka-save na numero at iniuulat ito ng `ccam doctor`. Kapag sumagot ang Claude Code na pumalya ang sarili nitong lookup, ipinapakita ng ccam ang mga naka-save na numero kasama ang `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, sa halip na magpakita ng plan na walang limit.
 
 Sa `--dry-run`, hindi sinisimulan ng ccam ang Claude Code, dahil nagsusulat ang Claude Code sa folder ng account; ang mga naka-save na numero na lang ang ipinapakita nito. `live` o `claude` ang tinatanggap ng `usage_source`; sa `--source` lang puwede ang `cache`.
+
+### Usage mula sa ibang computer
+
+```sh
+ccam usage --json | ssh laptop ccam usage import - --hold 10m
+```
+
+Kapag iisang mga account ang pinapatakbo ng ilang computer, puwedeng ang isa sa mga ito ang kumuha ng usage para sa lahat. Binabasa ng `ccam usage import` ang output ng `ccam usage --json` mula sa isang file, o mula sa standard input gamit ang `-`, at itinutugma ang mga account ayon sa email at organisasyon. Walang login na binabasa o ipinapadala. Sa `--hold 10m`, hindi kukunin ng tumatanggap na computer ang usage ng mga account na iyon nang mag-isa sa loob ng 10 minuto (hanggang isang oras); tinatapos iyon ng `--hold 0`. Tinatanggihan ang output na mahigit isang oras na, at nananatili ang limit na iniulat ng Claude Code sa tumatanggap na computer.
 
 ## Mga expired na login
 
@@ -143,6 +161,18 @@ Pinapatakbo ng ccam ang `ccusage` kung naka-install ito; kung hindi, ang `bun x 
 - Habang pinapatakbo ito ng ccam, sa `./.ccusage` at sa mga folder ng account lang binabasa ng ccusage ang settings nito (`ccusage.json`). Para gumamit ng ibang file, tukuyin ito gamit ang `--config`: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Dahil nagsisimula ang `bun x` at `npx` sa sariling folder ng ccam, ipinapasa sa kanila ng ccam ang `./.ccusage/ccusage.json` gamit ang `--config` kapag umiiral ang file na iyon at wala kang tinukoy, at ginagawa nitong buong path ang relative na `--config`. Mula sa folder ng ccam binabasa ng ccusage ang iba pang relative na path, gaya ng `--pi-path`, kaya ibigay nang buo ang mga iyon.
 - Babasahin ng ccusage bilang dalawang folder ang folder na may kuwit sa path, kaya tinatanggihan ito ng ccam at binabanggit ang account; gamitin ang `-a` para hindi isama ang account na iyon.
 - Command ng ccam ang `ccusage`, kaya sa `ccam run ccusage` sinisimulan ang account na pinangalanang ccusage; sinasabi iyon ng `ccam doctor`.
+
+## Mga token bawat prompt: `ccam tokens`
+
+```sh
+ccam tokens
+ccam tokens --hours 72 --limit 0
+ccam tokens -a work --json
+```
+
+Binibilang ng `ccam tokens` ang mga token na ipinadala at natanggap sa nakaraang 24 oras, una sa bawat account at saka sa bawat isa sa 25 pinakabagong prompt, mula sa mga usapan sa computer na ito. Mas malayo ang tinitingnan ng `--hours`, itinatakda ng `--limit` kung ilang prompt ang ililista (0 para sa mga kabuuan lang), at nililimitahan ng `-a` ang ulat sa isang account. Ipinapakita nito ang mga numero, oras, model at pangalan ng mga project folder, at hindi kailanman ang teksto ng prompt o ng sagot. Hindi ito nangangailangan ng ibang program; para sa gastos, gamitin ang `ccam ccusage`.
+
+Kapag nagshe-share ng kasaysayan ang mga account, ang batayan ng ccam ay ang account na isinulat ng Claude Code sa usapan at ang sarili nitong tala sa bawat usapang inilipat nito. Nakalista bilang `?` ang mga request na hindi masabi ng alinman sa dalawa kung kaninong account. Ang usapang itinuloy mo nang mano-mano bilang ibang account ay binibilang pa rin sa account na pinagsimulan nito.
 
 ## Paano ito gumagana
 

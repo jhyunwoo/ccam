@@ -1,10 +1,10 @@
 ---
 title: "Konta z kluczem API"
 description: "ccam add --api dodaje konto z kluczem do API Anthropic lub bramy. ccam pobiera klucz przy starcie ze zmiennej albo polecenia i nigdy go nie zapisuje."
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 Konto z kluczem API uruchamia Claude Code z kluczem API, a nie z loginem subskrypcji Claude. Może to być klucz do API Anthropic albo do dowolnego endpointu, który obsługuje ten sam format Messages, na przykład do bramy LiteLLM lub OpenRouter. ccam nie przechowuje klucza. Pobiera go przy każdym starcie konta ze zmiennej środowiskowej albo z polecenia, na przykład z menedżera haseł, i przekazuje wyłącznie temu jednemu procesowi Claude Code.
@@ -69,6 +69,20 @@ Przy każdym uruchomieniu konta, po zwykłych sprawdzeniach i przed startem Clau
 
 Konta z loginem subskrypcji dostają odziedziczone środowisko bez zmian, tak jak dotąd. W sesji interaktywnej Claude Code może raz zapytać, czy użyć klucza, który znalazł w środowisku.
 
+## Konta z tokenem setup-token
+
+`claude setup-token` wypisuje długotrwały token subskrypcji Claude, przeznaczony dla komputerów, na których nie można zalogować się w przeglądarce. ccam może uruchomić konto z takim tokenem:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+Tak jak klucza API, ccam nie zapisuje tokena. Odczytuje go przy każdym uruchomieniu i przekazuje temu Claude Code jako `CLAUDE_CODE_OAUTH_TOKEN`, po usunięciu tych samych odziedziczonych zmiennych.
+
+- Endpoint użycia nie odpowiada na taki token. `ccam usage` pokazuje to, co Claude Code zgłosił na pasku stanu lub przy limicie, a do tego czasu `usage not known yet`.
+- Automatyczny wybór bierze takie konto pod uwagę tylko wtedy, gdy znane jest jego użycie 5-godzinne, i tylko z `--cross-org` lub `cross_org = true`, bo ccam nie wie, czyja to subskrypcja. `auto_switch` nigdy nie przenosi sesji na to konto ani z niego.
+
 ## Bezpieczeństwo i przypadki brzegowe
 
 - ccam nigdy nie zapisuje klucza w `config.toml`, w pamięci podręcznej ani w logu, a `ccam --dry-run gw` go nie odczytuje: próbne uruchomienie nie wykonuje źródła `command:`. Zamiast klucza pokazuje endpoint, model i to, skąd klucz pochodzi:
@@ -83,6 +97,7 @@ Konta z loginem subskrypcji dostają odziedziczone środowisko bez zmian, tak ja
 - `ccam login` i `ccam logout` odrzucają konto z kluczem API, bo takie konto nie ma loginu. `ccam doctor` pokazuje jego endpoint i źródło klucza oraz ostrzega, gdy zmienna `env:` jest pusta.
 - `ccam usage` pokazuje przy nim `no limits (API)`. `ccam next --auto`, `--fallback` i `ccam pick` wybierają tylko spośród kont z subskrypcją, bo klucz API nie ma 5-godzinnego ani tygodniowego limitu, który dałoby się porównać.
 - Współdzielony `settings.json` z blokiem `env` albo z `apiKeyHelper` obowiązuje na każdym koncie w grupie, także na kontach z kluczem API. Trzymaj ustawienia dostawcy poza współdzielonymi ustawieniami albo umieść konto z kluczem API w grupie bez `settings`.
+- Klucz lub token zostaje przy swoim koncie: gdy z sesji tego konta uruchamiasz inne konto, ccam go nie przekazuje dalej.
 
 ## Powiązane
 

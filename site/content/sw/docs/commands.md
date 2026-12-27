@@ -2,13 +2,13 @@
 title: "Marejeo ya amri"
 metaTitle: "Marejeo ya amri za ccam"
 description: "Kila amri na chaguo la ccam, kuanzia ccam add na ccam <name> hadi ccam usage, ccam next na ccam doctor."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 translation: machine
-sourceHash: "28f919909806"
+sourceHash: "f980f020b5f4"
 ---
 
-Weka `--dry-run` kabla ya amri ili kuona ingefanya nini bila kuifanya, kwa mfano `ccam --dry-run work`. Hutumika unapoanzisha Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) na pamoja na `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` na `doctor --fix`. Amri zinazosoma tu, kama `list`, `usage`, `share` na `ext`, huikubali, lakini hazibadilishi chochote kwa vyovyote vile. Amri nyingine zote huikataa badala ya kuendeshwa, ikiwemo `group rename`.
+Weka `--dry-run` kabla ya amri ili kuona ingefanya nini bila kuifanya, kwa mfano `ccam --dry-run work`. Hutumika unapoanzisha Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) na pamoja na `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` na `doctor --fix`. Amri zinazosoma tu, kama `list`, `usage`, `share` na `ext`, huikubali, lakini hazibadilishi chochote kwa vyovyote vile. Amri nyingine zote huikataa badala ya kuendeshwa, ikiwemo `group rename`.
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ Weka `--dry-run` kabla ya amri ili kuona ingefanya nini bila kuifanya, kwa mfano
 - `ccam add side --shortcut ccside` huunda pia amri `ccside`, inayoanzisha `side`.
 - `ccam add ci --no-login` huunda `ci` bila kuingia; ingia baadaye kwa `ccam login ci`.
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` huongeza akaunti inayotumia ufunguo wa API badala ya taarifa za kuingia za Claude. ccam husoma ufunguo kila inapoanzisha akaunti na kamwe haiuhifadhi ([Akaunti za ufunguo wa API](/features/api)).
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI` huongeza akaunti inayoingia kwa tokeni kutoka `claude setup-token`, inayosomwa kila inapoanzishwa kwa njia ile ile ([Akaunti za setup-token](/features/api#setup-token-accounts)).
 - `ccam login --expired` hukuongoza kuingia, moja baada ya nyingine, kwa kila akaunti ambayo taarifa zake za kuingia hazifanyi kazi tena, zikiwemo zile ambazo Claude Code ilizifuta.
 - `ccam logout side` hutoka kwenye akaunti ya `side`, na huuliza kwanza ikiwa kuingia kwenye seva za MCP kutaondoka pamoja na taarifa za kuingia.
 - `ccam rename work job` hubadilisha jina la `work` kuwa `job`. Kwenye macOS folda hubaki na jina lake, kwa sababu Keychain huhifadhi taarifa za kuingia chini ya njia ya folda.
@@ -64,7 +65,9 @@ Majina hutumia herufi a-z, 0-9, `.`, `-` na `_`. Jina haliwezi kuwa amri ya ccam
 
 ## Matumizi na kubadili akaunti
 
-- `ccam usage` (au `ccam u`) huonyesha matumizi ya saa 5 na ya wiki ya kila akaunti. `--watch` huyaonyesha upya kila sekunde 60, `--json` huyachapisha kwa ajili ya script, na `--source claude` huiachia Claude Code iyaangalie, hivyo ccam haitumi tokeni yoyote.
+- `ccam usage` (au `ccam u`) huonyesha matumizi ya saa 5 na ya wiki ya kila akaunti. `--watch` huyaonyesha upya kila sekunde 60, `--json` huyachapisha kwa ajili ya script, na `--source claude` huiachia Claude Code iyaangalie, hivyo ccam haitumi tokeni yoyote. `--usable-first` huweka akaunti zenye nafasi mwanzoni.
+- `ccam usage import` huchukua matumizi yaliyopimwa na kompyuta nyingine ([Matumizi kutoka kompyuta nyingine](/features/usage#usage-from-another-computer)).
+- `ccam tokens` hukokotoa tokeni ambazo kila akaunti na kila prompt ilituma na kupokea katika saa 24 zilizopita ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` huendeleza mazungumzo ya mwisho ya folda hii kwenye akaunti inayofuata; kwa `--brief`, huyaendeleza kama mazungumzo mapya yanayoanza na muhtasari wa yale ya mwisho.
 - `ccam next --auto` huanzisha akaunti yenye nafasi kubwa zaidi. `--max-usage 80` hupendelea akaunti zilizo chini ya 80%, na `--wait` husubiri dirisha lianze upya ikiwa hakuna akaunti yenye nafasi.
 - `ccam next -c --auto --dsp` hufanya yote mawili na huanzisha Claude Code kwa `--dangerously-skip-permissions`.
@@ -84,6 +87,23 @@ Majina hutumia herufi a-z, 0-9, `.`, `-` na `_`. Jina haliwezi kuwa amri ya ccam
 - Ukiweka `auto_switch = true` katika `config.toml` (Linux na macOS; imezimwa kwa chaguo-msingi), hook ya kikomo pia humaliza kipindi shirikishi ambacho ccam ilikianzisha, na hukiendeleza kwenye akaunti nyingine yenye nafasi, lakini ya aina ile ile tu: kiti kingine cha shirika lile lile, au mpango mwingine wa binafsi ([`auto_switch`](/features/auto-switch)).
 
 Tazama [Kuendelea kikomo kikifikiwa](/features/next), [Kuchagua akaunti kwa ajili ya script](/features/pick), [Subagents kwenye akaunti nyingine](/features/agent) na [Vipindi vya chinichini vya kila akaunti](/features/agents).
+
+## Mipangilio
+
+- `ccam config` huorodhesha kila mpangilio na thamani yake, na `ccam config --help` hueleza kila mmoja.
+- `ccam config set auto_max_usage 80` hubadilisha mpangilio, baada ya kukagua thamani.
+- `ccam config set work.auto false` huiacha `work` nje ya chaguzi za kiotomatiki; `ccam work` bado huianzisha.
+- `ccam config set work.slot 1` hubadilisha namba ya `work`. Namba inayotumika tayari hubadilishwa na ya akaunti nyingine.
+- `ccam config unset auto_max_usage` hurudisha mpangilio kwenye chaguo-msingi.
+
+Mipangilio ya akaunti moja huandikwa `<account>.<setting>`: `auto`, `max_usage`, `priority` na `slot`. `ccam config get <setting>` huchapisha thamani moja kwa ajili ya script, na `ccam config path` huchapisha mahali `config.toml` ilipo. Kinachofanywa na mipangilio ya uchaguzi wa kiotomatiki kimeelezwa kwenye [Jinsi ccam inavyochagua akaunti](/docs/account-selection#settings).
+
+## Menu bar na Claude Desktop
+
+- `ccam menubar install` huweka matumizi ya kila akaunti kwenye menu bar ya macOS, kupitia [SwiftBar](https://github.com/swiftbar/SwiftBar) (`brew install swiftbar`). Menyu hiyo pia hufungua Claude Code kama akaunti fulani, huweka akaunti chaguo-msingi na huzima au kuwasha uchaguzi wa kiotomatiki kwa akaunti. `ccam menubar uninstall` huiondoa.
+- `ccam desktop work` hufungua dirisha la Claude Desktop kwa ajili ya `work`, kando ya dirisha lako la kawaida na yale ya akaunti zako nyingine. `ccam desktop` huorodhesha madirisha hayo, na `ccam desktop work --delete` hufuta folda ya moja.
+
+`ccam desktop` ni ya majaribio na hufanya kazi kwenye macOS na Windows. Kila dirisha ni programu iliyosakinishwa, iliyoanzishwa kwa folda ya data yake yenyewe kwa `--user-data-dir`. Anthropic haielezi chaguo hilo kwa Claude Desktop, kwa hiyo toleo la baadaye linaweza kuacha kulikubali. Ingia mara moja kwenye kila dirisha: ccam haunakili taarifa zozote za kuingia na haikagui ni akaunti ipi unayoingia nayo. Claude Desktop yako ya kawaida na data yake havisomwi wala kubadilishwa. Kwenye Windows programu lazima isakinishwe kwa kila mtumiaji, na dirisha lililofungwa huendelea kuendeshwa hadi uchague **File**, kisha **Exit**.
 
 ## Kushiriki
 
@@ -144,6 +164,7 @@ Taarifa za kuingia kwenye seva za MCP hazinakiliwi, kwa sababu nakala yake ingew
 | --- | --- |
 | `~/.config/ccam/config.toml` | Akaunti, vikundi na mipangilio (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Mipangilio huwekwa juu kabisa, kabla ya `[[group]]`, `[[profile]]` au `[[folder]]` ya kwanza: mpangilio ulio chini ya jedwali huwa sehemu ya jedwali hilo, kwa hiyo ccam huonya kuhusu mpangilio huo katika kila uanzishaji na katika `ccam doctor`, na amri zinazohifadhi usanidi hukataa hadi uhamishwe. ccam inapohifadhi faili, huweka maoni (comments) yaliyo juu na baada ya mipangilio, majedwali na akaunti; pia yale ya akaunti au kikundi unachobadilisha jina; yale ya akaunti unayoiondoa hupotea, na pia maoni yaliyo ndani ya thamani inayochukua mistari kadhaa |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` ya kila akaunti |
+| `~/.local/share/ccam/desktop/<name>/` | Folda ya data ya dirisha la Claude Desktop la kila akaunti |
 | `~/.local/share/ccam/groups/<group>/` | Mipangilio, seva za MCP, viendelezi na historia vinavyoshirikiwa |
 | `~/.local/state/ccam/` | Cache ya matumizi, rekodi za vikomo, kufuli, maelezo na hali nyingine (tazama orodha iliyo chini ya jedwali) |
 | `~/.local/bin/<shortcut>` | Amri za njia fupi kama `ccwork`, ambazo ni viungo vinavyoelekea ccam |
@@ -158,6 +179,7 @@ Folda ya hali huhifadhi:
 - kile ambacho `~/.claude` na `~/.claude.json` vilikuwa navyo ccam ilipoangalia mara ya mwisho, ili dashibodi ionyeshe tu kilichobadilika tangu hapo (`claude-home.json`);
 - maelezo ambayo `/ccam:switch` na hook ya kikomo huacha (`handoff/<account>/<session>.json`);
 - lini `ccam pick`, `ccam agent` au `auto_switch` ilichagua kila akaunti mara ya mwisho (`picks/<name>`; kila uchaguzi huzingatiwa kwa dakika 2);
+- lini mazungumzo yalihamia akaunti nyingine, na kwa ipi, yakihifadhiwa siku 180 (`moves/<session id>`);
 - muhtasari wa `--brief`, unaohifadhiwa kwa siku 7 (`brief/<session>.md`);
 - mazungumzo ambayo `ccam agent` iliendesha, yanayohifadhiwa kwa siku 30 (`agent/<session id>.json`).
 

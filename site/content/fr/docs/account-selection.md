@@ -1,10 +1,10 @@
 ---
 title: "Comment ccam choisit un compte"
 description: "Sans nom de compte, ccam choisit selon le dossier, le tour de rôle ou l'utilisation. Les règles de ccam next, --fallback, ccam pick, ccam agent et auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Quand vous nommez un compte, par exemple avec `ccam work` ou avec un raccourci comme `ccwork`, ccam lance ce compte. Pour tous les autres lancements, ccam en choisit un pour vous selon l'une de ces trois règles : le dossier où vous êtes, le tour de rôle, ou la part de ses limites que chaque compte a déjà consommée. Cette page présente ces trois règles, indique quelle commande applique laquelle, présente les priorités que vous pouvez donner aux comptes et dit quels comptes ne sont jamais choisis.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` et `auto_switch` écartent :
 
 - les comptes sans connexion valide : jamais connectés, déconnectés, ou dont la connexion a entièrement expiré (`ccam login <name>` y remédie) ;
+- les comptes que vous avez exclus avec `ccam config set <name>.auto false`, ou avec `t` dans l'onglet Accounts du tableau de bord. `ccam <name>` les lance toujours, et `auto_switch` continue de faire quitter leurs propres sessions à une limite ;
 - les comptes qui utilisent une clé d'API, connexions Console comprises, puisqu'ils n'ont pas de limites d'offre ([Comptes à clé d'API](/features/api)) ;
 - pour les choix selon l'utilisation, les comptes à 100 % et ceux dont l'utilisation sur 5 heures est inconnue (voir toutefois le niveau Plein plus haut) ;
+- les comptes qui utilisent un jeton obtenu par `claude setup-token`, sauf si vous autorisez les autres organisations, car ccam ne peut pas savoir à qui appartient l'abonnement du jeton ([Comptes à jeton setup-token](/features/api#setup-token-accounts)) ;
 - pour `ccam agent`, le compte qui l'appelle, sauf avec `--pane` ([Dans herdr](/features/agent#in-herdr)).
 
 La touche `n` du tableau de bord et la dernière ligne de `ccam usage` ne regardent que les chiffres d'utilisation, sans vérifier la connexion : elles peuvent donc nommer un compte dont la connexion a expiré. `ccam next --auto`, lui, l'écarte.
@@ -155,11 +157,12 @@ Avec `--wait`, `ccam next --auto`, `ccam pick` et `ccam agent` attendent au lieu
 
 ## Réglages
 
-Les réglages communs à tous les comptes se placent en haut de `config.toml`, au-dessus du premier `[[group]]`, `[[profile]]` ou `[[folder]]`. Un réglage placé sous l'une de ces tables lui appartient : ccam vous en avertit à chaque lancement, et les commandes qui enregistrent la configuration refusent de le faire tant qu'il n'a pas été déplacé.
+Les réglages communs à tous les comptes se placent en haut de `config.toml`, au-dessus du premier `[[group]]`, `[[profile]]` ou `[[folder]]`. Un réglage placé sous l'une de ces tables lui appartient : ccam vous en avertit à chaque lancement, et les commandes qui enregistrent la configuration refusent de le faire tant qu'il n'a pas été déplacé. `ccam config set <setting> <value>` modifie un réglage sans ouvrir le fichier.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Réglage | Pour une seule commande | Par défaut |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | aucune | aucune : `auto_max_usage` vaut pour toutes les fenêtres |
+| `max_usage` d'un compte | `--max-usage <1-100>` | aucune : `auto_max_usage` s'applique |
+| `auto` d'un compte | aucune | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, ou l'onglet Settings du tableau de bord | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | aucune | `false` |

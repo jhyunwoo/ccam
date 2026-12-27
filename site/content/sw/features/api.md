@@ -1,10 +1,10 @@
 ---
 title: "Akaunti za ufunguo wa API"
 description: "ccam add --api huongeza akaunti ya ufunguo wa API kwa API ya Anthropic au gateway; ufunguo husomwa wakati wa kuanza kutoka kigezo au amri, bila kuhifadhiwa."
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 Akaunti ya ufunguo wa API huanzisha Claude Code kwa ufunguo wa API (API key) badala ya taarifa za kuingia za usajili wa Claude. Ufunguo unaweza kuwa wa API ya Anthropic au wa endpoint yoyote inayotumia muundo ule ule wa Messages, kama gateway ya LiteLLM au OpenRouter. ccam haihifadhi ufunguo. Huusoma kila akaunti inapoanza, kutoka kigezo cha mazingira au kutoka kwenye amri, kwa mfano ya kidhibiti cha nywila (password manager), na huukabidhi kwa mchakato huo wa Claude Code pekee.
@@ -69,6 +69,20 @@ Katika kila uanzishaji wa akaunti, baada ya ukaguzi wa kawaida na kabla Claude C
 
 Akaunti zinazoingia kwa usajili wa Claude hubaki na mazingira zinayoyarithi, kama awali. Katika kipindi shirikishi, Claude Code inaweza kuuliza mara moja tu kama itumie ufunguo inaoupata katika mazingira.
 
+## Akaunti za setup-token
+
+`claude setup-token` huchapisha tokeni ya muda mrefu ya usajili wa Claude, kwa kompyuta ambazo huwezi kuingia kwa kivinjari. ccam inaweza kuanzisha akaunti kwa tokeni kama hiyo:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+Kama ilivyo kwa ufunguo wa API, ccam haihifadhi tokeni. Huisoma kila inapoanzisha akaunti na kuipitisha kwa Claude Code hiyo kama `CLAUDE_CODE_OAUTH_TOKEN`, baada ya kuondoa vigezo vile vile vilivyorithiwa.
+
+- Endpoint ya matumizi haijibu tokeni ya aina hii. `ccam usage` huonyesha kile ambacho Claude Code iliripoti kwenye mstari wa hali au kwenye kikomo, na `usage not known yet` hadi hapo.
+- Uchaguzi wa kiotomatiki huichukua akaunti hiyo tu matumizi yake ya saa 5 yakijulikana, na tu kwa `--cross-org` au `cross_org = true`, kwa kuwa ccam haiwezi kujua tokeni hiyo ni ya usajili wa nani. `auto_switch` haihamishi kamwe kipindi kwenda kwa akaunti hiyo wala kutoka kwake.
+
 ## Usalama na hali maalum
 
 - Ufunguo hauandikwi kamwe katika `config.toml`, cache wala log, na `ccam --dry-run gw` haiusomi: chanzo cha `command:` hakiendeshwi katika uendeshaji wa majaribio. Badala yake, uendeshaji wa majaribio huonyesha endpoint, model na mahali ufunguo unapotoka:
@@ -83,6 +97,7 @@ Akaunti zinazoingia kwa usajili wa Claude hubaki na mazingira zinayoyarithi, kam
 - `ccam login` na `ccam logout` hukataa akaunti ya ufunguo wa API, kwa kuwa haina taarifa za kuingia. `ccam doctor` huonyesha endpoint yake na chanzo cha ufunguo, na huonya kigezo cha `env:` kikiwa tupu.
 - `ccam usage` huonyesha `no limits (API)` kwa akaunti hiyo. `ccam next --auto`, `--fallback` na `ccam pick` huchagua kati ya akaunti zinazoingia kwa usajili wa Claude pekee, kwa sababu ufunguo wa API hauna kikomo cha saa 5 wala cha wiki cha kulinganisha.
 - `settings.json` inayoshirikiwa yenye sehemu ya `env` au `apiKeyHelper` hutumika kwa kila akaunti katika kikundi, akaunti za ufunguo wa API zikiwemo. Weka mipangilio ya mtoa huduma nje ya mipangilio inayoshirikiwa, au weka akaunti ya ufunguo wa API katika kikundi kisicho na `settings`.
+- Ufunguo au tokeni hubaki na akaunti yake: ukianzisha akaunti nyingine kutoka ndani ya kipindi cha akaunti hii, ccam haiupitishi.
 
 ## Zinazohusiana
 

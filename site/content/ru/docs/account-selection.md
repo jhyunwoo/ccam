@@ -1,10 +1,10 @@
 ---
 title: "Как ccam выбирает аккаунт"
 description: "Если аккаунт не указан, ccam выбирает его по папке, по очереди или по использованию. Правила для ccam next, --fallback, ccam pick, ccam agent и auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Если вы назвали аккаунт — как в `ccam work` или в короткой команде вроде `ccwork`, — ccam запускает именно его. В остальных случаях ccam выбирает аккаунт за вас по одному из трёх правил: по папке, в которой вы находитесь, по очереди или по тому, какую часть своих лимитов уже израсходовал каждый аккаунт. На этой странице описаны все три правила, какая команда каким из них пользуется, какие приоритеты можно задать аккаунтам и какие аккаунты не выбираются никогда.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` и `auto_switch` пропускают:
 
 - аккаунты без рабочего входа: в которые ещё не входили, из которых вышли или вход в которые полностью истёк (это исправляет `ccam login <name>`);
+- аккаунты, которые вы исключили командой `ccam config set <name>.auto false` или клавишей `t` на вкладке Accounts панели. `ccam <name>` их по-прежнему запускает, а `auto_switch` по-прежнему уводит их собственные сессии с аккаунта при лимите;
 - аккаунты с ключом API, включая входы через Console: у них нет лимитов тарифа ([Аккаунты с ключом API](/features/api));
 - при выборе по использованию — аккаунты на 100% и аккаунты с неизвестным использованием за 5 часов (но см. выше категорию «Заполненные»);
+- аккаунты с токеном из `claude setup-token`, если вы не разрешили другие организации: ccam не знает, чья это подписка ([Аккаунты с токеном setup-token](/features/api#setup-token-accounts));
 - для `ccam agent` — аккаунт, который его вызвал, кроме случая с `--pane` ([в herdr](/features/agent#in-herdr)).
 
 Клавиша `n` на панели и последняя строка `ccam usage` смотрят только на данные об использовании и вход не проверяют, поэтому могут назвать аккаунт с истёкшим входом. `ccam next --auto` такой аккаунт пропускает.
@@ -155,11 +157,12 @@ priority = 2
 
 ## Настройки
 
-Настройки для всех аккаунтов записываются в начале `config.toml`, над первым `[[group]]`, `[[profile]]` или `[[folder]]`. Настройка, записанная ниже одной из этих таблиц, относится к ней: ccam предупреждает об этом при каждом запуске, а команды, которые сохраняют конфигурацию, отказываются работать, пока настройку не перенесут.
+Настройки для всех аккаунтов записываются в начале `config.toml`, над первым `[[group]]`, `[[profile]]` или `[[folder]]`. Настройка, записанная ниже одной из этих таблиц, относится к ней: ccam предупреждает об этом при каждом запуске, а команды, которые сохраняют конфигурацию, отказываются работать, пока настройку не перенесут. `ccam config set <setting> <value>` меняет настройку, не открывая файл.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Настройка | Для одной команды | По умолчанию |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | нет | нет: `auto_max_usage` действует для всех окон |
+| `max_usage` аккаунта | `--max-usage <1-100>` | нет: действует `auto_max_usage` |
+| `auto` аккаунта | нет | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` или вкладка Settings на панели | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | нет | `false` |

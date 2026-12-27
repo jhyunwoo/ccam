@@ -1,10 +1,10 @@
 ---
 title: "Tüm hesapların kullanımı"
 description: "ccam usage tüm Claude Code hesaplarının 5 saatlik, haftalık ve model limitlerini aynı anda gösterir; ccam statusline hesabı ve kullanımını Claude Code'a ekler."
-updated: 2026-12-22
+updated: 2026-12-27
 order: 3
 translation: machine
-sourceHash: "280466733786"
+sourceHash: "964d690e841c"
 ---
 
 `ccam usage`, tüm hesaplarda her limitin ne kadarının kullanıldığını tek seferde gösterir: 5 saatlik limit, haftalık limit ve her modelin kendi haftalık limiti (Fable gibi). Uzun bir işe başlamadan önce ya da Claude Code bir limitin yaklaştığını söylediğinde hangi hesapta pay kaldığını görmek için kullanın. `ccam statusline` ise siz çalışırken hesap adını ve kullanımını Claude Code'un durum satırında gösterir. Kullanımın ardındaki tokenları ve tahmini maliyetleri görmek isterseniz `ccam ccusage`, [ccusage](https://ccusage.com) aracını tüm hesapların konuşmaları üzerinde çalıştırır ([aşağıda](#tokens-and-costs-ccam-ccusage)).
@@ -51,6 +51,16 @@ ccam usage --watch=10
 
 `--watch`, siz Ctrl+C'ye basana kadar raporu her 60 saniyede bir yeniden çizer; `--watch=10` ise her 10 saniyede bir. 0 ya da daha küçük bir değer de 60 anlamına gelir. Değer `=` işaretinden sonra yazılır: `--watch 10` bir ipucuyla reddedilir.
 
+### Payı kalan hesaplar önce
+
+```sh
+ccam usage --usable-first
+```
+
+`--usable-first`, payı kalan hesapları, ardından limitte olanları (yeniden kullanılabilir olmasına en az kalandan başlayarak), en sonda da kullanımı bilinmeyenleri listeler. Seçenek verilmezse hesaplar numara sırasındadır.
+
+Bir haftalık satır, hesap haftasının geçen payından en az 15 puan fazlasını kullandıysa `ahead of pace` ile biter. Haftanın ilk gününde görünmez.
+
 ### Ayrıntılar ve JSON
 
 ```sh
@@ -89,6 +99,14 @@ Erişim tokenının süresi dolmuş ya da 5 dakika içinde dolacak bir girişe 5
 Süresi tamamen dolmuş bir girişte Claude Code başlatılmadan `` login expired → `ccam login <name>` `` gösterilir. Claude Code bu isteği deneysel olarak işaretler; yanıt vermeyi bırakırsa ccam kayıtlı sayıları gösterir ve `ccam doctor` durumu bildirir. Claude Code kendi sorgusunun başarısız olduğunu yanıtlarsa ccam, limitsiz bir plan göstermek yerine kayıtlı sayıları `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)` notuyla gösterir.
 
 Claude Code hesabın klasörüne yazdığı için ccam `--dry-run` ile Claude Code'u başlatmaz, kayıtlı sayıları gösterir. `usage_source`, `live` veya `claude` değerini alır; `cache` yalnızca `--source` için geçerli bir seçimdir.
+
+### Başka bir bilgisayardan kullanım
+
+```sh
+ccam usage --json | ssh laptop ccam usage import - --hold 10m
+```
+
+Aynı hesapları birkaç bilgisayar kullanıyorsa içlerinden biri hepsi için kullanımı sorgulayabilir. `ccam usage import`, `ccam usage --json` çıktısını bir dosyadan ya da `-` ile standart girdiden okur ve hesapları e-posta ile kuruluşa göre eşleştirir. Hiçbir giriş okunmaz ya da gönderilmez. `--hold 10m`, alan bilgisayarın bu hesapları 10 dakika (en çok bir saat) kendisinin sorgulamasını engeller; `--hold 0` bunu sona erdirir. Bir saatten eski çıktı reddedilir, Claude Code'un alan bilgisayarda bildirdiği bir limit ise yerinde kalır.
 
 ## Süresi dolmuş girişler
 
@@ -143,6 +161,18 @@ ccam, kuruluysa `ccusage` komutunu, değilse `bun x ccusage`, o da olmazsa `npx 
 - ccam'in çalıştırdığı ccusage, ayarlarını (`ccusage.json`) yalnızca `./.ccusage` konumundan ve hesap klasörlerinden okur. Başka bir dosya için `--config` verin: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. `bun x` ve `npx` ccam'in kendi klasöründe başladığından, siz bir dosya belirtmediyseniz ve `./.ccusage/ccusage.json` varsa ccam bu dosyayı onlara `--config` ile verir; göreli bir `--config` yolunu da tam yola çevirir. Bu durumda ccusage, `--pi-path` gibi diğer göreli yolları ccam'in klasörüne göre okur; bu yüzden bunları tam yol olarak verin.
 - ccusage, yolunda virgül bulunan bir klasörü iki ayrı klasör olarak okurdu; bu yüzden ccam böyle bir klasörü reddeder ve hesabın adını verir. O hesabı `-a` ile dışarıda bırakın.
 - `ccusage` bir ccam komutu olduğundan ccusage adlı bir hesap `ccam run ccusage` ile başlatılır; `ccam doctor` da bunu hatırlatır.
+
+## İstem başına tokenlar: `ccam tokens`
+
+```sh
+ccam tokens
+ccam tokens --hours 72 --limit 0
+ccam tokens -a work --json
+```
+
+`ccam tokens`, bu bilgisayardaki konuşmalardan son 24 saatte gönderilen ve alınan tokenları önce hesap başına, ardından son 25 istemin her biri için sayar. `--hours` daha geriye bakar, `--limit` kaç istemin listeleneceğini belirler (yalnızca toplamlar için 0) ve `-a` tek bir hesapla sınırlar. Sayıları, zamanları, modelleri ve proje klasörlerinin adlarını gösterir; bir istemin ya da yanıtın metnini asla göstermez. Başka bir programa gerek duymaz; maliyetler için `ccam ccusage` kullanın.
+
+Hesaplar geçmişlerini paylaşıyorsa ccam, Claude Code'un konuşmaya yazdığı hesaba ve taşıdığı her konuşma için kendi tuttuğu nota bakar. İkisinin de hangi hesaba ait olduğunu söylemediği istekler `?` olarak listelenir. Başka bir hesap olarak elle sürdürdüğünüz bir konuşma, yine başladığı hesap adına sayılır.
 
 ## Nasıl çalışır
 

@@ -1,10 +1,10 @@
 ---
 title: "Cara ccam memilih akun"
 description: "Tanpa nama akun, ccam memilih menurut folder, giliran, atau penggunaan. Inilah aturan di balik ccam next, --fallback, ccam pick, ccam agent, dan auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Jika Anda menyebutkan akun, seperti pada `ccam work` atau lewat pintasan seperti `ccwork`, ccam menjalankan akun itu. Pada peluncuran lainnya, ccam memilihkan akun untuk Anda dengan salah satu dari tiga aturan: menurut folder tempat Anda berada, secara bergiliran, atau menurut seberapa banyak batas setiap akun sudah terpakai. Halaman ini menjelaskan ketiga aturan itu, perintah mana memakai aturan yang mana, prioritas yang bisa Anda berikan ke akun, dan akun mana yang tidak pernah dipilih.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent`, dan `auto_switch` tidak menyertakan:
 
 - akun tanpa login yang berfungsi: belum pernah login, sudah logout, atau login-nya sudah kedaluwarsa sepenuhnya (`ccam login <name>` memperbaikinya);
+- akun yang Anda keluarkan dengan `ccam config set <name>.auto false`, atau dengan `t` di tab Accounts dasbor. `ccam <name>` tetap menjalankannya, dan `auto_switch` tetap memindahkan sesinya sendiri ke akun lain saat batas tercapai;
 - akun yang memakai kunci API, termasuk login Console, karena akun seperti ini tidak punya batas paket ([Akun kunci API](/features/api));
 - untuk pilihan menurut penggunaan, akun yang sudah 100% dan akun yang penggunaan 5 jamnya tidak diketahui (tetapi lihat tingkat Penuh di atas);
+- akun yang memakai token dari `claude setup-token`, kecuali Anda mengizinkan organisasi lain, karena ccam tidak bisa mengetahui langganan siapa yang dipakai token itu ([Akun setup-token](/features/api#setup-token-accounts));
 - untuk `ccam agent`, akun yang memanggilnya, kecuali dengan `--pane` ([Di herdr](/features/agent#in-herdr)).
 
 Tombol `n` di dasbor dan baris terakhir `ccam usage` hanya melihat angka penggunaan dan tidak memeriksa login, jadi keduanya bisa menyebut akun yang login-nya sudah kedaluwarsa. `ccam next --auto` melewati akun seperti itu.
@@ -155,11 +157,12 @@ Dengan `--wait`, `ccam next --auto`, `ccam pick`, dan `ccam agent` menunggu alih
 
 ## Pengaturan
 
-Pengaturan untuk semua akun ditaruh di bagian atas `config.toml`, di atas `[[group]]`, `[[profile]]`, atau `[[folder]]` yang pertama. Pengaturan yang ditulis di bawah salah satunya dianggap milik tabel itu: ccam memperingatkannya di setiap peluncuran, dan perintah yang menyimpan konfigurasi menolak berjalan sampai pengaturan itu dipindahkan.
+Pengaturan untuk semua akun ditaruh di bagian atas `config.toml`, di atas `[[group]]`, `[[profile]]`, atau `[[folder]]` yang pertama. Pengaturan yang ditulis di bawah salah satunya dianggap milik tabel itu: ccam memperingatkannya di setiap peluncuran, dan perintah yang menyimpan konfigurasi menolak berjalan sampai pengaturan itu dipindahkan. `ccam config set <setting> <value>` mengubah pengaturan tanpa membuka file.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Pengaturan | Untuk satu perintah | Default |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | tidak ada | tidak ada: `auto_max_usage` berlaku untuk setiap jendela |
+| `max_usage` milik akun | `--max-usage <1-100>` | tidak ada: `auto_max_usage` berlaku |
+| `auto` milik akun | tidak ada | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, atau tab Settings di dasbor | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | tidak ada | `false` |

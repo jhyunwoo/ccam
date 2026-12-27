@@ -1,10 +1,10 @@
 ---
 title: "ccam ಖಾತೆಯನ್ನು ಹೇಗೆ ಆಯ್ಕೆಮಾಡುತ್ತದೆ"
 description: "ನೀವು ಖಾತೆಯನ್ನು ಹೆಸರಿಸದಿದ್ದಾಗ ccam ಫೋಲ್ಡರ್, ಸರದಿ ಅಥವಾ ಬಳಕೆಯ ಪ್ರಕಾರ ಒಂದನ್ನು ಆರಿಸುತ್ತದೆ. ccam next, --fallback, ccam pick, ccam agent, auto_switch ನ ನಿಯಮಗಳು."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 `ccam work` ಎಂದು ಅಥವಾ `ccwork` ನಂತಹ ಶಾರ್ಟ್‌ಕಟ್ ಬಳಸಿ ನೀವು ಖಾತೆಯನ್ನು ಹೆಸರಿಸಿದರೆ, ccam ಅದೇ ಖಾತೆಯನ್ನು ಆರಂಭಿಸುತ್ತದೆ. ಉಳಿದ ಎಲ್ಲಾ ಆರಂಭಗಳಲ್ಲಿ ccam ಮೂರು ನಿಯಮಗಳಲ್ಲಿ ಒಂದರ ಪ್ರಕಾರ ನಿಮಗಾಗಿ ಖಾತೆಯನ್ನು ಆರಿಸುತ್ತದೆ: ನೀವು ಇರುವ ಫೋಲ್ಡರ್, ಸರದಿ ಅಥವಾ ಪ್ರತಿ ಖಾತೆ ತನ್ನ ಮಿತಿಗಳಲ್ಲಿ ಎಷ್ಟು ಬಳಸಿದೆ ಎಂಬುದು. ಈ ಮೂರು ನಿಯಮಗಳು ಯಾವುವು, ಯಾವ ಕಮಾಂಡ್ ಯಾವ ನಿಯಮವನ್ನು ಬಳಸುತ್ತದೆ, ಖಾತೆಗಳಿಗೆ ಕೊಡಬಹುದಾದ ಆದ್ಯತೆಗಳು ಯಾವುವು ಮತ್ತು ಯಾವ ಖಾತೆಗಳು ಎಂದಿಗೂ ಆಯ್ಕೆಯಾಗುವುದಿಲ್ಲ ಎಂಬುದನ್ನು ಈ ಪುಟ ವಿವರಿಸುತ್ತದೆ.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` ಮತ್ತು `auto_switch` ಈ ಖಾತೆಗಳನ್ನು ಬಿಟ್ಟುಬಿಡುತ್ತವೆ:
 
 - ಕೆಲಸ ಮಾಡುವ ಲಾಗಿನ್ ಇಲ್ಲದ ಖಾತೆಗಳು: ಎಂದೂ ಲಾಗಿನ್ ಆಗದ, ಲಾಗ್ ಔಟ್ ಆದ ಅಥವಾ ಲಾಗಿನ್‌ನ ಅವಧಿ ಪೂರ್ತಿ ಮುಗಿದ ಖಾತೆಗಳು (`ccam login <name>` ಇದನ್ನು ಸರಿಪಡಿಸುತ್ತದೆ);
+- `ccam config set <name>.auto false` ಮೂಲಕ ಅಥವಾ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನ Accounts ಟ್ಯಾಬ್‌ನಲ್ಲಿ `t` ಒತ್ತಿ ನೀವು ಹೊರಗಿಟ್ಟ ಖಾತೆಗಳು. `ccam <name>` ಅವನ್ನು ಈಗಲೂ ಆರಂಭಿಸುತ್ತದೆ, ಮತ್ತು ಮಿತಿ ತಲುಪಿದಾಗ ಆ ಖಾತೆಗಳ ಸ್ವಂತ ಸೆಷನ್‌ಗಳನ್ನು `auto_switch` ಈಗಲೂ ಬೇರೆಡೆಗೆ ಸರಿಸುತ್ತದೆ;
 - API ಕೀ ಬಳಸುವ ಖಾತೆಗಳು (Console ಲಾಗಿನ್‌ಗಳೂ ಸೇರಿ); ಅವುಗಳಿಗೆ ಪ್ಲಾನ್ ಮಿತಿಗಳೇ ಇಲ್ಲ ([API ಕೀ ಖಾತೆಗಳು](/features/api));
 - ಬಳಕೆಯ ಪ್ರಕಾರದ ಆಯ್ಕೆಗಳಲ್ಲಿ, 100% ತಲುಪಿದ ಖಾತೆಗಳು ಮತ್ತು 5 ಗಂಟೆಯ ಬಳಕೆ ತಿಳಿಯದ ಖಾತೆಗಳು (ಆದರೆ ಮೇಲಿನ "ತುಂಬಿದೆ" ವರ್ಗವನ್ನು ನೋಡಿ);
+- `claude setup-token` ನ ಟೋಕನ್ ಬಳಸುವ ಖಾತೆಗಳು, ಇತರ ಸಂಸ್ಥೆಗಳನ್ನು ನೀವು ಅನುಮತಿಸಿದ್ದರೆ ಹೊರತು; ಟೋಕನ್ ಯಾರ ಚಂದಾದಾರಿಕೆಯದು ಎಂದು ccam ಗೆ ತಿಳಿಯುವುದಿಲ್ಲ ([Setup-token ಖಾತೆಗಳು](/features/api#setup-token-accounts));
 - `ccam agent` ನಲ್ಲಿ, ಅದನ್ನು ಕರೆದ ಖಾತೆ, `--pane` ಇದ್ದಾಗ ಹೊರತು ([herdr ನಲ್ಲಿ](/features/agent#in-herdr)).
 
 ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನ `n` ಮತ್ತು `ccam usage` ನ ಕೊನೆಯ ಸಾಲು ಬಳಕೆಯ ಸಂಖ್ಯೆಗಳನ್ನು ಮಾತ್ರ ನೋಡುತ್ತವೆ, ಲಾಗಿನ್ ಅನ್ನು ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ. ಹೀಗಾಗಿ ಅವು ಲಾಗಿನ್‌ನ ಅವಧಿ ಮುಗಿದ ಖಾತೆಯನ್ನು ಸೂಚಿಸಬಹುದು. `ccam next --auto` ಅಂತಹ ಖಾತೆಯನ್ನು ಬಿಟ್ಟುಬಿಡುತ್ತದೆ.
@@ -155,11 +157,12 @@ priority = 2
 
 ## ಸೆಟ್ಟಿಂಗ್‌ಗಳು
 
-ಎಲ್ಲಾ ಖಾತೆಗಳಿಗೆ ಅನ್ವಯಿಸುವ ಸೆಟ್ಟಿಂಗ್‌ಗಳು `config.toml` ನ ಮೇಲ್ಭಾಗದಲ್ಲಿ (ಮೊದಲ `[[group]]`, `[[profile]]` ಅಥವಾ `[[folder]]` ಗಿಂತ ಮೇಲೆ) ಇರಬೇಕು. ಅವುಗಳಲ್ಲಿ ಯಾವುದರ ಕೆಳಗಾದರೂ ಇರುವ ಸೆಟ್ಟಿಂಗ್ ಆ ಟೇಬಲ್‌ಗೆ ಸೇರುತ್ತದೆ: ccam ಪ್ರತಿ ಆರಂಭದಲ್ಲೂ ಅದರ ಬಗ್ಗೆ ಎಚ್ಚರಿಸುತ್ತದೆ; ನೀವು ಅದನ್ನು ಮೇಲಕ್ಕೆ ಸರಿಸುವವರೆಗೆ ಕಾನ್ಫಿಗ್ ಉಳಿಸುವ ಕಮಾಂಡ್‌ಗಳು ಕೆಲಸ ಮಾಡಲು ನಿರಾಕರಿಸುತ್ತವೆ.
+ಎಲ್ಲಾ ಖಾತೆಗಳಿಗೆ ಅನ್ವಯಿಸುವ ಸೆಟ್ಟಿಂಗ್‌ಗಳು `config.toml` ನ ಮೇಲ್ಭಾಗದಲ್ಲಿ (ಮೊದಲ `[[group]]`, `[[profile]]` ಅಥವಾ `[[folder]]` ಗಿಂತ ಮೇಲೆ) ಇರಬೇಕು. ಅವುಗಳಲ್ಲಿ ಯಾವುದರ ಕೆಳಗಾದರೂ ಇರುವ ಸೆಟ್ಟಿಂಗ್ ಆ ಟೇಬಲ್‌ಗೆ ಸೇರುತ್ತದೆ: ccam ಪ್ರತಿ ಆರಂಭದಲ್ಲೂ ಅದರ ಬಗ್ಗೆ ಎಚ್ಚರಿಸುತ್ತದೆ; ನೀವು ಅದನ್ನು ಮೇಲಕ್ಕೆ ಸರಿಸುವವರೆಗೆ ಕಾನ್ಫಿಗ್ ಉಳಿಸುವ ಕಮಾಂಡ್‌ಗಳು ಕೆಲಸ ಮಾಡಲು ನಿರಾಕರಿಸುತ್ತವೆ. `ccam config set <setting> <value>` ಕಮಾಂಡ್ ಫೈಲ್ ತೆರೆಯದೆ ಸೆಟ್ಟಿಂಗ್ ಅನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | ಸೆಟ್ಟಿಂಗ್ | ಒಂದು ಕಮಾಂಡ್‌ಗೆ ಮಾತ್ರ | ಡೀಫಾಲ್ಟ್ |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | ಇಲ್ಲ | ಇಲ್ಲ: `auto_max_usage` ಪ್ರತಿ ಅವಧಿಗೂ ಅನ್ವಯಿಸುತ್ತದೆ |
+| ಖಾತೆಯ `max_usage` | `--max-usage <1-100>` | ಇಲ್ಲ: `auto_max_usage` ಅನ್ವಯಿಸುತ್ತದೆ |
+| ಖಾತೆಯ `auto` | ಇಲ್ಲ | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, ಅಥವಾ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನ Settings ಟ್ಯಾಬ್ | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | ಇಲ್ಲ | `false` |

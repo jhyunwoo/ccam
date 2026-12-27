@@ -1,10 +1,10 @@
 ---
 title: "ccam 与其他 Claude Code 账号切换工具"
 description: "ccam 与 Paradev、claude-swap、CCS、clausona、clauth、CAAM、cux 等 Claude Code 账号切换工具的对比：功能、价格、速度和最适合的用途。"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 切换 Claude Code 账号的工具，做法不外乎两种。大多数工具在唯一的 `~/.claude` 文件夹里替换登录信息，所以同一时间只有一个账号生效。另一些工具（ccam 也在其中）用 `CLAUDE_CONFIG_DIR` 给每个账号单独一个文件夹，所以每个账号都保持登录，还能同时运行好几个。ccam 还加上了共享的设置和 MCP 服务器，并能在另一个账号的文件夹里继续对话。Paradev 是用来运行多个编程代理的桌面应用，账号切换只是它的功能之一。
@@ -66,9 +66,9 @@ ccswap 是 claude-swap 的一个分支，还能管理 Codex 的登录。[claude-
 | 选择账号之间共享哪些项 | 每一项，按组 | 固定列表 | 设置和对话历史 | 设置和对话历史 | 对话历史 | 全部或全不 | 扩展，逐项 | 一个文件夹 | 一个文件夹 | 一个文件夹 |
 | 每个项目文件夹一个账号 | 是 | – | 是 | – | 是 | – | 是 | 是 | – | – |
 | API 密钥 | 是 | 是 | 是，用 `cswap run` 时不行 | 是 | 是 | 是 | 是 | – | – | – |
-| token 数或费用 | 通过 ccusage | 两者 | token 数 | 两者 | 两者 | 两者 | 两者 | token 数 | 两者 | – |
+| token 数或费用 | token 数；费用通过 ccusage | 两者 | token 数 | 两者 | 两者 | 两者 | 两者 | token 数 | 两者 | – |
 | 其他编程代理 | 否 | Codex 等许多 | 否 | Codex、Droid | Codex | Codex | Codex、Gemini 等 | – | 否 | Codex |
-| 命令之外的界面 | 终端仪表盘 | 桌面应用 | 终端仪表盘、菜单栏 | 网页仪表盘、菜单栏 | 终端仪表盘 | 终端仪表盘 | 终端和网页仪表盘 | – | 菜单栏、小组件 | 菜单栏 |
+| 命令之外的界面 | 终端仪表盘、通过 SwiftBar 的菜单栏 | 桌面应用 | 终端仪表盘、菜单栏 | 网页仪表盘、菜单栏 | 终端仪表盘 | 终端仪表盘 | 终端和网页仪表盘 | – | 菜单栏、小组件 | 菜单栏 |
 | 为每个代理创建 git worktree | 仅 Remote Control 会话 | 是 | 仅 Remote Control 会话 | – | 用它的插件时 | – | – | – | – | – |
 | 供脚本使用的 JSON 输出 | 是 | 是 | 是 | 是 | 是 | 是 | 是 | 部分命令 | – | – |
 
@@ -77,13 +77,13 @@ ccswap 是 claude-swap 的一个分支，还能管理 Codex 的登录。[claude-
 | 工具 | 突出之处 | ccam 中的情况 |
 | --- | --- | --- |
 | Paradev | 一个窗口管理多个代理：每个任务一个 worktree、diff 和拉取请求、云工作区、手机应用、自动化 | 多个账号、各账号的用量、共享的配置和对话历史：有。在手机上使用：通过 [Claude Code 的 Remote Control](/guides/remote-control)。worktree、diff、云工作区和自动化：没有 |
-| claude-swap | 在达到限额前切换；每个账号一个 Claude Desktop 窗口；账号的导出和导入 | 只在达到限额之后移动会话；没有 Claude Desktop 窗口，不能导出 |
+| claude-swap | 在达到限额前切换；每个账号一个 Claude Desktop 窗口；账号的导出和导入 | 用 `ccam desktop` 为每个账号开一个 Claude Desktop 窗口（macOS、Windows；实验性）。只在达到限额之后移动会话；不能导出 |
 | CCS | 第三方模型和本地模型、网页仪表盘、能分散请求的代理 | 支持 Anthropic 格式接口的 [API 密钥账号](/features/api)、终端仪表盘；没有代理 |
 | clausona | 每次运行时按路由选账号、按账号开关 MCP 服务器、成批运行任务的插件 | `ccam pick` 和 `ccam next --auto` 按用量选择，由组决定谁用哪些 MCP 服务器，[`ccam agent`](/features/agent) 在其他账号上运行子代理 |
 | clauth | 备用链、在 Claude Code 内把提示词交给另一个账号、在手机上回答权限询问 | 达到限额后的 `auto_switch`、`ccam agent`；在手机上用 Remote Control |
 | CAAM | 支持许多代理、重试 `claude -p`、冷却时间和健康评分、通过 SSH 同步 | 用 `--fallback` 重试，并用限额记录跳过已满的账号；不支持其他代理，没有同步 |
 | cux | 自动继续已停止的会话、每个项目一个账号池、API 错误后重试 | `auto_switch`，以及[每个文件夹一个账号](/features/folder)；没有账号池，API 错误后不重试 |
-| CCSwitcher、Claude Switcher | 在 macOS 菜单栏中查看用量和切换 | 在终端、[仪表盘](/features/dashboard)和 Claude Code 的状态栏中查看用量；没有菜单栏应用 |
+| CCSwitcher、Claude Switcher | 在 macOS 菜单栏中查看用量和切换 | 在终端、[仪表盘](/features/dashboard)和 Claude Code 的状态栏中查看用量，也可以用 `ccam menubar` 在菜单栏中查看，这需要 SwiftBar |
 
 ## Orca、T3 Code 和 cc-switch
 
@@ -186,10 +186,10 @@ ccam 是一个约 12 MB 的静态可执行文件，不需要安装任何运行�
 - Paradev 是一整个工作区：它会创建 worktree，显示 diff 和拉取请求，在云端运行代理，还有手机应用。ccam 只运行 Claude Code。
 - claude-swap、clauth 和 CCSwitcher 能在账号达到限额之前，替换正在运行的会话所用的登录信息；cux 默认会在下一个账号上重启会话。ccam 用 `--fallback` 切换 `-p` 运行；只有开启了 `auto_switch`（Linux、macOS），并且是在 Claude Code 因限额停止会话之后，ccam 才会自行移动交互式会话；其他情况下由你来移动，ccam 会在达到限额时通知你，并提供 `/ccam:switch`。
 - 在没有开启开发人员模式的 Windows 上，ccam 能共享文件夹，但无法共享 `settings.json` 这样的单个文件（这时第一次 `ccam add` 只共享 MCP 服务器和扩展）；claude-swap 和 CCS 在这种情况下会改为复制。
-- CCSwitcher、Claude Switcher、claude-swap 和 CCS 会在 macOS 菜单栏中显示用量。
+- CCSwitcher、Claude Switcher、claude-swap 和 CCS 都有自己的 macOS 菜单栏应用；ccam 的菜单需要 SwiftBar。
 - Paradev、CCS、clausona、CAAM、clauth、ccswap 和 Claude Switcher 还能管理 Codex 和其他编程代理。
-- clausona 还能按账号开关 MCP 服务器（ccam 按组来决定），自己统计本地的 token 费用（ccam 把这件事交给 [ccusage](https://ccusage.com)：`ccam ccusage`），并提供在 tmux 等终端里成批运行任务的 Claude Code 插件。
-- CAAM、CCSwitcher 和 Claude Switcher 可以用 Homebrew 安装，clauth 和 CAAM 会为发布的校验和签名。ccam 可以用安装脚本、`.deb` 或 `go install` 安装，会核对校验和，但没有签名。
+- clausona 还能按账号开关 MCP 服务器（ccam 按组来决定），自己统计本地的 token 费用（ccam 用 `ccam tokens` 统计 token 数，费用则交给 [ccusage](https://ccusage.com)：`ccam ccusage`），并提供在 tmux 等终端里成批运行任务的 Claude Code 插件。
+- CAAM、CCSwitcher 和 Claude Switcher 可以用 Homebrew 安装，clauth 和 CAAM 会为发布的校验和签名。ccam 也可以用 Homebrew 安装，会核对校验和，但没有签名。
 
 ## 哪种适合你？
 

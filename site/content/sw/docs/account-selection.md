@@ -1,10 +1,10 @@
 ---
 title: "Jinsi ccam inavyochagua akaunti"
 description: "Usipotaja akaunti, ccam huchagua moja kwa folda, kwa zamu au kwa matumizi. Hizi ndizo kanuni za ccam next, --fallback, ccam pick, ccam agent na auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Ukitaja akaunti, kama katika `ccam work` au kwa njia fupi kama `ccwork`, ccam huanzisha akaunti hiyo. Katika kila uanzishaji mwingine, ccam hukuchagulia akaunti kwa mojawapo ya kanuni tatu: kwa folda uliyomo, kwa zamu, au kwa kiasi ambacho kila akaunti imekwisha kutumia katika vikomo vyake. Ukurasa huu unaeleza kanuni hizo tatu, amri ipi hutumia kanuni ipi, vipaumbele unavyoweza kuzipa akaunti, na akaunti zipi hazichaguliwi kamwe.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` na `auto_switch` huziruka akaunti hizi:
 
 - akaunti zisizo na taarifa halali za kuingia: ambazo hazijawahi kuingia, ambazo umetoka, au ambazo taarifa zake za kuingia zimeisha muda kabisa (`ccam login <name>` hurekebisha hilo);
+- akaunti ulizoziondoa kwa `ccam config set <name>.auto false`, au kwa `t` kwenye kichupo cha Accounts cha dashibodi. `ccam <name>` bado huzianzisha, na `auto_switch` bado huhamisha vipindi vyake vyenyewe kwenye kikomo;
 - akaunti zinazotumia ufunguo wa API, zikiwemo zilizoingia kupitia Console, kwa kuwa hazina vikomo vya mpango ([Akaunti za ufunguo wa API](/features/api));
 - katika uchaguzi kwa matumizi, akaunti zilizo kwenye 100% na akaunti ambazo matumizi yake ya saa 5 hayajulikani (lakini tazama daraja la Imejaa hapo juu);
+- akaunti zinazotumia tokeni kutoka `claude setup-token`, isipokuwa uruhusu mashirika mengine, kwa kuwa ccam haiwezi kujua tokeni hiyo ni ya usajili wa nani ([Akaunti za setup-token](/features/api#setup-token-accounts));
 - kwa `ccam agent`, akaunti inayoiita, isipokuwa kwa `--pane` ([Katika herdr](/features/agent#in-herdr)).
 
 Kitufe `n` cha dashibodi na mstari wa mwisho wa `ccam usage` huangalia namba za matumizi pekee na havikagui taarifa za kuingia, hivyo vinaweza kutaja akaunti ambayo taarifa zake za kuingia zimeisha muda. `ccam next --auto` huiruka akaunti kama hiyo.
@@ -155,11 +157,12 @@ Kwa `--wait`, `ccam next --auto`, `ccam pick` na `ccam agent` husubiri badala ya
 
 ## Mipangilio
 
-Mipangilio ya akaunti zote huwekwa juu kabisa ya `config.toml`, kabla ya `[[group]]`, `[[profile]]` au `[[folder]]` ya kwanza. Mpangilio ulio chini ya mojawapo ya hizo huwa sehemu ya jedwali hilo: ccam huonya kuhusu mpangilio huo katika kila uanzishaji, na amri zinazohifadhi usanidi hukataa kufanya kazi hadi uuhamishe.
+Mipangilio ya akaunti zote huwekwa juu kabisa ya `config.toml`, kabla ya `[[group]]`, `[[profile]]` au `[[folder]]` ya kwanza. Mpangilio ulio chini ya mojawapo ya hizo huwa sehemu ya jedwali hilo: ccam huonya kuhusu mpangilio huo katika kila uanzishaji, na amri zinazohifadhi usanidi hukataa kufanya kazi hadi uuhamishe. `ccam config set <setting> <value>` hubadilisha mpangilio bila kufungua faili.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Mpangilio | Kwa amri moja | Chaguo-msingi |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | hakuna | hakuna: `auto_max_usage` hutumika kwa kila dirisha |
+| `max_usage` ya akaunti | `--max-usage <1-100>` | hakuna: `auto_max_usage` hutumika |
+| `auto` ya akaunti | hakuna | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, au kichupo cha Settings cha dashibodi | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | hakuna | `false` |

@@ -1,10 +1,10 @@
 ---
 title: 계정 선택 방식
 description: "계정 이름을 주지 않으면 ccam이 폴더, 순서, 사용량 중 하나로 계정을 고릅니다. ccam next, --fallback, ccam pick, ccam agent, auto_switch의 선택 규칙을 설명합니다."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
-translation: reviewed
-sourceHash: "d5cad15f1028"
+translation: machine
+sourceHash: "c9b799d5ac8f"
 ---
 
 `ccam work`나 `ccwork` 같은 단축 명령처럼 계정을 직접 지정하면 ccam은 그 계정을 시작합니다. 그 밖의 실행에서는 ccam이 세 가지 규칙 중 하나로 계정을 대신 고릅니다. 지금 있는 폴더, 순서대로 돌기, 각 계정이 한도를 얼마나 썼는지입니다. 이 페이지는 세 규칙이 어떻게 동작하는지, 어떤 명령이 어떤 규칙을 쓰는지, 계정에 줄 수 있는 우선순위, 어떤 계정은 절대 고르지 않는지를 설명합니다.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent`, `auto_switch`는 다음 계정을 고르지 않습니다.
 
 - 쓸 수 있는 로그인이 없는 계정: 한 번도 로그인하지 않았거나, 로그아웃했거나, 로그인이 완전히 만료된 계정(`ccam login <name>`으로 해결합니다)
+- `ccam config set <name>.auto false`나 대시보드 Accounts 탭의 `t`로 뺀 계정. `ccam <name>`으로는 여전히 시작할 수 있고, `auto_switch`도 한도에 걸린 그 계정의 세션은 계속 다른 계정으로 옮깁니다.
 - Console 로그인을 포함해 API 키를 쓰는 계정. 요금제 한도가 없기 때문입니다([API 키 계정](/features/api)).
 - 사용량으로 고를 때는 100%인 계정과 5시간 사용량을 알 수 없는 계정(위의 '가득 참' 단계의 예외 참고)
+- `claude setup-token`이 만든 토큰을 쓰는 계정. 다른 조직을 허용한 경우는 예외이며, 토큰이 누구의 구독인지 ccam이 알 수 없기 때문입니다([setup-token 계정](/features/api#setup-token-accounts)).
 - `ccam agent`라면 자신을 부른 계정(`--pane`은 예외, [herdr에서](/features/agent#in-herdr))
 
 대시보드의 `n`과 `ccam usage`의 마지막 줄은 사용량 숫자만 보고 로그인은 확인하지 않습니다. 그래서 로그인이 만료된 계정을 가리킬 수도 있습니다. `ccam next --auto`는 그런 계정을 건너뜁니다.
@@ -155,11 +157,12 @@ priority = 2
 
 ## 설정
 
-모든 계정에 적용되는 설정은 `config.toml` 맨 위, 첫 `[[group]]`, `[[profile]]`, `[[folder]]`보다 앞에 둡니다. 표 아래에 둔 설정은 그 표에 속하게 되므로, ccam이 실행할 때마다 경고하고 설정을 저장하는 명령은 설정을 옮길 때까지 거부합니다.
+모든 계정에 적용되는 설정은 `config.toml` 맨 위, 첫 `[[group]]`, `[[profile]]`, `[[folder]]`보다 앞에 둡니다. 표 아래에 둔 설정은 그 표에 속하게 되므로, ccam이 실행할 때마다 경고하고 설정을 저장하는 명령은 설정을 옮길 때까지 거부합니다. 파일을 열지 않고 설정을 바꾸려면 `ccam config set <setting> <value>`를 쓰세요.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | 설정 | 명령 하나에만 쓸 때 | 기본값 |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | 없음 | 없음. `auto_max_usage`가 모든 구간에 적용됩니다 |
+| 계정의 `max_usage` | `--max-usage <1-100>` | 없음. `auto_max_usage`가 적용됩니다 |
+| 계정의 `auto` | 없음 | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` 또는 대시보드의 Settings 탭 | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | 없음 | `false` |

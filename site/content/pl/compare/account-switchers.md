@@ -1,10 +1,10 @@
 ---
 title: "Przełączanie kont Claude Code: ccam i inne narzędzia"
 description: "ccam w porównaniu z Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux i innymi przełącznikami kont Claude Code: funkcje, cena, szybkość, zastosowania."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Narzędzia do przełączania kont Claude Code działają na jeden z dwóch sposobów. Większość podmienia login w jedynym folderze `~/.claude`, więc naraz aktywne jest tylko jedno konto. Inne, w tym ccam, dają każdemu kontu własny folder przez `CLAUDE_CONFIG_DIR`, więc wszystkie konta pozostają zalogowane i kilka może działać jednocześnie. ccam dodaje do tego współdzielone ustawienia i serwery MCP oraz kontynuację rozmowy w folderze innego konta. Paradev to aplikacja desktopowa do uruchamiania wielu agentów programistycznych, w której przełączanie kont jest jedną z funkcji.
@@ -66,9 +66,9 @@ Subskrypcje Claude opłacasz Anthropic w każdym przypadku. Żadne narzędzie z 
 | Wybór elementów, które konta współdzielą | Każdy element, osobno dla grupy | Stała lista | Ustawienia i historia | Ustawienia i historia | Historia | Wszystko albo nic | Rozszerzenia, element po elemencie | Jeden folder | Jeden folder | Jeden folder |
 | Konto na folder projektu | Tak | – | Tak | – | Tak | – | Tak | Tak | – | – |
 | Klucze API | Tak | Tak | Tak, nie z `cswap run` | Tak | Tak | Tak | Tak | – | – | – |
-| Liczba tokenów lub koszty | Przez ccusage | Oba | Tokeny | Oba | Oba | Oba | Oba | Tokeny | Oba | – |
+| Liczba tokenów lub koszty | Tokeny; koszty przez ccusage | Oba | Tokeny | Oba | Oba | Oba | Oba | Tokeny | Oba | – |
 | Inni agenci programistyczni | Nie | Codex i wielu innych | Nie | Codex, Droid | Codex | Codex | Codex, Gemini i inni | – | Nie | Codex |
-| Interfejs poza poleceniami | Panel w terminalu | Aplikacja desktopowa | Panel w terminalu, pasek menu | Panel w przeglądarce, pasek menu | Panel w terminalu | Panel w terminalu | Panele w terminalu i w przeglądarce | – | Pasek menu, widżety | Pasek menu |
+| Interfejs poza poleceniami | Panel w terminalu, pasek menu przez SwiftBar | Aplikacja desktopowa | Panel w terminalu, pasek menu | Panel w przeglądarce, pasek menu | Panel w terminalu | Panel w terminalu | Panele w terminalu i w przeglądarce | – | Pasek menu, widżety | Pasek menu |
 | Tworzy git worktree dla każdego agenta | Tylko sesje Remote Control | Tak | Tylko sesje Remote Control | – | Z własnymi pluginami | – | – | – | – | – |
 | Wyjście JSON dla skryptów | Tak | Tak | Tak | Tak | Tak | Tak | Tak | Niektóre polecenia | – | – |
 
@@ -77,13 +77,13 @@ Subskrypcje Claude opłacasz Anthropic w każdym przypadku. Żadne narzędzie z 
 | Narzędzie | Czym się wyróżnia | W ccam |
 | --- | --- | --- |
 | Paradev | Jedno okno dla wielu agentów: worktree na zadanie, diffy i pull requesty, przestrzenie robocze w chmurze, aplikacje na telefon, automatyzacje | Kilka kont, ich użycie, wspólna konfiguracja i historia: tak. Z telefonu: przez [Remote Control w Claude Code](/guides/remote-control). Worktree, diffy, przestrzenie robocze w chmurze i automatyzacje: nie |
-| claude-swap | Przełącza przed limitem; osobne okno Claude Desktop dla każdego konta; eksport i import kont | Przenosi sesję dopiero po limicie; bez okien Claude Desktop, bez eksportu |
+| claude-swap | Przełącza przed limitem; osobne okno Claude Desktop dla każdego konta; eksport i import kont | Osobne okno Claude Desktop dla każdego konta przez `ccam desktop` (macOS, Windows; eksperymentalne). Przenosi sesję dopiero po limicie; bez eksportu |
 | CCS | Modele zewnętrzne i lokalne, panel w przeglądarce, proxy rozkładające żądania | [Konta z kluczem API](/features/api) dla endpointów w formacie Anthropic, panel w terminalu; bez proxy |
 | clausona | Trasy wybierające konto dla każdego uruchomienia, serwery MCP włączane i wyłączane osobno dla każdego konta, pluginy uruchamiające floty workerów | `ccam pick` i `ccam next --auto` wybierają według użycia, grupy decydują, kto dostaje serwery MCP, [`ccam agent`](/features/agent) uruchamia subagentów na innych kontach |
 | clauth | Łańcuch kont zapasowych, przekazanie promptu innemu kontu z poziomu Claude Code, pytania o uprawnienia na telefonie | `auto_switch` po limicie, `ccam agent`; z telefonu przez Remote Control |
 | CAAM | Wielu agentów, ponawianie `claude -p`, czasy odczekania i oceny kondycji kont, synchronizacja przez SSH | Ponawianie przez `--fallback` i zapis limitu, który pomija pełne konta; bez innych agentów, bez synchronizacji |
 | cux | Samodzielnie kontynuuje zatrzymaną sesję, pula kont na projekt, ponawianie po błędach API | `auto_switch` i [jedno konto na folder](/features/folder); bez pul, bez ponawiania po błędach API |
-| CCSwitcher, Claude Switcher | Użycie i przełączanie na pasku menu macOS | Użycie w terminalu, [panel](/features/dashboard) i pasek stanu Claude Code; bez aplikacji na pasku menu |
+| CCSwitcher, Claude Switcher | Użycie i przełączanie na pasku menu macOS | Użycie w terminalu, [panel](/features/dashboard) i pasek stanu Claude Code oraz pasek menu przez `ccam menubar`, który wymaga SwiftBar |
 
 ## Orca, T3 Code i cc-switch
 
@@ -186,10 +186,10 @@ ccam to statyczny plik binarny o rozmiarze około 12 MB dla systemów Linux, mac
 - Paradev to cała przestrzeń robocza: tworzy worktree, pokazuje diffy i pull requesty, uruchamia agentów w chmurze i ma aplikacje na telefon. ccam tylko uruchamia Claude Code.
 - claude-swap, clauth i CCSwitcher potrafią podmienić login pod działającą sesją, zanim konto osiągnie limit, a cux domyślnie uruchamia sesję ponownie na następnym koncie. ccam przełącza przebiegi `-p` przez `--fallback`, a sesję interaktywną przenosi sam tylko z włączonym `auto_switch` (Linux, macOS) i dopiero wtedy, gdy Claude Code zatrzyma ją na limicie; w pozostałych przypadkach przenosisz ją ty, z pomocą powiadomienia przy limicie i `/ccam:switch`.
 - W systemie Windows bez Trybu dewelopera ccam współdzieli foldery, ale nie pojedyncze pliki, takie jak `settings.json` (pierwsze `ccam add` współdzieli wtedy tylko serwery MCP i rozszerzenia); claude-swap i CCS w takiej sytuacji je kopiują.
-- CCSwitcher, Claude Switcher, claude-swap i CCS pokazują użycie na pasku menu macOS.
+- CCSwitcher, Claude Switcher, claude-swap i CCS mają własną aplikację na pasku menu macOS; menu ccam wymaga SwiftBar.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap i Claude Switcher zarządzają też Codex i innymi agentami programistycznymi.
-- clausona potrafi też włączać i wyłączać serwery MCP osobno dla każdego konta (w ccam decydują o tym grupy), sama liczy lokalny koszt tokenów (ccam zostawia to [ccusage](https://ccusage.com): `ccam ccusage`) i dostarcza pluginy Claude Code, które uruchamiają całe floty workerów w tmux i innych terminalach.
-- CAAM, CCSwitcher i Claude Switcher instaluje się przez Homebrew, a clauth i CAAM podpisują sumy kontrolne swoich wydań. ccam instaluje się własnym skryptem, z pakietu `.deb` albo przez `go install`, a sumy kontrolne sprawdza bez podpisu.
+- clausona potrafi też włączać i wyłączać serwery MCP osobno dla każdego konta (w ccam decydują o tym grupy), sama liczy lokalny koszt tokenów (ccam liczy tokeny przez `ccam tokens`, a koszty zostawia [ccusage](https://ccusage.com): `ccam ccusage`) i dostarcza pluginy Claude Code, które uruchamiają całe floty workerów w tmux i innych terminalach.
+- CAAM, CCSwitcher i Claude Switcher instaluje się przez Homebrew, a clauth i CAAM podpisują sumy kontrolne swoich wydań. ccam też instaluje się przez Homebrew, a sumy kontrolne sprawdza bez podpisu.
 
 ## Co wybrać?
 

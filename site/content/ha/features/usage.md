@@ -1,10 +1,10 @@
 ---
 title: "Amfanin kowane asusu"
 description: "ccam usage yana nuna iyakokin awa 5, na mako da na model na kowane asusun Claude Code a lokaci ɗaya; ccam statusline yana saka asusu da amfaninsa a Claude Code."
-updated: 2026-12-22
+updated: 2026-12-27
 order: 3
 translation: machine
-sourceHash: "280466733786"
+sourceHash: "964d690e841c"
 ---
 
 `ccam usage` yana nuna yawan abin da kowane asusu ya yi amfani da shi daga kowace iyaka, ga dukan asusai a lokaci ɗaya: iyakar awa 5, iyakar mako, da iyakar mako ta kowane model (kamar Fable). Ka duba shi kafin ka fara dogon aiki, ko idan Claude Code ya ce wata iyaka ta kusa, don ka ga asusun da ke da sauran sarari. `ccam statusline` kuma yana saka sunan asusun da amfaninsa a layin matsayi na Claude Code yayin da kake aiki. Idan kana son ganin tokens da ƙiyasin kuɗin da ke bayan wannan amfanin, `ccam ccusage` yana gudanar da [ccusage](https://ccusage.com) a kan tattaunawar kowane asusu ([a ƙasa](#tokens-and-costs-ccam-ccusage)).
@@ -51,6 +51,16 @@ ccam usage --watch=10
 
 `--watch` yana sake zana rahoton duk bayan daƙiƙa 60 har sai ka danna Ctrl+C, `--watch=10` kuma duk bayan daƙiƙa 10. Ƙima ta 0 ko ƙasa da haka ita ma tana nufin 60. Ƙimar tana zuwa bayan `=`: ccam yana ƙin `--watch 10`, ya kuma ba ka shawara.
 
+### Asusan da ke da sarari da farko
+
+```sh
+ccam usage --usable-first
+```
+
+`--usable-first` yana lissafa asusan da ke da sarari da farko, sannan waɗanda suka kai iyaka, farawa da wanda zai sake zama mai amfani da wuri, sannan waɗanda ba a san amfaninsu ba. Idan babu shi, asusan suna bin tsarin lambobinsu.
+
+Layin mako yana ƙarewa da `ahead of pace` idan asusun ya yi amfani da aƙalla maki 15 fiye da kason makon da ya wuce. Ba ya bayyana a ranar farko ta mako.
+
 ### Ƙarin bayani da JSON
 
 ```sh
@@ -89,6 +99,14 @@ Shigar da access token ɗinta ya ƙare, ko zai ƙare cikin minti 5, tana samun d
 Shigar da ta ƙare gaba ɗaya tana nuna `` login expired → `ccam login <name>` `` ba tare da ccam ya fara Claude Code ba. Claude Code ya ayyana wannan buƙatar a matsayin ta gwaji, saboda haka idan ya daina amsa ta, ccam yana nuna lambobin da aka ajiye, `ccam doctor` kuma yana sanar da kai. Idan Claude Code ya amsa cewa nasa neman amfanin ya gaza, ccam yana nuna lambobin da aka ajiye tare da `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, maimakon ya nuna kamar tsarin ba shi da iyaka.
 
 Da `--dry-run`, ccam ba ya fara Claude Code, domin Claude Code yana rubutu a foldar asusun; maimakon haka yana nuna lambobin da aka ajiye. `usage_source` yana karɓar `live` ko `claude`; `cache` zaɓi ne na `--source` kawai.
+
+### Amfani daga wata kwamfuta
+
+```sh
+ccam usage --json | ssh laptop ccam usage import - --hold 10m
+```
+
+Idan kwamfutoci da dama suna gudanar da asusai iri ɗaya, ɗaya daga cikinsu zai iya neman amfani ga duka. `ccam usage import` yana karanta output na `ccam usage --json` daga fayil, ko daga standard input da `-`, ya kuma daidaita asusan da imel da ƙungiya. Ba a karanta ko aika wata shiga. `--hold 10m` yana hana kwamfutar da ke karɓa neman amfanin waɗannan asusan da kanta na minti 10 (har awa ɗaya a mafi yawa); `--hold 0` yana kawo ƙarshen haka. Ana ƙin output da ya haura awa ɗaya, kuma iyakar da Claude Code ya ruwaito a kwamfutar da ke karɓa tana nan yadda take.
 
 ## Shigar da ta ƙare
 
@@ -143,6 +161,18 @@ ccam yana gudanar da `ccusage` idan an girka shi, in ba haka ba `bun x ccusage`,
 - Yayin da ccam ke gudanar da shi, ccusage yana karanta saitunansa (`ccusage.json`) daga `./.ccusage` da foldojin asusai kawai. `--config` yana ambaton wani fayil dabam: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Tunda `bun x` da `npx` suna farawa a foldar ccam, idan `./.ccusage/ccusage.json` yana nan kuma ba ka ambaci wani fayil ba, ccam yana miƙa musu shi da `--config`; idan kuma ka ba da `--config` da hanyar dangi (relative), ccam yana mayar da hanyar cikakkiya. Sauran hanyoyin dangi kuwa, kamar `--pi-path`, ccusage yana karanta su daga foldar ccam, don haka ka rubuta su cikakku.
 - ccusage zai karanta foldar da hanyarta ke da waƙafi kamar foldoji biyu, don haka ccam yana ƙin ta, ya kuma ambaci asusun; ka bar wannan asusun a waje da `-a`.
 - `ccusage` umarnin ccam ne, don haka asusun da sunansa ccusage yana farawa da `ccam run ccusage`; `ccam doctor` yana faɗin haka.
+
+## Tokens ga kowane prompt: `ccam tokens`
+
+```sh
+ccam tokens
+ccam tokens --hours 72 --limit 0
+ccam tokens -a work --json
+```
+
+`ccam tokens` yana ƙirga tokens da aka aika aka karɓa cikin awa 24 da suka wuce, da farko ga kowane asusu, sannan ga kowanne daga cikin prompts 25 na ƙarshe, daga tattaunawar da ke kan wannan kwamfutar. `--hours` yana duba baya fiye da haka, `--limit` yana saita yawan prompts da zai lissafa (0 don jimloli kawai), `-a` kuma yana taƙaita ga asusu ɗaya. Yana nuna lambobi, lokuta, models da sunayen foldojin project, ba ya taɓa nuna rubutun prompt ko amsa. Ba ya buƙatar wani shiri; don kuɗi, yi amfani da `ccam ccusage`.
+
+Idan asusai suna raba tarihinsu, ccam yana bin asusun da Claude Code ya rubuta a cikin tattaunawar, da bayanin da ccam kansa ya ajiye na kowace tattaunawar da ya matsar. Buƙatun da babu ɗayansu da ya faɗi asusunsu ana lissafa su da `?`. Tattaunawar da ka ci gaba da ita da hannu a matsayin wani asusu tana ci gaba da ƙirguwa ga asusun da ta fara da shi.
 
 ## Yadda yake aiki
 

@@ -1,10 +1,10 @@
 ---
 title: "Como o ccam escolhe uma conta"
 description: "Sem um nome de conta, o ccam escolhe uma pela pasta, por revezamento ou pelo uso. Veja as regras de ccam next, --fallback, ccam pick, ccam agent e auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Quando você informa uma conta, por exemplo em `ccam work` ou com um atalho como `ccwork`, o ccam inicia essa conta. Em qualquer outra inicialização, ele escolhe uma por você seguindo uma de três regras: a pasta em que você está, o revezamento entre as contas ou quanto cada conta já usou dos próprios limites. Esta página explica as três regras, qual comando usa cada uma, as prioridades que você pode dar às contas e quais contas nunca são escolhidas.
@@ -107,8 +107,10 @@ priority = 2
 O `ccam next`, o `--auto`, o `--fallback`, o `ccam pick`, o `ccam agent` e o `auto_switch` deixam de fora:
 
 - contas sem um login que funcione: que nunca fizeram login, que fizeram logout ou cujo login expirou por completo (o `ccam login <name>` resolve isso);
+- contas que você tirou com `ccam config set <name>.auto false` ou com `t` na aba Accounts do painel. O `ccam <name>` ainda as inicia, e o `auto_switch` ainda tira as sessões delas do lugar quando chegam ao limite;
 - contas que usam uma chave de API, inclusive logins do Console, já que elas não têm limites de plano ([Contas com chave de API](/features/api));
 - nas escolhas pelo uso, contas em 100% e contas cujo uso de 5 horas é desconhecido (mas veja a faixa Cheia, acima);
+- contas que usam um token do `claude setup-token`, a menos que você permita outras organizações, já que o ccam não sabe de quem é a assinatura do token ([Contas com setup-token](/features/api#setup-token-accounts));
 - no `ccam agent`, a conta que o chama, exceto com `--pane` ([No herdr](/features/agent#in-herdr)).
 
 A tecla `n` do painel e a última linha do `ccam usage` olham só para os números de uso e não verificam o login, então podem indicar uma conta com o login expirado. O `ccam next --auto` pula essa conta.
@@ -155,11 +157,12 @@ O `auto_switch` nunca espera: quando nenhuma outra conta tem espaço, o Claude C
 
 ## Configurações
 
-As configurações que valem para todas as contas ficam no início do `config.toml`, acima do primeiro `[[group]]`, `[[profile]]` ou `[[folder]]`. Uma configuração colocada abaixo de um deles pertence àquela tabela: o ccam avisa sobre isso a cada inicialização, e os comandos que salvam a configuração se recusam a rodar até que ela seja movida.
+As configurações que valem para todas as contas ficam no início do `config.toml`, acima do primeiro `[[group]]`, `[[profile]]` ou `[[folder]]`. Uma configuração colocada abaixo de um deles pertence àquela tabela: o ccam avisa sobre isso a cada inicialização, e os comandos que salvam a configuração se recusam a rodar até que ela seja movida. O `ccam config set <setting> <value>` altera uma configuração sem abrir o arquivo.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Configuração | Para um único comando | Padrão |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | nenhuma | nenhum: o `auto_max_usage` vale para todas as janelas |
+| `max_usage` de uma conta | `--max-usage <1-100>` | nenhum: vale o `auto_max_usage` |
+| `auto` de uma conta | nenhuma | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` ou a aba Settings do painel | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | nenhuma | `false` |

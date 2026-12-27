@@ -2,13 +2,13 @@
 title: "Bayanin umarnai"
 metaTitle: "Bayanin umarnan ccam"
 description: "Kowane umarni da zaɓi na ccam, tun daga ccam add da ccam <name> har zuwa ccam usage, ccam next da ccam doctor."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 translation: machine
-sourceHash: "28f919909806"
+sourceHash: "f980f020b5f4"
 ---
 
-Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi ba, misali `ccam --dry-run work`. Yana aiki wajen fara Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), da kuma tare da `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` da `doctor --fix`. Umarnan da karatu kawai suke yi, kamar `list`, `usage`, `share` da `ext`, suna karɓar sa, amma dama ba sa canza komai. Sauran suna ƙin sa maimakon su gudana, har da `group rename`.
+Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi ba, misali `ccam --dry-run work`. Yana aiki wajen fara Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), da kuma tare da `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` da `doctor --fix`. Umarnan da karatu kawai suke yi, kamar `list`, `usage`, `share` da `ext`, suna karɓar sa, amma dama ba sa canza komai. Sauran suna ƙin sa maimakon su gudana, har da `group rename`.
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ Ka saka `--dry-run` a gaban umarni don ganin abin da zai yi ba tare da ya yi shi
 - `ccam add side --shortcut ccside` yana kuma ƙirƙirar umarnin `ccside`, wanda ke fara `side`.
 - `ccam add ci --no-login` yana ƙirƙirar `ci` ba tare da shiga ba; za ka shiga daga baya da `ccam login ci`.
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` yana ƙara asusun da ke amfani da API key maimakon shigar Claude. ccam yana karanta key ɗin a kowace farawa, kuma ba ya ajiye shi ko kaɗan ([Asusan API key](/features/api)).
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI` yana ƙara asusun da ke shiga da token daga `claude setup-token`, wanda ake karantawa a kowace farawa haka nan ([Asusan setup-token](/features/api#setup-token-accounts)).
 - `ccam login --expired` yana shigar da kowane asusu da shigarsa ta daina aiki, ɗaya bayan ɗaya, har da shigar da Claude Code ya share.
 - `ccam logout side` yana fitar da `side` daga shiga, kuma yana fara tambaya idan shigar sabobin MCP za ta tafi tare da ita.
 - `ccam rename work job` yana sauya sunan `work` zuwa `job`. A macOS foldar tana riƙe sunanta, domin Keychain yana ajiye shigar a ƙarƙashin hanyar foldar.
@@ -64,7 +65,9 @@ Sunaye suna amfani da haruffan a-z, 0-9, `.`, `-` da `_`. Suna ba zai iya zama u
 
 ## Amfani da sauyawa
 
-- `ccam usage` (ko `ccam u`) yana nuna amfanin awa 5 da na mako na kowane asusu. `--watch` yana sake zana shi duk bayan daƙiƙa 60, `--json` yana buga shi don rubutun umarni, `--source claude` kuma yana barin Claude Code ya nemo shi, don haka ccam ba ya aika ko da token ɗaya.
+- `ccam usage` (ko `ccam u`) yana nuna amfanin awa 5 da na mako na kowane asusu. `--watch` yana sake zana shi duk bayan daƙiƙa 60, `--json` yana buga shi don rubutun umarni, `--source claude` kuma yana barin Claude Code ya nemo shi, don haka ccam ba ya aika ko da token ɗaya. `--usable-first` yana sa asusan da ke da sarari su fara fitowa.
+- `ccam usage import` yana ɗaukar amfanin da wata kwamfuta ta auna ([Amfani daga wata kwamfuta](/features/usage#usage-from-another-computer)).
+- `ccam tokens` yana ƙirga tokens da kowane asusu da kowane prompt ya aika ya karɓa cikin awa 24 da suka wuce ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` yana ci gaba da tattaunawar ƙarshe ta wannan foldar da asusu na gaba; da `--brief`, a matsayin sabuwar tattaunawa daga taƙaitawar ta ƙarshe.
 - `ccam next --auto` yana fara asusun da ya fi sarari. `--max-usage 80` yana fifita asusan da ke ƙasa da 80%, `--wait` kuma yana jiran sake saiti idan babu asusun da ke da sarari.
 - `ccam next -c --auto --dsp` yana yin duka biyun, kuma yana fara Claude Code da `--dangerously-skip-permissions`.
@@ -84,6 +87,23 @@ Sunaye suna amfani da haruffan a-z, 0-9, `.`, `-` da `_`. Suna ba zai iya zama u
 - Da `auto_switch = true` a `config.toml` (Linux da macOS; a kashe yake ta tsohuwa), hook na iyaka yana kuma rufe zaman mu'amala da ccam ya fara, ya ci gaba da shi a wani asusu mai sarari, amma sai asusu irin nasa: wata kujera ta wannan ƙungiyar, ko wani tsarin kai ([`auto_switch`](/features/auto-switch)).
 
 Duba [Ci gaba idan an kai iyaka](/features/next), [Zaɓar asusu don rubutun umarni](/features/pick), [Subagents a kan wasu asusai](/features/agent) da [Zaman bayan fage na kowane asusu](/features/agents).
+
+## Saituna
+
+- `ccam config` yana lissafa kowane saiti da ƙimarsa, `ccam config --help` kuma yana bayyana kowanne.
+- `ccam config set auto_max_usage 80` yana canza saiti, bayan ya duba ƙimar.
+- `ccam config set work.auto false` yana cire `work` daga zaɓin atomatik; `ccam work` har yanzu yana fara shi.
+- `ccam config set work.slot 1` yana canza lambar `work`. Idan an riga an yi amfani da lambar, ana musanya.
+- `ccam config unset auto_max_usage` yana mayar da saiti kan tsohonsa.
+
+Ana rubuta saitunan asusu ɗaya a matsayin `<account>.<setting>`: `auto`, `max_usage`, `priority` da `slot`. `ccam config get <setting>` yana buga ƙima ɗaya don rubutun umarni, `ccam config path` kuma yana buga inda `config.toml` yake. Abin da saitunan zaɓin atomatik ke yi yana a [Yadda ccam ke zaɓar asusu](/docs/account-selection#settings).
+
+## Menu bar da Claude Desktop
+
+- `ccam menubar install` yana sa amfanin kowane asusu a menu bar na macOS, ta [SwiftBar](https://github.com/swiftbar/SwiftBar) (`brew install swiftbar`). Menu ɗin yana kuma buɗe Claude Code a matsayin asusu, yana saita asusun tsoho, yana kashewa da kunna zaɓin atomatik ga asusu. `ccam menubar uninstall` yana cire shi.
+- `ccam desktop work` yana buɗe taga ta Claude Desktop ga `work`, kusa da ta yau da kullum da na sauran asusanka. `ccam desktop` yana lissafa tagogin, `ccam desktop work --delete` kuma yana goge foldar ɗaya.
+
+`ccam desktop` na gwaji ne, kuma yana aiki a macOS da Windows. Kowace taga ita ce manhajar da aka girka, aka fara ta a foldar bayanai ta kanta da `--user-data-dir`. Anthropic ba ta rubuta wannan zaɓin ga Claude Desktop ba, don haka siga ta gaba za ta iya daina karɓarsa. Ka shiga sau ɗaya a kowace taga: ccam ba ya kwafar shiga, kuma ba ya duba asusun da ka shiga da shi. Ba a karanta ko canza Claude Desktop ɗinka na yau da kullum da bayanansa. A Windows dole a girka manhajar ga mai amfani ɗaya, kuma taga da aka rufe tana ci gaba da gudana har sai ka zaɓi **File**, sannan **Exit**.
 
 ## Rabawa
 
@@ -144,6 +164,7 @@ ccam ba ya kwafar shigar sabobin MCP, domin shigar da aka kwafa tana fitar da sa
 | --- | --- |
 | `~/.config/ccam/config.toml` | Asusai, rukunoni da saituna (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Saituna suna zuwa a sama, kafin `[[group]]`, `[[profile]]` ko `[[folder]]` na farko: saitin da ke ƙarƙashin tebur na wannan teburin ne, don haka ccam yana gargaɗi game da shi a kowace farawa da a `ccam doctor`, kuma umarnan da ke ajiye config suna ƙi har sai ka matsar da shi. Idan ccam ya ajiye fayil ɗin, yana riƙe sharhi (comments) da ke sama da saituna, tebura da asusai da kuma bayansu; har da na asusu ko rukunin da ka sauya wa suna; na asusun da ka cire ana watsar da su, haka ma sharhin da ke cikin ƙima mai layuka da yawa |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` na kowane asusu |
+| `~/.local/share/ccam/desktop/<name>/` | Foldar bayanai ta taga ta Claude Desktop ta kowane asusu |
 | `~/.local/share/ccam/groups/<group>/` | Saituna, sabobin MCP, extensions da tarihi da ake rabawa |
 | `~/.local/state/ccam/` | Cache na amfani, rikodin iyaka, kulle-kulle, bayanai da sauran yanayi (duba jerin da ke ƙarƙashin teburin) |
 | `~/.local/bin/<shortcut>` | Gajerun umarni kamar `ccwork`, mahaɗai zuwa ccam |
@@ -158,6 +179,7 @@ Foldar state tana ɗauke da:
 - abin da `~/.claude` da `~/.claude.json` suke ɗauke da shi a karo na ƙarshe da ccam ya duba, don dashboard ya ba da abin da ya canza tun daga lokacin kaɗai (`claude-home.json`);
 - bayanan da `/ccam:switch` da hook na iyaka ke barwa (`handoff/<account>/<session>.json`);
 - lokacin da `ccam pick`, `ccam agent` ko `auto_switch` suka zaɓi kowane asusu na ƙarshe (`picks/<name>`; zaɓi yana aiki na minti 2);
+- lokacin da tattaunawa ta koma wani asusu, da wane asusu, ana ajiyewa na kwana 180 (`moves/<session id>`);
 - taƙaitawar `--brief`, da ake ajiyewa na kwana 7 (`brief/<session>.md`);
 - tattaunawar da `ccam agent` ya gudanar, da ake ajiyewa na kwana 30 (`agent/<session id>.json`).
 

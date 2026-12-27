@@ -1,10 +1,10 @@
 ---
 title: "ccam เลือกบัญชีอย่างไร"
 description: "เมื่อไม่ได้ระบุบัญชี ccam จะเลือกให้ตามโฟลเดอร์ ตามลำดับ หรือตามการใช้งาน นี่คือกฎเบื้องหลัง ccam next, --fallback, ccam pick, ccam agent และ auto_switch"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 ถ้าคุณระบุบัญชีเอง เช่น `ccam work` หรือใช้คำสั่งลัดอย่าง `ccwork` ccam ก็จะเริ่มบัญชีนั้น ส่วนการเริ่มแบบอื่นทั้งหมด ccam จะเลือกบัญชีให้ตามกฎข้อใดข้อหนึ่งในสามข้อ ได้แก่ โฟลเดอร์ที่คุณอยู่ การวนตามลำดับ หรือแต่ละบัญชีใช้ขีดจำกัดไปแล้วมากน้อยแค่ไหน หน้านี้อธิบายกฎทั้งสามข้อ คำสั่งไหนใช้กฎข้อไหน ลำดับความสำคัญที่ตั้งให้บัญชีได้ และบัญชีแบบไหนที่ ccam ไม่เลือกเลย
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` และ `auto_switch` จะไม่นับบัญชีต่อไปนี้:
 
 - บัญชีที่ไม่มีการเข้าสู่ระบบที่ใช้งานได้ คือยังไม่เคยเข้าสู่ระบบ ออกจากระบบไปแล้ว หรือการเข้าสู่ระบบหมดอายุโดยสมบูรณ์แล้ว (แก้ได้ด้วย `ccam login <name>`)
+- บัญชีที่คุณตัดออกด้วย `ccam config set <name>.auto false` หรือด้วยปุ่ม `t` ในแท็บ Accounts ของแดชบอร์ด `ccam <name>` ยังเริ่มบัญชีเหล่านี้ได้ และ `auto_switch` ก็ยังย้ายเซสชันของบัญชีเหล่านี้ไปที่อื่นเมื่อถึงขีดจำกัด
 - บัญชีที่ใช้ API key รวมถึงการเข้าสู่ระบบด้วย Console เพราะไม่มีขีดจำกัดของแพ็กเกจ ([บัญชี API key](/features/api))
 - สำหรับการเลือกตามการใช้งาน: บัญชีที่อยู่ที่ 100% และบัญชีที่ไม่รู้การใช้งานช่วง 5 ชั่วโมง (แต่ดูข้อยกเว้นในระดับ "เต็ม" ด้านบน)
+- บัญชีที่ใช้โทเค็นจาก `claude setup-token` เว้นแต่คุณอนุญาตให้เลือกข้ามองค์กร เพราะ ccam บอกไม่ได้ว่าโทเค็นนั้นเป็นของการสมัครสมาชิกของใคร ([บัญชี setup-token](/features/api#setup-token-accounts))
 - สำหรับ `ccam agent`: บัญชีที่เรียกใช้คำสั่งนั้น ยกเว้นเมื่อใช้ `--pane` ([ใน herdr](/features/agent#in-herdr))
 
 ปุ่ม `n` ในแดชบอร์ดและบรรทัดสุดท้ายของ `ccam usage` ดูเฉพาะตัวเลขการใช้งาน ไม่ได้ตรวจการเข้าสู่ระบบ จึงอาจแนะนำบัญชีที่การเข้าสู่ระบบหมดอายุไปแล้วได้ แต่ `ccam next --auto` จะข้ามบัญชีนั้นไป
@@ -155,11 +157,12 @@ priority = 2
 
 ## การตั้งค่า
 
-การตั้งค่าที่ใช้กับทุกบัญชีต้องอยู่ส่วนบนสุดของ `config.toml` เหนือ `[[group]]`, `[[profile]]` หรือ `[[folder]]` ตัวแรก ถ้าวางไว้ใต้ตารางใดตารางหนึ่ง การตั้งค่านั้นจะกลายเป็นของตารางนั้น ccam จะเตือนทุกครั้งที่เริ่ม และคำสั่งที่บันทึกการตั้งค่าจะไม่ยอมทำงานจนกว่าคุณจะย้ายการตั้งค่านั้นขึ้นไป
+การตั้งค่าที่ใช้กับทุกบัญชีต้องอยู่ส่วนบนสุดของ `config.toml` เหนือ `[[group]]`, `[[profile]]` หรือ `[[folder]]` ตัวแรก ถ้าวางไว้ใต้ตารางใดตารางหนึ่ง การตั้งค่านั้นจะกลายเป็นของตารางนั้น ccam จะเตือนทุกครั้งที่เริ่ม และคำสั่งที่บันทึกการตั้งค่าจะไม่ยอมทำงานจนกว่าคุณจะย้ายการตั้งค่านั้นขึ้นไป `ccam config set <setting> <value>` เปลี่ยนการตั้งค่าได้โดยไม่ต้องเปิดไฟล์
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | การตั้งค่า | สำหรับคำสั่งเดียว | ค่าเริ่มต้น |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | ไม่มี | ไม่มี: `auto_max_usage` ใช้กับทุกช่วง |
+| `max_usage` ของบัญชี | `--max-usage <1-100>` | ไม่มี: ใช้ `auto_max_usage` |
+| `auto` ของบัญชี | ไม่มี | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` หรือแท็บ Settings ในแดชบอร์ด | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | ไม่มี | `false` |

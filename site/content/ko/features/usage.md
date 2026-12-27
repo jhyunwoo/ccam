@@ -1,10 +1,10 @@
 ---
 title: 모든 계정 사용량 보기
 description: "ccam usage는 모든 Claude Code 계정의 5시간 한도, 주간 한도, 모델별 한도를 한 번에 보여 주고, ccam statusline은 Claude Code에 계정과 사용량을 표시합니다."
-updated: 2026-12-22
+updated: 2026-12-27
 order: 3
 translation: machine
-sourceHash: "280466733786"
+sourceHash: "964d690e841c"
 ---
 
 `ccam usage`는 모든 계정이 각 한도를 얼마나 썼는지 한 번에 보여 줍니다. 5시간 한도, 주간 한도, 그리고 Fable 같은 모델별 주간 한도입니다. 긴 작업을 시작하기 전이나 Claude Code가 한도가 가깝다고 알려 줄 때, 어느 계정에 여유가 남았는지 확인하세요. `ccam statusline`은 작업하는 동안 Claude Code의 상태 표시줄에 계정 이름과 사용량을 띄웁니다. 사용량 뒤에 있는 토큰 수와 예상 비용은 `ccam ccusage`가 모든 계정의 대화에 [ccusage](https://ccusage.com)를 돌려 보여 줍니다([아래](#tokens-and-costs-ccam-ccusage)).
@@ -51,6 +51,16 @@ ccam usage --watch=10
 
 `--watch`는 Ctrl+C를 누를 때까지 60초마다, `--watch=10`은 10초마다 결과를 다시 그립니다. 0 이하의 값도 60을 뜻합니다. 값은 `=` 뒤에 써야 하며, `--watch 10`은 안내와 함께 거부합니다.
 
+### 여유 있는 계정 먼저 보기
+
+```sh
+ccam usage --usable-first
+```
+
+`--usable-first`는 여유 있는 계정을 먼저, 그다음 한도에 걸린 계정을 다시 쓸 수 있게 되는 시각이 빠른 순서로, 마지막에 사용량을 모르는 계정을 나열합니다. 이 옵션이 없으면 계정은 번호 순서입니다.
+
+주간 줄 끝에 `ahead of pace`가 붙는 경우는 계정이 지나간 한 주의 비율보다 15%p 이상 더 썼을 때입니다. 한 주의 첫날에는 나오지 않습니다.
+
 ### 자세한 정보와 JSON
 
 ```sh
@@ -89,6 +99,14 @@ ccam usage --no-cache
 로그인이 완전히 만료된 계정은 Claude Code를 시작하지 않고 `` login expired → `ccam login <name>` ``을 보여 줍니다. Claude Code는 이 요청을 실험 기능으로 표시하므로, 답하지 않게 되면 ccam이 저장된 숫자를 보여 주고 `ccam doctor`가 알려 줍니다. Claude Code가 자기 조회에 실패했다고 답하면, 한도 없는 요금제로 보지 않고 저장된 숫자와 함께 `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`를 보여 줍니다.
 
 `--dry-run`이면 Claude Code가 계정 폴더에 쓰기 때문에 Claude Code를 시작하지 않고 저장된 숫자를 보여 줍니다. `usage_source`에는 `live`나 `claude`를 쓰며, `cache`는 `--source`에서만 고를 수 있습니다.
+
+### 다른 컴퓨터의 사용량
+
+```sh
+ccam usage --json | ssh laptop ccam usage import - --hold 10m
+```
+
+여러 컴퓨터가 같은 계정을 쓸 때는 한 대가 모든 컴퓨터를 대신해 사용량을 조회할 수 있습니다. `ccam usage import`는 `ccam usage --json`의 출력을 파일에서, 또는 `-`를 주면 표준 입력에서 읽고, 이메일과 조직으로 계정을 맞춥니다. 로그인은 읽지도 보내지도 않습니다. `--hold 10m`은 받는 컴퓨터가 그 계정을 10분 동안(최대 1시간) 직접 조회하지 않게 하며, `--hold 0`은 이를 끝냅니다. 1시간이 넘은 출력은 거부하고, 받는 컴퓨터에서 Claude Code가 알린 한도는 그대로 남습니다.
 
 ## 만료된 로그인
 
@@ -143,6 +161,18 @@ ccam은 `ccusage`가 설치되어 있으면 바로 실행하고, 없으면 `bun 
 - ccam이 실행하는 동안 ccusage는 설정(`ccusage.json`)을 `./.ccusage`와 계정 폴더에서만 읽습니다. 다른 파일은 `--config`로 지정합니다. `ccam ccusage daily --config ~/.config/claude/ccusage.json` `bun x`와 `npx`는 ccam 자신의 폴더에서 시작하므로, 그 파일이 있고 따로 지정하지 않았다면 ccam이 `./.ccusage/ccusage.json`을 `--config`로 넘기고, 상대 경로로 준 `--config`는 전체 경로로 바꿔 넘깁니다. 이때 ccusage는 `--pi-path` 같은 다른 상대 경로를 ccam의 폴더 기준으로 읽으므로, 그런 경로는 전체 경로로 주세요.
 - ccusage는 경로에 쉼표가 있는 폴더를 두 폴더로 읽으므로 ccam이 거부하고 그 계정을 알려 줍니다. `-a`로 그 계정을 빼세요.
 - `ccusage`는 ccam 명령이므로 이름이 ccusage인 계정은 `ccam run ccusage`로 시작합니다. `ccam doctor`도 이를 알려 줍니다.
+
+## 프롬프트별 토큰: `ccam tokens`
+
+```sh
+ccam tokens
+ccam tokens --hours 72 --limit 0
+ccam tokens -a work --json
+```
+
+`ccam tokens`는 이 컴퓨터의 대화에서 최근 24시간 동안 보내고 받은 토큰 수를 먼저 계정별로, 그다음 최근 프롬프트 25개마다 셉니다. `--hours`는 더 먼 과거까지 살펴보고, `--limit`는 나열할 프롬프트 수를 정하며(0이면 합계만), `-a`는 계정 하나만 봅니다. 숫자, 시각, 모델, 프로젝트 폴더 이름만 보여 주고 프롬프트나 답의 내용은 보여 주지 않습니다. 다른 프로그램이 필요 없습니다. 비용은 `ccam ccusage`로 보세요.
+
+계정끼리 대화 기록을 공유하면 ccam은 Claude Code가 대화에 적은 계정과, 자기가 옮긴 대화마다 남긴 기록을 따릅니다. 둘 다 계정을 알려 주지 않는 요청은 `?`로 나옵니다. 다른 계정으로 직접 이어 간 대화는 처음 시작한 계정의 몫으로 셉니다.
 
 ## 동작 방식
 

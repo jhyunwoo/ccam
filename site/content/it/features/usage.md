@@ -1,10 +1,10 @@
 ---
 title: "L'utilizzo di ogni account"
 description: "ccam usage mostra insieme i limiti di 5 ore, settimanali e per modello di ogni account Claude Code, e ccam statusline porta account e utilizzo in Claude Code."
-updated: 2026-12-22
+updated: 2026-12-27
 order: 3
 translation: machine
-sourceHash: "280466733786"
+sourceHash: "964d690e841c"
 ---
 
 `ccam usage` mostra, per tutti gli account insieme, quanto hanno già usato di ciascun limite: il limite di 5 ore, il limite settimanale e il limite settimanale proprio di ogni modello (come Fable). Usalo prima di iniziare un'attività lunga, o quando Claude Code avvisa che un limite è vicino, per vedere quale account ha ancora margine. `ccam statusline` mostra il nome dell'account e il suo utilizzo nella riga di stato di Claude Code mentre lavori. Per i token e i costi stimati che stanno dietro all'utilizzo, `ccam ccusage` esegue [ccusage](https://ccusage.com) sulle conversazioni di tutti gli account ([sotto](#tokens-and-costs-ccam-ccusage)).
@@ -51,6 +51,16 @@ ccam usage --watch=10
 
 `--watch` ridisegna il report ogni 60 secondi finché non premi Ctrl+C, e `--watch=10` ogni 10 secondi. Anche un valore pari a 0 o inferiore vale 60. Il valore va dopo `=`: `--watch 10` viene rifiutato con un suggerimento.
 
+### Prima gli account con margine
+
+```sh
+ccam usage --usable-first
+```
+
+`--usable-first` elenca per primi gli account con margine, poi quelli a un limite, a partire da quello che torna utilizzabile prima, poi quelli con utilizzo sconosciuto. Senza questa opzione gli account sono in ordine di numero.
+
+Una riga settimanale termina con `ahead of pace` quando l'account ha usato almeno 15 punti in più della sua settimana rispetto alla parte di settimana già trascorsa. Nel primo giorno della settimana non compare.
+
 ### Dettagli e JSON
 
 ```sh
@@ -89,6 +99,14 @@ Se il token di accesso di un login è scaduto o scade entro 5 minuti, il timeout
 Un login scaduto del tutto mostra `` login expired → `ccam login <name>` `` senza avviare Claude Code. Claude Code contrassegna la richiesta come sperimentale: se smette di rispondere, ccam mostra i numeri salvati e `ccam doctor` lo segnala. Quando Claude Code risponde che la sua consultazione è fallita, ccam mostra i numeri salvati con `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, e non un piano senza limiti.
 
 Con `--dry-run`, ccam non avvia Claude Code, perché Claude Code scrive nella cartella dell'account: mostra invece i numeri salvati. `usage_source` accetta `live` o `claude`; `cache` è solo un valore di `--source`.
+
+### Utilizzo da un altro computer
+
+```sh
+ccam usage --json | ssh laptop ccam usage import - --hold 10m
+```
+
+Quando più computer usano gli stessi account, uno di loro può consultare l'utilizzo per tutti. `ccam usage import` legge l'output di `ccam usage --json` da un file, o dallo standard input con `-`, e abbina gli account per email e organizzazione. Nessun login viene letto o inviato. `--hold 10m` impedisce per 10 minuti al computer che riceve di consultare da sé quegli account (al massimo per un'ora); `--hold 0` annulla il blocco. Un output più vecchio di un'ora viene rifiutato, e un limite segnalato da Claude Code sul computer che riceve resta valido.
 
 ## Login scaduti
 
@@ -143,6 +161,18 @@ ccam esegue `ccusage` se è installato, altrimenti `bun x ccusage` e, in mancanz
 - Quando lo esegue ccam, ccusage legge le sue impostazioni (`ccusage.json`) solo da `./.ccusage` e dalle cartelle degli account. Con `--config` indichi un altro file: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Dato che `bun x` e `npx` partono nella cartella di ccam, ccam passa loro `./.ccusage/ccusage.json` con `--config` quando quel file esiste e tu non ne indichi nessuno, e trasforma un `--config` relativo in un percorso completo. Gli altri percorsi relativi, come `--pi-path`, ccusage li legge allora a partire dalla cartella di ccam, quindi scrivili per intero.
 - ccusage leggerebbe come due cartelle una cartella il cui percorso contiene una virgola, quindi ccam la rifiuta e indica l'account; usa `-a` per lasciare fuori quell'account.
 - `ccusage` è un comando di ccam, quindi un account chiamato ccusage si avvia con `ccam run ccusage`; `ccam doctor` lo segnala.
+
+## Token per prompt: `ccam tokens`
+
+```sh
+ccam tokens
+ccam tokens --hours 72 --limit 0
+ccam tokens -a work --json
+```
+
+`ccam tokens` conta i token inviati e ricevuti nelle ultime 24 ore, prima per account e poi per ciascuno degli ultimi 25 prompt, a partire dalle conversazioni presenti su questo computer. `--hours` guarda più indietro, `--limit` imposta quanti prompt elencare (0 per i soli totali) e `-a` si limita a un account. Mostra numeri, orari, modelli e nomi delle cartelle dei progetti, mai il testo di un prompt o di una risposta. Non richiede nessun altro programma; per i costi usa `ccam ccusage`.
+
+Quando gli account condividono la cronologia, ccam si basa sull'account che Claude Code ha scritto nella conversazione e sulla propria nota di ogni conversazione che ha spostato. Le richieste il cui account non risulta da nessuna delle due vengono elencate come `?`. Una conversazione che riprendi a mano con un altro account conta comunque per l'account con cui era iniziata.
 
 ## Come funziona
 

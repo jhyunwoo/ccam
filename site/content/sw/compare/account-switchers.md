@@ -1,10 +1,10 @@
 ---
 title: "ccam na vibadilisha akaunti vingine vya Claude Code"
 description: "ccam ikilinganishwa na Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux na vibadilisha akaunti vingine vya Claude Code: vipengele, bei, kasi na matumizi."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Zana za kubadili akaunti za Claude Code hufuata mojawapo ya njia mbili. Nyingi hubadilisha taarifa za kuingia ndani ya folda moja ya `~/.claude`, hivyo akaunti moja tu huwa hai kwa wakati mmoja. Nyingine, ikiwemo ccam, huipa kila akaunti folda yake kwa `CLAUDE_CONFIG_DIR`, hivyo kila akaunti hubaki imeingia na kadhaa zinaweza kuendeshwa kwa wakati mmoja. ccam huongeza mipangilio na seva za MCP zinazoshirikiwa, na huendeleza mazungumzo katika folda ya akaunti nyingine. Paradev ni programu ya desktop ya kuendesha agents wengi wa kuandika msimbo, na kubadili akaunti ni mojawapo ya vipengele vyake.
@@ -66,9 +66,9 @@ Usajili (subscription) wako wa Claude hulipwa kwa Anthropic katika kila hali. Ha
 | Kuchagua vipengele vinavyoshirikiwa na akaunti | Kila kipengele, kwa kila kikundi | Orodha isiyobadilika | Mipangilio na historia | Mipangilio na historia | Historia | Vyote au hakuna | Viendelezi, kimoja kimoja | Folda moja | Folda moja | Folda moja |
 | Akaunti kwa kila folda ya mradi | Ndiyo | – | Ndiyo | – | Ndiyo | – | Ndiyo | Ndiyo | – | – |
 | Ufunguo wa API | Ndiyo | Ndiyo | Ndiyo, si kwa `cswap run` | Ndiyo | Ndiyo | Ndiyo | Ndiyo | – | – | – |
-| Hesabu za tokeni au gharama | Kupitia ccusage | Zote mbili | Tokeni | Zote mbili | Zote mbili | Zote mbili | Zote mbili | Tokeni | Zote mbili | – |
+| Hesabu za tokeni au gharama | Tokeni; gharama kupitia ccusage | Zote mbili | Tokeni | Zote mbili | Zote mbili | Zote mbili | Zote mbili | Tokeni | Zote mbili | – |
 | Agents wengine wa kuandika msimbo | Hapana | Codex na wengine wengi | Hapana | Codex, Droid | Codex | Codex | Codex, Gemini na zaidi | – | Hapana | Codex |
-| Kiolesura mbali na amri | Dashibodi ya terminal | Programu ya desktop | Dashibodi ya terminal, menu bar | Dashibodi ya wavuti, menu bar | Dashibodi ya terminal | Dashibodi ya terminal | Dashibodi za terminal na wavuti | – | Menu bar, widgets | Menu bar |
+| Kiolesura mbali na amri | Dashibodi ya terminal, menu bar kupitia SwiftBar | Programu ya desktop | Dashibodi ya terminal, menu bar | Dashibodi ya wavuti, menu bar | Dashibodi ya terminal | Dashibodi ya terminal | Dashibodi za terminal na wavuti | – | Menu bar, widgets | Menu bar |
 | Huunda git worktree kwa kila agent | Vipindi vya Remote Control pekee | Ndiyo | Vipindi vya Remote Control pekee | – | Kwa plugins zake | – | – | – | – | – |
 | Matokeo ya JSON kwa script | Ndiyo | Ndiyo | Ndiyo | Ndiyo | Ndiyo | Ndiyo | Ndiyo | Baadhi ya amri | – | – |
 
@@ -77,13 +77,13 @@ Usajili (subscription) wako wa Claude hulipwa kwa Anthropic katika kila hali. Ha
 | Zana | Inachojitofautisha nacho | Ndani ya ccam |
 | --- | --- | --- |
 | Paradev | Dirisha moja kwa agents wengi: worktree kwa kila kazi, diffs na pull requests, cloud workspaces, programu za simu, automations | Akaunti kadhaa, matumizi yake, usanidi na historia vinavyoshirikiwa: ndiyo. Kutoka simu: kwa [Remote Control ya Claude Code](/guides/remote-control). Worktrees, diffs, cloud workspaces na automations: hapana |
-| claude-swap | Hubadili kabla ya kikomo; dirisha la Claude Desktop kwa kila akaunti; kusafirisha na kuingiza akaunti (export na import) | Huhamisha kipindi baada ya kikomo tu; hakuna madirisha ya Claude Desktop, hakuna export |
+| claude-swap | Hubadili kabla ya kikomo; dirisha la Claude Desktop kwa kila akaunti; kusafirisha na kuingiza akaunti (export na import) | Dirisha la Claude Desktop kwa kila akaunti, kwa `ccam desktop` (macOS, Windows; la majaribio). Huhamisha kipindi baada ya kikomo tu; hakuna export |
 | CCS | Models za wengine na za ndani, dashibodi ya wavuti, proxy inayosambaza maombi | [Akaunti za ufunguo wa API](/features/api) kwa endpoints zinazotumia muundo wa Anthropic, dashibodi ya terminal; hakuna proxy |
 | clausona | Njia (routes) zinazochagua akaunti kwa kila uendeshaji, seva za MCP kuwashwa au kuzimwa kwa kila akaunti, plugins zinazoendesha makundi ya workers | `ccam pick` na `ccam next --auto` huchagua kwa matumizi, vikundi huamua nani anapata seva za MCP, [`ccam agent`](/features/agent) huendesha subagents kwenye akaunti nyingine |
 | clauth | Mnyororo wa akaunti mbadala, kukabidhi prompt kwa akaunti nyingine kutoka ndani ya Claude Code, maswali ya ruhusa kwenye simu | `auto_switch` baada ya kikomo, `ccam agent`; kutoka simu kwa Remote Control |
 | CAAM | Agents wengi, kujaribu tena `claude -p`, cooldowns na health scores, usawazishaji kupitia SSH | Hujaribu tena kwa `--fallback`, na rekodi ya kikomo inayoruka akaunti zilizojaa; hakuna agents wengine, hakuna usawazishaji |
 | cux | Huendeleza kipindi kilichosimama chenyewe, pool ya akaunti kwa kila mradi, kujaribu tena baada ya hitilafu za API | `auto_switch`, na [akaunti moja kwa kila folda](/features/folder); hakuna pools, hakuna kujaribu tena baada ya hitilafu za API |
-| CCSwitcher, Claude Switcher | Matumizi na kubadili akaunti kwenye menu bar ya macOS | Matumizi kwenye terminal, [dashibodi](/features/dashboard) na mstari wa hali (status line) wa Claude Code; hakuna programu ya menu bar |
+| CCSwitcher, Claude Switcher | Matumizi na kubadili akaunti kwenye menu bar ya macOS | Matumizi kwenye terminal, [dashibodi](/features/dashboard) na mstari wa hali (status line) wa Claude Code, na kwenye menu bar kwa `ccam menubar`, ambayo inahitaji SwiftBar |
 
 ## Orca, T3 Code na cc-switch
 
@@ -186,10 +186,10 @@ ccam ni faili moja ya programu (static binary) ya takriban MB 12, isiyohitaji ru
 - Paradev ni workspace kamili: huunda worktrees, huonyesha diffs na pull requests, huendesha agents kwenye cloud na ina programu za simu. ccam huendesha Claude Code pekee.
 - claude-swap, clauth na CCSwitcher zinaweza kubadili taarifa za kuingia chini ya kipindi kinachoendelea kabla akaunti haijafikia kikomo, na cux huanzisha kipindi upya kwenye akaunti inayofuata kwa chaguo-msingi. ccam hubadili uendeshaji wa `-p` kwa `--fallback`, na huhamisha kipindi shirikishi yenyewe pale tu `auto_switch` imewashwa (Linux, macOS), na baada tu ya Claude Code kukisimamisha kwenye kikomo; vinginevyo wewe ndiye unayekihamisha, ukisaidiwa na arifa kwenye kikomo na `/ccam:switch`.
 - Kwenye Windows bila Developer Mode, ccam hushiriki folda lakini haiwezi kushiriki faili moja moja kama `settings.json` (katika hali hiyo `ccam add` ya kwanza hushiriki seva za MCP na viendelezi pekee); claude-swap na CCS badala yake huzinakili huko.
-- CCSwitcher, Claude Switcher, claude-swap na CCS huonyesha matumizi kwenye menu bar ya macOS.
+- CCSwitcher, Claude Switcher, claude-swap na CCS zina programu yake ya menu bar ya macOS; menyu ya ccam inahitaji SwiftBar.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap na Claude Switcher husimamia pia Codex na agents wengine wa kuandika msimbo.
-- clausona pia huwasha na kuzima seva za MCP kwa kila akaunti (ccam huamua hilo kwa kikundi), hufuatilia yenyewe gharama ya tokeni kwenye kompyuta (ccam huiachia kazi hiyo [ccusage](https://ccusage.com): `ccam ccusage`), na huja na plugins za Claude Code zinazoendesha makundi ya workers katika tmux na terminal nyingine.
-- CAAM, CCSwitcher na Claude Switcher husakinishwa kwa Homebrew, na clauth na CAAM hutia sahihi checksum za matoleo yao. ccam husakinishwa kwa script yake, kifurushi cha `.deb` au `go install`, na hukagua checksum bila sahihi.
+- clausona pia huwasha na kuzima seva za MCP kwa kila akaunti (ccam huamua hilo kwa kikundi), hufuatilia yenyewe gharama ya tokeni kwenye kompyuta (ccam hukokotoa tokeni kwa `ccam tokens` na huiachia [ccusage](https://ccusage.com) kazi ya gharama: `ccam ccusage`), na huja na plugins za Claude Code zinazoendesha makundi ya workers katika tmux na terminal nyingine.
+- CAAM, CCSwitcher na Claude Switcher husakinishwa kwa Homebrew, na clauth na CAAM hutia sahihi checksum za matoleo yao. ccam husakinishwa pia kwa Homebrew, na hukagua checksum bila sahihi.
 
 ## Ipi inakufaa?
 

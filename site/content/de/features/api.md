@@ -1,10 +1,10 @@
 ---
 title: "API-Schlüssel-Konten"
 description: "ccam add --api legt ein API-Schlüssel-Konto für Anthropic oder Gateways an. Der Schlüssel kommt beim Start aus Variable oder Befehl und wird nie gespeichert."
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 Ein API-Schlüssel-Konto startet Claude Code mit einem API-Schlüssel statt mit der Anmeldung eines Claude-Abos. Der Schlüssel kann für die API von Anthropic gelten oder für jeden Endpunkt, der dasselbe Messages-Format spricht, etwa ein LiteLLM- oder OpenRouter-Gateway. ccam speichert den Schlüssel nicht. Es liest ihn bei jedem Start des Kontos aus einer Umgebungsvariable oder über einen Befehl, etwa einen Passwortmanager, und gibt ihn nur an diesen einen Claude Code-Prozess weiter.
@@ -69,6 +69,20 @@ Bei jedem Start des Kontos, nach den üblichen Prüfungen und bevor Claude Code 
 
 Konten mit Abo-Anmeldung behalten wie bisher die Umgebung, die sie erben. In einer interaktiven Sitzung fragt Claude Code unter Umständen einmal, ob es den Schlüssel verwenden soll, den es in der Umgebung findet.
 
+## Setup-Token-Konten
+
+`claude setup-token` gibt ein langlebiges Token für ein Claude-Abo aus, für Computer, auf denen du dich nicht im Browser anmelden kannst. ccam kann ein Konto mit einem solchen Token starten:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+Wie einen API-Schlüssel speichert ccam das Token nicht. Es liest es bei jedem Start und gibt es als `CLAUDE_CODE_OAUTH_TOKEN` an dieses Claude Code weiter, nachdem es dieselben geerbten Variablen entfernt hat.
+
+- Der Nutzungsendpunkt antwortet auf ein solches Token nicht. `ccam usage` zeigt, was Claude Code in der Statuszeile oder an einem Limit gemeldet hat, und bis dahin `usage not known yet`.
+- Die automatische Auswahl nimmt das Konto nur, wenn seine 5-Stunden-Nutzung bekannt ist, und nur mit `--cross-org` oder `cross_org = true`, weil ccam nicht erkennen kann, zu wessen Abo das Token gehört. `auto_switch` verschiebt nie eine Sitzung zu diesem Konto oder von ihm weg.
+
 ## Sicherheit und Sonderfälle
 
 - Der Schlüssel landet nie in `config.toml`, einem Cache oder einem Protokoll, und `ccam --dry-run gw` liest ihn nicht: Eine `command:`-Quelle führt ccam bei einem Probelauf nicht aus. Stattdessen zeigt der Probelauf den Endpunkt, das Modell und die Herkunft des Schlüssels:
@@ -83,6 +97,7 @@ Konten mit Abo-Anmeldung behalten wie bisher die Umgebung, die sie erben. In ein
 - `ccam login` und `ccam logout` lehnen ein API-Schlüssel-Konto ab, da es keine Anmeldung hat. `ccam doctor` zeigt seinen Endpunkt und seine Schlüsselquelle und warnt, wenn eine `env:`-Variable leer ist.
 - `ccam usage` zeigt dafür `no limits (API)`. `ccam next --auto`, `--fallback` und `ccam pick` wählen nur unter Abo-Konten, weil ein API-Schlüssel kein 5-Stunden- oder Wochenlimit hat, das sich vergleichen ließe.
 - Eine geteilte `settings.json` mit einem `env`-Block oder `apiKeyHelper` gilt für jedes Konto der Gruppe, auch für API-Schlüssel-Konten. Halte Anbietereinstellungen aus geteilten Einstellungen heraus oder nimm das API-Schlüssel-Konto in eine Gruppe ohne `settings` auf.
+- Ein Schlüssel oder Token bleibt bei seinem Konto: Startest du aus einer Sitzung dieses Kontos heraus ein anderes Konto, gibt ccam es nicht weiter.
 
 ## Siehe auch
 

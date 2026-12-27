@@ -1,10 +1,10 @@
 ---
 title: "Matumizi ya kila akaunti"
 description: "ccam usage huonyesha vikomo vya saa 5, vya wiki na vya model vya akaunti zote za Claude Code; ccam statusline huweka akaunti na matumizi ndani ya Claude Code."
-updated: 2026-12-22
+updated: 2026-12-27
 order: 3
 translation: machine
-sourceHash: "280466733786"
+sourceHash: "964d690e841c"
 ---
 
 `ccam usage` huonyesha, kwa akaunti zote kwa pamoja, kiasi kilichotumika cha kila kikomo: kikomo cha saa 5, kikomo cha wiki, na kikomo cha wiki cha kila model (kama Fable). Itumie kabla ya kuanza kazi ndefu, au Claude Code inapokuambia kikomo kinakaribia, ili uone ni akaunti ipi bado ina nafasi. `ccam statusline` huweka jina la akaunti na matumizi yake kwenye mstari wa hali (status line) wa Claude Code unapofanya kazi. Ili kuona tokeni na makadirio ya gharama yanayounda matumizi hayo, `ccam ccusage` huendesha [ccusage](https://ccusage.com) kwenye mazungumzo ya kila akaunti ([tazama hapa chini](#tokens-and-costs-ccam-ccusage)).
@@ -51,6 +51,16 @@ ccam usage --watch=10
 
 `--watch` huchora ripoti upya kila baada ya sekunde 60 hadi ubonyeze Ctrl+C, na `--watch=10` kila baada ya sekunde 10. Thamani ya 0 au chini yake pia humaanisha 60. Thamani huandikwa baada ya `=`: `--watch 10` hukataliwa, pamoja na kidokezo.
 
+### Akaunti zenye nafasi kwanza
+
+```sh
+ccam usage --usable-first
+```
+
+`--usable-first` huorodhesha kwanza akaunti zenye nafasi, kisha zilizo kwenye kikomo, ikianza na ile itakayoweza kutumika tena mapema zaidi, kisha zile ambazo matumizi yake hayajulikani. Bila chaguo hilo akaunti huorodheshwa kwa mpangilio wa namba.
+
+Mstari wa wiki humalizika kwa `ahead of pace` akaunti ikiwa imetumia pointi 15 au zaidi za wiki yake kuliko sehemu ya wiki iliyopita. Haionekani katika siku ya kwanza ya wiki.
+
 ### Maelezo zaidi na JSON
 
 ```sh
@@ -89,6 +99,14 @@ Akaunti ambayo tokeni yake ya ufikiaji imeisha muda, au itaisha ndani ya dakika 
 Taarifa za kuingia zilizoisha muda kabisa huonyesha `` login expired → `ccam login <name>` `` bila kuanzisha Claude Code. Claude Code huliita ombi hili la majaribio; likiacha kujibiwa, ccam huonyesha namba zilizohifadhiwa na `ccam doctor` huripoti tatizo hilo. Claude Code ikijibu kwamba ukaguzi wake umeshindwa, ccam huonyesha namba zilizohifadhiwa pamoja na `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, badala ya kuonyesha mpango usio na vikomo.
 
 Kwa `--dry-run`, ccam haianzishi Claude Code, kwa sababu Claude Code huandika kwenye folda ya akaunti; badala yake huonyesha namba zilizohifadhiwa. `usage_source` hupokea `live` au `claude`; `cache` ni chaguo la `--source` pekee.
+
+### Matumizi kutoka kompyuta nyingine
+
+```sh
+ccam usage --json | ssh laptop ccam usage import - --hold 10m
+```
+
+Kompyuta kadhaa zikiendesha akaunti zile zile, moja kati yake inaweza kukagua matumizi kwa ajili ya zote. `ccam usage import` husoma matokeo ya `ccam usage --json` kutoka faili, au kutoka standard input kwa `-`, na hulinganisha akaunti kwa barua pepe na shirika. Hakuna taarifa za kuingia zinazosomwa wala kutumwa. `--hold 10m` huizuia kompyuta inayopokea isikague yenyewe akaunti hizo kwa dakika 10 (si zaidi ya saa 1); `--hold 0` huukomesha zuio hilo. Matokeo yenye zaidi ya saa 1 tangu yatolewe hukataliwa, na kikomo ambacho Claude Code iliripoti kwenye kompyuta inayopokea hubaki.
 
 ## Taarifa za kuingia zilizoisha muda
 
@@ -143,6 +161,18 @@ ccam huendesha `ccusage` ikiwa imesakinishwa; isipokuwepo, hutumia `bun x ccusag
 - ccam inapoiendesha, ccusage husoma mipangilio yake (`ccusage.json`) kutoka `./.ccusage` na folda za akaunti pekee. `--config` hutaja faili nyingine: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Kwa kuwa `bun x` na `npx` huanza katika folda ya ccam yenyewe, ccam huzipa `./.ccusage/ccusage.json` kwa `--config` faili hiyo ikiwepo na hujataja nyingine, na hugeuza `--config` yenye njia isiyo kamili (relative) kuwa njia kamili. Hapo ccusage husoma njia nyingine zisizo kamili, kama `--pi-path`, kutoka kwenye folda ya ccam, hivyo ziandike kamili.
 - ccusage ingesoma folda ambayo njia yake ina koma kana kwamba ni folda mbili, ndiyo maana ccam huikataa na hutaja akaunti husika; iache akaunti hiyo nje kwa kutumia `-a`.
 - Kwa kuwa `ccusage` ni amri ya ccam, akaunti iitwayo ccusage huanzishwa kwa `ccam run ccusage`; `ccam doctor` hukuambia hivyo.
+
+## Tokeni kwa kila prompt: `ccam tokens`
+
+```sh
+ccam tokens
+ccam tokens --hours 72 --limit 0
+ccam tokens -a work --json
+```
+
+`ccam tokens` hukokotoa tokeni zilizotumwa na kupokelewa katika saa 24 zilizopita, kwanza kwa kila akaunti kisha kwa kila mojawapo ya prompt 25 za mwisho, kutoka kwenye mazungumzo yaliyo kwenye kompyuta hii. `--hours` hutazama nyuma zaidi, `--limit` huweka idadi ya prompt inazoorodhesha (0 kwa jumla tu), na `-a` huiweka kwenye akaunti moja. Huonyesha namba, nyakati, models na majina ya folda za miradi, lakini kamwe si maandishi ya prompt wala ya jibu. Haihitaji programu nyingine; kwa gharama, tumia `ccam ccusage`.
+
+Akaunti zinaposhiriki historia yao, ccam hutegemea akaunti ambayo Claude Code iliandika ndani ya mazungumzo na maelezo yake yenyewe ya kila mazungumzo iliyoyahamisha. Maombi ambayo akaunti yake haijulikani kwa yoyote kati ya hayo mawili huorodheshwa kama `?`. Mazungumzo unayoyaendeleza mwenyewe kama akaunti nyingine bado huhesabiwa kwa akaunti yaliyoanzia.
 
 ## Jinsi inavyofanya kazi
 

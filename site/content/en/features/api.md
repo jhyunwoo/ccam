@@ -1,7 +1,7 @@
 ---
 title: API key accounts
 description: ccam add --api adds an API key account for Anthropic's API or a gateway; the key is read at launch from a variable or a command, never stored.
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: source
 ---
@@ -68,6 +68,20 @@ At each launch of the account, after the usual checks and before Claude Code sta
 
 Accounts with a subscription login keep the environment they inherit, as before. In an interactive session Claude Code may ask once whether to use the key it finds in the environment.
 
+## Setup-token accounts
+
+`claude setup-token` prints a long-lived token for a Claude subscription, for computers where you cannot sign in with a browser. ccam can start an account with such a token:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+As with an API key, ccam does not store the token. It reads it at each launch and passes it to that Claude Code as `CLAUDE_CODE_OAUTH_TOKEN`, after removing the same inherited variables.
+
+- The usage endpoint does not answer such a token. `ccam usage` shows what Claude Code reported in the status line or at a limit, and `usage not known yet` until then.
+- Automatic choices take the account only when its 5-hour usage is known, and only with `--cross-org` or `cross_org = true`, since ccam cannot tell whose subscription the token is. `auto_switch` never moves a session to or from it.
+
 ## Safety and edge cases
 
 - The key is never written to `config.toml`, a cache or a log, and `ccam --dry-run gw` does not read it: a `command:` source is not run by a dry run. The dry run shows the endpoint, the model and where the key comes from instead:
@@ -82,6 +96,7 @@ Accounts with a subscription login keep the environment they inherit, as before.
 - `ccam login` and `ccam logout` refuse an API key account, since it has no login. `ccam doctor` shows its endpoint and key source, and warns when an `env:` variable is empty.
 - `ccam usage` shows `no limits (API)` for it. `ccam next --auto`, `--fallback` and `ccam pick` choose among subscription accounts only, because an API key has no 5-hour or weekly limit to compare.
 - A shared `settings.json` with an `env` block or `apiKeyHelper` applies to every account in the group, API key accounts included. Keep provider settings out of shared settings, or put the API key account in a group without `settings`.
+- A key or token stays with its account: when you start another account from inside a session of this one, ccam does not pass it on.
 
 ## Related
 

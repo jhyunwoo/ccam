@@ -1,7 +1,7 @@
 ---
 title: Usage of every account
 description: "ccam usage shows the 5-hour, weekly and model limits of every Claude Code account at once, and ccam statusline puts the account and its usage in Claude Code."
-updated: 2026-12-22
+updated: 2026-12-27
 order: 3
 translation: source
 ---
@@ -50,6 +50,16 @@ ccam usage --watch=10
 
 `--watch` draws the report again every 60 seconds until you press Ctrl+C, and `--watch=10` every 10 seconds. A value of 0 or less also means 60. The value goes after `=`: `--watch 10` is refused with a hint.
 
+### Accounts with room first
+
+```sh
+ccam usage --usable-first
+```
+
+`--usable-first` lists the accounts with room first, then those at a limit, starting with the one that is usable again soonest, then those whose usage is unknown. Without it the accounts are in number order.
+
+A weekly line ends with `ahead of pace` when the account has used at least 15 points more of its week than the share of the week that has passed. It does not show in the first day of the week.
+
 ### Details and JSON
 
 ```sh
@@ -88,6 +98,14 @@ A login whose access token has expired, or expires within 5 minutes, gets 50 sec
 A login that has fully expired shows `` login expired → `ccam login <name>` `` without starting Claude Code. Claude Code marks the request as experimental, so if it stops answering, ccam shows the saved numbers and `ccam doctor` reports it. When Claude Code answers that its own lookup failed, ccam shows the saved numbers with `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, not a plan without limits.
 
 With `--dry-run`, ccam does not start Claude Code, because Claude Code writes to the account's folder; it shows the saved numbers instead. `usage_source` takes `live` or `claude`; `cache` is a `--source` choice only.
+
+### Usage from another computer
+
+```sh
+ccam usage --json | ssh laptop ccam usage import - --hold 10m
+```
+
+When several computers run the same accounts, one of them can look the usage up for all. `ccam usage import` reads the output of `ccam usage --json` from a file, or from standard input with `-`, and matches the accounts by email and organization. No login is read or sent. `--hold 10m` keeps the receiving computer from looking those accounts up itself for 10 minutes (at most an hour); `--hold 0` ends that. Output more than an hour old is refused, and a limit that Claude Code reported on the receiving computer stays.
 
 ## Expired logins
 
@@ -142,6 +160,18 @@ ccam runs `ccusage` if it is installed, otherwise `bun x ccusage`, and failing t
 - While ccam runs it, ccusage reads its settings (`ccusage.json`) only from `./.ccusage` and the account folders. `--config` names another file: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. As `bun x` and `npx` start in ccam's own folder, ccam passes them `./.ccusage/ccusage.json` with `--config` when that file exists and you name none, and gives a relative `--config` as a full path. ccusage then reads other relative paths, such as `--pi-path`, from ccam's folder, so give those in full.
 - ccusage would read a folder whose path has a comma as two folders, so ccam refuses it and names the account; leave that account out with `-a`.
 - `ccusage` is a ccam command, so an account named ccusage starts with `ccam run ccusage`; `ccam doctor` says so.
+
+## Tokens per prompt: `ccam tokens`
+
+```sh
+ccam tokens
+ccam tokens --hours 72 --limit 0
+ccam tokens -a work --json
+```
+
+`ccam tokens` counts the tokens sent and received in the last 24 hours, first per account and then for each of the latest 25 prompts, from the conversations on this computer. `--hours` looks back further, `--limit` sets how many prompts it lists (0 for the totals only), and `-a` keeps to one account. It shows numbers, times, models and the names of project folders, never the text of a prompt or a reply. It needs no other program; for costs, use `ccam ccusage`.
+
+When accounts share their history, ccam goes by the account Claude Code wrote into the conversation and by its own note of each conversation it moved. Requests whose account neither of them tells are listed as `?`. A conversation you resume by hand as another account still counts for the account it started as.
 
 ## How it works
 

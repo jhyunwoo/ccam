@@ -1,10 +1,10 @@
 ---
 title: "API 金鑰帳號"
 description: "ccam add --api 為 Anthropic 的 API 或閘道新增 API 金鑰帳號；金鑰在啟動時從環境變數或指令讀取，絕不儲存。"
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 API 金鑰帳號會用 API 金鑰啟動 Claude Code，而不是用 Claude 訂閱的登入資訊。金鑰可以用於 Anthropic 的 API，也可以用於任何支援相同 Messages 格式的端點，例如 LiteLLM 或 OpenRouter 閘道。ccam 不會儲存金鑰：每次啟動這個帳號時，它會從環境變數，或從密碼管理工具之類的指令讀取金鑰，並只交給那個 Claude Code 行程。
@@ -69,6 +69,20 @@ model = 'claude-sonnet-5-5'
 
 使用訂閱登入的帳號和以前一樣，保留繼承而來的環境。在互動式工作階段中，Claude Code 可能會詢問一次，是否要使用它在環境中找到的金鑰。
 
+## Setup-token 帳號
+
+`claude setup-token` 會印出 Claude 訂閱的長效權杖，適合無法用瀏覽器登入的電腦。ccam 可以用這樣的權杖啟動帳號：
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+和 API 金鑰一樣，ccam 不會儲存權杖。它在每次啟動時讀取權杖，移除同樣的繼承變數之後，以 `CLAUDE_CODE_OAUTH_TOKEN` 交給那個 Claude Code。
+
+- 用量端點不會回應這種權杖。`ccam usage` 會顯示 Claude Code 在狀態列或達到限制時回報的數字，在那之前則顯示 `usage not known yet`。
+- 自動選擇只有在帳號的 5 小時用量已知，而且使用 `--cross-org` 或 `cross_org = true` 時才會選它，因為 ccam 無法得知這個權杖屬於誰的訂閱。`auto_switch` 絕不會把工作階段移到這個帳號，也不會從這個帳號移走。
+
 ## 安全性和特殊情況
 
 - 金鑰絕不會寫入 `config.toml`、快取或記錄檔，`ccam --dry-run gw` 也不會讀取它：試執行不會執行 `command:` 來源，而是改為顯示端點、模型，以及金鑰從哪裡來：
@@ -83,6 +97,7 @@ model = 'claude-sonnet-5-5'
 - `ccam login` 和 `ccam logout` 會拒絕 API 金鑰帳號，因為它沒有登入資訊。`ccam doctor` 會顯示它的端點和金鑰來源，並在 `env:` 變數為空時發出警告。
 - `ccam usage` 會為它顯示 `no limits (API)`。`ccam next --auto`、`--fallback` 和 `ccam pick` 只在訂閱帳號中選擇，因為 API 金鑰沒有可以比較的 5 小時或每週限制。
 - 含有 `env` 區塊或 `apiKeyHelper` 的共用 `settings.json`，會套用到群組中的每個帳號，API 金鑰帳號也不例外。請不要把供應商設定放進共用的設定，或把 API 金鑰帳號放到不共用 `settings` 的群組。
+- 金鑰或權杖只屬於它的帳號：在這個帳號的工作階段中啟動另一個帳號時，ccam 不會把它傳過去。
 
 ## 相關內容
 

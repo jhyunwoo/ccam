@@ -1,10 +1,10 @@
 ---
 title: "ccamとほかのClaude Codeアカウント切り替えツール"
 description: "ccamをParadev、claude-swap、CCS、clausona、clauth、CAAM、cuxなどと比べます。機能、価格、速度、向いている用途の違いがわかります。"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Claude Codeのアカウントを切り替えるツールの方式は、大きく2つに分かれます。多くは1つの`~/.claude`フォルダーの中でログインを入れ替えるので、使えるアカウントは一度に1つです。ccamを含むほかのツールは、`CLAUDE_CONFIG_DIR`でアカウントごとに専用のフォルダーを割り当てるので、どのアカウントもログインしたままで、複数を同時に実行できます。ccamはさらに設定とMCPサーバーを共有し、別のアカウントのフォルダーで会話を続けられるようにします。Paradevは、多数のコーディングエージェントを動かすデスクトップアプリで、アカウントの切り替えはその機能の1つです。
@@ -66,9 +66,9 @@ Claudeのサブスクリプションは、どのツールを使う場合もAnthr
 | アカウントが共有する項目を選ぶ | 項目ごと、グループごと | 固定の一覧 | 設定と履歴 | 設定と履歴 | 履歴 | すべてか、何もなしか | 拡張機能を項目ごと | フォルダー1つ | フォルダー1つ | フォルダー1つ |
 | プロジェクトのフォルダーごとにアカウントを割り当てる | 可 | – | 可 | – | 可 | – | 可 | 可 | – | – |
 | APIキー | 可 | 可 | 可（`cswap run`では不可） | 可 | 可 | 可 | 可 | – | – | – |
-| トークン数やコスト | ccusage経由 | 両方 | トークン数 | 両方 | 両方 | 両方 | 両方 | トークン数 | 両方 | – |
+| トークン数やコスト | トークン数、コストはccusage経由 | 両方 | トークン数 | 両方 | 両方 | 両方 | 両方 | トークン数 | 両方 | – |
 | ほかのコーディングエージェント | 不可 | Codexなど多数 | 不可 | Codex、Droid | Codex | Codex | Codex、Geminiなど | – | 不可 | Codex |
-| コマンド以外のインターフェース | ターミナルのダッシュボード | デスクトップアプリ | ターミナルのダッシュボード、メニューバー | Webダッシュボード、メニューバー | ターミナルのダッシュボード | ターミナルのダッシュボード | ターミナルとWebのダッシュボード | – | メニューバー、ウィジェット | メニューバー |
+| コマンド以外のインターフェース | ターミナルのダッシュボード、SwiftBar経由のメニューバー | デスクトップアプリ | ターミナルのダッシュボード、メニューバー | Webダッシュボード、メニューバー | ターミナルのダッシュボード | ターミナルのダッシュボード | ターミナルとWebのダッシュボード | – | メニューバー、ウィジェット | メニューバー |
 | エージェントごとにgit worktreeを作る | Remote Controlのセッションのみ | 可 | Remote Controlのセッションのみ | – | プラグインを使う場合 | – | – | – | – | – |
 | スクリプト向けのJSON出力 | 可 | 可 | 可 | 可 | 可 | 可 | 可 | 一部のコマンド | – | – |
 
@@ -77,13 +77,13 @@ Claudeのサブスクリプションは、どのツールを使う場合もAnthr
 | ツール | 特徴 | ccamでは |
 | --- | --- | --- |
 | Paradev | 多数のエージェントを1つのウィンドウで扱う。タスクごとのworktree、diffとプルリクエスト、クラウドのワークスペース、スマートフォンアプリ、自動化 | 複数アカウント、その使用量、共有する設定と履歴：あり。スマートフォンから：[Claude CodeのRemote Control](/guides/remote-control)で可能。worktree、diff、クラウドのワークスペース、自動化：なし |
-| claude-swap | 上限の前に切り替える。アカウントごとのClaude Desktopウィンドウ。アカウントのエクスポートとインポート | セッションを移すのは上限に達したあとだけ。Claude Desktopのウィンドウもエクスポートもなし |
+| claude-swap | 上限の前に切り替える。アカウントごとのClaude Desktopウィンドウ。アカウントのエクスポートとインポート | `ccam desktop`でアカウントごとのClaude Desktopウィンドウ（macOS、Windows。実験的）。セッションを移すのは上限に達したあとだけで、エクスポートはなし |
 | CCS | サードパーティやローカルのモデル、Webダッシュボード、リクエストを分散するプロキシ | Anthropic形式のエンドポイント向けの[APIキーのアカウント](/features/api)、ターミナルのダッシュボード。プロキシはなし |
 | clausona | 実行ごとにアカウントを選ぶルート、アカウントごとのMCPサーバーの有効・無効、多数のワーカーを動かすプラグイン | `ccam pick`と`ccam next --auto`が使用量で選ぶ。MCPサーバーを受け取るアカウントはグループで決める。[`ccam agent`](/features/agent)がほかのアカウントでサブエージェントを動かす |
 | clauth | フォールバックチェーン、Claude Codeの中から別のアカウントにプロンプトを渡す機能、権限の確認をスマートフォンで受ける機能 | 上限に達したあとの`auto_switch`、`ccam agent`。スマートフォンからはRemote Control |
 | CAAM | 多数のエージェント、`claude -p`の再試行、クールダウンとヘルススコア、SSH経由の同期 | `--fallback`での再試行と、余裕のないアカウントを飛ばす上限の記録。ほかのエージェントも同期もなし |
 | cux | 止まったセッションを自動で続ける、プロジェクトごとのアカウントプール、APIエラー後の再試行 | `auto_switch`と[フォルダーごとに1つのアカウント](/features/folder)。プールも、APIエラー後の再試行もなし |
-| CCSwitcher、Claude Switcher | macOSのメニューバーでの使用量表示と切り替え | ターミナルでの使用量表示、[ダッシュボード](/features/dashboard)、Claude Codeのステータスライン。メニューバーアプリはなし |
+| CCSwitcher、Claude Switcher | macOSのメニューバーでの使用量表示と切り替え | ターミナルでの使用量表示、[ダッシュボード](/features/dashboard)、Claude Codeのステータスライン、そして`ccam menubar`によるメニューバー（SwiftBarが必要） |
 
 ## Orca、T3 Code、cc-switch
 
@@ -186,10 +186,10 @@ ccamは約12MBの静的バイナリで、ランタイムをインストールす
 - Paradevはワークスペース全体を備えています。worktreeを作り、diffとプルリクエストを表示し、クラウドでエージェントを動かし、スマートフォンアプリもあります。ccamはClaude Codeを起動するだけです。
 - claude-swap、clauth、CCSwitcherは、アカウントが上限に達する前に、実行中のセッションの下でログインを切り替えられます。cuxは、デフォルトで次のアカウントのセッションを再起動します。ccamは`-p`の実行を`--fallback`で切り替えますが、対話型のセッションを自動で移すのは、`auto_switch`を有効にしていて（Linux、macOS）、Claude Codeがセッションを上限で止めたあとだけです。それ以外の場合は、上限で表示される通知を見て、自分で`/ccam:switch`を使って移します。
 - 開発者モードでないWindowsでは、ccamはフォルダーを共有できますが、`settings.json`のような単独のファイルは共有できません（その場合、最初の`ccam add`はMCPサーバーと拡張機能だけを共有します）。claude-swapとCCSは、この環境ではファイルをコピーして対応します。
-- CCSwitcher、Claude Switcher、claude-swap、CCSは、macOSのメニューバーに使用量を表示します。
+- CCSwitcher、Claude Switcher、claude-swap、CCSには、それぞれ専用のmacOSメニューバーアプリがあります。ccamのメニューにはSwiftBarが必要です。
 - Paradev、CCS、clausona、CAAM、clauth、ccswap、Claude Switcherは、Codexなどほかのコーディングエージェントも管理できます。
-- clausonaは、アカウントごとにMCPサーバーを有効・無効にでき（ccamではグループで決めます）、ローカルのトークンコストも自前で記録します（ccamはこれを[ccusage](https://ccusage.com)に任せています。`ccam ccusage`を参照）。さらに、tmuxなどのターミナルで多数のワーカーを動かすClaude Codeプラグインも提供しています。
-- CAAM、CCSwitcher、Claude SwitcherはHomebrewでインストールでき、clauthとCAAMはリリースのチェックサムに署名しています。ccamはスクリプト、`.deb`、`go install`でインストールし、チェックサムは署名なしで確認します。
+- clausonaは、アカウントごとにMCPサーバーを有効・無効にでき（ccamではグループで決めます）、ローカルのトークンコストも自前で記録します（ccamは`ccam tokens`でトークン数を数え、コストは[ccusage](https://ccusage.com)に任せています。`ccam ccusage`を参照）。さらに、tmuxなどのターミナルで多数のワーカーを動かすClaude Codeプラグインも提供しています。
+- CAAM、CCSwitcher、Claude SwitcherはHomebrewでインストールでき、clauthとCAAMはリリースのチェックサムに署名しています。ccamもHomebrewでインストールでき、チェックサムは署名なしで確認します。
 
 ## どれを選ぶべきか
 

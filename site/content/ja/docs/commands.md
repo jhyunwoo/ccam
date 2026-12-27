@@ -2,13 +2,13 @@
 title: "コマンドリファレンス"
 metaTitle: "ccamコマンドリファレンス"
 description: "ccam addやccam <name>から、ccam usage、ccam next、ccam doctorまで、ccamのすべてのコマンドとオプションをまとめています。"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 translation: machine
-sourceHash: "28f919909806"
+sourceHash: "f980f020b5f4"
 ---
 
-コマンドの前に`--dry-run`を付けると、実際には実行せずに、何をするかだけを確認できます（例：`ccam --dry-run work`）。使えるのは、Claude Codeを起動するとき（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）と、`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall`、`doctor --fix`です。`list`、`usage`、`share`、`ext`のように読み取るだけのコマンドは、このオプションを受け付けますが、もともと何も変更しません。それ以外のコマンドは、`group rename`も含めてこのオプションを受け付けず、実行しません。
+コマンドの前に`--dry-run`を付けると、実際には実行せずに、何をするかだけを確認できます（例：`ccam --dry-run work`）。使えるのは、Claude Codeを起動するとき（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）と、`group`、`migrate`、`folder`、`shortcut`、`pick`、`config`、`update`、`uninstall`、`doctor --fix`です。`list`、`usage`、`share`、`ext`のように読み取るだけのコマンドは、このオプションを受け付けますが、もともと何も変更しません。それ以外のコマンドは、`group rename`も含めてこのオプションを受け付けず、実行しません。
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ sourceHash: "28f919909806"
 - `ccam add side --shortcut ccside`は、`side`を起動するコマンド`ccside`も作ります。
 - `ccam add ci --no-login`は、ログインせずに`ci`を作ります。あとで`ccam login ci`でログインしてください。
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY`は、Claudeのログインの代わりにAPIキーを使うアカウントを追加します。ccamはキーを起動のたびに読み取り、保存することはありません（[APIキーのアカウント](/features/api)）。
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI`は、`claude setup-token`のトークンでログインするアカウントを追加します。トークンは同じように起動のたびに読み取ります（[setup-tokenのアカウント](/features/api#setup-token-accounts)）。
 - `ccam login --expired`は、ログインが使えなくなったすべてのアカウントに順番にログインします。Claude Codeが消去したログインも対象です。
 - `ccam logout side`は`side`からログアウトします。MCPのサインインも一緒に消える場合は、先に確認します。
 - `ccam rename work job`は、`work`の名前を`job`に変えます。macOSではキーチェーンがフォルダーのパスでログインを保存しているので、フォルダーの名前は変わりません。
@@ -64,7 +65,9 @@ sourceHash: "28f919909806"
 
 ## 使用量と切り替え
 
-- `ccam usage`（または`ccam u`）は、すべてのアカウントの5時間と週間の使用量を表示します。`--watch`を付けると60秒ごとに表示を更新し、`--json`はスクリプト向けに出力します。`--source claude`は問い合わせをClaude Codeに任せるので、ccamはトークンを送りません。
+- `ccam usage`（または`ccam u`）は、すべてのアカウントの5時間と週間の使用量を表示します。`--watch`を付けると60秒ごとに表示を更新し、`--json`はスクリプト向けに出力します。`--source claude`は問い合わせをClaude Codeに任せるので、ccamはトークンを送りません。`--usable-first`を付けると、余裕のあるアカウントを先に並べます。
+- `ccam usage import`は、別のコンピューターで測った使用量を取り込みます（[別のコンピューターの使用量](/features/usage#usage-from-another-computer)）。
+- `ccam tokens`は、直近24時間に各アカウントと各プロンプトが送受信したトークン数を数えます（[`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)）。
 - `ccam next --continue`は、このフォルダーの最後の会話を次のアカウントで続けます。`--brief`を付けると、最後の会話の要約から新しい会話として始めます。
 - `ccam next --auto`は、最も余裕があるアカウントを起動します。`--max-usage 80`を付けると使用量が80%未満のアカウントを優先し、`--wait`を付けると、余裕のあるアカウントがないときにリセットを待ちます。
 - `ccam next -c --auto --dsp`は両方を組み合わせ、Claude Codeを`--dangerously-skip-permissions`付きで起動します。
@@ -84,6 +87,23 @@ sourceHash: "28f919909806"
 - `config.toml`で`auto_switch = true`を設定すると（LinuxとmacOS。デフォルトは無効）、上限のフックはさらに、ccamが起動した対話型のセッションを終了させ、余裕のある別のアカウントで続けます。ただし、移す先は同じ種類のアカウント、つまり同じ組織の別のシートか、別の個人プランだけです（[`auto_switch`](/features/auto-switch)）。
 
 [上限に達したときの続け方](/features/next)、[スクリプト用のアカウント選び](/features/pick)、[別のアカウントで動くサブエージェント](/features/agent)、[すべてのアカウントのバックグラウンドセッション](/features/agents)も参照してください。
+
+## 設定
+
+- `ccam config`は、すべての設定とその値を一覧表示し、`ccam config --help`は各設定を説明します。
+- `ccam config set auto_max_usage 80`は、値を確認してから設定を変更します。
+- `ccam config set work.auto false`は、`work`を自動選択の対象から外します。`ccam work`なら引き続き起動できます。
+- `ccam config set work.slot 1`は、`work`の番号を変更します。すでに使われている番号とは入れ替わります。
+- `ccam config unset auto_max_usage`は、設定をデフォルトに戻します。
+
+1つのアカウントの設定は`<account>.<setting>`の形で書きます。`auto`、`max_usage`、`priority`、`slot`があります。`ccam config get <setting>`はスクリプト向けに値を1つ出力し、`ccam config path`は`config.toml`の場所を出力します。自動選択の設定が何をするかは、[ccamがアカウントを選ぶしくみ](/docs/account-selection#settings)を参照してください。
+
+## メニューバーとClaude Desktop
+
+- `ccam menubar install`は、[SwiftBar](https://github.com/swiftbar/SwiftBar)（`brew install swiftbar`）を使って、すべてのアカウントの使用量をmacOSのメニューバーに表示します。メニューからは、アカウントを指定してClaude Codeを開く、デフォルトのアカウントを設定する、アカウントごとに自動選択を無効にする・有効にする、といった操作もできます。`ccam menubar uninstall`は、これを削除します。
+- `ccam desktop work`は、普段のウィンドウやほかのアカウントのウィンドウとは別に、`work`用のClaude Desktopのウィンドウを開きます。`ccam desktop`はウィンドウを一覧表示し、`ccam desktop work --delete`は1つのウィンドウのフォルダーを削除します。
+
+`ccam desktop`は実験的な機能で、macOSとWindowsで動きます。各ウィンドウは、インストール済みのアプリを`--user-data-dir`で専用のデータフォルダーを指定して起動したものです。AnthropicはClaude Desktopでこのオプションを公開していないため、今後のバージョンで使えなくなることがあります。ログインは各ウィンドウで1回ずつ行ってください。ccamはログインをコピーせず、どのアカウントでログインするかも確認しません。普段のClaude Desktopとそのデータは、読み取りも変更もしません。Windowsではアプリをユーザーごとにインストールしておく必要があり、閉じたウィンドウは、**File**、**Exit**の順に選ぶまで動き続けます。
 
 ## 共有
 
@@ -144,6 +164,7 @@ MCPのサインインはコピーしません。コピーしたサインイン�
 | --- | --- |
 | `~/.config/ccam/config.toml` | アカウント、グループ、設定（`theme`、`usage_source`、`relay`、`auto_switch`、`cross_org`など）。設定はファイルの先頭、最初の`[[group]]`、`[[profile]]`、`[[folder]]`より上に書きます。テーブルの下に書いた設定はそのテーブルに属してしまうので、ccamは起動のたびと`ccam doctor`で警告し、設定を保存するコマンドはその設定を移すまで実行を拒否します。ccamがファイルを保存するときは、設定、テーブル、アカウントの上と後ろのコメントを残します。名前を変更したアカウントやグループのコメントも残ります。削除したアカウントのコメントと、複数行にわたる値の中のコメントは消えます |
 | `~/.local/share/ccam/profiles/<name>/` | 各アカウントの`CLAUDE_CONFIG_DIR` |
+| `~/.local/share/ccam/desktop/<name>/` | 各アカウントのClaude Desktopウィンドウのデータフォルダー |
 | `~/.local/share/ccam/groups/<group>/` | 共有される設定、MCPサーバー、拡張機能、履歴 |
 | `~/.local/state/ccam/` | 使用量のキャッシュ、上限の記録、ロック、メモなどの状態（表の下の一覧を参照） |
 | `~/.local/bin/<shortcut>` | `ccwork`などのショートカットコマンド（ccamへのリンク） |
@@ -158,6 +179,7 @@ MCPのサインインはコピーしません。コピーしたサインイン�
 - ccamが最後に確認したときの`~/.claude`と`~/.claude.json`の内容。ダッシュボードは、それ以降に変わったものだけを提案します（`claude-home.json`）
 - `/ccam:switch`と上限のフックが残すメモ（`handoff/<account>/<session>.json`）
 - `ccam pick`、`ccam agent`、`auto_switch`が各アカウントを最後に選んだ日時（`picks/<name>`。選択は2分間有効）
+- 会話を別のアカウントに移した日時と移した先（`moves/<session id>`、180日間保存）
 - `--brief`の要約（`brief/<session>.md`、7日間保存）
 - `ccam agent`が実行した会話（`agent/<session id>.json`、30日間保存）
 

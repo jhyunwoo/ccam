@@ -1,10 +1,10 @@
 ---
 title: "Paano pumipili ng account ang ccam"
 description: "Kapag walang pangalan ng account, pumipili ang ccam ayon sa folder, salitan o usage: patakaran ng ccam next, --fallback, ccam pick, ccam agent at auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Kapag binanggit mo ang pangalan ng account, gaya ng sa `ccam work`, o gumamit ka ng shortcut gaya ng `ccwork`, ang account na iyon ang sinisimulan ng ccam. Sa lahat ng iba pang pagsisimula, ccam ang pumipili para sa iyo, ayon sa isa sa tatlong patakaran: ang folder na kinaroroonan mo, ang pagsasalitan ng mga account, o kung gaano na kalaki ang nagamit ng bawat account sa mga limit nito. Ipinapaliwanag ng pahinang ito ang tatlong patakaran, kung aling command ang gumagamit ng alin, ang mga priority na puwede mong ibigay sa mga account, at kung aling mga account ang hindi kailanman pinipili.
@@ -107,7 +107,9 @@ priority = 2
 Hindi isinasama ng `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` at `auto_switch` ang:
 
 - mga account na walang gumaganang login: hindi pa naka-log in kahit kailan, naka-log out, o may login na tuluyan nang nag-expire (naaayos iyon ng `ccam login <name>`);
+- mga account na inalis mo gamit ang `ccam config set <name>.auto false`, o ang `t` sa tab na Accounts ng dashboard. Sinisimulan pa rin sila ng `ccam <name>`, at inilalayo pa rin ng `auto_switch` ang sarili nilang mga session sa limit;
 - mga account na gumagamit ng API key, pati ang mga Console login, dahil wala silang plan limit ([Mga API key account](/features/api));
+- mga account na gumagamit ng token mula sa `claude setup-token`, maliban kung pinapayagan mo ang ibang organisasyon, dahil hindi masasabi ng ccam kung kaninong subscription ang token ([Mga setup-token account](/features/api#setup-token-accounts));
 - sa pagpili ayon sa usage, ang mga account na nasa 100% at ang mga hindi alam ang 5-oras na usage (pero tingnan ang antas na Puno sa itaas);
 - sa `ccam agent`, ang account na tumawag dito, maliban sa `--pane` ([Sa herdr](/features/agent#in-herdr)).
 
@@ -155,11 +157,12 @@ Hindi kailanman naghihintay ang `auto_switch`: kapag walang ibang account na may
 
 ## Settings
 
-Sa itaas ng `config.toml` inilalagay ang settings para sa lahat ng account, bago ang unang `[[group]]`, `[[profile]]` o `[[folder]]`. Sa table na iyon napapabilang ang setting na nasa ilalim ng isa sa mga iyon: nagbababala ang ccam tungkol dito sa bawat pagsisimula, at tumatanggi ang mga command na nagse-save ng config hangga't hindi ito nalilipat.
+Sa itaas ng `config.toml` inilalagay ang settings para sa lahat ng account, bago ang unang `[[group]]`, `[[profile]]` o `[[folder]]`. Sa table na iyon napapabilang ang setting na nasa ilalim ng isa sa mga iyon: nagbababala ang ccam tungkol dito sa bawat pagsisimula, at tumatanggi ang mga command na nagse-save ng config hangga't hindi ito nalilipat. Binabago ng `ccam config set <setting> <value>` ang isang setting nang hindi binubuksan ang file.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Setting | Para sa iisang command | Default |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | wala | wala: sakop ng `auto_max_usage` ang bawat window |
+| `max_usage` ng isang account | `--max-usage <1-100>` | wala: sakop ng `auto_max_usage` |
+| `auto` ng isang account | wala | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, o ang tab na Settings ng dashboard | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | wala | `false` |

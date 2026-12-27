@@ -1,10 +1,10 @@
 ---
 title: "Account con chiave API"
 description: "ccam add --api aggiunge un account con chiave API per l'API di Anthropic o un gateway; ccam legge la chiave all'avvio da variabile o comando, senza salvarla."
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 Un account con chiave API avvia Claude Code con una chiave API invece che con il login di un abbonamento Claude. La chiave può essere quella dell'API di Anthropic o di qualsiasi endpoint che usi lo stesso formato Messages, come un gateway LiteLLM o OpenRouter. ccam non salva la chiave: la legge a ogni avvio dell'account, da una variabile d'ambiente o da un comando, per esempio quello di un gestore di password, e la passa solo a quel processo di Claude Code.
@@ -69,6 +69,20 @@ A ogni avvio dell'account, dopo i soliti controlli e prima che Claude Code parta
 
 Gli account con il login di un abbonamento continuano a ricevere l'ambiente ereditato senza modifiche. In una sessione interattiva Claude Code può chiederti, una sola volta, se usare la chiave che trova nell'ambiente.
 
+## Account con setup-token
+
+`claude setup-token` stampa un token di lunga durata per un abbonamento Claude, pensato per i computer su cui non puoi accedere con un browser. ccam può avviare un account con un token del genere:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+Come per una chiave API, ccam non salva il token. Lo legge a ogni avvio e lo passa a quel Claude Code come `CLAUDE_CODE_OAUTH_TOKEN`, dopo aver tolto le stesse variabili ereditate.
+
+- L'endpoint dell'utilizzo non risponde a un token di questo tipo. `ccam usage` mostra ciò che Claude Code ha riportato nella riga di stato o a un limite, e `usage not known yet` finché non ha nulla.
+- Le scelte automatiche prendono l'account solo quando il suo utilizzo su 5 ore è noto, e solo con `--cross-org` o `cross_org = true`, perché ccam non può sapere di chi sia l'abbonamento a cui appartiene il token. `auto_switch` non sposta mai una sessione da o verso questo account.
+
 ## Sicurezza e casi limite
 
 - La chiave non finisce mai in `config.toml`, in una cache o in un log, e `ccam --dry-run gw` non la legge, perché un dry run non esegue una sorgente `command:`. Il dry run mostra invece l'endpoint, il modello e da dove arriva la chiave:
@@ -83,6 +97,7 @@ Gli account con il login di un abbonamento continuano a ricevere l'ambiente ered
 - `ccam login` e `ccam logout` rifiutano un account con chiave API, perché non ha un login. `ccam doctor` ne mostra l'endpoint e la sorgente della chiave, e avvisa quando una variabile `env:` è vuota.
 - Per questo account `ccam usage` mostra `no limits (API)`. `ccam next --auto`, `--fallback` e `ccam pick` scelgono solo tra gli account con abbonamento, perché una chiave API non ha un limite di 5 ore o settimanale da confrontare.
 - Un `settings.json` condiviso con un blocco `env` o con `apiKeyHelper` vale per tutti gli account del gruppo, compresi quelli con chiave API. Tieni le impostazioni del provider fuori dalle impostazioni condivise, oppure metti l'account con chiave API in un gruppo senza `settings`.
+- Una chiave o un token restano con il loro account: quando da una sessione di questo account ne avvii un altro, ccam non li passa.
 
 ## Pagine correlate
 

@@ -1,10 +1,10 @@
 ---
 title: "ccam खाते कसे निवडते"
 description: "खात्याचे नाव न दिल्यास ccam फोल्डर, आळीपाळी किंवा वापर यांवरून खाते निवडते. ccam next, --fallback, ccam pick, ccam agent आणि auto_switch चे नियम."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 `ccam work` प्रमाणे, किंवा `ccwork` सारख्या शॉर्टकटने, तुम्ही खात्याचे नाव दिले तर ccam तेच खाते सुरू करते. बाकी प्रत्येक वेळी ccam तीनपैकी एका नियमाने स्वतः खाते निवडते: तुम्ही असलेला फोल्डर, आळीपाळी, किंवा प्रत्येक खात्याने आपल्या मर्यादांपैकी किती वापरले आहे. हे तीन नियम कसे चालतात, कोणती कमांड कोणता नियम वापरते, खात्यांना देता येणारे प्राधान्य आणि कोणती खाती कधीच निवडली जात नाहीत, ते या पानावर आहे.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` आणि `auto_switch` ही खाती वगळतात:
 
 - वापरता येणारे लॉगिन नसलेली खाती: कधीच लॉग इन न केलेली, लॉग आउट केलेली, किंवा लॉगिन पूर्णपणे कालबाह्य झालेली (`ccam login <name>` ने हे दुरुस्त होते);
+- `ccam config set <name>.auto false` ने, किंवा डॅशबोर्डच्या Accounts टॅबवर `t` ने तुम्ही वगळलेली खाती. `ccam <name>` ने ती तरीही सुरू होतात, आणि मर्यादा आल्यावर `auto_switch` त्यांची स्वतःची सत्रे तरीही दुसरीकडे हलवतो;
 - API key वापरणारी खाती, Console लॉगिनसह, कारण त्यांना प्लॅनच्या मर्यादा नसतात ([API key खाती](/features/api));
 - वापरानुसार निवडताना, 100% वर असलेली खाती आणि 5 तासांचा वापर माहीत नसलेली खाती (पण वरचा 'भरलेले' स्तर पाहा);
+- `claude setup-token` चा token वापरणारी खाती, तुम्ही इतर संस्थांना परवानगी दिलेली नसेल तर, कारण ते token कोणाच्या subscription चे आहे ते ccam ला समजत नाही ([Setup-token खाती](/features/api#setup-token-accounts));
 - `ccam agent` साठी, त्याला बोलावणारे खाते, `--pane` असेल तेव्हा वगळता ([herdr मध्ये](/features/agent#in-herdr)).
 
 डॅशबोर्डमधील `n` आणि `ccam usage` ची शेवटची ओळ फक्त वापराचे आकडे पाहतात आणि लॉगिन तपासत नाहीत. त्यामुळे लॉगिन कालबाह्य झालेल्या खात्याचे नावही ते सुचवू शकतात. `ccam next --auto` असे खाते वगळते.
@@ -155,11 +157,12 @@ priority = 2
 
 ## सेटिंग्ज
 
-सगळ्या खात्यांसाठीच्या सेटिंग्ज `config.toml` च्या सुरुवातीला, पहिल्या `[[group]]`, `[[profile]]` किंवा `[[folder]]` च्या वर लिहा. यांपैकी एखाद्याच्या खाली लिहिलेली सेटिंग त्या table चा भाग ठरते. अशा सेटिंगबद्दल ccam प्रत्येक वेळी Claude Code सुरू करताना इशारा देते, आणि ती वर हलवेपर्यंत config सेव्ह करणाऱ्या कमांड्स नकार देतात.
+सगळ्या खात्यांसाठीच्या सेटिंग्ज `config.toml` च्या सुरुवातीला, पहिल्या `[[group]]`, `[[profile]]` किंवा `[[folder]]` च्या वर लिहा. यांपैकी एखाद्याच्या खाली लिहिलेली सेटिंग त्या table चा भाग ठरते. अशा सेटिंगबद्दल ccam प्रत्येक वेळी Claude Code सुरू करताना इशारा देते, आणि ती वर हलवेपर्यंत config सेव्ह करणाऱ्या कमांड्स नकार देतात. `ccam config set <setting> <value>` फाइल न उघडता सेटिंग बदलते.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | सेटिंग | एका कमांडपुरते | डीफॉल्ट |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | काहीही नाही | काहीही नाही: `auto_max_usage` प्रत्येक window ला लागू होते |
+| खात्याचे `max_usage` | `--max-usage <1-100>` | काहीही नाही: `auto_max_usage` लागू होते |
+| खात्याचे `auto` | काहीही नाही | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, किंवा डॅशबोर्डचा Settings टॅब | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | काहीही नाही | `false` |

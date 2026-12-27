@@ -1,10 +1,10 @@
 ---
 title: "ccam 如何选择账号"
 description: "不指定账号时，ccam 会按文件夹、轮流顺序或用量选出一个账号。本页说明 ccam next、--fallback、ccam pick、ccam agent 和 auto_switch 背后的规则。"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 如果你指定了账号，例如运行 `ccam work`，或者用 `ccwork` 这样的快捷命令，ccam 就启动那个账号。其他启动都由 ccam 按三条规则之一替你选择：看你所在的文件夹、轮流使用，或者看每个账号已经用掉了多少限额。本页说明这三条规则、哪个命令用哪条规则、可以给账号设置的优先级，以及哪些账号永远不会入选。
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`、`--auto`、`--fallback`、`ccam pick`、`ccam agent` 和 `auto_switch` 会排除以下账号：
 
 - 登录信息不可用的账号：从未登录、已退出登录，或者登录已完全过期（用 `ccam login <name>` 解决）；
+- 用 `ccam config set <name>.auto false` 或在仪表盘 Accounts 选项卡中按 `t` 排除的账号。`ccam <name>` 仍会启动它们，`auto_switch` 也仍会在它们自己的会话达到限额时把会话移走；
 - 使用 API 密钥的账号，包括 Console 登录，因为它们没有套餐限额（[API 密钥账号](/features/api)）；
 - 按用量选择时，用量已达 100% 的账号和 5 小时用量未知的账号（例外见上面的“已满”档）；
+- 使用 `claude setup-token` 令牌的账号，除非你允许使用其他组织，因为 ccam 无法判断这个令牌属于谁的订阅（[Setup-token 账号](/features/api#setup-token-accounts)）；
 - 对于 `ccam agent`，调用它的那个账号，使用 `--pane` 时除外（[在 herdr 中](/features/agent#in-herdr)）。
 
 仪表盘中的 `n` 和 `ccam usage` 的最后一行只看用量数据，不检查登录，所以给出的可能是登录已过期的账号。`ccam next --auto` 会跳过这样的账号。
@@ -155,11 +157,12 @@ priority = 2
 
 ## 设置
 
-对所有账号生效的设置写在 `config.toml` 的顶部，位于第一个 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之上。写在其中某个表下面的设置属于那个表：ccam 每次启动都会对此发出警告，保存配置的命令也会拒绝执行，直到你把它移上去。
+对所有账号生效的设置写在 `config.toml` 的顶部，位于第一个 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之上。写在其中某个表下面的设置属于那个表：ccam 每次启动都会对此发出警告，保存配置的命令也会拒绝执行，直到你把它移上去。`ccam config set <setting> <value>` 可以不打开文件就修改设置。
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | 设置 | 用于单个命令 | 默认值 |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | 无 | 无：`auto_max_usage` 对每个窗口都适用 |
+| 账号的 `max_usage` | `--max-usage <1-100>` | 无：按 `auto_max_usage` 计算 |
+| 账号的 `auto` | 无 | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`，或仪表盘的 Settings 选项卡 | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | 无 | `false` |

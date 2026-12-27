@@ -1,10 +1,10 @@
 ---
 title: ccam과 다른 Claude Code 계정 전환 도구 비교
 description: "ccam을 Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux 등 Claude Code 계정 전환 도구와 기능, 가격, 속도, 쓰임새로 비교합니다."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Claude Code 계정 전환 도구는 두 방식 중 하나를 씁니다. 대부분은 `~/.claude` 폴더 하나 안에서 로그인을 바꿔 끼우므로 한 번에 한 계정만 활성 상태입니다. ccam을 포함한 나머지는 `CLAUDE_CONFIG_DIR`로 계정마다 폴더를 따로 주므로, 모든 계정이 로그인된 상태를 유지하고 여러 계정을 동시에 실행할 수 있습니다. ccam은 여기에 설정과 MCP 서버 공유를 더하고, 다른 계정의 폴더에서 대화를 이어 갈 수 있게 합니다. Paradev는 여러 코딩 에이전트를 실행하는 데스크톱 앱이며, 계정 전환은 그 기능 중 하나입니다.
@@ -66,9 +66,9 @@ Claude 구독료는 어느 경우든 Anthropic에 냅니다. 이 페이지의 �
 | 계정끼리 공유할 항목 선택 | 항목별, 그룹마다 | 고정 목록 | 설정과 대화 기록 | 설정과 대화 기록 | 대화 기록 | 전부 아니면 전무 | 확장 기능, 항목별 | 폴더 하나 | 폴더 하나 | 폴더 하나 |
 | 프로젝트 폴더별 계정 | 예 | – | 예 | – | 예 | – | 예 | 예 | – | – |
 | API 키 | 예 | 예 | 예, `cswap run`에서는 아니요 | 예 | 예 | 예 | 예 | – | – | – |
-| 토큰 수나 비용 | ccusage로 | 둘 다 | 토큰 | 둘 다 | 둘 다 | 둘 다 | 둘 다 | 토큰 | 둘 다 | – |
+| 토큰 수나 비용 | 토큰, 비용은 ccusage로 | 둘 다 | 토큰 | 둘 다 | 둘 다 | 둘 다 | 둘 다 | 토큰 | 둘 다 | – |
 | 다른 코딩 에이전트 | 아니요 | Codex 외 다수 | 아니요 | Codex, Droid | Codex | Codex | Codex, Gemini 외 | – | 아니요 | Codex |
-| 명령 외 인터페이스 | 터미널 대시보드 | 데스크톱 앱 | 터미널 대시보드, 메뉴 막대 | 웹 대시보드, 메뉴 막대 | 터미널 대시보드 | 터미널 대시보드 | 터미널·웹 대시보드 | – | 메뉴 막대, 위젯 | 메뉴 막대 |
+| 명령 외 인터페이스 | 터미널 대시보드, SwiftBar를 통한 메뉴 막대 | 데스크톱 앱 | 터미널 대시보드, 메뉴 막대 | 웹 대시보드, 메뉴 막대 | 터미널 대시보드 | 터미널 대시보드 | 터미널·웹 대시보드 | – | 메뉴 막대, 위젯 | 메뉴 막대 |
 | 에이전트마다 git worktree 생성 | Remote Control 세션만 | 예 | Remote Control 세션만 | – | 자체 플러그인으로 | – | – | – | – | – |
 | 스크립트용 JSON 출력 | 예 | 예 | 예 | 예 | 예 | 예 | 예 | 일부 명령 | – | – |
 
@@ -77,13 +77,13 @@ Claude 구독료는 어느 경우든 Anthropic에 냅니다. 이 페이지의 �
 | 도구 | 눈에 띄는 점 | ccam에서는 |
 | --- | --- | --- |
 | Paradev | 여러 에이전트를 창 하나에서: 작업마다 worktree, diff와 pull request, 클라우드 작업 공간, 휴대폰 앱, 자동화 | 계정 여러 개, 그 사용량, 공유 설정과 대화 기록: 있음. 휴대폰에서는 [Claude Code의 Remote Control](/guides/remote-control)로 가능. worktree, diff, 클라우드 작업 공간, 자동화: 없음 |
-| claude-swap | 한도에 걸리기 전에 전환, 계정마다 Claude Desktop 창, 계정 내보내기와 가져오기 | 한도에 걸린 뒤에만 세션을 옮김. Claude Desktop 창도 내보내기도 없음 |
+| claude-swap | 한도에 걸리기 전에 전환, 계정마다 Claude Desktop 창, 계정 내보내기와 가져오기 | `ccam desktop`으로 계정마다 Claude Desktop 창(macOS, Windows, 실험 기능). 한도에 걸린 뒤에만 세션을 옮기며 내보내기는 없음 |
 | CCS | 서드파티·로컬 모델, 웹 대시보드, 요청을 나눠 주는 프록시 | Anthropic 형식 엔드포인트용 [API 키 계정](/features/api), 터미널 대시보드. 프록시는 없음 |
 | clausona | 실행마다 계정을 고르는 경로, 계정별 MCP 서버 켜고 끄기, 작업자 여럿을 돌리는 플러그인 | `ccam pick`과 `ccam next --auto`가 사용량으로 고르고, MCP 서버는 그룹이 정하며, [`ccam agent`](/features/agent)가 다른 계정에서 서브에이전트를 실행 |
 | clauth | 대체 계정 목록, Claude Code 안에서 프롬프트를 다른 계정에 넘기기, 휴대폰으로 권한 질문 받기 | 한도에 걸린 뒤 `auto_switch`, `ccam agent`. 휴대폰에서는 Remote Control |
 | CAAM | 여러 에이전트, `claude -p` 재시도, 쿨다운과 상태 점수, SSH 동기화 | `--fallback`으로 재시도, 가득 찬 계정을 건너뛰는 한도 기록. 다른 에이전트도 동기화도 없음 |
 | cux | 멈춘 세션을 알아서 이어 가기, 프로젝트별 계정 풀, API 오류 뒤 재시도 | `auto_switch`와 [폴더마다 계정 하나](/features/folder). 풀도 API 오류 뒤 재시도도 없음 |
-| CCSwitcher, Claude Switcher | macOS 메뉴 막대에서 사용량 확인과 전환 | 터미널, [대시보드](/features/dashboard), Claude Code 상태 표시줄에서 사용량 확인. 메뉴 막대 앱은 없음 |
+| CCSwitcher, Claude Switcher | macOS 메뉴 막대에서 사용량 확인과 전환 | 터미널, [대시보드](/features/dashboard), Claude Code 상태 표시줄에서 사용량 확인. `ccam menubar`로 메뉴 막대에서도 확인하며 SwiftBar가 필요함 |
 
 ## Orca, T3 Code, cc-switch
 
@@ -186,10 +186,10 @@ ccam은 따로 설치할 런타임이 없는 약 12 MB짜리 정적 바이너리
 - Paradev는 작업 공간 전체입니다. worktree를 만들고, diff와 pull request를 보여 주고, 클라우드에서 에이전트를 실행하며, 휴대폰 앱도 있습니다. ccam은 Claude Code만 실행합니다.
 - claude-swap, clauth, CCSwitcher는 계정이 한도에 걸리기 전에 실행 중인 세션 아래의 로그인을 바꿀 수 있고, cux는 기본적으로 다음 계정에서 세션을 다시 시작합니다. ccam은 `-p` 실행은 `--fallback`으로 전환하지만, 대화형 세션은 `auto_switch`를 켰을 때(Linux, macOS)만, 그것도 Claude Code가 한도에서 세션을 멈춘 뒤에만 스스로 옮깁니다. 그렇지 않으면 한도에서 뜨는 알림과 `/ccam:switch`로 사용자가 직접 옮깁니다.
 - 개발자 모드가 꺼진 Windows에서 ccam은 폴더는 공유하지만 `settings.json` 같은 파일 하나짜리 항목은 공유할 수 없습니다(이때 첫 `ccam add`는 MCP 서버와 확장 기능만 공유합니다). claude-swap과 CCS는 그런 환경에서 파일을 대신 복사합니다.
-- CCSwitcher, Claude Switcher, claude-swap, CCS는 macOS 메뉴 막대에 사용량을 보여 줍니다.
+- CCSwitcher, Claude Switcher, claude-swap, CCS에는 자체 macOS 메뉴 막대 앱이 있습니다. ccam의 메뉴 막대에는 SwiftBar가 필요합니다.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap, Claude Switcher는 Codex 같은 다른 코딩 에이전트도 관리합니다.
-- clausona는 계정마다 MCP 서버를 켜고 끌 수 있고(ccam은 그룹으로 정합니다), 로컬 토큰 비용을 직접 집계하며(ccam은 이 일을 [ccusage](https://ccusage.com)에 맡깁니다: `ccam ccusage`), tmux 등의 터미널에서 작업자 여럿을 돌리는 Claude Code 플러그인도 제공합니다.
-- CAAM, CCSwitcher, Claude Switcher는 Homebrew로 설치할 수 있고, clauth와 CAAM은 릴리스 체크섬에 서명합니다. ccam은 설치 스크립트, `.deb`, `go install`로 설치하며, 체크섬은 확인하지만 서명은 없습니다.
+- clausona는 계정마다 MCP 서버를 켜고 끌 수 있고(ccam은 그룹으로 정합니다), 로컬 토큰 비용을 직접 집계하며(ccam은 `ccam tokens`로 토큰 수를 세고 비용은 [ccusage](https://ccusage.com)에 맡깁니다: `ccam ccusage`), tmux 등의 터미널에서 작업자 여럿을 돌리는 Claude Code 플러그인도 제공합니다.
+- CAAM, CCSwitcher, Claude Switcher는 Homebrew로 설치할 수 있고, clauth와 CAAM은 릴리스 체크섬에 서명합니다. ccam도 Homebrew로 설치할 수 있으며, 체크섬은 확인하지만 서명은 없습니다.
 
 ## 어떤 도구가 맞을까요?
 

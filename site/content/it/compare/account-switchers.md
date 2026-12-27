@@ -1,10 +1,10 @@
 ---
 title: "Cambiare account Claude Code: ccam e le alternative"
 description: "ccam a confronto con Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux e altri strumenti per cambiare account Claude Code: funzioni, prezzo, velocità, uso."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Gli strumenti per cambiare account Claude Code seguono uno di due approcci. La maggior parte scambia il login dentro l'unica cartella `~/.claude`, quindi è attivo un solo account alla volta. Altri, tra cui ccam, danno a ogni account una cartella tutta sua con `CLAUDE_CONFIG_DIR`, così ogni account resta connesso e puoi usarne diversi contemporaneamente. ccam in più condivide impostazioni e server MCP, e continua una conversazione nella cartella di un altro account. Paradev è un'app desktop per eseguire molti agenti di programmazione, e il cambio di account è una delle sue funzioni.
@@ -66,9 +66,9 @@ In ogni caso gli abbonamenti a Claude si pagano ad Anthropic. Nessuno degli stru
 | Scegli cosa condividono gli account | Ogni elemento, per gruppo | Elenco fisso | Impostazioni e cronologia | Impostazioni e cronologia | Cronologia | Tutto o niente | Estensioni, una per una | Una cartella | Una cartella | Una cartella |
 | Un account per cartella di progetto | Sì | – | Sì | – | Sì | – | Sì | Sì | – | – |
 | Chiavi API | Sì | Sì | Sì, non con `cswap run` | Sì | Sì | Sì | Sì | – | – | – |
-| Conteggio dei token o costi | Tramite ccusage | Entrambi | Token | Entrambi | Entrambi | Entrambi | Entrambi | Token | Entrambi | – |
+| Conteggio dei token o costi | Token; costi tramite ccusage | Entrambi | Token | Entrambi | Entrambi | Entrambi | Entrambi | Token | Entrambi | – |
 | Altri agenti di programmazione | No | Codex e molti altri | No | Codex, Droid | Codex | Codex | Codex, Gemini e altri | – | No | Codex |
-| Interfaccia oltre ai comandi | Dashboard nel terminale | App desktop | Dashboard nel terminale, barra dei menu | Dashboard web, barra dei menu | Dashboard nel terminale | Dashboard nel terminale | Dashboard nel terminale e web | – | Barra dei menu, widget | Barra dei menu |
+| Interfaccia oltre ai comandi | Dashboard nel terminale, barra dei menu tramite SwiftBar | App desktop | Dashboard nel terminale, barra dei menu | Dashboard web, barra dei menu | Dashboard nel terminale | Dashboard nel terminale | Dashboard nel terminale e web | – | Barra dei menu, widget | Barra dei menu |
 | Crea un worktree git per ogni agente | Solo le sessioni Remote Control | Sì | Solo le sessioni Remote Control | – | Con i suoi plugin | – | – | – | – | – |
 | Output JSON per gli script | Sì | Sì | Sì | Sì | Sì | Sì | Sì | Alcuni comandi | – | – |
 
@@ -77,13 +77,13 @@ In ogni caso gli abbonamenti a Claude si pagano ad Anthropic. Nessuno degli stru
 | Strumento | Cosa lo distingue | In ccam |
 | --- | --- | --- |
 | Paradev | Un'unica finestra per molti agenti: un worktree per attività, diff e pull request, workspace nel cloud, app per telefono, automazioni | Più account, il loro utilizzo, configurazione e cronologia condivise: sì. Da telefono: con [Remote Control di Claude Code](/guides/remote-control). Worktree, diff, workspace nel cloud e automazioni: no |
-| claude-swap | Cambia prima del limite; una finestra di Claude Desktop per account; esportazione e importazione degli account | Sposta una sessione solo dopo il limite; nessuna finestra di Claude Desktop, nessuna esportazione |
+| claude-swap | Cambia prima del limite; una finestra di Claude Desktop per account; esportazione e importazione degli account | Una finestra di Claude Desktop per account, con `ccam desktop` (macOS, Windows; sperimentale). Sposta una sessione solo dopo il limite; nessuna esportazione |
 | CCS | Modelli di terze parti e locali, una dashboard web, un proxy che distribuisce le richieste | [Account con chiave API](/features/api) per endpoint nel formato di Anthropic, una dashboard nel terminale; nessun proxy |
 | clausona | Route che scelgono un account a ogni esecuzione, server MCP attivabili o disattivabili per account, plugin che gestiscono flotte di worker | `ccam pick` e `ccam next --auto` scelgono in base all'utilizzo, i gruppi decidono chi riceve i server MCP, [`ccam agent`](/features/agent) esegue subagenti su altri account |
 | clauth | Una catena di riserva, passare un prompt a un altro account da dentro Claude Code, domande sui permessi sul telefono | `auto_switch` dopo il limite, `ccam agent`; dal telefono con Remote Control |
 | CAAM | Molti agenti, nuovi tentativi di `claude -p`, tempi di attesa e punteggi di salute, sincronizzazione via SSH | Nuovi tentativi con `--fallback`, e una registrazione del limite che salta gli account esauriti; nessun altro agente, nessuna sincronizzazione |
 | cux | Continua da sé una sessione ferma, un pool di account per progetto, nuovi tentativi dopo gli errori dell'API | `auto_switch`, e [un account per cartella](/features/folder); nessun pool, nessun nuovo tentativo dopo gli errori dell'API |
-| CCSwitcher, Claude Switcher | Utilizzo e cambio nella barra dei menu di macOS | Utilizzo nel terminale, la [dashboard](/features/dashboard) e la riga di stato di Claude Code; nessuna app nella barra dei menu |
+| CCSwitcher, Claude Switcher | Utilizzo e cambio nella barra dei menu di macOS | Utilizzo nel terminale, la [dashboard](/features/dashboard) e la riga di stato di Claude Code, e nella barra dei menu con `ccam menubar`, che richiede SwiftBar |
 
 ## Orca, T3 Code e cc-switch
 
@@ -186,10 +186,10 @@ ccam è un binario statico di circa 12 MB, senza runtime da installare, per Linu
 - Paradev è un intero workspace: crea worktree, mostra diff e pull request, esegue agenti nel cloud e ha app per telefono. ccam esegue solo Claude Code.
 - claude-swap, clauth e CCSwitcher possono cambiare il login sotto una sessione in corso prima che l'account raggiunga il limite, e cux per impostazione predefinita riavvia la sessione sull'account successivo. ccam cambia account per le esecuzioni `-p` con `--fallback`, e sposta da solo una sessione interattiva solo con `auto_switch` attivo (Linux, macOS) e solo dopo che Claude Code l'ha fermata a un limite; altrimenti la sposti tu, con una notifica al limite e `/ccam:switch`.
 - Su Windows senza Modalità sviluppatore, ccam condivide le cartelle ma non i singoli file come `settings.json` (in quel caso il primo `ccam add` condivide solo server MCP ed estensioni); claude-swap e CCS invece li copiano.
-- CCSwitcher, Claude Switcher, claude-swap e CCS mostrano l'utilizzo nella barra dei menu di macOS.
+- CCSwitcher, Claude Switcher, claude-swap e CCS hanno una propria app nella barra dei menu di macOS; il menu di ccam richiede SwiftBar.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap e Claude Switcher gestiscono anche Codex e altri agenti di programmazione.
-- clausona inoltre attiva e disattiva i server MCP account per account (in ccam lo decide il gruppo), calcola da sé il costo locale dei token (ccam lo lascia a [ccusage](https://ccusage.com): `ccam ccusage`) e include plugin per Claude Code che gestiscono flotte di worker in tmux e in altri terminali.
-- CAAM, CCSwitcher e Claude Switcher si installano con Homebrew, e clauth e CAAM firmano i checksum delle loro release. ccam si installa con il suo script, con un `.deb` o con `go install`, e verifica i checksum senza firma.
+- clausona inoltre attiva e disattiva i server MCP account per account (in ccam lo decide il gruppo), calcola da sé il costo locale dei token (ccam conta i token con `ccam tokens` e lascia i costi a [ccusage](https://ccusage.com): `ccam ccusage`) e include plugin per Claude Code che gestiscono flotte di worker in tmux e in altri terminali.
+- CAAM, CCSwitcher e Claude Switcher si installano con Homebrew, e clauth e CAAM firmano i checksum delle loro release. anche ccam si installa con Homebrew, e verifica i checksum senza firma.
 
 ## Quale scegliere?
 

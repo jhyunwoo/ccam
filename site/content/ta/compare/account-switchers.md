@@ -1,10 +1,10 @@
 ---
 title: "ccam-உம் பிற Claude Code கணக்கு மாற்றும் கருவிகளும்"
 description: "ccam-உடன் Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux போன்ற Claude Code கணக்கு மாற்றும் கருவிகளின் ஒப்பீடு: அம்சங்கள், விலை, வேகம், பொருந்தும் தேவை."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Claude Code கணக்குகளை மாற்றும் கருவிகள் இரண்டு அணுகுமுறைகளில் ஒன்றைப் பின்பற்றுகின்றன. பெரும்பாலானவை ஒரே `~/.claude` கோப்புறைக்குள் உள்நுழைவை மாற்றி வைக்கின்றன; அதனால் ஒரு நேரத்தில் ஒரு கணக்கு மட்டுமே செயலில் இருக்கும். ccam உட்பட மற்றவை, `CLAUDE_CONFIG_DIR` கொண்டு ஒவ்வொரு கணக்குக்கும் தனிக் கோப்புறை கொடுக்கின்றன; அதனால் எல்லாக் கணக்குகளும் உள்நுழைந்தபடியே இருக்கும், பல கணக்குகள் ஒரே நேரத்தில் இயங்கலாம். ccam இதோடு அமைப்புகளையும் MCP சர்வர்களையும் பகிர்கிறது; ஓர் உரையாடலை இன்னொரு கணக்கின் கோப்புறையில் தொடரவும் செய்கிறது. Paradev என்பது பல coding agents-ஐ இயக்குவதற்கான ஒரு desktop app; கணக்கு மாற்றுவது அதன் அம்சங்களில் ஒன்று.
@@ -66,9 +66,9 @@ ccswap, claude-swap-இன் ஒரு fork; அது Codex உள்நுழ
 | கணக்குகள் எவற்றைப் பகிரலாம் என்பதைத் தேர்ந்தெடுத்தல் | ஒவ்வோர் உருப்படியும், குழுவுக்குக் குழு | நிலையான பட்டியல் | அமைப்புகளும் வரலாறும் | அமைப்புகளும் வரலாறும் | வரலாறு | எல்லாம் அல்லது எதுவும் இல்லை | நீட்டிப்புகள், உருப்படி வாரியாக | ஒரே கோப்புறை | ஒரே கோப்புறை | ஒரே கோப்புறை |
 | ஒவ்வொரு project கோப்புறைக்கும் ஒரு கணக்கு | ஆம் | – | ஆம் | – | ஆம் | – | ஆம் | ஆம் | – | – |
 | API keys | ஆம் | ஆம் | ஆம், `cswap run`-உடன் இல்லை | ஆம் | ஆம் | ஆம் | ஆம் | – | – | – |
-| Token எண்ணிக்கை அல்லது செலவு | ccusage வழியாக | இரண்டும் | Tokens | இரண்டும் | இரண்டும் | இரண்டும் | இரண்டும் | Tokens | இரண்டும் | – |
+| Token எண்ணிக்கை அல்லது செலவு | Tokens; செலவு ccusage வழியாக | இரண்டும் | Tokens | இரண்டும் | இரண்டும் | இரண்டும் | இரண்டும் | Tokens | இரண்டும் | – |
 | பிற coding agents | இல்லை | Codex-உம் இன்னும் பலவும் | இல்லை | Codex, Droid | Codex | Codex | Codex, Gemini, இன்னும் பல | – | இல்லை | Codex |
-| கட்டளைகளைத் தவிர வேறு interface | டெர்மினல் டாஷ்போர்டு | Desktop app | டெர்மினல் டாஷ்போர்டு, menu bar | Web டாஷ்போர்டு, menu bar | டெர்மினல் டாஷ்போர்டு | டெர்மினல் டாஷ்போர்டு | டெர்மினல், web டாஷ்போர்டுகள் | – | Menu bar, widgets | Menu bar |
+| கட்டளைகளைத் தவிர வேறு interface | டெர்மினல் டாஷ்போர்டு, SwiftBar வழியாக menu bar | Desktop app | டெர்மினல் டாஷ்போர்டு, menu bar | Web டாஷ்போர்டு, menu bar | டெர்மினல் டாஷ்போர்டு | டெர்மினல் டாஷ்போர்டு | டெர்மினல், web டாஷ்போர்டுகள் | – | Menu bar, widgets | Menu bar |
 | ஒவ்வொரு agent-க்கும் ஒரு git worktree உருவாக்குதல் | Remote Control அமர்வுகளுக்கு மட்டும் | ஆம் | Remote Control அமர்வுகளுக்கு மட்டும் | – | அதன் plugins-உடன் | – | – | – | – | – |
 | ஸ்கிரிப்டுகளுக்கான JSON output | ஆம் | ஆம் | ஆம் | ஆம் | ஆம் | ஆம் | ஆம் | சில கட்டளைகளில் | – | – |
 
@@ -77,13 +77,13 @@ ccswap, claude-swap-இன் ஒரு fork; அது Codex உள்நுழ
 | கருவி | எதற்காகத் தனித்து நிற்கிறது | ccam-இல் |
 | --- | --- | --- |
 | Paradev | பல agents-க்கு ஒரே சாளரம்: ஒவ்வொரு பணிக்கும் ஒரு worktree, diffs, pull requests, cloud workspaces, phone apps, automations | பல கணக்குகள், அவற்றின் பயன்பாடு, பகிரப்பட்ட அமைப்பு, வரலாறு: உண்டு. தொலைபேசியிலிருந்து: [Claude Code-இன் Remote Control](/guides/remote-control) கொண்டு. Worktrees, diffs, cloud workspaces, automations: இல்லை |
-| claude-swap | வரம்புக்கு முன்பே மாற்றும்; ஒவ்வொரு கணக்குக்கும் ஒரு Claude Desktop சாளரம்; கணக்குகளை export, import செய்தல் | வரம்புக்குப் பிறகு மட்டுமே அமர்வை நகர்த்தும்; Claude Desktop சாளரங்கள் இல்லை, export இல்லை |
+| claude-swap | வரம்புக்கு முன்பே மாற்றும்; ஒவ்வொரு கணக்குக்கும் ஒரு Claude Desktop சாளரம்; கணக்குகளை export, import செய்தல் | `ccam desktop` கொண்டு ஒவ்வொரு கணக்குக்கும் ஒரு Claude Desktop சாளரம் (macOS, Windows; சோதனை நிலை). வரம்புக்குப் பிறகு மட்டுமே அமர்வை நகர்த்தும்; export இல்லை |
 | CCS | மூன்றாம் தரப்பு, உள்ளூர் models, web டாஷ்போர்டு, கோரிக்கைகளைப் பகிர்ந்தளிக்கும் ஒரு proxy | Anthropic-இன் வடிவில் உள்ள endpoints-க்கான [API key கணக்குகள்](/features/api), ஒரு டெர்மினல் டாஷ்போர்டு; proxy இல்லை |
 | clausona | ஒவ்வோர் இயக்கத்துக்கும் கணக்கைத் தேர்ந்தெடுக்கும் routes, ஒவ்வொரு கணக்குக்கும் MCP சர்வர்களை இயக்குதல் அல்லது முடக்குதல், workers கூட்டத்தை இயக்கும் plugins | `ccam pick`, `ccam next --auto` ஆகியவை பயன்பாட்டின்படி தேர்ந்தெடுக்கும், MCP சர்வர்கள் யாருக்கு என்பதைக் குழுக்கள் முடிவுசெய்யும், [`ccam agent`](/features/agent) மற்ற கணக்குகளில் subagents-ஐ இயக்கும் |
 | clauth | ஒரு fallback சங்கிலி, Claude Code-க்குள்ளிருந்தே ஒரு prompt-ஐ இன்னொரு கணக்குக்குக் கொடுத்தல், தொலைபேசியில் அனுமதிக் கேள்விகள் | வரம்புக்குப் பிறகு `auto_switch`, `ccam agent`; தொலைபேசியிலிருந்து Remote Control கொண்டு |
 | CAAM | பல agents, `claude -p` மறுமுயற்சிகள், cooldowns, health scores, SSH வழியாக sync | `--fallback` கொண்டு மறுமுயற்சிகள், நிரம்பிய கணக்குகளைத் தவிர்க்கும் வரம்புப் பதிவு; பிற agents இல்லை, sync இல்லை |
 | cux | நின்றுபோன அமர்வைத் தானே தொடர்தல், ஒவ்வொரு project-க்கும் ஒரு கணக்குத் தொகுப்பு, API பிழைகளுக்குப் பிறகு மறுமுயற்சிகள் | `auto_switch`, மற்றும் [ஒரு கோப்புறைக்கு ஒரு கணக்கு](/features/folder); கணக்குத் தொகுப்புகள் இல்லை, API பிழைகளுக்குப் பிறகு மறுமுயற்சிகள் இல்லை |
-| CCSwitcher, Claude Switcher | macOS menu bar-இல் பயன்பாடும் கணக்கு மாற்றமும் | டெர்மினலிலும் [டாஷ்போர்டிலும்](/features/dashboard) Claude Code-இன் நிலை வரியிலும் பயன்பாடு; menu bar app இல்லை |
+| CCSwitcher, Claude Switcher | macOS menu bar-இல் பயன்பாடும் கணக்கு மாற்றமும் | டெர்மினலிலும் [டாஷ்போர்டிலும்](/features/dashboard) Claude Code-இன் நிலை வரியிலும் பயன்பாடு; menu bar-இலும் `ccam menubar` கொண்டு, அதற்கு SwiftBar தேவை |
 
 ## Orca, T3 Code, cc-switch
 
@@ -186,10 +186,10 @@ ccam சுமார் 12 MB அளவுள்ள ஒரு static binary; த
 - Paradev ஒரு முழுமையான workspace: அது worktrees உருவாக்கும், diffs-ஐயும் pull requests-ஐயும் காட்டும், agents-ஐ cloud-இல் இயக்கும், phone apps-உம் கொண்டது. ccam Claude Code-ஐ மட்டுமே இயக்கும்.
 - ஒரு கணக்கு வரம்பை எட்டுவதற்கு முன்பே, claude-swap, clauth, CCSwitcher ஆகியவை இயங்கும் அமர்வின் கீழ் உள்நுழைவை மாற்ற முடியும்; cux இயல்பாக அமர்வை அடுத்த கணக்கில் மறுதொடக்கம் செய்யும். ccam `-p` இயக்கங்களை `--fallback` கொண்டு மாற்றும். interactive அமர்வை அது தானே நகர்த்துவது `auto_switch` இயக்கத்தில் இருக்கும்போது மட்டுமே (Linux, macOS), அதுவும் Claude Code அதை ஒரு வரம்பில் நிறுத்திய பிறகுதான். மற்றபடி நீங்களே நகர்த்துவீர்கள்; வரம்பில் வரும் அறிவிப்பும் `/ccam:switch`-உம் அதற்கு உதவும்.
 - Developer Mode இல்லாத Windows-இல், ccam கோப்புறைகளைப் பகிரும்; ஆனால் `settings.json` போன்ற தனிக் கோப்புகளைப் பகிர முடியாது (அப்போது முதல் `ccam add` MCP சர்வர்களையும் நீட்டிப்புகளையும் மட்டுமே பகிரும்). claude-swap-உம் CCS-உம் அங்கே அவற்றை நகலெடுக்கின்றன.
-- CCSwitcher, Claude Switcher, claude-swap, CCS நான்கும் macOS menu bar-இல் பயன்பாட்டைக் காட்டுகின்றன.
+- CCSwitcher, Claude Switcher, claude-swap, CCS நான்கிலும் தனக்கென ஒரு macOS menu bar app உள்ளது; ccam-இன் menu-வுக்கு SwiftBar தேவை.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap, Claude Switcher ஆகியவை Codex-ஐயும் பிற coding agents-ஐயும் நிர்வகிக்கின்றன.
-- clausona ஒவ்வொரு கணக்குக்கும் MCP சர்வர்களை இயக்கவும் முடக்கவும் செய்யும் (ccam அதைக் குழு மூலம் முடிவுசெய்கிறது); உள்ளூர் token செலவைத் தானே கண்காணிக்கும் (ccam அந்த வேலையை [ccusage](https://ccusage.com)-இடம் விடுகிறது: `ccam ccusage`); tmux-இலும் பிற டெர்மினல்களிலும் workers கூட்டத்தை இயக்கும் Claude Code plugins-ஐயும் வழங்குகிறது.
-- CAAM, CCSwitcher, Claude Switcher மூன்றையும் Homebrew கொண்டு நிறுவலாம்; clauth-உம் CAAM-உம் தங்கள் வெளியீட்டு checksums-இல் கையொப்பமிடுகின்றன. ccam-ஐ அதன் ஸ்கிரிப்ட், `.deb` அல்லது `go install` கொண்டு நிறுவலாம்; அது checksums-ஐச் சரிபார்க்கும், ஆனால் கையொப்பம் இல்லாமல்.
+- clausona ஒவ்வொரு கணக்குக்கும் MCP சர்வர்களை இயக்கவும் முடக்கவும் செய்யும் (ccam அதைக் குழு மூலம் முடிவுசெய்கிறது); உள்ளூர் token செலவைத் தானே கண்காணிக்கும் (ccam `ccam tokens` கொண்டு tokens-ஐ எண்ணுகிறது; செலவை [ccusage](https://ccusage.com)-இடம் விடுகிறது: `ccam ccusage`); tmux-இலும் பிற டெர்மினல்களிலும் workers கூட்டத்தை இயக்கும் Claude Code plugins-ஐயும் வழங்குகிறது.
+- CAAM, CCSwitcher, Claude Switcher மூன்றையும் Homebrew கொண்டு நிறுவலாம்; clauth-உம் CAAM-உம் தங்கள் வெளியீட்டு checksums-இல் கையொப்பமிடுகின்றன. ccam-ஐயும் Homebrew கொண்டு நிறுவலாம்; அது checksums-ஐச் சரிபார்க்கும், ஆனால் கையொப்பம் இல்லாமல்.
 
 ## எது உங்களுக்குப் பொருந்தும்?
 

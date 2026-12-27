@@ -1,10 +1,10 @@
 ---
 title: "ccam da sauran masu sauya asusun Claude Code"
 description: "ccam da Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux da sauran masu sauya asusun Claude Code: fasali, farashi, gudu da mafi dacewar amfani."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Kayan aikin sauya asusun Claude Code suna bin ɗaya daga cikin hanyoyi biyu. Yawancinsu suna musanya shiga a cikin foldar `~/.claude` guda ɗaya, don haka asusu ɗaya ne kawai ke aiki a lokaci guda. Wasu kuma, har da ccam, suna ba kowane asusu foldarsa ta `CLAUDE_CONFIG_DIR`, saboda haka kowane asusu yana kasancewa a shiga, kuma asusai da dama za su iya aiki tare. ccam yana ƙara raba saituna da sabobin MCP, yana kuma ci gaba da tattaunawa a foldar wani asusu. Paradev manhaja ce ta desktop don gudanar da coding agents da yawa, kuma sauya asusu yana cikin fasalolinta.
@@ -66,9 +66,9 @@ A kowane hali, ana biyan kuɗin tsarin Claude naka ga Anthropic. Babu kayan aiki
 | Zaɓar abubuwan da asusai ke rabawa | Kowane abu, ga kowane rukuni | Jerin da aka tsara | Saituna da tarihi | Saituna da tarihi | Tarihi | Duka ko babu | Extensions, abu bayan abu | Folda ɗaya | Folda ɗaya | Folda ɗaya |
 | Asusu ga kowace foldar project | E | – | E | – | E | – | E | E | – | – |
 | API keys | E | E | E, ba da `cswap run` ba | E | E | E | E | – | – | – |
-| Ƙidayar tokens ko kuɗi | Ta ccusage | Duka biyun | Tokens | Duka biyun | Duka biyun | Duka biyun | Duka biyun | Tokens | Duka biyun | – |
+| Ƙidayar tokens ko kuɗi | Tokens; kuɗi ta ccusage | Duka biyun | Tokens | Duka biyun | Duka biyun | Duka biyun | Duka biyun | Tokens | Duka biyun | – |
 | Sauran coding agents | A'a | Codex da wasu da dama | A'a | Codex, Droid | Codex | Codex | Codex, Gemini da ƙari | – | A'a | Codex |
-| Hanyar mu'amala banda umarni | Terminal dashboard | Manhajar desktop | Terminal dashboard, menu bar | Web dashboard, menu bar | Terminal dashboard | Terminal dashboard | Terminal da web dashboards | – | Menu bar, widgets | Menu bar |
+| Hanyar mu'amala banda umarni | Terminal dashboard, menu bar ta SwiftBar | Manhajar desktop | Terminal dashboard, menu bar | Web dashboard, menu bar | Terminal dashboard | Terminal dashboard | Terminal da web dashboards | – | Menu bar, widgets | Menu bar |
 | Yana ƙirƙirar git worktree ga kowane agent | Zaman Remote Control kaɗai | E | Zaman Remote Control kaɗai | – | Da plugins ɗinsa | – | – | – | – | – |
 | Output na JSON don rubutun umarni | E | E | E | E | E | E | E | Wasu umarni | – | – |
 
@@ -77,13 +77,13 @@ A kowane hali, ana biyan kuɗin tsarin Claude naka ga Anthropic. Babu kayan aiki
 | Kayan aiki | Abin da ya yi fice a kai | A ccam |
 | --- | --- | --- |
 | Paradev | Taga ɗaya don agents da dama: worktree ga kowane aiki, diffs da pull requests, cloud workspaces, manhajojin waya, automations | Asusai da dama, amfaninsu, saiti da tarihi da aka raba: E. Daga waya: da [Remote Control na Claude Code](/guides/remote-control). Worktrees, diffs, cloud workspaces da automations: A'a |
-| claude-swap | Yana sauyawa kafin iyaka; taga Claude Desktop ga kowane asusu; fitarwa da shigo da asusai | Yana matsar da zama ne kawai bayan iyaka; babu tagogin Claude Desktop, babu fitarwa |
+| claude-swap | Yana sauyawa kafin iyaka; taga Claude Desktop ga kowane asusu; fitarwa da shigo da asusai | Taga ta Claude Desktop ga kowane asusu, da `ccam desktop` (macOS, Windows; na gwaji). Yana matsar da zama ne kawai bayan iyaka; babu fitarwa |
 | CCS | Models na wasu kamfanoni da na gida, web dashboard, proxy da ke raba buƙatu | [Asusan API key](/features/api) don endpoints masu tsarin Anthropic, terminal dashboard; babu proxy |
 | clausona | Routes da ke zaɓar asusu ga kowane gudu, kunnawa ko kashe sabobin MCP ga kowane asusu, plugins masu gudanar da tarin workers | `ccam pick` da `ccam next --auto` suna zaɓa bisa amfani, rukunoni ne ke yanke wanda ke samun sabobin MCP, [`ccam agent`](/features/agent) yana gudanar da subagents a wasu asusai |
 | clauth | Jerin asusan maye, miƙa prompt ga wani asusu daga cikin Claude Code, tambayoyin izini a waya | `auto_switch` bayan iyaka, `ccam agent`; daga waya da Remote Control |
 | CAAM | Agents da dama, sake gwada `claude -p`, cooldowns da health scores, sync ta SSH | Sake gwadawa da `--fallback`, da bayanin iyaka da ke tsallake asusan da suka cika; babu sauran agents, babu sync |
 | cux | Yana ci gaba da zaman da ya tsaya da kansa, tarin asusai ga kowane project, sake gwadawa bayan kuskuren API | `auto_switch`, da [asusu ɗaya ga kowace folda](/features/folder); babu tarin asusai, babu sake gwadawa bayan kuskuren API |
-| CCSwitcher, Claude Switcher | Amfani da sauyawa a menu bar na macOS | Amfani a terminal, [dashboard](/features/dashboard) da layin matsayi na Claude Code; babu manhajar menu bar |
+| CCSwitcher, Claude Switcher | Amfani da sauyawa a menu bar na macOS | Amfani a terminal, [dashboard](/features/dashboard) da layin matsayi na Claude Code, da kuma a menu bar da `ccam menubar`, wanda ke buƙatar SwiftBar |
 
 ## Orca, T3 Code da cc-switch
 
@@ -186,10 +186,10 @@ ccam static binary ne na kusan 12 MB, babu runtime da za ka girka, don Linux, ma
 - Paradev cikakken wurin aiki ne: yana ƙirƙirar worktrees, yana nuna diffs da pull requests, yana gudanar da agents a cloud, kuma yana da manhajojin waya. ccam yana gudanar da Claude Code ne kawai.
 - claude-swap, clauth da CCSwitcher suna iya sauya shiga a ƙarƙashin zaman da ke gudana kafin asusun ya kai iyaka, kuma cux yana sake fara zaman a asusu na gaba ta tsohuwa. ccam yana sauya gudun `-p` da `--fallback`, amma yana matsar da zaman mu'amala da kansa ne kawai idan `auto_switch` yana kunne (Linux, macOS), kuma sai bayan Claude Code ya dakatar da zaman a iyaka. In ba haka ba, kai ne kake matsar da shi, da taimakon sanarwa a iyakar da `/ccam:switch`.
 - A Windows ba tare da Developer Mode ba, ccam yana raba foldoji, amma ba zai iya raba fayil guda kamar `settings.json` ba (a lokacin, `ccam add` na farko yana raba sabobin MCP da extensions kaɗai); claude-swap da CCS kuwa suna kwafar irin waɗannan fayiloli a can.
-- CCSwitcher, Claude Switcher, claude-swap da CCS suna nuna amfani a menu bar na macOS.
+- CCSwitcher, Claude Switcher, claude-swap da CCS suna da manhajar menu bar ta macOS ta kansu; menu ɗin ccam yana buƙatar SwiftBar.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap da Claude Switcher suna sarrafa Codex da wasu coding agents ma.
-- clausona yana kunnawa da kashe sabobin MCP ga kowane asusu (ccam yana yanke wannan ta rukuni), yana bin diddigin kuɗin tokens a kwamfutarka da kansa (ccam yana barin wannan aikin ga [ccusage](https://ccusage.com): `ccam ccusage`), kuma yana samar da plugins na Claude Code masu gudanar da tarin workers a tmux da sauran terminals.
-- Ana girka CAAM, CCSwitcher da Claude Switcher da Homebrew, kuma clauth da CAAM suna sa hannu a kan checksums na sakinsu. ccam kuwa ana girka shi da rubutunsa na girkawa, da `.deb` ko da `go install`, kuma yana duba checksums ba tare da sa hannu ba.
+- clausona yana kunnawa da kashe sabobin MCP ga kowane asusu (ccam yana yanke wannan ta rukuni), yana bin diddigin kuɗin tokens a kwamfutarka da kansa (ccam yana ƙirga tokens da `ccam tokens`, ya bar kuɗi ga [ccusage](https://ccusage.com): `ccam ccusage`), kuma yana samar da plugins na Claude Code masu gudanar da tarin workers a tmux da sauran terminals.
+- Ana girka CAAM, CCSwitcher da Claude Switcher da Homebrew, kuma clauth da CAAM suna sa hannu a kan checksums na sakinsu. ccam ma ana girka shi da Homebrew, kuma yana duba checksums ba tare da sa hannu ba.
 
 ## Wanne ya dace da kai?
 

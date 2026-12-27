@@ -1,10 +1,10 @@
 ---
 title: "API 密钥账号"
 description: "ccam add --api 为 Anthropic 的 API 或网关添加 API 密钥账号；密钥在启动时从变量或命令中读取，从不保存。"
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 API 密钥账号用 API 密钥而不是 Claude 订阅登录来启动 Claude Code。密钥可以用于 Anthropic 的 API，也可以用于任何使用相同 Messages 格式的接口，例如 LiteLLM 或 OpenRouter 网关。ccam 不保存密钥。每次启动这个账号时，ccam 都从环境变量或某个命令（例如密码管理器）读取密钥，并只把它交给那个 Claude Code 进程。
@@ -69,6 +69,20 @@ model = 'claude-sonnet-5-5'
 
 使用订阅登录的账号和以前一样，保留继承来的环境。在交互式会话中，Claude Code 可能会询问一次是否使用它在环境中找到的密钥。
 
+## Setup-token 账号
+
+`claude setup-token` 会为 Claude 订阅输出一个长期有效的令牌，适合无法用浏览器登录的计算机。ccam 可以用这样的令牌启动账号：
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+和 API 密钥一样，ccam 不保存这个令牌。它每次启动时读取令牌，先删除同样那些继承来的变量，再以 `CLAUDE_CODE_OAUTH_TOKEN` 的形式传给那个 Claude Code。
+
+- 用量接口不接受这种令牌。`ccam usage` 显示 Claude Code 在状态栏或达到限额时报告的数字，在此之前显示 `usage not known yet`。
+- 自动选择只在已知这个账号 5 小时用量时才会选它，而且只有在使用 `--cross-org` 或设置了 `cross_org = true` 时才会，因为 ccam 无法判断这个令牌属于谁的订阅。`auto_switch` 从不把会话移到它上面，也不从它上面移走。
+
 ## 安全性与边界情况
 
 - 密钥从不写入 `config.toml`、缓存或日志，`ccam --dry-run gw` 也不会读取它：试运行不会运行 `command:` 来源。试运行改为显示接口地址、模型以及密钥的来源：
@@ -83,6 +97,7 @@ model = 'claude-sonnet-5-5'
 - API 密钥账号没有登录，所以 `ccam login` 和 `ccam logout` 不接受它。`ccam doctor` 会显示它的接口地址和密钥来源，并在 `env:` 变量为空时发出警告。
 - `ccam usage` 对它显示 `no limits (API)`。`ccam next --auto`、`--fallback` 和 `ccam pick` 只在订阅账号中选择，因为 API 密钥没有可供比较的 5 小时限额或每周限额。
 - 带有 `env` 块或 `apiKeyHelper` 的共享 `settings.json` 会作用于组中的每个账号，包括 API 密钥账号。请不要把提供商设置放进共享设置，或者把 API 密钥账号放进一个不共享 `settings` 的组。
+- 密钥或令牌只属于它的账号：在这个账号的会话里启动另一个账号时，ccam 不会把它传过去。
 
 ## 相关内容
 

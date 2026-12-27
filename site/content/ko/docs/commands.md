@@ -2,13 +2,13 @@
 title: 명령어 레퍼런스
 metaTitle: ccam 명령어 레퍼런스
 description: "ccam add와 ccam <name>부터 ccam usage, ccam next, ccam doctor까지 ccam의 모든 명령과 옵션을 정리했습니다."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 translation: machine
-sourceHash: "28f919909806"
+sourceHash: "f980f020b5f4"
 ---
 
-명령이 실제로 무엇을 할지 실행하지 않고 보려면 명령 앞에 `--dry-run`을 붙이세요. 예를 들면 `ccam --dry-run work`입니다. Claude Code를 시작하는 명령(`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`)과 `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, `doctor --fix`에서 동작합니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이지만 어차피 아무것도 바꾸지 않습니다. 나머지 명령은 `group rename`을 포함해 실행하지 않고 거부합니다.
+명령이 실제로 무엇을 할지 실행하지 않고 보려면 명령 앞에 `--dry-run`을 붙이세요. 예를 들면 `ccam --dry-run work`입니다. Claude Code를 시작하는 명령(`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`)과 `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall`, `doctor --fix`에서 동작합니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이지만 어차피 아무것도 바꾸지 않습니다. 나머지 명령은 `group rename`을 포함해 실행하지 않고 거부합니다.
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ sourceHash: "28f919909806"
 - `ccam add side --shortcut ccside`는 `side`를 시작하는 `ccside` 명령도 함께 만듭니다.
 - `ccam add ci --no-login`은 로그인하지 않고 `ci`를 만듭니다. 나중에 `ccam login ci`로 로그인합니다.
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY`는 Claude 로그인 대신 API 키를 쓰는 계정을 추가합니다. 키는 실행할 때마다 읽고 저장하지 않습니다([API 키 계정](/features/api)).
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI`는 `claude setup-token`이 만든 토큰으로 로그인하는 계정을 추가합니다. 토큰도 같은 방식으로 실행할 때마다 읽습니다([setup-token 계정](/features/api#setup-token-accounts)).
 - `ccam login --expired`는 로그인이 더는 동작하지 않는 계정에 차례로 로그인합니다. Claude Code가 로그인을 지운 계정도 포함합니다.
 - `ccam logout side`는 `side`를 로그아웃하며, MCP 로그인도 함께 사라지는 경우에는 먼저 묻습니다.
 - `ccam rename work job`은 `work`의 이름을 `job`으로 바꿉니다. macOS에서는 키체인이 폴더 경로로 로그인을 보관하므로 폴더 이름은 그대로 둡니다.
@@ -64,7 +65,9 @@ sourceHash: "28f919909806"
 
 ## 사용량과 전환
 
-- `ccam usage`(또는 `ccam u`)는 모든 계정의 5시간 사용량과 주간 사용량을 보여 줍니다. `--watch`는 60초마다 다시 그리고, `--json`은 스크립트용으로 출력하며, `--source claude`는 Claude Code가 조회하게 하므로 ccam이 토큰을 보내지 않습니다.
+- `ccam usage`(또는 `ccam u`)는 모든 계정의 5시간 사용량과 주간 사용량을 보여 줍니다. `--watch`는 60초마다 다시 그리고, `--json`은 스크립트용으로 출력하며, `--source claude`는 Claude Code가 조회하게 하므로 ccam이 토큰을 보내지 않습니다. `--usable-first`는 여유 있는 계정을 앞에 놓습니다.
+- `ccam usage import`는 다른 컴퓨터에서 잰 사용량을 가져옵니다([다른 컴퓨터의 사용량](/features/usage#usage-from-another-computer)).
+- `ccam tokens`는 최근 24시간 동안 계정별, 프롬프트별로 보내고 받은 토큰 수를 셉니다([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue`는 이 폴더의 마지막 대화를 다음 계정에서 이어 가고, `--brief`를 주면 이전 대화의 요약에서 새 대화를 시작합니다.
 - `ccam next --auto`는 여유가 가장 많은 계정으로 시작합니다. `--max-usage 80`은 사용량이 80%보다 낮은 계정을 먼저 고르고, `--wait`는 여유 있는 계정이 없으면 초기화를 기다립니다.
 - `ccam next -c --auto --dsp`는 두 가지를 함께 하면서 Claude Code를 `--dangerously-skip-permissions`로 시작합니다.
@@ -84,6 +87,23 @@ sourceHash: "28f919909806"
 - `config.toml`에 `auto_switch = true`를 두면(Linux와 macOS, 기본값 꺼짐), 한도 훅이 ccam으로 시작한 대화형 세션을 끝내고 여유 있는 다른 계정에서 이어 갑니다. 다만 같은 종류의 계정, 즉 같은 조직의 다른 시트나 다른 개인 요금제로만 옮깁니다([`auto_switch`](/features/auto-switch)).
 
 [한도에 걸렸을 때 이어 가기](/features/next), [스크립트용 계정 고르기](/features/pick), [다른 계정에 작업 맡기기](/features/agent), [모든 계정의 백그라운드 세션](/features/agents)도 참고하세요.
+
+## 설정
+
+- `ccam config`는 모든 설정과 그 값을 보여 주고, `ccam config --help`는 설정마다 설명합니다.
+- `ccam config set auto_max_usage 80`은 값을 검사한 뒤 설정을 바꿉니다.
+- `ccam config set work.auto false`는 `work`를 자동 선택에서 뺍니다. `ccam work`로는 여전히 시작할 수 있습니다.
+- `ccam config set work.slot 1`은 `work`의 번호를 바꿉니다. 이미 쓰는 번호이면 서로 맞바꿉니다.
+- `ccam config unset auto_max_usage`는 설정을 기본값으로 되돌립니다.
+
+계정 하나의 설정은 `<account>.<setting>` 형태로 씁니다. `auto`, `max_usage`, `priority`, `slot`이 있습니다. `ccam config get <setting>`은 스크립트에서 쓰도록 값 하나를 출력하고, `ccam config path`는 `config.toml`의 위치를 출력합니다. 자동 선택 설정이 하는 일은 [계정 선택 방식](/docs/account-selection#settings)에 있습니다.
+
+## 메뉴 막대와 Claude Desktop
+
+- `ccam menubar install`은 [SwiftBar](https://github.com/swiftbar/SwiftBar)(`brew install swiftbar`)로 모든 계정의 사용량을 macOS 메뉴 막대에 띄웁니다. 메뉴에서는 계정으로 Claude Code를 열고, 기본 계정을 정하고, 계정의 자동 선택을 끄고 켤 수도 있습니다. `ccam menubar uninstall`은 이를 제거합니다.
+- `ccam desktop work`는 평소 쓰는 창, 다른 계정의 창과 별도로 `work`용 Claude Desktop 창을 엽니다. `ccam desktop`은 창 목록을 보여 주고, `ccam desktop work --delete`는 창 하나의 폴더를 삭제합니다.
+
+`ccam desktop`은 실험 기능이며 macOS와 Windows에서 동작합니다. 각 창은 설치된 앱을 `--user-data-dir`로 지정한 자체 데이터 폴더에서 시작한 것입니다. Anthropic은 Claude Desktop의 이 옵션을 문서로 밝히지 않았으므로 이후 버전에서 받아들이지 않을 수 있습니다. 창마다 한 번씩 로그인하세요. ccam은 로그인을 복사하지 않고, 어떤 계정으로 로그인하는지도 확인하지 않습니다. 평소 쓰는 Claude Desktop과 그 데이터는 읽거나 바꾸지 않습니다. Windows에서는 앱을 사용자별로 설치해야 하며, 닫은 창은 **File**, **Exit**를 차례로 고를 때까지 계속 실행됩니다.
 
 ## 공유
 
@@ -144,6 +164,7 @@ MCP 로그인은 복사하지 않습니다. 복사한 로그인은 다른 보유
 | --- | --- |
 | `~/.config/ccam/config.toml` | 계정, 그룹, 설정(`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). 설정은 첫 `[[group]]`, `[[profile]]`, `[[folder]]`보다 앞, 맨 위에 둡니다. 표 아래에 둔 설정은 그 표에 속하게 되므로 ccam이 실행할 때마다, 그리고 `ccam doctor`에서 경고하며, 설정을 저장하는 명령은 옮길 때까지 거부합니다. ccam이 파일을 저장할 때 설정, 표, 계정의 위와 뒤에 있는 주석은 남깁니다. 이름을 바꾼 계정이나 그룹의 주석도 남깁니다. 삭제한 계정의 주석과 여러 줄에 걸친 값 안의 주석은 사라집니다 |
 | `~/.local/share/ccam/profiles/<name>/` | 계정마다의 `CLAUDE_CONFIG_DIR` |
+| `~/.local/share/ccam/desktop/<name>/` | 계정마다 Claude Desktop 창의 데이터 폴더 |
 | `~/.local/share/ccam/groups/<group>/` | 공유하는 설정, MCP 서버, 확장 기능, 대화 기록 |
 | `~/.local/state/ccam/` | 사용량 캐시, 한도 기록, 잠금, 메모 등의 상태(표 아래 목록 참고) |
 | `~/.local/bin/<shortcut>` | `ccwork` 같은 단축 명령. ccam을 가리키는 링크입니다 |
@@ -158,6 +179,7 @@ MCP 로그인은 복사하지 않습니다. 복사한 로그인은 다른 보유
 - ccam이 마지막으로 확인했을 때 `~/.claude`와 `~/.claude.json`에 있던 내용(`claude-home.json`). 대시보드는 그 뒤에 바뀐 것만 제안합니다
 - `/ccam:switch`와 한도 훅이 남긴 메모(`handoff/<account>/<session>.json`)
 - `ccam pick`, `ccam agent`, `auto_switch`가 각 계정을 마지막으로 고른 시각(`picks/<name>`. 고른 시각은 2분 동안 유효)
+- 대화가 다른 계정으로 옮겨 간 시각과 옮겨 간 계정, 180일 동안 보관(`moves/<session id>`)
 - 7일 동안 보관하는 `--brief`의 요약(`brief/<session>.md`)
 - 30일 동안 보관하는 `ccam agent`의 대화 기록(`agent/<session id>.json`)
 

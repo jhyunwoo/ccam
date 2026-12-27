@@ -1,10 +1,10 @@
 ---
 title: "所有账号的用量"
 description: "ccam usage 一次显示所有 Claude Code 账号的 5 小时限额、每周限额和模型限额用了多少，ccam statusline 则在 Claude Code 中显示账号和用量。"
-updated: 2026-12-22
+updated: 2026-12-27
 order: 3
 translation: machine
-sourceHash: "280466733786"
+sourceHash: "964d690e841c"
 ---
 
 `ccam usage` 一次列出所有账号各项限额的使用情况：5 小时限额、每周限额，以及各模型自己的每周限额（例如 Fable）。开始长任务之前，或者 Claude Code 提示快到限额时，可以用它看看哪个账号还有余量。`ccam statusline` 则在你工作时把账号名和用量显示在 Claude Code 的状态栏里。如果想看用量背后的 token 数和估算费用，`ccam ccusage` 会对所有账号的对话运行 [ccusage](https://ccusage.com)（[见下文](#tokens-and-costs-ccam-ccusage)）。
@@ -51,6 +51,16 @@ ccam usage --watch=10
 
 `--watch` 每 60 秒重新绘制一次报告，直到你按下 Ctrl+C；`--watch=10` 则每 10 秒一次。值为 0 或负数时也按 60 秒算。值要写在 `=` 后面：`--watch 10` 会被拒绝，并给出提示。
 
+### 先显示还有余量的账号
+
+```sh
+ccam usage --usable-first
+```
+
+`--usable-first` 先列出还有余量的账号，再列出已达限额的账号（最先恢复可用的排在前面），最后是用量未知的账号。不加这个选项时，账号按编号顺序排列。
+
+如果账号本周已用的比例比本周已过去的比例至少高出 15 个百分点，每周那一行的末尾会显示 `ahead of pace`。每周的第一天不显示。
+
 ### 详细信息和 JSON
 
 ```sh
@@ -89,6 +99,14 @@ ccam usage --no-cache
 登录已完全过期时，直接显示 `` login expired → `ccam login <name>` ``，不启动 Claude Code。Claude Code 把这个请求标为实验性功能，所以如果它不再响应，ccam 会显示保存的数据，`ccam doctor` 也会报告这个问题。如果 Claude Code 回答说它自己的查询失败了，ccam 会显示保存的数据，并附上 `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`，而不会当成没有限额的套餐。
 
 使用 `--dry-run` 时，ccam 不会启动 Claude Code（Claude Code 会写入账号文件夹），而是显示保存的数据。`usage_source` 可以设为 `live` 或 `claude`；`cache` 只能用在 `--source` 中。
+
+### 来自另一台计算机的用量
+
+```sh
+ccam usage --json | ssh laptop ccam usage import - --hold 10m
+```
+
+如果几台计算机运行的是同一批账号，可以让其中一台为所有计算机查询用量。`ccam usage import` 从文件读取 `ccam usage --json` 的输出，用 `-` 则从标准输入读取，并按邮箱和组织匹配账号。它不会读取或发送任何登录信息。`--hold 10m` 让接收的计算机在 10 分钟内不再自己查询这些账号的用量（最长一小时），`--hold 0` 则结束这种状态。超过一小时的输出会被拒绝，接收方的计算机上由 Claude Code 报告的限额则保持不变。
 
 ## 登录过期
 
@@ -143,6 +161,18 @@ ccam ccusage -a work,side weekly
 - 由 ccam 运行时，ccusage 只从 `./.ccusage` 和各账号文件夹读取设置（`ccusage.json`）。用 `--config` 可以指定其他文件：`ccam ccusage daily --config ~/.config/claude/ccusage.json`。由于 `bun x` 和 `npx` 在 ccam 自己的文件夹中启动，如果 `./.ccusage/ccusage.json` 存在而你没有指定文件，ccam 会用 `--config` 把它传过去；相对路径的 `--config` 则改成完整路径再传。这样 ccusage 会以 ccam 的文件夹为基准解析其他相对路径（例如 `--pi-path`），所以这些路径请写完整。
 - ccusage 会把路径中带逗号的文件夹当成两个文件夹，所以 ccam 会拒绝运行，并指出是哪个账号；请用 `-a` 把这个账号排除在外。
 - `ccusage` 是 ccam 的命令，所以名为 ccusage 的账号要用 `ccam run ccusage` 启动；`ccam doctor` 会提示这一点。
+
+## 每条提示词的 token 数：`ccam tokens`
+
+```sh
+ccam tokens
+ccam tokens --hours 72 --limit 0
+ccam tokens -a work --json
+```
+
+`ccam tokens` 根据这台计算机上的对话，统计最近 24 小时发送和接收的 token 数，先按账号汇总，再逐条列出最近的 25 条提示词。`--hours` 可以查看更早的记录，`--limit` 设置列出多少条提示词（0 表示只显示汇总），`-a` 只统计一个账号。它只显示数字、时间、模型和项目文件夹的名称，从不显示提示词或回复的文本。它不需要其他程序；要看费用，请用 `ccam ccusage`。
+
+账号共享对话历史时，ccam 以 Claude Code 写进对话的账号为准，并参考它自己对每段移动过的对话所做的记录。两者都无法确定账号的请求会列为 `?`。如果你手动以另一个账号恢复一段对话，它仍然计入这段对话最初所属的账号。
 
 ## 工作原理
 

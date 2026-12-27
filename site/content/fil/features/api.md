@@ -1,10 +1,10 @@
 ---
 title: "Mga API key account"
 description: "Nagdadagdag ang ccam add --api ng API key account (API ng Anthropic o gateway); binabasa ang key sa pagsisimula mula sa variable o command, at hindi iniimbak."
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 Sinisimulan ng API key account ang Claude Code gamit ang API key sa halip na login ng Claude subscription. Puwedeng para sa API ng Anthropic ang key, o para sa anumang endpoint na gumagamit ng parehong Messages format, gaya ng LiteLLM o OpenRouter gateway. Hindi iniimbak ng ccam ang key. Binabasa nito ang key tuwing magsisimula ang account, mula sa environment variable o sa command gaya ng password manager, at sa Claude Code process na iyon lang nito ibinibigay.
@@ -69,6 +69,20 @@ Sa bawat pagsisimula ng account, pagkatapos ng karaniwang mga pagsusuri at bago 
 
 Gaya ng dati, nananatili ang minanang environment ng mga account na may subscription login. Sa isang interactive session, puwedeng magtanong nang isang beses ang Claude Code kung gagamitin ang key na nakita nito sa environment.
 
+## Mga setup-token account
+
+Nagpi-print ang `claude setup-token` ng pangmatagalang token para sa isang Claude subscription, para sa mga computer na hindi ka makakapag-sign in gamit ang browser. Puwedeng simulan ng ccam ang isang account gamit ang ganoong token:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+Gaya ng sa API key, hindi iniimbak ng ccam ang token. Binabasa nito ito sa bawat pagsisimula at ipinapasa sa Claude Code na iyon bilang `CLAUDE_CODE_OAUTH_TOKEN`, matapos alisin ang parehong mga minanang variable.
+
+- Hindi sumasagot ang usage endpoint sa ganoong token. Ipinapakita ng `ccam usage` ang iniulat ng Claude Code sa status line o sa limit, at `usage not known yet` hanggang doon.
+- Kinukuha lang ng mga awtomatikong pagpili ang account kapag alam ang 5-oras na usage nito, at kapag may `--cross-org` o `cross_org = true` lang, dahil hindi masasabi ng ccam kung kaninong subscription ang token. Hindi kailanman inililipat ng `auto_switch` ang isang session papunta o mula rito.
+
 ## Kaligtasan at mga espesyal na kaso
 
 - Hindi kailanman isinusulat ang key sa `config.toml`, sa cache o sa log, at hindi ito binabasa ng `ccam --dry-run gw`: hindi pinapatakbo ng dry run ang source na `command:`. Ipinapakita na lang ng dry run ang endpoint, ang model at kung saan galing ang key:
@@ -83,6 +97,7 @@ Gaya ng dati, nananatili ang minanang environment ng mga account na may subscrip
 - Tinatanggihan ng `ccam login` at `ccam logout` ang API key account, dahil wala itong login. Ipinapakita ng `ccam doctor` ang endpoint nito at kung saan galing ang key, at nagbababala ito kapag walang laman ang variable ng `env:`.
 - `no limits (API)` ang ipinapakita ng `ccam usage` para rito. Sa mga subscription account lang pumipili ang `ccam next --auto`, `--fallback` at `ccam pick`, dahil walang 5-oras o lingguhang limit ang API key na maikukumpara.
 - Nalalapat sa bawat account sa group, pati sa mga API key account, ang shared na `settings.json` na may `env` block o `apiKeyHelper`. Huwag isama sa shared na settings ang mga setting ng provider, o ilagay ang API key account sa group na walang `settings`.
+- Nananatili sa account nito ang key o token: kapag nagsimula ka ng ibang account mula sa loob ng session ng account na ito, hindi ito ipinapasa ng ccam.
 
 ## Kaugnay
 

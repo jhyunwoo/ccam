@@ -1,10 +1,10 @@
 ---
 title: "ccam 如何選擇帳號"
 description: "沒有指定帳號時，ccam 會依資料夾、輪流順序或用量選擇帳號。本頁說明 ccam next、--fallback、ccam pick、ccam agent 和 auto_switch 背後的規則。"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 指定帳號時，例如 `ccam work` 或 `ccwork` 這類快捷指令，ccam 就啟動那個帳號。其他啟動方式則由 ccam 依三種規則之一替你選擇：你所在的資料夾、輪流，或各帳號的限制已經用掉多少。本頁說明這三種規則、哪個指令用哪一種、可以替帳號設定的優先順序，以及哪些帳號絕不會被選中。
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`、`--auto`、`--fallback`、`ccam pick`、`ccam agent` 和 `auto_switch` 會排除：
 
 - 沒有可用登入資訊的帳號：從未登入、已登出，或登入資訊已完全過期（用 `ccam login <name>` 解決）；
+- 你用 `ccam config set <name>.auto false` 排除的帳號，或在儀表板的 Accounts 分頁用 `t` 排除的帳號。`ccam <name>` 仍然可以啟動它們，`auto_switch` 也仍會在它們自己的工作階段達到限制時，把工作階段移走；
 - 使用 API 金鑰的帳號，包括 Console 登入，因為它們沒有方案限制（[API 金鑰帳號](/features/api)）；
 - 依用量選擇時，用量達 100% 的帳號，以及 5 小時用量未知的帳號（但請參閱上面的「已滿」等級）；
+- 使用 `claude setup-token` 產生的權杖的帳號，除非你允許其他組織，因為 ccam 無法得知這個權杖屬於誰的訂閱（[Setup-token 帳號](/features/api#setup-token-accounts)）；
 - 使用 `ccam agent` 時，呼叫它的那個帳號，使用 `--pane` 時除外（[在 herdr 中](/features/agent#in-herdr)）。
 
 儀表板的 `n` 和 `ccam usage` 的最後一行只看用量數字，不檢查登入資訊，所以可能列出登入已過期的帳號。`ccam next --auto` 則會略過這種帳號。
@@ -155,11 +157,12 @@ priority = 2
 
 ## 設定
 
-適用於所有帳號的設定要放在 `config.toml` 的最上方，位於第一個 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之前。放在其中任何一個下方的設定都會屬於那個表格：ccam 每次啟動時都會發出警告，而會儲存設定的指令在它移走之前都會拒絕執行。
+適用於所有帳號的設定要放在 `config.toml` 的最上方，位於第一個 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之前。放在其中任何一個下方的設定都會屬於那個表格：ccam 每次啟動時都會發出警告，而會儲存設定的指令在它移走之前都會拒絕執行。`ccam config set <setting> <value>` 可以不開啟檔案就變更設定。
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | 設定 | 單一指令的選項 | 預設值 |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | 無 | 無：`auto_max_usage` 適用於每個區間 |
+| 帳號的 `max_usage` | `--max-usage <1-100>` | 無：以 `auto_max_usage` 為準 |
+| 帳號的 `auto` | 無 | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`，或儀表板的 Settings 分頁 | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | 無 | `false` |

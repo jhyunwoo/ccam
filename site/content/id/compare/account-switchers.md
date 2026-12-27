@@ -1,10 +1,10 @@
 ---
 title: "ccam dan pengalih akun Claude Code lainnya"
 description: "Perbandingan ccam dengan Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux, dan pengalih akun Claude Code lain: fitur, harga, kecepatan, dan kecocokan."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Alat untuk berganti akun Claude Code memakai salah satu dari dua pendekatan. Sebagian besar menukar login di dalam satu folder `~/.claude`, sehingga hanya satu akun yang aktif pada satu waktu. Sebagian lagi, termasuk ccam, memberi setiap akun folder sendiri dengan `CLAUDE_CONFIG_DIR`, sehingga semua akun tetap login dan beberapa akun bisa berjalan bersamaan. ccam menambahkan pengaturan dan server MCP bersama, dan bisa melanjutkan percakapan di folder akun lain. Paradev adalah aplikasi desktop untuk menjalankan banyak agen coding, dengan pergantian akun sebagai salah satu fiturnya.
@@ -66,9 +66,9 @@ Dalam semua kasus, langganan Claude Anda dibayar ke Anthropic. Tidak ada alat di
 | Memilih item yang dibagikan antarakun | Per item, per grup | Daftar tetap | Pengaturan dan riwayat | Pengaturan dan riwayat | Riwayat | Semua atau tidak sama sekali | Ekstensi, per item | Satu folder | Satu folder | Satu folder |
 | Akun per folder proyek | Ya | – | Ya | – | Ya | – | Ya | Ya | – | – |
 | Kunci API | Ya | Ya | Ya, kecuali dengan `cswap run` | Ya | Ya | Ya | Ya | – | – | – |
-| Jumlah token atau biaya | Lewat ccusage | Keduanya | Token | Keduanya | Keduanya | Keduanya | Keduanya | Token | Keduanya | – |
+| Jumlah token atau biaya | Token; biaya lewat ccusage | Keduanya | Token | Keduanya | Keduanya | Keduanya | Keduanya | Token | Keduanya | – |
 | Agen coding lain | Tidak | Codex dan banyak lagi | Tidak | Codex, Droid | Codex | Codex | Codex, Gemini, dan lainnya | – | Tidak | Codex |
-| Antarmuka selain perintah | Dasbor terminal | Aplikasi desktop | Dasbor terminal, menu bar | Dasbor web, menu bar | Dasbor terminal | Dasbor terminal | Dasbor terminal dan web | – | Menu bar, widget | Menu bar |
+| Antarmuka selain perintah | Dasbor terminal, menu bar lewat SwiftBar | Aplikasi desktop | Dasbor terminal, menu bar | Dasbor web, menu bar | Dasbor terminal | Dasbor terminal | Dasbor terminal dan web | – | Menu bar, widget | Menu bar |
 | Membuat git worktree per agen | Hanya sesi Remote Control | Ya | Hanya sesi Remote Control | – | Dengan plugin-nya | – | – | – | – | – |
 | Output JSON untuk skrip | Ya | Ya | Ya | Ya | Ya | Ya | Ya | Beberapa perintah | – | – |
 
@@ -77,13 +77,13 @@ Dalam semua kasus, langganan Claude Anda dibayar ke Anthropic. Tidak ada alat di
 | Alat | Keunggulannya | Di ccam |
 | --- | --- | --- |
 | Paradev | Satu jendela untuk banyak agen: worktree per tugas, diff dan pull request, workspace cloud, aplikasi ponsel, otomatisasi | Beberapa akun, penggunaannya, penyiapan dan riwayat bersama: ya. Dari ponsel: dengan [Remote Control milik Claude Code](/guides/remote-control). Worktree, diff, workspace cloud, dan otomatisasi: tidak |
-| claude-swap | Berpindah sebelum batas tercapai; satu jendela Claude Desktop per akun; ekspor dan impor akun | Memindahkan sesi hanya setelah batas tercapai; tanpa jendela Claude Desktop, tanpa ekspor |
+| claude-swap | Berpindah sebelum batas tercapai; satu jendela Claude Desktop per akun; ekspor dan impor akun | Satu jendela Claude Desktop per akun, dengan `ccam desktop` (macOS, Windows; eksperimental). Memindahkan sesi hanya setelah batas tercapai; tanpa ekspor |
 | CCS | Model pihak ketiga dan lokal, dasbor web, proxy yang menyebar permintaan | [Akun kunci API](/features/api) untuk endpoint berformat Anthropic, dasbor terminal; tanpa proxy |
 | clausona | Rute yang memilih akun per proses, server MCP aktif atau nonaktif per akun, plugin yang menjalankan sekumpulan worker | `ccam pick` dan `ccam next --auto` memilih berdasarkan penggunaan, grup menentukan akun mana yang mendapat server MCP, [`ccam agent`](/features/agent) menjalankan subagen di akun lain |
 | clauth | Rantai akun cadangan, menyerahkan prompt ke akun lain dari dalam Claude Code, pertanyaan izin di ponsel | `auto_switch` setelah batas tercapai, `ccam agent`; dari ponsel dengan Remote Control |
 | CAAM | Banyak agen, percobaan ulang `claude -p`, masa tunggu dan skor kesehatan, sinkronisasi lewat SSH | Percobaan ulang dengan `--fallback`, dan catatan batas yang melewati akun yang penuh; tanpa agen lain, tanpa sinkronisasi |
 | cux | Melanjutkan sesi yang terhenti dengan sendirinya, kumpulan akun per proyek, percobaan ulang setelah galat API | `auto_switch`, dan [satu akun per folder](/features/folder); tanpa kumpulan akun, tanpa percobaan ulang setelah galat API |
-| CCSwitcher, Claude Switcher | Penggunaan dan pergantian akun di menu bar macOS | Penggunaan di terminal, [dasbor](/features/dashboard), dan status line Claude Code; tanpa aplikasi menu bar |
+| CCSwitcher, Claude Switcher | Penggunaan dan pergantian akun di menu bar macOS | Penggunaan di terminal, [dasbor](/features/dashboard), dan status line Claude Code, serta di menu bar dengan `ccam menubar`, yang membutuhkan SwiftBar |
 
 ## Orca, T3 Code, dan cc-switch
 
@@ -186,10 +186,10 @@ ccam adalah biner statis berukuran sekitar 12 MB tanpa runtime yang perlu diinst
 - Paradev adalah workspace lengkap: membuat worktree, menampilkan diff dan pull request, menjalankan agen di cloud, dan punya aplikasi ponsel. ccam hanya menjalankan Claude Code.
 - claude-swap, clauth, dan CCSwitcher bisa menukar login di bawah sesi yang sedang berjalan sebelum akun mencapai batasnya, dan cux secara default memulai ulang sesi di akun berikutnya. ccam memindahkan proses `-p` dengan `--fallback`, dan hanya memindahkan sendiri sesi interaktif jika `auto_switch` aktif (Linux, macOS), itu pun hanya setelah Claude Code menghentikannya karena batas. Jika tidak, Anda sendiri yang memindahkannya, dibantu notifikasi saat batas tercapai dan `/ccam:switch`.
 - Di Windows tanpa Mode Pengembang, ccam bisa membagikan folder tetapi tidak bisa membagikan file tunggal seperti `settings.json` (dalam keadaan ini, `ccam add` yang pertama hanya membagikan server MCP dan ekstensi); claude-swap dan CCS menyalin file seperti itu di sana.
-- CCSwitcher, Claude Switcher, claude-swap, dan CCS menampilkan penggunaan di menu bar macOS.
+- CCSwitcher, Claude Switcher, claude-swap, dan CCS punya aplikasi menu bar macOS sendiri; menu ccam membutuhkan SwiftBar.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap, dan Claude Switcher juga mengelola Codex dan agen coding lainnya.
-- clausona juga bisa menyalakan dan mematikan server MCP per akun (di ccam, hal itu ditentukan oleh grup), menghitung sendiri biaya token lokal (ccam menyerahkan hal itu ke [ccusage](https://ccusage.com): `ccam ccusage`), dan menyertakan plugin Claude Code yang menjalankan sekumpulan worker di tmux dan terminal lain.
-- CAAM, CCSwitcher, dan Claude Switcher bisa diinstal dengan Homebrew, dan clauth serta CAAM menandatangani checksum rilisnya. ccam diinstal dengan skripnya sendiri, paket `.deb`, atau `go install`, dan memeriksa checksum tanpa tanda tangan.
+- clausona juga bisa menyalakan dan mematikan server MCP per akun (di ccam, hal itu ditentukan oleh grup), menghitung sendiri biaya token lokal (ccam menghitung token dengan `ccam tokens` dan menyerahkan biaya ke [ccusage](https://ccusage.com): `ccam ccusage`), dan menyertakan plugin Claude Code yang menjalankan sekumpulan worker di tmux dan terminal lain.
+- CAAM, CCSwitcher, dan Claude Switcher bisa diinstal dengan Homebrew, dan clauth serta CAAM menandatangani checksum rilisnya. ccam juga bisa diinstal dengan Homebrew, dan memeriksa checksum tanpa tanda tangan.
 
 ## Mana yang cocok?
 

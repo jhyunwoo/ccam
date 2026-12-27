@@ -1,10 +1,10 @@
 ---
 title: "Mức sử dụng của mọi tài khoản"
 description: "ccam usage hiện cùng lúc giới hạn 5 giờ, hàng tuần và theo mô hình của mọi tài khoản Claude Code. ccam statusline đưa tài khoản và mức sử dụng vào Claude Code."
-updated: 2026-12-22
+updated: 2026-12-27
 order: 3
 translation: machine
-sourceHash: "280466733786"
+sourceHash: "964d690e841c"
 ---
 
 `ccam usage` cho bạn thấy cùng lúc mọi tài khoản đã dùng bao nhiêu trong từng giới hạn: giới hạn 5 giờ, giới hạn hàng tuần và giới hạn hàng tuần riêng của từng mô hình (như Fable). Hãy xem trước khi bắt đầu một tác vụ dài, hoặc khi Claude Code báo sắp chạm giới hạn, để biết tài khoản nào còn hạn mức. `ccam statusline` đưa tên tài khoản và mức sử dụng của tài khoản đó lên dòng trạng thái của Claude Code trong lúc bạn làm việc. Muốn xem số token và chi phí ước tính đằng sau mức sử dụng, hãy dùng `ccam ccusage`: lệnh này chạy [ccusage](https://ccusage.com) trên các cuộc hội thoại của mọi tài khoản ([xem bên dưới](#tokens-and-costs-ccam-ccusage)).
@@ -51,6 +51,16 @@ ccam usage --watch=10
 
 `--watch` vẽ lại báo cáo mỗi 60 giây cho đến khi bạn nhấn Ctrl+C, còn `--watch=10` thì vẽ lại mỗi 10 giây. Giá trị từ 0 trở xuống cũng có nghĩa là 60. Giá trị phải đặt sau dấu `=`: `--watch 10` bị từ chối kèm gợi ý.
 
+### Tài khoản còn hạn mức lên trước
+
+```sh
+ccam usage --usable-first
+```
+
+`--usable-first` liệt kê các tài khoản còn hạn mức trước, rồi đến các tài khoản đang ở giới hạn, bắt đầu từ tài khoản dùng lại được sớm nhất, sau cùng là các tài khoản chưa rõ mức sử dụng. Khi không có tùy chọn này, các tài khoản xếp theo số thứ tự.
+
+Dòng hàng tuần kết thúc bằng `ahead of pace` khi tài khoản đã dùng nhiều hơn phần tuần đã trôi qua ít nhất 15 điểm. Dòng này không hiện trong ngày đầu của tuần.
+
 ### Chi tiết và JSON
 
 ```sh
@@ -89,6 +99,14 @@ ccam chờ 50 giây cho thông tin đăng nhập có access token đã hết h�
 Thông tin đăng nhập đã hết hạn hoàn toàn hiện `` login expired → `ccam login <name>` `` mà không khởi động Claude Code. Claude Code đánh dấu yêu cầu này là thử nghiệm, nên nếu một lúc nào đó Claude Code không trả lời yêu cầu này nữa, ccam hiện các con số đã lưu và `ccam doctor` báo lại việc đó. Khi Claude Code trả lời rằng lượt tra cứu của chính Claude Code thất bại, ccam hiện các con số đã lưu kèm `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, chứ không hiển thị như một gói không có giới hạn.
 
 Với `--dry-run`, ccam không khởi động Claude Code, vì Claude Code ghi vào thư mục tài khoản; thay vào đó, ccam hiện các con số đã lưu. `usage_source` nhận `live` hoặc `claude`; `cache` chỉ là lựa chọn của `--source`.
+
+### Mức sử dụng từ máy tính khác
+
+```sh
+ccam usage --json | ssh laptop ccam usage import - --hold 10m
+```
+
+Khi nhiều máy tính chạy cùng các tài khoản, một máy có thể tra cứu mức sử dụng cho tất cả. `ccam usage import` đọc đầu ra của `ccam usage --json` từ một tệp, hoặc từ đầu vào chuẩn với `-`, và ghép các tài khoản theo email và tổ chức. Không có thông tin đăng nhập nào được đọc hay gửi đi. `--hold 10m` khiến máy nhận không tự tra cứu các tài khoản đó trong 10 phút (tối đa một giờ); `--hold 0` chấm dứt việc này. Đầu ra cũ hơn một giờ bị từ chối, và giới hạn mà Claude Code đã báo trên máy nhận vẫn được giữ.
 
 ## Thông tin đăng nhập hết hạn
 
@@ -143,6 +161,18 @@ ccam chạy `ccusage` nếu đã cài, nếu không thì `bun x ccusage`, và n�
 - Khi chạy qua ccam, ccusage chỉ đọc cài đặt (`ccusage.json`) từ `./.ccusage` và các thư mục tài khoản. `--config` chỉ định một tệp khác: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Vì `bun x` và `npx` khởi động trong thư mục riêng của ccam, ccam truyền cho chúng `./.ccusage/ccusage.json` qua `--config` khi tệp đó tồn tại và bạn không chỉ định tệp nào, đồng thời đổi `--config` dạng tương đối thành đường dẫn đầy đủ. Khi đó, ccusage đọc các đường dẫn tương đối khác, như `--pi-path`, tính từ thư mục của ccam, nên hãy ghi chúng bằng đường dẫn đầy đủ.
 - ccusage sẽ hiểu thư mục có dấu phẩy trong đường dẫn thành hai thư mục, nên ccam từ chối thư mục đó và nêu tên tài khoản; hãy dùng `-a` để loại tài khoản đó ra.
 - `ccusage` là một lệnh của ccam, nên tài khoản tên ccusage phải khởi động bằng `ccam run ccusage`; `ccam doctor` cũng nhắc bạn như vậy.
+
+## Token theo từng prompt: `ccam tokens`
+
+```sh
+ccam tokens
+ccam tokens --hours 72 --limit 0
+ccam tokens -a work --json
+```
+
+`ccam tokens` đếm số token đã gửi và nhận trong 24 giờ qua, trước hết theo từng tài khoản, rồi theo từng prompt trong 25 prompt gần nhất, dựa trên các cuộc hội thoại có trên máy tính này. `--hours` nhìn ngược xa hơn, `--limit` đặt số prompt được liệt kê (0 để chỉ lấy tổng), và `-a` giới hạn ở một tài khoản. Lệnh này hiển thị số liệu, thời điểm, mô hình và tên thư mục dự án, không bao giờ hiển thị nội dung của prompt hay câu trả lời. Lệnh không cần chương trình nào khác; muốn xem chi phí, hãy dùng `ccam ccusage`.
+
+Khi các tài khoản dùng chung lịch sử, ccam dựa vào tài khoản mà Claude Code đã ghi vào cuộc hội thoại và vào ghi chú riêng của ccam về từng cuộc hội thoại mà ccam đã chuyển. Những yêu cầu mà cả hai nguồn đều không cho biết tài khoản được liệt kê là `?`. Cuộc hội thoại bạn tự làm tiếp bằng một tài khoản khác vẫn được tính cho tài khoản mà nó bắt đầu.
 
 ## Cách hoạt động
 

@@ -2,13 +2,13 @@
 title: "Référence des commandes"
 metaTitle: "Référence des commandes ccam"
 description: "Toutes les commandes et options de ccam, de ccam add et ccam <name> à ccam usage, ccam next et ccam doctor."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 translation: machine
-sourceHash: "28f919909806"
+sourceHash: "f980f020b5f4"
 ---
 
-Placez `--dry-run` avant une commande pour voir ce qu'elle ferait sans rien exécuter, par exemple `ccam --dry-run work`. L'option fonctionne au lancement de Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) et avec `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` et `doctor --fix`. Les commandes qui ne font que lire, comme `list`, `usage`, `share` et `ext`, l'acceptent et ne modifient rien de toute façon. Les autres la refusent plutôt que de s'exécuter, `group rename` compris.
+Placez `--dry-run` avant une commande pour voir ce qu'elle ferait sans rien exécuter, par exemple `ccam --dry-run work`. L'option fonctionne au lancement de Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) et avec `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` et `doctor --fix`. Les commandes qui ne font que lire, comme `list`, `usage`, `share` et `ext`, l'acceptent et ne modifient rien de toute façon. Les autres la refusent plutôt que de s'exécuter, `group rename` compris.
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ Placez `--dry-run` avant une commande pour voir ce qu'elle ferait sans rien exé
 - `ccam add side --shortcut ccside` crée en plus la commande `ccside`, qui lance `side`.
 - `ccam add ci --no-login` crée `ci` sans connexion ; connectez-vous plus tard avec `ccam login ci`.
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` ajoute un compte qui utilise une clé d'API au lieu d'une connexion Claude. ccam lit la clé à chaque lancement et ne la stocke jamais ([Comptes à clé d'API](/features/api)).
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI` ajoute un compte qui se connecte avec un jeton obtenu par `claude setup-token`, lu de la même façon à chaque lancement ([Comptes à jeton setup-token](/features/api#setup-token-accounts)).
 - `ccam login --expired` reconnecte l'un après l'autre tous les comptes dont la connexion ne fonctionne plus, y compris celles que Claude Code a effacées.
 - `ccam logout side` déconnecte `side`, et demande d'abord confirmation quand les connexions aux serveurs MCP partent avec celle du compte.
 - `ccam rename work job` renomme `work` en `job`. Sous macOS, le dossier garde son nom, car le trousseau range la connexion sous le chemin du dossier.
@@ -64,7 +65,9 @@ Les noms utilisent les caractères a-z, 0-9, `.`, `-` et `_`. Un nom ne peut êt
 
 ## Utilisation et changement de compte
 
-- `ccam usage` (ou `ccam u`) affiche l'utilisation sur 5 heures et sur la semaine de tous les comptes. `--watch` la redessine toutes les 60 secondes, `--json` la fournit aux scripts, et `--source claude` laisse Claude Code la consulter, si bien que ccam n'envoie aucun jeton.
+- `ccam usage` (ou `ccam u`) affiche l'utilisation sur 5 heures et sur la semaine de tous les comptes. `--watch` la redessine toutes les 60 secondes, `--json` la fournit aux scripts, et `--source claude` laisse Claude Code la consulter, si bien que ccam n'envoie aucun jeton. `--usable-first` place en tête les comptes qui ont de la marge.
+- `ccam usage import` reprend l'utilisation mesurée par un autre ordinateur ([Utilisation depuis un autre ordinateur](/features/usage#usage-from-another-computer)).
+- `ccam tokens` compte les jetons que chaque compte et chaque prompt ont envoyés et reçus au cours des dernières 24 heures ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` poursuit la dernière conversation de ce dossier avec le compte suivant ; avec `--brief`, elle repart sous la forme d'une nouvelle conversation, à partir d'un résumé de la précédente.
 - `ccam next --auto` lance le compte qui a le plus de marge. `--max-usage 80` privilégie les comptes sous 80 %, et `--wait` attend une réinitialisation quand aucun compte n'a de marge.
 - `ccam next -c --auto --dsp` fait les deux et démarre Claude Code avec `--dangerously-skip-permissions`.
@@ -84,6 +87,23 @@ Les noms utilisent les caractères a-z, 0-9, `.`, `-` et `_`. Un nom ne peut êt
 - Avec `auto_switch = true` dans `config.toml` (Linux et macOS ; désactivé par défaut), le hook de limite met aussi fin à une session interactive lancée par ccam et la poursuit sur un autre compte qui a de la marge, mais seulement sur un compte du même type : un autre siège de la même organisation, ou une autre offre personnelle ([`auto_switch`](/features/auto-switch)).
 
 Voir [Continuer quand la limite est atteinte](/features/next), [Choisir un compte pour les scripts](/features/pick), [Sous-agents sur d'autres comptes](/features/agent) et [Sessions en arrière-plan de tous les comptes](/features/agents).
+
+## Réglages
+
+- `ccam config` liste tous les réglages et leur valeur, et `ccam config --help` explique chacun d'eux.
+- `ccam config set auto_max_usage 80` modifie un réglage, après avoir vérifié la valeur.
+- `ccam config set work.auto false` exclut `work` des choix automatiques ; `ccam work` le lance toujours.
+- `ccam config set work.slot 1` change le numéro de `work`. Un numéro déjà pris est échangé.
+- `ccam config unset auto_max_usage` remet un réglage à sa valeur par défaut.
+
+Les réglages d'un compte s'écrivent `<account>.<setting>` : `auto`, `max_usage`, `priority` et `slot`. `ccam config get <setting>` affiche une seule valeur pour un script, et `ccam config path` indique où se trouve `config.toml`. Ce que font les réglages des choix automatiques est expliqué dans [Comment ccam choisit un compte](/docs/account-selection#settings).
+
+## Barre de menus et Claude Desktop
+
+- `ccam menubar install` place l'utilisation de tous les comptes dans la barre de menus de macOS, avec [SwiftBar](https://github.com/swiftbar/SwiftBar) (`brew install swiftbar`). Le menu ouvre aussi Claude Code avec un compte, définit le compte par défaut et active ou désactive les choix automatiques pour un compte. `ccam menubar uninstall` le supprime.
+- `ccam desktop work` ouvre une fenêtre Claude Desktop pour `work`, à côté de votre fenêtre habituelle et de celles de vos autres comptes. `ccam desktop` liste les fenêtres, et `ccam desktop work --delete` supprime le dossier de l'une d'elles.
+
+`ccam desktop` est expérimental et fonctionne sous macOS et Windows. Chaque fenêtre est l'application installée, lancée sur un dossier de données propre avec `--user-data-dir`. Anthropic ne documente pas cette option pour Claude Desktop : une version ultérieure peut cesser de l'accepter. Connectez-vous une fois dans chaque fenêtre : ccam ne copie aucune connexion et ne vérifie pas avec quel compte vous vous connectez. Votre Claude Desktop habituel et ses données ne sont ni lus ni modifiés. Sous Windows, l'application doit être installée pour l'utilisateur, et une fenêtre fermée continue de tourner jusqu'à ce que vous choisissiez **File**, puis **Exit**.
 
 ## Partage
 
@@ -144,6 +164,7 @@ Les connexions MCP ne sont pas copiées, car une connexion copiée déconnecte s
 | --- | --- |
 | `~/.config/ccam/config.toml` | Les comptes, les groupes et les réglages (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Les réglages se placent en haut, au-dessus du premier `[[group]]`, `[[profile]]` ou `[[folder]]` : un réglage placé sous une table appartient à cette table ; ccam le signale donc à chaque lancement et dans `ccam doctor`, et les commandes qui enregistrent la configuration refusent tant qu'il n'a pas été déplacé. Quand ccam enregistre le fichier, il conserve les commentaires placés au-dessus et après les réglages, les tables et les comptes ; ceux d'un compte ou d'un groupe que vous renommez sont conservés aussi ; ceux d'un compte que vous supprimez disparaissent, tout comme les commentaires à l'intérieur d'une valeur qui s'étend sur plusieurs lignes |
 | `~/.local/share/ccam/profiles/<name>/` | Le `CLAUDE_CONFIG_DIR` de chaque compte |
+| `~/.local/share/ccam/desktop/<name>/` | Le dossier de données de la fenêtre Claude Desktop de chaque compte |
 | `~/.local/share/ccam/groups/<group>/` | Paramètres, serveurs MCP, extensions et historique partagés |
 | `~/.local/state/ccam/` | Cache d'utilisation, relevés de limite, verrous, notes et autres états (voir la liste sous le tableau) |
 | `~/.local/bin/<shortcut>` | Commandes raccourcis comme `ccwork`, des liens vers ccam |
@@ -158,6 +179,7 @@ Le dossier d'état contient :
 - ce que `~/.claude` et `~/.claude.json` contenaient la dernière fois que ccam les a consultés, pour que le tableau de bord ne propose que ce qui a changé depuis (`claude-home.json`) ;
 - les notes que laissent `/ccam:switch` et le hook de limite (`handoff/<account>/<session>.json`) ;
 - le moment où `ccam pick`, `ccam agent` ou `auto_switch` a choisi chaque compte pour la dernière fois (`picks/<name>` ; un choix compte pendant 2 minutes) ;
+- le moment où une conversation est passée à un autre compte, et lequel, conservé 180 jours (`moves/<session id>`) ;
 - les résumés de `--brief`, conservés 7 jours (`brief/<session>.md`) ;
 - les conversations menées par `ccam agent`, conservées 30 jours (`agent/<session id>.json`).
 

@@ -1,10 +1,10 @@
 ---
 title: "APIキーのアカウント"
 description: "ccam add --apiは、AnthropicのAPIやゲートウェイ用のAPIキーのアカウントを追加します。キーは起動時に変数かコマンドから読み、保存しません。"
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 APIキーのアカウントは、Claudeのサブスクリプションのログインではなく、APIキーでClaude Codeを起動します。キーはAnthropicのAPI用でも、LiteLLMやOpenRouterのゲートウェイのように同じMessages形式に対応した任意のエンドポイント用でもかまいません。ccamはキーを保存しません。アカウントを起動するたびに、環境変数か、パスワードマネージャーなどのコマンドからキーを読み、そのClaude Codeのプロセスだけに渡します。
@@ -69,6 +69,20 @@ model = 'claude-sonnet-5-5'
 
 サブスクリプションのログインを使うアカウントは、これまでどおり、引き継いだ環境をそのまま使います。対話型のセッションでは、環境にあるキーを使うかどうかを、Claude Codeが一度尋ねることがあります。
 
+## setup-tokenのアカウント
+
+`claude setup-token`は、Claudeのサブスクリプション用の長期間有効なトークンを出力します。ブラウザーでログインできないコンピューター向けです。ccamは、このトークンでアカウントを起動できます。
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+APIキーと同じく、ccamはトークンを保存しません。起動のたびに読み取り、同じ変数を取り除いたうえで、そのClaude Codeに`CLAUDE_CODE_OAUTH_TOKEN`として渡します。
+
+- 使用量エンドポイントは、このトークンには応答しません。`ccam usage`は、Claude Codeがステータスラインや上限のときに報告した内容を表示し、それまでは`usage not known yet`と表示します。
+- 自動選択の対象になるのは、5時間の使用量がわかっているアカウントだけで、しかも`--cross-org`か`cross_org = true`を指定した場合に限ります。ccamはトークンがだれの契約のものかわからないためです。`auto_switch`は、このアカウントへもこのアカウントからも、セッションを移しません。
+
 ## 安全性と特殊なケース
 
 - キーが`config.toml`、キャッシュ、ログに書き込まれることはなく、`ccam --dry-run gw`もキーを読みません。ドライランでは`command:`のソースは実行されません。代わりにドライランは、エンドポイント、モデル、キーの取得元を表示します。
@@ -83,6 +97,7 @@ model = 'claude-sonnet-5-5'
 - APIキーのアカウントにはログインがないので、`ccam login`と`ccam logout`は受け付けません。`ccam doctor`はエンドポイントとキーのソースを表示し、`env:`の変数が空なら警告します。
 - `ccam usage`では、このアカウントに`no limits (API)`と表示されます。APIキーには比べるべき5時間や週間の上限がないので、`ccam next --auto`、`--fallback`、`ccam pick`はサブスクリプションのアカウントの中からだけ選びます。
 - `env`ブロックや`apiKeyHelper`を含む共有の`settings.json`は、APIキーのアカウントも含め、グループのすべてのアカウントに適用されます。プロバイダーの設定は共有の設定に入れないか、APIキーのアカウントを、`settings`を共有しないグループに入れてください。
+- キーやトークンはそのアカウントの中だけで使われます。このアカウントのセッションの中からほかのアカウントを起動しても、ccamはそれを渡しません。
 
 ## 関連項目
 

@@ -2,13 +2,13 @@
 title: "Referensi perintah"
 metaTitle: "Referensi perintah ccam"
 description: "Semua perintah dan opsi ccam, dari ccam add dan ccam <name> sampai ccam usage, ccam next, dan ccam doctor."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 translation: machine
-sourceHash: "28f919909806"
+sourceHash: "f980f020b5f4"
 ---
 
-Tulis `--dry-run` sebelum perintah untuk melihat apa yang akan dilakukannya tanpa benar-benar menjalankannya, misalnya `ccam --dry-run work`. Opsi ini berlaku saat menjalankan Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) dan untuk `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall`, serta `doctor --fix`. Perintah yang hanya membaca, seperti `list`, `usage`, `share`, dan `ext`, menerimanya dan memang tidak mengubah apa pun. Perintah lainnya menolak berjalan jika diberi opsi ini, termasuk `group rename`.
+Tulis `--dry-run` sebelum perintah untuk melihat apa yang akan dilakukannya tanpa benar-benar menjalankannya, misalnya `ccam --dry-run work`. Opsi ini berlaku saat menjalankan Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) dan untuk `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall`, serta `doctor --fix`. Perintah yang hanya membaca, seperti `list`, `usage`, `share`, dan `ext`, menerimanya dan memang tidak mengubah apa pun. Perintah lainnya menolak berjalan jika diberi opsi ini, termasuk `group rename`.
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ Tulis `--dry-run` sebelum perintah untuk melihat apa yang akan dilakukannya tanp
 - `ccam add side --shortcut ccside` juga membuat perintah `ccside`, yang menjalankan `side`.
 - `ccam add ci --no-login` membuat `ci` tanpa login; login nanti dengan `ccam login ci`.
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` menambahkan akun yang memakai kunci API, bukan login Claude. ccam membaca kunci itu setiap kali akun dijalankan dan tidak pernah menyimpannya ([Akun kunci API](/features/api)).
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI` menambahkan akun yang login dengan token dari `claude setup-token`, yang dibaca setiap kali akun dijalankan dengan cara yang sama ([Akun setup-token](/features/api#setup-token-accounts)).
 - `ccam login --expired` menjalankan login satu per satu untuk setiap akun yang login-nya tidak berfungsi lagi, termasuk login yang sudah dihapus Claude Code.
 - `ccam logout side` me-logout `side`, dan bertanya dulu jika info masuk MCP ikut terhapus bersama login itu.
 - `ccam rename work job` mengganti nama `work` menjadi `job`. Di macOS, nama foldernya tetap, karena Rantai Kunci (Keychain) menyimpan login menurut path folder.
@@ -64,7 +65,9 @@ Nama pintasan memakai karakter a-z, 0-9, `.`, `-`, dan `_`. Nama itu tidak boleh
 
 ## Penggunaan dan perpindahan akun
 
-- `ccam usage` (atau `ccam u`) menampilkan penggunaan 5 jam dan mingguan semua akun. `--watch` menggambar ulang tampilannya setiap 60 detik, `--json` mencetaknya untuk skrip, dan `--source claude` menyerahkan pengecekan ke Claude Code, sehingga ccam tidak mengirim token apa pun.
+- `ccam usage` (atau `ccam u`) menampilkan penggunaan 5 jam dan mingguan semua akun. `--watch` menggambar ulang tampilannya setiap 60 detik, `--json` mencetaknya untuk skrip, dan `--source claude` menyerahkan pengecekan ke Claude Code, sehingga ccam tidak mengirim token apa pun. `--usable-first` menampilkan akun yang punya sisa kuota lebih dulu.
+- `ccam usage import` mengambil alih penggunaan yang diukur komputer lain ([Penggunaan dari komputer lain](/features/usage#usage-from-another-computer)).
+- `ccam tokens` menghitung token yang dikirim dan diterima setiap akun dan setiap prompt dalam 24 jam terakhir ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` melanjutkan percakapan terakhir di folder ini sebagai akun berikutnya; dengan `--brief`, sebagai percakapan baru yang dimulai dari ringkasan percakapan terakhir.
 - `ccam next --auto` menjalankan akun dengan sisa kuota terbanyak. `--max-usage 80` mendahulukan akun yang penggunaannya di bawah 80%, dan `--wait` menunggu reset jika tidak ada akun yang punya sisa kuota.
 - `ccam next -c --auto --dsp` melakukan keduanya dan menjalankan Claude Code dengan `--dangerously-skip-permissions`.
@@ -84,6 +87,23 @@ Nama pintasan memakai karakter a-z, 0-9, `.`, `-`, dan `_`. Nama itu tidak boleh
 - Jika `auto_switch = true` di `config.toml` (Linux dan macOS; nonaktif secara default), hook batas juga mengakhiri sesi interaktif yang dimulai ccam dan melanjutkannya di akun lain yang masih punya sisa kuota, tetapi hanya akun yang sejenis: kursi lain dari organisasi yang sama, atau paket pribadi lain ([`auto_switch`](/features/auto-switch)).
 
 Lihat [Melanjutkan saat batas tercapai](/features/next), [Memilih akun untuk skrip](/features/pick), [Subagen di akun lain](/features/agent), dan [Sesi latar belakang semua akun](/features/agents).
+
+## Pengaturan
+
+- `ccam config` menampilkan semua pengaturan beserta nilainya, dan `ccam config --help` menjelaskan masing-masing.
+- `ccam config set auto_max_usage 80` mengubah pengaturan, setelah nilainya diperiksa.
+- `ccam config set work.auto false` mengeluarkan `work` dari pilihan otomatis; `ccam work` tetap menjalankannya.
+- `ccam config set work.slot 1` mengubah nomor `work`. Nomor yang sedang dipakai ditukar.
+- `ccam config unset auto_max_usage` mengembalikan pengaturan ke default-nya.
+
+Pengaturan satu akun ditulis `<account>.<setting>`: `auto`, `max_usage`, `priority`, dan `slot`. `ccam config get <setting>` mencetak satu nilai untuk skrip, dan `ccam config path` mencetak lokasi `config.toml`. Fungsi pengaturan untuk pilihan otomatis dijelaskan di [Cara ccam memilih akun](/docs/account-selection#settings).
+
+## Menu bar dan Claude Desktop
+
+- `ccam menubar install` menampilkan penggunaan semua akun di menu bar macOS, lewat [SwiftBar](https://github.com/swiftbar/SwiftBar) (`brew install swiftbar`). Dari menu itu Anda juga bisa membuka Claude Code sebagai salah satu akun, menetapkan akun default, dan menonaktifkan atau mengaktifkan pilihan otomatis untuk satu akun. `ccam menubar uninstall` menghapusnya.
+- `ccam desktop work` membuka jendela Claude Desktop untuk `work`, di samping jendela biasa Anda dan jendela akun lain. `ccam desktop` menampilkan daftar jendela, dan `ccam desktop work --delete` menghapus folder salah satunya.
+
+`ccam desktop` bersifat eksperimental dan berjalan di macOS dan Windows. Setiap jendela adalah aplikasi yang terinstal, dijalankan dengan folder data sendiri lewat `--user-data-dir`. Anthropic tidak mendokumentasikan opsi itu untuk Claude Desktop, jadi versi yang lebih baru bisa berhenti menerimanya. Login sekali di setiap jendela: ccam tidak menyalin login dan tidak memeriksa akun mana yang Anda pakai untuk login. Claude Desktop biasa Anda beserta datanya tidak dibaca atau diubah. Di Windows, aplikasi harus diinstal per pengguna, dan jendela yang sudah ditutup tetap berjalan sampai Anda memilih **File**, lalu **Exit**.
 
 ## Berbagi
 
@@ -144,6 +164,7 @@ Info masuk MCP tidak disalin, karena info masuk hasil salinan akan membuat pemeg
 | --- | --- |
 | `~/.config/ccam/config.toml` | Akun, grup, dan pengaturan (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Pengaturan ditulis di bagian atas, di atas `[[group]]`, `[[profile]]`, atau `[[folder]]` yang pertama. Pengaturan yang ditulis di bawah sebuah tabel dianggap milik tabel itu, sehingga ccam memperingatkannya di setiap peluncuran dan di `ccam doctor`, dan perintah yang menyimpan konfigurasi menolak berjalan sampai pengaturan itu dipindahkan. Saat ccam menyimpan file ini, komentar di atas dan sesudah pengaturan, tabel, dan akun tetap dipertahankan. Itu berlaku juga untuk komentar milik akun atau grup yang Anda ganti namanya; komentar milik akun yang Anda hapus ikut dihapus, begitu juga komentar di dalam nilai yang membentang beberapa baris |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` setiap akun |
+| `~/.local/share/ccam/desktop/<name>/` | Folder data jendela Claude Desktop setiap akun |
 | `~/.local/share/ccam/groups/<group>/` | Pengaturan, server MCP, ekstensi, dan riwayat bersama |
 | `~/.local/state/ccam/` | Cache penggunaan, catatan batas, lock, catatan percakapan, dan file status lainnya (lihat daftar di bawah tabel) |
 | `~/.local/bin/<shortcut>` | Perintah pintasan seperti `ccwork`, berupa tautan ke ccam |
@@ -158,6 +179,7 @@ Folder status itu berisi:
 - isi `~/.claude` dan `~/.claude.json` saat ccam terakhir melihatnya, supaya dasbor hanya menawarkan yang berubah sejak saat itu (`claude-home.json`);
 - catatan yang ditinggalkan `/ccam:switch` dan hook batas (`handoff/<account>/<session>.json`);
 - kapan terakhir kali `ccam pick`, `ccam agent`, atau `auto_switch` memilih setiap akun (`picks/<name>`; setiap pilihan berlaku selama 2 menit);
+- kapan sebuah percakapan pindah ke akun lain dan ke akun mana, disimpan selama 180 hari (`moves/<session id>`);
 - ringkasan dari `--brief`, disimpan selama 7 hari (`brief/<session>.md`);
 - percakapan yang dijalankan `ccam agent`, disimpan selama 30 hari (`agent/<session id>.json`).
 

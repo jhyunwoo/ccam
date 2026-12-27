@@ -1,7 +1,7 @@
 ---
 title: ccam and other Claude Code account switchers
 description: "ccam compared with Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux and other Claude Code account switchers: features, price, speed and best use."
-updated: 2026-12-26
+updated: 2026-12-27
 published: 2026-10-19
 order: 2
 translation: source
@@ -66,9 +66,9 @@ Your Claude subscriptions are paid to Anthropic in every case. No tool on this p
 | Choose which items accounts share | Each item, per group | Fixed list | Settings and history | Settings and history | History | All or nothing | Extensions, item by item | One folder | One folder | One folder |
 | Account per project folder | Yes | – | Yes | – | Yes | – | Yes | Yes | – | – |
 | API keys | Yes | Yes | Yes, not with `cswap run` | Yes | Yes | Yes | Yes | – | – | – |
-| Token counts or costs | Through ccusage | Both | Tokens | Both | Both | Both | Both | Tokens | Both | – |
+| Token counts or costs | Tokens; costs through ccusage | Both | Tokens | Both | Both | Both | Both | Tokens | Both | – |
 | Other coding agents | No | Codex and many more | No | Codex, Droid | Codex | Codex | Codex, Gemini and more | – | No | Codex |
-| Interface besides commands | Terminal dashboard | Desktop app | Terminal dashboard, menu bar | Web dashboard, menu bar | Terminal dashboard | Terminal dashboard | Terminal and web dashboards | – | Menu bar, widgets | Menu bar |
+| Interface besides commands | Terminal dashboard, menu bar through SwiftBar | Desktop app | Terminal dashboard, menu bar | Web dashboard, menu bar | Terminal dashboard | Terminal dashboard | Terminal and web dashboards | – | Menu bar, widgets | Menu bar |
 | Creates a git worktree per agent | Only Remote Control sessions | Yes | Only Remote Control sessions | – | With its plugins | – | – | – | – | – |
 | JSON output for scripts | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Some commands | – | – |
 
@@ -77,13 +77,13 @@ Your Claude subscriptions are paid to Anthropic in every case. No tool on this p
 | Tool | What it stands out for | In ccam |
 | --- | --- | --- |
 | Paradev | One window for many agents: a worktree per task, diffs and pull requests, cloud workspaces, phone apps, automations | Several accounts, their usage, shared setup and history: yes. From a phone: with [Claude Code's Remote Control](/guides/remote-control). Worktrees, diffs, cloud workspaces and automations: no |
-| claude-swap | Switches before the limit; a Claude Desktop window per account; export and import of accounts | Moves a session only after the limit; no Claude Desktop windows, no export |
+| claude-swap | Switches before the limit; a Claude Desktop window per account; export and import of accounts | A Claude Desktop window per account, with `ccam desktop` (macOS, Windows; experimental). Moves a session only after the limit; no export |
 | CCS | Third-party and local models, a web dashboard, a proxy that spreads requests | [API key accounts](/features/api) for endpoints in Anthropic's format, a terminal dashboard; no proxy |
 | clausona | Routes that choose an account per run, MCP servers on or off per account, plugins that run fleets of workers | `ccam pick` and `ccam next --auto` choose by usage, groups decide who gets the MCP servers, [`ccam agent`](/features/agent) runs subagents on other accounts |
 | clauth | A fallback chain, handing a prompt to another account from inside Claude Code, permission questions on a phone | `auto_switch` after the limit, `ccam agent`; from a phone with Remote Control |
 | CAAM | Many agents, retries of `claude -p`, cooldowns and health scores, sync over SSH | Retries with `--fallback`, and a limit record that skips full accounts; no other agents, no sync |
 | cux | Continues a stopped session by itself, a pool of accounts per project, retries after API errors | `auto_switch`, and [one account per folder](/features/folder); no pools, no retries after API errors |
-| CCSwitcher, Claude Switcher | Usage and switching in the macOS menu bar | Usage in the terminal, the [dashboard](/features/dashboard) and Claude Code's status line; no menu bar app |
+| CCSwitcher, Claude Switcher | Usage and switching in the macOS menu bar | Usage in the terminal, the [dashboard](/features/dashboard) and Claude Code's status line, and in the menu bar with `ccam menubar`, which needs SwiftBar |
 
 ## Orca, T3 Code and cc-switch
 
@@ -186,10 +186,10 @@ ccam is a static binary of about 12 MB with no runtime to install, for Linux, ma
 - Paradev is a whole workspace: it creates worktrees, shows diffs and pull requests, runs agents in the cloud and has phone apps. ccam only runs Claude Code.
 - claude-swap, clauth and CCSwitcher can switch the login under a running session before the account reaches its limit, and cux restarts the session on the next account by default. ccam switches `-p` runs with `--fallback`, and moves an interactive session by itself only with `auto_switch` on (Linux, macOS) and only after Claude Code has stopped it at a limit; otherwise you move it, with a notification at the limit and `/ccam:switch`.
 - On Windows without Developer Mode, ccam shares folders but cannot share single files such as `settings.json` (the first `ccam add` then shares only MCP servers and extensions); claude-swap and CCS copy them there instead.
-- CCSwitcher, Claude Switcher, claude-swap and CCS show usage in the macOS menu bar.
+- CCSwitcher, Claude Switcher, claude-swap and CCS have a macOS menu bar app of their own; ccam's menu needs SwiftBar.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap and Claude Switcher also manage Codex and other coding agents.
-- clausona also turns MCP servers on and off per account (ccam decides that by group), tracks local token cost itself (ccam hands that to [ccusage](https://ccusage.com): `ccam ccusage`), and ships Claude Code plugins that run fleets of workers in tmux and other terminals.
-- CAAM, CCSwitcher and Claude Switcher install with Homebrew, and clauth and CAAM sign their release checksums. ccam installs with its script, a `.deb` or `go install`, and checks checksums without a signature.
+- clausona also turns MCP servers on and off per account (ccam decides that by group), tracks local token cost itself (ccam counts tokens with `ccam tokens` and leaves costs to [ccusage](https://ccusage.com): `ccam ccusage`), and ships Claude Code plugins that run fleets of workers in tmux and other terminals.
+- CAAM, CCSwitcher and Claude Switcher install with Homebrew, and clauth and CAAM sign their release checksums. ccam installs with Homebrew too, and checks checksums without a signature.
 
 ## Which one fits?
 

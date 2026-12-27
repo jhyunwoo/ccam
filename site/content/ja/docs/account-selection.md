@@ -1,10 +1,10 @@
 ---
 title: "ccamがアカウントを選ぶしくみ"
 description: "アカウント名がないとき、ccamはフォルダー、順番、使用量のいずれかで選びます。ccam next、--fallback、ccam pick、ccam agent、auto_switchの選択規則を解説します。"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 `ccam work`と入力するか、`ccwork`のようなショートカットを使ってアカウントを指定すれば、ccamはそのアカウントを起動します。それ以外の起動では、今いるフォルダー、順番に回す方法、各アカウントが上限をどれだけ使ったか、という3つの規則のいずれかでccamがアカウントを選びます。このページでは、それぞれの規則の内容、どのコマンドがどの規則を使うか、アカウントに付けられる優先順位、選ばれることのないアカウントはどれかを説明します。
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`、`--auto`、`--fallback`、`ccam pick`、`ccam agent`、`auto_switch`は、次のアカウントを除外します。
 
 - 有効なログインがないアカウント。一度もログインしていない、ログアウトした、ログインの期限が完全に切れた、のいずれかに当たるもの（`ccam login <name>`で直せます）
+- `ccam config set <name>.auto false`で、またはダッシュボードのAccountsタブの`t`で、対象から外したアカウント。`ccam <name>`では引き続き起動でき、`auto_switch`も、そのアカウントのセッションが上限に達したときは別のアカウントに移します
 - Consoleのログインを含め、APIキーを使うアカウント。プランの上限がないためです（[APIキーのアカウント](/features/api)）
 - 使用量で選ぶ場合は、100%のアカウントと、5時間の使用量がわからないアカウント（ただし、上の「いっぱい」の段階で説明した例外があります）
+- `claude setup-token`のトークンを使うアカウント。ほかの組織を許可している場合を除きます。ccamはトークンがだれの契約のものかわからないためです（[setup-tokenのアカウント](/features/api#setup-token-accounts)）
 - `ccam agent`では、呼び出し元のアカウント（`--pane`を付けたときを除く。[herdrで使う](/features/agent#in-herdr)）
 
 ダッシュボードの`n`と`ccam usage`の最後の行は、使用量の数値だけを見て、ログインは確認しません。そのため、ログインの期限が切れたアカウントを示すことがあります。`ccam next --auto`はそのアカウントを飛ばします。
@@ -155,11 +157,12 @@ priority = 2
 
 ## 設定
 
-すべてのアカウントに適用する設定は、`config.toml`の先頭、最初の`[[group]]`、`[[profile]]`、`[[folder]]`より上に書きます。それらより下に書いた設定はそのテーブルの一部になってしまうので、ccamは起動のたびに警告し、設定を保存するコマンドは、その設定を移動するまで実行を拒否します。
+すべてのアカウントに適用する設定は、`config.toml`の先頭、最初の`[[group]]`、`[[profile]]`、`[[folder]]`より上に書きます。それらより下に書いた設定はそのテーブルの一部になってしまうので、ccamは起動のたびに警告し、設定を保存するコマンドは、その設定を移動するまで実行を拒否します。`ccam config set <setting> <value>`を使うと、ファイルを開かずに設定を変更できます。
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | 設定 | 1回のコマンドだけで指定 | デフォルト |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | なし | なし：`auto_max_usage`がすべての枠に適用される |
+| アカウントの`max_usage` | `--max-usage <1-100>` | なし：`auto_max_usage`が適用される |
+| アカウントの`auto` | なし | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`、またはダッシュボードのSettingsタブ | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | なし | `false` |

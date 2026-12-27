@@ -1,10 +1,10 @@
 ---
 title: "ccam અને બીજાં Claude Code એકાઉન્ટ સ્વિચર"
 description: "ccam ની Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux અને બીજાં Claude Code એકાઉન્ટ સ્વિચર સાથે સરખામણી: સુવિધા, કિંમત, ઝડપ અને ઉપયોગ."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Claude Code એકાઉન્ટ બદલવાનાં ટૂલ બેમાંથી એક રીત અપનાવે છે. મોટા ભાગનાં ટૂલ એક જ `~/.claude` ફોલ્ડરની અંદર લૉગિન બદલી નાખે છે, તેથી એક સમયે એક જ એકાઉન્ટ સક્રિય રહે છે. ccam સહિત બીજાં ટૂલ `CLAUDE_CONFIG_DIR` વડે દરેક એકાઉન્ટને પોતાનું ફોલ્ડર આપે છે, તેથી દરેક એકાઉન્ટ સાઇન ઇન રહે છે અને ઘણાં એકાઉન્ટ એકસાથે ચાલી શકે છે. ccam આમાં શેર કરેલાં સેટિંગ્સ અને MCP સર્વર ઉમેરે છે, અને વાતચીતને બીજા એકાઉન્ટના ફોલ્ડરમાં ચાલુ રાખે છે. Paradev ઘણાં coding agent ચલાવવાની ડેસ્કટૉપ ઍપ છે, અને એકાઉન્ટ સ્વિચિંગ તેની એક સુવિધા છે.
@@ -66,9 +66,9 @@ ccswap એ claude-swap નો fork છે, જે Codex નાં લૉગિ�
 | એકાઉન્ટ કઈ આઇટમ શેર કરે તે પસંદ કરવું | દરેક આઇટમ, ગ્રુપ પ્રમાણે | નક્કી કરેલી યાદી | સેટિંગ્સ અને ઇતિહાસ | સેટિંગ્સ અને ઇતિહાસ | ઇતિહાસ | બધું કે કંઈ નહીં | એક્સટેન્શન્સ, આઇટમ પ્રમાણે | એક ફોલ્ડર | એક ફોલ્ડર | એક ફોલ્ડર |
 | દરેક પ્રોજેક્ટ ફોલ્ડર માટે એક એકાઉન્ટ | હા | – | હા | – | હા | – | હા | હા | – | – |
 | API key | હા | હા | હા, `cswap run` સાથે નહીં | હા | હા | હા | હા | – | – | – |
-| ટોકન ગણતરી કે ખર્ચ | ccusage દ્વારા | બંને | ટોકન | બંને | બંને | બંને | બંને | ટોકન | બંને | – |
+| ટોકન ગણતરી કે ખર્ચ | ટોકન; ખર્ચ ccusage દ્વારા | બંને | ટોકન | બંને | બંને | બંને | બંને | ટોકન | બંને | – |
 | બીજા coding agent | ના | Codex અને બીજા ઘણા | ના | Codex, Droid | Codex | Codex | Codex, Gemini અને બીજા | – | ના | Codex |
-| કમાન્ડ સિવાયનું ઇન્ટરફેસ | ટર્મિનલ ડેશબોર્ડ | ડેસ્કટૉપ ઍપ | ટર્મિનલ ડેશબોર્ડ, menu bar | web ડેશબોર્ડ, menu bar | ટર્મિનલ ડેશબોર્ડ | ટર્મિનલ ડેશબોર્ડ | ટર્મિનલ અને web ડેશબોર્ડ | – | menu bar, widgets | menu bar |
+| કમાન્ડ સિવાયનું ઇન્ટરફેસ | ટર્મિનલ ડેશબોર્ડ, SwiftBar દ્વારા menu bar | ડેસ્કટૉપ ઍપ | ટર્મિનલ ડેશબોર્ડ, menu bar | web ડેશબોર્ડ, menu bar | ટર્મિનલ ડેશબોર્ડ | ટર્મિનલ ડેશબોર્ડ | ટર્મિનલ અને web ડેશબોર્ડ | – | menu bar, widgets | menu bar |
 | દરેક agent માટે git worktree બનાવે છે | ફક્ત Remote Control સેશન | હા | ફક્ત Remote Control સેશન | – | તેના plugin સાથે | – | – | – | – | – |
 | સ્ક્રિપ્ટ માટે JSON output | હા | હા | હા | હા | હા | હા | હા | કેટલાક કમાન્ડ | – | – |
 
@@ -77,13 +77,13 @@ ccswap એ claude-swap નો fork છે, જે Codex નાં લૉગિ�
 | ટૂલ | શેના માટે જાણીતું | ccam માં |
 | --- | --- | --- |
 | Paradev | ઘણાં agent માટે એક વિન્ડો: દરેક task માટે worktree, diff અને pull request, cloud workspace, ફોન ઍપ, automation | ઘણાં એકાઉન્ટ, તેમનો વપરાશ, શેર કરેલું સેટઅપ અને ઇતિહાસ: હા. ફોન પરથી: [Claude Code ના Remote Control](/guides/remote-control) વડે. Worktree, diff, cloud workspace અને automation: ના |
-| claude-swap | મર્યાદા પહેલાં સ્વિચ કરે છે; દરેક એકાઉન્ટ માટે Claude Desktop ની વિન્ડો; એકાઉન્ટનાં export અને import | સેશન ફક્ત મર્યાદા પછી ખસેડે છે; Claude Desktop ની વિન્ડો નથી, export નથી |
+| claude-swap | મર્યાદા પહેલાં સ્વિચ કરે છે; દરેક એકાઉન્ટ માટે Claude Desktop ની વિન્ડો; એકાઉન્ટનાં export અને import | દરેક એકાઉન્ટ માટે Claude Desktop ની વિન્ડો, `ccam desktop` વડે (macOS, Windows; પ્રાયોગિક). સેશન ફક્ત મર્યાદા પછી ખસેડે છે; export નથી |
 | CCS | થર્ડ-પાર્ટી અને લોકલ મૉડલ, web ડેશબોર્ડ, requests વહેંચતું proxy | Anthropic ના ફૉર્મેટવાળા endpoint માટે [API key એકાઉન્ટ](/features/api), ટર્મિનલ ડેશબોર્ડ; proxy નથી |
 | clausona | દરેક run માટે એકાઉન્ટ પસંદ કરતા routes, દરેક એકાઉન્ટ માટે MCP સર્વર ચાલુ કે બંધ, worker ના કાફલા ચલાવતાં plugin | `ccam pick` અને `ccam next --auto` વપરાશ પ્રમાણે પસંદ કરે છે, MCP સર્વર કોને મળે તે ગ્રુપ નક્કી કરે છે, [`ccam agent`](/features/agent) બીજાં એકાઉન્ટ પર subagent ચલાવે છે |
 | clauth | fallback chain, Claude Code ની અંદરથી prompt બીજા એકાઉન્ટને સોંપવો, ફોન પર permission ના પ્રશ્નો | મર્યાદા પછી `auto_switch`, `ccam agent`; ફોન પરથી Remote Control સાથે |
 | CAAM | ઘણાં agent, `claude -p` ના retry, cooldown અને health score, SSH પર sync | `--fallback` સાથે retry, અને ભરાઈ ગયેલાં એકાઉન્ટ છોડી દેતો મર્યાદાનો રેકૉર્ડ; બીજા agent નથી, sync નથી |
 | cux | અટકેલું સેશન જાતે ચાલુ રાખે છે, દરેક પ્રોજેક્ટ માટે એકાઉન્ટનો pool, API ભૂલો પછી retry | `auto_switch`, અને [દરેક ફોલ્ડર માટે એક એકાઉન્ટ](/features/folder); pool નથી, API ભૂલો પછી retry નથી |
-| CCSwitcher, Claude Switcher | macOS ના menu bar માં વપરાશ અને સ્વિચિંગ | ટર્મિનલમાં વપરાશ, [ડેશબોર્ડ](/features/dashboard) અને Claude Code ની સ્ટેટસ લાઇન; menu bar ઍપ નથી |
+| CCSwitcher, Claude Switcher | macOS ના menu bar માં વપરાશ અને સ્વિચિંગ | ટર્મિનલમાં વપરાશ, [ડેશબોર્ડ](/features/dashboard) અને Claude Code ની સ્ટેટસ લાઇન, અને `ccam menubar` વડે menu bar માં, જેને SwiftBar જોઈએ |
 
 ## Orca, T3 Code અને cc-switch
 
@@ -186,10 +186,10 @@ ccam Linux, macOS અને Windows માટેની લગભગ 12 MB ની
 - Paradev આખું workspace છે: તે worktree બનાવે છે, diff અને pull request બતાવે છે, cloud માં agent ચલાવે છે અને તેની ફોન ઍપ છે. ccam ફક્ત Claude Code ચલાવે છે.
 - claude-swap, clauth અને CCSwitcher ચાલતા સેશનની નીચેથી, એકાઉન્ટ મર્યાદાએ પહોંચે તે પહેલાં લૉગિન બદલી શકે છે, અને cux ડિફૉલ્ટ રીતે સેશનને આગલા એકાઉન્ટ પર ફરી શરૂ કરે છે. ccam `-p` run ને `--fallback` વડે સ્વિચ કરે છે. interactive સેશનને તે `auto_switch` ચાલુ હોય (Linux, macOS) ત્યારે જ જાતે ખસેડે છે, અને એ પણ Claude Code એ તેને મર્યાદાએ અટકાવ્યા પછી જ; બાકી સમયે મર્યાદાએ આવતા નોટિફિકેશન પછી તમે `/ccam:switch` વડે સેશન ખસેડો છો.
 - Developer Mode વગરના Windows પર ccam ફોલ્ડર શેર કરે છે, પણ `settings.json` જેવી એકલી ફાઇલો શેર કરી શકતું નથી (ત્યારે પહેલું `ccam add` ફક્ત MCP સર્વર અને એક્સટેન્શન્સ શેર કરે છે); claude-swap અને CCS ત્યાં તેમને કૉપિ કરે છે.
-- CCSwitcher, Claude Switcher, claude-swap અને CCS macOS ના menu bar માં વપરાશ બતાવે છે.
+- CCSwitcher, Claude Switcher, claude-swap અને CCS ની પોતાની macOS menu bar ઍપ છે; ccam ના મેનૂને SwiftBar જોઈએ.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap અને Claude Switcher Codex અને બીજા coding agent પણ સંભાળે છે.
-- clausona દરેક એકાઉન્ટ માટે MCP સર્વર ચાલુ-બંધ પણ કરે છે (ccam એ ગ્રુપ પ્રમાણે નક્કી કરે છે), લોકલ ટોકન ખર્ચ જાતે ગણે છે (ccam એ કામ [ccusage](https://ccusage.com) ને સોંપે છે: `ccam ccusage`), અને tmux તથા બીજાં ટર્મિનલમાં worker ના કાફલા ચલાવતાં Claude Code plugin પણ આપે છે.
-- CAAM, CCSwitcher અને Claude Switcher Homebrew થી ઇન્સ્ટૉલ થાય છે, અને clauth તથા CAAM તેમના રિલીઝ checksum પર સહી કરે છે. ccam તેની સ્ક્રિપ્ટ, `.deb` કે `go install` થી ઇન્સ્ટૉલ થાય છે, અને checksum સહી વગર તપાસે છે.
+- clausona દરેક એકાઉન્ટ માટે MCP સર્વર ચાલુ-બંધ પણ કરે છે (ccam એ ગ્રુપ પ્રમાણે નક્કી કરે છે), લોકલ ટોકન ખર્ચ જાતે ગણે છે (ccam ટોકન `ccam tokens` વડે ગણે છે અને ખર્ચ [ccusage](https://ccusage.com) ને સોંપે છે: `ccam ccusage`), અને tmux તથા બીજાં ટર્મિનલમાં worker ના કાફલા ચલાવતાં Claude Code plugin પણ આપે છે.
+- CAAM, CCSwitcher અને Claude Switcher Homebrew થી ઇન્સ્ટૉલ થાય છે, અને clauth તથા CAAM તેમના રિલીઝ checksum પર સહી કરે છે. ccam પણ Homebrew થી ઇન્સ્ટૉલ થાય છે, અને checksum સહી વગર તપાસે છે.
 
 ## તમારા માટે કયું યોગ્ય?
 

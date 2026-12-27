@@ -2,13 +2,13 @@
 title: "ข้อมูลอ้างอิงคำสั่ง"
 metaTitle: "ข้อมูลอ้างอิงคำสั่ง ccam"
 description: "คำสั่งและตัวเลือกทั้งหมดของ ccam ตั้งแต่ ccam add และ ccam <name> ไปจนถึง ccam usage, ccam next และ ccam doctor"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 translation: machine
-sourceHash: "28f919909806"
+sourceHash: "f980f020b5f4"
 ---
 
-ใส่ `--dry-run` ไว้หน้าคำสั่งเพื่อดูว่าคำสั่งจะทำอะไรโดยไม่ลงมือทำจริง เช่น `ccam --dry-run work` ใช้ได้ตอนเริ่ม Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) และใช้กับ `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` และ `doctor --fix` ได้ คำสั่งที่อ่านอย่างเดียว เช่น `list`, `usage`, `share` และ `ext` รับตัวเลือกนี้ได้ และไม่เปลี่ยนอะไรอยู่แล้ว ส่วนคำสั่งที่เหลือจะปฏิเสธแทนที่จะรัน รวมถึง `group rename` ด้วย
+ใส่ `--dry-run` ไว้หน้าคำสั่งเพื่อดูว่าคำสั่งจะทำอะไรโดยไม่ลงมือทำจริง เช่น `ccam --dry-run work` ใช้ได้ตอนเริ่ม Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) และใช้กับ `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` และ `doctor --fix` ได้ คำสั่งที่อ่านอย่างเดียว เช่น `list`, `usage`, `share` และ `ext` รับตัวเลือกนี้ได้ และไม่เปลี่ยนอะไรอยู่แล้ว ส่วนคำสั่งที่เหลือจะปฏิเสธแทนที่จะรัน รวมถึง `group rename` ด้วย
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ sourceHash: "28f919909806"
 - `ccam add side --shortcut ccside` สร้างคำสั่ง `ccside` สำหรับเริ่ม `side` ไปพร้อมกันด้วย
 - `ccam add ci --no-login` สร้าง `ci` โดยยังไม่เข้าสู่ระบบ แล้วค่อยเข้าสู่ระบบทีหลังด้วย `ccam login ci`
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` เพิ่มบัญชีที่ใช้ API key แทนการเข้าสู่ระบบ Claude ccam อ่านคีย์ทุกครั้งที่เริ่ม และไม่เก็บคีย์ไว้เลย ([บัญชี API key](/features/api))
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI` เพิ่มบัญชีที่เข้าสู่ระบบด้วยโทเค็นจาก `claude setup-token` ซึ่ง ccam อ่านทุกครั้งที่เริ่มแบบเดียวกัน ([บัญชี setup-token](/features/api#setup-token-accounts))
 - `ccam login --expired` ไล่เข้าสู่ระบบใหม่ทีละบัญชี ให้ทุกบัญชีที่การเข้าสู่ระบบใช้ไม่ได้แล้ว รวมถึงบัญชีที่ Claude Code ล้างการเข้าสู่ระบบทิ้งไป
 - `ccam logout side` ออกจากระบบ `side` และถ้าการลงชื่อเข้าใช้เซิร์ฟเวอร์ MCP จะหายไปพร้อมกับการเข้าสู่ระบบด้วย ccam จะถามก่อน
 - `ccam rename work job` เปลี่ยนชื่อ `work` เป็น `job` บน macOS โฟลเดอร์ยังใช้ชื่อเดิม เพราะพวงกุญแจ (Keychain) เก็บการเข้าสู่ระบบไว้ตามพาธของโฟลเดอร์
@@ -64,7 +65,9 @@ sourceHash: "28f919909806"
 
 ## การใช้งานและการสลับบัญชี
 
-- `ccam usage` (หรือ `ccam u`) แสดงการใช้งานช่วง 5 ชั่วโมงและรายสัปดาห์ของทุกบัญชี `--watch` แสดงผลใหม่ทุก 60 วินาที `--json` พิมพ์ออกมาให้สคริปต์ใช้ และ `--source claude` ให้ Claude Code เป็นฝ่ายดึงข้อมูล ccam จึงไม่ส่งโทเค็นใด ๆ
+- `ccam usage` (หรือ `ccam u`) แสดงการใช้งานช่วง 5 ชั่วโมงและรายสัปดาห์ของทุกบัญชี `--watch` แสดงผลใหม่ทุก 60 วินาที `--json` พิมพ์ออกมาให้สคริปต์ใช้ และ `--source claude` ให้ Claude Code เป็นฝ่ายดึงข้อมูล ccam จึงไม่ส่งโทเค็นใด ๆ `--usable-first` เรียงบัญชีที่เหลือโควตาไว้ก่อน
+- `ccam usage import` รับการใช้งานที่เครื่องอื่นวัดไว้มาใช้ ([การใช้งานจากเครื่องอื่น](/features/usage#usage-from-another-computer))
+- `ccam tokens` นับโทเค็นที่แต่ละบัญชีและแต่ละพรอมต์ส่งและรับในช่วง 24 ชั่วโมงที่ผ่านมา ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens))
 - `ccam next --continue` ไปต่อในการสนทนาล่าสุดของโฟลเดอร์นี้ด้วยบัญชีถัดไป ถ้าใส่ `--brief` จะเริ่มเป็นการสนทนาใหม่จากสรุปของการสนทนาล่าสุด
 - `ccam next --auto` เริ่มบัญชีที่เหลือโควตามากที่สุด `--max-usage 80` เลือกบัญชีที่ใช้ไปไม่ถึง 80% ก่อน และ `--wait` จะรอให้รีเซ็ตเมื่อไม่มีบัญชีไหนเหลือโควตา
 - `ccam next -c --auto --dsp` ทำทั้งสองอย่าง และเริ่ม Claude Code ด้วย `--dangerously-skip-permissions`
@@ -84,6 +87,23 @@ sourceHash: "28f919909806"
 - ถ้าตั้ง `auto_switch = true` ใน `config.toml` (Linux และ macOS ค่าเริ่มต้นปิด) hook ขีดจำกัดจะจบเซสชันแบบโต้ตอบที่ ccam เริ่มไว้ แล้วไปต่อในบัญชีอื่นที่เหลือโควตาด้วย แต่เฉพาะบัญชีประเภทเดียวกันเท่านั้น คือที่นั่งอื่นในองค์กรเดียวกัน หรือแพ็กเกจส่วนตัวอีกบัญชี ([`auto_switch`](/features/auto-switch))
 
 ดูเพิ่มเติมที่[ทำงานต่อเมื่อถึงขีดจำกัด](/features/next) [การเลือกบัญชีสำหรับสคริปต์](/features/pick) [Subagent บนบัญชีอื่น](/features/agent) และ[เซสชันเบื้องหลังของทุกบัญชี](/features/agents)
+
+## การตั้งค่า
+
+- `ccam config` แสดงการตั้งค่าทั้งหมดพร้อมค่า และ `ccam config --help` อธิบายแต่ละรายการ
+- `ccam config set auto_max_usage 80` เปลี่ยนการตั้งค่าหลังตรวจค่าก่อน
+- `ccam config set work.auto false` ตัด `work` ออกจากการเลือกอัตโนมัติ แต่ `ccam work` ยังเริ่มบัญชีนี้ได้
+- `ccam config set work.slot 1` เปลี่ยนหมายเลขของ `work` ถ้ามีบัญชีใช้หมายเลขนั้นอยู่แล้ว จะสลับหมายเลขกัน
+- `ccam config unset auto_max_usage` คืนการตั้งค่าเป็นค่าเริ่มต้น
+
+การตั้งค่าของแต่ละบัญชีเขียนเป็น `<account>.<setting>` ได้แก่ `auto`, `max_usage`, `priority` และ `slot` `ccam config get <setting>` พิมพ์ค่าเดียวให้สคริปต์ใช้ และ `ccam config path` พิมพ์ตำแหน่งของ `config.toml` ส่วนการตั้งค่าสำหรับการเลือกอัตโนมัติทำอะไรบ้าง ดูที่ [ccam เลือกบัญชีอย่างไร](/docs/account-selection#settings)
+
+## แถบเมนูและ Claude Desktop
+
+- `ccam menubar install` แสดงการใช้งานของทุกบัญชีในแถบเมนูของ macOS ผ่าน [SwiftBar](https://github.com/swiftbar/SwiftBar) (`brew install swiftbar`) เมนูนี้ยังเปิด Claude Code ในชื่อบัญชีที่เลือก ตั้งบัญชีเริ่มต้น และเปิดหรือปิดการเลือกอัตโนมัติของแต่ละบัญชีได้ด้วย `ccam menubar uninstall` ถอดออก
+- `ccam desktop work` เปิดหน้าต่าง Claude Desktop ของ `work` แยกจากหน้าต่างปกติของคุณและหน้าต่างของบัญชีอื่น `ccam desktop` แสดงรายการหน้าต่างเหล่านี้ และ `ccam desktop work --delete` ลบโฟลเดอร์ของหน้าต่างหนึ่ง
+
+`ccam desktop` เป็นแบบทดลองและใช้ได้บน macOS และ Windows แต่ละหน้าต่างคือแอปที่ติดตั้งไว้ เริ่มด้วยโฟลเดอร์ข้อมูลของตัวเองผ่าน `--user-data-dir` Anthropic ไม่ได้เขียนเอกสารตัวเลือกนี้ไว้สำหรับ Claude Desktop เวอร์ชันถัดไปจึงอาจเลิกรับ ให้เข้าสู่ระบบสักครั้งในแต่ละหน้าต่าง เพราะ ccam ไม่คัดลอกการเข้าสู่ระบบและไม่ตรวจว่าคุณเข้าสู่ระบบด้วยบัญชีไหน ccam ไม่อ่านและไม่เปลี่ยน Claude Desktop ปกติของคุณและข้อมูลของแอปนั้น บน Windows ต้องติดตั้งแอปแบบต่อผู้ใช้ และหน้าต่างที่ปิดแล้วจะยังทำงานอยู่จนกว่าคุณจะเลือก **File** แล้ว **Exit**
 
 ## การใช้ร่วมกัน
 
@@ -144,6 +164,7 @@ ccam ไม่คัดลอกการลงชื่อเข้าใช้
 | --- | --- |
 | `~/.config/ccam/config.toml` | บัญชี กลุ่ม และการตั้งค่า (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …) การตั้งค่าต้องอยู่ด้านบนสุด เหนือ `[[group]]`, `[[profile]]` หรือ `[[folder]]` ตัวแรก การตั้งค่าที่อยู่ใต้ตารางจะนับเป็นส่วนหนึ่งของตารางนั้น ccam จึงเตือนทุกครั้งที่เริ่มและใน `ccam doctor` และคำสั่งที่บันทึกการตั้งค่าจะปฏิเสธจนกว่าจะย้ายขึ้นไป เมื่อ ccam บันทึกไฟล์ จะเก็บคอมเมนต์เหนือและหลังการตั้งค่า ตาราง และบัญชีไว้ รวมถึงคอมเมนต์ของบัญชีหรือกลุ่มที่คุณเปลี่ยนชื่อ ส่วนคอมเมนต์ของบัญชีที่คุณลบจะหายไป รวมถึงคอมเมนต์ที่อยู่ในค่าที่ยาวหลายบรรทัดด้วย |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` ของแต่ละบัญชี |
+| `~/.local/share/ccam/desktop/<name>/` | โฟลเดอร์ข้อมูลของหน้าต่าง Claude Desktop ของแต่ละบัญชี |
 | `~/.local/share/ccam/groups/<group>/` | การตั้งค่า เซิร์ฟเวอร์ MCP ส่วนขยาย และประวัติที่ใช้ร่วมกัน |
 | `~/.local/state/ccam/` | แคชการใช้งาน บันทึกขีดจำกัด ล็อก บันทึกส่งต่อ และสถานะอื่น (ดูรายการใต้ตาราง) |
 | `~/.local/bin/<shortcut>` | คำสั่งลัดอย่าง `ccwork` ซึ่งเป็นลิงก์ไปยัง ccam |
@@ -158,6 +179,7 @@ ccam ไม่คัดลอกการลงชื่อเข้าใช้
 - สิ่งที่ `~/.claude` และ `~/.claude.json` มีอยู่ตอน ccam ดูครั้งล่าสุด เพื่อให้แดชบอร์ดเสนอเฉพาะสิ่งที่เปลี่ยนไปหลังจากนั้น (`claude-home.json`)
 - บันทึกส่งต่อที่ `/ccam:switch` และ hook ขีดจำกัดทิ้งไว้ (`handoff/<account>/<session>.json`)
 - เวลาล่าสุดที่ `ccam pick`, `ccam agent` หรือ `auto_switch` เลือกแต่ละบัญชี (`picks/<name>` โดยการเลือกแต่ละครั้งมีผล 2 นาที)
+- เวลาที่การสนทนาย้ายไปบัญชีอื่น และย้ายไปบัญชีไหน ซึ่งเก็บไว้ 180 วัน (`moves/<session id>`)
 - สรุปของ `--brief` ซึ่งเก็บไว้ 7 วัน (`brief/<session>.md`)
 - การสนทนาที่ `ccam agent` รัน ซึ่งเก็บไว้ 30 วัน (`agent/<session id>.json`)
 

@@ -1,10 +1,10 @@
 ---
 title: "API key वाले अकाउंट"
 description: "ccam add --api से Anthropic API या किसी gateway के लिए API key वाला अकाउंट जोड़ें; key हर लॉन्च पर variable या कमांड से पढ़ी जाती है, कभी सेव नहीं होती।"
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 API key वाला अकाउंट Claude Code को Claude सब्सक्रिप्शन के लॉगिन की जगह API key से शुरू करता है। key Anthropic के API की हो सकती है, या किसी भी ऐसे endpoint की जो उसी Messages फ़ॉर्मैट में बात करता हो, जैसे LiteLLM या OpenRouter gateway। ccam key सेव नहीं करता। अकाउंट जब भी शुरू होता है, ccam key को किसी environment variable से या password manager जैसी किसी कमांड से पढ़ता है, और केवल उसी Claude Code process को देता है।
@@ -69,6 +69,20 @@ model = 'claude-sonnet-5-5'
 
 सब्सक्रिप्शन लॉगिन वाले अकाउंट्स पहले की तरह वही environment पाते हैं जो उन्हें शुरू करने वाले shell से मिलता है। interactive session में Claude Code एक बार पूछ सकता है कि environment में मिली key इस्तेमाल करे या नहीं।
 
+## Setup-token वाले अकाउंट
+
+`claude setup-token` Claude सब्सक्रिप्शन के लिए एक लंबे समय तक चलने वाला token प्रिंट करता है, उन कंप्यूटरों के लिए जहाँ आप ब्राउज़र से साइन इन नहीं कर सकते। ccam ऐसे token से भी अकाउंट शुरू कर सकता है:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+API key की तरह ccam token को सेव नहीं करता। वह उसे हर लॉन्च पर पढ़ता है, वही inherited variables हटाने के बाद उसे उस Claude Code को `CLAUDE_CODE_OAUTH_TOKEN` के रूप में देता है।
+
+- usage endpoint ऐसे token का जवाब नहीं देता। `ccam usage` वही दिखाता है जो Claude Code ने स्टेटस लाइन में या सीमा पर बताया था, और तब तक `usage not known yet`।
+- अपने-आप होने वाले चुनाव इस अकाउंट को सिर्फ़ तब लेते हैं जब इसका 5 घंटे का उपयोग पता हो, और सिर्फ़ `--cross-org` या `cross_org = true` के साथ, क्योंकि ccam नहीं जान सकता कि token किसका सब्सक्रिप्शन है। `auto_switch` किसी session को इस अकाउंट पर या इससे कभी नहीं ले जाता।
+
 ## सुरक्षा और विशेष स्थितियाँ
 
 - ccam key को कभी `config.toml`, किसी cache या log में नहीं लिखता, और `ccam --dry-run gw` उसे पढ़ता भी नहीं: dry run में `command:` वाला स्रोत नहीं चलता। इसकी जगह dry run endpoint, मॉडल और यह दिखाता है कि key कहाँ से आती है:
@@ -83,6 +97,7 @@ model = 'claude-sonnet-5-5'
 - `ccam login` और `ccam logout` API key वाले अकाउंट पर नहीं चलते, क्योंकि उसका कोई लॉगिन नहीं होता। `ccam doctor` उसका endpoint और key का स्रोत दिखाता है, और `env:` वाला variable ख़ाली हो तो चेतावनी देता है।
 - `ccam usage` ऐसे अकाउंट के लिए `no limits (API)` दिखाता है। `ccam next --auto`, `--fallback` और `ccam pick` केवल सब्सक्रिप्शन वाले अकाउंट्स में से चुनते हैं, क्योंकि API key की कोई 5 घंटे या साप्ताहिक सीमा नहीं होती जिससे तुलना की जा सके।
 - अगर साझा `settings.json` में `env` block या `apiKeyHelper` है, तो वह ग्रुप के हर अकाउंट पर लागू होता है, API key वाले अकाउंट्स पर भी। provider की सेटिंग्स साझा सेटिंग्स से बाहर रखें, या API key वाले अकाउंट को ऐसे ग्रुप में रखें जो `settings` साझा नहीं करता।
+- key या token अपने अकाउंट के साथ ही रहता है: इस अकाउंट के किसी session के अंदर से आप कोई दूसरा अकाउंट शुरू करें, तो ccam उसे आगे नहीं देता।
 
 ## संबंधित
 

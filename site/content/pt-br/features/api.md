@@ -1,10 +1,10 @@
 ---
 title: "Contas com chave de API"
 description: "O ccam add --api cria uma conta com chave de API para a API da Anthropic ou um gateway; a chave é lida ao iniciar, de uma variável ou comando, e nunca é salva."
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 Uma conta com chave de API inicia o Claude Code com uma chave de API, e não com o login de uma assinatura do Claude. A chave pode ser da API da Anthropic ou de qualquer endpoint que use o mesmo formato Messages, como um gateway LiteLLM ou OpenRouter. O ccam não guarda a chave: ele a lê toda vez que a conta inicia, de uma variável de ambiente ou de um comando, como um gerenciador de senhas, e a passa só para aquele processo do Claude Code.
@@ -69,6 +69,20 @@ Em cada inicialização da conta, depois das verificações de sempre e antes de
 
 As contas com login de assinatura continuam recebendo o ambiente herdado, como antes. Em uma sessão interativa, o Claude Code pode perguntar uma vez se deve usar a chave que encontrou no ambiente.
 
+## Contas com setup-token
+
+O `claude setup-token` imprime um token de longa duração de uma assinatura do Claude, para computadores em que você não pode fazer login pelo navegador. O ccam pode iniciar uma conta com um token assim:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+Como acontece com uma chave de API, o ccam não guarda o token. Ele o lê a cada inicialização e o passa a esse Claude Code como `CLAUDE_CODE_OAUTH_TOKEN`, depois de remover as mesmas variáveis herdadas.
+
+- O endpoint de uso não responde a um token desse tipo. O `ccam usage` mostra o que o Claude Code informou na linha de status ou em um limite e, até então, `usage not known yet`.
+- As escolhas automáticas só consideram a conta quando o uso de 5 horas dela é conhecido, e só com `--cross-org` ou `cross_org = true`, já que o ccam não sabe de quem é a assinatura do token. O `auto_switch` nunca move uma sessão para essa conta nem a partir dela.
+
 ## Segurança e casos especiais
 
 - A chave nunca é gravada no `config.toml`, em um cache ou em um log, e o `ccam --dry-run gw` não a lê: uma simulação não executa uma origem `command:`. Em vez da chave, a simulação mostra o endpoint, o modelo e de onde a chave vem:
@@ -83,6 +97,7 @@ As contas com login de assinatura continuam recebendo o ambiente herdado, como a
 - O `ccam login` e o `ccam logout` recusam uma conta com chave de API, já que ela não tem login. O `ccam doctor` mostra o endpoint e a origem da chave dessa conta e avisa quando uma variável `env:` está vazia.
 - O `ccam usage` mostra `no limits (API)` para ela. O `ccam next --auto`, o `--fallback` e o `ccam pick` só escolhem entre contas de assinatura, porque uma chave de API não tem limite de 5 horas nem limite semanal para comparar.
 - Um `settings.json` compartilhado com um bloco `env` ou com `apiKeyHelper` vale para todas as contas do grupo, inclusive as contas com chave de API. Deixe as configurações de provedor fora das configurações compartilhadas ou coloque a conta com chave de API em um grupo sem `settings`.
+- Uma chave ou um token fica com a conta dele: quando você inicia outra conta de dentro de uma sessão desta, o ccam não o repassa.
 
 ## Relacionados
 

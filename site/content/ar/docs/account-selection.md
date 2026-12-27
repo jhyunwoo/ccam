@@ -1,10 +1,10 @@
 ---
 title: "كيف يختار ccam الحساب"
 description: "إذا لم تذكر اسم حساب، يختار ccam حسابًا حسب المجلد أو بالتناوب أو حسب الاستخدام. هذه هي قواعد ccam next و--fallback وccam pick وccam agent وauto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 إذا ذكرت اسم الحساب، كما في `ccam work`، أو استخدمت أمرًا مختصرًا مثل `ccwork`، يشغّل ccam ذلك الحساب بعينه. أما في كل تشغيل آخر فيختار ccam الحساب نيابةً عنك وفق قاعدة من ثلاث: المجلد الذي أنت فيه، أو التناوب بين الحسابات، أو مقدار ما استهلكه كل حساب من حدوده. تشرح هذه الصفحة القواعد الثلاث، وأي الأوامر يتبع كل قاعدة، والأولويات التي يمكنك منحها للحسابات، والحسابات التي لا يختارها ccam أبدًا.
@@ -107,8 +107,10 @@ priority = 2
 يستبعد `ccam next` و`--auto` و`--fallback` و`ccam pick` و`ccam agent` و`auto_switch`:
 
 - الحسابات التي ليس لها تسجيل دخول صالح: لم يُسجَّل دخولها قط، أو سُجّل خروجها، أو انتهت صلاحية تسجيل دخولها بالكامل (ويصلح `ccam login <name>` ذلك)؛
+- الحسابات التي أخرجتها بـ `ccam config set <name>.auto false`، أو بالمفتاح `t` في تبويب Accounts في لوحة التحكم. ويظل `ccam <name>` يشغّلها، ويظل `auto_switch` ينقل جلساتها هي بعيدًا عند بلوغ الحد؛
 - الحسابات التي تستخدم مفتاح API، ومنها تسجيلات الدخول عبر Console، لأنها لا تخضع لحدود خطة ([حسابات مفاتيح API](/features/api))؛
 - في الاختيار حسب الاستخدام: الحسابات التي بلغت 100%، والحسابات التي لا يُعرف استخدامها في نافذة الخمس ساعات (لكن انظر الاستثناء في فئة الامتلاء أعلاه)؛
+- الحسابات التي تستخدم رمزًا من `claude setup-token`، إلا إذا سمحت بالمؤسسات الأخرى، لأن ccam لا يعرف اشتراك من هو هذا الرمز ([حسابات setup-token](/features/api#setup-token-accounts))؛
 - في `ccam agent`: الحساب الذي يستدعيه، إلا مع `--pane` ([في herdr](/features/agent#in-herdr)).
 
 أما المفتاح `n` في لوحة التحكم والسطر الأخير من `ccam usage` فلا ينظران إلا إلى أرقام الاستخدام ولا يتحققان من تسجيل الدخول، لذا قد يقترحان حسابًا انتهت صلاحية تسجيل دخوله. ويتخطى `ccam next --auto` مثل هذا الحساب.
@@ -155,11 +157,12 @@ priority = 2
 
 ## الإعدادات
 
-توضع الإعدادات التي تسري على كل الحسابات في أعلى `config.toml`، فوق أول `[[group]]` أو `[[profile]]` أو `[[folder]]`. فالإعداد الذي يقع تحت أحدها ينتمي إلى ذلك الجدول: يحذّرك ccam منه عند كل تشغيل، وترفض الأوامر التي تحفظ ملف الإعداد العمل حتى تنقله.
+توضع الإعدادات التي تسري على كل الحسابات في أعلى `config.toml`، فوق أول `[[group]]` أو `[[profile]]` أو `[[folder]]`. فالإعداد الذي يقع تحت أحدها ينتمي إلى ذلك الجدول: يحذّرك ccam منه عند كل تشغيل، وترفض الأوامر التي تحفظ ملف الإعداد العمل حتى تنقله. ويغيّر `ccam config set <setting> <value>` إعدادًا دون فتح الملف.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | الإعداد | لأمر واحد | القيمة الافتراضية |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | لا يوجد | لا يوجد: يسري `auto_max_usage` على كل النوافذ |
+| `max_usage` للحساب | `--max-usage <1-100>` | لا يوجد: يسري `auto_max_usage` |
+| `auto` للحساب | لا يوجد | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`، أو تبويب Settings في لوحة التحكم | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | لا يوجد | `false` |

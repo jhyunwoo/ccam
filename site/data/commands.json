@@ -36,6 +36,14 @@
     "usage": "ccam completion bash|zsh|fish|powershell"
   },
   {
+    "key": "config",
+    "usage": "ccam config"
+  },
+  {
+    "key": "desktop",
+    "usage": "ccam desktop [name|number]"
+  },
+  {
     "key": "doctor",
     "usage": "ccam doctor"
   },
@@ -76,6 +84,10 @@
     "usage": "ccam mcp [command]"
   },
   {
+    "key": "menubar",
+    "usage": "ccam menubar"
+  },
+  {
     "key": "migrate",
     "usage": "ccam migrate [folder]"
   },
@@ -110,6 +122,10 @@
   {
     "key": "statusline",
     "usage": "ccam statusline"
+  },
+  {
+    "key": "tokens",
+    "usage": "ccam tokens"
   },
   {
     "key": "uninstall",

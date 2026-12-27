@@ -1,10 +1,10 @@
 ---
 title: "Yadda ccam ke zaɓar asusu"
 description: "Idan ba ka ambaci asusu ba, ccam yana zaɓar ɗaya bisa folda, bi da bi ko bisa amfani. Ga ƙa'idodin ccam next, --fallback, ccam pick, ccam agent da auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Idan ka ambaci asusu, kamar a `ccam work` ko da gajeren umarni kamar `ccwork`, ccam yana fara wannan asusun. A duk sauran farawa, ccam ne ke zaɓa maka asusu bisa ɗaya daga cikin ƙa'idodi uku: foldar da kake ciki, bi da bi, ko yawan abin da kowane asusu ya yi amfani da shi daga iyakokinsa. Wannan shafin yana bayyana ƙa'idodin uku, wace ƙa'ida kowane umarni ke bi, fifikon da za ka iya ba asusai, da asusan da ba a taɓa zaɓa ba.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` da `auto_switch` suna barin waɗannan a waje:
 
 - asusan da ba su da shiga mai aiki: ba a taɓa shiga da su ba, an fitar da su daga shiga, ko shigarsu ta ƙare gaba ɗaya (`ccam login <name>` yana gyara hakan);
+- asusan da ka cire da `ccam config set <name>.auto false`, ko da `t` a shafin Accounts na dashboard. `ccam <name>` har yanzu yana fara su, kuma `auto_switch` har yanzu yana matsar da zamansu zuwa wani asusu a iyaka;
 - asusan da ke amfani da API key, har da shigar Console, domin ba su da iyakokin tsarin biyan kuɗi ([Asusan API key](/features/api));
 - a zaɓi bisa amfani, asusan da suka kai 100% da asusan da ba a san amfaninsu na awa 5 ba (amma duba matakin "Ya cika" a sama);
+- asusan da ke amfani da token daga `claude setup-token`, sai dai idan ka ba da izinin wasu ƙungiyoyi, domin ccam ba zai iya sanin tsarin biyan kuɗin wane ne token ɗin ba ([Asusan setup-token](/features/api#setup-token-accounts));
 - ga `ccam agent`, asusun da ya kira shi, ban da idan an yi amfani da `--pane` ([A cikin herdr](/features/agent#in-herdr)).
 
 `n` a dashboard da layin ƙarshe na `ccam usage` suna kallon lambobin amfani ne kawai, kuma ba sa duba bayanan shiga, don haka za su iya ambaton asusun da shigarsa ta ƙare. `ccam next --auto` kuwa yana tsallake shi.
@@ -155,11 +157,12 @@ Da `--wait`, `ccam next --auto`, `ccam pick` da `ccam agent` suna jira maimakon 
 
 ## Saituna
 
-Saitunan da suka shafi dukan asusai suna zuwa a saman `config.toml`, sama da `[[group]]`, `[[profile]]` ko `[[folder]]` na farko. Saitin da ke ƙarƙashin ɗaya daga cikinsu na wannan teburin ne: ccam yana gargaɗi game da shi a kowace farawa, kuma umarnan da ke ajiye saitin suna ƙin aiki har sai an matsar da shi.
+Saitunan da suka shafi dukan asusai suna zuwa a saman `config.toml`, sama da `[[group]]`, `[[profile]]` ko `[[folder]]` na farko. Saitin da ke ƙarƙashin ɗaya daga cikinsu na wannan teburin ne: ccam yana gargaɗi game da shi a kowace farawa, kuma umarnan da ke ajiye saitin suna ƙin aiki har sai an matsar da shi. `ccam config set <setting> <value>` yana canza saiti ba tare da buɗe fayil ɗin ba.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Saiti | Don umarni ɗaya | Tsoho |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | babu | babu: `auto_max_usage` yana aiki ga kowace taga |
+| `max_usage` na asusu | `--max-usage <1-100>` | babu: `auto_max_usage` yana aiki |
+| `auto` na asusu | babu | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, ko shafin Settings na dashboard | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | babu | `false` |

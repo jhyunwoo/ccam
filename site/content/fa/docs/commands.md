@@ -2,13 +2,13 @@
 title: "مرجع فرمان‌ها"
 metaTitle: "مرجع فرمان‌های ccam"
 description: "همه فرمان‌ها و گزینه‌های ccam، از ccam add و ccam <name> تا ccam usage، ccam next و ccam doctor."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 translation: machine
-sourceHash: "28f919909806"
+sourceHash: "f980f020b5f4"
 ---
 
-برای اینکه ببینید فرمانی چه می‌کند بی‌آنکه واقعاً انجامش دهد، `--dry-run` را پیش از آن بگذارید؛ مثلاً `ccam --dry-run work`. این گزینه هنگام اجرای Claude Code (`ccam <name>`، `ccam run`، `ccam next`، `ccam agent`، `ccam attach`، `ccam ccusage`) و همراه `group`، `migrate`، `folder`، `shortcut`، `pick`، `update`، `uninstall` و `doctor --fix` کار می‌کند. فرمان‌هایی که فقط می‌خوانند، مثل `list`، `usage`، `share` و `ext`، آن را می‌پذیرند و در هر صورت چیزی را تغییر نمی‌دهند. بقیه، از جمله `group rename`، به‌جای اجرا آن را رد می‌کنند.
+برای اینکه ببینید فرمانی چه می‌کند بی‌آنکه واقعاً انجامش دهد، `--dry-run` را پیش از آن بگذارید؛ مثلاً `ccam --dry-run work`. این گزینه هنگام اجرای Claude Code (`ccam <name>`، `ccam run`، `ccam next`، `ccam agent`، `ccam attach`، `ccam ccusage`) و همراه `group`، `migrate`، `folder`، `shortcut`، `pick`، `config`، `update`، `uninstall` و `doctor --fix` کار می‌کند. فرمان‌هایی که فقط می‌خوانند، مثل `list`، `usage`، `share` و `ext`، آن را می‌پذیرند و در هر صورت چیزی را تغییر نمی‌دهند. بقیه، از جمله `group rename`، به‌جای اجرا آن را رد می‌کنند.
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ sourceHash: "28f919909806"
 - `ccam add side --shortcut ccside` فرمان `ccside` را هم می‌سازد که `side` را اجرا می‌کند.
 - `ccam add ci --no-login` حساب `ci` را بدون ورود می‌سازد؛ بعداً با `ccam login ci` وارد شوید.
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` حسابی اضافه می‌کند که به‌جای ورود Claude از کلید API استفاده می‌کند. ccam کلید را در هر اجرا می‌خواند و هرگز ذخیره‌اش نمی‌کند ([حساب‌های کلید API](/features/api)).
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI` حسابی اضافه می‌کند که با توکنی از `claude setup-token` وارد می‌شود و توکن را به همان شکل در هر اجرا می‌خواند ([حساب‌های setup-token](/features/api#setup-token-accounts)).
 - `ccam login --expired` یکی پس از دیگری وارد همه حساب‌هایی می‌شود که ورودشان دیگر کار نمی‌کند، از جمله ورودهایی که Claude Code پاک کرده است.
 - `ccam logout side` حساب `side` را از سیستم خارج می‌کند و اگر ورودهای MCP هم همراه ورود از بین بروند، اول می‌پرسد.
 - `ccam rename work job` نام `work` را به `job` تغییر می‌دهد. در macOS نام پوشه عوض نمی‌شود، چون Keychain ورود را با مسیر پوشه نگه می‌دارد.
@@ -64,7 +65,9 @@ sourceHash: "28f919909806"
 
 ## مصرف و جابه‌جایی
 
-- `ccam usage` (یا `ccam u`) مصرف ۵ ساعته و هفتگی همه حساب‌ها را نشان می‌دهد. `--watch` آن را هر ۶۰ ثانیه دوباره می‌کشد، `--json` آن را برای اسکریپت‌ها چاپ می‌کند و با `--source claude` خود Claude Code مصرف را می‌پرسد تا ccam هیچ توکنی نفرستد.
+- `ccam usage` (یا `ccam u`) مصرف ۵ ساعته و هفتگی همه حساب‌ها را نشان می‌دهد. `--watch` آن را هر ۶۰ ثانیه دوباره می‌کشد، `--json` آن را برای اسکریپت‌ها چاپ می‌کند و با `--source claude` خود Claude Code مصرف را می‌پرسد تا ccam هیچ توکنی نفرستد. `--usable-first` حساب‌های دارای ظرفیت را اول می‌آورد.
+- `ccam usage import` مصرفی را که رایانه دیگری اندازه گرفته است می‌گیرد ([مصرف از رایانه دیگر](/features/usage#usage-from-another-computer)).
+- `ccam tokens` توکن‌هایی را که هر حساب و هر پرامپت در ۲۴ ساعت گذشته فرستاده و گرفته است می‌شمارد ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` آخرین گفتگوی این پوشه را با حساب بعدی ادامه می‌دهد؛ با `--brief`، به شکل گفتگویی تازه که از خلاصه گفتگوی قبلی شروع می‌شود.
 - `ccam next --auto` حسابی را اجرا می‌کند که بیشترین ظرفیت را دارد. `--max-usage 80` حساب‌های زیر ۸۰٪ را ترجیح می‌دهد و اگر هیچ حسابی ظرفیت نداشته باشد، `--wait` منتظر بازنشانی می‌ماند.
 - `ccam next -c --auto --dsp` هر دو کار را می‌کند و Claude Code را با `--dangerously-skip-permissions` شروع می‌کند.
@@ -84,6 +87,23 @@ sourceHash: "28f919909806"
 - با `auto_switch = true` در `config.toml` (در Linux و macOS؛ به‌طور پیش‌فرض خاموش)، هوک سقف مصرف نشست تعاملی‌ای را هم که ccam شروع کرده است می‌بندد و آن را در حساب دیگری که ظرفیت دارد ادامه می‌دهد، اما فقط در حسابی از همان نوع: صندلی دیگری از همان سازمان، یا طرح شخصی دیگری ([`auto_switch`](/features/auto-switch)).
 
 [ادامه کار هنگام رسیدن به سقف](/features/next)، [انتخاب حساب برای اسکریپت‌ها](/features/pick)، [subagentها در حساب‌های دیگر](/features/agent) و [نشست‌های پس‌زمینه همه حساب‌ها](/features/agents) را ببینید.
+
+## تنظیمات
+
+- `ccam config` همه تنظیمات و مقدارشان را فهرست می‌کند و `ccam config --help` هر کدام را توضیح می‌دهد.
+- `ccam config set auto_max_usage 80` پس از بررسی مقدار، تنظیمی را تغییر می‌دهد.
+- `ccam config set work.auto false` حساب `work` را از انتخاب‌های خودکار کنار می‌گذارد؛ `ccam work` همچنان آن را اجرا می‌کند.
+- `ccam config set work.slot 1` شماره `work` را عوض می‌کند. اگر شماره‌ای در حال استفاده باشد، جای دو حساب عوض می‌شود.
+- `ccam config unset auto_max_usage` تنظیمی را به مقدار پیش‌فرض برمی‌گرداند.
+
+تنظیمات یک حساب به شکل `<account>.<setting>` نوشته می‌شوند: `auto`، `max_usage`، `priority` و `slot`. `ccam config get <setting>` یک مقدار را برای اسکریپت چاپ می‌کند و `ccam config path` مسیر `config.toml` را. تنظیمات انتخاب خودکار چه کاری می‌کنند را در [ccam چگونه حساب را انتخاب می‌کند](/docs/account-selection#settings) ببینید.
+
+## نوار منو و Claude Desktop
+
+- `ccam menubar install` مصرف همه حساب‌ها را از راه [SwiftBar](https://github.com/swiftbar/SwiftBar) (`brew install swiftbar`) در نوار منوی macOS می‌گذارد. این منو Claude Code را هم با یک حساب باز می‌کند، حساب پیش‌فرض را تعیین می‌کند و انتخاب خودکار را برای یک حساب خاموش و روشن می‌کند. `ccam menubar uninstall` آن را حذف می‌کند.
+- `ccam desktop work` یک پنجره Claude Desktop برای `work` باز می‌کند، کنار پنجره معمولی شما و پنجره‌های حساب‌های دیگر. `ccam desktop` پنجره‌ها را فهرست می‌کند و `ccam desktop work --delete` پوشه یکی از آن‌ها را حذف می‌کند.
+
+`ccam desktop` آزمایشی است و در macOS و Windows کار می‌کند. هر پنجره همان برنامه نصب‌شده است که با `--user-data-dir` روی پوشه داده خودش اجرا می‌شود. Anthropic این گزینه را برای Claude Desktop مستند نکرده است، پس ممکن است نسخه‌ای بعدی دیگر آن را نپذیرد. در هر پنجره یک بار وارد شوید: ccam هیچ ورودی را کپی نمی‌کند و بررسی نمی‌کند به کدام حساب وارد می‌شوید. Claude Desktop معمولی شما و داده‌هایش خوانده یا تغییر داده نمی‌شوند. در Windows برنامه باید برای هر کاربر نصب شده باشد و پنجره بسته‌شده تا وقتی **File** و بعد **Exit** را انتخاب نکنید در حال اجرا می‌ماند.
 
 ## اشتراک‌گذاری
 
@@ -144,6 +164,7 @@ sourceHash: "28f919909806"
 | --- | --- |
 | `~/.config/ccam/config.toml` | حساب‌ها، گروه‌ها و تنظیمات (`theme`، `usage_source`، `relay`، `auto_switch`، `cross_org` و …). تنظیمات در بالای فایل، پیش از نخستین `[[group]]`، `[[profile]]` یا `[[folder]]` می‌آیند: تنظیمی که زیر جدولی بیاید جزو همان جدول است؛ پس ccam در هر اجرا و در `ccam doctor` درباره‌اش هشدار می‌دهد و فرمان‌هایی که پیکربندی را ذخیره می‌کنند، تا آن تنظیم جابه‌جا نشود اجرا نمی‌شوند. وقتی ccam فایل را ذخیره می‌کند، کامنت‌های بالا و پایین تنظیمات، جدول‌ها و حساب‌ها را نگه می‌دارد، کامنت‌های حساب یا گروهی که تغییر نام می‌دهید هم می‌ماند؛ کامنت‌های حسابی که حذف می‌کنید از بین می‌روند، و همین‌طور کامنت‌های داخل مقداری که چند خط را می‌گیرد |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` هر حساب |
+| `~/.local/share/ccam/desktop/<name>/` | پوشه داده پنجره Claude Desktop هر حساب |
 | `~/.local/share/ccam/groups/<group>/` | تنظیمات، سرورهای MCP، افزونه‌ها و تاریخچه مشترک |
 | `~/.local/state/ccam/` | حافظه نهان مصرف، ثبت‌های سقف مصرف، قفل‌ها، یادداشت‌ها و دیگر داده‌های وضعیت (فهرست زیر جدول را ببینید) |
 | `~/.local/bin/<shortcut>` | فرمان‌های میان‌بر مثل `ccwork` که پیوندهایی به ccam هستند |
@@ -158,6 +179,7 @@ sourceHash: "28f919909806"
 - آنچه `~/.claude` و `~/.claude.json` آخرین باری که ccam نگاه کرد داشتند، تا داشبورد فقط تغییرهای بعد از آن را پیشنهاد دهد (`claude-home.json`)؛
 - یادداشت‌هایی که `/ccam:switch` و هوک سقف مصرف به جا می‌گذارند (`handoff/<account>/<session>.json`)؛
 - آخرین باری که `ccam pick`، `ccam agent` یا `auto_switch` هر حساب را انتخاب کرده‌اند (`picks/<name>`؛ هر انتخاب ۲ دقیقه اعتبار دارد)؛
+- زمانی که گفتگویی به حساب دیگر رفته و به کدام حساب، که ۱۸۰ روز نگه داشته می‌شود (`moves/<session id>`)؛
 - خلاصه‌های `--brief` که ۷ روز نگه داشته می‌شوند (`brief/<session>.md`)؛
 - گفتگوهایی که `ccam agent` اجرا کرده است و ۳۰ روز نگه داشته می‌شوند (`agent/<session id>.json`).
 

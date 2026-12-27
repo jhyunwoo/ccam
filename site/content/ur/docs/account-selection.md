@@ -1,10 +1,10 @@
 ---
 title: "ccam اکاؤنٹ کیسے چنتا ہے"
 description: "اکاؤنٹ کا نام نہ دیں تو ccam فولڈر، باری یا استعمال کے حساب سے اکاؤنٹ چنتا ہے۔ ccam next، --fallback، ccam pick، ccam agent اور auto_switch یہی اصول اپناتے ہیں۔"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 اگر آپ اکاؤنٹ کا نام لیں، جیسے `ccam work` میں، یا `ccwork` جیسا شارٹ کٹ چلائیں، تو ccam وہی اکاؤنٹ شروع کرتا ہے۔ باقی ہر لانچ میں اکاؤنٹ ccam خود چنتا ہے، اور اس کے لیے تین میں سے کوئی ایک اصول اپناتا ہے: آپ کس فولڈر میں ہیں، باری کس کی ہے، یا ہر اکاؤنٹ اپنی حدوں کا کتنا حصہ استعمال کر چکا ہے۔ یہ صفحہ تینوں اصول سمجھاتا ہے، بتاتا ہے کہ کون سی کمانڈ کون سا اصول اپناتی ہے، آپ اکاؤنٹس کو کون سی ترجیحات دے سکتے ہیں، اور یہ بھی کہ کون سے اکاؤنٹس کبھی نہیں چنے جاتے۔
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`، `--auto`، `--fallback`، `ccam pick`، `ccam agent` اور `auto_switch` یہ اکاؤنٹس چھوڑ دیتے ہیں:
 
 - جن کا لاگ اِن کام نہ کرتا ہو: جو کبھی لاگ اِن ہی نہ ہوئے، لاگ آؤٹ ہو چکے ہوں، یا جن کے لاگ اِن کی میعاد پوری طرح ختم ہو چکی ہو (`ccam login <name>` اسے ٹھیک کر دیتا ہے)؛
+- جنہیں آپ نے `ccam config set <name>.auto false` سے، یا ڈیش بورڈ کے Accounts ٹیب میں `t` سے باہر کر دیا ہو۔ `ccam <name>` پھر بھی انہیں شروع کرتا ہے، اور `auto_switch` پھر بھی ان کے اپنے سیشنز کو حد پر دوسرے اکاؤنٹ پر لے جاتا ہے؛
 - جو API key استعمال کرتے ہوں، Console لاگ اِن سمیت، کیونکہ ان پر پلان کی کوئی حد نہیں ہوتی ([API key اکاؤنٹس](/features/api))؛
 - استعمال کے حساب سے انتخاب میں، 100% والے اکاؤنٹس اور وہ جن کا 5 گھنٹے کا استعمال معلوم نہ ہو (اوپر **بھرا ہوا** درجہ بھی دیکھیں)؛
+- جو `claude setup-token` کا ٹوکن استعمال کرتے ہوں، سوائے اس کے کہ آپ دوسری تنظیموں کی اجازت دیں، کیونکہ ccam نہیں جان سکتا کہ ٹوکن کس کی سبسکرپشن کا ہے ([Setup-token اکاؤنٹس](/features/api#setup-token-accounts))؛
 - `ccam agent` میں، اسے چلانے والا اکاؤنٹ، سوائے `--pane` کے ([herdr میں](/features/agent#in-herdr))۔
 
 ڈیش بورڈ کا `n` اور `ccam usage` کی آخری لائن صرف استعمال کے اعداد دیکھتے ہیں اور لاگ اِن نہیں جانچتے، اس لیے یہ کسی ایسے اکاؤنٹ کا نام بھی لے سکتے ہیں جس کے لاگ اِن کی میعاد ختم ہو چکی ہو۔ `ccam next --auto` ایسے اکاؤنٹ کو چھوڑ دیتا ہے۔
@@ -155,11 +157,12 @@ priority = 2
 
 ## سیٹنگز
 
-تمام اکاؤنٹس کی سیٹنگز `config.toml` میں سب سے اوپر لکھی جاتی ہیں، پہلے `[[group]]`، `[[profile]]` یا `[[folder]]` سے بھی اوپر۔ ان میں سے کسی کے نیچے لکھی گئی سیٹنگ اسی ٹیبل کا حصہ بن جاتی ہے: ccam ہر لانچ پر اس کے بارے میں خبردار کرتا ہے، اور کنفیگ محفوظ کرنے والی کمانڈز تب تک انکار کرتی ہیں جب تک آپ اسے اوپر نہ لے جائیں۔
+تمام اکاؤنٹس کی سیٹنگز `config.toml` میں سب سے اوپر لکھی جاتی ہیں، پہلے `[[group]]`، `[[profile]]` یا `[[folder]]` سے بھی اوپر۔ ان میں سے کسی کے نیچے لکھی گئی سیٹنگ اسی ٹیبل کا حصہ بن جاتی ہے: ccam ہر لانچ پر اس کے بارے میں خبردار کرتا ہے، اور کنفیگ محفوظ کرنے والی کمانڈز تب تک انکار کرتی ہیں جب تک آپ اسے اوپر نہ لے جائیں۔ `ccam config set <setting> <value>` فائل کھولے بغیر سیٹنگ بدل دیتا ہے۔
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | سیٹنگ | کسی ایک کمانڈ کے لیے | ڈیفالٹ |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | کوئی نہیں | کوئی نہیں: `auto_max_usage` ہر ونڈو پر لاگو ہوتا ہے |
+| اکاؤنٹ کا `max_usage` | `--max-usage <1-100>` | کوئی نہیں: `auto_max_usage` لاگو ہوتا ہے |
+| اکاؤنٹ کا `auto` | کوئی نہیں | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`، یا ڈیش بورڈ کا Settings ٹیب | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | کوئی نہیں | `false` |

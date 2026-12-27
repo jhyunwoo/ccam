@@ -1,7 +1,7 @@
 ---
 title: How ccam picks an account
 description: "When you name no account, ccam chooses one by folder, by turn or by usage. The rules behind ccam next, --fallback, ccam pick, ccam agent and auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 published: 2026-11-29
 order: 4
 translation: source
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` and `auto_switch` leave out:
 
 - accounts without a working login: never logged in, logged out, or with a login that has fully expired (`ccam login <name>` fixes that);
+- accounts you took out with `ccam config set <name>.auto false`, or with `t` on the dashboard's Accounts tab. `ccam <name>` still starts them, and `auto_switch` still moves their own sessions away at a limit;
 - accounts that use an API key, including Console logins, since they have no plan limits ([API key accounts](/features/api));
 - for choices by usage, accounts at 100% and accounts whose 5-hour usage is unknown (but see the Full tier above);
+- accounts that use a token from `claude setup-token`, unless you allow other organizations, since ccam cannot tell whose subscription the token is ([Setup-token accounts](/features/api#setup-token-accounts));
 - for `ccam agent`, the account that calls it, except with `--pane` ([In herdr](/features/agent#in-herdr)).
 
 The dashboard's `n` and the last line of `ccam usage` look at the usage numbers only and do not check the login, so they can name an account whose login has expired. `ccam next --auto` skips it.
@@ -155,11 +157,12 @@ With `--wait`, `ccam next --auto`, `ccam pick` and `ccam agent` wait instead. cc
 
 ## Settings
 
-Settings for all accounts go at the top of `config.toml`, above the first `[[group]]`, `[[profile]]` or `[[folder]]`. A setting below one of them belongs to that table: ccam warns about it at every launch, and commands that save the config refuse until it is moved.
+Settings for all accounts go at the top of `config.toml`, above the first `[[group]]`, `[[profile]]` or `[[folder]]`. A setting below one of them belongs to that table: ccam warns about it at every launch, and commands that save the config refuse until it is moved. `ccam config set <setting> <value>` changes a setting without opening the file.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Setting | For one command | Default |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | none | none: `auto_max_usage` counts for every window |
+| `max_usage` of an account | `--max-usage <1-100>` | none: `auto_max_usage` counts |
+| `auto` of an account | none | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, or the dashboard's Settings tab | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | none | `false` |

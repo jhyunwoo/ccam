@@ -1,10 +1,10 @@
 ---
 title: "Tài khoản API key"
 description: "ccam add --api thêm tài khoản API key cho API của Anthropic hoặc một gateway; key được đọc lúc khởi động từ một biến hoặc một lệnh, không bao giờ được lưu."
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 Tài khoản API key khởi động Claude Code bằng một API key thay vì thông tin đăng nhập của gói đăng ký Claude. Key có thể dùng cho API của Anthropic hoặc cho bất kỳ endpoint nào dùng cùng định dạng Messages, chẳng hạn gateway LiteLLM hay OpenRouter. ccam không lưu key. Mỗi lần tài khoản khởi động, ccam đọc key từ một biến môi trường hoặc từ một lệnh, chẳng hạn trình quản lý mật khẩu, và chỉ giao key cho đúng tiến trình Claude Code đó.
@@ -69,6 +69,20 @@ model = 'claude-sonnet-5-5'
 
 Tài khoản đăng nhập bằng gói đăng ký vẫn giữ môi trường kế thừa như trước. Trong phiên tương tác, Claude Code có thể hỏi một lần xem có dùng key tìm thấy trong môi trường hay không.
 
+## Tài khoản setup-token
+
+`claude setup-token` in ra một token dài hạn cho gói đăng ký Claude, dành cho những máy tính không đăng nhập được bằng trình duyệt. ccam có thể khởi động một tài khoản bằng token như vậy:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+Giống API key, ccam không lưu token. ccam đọc token ở mỗi lần khởi động và giao cho Claude Code đó qua biến `CLAUDE_CODE_OAUTH_TOKEN`, sau khi xóa cùng các biến kế thừa như trên.
+
+- Endpoint mức sử dụng không trả lời với loại token này. `ccam usage` hiển thị những gì Claude Code đã báo trên dòng trạng thái hoặc khi chạm giới hạn, và `usage not known yet` cho đến lúc đó.
+- Tính năng tự động chọn chỉ lấy tài khoản này khi đã biết mức sử dụng 5 giờ của nó, và chỉ với `--cross-org` hoặc `cross_org = true`, vì ccam không biết token đó thuộc gói đăng ký của ai. `auto_switch` không bao giờ chuyển phiên sang hay ra khỏi tài khoản này.
+
 ## An toàn và các trường hợp đặc biệt
 
 - Key không bao giờ được ghi vào `config.toml`, bộ nhớ đệm hay nhật ký, và `ccam --dry-run gw` không đọc key: lần chạy thử không chạy nguồn `command:`. Thay vào đó, lần chạy thử hiện endpoint, mô hình và nơi lấy key:
@@ -83,6 +97,7 @@ Tài khoản đăng nhập bằng gói đăng ký vẫn giữ môi trường k�
 - `ccam login` và `ccam logout` từ chối tài khoản API key, vì tài khoản này không có thông tin đăng nhập. `ccam doctor` hiện endpoint và nguồn key của tài khoản, và cảnh báo khi biến `env:` rỗng.
 - `ccam usage` hiện `no limits (API)` cho tài khoản này. `ccam next --auto`, `--fallback` và `ccam pick` chỉ chọn trong các tài khoản dùng gói đăng ký, vì API key không có giới hạn 5 giờ hay giới hạn hàng tuần để so sánh.
 - `settings.json` dùng chung mà có khối `env` hoặc `apiKeyHelper` sẽ áp dụng cho mọi tài khoản trong nhóm, kể cả tài khoản API key. Hãy để thiết lập nhà cung cấp ngoài phần cài đặt dùng chung, hoặc đưa tài khoản API key vào một nhóm không có `settings`.
+- Key hoặc token luôn ở lại với tài khoản của nó: khi bạn khởi động một tài khoản khác từ bên trong phiên của tài khoản này, ccam không chuyển key hay token đó sang.
 
 ## Liên quan
 

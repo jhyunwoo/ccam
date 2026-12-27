@@ -1,10 +1,10 @@
 ---
 title: "Ang ccam at iba pang Claude Code account switcher"
 description: "Ang ccam kumpara sa Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux at iba pang Claude Code account switcher: feature, presyo, bilis at bagay na gamit."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Dalawa ang paraang sinusunod ng mga tool sa pag-switch ng Claude Code account. Pinapalitan ng karamihan ang login sa loob ng iisang folder na `~/.claude`, kaya isang account lang ang aktibo sa bawat pagkakataon. Binibigyan naman ng iba, kasama ang ccam, ng sariling folder ang bawat account gamit ang `CLAUDE_CONFIG_DIR`, kaya nananatiling naka-sign in ang bawat account at puwedeng tumakbo nang sabay ang ilan. Nagdadagdag pa ang ccam ng shared na settings at MCP server, at itinutuloy nito ang usapan sa folder ng ibang account. Desktop app ang Paradev para magpatakbo ng maraming coding agent, at isa sa mga feature nito ang pag-switch ng account.
@@ -66,9 +66,9 @@ Ibig sabihin ng "–", hindi lumalabas ang feature sa dokumentasyon o sa source.
 | Pagpili kung anong mga item ang shine-share ng mga account | Bawat item, bawat group | Nakatakdang listahan | Settings at kasaysayan | Settings at kasaysayan | Kasaysayan | Lahat o wala | Mga extension, isa-isang item | Iisang folder | Iisang folder | Iisang folder |
 | Account bawat project folder | Oo | – | Oo | – | Oo | – | Oo | Oo | – | – |
 | Mga API key | Oo | Oo | Oo, maliban sa `cswap run` | Oo | Oo | Oo | Oo | – | – | – |
-| Bilang ng token o gastos | Sa pamamagitan ng ccusage | Pareho | Mga token | Pareho | Pareho | Pareho | Pareho | Mga token | Pareho | – |
+| Bilang ng token o gastos | Mga token; gastos sa pamamagitan ng ccusage | Pareho | Mga token | Pareho | Pareho | Pareho | Pareho | Mga token | Pareho | – |
 | Ibang coding agent | Wala | Codex at marami pa | Wala | Codex, Droid | Codex | Codex | Codex, Gemini at iba pa | – | Wala | Codex |
-| Interface bukod sa mga command | Terminal dashboard | Desktop app | Terminal dashboard, menu bar | Web dashboard, menu bar | Terminal dashboard | Terminal dashboard | Terminal at web dashboard | – | Menu bar, mga widget | Menu bar |
+| Interface bukod sa mga command | Terminal dashboard, menu bar sa pamamagitan ng SwiftBar | Desktop app | Terminal dashboard, menu bar | Web dashboard, menu bar | Terminal dashboard | Terminal dashboard | Terminal at web dashboard | – | Menu bar, mga widget | Menu bar |
 | Gumagawa ng git worktree bawat agent | Mga Remote Control session lang | Oo | Mga Remote Control session lang | – | Sa mga plugin nito | – | – | – | – | – |
 | JSON output para sa mga script | Oo | Oo | Oo | Oo | Oo | Oo | Oo | Ilang command | – | – |
 
@@ -77,13 +77,13 @@ Ibig sabihin ng "–", hindi lumalabas ang feature sa dokumentasyon o sa source.
 | Tool | Saan ito kilala | Sa ccam |
 | --- | --- | --- |
 | Paradev | Isang window para sa maraming agent: worktree bawat task, mga diff at pull request, mga cloud workspace, mga phone app, automation | Ilang account, ang usage nila, shared na setup at kasaysayan: mayroon. Mula sa phone: gamit ang [Remote Control ng Claude Code](/guides/remote-control). Mga worktree, diff, cloud workspace at automation: wala |
-| claude-swap | Nagsi-switch bago ang limit; isang Claude Desktop window bawat account; export at import ng mga account | Inililipat lang ang session pagkatapos ng limit; walang Claude Desktop window, walang export |
+| claude-swap | Nagsi-switch bago ang limit; isang Claude Desktop window bawat account; export at import ng mga account | Isang Claude Desktop window bawat account, gamit ang `ccam desktop` (macOS, Windows; experimental). Inililipat lang ang session pagkatapos ng limit; walang export |
 | CCS | Mga third-party at local na model, web dashboard, proxy na nagpapamahagi ng mga request | [Mga API key account](/features/api) para sa mga endpoint na nasa format ng Anthropic, terminal dashboard; walang proxy |
 | clausona | Mga route na pumipili ng account bawat run, mga MCP server na naka-on o off bawat account, mga plugin na nagpapatakbo ng maraming worker | Pumipili ayon sa usage ang `ccam pick` at `ccam next --auto`, ang mga group ang nagpapasya kung sino ang may mga MCP server, nagpapatakbo ang [`ccam agent`](/features/agent) ng mga subagent sa ibang account |
 | clauth | Fallback chain, pagpasa ng prompt sa ibang account mula sa loob ng Claude Code, mga tanong sa permission sa phone | `auto_switch` pagkatapos ng limit, `ccam agent`; sa phone, gamit ang Remote Control |
 | CAAM | Maraming agent, pag-retry ng `claude -p`, mga cooldown at health score, sync sa SSH | Nagre-retry gamit ang `--fallback`, at tala ng limit na nilalaktawan ang mga account na puno na; walang ibang agent, walang sync |
 | cux | Kusang nagpapatuloy ng tumigil na session, account pool bawat project, pag-retry pagkatapos ng API error | `auto_switch`, at [isang account bawat folder](/features/folder); walang account pool, walang retry pagkatapos ng API error |
-| CCSwitcher, Claude Switcher | Usage at pag-switch sa menu bar ng macOS | Usage sa terminal, sa [dashboard](/features/dashboard) at sa status line ng Claude Code; walang menu bar app |
+| CCSwitcher, Claude Switcher | Usage at pag-switch sa menu bar ng macOS | Usage sa terminal, sa [dashboard](/features/dashboard) at sa status line ng Claude Code, at sa menu bar gamit ang `ccam menubar`, na nangangailangan ng SwiftBar |
 
 ## Orca, T3 Code at cc-switch
 
@@ -186,10 +186,10 @@ Static binary ang ccam na mga 12 MB, at walang runtime na kailangang i-install, 
 - Buong workspace ang Paradev: gumagawa ito ng mga worktree, nagpapakita ng mga diff at pull request, nagpapatakbo ng mga agent sa cloud at may mga phone app. Claude Code lang ang pinapatakbo ng ccam.
 - Kayang palitan ng claude-swap, clauth at CCSwitcher ang login sa ilalim ng tumatakbong session bago maabot ng account ang limit nito, at bilang default, nire-restart ng cux ang session sa susunod na account. Nagsi-switch ang ccam ng mga `-p` run gamit ang `--fallback`, at kusa lang nitong inililipat ang interactive session kapag naka-on ang `auto_switch` (Linux, macOS), at pagkatapos lang itong pahintuin ng Claude Code sa limit; kung hindi, ikaw ang maglilipat nito, sa tulong ng notification sa limit at ng `/ccam:switch`.
 - Sa Windows na walang Developer Mode, nagshe-share ang ccam ng mga folder pero hindi ng mga indibidwal na file gaya ng `settings.json` (kaya mga MCP server at extension lang ang shine-share ng unang `ccam add`); kinokopya naman ng claude-swap at CCS ang mga iyon doon.
-- Ipinapakita ng CCSwitcher, Claude Switcher, claude-swap at CCS ang usage sa menu bar ng macOS.
+- May sariling macOS menu bar app ang CCSwitcher, Claude Switcher, claude-swap at CCS; nangangailangan ng SwiftBar ang menu ng ccam.
 - Namamahala rin ang Paradev, CCS, clausona, CAAM, clauth, ccswap at Claude Switcher ng Codex at iba pang coding agent.
-- Ino-on at ino-off din ng clausona ang mga MCP server bawat account (sa ccam, mga group ang nagpapasya niyan), ito mismo ang sumusubaybay sa gastos ng local token (ipinapaubaya iyon ng ccam sa [ccusage](https://ccusage.com): `ccam ccusage`), at may kasama itong mga Claude Code plugin na nagpapatakbo ng maraming worker sa tmux at iba pang terminal.
-- Nai-install ang CAAM, CCSwitcher at Claude Switcher gamit ang Homebrew, at pinipirmahan ng clauth at CAAM ang mga release checksum nila. Nai-install ang ccam gamit ang script nito, isang `.deb` o `go install`, at sinusuri nito ang mga checksum nang walang pirma.
+- Ino-on at ino-off din ng clausona ang mga MCP server bawat account (sa ccam, mga group ang nagpapasya niyan), ito mismo ang sumusubaybay sa gastos ng local token (binibilang ng ccam ang mga token gamit ang `ccam tokens` at ipinapaubaya ang gastos sa [ccusage](https://ccusage.com): `ccam ccusage`), at may kasama itong mga Claude Code plugin na nagpapatakbo ng maraming worker sa tmux at iba pang terminal.
+- Nai-install ang CAAM, CCSwitcher at Claude Switcher gamit ang Homebrew, at pinipirmahan ng clauth at CAAM ang mga release checksum nila. Nai-install din ang ccam gamit ang Homebrew, at sinusuri nito ang mga checksum nang walang pirma.
 
 ## Alin ang bagay sa iyo?
 

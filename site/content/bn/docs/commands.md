@@ -2,13 +2,13 @@
 title: "কমান্ড রেফারেন্স"
 metaTitle: "ccam কমান্ড রেফারেন্স"
 description: "ccam add ও ccam <name> থেকে শুরু করে ccam usage, ccam next ও ccam doctor পর্যন্ত, ccam-এর প্রতিটি কমান্ড ও অপশন এক জায়গায়।"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 translation: machine
-sourceHash: "28f919909806"
+sourceHash: "f980f020b5f4"
 ---
 
-কোনো কমান্ড আসলে না চালিয়ে সেটি কী করত তা দেখতে চাইলে কমান্ডের আগে `--dry-run` দিন, যেমন `ccam --dry-run work`। Claude Code চালু করার কমান্ডে (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) এটি কাজ করে, আর কাজ করে `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` ও `doctor --fix`-এর সঙ্গেও। `list`, `usage`, `share` ও `ext`-এর মতো যে কমান্ডগুলো শুধু পড়ে, সেগুলো অপশনটি মেনে নেয়; এমনিতেও এগুলো কিছু বদলায় না। `group rename`-সহ বাকি কমান্ডগুলো এই অপশন পেলে চলে না, সরাসরি ফিরিয়ে দেয়।
+কোনো কমান্ড আসলে না চালিয়ে সেটি কী করত তা দেখতে চাইলে কমান্ডের আগে `--dry-run` দিন, যেমন `ccam --dry-run work`। Claude Code চালু করার কমান্ডে (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) এটি কাজ করে, আর কাজ করে `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` ও `doctor --fix`-এর সঙ্গেও। `list`, `usage`, `share` ও `ext`-এর মতো যে কমান্ডগুলো শুধু পড়ে, সেগুলো অপশনটি মেনে নেয়; এমনিতেও এগুলো কিছু বদলায় না। `group rename`-সহ বাকি কমান্ডগুলো এই অপশন পেলে চলে না, সরাসরি ফিরিয়ে দেয়।
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ sourceHash: "28f919909806"
 - `ccam add side --shortcut ccside` সঙ্গে `side` চালু করার কমান্ড `ccside`-ও তৈরি করে।
 - `ccam add ci --no-login` সাইন ইন ছাড়াই `ci` তৈরি করে; পরে `ccam login ci` দিয়ে সাইন ইন করুন।
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` Claude লগইনের বদলে API key দিয়ে চলা একটি অ্যাকাউন্ট যোগ করে। ccam প্রতিবার চালুর সময় key পড়ে নেয়, কিন্তু কখনও সংরক্ষণ করে না ([API key অ্যাকাউন্ট](/features/api))।
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI` `claude setup-token`-এর একটি টোকেন দিয়ে সাইন ইন করা অ্যাকাউন্ট যোগ করে; টোকেনটিও একইভাবে প্রতিবার চালুর সময় পড়া হয় ([Setup-token অ্যাকাউন্ট](/features/api#setup-token-accounts))।
 - `ccam login --expired` যেসব অ্যাকাউন্টের লগইন আর কাজ করে না, একটির পর একটি সবগুলোতে সাইন ইন করায়; Claude Code যে লগইন মুছে দিয়েছে, সেগুলোও।
 - `ccam logout side` চালালে `side` লগআউট হয়; লগইনের সঙ্গে MCP সাইন-ইনও মুছে যাবে, এমন হলে আগে জিজ্ঞেস করে নেয়।
 - `ccam rename work job` চালালে `work`-এর নাম হয় `job`। macOS-এ ফোল্ডারের নাম একই থাকে, কারণ Keychain লগইনটি রাখে ফোল্ডারের পাথ ধরে।
@@ -64,7 +65,9 @@ sourceHash: "28f919909806"
 
 ## ব্যবহার ও অ্যাকাউন্ট বদল
 
-- `ccam usage` (বা `ccam u`) প্রতিটি অ্যাকাউন্টের ৫ ঘণ্টার ও সাপ্তাহিক ব্যবহার দেখায়। `--watch` প্রতি ৬০ সেকেন্ডে তা নতুন করে আঁকে, `--json` স্ক্রিপ্টের জন্য প্রিন্ট করে, আর `--source claude` দিলে খোঁজটি করে Claude Code নিজে, তাই ccam কোনো টোকেন পাঠায় না।
+- `ccam usage` (বা `ccam u`) প্রতিটি অ্যাকাউন্টের ৫ ঘণ্টার ও সাপ্তাহিক ব্যবহার দেখায়। `--watch` প্রতি ৬০ সেকেন্ডে তা নতুন করে আঁকে, `--json` স্ক্রিপ্টের জন্য প্রিন্ট করে, আর `--source claude` দিলে খোঁজটি করে Claude Code নিজে, তাই ccam কোনো টোকেন পাঠায় না। `--usable-first` জায়গা থাকা অ্যাকাউন্টগুলো আগে দেখায়।
+- `ccam usage import` অন্য কম্পিউটারে মাপা ব্যবহার নিজের কাছে নিয়ে আসে ([অন্য কম্পিউটারের ব্যবহার](/features/usage#usage-from-another-computer))।
+- `ccam tokens` গত ২৪ ঘণ্টায় প্রতিটি অ্যাকাউন্ট আর প্রতিটি প্রম্পটে কত টোকেন পাঠানো ও পাওয়া গেছে, তা গুনে দেখায় ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens))।
 - `ccam next --continue` এই ফোল্ডারের শেষ কথোপকথনটি পরের অ্যাকাউন্টে চালিয়ে যায়; `--brief` দিলে শেষ কথোপকথনের সারাংশ থেকে একটি নতুন কথোপকথন শুরু হয়।
 - `ccam next --auto` সবচেয়ে বেশি জায়গা থাকা অ্যাকাউন্টটি চালু করে। `--max-usage 80` দিলে ৮০%-এর নিচের অ্যাকাউন্টগুলো অগ্রাধিকার পায়, আর কোনো অ্যাকাউন্টে জায়গা না থাকলে `--wait` রিসেটের জন্য অপেক্ষা করে।
 - `ccam next -c --auto --dsp` দুটোই করে, আর Claude Code-কে `--dangerously-skip-permissions` দিয়ে চালু করে।
@@ -84,6 +87,23 @@ sourceHash: "28f919909806"
 - `config.toml`-এ `auto_switch = true` থাকলে (Linux ও macOS; ডিফল্টভাবে বন্ধ) সীমার হুক ccam-এর চালু করা ইন্টারঅ্যাকটিভ সেশনও শেষ করে দেয়, আর জায়গা আছে এমন আরেকটি অ্যাকাউন্টে সেটি চালিয়ে যায়; তবে শুধু একই ধরনের অ্যাকাউন্টে: একই প্রতিষ্ঠানের আরেকটি সিট, অথবা আরেকটি ব্যক্তিগত প্ল্যান ([`auto_switch`](/features/auto-switch))।
 
 আরও দেখুন [সীমায় পৌঁছালে চালিয়ে যাওয়া](/features/next), [স্ক্রিপ্টের জন্য অ্যাকাউন্ট বেছে নেওয়া](/features/pick), [অন্য অ্যাকাউন্টে subagent](/features/agent) ও [প্রতিটি অ্যাকাউন্টের ব্যাকগ্রাউন্ড সেশন](/features/agents)।
+
+## সেটিংস
+
+- `ccam config` প্রতিটি সেটিং আর তার মান দেখায়, আর `ccam config --help` প্রতিটির ব্যাখ্যা দেয়।
+- `ccam config set auto_max_usage 80` মান যাচাই করে একটি সেটিং বদলে দেয়।
+- `ccam config set work.auto false` `work`-কে স্বয়ংক্রিয় বাছাই থেকে বাদ দেয়; `ccam work` তবুও সেটি চালু করে।
+- `ccam config set work.slot 1` `work`-এর নম্বর বদলে দেয়। নম্বরটি আগে থেকে কারও থাকলে দুটি অ্যাকাউন্টের নম্বর অদলবদল হয়।
+- `ccam config unset auto_max_usage` একটি সেটিংকে ডিফল্টে ফিরিয়ে দেয়।
+
+একটি অ্যাকাউন্টের সেটিং লেখা হয় `<account>.<setting>` আকারে: `auto`, `max_usage`, `priority` আর `slot`। `ccam config get <setting>` স্ক্রিপ্টের জন্য একটি মান প্রিন্ট করে, আর `ccam config path` প্রিন্ট করে `config.toml` কোথায় আছে। স্বয়ংক্রিয় বাছাইয়ের সেটিংগুলো কী করে, তা আছে [ccam কীভাবে অ্যাকাউন্ট বেছে নেয়](/docs/account-selection#settings) পাতায়।
+
+## মেনু বার ও Claude Desktop
+
+- `ccam menubar install` [SwiftBar](https://github.com/swiftbar/SwiftBar)-এর মাধ্যমে (`brew install swiftbar`) macOS মেনু বারে প্রতিটি অ্যাকাউন্টের ব্যবহার দেখায়। মেনু থেকে Claude Code-ও খোলা যায় একটি অ্যাকাউন্ট হিসেবে, ডিফল্ট অ্যাকাউন্ট ঠিক করা যায়, আর কোনো অ্যাকাউন্টের স্বয়ংক্রিয় বাছাই চালু বা বন্ধ করা যায়। `ccam menubar uninstall` এটি সরিয়ে দেয়।
+- `ccam desktop work` আপনার সাধারণ Claude Desktop আর অন্য অ্যাকাউন্টগুলোর উইন্ডোর পাশাপাশি `work`-এর জন্য একটি Claude Desktop উইন্ডো খোলে। `ccam desktop` উইন্ডোগুলোর তালিকা দেয়, আর `ccam desktop work --delete` একটির ফোল্ডার মুছে দেয়।
+
+`ccam desktop` পরীক্ষামূলক, আর কাজ করে macOS ও Windows-এ। প্রতিটি উইন্ডো আসলে ইনস্টল করা অ্যাপটিই, যেটি `--user-data-dir` দিয়ে নিজস্ব ডেটা ফোল্ডারে চালু হয়। Anthropic Claude Desktop-এর জন্য এই অপশনটি নথিভুক্ত করেনি, তাই পরের কোনো সংস্করণ এটি আর না-ও মানতে পারে। প্রতিটি উইন্ডোতে একবার সাইন ইন করুন: ccam কোনো লগইন কপি করে না, আর আপনি কোন অ্যাকাউন্টে সাইন ইন করছেন তাও যাচাই করে না। আপনার সাধারণ Claude Desktop আর তার ডেটা পড়াও হয় না, বদলানোও হয় না। Windows-এ অ্যাপটি প্রতি ব্যবহারকারীর জন্য ইনস্টল করা থাকতে হবে, আর বন্ধ করা উইন্ডো চলতেই থাকে, যতক্ষণ না আপনি **File**, তারপর **Exit** বেছে নেন।
 
 ## শেয়ার করা
 
@@ -144,6 +164,7 @@ ccam বদলানোর আগে `ccam update` রিলিজের SHA-256
 | --- | --- |
 | `~/.config/ccam/config.toml` | অ্যাকাউন্ট, গ্রুপ ও সেটিংস (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …)। সেটিংস বসে একেবারে ওপরে, প্রথম `[[group]]`, `[[profile]]` বা `[[folder]]`-এর আগে: কোনো টেবিলের নিচে বসানো সেটিং সেই টেবিলেরই অংশ হয়ে যায়, তাই ccam প্রতিবার চালুর সময় ও `ccam doctor`-এ সতর্ক করে, আর সেটিংটি না সরানো পর্যন্ত কনফিগ সংরক্ষণ করে এমন কমান্ডগুলো কাজ করে না। ccam ফাইলটি সংরক্ষণ করলে সেটিংস, টেবিল ও অ্যাকাউন্টের ওপরের আর পরের মন্তব্যগুলো রেখে দেয়, নাম বদলানো অ্যাকাউন্ট বা গ্রুপেরও; যে অ্যাকাউন্ট আপনি সরান তার মন্তব্য বাদ পড়ে, আর একাধিক লাইনে ছড়ানো কোনো মানের ভেতরের মন্তব্যও বাদ পড়ে |
 | `~/.local/share/ccam/profiles/<name>/` | প্রতিটি অ্যাকাউন্টের `CLAUDE_CONFIG_DIR` |
+| `~/.local/share/ccam/desktop/<name>/` | প্রতিটি অ্যাকাউন্টের Claude Desktop উইন্ডোর ডেটা ফোল্ডার |
 | `~/.local/share/ccam/groups/<group>/` | শেয়ার করা সেটিংস, MCP সার্ভার, এক্সটেনশন ও ইতিহাস |
 | `~/.local/state/ccam/` | ব্যবহারের ক্যাশ, সীমার রেকর্ড, লক, নোট ও অন্যান্য অবস্থা (টেবিলের নিচের তালিকা দেখুন) |
 | `~/.local/bin/<shortcut>` | `ccwork`-এর মতো শর্টকাট কমান্ড, ccam-এর লিংক |
@@ -158,6 +179,7 @@ ccam বদলানোর আগে `ccam update` রিলিজের SHA-256
 - ccam শেষবার দেখার সময় `~/.claude` ও `~/.claude.json`-এ কী ছিল, যাতে ড্যাশবোর্ড তারপর থেকে বদলানো জিনিসই শুধু দেয় (`claude-home.json`);
 - `/ccam:switch` ও সীমার হুক যে নোট রেখে যায় (`handoff/<account>/<session>.json`);
 - `ccam pick`, `ccam agent` বা `auto_switch` প্রতিটি অ্যাকাউন্ট শেষবার কখন বেছে নিয়েছে (`picks/<name>`; একবার বেছে নেওয়া ২ মিনিট পর্যন্ত গোনা হয়);
+- কোনো কথোপকথন কবে অন্য অ্যাকাউন্টে গেছে আর কোনটিতে, ১৮০ দিন রাখা হয় (`moves/<session id>`);
 - `--brief`-এর সারাংশ, ৭ দিন রাখা হয় (`brief/<session>.md`);
 - `ccam agent` যে কথোপকথনগুলো চালিয়েছে, ৩০ দিন রাখা হয় (`agent/<session id>.json`)।
 

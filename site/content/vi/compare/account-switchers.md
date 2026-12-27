@@ -1,10 +1,10 @@
 ---
 title: "ccam và các công cụ đổi tài khoản Claude Code khác"
 description: "ccam so với Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux và các công cụ đổi tài khoản Claude Code khác: tính năng, giá, tốc độ, nhu cầu hợp."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Các công cụ đổi tài khoản Claude Code đi theo một trong hai hướng. Phần lớn hoán đổi thông tin đăng nhập bên trong thư mục `~/.claude` duy nhất, nên mỗi lúc chỉ một tài khoản hoạt động. Một số khác, trong đó có ccam, cho mỗi tài khoản một thư mục riêng bằng `CLAUDE_CONFIG_DIR`, nên tài khoản nào cũng giữ được trạng thái đăng nhập và nhiều tài khoản có thể chạy cùng lúc. ccam còn thêm khả năng dùng chung cài đặt và máy chủ MCP, và làm tiếp một cuộc hội thoại trong thư mục của tài khoản khác. Paradev là một ứng dụng desktop để chạy nhiều coding agent, trong đó đổi tài khoản là một trong các tính năng.
@@ -66,9 +66,9 @@ Trong mọi trường hợp, gói đăng ký Claude của bạn vẫn trả cho 
 | Chọn mục mà các tài khoản dùng chung | Từng mục, theo nhóm | Danh sách cố định | Cài đặt và lịch sử | Cài đặt và lịch sử | Lịch sử | Tất cả hoặc không gì | Tiện ích mở rộng, từng mục | Một thư mục | Một thư mục | Một thư mục |
 | Tài khoản riêng cho từng thư mục dự án | Có | – | Có | – | Có | – | Có | Có | – | – |
 | API key | Có | Có | Có, nhưng không với `cswap run` | Có | Có | Có | Có | – | – | – |
-| Số token hoặc chi phí | Qua ccusage | Cả hai | Số token | Cả hai | Cả hai | Cả hai | Cả hai | Số token | Cả hai | – |
+| Số token hoặc chi phí | Số token; chi phí qua ccusage | Cả hai | Số token | Cả hai | Cả hai | Cả hai | Cả hai | Số token | Cả hai | – |
 | Coding agent khác | Không | Codex và nhiều agent khác | Không | Codex, Droid | Codex | Codex | Codex, Gemini và nhiều agent khác | – | Không | Codex |
-| Giao diện ngoài dòng lệnh | Bảng điều khiển trên terminal | Ứng dụng desktop | Dashboard trên terminal, thanh menu | Dashboard web, thanh menu | Dashboard trên terminal | Dashboard trên terminal | Dashboard trên terminal và web | – | Thanh menu, widget | Thanh menu |
+| Giao diện ngoài dòng lệnh | Bảng điều khiển trên terminal, thanh menu qua SwiftBar | Ứng dụng desktop | Dashboard trên terminal, thanh menu | Dashboard web, thanh menu | Dashboard trên terminal | Dashboard trên terminal | Dashboard trên terminal và web | – | Thanh menu, widget | Thanh menu |
 | Tạo git worktree cho mỗi agent | Chỉ phiên Remote Control | Có | Chỉ phiên Remote Control | – | Với plugin đi kèm | – | – | – | – | – |
 | Đầu ra JSON cho script | Có | Có | Có | Có | Có | Có | Có | Một số lệnh | – | – |
 
@@ -77,13 +77,13 @@ Trong mọi trường hợp, gói đăng ký Claude của bạn vẫn trả cho 
 | Công cụ | Điểm nổi bật | Trong ccam |
 | --- | --- | --- |
 | Paradev | Một cửa sổ cho nhiều agent: worktree cho mỗi tác vụ, diff và pull request, workspace trên cloud, ứng dụng điện thoại, tự động hóa | Nhiều tài khoản, mức sử dụng của chúng, thiết lập và lịch sử dùng chung: có. Từ điện thoại: qua [Remote Control của Claude Code](/guides/remote-control). Worktree, diff, workspace trên cloud và tự động hóa: không |
-| claude-swap | Đổi trước khi chạm giới hạn; một cửa sổ Claude Desktop cho mỗi tài khoản; xuất và nhập tài khoản | Chỉ chuyển phiên sau khi chạm giới hạn; không có cửa sổ Claude Desktop, không xuất được tài khoản |
+| claude-swap | Đổi trước khi chạm giới hạn; một cửa sổ Claude Desktop cho mỗi tài khoản; xuất và nhập tài khoản | Một cửa sổ Claude Desktop cho mỗi tài khoản, với `ccam desktop` (macOS, Windows; thử nghiệm). Chỉ chuyển phiên sau khi chạm giới hạn; không xuất được tài khoản |
 | CCS | Mô hình của bên thứ ba và mô hình cục bộ, dashboard web, proxy dàn trải các yêu cầu | [Tài khoản API key](/features/api) cho các endpoint theo định dạng của Anthropic, bảng điều khiển trên terminal; không có proxy |
 | clausona | Route chọn tài khoản cho mỗi lần chạy, bật hoặc tắt máy chủ MCP theo từng tài khoản, plugin chạy cả loạt worker | `ccam pick` và `ccam next --auto` chọn theo mức sử dụng, nhóm quyết định tài khoản nào nhận máy chủ MCP, [`ccam agent`](/features/agent) chạy subagent trên các tài khoản khác |
 | clauth | Chuỗi tài khoản dự phòng, chuyển một prompt sang tài khoản khác ngay trong Claude Code, câu hỏi về quyền hiện trên điện thoại | `auto_switch` sau khi chạm giới hạn, `ccam agent`; từ điện thoại qua Remote Control |
 | CAAM | Nhiều agent, chạy lại `claude -p`, cooldown và điểm sức khỏe, đồng bộ qua SSH | Chạy lại bằng `--fallback`, và bản ghi giới hạn giúp bỏ qua tài khoản đã đầy; không có agent khác, không đồng bộ |
 | cux | Tự làm tiếp một phiên đã dừng, pool tài khoản cho từng dự án, chạy lại sau lỗi API | `auto_switch`, và [một tài khoản cho mỗi thư mục](/features/folder); không có pool, không chạy lại sau lỗi API |
-| CCSwitcher, Claude Switcher | Mức sử dụng và đổi tài khoản trên thanh menu macOS | Mức sử dụng trong terminal, [bảng điều khiển](/features/dashboard) và dòng trạng thái của Claude Code; không có ứng dụng thanh menu |
+| CCSwitcher, Claude Switcher | Mức sử dụng và đổi tài khoản trên thanh menu macOS | Mức sử dụng trong terminal, [bảng điều khiển](/features/dashboard) và dòng trạng thái của Claude Code, và trên thanh menu với `ccam menubar`, lệnh này cần SwiftBar |
 
 ## Orca, T3 Code và cc-switch
 
@@ -186,10 +186,10 @@ ccam là một tệp thực thi tĩnh khoảng 12 MB, không cần cài thêm m�
 - Paradev là cả một workspace: tạo worktree, hiển thị diff và pull request, chạy agent trên cloud và có ứng dụng điện thoại. ccam chỉ chạy Claude Code.
 - claude-swap, clauth và CCSwitcher có thể đổi thông tin đăng nhập ngay dưới một phiên đang chạy trước khi tài khoản chạm giới hạn, còn cux theo mặc định khởi động lại phiên trên tài khoản kế tiếp. ccam đổi tài khoản cho các lần chạy `-p` bằng `--fallback`, và chỉ tự chuyển một phiên tương tác khi bật `auto_switch` (Linux, macOS) và sau khi Claude Code đã dừng phiên đó ở giới hạn; ngoài trường hợp này, bạn tự chuyển, với thông báo khi chạm giới hạn và `/ccam:switch`.
 - Trên Windows chưa bật Developer Mode, ccam dùng chung được thư mục nhưng không dùng chung được tệp đơn lẻ như `settings.json` (khi đó lần `ccam add` đầu tiên chỉ dùng chung máy chủ MCP và tiện ích mở rộng); trong trường hợp này, claude-swap và CCS sao chép các tệp đó.
-- CCSwitcher, Claude Switcher, claude-swap và CCS hiển thị mức sử dụng trên thanh menu của macOS.
+- CCSwitcher, Claude Switcher, claude-swap và CCS có ứng dụng thanh menu macOS riêng; menu của ccam cần SwiftBar.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap và Claude Switcher còn quản lý cả Codex và các coding agent khác.
-- clausona còn bật, tắt máy chủ MCP theo từng tài khoản (ccam quyết định việc này theo nhóm), tự theo dõi chi phí token cục bộ (ccam giao việc này cho [ccusage](https://ccusage.com): `ccam ccusage`), và kèm theo các plugin Claude Code chạy cả loạt worker trong tmux và các terminal khác.
-- CAAM, CCSwitcher và Claude Switcher cài được bằng Homebrew, còn clauth và CAAM có ký mã băm của bản phát hành. ccam cài bằng script riêng, gói `.deb` hoặc `go install`, và kiểm tra mã băm nhưng không có chữ ký.
+- clausona còn bật, tắt máy chủ MCP theo từng tài khoản (ccam quyết định việc này theo nhóm), tự theo dõi chi phí token cục bộ (ccam đếm token bằng `ccam tokens` và giao chi phí cho [ccusage](https://ccusage.com): `ccam ccusage`), và kèm theo các plugin Claude Code chạy cả loạt worker trong tmux và các terminal khác.
+- CAAM, CCSwitcher và Claude Switcher cài được bằng Homebrew, còn clauth và CAAM có ký mã băm của bản phát hành. ccam cũng cài được bằng Homebrew, và kiểm tra mã băm nhưng không có chữ ký.
 
 ## Công cụ nào phù hợp?
 

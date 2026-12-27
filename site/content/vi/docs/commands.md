@@ -2,13 +2,13 @@
 title: "Tham chiếu lệnh"
 metaTitle: "Tham chiếu lệnh ccam"
 description: "Mọi lệnh và tùy chọn của ccam, từ ccam add và ccam <name> đến ccam usage, ccam next và ccam doctor."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 translation: machine
-sourceHash: "28f919909806"
+sourceHash: "f980f020b5f4"
 ---
 
-Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
+Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ sourceHash: "28f919909806"
 - `ccam add side --shortcut ccside` tạo thêm lệnh `ccside` để khởi động `side`.
 - `ccam add ci --no-login` tạo `ci` mà không đăng nhập; bạn đăng nhập sau bằng `ccam login ci`.
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` thêm một tài khoản dùng API key thay cho đăng nhập Claude. ccam đọc key ở mỗi lần khởi động và không bao giờ lưu lại ([Tài khoản API key](/features/api)).
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI` thêm một tài khoản đăng nhập bằng token từ `claude setup-token`, cũng được đọc ở mỗi lần khởi động theo cách tương tự ([Tài khoản setup-token](/features/api#setup-token-accounts)).
 - `ccam login --expired` lần lượt đăng nhập lại mọi tài khoản có thông tin đăng nhập không còn dùng được, kể cả những thông tin đăng nhập mà Claude Code đã xóa.
 - `ccam logout side` đăng xuất `side`, và hỏi trước nếu thông tin đăng nhập máy chủ MCP cũng mất theo.
 - `ccam rename work job` đổi tên `work` thành `job`. Trên macOS, thư mục vẫn giữ tên cũ, vì Chuỗi khóa (Keychain) lưu thông tin đăng nhập theo đường dẫn thư mục.
@@ -64,7 +65,9 @@ Tên chỉ dùng các ký tự a-z, 0-9, `.`, `-` và `_`. Tên không được 
 
 ## Mức sử dụng và đổi tài khoản
 
-- `ccam usage` (hoặc `ccam u`) hiển thị mức sử dụng 5 giờ và hàng tuần của mọi tài khoản. `--watch` vẽ lại sau mỗi 60 giây, `--json` in kết quả cho script, còn `--source claude` để Claude Code tự tra cứu, nên ccam không gửi token nào.
+- `ccam usage` (hoặc `ccam u`) hiển thị mức sử dụng 5 giờ và hàng tuần của mọi tài khoản. `--watch` vẽ lại sau mỗi 60 giây, `--json` in kết quả cho script, còn `--source claude` để Claude Code tự tra cứu, nên ccam không gửi token nào. `--usable-first` xếp các tài khoản còn hạn mức lên đầu.
+- `ccam usage import` nhận mức sử dụng do một máy tính khác đã đo ([Mức sử dụng từ máy tính khác](/features/usage#usage-from-another-computer)).
+- `ccam tokens` đếm số token mà từng tài khoản và từng prompt đã gửi và nhận trong 24 giờ qua ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` làm tiếp cuộc hội thoại gần nhất của thư mục này bằng tài khoản kế tiếp; với `--brief`, tài khoản kế tiếp bắt đầu một cuộc hội thoại mới từ bản tóm tắt của cuộc hội thoại trước.
 - `ccam next --auto` khởi động tài khoản còn nhiều hạn mức nhất. `--max-usage 80` ưu tiên các tài khoản dưới 80%, còn `--wait` chờ đến lần đặt lại khi không tài khoản nào còn hạn mức.
 - `ccam next -c --auto --dsp` làm cả hai việc và khởi động Claude Code với `--dangerously-skip-permissions`.
@@ -84,6 +87,23 @@ Tên chỉ dùng các ký tự a-z, 0-9, `.`, `-` và `_`. Tên không được 
 - Với `auto_switch = true` trong `config.toml` (Linux và macOS; mặc định tắt), hook giới hạn còn kết thúc phiên tương tác do ccam khởi động và làm tiếp phiên đó trên một tài khoản khác còn hạn mức, nhưng chỉ với tài khoản cùng loại: một seat khác của cùng tổ chức, hoặc một gói cá nhân khác ([`auto_switch`](/features/auto-switch)).
 
 Xem [Tiếp tục khi chạm giới hạn](/features/next), [Chọn tài khoản cho script](/features/pick), [Subagent trên các tài khoản khác](/features/agent) và [Phiên chạy nền của mọi tài khoản](/features/agents).
+
+## Cài đặt
+
+- `ccam config` liệt kê mọi cài đặt cùng giá trị của chúng, còn `ccam config --help` giải thích từng cài đặt.
+- `ccam config set auto_max_usage 80` đổi một cài đặt, sau khi kiểm tra giá trị.
+- `ccam config set work.auto false` loại `work` khỏi các lần tự động chọn; `ccam work` vẫn khởi động tài khoản này.
+- `ccam config set work.slot 1` đổi số thứ tự của `work`. Nếu số đó đang có tài khoản khác dùng, hai tài khoản hoán đổi số cho nhau.
+- `ccam config unset auto_max_usage` đưa một cài đặt về mặc định.
+
+Cài đặt của một tài khoản được viết là `<account>.<setting>`: `auto`, `max_usage`, `priority` và `slot`. `ccam config get <setting>` in một giá trị cho script, còn `ccam config path` in vị trí của `config.toml`. Các cài đặt cho việc tự động chọn có tác dụng gì thì nằm ở [Cách ccam chọn tài khoản](/docs/account-selection#settings).
+
+## Thanh menu và Claude Desktop
+
+- `ccam menubar install` đưa mức sử dụng của mọi tài khoản lên thanh menu macOS, thông qua [SwiftBar](https://github.com/swiftbar/SwiftBar) (`brew install swiftbar`). Từ menu này bạn cũng mở Claude Code bằng một tài khoản, đặt tài khoản mặc định, và tắt hoặc bật việc tự động chọn cho một tài khoản. `ccam menubar uninstall` gỡ menu này.
+- `ccam desktop work` mở một cửa sổ Claude Desktop cho `work`, bên cạnh cửa sổ thường của bạn và các cửa sổ của những tài khoản khác. `ccam desktop` liệt kê các cửa sổ, còn `ccam desktop work --delete` xóa thư mục của một cửa sổ.
+
+`ccam desktop` còn đang thử nghiệm và chạy trên macOS và Windows. Mỗi cửa sổ là ứng dụng đã cài, khởi động trên một thư mục dữ liệu riêng bằng `--user-data-dir`. Anthropic không ghi tùy chọn này trong tài liệu của Claude Desktop, nên một phiên bản sau có thể không nhận nó nữa. Hãy đăng nhập một lần ở mỗi cửa sổ: ccam không sao chép thông tin đăng nhập và không kiểm tra bạn đăng nhập vào tài khoản nào. Claude Desktop thường của bạn và dữ liệu của nó không bị đọc hay thay đổi. Trên Windows, ứng dụng phải được cài cho từng người dùng, và một cửa sổ đã đóng vẫn tiếp tục chạy cho đến khi bạn chọn **File**, rồi **Exit**.
 
 ## Dùng chung
 
@@ -144,6 +164,7 @@ ccam không sao chép thông tin đăng nhập máy chủ MCP, vì bản sao s�
 | --- | --- |
 | `~/.config/ccam/config.toml` | Tài khoản, nhóm và cài đặt (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Cài đặt phải nằm ở đầu tệp, phía trên `[[group]]`, `[[profile]]` hoặc `[[folder]]` đầu tiên: cài đặt nằm dưới một bảng thì thuộc về bảng đó, nên ccam cảnh báo ở mỗi lần khởi động và trong `ccam doctor`, còn các lệnh lưu cấu hình từ chối chạy cho đến khi bạn dời cài đặt đó lên. Khi ccam lưu tệp, các chú thích phía trên và phía sau cài đặt, bảng và tài khoản được giữ lại; kể cả của tài khoản hoặc nhóm bạn đổi tên; chú thích của tài khoản bị xóa sẽ mất, chú thích nằm trong một giá trị trải trên nhiều dòng cũng vậy |
 | `~/.local/share/ccam/profiles/<name>/` | `CLAUDE_CONFIG_DIR` của từng tài khoản |
+| `~/.local/share/ccam/desktop/<name>/` | Thư mục dữ liệu của cửa sổ Claude Desktop của từng tài khoản |
 | `~/.local/share/ccam/groups/<group>/` | Cài đặt, máy chủ MCP, tiện ích mở rộng và lịch sử dùng chung |
 | `~/.local/state/ccam/` | Bộ nhớ đệm mức sử dụng, bản ghi giới hạn, khóa, ghi chú và các trạng thái khác (xem danh sách bên dưới bảng) |
 | `~/.local/bin/<shortcut>` | Các lệnh tắt như `ccwork`, là liên kết tới ccam |
@@ -158,6 +179,7 @@ Thư mục trạng thái chứa:
 - những gì `~/.claude` và `~/.claude.json` có ở lần ccam xem gần nhất, để bảng điều khiển chỉ đề xuất những gì đã thay đổi kể từ đó (`claude-home.json`);
 - các ghi chú mà `/ccam:switch` và hook giới hạn để lại (`handoff/<account>/<session>.json`);
 - thời điểm `ccam pick`, `ccam agent` hoặc `auto_switch` chọn mỗi tài khoản gần nhất (`picks/<name>`; mỗi lượt chọn có hiệu lực trong 2 phút);
+- thời điểm một cuộc hội thoại chuyển sang tài khoản khác và sang tài khoản nào, giữ trong 180 ngày (`moves/<session id>`);
 - các bản tóm tắt của `--brief`, giữ trong 7 ngày (`brief/<session>.md`);
 - các cuộc hội thoại mà `ccam agent` đã chạy, giữ trong 30 ngày (`agent/<session id>.json`).
 

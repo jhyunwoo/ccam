@@ -1,10 +1,10 @@
 ---
 title: "ccam और दूसरे Claude Code अकाउंट स्विचर"
 description: "ccam की Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux और दूसरे Claude Code अकाउंट स्विचर से तुलना: सुविधाएँ, क़ीमत, स्पीड और कौन-सा कहाँ ठीक है।"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 2
 translation: machine
-sourceHash: "4a9dccc73f44"
+sourceHash: "3ca94f6b28a7"
 ---
 
 Claude Code अकाउंट स्विच करने वाले टूल दो में से कोई एक तरीका अपनाते हैं। ज़्यादातर टूल एक ही `~/.claude` फ़ोल्डर के अंदर लॉगिन बदल देते हैं, इसलिए एक समय पर एक ही अकाउंट चालू रहता है। बाक़ी टूल, जिनमें ccam भी है, `CLAUDE_CONFIG_DIR` से हर अकाउंट को उसका अपना फ़ोल्डर देते हैं, इसलिए हर अकाउंट साइन इन रहता है और कई अकाउंट एक साथ चल सकते हैं। ccam इसके ऊपर साझा सेटिंग्स और MCP सर्वर देता है, और बातचीत को किसी दूसरे अकाउंट के फ़ोल्डर में जारी रखता है। Paradev कई coding agents चलाने वाला डेस्कटॉप ऐप है, जिसकी एक सुविधा अकाउंट स्विच करना भी है।
@@ -66,9 +66,9 @@ ccswap, claude-swap का एक fork है जो Codex के लॉगि�
 | अकाउंट्स क्या साझा करें, यह चुनना | हर आइटम, ग्रुप के हिसाब से | तय सूची | सेटिंग्स और इतिहास | सेटिंग्स और इतिहास | इतिहास | सब या कुछ नहीं | एक्सटेंशन, आइटम-दर-आइटम | एक फ़ोल्डर | एक फ़ोल्डर | एक फ़ोल्डर |
 | हर प्रोजेक्ट फ़ोल्डर के लिए एक अकाउंट | हाँ | – | हाँ | – | हाँ | – | हाँ | हाँ | – | – |
 | API keys | हाँ | हाँ | हाँ, `cswap run` के साथ नहीं | हाँ | हाँ | हाँ | हाँ | – | – | – |
-| tokens की गिनती या लागत | ccusage से | दोनों | Tokens | दोनों | दोनों | दोनों | दोनों | Tokens | दोनों | – |
+| tokens की गिनती या लागत | Tokens; लागत ccusage से | दोनों | Tokens | दोनों | दोनों | दोनों | दोनों | Tokens | दोनों | – |
 | दूसरे coding agents | नहीं | Codex और कई और | नहीं | Codex, Droid | Codex | Codex | Codex, Gemini और कई और | – | नहीं | Codex |
-| कमांड के अलावा इंटरफ़ेस | टर्मिनल डैशबोर्ड | डेस्कटॉप ऐप | टर्मिनल डैशबोर्ड, मेन्यू बार | web डैशबोर्ड, मेन्यू बार | टर्मिनल डैशबोर्ड | टर्मिनल डैशबोर्ड | टर्मिनल और web डैशबोर्ड | – | मेन्यू बार, widgets | मेन्यू बार |
+| कमांड के अलावा इंटरफ़ेस | टर्मिनल डैशबोर्ड, SwiftBar के ज़रिए मेन्यू बार | डेस्कटॉप ऐप | टर्मिनल डैशबोर्ड, मेन्यू बार | web डैशबोर्ड, मेन्यू बार | टर्मिनल डैशबोर्ड | टर्मिनल डैशबोर्ड | टर्मिनल और web डैशबोर्ड | – | मेन्यू बार, widgets | मेन्यू बार |
 | हर agent के लिए git worktree बनाता है | सिर्फ़ Remote Control sessions | हाँ | सिर्फ़ Remote Control sessions | – | अपने plugins से | – | – | – | – | – |
 | स्क्रिप्ट के लिए JSON output | हाँ | हाँ | हाँ | हाँ | हाँ | हाँ | हाँ | कुछ कमांड | – | – |
 
@@ -77,13 +77,13 @@ ccswap, claude-swap का एक fork है जो Codex के लॉगि�
 | टूल | किस बात के लिए ख़ास है | ccam में |
 | --- | --- | --- |
 | Paradev | कई agents के लिए एक विंडो: हर काम के लिए एक worktree, diffs और pull requests, cloud workspaces, फ़ोन ऐप्स, automations | कई अकाउंट्स, उनका उपयोग, साझा सेटअप और इतिहास: हाँ। फ़ोन से: [Claude Code के Remote Control](/guides/remote-control) के साथ। Worktrees, diffs, cloud workspaces और automations: नहीं |
-| claude-swap | सीमा से पहले स्विच करता है; हर अकाउंट के लिए एक Claude Desktop विंडो; अकाउंट्स का export और import | session को सिर्फ़ सीमा के बाद ले जाता है; Claude Desktop विंडो नहीं, export नहीं |
+| claude-swap | सीमा से पहले स्विच करता है; हर अकाउंट के लिए एक Claude Desktop विंडो; अकाउंट्स का export और import | हर अकाउंट के लिए एक Claude Desktop विंडो, `ccam desktop` से (macOS, Windows; प्रायोगिक)। session को सिर्फ़ सीमा के बाद ले जाता है; export नहीं |
 | CCS | third-party और local मॉडल, एक web डैशबोर्ड, requests बाँटने वाला proxy | Anthropic के फ़ॉर्मैट वाले endpoints के लिए [API key अकाउंट्स](/features/api), एक टर्मिनल डैशबोर्ड; proxy नहीं |
 | clausona | हर run के लिए अकाउंट चुनने वाले routes, हर अकाउंट के लिए MCP सर्वर चालू-बंद, workers के बेड़े चलाने वाले plugins | `ccam pick` और `ccam next --auto` उपयोग के हिसाब से चुनते हैं, ग्रुप तय करते हैं कि MCP सर्वर किसे मिलें, [`ccam agent`](/features/agent) दूसरे अकाउंट्स पर subagents चलाता है |
 | clauth | fallback chain, Claude Code के अंदर से किसी दूसरे अकाउंट को prompt सौंपना, फ़ोन पर permission के सवाल | सीमा के बाद `auto_switch`, `ccam agent`; फ़ोन से Remote Control के साथ |
 | CAAM | कई agents, `claude -p` के retries, cooldowns और health scores, SSH पर sync | `--fallback` से retries, और सीमा का एक रिकॉर्ड जो भरे हुए अकाउंट्स को छोड़ देता है; दूसरे agents नहीं, sync नहीं |
 | cux | रुके हुए session को अपने-आप जारी रखता है, हर प्रोजेक्ट के लिए अकाउंट्स का pool, API त्रुटियों के बाद retries | `auto_switch`, और [हर फ़ोल्डर के लिए एक अकाउंट](/features/folder); pools नहीं, API त्रुटियों के बाद retries नहीं |
-| CCSwitcher, Claude Switcher | macOS के मेन्यू बार में उपयोग और स्विच | टर्मिनल में उपयोग, [डैशबोर्ड](/features/dashboard) और Claude Code की स्टेटस लाइन; मेन्यू बार ऐप नहीं |
+| CCSwitcher, Claude Switcher | macOS के मेन्यू बार में उपयोग और स्विच | टर्मिनल में उपयोग, [डैशबोर्ड](/features/dashboard) और Claude Code की स्टेटस लाइन, और मेन्यू बार में `ccam menubar` से, जिसके लिए SwiftBar चाहिए |
 
 ## Orca, T3 Code और cc-switch
 
@@ -186,10 +186,10 @@ ccam लगभग 12 MB की एक static बाइनरी है, जि�
 - Paradev पूरा workspace है: वह worktrees बनाता है, diffs और pull requests दिखाता है, cloud में agents चलाता है और उसके फ़ोन ऐप्स हैं। ccam सिर्फ़ Claude Code चलाता है।
 - claude-swap, clauth और CCSwitcher अकाउंट के सीमा तक पहुँचने से पहले ही चलते हुए session के नीचे लॉगिन बदल सकते हैं, और cux डिफ़ॉल्ट रूप से session को अगले अकाउंट पर दोबारा शुरू करता है। ccam `-p` runs को `--fallback` से स्विच करता है, और interactive session को अपने-आप सिर्फ़ तब ले जाता है जब `auto_switch` चालू हो (Linux, macOS), और वह भी तभी जब Claude Code उसे सीमा पर रोक चुका हो। वरना session को आप ख़ुद ले जाते हैं, सीमा पर मिलने वाले notification और `/ccam:switch` की मदद से।
 - Developer Mode के बिना Windows पर ccam फ़ोल्डर साझा करता है, लेकिन `settings.json` जैसी अकेली फ़ाइलें साझा नहीं कर सकता (तब पहला `ccam add` सिर्फ़ MCP सर्वर और एक्सटेंशन साझा करता है); claude-swap और CCS वहाँ इसकी जगह इन्हें कॉपी कर देते हैं।
-- CCSwitcher, Claude Switcher, claude-swap और CCS macOS के मेन्यू बार में उपयोग दिखाते हैं।
+- CCSwitcher, Claude Switcher, claude-swap और CCS का अपना macOS मेन्यू बार ऐप है; ccam के मेन्यू के लिए SwiftBar चाहिए।
 - Paradev, CCS, clausona, CAAM, clauth, ccswap और Claude Switcher, Codex और दूसरे coding agents भी सँभालते हैं।
-- clausona हर अकाउंट के लिए MCP सर्वर चालू-बंद भी करता है (ccam यह ग्रुप से तय करता है), local token लागत का हिसाब ख़ुद रखता है (ccam यह काम [ccusage](https://ccusage.com) को सौंपता है: `ccam ccusage`), और ऐसे Claude Code plugins देता है जो tmux और दूसरे टर्मिनल में workers के पूरे बेड़े चलाते हैं।
-- CAAM, CCSwitcher और Claude Switcher Homebrew से इंस्टॉल होते हैं, और clauth और CAAM अपनी रिलीज़ के checksums पर signature करते हैं। ccam अपनी स्क्रिप्ट, `.deb` या `go install` से इंस्टॉल होता है, और checksums जाँचता है, लेकिन उन पर signature नहीं होता।
+- clausona हर अकाउंट के लिए MCP सर्वर चालू-बंद भी करता है (ccam यह ग्रुप से तय करता है), local token लागत का हिसाब ख़ुद रखता है (ccam tokens की गिनती `ccam tokens` से करता है और लागत [ccusage](https://ccusage.com) पर छोड़ता है: `ccam ccusage`), और ऐसे Claude Code plugins देता है जो tmux और दूसरे टर्मिनल में workers के पूरे बेड़े चलाते हैं।
+- CAAM, CCSwitcher और Claude Switcher Homebrew से इंस्टॉल होते हैं, और clauth और CAAM अपनी रिलीज़ के checksums पर signature करते हैं। ccam भी Homebrew से इंस्टॉल होता है, और checksums जाँचता है, लेकिन उन पर signature नहीं होता।
 
 ## आपके लिए कौन-सा सही है?
 

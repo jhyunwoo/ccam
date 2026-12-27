@@ -1,10 +1,10 @@
 ---
 title: "Wie ccam ein Konto wählt"
 description: "Nennst du kein Konto, wählt ccam eines nach Ordner, reihum oder nach Nutzung. Die Regeln hinter ccam next, --fallback, ccam pick, ccam agent und auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Nennst du ein Konto, etwa mit `ccam work` oder einem Kurzbefehl wie `ccwork`, startet ccam genau dieses Konto. Bei jedem anderen Start wählt ccam für dich, und zwar nach einer von drei Regeln: nach dem Ordner, in dem du bist, reihum oder danach, wie viel jedes Konto von seinen Limits schon verbraucht hat. Diese Seite erklärt die drei Regeln, welcher Befehl welche Regel verwendet, welche Prioritäten du Konten geben kannst und welche Konten nie gewählt werden.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` und `auto_switch` lassen diese Konten aus:
 
 - Konten ohne funktionierende Anmeldung: nie angemeldet, abgemeldet oder mit einer vollständig abgelaufenen Anmeldung (das behebt `ccam login <name>`);
+- Konten, die du mit `ccam config set <name>.auto false` oder mit `t` im Tab Accounts des Dashboards herausgenommen hast. `ccam <name>` startet sie weiterhin, und `auto_switch` verschiebt ihre eigenen Sitzungen an einem Limit trotzdem weg;
 - Konten mit API-Schlüssel, auch Console-Anmeldungen, weil sie keine Tariflimits haben ([API-Schlüssel-Konten](/features/api));
 - bei der Wahl nach Nutzung Konten bei 100 % und Konten, deren 5-Stunden-Nutzung unbekannt ist (siehe aber die Stufe „Voll“ oben);
+- Konten, die ein Token von `claude setup-token` verwenden, es sei denn, du erlaubst andere Organisationen, weil ccam nicht erkennen kann, zu wessen Abo das Token gehört ([Setup-Token-Konten](/features/api#setup-token-accounts));
 - bei `ccam agent` das aufrufende Konto, außer mit `--pane` ([In herdr](/features/agent#in-herdr)).
 
 `n` im Dashboard und die letzte Zeile von `ccam usage` schauen nur auf die Nutzungszahlen und prüfen die Anmeldung nicht. Sie können also ein Konto nennen, dessen Anmeldung abgelaufen ist. `ccam next --auto` überspringt es.
@@ -155,11 +157,12 @@ Mit `--wait` warten `ccam next --auto`, `ccam pick` und `ccam agent` stattdessen
 
 ## Einstellungen
 
-Einstellungen für alle Konten gehören an den Anfang von `config.toml`, vor das erste `[[group]]`, `[[profile]]` oder `[[folder]]`. Steht eine Einstellung weiter unten, gehört sie zu der Tabelle darüber: ccam warnt bei jedem Start davor, und Befehle, die die Konfiguration speichern, verweigern das Speichern, bis du sie nach oben verschiebst.
+Einstellungen für alle Konten gehören an den Anfang von `config.toml`, vor das erste `[[group]]`, `[[profile]]` oder `[[folder]]`. Steht eine Einstellung weiter unten, gehört sie zu der Tabelle darüber: ccam warnt bei jedem Start davor, und Befehle, die die Konfiguration speichern, verweigern das Speichern, bis du sie nach oben verschiebst. `ccam config set <setting> <value>` ändert eine Einstellung, ohne dass du die Datei öffnest.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Einstellung | Für einen einzelnen Befehl | Standard |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | keine | keine: `auto_max_usage` gilt für jedes Fenster |
+| `max_usage` eines Kontos | `--max-usage <1-100>` | keine: `auto_max_usage` gilt |
+| `auto` eines Kontos | keine | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` oder der Tab Settings des Dashboards | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | keine | `false` |

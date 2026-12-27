@@ -2,13 +2,13 @@
 title: "指令參考"
 metaTitle: "ccam 指令參考"
 description: "ccam 所有指令和選項的說明，從 ccam add、ccam <name> 到 ccam usage、ccam next 和 ccam doctor。"
-updated: 2026-12-26
+updated: 2026-12-27
 order: 5
 translation: machine
-sourceHash: "28f919909806"
+sourceHash: "f980f020b5f4"
 ---
 
-在指令前加上 `--dry-run`，可以看到它會做什麼，但不會真的執行，例如 `ccam --dry-run work`。啟動 Claude Code 時（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）可以用，`group`、`migrate`、`folder`、`shortcut`、`pick`、`update`、`uninstall` 和 `doctor --fix` 也可以。只讀取資料的指令（例如 `list`、`usage`、`share` 和 `ext`）也接受這個選項，只是它們本來就不會變更任何東西。其餘指令遇到它會拒絕執行，`group rename` 也是。
+在指令前加上 `--dry-run`，可以看到它會做什麼，但不會真的執行，例如 `ccam --dry-run work`。啟動 Claude Code 時（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）可以用，`group`、`migrate`、`folder`、`shortcut`、`pick`、`config`、`update`、`uninstall` 和 `doctor --fix` 也可以。只讀取資料的指令（例如 `list`、`usage`、`share` 和 `ext`）也接受這個選項，只是它們本來就不會變更任何東西。其餘指令遇到它會拒絕執行，`group rename` 也是。
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ sourceHash: "28f919909806"
 - `ccam add side --shortcut ccside` 還會建立指令 `ccside`，用來啟動 `side`。
 - `ccam add ci --no-login` 建立 `ci` 但先不登入；之後再用 `ccam login ci` 登入。
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` 會新增一個用 API 金鑰、而不是 Claude 登入的帳號。ccam 每次啟動時才讀取金鑰，絕不儲存（[API 金鑰帳號](/features/api)）。
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI` 會新增一個以 `claude setup-token` 產生的權杖登入的帳號，同樣在每次啟動時才讀取權杖（[Setup-token 帳號](/features/api#setup-token-accounts)）。
 - `ccam login --expired` 會逐一登入每個登入資訊已經失效的帳號，包括 Claude Code 已清除登入資訊的帳號。
 - `ccam logout side` 會將 `side` 登出；如果 MCP 的登入會跟著一起清除，會先詢問。
 - `ccam rename work job` 把 `work` 改名為 `job`。在 macOS 上資料夾名稱不變，因為鑰匙圈是以資料夾路徑保存登入資訊。
@@ -64,7 +65,9 @@ Claude Code 正以某個帳號執行時（不論是怎麼啟動的，背景工�
 
 ## 用量和切換
 
-- `ccam usage`（或 `ccam u`）顯示所有帳號的 5 小時用量和每週用量。`--watch` 每 60 秒重新繪製一次，`--json` 輸出給腳本用的格式，`--source claude` 則改由 Claude Code 查詢，ccam 不會送出任何權杖。
+- `ccam usage`（或 `ccam u`）顯示所有帳號的 5 小時用量和每週用量。`--watch` 每 60 秒重新繪製一次，`--json` 輸出給腳本用的格式，`--source claude` 則改由 Claude Code 查詢，ccam 不會送出任何權杖。`--usable-first` 會把還有額度的帳號排在前面。
+- `ccam usage import` 會接收另一台電腦量測到的用量（[來自另一台電腦的用量](/features/usage#usage-from-another-computer)）。
+- `ccam tokens` 會計算過去 24 小時內每個帳號和每個提示詞送出與收到的 token 數（[`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)）。
 - `ccam next --continue` 以下一個帳號接續這個資料夾最近的一段對話；加上 `--brief` 時，則以上一段對話的摘要開始一段新對話。
 - `ccam next --auto` 啟動剩餘額度最多的帳號。`--max-usage 80` 會優先選用量低於 80% 的帳號；沒有任何帳號還有額度時，`--wait` 會等待限制重設。
 - `ccam next -c --auto --dsp` 同時接續對話和自動選擇帳號，並以 `--dangerously-skip-permissions` 啟動 Claude Code。
@@ -84,6 +87,23 @@ Claude Code 正以某個帳號執行時（不論是怎麼啟動的，背景工�
 - 在 `config.toml` 設定 `auto_switch = true`（Linux 和 macOS；預設關閉）時，處理用量限制的 hook 還會結束由 ccam 啟動的互動式工作階段，並在另一個還有額度的帳號接續，但只限同類的帳號：同一個組織的另一個席位，或另一個個人方案（[`auto_switch`](/features/auto-switch)）。
 
 請參閱[達到限制時繼續工作](/features/next)、[為腳本選擇帳號](/features/pick)、[其他帳號上的子代理](/features/agent)和[所有帳號的背景工作階段](/features/agents)。
+
+## 設定
+
+- `ccam config` 列出所有設定和它們的值，`ccam config --help` 會說明每一項設定。
+- `ccam config set auto_max_usage 80` 會在檢查值之後變更一項設定。
+- `ccam config set work.auto false` 會讓 `work` 不參與自動選擇；`ccam work` 仍然可以啟動它。
+- `ccam config set work.slot 1` 會變更 `work` 的編號。如果編號已被使用，兩個帳號的編號會對調。
+- `ccam config unset auto_max_usage` 會把設定還原為預設值。
+
+單一帳號的設定寫成 `<account>.<setting>`：`auto`、`max_usage`、`priority` 和 `slot`。`ccam config get <setting>` 會為腳本印出單一值，`ccam config path` 則印出 `config.toml` 的位置。自動選擇相關設定的作用，請參閱 [ccam 如何選擇帳號](/docs/account-selection#settings)。
+
+## 選單列和 Claude Desktop
+
+- `ccam menubar install` 會透過 [SwiftBar](https://github.com/swiftbar/SwiftBar)（`brew install swiftbar`），把所有帳號的用量放進 macOS 選單列。你也可以在選單中以某個帳號開啟 Claude Code、設定預設帳號，以及為帳號開啟或關閉自動選擇。`ccam menubar uninstall` 會移除它。
+- `ccam desktop work` 會為 `work` 開啟一個 Claude Desktop 視窗，和你平常的視窗以及其他帳號的視窗並存。`ccam desktop` 會列出這些視窗，`ccam desktop work --delete` 則刪除其中一個的資料夾。
+
+`ccam desktop` 是實驗性功能，適用於 macOS 和 Windows。每個視窗都是已安裝的應用程式，並以 `--user-data-dir` 指定專屬的資料夾啟動。Anthropic 沒有為 Claude Desktop 記載這個選項，所以之後的版本可能不再接受它。每個視窗都要各自登入一次：ccam 不會複製登入資訊，也不會檢查你登入的是哪個帳號。你平常使用的 Claude Desktop 和它的資料不會被讀取或變更。在 Windows 上，應用程式必須是依使用者安裝的；關閉的視窗會繼續執行，直到你選擇 **File**，再選擇 **Exit**。
 
 ## 共用
 
@@ -144,6 +164,7 @@ MCP 的登入不會複製，因為複製的登入會讓其他持有者被登出�
 | --- | --- |
 | `~/.config/ccam/config.toml` | 帳號、群組和設定（`theme`、`usage_source`、`relay`、`auto_switch`、`cross_org` …）。設定要寫在最上方，也就是第一個 `[[group]]`、`[[profile]]` 或 `[[folder]]` 之前：寫在表格下方的設定會變成那個表格的一部分，所以 ccam 每次啟動時和 `ccam doctor` 中都會警告，會儲存設定的指令也會在它移走之前拒絕執行。ccam 儲存這個檔案時，會保留設定、表格和帳號上方與後方的註解；重新命名的帳號或群組也一樣會保留；你移除的帳號，它的註解會被捨棄，跨越多行的值裡面的註解也一樣 |
 | `~/.local/share/ccam/profiles/<name>/` | 每個帳號的 `CLAUDE_CONFIG_DIR` |
+| `~/.local/share/ccam/desktop/<name>/` | 每個帳號的 Claude Desktop 視窗所用的資料夾 |
 | `~/.local/share/ccam/groups/<group>/` | 共用的設定、MCP 伺服器、擴充功能和對話記錄 |
 | `~/.local/state/ccam/` | 用量快取、上限記錄、鎖定檔、交接記錄和其他狀態（見表格下方的清單） |
 | `~/.local/bin/<shortcut>` | `ccwork` 這類快捷指令，是指向 ccam 的連結 |
@@ -158,6 +179,7 @@ MCP 的登入不會複製，因為複製的登入會讓其他持有者被登出�
 - ccam 上次查看時 `~/.claude` 和 `~/.claude.json` 的內容，讓儀表板只提供之後變動的部分（`claude-home.json`）；
 - `/ccam:switch` 和處理用量限制的 hook 留下的交接記錄（`handoff/<account>/<session>.json`）；
 - `ccam pick`、`ccam agent` 或 `auto_switch` 上次選中各帳號的時間（`picks/<name>`；每次選擇在 2 分鐘內有效）；
+- 對話移到另一個帳號的時間和目標帳號，保留 180 天（`moves/<session id>`）；
 - `--brief` 的摘要，保留 7 天（`brief/<session>.md`）；
 - `ccam agent` 執行過的對話，保留 30 天（`agent/<session id>.json`）。
 

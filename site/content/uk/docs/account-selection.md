@@ -1,10 +1,10 @@
 ---
 title: "Як ccam вибирає обліковий запис"
 description: "Коли обліковий запис не названо, ccam вибирає його за текою, по черзі або за використанням. Правила ccam next, --fallback, ccam pick, ccam agent і auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Якщо ви називаєте обліковий запис, як у `ccam work`, або запускаєте коротку команду на зразок `ccwork`, ccam запускає саме цей обліковий запис. В усіх інших випадках ccam сам вибирає обліковий запис за одним із трьох правил: за текою, в якій ви перебуваєте, по черзі або за тим, яку частину своїх лімітів уже використав кожен обліковий запис. На цій сторінці пояснено ці три правила, яка команда за яким із них вибирає, які пріоритети можна задати обліковим записам і які облікові записи не вибираються ніколи.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` і `auto_switch` пропускають:
 
 - облікові записи без дійсного входу: у які ніколи не входили, з яких вийшли або з повністю простроченим входом (це виправляє `ccam login <name>`);
+- облікові записи, які ви виключили командою `ccam config set <name>.auto false` або клавішею `t` на вкладці Accounts панелі керування. `ccam <name>` усе одно їх запускає, а `auto_switch` усе одно переносить їхні сеанси в інший обліковий запис на ліміті;
 - облікові записи з ключем API, зокрема входи через Console, бо в них немає лімітів плану ([Облікові записи з ключем API](/features/api));
 - під час вибору за використанням — облікові записи на 100% і облікові записи з невідомим 5-годинним використанням (але див. категорію «Вичерпано» вище);
+- облікові записи з токеном від `claude setup-token`, якщо ви не дозволили інші організації, бо ccam не може визначити, чия це підписка ([Облікові записи з setup-token](/features/api#setup-token-accounts));
 - для `ccam agent` — обліковий запис, з якого його викликано, окрім випадку з `--pane` ([У herdr](/features/agent#in-herdr)).
 
 `n` на панелі керування й останній рядок `ccam usage` дивляться лише на числа використання й вхід не перевіряють, тож можуть назвати обліковий запис із простроченим входом. `ccam next --auto` такий обліковий запис пропускає.
@@ -155,11 +157,12 @@ priority = 2
 
 ## Налаштування
 
-Налаштування для всіх облікових записів записують на початку `config.toml`, над першим `[[group]]`, `[[profile]]` або `[[folder]]`. Налаштування під одним із них належить до цієї таблиці: ccam попереджає про це під час кожного запуску, а команди, які зберігають конфігурацію, відмовляються працювати, доки його не перенесено.
+Налаштування для всіх облікових записів записують на початку `config.toml`, над першим `[[group]]`, `[[profile]]` або `[[folder]]`. Налаштування під одним із них належить до цієї таблиці: ccam попереджає про це під час кожного запуску, а команди, які зберігають конфігурацію, відмовляються працювати, доки його не перенесено. `ccam config set <setting> <value>` змінює налаштування без відкривання файлу.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Налаштування | Для однієї команди | За замовчуванням |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | немає | немає: `auto_max_usage` діє для всіх вікон |
+| `max_usage` облікового запису | `--max-usage <1-100>` | немає: діє `auto_max_usage` |
+| `auto` облікового запису | немає | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` або вкладка Settings панелі керування | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | немає | `false` |

@@ -1,10 +1,10 @@
 ---
 title: "API key खाती"
 description: "ccam add --api Anthropic च्या API साठी किंवा gateway साठी API key खाते जोडते. ccam key कधीच साठवत नाही; खाते सुरू होताना ती variable किंवा कमांडमधून वाचते."
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 API key खाते Claude subscription च्या लॉगिनऐवजी API key ने Claude Code सुरू करते. ही key Anthropic च्या API साठी असू शकते, किंवा तोच Messages फॉरमॅट समजणाऱ्या कोणत्याही endpoint साठी (उदा. LiteLLM किंवा OpenRouter gateway). ccam key साठवत नाही. खाते सुरू होताना दर वेळी ccam ती environment variable मधून किंवा password manager सारख्या कमांडमधून वाचते, आणि फक्त त्या Claude Code process ला देते.
@@ -69,6 +69,20 @@ model = 'claude-sonnet-5-5'
 
 subscription लॉगिन असलेल्या खात्यांना वारशाने आलेले environment आधीसारखेच मिळते. interactive सत्रात environment मध्ये सापडलेली key वापरायची का, असे Claude Code एकदा विचारू शकते.
 
+## Setup-token खाती
+
+`claude setup-token` Claude subscription साठी दीर्घकाळ चालणारा token छापते, ज्या कॉम्प्युटरवर तुम्ही ब्राउझरने साइन इन करू शकत नाही त्यांच्यासाठी. ccam असा token वापरून खाते सुरू करू शकते:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+API key प्रमाणेच ccam हे token साठवत नाही. ते प्रत्येक सुरुवातीला वाचते आणि तेच वारशाने आलेले variables काढून टाकल्यानंतर त्या Claude Code ला `CLAUDE_CODE_OAUTH_TOKEN` म्हणून देते.
+
+- वापराचा endpoint अशा token ला उत्तर देत नाही. `ccam usage` स्टेटस लाइनमध्ये किंवा मर्यादेवर Claude Code ने जे कळवले तेच दाखवते, आणि तोपर्यंत `usage not known yet` दाखवते.
+- आपोआप होणाऱ्या निवडी हे खाते फक्त तेव्हाच घेतात जेव्हा त्याचा 5 तासांचा वापर माहीत असतो, आणि तेही फक्त `--cross-org` किंवा `cross_org = true` असेल तरच, कारण ते token कोणाच्या subscription चे आहे ते ccam ला समजत नाही. `auto_switch` कोणतेही सत्र या खात्याकडे किंवा या खात्यावरून कधीच हलवत नाही.
+
 ## सुरक्षितता आणि अपवादात्मक स्थिती
 
 - ccam key कधीच `config.toml` मध्ये, cache मध्ये किंवा log मध्ये लिहीत नाही, आणि `ccam --dry-run gw` ती वाचतही नाही: dry run `command:` स्रोत चालवत नाही. त्याऐवजी dry run endpoint, मॉडेल आणि key कुठून येते ते दाखवतो:
@@ -83,6 +97,7 @@ subscription लॉगिन असलेल्या खात्यांन�
 - API key खात्याला लॉगिन नसते, म्हणून `ccam login` आणि `ccam logout` असे खाते नाकारतात. `ccam doctor` त्याचा endpoint आणि key चा स्रोत दाखवते, आणि `env:` variable रिकामा असेल तर इशारा देते.
 - `ccam usage` अशा खात्यासाठी `no limits (API)` दाखवते. `ccam next --auto`, `--fallback` आणि `ccam pick` फक्त subscription खात्यांमधूनच निवडतात, कारण API key ला तुलना करण्यासारखी 5 तासांची किंवा साप्ताहिक मर्यादा नसते.
 - `env` block किंवा `apiKeyHelper` असलेली शेअर केलेली `settings.json` गटातील API key खात्यांसह प्रत्येक खात्याला लागू होते. provider च्या सेटिंग्ज शेअर केलेल्या सेटिंग्जमध्ये ठेवू नका, किंवा API key खाते `settings` शेअर न करणाऱ्या गटात ठेवा.
+- key आणि token आपापल्या खात्यातच राहतात: या खात्याच्या सत्रातून दुसरे खाते सुरू केले, तर ccam त्यांना पुढे देत नाही.
 
 ## संबंधित
 

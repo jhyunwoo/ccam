@@ -1,10 +1,10 @@
 ---
 title: "すべてのアカウントの使用量"
 description: "ccam usageは、すべてのClaude Codeアカウントの5時間、週間、モデルごとの上限を一度に表示します。ccam statuslineは、アカウントと使用量をClaude Codeに表示します。"
-updated: 2026-12-22
+updated: 2026-12-27
 order: 3
 translation: machine
-sourceHash: "280466733786"
+sourceHash: "964d690e841c"
 ---
 
 `ccam usage`は、すべてのアカウントについて、それぞれの上限をどれだけ使ったかを一度に表示します。対象は5時間の上限、週間の上限、そしてFableのようなモデルごとの週間の上限です。長いタスクを始める前や、上限が近いとClaude Codeが知らせてきたときに使えば、どのアカウントに余裕が残っているかがわかります。`ccam statusline`は、作業中のClaude Codeのステータスラインにアカウント名と使用量を表示します。使用量のもとになったトークンと推定コストを知りたいときは、`ccam ccusage`ですべてのアカウントの会話を対象に[ccusage](https://ccusage.com)を実行できます（[後述](#tokens-and-costs-ccam-ccusage)）。
@@ -51,6 +51,16 @@ ccam usage --watch=10
 
 `--watch`はCtrl+Cを押すまで60秒ごとに表示を描き直し、`--watch=10`なら10秒ごとに描き直します。0以下の値も60とみなします。値は`=`のあとに書きます。`--watch 10`のように書くと、ヒントを表示して受け付けません。
 
+### 余裕のあるアカウントを先に表示する
+
+```sh
+ccam usage --usable-first
+```
+
+`--usable-first`を付けると、余裕のあるアカウントを先に、次に上限に達したアカウントを（再び使えるようになるのが最も早いものから順に）、最後に使用量がわからないアカウントを並べます。付けない場合は、番号順です。
+
+週間の行の末尾には、そのアカウントが週の枠で使った割合が、週の経過した割合より15ポイント以上多いとき、`ahead of pace`と表示されます。週の最初の日は表示されません。
+
 ### 詳細表示とJSON
 
 ```sh
@@ -89,6 +99,14 @@ ccam usage --no-cache
 ログインの期限が完全に切れている場合は、Claude Codeを起動せずに`` login expired → `ccam login <name>` ``と表示します。Claude Codeはこのリクエストを実験的な機能としているため、いずれ応答しなくなるかもしれません。その場合、ccamは保存済みの数値を表示し、`ccam doctor`がそのことを報告します。Claude Codeが自分の問い合わせに失敗したと答えた場合も、ccamは上限のないプランとして扱わず、`the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`と一緒に保存済みの数値を表示します。
 
 Claude Codeはアカウントのフォルダーに書き込むので、`--dry-run`ではClaude Codeを起動せず、代わりに保存済みの数値を表示します。`usage_source`に指定できるのは`live`か`claude`で、`cache`は`--source`でしか選べません。
+
+### 別のコンピューターの使用量
+
+```sh
+ccam usage --json | ssh laptop ccam usage import - --hold 10m
+```
+
+複数のコンピューターで同じアカウントを使っている場合は、そのうち1台がすべてのアカウントの使用量を問い合わせれば足ります。`ccam usage import`は、`ccam usage --json`の出力をファイルから、または`-`を指定して標準入力から読み取り、メールアドレスと組織でアカウントを対応付けます。ログインは読み取りも送信もしません。`--hold 10m`を付けると、受け取る側のコンピューターが、それらのアカウントを自分で問い合わせるのを10分間（最長1時間）控えます。`--hold 0`なら、この控えを終わらせます。1時間より古い出力は受け付けません。受け取る側のコンピューターでClaude Codeが報告した上限は、そのまま残ります。
 
 ## ログインの期限切れ
 
@@ -143,6 +161,18 @@ ccamは、`ccusage`がインストールされていればそれを実行し、�
 - ccamから実行したccusageは、設定（`ccusage.json`）を`./.ccusage`とアカウントのフォルダーからしか読みません。別のファイルを使うには`--config`で指定します（`ccam ccusage daily --config ~/.config/claude/ccusage.json`）。`bun x`と`npx`はccam自身のフォルダーで起動するので、`./.ccusage/ccusage.json`があってファイルを指定していない場合は、ccamがそれを`--config`で渡します。相対パスで指定した`--config`は、フルパスに直して渡します。このときccusageは、`--pi-path`などほかの相対パスをccamのフォルダーから読むので、それらはフルパスで指定してください。
 - ccusageはパスにカンマを含むフォルダーを2つのフォルダーとして読んでしまうため、ccamはそのフォルダーを拒否してアカウント名を示します。そのアカウントは`-a`で対象から外してください。
 - `ccusage`はccamのコマンドなので、ccusageという名前のアカウントは`ccam run ccusage`で起動します。`ccam doctor`もそのことを知らせます。
+
+## プロンプトごとのトークン：`ccam tokens`
+
+```sh
+ccam tokens
+ccam tokens --hours 72 --limit 0
+ccam tokens -a work --json
+```
+
+`ccam tokens`は、このコンピューター上の会話から、直近24時間に送受信したトークン数を、まずアカウントごとに、続いて直近25件のプロンプトごとに数えます。`--hours`でさらに前までさかのぼり、`--limit`で一覧に出すプロンプトの数を指定し（0なら合計だけ）、`-a`で1つのアカウントに絞ります。表示するのは数値、時刻、モデル、プロジェクトのフォルダー名だけで、プロンプトや応答の本文は表示しません。ほかのプログラムは必要ありません。コストを見るには`ccam ccusage`を使ってください。
+
+アカウント間で履歴を共有している場合、ccamはClaude Codeが会話に書き込んだアカウントと、ccamが自分で移した会話の記録をもとにします。どちらでもアカウントがわからないリクエストは、`?`として一覧に出ます。別のアカウントで手動で再開した会話は、最初のアカウントの分として数えます。
 
 ## しくみ
 

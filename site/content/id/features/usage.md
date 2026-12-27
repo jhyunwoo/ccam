@@ -1,10 +1,10 @@
 ---
 title: "Penggunaan semua akun"
 description: "ccam usage menampilkan batas 5 jam, mingguan, dan per model semua akun Claude Code sekaligus; ccam statusline menampilkan akun dan penggunaannya di Claude Code."
-updated: 2026-12-22
+updated: 2026-12-27
 order: 3
 translation: machine
-sourceHash: "280466733786"
+sourceHash: "964d690e841c"
 ---
 
 `ccam usage` menampilkan seberapa banyak setiap batas sudah terpakai di semua akun sekaligus: batas 5 jam, batas mingguan, dan batas mingguan khusus setiap model (seperti Fable). Pakai perintah ini sebelum memulai tugas yang panjang, atau saat Claude Code memberi tahu bahwa batas sudah dekat, untuk melihat akun mana yang masih punya sisa kuota. `ccam statusline` menampilkan nama akun dan penggunaannya di status line Claude Code selama Anda bekerja. Untuk melihat token dan perkiraan biaya di balik penggunaan itu, `ccam ccusage` menjalankan [ccusage](https://ccusage.com) pada percakapan semua akun ([di bawah](#tokens-and-costs-ccam-ccusage)).
@@ -51,6 +51,16 @@ ccam usage --watch=10
 
 `--watch` menggambar ulang laporan setiap 60 detik sampai Anda menekan Ctrl+C, dan `--watch=10` setiap 10 detik. Nilai 0 atau kurang juga berarti 60. Nilainya ditulis setelah `=`: `--watch 10` ditolak dengan petunjuk.
 
+### Akun dengan sisa kuota lebih dulu
+
+```sh
+ccam usage --usable-first
+```
+
+`--usable-first` menampilkan akun yang punya sisa kuota lebih dulu, lalu akun yang kena batas, dimulai dari yang paling cepat bisa dipakai lagi, lalu akun yang penggunaannya tidak diketahui. Tanpa opsi ini, akun diurutkan menurut nomor.
+
+Baris mingguan diakhiri `ahead of pace` jika akun sudah memakai paling sedikit 15 poin lebih banyak dari bagian minggu yang sudah berlalu. Tanda ini tidak muncul pada hari pertama dalam seminggu.
+
 ### Detail dan JSON
 
 ```sh
@@ -89,6 +99,14 @@ Login yang token aksesnya sudah kedaluwarsa, atau akan kedaluwarsa dalam 5 menit
 Login yang sudah kedaluwarsa sepenuhnya menampilkan `` login expired → `ccam login <name>` `` tanpa menjalankan Claude Code. Claude Code menandai permintaan ini sebagai eksperimental, jadi jika permintaan itu berhenti dijawab, ccam menampilkan angka tersimpan dan `ccam doctor` melaporkannya. Jika Claude Code menjawab bahwa pengecekannya sendiri gagal, ccam menampilkan angka tersimpan dengan `the usage endpoint gave Claude Code no usage (it may be refusing lookups for now)`, bukan paket tanpa batas.
 
 Jika `--dry-run` dipakai, ccam tidak menjalankan Claude Code, karena Claude Code menulis ke folder akun; sebagai gantinya, ccam menampilkan angka tersimpan. `usage_source` menerima `live` atau `claude`; `cache` hanya bisa dipilih lewat `--source`.
+
+### Penggunaan dari komputer lain
+
+```sh
+ccam usage --json | ssh laptop ccam usage import - --hold 10m
+```
+
+Jika beberapa komputer menjalankan akun yang sama, satu komputer bisa mengecek penggunaan untuk semuanya. `ccam usage import` membaca output `ccam usage --json` dari file, atau dari input standar dengan `-`, dan mencocokkan akun menurut email dan organisasi. Tidak ada login yang dibaca atau dikirim. `--hold 10m` mencegah komputer penerima mengecek sendiri akun-akun itu selama 10 menit (paling lama satu jam); `--hold 0` mengakhirinya. Output yang umurnya lebih dari satu jam ditolak, dan batas yang dilaporkan Claude Code di komputer penerima tetap berlaku.
 
 ## Login yang kedaluwarsa
 
@@ -143,6 +161,18 @@ ccam menjalankan `ccusage` jika sudah terinstal; jika tidak, `bun x ccusage`; da
 - Saat dijalankan ccam, ccusage hanya membaca pengaturannya (`ccusage.json`) dari `./.ccusage` dan folder akun. `--config` menunjuk file lain: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Karena `bun x` dan `npx` dimulai di folder ccam sendiri, ccam meneruskan `./.ccusage/ccusage.json` ke keduanya lewat `--config` jika file itu ada dan Anda tidak menunjuk file lain, dan mengubah `--config` yang relatif menjadi path lengkap. Akibatnya, ccusage membaca path relatif lain, seperti `--pi-path`, dari folder ccam, jadi tulis path seperti itu dengan lengkap.
 - ccusage akan membaca folder yang path-nya mengandung koma sebagai dua folder, jadi ccam menolaknya dan menyebutkan akunnya; keluarkan akun itu dari laporan dengan `-a`.
 - `ccusage` adalah perintah ccam, jadi akun bernama ccusage dijalankan dengan `ccam run ccusage`; `ccam doctor` memberitahukan hal ini.
+
+## Token per prompt: `ccam tokens`
+
+```sh
+ccam tokens
+ccam tokens --hours 72 --limit 0
+ccam tokens -a work --json
+```
+
+`ccam tokens` menghitung token yang dikirim dan diterima dalam 24 jam terakhir, pertama per akun, lalu untuk setiap dari 25 prompt terbaru, berdasarkan percakapan di komputer ini. `--hours` melihat lebih jauh ke belakang, `--limit` menentukan jumlah prompt yang ditampilkan (0 untuk total saja), dan `-a` membatasi pada satu akun. Perintah ini menampilkan angka, waktu, model, dan nama folder proyek, tidak pernah isi prompt atau balasan. Tidak ada program lain yang dibutuhkan; untuk biaya, pakai `ccam ccusage`.
+
+Jika akun berbagi riwayat, ccam berpedoman pada akun yang ditulis Claude Code ke dalam percakapan dan pada catatannya sendiri untuk setiap percakapan yang dipindahkannya. Permintaan yang akunnya tidak diketahui dari keduanya ditampilkan sebagai `?`. Percakapan yang Anda lanjutkan secara manual sebagai akun lain tetap dihitung untuk akun tempat percakapan itu dimulai.
 
 ## Cara kerjanya
 

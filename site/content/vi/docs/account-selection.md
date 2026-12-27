@@ -1,10 +1,10 @@
 ---
 title: "Cách ccam chọn tài khoản"
 description: "Khi không nêu tên tài khoản, ccam chọn theo thư mục, luân phiên hoặc theo mức sử dụng. Quy tắc của ccam next, --fallback, ccam pick, ccam agent và auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Khi bạn nêu tên tài khoản, như trong `ccam work`, hoặc dùng lệnh tắt như `ccwork`, ccam khởi động đúng tài khoản đó. Mọi lần khởi động khác đều để ccam tự chọn theo một trong ba quy tắc: thư mục bạn đang ở, luân phiên, hoặc mỗi tài khoản đã dùng bao nhiêu phần giới hạn của mình. Trang này giải thích ba quy tắc đó, lệnh nào dùng quy tắc nào, mức ưu tiên bạn có thể đặt cho tài khoản, và những tài khoản nào không bao giờ được chọn.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` và `auto_switch` đều bỏ qua:
 
 - tài khoản không có thông tin đăng nhập dùng được: chưa từng đăng nhập, đã đăng xuất, hoặc có thông tin đăng nhập đã hết hạn hoàn toàn (`ccam login <name>` khắc phục trường hợp này);
+- tài khoản bạn đã loại bằng `ccam config set <name>.auto false`, hoặc bằng phím `t` trên thẻ Accounts của bảng điều khiển. `ccam <name>` vẫn khởi động các tài khoản này, và `auto_switch` vẫn chuyển các phiên của chính chúng đi khi chạm giới hạn;
 - tài khoản dùng API key, kể cả tài khoản đăng nhập bằng Console, vì chúng không có giới hạn của gói ([Tài khoản API key](/features/api));
 - với các lựa chọn theo mức sử dụng, tài khoản đã ở 100% và tài khoản chưa rõ mức sử dụng 5 giờ (nhưng hãy xem lại bậc Đầy ở trên);
+- tài khoản dùng token từ `claude setup-token`, trừ khi bạn cho phép các tổ chức khác, vì ccam không biết token đó thuộc gói đăng ký của ai ([Tài khoản setup-token](/features/api#setup-token-accounts));
 - với `ccam agent`, chính tài khoản gọi lệnh, trừ khi dùng `--pane` ([Trong herdr](/features/agent#in-herdr)).
 
 Phím `n` trên bảng điều khiển và dòng cuối của `ccam usage` chỉ nhìn vào số liệu mức sử dụng và không kiểm tra thông tin đăng nhập, nên có thể nêu tên một tài khoản đã hết hạn đăng nhập. `ccam next --auto` thì bỏ qua tài khoản đó.
@@ -155,11 +157,12 @@ Với `--wait`, `ccam next --auto`, `ccam pick` và `ccam agent` chờ thay vì 
 
 ## Cài đặt
 
-Cài đặt chung cho mọi tài khoản nằm ở đầu `config.toml`, phía trên `[[group]]`, `[[profile]]` hoặc `[[folder]]` đầu tiên. Cài đặt nằm bên dưới một trong các khai báo đó thuộc về bảng ấy: ccam cảnh báo ở mỗi lần khởi động, và các lệnh lưu cấu hình từ chối chạy cho đến khi bạn dời cài đặt lên trên.
+Cài đặt chung cho mọi tài khoản nằm ở đầu `config.toml`, phía trên `[[group]]`, `[[profile]]` hoặc `[[folder]]` đầu tiên. Cài đặt nằm bên dưới một trong các khai báo đó thuộc về bảng ấy: ccam cảnh báo ở mỗi lần khởi động, và các lệnh lưu cấu hình từ chối chạy cho đến khi bạn dời cài đặt lên trên. `ccam config set <setting> <value>` đổi một cài đặt mà không cần mở tệp.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Cài đặt | Cho riêng một lệnh | Mặc định |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | không có | không có: `auto_max_usage` áp dụng cho mọi giới hạn |
+| `max_usage` của một tài khoản | `--max-usage <1-100>` | không có: `auto_max_usage` áp dụng |
+| `auto` của một tài khoản | không có | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, hoặc thẻ Settings của bảng điều khiển | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | không có | `false` |

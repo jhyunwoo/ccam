@@ -1,10 +1,10 @@
 ---
 title: "ccam hesabı nasıl seçer"
 description: "Hesap adı vermediğinizde ccam klasöre, sıraya ya da kullanıma göre bir hesap seçer. ccam next, --fallback, ccam pick, ccam agent ve auto_switch'in kuralları."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Bir hesabın adını verdiğinizde (örneğin `ccam work` ile ya da `ccwork` gibi bir kısayolla) ccam o hesabı başlatır. Diğer tüm başlatmalarda hesabı ccam sizin yerinize üç kuraldan biriyle seçer: bulunduğunuz klasöre göre, sırayla ya da her hesabın limitlerinin ne kadarını kullandığına göre. Bu sayfa üç kuralı, hangi komutun hangisini kullandığını, hesaplara verebileceğiniz öncelikleri ve hangi hesapların hiç seçilmediğini anlatır.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` ve `auto_switch` şu hesapları dışarıda bırakır:
 
 - geçerli bir girişi olmayan hesaplar: hiç giriş yapılmamış, çıkış yapılmış ya da girişinin süresi tamamen dolmuş hesaplar (`ccam login <name>` bunu düzeltir);
+- `ccam config set <name>.auto false` ile ya da kontrol panelindeki Accounts sekmesinde `t` ile çıkardığınız hesaplar. `ccam <name>` onları yine başlatır, `auto_switch` de kendi oturumlarını limitte yine başka hesaba taşır;
 - Console girişleri dahil, API anahtarı kullanan hesaplar; bunların plan limiti yoktur ([API anahtarlı hesaplar](/features/api));
 - kullanıma göre seçimlerde, %100'deki hesaplar ve 5 saatlik kullanımı bilinmeyen hesaplar (yukarıdaki Dolu kademesindeki istisnaya da bakın);
+- `claude setup-token` ile alınan bir token kullanan hesaplar; başka kuruluşlara izin vermediyseniz, çünkü ccam tokenın kimin aboneliği olduğunu bilemez ([Setup-token hesapları](/features/api#setup-token-accounts));
 - `ccam agent` için, onu çağıran hesap; `--pane` bunun dışındadır ([herdr içinde](/features/agent#in-herdr)).
 
 Kontrol panelindeki `n` ve `ccam usage` çıktısının son satırı yalnızca kullanım sayılarına bakar, girişi denetlemez; bu yüzden girişinin süresi dolmuş bir hesabı önerebilirler. `ccam next --auto` ise böyle bir hesabı atlar.
@@ -155,11 +157,12 @@ Kullanıma göre seçim hiçbir hesap bulamazsa ccam 75 koduyla (`EX_TEMPFAIL`) 
 
 ## Ayarlar
 
-Tüm hesaplar için geçerli ayarlar `config.toml` dosyasının en üstüne, ilk `[[group]]`, `[[profile]]` ya da `[[folder]]` satırının üstüne yazılır. Bunlardan birinin altına yazılan ayar o tabloya ait sayılır: ccam her başlatmada bu konuda uyarır, yapılandırmayı kaydeden komutlar da ayar yerine taşınana kadar çalışmayı reddeder.
+Tüm hesaplar için geçerli ayarlar `config.toml` dosyasının en üstüne, ilk `[[group]]`, `[[profile]]` ya da `[[folder]]` satırının üstüne yazılır. Bunlardan birinin altına yazılan ayar o tabloya ait sayılır: ccam her başlatmada bu konuda uyarır, yapılandırmayı kaydeden komutlar da ayar yerine taşınana kadar çalışmayı reddeder. `ccam config set <setting> <value>` dosyayı açmadan bir ayarı değiştirir.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Ayar | Tek bir komut için | Varsayılan |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | yok | yok: `auto_max_usage` her pencere için geçerlidir |
+| Bir hesabın `max_usage` ayarı | `--max-usage <1-100>` | yok: `auto_max_usage` geçerlidir |
+| Bir hesabın `auto` ayarı | yok | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` ya da kontrol panelindeki Settings sekmesi | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | yok | `false` |

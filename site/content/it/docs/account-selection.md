@@ -1,10 +1,10 @@
 ---
 title: "Come ccam sceglie un account"
 description: "Se non indichi un account, ccam ne sceglie uno per cartella, a turno o per utilizzo. Le regole di ccam next, --fallback, ccam pick, ccam agent e auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Quando indichi un account, come in `ccam work` o con una scorciatoia come `ccwork`, ccam avvia quell'account. In tutti gli altri avvii è ccam a sceglierne uno per te, con una di tre regole: la cartella in cui ti trovi, la rotazione a turno oppure quanta parte dei propri limiti ha già usato ogni account. Questa pagina spiega le tre regole, quale comando usa quale regola, le priorità che puoi dare agli account e quali account non vengono mai scelti.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` e `auto_switch` escludono:
 
 - gli account senza un login funzionante: quelli che non hanno mai fatto il login, quelli disconnessi e quelli con un login scaduto del tutto (si risolve con `ccam login <name>`);
+- gli account che hai escluso con `ccam config set <name>.auto false`, o con `t` nella scheda Accounts della dashboard. `ccam <name>` li avvia comunque, e `auto_switch` continua a spostare altrove le loro sessioni quando arrivano a un limite;
 - gli account che usano una chiave API, compresi i login della Console, perché non hanno limiti di piano ([Account con chiave API](/features/api));
 - nelle scelte in base all'utilizzo, gli account al 100% e quelli il cui utilizzo su 5 ore è sconosciuto (ma vedi il livello Pieni qui sopra);
+- gli account che usano un token di `claude setup-token`, a meno che tu non consenta altre organizzazioni, perché ccam non può sapere di chi sia l'abbonamento a cui appartiene il token ([Account con setup-token](/features/api#setup-token-accounts));
 - per `ccam agent`, l'account che lo chiama, tranne con `--pane` ([In herdr](/features/agent#in-herdr)).
 
 Il tasto `n` della dashboard e l'ultima riga di `ccam usage` guardano solo i numeri dell'utilizzo e non controllano il login, quindi possono indicare un account il cui login è scaduto. `ccam next --auto` lo salta.
@@ -155,11 +157,12 @@ Con `--wait`, invece, `ccam next --auto`, `ccam pick` e `ccam agent` aspettano. 
 
 ## Impostazioni
 
-Le impostazioni valide per tutti gli account vanno in cima a `config.toml`, sopra il primo `[[group]]`, `[[profile]]` o `[[folder]]`. Un'impostazione scritta sotto uno di questi appartiene a quella tabella: ccam la segnala a ogni avvio, e i comandi che salvano la configurazione si rifiutano di farlo finché non la sposti.
+Le impostazioni valide per tutti gli account vanno in cima a `config.toml`, sopra il primo `[[group]]`, `[[profile]]` o `[[folder]]`. Un'impostazione scritta sotto uno di questi appartiene a quella tabella: ccam la segnala a ogni avvio, e i comandi che salvano la configurazione si rifiutano di farlo finché non la sposti. `ccam config set <setting> <value>` cambia un'impostazione senza aprire il file.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Impostazione | Per un solo comando | Predefinito |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | nessuna | nessuno: `auto_max_usage` vale per tutte le finestre |
+| `max_usage` di un account | `--max-usage <1-100>` | nessuno: vale `auto_max_usage` |
+| `auto` di un account | nessuna | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance`, oppure la scheda Settings della dashboard | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | nessuna | `false` |

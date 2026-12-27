@@ -1,10 +1,10 @@
 ---
 title: "API anahtarlı hesaplar"
 description: "ccam add --api, Anthropic API'si ya da bir ağ geçidi için API anahtarlı hesap ekler; anahtar her başlatmada bir değişkenden veya komuttan okunur, saklanmaz."
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 API anahtarlı bir hesap, Claude Code'u Claude abonelik girişiyle değil, bir API anahtarıyla başlatır. Anahtar Anthropic API'si için olabileceği gibi, aynı Messages biçimini destekleyen başka bir uç nokta için de olabilir; örneğin bir LiteLLM ya da OpenRouter ağ geçidi. ccam anahtarı saklamaz. Hesap her başladığında anahtarı bir ortam değişkeninden ya da parola yöneticisi gibi bir komuttan okur ve yalnızca o Claude Code sürecine verir.
@@ -69,6 +69,20 @@ Hesap her başlatıldığında, olağan denetimlerden sonra ve Claude Code başl
 
 Abonelik girişli hesaplar, eskiden olduğu gibi devraldıkları ortamı korur. Etkileşimli bir oturumda Claude Code, ortamda bulduğu anahtarı kullanıp kullanmayacağını bir kez sorabilir.
 
+## Setup-token hesapları
+
+`claude setup-token`, tarayıcıyla giriş yapamadığınız bilgisayarlar için bir Claude aboneliğine ait uzun ömürlü bir token yazdırır. ccam bir hesabı böyle bir tokenla başlatabilir:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+API anahtarında olduğu gibi ccam tokenı saklamaz. Her başlatmada okur ve aynı devralınmış değişkenleri kaldırdıktan sonra o Claude Code'a `CLAUDE_CODE_OAUTH_TOKEN` olarak verir.
+
+- Kullanım uç noktası böyle bir tokena yanıt vermez. `ccam usage`, Claude Code'un durum satırında ya da bir limitte bildirdiklerini gösterir; o zamana kadar `usage not known yet` yazar.
+- Otomatik seçimler hesabı yalnızca 5 saatlik kullanımı biliniyorsa ve yalnızca `--cross-org` ya da `cross_org = true` ile alır, çünkü ccam tokenın kimin aboneliği olduğunu bilemez. `auto_switch` bir oturumu bu hesaba da bu hesaptan da asla taşımaz.
+
 ## Güvenlik ve uç durumlar
 
 - Anahtar `config.toml` dosyasına, bir önbelleğe ya da bir günlüğe asla yazılmaz; `ccam --dry-run gw` da anahtarı okumaz: kuru çalıştırma bir `command:` kaynağını çalıştırmaz. Kuru çalıştırma bunun yerine uç noktayı, modeli ve anahtarın nereden geldiğini gösterir:
@@ -83,6 +97,7 @@ Abonelik girişli hesaplar, eskiden olduğu gibi devraldıkları ortamı korur. 
 - API anahtarlı hesabın girişi olmadığı için `ccam login` ve `ccam logout` böyle bir hesabı reddeder. `ccam doctor` hesabın uç noktasını ve anahtar kaynağını gösterir, `env:` değişkeni boşsa uyarır.
 - `ccam usage` bu hesap için `no limits (API)` gösterir. API anahtarının karşılaştırılacak 5 saatlik ya da haftalık limiti olmadığından `ccam next --auto`, `--fallback` ve `ccam pick` yalnızca abonelik hesapları arasından seçer.
 - `env` bloğu ya da `apiKeyHelper` içeren paylaşılan bir `settings.json`, API anahtarlı hesaplar dahil gruptaki her hesaba uygulanır. Sağlayıcı ayarlarını paylaşılan ayarların dışında tutun ya da API anahtarlı hesabı `settings` paylaşmayan bir gruba koyun.
+- Anahtar ya da token hesabına bağlı kalır: bu hesabın bir oturumunun içinden başka bir hesap başlattığınızda ccam onu aktarmaz.
 
 ## İlgili
 

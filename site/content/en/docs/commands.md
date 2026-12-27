@@ -2,13 +2,13 @@
 title: Command reference
 metaTitle: ccam command reference
 description: Every ccam command and option, from ccam add and ccam <name> to ccam usage, ccam next and ccam doctor.
-updated: 2026-12-26
+updated: 2026-12-27
 published: 2026-10-19
 order: 5
 translation: source
 ---
 
-Put `--dry-run` before a command to see what it would do without doing it, for example `ccam --dry-run work`. It works when starting Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) and with `group`, `migrate`, `folder`, `shortcut`, `pick`, `update`, `uninstall` and `doctor --fix`. Commands that only read, such as `list`, `usage`, `share` and `ext`, accept it and change nothing anyway. The rest refuse it instead of running, including `group rename`.
+Put `--dry-run` before a command to see what it would do without doing it, for example `ccam --dry-run work`. It works when starting Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) and with `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` and `doctor --fix`. Commands that only read, such as `list`, `usage`, `share` and `ext`, accept it and change nothing anyway. The rest refuse it instead of running, including `group rename`.
 
 <!-- commands -->
 
@@ -19,6 +19,7 @@ Put `--dry-run` before a command to see what it would do without doing it, for e
 - `ccam add side --shortcut ccside` also creates the command `ccside`, which starts `side`.
 - `ccam add ci --no-login` creates `ci` without signing in; sign in later with `ccam login ci`.
 - `ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from env:GW_KEY` adds an account that uses an API key instead of a Claude login. ccam reads the key at each launch and never stores it ([API key accounts](/features/api)).
+- `ccam add ci --token-from env:CLAUDE_TOKEN_CI` adds an account that signs in with a token from `claude setup-token`, read at each launch in the same way ([Setup-token accounts](/features/api#setup-token-accounts)).
 - `ccam login --expired` signs in, one after another, every account whose login no longer works, including logins Claude Code cleared.
 - `ccam logout side` logs `side` out, and asks first when MCP sign-ins go with the login.
 - `ccam rename work job` renames `work` to `job`. On macOS the folder keeps its name, since the Keychain keeps the login under the folder's path.
@@ -64,7 +65,9 @@ Names use the characters a-z, 0-9, `.`, `-` and `_`. A name cannot be a ccam com
 
 ## Usage and switching
 
-- `ccam usage` (or `ccam u`) shows the 5-hour and weekly usage of every account. `--watch` redraws it every 60 seconds, `--json` prints it for scripts, and `--source claude` lets Claude Code look it up, so ccam sends no token.
+- `ccam usage` (or `ccam u`) shows the 5-hour and weekly usage of every account. `--watch` redraws it every 60 seconds, `--json` prints it for scripts, and `--source claude` lets Claude Code look it up, so ccam sends no token. `--usable-first` puts the accounts with room first.
+- `ccam usage import` takes over the usage another computer measured ([Usage from another computer](/features/usage#usage-from-another-computer)).
+- `ccam tokens` counts the tokens each account and each prompt sent and received in the last 24 hours ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` continues this folder's last conversation as the next account; with `--brief`, as a new conversation from a summary of the last one.
 - `ccam next --auto` starts the account with the most room. `--max-usage 80` prefers accounts below 80%, and `--wait` waits for a reset when no account has room.
 - `ccam next -c --auto --dsp` does both and starts Claude Code with `--dangerously-skip-permissions`.
@@ -84,6 +87,23 @@ Names use the characters a-z, 0-9, `.`, `-` and `_`. A name cannot be a ccam com
 - With `auto_switch = true` in `config.toml` (Linux and macOS; off by default), the limit hook also ends an interactive session that ccam started and continues it on another account with room, but only one of the same kind: another seat of the same organization, or another personal plan ([`auto_switch`](/features/auto-switch)).
 
 See [Continuing at the limit](/features/next), [Picking an account for scripts](/features/pick), [Subagents on other accounts](/features/agent) and [Background sessions of every account](/features/agents).
+
+## Settings
+
+- `ccam config` lists every setting and its value, and `ccam config --help` explains each one.
+- `ccam config set auto_max_usage 80` changes a setting, after checking the value.
+- `ccam config set work.auto false` leaves `work` out of automatic choices; `ccam work` still starts it.
+- `ccam config set work.slot 1` changes the number of `work`. A number in use is swapped.
+- `ccam config unset auto_max_usage` puts a setting back to its default.
+
+Settings of one account are written `<account>.<setting>`: `auto`, `max_usage`, `priority` and `slot`. `ccam config get <setting>` prints one value for a script, and `ccam config path` prints where `config.toml` is. What the settings for automatic choices do is on [How ccam picks an account](/docs/account-selection#settings).
+
+## Menu bar and Claude Desktop
+
+- `ccam menubar install` puts the usage of every account in the macOS menu bar, through [SwiftBar](https://github.com/swiftbar/SwiftBar) (`brew install swiftbar`). The menu also opens Claude Code as an account, sets the default account and turns automatic choices off and on for an account. `ccam menubar uninstall` removes it.
+- `ccam desktop work` opens a Claude Desktop window for `work`, beside your normal one and those of your other accounts. `ccam desktop` lists the windows, and `ccam desktop work --delete` deletes the folder of one.
+
+`ccam desktop` is experimental and works on macOS and Windows. Each window is the installed app, started on a data folder of its own with `--user-data-dir`. Anthropic does not document that option for Claude Desktop, so a later version may stop accepting it. Sign in once in each window: ccam copies no login and does not check which account you sign in to. Your normal Claude Desktop and its data are not read or changed. On Windows the app must be installed per user, and a closed window keeps running until you choose **File**, then **Exit**.
 
 ## Sharing
 
@@ -144,6 +164,7 @@ MCP sign-ins are not copied, since a copied sign-in logs the other holders out; 
 | --- | --- |
 | `~/.config/ccam/config.toml` | Accounts, groups and settings (`theme`, `usage_source`, `relay`, `auto_switch`, `cross_org` …). Settings go at the top, above the first `[[group]]`, `[[profile]]` or `[[folder]]`: one below a table belongs to that table, so ccam warns about it at every launch and in `ccam doctor`, and commands that save the config refuse until it is moved. When ccam saves the file, it keeps the comments above and after settings, tables and accounts, also those of an account or group you rename; those of an account you remove are dropped, and so are comments inside a value that spans lines |
 | `~/.local/share/ccam/profiles/<name>/` | Each account's `CLAUDE_CONFIG_DIR` |
+| `~/.local/share/ccam/desktop/<name>/` | The data folder of each account's Claude Desktop window |
 | `~/.local/share/ccam/groups/<group>/` | Shared settings, MCP servers, extensions and history |
 | `~/.local/state/ccam/` | Usage cache, limit records, locks, notes and other state (see the list below the table) |
 | `~/.local/bin/<shortcut>` | Shortcut commands such as `ccwork`, links to ccam |
@@ -158,6 +179,7 @@ The state folder holds:
 - what `~/.claude` and `~/.claude.json` held when ccam last looked, so the dashboard offers only what changed since (`claude-home.json`);
 - the notes `/ccam:switch` and the limit hook leave (`handoff/<account>/<session>.json`);
 - when `ccam pick`, `ccam agent` or `auto_switch` last chose each account (`picks/<name>`; a choice counts for 2 minutes);
+- when a conversation moved to another account, and to which one, kept 180 days (`moves/<session id>`);
 - the summaries of `--brief`, kept 7 days (`brief/<session>.md`);
 - the conversations `ccam agent` ran, kept 30 days (`agent/<session id>.json`).
 

@@ -1,10 +1,10 @@
 ---
 title: "Asusan API key"
 description: "ccam add --api yana ƙara asusun API key don API na Anthropic ko gateway; ccam yana karanta key ɗin a farawa daga variable ko umarni, ba ya ajiye shi."
-updated: 2026-11-29
+updated: 2026-12-27
 order: 15
 translation: machine
-sourceHash: "66353fd72fa6"
+sourceHash: "de43cf98c63b"
 ---
 
 Asusun API key yana fara Claude Code da API key maimakon shigar Claude ta tsarin biyan kuɗi. Key ɗin zai iya kasancewa na API na Anthropic, ko na kowane endpoint da ke amfani da tsarin Messages iri ɗaya, kamar gateway na LiteLLM ko OpenRouter. ccam ba ya ajiye key ɗin. Yana karanta shi duk lokacin da asusun ya fara, daga environment variable ko daga umarni kamar password manager, sannan ya miƙa shi ga wannan process na Claude Code kaɗai.
@@ -69,6 +69,20 @@ A kowace farawar asusun, bayan dubawar da aka saba yi, kafin Claude Code ya fara
 
 Asusan da ke shiga ta tsarin biyan kuɗi suna riƙe environment ɗin da suka gada, kamar da. A zaman mu'amala, Claude Code zai iya tambaya sau ɗaya ko ya yi amfani da key ɗin da ya samu a environment.
 
+## Asusan setup-token
+
+`claude setup-token` yana buga token mai tsawon rai na tsarin biyan kuɗi na Claude, don kwamfutocin da ba za ka iya shiga da burauza a cikinsu ba. ccam zai iya fara asusu da irin wannan token:
+
+```sh
+ccam add ci --token-from env:CLAUDE_TOKEN_CI
+ccam add ci --token-from 'command:pass show claude/ci'
+```
+
+Kamar API key, ccam ba ya ajiye token ɗin. Yana karanta shi a kowace farawa, ya miƙa wa wannan Claude Code a matsayin `CLAUDE_CODE_OAUTH_TOKEN`, bayan ya cire variables ɗin da aka gada iri ɗaya.
+
+- Endpoint na amfani ba ya amsa irin wannan token. `ccam usage` yana nuna abin da Claude Code ya ruwaito a layin matsayi ko a iyaka, da `usage not known yet` har sai hakan ya faru.
+- Zaɓin atomatik yana ɗaukar asusun ne kawai idan an san amfaninsa na awa 5, kuma sai tare da `--cross-org` ko `cross_org = true`, domin ccam ba zai iya sanin tsarin biyan kuɗin wane ne token ɗin ba. `auto_switch` ba ya taɓa matsar da zama zuwa gare shi ko daga gare shi.
+
 ## Tsaro da yanayi na musamman
 
 - ccam ba ya taɓa rubuta key ɗin a `config.toml`, a cache ko a log, kuma `ccam --dry-run gw` ba ya karanta shi: dry run ba ya gudanar da tushen `command:`. Maimakon haka, dry run yana nuna endpoint ɗin, model ɗin da inda key ɗin ke fitowa:
@@ -83,6 +97,7 @@ Asusan da ke shiga ta tsarin biyan kuɗi suna riƙe environment ɗin da suka gad
 - `ccam login` da `ccam logout` suna ƙin asusun API key, domin ba shi da shiga. `ccam doctor` yana nuna endpoint ɗinsa da tushen key ɗinsa, kuma yana gargaɗi idan variable na `env:` ba shi da komai.
 - `ccam usage` yana nuna `no limits (API)` a layinsa. `ccam next --auto`, `--fallback` da `ccam pick` suna zaɓa daga asusan tsarin biyan kuɗi kaɗai, domin API key ba shi da iyakar awa 5 ko ta mako da za a kwatanta.
 - `settings.json` da ake rabawa, mai sashen `env` ko `apiKeyHelper`, yana aiki ga kowane asusu a rukunin, har da asusan API key. Ka bar saitunan provider a wajen saitunan da ake rabawa, ko ka saka asusun API key a rukunin da ba ya raba `settings`.
+- Key ko token yana zama da asusunsa: idan ka fara wani asusu daga cikin zaman wannan, ccam ba ya miƙa shi.
 
 ## Masu alaƙa
 

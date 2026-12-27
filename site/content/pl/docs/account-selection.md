@@ -1,10 +1,10 @@
 ---
 title: "Jak ccam wybiera konto"
 description: "Gdy nie podasz konta, ccam wybiera je według folderu, po kolei albo według użycia. Zasady ccam next, --fallback, ccam pick, ccam agent i auto_switch."
-updated: 2026-12-26
+updated: 2026-12-27
 order: 4
 translation: machine
-sourceHash: "d5cad15f1028"
+sourceHash: "c9b799d5ac8f"
 ---
 
 Gdy podasz konto, jak w `ccam work`, albo użyjesz skrótu takiego jak `ccwork`, ccam uruchamia właśnie to konto. Przy każdym innym uruchomieniu ccam wybiera konto za ciebie według jednej z trzech zasad: folderu, w którym jesteś, kolejności albo tego, jaką część swoich limitów zużyło każde konto. Ta strona opisuje te trzy zasady, pokazuje, które polecenie stosuje którą, wyjaśnia priorytety, jakie możesz nadać kontom, i wymienia konta, których ccam nigdy nie wybiera.
@@ -107,8 +107,10 @@ priority = 2
 `ccam next`, `--auto`, `--fallback`, `ccam pick`, `ccam agent` i `auto_switch` pomijają:
 
 - konta bez działającego loginu: nigdy niezalogowane, wylogowane albo z loginem, który całkowicie wygasł (naprawi to `ccam login <name>`);
+- konta wyłączone z automatycznego wyboru przez `ccam config set <name>.auto false` albo klawiszem `t` na karcie Accounts panelu. `ccam <name>` nadal je uruchamia, a `auto_switch` nadal przenosi ich własne sesje na inne konta po osiągnięciu limitu;
 - konta, które używają klucza API, w tym loginy Console, bo nie mają limitów planu ([Konta z kluczem API](/features/api));
 - przy wyborze według użycia konta na poziomie 100% i konta z nieznanym użyciem 5-godzinnym (ale zobacz wyżej poziom „Pełne”);
+- konta z tokenem z `claude setup-token`, chyba że zezwolisz na inne organizacje, bo ccam nie wie, czyja to subskrypcja ([Konta z tokenem setup-token](/features/api#setup-token-accounts));
 - w przypadku `ccam agent` konto, które go wywołuje, z wyjątkiem `--pane` ([W herdr](/features/agent#in-herdr)).
 
 Klawisz `n` w panelu i ostatni wiersz `ccam usage` biorą pod uwagę tylko liczby użycia i nie sprawdzają loginu, więc mogą wskazać konto z wygasłym loginem. `ccam next --auto` takie konto pomija.
@@ -155,11 +157,12 @@ Z `--wait` polecenia `ccam next --auto`, `ccam pick` i `ccam agent` zamiast tego
 
 ## Ustawienia
 
-Ustawienia dla wszystkich kont umieszcza się na początku `config.toml`, przed pierwszym `[[group]]`, `[[profile]]` lub `[[folder]]`. Ustawienie umieszczone za którymś z nich należy do tej tabeli: ccam ostrzega o tym przy każdym uruchomieniu, a polecenia, które zapisują konfigurację, odmawiają działania, dopóki go nie przeniesiesz.
+Ustawienia dla wszystkich kont umieszcza się na początku `config.toml`, przed pierwszym `[[group]]`, `[[profile]]` lub `[[folder]]`. Ustawienie umieszczone za którymś z nich należy do tej tabeli: ccam ostrzega o tym przy każdym uruchomieniu, a polecenia, które zapisują konfigurację, odmawiają działania, dopóki go nie przeniesiesz. `ccam config set <setting> <value>` zmienia ustawienie bez otwierania pliku.
 
 ```toml
 # ~/.config/ccam/config.toml
 auto_max_usage = 80        # keep 20% of each account for interactive work
+auto_max_weekly = 97       # a line of its own for the weekly windows
 auto_strategy = "expiring" # or "headroom" (the default), "expiring-weekly" or "balance"
 cross_org = false          # true: --auto, pick and agent may choose in other organizations
 use_priority = true        # each account's priority = N counts (lower first)
@@ -168,6 +171,9 @@ use_priority = true        # each account's priority = N counts (lower first)
 | Ustawienie | Dla jednego polecenia | Domyślnie |
 | --- | --- | --- |
 | `auto_max_usage` | `--max-usage <1-100>` | 100 |
+| `auto_max_weekly` | brak | brak: `auto_max_usage` obowiązuje dla każdego okna |
+| `max_usage` konta | `--max-usage <1-100>` | brak: obowiązuje `auto_max_usage` |
+| `auto` konta | brak | `true` |
 | `auto_strategy` | `--strategy headroom\|expiring\|expiring-weekly\|balance` lub karta Settings w panelu | `headroom` |
 | `cross_org` | `--cross-org` | `false` |
 | `use_priority` | brak | `false` |
