@@ -1057,3 +1057,21 @@ func TestAutoSwitchChecks(t *testing.T) {
 		t.Errorf("Run:\n got %q\nwant %q", got, want)
 	}
 }
+
+// A setup-token account is named as one, with where its token comes from
+// and never the token.
+func TestSetupTokenAccountCheck(t *testing.T) {
+	api := &config.API{KeyFrom: "env:CCAM_TEST_TOKEN", Auth: config.SetupToken}
+	t.Setenv("CCAM_TEST_TOKEN", "")
+	r := &report{}
+	checkAPIKey(r, "tok", api)
+	if len(r.out) != 1 || r.out[0].Level != Warn || !strings.Contains(r.out[0].Msg, "setup-token; $CCAM_TEST_TOKEN is empty") {
+		t.Fatalf("empty: %+v", r.out)
+	}
+	t.Setenv("CCAM_TEST_TOKEN", "sk-ant-oat01-secret")
+	r = &report{}
+	checkAPIKey(r, "tok", api)
+	if len(r.out) != 1 || r.out[0].Level != OK || r.out[0].Msg != "setup-token, token from env:CCAM_TEST_TOKEN" {
+		t.Fatalf("set: %+v", r.out)
+	}
+}

@@ -17,6 +17,8 @@ type Window struct {
 	Percent  float64   `json:"percent"`
 	ResetsAt time.Time `json:"resets_at"`
 	Known    bool      `json:"known"`
+	// Pace is filled in for `ccam usage --json` only (Report.WithPace).
+	Pace *Pace `json:"pace,omitempty"`
 }
 
 // as returns w as it stands at now. A window whose reset time has passed

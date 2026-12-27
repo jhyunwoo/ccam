@@ -43,7 +43,7 @@ type choiceFlags struct {
 const DefaultWait = "5h"
 
 func (c *choiceFlags) add(cmd *cobra.Command) {
-	cmd.Flags().Float64Var(&c.maxUsage, "max-usage", 0, "prefer accounts below this usage, 1-100 (config: auto_max_usage)")
+	cmd.Flags().Float64Var(&c.maxUsage, "max-usage", 0, "prefer accounts below this usage, 1-100 (config: auto_max_usage, and each account's max_usage)")
 	cmd.Flags().StringVar(&c.strategy, "strategy", "", "headroom (least weekly usage within 3 points of the lowest 5-hour usage), expiring (soonest 5-hour reset), expiring-weekly (soonest weekly reset) or balance (weekly quota that would go unused first) (config: auto_strategy)")
 	cmd.Flags().StringVar(&c.wait, "wait", "", "when no account has room, wait for one, at most this long (default "+DefaultWait+")")
 	cmd.Flags().Lookup("wait").NoOptDefVal = DefaultWait
@@ -132,11 +132,20 @@ func (o *orgs) fits(from, cand *config.Profile) bool {
 	if from == nil || from.Name == cand.Name {
 		return true
 	}
-	a, b := o.of(from), o.of(cand)
-	if config.SameAccount(a, b) {
+	if config.SameAccount(o.of(from), o.of(cand)) {
 		return false
 	}
-	return o.cross || config.SamePool(a, b)
+	return o.cross || o.samePool(from, cand)
+}
+
+// samePool reports whether a and b may stand in for each other without
+// --cross-org. Whose subscription a setup-token is cannot be told, so such an
+// account is in a pool of its own.
+func (o *orgs) samePool(a, b *config.Profile) bool {
+	if a.Name != b.Name && (a.API.Token() || b.API.Token()) {
+		return false
+	}
+	return config.SamePool(o.of(a), o.of(b))
 }
 
 // none is the message when the rule left no account: it names the
@@ -144,6 +153,9 @@ func (o *orgs) fits(from, cand *config.Profile) bool {
 func (o *orgs) none(from *config.Profile, msg string) string {
 	if from == nil || o.cross {
 		return msg
+	}
+	if from.API.Token() {
+		return fmt.Sprintf("%s: %s is a setup-token account, whose organization ccam cannot tell; --cross-org looks at the others", msg, from.Name)
 	}
 	if label := o.of(from).OrgLabel(); label != "" {
 		return fmt.Sprintf("%s among %s's (%s); --cross-org also looks at the others", msg, from.Name, label)
@@ -153,9 +165,9 @@ func (o *orgs) none(from *config.Profile, msg string) string {
 
 // policy is the config's choice rule with the flags and claude args on top.
 func (c choiceFlags) policy(cfg *config.Config, args []string) (usage.Policy, error) {
-	p := usage.Policy{MaxUsage: cfg.AutoMaxUsage, Strategy: cfg.AutoStrategy, Model: modelArg(args)}
+	p := usage.Policy{MaxUsage: cfg.AutoMaxUsage, MaxWeekly: cfg.AutoMaxWeekly, Strategy: cfg.AutoStrategy, Model: modelArg(args)}
 	if c.maxUsage != 0 {
-		p.MaxUsage = c.maxUsage
+		p.MaxUsage, p.Fixed = c.maxUsage, true // over each account's max_usage too
 	}
 	if c.strategy != "" {
 		p.Strategy = c.strategy
@@ -236,9 +248,27 @@ func untilRoom(e *env, p usage.Policy, wait time.Duration, none string, try func
 	}
 }
 
+// noChoice is the message when no account is there to choose from: none,
+// or, when auto = false alone left some out (off), what there is none of,
+// which accounts those are and how to put one back.
+func noChoice(what string, off []string, none string) string {
+	if len(off) == 0 {
+		return none
+	}
+	return what + ": " + config.LeftOut(off)
+}
+
 // hasLogin reports whether p has a working Claude login (creds.Has), as an
-// automatic choice asks it of every account.
+// automatic choice asks it of every account. A setup-token account has none
+// in its folder: it counts once ccam knows its 5-hour usage, which nothing
+// can look up (usage.Account.Token), so that no choice lands on an account
+// that may be at its limit.
 func hasLogin(e *env, p *config.Profile) bool {
+	if p.API.Token() {
+		f := usage.Fetcher{StateDir: usageStateDir(e), Now: clock}
+		r := f.Fetch(context.Background(), usage.Account{Name: p.Name, Token: true}, usage.Options{})
+		return r.Limits != nil && r.Limits.FiveHour.Known
+	}
 	return creds.HasSaved(profile.Dir(e.paths, p), e.paths.Home, usage.LoginPath(usageStateDir(e), p.Name))
 }
 

@@ -136,11 +136,11 @@ func workerEnviron(caller, own []string) []string {
 
 // launchEnviron is the part of the caller's environment that the launch file
 // carries: all but what the worker never takes from it (workerEnviron), so that
-// the terminal's token and what marks the caller's session do not sit in a file
-// on disk.
+// the terminal's token, what marks the caller's session and the key or token of
+// the caller's account do not sit in a file on disk.
 func launchEnviron(caller []string) []string {
 	var environ []string
-	for _, kv := range caller {
+	for _, kv := range launcher.WithoutSessionAuth(caller) {
 		if name := envName(kv); !hcTerminalVar(name) && !hcSessionVar(name) {
 			environ = append(environ, kv)
 		}

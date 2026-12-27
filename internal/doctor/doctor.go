@@ -314,17 +314,21 @@ func checkGroups(r *report, cfg *config.Config) {
 	}
 }
 
-// checkAPIKey reports where an API key account gets its key. An env:
-// source is read to tell whether it is set; a command: source is not run,
-// since it may ask for a password.
+// checkAPIKey reports where an API key or setup-token account gets its key.
+// An env: source is read to tell whether it is set; a command: source is
+// not run, since it may ask for a password.
 func checkAPIKey(r *report, name string, api *config.API) {
 	if env, ok := strings.CutPrefix(api.KeyFrom, "env:"); ok {
-		if _, err := launcher.ReadAPIKey(api.KeyFrom); err != nil {
+		if _, err := launcher.ReadSecret(api); err != nil {
 			r.add(Warn, name, "%s; $%s is empty, so the account cannot start", api.Label(), env)
 			return
 		}
 	}
-	r.add(OK, name, "%s, key from %s", api.Label(), api.KeyFrom)
+	secret := "key"
+	if api.Token() {
+		secret = "token"
+	}
+	r.add(OK, name, "%s, %s from %s", api.Label(), secret, api.KeyFrom)
 }
 
 // checkFolders reports `ccam folder` entries that no longer work. They are
@@ -460,11 +464,15 @@ func checkUsageFormat(r *report, p paths.Paths, cfg *config.Config, f *usage.Fet
 		ctx, cancel = context.WithTimeout(ctx, usage.LookupTimeout+time.Second)
 		defer cancel()
 	}
-	var failed *usage.Report
+	var failed, held *usage.Report
 	for i := range cfg.Profiles {
 		prof := &cfg.Profiles[i]
 		a := usage.Account{Name: prof.Name, Slot: prof.Slot, Dir: profile.Dir(p, prof), SessionDir: launcher.SessionDir(p, prof.Name)}
 		rep := f.Fetch(ctx, a, usage.Options{NoCache: true})
+		if !rep.Held.IsZero() {
+			held = &rep // nothing was asked (ccam usage import --hold)
+			continue
+		}
 		switch {
 		case rep.FormatChanged:
 			r.add(Warn, prof.Name, "the usage response format changed. `ccam usage` falls back to the status line cache (%s)", rep.Err)
@@ -484,6 +492,8 @@ func checkUsageFormat(r *report, p paths.Paths, cfg *config.Config, f *usage.Fet
 	}
 	if failed != nil {
 		r.add(Info, failed.Name, "could not check the usage response format: %s", failed.Err)
+	} else if held != nil {
+		r.add(Info, held.Name, "usage not looked up: another computer's is used for now (ccam usage import --hold)")
 	}
 }
 

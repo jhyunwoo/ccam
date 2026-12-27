@@ -309,6 +309,16 @@ func (b backend) SetPriority(account string, n int) (*config.Config, error) {
 	})
 }
 
+func (b backend) SetAuto(account string, on bool) (*config.Config, error) {
+	return b.update(func(c *config.Config) error {
+		p, err := c.MustFind(account)
+		if err == nil {
+			p.SkipAuto = !on
+		}
+		return err
+	})
+}
+
 func (b backend) SetUsePriority(on bool) (*config.Config, error) {
 	return b.update(func(c *config.Config) error {
 		c.UsePriority = on
@@ -398,6 +408,8 @@ func (b backend) SameLogin(name string) string {
 	}
 	return sameLogin(b.e, cfg, p)
 }
+
+func (b backend) HasDesktop(name string) bool { return fsutil.Exists(desktopDir(b.e, name)) }
 
 func (b backend) Remove(name string) (*config.Config, string, error) {
 	if err := b.changing(); err != nil {

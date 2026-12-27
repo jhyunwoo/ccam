@@ -28,7 +28,8 @@ var width = &runewidth.Condition{EastAsianWidth: false}
 // Table renders reports as one block per account: a line with the slot,
 // name and age of the numbers, then one bar per limit (5-hour, weekly and
 // each model-specific weekly window). Pending reports render as
-// "fetching…" on the account line so a live view can redraw in place.
+// "fetching…" on the account line so a live view can redraw in place. An
+// account left out of automatic choices says "auto off" on its line.
 func Table(reports []*Report, o RenderOptions) []string {
 	nameW := 0
 	for _, r := range reports {
@@ -41,7 +42,11 @@ func Table(reports []*Report, o RenderOptions) []string {
 		if r == nil {
 			continue
 		}
-		lines = append(lines, block(r, nameW, o)...)
+		b := block(r, nameW, o)
+		if r.SkipAuto {
+			b[0] += "  auto off" // left out of automatic choices
+		}
+		lines = append(lines, b...)
 	}
 	return lines
 }
@@ -55,6 +60,8 @@ func block(r *Report, nameW int, o RenderOptions) []string {
 		return []string{head + "no limits (API)"}
 	case r.Status == StatusLoggedOut:
 		return []string{head + fmt.Sprintf("not logged in → ccam login %s", r.Name)}
+	case r.Limits == nil && r.Status == StatusUnknown:
+		return []string{head + "usage not known yet (setup-token: the status line reports it as the account runs)"}
 	case r.Limits == nil && r.Status == StatusExpired:
 		return []string{head + r.Err} // the access token or the login expired, or why it was not renewed
 	case r.Limits == nil:
@@ -66,9 +73,9 @@ func block(r *Report, nameW int, o RenderOptions) []string {
 		// The same, above the saved numbers.
 		out = append(out, "   "+r.Err)
 	}
-	out = append(out, limitLine("5-hour", l.FiveHour, o), limitLine("Weekly", l.Weekly, o))
+	out = append(out, limitLine("5-hour", l.FiveHour, o, false), limitLine("Weekly", l.Weekly, o, ahead(l.Weekly, r.At)))
 	for _, s := range l.Scoped {
-		out = append(out, limitLine(s.Name, s.Window, o))
+		out = append(out, limitLine(s.Name, s.Window, o, ahead(s.Window, r.At)))
 	}
 	if o.Verbose {
 		// "(cached)" already says the numbers are saved ones; the line adds
@@ -84,6 +91,11 @@ func block(r *Report, nameW int, o RenderOptions) []string {
 			out = append(out, "   source: saved from the usage endpoint")
 		case "limit":
 			out = append(out, "   source: the usage limit Claude Code reported")
+		case "import":
+			out = append(out, "   source: measured on another computer (ccam usage import)")
+		}
+		if !r.Held.IsZero() {
+			out = append(out, "   not looked up for "+Duration(r.Held.Sub(o.Now))+" (ccam usage import --hold)")
 		}
 		if r.Source != "limit" && !r.Limited.IsZero() {
 			out = append(out, fmt.Sprintf("   %s full: Claude Code reported the usage limit %s, so 100%% until the reset",
@@ -93,11 +105,15 @@ func block(r *Report, nameW int, o RenderOptions) []string {
 	return out
 }
 
-// limitLine is one window: label, bar, percent and time to reset.
-func limitLine(label string, w Window, o RenderOptions) string {
+// limitLine is one window: label, bar, percent, time to reset and, for a
+// week used faster than it passes (ahead), a note.
+func limitLine(label string, w Window, o RenderOptions, ahead bool) string {
 	s := "   " + pad(width.Truncate(label, labelWidth, "…"), labelWidth) + " " + gauge(w, o)
 	if w.Known && !w.ResetsAt.IsZero() {
 		s += "  resets in " + until(w, o.Now)
+	}
+	if ahead {
+		s += "  ahead of pace"
 	}
 	return s
 }
@@ -155,7 +171,7 @@ func ago(t, now time.Time) string {
 func basis(r *Report, now time.Time) string {
 	s := ago(r.At, now)
 	switch {
-	case r.Source == "cache" || r.Source == "statusline" || r.Source == "limit":
+	case r.Source == "cache" || r.Source == "statusline" || r.Source == "limit" || r.Source == "import":
 		s += " (cached)"
 	case r.Status == StatusExpired:
 		s += " (expired)"

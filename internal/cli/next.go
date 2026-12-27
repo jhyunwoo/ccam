@@ -20,6 +20,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/mcp"
 	"github.com/jhyunwoo/ccam/internal/next"
 	"github.com/jhyunwoo/ccam/internal/profile"
+	tokencount "github.com/jhyunwoo/ccam/internal/tokens"
 	"github.com/jhyunwoo/ccam/internal/transcript"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
@@ -49,7 +50,9 @@ func nextCmd(e *env) *cobra.Command {
 			"--auto picks by usage among accounts below auto_max_usage (config.toml, default 100),\n" +
 			"skipping full ones: of those within 3 points of the lowest 5-hour usage, the least weekly\n" +
 			"usage. --max-usage and --strategy override the config, and --wait waits for an account\n" +
-			"to reset when none has room. With no account to pick, ccam exits with code 75.",
+			"to reset when none has room. With no account to pick, ccam exits with code 75.\n" +
+			"An account with auto off (ccam config set <account>.auto false) gets no turn and is never\n" +
+			"picked; `ccam config --help` describes max_usage and auto_max_weekly.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := e.load()
 			if err != nil {
@@ -171,6 +174,7 @@ func nextCmd(e *env) *cobra.Command {
 			case from != nil:
 				fmt.Fprintf(e.stderr, "→ %s → %s\n", from.Name, to.Name)
 			}
+			moved := "" // the session that goes on under its id as to
 			if cont {
 				var note string
 				if brief {
@@ -186,6 +190,9 @@ func nextCmd(e *env) *cobra.Command {
 						}
 					}
 					args, note = continueArgs(e, cfg, conv, to, prompt, args)
+					if seesConversation(e, conv, to) {
+						moved = transcript.ID(conv.path)
+					}
 				}
 				fmt.Fprintf(e.stderr, "  %s\n", note)
 				if agentNote != "" {
@@ -194,10 +201,19 @@ func nextCmd(e *env) *cobra.Command {
 				signInNote(e, from, to)
 			}
 			var used func()
-			if t != nil {
+			if t != nil || moved != "" {
 				// Used up once claude is about to start, not before: a launch
 				// that fails leaves it for the next try.
-				used = func() { handoff.Remove(t.File()) }
+				used = func() {
+					if t != nil {
+						handoff.Remove(t.File())
+					}
+					if moved != "" {
+						// Claude Code's rows keep naming the account the
+						// session started as: ccam tokens goes by this note.
+						_ = tokencount.RecordMove(movesDir(e), moved, to.Name, clock())
+					}
+				}
 			}
 			launcher.NoAutoSwitch = stay
 			return launcher.LaunchThen(e.paths, cfg, to.Name, args, e.dryRun, e.stdout, used)
@@ -312,6 +328,7 @@ func confirmSwitch(e *env, cfg *config.Config, conv *conversation, p *config.Pro
 // cannot tell fits). An API key account is in no pool: its key may belong
 // to any organization, or to a gateway's, and ccam never moves a
 // conversation there by itself (autoTarget, and creds.Has for next --auto).
+// Nor is a setup-token account, whose token says nothing of its plan.
 func apart(e *env, org *orgs, from, p *config.Profile) bool {
 	switch {
 	case from.Name == p.Name:
@@ -333,6 +350,8 @@ func apiKey(e *env, p *config.Profile) bool {
 func accountKind(e *env, org *orgs, p *config.Profile) string {
 	id := org.of(p)
 	switch {
+	case p.API.Token():
+		return "a setup-token account"
 	case apiKey(e, p):
 		return "an API key account"
 	case id.Pool() == config.Personal:

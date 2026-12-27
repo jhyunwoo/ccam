@@ -35,6 +35,7 @@ type fake struct {
 	p       paths.Paths
 	cfg     *config.Config
 	usage   map[string]usage.Report
+	desktop string                  // the account with a Claude Desktop folder
 	fresh   map[string]usage.Report // what a lookup with fresh answers, when set
 	mu      sync.Mutex              // guards asked: lookups run at once
 	asked   []string                // every Usage lookup
@@ -201,6 +202,9 @@ func (f *fake) SetShortcut(a, s string) (*config.Config, error) {
 func (f *fake) SetPriority(a string, n int) (*config.Config, error) {
 	return f.change(fmt.Sprint("priority ", a, " ", n), func(c *config.Config) error { p, _ := c.Find(a); p.Priority = n; return nil })
 }
+func (f *fake) SetAuto(a string, on bool) (*config.Config, error) {
+	return f.change(fmt.Sprint("auto ", a, " ", on), func(c *config.Config) error { p, _ := c.Find(a); p.SkipAuto = !on; return nil })
+}
 func (f *fake) SetUsePriority(on bool) (*config.Config, error) {
 	return f.change(fmt.Sprint("use priority ", on), func(c *config.Config) error { c.UsePriority = on; return nil })
 }
@@ -214,6 +218,8 @@ func (f *fake) SetStrategy(s string) (*config.Config, error) {
 	})
 }
 func (f *fake) SameLogin(name string) string { return f.same[name] }
+func (f *fake) HasDesktop(name string) bool  { return name == f.desktop }
+
 func (f *fake) Remove(name string) (*config.Config, string, error) {
 	cfg, err := f.change("remove "+name, func(c *config.Config) error { c.Remove(name); return nil })
 	return cfg, name + " removed", err
@@ -361,6 +367,11 @@ func TestDefaultLoginAndQuit(t *testing.T) {
 	if r := m.(*Dashboard).Result(); r.Action != None || !strings.Contains(screen(m), "API key account") {
 		t.Fatalf("%+v", r)
 	}
+	f.cfg.Profiles[0].API = &config.API{KeyFrom: "env:T", Auth: config.SetupToken}
+	m = press(t, dash(f), "up", "up", "l")
+	if r := m.(*Dashboard).Result(); r.Action != None || !strings.Contains(screen(m), "setup-token account") {
+		t.Fatalf("%+v\n%s", r, screen(m))
+	}
 	m = press(t, dash(f), "q")
 	if r := m.(*Dashboard).Result(); r.Action != None {
 		t.Fatalf("%+v", r)
@@ -451,8 +462,12 @@ func TestGroupsTabCreatesAndEdits(t *testing.T) {
 func TestRemoveStartsOnNo(t *testing.T) {
 	f := newFake(t)
 	m := press(t, dash(f), "down", "down", "x")
-	if !strings.Contains(screen(m), "Remove account side?") {
+	if !strings.Contains(screen(m), "Remove account side?") || strings.Contains(screen(m), "Claude Desktop") {
 		t.Fatal(screen(m))
+	}
+	f.desktop = "side"
+	if s := screen(press(t, dash(f), "down", "down", "x")); !strings.Contains(s, "Claude Desktop folder") {
+		t.Fatal(s)
 	}
 	press(t, m, "enter")
 	if len(f.calls) != 0 {
@@ -1911,5 +1926,58 @@ func TestTabNamesFit80(t *testing.T) {
 				t.Errorf("tab %d: no %q in %q", tab, name, line)
 			}
 		}
+	}
+}
+
+// t leaves the selected account out of automatic choices and puts it back.
+// While one is left out the Auto column says off, n passes it over, and
+// when every account is, n says so and names the setting.
+func TestAutoOff(t *testing.T) {
+	f := newFake(t)
+	w := func(p float64) usage.Window { return usage.Window{Percent: p, Known: true} }
+	f.usage["personal"] = usage.Report{Name: "personal", Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: w(70), Weekly: w(10)}}
+	f.usage["work"] = usage.Report{Name: "work", Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: w(20), Weekly: w(100)}}
+	f.usage["side"] = usage.Report{Name: "side", Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: w(40), Weekly: w(30)}}
+	row := func(m tea.Model, name string) string {
+		for _, l := range strings.Split(screen(m), "\n") {
+			if strings.Contains(l, ". "+name) {
+				return l
+			}
+		}
+		return ""
+	}
+	d := dash(f)
+	m := drain(d, d.Init())
+	if strings.Contains(screen(m), "Auto") {
+		t.Fatalf("the Auto column with no account left out:\n%s", screen(m))
+	}
+	m = press(t, m, "down", "down", "t") // side
+	if !f.cfg.Profiles[2].SkipAuto || f.calls[len(f.calls)-1] != "auto side false" || !strings.Contains(screen(m), "side is left out of automatic choices") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	if !strings.Contains(screen(m), "Auto") || !strings.Contains(row(m, "side"), " off ") || strings.Contains(row(m, "work"), " off ") {
+		t.Fatalf("the Auto column:\n%s", screen(m))
+	}
+	press(t, m, "n")
+	if r := d.Result(); r.Action != Launch || r.Profile != "personal" {
+		t.Fatalf("side is left out and work's week is full, so personal: %+v", r)
+	}
+	// Naming it launches it all the same.
+	d = dash(f)
+	press(t, drain(d, d.Init()), "down", "down", "enter")
+	if r := d.Result(); r.Action != Launch || r.Profile != "side" {
+		t.Fatalf("enter on side: %+v", r)
+	}
+	d = dash(f)
+	m = press(t, drain(d, d.Init()), "t", "down", "t", "n") // personal and work as well
+	if r := d.Result(); r.Action == Launch || !strings.Contains(screen(m), "every account that could be chosen is left out") || !strings.Contains(screen(m), "ccam config set <account>.auto true") {
+		t.Fatalf("every account left out: %+v\n%s", r, screen(m))
+	}
+	m = press(t, m, "t")
+	if f.cfg.Profiles[1].SkipAuto || f.calls[len(f.calls)-1] != "auto work true" || !strings.Contains(screen(m), "work is in automatic choices again") {
+		t.Fatalf("%v\n%s", f.calls, screen(m))
+	}
+	if m = press(t, m, "?"); !strings.Contains(screen(m), "automatic choice on or off") {
+		t.Fatalf("the shortcuts:\n%s", screen(m))
 	}
 }

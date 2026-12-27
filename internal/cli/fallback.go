@@ -75,6 +75,11 @@ func fallback(e *env, sel string, args []string, wait string) error {
 	if err != nil {
 		return err
 	}
+	// The account the run starts as was named, not chosen: with auto off it
+	// may still run again after a wait. cfg is this run's copy, never saved.
+	if named, ok := cfg.Find(pl.Profile.Name); ok {
+		named.SkipAuto = false
+	}
 	if e.dryRun {
 		if err := pl.DryRun(e.stdout); err != nil {
 			return err
@@ -117,10 +122,16 @@ func fallback(e *env, sel string, args []string, wait string) error {
 			return exitWith(code)
 		}
 		next, _ := fallbackTarget(e, cfg, pl.Profile, tried, claude, p)
+		none := "no other logged-in account has room left"
+		if next == nil {
+			if profs, off := fallbackCandidates(e, cfg, newOrgs(e, cfg, false), pl.Profile, tried, claude); len(profs) == 0 && len(off) > 0 {
+				none = config.LeftOut(off)
+			}
+		}
 		if next == nil && waitFor > 0 {
 			// Every account was tried or is full: wait for one to reset, and
 			// then any account may be tried again.
-			fmt.Fprintf(e.stderr, "ccam: %s reached its usage limit, and no other logged-in account has room left\n", pl.Profile.Name)
+			fmt.Fprintf(e.stderr, "ccam: %s reached its usage limit, and %s\n", pl.Profile.Name, none)
 			// The first look only finds out how long to wait: an account that
 			// just hit its limit may still show room in saved usage, and must
 			// not be run again at once.
@@ -142,7 +153,7 @@ func fallback(e *env, sel string, args []string, wait string) error {
 		}
 		if next == nil {
 			_, _ = e.stdout.Write(out.Bytes())
-			fmt.Fprintf(e.stderr, "ccam: %s reached its usage limit, and no other logged-in account has room left\n", pl.Profile.Name)
+			fmt.Fprintf(e.stderr, "ccam: %s reached its usage limit, and %s\n", pl.Profile.Name, none)
 			return launcher.ExitCode(exitNoRoom)
 		}
 		if waited {
@@ -318,16 +329,17 @@ func limitMessage(b []byte) bool {
 // fallbackTarget picks the next account: logged in, not tried yet, fitting
 // from and every account tried (each reached its limit, which a second
 // folder of its Claude account shares), sharing history when the args
-// resume a conversation. p chooses among those with known usage (full ones
-// never); accounts whose usage is unknown (offline, lookup refused) come
-// after them by priority, then in number order. It also returns the
-// reports, for waiting.
+// resume a conversation, and without auto off (fallbackCandidates). p
+// chooses among those with known usage (full ones never); accounts whose
+// usage is unknown (offline, lookup refused) come after them by priority,
+// then in number order. It also returns the reports, for waiting.
 func fallbackTarget(e *env, cfg *config.Config, from *config.Profile, tried map[string]bool, args []string, p usage.Policy) (*config.Profile, []*usage.Report) {
 	return targetIn(e, cfg, newOrgs(e, cfg, false), from, tried, args, p)
 }
 
-// targetIn is fallbackTarget with the organization rule org.
-func targetIn(e *env, cfg *config.Config, org *orgs, from *config.Profile, tried map[string]bool, args []string, p usage.Policy) (*config.Profile, []*usage.Report) {
+// fallbackCandidates lists the accounts fallbackTarget chooses among, by the
+// organization rule org; off names those that only auto = false leaves out.
+func fallbackCandidates(e *env, cfg *config.Config, org *orgs, from *config.Profile, tried map[string]bool, args []string) (profs []*config.Profile, off []string) {
 	fits := func(prof *config.Profile) bool {
 		for name := range tried {
 			if t, ok := cfg.Find(name); ok && !org.fits(t, prof) {
@@ -336,7 +348,6 @@ func targetIn(e *env, cfg *config.Config, org *orgs, from *config.Profile, tried
 		}
 		return org.fits(from, prof)
 	}
-	var profs []*config.Profile
 	for i := range cfg.Profiles {
 		prof := &cfg.Profiles[i]
 		if tried[prof.Name] || !hasLogin(e, prof) || !fits(prof) {
@@ -347,8 +358,18 @@ func targetIn(e *env, cfg *config.Config, org *orgs, from *config.Profile, tried
 				continue
 			}
 		}
+		if prof.SkipAuto {
+			off = append(off, prof.Name)
+			continue
+		}
 		profs = append(profs, prof)
 	}
+	return profs, off
+}
+
+// targetIn is fallbackTarget with the organization rule org.
+func targetIn(e *env, cfg *config.Config, org *orgs, from *config.Profile, tried map[string]bool, args []string, p usage.Policy) (*config.Profile, []*usage.Report) {
+	profs, _ := fallbackCandidates(e, cfg, org, from, tried, args)
 	if len(profs) == 0 {
 		return nil, nil
 	}

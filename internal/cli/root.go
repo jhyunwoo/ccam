@@ -216,6 +216,7 @@ func newRoot(e *env) *cobra.Command {
 	root.AddCommand(
 		addCmd(e), listCmd(e), runCmd(e), useCmd(e), removeCmd(e), renameCmd(e),
 		loginCmd(e), logoutCmd(e), shimsCmd(e), versionCmd(e), shareCmd(e), doctorCmd(e), mcpCmd(e), nextCmd(e), usageCmd(e), statuslineCmd(e), importCmd(e), migrateCmd(e), shortcutCmd(e), folderCmd(e), pickCmd(e), extCmd(e), groupCmd(e), hookCmd(e), agentCmd(e), agentsCmd(e), attachCmd(e), ccusageCmd(e), updateCmd(e), uninstallCmd(e), completionCmd(e),
+		configCmd(e), desktopCmd(e), menubarCmd(e), tokensCmd(e),
 	)
 	for _, c := range root.Commands() {
 		switch c.Name() {
@@ -231,9 +232,10 @@ func newRoot(e *env) *cobra.Command {
 var dryRunCommands = map[string]bool{
 	"ccam": true, "ccam run": true, "ccam next": true, "ccam share": true, "ccam migrate": true,
 	"ccam shortcut": true, "ccam folder": true, "ccam pick": true, "ccam ext": true, "ccam update": true, "ccam doctor": true, "ccam usage": true,
-	"ccam list": true, "ccam uninstall": true, "ccam mcp list": true, "ccam agent": true, "ccam agents": true, "ccam attach": true, "ccam ccusage": true, "ccam group": true, "ccam group list": true, "ccam group show": true,
+	"ccam list": true, "ccam uninstall": true, "ccam mcp list": true, "ccam agent": true, "ccam agents": true, "ccam attach": true, "ccam ccusage": true, "ccam tokens": true, "ccam group": true, "ccam group list": true, "ccam group show": true,
 	"ccam group add": true, "ccam group set": true, "ccam group join": true, "ccam group leave": true, "ccam group remove": true, "ccam version": true, "ccam completion": true,
 	"ccam help": true, "ccam __complete": true, "ccam __completeNoDesc": true,
+	"ccam config": true, "ccam config list": true, "ccam config get": true, "ccam config set": true, "ccam config unset": true, "ccam config path": true,
 }
 
 func versionCmd(e *env) *cobra.Command {

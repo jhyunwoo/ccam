@@ -300,6 +300,31 @@ func TestAPICheckNeedsAKeySource(t *testing.T) {
 	}
 }
 
+// A setup-token account is a subscription: Anthropic's own endpoint, no
+// model of its own, and a label that does not call it an API account.
+func TestSetupTokenAccount(t *testing.T) {
+	tok := &API{KeyFrom: "env:TOKEN", Auth: SetupToken}
+	if err := tok.Check(); err != nil || !tok.Token() || tok.Label() != "setup-token" {
+		t.Fatalf("%v %v %q", err, tok.Token(), tok.Label())
+	}
+	for _, bad := range []*API{
+		{KeyFrom: "env:TOKEN", Auth: SetupToken, BaseURL: "https://llm.example.com"},
+		{KeyFrom: "env:TOKEN", Auth: SetupToken, Model: "opus"},
+		{KeyFrom: "env:TOKEN", Auth: "oauth"},
+	} {
+		if bad.Check() == nil {
+			t.Errorf("accepted %+v", bad)
+		}
+	}
+	var none *API
+	if none.Token() || (&API{KeyFrom: "env:KEY"}).Token() || (&API{KeyFrom: "env:KEY", Auth: Bearer}).Token() {
+		t.Fatal("only auth setup-token is a token account")
+	}
+	if !Reserved["tokens"] || ValidateName("tokens") == nil {
+		t.Fatal("tokens is a command, so no account name")
+	}
+}
+
 // Settings added at the end of config.toml, as the docs' snippets invite,
 // belong to the last table in TOML. Load reads the rest and names them;
 // Save refuses to write the file, which would delete them.
@@ -423,5 +448,88 @@ func TestPriority(t *testing.T) {
 	os.WriteFile(path, []byte("[[profile]]\nname = \"work\"\nslot = 1\npriority = -1\n"), 0o600)
 	if _, err := Load(path); err == nil {
 		t.Error("accepted priority = -1")
+	}
+}
+
+// An account's auto and max_usage and the weekly line are read and saved;
+// the defaults (auto on, no line) stay out of the file, and Load refuses a
+// max_usage outside 0-100.
+func TestAccountChoiceSettings(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	os.WriteFile(path, []byte("auto_max_weekly = 97\n\n[[profile]]\nname = \"work\"\nslot = 1\nskip_auto = true\nmax_usage = 60\n\n[[profile]]\nname = \"side\"\nslot = 2\n"), 0o600)
+	c, err := Load(path)
+	if err != nil || len(c.Unknown()) != 0 {
+		t.Fatalf("%v %q", err, c.Unknown())
+	}
+	work, _ := c.Find("work")
+	side, _ := c.Find("side")
+	if c.AutoMaxWeekly != 97 || !work.SkipAuto || work.MaxUsage != 60 || side.SkipAuto || side.MaxUsage != 0 {
+		t.Fatalf("read %+v, work %+v, side %+v", c, work, side)
+	}
+	work.SkipAuto, work.MaxUsage, c.AutoMaxWeekly = false, 0, 0
+	side.SkipAuto = true
+	if err := c.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := os.ReadFile(path)
+	if n := strings.Count(string(raw), "skip_auto = true"); n != 1 || strings.Contains(string(raw), "max_usage") || strings.Contains(string(raw), "auto_max_weekly") {
+		t.Errorf("saved:\n%s", raw)
+	}
+	for _, bad := range []string{"-1", "101"} {
+		os.WriteFile(path, []byte("[[profile]]\nname = \"work\"\nslot = 1\nmax_usage = "+bad+"\n"), 0o600)
+		if _, err := Load(path); err == nil {
+			t.Errorf("accepted max_usage = %s", bad)
+		}
+	}
+}
+
+// A free number is taken; a number in use is swapped with its account.
+func TestSetSlot(t *testing.T) {
+	c := &Config{Profiles: []Profile{{Name: "a", Slot: 1}, {Name: "b", Slot: 2}, {Name: "c", Slot: 5}}}
+	slots := func() (out [3]int) { // of a, b and c
+		for i, name := range []string{"a", "b", "c"} {
+			p, _ := c.Find(name)
+			out[i] = p.Slot
+		}
+		return out
+	}
+	if swapped, err := c.SetSlot("a", 3); err != nil || swapped != "" || slots() != [3]int{3, 2, 5} {
+		t.Fatalf("to a free number: %q %v %v", swapped, err, slots())
+	}
+	if swapped, err := c.SetSlot("a", 5); err != nil || swapped != "c" || slots() != [3]int{5, 2, 3} {
+		t.Fatalf("to c's number: %q %v %v", swapped, err, slots())
+	}
+	if swapped, err := c.SetSlot("b", 2); err != nil || swapped != "" || slots() != [3]int{5, 2, 3} {
+		t.Fatalf("to its own number: %q %v %v", swapped, err, slots())
+	}
+	if _, err := c.SetSlot("a", 0); err == nil || slots() != [3]int{5, 2, 3} {
+		t.Fatalf("number 0: %v %v", err, slots())
+	}
+	if _, err := c.SetSlot("x", 1); err == nil {
+		t.Fatal("no such account")
+	}
+	// The list goes by number: b 2, c 3, a 5.
+	if c.Profiles[0].Name != "b" || c.Profiles[1].Name != "c" || c.Profiles[2].Name != "a" {
+		t.Fatalf("order: %v", c.Profiles)
+	}
+}
+
+// An account's comments go with it when a new number moves it in the file.
+func TestSetSlotKeepsComments(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	os.WriteFile(path, []byte("default = 'a'\n\n# the work seat\n[[profile]]\nname = 'a'\nslot = 1\n\n# my own\n[[profile]]\nname = 'b'\nslot = 2\n"), 0o600)
+	c, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.SetSlot("a", 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(path)
+	if want := "# my own\n[[profile]]\nname = 'b'\nslot = 1\n\n# the work seat\n[[profile]]\nname = 'a'\nslot = 2\n"; !strings.Contains(string(data), want) {
+		t.Fatalf("got\n%s", data)
 	}
 }

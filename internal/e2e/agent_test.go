@@ -227,6 +227,12 @@ func TestAgentGoesOnAtTheLimit(t *testing.T) {
 	if rec := agentRecordOf(t, h, second); rec["state"] != "done" || rec["title"] != "long task" || rec["follows"] != first {
 		t.Fatalf("second record: %v", rec)
 	}
+	// The copy starts with c3's rows: ccam notes that cj runs it (ccam
+	// tokens), and notes nothing for a conversation that did not move.
+	moves := filepath.Join(h.home, "state", "moves")
+	if b, _ := os.ReadFile(filepath.Join(moves, second)); !strings.HasSuffix(string(b), " cj\n") || fileExists(filepath.Join(moves, first)) {
+		t.Fatalf("the move's note: %q", b)
+	}
 	// The copy holds the conversation so far.
 	real, _ := filepath.EvalSymlinks(mustGetwd(t))
 	copied := filepath.Join(h.profileDir("cj"), "projects", slugOf(real), second+".jsonl")

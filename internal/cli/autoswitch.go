@@ -119,14 +119,15 @@ type target struct {
 	// limit the same way (sameAgents): they may lack agent, or define it
 	// otherwise.
 	otherAgents []string
+	off         []string  // without any other candidate: the accounts auto = false leaves out
 	picked      time.Time // when to was marked as picked
 }
 
 // autoTarget chooses the account to carry on a conversation of folder that
 // stopped at a usage limit of from (plan 4.3, D7 b): another account of
 // from's pool, whatever cross_org says, logged in to another Claude account
-// of a known plan, no API account, that trusts folder (mcp.SessionTrusts),
-// has no usage credits on (D4), a login Claude Code can renew and, when
+// of a known plan, no API account, without auto off, that trusts folder
+// (mcp.SessionTrusts), has no usage credits on (D4), a login Claude Code can renew and, when
 // the conversation runs as agent (not ""), loads from's agents the same
 // way (sameAgents); chosen by p, the accounts picked within recentPick last
 // (spread), and marked as picked. Usage is looked up live, or taken as saved with usage_source =
@@ -136,6 +137,7 @@ func autoTarget(ctx context.Context, e *env, cfg *config.Config, from *config.Pr
 	org := newOrgs(e, cfg, false)
 	org.cross = false // cross_org never applies to auto_switch (D7)
 	var profs []*config.Profile
+	var off []string
 	untrusted, otherAgents := map[string]bool{}, map[string]bool{}
 	for i := range cfg.Profiles {
 		c := &cfg.Profiles[i]
@@ -144,6 +146,10 @@ func autoTarget(ctx context.Context, e *env, cfg *config.Config, from *config.Pr
 		}
 		if id := org.of(c); id == nil || id.OrgType == "" {
 			continue // an unknown plan fits any pool
+		}
+		if c.SkipAuto {
+			off = append(off, c.Name)
+			continue
 		}
 		if !mcp.SessionTrusts(profile.Dir(e.paths, c), folder) {
 			untrusted[c.Name] = true
@@ -236,6 +242,9 @@ func autoTarget(ctx context.Context, e *env, cfg *config.Config, from *config.Pr
 	if err := ctx.Err(); err != nil {
 		return target{}, err // a choice made past the deadline is not used
 	}
+	if len(profs) == 0 {
+		tg.off = off // nothing else stood in the way
+	}
 	return tg, nil
 }
 
@@ -254,8 +263,8 @@ func poolName(id *config.Identity) string {
 
 // note is the notification when tg has no account: the accounts with room
 // that never trusted the folder, have usage credits on or do not load the
-// agents of from the same way, or that nobody has room now and who frees up
-// first; "" when nothing is known of the others (the usual notification).
+// agents of from the same way, that auto = false left every other account
+// out, or that nobody has room now and who frees up first; "" when nothing is known of the others (the usual notification).
 // from, logged in as id, hit its limit, which resets at reset.
 func (tg target) note(hit, from string, id *config.Identity, reset, now time.Time) string {
 	if n := len(tg.untrusted); n > 0 {
@@ -279,6 +288,13 @@ func (tg target) note(hit, from string, id *config.Identity, reset, now time.Tim
 		}
 		return hit + ". This conversation runs as agent " + strconv.Quote(tg.agent) + ", and " + andList(tg.otherAgents) + " " + verb + " not share " + from +
 			"'s agents, plugins and settings, so auto_switch did not move it there."
+	}
+	if n := len(tg.off); n > 0 {
+		verb := "is"
+		if n > 1 {
+			verb = "are"
+		}
+		return hit + ". " + andList(tg.off) + " " + verb + " left out of automatic choice (auto = false), so auto_switch did not move the conversation there; /ccam:switch " + tg.off[0] + " moves it."
 	}
 	if !tg.full {
 		return ""
@@ -352,7 +368,7 @@ func autoSwitch(e *env, in hookInput, t handoff.Ticket, lim transcript.Limit, st
 	if s := eligible(f); s != moves {
 		return false, stayNote(s, f, t.Account, handoff.WindowLabel(lim.Window), hit)
 	}
-	p := usage.Policy{MaxUsage: cfg.AutoMaxUsage, Strategy: cfg.AutoStrategy, Model: lim.Model}
+	p := usage.Policy{MaxUsage: cfg.AutoMaxUsage, MaxWeekly: cfg.AutoMaxWeekly, Strategy: cfg.AutoStrategy, Model: lim.Model}
 	if fam := usage.WindowModel(lim.Window); fam != "" {
 		p.Model = fam // the Opus, Sonnet or Fable week: the next account's must have room
 	}

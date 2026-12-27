@@ -22,6 +22,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/lock"
 	"github.com/jhyunwoo/ccam/internal/profile"
+	tokencount "github.com/jhyunwoo/ccam/internal/tokens"
 	"github.com/jhyunwoo/ccam/internal/transcript"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
@@ -347,20 +348,22 @@ func newSessionID() string {
 }
 
 // candidates are the accounts an agent may run as: logged in, not the
-// caller unless the agent runs in a pane, and fitting the caller (not its
-// Claude account, its pool).
-func (a *agentRun) candidates() []*config.Profile {
-	var out []*config.Profile
+// caller unless the agent runs in a pane, fitting the caller (not its
+// Claude account, its pool) and without auto off; off names those that
+// only auto = false leaves out.
+func (a *agentRun) candidates() (out []*config.Profile, off []string) {
 	for i := range a.cfg.Profiles {
 		prof := &a.cfg.Profiles[i]
-		if !a.pane && a.caller != nil && prof.Name == a.caller.Name {
-			continue
-		}
-		if hasLogin(a.e, prof) && a.org.fits(a.caller, prof) {
+		switch {
+		case !a.pane && a.caller != nil && prof.Name == a.caller.Name:
+		case !hasLogin(a.e, prof) || !a.org.fits(a.caller, prof):
+		case prof.SkipAuto:
+			off = append(off, prof.Name)
+		default:
 			out = append(out, prof)
 		}
 	}
-	return out
+	return out, off
 }
 
 // none is the message when no account may run the agent.
@@ -377,9 +380,9 @@ func (a *agentRun) none(msg string) string {
 // pick chooses the candidate with the most room, waiting for one as --wait
 // says, and says why it was chosen.
 func (a *agentRun) pick() (*config.Profile, string, error) {
-	profs := a.candidates()
+	profs, off := a.candidates()
 	if len(profs) == 0 {
-		return nil, "", noRoom(a.none("no logged-in account to run the agent as"))
+		return nil, "", noRoom(noChoice("no account to run the agent as", off, a.none("no logged-in account to run the agent as")))
 	}
 	var picked *usage.Report
 	prof, err := untilRoom(a.e, a.policy, a.wait, a.none("no account with known usage and headroom to run the agent as"), func() (*config.Profile, []*usage.Report, error) {
@@ -420,7 +423,7 @@ func (a *agentRun) resume(id, task string) error {
 	}
 	// A conversation stays in the organization it ran in, as a new one
 	// stays in the caller's: resuming it copies it to the account that goes on.
-	if ran, ok := a.cfg.Find(rec.Account); ok && a.caller != nil && !a.org.cross && !config.SamePool(a.org.of(a.caller), a.org.of(ran)) {
+	if ran, ok := a.cfg.Find(rec.Account); ok && a.caller != nil && !a.org.cross && !a.org.samePool(a.caller, ran) {
 		return fmt.Errorf("agent %s ran as %s, outside %s's organization; --cross-org continues it from here", id, ran.Name, a.caller.Name)
 	}
 	if err := os.Chdir(rec.Cwd); err != nil {
@@ -428,7 +431,8 @@ func (a *agentRun) resume(id, task string) error {
 	}
 	var prof *config.Profile
 	why := ""
-	for _, p := range a.candidates() {
+	profs, _ := a.candidates()
+	for _, p := range profs {
 		if p.Name == rec.Account {
 			if r := reportsOf(a.e, a.cfg, []*config.Profile{p}, usage.Options{}); !a.policy.Full(r[0]) {
 				prof, why = p, a.policy.Use(r[0], clock())
@@ -497,6 +501,9 @@ func (a *agentRun) run(prof *config.Profile, why, cwd, from, follows, task strin
 			releaseAgentLock(e, id, lk)
 			return err
 		}
+		if from != "" {
+			noteAgentMove(e, id, prof)
+		}
 		if why != "" {
 			fmt.Fprintf(e.stderr, "ccam: agent runs as %s (%s); session %s\n", prof.Name, why, id)
 		} else {
@@ -561,6 +568,14 @@ func (a *agentRun) run(prof *config.Profile, why, cwd, from, follows, task strin
 		}
 		prof, why, from, follows, task = next, "", path, id, handoff.ContinuePrompt
 	}
+}
+
+// noteAgentMove notes that the copy id of an agent's conversation goes on
+// as prof. The copy has a session id of its own, but it starts with the
+// rows of the account before, the owner rows and ccam's continue prompt
+// included, which in a shared history say nothing of prof (ccam tokens).
+func noteAgentMove(e *env, id string, prof *config.Profile) {
+	_ = tokencount.RecordMove(movesDir(e), id, prof.Name, clock())
 }
 
 // waitAccount waits, at most left, for an account to have room that the

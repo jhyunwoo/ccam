@@ -321,6 +321,9 @@ func TestAgentPaneLimitMovesInSamePane(t *testing.T) {
 	if rec := agentRecordOf(t, s.h, first); rec["state"] != "moved" || rec["moved_to"] != "third" || rec["pane"] != "w1:p2" {
 		t.Fatalf("first record: %v", rec)
 	}
+	if b, _ := os.ReadFile(filepath.Join(s.h.home, "state", "moves", o.SessionID)); !strings.HasSuffix(string(b), " third\n") {
+		t.Fatalf("the move's note: %q", b)
+	}
 	if rec := agentRecordOf(t, s.h, o.SessionID); rec["state"] != "done" || rec["follows"] != first {
 		t.Fatalf("second record: %v", rec)
 	}

@@ -61,6 +61,10 @@ func runUninstall(e *env, yes bool) error {
 			return err
 		}
 	}
+	// Folders of no account too: they are deleted with the rest.
+	if err := refuseDesktopOpen(e, desktopFolders(e)...); err != nil {
+		return err
+	}
 	self, err := ccamPath()
 	if err != nil {
 		return err
@@ -88,6 +92,13 @@ func runUninstall(e *env, yes bool) error {
 	}
 	if len(shortcuts) > 0 {
 		e.printf("  shortcut commands: %s\n", strings.Join(shortcuts, ", "))
+	}
+	if desks := desktopFolders(e); len(desks) > 0 {
+		e.printf("  Claude Desktop folders (the windows' sign-ins and conversation lists): %s\n", strings.Join(desks, ", "))
+	}
+	menu := menubarOf(e, self)
+	if menu != "" {
+		e.printf("  the SwiftBar menu: %s\n", menu)
 	}
 	for _, f := range ccamFolders(e) {
 		e.printf("  folder %s\n", f)
@@ -131,6 +142,12 @@ func runUninstall(e *env, yes bool) error {
 				e.printf("  %s still has the ccam plugin; in plain claude: /plugin uninstall %s\n", dir, it.Name)
 			}
 		}
+	}
+	if menu != "" {
+		if err := os.Remove(menu); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+		e.printf("✓ %s deleted\n", menu)
 	}
 	// Again: removing the accounts takes locks, which may make one.
 	for _, f := range ccamFolders(e) {

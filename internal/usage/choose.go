@@ -25,9 +25,17 @@ const (
 // windows, and by the weekly window of the model named with --model.
 type Policy struct {
 	// MaxUsage is the usage (1-100) up to which an account is preferred; 0
-	// means 100. Accounts at or over it are only chosen when no account is
-	// below it, and accounts at 100% never.
+	// means 100. An account's own line (Report.MaxUsage) stands in for it
+	// unless Fixed is set. Accounts at or over their line are only chosen
+	// when no account is below its line, and accounts at 100% never.
 	MaxUsage float64
+	// MaxWeekly is the line for the weekly window and the model's; 0 means
+	// the line of the 5-hour window. When set, MaxUsage and an account's own
+	// line count for the 5-hour window only.
+	MaxWeekly float64
+	// Fixed means MaxUsage came from --max-usage, which wins over each
+	// account's own line.
+	Fixed    bool
 	Strategy string // Headroom (also ""), Expiring, ExpiringWeekly or Balance
 	Model    string // the --model argument, if any
 }
@@ -36,6 +44,9 @@ type Policy struct {
 func (p Policy) Check() error {
 	if p.MaxUsage < 0 || p.MaxUsage > 100 {
 		return fmt.Errorf("auto_max_usage must be between 1 and 100, not %g", p.MaxUsage)
+	}
+	if p.MaxWeekly < 0 || p.MaxWeekly > 100 {
+		return fmt.Errorf("auto_max_weekly must be between 1 and 100, not %g", p.MaxWeekly)
 	}
 	if p.Strategy != "" && p.Strategy != Headroom && p.Strategy != Expiring && p.Strategy != ExpiringWeekly && p.Strategy != Balance {
 		return fmt.Errorf("auto_strategy must be %q, %q, %q or %q, not %q", Headroom, Expiring, ExpiringWeekly, Balance, p.Strategy)
@@ -50,13 +61,50 @@ func (p Policy) max() float64 {
 	return p.MaxUsage
 }
 
+// five is the line of r's 5-hour window: its own, unless --max-usage set
+// MaxUsage, else MaxUsage.
+func (p Policy) five(r *Report) float64 {
+	if !p.Fixed && r.MaxUsage > 0 {
+		return r.MaxUsage
+	}
+	return p.max()
+}
+
+// week is the line of r's weekly window and its model's.
+func (p Policy) week(r *Report) float64 {
+	if p.MaxWeekly > 0 {
+		return p.MaxWeekly
+	}
+	return p.five(r)
+}
+
+// room is how many points r is below its lines, in the window closest to
+// its line; 0 or less means it is at or over one.
+func (p Policy) room(r *Report) float64 {
+	room := math.Inf(1)
+	if w := r.Limits.FiveHour; w.Known {
+		room = p.five(r) - w.Percent
+	}
+	for _, w := range p.weekly(r) {
+		room = min(room, p.week(r)-w.Percent)
+	}
+	return room
+}
+
 // windows lists the known windows r is judged by.
 func (p Policy) windows(r *Report) []Window {
+	if w := r.Limits.FiveHour; w.Known {
+		return append([]Window{w}, p.weekly(r)...)
+	}
+	return p.weekly(r)
+}
+
+// weekly lists the known weekly windows r is judged by: the account's and,
+// with --model, that model's.
+func (p Policy) weekly(r *Report) []Window {
 	var out []Window
-	for _, w := range []Window{r.Limits.FiveHour, r.Limits.Weekly} {
-		if w.Known {
-			out = append(out, w)
-		}
+	if w := r.Limits.Weekly; w.Known {
+		out = append(out, w)
 	}
 	if fam := family(p.Model); fam != "" {
 		for _, s := range r.Limits.Scoped {
@@ -80,10 +128,14 @@ func family(model string) string {
 	return ""
 }
 
-// usable reports whether r has known 5-hour usage and is not logged out.
-func usable(r *Report) bool {
+// known reports whether r has known 5-hour usage and is not logged out.
+func known(r *Report) bool {
 	return r != nil && r.Limits != nil && r.Limits.FiveHour.Known && r.Status != StatusLoggedOut
 }
+
+// usable reports whether r is known and not left out of automatic choices
+// (auto = false).
+func usable(r *Report) bool { return known(r) && !r.SkipAuto }
 
 // peak is r's highest usage among the windows it is judged by.
 func (p Policy) peak(r *Report) float64 {
@@ -101,9 +153,9 @@ func (p Policy) Full(r *Report) bool {
 
 // Choose returns the account to use, or nil when every account is full or
 // its usage is unknown. Of the accounts with room, those with the lowest
-// priority number come first (ranked); among them, below MaxUsage the
-// strategy decides, and when every one is at or over it, the one headroom
-// would choose is taken.
+// priority number come first (ranked); among them, below their lines (room)
+// the strategy decides, and when every one is at or over a line, the one
+// headroom would choose is taken.
 func (p Policy) Choose(reports []*Report, now time.Time) *Report {
 	rs, over := p.pool(p.ranked(reports))
 	if over {
@@ -112,17 +164,17 @@ func (p Policy) Choose(reports []*Report, now time.Time) *Report {
 	return p.best(rs, now)
 }
 
-// pool is what Choose chooses among: the accounts below MaxUsage or, when
-// none is, those below 100% (over).
+// pool is what Choose chooses among: the accounts below their lines or,
+// when none is, those below 100% (over).
 func (p Policy) pool(reports []*Report) (rs []*Report, over bool) {
 	var free, overs []*Report
 	for _, r := range reports {
 		if !usable(r) {
 			continue
 		}
-		switch top := p.peak(r); {
-		case top >= 100:
-		case top >= p.max():
+		switch {
+		case p.peak(r) >= 100:
+		case p.room(r) <= 0:
 			overs = append(overs, r)
 		default:
 			free = append(free, r)
@@ -140,14 +192,18 @@ func (p Policy) pool(reports []*Report) (rs []*Report, over bool) {
 // Accounts with the same share are chosen between as Choose does.
 func (p Policy) Share(reports []*Report, taken func(*Report) int, now time.Time) *Report {
 	rs, over := p.pool(p.ranked(reports))
-	top, tied := p.max(), p
+	tied := p
 	if over {
-		top, tied = 100, Policy{}
+		tied = Policy{}
 	}
 	var most []*Report
 	best := 0.0
 	for _, r := range rs {
-		switch share := (top - p.peak(r)) / float64(taken(r)+1); {
+		room := p.room(r)
+		if over {
+			room = 100 - p.peak(r)
+		}
+		switch share := room / float64(taken(r)+1); {
 		case most == nil || share > best:
 			most, best = []*Report{r}, share
 		case share == best:
@@ -306,15 +362,52 @@ func (p Policy) Why(r *Report, reports []*Report, now time.Time) string {
 	return fmt.Sprintf("priority %d; %s", r.Priority, p.why(r, p.ranked(reports), now, "every account of that priority"))
 }
 
-// why is Why among reports; every names them where all are at MaxUsage.
+// why is Why among reports; every names them where all are at their lines.
+// Where r is below its lines, it also names the accounts passed over for
+// being at theirs.
 func (p Policy) why(r *Report, reports []*Report, now time.Time, every string) string {
 	five := fmt.Sprintf("%.0f%% of its 5 hours used", r.Limits.FiveHour.Percent)
-	if top := p.peak(r); top >= p.max() {
+	if p.room(r) <= 0 {
+		at := every + " is " + p.atLine(r, reports, false)
 		if near := p.nearWhy(r, reports, five); near != "" {
-			return fmt.Sprintf("%s is at %.0f%% or more; %s", every, p.max(), near)
+			return at + "; " + near
 		}
-		return fmt.Sprintf("%s is at %.0f%% or more; it has the lowest use, %s", every, p.max(), five)
+		return at + "; it has the lowest use, " + five
 	}
+	var over []string
+	for _, o := range reports {
+		if p.open(o) && p.room(o) <= 0 {
+			over = append(over, o.Name)
+		}
+	}
+	why := p.below(r, reports, now, five)
+	switch n := len(over); {
+	case n == 1:
+		why += "; " + over[0] + " is " + p.atLine(r, reports, false)
+	case n > 1:
+		why += "; " + strings.Join(over[:n-1], ", ") + " and " + over[n-1] + " are " + p.atLine(r, reports, true)
+	}
+	return why
+}
+
+// atLine says where the accounts of reports at their lines are: "at 80% or
+// more" when r and all of them go by one line in every window, else "at or
+// over the usage set for it" (for them, of several).
+func (p Policy) atLine(r *Report, reports []*Report, several bool) string {
+	line := p.five(r)
+	for _, o := range append([]*Report{r}, reports...) {
+		if usable(o) && (p.five(o) != line || p.week(o) != line) {
+			if several {
+				return "at or over the usage set for them"
+			}
+			return "at or over the usage set for it"
+		}
+	}
+	return fmt.Sprintf("at %.0f%% or more", line)
+}
+
+// below is why among reports for r below its lines.
+func (p Policy) below(r *Report, reports []*Report, now time.Time, five string) string {
 	if p.headroom() {
 		if near := p.nearWhy(r, reports, five); near != "" {
 			return near
@@ -427,7 +520,7 @@ func (p Policy) Use(r *Report, now time.Time) string {
 		return ""
 	}
 	five := fmt.Sprintf("%.0f%% of its 5 hours used", r.Limits.FiveHour.Percent)
-	if p.peak(r) < p.max() {
+	if p.room(r) > 0 {
 		switch p.Strategy {
 		case Expiring:
 			if at := r.Limits.FiveHour.ResetsAt; !at.IsZero() {

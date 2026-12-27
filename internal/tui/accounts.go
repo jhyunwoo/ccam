@@ -70,10 +70,15 @@ func (d *Dashboard) accountsView(w int) ([]string, int) {
 		slotW = max(slotW, len(strconv.Itoa(p.Slot))+1)
 	}
 	nameW, emailW = min(nameW, 20), min(emailW, 24)
-	// The Prio column, while use_priority is on.
-	prioW := 0
+	// The Prio column, while use_priority is on, and the Auto column, while
+	// some account is left out of automatic choices; prioW is both.
+	prioW, autoW := 0, 0
 	if d.cfg.UsePriority {
 		prioW = len("Prio") + 2
+	}
+	if slices.ContainsFunc(d.cfg.Profiles, func(p config.Profile) bool { return p.SkipAuto }) {
+		autoW = len("Auto") + 2
+		prioW += autoW
 	}
 	const groupsMin = 12
 	// 5-hour, weekly and Fable. Each cell always says when it resets; its
@@ -88,8 +93,11 @@ func (d *Dashboard) accountsView(w int) ([]string, int) {
 	showEmail := fixed+emailW+2+lastW+2+groupsMin <= w
 	showLast := fixed+lastW+2+groupsMin <= w || showEmail
 	head := " " + strings.Repeat(" ", 2+slotW-1) + "# " + padRight("Account", nameW) + "      "
-	if prioW > 0 {
-		head += padRight("Prio", prioW)
+	if prioW > autoW {
+		head += padRight("Prio", prioW-autoW)
+	}
+	if autoW > 0 {
+		head += padRight("Auto", autoW)
 	}
 	if showEmail {
 		head += padRight("Email", emailW) + "  "
@@ -126,12 +134,19 @@ func (d *Dashboard) accountsView(w int) ([]string, int) {
 			}
 		}
 		line := " " + cur + t.dim().Render(padLeft(strconv.Itoa(p.Slot)+".", slotW)) + " " + name + " " + marks + " "
-		if prioW > 0 {
+		if prioW > autoW {
 			prio := "-"
 			if p.Priority > 0 {
 				prio = strconv.Itoa(p.Priority)
 			}
-			line += padRight(prio, prioW)
+			line += padRight(prio, prioW-autoW)
+		}
+		if autoW > 0 {
+			auto := ""
+			if p.SkipAuto {
+				auto = "off"
+			}
+			line += padRight(auto, autoW)
 		}
 		if showEmail {
 			line += t.dim().Render(padRight(ansi.Truncate(emailOf(p), emailW, symMore), emailW)) + "  "
@@ -235,6 +250,8 @@ func (d *Dashboard) usageCell(p *config.Profile, bars bool, now time.Time) strin
 		return padRight(t.dim().Render("no limits (API)"), usageW)
 	case r.Status == usage.StatusLoggedOut:
 		return padRight(t.warning().Render(symFail+" not logged in"), usageW)
+	case r.Status == usage.StatusUnknown && r.Limits == nil:
+		return padRight(t.dim().Render("not known yet"), usageW)
 	case r.Status == usage.StatusExpired && r.Limits == nil:
 		// Only these need `ccam login`; an expired access token is renewed
 		// when the account starts.
@@ -315,6 +332,14 @@ func (d *Dashboard) accountsKey(k tea.KeyPressMsg) tea.Cmd {
 		return d.mostRoom()
 	case "p":
 		d.dlg = d.priorityDialog(p)
+	case "t":
+		on := p.SkipAuto
+		cfg, err := d.be.SetAuto(p.Name, on)
+		msg := p.Name + " is left out of automatic choices; enter still launches it"
+		if on {
+			msg = p.Name + " is in automatic choices again"
+		}
+		d.after(cfg, err, msg)
 	case "P", "b", "w":
 		// They were the keys of use_priority, the strategy and auto_switch
 		// until v0.26.0; the notice says where they went.
@@ -327,7 +352,11 @@ func (d *Dashboard) accountsKey(k tea.KeyPressMsg) tea.Cmd {
 		d.dlg = newWizardDialog(d)
 	case "l":
 		if p.API != nil {
-			d.notice = notice{text: p.Name + " is an API key account; it has no login (its key comes from " + p.API.KeyFrom + ")", err: true}
+			kind, secret := "an API key", "key"
+			if p.API.Token() {
+				kind, secret = "a setup-token", "token"
+			}
+			d.notice = notice{text: p.Name + " is " + kind + " account; it has no login (its " + secret + " comes from " + p.API.KeyFrom + ")", err: true}
 			return nil
 		}
 		return d.quit(Result{Action: Login, Profile: p.Name})
@@ -392,6 +421,9 @@ func (d *Dashboard) accountsKey(k tea.KeyPressMsg) tea.Cmd {
 			body = "It was imported, so its folder " + p.Dir + " stays where it is: it leaves its groups first and keeps a copy of what they share, then ccam forgets it."
 		case p.Dir != "":
 			body = "It was imported, so its folder " + p.Dir + " stays where it is; ccam only forgets it."
+		}
+		if d.be.HasDesktop(name) {
+			body += " Its Claude Desktop folder goes to the trash too."
 		}
 		d.dlg = newDestructive("Remove account "+name+"?", body, "Yes, remove "+name, func(d *Dashboard) tea.Cmd {
 			return d.run("Removing "+name+"…", func() doneMsg {
@@ -491,8 +523,14 @@ func (d *Dashboard) mostRoom() tea.Cmd {
 	from := d.current()
 	cands := d.be.Takeover(from.Name)
 	var reports []*usage.Report
+	off := 0 // those left out of automatic choices
 	loading := false
 	for _, name := range cands {
+		p, _ := d.cfg.Find(name)
+		if p != nil && p.SkipAuto {
+			off++
+			continue
+		}
 		r := d.usage[name]
 		if r == nil {
 			loading = true
@@ -501,9 +539,12 @@ func (d *Dashboard) mostRoom() tea.Cmd {
 		c := *r
 		c.Sessions = d.be.Sessions(name)
 		c.Priority = d.cfg.PriorityOf(name) // the usage may predate a change
+		if p != nil {
+			c.MaxUsage, c.SkipAuto = p.MaxUsage, false
+		}
 		reports = append(reports, &c)
 	}
-	pol := usage.Policy{MaxUsage: d.cfg.AutoMaxUsage, Strategy: d.cfg.AutoStrategy}
+	pol := usage.Policy{MaxUsage: d.cfg.AutoMaxUsage, MaxWeekly: d.cfg.AutoMaxWeekly, Strategy: d.cfg.AutoStrategy}
 	if pol.Check() != nil {
 		pol = usage.Policy{}
 	}
@@ -512,6 +553,9 @@ func (d *Dashboard) mostRoom() tea.Cmd {
 		msg := "no logged-in account has room"
 		if len(cands) < len(d.cfg.Profiles) {
 			msg += " among those that may take over from " + from.Name + " (its organization; cross_org = true looks further)"
+		}
+		if off > 0 && off == len(cands) {
+			msg = "every account that could be chosen is left out of automatic choices; t on one puts it back (ccam config set <account>.auto true)"
 		}
 		if loading {
 			msg = "no account has room yet; usage is still loading"
@@ -564,6 +608,8 @@ func (d *Dashboard) usageDetail(p *config.Profile) dialog {
 		return &infoDialog{title: title, lines: []string{"An API key account has no 5-hour or weekly limit."}}
 	case r.Status == usage.StatusLoggedOut:
 		return &infoDialog{title: title, lines: []string{"Not logged in. Press l to log in."}}
+	case r.Status == usage.StatusUnknown && r.Limits == nil:
+		return &infoDialog{title: title, lines: []string{"Not known yet: nothing can look up a setup-token account's usage.", "The status line reports it as the account runs."}}
 	case r.Limits == nil:
 		return &infoDialog{title: title, lines: []string{t.warning().Render(symWarn) + " " + cmp.Or(r.Err, "no usage data")}}
 	}

@@ -1,6 +1,7 @@
 package next
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -60,5 +61,24 @@ func TestRotatePriority(t *testing.T) {
 		if _, to, err := Rotate(cs, k.from, nil); err != nil || to.Name != k.want {
 			t.Errorf("from %s: got %v %v, want %s", k.from, to, err, k.want)
 		}
+	}
+}
+
+// An account with auto off gets no turn, but the turn goes on from it; when
+// it is the only other one, the error names it and how to put it back.
+func TestRotateSkipsAutoOff(t *testing.T) {
+	now := time.Now()
+	cs := cands(now)
+	cs[1].Profile.SkipAuto = true // b
+	if from, to, err := Rotate(cs, "", nil); err != nil || from.Name != "a" || to.Name != "c" {
+		t.Fatalf("from a: %v %v %v", from, to, err)
+	}
+	if from, to, err := Rotate(cs, "b", nil); err != nil || from.Name != "b" || to.Name != "c" {
+		t.Fatalf("from b: %v %v %v", from, to, err)
+	}
+	cs[2].Profile.SkipAuto = true // c
+	_, to, err := Rotate(cs, "a", nil)
+	if to != nil || err == nil || !strings.Contains(err.Error(), "b and c are left out of automatic choice") || !strings.Contains(err.Error(), "`ccam config set b.auto true`") {
+		t.Fatalf("every other account is off: %v %v", to, err)
 	}
 }

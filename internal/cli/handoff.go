@@ -136,7 +136,7 @@ func continueArgs(e *env, cfg *config.Config, conv *conversation, to *config.Pro
 	}
 	var resume []string
 	note := "continuing " + what
-	if mine, err := filepath.EvalSymlinks(transcript.ProjectDir(profile.Dir(e.paths, to), conv.cwd)); err == nil && mine == filepath.Dir(conv.path) {
+	if seesConversation(e, conv, to) {
 		resume = []string{"--resume", transcript.ID(conv.path)}
 	} else {
 		resume = []string{"--resume", conv.path, "--fork-session"}
@@ -146,6 +146,13 @@ func continueArgs(e *env, cfg *config.Config, conv *conversation, to *config.Pro
 		resume = append(resume, prompt)
 	}
 	return append(resume, args...), note
+}
+
+// seesConversation reports whether to keeps its conversations of conv's
+// folder where conv is, so that it resumes conv under its session id.
+func seesConversation(e *env, conv *conversation, to *config.Profile) bool {
+	mine, err := filepath.EvalSymlinks(transcript.ProjectDir(profile.Dir(e.paths, to), conv.cwd))
+	return err == nil && mine == filepath.Dir(conv.path)
 }
 
 // otherOrg reports whether a and b are known to be in different

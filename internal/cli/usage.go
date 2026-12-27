@@ -29,7 +29,7 @@ import (
 
 func usageCmd(e *env) *cobra.Command {
 	var opt usage.Options
-	var asJSON, verbose bool
+	var asJSON, verbose, usableFirst bool
 	var watch int
 	ended := make(chan os.Signal, 1) // the signal that cancelled the lookups
 	cmd := &cobra.Command{
@@ -89,7 +89,7 @@ func usageCmd(e *env) *cobra.Command {
 				}()
 			}
 			if !watching {
-				err := showUsage(ctx, e, f, cfg, opt, asJSON, verbose, false)
+				err := showUsage(ctx, e, f, cfg, opt, asJSON, verbose, usableFirst, false)
 				select {
 				case s := <-ended:
 					if err == nil {
@@ -103,7 +103,7 @@ func usageCmd(e *env) *cobra.Command {
 				watch = 60
 			}
 			for {
-				if err := showUsage(ctx, e, f, cfg, opt, asJSON, verbose, true); err != nil {
+				if err := showUsage(ctx, e, f, cfg, opt, asJSON, verbose, usableFirst, true); err != nil {
 					return err
 				}
 				select {
@@ -121,6 +121,8 @@ func usageCmd(e *env) *cobra.Command {
 	cmd.Flags().StringVar(&opt.Source, "source", "", "live (ccam asks the usage endpoint), claude (Claude Code does, slower) or cache (saved values) (config: usage_source)")
 	cmd.Flags().BoolVar(&opt.NoCache, "no-cache", false, "ignore the 60-second cache")
 	cmd.Flags().BoolVar(&opt.Refresh, "refresh", false, "refresh expired tokens (Claude Code refreshes a macOS Keychain login; others only for accounts not running; may take up to 50 s)")
+	cmd.Flags().BoolVar(&usableFirst, "usable-first", false, "list accounts with room first, then those at a limit (the soonest usable again first), then those whose usage is unknown")
+	cmd.AddCommand(usageImportCmd(e))
 	return cmd
 }
 
@@ -200,20 +202,23 @@ func usageAccounts(e *env, cfg *config.Config) []usage.Account {
 			Name: p.Name, Slot: p.Slot, Dir: profile.Dir(e.paths, p),
 			SessionDir: launcher.SessionDir(e.paths, p.Name),
 			Imported:   p.Dir != "",
-			API:        p.API != nil,
+			API:        p.API != nil && !p.API.Token(),
+			Token:      p.API.Token(),
 			Priority:   cfg.PriorityOf(p.Name),
+			MaxUsage:   p.MaxUsage,
+			SkipAuto:   p.SkipAuto,
 		})
 	}
 	return out
 }
 
-func showUsage(ctx context.Context, e *env, f *usage.Fetcher, cfg *config.Config, opt usage.Options, asJSON, verbose, clear bool) error {
+func showUsage(ctx context.Context, e *env, f *usage.Fetcher, cfg *config.Config, opt usage.Options, asJSON, verbose, usableFirst, clear bool) error {
 	accts := usageAccounts(e, cfg)
 	if asJSON {
 		reports := f.FetchAll(ctx, accts, opt, nil)
 		enc := json.NewEncoder(e.stdout)
 		enc.SetIndent("", "  ")
-		return enc.Encode(reports)
+		return enc.Encode(usageRows(e, cfg, reports, usableFirst))
 	}
 	tty := isTerminal(e.stdout)
 	ro := usage.RenderOptions{Color: tty && os.Getenv("NO_COLOR") == "", Verbose: verbose}
@@ -236,7 +241,11 @@ func showUsage(ctx context.Context, e *env, f *usage.Fetcher, cfg *config.Config
 	}
 	draw := func(final bool) {
 		ro.Now = time.Now()
-		live.draw(usage.Table(view, ro), final)
+		rows := view
+		if usableFirst {
+			rows = usagePolicy(cfg).UsableFirst(view)
+		}
+		live.draw(usage.Table(rows, ro), final)
 	}
 	if tty {
 		draw(false)
@@ -255,22 +264,35 @@ func showUsage(ctx context.Context, e *env, f *usage.Fetcher, cfg *config.Config
 	if err != nil {
 		p = usage.Policy{}
 	}
-	// next --auto stays in the organization of the last used account and
-	// counts running sessions.
+	// next --auto stays in the organization of the last used account,
+	// leaves out the accounts with auto off and counts running sessions.
 	from, _, _ := next.Rotate(candidates(e, cfg, true), "", nil)
 	org := newOrgs(e, cfg, false)
 	var pool []*usage.Report
+	var off []string
+	// "Most headroom" is only said of a choice by usage alone: no account
+	// left out, and no line besides auto_max_usage.
+	plain := (p.Strategy == "" || p.Strategy == usage.Headroom) && p.MaxWeekly == 0
 	for _, r := range view {
-		if prof, ok := cfg.Find(r.Name); ok && org.fits(from, prof) {
+		prof, ok := cfg.Find(r.Name)
+		switch {
+		case !ok || !org.fits(from, prof):
+		case prof.SkipAuto:
+			off = append(off, r.Name)
+		default:
 			r.Sessions = session.Count(launcher.SessionDir(e.paths, r.Name))
+			plain = plain && r.MaxUsage == 0
 			pool = append(pool, r)
 		}
 	}
 	if best := p.Choose(pool, time.Now()); best != nil && len(view) > 1 {
-		if (p.Strategy == "" || p.Strategy == usage.Headroom) && !p.Ranked(pool) {
+		switch why := p.Why(best, pool, time.Now()); {
+		case len(off) > 0:
+			e.printf("→ next --auto picks %s: %s; auto is off for %s\n", best.Name, why, andList(off))
+		case plain && !p.Ranked(pool):
 			e.printf("→ Most headroom: %s   (open it with ccam next --auto)\n", best.Name)
-		} else {
-			e.printf("→ next --auto picks %s: %s\n", best.Name, p.Why(best, pool, time.Now()))
+		default:
+			e.printf("→ next --auto picks %s: %s\n", best.Name, why)
 		}
 	}
 	return nil

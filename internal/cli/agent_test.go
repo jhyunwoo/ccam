@@ -132,7 +132,8 @@ func TestAgentCandidatesPaneIncludesCaller(t *testing.T) {
 	names := func(pane bool) []string {
 		a := &agentRun{e: e, cfg: cfg, org: newOrgs(e, cfg, false), caller: &cfg.Profiles[0], pane: pane}
 		var out []string
-		for _, p := range a.candidates() {
+		profs, _ := a.candidates()
+		for _, p := range profs {
 			out = append(out, p.Name)
 		}
 		return out

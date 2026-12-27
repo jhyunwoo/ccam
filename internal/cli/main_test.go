@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/jhyunwoo/ccam/internal/desktop"
 	"github.com/jhyunwoo/ccam/internal/launcher"
 	"github.com/jhyunwoo/ccam/internal/paths"
 )
@@ -44,6 +45,16 @@ func TestMain(m *testing.M) {
 	launcher.BeforeExec = func() {
 		panic("a test reached syscall.Exec, which would replace the test process with claude: use --dry-run, or a claude_bin that cannot be found")
 	}
+	// Nor may a test start, focus or look for the Claude Desktop installed
+	// here: tests that need one use fakeDesktop.
+	desktop.Host = desktop.System{
+		Supported: true,
+		Running:   func([]string) (map[string]int, error) { panic("a test looked for the real Claude Desktop") },
+		Start:     func(string) error { panic("a test started the real Claude Desktop") },
+		Show:      func(string, int) error { panic("a test focused the real Claude Desktop") },
+	}
+	// Nor see the SwiftBar of this computer.
+	swiftBarFolder = func() (string, error) { return "", os.ErrNotExist }
 	code := m.Run()
 	os.RemoveAll(dir)
 	os.Exit(code)

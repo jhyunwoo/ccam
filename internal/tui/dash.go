@@ -45,11 +45,16 @@ type Backend interface {
 	// use_priority on or off.
 	SetPriority(account string, n int) (*config.Config, error)
 	SetUsePriority(on bool) (*config.Config, error)
+	// SetAuto puts account in automatic choices (on) or leaves it out.
+	SetAuto(account string, on bool) (*config.Config, error)
 	// SetStrategy sets auto_strategy, how accounts are chosen by usage;
 	// headroom is saved as the default (empty).
 	SetStrategy(s string) (*config.Config, error)
 	// SetAutoSwitch turns auto_switch on or off.
 	SetAutoSwitch(on bool) (*config.Config, error)
+	// HasDesktop says whether the account has a Claude Desktop folder (ccam
+	// desktop), which Remove moves to the trash too.
+	HasDesktop(name string) bool
 	Remove(name string) (*config.Config, string, error)
 	// SameLogin names another account (or plain claude) whose folder holds
 	// the account's login, which Remove therefore does not log out; or "".
@@ -963,7 +968,7 @@ func (d *Dashboard) helpView(w int) []string {
 			{"u", "usage details"}, {"a", "add an account"}, {"l", "log in again"}, {"s", "the account's groups"},
 			{"d", "make it the default"}, {"f", "use it in this folder"},
 			{"e", "rename"}, {"c", "shortcut command"}, {"x", "remove"},
-			{"p", "priority (lower first)"},
+			{"p", "priority (lower first)"}, {"t", "automatic choice on or off"},
 		}...)
 	case tabAgents:
 		rows = append(rows, [][2]string{{"enter", "attach the background session"}, {"x", "stop the background session"}}...)

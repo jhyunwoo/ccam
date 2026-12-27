@@ -29,7 +29,8 @@ func rank(c Candidate) int {
 
 // Rotate returns the profile after from (the most recently used one when
 // from is ""), in priority then slot order, wrapping around. Profiles that
-// are not logged in are skipped, and so are those fits refuses (nil: none).
+// are not logged in are skipped, and so are those fits refuses (nil: none)
+// and those left out of automatic choices (auto = false).
 func Rotate(cands []Candidate, from string, fits func(*config.Profile) bool) (cur, to *config.Profile, err error) {
 	if len(cands) == 0 {
 		return nil, nil, fmt.Errorf("no accounts yet")
@@ -45,12 +46,20 @@ func Rotate(cands []Candidate, from string, fits func(*config.Profile) bool) (cu
 		}
 	}
 	cur = sorted[at].Profile
+	var off []string
 	for k := 1; k < len(sorted); k++ {
 		c := sorted[(at+k)%len(sorted)]
 		if !c.LoggedIn || fits != nil && !fits(c.Profile) {
 			continue
 		}
+		if c.Profile.SkipAuto {
+			off = append(off, c.Profile.Name)
+			continue
+		}
 		return cur, c.Profile, nil
+	}
+	if len(off) > 0 {
+		return cur, nil, fmt.Errorf("no logged-in account other than %s: %s", cur.Name, config.LeftOut(off))
 	}
 	return cur, nil, fmt.Errorf("no logged-in account other than %s", cur.Name)
 }

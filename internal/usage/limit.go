@@ -84,9 +84,14 @@ func SaveLimit(stateDir, name, window string, resetsAt, at time.Time) error {
 	return fsutil.AtomicWrite(f.limitPath(name), data, 0o600)
 }
 
-// DropLimit forgets account name's record: its limits were another
-// login's.
-func DropLimit(stateDir, name string) { os.Remove((&Fetcher{StateDir: stateDir}).limitPath(name)) }
+// DropLimit forgets account name's record, and what another computer handed
+// over of it: they were another login's.
+func DropLimit(stateDir, name string) {
+	f := &Fetcher{StateDir: stateDir}
+	for _, path := range []string{f.limitPath(name), f.cachePath(name, "import"), f.holdPath(name)} {
+		os.Remove(path)
+	}
+}
 
 // readLimit reads account name's record with only the windows that have
 // not reset by now.
@@ -152,6 +157,9 @@ func (f *Fetcher) withLimit(a Account, r Report) Report {
 	}
 	if r.Limits == nil {
 		r.At, r.Source = rec.At, "limit"
+		if r.Status == StatusUnknown {
+			r.Status = StatusOK // the record is what is known
+		}
 	}
 	r.Limits, r.Limited = &l, rec.At
 	return r

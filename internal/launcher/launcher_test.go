@@ -522,3 +522,26 @@ func BenchmarkSyncLaunchUnchanged(b *testing.B) {
 		}
 	}
 }
+
+// The key or token of an API account's session does not go on to another
+// account's; one the user's shell sets does, and is warned about.
+func TestEnvWithoutTheSessionsToken(t *testing.T) {
+	has := func(env []string, name string) bool {
+		return slices.ContainsFunc(env, func(kv string) bool { return strings.HasPrefix(kv, name+"=") })
+	}
+	outer := &Plan{Profile: &config.Profile{Name: "ci"}, Env: []string{"PATH=/bin", "CCAM_PROFILE=ci"}}
+	t.Setenv("CI_TOKEN", "secret")
+	if err := outer.useAPI(&config.API{KeyFrom: "env:CI_TOKEN", Auth: config.SetupToken}, false); err != nil {
+		t.Fatal(err)
+	}
+	if !has(outer.Env, "CLAUDE_CODE_OAUTH_TOKEN") {
+		t.Fatalf("%v", outer.Env)
+	}
+	inner := buildEnv(outer.Env, "/work", "work", false)
+	if has(inner, "CLAUDE_CODE_OAUTH_TOKEN") || has(inner, apiEnv) || !has(inner, "PATH") {
+		t.Fatalf("%v", inner)
+	}
+	if env := buildEnv([]string{"CLAUDE_CODE_OAUTH_TOKEN=mine"}, "/work", "work", false); !has(env, "CLAUDE_CODE_OAUTH_TOKEN") {
+		t.Fatalf("the user's own is gone: %v", env)
+	}
+}

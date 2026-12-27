@@ -44,7 +44,8 @@ func pickCmd(e *env) *cobra.Command {
 			"there are enough accounts with room, so workers started together spread out;\n" +
 			"further ones go where the most room is left for each.\n" +
 			"With --model, that model's weekly limit counts too. With no account to pick,\n" +
-			"ccam exits with code 75; --wait waits for an account to reset instead.",
+			"ccam exits with code 75; --wait waits for an account to reset instead.\n" +
+			"An account with auto off (ccam config set <account>.auto false) is never picked.",
 		Example: "  ccam \"$(ccam pick)\" -p \"fix the failing tests\"\n" +
 			"  for t in a b c; do ccam \"$(ccam pick)\" -p \"task $t\" & done; wait\n" +
 			"  ccam pick --json --model opus --max-usage 80",
@@ -73,14 +74,19 @@ func pickCmd(e *env) *cobra.Command {
 			base := callerProfile(e, cfg)
 			org := newOrgs(e, cfg, choice.crossOrg)
 			var profs []*config.Profile
+			var off []string // left out only by auto = false
 			for i := range cfg.Profiles {
 				prof := &cfg.Profiles[i]
-				if hasLogin(e, prof) && org.fits(base, prof) {
+				switch {
+				case !hasLogin(e, prof) || !org.fits(base, prof):
+				case prof.SkipAuto:
+					off = append(off, prof.Name)
+				default:
 					profs = append(profs, prof)
 				}
 			}
 			if len(profs) == 0 {
-				return noRoom(org.none(base, "no logged-in account to pick"))
+				return noRoom(noChoice("no account to pick", off, org.none(base, "no logged-in account to pick")))
 			}
 			var picked *usage.Report
 			var all []*usage.Report

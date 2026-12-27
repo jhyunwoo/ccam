@@ -36,6 +36,7 @@ func addCmd(e *env) *cobra.Command {
 	var shortcut string
 	var api config.API
 	var useAPI bool
+	var tokenFrom string
 	cmd := &cobra.Command{
 		Use:   "add [name]",
 		Short: "Add an account: create profile → log in → optional shortcut",
@@ -50,9 +51,16 @@ func addCmd(e *env) *cobra.Command {
 			"API, or a compatible endpoint (--base-url) such as LiteLLM or OpenRouter. The key\n" +
 			"is not stored; --key-from says where ccam reads it at each launch:\n" +
 			"  env:NAME          an environment variable\n" +
-			"  command:COMMAND   the first line a command prints (a password manager, a keychain)",
+			"  command:COMMAND   the first line a command prints (a password manager, a keychain)\n\n" +
+			"--token-from adds an account that uses a token from `claude setup-token` instead of a\n" +
+			"login in its folder, read the same way (env:NAME or command:COMMAND) and passed to Claude\n" +
+			"Code as CLAUDE_CODE_OAUTH_TOKEN. It is a subscription, so it has usage limits, but the\n" +
+			"usage endpoint does not answer such a token: ccam knows its usage from the status line\n" +
+			"and from the limits Claude Code reports, and chooses it by itself only once it does, and only with\n" +
+			"--cross-org or cross_org = true, as it cannot tell whose subscription a token is.",
 		Example: "  ccam add\n  ccam add work --shortcut ccwork\n  ccam add side --no-login --group default --group team\n" +
 			"  ccam add api --api --key-from env:ANTHROPIC_KEY_WORK\n" +
+			"  ccam add ci --token-from env:CLAUDE_TOKEN_CI\n" +
 			"  ccam add gw --api --base-url https://llm.example.com --auth bearer --key-from 'command:pass show llm/key'",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -61,7 +69,18 @@ func addCmd(e *env) *cobra.Command {
 					return fmt.Errorf("--%s works with --api", f)
 				}
 			}
-			if useAPI {
+			if tokenFrom != "" {
+				if useAPI {
+					return fmt.Errorf("--token-from and --api cannot be used together")
+				}
+				if len(args) == 0 {
+					return fmt.Errorf("an account name is required: ccam add <name> --token-from …")
+				}
+				useAPI, api = true, config.API{KeyFrom: tokenFrom, Auth: config.SetupToken}
+				if err := api.Check(); err != nil {
+					return err
+				}
+			} else if useAPI {
 				if len(args) == 0 {
 					return fmt.Errorf("an account name is required: ccam add <name> --api --key-from …")
 				}
@@ -111,6 +130,7 @@ func addCmd(e *env) *cobra.Command {
 	cmd.Flags().StringVar(&api.KeyFrom, "key-from", "", "with --api: env:NAME or command:COMMAND")
 	cmd.Flags().StringVar(&api.Auth, "auth", "", "with --api: api-key (x-api-key, default) or bearer")
 	cmd.Flags().StringVar(&api.Model, "model", "", "with --api: the model to use (ANTHROPIC_MODEL)")
+	cmd.Flags().StringVar(&tokenFrom, "token-from", "", "an account that uses a token from claude setup-token: env:NAME or command:COMMAND")
 	cmd.Flags().BoolVar(&noLogin, "no-login", false, "log in later with ccam login <name>")
 	cmd.Flags().StringArrayVar(&groups, "group", nil, "join this group (repeatable; default: group default)")
 	cmd.Flags().BoolVar(&noGroup, "no-group", false, "join no group: share nothing")
@@ -132,7 +152,15 @@ func ReadKeyForCheck(api *config.API) (string, error) {
 	if !strings.HasPrefix(api.KeyFrom, "env:") {
 		return "", nil
 	}
-	return launcher.ReadAPIKey(api.KeyFrom)
+	return launcher.ReadSecret(api)
+}
+
+// noLogin says that p, an API key or setup-token account, has no login.
+func noLogin(p *config.Profile) string {
+	if p.API.Token() {
+		return fmt.Sprintf("%s is a setup-token account: it has no login; its token comes from %s", p.Name, p.API.KeyFrom)
+	}
+	return fmt.Sprintf("%s is an API key account (%s): it has no login; its key comes from %s", p.Name, p.API.Label(), p.API.KeyFrom)
 }
 
 // newAccount is what `ccam add` and its wizard create.
@@ -350,7 +378,7 @@ func loginProfile(e *env, sel string) (*config.Profile, error) {
 		return nil, err
 	}
 	if prof.API != nil {
-		return nil, fmt.Errorf("%s is an API key account (%s): it has no login; its key comes from %s", prof.Name, prof.API.Label(), prof.API.KeyFrom)
+		return nil, errors.New(noLogin(prof))
 	}
 	// Before the browser: the login's record would not be saved.
 	if err := cfg.Writable(e.paths.ConfigFile()); err != nil {
@@ -483,6 +511,10 @@ type listRow struct {
 	Share    map[string]string `json:"share"`          // item → group, or "local"
 	Plan     string            `json:"plan,omitempty"` // e.g. Claude Team
 	Org      string            `json:"org,omitempty"`  // the organization's name
+	// Auto is false for an account left out of automatic choices; MaxUsage
+	// is its own auto_max_usage, when it has one.
+	Auto     bool    `json:"auto"`
+	MaxUsage float64 `json:"max_usage,omitempty"`
 	pool     string
 	was      string // the email ccam recorded, when the folder is logged in as another now
 }
@@ -512,7 +544,8 @@ func listProfiles(e *env, asJSON bool) error {
 	rows := make([]listRow, 0, len(cfg.Profiles))
 	for i := range cfg.Profiles {
 		p := &cfg.Profiles[i]
-		r := listRow{Slot: p.Slot, Shortcut: p.Shortcut, Name: p.Name, Email: p.Email, Default: def == p, Dir: profile.Dir(e.paths, p), Groups: []string{}, Share: map[string]string{}}
+		r := listRow{Slot: p.Slot, Shortcut: p.Shortcut, Name: p.Name, Email: p.Email, Default: def == p, Dir: profile.Dir(e.paths, p), Groups: []string{}, Share: map[string]string{},
+			Auto: !p.SkipAuto, MaxUsage: p.MaxUsage}
 		if p.API != nil {
 			r.API = p.API.Label()
 		}
@@ -558,11 +591,16 @@ func listProfiles(e *env, asJSON bool) error {
 		}
 	}
 	showOrg := len(pools) > 1
+	// The Auto column, while some account is left out of automatic choices.
+	autoHead := ""
+	if slices.ContainsFunc(rows, func(r listRow) bool { return !r.Auto }) {
+		autoHead = "\tAuto"
+	}
 	tw := tabwriter.NewWriter(e.stdout, 0, 0, 2, ' ', 0)
 	if showOrg {
-		fmt.Fprintln(tw, " \t#\tName\tShortcut\tEmail\tOrganization\tGroups\tLast used")
+		fmt.Fprintln(tw, " \t#\tName\tShortcut\tEmail\tOrganization\tGroups\tLast used"+autoHead)
 	} else {
-		fmt.Fprintln(tw, " \t#\tName\tShortcut\tEmail\tGroups\tLast used")
+		fmt.Fprintln(tw, " \t#\tName\tShortcut\tEmail\tGroups\tLast used"+autoHead)
 	}
 	for _, r := range rows {
 		mark := ""
@@ -581,6 +619,13 @@ func listProfiles(e *env, asJSON bool) error {
 		last := "-"
 		if r.LastUsed != nil {
 			last = Ago(time.Since(*r.LastUsed))
+		}
+		switch {
+		case autoHead == "":
+		case r.Auto:
+			last += "\t-"
+		default:
+			last += "\toff"
 		}
 		shortcut := r.Shortcut
 		if shortcut == "" {
@@ -649,6 +694,11 @@ func removeAccount(e *env, name string) (string, error) {
 	if err := refuseRunning(e, p); err != nil {
 		return "", err
 	}
+	unlockDesktop, err := holdDesktop(e, p.Name)
+	if err != nil {
+		return "", err
+	}
+	defer unlockDesktop()
 	// A logout cannot be undone: the removal must be able to finish.
 	if err := canSave(e, cfg); err != nil {
 		return "", err
@@ -683,6 +733,16 @@ func removeAccount(e *env, name string) (string, error) {
 			return "", err
 		}
 	}
+	// The Claude Desktop folder goes first: nothing is lost yet if it cannot.
+	desk, err := trashDesktop(e, prof.Name)
+	if err != nil {
+		return "", err
+	}
+	deskNote, deskBack := "", func() {}
+	if desk != "" {
+		deskNote = "; its Claude Desktop folder moved to " + desk
+		deskBack = func() { _ = fsutil.Move(desk, desktopDir(e, prof.Name)) }
+	}
 	// A managed folder goes to the trash: its login is revoked first, so no
 	// working token waits there (or, on macOS, in a Keychain item named
 	// after the folder, which a later account of this name would inherit).
@@ -700,6 +760,7 @@ func removeAccount(e *env, name string) (string, error) {
 	}
 	trashed, err := profile.Trash(e.paths, &prof)
 	if err != nil {
+		deskBack()
 		if revoked {
 			err = fmt.Errorf("%w\n%s is still registered, but logged out now; `ccam login %s` logs it in again", err, prof.Name, prof.Name)
 		}
@@ -708,6 +769,7 @@ func removeAccount(e *env, name string) (string, error) {
 	cfg.Remove(prof.Name)
 	if err := e.save(cfg); err != nil {
 		// config.toml still lists the account: its folder comes back.
+		deskBack()
 		if trashed != "" {
 			if uerr := fsutil.Move(trashed, profile.Dir(e.paths, &prof)); uerr != nil {
 				err = errors.Join(err, uerr)
@@ -740,13 +802,14 @@ func removeAccount(e *env, name string) (string, error) {
 		}
 		os.RemoveAll(path) // a later account of this name must not inherit it
 	}
+	renameMoves(e, prof.Name, "") // nor the conversations it took over
 	if self, err := ccamPath(); err == nil {
 		shim.Remove(e.paths, self, prof.Shortcut)
 	}
 	if trashed != "" {
-		return fmt.Sprintf("%s removed (folder moved to %s%s)", prof.Name, trashed, loggedOut), nil
+		return fmt.Sprintf("%s removed (folder moved to %s%s%s)", prof.Name, trashed, loggedOut, deskNote), nil
 	}
-	return fmt.Sprintf("%s unregistered (folder %s left in place%s)", prof.Name, profile.Dir(e.paths, &prof), left), nil
+	return fmt.Sprintf("%s unregistered (folder %s left in place%s%s)", prof.Name, profile.Dir(e.paths, &prof), left, deskNote), nil
 }
 
 // removeAllBut removes what is in dir except the entry named keep.
@@ -790,6 +853,9 @@ func removeCmd(e *env) *cobra.Command {
 			if err := refuseRunning(e, p); err != nil {
 				return err
 			}
+			if err := refuseDesktopOpen(e, p.Name); err != nil {
+				return err
+			}
 			q := fmt.Sprintf("Remove account %s (%s)?", p.Name, profile.Dir(e.paths, p))
 			switch copied := sameLogin(e, cfg, p); {
 			case p.Dir == "" && p.API == nil && copied == "":
@@ -801,6 +867,7 @@ func removeCmd(e *env) *cobra.Command {
 			default:
 				q += " Its folder stays where it is."
 			}
+			q += desktopRemovalNote(e, p.Name)
 			if !yes && !e.confirm(q) {
 				e.printf("Cancelled.\n")
 				return nil
@@ -834,6 +901,11 @@ func renameAccount(e *env, sel, newName string) (string, string, error) {
 	if err := refuseRunning(e, old); err != nil {
 		return "", "", err
 	}
+	unlockDesktop, err := holdDesktop(e, oldName)
+	if err != nil {
+		return "", "", err
+	}
+	defer unlockDesktop()
 	unlock, err := holdRefresh(e, old)
 	if err != nil {
 		return "", "", err
@@ -847,7 +919,14 @@ func renameAccount(e *env, sel, newName string) (string, string, error) {
 	if err := profile.Rename(e.paths, cfg, oldName, newName, note != ""); err != nil {
 		return "", "", err
 	}
-	if err := e.save(cfg); err != nil {
+	// The Claude Desktop folder follows the name.
+	err = moveDesktop(e, oldName, newName)
+	if err == nil {
+		if err = e.save(cfg); err != nil {
+			_ = moveDesktop(e, newName, oldName)
+		}
+	}
+	if err != nil {
 		// config.toml still names the old account: its folder goes back.
 		if moved {
 			if uerr := profile.MoveFolder(e.paths.ProfileDir(newName), oldDir); uerr != nil {
@@ -860,6 +939,7 @@ func renameAccount(e *env, sel, newName string) (string, string, error) {
 	for i, path := range nameState(e, oldName) {
 		_ = os.Rename(path, newState[i]) // best effort: last use and cached usage
 	}
+	renameMoves(e, oldName, newName)
 	// Notes name the account and run through its folder.
 	if p, ok := cfg.Find(newName); ok {
 		handoff.Rename(e.paths.State, oldName, newName, oldDir, profile.Dir(e.paths, p))
@@ -982,6 +1062,9 @@ func logoutCmd(e *env) *cobra.Command {
 				return err
 			}
 			if p.API != nil {
+				if p.API.Token() {
+					return fmt.Errorf("%s is a setup-token account: it has no login to remove (its token comes from %s)", p.Name, p.API.KeyFrom)
+				}
 				return fmt.Errorf("%s is an API key account: it has no login to remove (its key comes from %s)", p.Name, p.API.KeyFrom)
 			}
 			if !yes && !confirmLogout(e, cfg, p) {

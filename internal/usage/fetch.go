@@ -41,6 +41,7 @@ const (
 	StatusAPI       Status = "api"        // API key account, no subscription limits
 	StatusError     Status = "error"      // request failed; values may come from cache
 	StatusPending   Status = "pending"    // not answered yet (live view only)
+	StatusUnknown   Status = "unknown"    // a setup-token account nothing is saved of
 )
 
 // Account is one profile to query.
@@ -51,7 +52,14 @@ type Account struct {
 	SessionDir string // markers of running sessions started by ccam
 	Imported   bool   // registered in place; plain `claude` may use it without ccam's lock
 	API        bool   // an API key account (ccam add --api): no subscription limits
-	Priority   int    // the account's priority when use_priority is on (0: none)
+	// Token is a setup-token account (ccam add --token-from): a subscription
+	// with limits, whose token the usage endpoint does not answer. Its usage
+	// is what the status line and Claude Code's limit rows said.
+	Token    bool
+	Priority int // the account's priority when use_priority is on (0: none)
+	// MaxUsage and SkipAuto are the account's max_usage and auto = false.
+	MaxUsage float64
+	SkipAuto bool
 }
 
 // Report is one account's result.
@@ -60,7 +68,7 @@ type Report struct {
 	Slot   int       `json:"slot"`
 	Status Status    `json:"status"`
 	Limits *Limits   `json:"limits,omitempty"`
-	Source string    `json:"source,omitempty"` // live | cache | statusline | limit
+	Source string    `json:"source,omitempty"` // live | claude | cache | statusline | limit | import
 	At     time.Time `json:"at,omitzero"`      // when the values were measured
 	Err    string    `json:"error,omitempty"`
 	// Limited is when Claude Code reported the usage limit that set the
@@ -77,13 +85,40 @@ type Report struct {
 	// Priority is the account's priority when use_priority is on: a lower
 	// number is chosen first (Policy.Choose); 0 is none, after the others.
 	Priority int `json:"priority,omitempty"`
+	// MaxUsage is the account's own line in automatic choices (max_usage),
+	// 0 for none; SkipAuto leaves it out of them (auto = false).
+	MaxUsage float64 `json:"max_usage,omitempty"`
+	SkipAuto bool    `json:"skip_auto,omitempty"`
 	// HoldsReset means the account holds an unused limit reset, as Claude
 	// Code last saw it (profile.HoldsReset); the dashboard fills it in.
 	HoldsReset bool `json:"holds_reset,omitempty"`
+	// Email and OrgUUID are who the account is logged in as and AgeSeconds
+	// how old the values are; `ccam usage --json` fills them in, so that
+	// another computer can take the values over (ccam usage import).
+	Email      string   `json:"email,omitempty"`
+	OrgUUID    string   `json:"org_uuid,omitempty"`
+	AgeSeconds *float64 `json:"age_seconds,omitempty"`
+	// UsableAt is when an account at a limit can be used again
+	// (Policy.UsableAt); `ccam usage --json` fills it in.
+	UsableAt time.Time `json:"usable_at,omitzero"`
+	// Held is until when ccam does not look the account up, as `ccam usage
+	// import --hold` asked.
+	Held time.Time `json:"held_until,omitzero"`
 	// lookup is the newest lookup of the usage endpoint (live or claude)
 	// the values come from, without a status line's on top (no Limits when
 	// none); withLimit reads it, and Fetch drops it.
 	lookup cached
+	// under is when the values under a newer status line's were measured.
+	under time.Time
+}
+
+// Oldest is when the oldest of r's values were measured: At, or for a status
+// line laid over older values, the time of those.
+func (r *Report) Oldest() time.Time {
+	if r.under.IsZero() {
+		return r.At
+	}
+	return r.under
 }
 
 type Options struct {
@@ -165,6 +200,7 @@ func (f *Fetcher) FetchAll(ctx context.Context, accts []Account, opt Options, on
 func (f *Fetcher) Fetch(ctx context.Context, a Account, opt Options) Report {
 	r := f.withLimit(a, f.fetch(ctx, a, opt))
 	r.lookup = cached{}
+	r.MaxUsage, r.SkipAuto = a.MaxUsage, a.SkipAuto
 	return r
 }
 
@@ -172,6 +208,22 @@ func (f *Fetcher) fetch(ctx context.Context, a Account, opt Options) Report {
 	r := Report{Name: a.Name, Slot: a.Slot, Priority: a.Priority}
 	if a.API {
 		r.Status = StatusAPI
+		return r
+	}
+	if until, ok := f.held(a.Name); ok && opt.Source != "cache" {
+		// Another computer looks this account up and hands its usage over.
+		if h := f.fallback(a, r, StatusOK, ""); h.Limits != nil {
+			h.Held = until
+			return h
+		}
+	}
+	if a.Token {
+		// Nothing is asked: neither ccam nor Claude Code can look it up.
+		if c, ok := f.readCache(a.Name, "statusline"); ok {
+			r.Status, r.Limits, r.Source, r.At = StatusOK, c.Limits, "statusline", c.At
+			return r
+		}
+		r.Status = StatusUnknown
 		return r
 	}
 	if opt.Source == "" && f.Source == "claude" {
@@ -313,19 +365,34 @@ func (f *Fetcher) live(ctx context.Context, token string) (Limits, Status, error
 	return l, StatusOK, nil
 }
 
-// fallback fills r with the saved values: the newest lookup (live or
-// claude), with the windows a newer status line knows on top. The status
-// line has no model windows and leaves out a window that is not running,
-// so it never replaces a lookup's values wholesale.
-func (f *Fetcher) fallback(a Account, r Report, status Status, errMsg string) Report {
-	r.Status, r.Err = status, errMsg
-	var base cached
-	found := false
-	for _, src := range []string{"live", "claude"} {
-		if c, ok := f.readCache(a.Name, src); ok && (!found || c.At.After(base.At)) {
-			base, found = c, true
+// newest is the newest saved usage of account name (base): a lookup of
+// ccam's own or Claude Code's, or what another computer handed over
+// (imported: ccam usage import). lookup is the newest of the first two: only
+// a lookup made here lifts a limit (lifted), also while a newer import is
+// what is shown.
+func (f *Fetcher) newest(name string) (base, lookup cached, imported, found bool) {
+	for _, src := range []string{"live", "claude", "import"} {
+		c, ok := f.readCache(name, src)
+		if !ok {
+			continue
+		}
+		if !found || c.At.After(base.At) {
+			base, imported, found = c, src == "import", true
+		}
+		if src != "import" && (lookup.Limits == nil || c.At.After(lookup.At)) {
+			lookup = c
 		}
 	}
+	return base, lookup, imported, found
+}
+
+// fallback fills r with the saved values: the newest lookup (live, claude
+// or another computer's), with the windows a newer status line knows on
+// top. The status line has no model windows and leaves out a window that is
+// not running, so it never replaces a lookup's values wholesale.
+func (f *Fetcher) fallback(a Account, r Report, status Status, errMsg string) Report {
+	r.Status, r.Err = status, errMsg
+	base, lookup, imported, found := f.newest(a.Name)
 	line, haveLine := f.readCache(a.Name, "statusline")
 	switch {
 	case !found && !haveLine:
@@ -337,7 +404,10 @@ func (f *Fetcher) fallback(a Account, r Report, status Status, errMsg string) Re
 		r.Limits, r.At, r.Source = line.Limits, line.At, "statusline"
 		return r
 	}
-	r.Limits, r.At, r.Source, r.lookup = base.Limits, base.At, "cache", base
+	r.Limits, r.At, r.Source, r.lookup = base.Limits, base.At, "cache", lookup
+	if imported {
+		r.Source = "import"
+	}
 	if haveLine && line.At.After(base.At) {
 		merged := *base.Limits // the lookup stays as it was
 		if line.Limits.FiveHour.Known {
@@ -346,28 +416,24 @@ func (f *Fetcher) fallback(a Account, r Report, status Status, errMsg string) Re
 		if line.Limits.Weekly.Known {
 			merged.Weekly = line.Limits.Weekly
 		}
-		r.Limits, r.At, r.Source = &merged, line.At, "statusline"
+		r.Limits, r.At, r.Source, r.under = &merged, line.At, "statusline", base.At
 	}
 	return r
 }
 
-// Saved is what ccam has saved of account name, without a lookup: the newer
-// of its own and Claude Code's lookups of the usage endpoint (lapsed windows
-// reset) with the limit record laid over. At is that lookup's time (the
+// Saved is what ccam has saved of account name, without a lookup: the newest
+// of its own, Claude Code's and another computer's lookups of the usage
+// endpoint (lapsed windows reset) with the limit record laid over. At is that lookup's time (the
 // record's when only it exists) and Limits is nil when nothing is saved.
 // The status line's values are not read: they have no model windows.
 func Saved(stateDir, name string, now time.Time) Report {
 	f := &Fetcher{StateDir: stateDir, Now: func() time.Time { return now }}
 	r := Report{Name: name}
-	var base cached
-	found := false
-	for _, src := range []string{"live", "claude"} {
-		if c, ok := f.readCache(name, src); ok && (!found || c.At.After(base.At)) {
-			base, found = c, true
+	if base, lookup, imported, found := f.newest(name); found {
+		r.Limits, r.At, r.Source, r.lookup = base.Limits, base.At, "cache", lookup
+		if imported {
+			r.Source = "import"
 		}
-	}
-	if found {
-		r.Limits, r.At, r.Source, r.lookup = base.Limits, base.At, "cache", base
 	}
 	r = f.withLimit(Account{Name: name}, r)
 	r.lookup = cached{}
@@ -397,7 +463,7 @@ func (f *Fetcher) cachePath(name, src string) string {
 // its limit record and what ccam's lookups share.
 func CachePaths(stateDir, name string) []string {
 	f := Fetcher{StateDir: stateDir}
-	return []string{f.cachePath(name, "live"), f.cachePath(name, "claude"), f.cachePath(name, "statusline"), f.pausePath(name), f.limitPath(name),
+	return []string{f.cachePath(name, "live"), f.cachePath(name, "claude"), f.cachePath(name, "statusline"), f.cachePath(name, "import"), f.holdPath(name), f.pausePath(name), f.limitPath(name),
 		f.lookupLock(name, "live"), f.lookupLock(name, "claude"), f.outcomePath(name, "live"), f.outcomePath(name, "claude"), LoginPath(stateDir, name), creds.LoginLock(LoginPath(stateDir, name))}
 }
 

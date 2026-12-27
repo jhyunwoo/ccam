@@ -4,8 +4,10 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestAPIKeyAccount(t *testing.T) {
@@ -95,6 +97,155 @@ func TestAPIKeyAccount(t *testing.T) {
 	}
 	if r := h.run("", nil, "ccam", "add", "bad", "--base-url", "https://x"); r.code == 0 || !strings.Contains(r.stderr, "--api") {
 		t.Fatalf("--base-url without --api: %+v", r)
+	}
+}
+
+// A setup-token account passes its token to Claude Code and nothing else:
+// the value is in no file and no output. It has no login, and it is an
+// automatic choice only once its usage is known.
+func TestSetupTokenAccount(t *testing.T) {
+	h := newHarness(t)
+	h.addAccounts()
+	const secret = "sk-ant-oat01-secret"
+	envFile := filepath.Join(h.home, "env")
+	names := "FAKE_ENV_NAMES=ANTHROPIC_API_KEY,ANTHROPIC_AUTH_TOKEN,ANTHROPIC_BASE_URL,ANTHROPIC_MODEL,CLAUDE_CODE_OAUTH_TOKEN"
+	shown := func(r result) {
+		t.Helper()
+		if strings.Contains(r.stdout+r.stderr, secret) {
+			t.Fatalf("the token was printed: %+v", r)
+		}
+	}
+
+	r := h.run("", nil, "ccam", "add", "tok", "--token-from", "env:TOK")
+	if r.code != 0 || !strings.Contains(r.stdout, "tok (setup-token) added") || !strings.Contains(r.stderr, "the token comes from $TOK, which is empty") {
+		t.Fatalf("add: %+v", r)
+	}
+	if out := h.ok("ccam", "list"); !strings.Contains(out, "(setup-token)") {
+		t.Fatalf("list:\n%s", out)
+	}
+	for _, bad := range [][]string{
+		{"add", "bad", "--token-from", "file:/x"},
+		{"add", "bad", "--token-from", "env:TOK", "--api", "--key-from", "env:K"},
+		{"add", "bad", "--token-from", "env:TOK", "--base-url", "https://x"},
+		{"add", "--token-from", "env:TOK"},
+	} {
+		if r := h.run("", nil, append([]string{"ccam"}, bad...)...); r.code == 0 {
+			t.Fatalf("%v was accepted", bad)
+		}
+	}
+
+	// The token reaches claude; a key or token of the shell does not.
+	inherited := []string{"FAKE_ENV_FILE=" + envFile, names, "TOK=" + secret, "ANTHROPIC_API_KEY=sk-from-shell", "CLAUDE_CODE_OAUTH_TOKEN=oauth-from-shell"}
+	r = h.run("", inherited, "ccam", "tok", "-p", "hi")
+	if data, _ := os.ReadFile(envFile); r.code != 0 || string(data) != "CLAUDE_CODE_OAUTH_TOKEN="+secret+"\n" {
+		t.Fatalf("launch: %+v\nenv: %q", r, data)
+	}
+	shown(r)
+	// A dry run names the variable the token comes from.
+	r = h.run("", inherited, "ccam", "--dry-run", "tok", "-p", "hi")
+	ref := `CLAUDE_CODE_OAUTH_TOKEN="$TOK"`
+	if runtime.GOOS == "windows" {
+		ref = "$env:CLAUDE_CODE_OAUTH_TOKEN=$env:TOK;"
+	}
+	if r.code != 0 || !strings.Contains(r.stdout, ref) {
+		t.Fatalf("dry run: %+v", r)
+	}
+	shown(r)
+	// Neither the settings nor ccam's state hold it.
+	filepath.WalkDir(h.home, func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() || path == envFile {
+			return nil
+		}
+		if data, _ := os.ReadFile(path); strings.Contains(string(data), secret) {
+			t.Errorf("%s holds the token", path)
+		}
+		return nil
+	})
+	if cfg, _ := os.ReadFile(filepath.Join(h.home, "config", "config.toml")); !strings.Contains(string(cfg), "setup-token") || !strings.Contains(string(cfg), "env:TOK") {
+		t.Fatalf("config.toml:\n%s", cfg)
+	}
+
+	// Without the token nothing starts, and a failing command shows none.
+	os.Remove(h.log)
+	if r := h.run("", []string{"TOK="}, "ccam", "tok", "-p", "hi"); r.code == 0 || !strings.Contains(r.stderr, "the token comes from $TOK, which is empty") {
+		t.Fatalf("empty token: %+v", r)
+	}
+	fails := "echo " + secret + "; exit 3"
+	if runtime.GOOS == "windows" {
+		fails = "echo " + secret + "& exit 3"
+	}
+	h.ok("ccam", "add", "cmd", "--token-from", "command:"+fails)
+	r = h.run("", nil, "ccam", "cmd", "-p", "hi")
+	if r.code == 0 || !strings.Contains(r.stderr, "the token command failed") {
+		t.Fatalf("failing command: %+v", r)
+	}
+	shown(r)
+	if _, err := os.Stat(h.log); err == nil {
+		t.Fatal("claude ran without a token")
+	}
+	h.ok("ccam", "remove", "cmd", "--yes")
+
+	// No login to run or remove.
+	for _, verb := range []string{"login", "logout"} {
+		if r := h.run("", nil, "ccam", verb, "tok"); r.code == 0 || !strings.Contains(r.stderr, "tok is a setup-token account") {
+			t.Fatalf("%s: %+v", verb, r)
+		}
+	}
+
+	// Its usage is unknown, so no automatic choice takes it, even when
+	// every other account is full.
+	h.usageNow(map[string]int{"personal": 100, "work": 100})
+	if out := h.ok("ccam", "usage"); !strings.Contains(out, "usage not known yet (setup-token") {
+		t.Fatalf("usage:\n%s", out)
+	}
+	if out := h.ok("ccam", "usage", "--json"); !strings.Contains(out, `"status": "unknown"`) {
+		t.Fatalf("usage --json:\n%s", out)
+	}
+	if r := h.run("", nil, "ccam", "pick"); r.code != 75 || r.stdout != "" {
+		t.Fatalf("pick with unknown usage: %+v", r)
+	}
+	h.ok("ccam", "work", "-p", "hi")
+	if r := h.run("", nil, "ccam", "--dry-run", "next"); r.code != 0 || !strings.Contains(r.stderr, "→ work → personal") {
+		t.Fatalf("next with unknown usage: %+v", r)
+	}
+	// The status line of one of its sessions says it; then it is chosen.
+	line := `{"rate_limits":{"five_hour":{"used_percentage":30,"resets_at":` + strconv.FormatInt(time.Now().Add(2*time.Hour).Unix(), 10) + `}}}`
+	if r := h.run(line, []string{"CCAM_PROFILE=tok"}, "ccam", "statusline"); r.code != 0 {
+		t.Fatalf("statusline: %+v", r)
+	}
+	if out := h.ok("ccam", "usage"); !strings.Contains(out, "30%") || strings.Contains(out, "not known yet") {
+		t.Fatalf("usage after the status line:\n%s", out)
+	}
+	// Whose subscription it is cannot be told, so only --cross-org takes it.
+	if r := h.run("", nil, "ccam", "pick"); r.code != 75 {
+		t.Fatalf("pick: %+v", r)
+	}
+	if out := h.ok("ccam", "pick", "--cross-org"); out != "tok\n" {
+		t.Fatalf("pick --cross-org: %q", out)
+	}
+	r = h.run("", []string{"TOK=" + secret}, "ccam", "--dry-run", "next", "--auto", "--cross-org")
+	if r.code != 0 || !strings.Contains(r.stderr, "→ tok") {
+		t.Fatalf("next: %+v", r)
+	}
+	shown(r)
+}
+
+// What ccam started from inside a session of a setup-token or API key account
+// runs as another account does not get that account's token or key.
+func TestSessionTokenStaysWithItsAccount(t *testing.T) {
+	h := newHarness(t)
+	h.addAccounts()
+	const secret = "sk-ant-oat01-FAKE"
+	envFile := filepath.Join(t.TempDir(), "env")
+	session := []string{"FAKE_ENV_FILE=" + envFile, "FAKE_ENV_NAMES=CLAUDE_CODE_OAUTH_TOKEN,CCAM_API_ACCOUNT,CCAM_PROFILE",
+		"CCAM_API_ACCOUNT=1", "CLAUDE_CODE_OAUTH_TOKEN=" + secret, "CCAM_PROFILE=tok"}
+	r := h.run("", session, "ccam", "work", "-p", "hi")
+	if r.code != 0 || strings.Contains(r.stderr, "is set") {
+		t.Fatalf("%+v", r)
+	}
+	data, err := os.ReadFile(envFile)
+	if err != nil || strings.TrimSpace(string(data)) != "CCAM_PROFILE=work" {
+		t.Fatalf("work got the token (%v):\n%s", err, data)
 	}
 }
 

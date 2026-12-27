@@ -311,3 +311,108 @@ func TestPolicyShare(t *testing.T) {
 		}
 	}
 }
+
+func line(r *Report, max float64) *Report {
+	r.MaxUsage = max
+	return r
+}
+
+func off(r *Report) *Report {
+	r.SkipAuto = true
+	return r
+}
+
+// An account's own line (max_usage) stands in for auto_max_usage unless
+// --max-usage was given; auto_max_weekly is the line of the weekly and model
+// windows, and then the others count for the 5-hour window only.
+func TestPolicyLines(t *testing.T) {
+	h := time.Hour
+	opus := func(pct float64) Scoped { return Scoped{Name: "Opus", Window: Window{Percent: pct, Known: true}} }
+	cases := []struct {
+		name   string
+		policy Policy
+		in     []*Report
+		want   string
+	}{
+		{"over its own line", Policy{MaxUsage: 80}, []*Report{line(rep("a", 50, h, 10), 40), rep("b", 70, h, 10)}, "b"},
+		{"its own line is above the global one", Policy{MaxUsage: 40}, []*Report{line(rep("a", 50, h, 10), 60), rep("b", 45, h, 10)}, "a"},
+		{"--max-usage wins over its own line", Policy{MaxUsage: 80, Fixed: true}, []*Report{line(rep("a", 50, h, 10), 40), rep("b", 70, h, 10)}, "a"},
+		{"its own line counts for the week too", Policy{}, []*Report{line(rep("a", 10, h, 70), 60), rep("b", 50, h, 10)}, "b"},
+		{"with a weekly line, its own is for the 5 hours", Policy{MaxWeekly: 95}, []*Report{line(rep("a", 10, h, 70), 60), rep("b", 50, h, 10)}, "a"},
+		{"the week against the weekly line", Policy{MaxUsage: 50, MaxWeekly: 95}, []*Report{rep("a", 10, h, 90), rep("b", 30, h, 20)}, "a"},
+		{"a weekly line below the 5-hour one", Policy{MaxUsage: 90, MaxWeekly: 50}, []*Report{rep("a", 10, h, 60), rep("b", 80, h, 20)}, "b"},
+		{"the 5 hours still against auto_max_usage", Policy{MaxUsage: 50, MaxWeekly: 95}, []*Report{rep("a", 60, h, 10), rep("b", 40, h, 90)}, "b"},
+		{"the model's week against the weekly line", Policy{MaxUsage: 50, MaxWeekly: 95, Model: "opus"}, []*Report{rep("a", 10, h, 10, opus(96)), rep("b", 40, h, 10, opus(90))}, "b"},
+		{"over every line: headroom", Policy{MaxUsage: 50, MaxWeekly: 60}, []*Report{rep("a", 70, h, 10), rep("b", 20, h, 80)}, "b"},
+		{"full under a weekly line", Policy{MaxWeekly: 100}, []*Report{rep("a", 10, h, 100), rep("b", 90, h, 99)}, "b"},
+		{"auto off is never chosen", Policy{}, []*Report{off(rep("a", 10, h, 10)), rep("b", 90, h, 10)}, "b"},
+		{"auto off, the only one", Policy{}, []*Report{off(rep("a", 10, h, 10))}, ""},
+	}
+	for _, c := range cases {
+		if got := repName(c.policy.Choose(c.in, fixedNow)); got != c.want {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+	for _, bad := range []Policy{{MaxWeekly: -1}, {MaxWeekly: 101}} {
+		if err := bad.Check(); err == nil || !strings.Contains(err.Error(), "auto_max_weekly") {
+			t.Errorf("%+v: %v", bad, err)
+		}
+	}
+	if err := (Policy{MaxUsage: 80, MaxWeekly: 97}).Check(); err != nil {
+		t.Error(err)
+	}
+}
+
+// Why names the line only when every account goes by one; Share counts the
+// room below each window's line; an account with auto off does not hold up
+// a wait, but is still told to be full.
+func TestPolicyLinesWhyShareFreeAt(t *testing.T) {
+	h := time.Hour
+	a, b := line(rep("a", 50, h, 10), 40), rep("b", 85, h, 10)
+	if got, want := (Policy{MaxUsage: 80}).Why(a, []*Report{a, b}, fixedNow), "every account is at or over the usage set for it; it has the lowest use, 50% of its 5 hours used"; got != want {
+		t.Errorf("own lines: %q", got)
+	}
+	if got, want := (Policy{MaxUsage: 40, Fixed: true}).Why(a, []*Report{a, b}, fixedNow), "every account is at 40% or more; it has the lowest use, 50% of its 5 hours used"; got != want {
+		t.Errorf("--max-usage: %q", got)
+	}
+	c, d := rep("c", 20, h, 96), rep("d", 60, h, 97)
+	if got, want := (Policy{MaxUsage: 50, MaxWeekly: 95}).Why(c, []*Report{c, d}, fixedNow), "every account is at or over the usage set for it; it has the lowest use, 20% of its 5 hours used"; got != want {
+		t.Errorf("a weekly line: %q", got)
+	}
+	// The accounts passed over for being at their lines are named.
+	if got, want := (Policy{MaxUsage: 50, MaxWeekly: 99}).Why(c, []*Report{c, d}, fixedNow), "20% of its 5 hours used, the least; d is at or over the usage set for it"; got != want {
+		t.Errorf("below both lines: %q", got)
+	}
+	low := rep("low", 30, h, 10)
+	if got, want := (Policy{MaxUsage: 80}).Why(low, []*Report{low, rep("x", 10, h, 90), rep("y", 5, h, 85)}, fixedNow), "30% of its 5 hours used, the least; x and y are at 80% or more"; got != want {
+		t.Errorf("one line: %q", got)
+	}
+	if got, want := (Policy{MaxUsage: 80}).Why(low, []*Report{low, rep("x", 50, h, 10)}, fixedNow), "30% of its 5 hours used, the least"; got != want {
+		t.Errorf("none passed over: %q", got)
+	}
+	if got, want := (Policy{MaxUsage: 50, MaxWeekly: 95}).Use(c, fixedNow), "20% of its 5 hours used"; got != want {
+		t.Errorf("Use: %q", got)
+	}
+
+	// e: 30 points below its 5-hour line, 5 below the weekly one; f: 20 and 45.
+	e, f := rep("e", 20, h, 90), rep("f", 30, h, 50)
+	got := map[string]int{}
+	for range 10 {
+		r := (Policy{MaxUsage: 50, MaxWeekly: 95}).Share([]*Report{e, f}, func(r *Report) int { return got[r.Name] }, fixedNow)
+		got[r.Name]++
+	}
+	if want := map[string]int{"e": 2, "f": 8}; !maps.Equal(got, want) {
+		t.Errorf("Share: %v, want %v", got, want)
+	}
+
+	full := off(rep("g", 100, 2*h, 10))
+	if !(Policy{}).Full(full) {
+		t.Error("an account with auto off at 100% is not full")
+	}
+	if at := (Policy{}).FreeAt([]*Report{full, rep("i", 100, 3*h, 10)}, fixedNow); !at.Equal(fixedNow.Add(3 * h)) {
+		t.Errorf("FreeAt counts the account with auto off: %v", at.Sub(fixedNow))
+	}
+	if got := (Policy{}).Share([]*Report{full, off(rep("j", 10, h, 10))}, func(*Report) int { return 0 }, fixedNow); got != nil {
+		t.Errorf("Share took %s, which has auto off", got.Name)
+	}
+}

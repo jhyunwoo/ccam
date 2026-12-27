@@ -383,6 +383,16 @@ func TestAutoSwitchChainStops(t *testing.T) {
 	if args := h.hopped(shown, "personal", "work", "side"); !slices.Equal(args, []string{"--resume", "s1", handoff.ContinuePrompt}) {
 		t.Fatalf("side's claude got %q", args)
 	}
+	// Each hop notes who goes on with the session, for ccam tokens.
+	var went []string
+	moves, _ := os.ReadFile(filepath.Join(h.home, "state", "moves", "s1"))
+	for _, line := range strings.Split(strings.TrimSpace(string(moves)), "\n") {
+		_, account, _ := strings.Cut(line, " ")
+		went = append(went, account)
+	}
+	if !slices.Equal(went, []string{"work", "side"}) {
+		t.Fatalf("the moves noted: %q", moves)
+	}
 	for _, says := range []string{"continuing this conversation as work", "continuing this conversation as side", "None of your other personal plans has room now"} {
 		if !strings.Contains(shown, says) {
 			t.Fatalf("the terminal did not say %q:\n%s", says, shown)

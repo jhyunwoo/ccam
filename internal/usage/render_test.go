@@ -101,3 +101,16 @@ func TestGaugeClampsOutOfRange(t *testing.T) {
 		}
 	}
 }
+
+// An account left out of automatic choices says so on its line.
+func TestTableMarksAutoOff(t *testing.T) {
+	now := time.Date(2026, 10, 18, 12, 0, 0, 0, time.UTC)
+	lines := Table([]*Report{
+		{Name: "work", Slot: 1, Status: StatusOK, Source: "live", At: now, SkipAuto: true, Limits: &Limits{}},
+		{Name: "api", Slot: 2, Status: StatusAPI, SkipAuto: true},
+		{Name: "side", Slot: 3, Status: StatusAPI},
+	}, RenderOptions{Now: now})
+	if lines[0] != " 1 work  just now  auto off" || lines[3] != " 2 api   no limits (API)  auto off" || lines[4] != " 3 side  no limits (API)" {
+		t.Fatalf("%q", lines)
+	}
+}

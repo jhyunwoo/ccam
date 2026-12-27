@@ -35,7 +35,11 @@ type Config struct {
 	// AutoMaxUsage and AutoStrategy steer how next --auto, --fallback and
 	// pick choose an account (usage.Policy); 0 and "" are the defaults.
 	AutoMaxUsage float64 `toml:"auto_max_usage,omitempty"`
-	AutoStrategy string  `toml:"auto_strategy,omitempty"`
+	// AutoMaxWeekly is auto_max_usage for the weekly window and a model's
+	// (1-100); 0 is the same as the 5-hour window's. When set, auto_max_usage
+	// and an account's max_usage count for the 5-hour window only.
+	AutoMaxWeekly float64 `toml:"auto_max_weekly,omitempty"`
+	AutoStrategy  string  `toml:"auto_strategy,omitempty"`
 	// CrossOrg lets next --auto, --fallback and pick choose an account of
 	// another organization (or a personal plan for a team one).
 	CrossOrg bool `toml:"cross_org,omitempty"`
@@ -128,38 +132,57 @@ type Profile struct {
 	// Load converts it into groups.
 	OldShare *Share `toml:"share,omitempty"`
 	// API makes the account use an API endpoint and key instead of a Claude
-	// subscription login (ccam add --api).
+	// subscription login (ccam add --api), or a `claude setup-token` token
+	// (ccam add --token-from).
 	API *API `toml:"api,omitempty"`
 	// Login is who the account logged in as, recorded by ccam login.
 	Login *Identity `toml:"login,omitempty"`
 	// Priority orders automatic choices while use_priority is on: a lower
 	// number first, 0 (none) after every number.
 	Priority int `toml:"priority,omitempty"`
+	// SkipAuto leaves the account out of automatic choices (next, pick,
+	// agent, --fallback, auto_switch); naming it runs it all the same. The
+	// file says skip_auto, so that the default is not written; `ccam config`
+	// shows it as <account>.auto.
+	SkipAuto bool `toml:"skip_auto,omitempty"`
+	// MaxUsage is the account's own auto_max_usage (1-100); 0 is none.
+	MaxUsage float64 `toml:"max_usage,omitempty"`
 }
 
-// API is an account that reaches an Anthropic-compatible endpoint with a key.
-// The key itself is never stored: KeyFrom says where to read it at launch.
+// API is an account that reaches an Anthropic-compatible endpoint with a key,
+// or a Claude subscription with a `claude setup-token` token (SetupToken).
+// The key or token itself is never stored: KeyFrom says where to read it at
+// launch.
 type API struct {
 	BaseURL string `toml:"base_url,omitempty"` // ANTHROPIC_BASE_URL; "" is Anthropic's API
 	KeyFrom string `toml:"key_from"`           // env:NAME or command:COMMAND
-	Auth    string `toml:"auth,omitempty"`     // APIKey (default) or Bearer
+	Auth    string `toml:"auth,omitempty"`     // APIKey (default), Bearer or SetupToken
 	Model   string `toml:"model,omitempty"`    // ANTHROPIC_MODEL
 }
 
-// API auth styles: ANTHROPIC_API_KEY (x-api-key) or ANTHROPIC_AUTH_TOKEN
-// (Authorization: Bearer, for gateways such as LiteLLM or OpenRouter).
+// API auth styles: ANTHROPIC_API_KEY (x-api-key), ANTHROPIC_AUTH_TOKEN
+// (Authorization: Bearer, for gateways such as LiteLLM or OpenRouter) or
+// CLAUDE_CODE_OAUTH_TOKEN (a subscription's token from `claude setup-token`).
 const (
-	APIKey = "api-key"
-	Bearer = "bearer"
+	APIKey     = "api-key"
+	Bearer     = "bearer"
+	SetupToken = "setup-token"
 )
+
+// Token reports whether the account signs in with a setup-token: a Claude
+// subscription, so it has usage limits, but no login in its folder.
+func (a *API) Token() bool { return a != nil && a.Auth == SetupToken }
 
 // Check reports an API setting that cannot work.
 func (a *API) Check() error {
 	if kind, value, _ := strings.Cut(a.KeyFrom, ":"); kind != "env" && kind != "command" || strings.TrimSpace(value) == "" {
 		return fmt.Errorf("the key source is env:NAME or command:COMMAND, not %q", a.KeyFrom)
 	}
-	if a.Auth != "" && a.Auth != APIKey && a.Auth != Bearer {
-		return fmt.Errorf("auth is %q or %q, not %q", APIKey, Bearer, a.Auth)
+	if a.Auth != "" && a.Auth != APIKey && a.Auth != Bearer && a.Auth != SetupToken {
+		return fmt.Errorf("auth is %q, %q or %q, not %q", APIKey, Bearer, SetupToken, a.Auth)
+	}
+	if a.Token() && (a.BaseURL != "" || a.Model != "") {
+		return fmt.Errorf("a setup-token account takes no base URL or model")
 	}
 	if a.BaseURL != "" && !strings.HasPrefix(a.BaseURL, "https://") && !strings.HasPrefix(a.BaseURL, "http://") {
 		return fmt.Errorf("the base URL starts with https:// or http://: %q", a.BaseURL)
@@ -167,8 +190,11 @@ func (a *API) Check() error {
 	return nil
 }
 
-// Label names the endpoint for lists: "API" or "API: <host>".
+// Label names the endpoint for lists: "API", "API: <host>" or "setup-token".
 func (a *API) Label() string {
+	if a.Token() {
+		return SetupToken
+	}
 	host := a.BaseURL
 	host = strings.TrimPrefix(strings.TrimPrefix(host, "https://"), "http://")
 	host, _, _ = strings.Cut(host, "/")
@@ -276,6 +302,7 @@ var Reserved = map[string]bool{
 	"rename": true, "remove": true, "rm": true, "import": true, "migrate": true, "doctor": true,
 	"shims": true, "shortcut": true, "completion": true, "help": true, "version": true, "statusline": true,
 	"update": true, "uninstall": true, "folder": true, "pick": true, "ext": true, "group": true, "groups": true, "hook": true, "agent": true, "agents": true, "attach": true, "ccusage": true,
+	"config": true, "desktop": true, "menubar": true, "tokens": true,
 }
 
 // isName reports whether s matches ^[a-z0-9][a-z0-9_-]{0,31}$, the rule for
@@ -396,6 +423,9 @@ func Load(path string) (*Config, error) {
 		}
 		if p.Priority < 0 {
 			return nil, fmt.Errorf("%s: account %s has priority %d; use 1 or more, or leave it out", path, p.Name, p.Priority)
+		}
+		if p.MaxUsage < 0 || p.MaxUsage > 100 {
+			return nil, fmt.Errorf("%s: account %s has max_usage %g; use 1 to 100, or leave it out", path, p.Name, p.MaxUsage)
 		}
 		if p.API != nil {
 			if err := p.API.Check(); err != nil {
@@ -598,6 +628,38 @@ func (c *Config) NextSlot() int {
 		n++
 	}
 	return n
+}
+
+// LeftOut says that the accounts named names, the only ones an automatic
+// choice could take, have auto off, and how to put one back.
+func LeftOut(names []string) string {
+	list, verb := names[0], "is"
+	if n := len(names); n > 1 {
+		list, verb = strings.Join(names[:n-1], ", ")+" and "+names[n-1], "are"
+	}
+	return fmt.Sprintf("%s %s left out of automatic choice (`ccam config set %s.auto true` puts %s back)", list, verb, names[0], names[0])
+}
+
+// SetSlot gives the account named name the number n. A number another
+// account has is swapped: that account, which SetSlot returns, gets name's
+// old number. The accounts are listed by number from then on; pointers into
+// Profiles taken before are stale.
+func (c *Config) SetSlot(name string, n int) (swapped string, err error) {
+	p, err := c.MustFind(name)
+	if err != nil {
+		return "", err
+	}
+	if n < 1 {
+		return "", fmt.Errorf("an account's number is 1 or more, not %d", n)
+	}
+	for i := range c.Profiles {
+		if q := &c.Profiles[i]; q.Slot == n && q != p {
+			q.Slot, swapped = p.Slot, q.Name
+		}
+	}
+	p.Slot = n
+	slices.SortStableFunc(c.Profiles, func(a, b Profile) int { return cmp.Compare(a.Slot, b.Slot) })
+	return swapped, nil
 }
 
 // Remove drops a profile, its folders, its group memberships, and the

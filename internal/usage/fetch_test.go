@@ -195,6 +195,58 @@ func TestFetchExpiredLoggedOutAndAPI(t *testing.T) {
 	}
 }
 
+// A setup-token account is never looked up: its usage is what the status
+// line saved and the limits Claude Code reported, else unknown.
+func TestFetchSetupTokenAccount(t *testing.T) {
+	e := newEnv(t)
+	e.f.Source = "claude"
+	e.f.Probe = func(context.Context, Account) ([]byte, error) { t.Error("Claude Code was started"); return nil, nil }
+	a := Account{Name: "tok", Slot: 3, Token: true}
+	fetch := func() Report { return e.f.Fetch(context.Background(), a, Options{NoCache: true, Refresh: true}) }
+	r := fetch()
+	if r.Status != StatusUnknown || r.Limits != nil || r.Slot != 3 {
+		t.Fatalf("nothing saved: %+v", r)
+	}
+	if out := strings.Join(Table([]*Report{&r}, RenderOptions{Now: time.Now()}), "\n"); !strings.Contains(out, "not known yet") || strings.Contains(out, "failed") {
+		t.Fatalf("table:\n%s", out)
+	}
+	if (Policy{}).Choose([]*Report{&r}, time.Now()) != nil {
+		t.Fatal("an account of unknown usage was chosen")
+	}
+
+	now := time.Now()
+	reset := now.Add(2 * time.Hour).Truncate(time.Second)
+	if err := SaveStatusLine(e.f.StateDir, "tok", Limits{FiveHour: Window{Percent: 40, ResetsAt: reset, Known: true}}, now.Add(-time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	r = fetch()
+	if r.Status != StatusOK || r.Source != "statusline" || r.Limits == nil || r.Limits.FiveHour.Percent != 40 || r.Limits.Weekly.Known {
+		t.Fatalf("status line: %+v %+v", r, r.Limits)
+	}
+	if best := (Policy{}).Choose([]*Report{&r}, now); best == nil || best.Name != "tok" {
+		t.Fatalf("known usage with room was not chosen: %+v", best)
+	}
+
+	// The limit Claude Code reported stands over the status line's value.
+	week := now.Add(48 * time.Hour).Truncate(time.Second)
+	if err := SaveLimit(e.f.StateDir, "tok", "seven_day", week, now); err != nil {
+		t.Fatal(err)
+	}
+	r = fetch()
+	if r.Status != StatusOK || r.Limits.Weekly.Percent != 100 || !r.Limits.Weekly.ResetsAt.Equal(week) || r.Limits.FiveHour.Percent != 40 {
+		t.Fatalf("limit over the status line: %+v %+v", r, r.Limits)
+	}
+	// The record alone is known usage too.
+	os.Remove(filepath.Join(e.f.StateDir, "tok.statusline.json"))
+	r = fetch()
+	if r.Status != StatusOK || r.Source != "limit" || r.Limits == nil || r.Limits.Weekly.Percent != 100 || r.Limits.FiveHour.Known {
+		t.Fatalf("limit alone: %+v %+v", r, r.Limits)
+	}
+	if e.hits.Load() != 0 || e.refresh.Load() != 0 {
+		t.Fatalf("the endpoint was asked: %d lookups, %d renewals", e.hits.Load(), e.refresh.Load())
+	}
+}
+
 // An expired access token is renewed when the account starts: nothing to
 // do. A login whose refresh token expired, or that Claude Code cleared,
 // needs `ccam login`. The two read apart in the table and the JSON error.

@@ -729,6 +729,9 @@ func (a *agentRun) runPane(prof *config.Profile, why, cwd, from, follows, task s
 		}
 		w := &herdrWorker{a: a, host: a.host, pane: pane, id: id, rec: rec, prompts: priorPrompts(from)}
 		unlisten := w.listen()
+		if from != "" {
+			noteAgentMove(e, id, prof)
+		}
 		err := w.open(args)
 		var answer string
 		if err == nil {
