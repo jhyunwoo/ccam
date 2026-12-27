@@ -25,17 +25,22 @@
   "landing": {
     "headline": "Akun Claude Code kerja dan pribadi, tetap terpisah.",
     "lede": "Tambahkan setiap akun sekali saja. Pindah akun dengan {command} atau pintasan seperti {shortcut}. Setiap akun menyimpan login-nya sendiri, dan semuanya bisa berjalan bersamaan.",
-    "installLabel": "Instal di Linux atau macOS",
-    "installWindowsLabel": "Di Windows, lewat PowerShell",
+    "system": "Sistem operasi",
+    "trust": "Anda perlu Claude Code terlebih dahulu. Penginstal memeriksa checksum SHA-256 unduhan dan tidak mengubah {path} yang sudah Anda miliki. Untuk menghapus ccam, jalankan {uninstall}.",
+    "unofficial": "Tidak resmi, open source (MIT)",
+    "version": "Versi {version}, {date}",
+    "readScript": "Baca skripnya",
+    "otherWays": "Homebrew, .deb, dan cara lain",
     "thenAdd": "Lalu tambahkan akun pertama Anda dengan {command}.",
+    "signedIn": "Sudah login ke Claude Code? Daftarkan akun itu dengan {command}, jadi tidak perlu login lagi.",
     "readDocs": "Mulai",
-    "boardLabel": "Contoh sesi: Claude Code dimulai sebagai akun kerja, lalu sebagai akun pribadi, dan ccam menampilkan penggunaan keduanya",
+    "boardLabel": "Contoh: kedua akun berjalan bersamaan, dan ccam menampilkan penggunaan masing-masing",
     "demo": {
       "title": "Ganti akun, tetap login di keduanya",
       "steps": [
         {
           "command": "ccwork",
-          "body": "Jalankan Claude Code sebagai akun kerja Anda lewat pintasannya."
+          "body": "Jalankan Claude Code sebagai akun kerja Anda dengan ccam work, atau dengan pintasan buatan Anda, seperti ccwork."
         },
         {
           "command": "ccpersonal",
@@ -66,7 +71,7 @@
       },
       {
         "title": "Batas tidak mengakhiri percakapan",
-        "body": "Lanjutkan percakapan yang sama di akun dengan sisa kuota terbanyak. Di Linux dan macOS, ccam juga bisa melakukannya sendiri."
+        "body": "Lanjutkan percakapan yang sama di akun dengan sisa kuota terbanyak. Di Linux dan macOS, ccam juga bisa melakukannya sendiri. ccam hanya berpindah di antara akun sejenis (sesama paket pribadi, atau kursi dalam satu organisasi), jadi pekerjaan perusahaan tidak pindah ke akun pribadi kecuali Anda mengizinkannya."
       },
       {
         "title": "Tanpa perantara",
@@ -78,12 +83,14 @@
       },
       {
         "title": "Gratis, dengan semua fitur",
-        "body": "Satu program untuk Linux, macOS, dan Windows, dengan lisensi MIT. Tanpa pendaftaran dan tanpa telemetri. Lihat perbandingannya dengan alat lain."
+        "body": "Satu program untuk Linux, macOS, dan Windows, dengan lisensi MIT. Tanpa pendaftaran dan tanpa telemetri."
       }
     ],
+    "limitNote": "Setiap akun punya batasnya sendiri. Periksa apakah ketentuan akun Anda mengizinkan hal ini.",
+    "compare": "Lihat perbandingannya dengan alat lain.",
     "herdr": {
       "title": "Lebih baik lagi dengan herdr dan aplikasi Herdr",
-      "body": "Keduanya menampilkan banyak sesi Claude Code dalam satu layar. Dengan ccam, setiap sesi berjalan sebagai akun yang Anda pilih, sehingga semua akun Anda bekerja berdampingan. Cukup siapkan sekali dengan dua plugin Claude Code.",
+      "body": "herdr adalah multiplexer terminal untuk agen coding, dan aplikasi Herdr adalah aplikasi desktop. Keduanya menampilkan banyak sesi Claude Code dalam satu layar. Cukup siapkan sekali dengan dua plugin Claude Code, dan setiap sesi berjalan sebagai akun yang Anda pilih.",
       "points": [
         {
           "title": "Anda tahu akun mana yang dipakai",
@@ -108,19 +115,18 @@
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Menjalankan Claude Code sebagai akun itu. Semua yang ditulis setelah nama akun diteruskan ke Claude Code apa adanya, dan memulai lewat ccam hanya sekitar 4 milidetik lebih lama daripada menjalankan claude langsung."
-      },
-      {
-        "command": "ccam group set default --add history",
-        "body": "Memilih apa yang dibagikan antarakun dalam satu grup. Server MCP, pengaturan, CLAUDE.md, dan ekstensi sudah dibagikan sejak awal, sedangkan login tidak pernah dibagikan."
-      },
-      {
-        "command": "ccam usage",
-        "body": "Menampilkan penggunaan 5 jam dan mingguan semua akun sekaligus, jadi Anda tahu akun mana yang masih punya sisa kuota."
+        "body": "Menjalankan Claude Code sebagai akun itu. Semua yang ditulis setelah nama akun diteruskan ke Claude Code apa adanya."
       },
       {
         "command": "ccam next --continue",
-        "body": "Membuka percakapan yang sama di akun berikutnya saat akun yang sedang dipakai mencapai batasnya."
+        "body": "Membuka percakapan yang sama di akun sejenis berikutnya saat akun yang sedang dipakai mencapai batasnya."
+      }
+    ],
+    "flowMoreTitle": "Berguna juga",
+    "flowMore": [
+      {
+        "command": "ccam group set default --add history",
+        "body": "Memilih apa yang dibagikan antarakun dalam satu grup. Server MCP, pengaturan, CLAUDE.md, dan ekstensi sudah dibagikan sejak awal, sedangkan login tidak pernah dibagikan."
       },
       {
         "command": "ccam doctor --fix",
@@ -171,7 +177,10 @@
   "search": {
     "placeholder": "Cari di dokumentasi",
     "empty": "Tidak ada hasil",
-    "close": "Tutup"
+    "close": "Tutup",
+    "loading": "Memuat pencarian…",
+    "failed": "Pencarian tidak dapat dimuat. Periksa koneksi Anda, lalu ketik lagi.",
+    "browse": "Jelajahi dokumentasi"
   },
   "commands": {
     "ccam": "Membuka dasbor: akun, agen, grup, folder, ekstensi, info masuk MCP, dan pemeriksaan kesehatan",
@@ -213,7 +222,8 @@
   },
   "copy": {
     "copy": "Salin",
-    "copied": "Tersalin"
+    "copied": "Tersalin",
+    "manual": "Tekan {keys}"
   },
   "banner": {
     "suggest": "Halaman ini juga tersedia dalam {language}.",

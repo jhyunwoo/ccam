@@ -25,17 +25,22 @@
   "landing": {
     "headline": "工作和個人 Claude Code 帳號，互不混淆。",
     "lede": "每個帳號只要新增一次。用 {command} 或 {shortcut} 這類快捷指令切換。每個帳號保有自己的登入資訊，也可以同時執行。",
-    "installLabel": "在 Linux 或 macOS 上安裝",
-    "installWindowsLabel": "在 Windows 的 PowerShell 中",
+    "system": "作業系統",
+    "trust": "請先安裝 Claude Code。安裝程式會檢查下載檔案的 SHA-256 總和檢查碼，不會更動你現有的 {path}。要移除 ccam，請執行 {uninstall}。",
+    "unofficial": "非官方開放原始碼專案（MIT）",
+    "version": "版本 {version}，{date}",
+    "readScript": "閱讀腳本",
+    "otherWays": "Homebrew、.deb 等其他方式",
     "thenAdd": "接著用 {command} 新增第一個帳號。",
+    "signedIn": "已經登入 Claude Code 了嗎？用 {command} 登錄這個帳號，不必重新登入。",
     "readDocs": "開始使用",
-    "boardLabel": "工作階段範例：先以工作帳號、再以個人帳號啟動 Claude Code，然後用 ccam 查看兩個帳號的用量",
+    "boardLabel": "範例：兩個帳號同時執行，ccam 顯示各自的用量",
     "demo": {
       "title": "切換帳號，兩邊都保持登入",
       "steps": [
         {
           "command": "ccwork",
-          "body": "用快捷指令以工作帳號啟動 Claude Code。"
+          "body": "用 ccam work，或用你自己建立的快捷指令（例如 ccwork），以工作帳號啟動 Claude Code。"
         },
         {
           "command": "ccpersonal",
@@ -66,7 +71,7 @@
       },
       {
         "title": "達到上限，對話不會就此結束",
-        "body": "在剩餘額度最多的帳號上接續同一段對話。在 Linux 和 macOS 上，ccam 也能自動完成。"
+        "body": "在剩餘額度最多的帳號上接續同一段對話。在 Linux 和 macOS 上，ccam 也能自動完成。它只在同類帳號之間移動（個人方案之間，或同一個組織的席位之間），所以除非你允許，公司的工作不會換到個人帳號上。"
       },
       {
         "title": "中間不隔任何東西",
@@ -78,12 +83,14 @@
       },
       {
         "title": "免費，功能完整",
-        "body": "一個程式支援 Linux、macOS 和 Windows，採用 MIT 授權。不必註冊，沒有遙測。看看它和其他工具的比較。"
+        "body": "一個程式支援 Linux、macOS 和 Windows，採用 MIT 授權。不必註冊，沒有遙測。"
       }
     ],
+    "limitNote": "每個帳號的限制各自獨立。請確認你的帳號適用的條款是否允許這樣使用。",
+    "compare": "看看它和其他工具的比較。",
     "herdr": {
       "title": "搭配 herdr 和 Herdr 應用程式更好用",
-      "body": "兩者都能把多個 Claude Code 工作階段放在同一個畫面上。有了 ccam，每個工作階段都以你選擇的帳號執行，所有帳號可以並排使用。只需用兩個 Claude Code 外掛設定一次。",
+      "body": "herdr 是給程式設計代理使用的終端機多工器，Herdr 應用程式則是桌面應用程式。兩者都能把多個 Claude Code 工作階段放在同一個畫面上。只要用兩個 Claude Code 外掛設定一次，每個工作階段就會以你選擇的帳號執行。",
       "points": [
         {
           "title": "一眼看出是哪個帳號",
@@ -108,19 +115,18 @@
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "以這個帳號啟動 Claude Code。名稱後面的所有內容都會原封不動地交給 Claude Code，透過 ccam 啟動只比直接執行 claude 多花約 4 毫秒。"
-      },
-      {
-        "command": "ccam group set default --add history",
-        "body": "選擇群組中的帳號彼此共用哪些項目。MCP 伺服器、設定、CLAUDE.md 和擴充功能從一開始就會共用；登入資訊則絕不共用。"
-      },
-      {
-        "command": "ccam usage",
-        "body": "一次顯示所有帳號的 5 小時用量和每週用量，讓你知道哪個帳號還有剩餘額度。"
+        "body": "以這個帳號啟動 Claude Code。名稱後面的所有內容都會原封不動地交給 Claude Code。"
       },
       {
         "command": "ccam next --continue",
-        "body": "目前的帳號達到限制時，在下一個帳號開啟同一段對話。"
+        "body": "目前的帳號達到限制時，在下一個同類帳號開啟同一段對話。"
+      }
+    ],
+    "flowMoreTitle": "其他實用指令",
+    "flowMore": [
+      {
+        "command": "ccam group set default --add history",
+        "body": "選擇群組中的帳號彼此共用哪些項目。MCP 伺服器、設定、CLAUDE.md 和擴充功能從一開始就會共用；登入資訊則絕不共用。"
       },
       {
         "command": "ccam doctor --fix",
@@ -171,7 +177,10 @@
   "search": {
     "placeholder": "搜尋文件",
     "empty": "沒有結果",
-    "close": "關閉"
+    "close": "關閉",
+    "loading": "正在載入搜尋功能……",
+    "failed": "搜尋功能無法載入。請檢查網路連線，然後重新輸入。",
+    "browse": "瀏覽文件"
   },
   "commands": {
     "ccam": "開啟儀表板：帳號、代理、群組、資料夾、擴充功能、登入和健康狀態",
@@ -213,7 +222,8 @@
   },
   "copy": {
     "copy": "複製",
-    "copied": "已複製"
+    "copied": "已複製",
+    "manual": "按 {keys}"
   },
   "banner": {
     "suggest": "本頁也提供 {language} 版本。",

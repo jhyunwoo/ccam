@@ -83,7 +83,7 @@ function englishIds(page: Pick<Page, "section" | "slug">): string[] {
   return en ? headingIds(en.markdown) : [];
 }
 
-export function renderMarkdown(page: Pick<Page, "locale" | "markdown" | "section" | "slug">, labels: { copy: string; copied: string }): { html: string; headings: Heading[] } {
+export function renderMarkdown(page: Pick<Page, "locale" | "markdown" | "section" | "slug">, labels: { copy: string; copied: string; manual: string }): { html: string; headings: Heading[] } {
   const headings: Heading[] = [];
   const ids = englishIds(page);
   const marked = new Marked({
@@ -98,7 +98,7 @@ export function renderMarkdown(page: Pick<Page, "locale" | "markdown" | "section
       code({ text, lang }: Tokens.Code) {
         const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const copy = lang === "sh" || lang === "bash" || lang === "console";
-        return `<div class="code"><pre dir="ltr" tabindex="0"><code${lang ? ` data-lang="${attr(lang)}"` : ""}>${escaped}</code></pre>${copy ? `<button type="button" class="copy" data-copy data-copied="${attr(labels.copied)}" hidden>${attr(labels.copy)}</button>` : ""}</div>\n`;
+        return `<div class="code"><pre dir="ltr" tabindex="0"><code${lang ? ` data-lang="${attr(lang)}"` : ""}>${escaped}</code></pre>${copy ? `<button type="button" class="copy" data-copy data-copied="${attr(labels.copied)}" data-manual="${attr(labels.manual)}" hidden>${attr(labels.copy)}</button>` : ""}</div>\n`;
       },
       codespan({ text }: Tokens.Codespan) {
         // marked passes inline code unescaped: "ccam <name>" must not become a tag.

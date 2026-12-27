@@ -25,17 +25,22 @@
   "landing": {
     "headline": "Vos comptes Claude Code pro et perso, bien séparés.",
     "lede": "Ajoutez chaque compte une fois. Changez de compte avec {command} ou un raccourci comme {shortcut}. Chaque compte garde sa propre connexion, et ils peuvent tourner en même temps.",
-    "installLabel": "Installer sous Linux ou macOS",
-    "installWindowsLabel": "Sous Windows, dans PowerShell",
+    "system": "Système d'exploitation",
+    "trust": "Il vous faut d'abord Claude Code. Le programme d'installation vérifie la somme de contrôle SHA-256 du téléchargement et ne touche pas à votre dossier {path} existant. Pour supprimer ccam, lancez {uninstall}.",
+    "unofficial": "Non officiel, open source (MIT)",
+    "version": "Version {version}, {date}",
+    "readScript": "Lire le script",
+    "otherWays": "Homebrew, .deb et autres méthodes",
     "thenAdd": "Ajoutez ensuite votre premier compte avec {command}.",
+    "signedIn": "Déjà connecté à Claude Code ? Enregistrez ce compte avec {command} au lieu de vous reconnecter.",
     "readDocs": "Commencer",
-    "boardLabel": "Exemple de session : Claude Code démarre sur le compte professionnel, puis sur le compte personnel, et ccam affiche l'utilisation des deux",
+    "boardLabel": "Exemple : les deux comptes tournent en même temps, et ccam affiche l'utilisation de chacun",
     "demo": {
       "title": "Changez de compte, restez connecté aux deux",
       "steps": [
         {
           "command": "ccwork",
-          "body": "Lancez Claude Code sur votre compte professionnel en tapant son raccourci."
+          "body": "Lancez Claude Code sur votre compte professionnel avec ccam work, ou avec un raccourci que vous créez, par exemple ccwork."
         },
         {
           "command": "ccpersonal",
@@ -66,7 +71,7 @@
       },
       {
         "title": "Une limite ne met pas fin à la conversation",
-        "body": "Poursuivez la même conversation sur le compte qui a le plus de marge. Sous Linux et macOS, ccam peut aussi le faire de lui-même."
+        "body": "Poursuivez la même conversation sur le compte qui a le plus de marge. Sous Linux et macOS, ccam peut aussi le faire de lui-même. ccam reste alors parmi les comptes du même type (offres personnelles, ou sièges d'une même organisation) : un travail d'entreprise ne passe donc pas sur un compte privé, sauf si vous l'autorisez."
       },
       {
         "title": "Aucun intermédiaire",
@@ -78,12 +83,14 @@
       },
       {
         "title": "Gratuit, avec toutes les fonctionnalités",
-        "body": "Un seul programme pour Linux, macOS et Windows, sous licence MIT. Ni inscription ni télémétrie. Voyez comment il se compare aux autres outils."
+        "body": "Un seul programme pour Linux, macOS et Windows, sous licence MIT. Ni inscription ni télémétrie."
       }
     ],
+    "limitNote": "Chaque compte garde ses propres limites. Vérifiez si les conditions de vos comptes le permettent.",
+    "compare": "Voyez comment il se compare aux autres outils.",
     "herdr": {
       "title": "Encore mieux avec herdr et l'application Herdr",
-      "body": "Tous deux affichent de nombreuses sessions Claude Code sur un même écran. Avec ccam, chaque session tourne avec le compte de votre choix, et tous vos comptes travaillent côte à côte. Une seule configuration suffit, avec deux plugins Claude Code.",
+      "body": "herdr est un multiplexeur de terminal pour les agents de code, et l'application Herdr est une application de bureau. Tous deux affichent de nombreuses sessions Claude Code sur un même écran. Vous les configurez une seule fois avec deux plugins Claude Code, et chaque session tourne avec le compte de votre choix.",
       "points": [
         {
           "title": "Vous voyez quel compte est utilisé",
@@ -108,19 +115,18 @@
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Lance Claude Code avec ce compte. Tout ce qui suit le nom est transmis tel quel à Claude Code, et passer par ccam ne prend qu'environ 4 millisecondes de plus que lancer claude directement."
-      },
-      {
-        "command": "ccam group set default --add history",
-        "body": "Choisit ce que les comptes d'un groupe partagent entre eux. Les serveurs MCP, les paramètres, CLAUDE.md et les extensions sont partagés dès le départ ; les connexions ne le sont jamais."
-      },
-      {
-        "command": "ccam usage",
-        "body": "Affiche d'un coup l'utilisation sur 5 heures et sur la semaine de tous les comptes, pour savoir lequel a encore de la marge."
+        "body": "Lance Claude Code avec ce compte. Tout ce qui suit le nom est transmis tel quel à Claude Code."
       },
       {
         "command": "ccam next --continue",
-        "body": "Ouvre la même conversation dans le compte suivant quand le compte actuel atteint sa limite."
+        "body": "Ouvre la même conversation dans le compte suivant du même type quand le compte actuel atteint sa limite."
+      }
+    ],
+    "flowMoreTitle": "Également utile",
+    "flowMore": [
+      {
+        "command": "ccam group set default --add history",
+        "body": "Choisit ce que les comptes d'un groupe partagent entre eux. Les serveurs MCP, les paramètres, CLAUDE.md et les extensions sont partagés dès le départ ; les connexions ne le sont jamais."
       },
       {
         "command": "ccam doctor --fix",
@@ -171,7 +177,10 @@
   "search": {
     "placeholder": "Rechercher dans la documentation",
     "empty": "Aucun résultat",
-    "close": "Fermer"
+    "close": "Fermer",
+    "loading": "Chargement de la recherche…",
+    "failed": "La recherche n'a pas pu être chargée. Vérifiez votre connexion, puis saisissez à nouveau votre recherche.",
+    "browse": "Parcourir la documentation"
   },
   "commands": {
     "ccam": "Ouvrir le tableau de bord : comptes, agents, groupes, dossiers, extensions, connexions et diagnostic",
@@ -213,7 +222,8 @@
   },
   "copy": {
     "copy": "Copier",
-    "copied": "Copié"
+    "copied": "Copié",
+    "manual": "Appuyez sur {keys}"
   },
   "banner": {
     "suggest": "Cette page existe aussi en {language}.",

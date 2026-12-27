@@ -1,17 +1,19 @@
 import { Fragment } from "react";
 import { getLocale, locales } from "../i18n/locales";
 import { getPages } from "../lib/content";
-import { getMessages, hasMessages } from "../lib/i18n";
+import { format, formatDate, getMessages, hasMessages } from "../lib/i18n";
 import { homePath, pagePath } from "../lib/paths";
-import { softwareLd } from "../lib/jsonld";
+import { softwareLd, VERSION } from "../lib/jsonld";
+import releases from "../data/changelog.json";
 import { ArrowIcon } from "./Icons";
-import { INSTALL_WINDOWS, InstallCommand } from "./InstallCommand";
+import { InstallCommand, systems } from "./InstallCommand";
 import { JsonLd } from "./JsonLd";
 import { Shell } from "./Shell";
 import { UsageBoard } from "./UsageBoard";
 
-// The feature page behind each "How it works" step, in the order of landing.flow.
-const flowFeatures = ["accounts", "launch", "share", "usage", "next", "doctor"];
+// The feature page behind each "How it works" step, in the order of landing.flow, and of landing.flowMore.
+const flowFeatures = ["accounts", "launch", "next"];
+const flowMoreFeatures = ["share", "doctor"];
 
 // What stands above each strength and the page behind it, in the order of landing.strengths.
 const strengths: { show: string[]; section: string; slug: string }[] = [
@@ -22,9 +24,14 @@ const strengths: { show: string[]; section: string; slug: string }[] = [
   { show: ["ccam \"$(ccam pick)\" -p"], section: "features", slug: "pick" },
   { show: ["MIT"], section: "compare", slug: "account-switchers" },
 ];
+const LIMIT = 2; // the strength about usage limits: it says what the terms may not allow
+const FREE = 5; // the strength about price: its page is the comparison, so the text links there, not the title
+const TERMS = "#am-i-allowed-to-use-several-claude-code-accounts";
 
-// What stands beside each point about herdr and the Herdr app, in the order of landing.herdr.points.
-const herdrShow = ["claude · work", "ccam run work --resume", "ccam agent --pane"];
+/** A message with its {placeholders} replaced by code. */
+function withCode(message: string, code: Record<string, string>): React.ReactNode {
+  return message.split(/(\{\w+\})/).map((part, i) => (part in code ? <code dir="ltr" key={i}>{code[part]}</code> : <Fragment key={i}>{part}</Fragment>));
+}
 
 export function landingAlternates(): Record<string, string> {
   return Object.fromEntries(locales.filter((l) => hasMessages(l.code)).map((l) => [l.code, homePath(l.code)]));
@@ -34,9 +41,26 @@ export function Landing({ locale }: { locale: string }) {
   const l = getLocale(locale)!;
   const m = getMessages(locale);
   const guides = getPages(locale, "guides");
-  const add = <code dir="ltr">ccam add</code>;
-  const [before, after] = m.landing.thenAdd.split("{command}");
-  const ledeCode: Record<string, React.ReactNode> = { "{command}": <code dir="ltr">ccam work</code>, "{shortcut}": <code dir="ltr">ccwork</code> };
+  const released = releases.find((r) => r.tag === `v${VERSION}`)?.date;
+  const start = (
+    <p className="then">
+      <span>{withCode(m.landing.thenAdd, { "{command}": "ccam add" })}</span>
+      <a className="pill pill-outline" href={pagePath(locale, "docs", "quick-start")}>{m.landing.readDocs}</a>
+      <span className="signed-in">{withCode(m.landing.signedIn, { "{command}": "ccam import" })}</span>
+    </p>
+  );
+  const flowItem = (f: { command: string; also?: string; body: string }, slug: string, H: "h3" | "h4", n?: number) => (
+    <li className="step" key={f.command}>
+      {n && <span className="step-n" aria-hidden="true">{new Intl.NumberFormat(l.lang).format(n)}</span>}
+      <H className="step-cmd">
+        <a href={pagePath(locale, "features", slug)}>
+          <code dir="ltr">{f.command}</code>
+          {f.also && <> <code dir="ltr">{f.also}</code></>}
+        </a>
+      </H>
+      <p>{f.body}</p>
+    </li>
+  );
   // Each word rises out of its own clip; languages without spaces rise as one line.
   // "Claude Code" rises as one word so it never breaks across lines.
   const words = m.landing.headline.replace("Claude Code", "Claude\u00a0Code").split(" ");
@@ -55,46 +79,37 @@ export function Landing({ locale }: { locale: string }) {
             ))}
           </h1>
           <p className="lede focus-in d1">
-            {m.landing.lede.split(/(\{command\}|\{shortcut\})/).map((part, i) => (
-              <Fragment key={i}>{ledeCode[part] ?? part}</Fragment>
-            ))}
+            {withCode(m.landing.lede, { "{command}": "ccam work", "{shortcut}": "ccwork" })}
           </p>
           <div className="focus-in d2">
-            <p className="install-label">
-              <a href={pagePath(locale, "docs", "install")}>{m.landing.installLabel}</a>
-            </p>
-            <InstallCommand copy={m.copy.copy} copied={m.copy.copied} />
-            <p className="install-label">{m.landing.installWindowsLabel}</p>
-            <InstallCommand copy={m.copy.copy} copied={m.copy.copied} command={INSTALL_WINDOWS} />
+            <InstallCommand id="top" m={m}>
+              <p className="trust">{withCode(m.landing.trust, { "{path}": "~/.claude", "{uninstall}": "ccam uninstall" })}</p>
+              <ul className="provenance">
+                <li>{m.landing.unofficial}</li>
+                {released && (
+                  <li>
+                    <a href={`/${locale}/changelog`}>{format(l, m.landing.version, { version: VERSION, date: formatDate(l, released) })}</a>
+                  </li>
+                )}
+                {systems.map((s) => (
+                  <li key={s.os} data-os={s.os}>
+                    <a href={s.script} target="_blank" rel="noopener">{m.landing.readScript}</a>
+                  </li>
+                ))}
+                <li>
+                  <a href={pagePath(locale, "docs", "install")}>{m.landing.otherWays}</a>
+                </li>
+              </ul>
+            </InstallCommand>
           </div>
-          <p className="then focus-in d3">
-            <span>
-              {before}
-              {add}
-              {after}
-            </span>
-            <a className="pill pill-outline" href={pagePath(locale, "docs", "quick-start")}>{m.landing.readDocs}</a>
-          </p>
+          <div className="focus-in d3">{start}</div>
         </div>
       </section>
 
       <section className="section demo-section" aria-labelledby="demo">
-        <div className="wrap demo-split">
+        <div className="wrap">
+          <h2 id="demo" className="section-title display">{m.landing.demo.title}</h2>
           <UsageBoard locale={l} m={m} />
-          <div className="demo-text">
-            <h2 id="demo" className="section-title display">{m.landing.demo.title}</h2>
-            <ol className="demo-steps" data-demo-steps>
-              {m.landing.demo.steps.map((s, i) => (
-                <li key={i}>
-                  <span className="step-n" dir="ltr" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                  <div>
-                    <p>{s.body}</p>
-                    {s.command && <code dir="ltr">{s.command}</code>}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
         </div>
       </section>
 
@@ -109,10 +124,18 @@ export function Landing({ locale }: { locale: string }) {
                     <code key={c} dir="ltr">{c}</code>
                   ))}
                 </p>
-                <h3>
-                  <a href={pagePath(locale, strengths[i].section, strengths[i].slug)}>{s.title}</a>
-                </h3>
+                <h3>{i === FREE ? s.title : <a href={pagePath(locale, strengths[i].section, strengths[i].slug)}>{s.title}</a>}</h3>
                 <p>{s.body}</p>
+                {i === LIMIT && (
+                  <p>
+                    <a href={pagePath(locale, "docs", "faq") + TERMS}>{m.landing.limitNote}</a>
+                  </p>
+                )}
+                {i === FREE && (
+                  <p>
+                    <a href={pagePath(locale, strengths[i].section, strengths[i].slug)}>{m.landing.compare}</a>
+                  </p>
+                )}
               </li>
             ))}
           </ul>
@@ -124,15 +147,10 @@ export function Landing({ locale }: { locale: string }) {
               <p>{m.landing.herdr.body}</p>
             </div>
             <ul>
-              {m.landing.herdr.points.map((p, i) => (
-                <li key={herdrShow[i]}>
-                  <p className="strength-show" aria-hidden="true">
-                    <code dir="ltr">{herdrShow[i]}</code>
-                  </p>
-                  <div>
-                    <h4>{p.title}</h4>
-                    <p>{p.body}</p>
-                  </div>
+              {m.landing.herdr.points.map((p) => (
+                <li key={p.title}>
+                  <h4>{p.title}</h4>
+                  <p>{p.body}</p>
                 </li>
               ))}
             </ul>
@@ -143,35 +161,9 @@ export function Landing({ locale }: { locale: string }) {
       <section className="section" aria-labelledby="flow">
         <div className="wrap">
           <h2 id="flow" className="section-title display">{m.landing.flowTitle}</h2>
-          <div className="flow" data-flow>
-            <div className="flow-visual" aria-hidden="true">
-              {m.landing.flow.map((f, i) => (
-                <div className={`fv${i === 0 ? " on" : ""}`} key={f.command} dir="ltr">
-                  <code>{f.command}</code>
-                  {"also" in f && f.also ? <code>{f.also}</code> : null}
-                </div>
-              ))}
-              <div className="rail">
-                {m.landing.flow.map((f) => (
-                  <span key={f.command} />
-                ))}
-              </div>
-            </div>
-            <ol className="steps">
-              {m.landing.flow.map((f, i) => (
-                <li className={`step${i === 0 ? " on" : ""}`} key={f.command}>
-                  <span className="step-n" dir="ltr" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="step-cmd" dir="ltr">
-                    <a href={pagePath(locale, "features", flowFeatures[i])}>
-                      <code>{f.command}</code>
-                      {"also" in f && f.also ? <> <code>{f.also}</code></> : null}
-                    </a>
-                  </h3>
-                  <p>{f.body}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <ol className="steps">{m.landing.flow.map((f, i) => flowItem(f, flowFeatures[i], "h3", i + 1))}</ol>
+          <h3 className="steps-title">{m.landing.flowMoreTitle}</h3>
+          <ul className="steps">{m.landing.flowMore.map((f, i) => flowItem(f, flowMoreFeatures[i], "h4"))}</ul>
         </div>
       </section>
 
@@ -201,10 +193,9 @@ export function Landing({ locale }: { locale: string }) {
           <h2 id="facts" className="section-title display">{m.landing.factsTitle}</h2>
           <div className="facts">
             <p className="big">{m.facts.what}</p>
-            <div className="small">
-              <p>{m.facts.how}</p>
-              <p>{m.facts.install}</p>
-              <p>{m.facts.official}</p>
+            <div>
+              <InstallCommand id="end" m={m} />
+              {start}
             </div>
           </div>
         </div>

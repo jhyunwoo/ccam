@@ -25,17 +25,22 @@
   "landing": {
     "headline": "İş ve kişisel Claude Code hesaplarınız, birbirinden ayrı.",
     "lede": "Her hesabı bir kez ekleyin. {command} ile ya da {shortcut} gibi bir kısayolla geçiş yapın. Her hesap kendi girişini korur ve hesaplar aynı anda çalışabilir.",
-    "installLabel": "Linux veya macOS'a kurun",
-    "installWindowsLabel": "Windows'ta, PowerShell'de",
+    "system": "İşletim sistemi",
+    "trust": "Önce Claude Code gerekir. Yükleyici, indirilen dosyanın SHA-256 sağlama toplamını denetler ve mevcut {path} klasörünüze dokunmaz. ccam'i kaldırmak için {uninstall} komutunu çalıştırın.",
+    "unofficial": "Resmi değil, açık kaynaklı (MIT)",
+    "version": "Sürüm {version}, {date}",
+    "readScript": "Betiği okuyun",
+    "otherWays": "Homebrew, .deb ve diğer yollar",
     "thenAdd": "Ardından ilk hesabınızı {command} ile ekleyin.",
+    "signedIn": "Claude Code'a zaten giriş yaptınız mı? Yeniden giriş yapmak yerine o hesabı {command} komutuyla kaydedin.",
     "readDocs": "Başlayın",
-    "boardLabel": "Örnek oturum: Claude Code önce iş hesabıyla, sonra kişisel hesapla başlar ve ccam ikisinin de kullanımını gösterir",
+    "boardLabel": "Örnek: İki hesap aynı anda çalışır ve ccam her birinin kullanımını gösterir",
     "demo": {
       "title": "Hesap değiştirin, ikisinde de oturumunuz açık kalsın",
       "steps": [
         {
           "command": "ccwork",
-          "body": "Kısayolunu kullanarak Claude Code'u iş hesabınızla başlatın."
+          "body": "Claude Code'u iş hesabınızla başlatmak için ccam work komutunu ya da ccwork gibi, kendi oluşturduğunuz bir kısayolu kullanın."
         },
         {
           "command": "ccpersonal",
@@ -66,7 +71,7 @@
       },
       {
         "title": "Limit konuşmayı bitirmez",
-        "body": "Aynı konuşmaya en çok payı kalan hesapta devam edin. Linux ve macOS'ta ccam bunu kendiliğinden de yapabilir."
+        "body": "Aynı konuşmaya en çok payı kalan hesapta devam edin. Linux ve macOS'ta ccam bunu kendiliğinden de yapabilir. ccam aynı türden hesaplar (kişisel planlar ya da tek bir kuruluşun koltukları) arasında kalır; böylece siz izin vermedikçe şirket işi kişisel bir hesaba geçmez."
       },
       {
         "title": "Arada hiçbir şey yok",
@@ -78,12 +83,14 @@
       },
       {
         "title": "Ücretsiz, tüm özellikleriyle",
-        "body": "Linux, macOS ve Windows için MIT lisanslı tek bir program. Kayıt ve telemetri yok. Diğer araçlarla karşılaştırmasına bakın."
+        "body": "Linux, macOS ve Windows için MIT lisanslı tek bir program. Kayıt ve telemetri yok."
       }
     ],
+    "limitNote": "Her hesabın limitleri ayrı kalır. Hesaplarınızın koşullarının buna izin verip vermediğini kontrol edin.",
+    "compare": "Diğer araçlarla karşılaştırmasına bakın.",
     "herdr": {
       "title": "herdr ve Herdr uygulamasıyla daha da iyi",
-      "body": "İkisi de birçok Claude Code oturumunu tek ekranda toplar. ccam ile her oturum seçtiğiniz hesapla çalışır; böylece tüm hesaplarınız yan yana çalışır. İki Claude Code eklentisiyle bir kez kurmanız yeterlidir.",
+      "body": "herdr, kodlama ajanları için bir terminal çoklayıcıdır; Herdr uygulaması ise bir masaüstü uygulamasıdır. İkisi de birçok Claude Code oturumunu tek ekranda toplar. Onları iki Claude Code eklentisiyle bir kez kurarsınız ve her oturum seçtiğiniz hesapla çalışır.",
       "points": [
         {
           "title": "Hangi hesap olduğunu görürsünüz",
@@ -108,19 +115,18 @@
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Claude Code'u o hesapla başlatır. Addan sonra yazdığınız her şey Claude Code'a olduğu gibi gider. ccam üzerinden başlattığınızda açılış, claude'u doğrudan çalıştırmaya göre yaklaşık 4 milisaniye uzar."
-      },
-      {
-        "command": "ccam group set default --add history",
-        "body": "Bir gruptaki hesapların birbiriyle neleri paylaşacağını seçer. MCP sunucuları, ayarlar, CLAUDE.md ve uzantılar baştan paylaşılır; girişler asla paylaşılmaz."
-      },
-      {
-        "command": "ccam usage",
-        "body": "Tüm hesapların 5 saatlik ve haftalık kullanımını bir arada gösterir; hangisinde pay kaldığını hemen görürsünüz."
+        "body": "Claude Code'u o hesapla başlatır. Addan sonra yazdığınız her şey Claude Code'a olduğu gibi gider."
       },
       {
         "command": "ccam next --continue",
-        "body": "Geçerli hesap limitine ulaştığında aynı konuşmayı sıradaki hesapta açar."
+        "body": "Geçerli hesap limitine ulaştığında aynı konuşmayı aynı türden sıradaki hesapta açar."
+      }
+    ],
+    "flowMoreTitle": "Bunlar da işe yarar",
+    "flowMore": [
+      {
+        "command": "ccam group set default --add history",
+        "body": "Bir gruptaki hesapların birbiriyle neleri paylaşacağını seçer. MCP sunucuları, ayarlar, CLAUDE.md ve uzantılar baştan paylaşılır; girişler asla paylaşılmaz."
       },
       {
         "command": "ccam doctor --fix",
@@ -171,7 +177,10 @@
   "search": {
     "placeholder": "Belgelerde ara",
     "empty": "Sonuç yok",
-    "close": "Kapat"
+    "close": "Kapat",
+    "loading": "Arama yükleniyor…",
+    "failed": "Arama yüklenemedi. Bağlantınızı kontrol edip yeniden yazın.",
+    "browse": "Belgelere göz atın"
   },
   "commands": {
     "ccam": "Kontrol panelini açar: hesaplar, ajanlar, gruplar, klasörler, uzantılar, MCP girişleri ve sağlık durumu",
@@ -213,7 +222,8 @@
   },
   "copy": {
     "copy": "Kopyala",
-    "copied": "Kopyalandı"
+    "copied": "Kopyalandı",
+    "manual": "{keys} tuşlarına basın"
   },
   "banner": {
     "suggest": "Bu sayfanın {language} sürümü de var.",

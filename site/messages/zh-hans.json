@@ -25,17 +25,22 @@
   "landing": {
     "headline": "工作和个人 Claude Code 账号，互不混淆。",
     "lede": "每个账号只需添加一次。用 {command}，或 {shortcut} 这样的快捷命令切换。每个账号保留自己的登录信息，也可以同时运行。",
-    "installLabel": "在 Linux 或 macOS 上安装",
-    "installWindowsLabel": "Windows 上请在 PowerShell 中运行",
+    "system": "操作系统",
+    "trust": "请先安装 Claude Code。安装程序会检查下载文件的 SHA-256 校验和，不会改动你现有的 {path}。要删除 ccam，请运行 {uninstall}。",
+    "unofficial": "非官方开源项目（MIT）",
+    "version": "版本 {version}，{date}",
+    "readScript": "查看脚本",
+    "otherWays": "Homebrew、.deb 等其他方式",
     "thenAdd": "然后用 {command} 添加第一个账号。",
+    "signedIn": "已经登录了 Claude Code？用 {command} 注册这个账号，不用重新登录。",
     "readDocs": "开始使用",
-    "boardLabel": "示例会话：先以工作账号、再以个人账号启动 Claude Code，然后用 ccam 查看两个账号的用量",
+    "boardLabel": "示例：两个账号同时运行，ccam 显示各自的用量",
     "demo": {
       "title": "切换账号，两边都保持登录",
       "steps": [
         {
           "command": "ccwork",
-          "body": "用快捷命令以工作账号启动 Claude Code。"
+          "body": "用 ccam work，或用你自己创建的快捷命令（比如 ccwork），以工作账号启动 Claude Code。"
         },
         {
           "command": "ccpersonal",
@@ -66,7 +71,7 @@
       },
       {
         "title": "达到上限，对话也能继续",
-        "body": "在余量最多的账号上继续同一段对话。在 Linux 和 macOS 上，ccam 还可以自动完成这一步。"
+        "body": "在余量最多的账号上继续同一段对话。在 Linux 和 macOS 上，ccam 还可以自动完成这一步。它只在同类账号之间切换（个人套餐之间，或同一个组织的席位之间），所以除非你允许，公司的工作不会转到个人账号上。"
       },
       {
         "title": "中间不隔任何东西",
@@ -78,12 +83,14 @@
       },
       {
         "title": "免费，功能齐全",
-        "body": "一个程序支持 Linux、macOS 和 Windows，采用 MIT 许可证。无需注册，没有遥测。可以看看它与其他工具的对比。"
+        "body": "一个程序支持 Linux、macOS 和 Windows，采用 MIT 许可证。无需注册，没有遥测。"
       }
     ],
+    "limitNote": "每个账号的限额各自独立。请确认你的账号适用的条款是否允许这样使用。",
+    "compare": "可以看看它与其他工具的对比。",
     "herdr": {
       "title": "搭配 herdr 和 Herdr 应用更好用",
-      "body": "两者都能把多个 Claude Code 会话放在同一个屏幕上。有了 ccam，每个会话都以你选择的账号运行，所有账号可以并排使用。只需用两个 Claude Code 插件设置一次。",
+      "body": "herdr 是面向编程代理的终端复用器，Herdr 应用是一款桌面应用。两者都能把多个 Claude Code 会话放在同一个屏幕上。只需用两个 Claude Code 插件设置一次，每个会话就会以你选择的账号运行。",
       "points": [
         {
           "title": "一眼看出是哪个账号",
@@ -108,19 +115,18 @@
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "以该账号启动 Claude Code。名称之后的所有内容原样传给 Claude Code，通过 ccam 启动只比直接运行 claude 多花约 4 毫秒。"
-      },
-      {
-        "command": "ccam group set default --add history",
-        "body": "选择同一组里的账号彼此共享哪些内容。MCP 服务器、设置、CLAUDE.md 和扩展一开始就共享；登录信息永远不共享。"
-      },
-      {
-        "command": "ccam usage",
-        "body": "一次显示所有账号的 5 小时用量和每周用量，让你知道哪个账号还有余量。"
+        "body": "以该账号启动 Claude Code。名称之后的所有内容原样传给 Claude Code。"
       },
       {
         "command": "ccam next --continue",
-        "body": "当前账号达到限额时，在下一个账号中打开同一段对话。"
+        "body": "当前账号达到限额时，在下一个同类账号中打开同一段对话。"
+      }
+    ],
+    "flowMoreTitle": "其他实用命令",
+    "flowMore": [
+      {
+        "command": "ccam group set default --add history",
+        "body": "选择同一组里的账号彼此共享哪些内容。MCP 服务器、设置、CLAUDE.md 和扩展一开始就共享；登录信息永远不共享。"
       },
       {
         "command": "ccam doctor --fix",
@@ -171,7 +177,10 @@
   "search": {
     "placeholder": "搜索文档",
     "empty": "没有结果",
-    "close": "关闭"
+    "close": "关闭",
+    "loading": "正在加载搜索……",
+    "failed": "搜索加载失败。请检查网络连接，然后重新输入。",
+    "browse": "浏览文档"
   },
   "commands": {
     "ccam": "打开仪表盘：账号、代理、组、文件夹、扩展、登录和健康检查",
@@ -213,7 +222,8 @@
   },
   "copy": {
     "copy": "复制",
-    "copied": "已复制"
+    "copied": "已复制",
+    "manual": "按 {keys}"
   },
   "banner": {
     "suggest": "本页也有{language}版本。",

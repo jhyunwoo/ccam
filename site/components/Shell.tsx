@@ -85,6 +85,7 @@ export function Shell({ locale, alternates, active, menu, children }: Props) {
                           data-same={alternates[x.code] ? "" : undefined}
                           data-suggest={format(x, xm.banner.suggest, { language: name })}
                           data-open={format(x, xm.banner.open, { language: name })}
+                          data-dismiss={xm.banner.dismiss}
                         >
                           {name}
                         </a>
@@ -128,9 +129,13 @@ export function Shell({ locale, alternates, active, menu, children }: Props) {
             <button type="button" data-search-close>{m.search.close}</button>
           </div>
           <ul id="search-results" role="listbox" aria-label={m.nav.search} />
-          <p className="search-empty" role="status" data-empty={m.search.empty} />
+          <p className="search-empty" role="status" data-empty={m.search.empty} data-loading={m.search.loading} data-failed={m.search.failed} />
+          <p className="search-browse" data-search-browse hidden>
+            <a href={pagePath(locale, "docs")}>{m.search.browse}</a>
+          </p>
         </dialog>
         <main id="main">{children}</main>
+        <p className="sr-only" role="status" data-copy-status />
         <footer className="site-footer">
           <div className="wrap">
             <a className="brand" href={homePath(locale)}>ccam</a>

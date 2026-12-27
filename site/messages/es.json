@@ -25,17 +25,22 @@
   "landing": {
     "headline": "Tus cuentas del trabajo y personal de Claude Code, separadas.",
     "lede": "Agrega cada cuenta una sola vez. Cambia de cuenta con {command} o con un atajo como {shortcut}. Cada cuenta conserva su propio inicio de sesión, y todas pueden funcionar al mismo tiempo.",
-    "installLabel": "Instalar en Linux o macOS",
-    "installWindowsLabel": "En Windows, desde PowerShell",
+    "system": "Sistema operativo",
+    "trust": "Primero necesitas Claude Code. El instalador comprueba la suma de verificación SHA-256 de la descarga y no toca tu {path} actual. Para desinstalar ccam, ejecuta {uninstall}.",
+    "unofficial": "No oficial, de código abierto (MIT)",
+    "version": "Versión {version}, {date}",
+    "readScript": "Leer el script",
+    "otherWays": "Homebrew, .deb y otras formas",
     "thenAdd": "Después, agrega tu primera cuenta con {command}.",
+    "signedIn": "¿Ya tienes la sesión iniciada en Claude Code? Registra esa cuenta con {command} en lugar de volver a iniciar sesión.",
     "readDocs": "Empezar",
-    "boardLabel": "Sesión de ejemplo: Claude Code se inicia con la cuenta del trabajo, luego con la personal, y ccam muestra el uso de ambas",
+    "boardLabel": "Ejemplo: las dos cuentas funcionan al mismo tiempo, y ccam muestra el uso de cada una",
     "demo": {
       "title": "Cambia de cuenta sin cerrar sesión en ninguna",
       "steps": [
         {
           "command": "ccwork",
-          "body": "Inicia Claude Code con tu cuenta del trabajo mediante su atajo."
+          "body": "Inicia Claude Code con tu cuenta del trabajo mediante ccam work o con un atajo que crees, como ccwork."
         },
         {
           "command": "ccpersonal",
@@ -66,7 +71,7 @@
       },
       {
         "title": "Un límite no acaba con la conversación",
-        "body": "Sigue con la misma conversación en la cuenta con más margen. En Linux y macOS, ccam también puede hacerlo por sí solo."
+        "body": "Sigue con la misma conversación en la cuenta con más margen. En Linux y macOS, ccam también puede hacerlo por sí solo. ccam se queda entre cuentas del mismo tipo (planes personales o asientos de una misma organización), así que el trabajo de la empresa no pasa a una cuenta privada a menos que lo permitas."
       },
       {
         "title": "Sin nada en medio",
@@ -78,12 +83,14 @@
       },
       {
         "title": "Gratis, con todas las funciones",
-        "body": "Un solo programa para Linux, macOS y Windows, con licencia MIT. Sin registro y sin telemetría. Mira cómo se compara con otras herramientas."
+        "body": "Un solo programa para Linux, macOS y Windows, con licencia MIT. Sin registro y sin telemetría."
       }
     ],
+    "limitNote": "Cada cuenta conserva sus propios límites. Comprueba si los términos de tus cuentas lo permiten.",
+    "compare": "Mira cómo se compara con otras herramientas.",
     "herdr": {
       "title": "Aún mejor con herdr y la app de Herdr",
-      "body": "Ambos muestran muchas sesiones de Claude Code en una sola pantalla. Con ccam, cada sesión se ejecuta con la cuenta que elijas, así que todas tus cuentas trabajan en paralelo. Se configura una sola vez con dos plugins de Claude Code.",
+      "body": "herdr es un multiplexor de terminal para agentes de programación, y la app de Herdr es una aplicación de escritorio. Ambos muestran muchas sesiones de Claude Code en una sola pantalla. Se configuran una sola vez con dos plugins de Claude Code, y cada sesión se ejecuta con la cuenta que elijas.",
       "points": [
         {
           "title": "Ves qué cuenta es cada una",
@@ -108,19 +115,18 @@
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Inicia Claude Code con esa cuenta. Todo lo que escribas después del nombre llega a Claude Code sin cambios, e iniciarlo con ccam tarda unos 4 milisegundos más que ejecutar claude directamente."
-      },
-      {
-        "command": "ccam group set default --add history",
-        "body": "Elige qué comparten entre sí las cuentas de un grupo. Los servidores MCP, la configuración, CLAUDE.md y las extensiones se comparten desde el principio; los inicios de sesión, nunca."
-      },
-      {
-        "command": "ccam usage",
-        "body": "Muestra a la vez el uso de 5 horas y semanal de todas las cuentas, para que sepas cuál tiene margen."
+        "body": "Inicia Claude Code con esa cuenta. Todo lo que escribas después del nombre llega a Claude Code sin cambios."
       },
       {
         "command": "ccam next --continue",
-        "body": "Cuando la cuenta actual llega a su límite, abre la misma conversación en la siguiente."
+        "body": "Cuando la cuenta actual llega a su límite, abre la misma conversación en la siguiente del mismo tipo."
+      }
+    ],
+    "flowMoreTitle": "También útil",
+    "flowMore": [
+      {
+        "command": "ccam group set default --add history",
+        "body": "Elige qué comparten entre sí las cuentas de un grupo. Los servidores MCP, la configuración, CLAUDE.md y las extensiones se comparten desde el principio; los inicios de sesión, nunca."
       },
       {
         "command": "ccam doctor --fix",
@@ -171,7 +177,10 @@
   "search": {
     "placeholder": "Buscar en la documentación",
     "empty": "Sin resultados",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "loading": "Cargando la búsqueda…",
+    "failed": "No se pudo cargar la búsqueda. Comprueba tu conexión y vuelve a escribir.",
+    "browse": "Explorar la documentación"
   },
   "commands": {
     "ccam": "Abre el panel: cuentas, agentes, grupos, carpetas, extensiones, inicios de sesión y comprobaciones",
@@ -213,7 +222,8 @@
   },
   "copy": {
     "copy": "Copiar",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "manual": "Pulsa {keys}"
   },
   "banner": {
     "suggest": "Esta página también está disponible en {language}.",

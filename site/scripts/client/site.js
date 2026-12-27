@@ -9,17 +9,36 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const IO = window.IntersectionObserver;
 
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+
+  // The status element tells screen readers what the button's new text shows.
+  const said = d.querySelector("[data-copy-status]");
   for (const b of d.querySelectorAll("[data-copy]")) {
     if (!navigator.clipboard) continue;
     b.hidden = false;
     const label = b.textContent;
+    let timer;
     b.addEventListener("click", async () => {
       const code = b.parentElement.querySelector("code");
-      await navigator.clipboard.writeText(code.textContent.trim());
-      b.textContent = b.dataset.copied;
-      setTimeout(() => (b.textContent = label), 1600);
+      let text = b.dataset.copied, stay = 1600;
+      try {
+        await navigator.clipboard.writeText(code.textContent.trim());
+      } catch { // not allowed: select the command, so one shortcut copies it
+        getSelection().selectAllChildren(code);
+        text = b.dataset.manual.replace("{keys}", mac ? "⌘C" : "Ctrl+C");
+        stay = 6000;
+      }
+      b.textContent = said.textContent = text;
+      clearTimeout(timer);
+      timer = setTimeout(() => { b.textContent = label; said.textContent = ""; }, stay);
     });
   }
+
+  // Install boxes: Windows visitors start on their own command, and the two boxes agree.
+  const systems = [...d.querySelectorAll("[data-install] input")];
+  const choose = (os) => systems.forEach((i) => (i.checked = i.value === os));
+  if (/^Win/.test(navigator.platform)) choose("windows");
+  for (const i of systems) i.addEventListener("change", () => choose(i.value));
 
   const toggle = d.querySelector("[data-theme-toggle]");
   if (toggle) {
@@ -47,6 +66,7 @@
       a.href = pick.getAttribute("href");
       a.lang = pick.lang;
       a.textContent = pick.dataset.open;
+      banner.querySelector("[data-banner-dismiss]").textContent = pick.dataset.dismiss;
       banner.lang = pick.lang;
       banner.dir = pick.dataset.dir; // an English suggestion on an Arabic page reads left to right
       banner.hidden = false;
@@ -75,21 +95,28 @@
   const opener = d.querySelector("[data-search-open]");
   if (dialog && opener && dialog.showModal && window.fetch) {
     opener.hidden = false;
-    if (/Mac|iPhone|iPad/.test(navigator.platform)) opener.querySelector("[data-search-key]").textContent = "⌘K";
+    if (mac) opener.querySelector("[data-search-key]").textContent = "⌘K";
     const input = dialog.querySelector("input");
     const list = dialog.querySelector("[role=listbox]");
     const status = dialog.querySelector("[role=status]");
+    const browse = dialog.querySelector("[data-search-browse]");
     const norm = (s) => s.normalize("NFKC").toLowerCase();
-    let entries, loading, hits = [], active = -1;
+    let entries, loading, failed = false, hits = [], active = -1;
     const load = () => (loading ??= fetch(dialog.dataset.searchIndex)
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(r)))
       .then(({ pages }) => {
         entries = pages.flatMap((p, order) => p.sections.map((s) => ({
           url: p.url + (s.id ? `#${s.id}` : ""), page: p.title, group: p.group, heading: s.heading, text: s.text, order,
           t: norm(p.title), h: norm(s.heading), x: norm(s.text),
         })));
+        failed = false;
         run();
-      }, () => (loading = undefined))); // offline: try again on the next open
+      })
+      .catch(() => { // offline: say so, and try again on the next letter or open
+        loading = undefined;
+        failed = true;
+        run();
+      }));
 
     const score = (e, terms) => {
       let s = 0;
@@ -160,7 +187,9 @@
       }));
       input.setAttribute("aria-expanded", String(hits.length > 0));
       select(hits.length ? 0 : -1);
-      status.textContent = entries && terms.length && !hits.length ? status.dataset.empty : "";
+      const none = terms.length > 0 && !hits.length;
+      status.textContent = none ? status.dataset[entries ? "empty" : failed ? "failed" : "loading"] : "";
+      browse.hidden = !none || (!entries && !failed);
     };
     const go = (e) => {
       dialog.close();
@@ -177,7 +206,7 @@
     opener.addEventListener("pointerenter", load, { once: true });
     dialog.querySelector("[data-search-close]").addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", (e) => e.target === dialog && dialog.close()); // the backdrop
-    input.addEventListener("input", run);
+    input.addEventListener("input", () => { load(); run(); });
     input.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
@@ -220,79 +249,18 @@
       mark();
     }
 
-    // How it works: the step in the middle of the screen drives the sticky panel.
-    const flow = d.querySelector("[data-flow]");
-    if (flow && IO) {
-      const steps = [...flow.querySelectorAll(".step")];
-      const views = [...flow.querySelectorAll(".fv")];
-      const io = new IO((entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const i = steps.indexOf(e.target);
-          flow.dataset.active = i;
-          steps.forEach((s, k) => s.classList.toggle("on", k === i));
-          views.forEach((v, k) => v.classList.toggle("on", k === i));
-        }
-      }, { rootMargin: "-45% 0px -45% 0px" });
-      steps.forEach((s) => io.observe(s));
-    }
-
     if (still) return;
 
-    // The demo replays as a terminal session each time it scrolls into view.
-    const demo = d.querySelector("[data-demo]");
-    if (demo && IO) {
-      const seq = [...demo.querySelectorAll("[data-seq]")];
-      const typed = [...demo.querySelectorAll("[data-type]")];
-      const texts = new Map(typed.map((t) => [t, t.textContent]));
-      const pcts = [...demo.querySelectorAll(".pct")];
-      const pick = demo.querySelector("[data-pick]");
-      const steps = [...d.querySelectorAll("[data-demo-steps] li")];
-      const step = (i) => steps.forEach((s, k) => s.classList.toggle("on", k === i));
-      let fmt; // created on first play: Intl setup is a long task on slow phones
-      let timers = [];
-      const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-      const type = (el, start) => {
-        const text = texts.get(el);
-        for (let i = 0; i <= text.length; i++) at(start + i * 45, () => (el.textContent = text.slice(0, i)));
-        return start + text.length * 45;
-      };
-      const count = (p, start) => {
-        const v = Number(p.dataset.value);
-        for (let k = 1; k <= 24; k++) at(start + k * 50, () => (p.textContent = fmt.format((v * (1 - (1 - k / 24) ** 3)) / 100)));
-      };
-      const reset = () => {
-        timers.forEach(clearTimeout);
-        timers = [];
-        demo.classList.add("playing");
-        seq.forEach((e) => e.classList.remove("shown"));
-        pick.classList.remove("on");
-        steps[0]?.parentElement.classList.add("live");
-        step(-1);
-        typed.forEach((t) => (t.textContent = ""));
-        pcts.forEach((p) => (p.textContent = ""));
-      };
-      const play = () => {
-        reset();
-        fmt ??= new Intl.NumberFormat(d.documentElement.lang, { style: "percent" });
-        let t = 300;
-        for (const el of seq) {
-          at(t, () => {
-            el.classList.add("shown");
-            if (el.dataset.step) step(Number(el.dataset.step));
-          });
-          for (const tp of el.querySelectorAll("[data-type]")) t = type(tp, t + 250);
-          if (el.classList.contains("rows")) pcts.forEach((p) => count(p, t + 300));
-          t += Number(el.dataset.seq);
+    // The demo's bars fill once, as their rows come into view; the numbers beside them never change.
+    const bars = d.querySelector("[data-bars]");
+    if (bars && IO) {
+      new IO(([e], io) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        for (const f of bars.querySelectorAll(".fill")) {
+          f.animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: 1100, delay: 200, fill: "backwards", easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
         }
-        at(t - 800, () => pick.classList.add("on"));
-      };
-      reset();
-      let seen = false;
-      new IO(([e]) => {
-        if (e.intersectionRatio >= 0.3 && !seen) { seen = true; play(); }
-        else if (!e.isIntersecting && seen) { seen = false; reset(); }
-      }, { threshold: [0, 0.3] }).observe(demo);
+      }).observe(bars);
     }
   });
 })();

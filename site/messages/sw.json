@@ -25,17 +25,22 @@
   "landing": {
     "headline": "Akaunti za Claude Code za kazi na binafsi, kila moja kivyake.",
     "lede": "Ongeza kila akaunti mara moja tu. Badili kwa {command} au kwa njia fupi kama {shortcut}. Kila akaunti ina taarifa zake za kuingia, na zinaweza kuendeshwa kwa wakati mmoja.",
-    "installLabel": "Sakinisha kwenye Linux au macOS",
-    "installWindowsLabel": "Kwenye Windows, ndani ya PowerShell",
+    "system": "Mfumo wa uendeshaji",
+    "trust": "Kwanza unahitaji Claude Code. Kisakinishi hukagua checksum ya SHA-256 ya faili iliyopakuliwa, na hakibadilishi {path} yako iliyopo. Ili kuondoa ccam, endesha {uninstall}.",
+    "unofficial": "Si rasmi, huria (MIT)",
+    "version": "Toleo {version}, {date}",
+    "readScript": "Soma script",
+    "otherWays": "Homebrew, .deb na njia nyingine",
     "thenAdd": "Kisha ongeza akaunti yako ya kwanza kwa {command}.",
+    "signedIn": "Tayari umeingia kwenye Claude Code? Sajili akaunti hiyo kwa {command} badala ya kuingia tena.",
     "readDocs": "Anza sasa",
-    "boardLabel": "Kipindi cha mfano: Claude Code inaanza kama akaunti ya kazi, kisha ya binafsi, na ccam inaonyesha matumizi ya zote mbili",
+    "boardLabel": "Mfano: akaunti zote mbili zinaendeshwa kwa wakati mmoja, na ccam inaonyesha matumizi ya kila moja",
     "demo": {
       "title": "Badili akaunti, baki umeingia katika zote mbili",
       "steps": [
         {
           "command": "ccwork",
-          "body": "Anzisha Claude Code kama akaunti yako ya kazi kwa njia fupi yake."
+          "body": "Anzisha Claude Code kama akaunti yako ya kazi kwa ccam work, au kwa njia fupi unayoiunda, kama ccwork."
         },
         {
           "command": "ccpersonal",
@@ -66,7 +71,7 @@
       },
       {
         "title": "Kikomo hakimalizi mazungumzo",
-        "body": "Endelea na mazungumzo yale yale kwenye akaunti yenye nafasi kubwa zaidi. Kwenye Linux na macOS, ccam inaweza pia kufanya hivyo yenyewe."
+        "body": "Endelea na mazungumzo yale yale kwenye akaunti yenye nafasi kubwa zaidi. Kwenye Linux na macOS, ccam inaweza pia kufanya hivyo yenyewe. Hubaki kati ya akaunti za aina moja (mipango ya binafsi, au viti vya shirika moja), hivyo kazi ya kampuni haihamii kwenye akaunti binafsi isipokuwa ukiruhusu."
       },
       {
         "title": "Hakuna kitu katikati",
@@ -78,12 +83,14 @@
       },
       {
         "title": "Bure, pamoja na kila kipengele",
-        "body": "Programu moja kwa Linux, macOS na Windows, chini ya leseni ya MIT. Hakuna kujisajili wala telemetry. Tazama inavyolinganishwa na zana nyingine."
+        "body": "Programu moja kwa Linux, macOS na Windows, chini ya leseni ya MIT. Hakuna kujisajili wala telemetry."
       }
     ],
+    "limitNote": "Kila akaunti ina vikomo vyake. Angalia kama masharti ya akaunti zako yanaruhusu hili.",
+    "compare": "Tazama inavyolinganishwa na zana nyingine.",
     "herdr": {
       "title": "Bora zaidi pamoja na herdr na Herdr app",
-      "body": "Zote mbili huweka vipindi vingi vya Claude Code kwenye skrini moja. Kwa ccam, kila kipindi huendeshwa kama akaunti unayochagua, hivyo akaunti zako zote hufanya kazi sambamba. Unaiandaa mara moja tu kwa programu-jalizi mbili za Claude Code.",
+      "body": "herdr ni terminal multiplexer kwa ajili ya coding agents, na programu ya Herdr ni programu ya desktop. Zote mbili huweka vipindi vingi vya Claude Code kwenye skrini moja. Ziandae mara moja tu kwa plugins mbili za Claude Code, na kila kipindi kitaendeshwa kama akaunti unayochagua.",
       "points": [
         {
           "title": "Unaona ni akaunti gani inayotumika",
@@ -108,19 +115,18 @@
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Huanzisha Claude Code kama akaunti hiyo. Kila kitu kinachofuata jina huenda kwa Claude Code bila kubadilishwa, na kuanzisha kupitia ccam huchukua takriban milisekunde 4 zaidi kuliko kuendesha claude moja kwa moja."
-      },
-      {
-        "command": "ccam group set default --add history",
-        "body": "Huchagua kile ambacho akaunti za kikundi hushiriki kati yao. Seva za MCP, mipangilio, CLAUDE.md na viendelezi hushirikiwa tangu mwanzo; taarifa za kuingia hazishirikiwi kamwe."
-      },
-      {
-        "command": "ccam usage",
-        "body": "Huonyesha matumizi ya saa 5 na ya wiki ya akaunti zote kwa pamoja, ili ujue ipi bado ina nafasi."
+        "body": "Huanzisha Claude Code kama akaunti hiyo. Kila kitu kinachofuata jina huenda kwa Claude Code bila kubadilishwa."
       },
       {
         "command": "ccam next --continue",
-        "body": "Akaunti ya sasa ikifikia kikomo chake, hufungua mazungumzo yale yale kwenye akaunti inayofuata."
+        "body": "Akaunti ya sasa ikifikia kikomo chake, hufungua mazungumzo yale yale kwenye akaunti inayofuata ya aina hiyo hiyo."
+      }
+    ],
+    "flowMoreTitle": "Pia ni muhimu",
+    "flowMore": [
+      {
+        "command": "ccam group set default --add history",
+        "body": "Huchagua kile ambacho akaunti za kikundi hushiriki kati yao. Seva za MCP, mipangilio, CLAUDE.md na viendelezi hushirikiwa tangu mwanzo; taarifa za kuingia hazishirikiwi kamwe."
       },
       {
         "command": "ccam doctor --fix",
@@ -171,7 +177,10 @@
   "search": {
     "placeholder": "Tafuta kwenye nyaraka",
     "empty": "Hakuna matokeo",
-    "close": "Funga"
+    "close": "Funga",
+    "loading": "Utafutaji unapakiwa…",
+    "failed": "Utafutaji haukuweza kupakiwa. Angalia muunganisho wako, kisha uandike tena.",
+    "browse": "Vinjari nyaraka"
   },
   "commands": {
     "ccam": "Fungua dashibodi: akaunti, agents, vikundi, folda, viendelezi, kuingia kwenye seva za MCP na afya",
@@ -213,7 +222,8 @@
   },
   "copy": {
     "copy": "Nakili",
-    "copied": "Imenakiliwa"
+    "copied": "Imenakiliwa",
+    "manual": "Bonyeza {keys}"
   },
   "banner": {
     "suggest": "Ukurasa huu unapatikana pia kwa {language}.",

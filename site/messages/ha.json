@@ -25,17 +25,22 @@
   "landing": {
     "headline": "Asusun Claude Code na aiki da na kanka, kowanne daban.",
     "lede": "Ka ƙara kowane asusu sau ɗaya. Ka sauya da {command} ko gajeren umarni kamar {shortcut}. Kowane asusu yana da shigarsa, kuma za su iya gudana a lokaci ɗaya.",
-    "installLabel": "Girka a Linux ko macOS",
-    "installWindowsLabel": "A Windows, a cikin PowerShell",
+    "system": "Tsarin aiki",
+    "trust": "Da farko kana buƙatar Claude Code. Shirin girkawa yana duba checksum na SHA-256 na abin da aka sauke, kuma ba ya canza {path} ɗinka da ke akwai. Don cire ccam, gudanar da {uninstall}.",
+    "unofficial": "Ba na hukuma ba, open source (MIT)",
+    "version": "Siga {version}, {date}",
+    "readScript": "Karanta rubutun umarni",
+    "otherWays": "Homebrew, .deb da sauran hanyoyi",
     "thenAdd": "Sannan ka ƙara asusunka na farko da {command}.",
+    "signedIn": "Ka riga ka shiga Claude Code? Yi wa wannan asusun rajista da {command} maimakon ka sake shiga.",
     "readDocs": "Farawa",
-    "boardLabel": "Misalin zama: Claude Code ya fara da asusun aiki, sannan da na kanka, kuma ccam yana nuna amfanin duka biyun",
+    "boardLabel": "Misali: duka asusu biyun suna gudana a lokaci ɗaya, kuma ccam yana nuna amfanin kowanne",
     "demo": {
       "title": "Ka sauya asusu, ka ci gaba da kasancewa a shiga a duka biyun",
       "steps": [
         {
           "command": "ccwork",
-          "body": "Ka fara Claude Code da asusun aikinka ta gajeren umarninsa."
+          "body": "Ka fara Claude Code da asusun aikinka ta ccam work, ko ta gajeren umarnin da ka ƙirƙira, kamar ccwork."
         },
         {
           "command": "ccpersonal",
@@ -66,7 +71,7 @@
       },
       {
         "title": "Iyaka ba ta kawo ƙarshen tattaunawar",
-        "body": "Ci gaba da wannan tattaunawar a asusun da ya fi sarari. A Linux da macOS, ccam zai iya yin hakan da kansa ma."
+        "body": "Ci gaba da wannan tattaunawar a asusun da ya fi sarari. A Linux da macOS, ccam zai iya yin hakan da kansa ma. Yana zama ne a cikin asusai iri ɗaya (tsare-tsaren kai, ko kujerun ƙungiya ɗaya), don haka aikin kamfani ba ya komawa kan asusun kanka sai ka ba da izini."
       },
       {
         "title": "Babu komai a tsakani",
@@ -78,12 +83,14 @@
       },
       {
         "title": "Kyauta, tare da kowane fasali",
-        "body": "Shiri ɗaya don Linux, macOS da Windows, ƙarƙashin lasisin MIT. Babu rajista, babu telemetry. Duba yadda yake idan aka kwatanta da sauran kayan aiki."
+        "body": "Shiri ɗaya don Linux, macOS da Windows, ƙarƙashin lasisin MIT. Babu rajista, babu telemetry."
       }
     ],
+    "limitNote": "Kowane asusu yana da iyakokinsa. Ka duba ko sharuɗɗan asusunka sun yarda da wannan.",
+    "compare": "Duba yadda yake idan aka kwatanta da sauran kayan aiki.",
     "herdr": {
       "title": "Ya fi kyau tare da herdr da Herdr app",
-      "body": "Dukansu suna sanya zaman Claude Code da yawa a allo ɗaya. Da ccam, kowane zama yana gudana da asusun da ka zaɓa, don haka duk asusunka suna aiki gefe da gefe. Sau ɗaya kawai za ka saita shi, da plugin biyu na Claude Code.",
+      "body": "herdr terminal multiplexer ne don coding agents, manhajar Herdr kuma manhajar desktop ce. Dukansu suna sanya zaman Claude Code da yawa a allo ɗaya. Ka saita su sau ɗaya da plugin biyu na Claude Code, kowane zama kuma zai gudana da asusun da ka zaɓa.",
       "points": [
         {
           "title": "Kana ganin wane asusu ne",
@@ -108,19 +115,18 @@
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Yana fara Claude Code da wannan asusun. Duk abin da ke bayan sunan yana isa Claude Code ba tare da canji ba, kuma farawa ta ccam tana ɗaukar kusan millisecond 4 fiye da gudanar da claude kai tsaye."
-      },
-      {
-        "command": "ccam group set default --add history",
-        "body": "Yana tsara abin da asusan da ke cikin rukuni ke rabawa tsakaninsu. Sabobin MCP, saituna, CLAUDE.md da extensions ana raba su tun daga farko; bayanan shiga kuwa ba a taɓa raba su ba."
-      },
-      {
-        "command": "ccam usage",
-        "body": "Yana nuna amfanin awa 5 da na mako na kowane asusu a lokaci ɗaya, don ka san wanne ne ke da sauran sarari."
+        "body": "Yana fara Claude Code da wannan asusun. Duk abin da ke bayan sunan yana isa Claude Code ba tare da canji ba."
       },
       {
         "command": "ccam next --continue",
-        "body": "Yana buɗe wannan tattaunawar a asusu na gaba idan na yanzu ya kai iyakarsa."
+        "body": "Yana buɗe wannan tattaunawar a asusu na gaba irin na yanzu idan na yanzu ya kai iyakarsa."
+      }
+    ],
+    "flowMoreTitle": "Su ma suna da amfani",
+    "flowMore": [
+      {
+        "command": "ccam group set default --add history",
+        "body": "Yana tsara abin da asusan da ke cikin rukuni ke rabawa tsakaninsu. Sabobin MCP, saituna, CLAUDE.md da extensions ana raba su tun daga farko; bayanan shiga kuwa ba a taɓa raba su ba."
       },
       {
         "command": "ccam doctor --fix",
@@ -171,7 +177,10 @@
   "search": {
     "placeholder": "Bincika takardun",
     "empty": "Babu sakamako",
-    "close": "Rufe"
+    "close": "Rufe",
+    "loading": "Ana loda bincike…",
+    "failed": "An kasa loda bincike. Ka duba haɗinka, sannan ka sake rubutawa.",
+    "browse": "Duba takardun"
   },
   "commands": {
     "ccam": "Buɗe dashboard: asusai, agents, rukunoni, foldoji, extensions, shigar sabobin MCP da dubawar lafiya",
@@ -213,7 +222,8 @@
   },
   "copy": {
     "copy": "Kwafa",
-    "copied": "An kwafa"
+    "copied": "An kwafa",
+    "manual": "Danna {keys}"
   },
   "banner": {
     "suggest": "Wannan shafin yana nan a {language} ma.",

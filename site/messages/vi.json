@@ -25,17 +25,22 @@
   "landing": {
     "headline": "Tài khoản Claude Code công việc và cá nhân, tách riêng.",
     "lede": "Thêm mỗi tài khoản một lần. Đổi tài khoản bằng {command} hoặc một lệnh tắt như {shortcut}. Mỗi tài khoản giữ thông tin đăng nhập riêng và chúng có thể chạy cùng lúc.",
-    "installLabel": "Cài đặt trên Linux hoặc macOS",
-    "installWindowsLabel": "Trên Windows, trong PowerShell",
+    "system": "Hệ điều hành",
+    "trust": "Trước tiên bạn cần có Claude Code. Trình cài đặt kiểm tra mã băm SHA-256 của tệp tải về và không đụng đến {path} hiện có của bạn. Để gỡ ccam, hãy chạy {uninstall}.",
+    "unofficial": "Không chính thức, mã nguồn mở (MIT)",
+    "version": "Phiên bản {version}, {date}",
+    "readScript": "Đọc script",
+    "otherWays": "Homebrew, .deb và cách khác",
     "thenAdd": "Sau đó thêm tài khoản đầu tiên bằng {command}.",
+    "signedIn": "Bạn đã đăng nhập Claude Code rồi? Hãy đăng ký tài khoản đó bằng {command} thay vì đăng nhập lại.",
     "readDocs": "Bắt đầu",
-    "boardLabel": "Phiên ví dụ: Claude Code khởi động bằng tài khoản công việc, rồi tài khoản cá nhân, và ccam hiển thị mức sử dụng của cả hai",
+    "boardLabel": "Ví dụ: hai tài khoản chạy cùng lúc và ccam hiển thị mức sử dụng của từng tài khoản",
     "demo": {
       "title": "Đổi tài khoản, vẫn đăng nhập ở cả hai",
       "steps": [
         {
           "command": "ccwork",
-          "body": "Khởi động Claude Code bằng lệnh tắt của tài khoản công việc."
+          "body": "Khởi động Claude Code bằng tài khoản công việc với ccam work, hoặc với một lệnh tắt do bạn tạo, chẳng hạn ccwork."
         },
         {
           "command": "ccpersonal",
@@ -66,7 +71,7 @@
       },
       {
         "title": "Chạm giới hạn, hội thoại vẫn tiếp tục",
-        "body": "Làm tiếp đúng cuộc hội thoại đó trên tài khoản còn nhiều hạn mức nhất. Trên Linux và macOS, ccam còn có thể tự làm việc đó."
+        "body": "Làm tiếp đúng cuộc hội thoại đó trên tài khoản còn nhiều hạn mức nhất. Trên Linux và macOS, ccam còn có thể tự làm việc đó. ccam chỉ chuyển giữa các tài khoản cùng loại (giữa các gói cá nhân, hoặc giữa các seat trong cùng một tổ chức), nên công việc của công ty không chuyển sang tài khoản cá nhân, trừ khi bạn cho phép."
       },
       {
         "title": "Không có gì chen giữa",
@@ -78,12 +83,14 @@
       },
       {
         "title": "Miễn phí, đủ mọi tính năng",
-        "body": "Một chương trình cho Linux, macOS và Windows, theo giấy phép MIT. Không cần đăng ký và không có telemetry. Xem ccam so với các công cụ khác ra sao."
+        "body": "Một chương trình cho Linux, macOS và Windows, theo giấy phép MIT. Không cần đăng ký và không có telemetry."
       }
     ],
+    "limitNote": "Mỗi tài khoản có giới hạn riêng. Hãy kiểm tra xem điều khoản của các tài khoản của bạn có cho phép việc này không.",
+    "compare": "Xem ccam so với các công cụ khác ra sao.",
     "herdr": {
       "title": "Còn tốt hơn khi dùng với herdr và ứng dụng Herdr",
-      "body": "Cả hai đều đặt nhiều phiên Claude Code lên cùng một màn hình. Với ccam, mỗi phiên chạy bằng tài khoản bạn chọn, nên mọi tài khoản của bạn làm việc song song. Chỉ cần thiết lập một lần với hai plugin Claude Code.",
+      "body": "herdr là trình ghép kênh terminal (terminal multiplexer) cho các agent lập trình, còn ứng dụng Herdr là ứng dụng cho máy tính. Cả hai đều đặt nhiều phiên Claude Code lên cùng một màn hình. Chỉ cần thiết lập một lần với hai plugin Claude Code, mỗi phiên sẽ chạy bằng tài khoản bạn chọn.",
       "points": [
         {
           "title": "Bạn thấy rõ đâu là tài khoản nào",
@@ -108,19 +115,18 @@
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Khởi động Claude Code bằng tài khoản đó. Mọi thứ sau tên tài khoản được chuyển nguyên vẹn cho Claude Code, và khởi động qua ccam chỉ chậm hơn chạy claude trực tiếp khoảng 4 mili giây."
-      },
-      {
-        "command": "ccam group set default --add history",
-        "body": "Chọn những gì các tài khoản trong một nhóm dùng chung với nhau. Máy chủ MCP, cài đặt, CLAUDE.md và tiện ích mở rộng được dùng chung ngay từ đầu; thông tin đăng nhập thì không bao giờ."
-      },
-      {
-        "command": "ccam usage",
-        "body": "Hiển thị cùng lúc mức sử dụng 5 giờ và hàng tuần của mọi tài khoản, để bạn biết tài khoản nào còn hạn mức."
+        "body": "Khởi động Claude Code bằng tài khoản đó. Mọi thứ sau tên tài khoản được chuyển nguyên vẹn cho Claude Code."
       },
       {
         "command": "ccam next --continue",
-        "body": "Khi tài khoản hiện tại chạm giới hạn, mở đúng cuộc hội thoại đó trên tài khoản kế tiếp."
+        "body": "Khi tài khoản hiện tại chạm giới hạn, mở đúng cuộc hội thoại đó trên tài khoản cùng loại kế tiếp."
+      }
+    ],
+    "flowMoreTitle": "Cũng hữu ích",
+    "flowMore": [
+      {
+        "command": "ccam group set default --add history",
+        "body": "Chọn những gì các tài khoản trong một nhóm dùng chung với nhau. Máy chủ MCP, cài đặt, CLAUDE.md và tiện ích mở rộng được dùng chung ngay từ đầu; thông tin đăng nhập thì không bao giờ."
       },
       {
         "command": "ccam doctor --fix",
@@ -171,7 +177,10 @@
   "search": {
     "placeholder": "Tìm trong tài liệu",
     "empty": "Không có kết quả",
-    "close": "Đóng"
+    "close": "Đóng",
+    "loading": "Đang tải phần tìm kiếm…",
+    "failed": "Không tải được phần tìm kiếm. Hãy kiểm tra kết nối rồi gõ lại.",
+    "browse": "Duyệt tài liệu"
   },
   "commands": {
     "ccam": "Mở bảng điều khiển: tài khoản, agent, nhóm, thư mục, tiện ích mở rộng, đăng nhập MCP và tình trạng",
@@ -213,7 +222,8 @@
   },
   "copy": {
     "copy": "Sao chép",
-    "copied": "Đã sao chép"
+    "copied": "Đã sao chép",
+    "manual": "Nhấn {keys}"
   },
   "banner": {
     "suggest": "Trang này cũng có bản {language}.",

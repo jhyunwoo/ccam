@@ -25,17 +25,22 @@
   "landing": {
     "headline": "仕事用と個人用のClaude Codeアカウントを、混ぜずに使う。",
     "lede": "アカウントは一度追加するだけです。{command}か、{shortcut}のようなショートカットで切り替えられます。ログインはアカウントごとに分かれていて、同時に使うこともできます。",
-    "installLabel": "LinuxまたはmacOSにインストール",
-    "installWindowsLabel": "WindowsではPowerShellで",
+    "system": "OS",
+    "trust": "先にClaude Codeが必要です。インストーラーはダウンロードしたファイルのSHA-256チェックサムを確認し、既存の{path}には手を加えません。ccamを削除するには{uninstall}を実行します。",
+    "unofficial": "非公式のオープンソース（MIT）",
+    "version": "バージョン{version}、{date}",
+    "readScript": "スクリプトを読む",
+    "otherWays": "Homebrew、.debなどの方法",
     "thenAdd": "次に、{command}で最初のアカウントを追加します。",
+    "signedIn": "すでにClaude Codeにログインしていますか？もう一度ログインする代わりに、{command}でそのアカウントを登録します。",
     "readDocs": "はじめる",
-    "boardLabel": "セッションの例：Claude Codeを仕事用、続いて個人用のアカウントで起動し、ccamで両方の使用量を確認します",
+    "boardLabel": "例：2つのアカウントが同時に動き、ccamがそれぞれの使用量を表示します",
     "demo": {
       "title": "切り替えても、両方ログインしたまま",
       "steps": [
         {
           "command": "ccwork",
-          "body": "仕事用アカウントのショートカットで、Claude Codeを起動します。"
+          "body": "ccam work、またはccworkのように自分で作ったショートカットで、仕事用アカウントのClaude Codeを起動します。"
         },
         {
           "command": "ccpersonal",
@@ -66,7 +71,7 @@
       },
       {
         "title": "上限に達しても会話は終わらない",
-        "body": "最も余裕があるアカウントで、同じ会話を続けられます。LinuxとmacOSでは、ccamに自動でそうさせることもできます。"
+        "body": "最も余裕があるアカウントで、同じ会話を続けられます。LinuxとmacOSでは、ccamに自動でそうさせることもできます。移るのは同じ種類のアカウント（個人プラン同士、または1つの組織のシート同士）の間だけなので、あなたが許可しないかぎり、会社の作業が個人のアカウントに移ることはありません。"
       },
       {
         "title": "間に何もはさまない",
@@ -78,12 +83,14 @@
       },
       {
         "title": "無料で、全機能が使える",
-        "body": "Linux、macOS、Windows用の1つのプログラムで、MITライセンスです。登録もテレメトリーもありません。ほかのツールとの比較もご覧ください。"
+        "body": "Linux、macOS、Windows用の1つのプログラムで、MITライセンスです。登録もテレメトリーもありません。"
       }
     ],
+    "limitNote": "上限はアカウントごとに別々です。お使いのアカウントの規約でこの使い方が認められているか確認してください。",
+    "compare": "ほかのツールとの比較もご覧ください。",
     "herdr": {
       "title": "herdrやHerdrアプリと使うとさらに便利",
-      "body": "どちらも複数のClaude Codeセッションを1つの画面に並べます。ccamを使えば、セッションごとに選んだアカウントで動くので、すべてのアカウントを並べて使えます。設定は、Claude Codeのプラグイン2つで一度だけです。",
+      "body": "herdrはコーディングエージェント向けのターミナルマルチプレクサーで、Herdrアプリはデスクトップアプリです。どちらも複数のClaude Codeセッションを1つの画面に並べます。Claude Codeのプラグイン2つで一度設定すれば、セッションごとに選んだアカウントで動きます。",
       "points": [
         {
           "title": "どのアカウントかがわかる",
@@ -108,19 +115,18 @@
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "そのアカウントでClaude Codeを起動します。名前のあとに書いたものはすべてそのままClaude Codeに渡ります。ccamを通して起動すると、claudeを直接実行するより約4ミリ秒長くかかります。"
-      },
-      {
-        "command": "ccam group set default --add history",
-        "body": "グループ内のアカウントで何を共有するかを選びます。MCPサーバー、設定、CLAUDE.md、拡張機能は最初から共有され、ログインが共有されることはありません。"
-      },
-      {
-        "command": "ccam usage",
-        "body": "すべてのアカウントの5時間と週間の使用量をまとめて表示するので、どのアカウントに余裕が残っているかがわかります。"
+        "body": "そのアカウントでClaude Codeを起動します。名前のあとに書いたものはすべてそのままClaude Codeに渡ります。"
       },
       {
         "command": "ccam next --continue",
-        "body": "今のアカウントが上限に達したら、次のアカウントで同じ会話を開きます。"
+        "body": "今のアカウントが上限に達したら、同じ種類の次のアカウントで同じ会話を開きます。"
+      }
+    ],
+    "flowMoreTitle": "ほかにも便利なコマンド",
+    "flowMore": [
+      {
+        "command": "ccam group set default --add history",
+        "body": "グループ内のアカウントで何を共有するかを選びます。MCPサーバー、設定、CLAUDE.md、拡張機能は最初から共有され、ログインが共有されることはありません。"
       },
       {
         "command": "ccam doctor --fix",
@@ -171,7 +177,10 @@
   "search": {
     "placeholder": "ドキュメントを検索",
     "empty": "該当する結果はありません",
-    "close": "閉じる"
+    "close": "閉じる",
+    "loading": "検索を読み込んでいます…",
+    "failed": "検索を読み込めませんでした。接続を確認して、もう一度入力してください。",
+    "browse": "ドキュメントを見る"
   },
   "commands": {
     "ccam": "ダッシュボードを開く（アカウント、エージェント、グループ、フォルダー、拡張機能、サインイン、点検）",
@@ -213,7 +222,8 @@
   },
   "copy": {
     "copy": "コピー",
-    "copied": "コピーしました"
+    "copied": "コピーしました",
+    "manual": "{keys}を押す"
   },
   "banner": {
     "suggest": "このページは{language}でも読めます。",

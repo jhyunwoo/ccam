@@ -25,17 +25,22 @@
   "landing": {
     "headline": "Mga Claude Code account sa trabaho at personal, magkahiwalay.",
     "lede": "Idagdag nang isang beses ang bawat account. Mag-switch gamit ang {command} o ang shortcut gaya ng {shortcut}. May sariling login ang bawat account, at puwede silang tumakbo nang sabay.",
-    "installLabel": "I-install sa Linux o macOS",
-    "installWindowsLabel": "Sa Windows, sa PowerShell",
+    "system": "Operating system",
+    "trust": "Kailangan mo muna ng Claude Code. Sine-check ng installer ang SHA-256 checksum ng download at hindi nito ginagalaw ang dati mong {path}. Para alisin ang ccam, patakbuhin ang {uninstall}.",
+    "unofficial": "Hindi opisyal, open source (MIT)",
+    "version": "Bersyon {version}, {date}",
+    "readScript": "Basahin ang script",
+    "otherWays": "Homebrew, .deb at iba pang paraan",
     "thenAdd": "Pagkatapos, idagdag ang una mong account gamit ang {command}.",
+    "signedIn": "Naka-log in ka na ba sa Claude Code? Irehistro ang account na iyon gamit ang {command} sa halip na mag-log in ulit.",
     "readDocs": "Magsimula",
-    "boardLabel": "Halimbawang session: nagsisimula ang Claude Code bilang account sa trabaho, saka bilang personal, at ipinapakita ng ccam ang usage ng dalawa",
+    "boardLabel": "Halimbawa: sabay na tumatakbo ang dalawang account, at ipinapakita ng ccam ang usage ng bawat isa",
     "demo": {
       "title": "Mag-switch ng account, naka-log in pa rin sa dalawa",
       "steps": [
         {
           "command": "ccwork",
-          "body": "Simulan ang Claude Code bilang account mo sa trabaho gamit ang shortcut nito."
+          "body": "Simulan ang Claude Code bilang account mo sa trabaho gamit ang ccam work, o gamit ang shortcut na ikaw mismo ang gumawa, gaya ng ccwork."
         },
         {
           "command": "ccpersonal",
@@ -66,7 +71,7 @@
       },
       {
         "title": "Hindi tinatapos ng limit ang usapan",
-        "body": "Ituloy ang parehong usapan sa account na may pinakamaraming natitira. Sa Linux at macOS, puwede rin itong gawin ng ccam nang kusa."
+        "body": "Ituloy ang parehong usapan sa account na may pinakamaraming natitira. Sa Linux at macOS, puwede rin itong gawin ng ccam nang kusa. Sa mga account na magkauri lang ito lumilipat (mga personal na plan, o mga seat sa iisang organisasyon), kaya hindi napupunta sa personal na account ang trabaho ng kumpanya maliban kung papayagan mo."
       },
       {
         "title": "Walang nakapagitna",
@@ -78,12 +83,14 @@
       },
       {
         "title": "Libre, kasama ang lahat ng feature",
-        "body": "Iisang program para sa Linux, macOS at Windows, sa ilalim ng MIT license. Walang sign-up at walang telemetry. Tingnan kung paano ito maikukumpara sa ibang tool."
+        "body": "Iisang program para sa Linux, macOS at Windows, sa ilalim ng MIT license. Walang sign-up at walang telemetry."
       }
     ],
+    "limitNote": "May sariling limit ang bawat account. Tingnan kung pinapayagan ito ng terms ng mga account mo.",
+    "compare": "Tingnan kung paano ito maikukumpara sa ibang tool.",
     "herdr": {
       "title": "Mas mainam pa kasama ang herdr at ang Herdr app",
-      "body": "Parehong naglalagay ang dalawa ng maraming Claude Code session sa iisang screen. Sa ccam, tumatakbo ang bawat session bilang account na pinili mo, kaya sabay-sabay na gumagana ang lahat ng account mo. Isang beses lang itong ise-set up, gamit ang dalawang Claude Code plugin.",
+      "body": "Ang herdr ay terminal multiplexer para sa mga coding agent, at ang Herdr app naman ay desktop app. Parehong naglalagay ang dalawa ng maraming Claude Code session sa iisang screen. Isang beses lang i-set up ang mga ito gamit ang dalawang Claude Code plugin, at tatakbo ang bawat session bilang account na pipiliin mo.",
       "points": [
         {
           "title": "Makikita mo kung aling account ang gamit",
@@ -108,19 +115,18 @@
       {
         "command": "ccam work",
         "also": "ccwork --resume",
-        "body": "Sinisimulan ang Claude Code bilang account na iyon. Napupunta sa Claude Code nang walang pagbabago ang lahat ng kasunod ng pangalan, at mga 4 millisecond lang ang idinadagdag ng pagsisimula gamit ang ccam kumpara sa direktang pagpapatakbo ng claude."
-      },
-      {
-        "command": "ccam group set default --add history",
-        "body": "Pinipili kung ano ang ishe-share sa isa't isa ng mga account sa iisang group. Shared na mula sa simula ang mga MCP server, settings, CLAUDE.md at extension; ang mga login, hindi kailanman."
-      },
-      {
-        "command": "ccam usage",
-        "body": "Ipinapakita nang sabay-sabay ang 5-oras at lingguhang usage ng bawat account, para malaman mo kung alin ang may natitira pa."
+        "body": "Sinisimulan ang Claude Code bilang account na iyon. Napupunta sa Claude Code nang walang pagbabago ang lahat ng kasunod ng pangalan."
       },
       {
         "command": "ccam next --continue",
-        "body": "Binubuksan ang parehong usapan sa susunod na account kapag naabot ng kasalukuyang account ang limit nito."
+        "body": "Binubuksan ang parehong usapan sa susunod na account na kauri nito kapag naabot ng kasalukuyang account ang limit nito."
+      }
+    ],
+    "flowMoreTitle": "Kapaki-pakinabang din",
+    "flowMore": [
+      {
+        "command": "ccam group set default --add history",
+        "body": "Pinipili kung ano ang ishe-share sa isa't isa ng mga account sa iisang group. Shared na mula sa simula ang mga MCP server, settings, CLAUDE.md at extension; ang mga login, hindi kailanman."
       },
       {
         "command": "ccam doctor --fix",
@@ -171,7 +177,10 @@
   "search": {
     "placeholder": "Maghanap sa docs",
     "empty": "Walang resulta",
-    "close": "Isara"
+    "close": "Isara",
+    "loading": "Nilo-load ang paghahanap…",
+    "failed": "Hindi ma-load ang paghahanap. Tingnan ang koneksyon mo, saka mag-type ulit.",
+    "browse": "I-browse ang docs"
   },
   "commands": {
     "ccam": "Buksan ang dashboard: mga account, agent, group, folder, extension, MCP sign-in at health check",
@@ -213,7 +222,8 @@
   },
   "copy": {
     "copy": "Kopyahin",
-    "copied": "Nakopya na"
+    "copied": "Nakopya na",
+    "manual": "Pindutin ang {keys}"
   },
   "banner": {
     "suggest": "Mababasa rin ang pahinang ito sa {language}.",

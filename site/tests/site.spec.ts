@@ -62,19 +62,110 @@ test("motion diagrams play, and stand still under reduced motion", async ({ page
   expect(await fig.locator(".mo-box").count()).toBeGreaterThan(3);
 });
 
-test("copy buttons copy the install commands", async ({ page, context, browserName }) => {
+const INSTALL = { unix: "curl -fsSL https://ccam.dev/install.sh | sh", windows: "irm https://ccam.dev/install.ps1 | iex" };
+
+test("each install box shows one system's command and copies it", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  const commands = ["curl -fsSL https://ccam.dev/install.sh | sh", "irm https://ccam.dev/install.ps1 | iex"];
-  await expect(page.locator(".cmd .copy")).toHaveCount(commands.length);
-  for (const [i, command] of commands.entries()) {
-    const button = page.locator(".cmd .copy").nth(i);
-    await expect(button).toBeVisible();
-    await button.click();
-    await expect(button).toHaveText("Copied");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+  const boxes = page.locator(".install");
+  await expect(boxes).toHaveCount(2); // the hero and the end of the page
+  for (const box of await boxes.all()) {
+    for (const [os, command] of Object.entries(INSTALL)) {
+      await box.locator(`input[value="${os}"]`).check({ force: true });
+      expect(await page.locator(".install input:checked").evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value))).toEqual([os, os]); // the other box follows
+      const button = box.locator(".copy:visible");
+      await expect(button).toHaveCount(1);
+      await expect(box.locator("code:visible").first()).toHaveText(command);
+      await expect(button).toHaveAccessibleDescription(command);
+      await button.click();
+      await expect(button).toHaveText("Copied");
+      await expect(page.locator("[data-copy-status]")).toHaveText("Copied");
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+    }
   }
+});
+
+test("a copy that fails selects the command and says how to copy it", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("denied")) } }));
+  await page.goto("/");
+  const box = page.locator(".install").first();
+  await box.locator('input[value="unix"]').check({ force: true });
+  await box.locator(".copy:visible").click();
+  await expect(box.locator(".copy:visible")).toHaveText(/^Press (⌘C|Ctrl\+C)$/);
+  await expect(page.locator("[data-copy-status]")).toHaveText(/^Press /);
+  expect(await page.evaluate(() => getSelection()!.toString().trim())).toBe(INSTALL.unix);
+});
+
+test("Windows visitors see their command first", async ({ browser }) => {
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(() => Object.defineProperty(navigator, "platform", { value: "Win32" }));
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(page.locator(".install code:visible").first()).toHaveText(INSTALL.windows);
+  await ctx.close();
+});
+
+test("the copy button has its room before the script runs", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/assets/site.*.js", (r) => r.abort());
+  await page.goto("/");
+  const height = () => page.locator(".install .cmd").first().evaluate((el) => el.getBoundingClientRect().height);
+  const before = await height();
+  await page.unroute("**/assets/site.*.js");
+  await page.reload();
+  await expect(page.locator(".install .copy:visible").first()).toBeVisible();
+  expect(await height()).toBe(before);
+});
+
+test("the install command can be read in full on a phone", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    for (const code of await page.locator(".install .cmd code:visible").all()) {
+      expect(await code.evaluate((el) => el.scrollWidth - el.clientWidth), `${width}px`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test("the home page says what the installer does, beside the command", async ({ page, request }) => {
+  await page.goto("/");
+  const hero = page.locator(".hero");
+  await expect(hero).toContainText("SHA-256");
+  await expect(hero).toContainText("~/.claude");
+  await expect(hero).toContainText("ccam uninstall");
+  await expect(hero).toContainText("Unofficial");
+  const version = hero.locator('a[href="/en/changelog"]');
+  await expect(version).toHaveText(/\d+\.\d+\.\d+/);
+  // Most visitors are signed in already: they register that account instead of signing in again.
+  await expect(hero).toContainText("ccam import");
+  // The shortcut in the demo is one the visitor creates; the command beside it always works.
+  await expect(page.locator(".pane.work .say")).toContainText("ccam work");
+  // Continuing stays among accounts of the same kind, so company work does not reach a personal plan.
+  await expect(page.locator(".strengths > li").nth(2)).toContainText("same kind");
+  await expect(page.locator("ol.steps > li").nth(2)).toContainText("same kind");
+  // The limit claim carries its condition, linked to the answer about terms.
+  const terms = page.locator('.strengths a[href*="/en/docs/faq#"]');
+  await expect(terms).toHaveCount(1);
+  const [path, id] = (await terms.getAttribute("href"))!.split("#");
+  expect(await (await request.get(path)).text()).toContain(`id="${id}"`);
+});
+
+test("the demo is complete from the start and moves for under two seconds", async ({ page }) => {
+  await page.goto("/");
+  const demo = page.locator("[data-demo]");
+  const text = () => demo.evaluate((el) => el.textContent!);
+  for (const part of ["ccwork", "ccpersonal", "ccam usage", "72%", "8%", "Most headroom: work"]) expect(await text()).toContain(part);
+  // Off screen it may wait in its starting pose; in view it settles and stays.
+  await demo.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2000);
+  expect(await demo.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.timeline === document.timeline && a.playState === "running").length)).toBe(0);
+  expect(await demo.evaluate((el) => [...el.querySelectorAll(".fill, .pane .term")].map((x) => getComputedStyle(x).transform).filter((t) => t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)"))).toEqual([]);
+});
+
+test("the header hides what scrolls under it", async ({ page }) => {
+  await page.goto("/");
+  expect(await page.locator(".site-header").evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgb\(/);
 });
 
 test("theme toggle switches and remembers the theme", async ({ page }) => {
@@ -121,6 +212,31 @@ test("language banner suggests the reader's language when the page exists in it"
   await page.reload();
   await expect(page.locator("#lang-banner")).toBeHidden();
   await ctx.close();
+});
+
+test("the language banner never covers what has keyboard focus", async ({ browser }) => {
+  test.skip(!pages().includes("/es"), "only English is built");
+  for (const [path, width, height] of [["/", 1280, 720], ["/", 320, 640], ["/en/docs/faq", 1280, 720]] as const) {
+    const ctx = await browser.newContext({ locale: "es-ES", viewport: { width, height } }); // the text takes two lines
+    const page = await ctx.newPage();
+    await page.goto(path);
+    await expect(page.locator("#lang-banner")).toBeVisible();
+    const covered: string[] = [];
+    for (let i = 0; i < 70; i++) {
+      await page.keyboard.press("Tab");
+      const hit = await page.evaluate(() => {
+        const el = document.activeElement!, banner = document.getElementById("lang-banner")!;
+        if (el === document.body) return "end";
+        if (banner.contains(el)) return "";
+        const b = banner.getBoundingClientRect();
+        return [...el.getClientRects()].some((a) => a.bottom > b.top + 1 && a.top < b.bottom && a.right > b.left && a.left < b.right) ? el.textContent!.trim() : "";
+      });
+      if (hit === "end") break;
+      if (hit) covered.push(hit);
+    }
+    expect(covered, `${path} at ${width}px`).toEqual([]);
+    await ctx.close();
+  }
 });
 
 test("an old address with the slash moves to the one without it in one step", async ({ request }) => {
@@ -195,13 +311,28 @@ test("search says when nothing matches, and closes with Escape", async ({ page }
   await expect(dialog).toBeHidden();
 });
 
+test("search says when it cannot load, and tries again", async ({ page }) => {
+  let block = true;
+  await page.route("**/search/en.json", (r) => (block ? r.abort() : r.continue()));
+  await page.goto("/en/docs/install");
+  await page.locator("[data-search-open]").click();
+  const dialog = page.locator("dialog.search");
+  await dialog.getByRole("combobox").fill("limit");
+  await expect(dialog.getByRole("status")).toHaveText(/could not load/);
+  await expect(dialog.getByRole("link")).toHaveAttribute("href", "/en/docs");
+  block = false;
+  await dialog.getByRole("combobox").fill("limits");
+  await expect(dialog.getByRole("option").first()).toBeVisible();
+  await expect(dialog.getByRole("status")).toHaveText("");
+});
+
 test("the home page lists ccam's strengths, each leading to a page that explains it", async ({ page, request }) => {
   await page.goto("/");
   const section = page.getByRole("region", { name: "What ccam does well" });
   await expect(section.getByRole("heading", { level: 3 })).toHaveCount(7);
   await expect(section.getByRole("heading", { level: 4 })).toHaveCount(3);
   const hrefs = await section.getByRole("link").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
-  expect(new Set(hrefs).size).toBe(7);
+  expect(new Set(hrefs).size).toBe(8); // seven pages and the FAQ answer about terms
   expect(hrefs).toContain("/en/guides/herdr");
   for (const href of hrefs) expect((await request.get(href)).status(), href).toBe(200);
 });

@@ -1,12 +1,18 @@
-import { Fragment } from "react";
 import type { Messages } from "../lib/i18n";
 import { format } from "../lib/i18n";
+import { pagePath } from "../lib/paths";
 import type { Locale } from "../i18n/locales";
 
-// Sample accounts, as `ccam usage` would print them.
+// Sample accounts, with the numbers `ccam usage` would print for them, in the order of the windows above.
 const rows = [
-  { slot: 1, name: "personal", five: 72, week: 41, resets: 100 },
-  { slot: 2, name: "work", five: 8, week: 19, resets: 252 },
+  { slot: 1, name: "work", five: 8, week: 19, resets: 252 },
+  { slot: 2, name: "personal", five: 72, week: 41, resets: 100 },
+];
+
+// What each account is asked to do, in the order of landing.demo.steps.
+const sessions = [
+  { account: "work", ask: "refactor the parser and add tests" },
+  { account: "personal", ask: "add a dark theme to my blog" },
 ];
 
 function duration(locale: Locale, minutes: number): string {
@@ -26,58 +32,59 @@ function Bar({ value, label }: { value: number; label: string }) {
   );
 }
 
-// The story: Claude Code starts as the work account, then as the personal one, each with its
-// own login, and ccam usage shows both. Numbers match the docs' sample output.
-const sessions = [
-  { command: "ccwork", account: "work", ask: "refactor the parser and add tests" },
-  { command: "ccpersonal", account: "personal", ask: "add a dark theme to my blog" },
-];
-
-/** Rendered in its final state; site.js replays it line by line (data-seq: pause after, ms) when it scrolls into view. */
+/** Two windows, one per account and each in its own tone, and below them the
+ *  usage of both in the same two columns. Always complete: the windows part as
+ *  they scroll in (globals.css) and the bars fill once (site.js). */
 export function UsageBoard({ locale, m }: { locale: Locale; m: Messages }) {
   const pct = (v: number) => new Intl.NumberFormat(locale.lang, { style: "percent" }).format(v / 100);
+  const steps = m.landing.demo.steps;
   const meter = (label: string, value: number) => (
     <div className="meter">
       <span>{label}</span>
       <Bar value={value} label={`${label} ${pct(value)}`} />
-      <span className="pct" data-value={value}>{pct(value)}</span>
+      <span className="pct">{pct(value)}</span>
     </div>
   );
   return (
-    <figure className="stage reveal" data-demo>
-      <div className="term">
-        {sessions.map((c, i) => (
-          <Fragment key={c.command}>
-            <p className="line" dir="ltr" data-seq="250" data-step={i}>
-              <span className="ps">$</span>
-              <span data-type>{c.command}</span>
-            </p>
-            <div className="cc" dir="ltr" lang="en">
-              <p className="cc-head" data-seq="250">
-                <span className="cc-mark" aria-hidden="true">✻</span> Claude Code <span className="cc-acct">{c.account}</span>
+    <figure className="demo" data-demo>
+      <div className="panes">
+        {sessions.map((s, i) => (
+          <div className={`pane ${s.account}`} key={s.account}>
+            <p className="say">{steps[i].body}</p>
+            <div className="term" dir="ltr" lang="en">
+              <p className="line">
+                <span className="ps">$</span> <span>{steps[i].command}</span>
               </p>
-              <p className="cc-prompt" data-seq="900">
-                <span className="ps">&gt;</span> <span data-type>{c.ask}</span>
+              <p className="cc-head">
+                <span className="cc-mark" aria-hidden="true">✻</span> Claude Code <span className="acct">{s.account}</span>
+              </p>
+              <p className="line">
+                <span className="ps">&gt;</span> <span>{s.ask}</span>
               </p>
             </div>
-          </Fragment>
+          </div>
         ))}
-        <p className="line" dir="ltr" data-seq="250" data-step="2">
-          <span className="ps">$</span>
-          <span data-type>ccam usage</span>
+      </div>
+      <p className="say">
+        <a href={pagePath(locale.code, "features", "usage")}>{steps[2].body}</a>
+      </p>
+      <div className="term">
+        <p className="line" dir="ltr">
+          <span className="ps">$</span> <span>{steps[2].command}</span>
         </p>
-        <div className="rows" data-seq="1900">
+        <div className="rows" data-bars>
           {rows.map((r) => (
-            <div className={`row${r.name === "work" ? " on" : ""}`} key={r.name} data-pick={r.name === "work" ? "" : undefined}>
-              <span className="slot" dir="ltr">{r.slot}</span>
-              <span className="name" dir="ltr">{r.name}</span>
+            <div className={`row ${r.name}`} key={r.name}>
+              <p className="row-head" dir="ltr">
+                <span className="slot">{r.slot}</span> <span className="acct">{r.name}</span>
+              </p>
               {meter(m.landing.board.fiveHour, r.five)}
               {meter(m.landing.board.weekly, r.week)}
-              <span className="resets">{format(locale, m.landing.board.resets, { time: duration(locale, r.resets) })}</span>
+              <p className="resets">{format(locale, m.landing.board.resets, { time: duration(locale, r.resets) })}</p>
             </div>
           ))}
         </div>
-        <p className="line note" data-seq="700">{format(locale, m.landing.board.mostRoom, { name: "work" })}</p>
+        <p className="note">{format(locale, m.landing.board.mostRoom, { name: "work" })}</p>
       </div>
       <figcaption>{m.landing.boardLabel}</figcaption>
     </figure>
