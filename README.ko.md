@@ -2,10 +2,14 @@
 
 [English](README.md) · **한국어** · 웹사이트: https://ccam.dev
 
-- ccam은 컴퓨터 한 대에서 Claude Code 계정 여러 개를 쓰고 명령 하나로 바꿀 수 있게 해 주는 무료 오픈소스 명령줄 도구입니다.
-- 계정마다 별도의 CLAUDE_CONFIG_DIR에 자기 로그인을 따로 두고, MCP 서버, 설정, CLAUDE.md, 확장 기능, 대화 내역은 계정끼리 공유할 수 있습니다. 그래서 한 계정이 사용량 한도에 도달하면 다른 계정에서 대화를 이어 갈 수 있습니다.
+- 회사 계정과 개인 계정을 섞지 않고 컴퓨터 한 대에서 Claude Code를 쓰세요. ccam은 여러 Claude Code 계정을 따로 두고 명령 하나로 바꾸는 무료 오픈소스 명령줄 도구입니다.
+- 계정마다 별도의 CLAUDE_CONFIG_DIR에 자기 로그인을 따로 두고, MCP 서버, 설정, CLAUDE.md, 확장 기능, 대화 내역 중 계정끼리 공유할 것을 고릅니다.
 - Linux, macOS, Windows에서 명령 하나로 설치한 뒤, 계정마다 ccam add를 실행합니다.
 - ccam은 비공식 프로젝트이며 Anthropic과 제휴하거나 Anthropic의 보증을 받은 것이 아닙니다.
+
+![터미널 녹화: ccam add work로 두 번째 계정에 로그인하고, ccwork와 ccam personal로 각 계정의 폴더에서 Claude Code를 시작하고, ccam usage로 두 계정의 사용량을 봅니다](docs/demo.gif)
+
+<sub>예시 계정과 예시 사용량으로 녹화했고, Claude Code 자리에는 대역이 실행됩니다.</sub>
 
 `ccam`은 Linux, macOS, Windows 터미널에서 Claude Code 계정 여러 개를 추가하고 바꿔 쓰게 해 주는 단일 바이너리 도구입니다. 계정마다 `CLAUDE_CONFIG_DIR`을 따로 두어 로그인을 분리하고, MCP 서버·설정·전역 CLAUDE.md·확장 기능·대화 내역은 항목별로 공유할지 고릅니다.
 

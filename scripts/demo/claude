@@ -1,0 +1,22 @@
+#!/bin/sh
+# Stands in for Claude Code while scripts/demo.sh records: it signs in with a
+# sample address and, started as a session, prints which account it runs as.
+email="${CCAM_PROFILE:-$(basename "$CLAUDE_CONFIG_DIR")}@example.com"
+case "$1 $2" in
+"--version "*)
+	echo "2.1.308 (Claude Code)"
+	;;
+"auth login")
+	echo "Opening browser to sign in…"
+	sleep 1.2
+	printf '{"oauthAccount":{"emailAddress":"%s","accountUuid":"%s","organizationUuid":"%s","organizationType":"claude_max"}}' \
+		"$email" "$email" "$email" >"$CLAUDE_CONFIG_DIR/.claude.json"
+	printf '{"claudeAiOauth":{"accessToken":"demo","expiresAt":4102444800000}}' >"$CLAUDE_CONFIG_DIR/.credentials.json"
+	echo "Login successful."
+	;;
+*)
+	printf '\n  \033[1mClaude Code\033[0m starts here (demo stand-in)\n'
+	printf '  account  \033[36m%s\033[0m\n' "$email"
+	printf '  login    \033[2m%s\033[0m\n\n' "~${CLAUDE_CONFIG_DIR#"$HOME"}"
+	;;
+esac

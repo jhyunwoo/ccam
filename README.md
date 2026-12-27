@@ -2,10 +2,14 @@
 
 **English** · [한국어](README.ko.md) · Website: https://ccam.dev
 
-- ccam is a free, open-source command-line tool that lets you use several Claude Code accounts on one computer and switch between them with one command.
-- Each account keeps its own login in a separate CLAUDE_CONFIG_DIR, while MCP servers, settings, CLAUDE.md, extensions and conversation history can be shared between accounts, so you can continue a conversation on another account when one reaches its usage limit.
+- Use Claude Code with your work and personal accounts on one computer without mixing them up. ccam is a free, open-source command-line tool that keeps several Claude Code accounts apart and switches between them with one command.
+- Each account keeps its own login in a separate CLAUDE_CONFIG_DIR, while you choose which of MCP servers, settings, CLAUDE.md, extensions and conversation history the accounts share.
 - Install it on Linux, macOS or Windows with one command, then run ccam add for each account.
 - ccam is an unofficial project and is not affiliated with or endorsed by Anthropic.
+
+![Terminal recording: ccam add work signs in to a second account, ccwork and ccam personal start Claude Code as each account from its own folder, and ccam usage shows both accounts' usage](docs/demo.gif)
+
+<sub>Recorded with sample accounts and usage; a stand-in takes the place of Claude Code.</sub>
 
 `ccam` is a single Go binary for adding and switching between several Claude Code accounts in a terminal on Linux, macOS or Windows. Each account gets its own `CLAUDE_CONFIG_DIR`, so logins stay separate, and you choose per item whether MCP servers, settings, the global CLAUDE.md, extensions and conversation history are shared.
 
