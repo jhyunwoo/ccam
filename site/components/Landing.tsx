@@ -1,12 +1,11 @@
 import { Fragment } from "react";
 import { getLocale, locales } from "../i18n/locales";
 import { getPages } from "../lib/content";
-import { format, formatDate, getMessages, hasMessages } from "../lib/i18n";
+import { getMessages, hasMessages } from "../lib/i18n";
 import { homePath, pagePath } from "../lib/paths";
-import { softwareLd, VERSION } from "../lib/jsonld";
-import releases from "../data/changelog.json";
+import { softwareLd } from "../lib/jsonld";
 import { ArrowIcon } from "./Icons";
-import { InstallCommand, systems } from "./InstallCommand";
+import { InstallCommand } from "./InstallCommand";
 import { JsonLd } from "./JsonLd";
 import { Shell } from "./Shell";
 import { UsageBoard } from "./UsageBoard";
@@ -41,7 +40,6 @@ export function Landing({ locale }: { locale: string }) {
   const l = getLocale(locale)!;
   const m = getMessages(locale);
   const guides = getPages(locale, "guides");
-  const released = releases.find((r) => r.tag === `v${VERSION}`)?.date;
   const start = (
     <p className="then">
       <span>{withCode(m.landing.thenAdd, { "{command}": "ccam add" })}</span>
@@ -84,22 +82,6 @@ export function Landing({ locale }: { locale: string }) {
           <div className="focus-in d2">
             <InstallCommand id="top" m={m}>
               <p className="trust">{withCode(m.landing.trust, { "{path}": "~/.claude", "{uninstall}": "ccam uninstall" })}</p>
-              <ul className="provenance">
-                <li>{m.landing.unofficial}</li>
-                {released && (
-                  <li>
-                    <a href={`/${locale}/changelog`}>{format(l, m.landing.version, { version: VERSION, date: formatDate(l, released) })}</a>
-                  </li>
-                )}
-                {systems.map((s) => (
-                  <li key={s.os} data-os={s.os}>
-                    <a href={s.script} target="_blank" rel="noopener">{m.landing.readScript}</a>
-                  </li>
-                ))}
-                <li>
-                  <a href={pagePath(locale, "docs", "install")}>{m.landing.otherWays}</a>
-                </li>
-              </ul>
             </InstallCommand>
           </div>
           <div className="focus-in d3">{start}</div>

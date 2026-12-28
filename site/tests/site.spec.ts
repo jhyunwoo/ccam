@@ -134,9 +134,10 @@ test("the home page says what the installer does, beside the command", async ({ 
   await expect(hero).toContainText("SHA-256");
   await expect(hero).toContainText("~/.claude");
   await expect(hero).toContainText("ccam uninstall");
-  await expect(hero).toContainText("Unofficial");
-  const version = hero.locator('a[href="/en/changelog"]');
-  await expect(version).toHaveText(/\d+\.\d+\.\d+/);
+  // The first screen stays short: no license, version or script links (the footer says the site is unofficial).
+  await expect(hero).not.toContainText(/MIT|\d+\.\d+\.\d+/);
+  await expect(hero.getByRole("link")).toHaveCount(1);
+  await expect(page.locator(".site-footer")).toContainText("unofficial");
   // Most visitors are signed in already: they register that account instead of signing in again.
   await expect(hero).toContainText("ccam import");
   // The shortcut in the demo is one the visitor creates; the command beside it always works.
