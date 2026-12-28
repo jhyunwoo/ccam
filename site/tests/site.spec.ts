@@ -86,6 +86,94 @@ test("each install box shows one system's command and copies it", async ({ page,
   }
 });
 
+// Every animation that a script starts inside a copy button, in order.
+const recordCopyMotion = (page: import("@playwright/test").Page) =>
+  page.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    const seen: string[] = ((window as any).copyMotion = []);
+    Element.prototype.animate = function (frames: any, timing) {
+      if (this.closest(".copy")) seen.push(Object.keys(frames)[0]);
+      return animate.call(this, frames, timing);
+    };
+  });
+
+test("a copied command fills the button like a gauge, which empties again", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await recordCopyMotion(page);
+  await page.goto("/");
+  const button = page.locator(".install .copy:visible").first();
+  const done = button.locator(".done");
+  const cut = () => done.evaluate((el) => getComputedStyle(el).clipPath);
+  await expect(done).toBeHidden();
+  const size = () => button.evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight]);
+  const rest = await size();
+  await button.click();
+  await expect(button).toHaveText("Copied");
+  await expect(done).toBeVisible();
+  expect(await page.evaluate(() => (window as any).copyMotion)).toEqual(["width", "strokeDashoffset", "clipPath"]);
+  await expect.poll(cut).toBe("none"); // full
+  await expect(button).toHaveAccessibleName("Copied"); // said once
+  await expect(done).toBeHidden({ timeout: 4000 });
+  await expect(button).toHaveText("Copy");
+  expect(await size()).toEqual(rest);
+  // Clicking again and again, also while it empties, always ends at rest.
+  for (const wait of [0, 90, 400, 1750, 60]) {
+    await button.click();
+    await page.waitForTimeout(wait);
+  }
+  await expect(button).toHaveText("Copied");
+  await expect(done).toBeHidden({ timeout: 4000 });
+  await expect(button).toHaveText("Copy");
+  expect(await size()).toEqual(rest);
+});
+
+test("a button that goes back does not silence the one clicked after it", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const status = page.locator("[data-copy-status]");
+  const [first, second] = await page.locator(".install .copy:visible").all();
+  await first.click();
+  await expect(status).toHaveText("Copied");
+  await page.waitForTimeout(900);
+  await second.evaluate((el: HTMLElement) => el.click());
+  await expect(first.locator(".done")).toBeHidden({ timeout: 4000 });
+  await expect(second.locator(".done")).toBeVisible();
+  await expect(status).toHaveText("Copied", { timeout: 1 });
+  await expect(status).toHaveText("", { timeout: 4000 });
+});
+
+test("copying never changes the install box's height, however long the word for it is", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/ta", "/ja", "/ru", "/ko"]) {
+      await page.goto(path);
+      const box = page.locator(".install .cmd:visible").first();
+      const height = () => box.evaluate((el) => el.getBoundingClientRect().height);
+      const before = await height();
+      await box.locator(".copy").click();
+      await expect(box.locator(".done")).toBeVisible();
+      expect(await height(), `${path} at ${width}`).toBe(before);
+      await expect.poll(() => box.locator(".done").evaluate((el) => getComputedStyle(el).clipPath)).toBe("none");
+      expect(await height(), `${path} at ${width}`).toBe(before);
+    }
+  }
+});
+
+test("under reduced motion a copied command shows the full gauge at once", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await recordCopyMotion(page);
+  await page.goto("/");
+  const button = page.locator(".install .copy:visible").first();
+  await button.click();
+  await expect(button.locator(".done")).toBeVisible();
+  await expect(button).toHaveText("Copied");
+  await expect(button.locator(".done")).toBeHidden({ timeout: 4000 });
+  await expect(button).toHaveText("Copy");
+  expect(await page.evaluate(() => (window as any).copyMotion)).toEqual([]);
+});
+
 test("a copy that fails selects the command and says how to copy it", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("denied")) } }));
   await page.goto("/");
@@ -93,6 +181,7 @@ test("a copy that fails selects the command and says how to copy it", async ({ p
   await box.locator('input[value="unix"]').check({ force: true });
   await box.locator(".copy:visible").click();
   await expect(box.locator(".copy:visible")).toHaveText(/^Press (⌘C|Ctrl\+C)$/);
+  await expect(box.locator(".copy:visible .done")).toBeHidden(); // no check for what did not happen
   await expect(page.locator("[data-copy-status]")).toHaveText(/^Press /);
   expect(await page.evaluate(() => getSelection()!.toString().trim())).toBe(INSTALL.unix);
 });
@@ -135,7 +224,8 @@ test("the first screen is short, and the last says what the installer does", asy
   await expect(hero.locator("p")).toHaveCount(2);
   await expect(hero.locator("p").last()).toHaveText("Get started");
   await expect(hero.getByRole("link")).toHaveCount(1);
-  const end = page.locator("section[aria-labelledby=facts]");
+  const end = page.locator("section:has(.facts)");
+  await expect(end.getByRole("heading")).toHaveCount(0); // it needs no title: it is the end of the page
   for (const part of ["SHA-256", "~/.claude", "ccam uninstall", "ccam add"]) await expect(end).toContainText(part);
   await expect(page.locator(".site-footer")).toContainText("unofficial");
   // Most visitors are signed in already: they register that account instead of signing in again.
@@ -168,7 +258,7 @@ const readField = (page: Page, theme?: "light" | "dark") =>
     const { data } = ctx.getImageData(0, 0, c.width, c.height);
     const box = c.getBoundingClientRect();
     const scale = c.width / box.width;
-    const texts = [...document.querySelectorAll(".hero h1 .w, .hero .lede code, .hero .cmd, .hero .then .pill")].map((x) => x.getBoundingClientRect()).filter((r) => r.width);
+    const texts = [...document.querySelectorAll(".hero h1 .w, .hero .lede code, .hero .cmd, .hero .then .pill, .site-header .brand, .site-nav, .actions")].map((x) => x.getBoundingClientRect()).filter((r) => r.width);
     const out = { start: 0, end: 0, text: 0, bright: 0, sum: 0 };
     for (let y = 0; y < c.height; y += 2) {
       for (let x = 0; x < c.width; x += 2) {
@@ -296,8 +386,57 @@ test("the demo is complete from the start and moves for under two seconds", asyn
   expect(await demo.evaluate((el) => [...el.querySelectorAll(".fill, .pane .term")].map((x) => getComputedStyle(x).transform).filter((t) => t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)"))).toEqual([]);
 });
 
+test("the first screen and its field fill the whole screen", async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [2560, 1440], [820, 1180], [412, 915], [390, 664]]) {
+    await page.setViewportSize({ width, height });
+    for (const path of ["/", "/ko", "/ar"]) {
+      await page.goto(path);
+      const at = await page.evaluate(() => {
+        const field = document.querySelector("[data-field]")!.getBoundingClientRect();
+        return { top: field.top, bottom: field.bottom, left: field.left, right: field.right, next: document.querySelector(".demo-section")!.getBoundingClientRect().top, width: document.documentElement.clientWidth };
+      });
+      const where = `${path} at ${width}x${height}`;
+      expect(at.top, where).toBe(0);
+      expect(at.left, where).toBe(0);
+      expect(at.right, where).toBe(at.width);
+      expect(at.bottom, where).toBeGreaterThanOrEqual(height);
+      expect(at.next, where).toBeGreaterThanOrEqual(height);
+    }
+  }
+});
+
+test("the header is one height and never wider than the screen, whatever the language calls things", async ({ page }) => {
+  for (const [path, width, height] of [["/uk", 390, 664], ["/uk", 384, 640], ["/pt-br", 844, 390], ["/pt-br", 768, 1024]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(path);
+    expect(await page.evaluate(() => [document.querySelector(".site-header")!.getBoundingClientRect().height, document.documentElement.scrollWidth]), `${path} at ${width}`).toEqual([64, width]);
+  }
+});
+
+test("docs use the screen: the list at its edge, the text as wide as it reads well", async ({ page }) => {
+  // iPads and MacBooks at their default sizes; [width, height, least width of the text]
+  for (const [width, height, least] of [[820, 1180, 500], [1024, 1366, 680], [1180, 820, 740], [1366, 1024, 740], [1440, 900, 740], [1512, 982, 740], [1728, 1117, 740]]) {
+    await page.setViewportSize({ width, height });
+    for (const path of ["/en/features/usage", "/ko/docs/commands", "/ar/docs/install"]) {
+      await page.goto(path);
+      const at = await page.evaluate(() => {
+        const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const start = (r: DOMRect) => (document.documentElement.dir === "rtl" ? innerWidth - r.right : r.left);
+        return { list: start(box(".sidebar a")), brand: start(box(".site-header .brand")), text: box(".article").width, most: parseFloat(getComputedStyle(document.querySelector(".article")!).maxInlineSize), over: document.documentElement.scrollWidth - innerWidth };
+      });
+      const where = `${path} at ${width}`;
+      expect(at.list, where).toBeLessThanOrEqual(16);
+      expect(at.brand - at.list, where).toBe(12); // the brand stands over the list's labels
+      expect(at.text, where).toBeGreaterThanOrEqual(Math.floor(Math.min(least, at.most))); // the measure is in letters, and Arabic's are narrower
+      expect(at.most, where).toBeLessThanOrEqual(760);
+      expect(at.over, where).toBe(0);
+    }
+  }
+});
+
 test("the header hides what scrolls under it", async ({ page }) => {
   await page.goto("/");
+  await page.evaluate(() => scrollTo(0, 200)); // at the very top the field shows behind it
   expect(await page.locator(".site-header").evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgb\(/);
 });
 

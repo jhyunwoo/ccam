@@ -51,6 +51,15 @@ export function ChevronIcon() {
   );
 }
 
+/** One stroke of length 1, so that site.js can draw it. */
+export function CheckIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" {...line} strokeWidth={2.2}>
+      <path pathLength={1} d="M4 10.8l4 4L16 5.8" />
+    </svg>
+  );
+}
+
 export function ArrowIcon() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true" {...line}>

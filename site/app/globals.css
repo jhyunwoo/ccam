@@ -136,6 +136,11 @@ code, pre, kbd { font-family: var(--font-mono); font-size: 0.9em; letter-spacing
   position: sticky; inset-block-start: 0; z-index: 50; view-transition-name: site-header;
   background: var(--canvas);
 }
+/* On the home page the field reaches behind the header, which gets its background as soon as something scrolls under it. */
+@supports (animation-timeline: scroll()) {
+  body:has(.hero) .site-header { animation: header-ground linear both; animation-timeline: scroll(); animation-range: 0 3rem; }
+  @keyframes header-ground { from { background: transparent; } }
+}
 .site-header::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: -1px; block-size: 1px; background: var(--line); }
 @supports (animation-timeline: scroll()) {
   .site-header::after { animation: header-edge linear both; animation-timeline: scroll(); animation-range: 0 6rem; }
@@ -163,6 +168,8 @@ html:not([data-font="brand"]) .brand { font-family: "Newsreader", Georgia, serif
 }
 .site-nav { display: none; gap: 0.25rem; }
 .site-nav a, .menu-panel a { font-weight: 500; font-size: 0.94rem; color: var(--ink); text-decoration: none; padding: 0.55rem 0.9rem; border-radius: 999px; transition: background-color 200ms; }
+/* Long names wrap ("Perguntas frequentes" on small tablets): two lines must fit the header's height. */
+.site-nav a { display: flex; align-items: center; min-block-size: 2.65rem; padding-block: 0.2rem; line-height: 1.25; }
 .site-nav a:hover, .site-nav a[aria-current="page"], .menu-panel a[aria-current="page"] { background: var(--strong); }
 .actions { display: flex; align-items: center; gap: 0.25rem; }
 @media (min-width: 48rem) {
@@ -195,6 +202,7 @@ summary { list-style: none; cursor: pointer; }
 }
 .picker > summary:hover, .picker[open] > summary { background: var(--strong); }
 .picker > summary svg { inline-size: 1.05rem; block-size: 1.05rem; }
+@media (max-width: 25rem) { .picker > summary { padding-inline: 0.6rem; } } /* the longest names, such as Ukrainian's */
 /* Very narrow phones: the globe alone (the summary keeps its label), so the header fits 320 px. */
 @media (max-width: 23.99rem) { .picker .lang-name { display: none; } }
 .popover {
@@ -275,7 +283,11 @@ dialog.search mark { background: none; color: var(--ink); font-weight: 600; text
 .search-browse { margin: -0.75rem 0 0; padding: 0 1rem 1.5rem; text-align: center; }
 
 /* Landing: hero */
-.hero { position: relative; isolation: isolate; text-align: center; padding-block: clamp(3.5rem, 7vw, 5.5rem) clamp(3.5rem, 9vw, 6.5rem); }
+/* The whole screen, from behind the header to the bottom edge. svh: on phones, what is visible while the browser's bars are. */
+.hero {
+  position: relative; isolation: isolate; text-align: center; display: grid; align-content: center;
+  min-block-size: 100svh; margin-block-start: calc(-1 * var(--header)); padding-block: calc(var(--header) + clamp(2.5rem, 6vh, 5.5rem)) clamp(3rem, 8vh, 6.5rem);
+}
 /* The field behind it (site.js): work in ink, personal in the clay of the mark. */
 .field { --work: var(--ink); --personal: #d97757; position: absolute; inset: 0; z-index: -1; inline-size: 100%; block-size: 100%; pointer-events: none; }
 .hero h1 { font-size: clamp(2.75rem, 6.4vw, 4.5rem); line-height: 1.05; max-inline-size: 8.4em; margin: 0 auto; text-wrap: balance; }
@@ -324,7 +336,16 @@ html:not([data-font="brand"]) .hero h1 .w { --room: 0.4em; }
 /* The prompt is for the eye: / "" keeps it out of what screen readers say. */
 .cmd code::before { content: "$ "; content: "$ " / ""; color: var(--muted); }
 .cmd[data-os="windows"] code::before { content: "PS> "; content: "PS> " / ""; }
-.cmd .copy { flex: none; }
+.cmd .copy { flex: none; position: relative; }
+/* Copied (site.js): a gauge in the clay of the mark fills the button. The label under it keeps the room for the check. */
+.cmd .copy .done { display: none; position: absolute; inset: -0.5px; justify-content: center; align-items: center; gap: 0.4rem; border-radius: 999px; background: #d97757; color: #0c0a09; white-space: nowrap; }
+.cmd .copy .done::after { content: attr(data-text); }
+.cmd .copy .done svg { inline-size: 1rem; block-size: 1rem; flex: none; }
+.cmd .copy .done path { stroke-dasharray: 1; }
+.cmd .copy.copied { padding-inline: calc(0.85rem + 1.4rem) 0.85rem; }
+.cmd .copy.copied .done { display: flex; }
+/* The longest words (Tamil's) reach over the end of the command for that moment, rather than push it to a second line. */
+@media (min-width: 40rem) { .cmd:has(.copied) code { white-space: nowrap; } }
 /* Its room until site.js shows it; in the base layer because Tailwind's [hidden] is !important there. */
 @layer base { @media (scripting: enabled) { .cmd .copy[hidden] { display: inline-flex !important; visibility: hidden; } } }
 /* Phones: the whole command, on as many lines as it needs, above a full-width button. */
@@ -341,7 +362,6 @@ html:not([data-font="brand"]) .hero h1 .w { --room: 0.4em; }
 
 /* Landing: the demo. Two accounts, two windows, two tones: work is the dark one, personal the light one.
    The usage below keeps the same two columns. */
-.demo-section { padding-block-start: 0; }
 .demo { --part: 2rem; margin: 0; display: grid; gap: 1rem; }
 .panes { display: grid; gap: 1rem; }
 .pane + .pane { margin-block-start: 0.75rem; }
@@ -482,13 +502,20 @@ html:not([data-font="brand"]) .facts .big { line-height: 1.55; letter-spacing: 0
 .toc summary svg { inline-size: 1rem; block-size: 1rem; margin-inline-start: auto; transition: transform 400ms var(--ease); }
 details[open] > summary .chev { transform: rotate(180deg); }
 @media (min-width: 48rem) {
-  .docs { grid-template-columns: 13.5rem minmax(0, 1fr); gap: 3rem; padding-block-start: 3rem; }
+  /* The whole screen up to a 16-inch MacBook's: the doc list stands at the edge, and its labels line up with the brand above. */
+  body:has(.docs) :is(.site-header, .site-footer) .wrap, .wrap.docs { max-inline-size: 108rem; }
+  body:has(.docs) .site-header .wrap { padding-inline: 1.75rem 1rem; }
+  body:has(.docs) .site-footer .wrap { padding-inline: 1.75rem; }
+  .wrap.docs { grid-template-columns: 13.5rem minmax(0, 1fr); gap: 2.5rem; padding-block-start: 3rem; padding-inline: 1rem 1.75rem; }
   .sidebar { display: block; align-self: start; position: sticky; inset-block-start: calc(var(--header) + 2rem); max-block-size: calc(100vh - var(--header) - 3rem); overflow-y: auto; overscroll-behavior: contain; }
 }
-@media (min-width: 64rem) { .docs { grid-template-columns: 15rem minmax(0, 1fr); gap: 4rem; } }
-@media (min-width: 80rem) { .docs.has-toc { grid-template-columns: 15rem minmax(0, 1fr) 13rem; } }
+@media (min-width: 64rem) { .wrap.docs { grid-template-columns: 15rem minmax(0, 1fr); gap: 3rem; } }
+/* Also without a table of contents, so the text stands in the same place on every page. */
+@media (min-width: 80rem) { .wrap.docs { grid-template-columns: 15rem minmax(0, 1fr) 13rem; } }
 
 .article { min-inline-size: 0; max-inline-size: var(--measure); }
+/* The text takes all the room there is up to the measure (about 90 letters a line), then stands in the middle of it. */
+.docs .article { inline-size: 100%; justify-self: center; }
 .crumb { font-size: 0.88rem; color: var(--muted); margin: 0 0 0.75rem; }
 .article h1 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-track); font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.08; margin: 0 0 1rem; text-wrap: balance; }
 html:not([data-font="brand"]) .article h1 { line-height: 1.3; }

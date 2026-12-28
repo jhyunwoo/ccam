@@ -13,24 +13,43 @@
 
   // The status element tells screen readers what the button's new text shows.
   const said = d.querySelector("[data-copy-status]");
+  let latest; // the button that the status speaks for
   for (const b of d.querySelectorAll("[data-copy]")) {
     if (!navigator.clipboard) continue;
     b.hidden = false;
-    const label = b.textContent;
+    const label = b.firstChild, rest = label.data, done = b.querySelector(".done");
+    // An install button fills like a gauge when its command is copied, and empties when that is over.
+    const show = (text, copied) => {
+      const was = label.data, full = b.classList.contains("copied"), from = b.offsetWidth;
+      const end = () => { label.data = text; b.classList.toggle("copied", copied); };
+      b.getAnimations({ subtree: true }).forEach((a) => a instanceof CSSTransition || a.cancel());
+      end();
+      if (!done || still || !(copied || full)) return;
+      const to = b.offsetWidth, timing = { duration: copied ? 520 : 320, easing: "cubic-bezier(0.16, 1, 0.3, 1)" };
+      const cut = (start, end) => `inset(0 ${end}% 0 ${start}% round 99px)`;
+      b.classList.add("copied");
+      if (copied) label.data = was; // until the gauge covers it
+      b.animate({ width: [`${from}px`, `${to}px`] }, timing);
+      if (copied) done.querySelector("path").animate({ strokeDashoffset: [1, 0] }, { duration: 320, delay: 180, fill: "backwards", easing: "ease-out" });
+      done.animate({ clipPath: copied ? [cut(0, 100), cut(0, 0)] : [cut(0, 0), cut(100, 0)] }, timing).onfinish = end;
+    };
     let timer;
     b.addEventListener("click", async () => {
       const code = b.parentElement.querySelector("code");
-      let text = b.dataset.copied, stay = 1600;
+      let text = b.dataset.copied, stay = 1600, copied = true;
       try {
         await navigator.clipboard.writeText(code.textContent.trim());
       } catch { // not allowed: select the command, so one shortcut copies it
         getSelection().selectAllChildren(code);
         text = b.dataset.manual.replace("{keys}", mac ? "⌘C" : "Ctrl+C");
         stay = 6000;
+        copied = false;
       }
-      b.textContent = said.textContent = text;
+      show(text, copied);
+      said.textContent = text;
+      latest = b;
       clearTimeout(timer);
-      timer = setTimeout(() => { b.textContent = label; said.textContent = ""; }, stay);
+      timer = setTimeout(() => { show(rest, false); if (latest === b) said.textContent = ""; }, stay);
     });
   }
 
@@ -331,11 +350,12 @@
       const small = box.width < 640;
       const thick = small ? 4 : 5, pitch = small ? 11 : 15, gap = small ? 12 : 22;
       const reach = Math.min(170, (box.width - 160) * 0.13);
-      const texts = [...hero.querySelectorAll(`h1 .w, .lede, ${small ? ".os" : ".os label"}, .cmd, .then .pill`)].flatMap((el) => {
+      const head = d.querySelector(".site-header"); // it stands on the field's first rows, also when the page is scrolled
+      const texts = [...head.querySelectorAll(".brand, .site-nav, .actions"), ...hero.querySelectorAll(`h1 .w, .lede, ${small ? ".os" : ".os label"}, .cmd, .then .pill`)].flatMap((el) => {
         const range = d.createRange();
         range.selectNodeContents(el);
         const moving = el.closest(".focus-in"); // still on its way up: measure where it will stand
-        const dy = box.top + (moving ? new DOMMatrix(getComputedStyle(moving).transform).m42 : 0);
+        const dy = head.contains(el) ? head.getBoundingClientRect().top : box.top + (moving ? new DOMMatrix(getComputedStyle(moving).transform).m42 : 0);
         return [...(el.matches(".lede") ? range.getClientRects() : el.getClientRects())].map((r) => {
           const x = [r.left, r.right].map((v) => (v - box.left - middle) * flip).sort((a, b) => a - b);
           return { l: x[0], r: x[1], t: r.top - dy, b: r.bottom - dy };
@@ -351,7 +371,7 @@
             const width = pitch * [1, 1.4, 1.9, 2.9][Math.floor(random() * 4)], chance = random();
             const l = side < 0 ? -x - width : x;
             const room = Math.min(...texts.map((r) => Math.hypot(Math.max(r.l - l - width, l - r.r, 0), Math.max(r.t - y, y - r.b, 0))));
-            const clear = Math.min(1, Math.max(0, (room - gap) / reach)) * Math.min(1, (box.height - y) / (reach * 0.65)) * (small ? 0.7 : 1);
+            const clear = Math.min(1, Math.max(0, (room - gap) / reach)) * (small ? 0.7 : 1);
             if (clear > 0) data.push(side * x, y, width, 0, clear, chance);
             x += width + pitch * 0.75;
           }

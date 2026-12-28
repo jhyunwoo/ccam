@@ -92,7 +92,7 @@ export function DocPage({ page }: { page: Page }) {
       menu={<DocList page={page} groups={groups} />}
     >
       <div className="progress" aria-hidden="true" />
-      <div className={`wrap docs${toc.length > 1 ? " has-toc" : ""}`}>
+      <div className="wrap docs">
         <aside className="sidebar">
           <nav aria-label={m.nav.docs}>
             <DocList page={page} groups={groups} />

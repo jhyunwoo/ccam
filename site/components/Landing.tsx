@@ -164,9 +164,8 @@ export function Landing({ locale }: { locale: string }) {
         </section>
       )}
 
-      <section className="section" aria-labelledby="facts">
+      <section className="section" aria-label={m.landing.factsTitle}>
         <div className="wrap">
-          <h2 id="facts" className="section-title display">{m.landing.factsTitle}</h2>
           <div className="facts">
             <p className="big">{m.facts.what}</p>
             <div>

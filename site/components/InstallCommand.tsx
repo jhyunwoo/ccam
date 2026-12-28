@@ -1,4 +1,5 @@
 import type { Messages } from "../lib/i18n";
+import { CheckIcon } from "./Icons";
 
 // One command per system. The parts stay whole when a phone wraps the command.
 const systems = [
@@ -36,6 +37,9 @@ export function InstallCommand({ id, m }: { id: string; m: Messages }) {
             hidden
           >
             {m.copy.copy}
+            <span className="done" aria-hidden="true" data-text={m.copy.copied}>
+              <CheckIcon />
+            </span>
           </button>
         </div>
       ))}
