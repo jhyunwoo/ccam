@@ -18,20 +18,25 @@
     if (!navigator.clipboard) continue;
     b.hidden = false;
     const label = b.firstChild, rest = label.data, done = b.querySelector(".done");
-    // An install button fills like a gauge when its command is copied, and empties when that is over.
+    // An install button fills like a gauge when its command is copied; when that is over the clay slides out with its words.
     const show = (text, copied) => {
       const was = label.data, full = b.classList.contains("copied"), from = b.offsetWidth;
-      const end = () => { label.data = text; b.classList.toggle("copied", copied); };
-      b.getAnimations({ subtree: true }).forEach((a) => a instanceof CSSTransition || a.cancel());
+      const end = () => {
+        label.data = text;
+        b.classList.toggle("copied", copied);
+        b.getAnimations({ subtree: true }).forEach((a) => a instanceof CSSTransition || a.cancel());
+      };
       end();
       if (!done || still || !(copied || full)) return;
-      const to = b.offsetWidth, timing = { duration: copied ? 520 : 320, easing: "cubic-bezier(0.16, 1, 0.3, 1)" };
-      const cut = (start, end) => `inset(0 ${end}% 0 ${start}% round 99px)`;
+      const to = b.offsetWidth;
+      // The last frame stays until end(), so nothing flashes back in between.
+      const timing = copied ? { duration: 520, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" } : { duration: 440, easing: "cubic-bezier(0.6, 0, 0.2, 1)", fill: "forwards" };
       b.classList.add("copied");
       if (copied) label.data = was; // until the gauge covers it
       b.animate({ width: [`${from}px`, `${to}px`] }, timing);
       if (copied) done.querySelector("path").animate({ strokeDashoffset: [1, 0] }, { duration: 320, delay: 180, fill: "backwards", easing: "ease-out" });
-      done.animate({ clipPath: copied ? [cut(0, 100), cut(0, 0)] : [cut(0, 0), cut(100, 0)] }, timing).onfinish = end;
+      // The clip reaches past the start, so the gauge's end is a round cap all the way.
+      done.animate(copied ? { clipPath: ["inset(0 100% 0 -100% round 99px)", "inset(0 0 0 -100% round 99px)"] } : { transform: ["translateX(0)", "translateX(100%)"] }, timing).onfinish = end;
     };
     let timer;
     b.addEventListener("click", async () => {

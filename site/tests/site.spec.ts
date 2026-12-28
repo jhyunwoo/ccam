@@ -127,6 +127,39 @@ test("a copied command fills the button like a gauge, which empties again", asyn
   expect(await size()).toEqual(rest);
 });
 
+test("the button goes back to Copy without a jump", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/ko");
+    await page.waitForTimeout(1300); // the first screen has landed
+    // Every frame from the click until the button is at rest again.
+    const frames = await page.evaluate(() => new Promise<{ off: number; clay: number; width: number }[]>((resolve) => {
+      const b = document.querySelector<HTMLElement>(".install .copy")!, done = b.querySelector(".done")!, seen: { off: number; clay: number; width: number }[] = [];
+      const until = performance.now() + 2600;
+      const look = () => {
+        const text = document.createRange();
+        text.selectNode(b.firstChild!);
+        const t = text.getBoundingClientRect(), box = b.getBoundingClientRect(), d = done.getBoundingClientRect();
+        // clay: how far its start has moved out of the button, 0 to 1; 1 when it is gone
+        seen.push({ off: Math.abs((t.left + t.right - box.left - box.right) / 2), clay: d.width ? Math.min(1, (d.left - box.left) / box.width) : 1, width: box.width });
+        if (performance.now() < until) requestAnimationFrame(look);
+        else resolve(seen);
+      };
+      b.click();
+      requestAnimationFrame(look);
+    }));
+    expect(Math.max(...frames.map((f) => f.off)), "the label stays in the middle").toBeLessThan(1);
+    const start = frames.findIndex((f) => f.clay > 0.01 && f.clay < 1);
+    const back = frames.slice(start);
+    expect(back.filter((f) => f.clay < 1).length, "frames in which the clay leaves").toBeGreaterThan(8);
+    for (let i = 1; i < back.length; i++) {
+      expect(back[i].clay, "the clay only leaves, and never flashes back").toBeGreaterThanOrEqual(back[i - 1].clay - 0.001);
+      expect(back[i].width).toBeLessThanOrEqual(back[i - 1].width + 0.6);
+    }
+  }
+});
+
 test("a button that goes back does not silence the one clicked after it", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");

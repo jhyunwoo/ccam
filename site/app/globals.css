@@ -336,13 +336,13 @@ html:not([data-font="brand"]) .hero h1 .w { --room: 0.4em; }
 /* The prompt is for the eye: / "" keeps it out of what screen readers say. */
 .cmd code::before { content: "$ "; content: "$ " / ""; color: var(--muted); }
 .cmd[data-os="windows"] code::before { content: "PS> "; content: "PS> " / ""; }
-.cmd .copy { flex: none; position: relative; }
-/* Copied (site.js): a gauge in the clay of the mark fills the button. The label under it keeps the room for the check. */
+.cmd .copy { flex: none; position: relative; overflow: clip; }
+/* Copied (site.js): a gauge in the clay of the mark fills the button. */
 .cmd .copy .done { display: none; position: absolute; inset: -0.5px; justify-content: center; align-items: center; gap: 0.4rem; border-radius: 999px; background: #d97757; color: #0c0a09; white-space: nowrap; }
 .cmd .copy .done::after { content: attr(data-text); }
 .cmd .copy .done svg { inline-size: 1rem; block-size: 1rem; flex: none; }
 .cmd .copy .done path { stroke-dasharray: 1; }
-.cmd .copy.copied { padding-inline: calc(0.85rem + 1.4rem) 0.85rem; }
+.cmd .copy.copied { padding-inline: calc(0.85rem + 0.7rem); } /* room for the check, on both sides: the label under the clay stays in the middle */
 .cmd .copy.copied .done { display: flex; }
 /* The longest words (Tamil's) reach over the end of the command for that moment, rather than push it to a second line. */
 @media (min-width: 40rem) { .cmd:has(.copied) code { white-space: nowrap; } }
