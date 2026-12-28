@@ -122,6 +122,13 @@ async function main() {
     "object-src 'none'",
   ].join("; ");
 
+  // Files that never change under their name stay in the browser for a year. Each
+  // is named: a rule for the folder would also keep a 404, and while a deploy
+  // spreads a new page can ask a server that does not have the new script yet.
+  const FOLDERS = ["assets", "_next/static", "fonts"];
+  const kept = (await walk(OUT)).map((f) => relative(OUT, f)).filter((f) => FOLDERS.some((d) => f.startsWith(`${d}/`)));
+  const cache = (path: string, value: string) => `/${path}\n  ! Cache-Control\n  Cache-Control: ${value}\n`;
+
   await writeFile(
     join(OUT, "_headers"),
     `/*
@@ -135,16 +142,7 @@ async function main() {
   Cache-Control: public, max-age=0, s-maxage=86400, stale-while-revalidate=604800
   Link: </fonts/newsreader.woff2>; rel=preload; as=font; type=font/woff2; crossorigin
 
-/assets/*
-  ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
-/_next/static/*
-  ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
-/fonts/*
-  ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
-/og/*
+${FOLDERS.map((d) => cache(`${d}/*`, "no-store")).join("")}${kept.map((f) => cache(f, "public, max-age=31536000, immutable")).join("")}/og/*
   ! Cache-Control
   Cache-Control: public, max-age=86400
 /*.md

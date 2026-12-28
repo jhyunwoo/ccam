@@ -41,6 +41,17 @@ if (existsSync(`${OUT}/robots.txt`)) {
     else if ((name === "allow" || name === "disallow" || name === "content-signal") && !group) errors.push(`robots.txt line ${i + 1} is outside any User-agent group: ${raw}`);
   });
 }
+// A year in the browser's cache is for files that exist, by name: a rule for a
+// folder also keeps the 404 that a file can get while a deploy spreads.
+if (existsSync(`${OUT}/_headers`)) {
+  const rules = readFileSync(`${OUT}/_headers`, "utf8").split(/\n(?=\/)/);
+  const kept = rules.filter((r) => r.includes("immutable")).map((r) => r.split("\n")[0]);
+  for (const path of kept) if (path.includes("*") || !existsSync(`${OUT}${path}`)) errors.push(`_headers keeps ${path} for a year, which is not a file`);
+  for (const f of await walk(OUT)) {
+    const path = `/${relative(OUT, f)}`;
+    if (/^\/(assets|_next\/static|fonts)\//.test(path) && !kept.includes(path)) errors.push(`_headers does not let browsers keep ${path}`);
+  }
+}
 // Cloudflare rejects the whole deploy when a _headers line is longer than this.
 if (existsSync(`${OUT}/_headers`)) {
   readFileSync(`${OUT}/_headers`, "utf8").split("\n").forEach((line, i) => {
