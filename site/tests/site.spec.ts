@@ -152,6 +152,138 @@ test("the first screen is short, and the last says what the installer does", asy
   expect(await (await request.get(path)).text()).toContain(`id="${id}"`);
 });
 
+// What the field behind the first screen shows, read in the frame that drew it: how many pixels are
+// painted on each side, how many inside the text's boxes, the brightest value on the start side and a
+// sum that changes when anything moves. A theme repaints the field first, which a still one needs.
+const readField = (page: Page, theme?: "light" | "dark") =>
+  page.locator("[data-field]").evaluate(async (el, theme) => {
+    const c = el as HTMLCanvasElement;
+    const shot = document.createElement("canvas");
+    shot.width = c.width;
+    shot.height = c.height;
+    const ctx = shot.getContext("2d", { willReadFrequently: true })!;
+    if (theme) document.documentElement.dataset.theme = theme;
+    await (theme ? null : new Promise((r) => requestAnimationFrame(r)));
+    ctx.drawImage(c, 0, 0);
+    const { data } = ctx.getImageData(0, 0, c.width, c.height);
+    const box = c.getBoundingClientRect();
+    const scale = c.width / box.width;
+    const texts = [...document.querySelectorAll(".hero h1 .w, .hero .lede code, .hero .cmd, .hero .then .pill")].map((x) => x.getBoundingClientRect()).filter((r) => r.width);
+    const out = { start: 0, end: 0, text: 0, bright: 0, sum: 0 };
+    for (let y = 0; y < c.height; y += 2) {
+      for (let x = 0; x < c.width; x += 2) {
+        const a = data[(y * c.width + x) * 4 + 3];
+        if (!a) continue;
+        out[x < c.width / 2 ? "start" : "end"]++;
+        if (x < c.width / 2) out.bright = Math.max(out.bright, (data[(y * c.width + x) * 4] * a) / 255);
+        out.sum = (out.sum * 31 + a * (x + 1) + y) % 1e9;
+        const px = box.left + x / scale, py = box.top + y / scale;
+        if (texts.some((r) => px > r.left && px < r.right && py > r.top && py < r.bottom)) out.text++;
+      }
+    }
+    return out;
+  }, theme);
+
+test("the field behind the first screen moves on both sides and leaves the text clear", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("[data-field]")).toHaveAttribute("data-field", "moving");
+  await page.waitForTimeout(3000); // the two sides have parted
+  const one = await readField(page);
+  expect(one.start).toBeGreaterThan(200);
+  expect(one.end).toBeGreaterThan(200);
+  expect(one.text).toBe(0);
+  await page.waitForTimeout(400);
+  expect((await readField(page)).sum).not.toBe(one.sum);
+});
+
+test("the field comes to rest within five seconds, and moves again only for the pointer", async ({ page }) => {
+  // WCAG 2.2.2: what starts by itself and lasts longer than five seconds needs a way to stop it.
+  await page.addInitScript(() => {
+    const times: number[] = ((window as any).draws = []);
+    const draw = WebGL2RenderingContext.prototype.drawArraysInstanced;
+    WebGL2RenderingContext.prototype.drawArraysInstanced = function (...a) {
+      times.push(performance.now());
+      return draw.apply(this, a);
+    };
+  });
+  const draws = () => page.evaluate(() => (window as any).draws as number[]);
+  const field = page.locator("[data-field]");
+  await page.mouse.move(40, 300); // a pointer that only lies there does not keep it going
+  await page.goto("/");
+  await expect(field).toHaveAttribute("data-field", "moving");
+  await expect(field).toHaveAttribute("data-field", "resting", { timeout: 8000 });
+  const first = await draws();
+  expect(first.at(-1)! - first[0]).toBeLessThan(5000);
+  // Scrolling away and back does not start it again.
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(300);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  expect((await draws()).length).toBeLessThanOrEqual(first.length + 1); // one repaint out of sight
+  await expect(field).toHaveAttribute("data-field", "resting");
+  // The pointer wakes it, and it rests again once the pointer does.
+  await page.mouse.move(60, 320);
+  await expect(field).toHaveAttribute("data-field", "moving");
+  await expect(field).toHaveAttribute("data-field", "resting", { timeout: 5000 });
+  expect((await draws()).length).toBeGreaterThan(first.length + 10);
+});
+
+test("the headline's letters are whole in every script", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const code of ["", "ur", "te", "bn", "hi", "ta", "ar", "th", "sw"]) {
+    await page.goto(`/${code}`);
+    await page.evaluate(() => document.fonts.ready);
+    // The field and the texts below stay out of the picture; the CSSOM is open to scripts under the CSP.
+    await page.evaluate(() => document.querySelectorAll<HTMLElement>(".field, .hero .focus-in, .lang-banner").forEach((e) => (e.style.visibility = "hidden")));
+    const box = (await page.locator(".hero h1").boundingBox())!;
+    const shot = async () => (await page.screenshot({ clip: { x: 0, y: box.y - 40, width: page.viewportSize()!.width, height: box.height + 80 } })).toString("base64");
+    const clipped = await shot();
+    await page.evaluate(() => document.querySelectorAll<HTMLElement>(".hero h1 .w").forEach((e) => (e.style.overflow = "visible")));
+    const cut = await page.evaluate(async ([a, b]) => {
+      const pixels = async (png: string) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${png}`;
+        await image.decode();
+        const c = document.createElement("canvas");
+        c.width = image.width;
+        c.height = image.height;
+        const g = c.getContext("2d")!;
+        g.drawImage(image, 0, 0);
+        return g.getImageData(0, 0, c.width, c.height).data;
+      };
+      const [x, y] = [await pixels(a), await pixels(b)];
+      return x.reduce((n, v, i) => n + (i % 4 === 0 && Math.abs(v - y[i]) > 40 ? 1 : 0), 0);
+    }, [clipped, await shot()]);
+    expect(cut, `pixels cut off on /${code}`).toBe(0);
+  }
+});
+
+test("the field is a still picture under reduced motion, in both themes", async ({ page }) => {
+  await page.addInitScript(() => {
+    const draw = WebGL2RenderingContext.prototype.drawArraysInstanced;
+    WebGL2RenderingContext.prototype.drawArraysInstanced = function (...a) {
+      document.documentElement.dataset.draws = String(Number(document.documentElement.dataset.draws ?? 0) + 1);
+      return draw.apply(this, a);
+    };
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("[data-field]")).toHaveAttribute("data-field", "still");
+  await page.evaluate(() => document.fonts.ready);
+  const draws = () => page.locator("html").getAttribute("data-draws");
+  const before = await draws();
+  await page.waitForTimeout(500);
+  expect(await draws()).toBe(before);
+  for (const theme of ["dark", "light"] as const) {
+    const seen = await readField(page, theme);
+    expect(seen.start).toBeGreaterThan(200);
+    expect(seen.end).toBeGreaterThan(200);
+    expect(seen.text).toBe(0);
+    if (theme === "dark") expect(seen.bright).toBeGreaterThan(100);
+    else expect(seen.bright).toBeLessThan(20); // ink
+  }
+});
+
 test("the demo is complete from the start and moves for under two seconds", async ({ page }) => {
   await page.goto("/");
   const demo = page.locator("[data-demo]");

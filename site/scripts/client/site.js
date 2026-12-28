@@ -228,6 +228,197 @@
     });
   }
 
+  // The field behind the first screen: gauges like the three of the mark, work on
+  // the start side, personal on the end side. They begin together in the middle,
+  // part to both sides of the text, and fill and reset like usage windows, each side
+  // on its own clock. They come to rest within five seconds (WCAG 2.2.2); a moving
+  // pointer sets them going again and fills gauges on its own side only.
+  const VERTEX = `#version 300 es
+    in vec2 corner; in vec4 gauge; in vec2 look;
+    uniform vec2 size; uniform float time, thick, flip; uniform vec4 pointer; uniform vec3 work, personal;
+    out vec2 at; flat out float width, fill, shade; flat out vec3 color;
+    void main() {
+      float side = sign(gauge.x), out_ = abs(gauge.x);
+      vec2 p = vec2(out_, gauge.y);
+      // Lines of equal phase bend slowly, so a reset passes as a wave and not as a straight edge.
+      float bend = .22 * sin(p.y * .009 + side * 1.7 + time * .13) + .16 * sin(p.x * .008 - p.y * .006 - time * .1 * side);
+      float phase = side < 0. ? time * .105 - p.x * .0021 - p.y * .0011 + bend + .3 : time * .08 - p.x * .0017 + p.y * .0016 - bend + .75;
+      phase = fract(phase + look.y * .1);
+      fill = smoothstep(0., .86, phase) * (1. - smoothstep(.93, 1., phase));
+      float near = (side < 0. ? pointer.z : pointer.w) * (1. - smoothstep(50., 240., distance(gauge.xy, pointer.xy)));
+      fill = max(fill, near);
+      float open = smoothstep(0., 1., (time - look.y * .3) / 1.9);
+      open = 1. - pow(1. - open, 3.);
+      shade = mix(.15, look.x, smoothstep(.8, 1., open)) * smoothstep(0., .3, time); // faint while it crosses the text
+      width = gauge.z;
+      color = side < 0. ? work : personal;
+      at = (corner * (vec2(width, thick) + 2.)) - 1.;
+      vec2 px = vec2(size.x * .5 + side * mix(out_ * .16, out_, open) - (side < 0. ? width : 0.), gauge.y - thick * .5) + at;
+      if (flip < 0.) px.x = size.x - px.x;
+      gl_Position = vec4(px / size * vec2(2, -2) + vec2(-1, 1), 0, 1);
+    }`;
+  const FRAGMENT = `#version 300 es
+    precision highp float;
+    in vec2 at; flat in float width, fill, shade; flat in vec3 color;
+    uniform float thick, sharp;
+    out vec4 pixel;
+    float bar(float w) {
+      float r = thick * .5;
+      return clamp(.5 - (length(vec2(at.x - clamp(at.x, r, max(r, w - r)), at.y - r)) - r) * sharp, 0., 1.);
+    }
+    void main() {
+      float a = shade * max(bar(width) * .1, bar(thick + (width - thick) * fill) * mix(.12, .9, fill * fill));
+      pixel = vec4(color, 1) * a;
+    }`;
+  const drawField = (canvas) => {
+    const gl = canvas.getContext("webgl2", { antialias: false, powerPreference: "low-power" });
+    if (!gl) return;
+    const hero = canvas.parentElement;
+    const program = gl.createProgram();
+    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+    const u = (name) => gl.getUniformLocation(program, name);
+    const uTime = u("time"), uPointer = u("pointer");
+    const attribute = (name, count, stride, offset, each) => {
+      const i = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, count, gl.FLOAT, false, stride, offset);
+      gl.vertexAttribDivisor(i, each);
+    };
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    attribute("corner", 2, 0, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    attribute("gauge", 4, 24, 0, 1);
+    attribute("look", 2, 24, 16, 1);
+
+    // The stronger of two gauges that overlap, not their sum: gathered in the middle they stay faint.
+    gl.enable(gl.BLEND);
+    gl.blendEquation(gl.MAX);
+
+    const flip = d.documentElement.dir === "rtl" ? -1 : 1;
+    let count = 0, time = still ? 14 : 0, last = 0, frame = 0;
+    let awake = 4.7, pace = 1, seen = false; // seconds of motion left, and how fast it goes
+    const pointer = { x: 0, y: 0, side: 0, start: 0, end: 0 }; // the side it is on, and how lit each side is
+    const draw = () => {
+      gl.uniform1f(uTime, time);
+      gl.uniform4f(uPointer, pointer.x, pointer.y, pointer.start, pointer.end);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+    };
+    const paint = () => {
+      const style = getComputedStyle(canvas);
+      for (const name of ["work", "personal"]) {
+        const hex = parseInt(style.getPropertyValue(`--${name}`).trim().slice(1), 16);
+        gl.uniform3f(u(name), (hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255);
+      }
+      draw();
+    };
+    // Gauges stand in rows from the middle outwards; those near the text fade, and none touches it.
+    const layout = () => {
+      const box = canvas.getBoundingClientRect();
+      const scale = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(box.width * scale);
+      canvas.height = Math.round(box.height * scale);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      const middle = box.width / 2;
+      const small = box.width < 640;
+      const thick = small ? 4 : 5, pitch = small ? 11 : 15, gap = small ? 12 : 22;
+      const reach = Math.min(170, (box.width - 160) * 0.13);
+      const texts = [...hero.querySelectorAll(`h1 .w, .lede, ${small ? ".os" : ".os label"}, .cmd, .then .pill`)].flatMap((el) => {
+        const range = d.createRange();
+        range.selectNodeContents(el);
+        const moving = el.closest(".focus-in"); // still on its way up: measure where it will stand
+        const dy = box.top + (moving ? new DOMMatrix(getComputedStyle(moving).transform).m42 : 0);
+        return [...(el.matches(".lede") ? range.getClientRects() : el.getClientRects())].map((r) => {
+          const x = [r.left, r.right].map((v) => (v - box.left - middle) * flip).sort((a, b) => a - b);
+          return { l: x[0], r: x[1], t: r.top - dy, b: r.bottom - dy };
+        });
+      });
+      let seed = 7;
+      const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const data = [];
+      for (let y = pitch * 0.8; y < box.height; y += pitch) {
+        for (const side of [-1, 1]) {
+          let x = pitch * (1 + random() * 1.7);
+          while (x < middle) {
+            const width = pitch * [1, 1.4, 1.9, 2.9][Math.floor(random() * 4)], chance = random();
+            const l = side < 0 ? -x - width : x;
+            const room = Math.min(...texts.map((r) => Math.hypot(Math.max(r.l - l - width, l - r.r, 0), Math.max(r.t - y, y - r.b, 0))));
+            const clear = Math.min(1, Math.max(0, (room - gap) / reach)) * Math.min(1, (box.height - y) / (reach * 0.65)) * (small ? 0.7 : 1);
+            if (clear > 0) data.push(side * x, y, width, 0, clear, chance);
+            x += width + pitch * 0.75;
+          }
+        }
+      }
+      count = data.length / 6;
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      gl.uniform2f(u("size"), box.width, box.height);
+      gl.uniform1f(u("thick"), thick);
+      gl.uniform1f(u("sharp"), scale);
+      gl.uniform1f(u("flip"), flip);
+      paint();
+    };
+    new ResizeObserver(layout).observe(hero);
+    d.fonts.ready.then(layout); // the lines are as wide as their font
+    new MutationObserver(paint).observe(d.documentElement, { attributeFilter: ["data-theme"] });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
+    if (still) {
+      canvas.animate({ opacity: [0, 1] }, 200).finished.then(() => (canvas.dataset.field = "still"));
+      return;
+    }
+
+    const step = (now) => {
+      const since = Math.max(0, now - last) / 1000;
+      const dt = since > 1 ? 0.016 : since; // a tab that slept goes on where it was
+      last = now;
+      awake = Math.max(0, awake - dt);
+      const left = Math.min(1, awake / 1.6);
+      pace = Math.min(pace + dt * 2, left * left * (3 - 2 * left)); // it slows down over the last 1.6 s
+      time += dt * pace;
+      const ease = Math.min(1, dt * 5);
+      pointer.start += ((pointer.side < 0) - pointer.start) * ease;
+      pointer.end += ((pointer.side > 0) - pointer.end) * ease;
+      draw();
+      const lit = Math.abs((pointer.side < 0) - pointer.start) + Math.abs((pointer.side > 0) - pointer.end);
+      frame = awake || lit > 0.01 ? requestAnimationFrame(step) : 0;
+      if (!frame) canvas.dataset.field = "resting";
+    };
+    const go = () => {
+      if (frame || !seen) return;
+      canvas.dataset.field = "moving";
+      last = performance.now();
+      frame = requestAnimationFrame(step);
+    };
+    new IO(([e]) => {
+      seen = e.isIntersecting;
+      if (seen) return awake && go();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      pointer.side = pointer.start = pointer.end = 0;
+      draw();
+      canvas.dataset.field = "resting";
+    }).observe(hero);
+    hero.addEventListener("pointermove", (e) => {
+      const box = canvas.getBoundingClientRect();
+      pointer.x = (e.clientX - box.left - box.width / 2) * flip;
+      pointer.y = e.clientY - box.top;
+      pointer.side = Math.sign(pointer.x);
+      awake = Math.max(awake, 2.4);
+      go();
+    }, { passive: true });
+    hero.addEventListener("pointerleave", () => { pointer.side = 0; go(); });
+  };
+
+  const field = IO && d.querySelector("[data-field]");
+  if (field && still) drawField(field); // the still picture comes with the page, not at an idle moment
+
   // Everything below waits for an idle moment so it never lengthens the first task.
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
   idle(() => {
@@ -248,6 +439,8 @@
       addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
       mark();
     }
+
+    if (field && !still) drawField(field);
 
     if (still) return;
 

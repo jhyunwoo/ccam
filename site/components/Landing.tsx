@@ -59,6 +59,8 @@ export function Landing({ locale }: { locale: string }) {
   return (
     <Shell locale={locale} alternates={landingAlternates()}>
       <section className="hero">
+        {/* Two fields of gauges, one per account; site.js draws them, clear of the text. */}
+        <canvas className="field" data-field="" aria-hidden="true" />
         <div className="wrap">
           <h1 className="display">
             {words.map((w, i) => (
