@@ -9,7 +9,7 @@ const systems = [
 /** The install command of the chosen system. The radio buttons work without
  *  JavaScript (CSS shows the box that matches); site.js picks Windows for
  *  Windows visitors. */
-export function InstallCommand({ id, m, children }: { id: string; m: Messages; children?: React.ReactNode }) {
+export function InstallCommand({ id, m }: { id: string; m: Messages }) {
   return (
     <fieldset className="install" data-install>
       <legend className="sr-only">{m.landing.system}</legend>
@@ -39,7 +39,6 @@ export function InstallCommand({ id, m, children }: { id: string; m: Messages; c
           </button>
         </div>
       ))}
-      {children}
     </fieldset>
   );
 }

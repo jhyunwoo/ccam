@@ -40,13 +40,7 @@ export function Landing({ locale }: { locale: string }) {
   const l = getLocale(locale)!;
   const m = getMessages(locale);
   const guides = getPages(locale, "guides");
-  const start = (
-    <p className="then">
-      <span>{withCode(m.landing.thenAdd, { "{command}": "ccam add" })}</span>
-      <a className="pill pill-outline" href={pagePath(locale, "docs", "quick-start")}>{m.landing.readDocs}</a>
-      <span className="signed-in">{withCode(m.landing.signedIn, { "{command}": "ccam import" })}</span>
-    </p>
-  );
+  const start = <a className="pill pill-outline" href={pagePath(locale, "docs", "quick-start")}>{m.landing.readDocs}</a>;
   const flowItem = (f: { command: string; also?: string; body: string }, slug: string, H: "h3" | "h4", n?: number) => (
     <li className="step" key={f.command}>
       {n && <span className="step-n" aria-hidden="true">{new Intl.NumberFormat(l.lang).format(n)}</span>}
@@ -80,11 +74,9 @@ export function Landing({ locale }: { locale: string }) {
             {withCode(m.landing.lede, { "{command}": "ccam work", "{shortcut}": "ccwork" })}
           </p>
           <div className="focus-in d2">
-            <InstallCommand id="top" m={m}>
-              <p className="trust">{withCode(m.landing.trust, { "{path}": "~/.claude", "{uninstall}": "ccam uninstall" })}</p>
-            </InstallCommand>
+            <InstallCommand id="top" m={m} />
           </div>
-          <div className="focus-in d3">{start}</div>
+          <p className="then focus-in d3">{start}</p>
         </div>
       </section>
 
@@ -177,7 +169,12 @@ export function Landing({ locale }: { locale: string }) {
             <p className="big">{m.facts.what}</p>
             <div>
               <InstallCommand id="end" m={m} />
-              {start}
+              <p className="trust">{withCode(m.landing.trust, { "{path}": "~/.claude", "{uninstall}": "ccam uninstall" })}</p>
+              <p className="then">
+                <span>{withCode(m.landing.thenAdd, { "{command}": "ccam add" })}</span>
+                {start}
+                <span className="signed-in">{withCode(m.landing.signedIn, { "{command}": "ccam import" })}</span>
+              </p>
             </div>
           </div>
         </div>

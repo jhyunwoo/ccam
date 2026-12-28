@@ -128,18 +128,18 @@ test("the install command can be read in full on a phone", async ({ page }) => {
   }
 });
 
-test("the home page says what the installer does, beside the command", async ({ page, request }) => {
+test("the first screen is short, and the last says what the installer does", async ({ page, request }) => {
   await page.goto("/");
+  // The headline, the lede, the command and one button; everything about installing is beside the command at the end.
   const hero = page.locator(".hero");
-  await expect(hero).toContainText("SHA-256");
-  await expect(hero).toContainText("~/.claude");
-  await expect(hero).toContainText("ccam uninstall");
-  // The first screen stays short: no license, version or script links (the footer says the site is unofficial).
-  await expect(hero).not.toContainText(/MIT|\d+\.\d+\.\d+/);
+  await expect(hero.locator("p")).toHaveCount(2);
+  await expect(hero.locator("p").last()).toHaveText("Get started");
   await expect(hero.getByRole("link")).toHaveCount(1);
+  const end = page.locator("section[aria-labelledby=facts]");
+  for (const part of ["SHA-256", "~/.claude", "ccam uninstall", "ccam add"]) await expect(end).toContainText(part);
   await expect(page.locator(".site-footer")).toContainText("unofficial");
   // Most visitors are signed in already: they register that account instead of signing in again.
-  await expect(hero).toContainText("ccam import");
+  await expect(end).toContainText("ccam import");
   // The shortcut in the demo is one the visitor creates; the command beside it always works.
   await expect(page.locator(".pane.work .say")).toContainText("ccam work");
   // Continuing stays among accounts of the same kind, so company work does not reach a personal plan.
