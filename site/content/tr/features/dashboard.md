@@ -1,10 +1,10 @@
 ---
 title: "Kontrol paneli"
 description: "ccam terminalde hesaplar, gruplar, klasör kuralları, uzantılar ve denetimler için tam ekran bir kontrol paneli açar; her değişiklikten önce planı görürsünüz."
-updated: 2026-12-22
+updated: 2026-12-29
 order: 10
 translation: machine
-sourceHash: "0d72b4ad7953"
+sourceHash: "32de8eb6ee09"
 ---
 
 `ccam` komutunu argümansız çalıştırdığınızda, standart girdi ve çıktı bir terminale bağlıysa tam ekran bir kontrol paneli açılır; değilse `ccam list` çıktısı yazdırılır. Panel her hesabı kullanımı ve gruplarıyla birlikte gösterir; komutların yaptığı işleri de yapar: başlatma, hesap ekleme, giriş yapma, grupları değiştirme, klasör kuralı belirleme, arka plan oturumlarını listeleme, denetleme ve onarma. Bir hesabı başlattığınızda ya da bir arka plan oturumuna bağlandığınızda panel kapanır. Hesap ekleme ve giriş ise terminali kısa bir süreliğine devralır, ardından kontrol paneli geri gelir.
@@ -12,7 +12,7 @@ sourceHash: "0d72b4ad7953"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "0d72b4ad7953"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Sekme adlarının altındaki satır, açık sekmenin ne işe yaradığını tek cümleyle anlatır. Daha geniş bir terminalde Accounts sekmesi her hesabın e-posta adresini de gösterir. Terminal yaklaşık 100 sütun veya daha genişse, hangi sekmede olursanız olun sekme satırının sonunda [`auto_switch`](/features/auto-switch) ayarının açık olup olmadığı görünür (Linux ve macOS; Windows bu ayarı yok sayar); ayarı [Settings sekmesi](#the-settings-tab) açar veya kapatır. Ayar açıksa Health sekmesi, ayarın çalışması için hâlâ eksik olanları listeler: Claude Code 2.1.214 veya üstü ve Claude aboneliğiyle giriş yapan her hesapta ccam eklentisinin açık olması. [Öncelikler](/docs/account-selection#priority) açıkken sekme satırı, yer varsa `priority on` da der; Accounts sekmesine `Prio` sütunu eklenir (öncelik yoksa `-`). Hesaplar varsayılan dışında bir [stratejiyle](/docs/account-selection#choosing-by-usage) seçiliyorsa sekme satırı, yer varsa stratejinin adını da yazar: `by weekly reset`, `by 5-hour reset` veya `by balance`. Terminal dar olduğunda önce `priority on`, sonra strateji adı satırdan düşer.
+Sekme adlarının altındaki satır, açık sekmenin ne işe yaradığını tek cümleyle anlatır. Daha geniş bir terminalde Accounts sekmesi her hesabın e-posta adresini de gösterir. Terminal yaklaşık 92 sütun veya daha genişse, hangi sekmede olursanız olun sekme satırının sonunda [`auto_switch`](/features/auto-switch) ayarının açık olup olmadığı görünür (Linux ve macOS; Windows bu ayarı yok sayar); ayarı [Settings sekmesi](#the-settings-tab) açar veya kapatır. Ayar açıksa Health sekmesi, ayarın çalışması için hâlâ eksik olanları listeler: Claude Code 2.1.214 veya üstü ve Claude aboneliğiyle giriş yapan her hesapta ccam eklentisinin açık olması. [Öncelikler](/docs/account-selection#priority) açıkken sekme satırı, yer varsa `priority on` da der; Accounts sekmesine `Prio` sütunu eklenir (öncelik yoksa `-`). Hesaplar varsayılan dışında bir [stratejiyle](/docs/account-selection#choosing-by-usage) seçiliyorsa sekme satırı, yer varsa stratejinin adını da yazar: `by weekly reset`, `by 5-hour reset` veya `by balance`. Terminal dar olduğunda önce `priority on`, sonra strateji adı satırdan düşer.
 
 Kontrol paneli her açılışta arka planda GitHub'a daha yeni bir ccam sürümü olup olmadığını sorar. İlk kare bu yanıtı beklemez; çevrimdışıysanız hiçbir şey gösterilmez. Yeni sürüm varsa başlığın altındaki bir satır güncellemeyi önerir:
 
@@ -46,6 +46,7 @@ Erişim tokenının süresi dolmuş bir hesap (birkaç saat kullanılmadığınd
 | --- | --- | --- |
 | Accounts | numara, ad, e-posta; sıfırlanmalara kalan süreyle birlikte 5 saatlik, haftalık ve Fable kullanımı; son kullanım, gruplar. `✔` varsayılan hesap, `▸` bu klasörün hesabı, `•` çalışıyor (ccam olmadan başlatılan Claude Code da sayılır: düz `claude`, bir IDE, arka plan oturumları ve bunların daemon süreci), `↻` kullanılmamış bir limit sıfırlama hakkı var | aşağıda |
 | Agents | [`ccam agents`](/features/agents) komutunun listeledikleri: tüm hesapların arka plan oturumları ve açık oturumları; durumları, klasörleri ve başlama zamanlarıyla (aşağıda) | `enter` bağlanır (`ccam attach` gibi), `x` durdurur, `r` yeniden yükler |
+| Tokens | saat veya gün başına gönderilen ve alınan tokenlar, bütün hesapların ya da tek bir hesabın, grafik ve tablo olarak (aşağıda) | `d` saat veya gün, `a` sonraki hesap, `↑`/`↓` gezinir, `r` yeniden sayar |
 | Groups | her grup, neleri paylaştığı ve hesapları; ayrıca hiçbir grupta olmayan hesaplar | `enter` düzenler, `n` yeni grup oluşturur, `e` yeniden adlandırır, `x` kaldırır |
 | Folders | [`ccam folder`](/features/folder) kuralları ve burada geçerli olan kural; klasöre sembolik bağlantı üzerinden gelmiş olsanız bile (yeni kurallar, bağlantılar çözülerek saklanır) | `n` bu klasöre bir hesap atar, `enter` değiştirir, `x` kaldırır |
 | Extensions | [`ccam ext`](/features/ext) komutunun gösterdikleri: her uzantı bir kez ve geldiği gruplarla; `off:` ile bir eklentinin açık olmadığı hesaplar, hesabın yalnızca bu klasörde geçerli kendi sunucuları, `This folder's project` ve hiçbir hesaba ait olmayan sorunlar | `r` yeniden yükler |
@@ -53,7 +54,7 @@ Erişim tokenının süresi dolmuş bir hesap (birkaç saat kullanılmadığınd
 | Health | [`ccam doctor`](/features/doctor) komutunun bildirdikleri, her hesap için bir kutuda (aşağıda) | `f` seçili kutuyu onarır, `F` hepsini onarır (`doctor --fix`), `↑`/`↓` kutular arasında gezinir |
 | Settings | [önceliklerin](/docs/account-selection#priority) açık olup olmadığı, hesapların [kullanıma göre nasıl seçildiği](/docs/account-selection#choosing-by-usage) ve [`auto_switch`](/features/auto-switch) ayarının açık olup olmadığı (aşağıda) | `↑`/`↓` gezinir, `enter` açar, kapatır ya da seçer |
 
-`←`/`→` veya `Tab` sekmeler arasında geçer, `?` açık sekmenin tuşlarını listeler. `r` kısa süreli önbelleği atlayıp süresi dolmuş erişim tokenlarını yenileyerek kullanımı tazeler; Agents, Extensions, Sign-ins ve Health sekmelerini de yeniden yükler. `q` veya `Esc` panelden çıkar. Gönderilmiş bir yenileme isteği varsa çıkış ya da bir hesabı başlatma onu bekler: sunucu yenileme tokenını değiştirmiş olabilir ve girişi yalnızca sunucunun yanıtı taşır.
+`←`/`→` veya `Tab` sekmeler arasında geçer, `?` açık sekmenin tuşlarını listeler. `r` kısa süreli önbelleği atlayıp süresi dolmuş erişim tokenlarını yenileyerek kullanımı tazeler; Agents, Tokens, Extensions, Sign-ins ve Health sekmelerini de yeniden yükler. `q` veya `Esc` panelden çıkar. Gönderilmiş bir yenileme isteği varsa çıkış ya da bir hesabı başlatma onu bekler: sunucu yenileme tokenını değiştirmiş olabilir ve girişi yalnızca sunucunun yanıtı taşır.
 
 ## Accounts sekmesindeki tuşlar
 
@@ -108,7 +109,7 @@ Health sekmesi, açtığınızda [`ccam doctor`](/features/doctor) denetimlerini
 Agents sekmesi, [`ccam agents`](/features/agents) komutunun yazdırdıklarını gösterir: tüm hesapların arka plan oturumlarını ve açık oturumlarını, her birinin ait olduğu hesapla birlikte. Sekmeyi ilk açtığınızda, `r` tuşuna bastığınızda, bir oturum durdurulduktan sonra ve yapılandırma değiştiğinde tüm hesapların Claude Code'una aynı anda sorar (`claude agents --json`, her biri için 15 saniyelik zaman aşımıyla). Hepsi yanıt verene kadar `Asking every account's Claude Code for its sessions…` yazar.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -125,6 +126,37 @@ Agents sekmesi, [`ccam agents`](/features/agents) komutunun yazdırdıklarını 
 
 Bir arka plan oturumunda `Enter`, kontrol panelini kapatır ve oturumu `ccam attach <id>` gibi kendi hesabıyla bu terminalde açar; panel geri gelmez (Claude Code'da `←` ajan görünümüne, `Ctrl+Z` kabuğa götürür). Açık oturumların kimliği olmadığından `Enter` ve `x` bunlarda yalnızca bir arka plan oturumu gerektiğini söyler. `x` önce sorar ve `No, keep it` seçili gelir: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Evet derseniz ccam o hesapla `claude stop <id>` komutunu çalıştırır, ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` ya da neden durduramadığını yazar ve listeyi yeniden okur.
 
+## Tokens sekmesi
+
+Tokens sekmesi, hesapların her saatte kaç token kullandığını gösterir; böylece işin ne zaman yapıldığını ve günler içinde nasıl değiştiğini görürsünüz. [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens) komutuyla aynı istekleri, bu bilgisayardaki konuşmalardan sayar: claude.ai kullanımı ve aynı hesapların başka bir bilgisayardaki kullanımı sayıya girmez.
+
+```console
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
+ Tokens sent and received per hour, from the conversations on this computer.
+
+ Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+
+ 246.5M │          █
+        │          █▂                 ▂     ▆                                             ▁
+        │    ▁▆    ██                 █▂  ▁ █                  ▄ ▁▅▅ ▂                   ▄█
+        │    ███ ▄▅██▆   ▇            ██ ▇████               ▁▂█ ███▄█   ▁           ▃▅▁ ██
+        │   ▂███▅█████▄ ▅█▇         ▃▇██▅█████▅ ▆▇█         ▃███▆█████▅ ▇█▅         ▄███▇██
+      0 └─────────────────────────────────────────────────────────────────────────────────▲
+                12:00       12-27       12:00       12-28       12:00       12-29
+
+    Hour          Tokens     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+   ↓ 141 more
+
+ d for days · a for one account · r to count again · ? for shortcuts
+```
+
+Grafikte en yeni saat sağda, tabloda ise en üsttedir; `▲` seçili saati işaretler. `Tokens`, `Sent` ile `Received` değerlerinin toplamıdır. `Sent`, bir isteğin taşıdığı her şeydir: yeni girdi, istem önbelleğinden okunanlar ve önbelleğe yazılanlar. `From cache`, bunun önbellekten okunan payıdır. `d` saatler (son 30 gün) ile günler arasında geçiş yapar, `a` ise bütün hesaplardan tokenı olan her bir hesaba sırayla geçer. `?`, hesabı hiçbir kaynaktan anlaşılamayan istekleri ve kaldırılmış hesapları gösterir. 22 satırdan kısa bir terminalde tablo grafik olmadan gösterilir.
+
+Claude Code eski konuşmaları siler; `cleanupPeriodDays` başka bir şey söylemedikçe bunu 30 gün sonra yapar. Bu yüzden ccam her saatin sayılarını `~/.local/state/ccam/token-hours.json` dosyasında saklar: zamanlar, hesap adları ve sayılar tutulur, bir istemin ya da yanıtın metni asla tutulmaz. Sekmeyi ilk açtığınızda ccam son 30 günü okur, bu birkaç saniye sürebilir; sonrasında yalnızca o zamandan beri gelenleri okur. Sayım, sekmeyi açtığınızda ve `r` tuşuna bastığınızda yapılır; arka planda hiçbir şey çalışmaz. Bu yüzden boşluk kalmaması için sekmeyi en az 30 günde bir açın.
+
 ## Sign-ins sekmesi
 
 Her hesabın MCP girişleri kendine aittir; bu yüzden beş hesabın yüklediği bir sunucu beş ayrı giriş ister. Sign-ins sekmesi bu girişlerin hepsini tek ekranda listeler ve sizin yerinize başlatır. Sekmeyi açtığınızda ve `r` tuşuna bastığınızda ccam, geçerli klasörde her hesap olarak aynı anda `claude mcp list` komutunu çalıştırır (her biri için 60 saniyelik zaman aşımıyla) ve komutun `Needs authentication` olarak bildirdiği sunucuları tutar: hesabın kendi sunucuları, klasörün onaylanmış proje sunucuları, eklenti sunucuları ve claude.ai bağlayıcıları. Bir hesabın yalnızca varsayılan `mcp_strategy = "flag"` ayarlı bir gruptan aldığı sunucular listelenmez; çünkü ccam bunları Claude Code'a yalnızca bir oturum başlatırken verir, `claude mcp list` ve `claude mcp login` komutları da onları görmez. `mcp_strategy = "sync"` ayarıyla ya da Remote Control için hesabın `.claude.json` dosyasına kopyalanan grup sunucuları ise listelenir ([MCP paylaşımı](/features/mcp#how-it-works)).
@@ -132,7 +164,7 @@ Her hesabın MCP girişleri kendine aittir; bu yüzden beş hesabın yüklediği
 Satırlar her hesap yanıt verdikçe `Checking 3 accounts…` satırının altında belirir. Tüm hesaplar yanıt verince ccam her satır için o satırın hesabı olarak `claude mcp login <server> --no-browser` komutunu çalıştırır, aynı anda en fazla altı tane; diğerleri yer açılana kadar `queued` gösterir.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -162,7 +194,7 @@ Girişler siz başka sekmelere bakarken de sürer. Kontrol paneli kapanınca dur
 Settings sekmesi, tek bir hesabı değil bütün hesapları ilgilendiren seçimleri tutar. `↑`/`↓` sekmenin altı satırı arasında gezinir, `Enter` seçili satırı değiştirir. Her değişiklik hemen `config.toml` dosyasına kaydedilir ve durum satırı neyin değiştiğini söyler.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  How ccam chooses accounts and what it does at a usage limit.
 
  Priority

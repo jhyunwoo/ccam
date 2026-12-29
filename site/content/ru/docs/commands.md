@@ -2,10 +2,10 @@
 title: "Справочник команд"
 metaTitle: "Справочник команд ccam"
 description: "Все команды и параметры ccam: от ccam add и ccam <name> до ccam usage, ccam next и ccam doctor."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 Чтобы посмотреть, что сделает команда, не выполняя её, поставьте перед ней `--dry-run`, например `ccam --dry-run work`. Это работает при запуске Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) и с командами `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` и `doctor --fix`. Команды, которые только читают, например `list`, `usage`, `share` и `ext`, этот параметр принимают, но они и так ничего не меняют. Остальные команды, в том числе `group rename`, с ним отказываются выполняться.
@@ -180,6 +180,7 @@ sourceHash: "f980f020b5f4"
 - заметки, которые оставляют `/ccam:switch` и хук лимита (`handoff/<account>/<session>.json`);
 - время, когда `ccam pick`, `ccam agent` или `auto_switch` в последний раз выбрали каждый аккаунт (`picks/<name>`; выбор учитывается 2 минуты);
 - когда разговор перешёл на другой аккаунт и на какой именно; хранится 180 дней (`moves/<session id>`);
+- токены за каждый час, которые показывает [вкладка Tokens](/features/dashboard#the-tokens-tab) на панели (`token-hours.json`);
 - сводки `--brief`, которые хранятся 7 дней (`brief/<session>.md`);
 - разговоры, которые вёл `ccam agent`, — они хранятся 30 дней (`agent/<session id>.json`).
 

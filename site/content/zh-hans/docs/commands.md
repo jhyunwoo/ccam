@@ -2,10 +2,10 @@
 title: "命令参考"
 metaTitle: "ccam 命令参考"
 description: "ccam 的全部命令和选项，从 ccam add、ccam <name> 到 ccam usage、ccam next 和 ccam doctor，都在这里。"
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 想知道一条命令会做什么而又不真正执行，就在命令前面加上 `--dry-run`，例如 `ccam --dry-run work`。启动 Claude Code 的命令（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）以及 `group`、`migrate`、`folder`、`shortcut`、`pick`、`config`、`update`、`uninstall` 和 `doctor --fix` 都支持这个选项。`list`、`usage`、`share`、`ext` 这类只读命令也接受它，反正它们本来就不会改动任何东西。其余命令遇到它会直接拒绝，不会运行，`group rename` 也是如此。
@@ -180,6 +180,7 @@ MCP 登录不会复制，因为复制过去的登录会把其他持有者登出�
 - `/ccam:switch` 和用量限制钩子留下的交接记录（`handoff/<account>/<session>.json`）；
 - `ccam pick`、`ccam agent` 或 `auto_switch` 最近一次选中各账号的时间（`picks/<name>`；一次选择在 2 分钟内有效）；
 - 对话何时移到了另一个账号、移到了哪个账号，保留 180 天（`moves/<session id>`）；
+- 仪表盘的 [Tokens 选项卡](/features/dashboard#the-tokens-tab)显示的每小时 token 数（`token-hours.json`）；
 - `--brief` 的摘要，保留 7 天（`brief/<session>.md`）；
 - `ccam agent` 运行过的对话，保留 30 天（`agent/<session id>.json`）。
 

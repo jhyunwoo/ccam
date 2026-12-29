@@ -2,10 +2,10 @@
 title: "Довідник команд"
 metaTitle: "Довідник команд ccam"
 description: "Усі команди й параметри ccam: від ccam add і ccam <name> до ccam usage, ccam next і ccam doctor."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 Щоб побачити, що зробить команда, не виконуючи її, поставте перед нею `--dry-run`, наприклад `ccam --dry-run work`. Так можна перевірити запуск Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), а також `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` і `doctor --fix`. Команди, які лише читають (`list`, `usage`, `share`, `ext` тощо), цей параметр приймають, але й так нічого не змінюють. Решта команд, зокрема `group rename`, його відхиляють і не виконуються.
@@ -180,6 +180,7 @@ sourceHash: "f980f020b5f4"
 - нотатки, які залишають `/ccam:switch` і хук ліміту (`handoff/<account>/<session>.json`);
 - час, коли `ccam pick`, `ccam agent` чи `auto_switch` востаннє вибирали кожен обліковий запис (`picks/<name>`; вибір враховується 2 хвилини);
 - час, коли розмова перейшла в інший обліковий запис, і в який саме; зберігається 180 днів (`moves/<session id>`);
+- токени за кожну годину, які показує [вкладка Tokens](/features/dashboard#the-tokens-tab) на панелі керування (`token-hours.json`);
 - підсумки `--brief`, які зберігаються 7 днів (`brief/<session>.md`);
 - розмови `ccam agent`, які зберігаються 30 днів (`agent/<session id>.json`).
 

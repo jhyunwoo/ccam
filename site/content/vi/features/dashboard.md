@@ -1,10 +1,10 @@
 ---
 title: "Bảng điều khiển"
 description: "ccam trên terminal mở bảng điều khiển toàn màn hình gồm tài khoản, nhóm, quy tắc thư mục, tiện ích mở rộng và kiểm tra; mọi thay đổi đều hiện kế hoạch trước."
-updated: 2026-12-22
+updated: 2026-12-29
 order: 10
 translation: machine
-sourceHash: "0d72b4ad7953"
+sourceHash: "32de8eb6ee09"
 ---
 
 Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối số sẽ mở bảng điều khiển toàn màn hình; nếu không, lệnh in ra kết quả của `ccam list`. Bảng điều khiển hiển thị mọi tài khoản cùng mức sử dụng và nhóm của từng tài khoản, và làm được những việc các lệnh làm: khởi động, thêm tài khoản, đăng nhập, thay đổi nhóm, đặt quy tắc thư mục, liệt kê phiên chạy nền, kiểm tra và sửa lỗi. Khi bạn khởi động một tài khoản hoặc gắn vào một phiên chạy nền, bảng điều khiển đóng lại; khi bạn thêm tài khoản hoặc đăng nhập, bảng điều khiển tạm nhường terminal trong chốc lát rồi quay lại.
@@ -12,7 +12,7 @@ Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối s�
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối s�
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Dòng dưới tên các thẻ tóm tắt trong một câu công dụng của thẻ hiện tại. Trên terminal rộng hơn, thẻ Accounts hiển thị thêm email của từng tài khoản. Trên terminal rộng khoảng 100 cột trở lên, cuối dòng tên thẻ ở mọi thẻ cho biết [`auto_switch`](/features/auto-switch) đang bật hay tắt (Linux và macOS; Windows bỏ qua cài đặt này); [thẻ Settings](#the-settings-tab) bật hoặc tắt tính năng này. Khi tính năng này bật, thẻ Health liệt kê những điều kiện còn thiếu: Claude Code 2.1.214 trở lên, và plugin ccam được bật trong mọi tài khoản đăng nhập bằng gói đăng ký Claude. Khi [mức ưu tiên](/docs/account-selection#priority) đang bật, dòng thẻ còn hiển thị `priority on` nếu còn chỗ, và thẻ Accounts thêm cột `Prio` (`-` nếu không có). Khi các tài khoản được chọn theo một [chiến lược](/docs/account-selection#choosing-by-usage) khác mặc định, dòng thẻ nêu tên chiến lược đó nếu còn chỗ: `by weekly reset`, `by 5-hour reset` hoặc `by balance`. Terminal hẹp bỏ `priority on` trước, rồi đến chiến lược.
+Dòng dưới tên các thẻ tóm tắt trong một câu công dụng của thẻ hiện tại. Trên terminal rộng hơn, thẻ Accounts hiển thị thêm email của từng tài khoản. Trên terminal rộng khoảng 92 cột trở lên, cuối dòng tên thẻ ở mọi thẻ cho biết [`auto_switch`](/features/auto-switch) đang bật hay tắt (Linux và macOS; Windows bỏ qua cài đặt này); [thẻ Settings](#the-settings-tab) bật hoặc tắt tính năng này. Khi tính năng này bật, thẻ Health liệt kê những điều kiện còn thiếu: Claude Code 2.1.214 trở lên, và plugin ccam được bật trong mọi tài khoản đăng nhập bằng gói đăng ký Claude. Khi [mức ưu tiên](/docs/account-selection#priority) đang bật, dòng thẻ còn hiển thị `priority on` nếu còn chỗ, và thẻ Accounts thêm cột `Prio` (`-` nếu không có). Khi các tài khoản được chọn theo một [chiến lược](/docs/account-selection#choosing-by-usage) khác mặc định, dòng thẻ nêu tên chiến lược đó nếu còn chỗ: `by weekly reset`, `by 5-hour reset` hoặc `by balance`. Terminal hẹp bỏ `priority on` trước, rồi đến chiến lược.
 
 Mỗi lần mở, bảng điều khiển hỏi GitHub trong nền xem đã có bản phát hành ccam mới hơn chưa; khung hình đầu tiên không bao giờ phải chờ việc này, và khi bạn không có mạng thì không hiện gì cả. Nếu có bản mới, một dòng dưới tiêu đề sẽ gợi ý cập nhật:
 
@@ -46,6 +46,7 @@ Khi có từ hai tài khoản trở lên, dòng phía trên bảng cho biết m�
 | --- | --- | --- |
 | Accounts | số thứ tự, tên, email, mức sử dụng 5 giờ, hàng tuần và Fable kèm thời gian đến mỗi lần đặt lại, lần dùng gần nhất, nhóm; `✔` tài khoản mặc định, `▸` tài khoản của thư mục này, `•` đang chạy (kể cả Claude Code khởi động không qua ccam: `claude` thông thường, IDE, phiên chạy nền và daemon của chúng), `↻` còn một lượt đặt lại giới hạn chưa dùng | xem bên dưới |
 | Agents | những gì [`ccam agents`](/features/agents) liệt kê: phiên chạy nền và phiên đang mở của mọi tài khoản, kèm trạng thái, thư mục và thời điểm bắt đầu (xem bên dưới) | `enter` gắn vào (như `ccam attach`), `x` dừng, `r` tải lại |
+| Tokens | số token đã gửi và nhận theo từng giờ hoặc từng ngày, của mọi tài khoản hoặc một tài khoản, dưới dạng biểu đồ và bảng (xem bên dưới) | `d` theo giờ hoặc ngày, `a` tài khoản tiếp theo, `↑`/`↓` di chuyển, `r` đếm lại |
 | Groups | từng nhóm, những gì nhóm dùng chung và các tài khoản trong nhóm, cùng các tài khoản không thuộc nhóm nào | `enter` sửa, `n` tạo mới, `e` đổi tên, `x` xóa |
 | Folders | các quy tắc [`ccam folder`](/features/folder) và quy tắc đang áp dụng ở đây, kể cả khi bạn vào thư mục qua liên kết tượng trưng (quy tắc mới được lưu với đường dẫn đã phân giải liên kết) | `n` dùng một tài khoản ở đây, `enter` thay đổi, `x` xóa |
 | Extensions | những gì [`ccam ext`](/features/ext) hiển thị: mỗi tiện ích mở rộng hiện một lần, kèm các nhóm cung cấp tiện ích đó, `off:` các tài khoản chưa bật một plugin, các máy chủ riêng của tài khoản chỉ áp dụng cho thư mục này, `This folder's project`, và các vấn đề không thuộc tài khoản nào | `r` tải lại |
@@ -53,7 +54,7 @@ Khi có từ hai tài khoản trở lên, dòng phía trên bảng cho biết m�
 | Health | những gì [`ccam doctor`](/features/doctor) báo cáo, mỗi tài khoản một hộp (xem bên dưới) | `f` sửa hộp đang chọn, `F` sửa tất cả (`doctor --fix`), `↑`/`↓` di chuyển giữa các hộp |
 | Settings | [mức ưu tiên](/docs/account-selection#priority) đang bật hay tắt, cách [chọn tài khoản theo mức sử dụng](/docs/account-selection#choosing-by-usage) và [`auto_switch`](/features/auto-switch) đang bật hay tắt (xem bên dưới) | `↑`/`↓` di chuyển, `enter` bật, tắt hoặc chọn |
 
-`←`/`→` hoặc `Tab` để chuyển thẻ, `?` liệt kê các phím của thẻ hiện tại, `r` làm mới mức sử dụng (bỏ qua bộ nhớ đệm ngắn hạn và gia hạn các access token đã hết hạn) đồng thời tải lại các thẻ Agents, Extensions, Sign-ins và Health, còn `q` hoặc `Esc` để thoát. Khi thoát hoặc khởi động một tài khoản, bảng điều khiển chờ lượt gia hạn đã gửi đi hoàn tất: máy chủ có thể đã thay refresh token, và chỉ phản hồi của máy chủ mới mang thông tin đăng nhập mới.
+`←`/`→` hoặc `Tab` để chuyển thẻ, `?` liệt kê các phím của thẻ hiện tại, `r` làm mới mức sử dụng (bỏ qua bộ nhớ đệm ngắn hạn và gia hạn các access token đã hết hạn) đồng thời tải lại các thẻ Agents, Tokens, Extensions, Sign-ins và Health, còn `q` hoặc `Esc` để thoát. Khi thoát hoặc khởi động một tài khoản, bảng điều khiển chờ lượt gia hạn đã gửi đi hoàn tất: máy chủ có thể đã thay refresh token, và chỉ phản hồi của máy chủ mới mang thông tin đăng nhập mới.
 
 ## Phím trên thẻ Accounts
 
@@ -108,7 +109,7 @@ Khi bạn mở, thẻ Health chạy các mục kiểm tra của [`ccam doctor`](
 Thẻ Agents hiển thị những gì [`ccam agents`](/features/agents) in ra: phiên chạy nền và phiên đang mở của mọi tài khoản, kèm tài khoản sở hữu từng phiên. Thẻ hỏi Claude Code của mọi tài khoản cùng lúc (`claude agents --json`, mỗi tài khoản chờ tối đa 15 giây) khi bạn mở thẻ lần đầu, khi nhấn `r`, sau khi dừng một phiên và sau khi cấu hình thay đổi. Trong lúc chờ, thẻ hiện `Asking every account's Claude Code for its sessions…` cho đến khi mọi tài khoản đã trả lời.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -125,6 +126,37 @@ Thẻ Agents hiển thị những gì [`ccam agents`](/features/agents) in ra: p
 
 Nhấn `Enter` trên một phiên chạy nền sẽ đóng bảng điều khiển và mở phiên đó ngay trong terminal này bằng tài khoản của phiên, giống `ccam attach <id>`; bảng điều khiển không quay lại nữa (trong Claude Code, `←` đưa bạn tới chế độ xem agent, còn `Ctrl+Z` về shell). Phiên đang mở không có ID, nên với phiên này, `Enter` và `x` chỉ báo rằng cần chọn một phiên chạy nền. `x` hỏi trước, chọn sẵn `No, keep it`: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Nếu bạn đồng ý, ccam chạy `claude stop <id>` bằng tài khoản đó, báo ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` hoặc lý do không dừng được, rồi đọc lại danh sách.
 
+## Thẻ Tokens
+
+Thẻ Tokens cho biết các tài khoản đã dùng bao nhiêu token trong mỗi giờ, để bạn thấy công việc diễn ra lúc nào và thay đổi ra sao qua các ngày. Thẻ này đếm cùng những yêu cầu như [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), từ các cuộc hội thoại có trên máy tính này: không tính claude.ai, cũng không tính chính những tài khoản đó trên máy tính khác.
+
+```console
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
+ Tokens sent and received per hour, from the conversations on this computer.
+
+ Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+
+ 246.5M │          █
+        │          █▂                 ▂     ▆                                             ▁
+        │    ▁▆    ██                 █▂  ▁ █                  ▄ ▁▅▅ ▂                   ▄█
+        │    ███ ▄▅██▆   ▇            ██ ▇████               ▁▂█ ███▄█   ▁           ▃▅▁ ██
+        │   ▂███▅█████▄ ▅█▇         ▃▇██▅█████▅ ▆▇█         ▃███▆█████▅ ▇█▅         ▄███▇██
+      0 └─────────────────────────────────────────────────────────────────────────────────▲
+                12:00       12-27       12:00       12-28       12:00       12-29
+
+    Hour          Tokens     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+   ↓ 141 more
+
+ d for days · a for one account · r to count again · ? for shortcuts
+```
+
+Giờ mới nhất nằm bên phải biểu đồ và ở đầu bảng, còn `▲` đánh dấu giờ đang chọn. `Tokens` bằng `Sent` cộng `Received`. `Sent` là mọi thứ một yêu cầu mang theo: đầu vào mới, phần đọc từ bộ nhớ đệm prompt và phần ghi vào đó; `From cache` là tỷ lệ được đọc từ bộ nhớ đệm này. `d` chuyển giữa xem theo giờ (30 ngày gần nhất) và theo ngày, còn `a` chuyển từ tất cả tài khoản sang từng tài khoản có token. `?` đại diện cho những yêu cầu không có gì cho biết thuộc tài khoản nào, và cho các tài khoản đã xóa. Trên terminal có ít hơn 22 dòng, bảng hiển thị mà không có biểu đồ.
+
+Claude Code xóa các cuộc hội thoại cũ, sau 30 ngày trừ khi `cleanupPeriodDays` quy định khác, nên ccam giữ số liệu của từng giờ trong `~/.local/state/ccam/token-hours.json`: thời điểm, tên tài khoản và số đếm, không bao giờ có nội dung của prompt hay câu trả lời. Lần đầu bạn mở thẻ, ccam đọc 30 ngày gần nhất, việc này có thể mất vài giây; sau đó, ccam chỉ đọc những gì mới có từ lần trước. ccam đếm khi bạn mở thẻ và khi bấm `r`, không có gì chạy nền, nên hãy mở thẻ ít nhất 30 ngày một lần để không bị hổng số liệu.
+
 ## Thẻ Sign-ins
 
 Mỗi tài khoản giữ thông tin đăng nhập riêng vào các máy chủ MCP, nên một máy chủ mà năm tài khoản cùng nạp cần năm lần đăng nhập. Thẻ Sign-ins gom tất cả lên một màn hình và tự bắt đầu các bước đăng nhập cho bạn. Khi bạn mở thẻ, và khi nhấn `r`, ccam chạy `claude mcp list` dưới mọi tài khoản cùng lúc trong thư mục hiện tại (mỗi tài khoản chờ tối đa 60 giây) và giữ lại các máy chủ mà lệnh này báo là `Needs authentication`: máy chủ riêng của tài khoản, máy chủ dự án đã được chấp thuận của thư mục, máy chủ của plugin và các connector của claude.ai. Máy chủ mà một tài khoản chỉ nhận từ một nhóm dùng chiến lược mặc định `mcp_strategy = "flag"` không được liệt kê, vì ccam chỉ đưa chúng cho Claude Code khi khởi chạy một phiên, nên `claude mcp list` và `claude mcp login` không thấy chúng. Máy chủ của nhóm đã được chép vào `.claude.json` của tài khoản, khi dùng `mcp_strategy = "sync"` hoặc cho Remote Control, thì có trong danh sách ([dùng chung MCP](/features/mcp#how-it-works)).
@@ -132,7 +164,7 @@ Mỗi tài khoản giữ thông tin đăng nhập riêng vào các máy chủ MC
 Các dòng hiện ra dần khi từng tài khoản trả lời, bên dưới `Checking 3 accounts…`. Khi mọi tài khoản đã trả lời, ccam chạy `claude mcp login <server> --no-browser` dưới tài khoản của từng dòng, tối đa sáu dòng cùng lúc; các dòng còn lại hiện `queued` cho tới khi có chỗ trống.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -162,7 +194,7 @@ Các bước đăng nhập vẫn tiếp tục khi bạn xem các thẻ khác. Ch
 Thẻ Settings chứa các lựa chọn áp dụng cho mọi tài khoản, không phải cho riêng một tài khoản. `↑`/`↓` di chuyển giữa sáu hàng của thẻ, còn `Enter` thay đổi hàng đang chọn. Mỗi thay đổi được lưu ngay vào `config.toml`, và dòng trạng thái cho biết điều gì đã đổi.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  How ccam chooses accounts and what it does at a usage limit.
 
  Priority

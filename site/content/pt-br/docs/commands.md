@@ -2,10 +2,10 @@
 title: "Referência de comandos"
 metaTitle: "Referência de comandos do ccam"
 description: "Todos os comandos e opções do ccam, de ccam add e ccam <name> até ccam usage, ccam next e ccam doctor."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 Coloque `--dry-run` antes de um comando para ver o que ele faria, sem executá-lo, por exemplo `ccam --dry-run work`. A opção funciona ao iniciar o Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) e com `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` e `doctor --fix`. Os comandos que só leem, como `list`, `usage`, `share` e `ext`, aceitam a opção e, de todo modo, não alteram nada. Os demais a recusam em vez de executar, inclusive o `group rename`.
@@ -180,6 +180,7 @@ A pasta de estado guarda:
 - as notas que o `/ccam:switch` e o hook de limite deixam (`handoff/<account>/<session>.json`);
 - quando o `ccam pick`, o `ccam agent` ou o `auto_switch` escolheu cada conta pela última vez (`picks/<name>`; uma escolha vale por 2 minutos);
 - quando uma conversa passou para outra conta, e para qual, guardado por 180 dias (`moves/<session id>`);
+- os tokens de cada hora que a [aba Tokens](/features/dashboard#the-tokens-tab) do painel mostra (`token-hours.json`);
 - os resumos do `--brief`, guardados por 7 dias (`brief/<session>.md`);
 - as conversas que o `ccam agent` executou, guardadas por 30 dias (`agent/<session id>.json`).
 

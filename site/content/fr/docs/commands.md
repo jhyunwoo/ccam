@@ -2,10 +2,10 @@
 title: "Référence des commandes"
 metaTitle: "Référence des commandes ccam"
 description: "Toutes les commandes et options de ccam, de ccam add et ccam <name> à ccam usage, ccam next et ccam doctor."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 Placez `--dry-run` avant une commande pour voir ce qu'elle ferait sans rien exécuter, par exemple `ccam --dry-run work`. L'option fonctionne au lancement de Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) et avec `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` et `doctor --fix`. Les commandes qui ne font que lire, comme `list`, `usage`, `share` et `ext`, l'acceptent et ne modifient rien de toute façon. Les autres la refusent plutôt que de s'exécuter, `group rename` compris.
@@ -180,6 +180,7 @@ Le dossier d'état contient :
 - les notes que laissent `/ccam:switch` et le hook de limite (`handoff/<account>/<session>.json`) ;
 - le moment où `ccam pick`, `ccam agent` ou `auto_switch` a choisi chaque compte pour la dernière fois (`picks/<name>` ; un choix compte pendant 2 minutes) ;
 - le moment où une conversation est passée à un autre compte, et lequel, conservé 180 jours (`moves/<session id>`) ;
+- les jetons de chaque heure que montre l'[onglet Tokens](/features/dashboard#the-tokens-tab) du tableau de bord (`token-hours.json`) ;
 - les résumés de `--brief`, conservés 7 jours (`brief/<session>.md`) ;
 - les conversations menées par `ccam agent`, conservées 30 jours (`agent/<session id>.json`).
 

@@ -2,10 +2,10 @@
 title: "ข้อมูลอ้างอิงคำสั่ง"
 metaTitle: "ข้อมูลอ้างอิงคำสั่ง ccam"
 description: "คำสั่งและตัวเลือกทั้งหมดของ ccam ตั้งแต่ ccam add และ ccam <name> ไปจนถึง ccam usage, ccam next และ ccam doctor"
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 ใส่ `--dry-run` ไว้หน้าคำสั่งเพื่อดูว่าคำสั่งจะทำอะไรโดยไม่ลงมือทำจริง เช่น `ccam --dry-run work` ใช้ได้ตอนเริ่ม Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) และใช้กับ `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` และ `doctor --fix` ได้ คำสั่งที่อ่านอย่างเดียว เช่น `list`, `usage`, `share` และ `ext` รับตัวเลือกนี้ได้ และไม่เปลี่ยนอะไรอยู่แล้ว ส่วนคำสั่งที่เหลือจะปฏิเสธแทนที่จะรัน รวมถึง `group rename` ด้วย
@@ -180,6 +180,7 @@ ccam ไม่คัดลอกการลงชื่อเข้าใช้
 - บันทึกส่งต่อที่ `/ccam:switch` และ hook ขีดจำกัดทิ้งไว้ (`handoff/<account>/<session>.json`)
 - เวลาล่าสุดที่ `ccam pick`, `ccam agent` หรือ `auto_switch` เลือกแต่ละบัญชี (`picks/<name>` โดยการเลือกแต่ละครั้งมีผล 2 นาที)
 - เวลาที่การสนทนาย้ายไปบัญชีอื่น และย้ายไปบัญชีไหน ซึ่งเก็บไว้ 180 วัน (`moves/<session id>`)
+- โทเค็นของแต่ละชั่วโมงที่[แท็บ Tokens](/features/dashboard#the-tokens-tab) ของแดชบอร์ดแสดง (`token-hours.json`)
 - สรุปของ `--brief` ซึ่งเก็บไว้ 7 วัน (`brief/<session>.md`)
 - การสนทนาที่ `ccam agent` รัน ซึ่งเก็บไว้ 30 วัน (`agent/<session id>.json`)
 

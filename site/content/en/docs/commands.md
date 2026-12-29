@@ -2,7 +2,7 @@
 title: Command reference
 metaTitle: ccam command reference
 description: Every ccam command and option, from ccam add and ccam <name> to ccam usage, ccam next and ccam doctor.
-updated: 2026-12-27
+updated: 2026-12-29
 published: 2026-10-19
 order: 5
 translation: source
@@ -180,6 +180,7 @@ The state folder holds:
 - the notes `/ccam:switch` and the limit hook leave (`handoff/<account>/<session>.json`);
 - when `ccam pick`, `ccam agent` or `auto_switch` last chose each account (`picks/<name>`; a choice counts for 2 minutes);
 - when a conversation moved to another account, and to which one, kept 180 days (`moves/<session id>`);
+- the tokens of each hour that the dashboard's [Tokens tab](/features/dashboard#the-tokens-tab) shows (`token-hours.json`);
 - the summaries of `--brief`, kept 7 days (`brief/<session>.md`);
 - the conversations `ccam agent` ran, kept 30 days (`agent/<session id>.json`).
 

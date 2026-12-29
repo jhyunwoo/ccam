@@ -1,10 +1,10 @@
 ---
 title: 모든 계정 사용량 보기
 description: "ccam usage는 모든 Claude Code 계정의 5시간 한도, 주간 한도, 모델별 한도를 한 번에 보여 주고, ccam statusline은 Claude Code에 계정과 사용량을 표시합니다."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 3
 translation: machine
-sourceHash: "964d690e841c"
+sourceHash: "c3865388b679"
 ---
 
 `ccam usage`는 모든 계정이 각 한도를 얼마나 썼는지 한 번에 보여 줍니다. 5시간 한도, 주간 한도, 그리고 Fable 같은 모델별 주간 한도입니다. 긴 작업을 시작하기 전이나 Claude Code가 한도가 가깝다고 알려 줄 때, 어느 계정에 여유가 남았는지 확인하세요. `ccam statusline`은 작업하는 동안 Claude Code의 상태 표시줄에 계정 이름과 사용량을 띄웁니다. 사용량 뒤에 있는 토큰 수와 예상 비용은 `ccam ccusage`가 모든 계정의 대화에 [ccusage](https://ccusage.com)를 돌려 보여 줍니다([아래](#tokens-and-costs-ccam-ccusage)).
@@ -153,12 +153,12 @@ ccam ccusage -a work,side weekly
 
 `-a`(`--account`)는 지정한 계정만 보고서에 넣습니다. 계정 이름이나 번호를 쉼표로 구분해 쓰거나 여러 번 씁니다. `blocks --active`는 지금의 5시간 구간을 보여 주는데, 구간은 계정마다 따로 있으므로 계정 하나를 지정하세요.
 
-ccam은 `ccusage`가 설치되어 있으면 바로 실행하고, 없으면 `bun x ccusage`를, Bun도 없으면 `npx ccusage@latest`를 실행합니다. 뒤의 두 방식은 npm에서 ccusage를 내려받습니다. 이 둘은 지금 폴더가 아니라 ccam 자신의 폴더(`~/.local/state/ccam/ccusage`)에서 시작하므로, 지금 폴더의 프로젝트가 `node_modules/.bin`, `package.json`의 `bin`, `.npmrc`의 레지스트리로 실행할 것을 바꿀 수 없습니다. `ccam --dry-run ccusage`는 실행하지 않고, 그 폴더로 가는 `cd`까지 넣은 명령을 출력합니다. 셋 다 없으면 Node.js, Bun, ccusage 중 하나를 설치하라고 안내합니다. Linux와 macOS에서는 ccusage가 ccam을 대신하고, Windows에서는 ccam이 ccusage를 기다렸다가 그 종료 코드로 끝납니다. WSL에서는 Windows 드라이브에 있는 `ccusage`, `bun`, `npx`를 건너뜁니다. 그런 것은 계정 폴더 없이 Windows 프로그램으로 실행되기 때문입니다.
+`PATH`에 Bun이 있으면 ccam은 `bun x --bun ccusage`를 실행합니다. Bun은 설치해 둔 `ccusage`를 실행하거나 npm에서 내려받으며, Node.js는 시작하지 않습니다. Bun이 없으면 `ccusage`가 설치되어 있을 때 그것을 실행하고, 없으면 `npx ccusage@latest`를 실행해 내려받습니다. Bun과 `npx`는 지금 폴더가 아니라 ccam 자신의 폴더(`~/.local/state/ccam/ccusage`)에서 시작하므로, 지금 폴더의 프로젝트가 `node_modules/.bin`, `package.json`의 `bin`, `.npmrc`의 레지스트리로 실행할 것을 바꿀 수 없습니다. `ccam --dry-run ccusage`는 실행하지 않고, 그 폴더로 가는 `cd`까지 넣은 명령을 출력합니다. 셋 다 없으면 Node.js, Bun, ccusage 중 하나를 설치하라고 안내합니다. Linux와 macOS에서는 ccusage가 ccam을 대신하고, Windows에서는 ccam이 ccusage를 기다렸다가 그 종료 코드로 끝납니다. WSL에서는 Windows 드라이브에 있는 `ccusage`, `bun`, `npx`를 건너뜁니다. 그런 것은 계정 폴더 없이 Windows 프로그램으로 실행되기 때문입니다. 그곳에서 Windows `ccusage`가 먼저 잡히면 ccam이 Linux에 설치된 것을 시작하거나 Bun이 내려받게 합니다.
 
 - 보고서에는 폴더에 대화가 있는(`projects` 폴더가 있는) 계정이 들어갑니다. 그룹으로 공유하는 대화는 한 번만 셉니다.
 - `-a`로 지정한 계정이 그룹으로 대화 기록을 공유하면 그룹 전체의 대화가 함께 들어오며, ccam이 누구의 대화인지 알려 줍니다. `ccam: work shares its conversation history with personal, so the report counts their conversations too`
 - 도구를 지정하지 않으면 ccusage는 Codex처럼 찾을 수 있는 다른 코딩 도구도 함께 보고합니다. `ccam ccusage claude daily`는 Claude Code만 보여 줍니다.
-- ccam이 실행하는 동안 ccusage는 설정(`ccusage.json`)을 `./.ccusage`와 계정 폴더에서만 읽습니다. 다른 파일은 `--config`로 지정합니다. `ccam ccusage daily --config ~/.config/claude/ccusage.json` `bun x`와 `npx`는 ccam 자신의 폴더에서 시작하므로, 그 파일이 있고 따로 지정하지 않았다면 ccam이 `./.ccusage/ccusage.json`을 `--config`로 넘기고, 상대 경로로 준 `--config`는 전체 경로로 바꿔 넘깁니다. 이때 ccusage는 `--pi-path` 같은 다른 상대 경로를 ccam의 폴더 기준으로 읽으므로, 그런 경로는 전체 경로로 주세요.
+- ccam이 실행하는 동안 ccusage는 설정(`ccusage.json`)을 `./.ccusage`와 계정 폴더에서만 읽습니다. 다른 파일은 `--config`로 지정합니다. `ccam ccusage daily --config ~/.config/claude/ccusage.json` Bun과 `npx`는 ccam 자신의 폴더에서 시작하므로, 그 파일이 있고 따로 지정하지 않았다면 ccam이 `./.ccusage/ccusage.json`을 `--config`로 넘기고, 상대 경로로 준 `--config`는 전체 경로로 바꿔 넘깁니다. 이때 ccusage는 `--pi-path` 같은 다른 상대 경로를 ccam의 폴더 기준으로 읽으므로, 그런 경로는 전체 경로로 주세요.
 - ccusage는 경로에 쉼표가 있는 폴더를 두 폴더로 읽으므로 ccam이 거부하고 그 계정을 알려 줍니다. `-a`로 그 계정을 빼세요.
 - `ccusage`는 ccam 명령이므로 이름이 ccusage인 계정은 `ccam run ccusage`로 시작합니다. `ccam doctor`도 이를 알려 줍니다.
 
@@ -170,7 +170,7 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens`는 이 컴퓨터의 대화에서 최근 24시간 동안 보내고 받은 토큰 수를 먼저 계정별로, 그다음 최근 프롬프트 25개마다 셉니다. `--hours`는 더 먼 과거까지 살펴보고, `--limit`는 나열할 프롬프트 수를 정하며(0이면 합계만), `-a`는 계정 하나만 봅니다. 숫자, 시각, 모델, 프로젝트 폴더 이름만 보여 주고 프롬프트나 답의 내용은 보여 주지 않습니다. 다른 프로그램이 필요 없습니다. 비용은 `ccam ccusage`로 보세요.
+`ccam tokens`는 이 컴퓨터의 대화에서 최근 24시간 동안 보내고 받은 토큰 수를 먼저 계정별로, 그다음 최근 프롬프트 25개마다 셉니다. `--hours`는 더 먼 과거까지 살펴보고, `--limit`는 나열할 프롬프트 수를 정하며(0이면 합계만), `-a`는 계정 하나만 봅니다. 숫자, 시각, 모델, 프로젝트 폴더 이름만 보여 주고 프롬프트나 답의 내용은 보여 주지 않습니다. 다른 프로그램이 필요 없습니다. 비용은 `ccam ccusage`로 보세요. 시간에 따른 추이는 대시보드의 [Tokens 탭](/features/dashboard#the-tokens-tab)에서 시간별, 일별 토큰 수로 볼 수 있습니다.
 
 계정끼리 대화 기록을 공유하면 ccam은 Claude Code가 대화에 적은 계정과, 자기가 옮긴 대화마다 남긴 기록을 따릅니다. 둘 다 계정을 알려 주지 않는 요청은 `?`로 나옵니다. 다른 계정으로 직접 이어 간 대화는 처음 시작한 계정의 몫으로 셉니다.
 

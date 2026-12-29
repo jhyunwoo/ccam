@@ -2,10 +2,10 @@
 title: "مرجع الأوامر"
 metaTitle: "مرجع أوامر ccam"
 description: "كل أوامر ccam وخياراتها، من ccam add وccam <name> إلى ccam usage وccam next وccam doctor."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 ضع `--dry-run` قبل أي أمر لترى ما سيفعله دون أن يفعله، مثل `ccam --dry-run work`. ويعمل ذلك عند تشغيل Claude Code (`ccam <name>` و`ccam run` و`ccam next` و`ccam agent` و`ccam attach` و`ccam ccusage`)، ومع `group` و`migrate` و`folder` و`shortcut` و`pick` و`config` و`update` و`uninstall` و`doctor --fix`. أما الأوامر التي تقرأ فقط، مثل `list` و`usage` و`share` و`ext`، فتقبله ولا تغيّر شيئًا في كل الأحوال. وترفضه بقية الأوامر بدلًا من أن تعمل، ومنها `group rename`.
@@ -180,6 +180,7 @@ sourceHash: "f980f020b5f4"
 - الملاحظات التي يتركها `/ccam:switch` وخطاف الحد (`handoff/<account>/<session>.json`)؛
 - آخر مرة اختار فيها `ccam pick` أو `ccam agent` أو `auto_switch` كل حساب (`picks/<name>`؛ ويبقى الاختيار محسوبًا مدة دقيقتين)؛
 - وقت انتقال المحادثة إلى حساب آخر، والحساب الذي انتقلت إليه، وتُحفظ 180 يومًا (`moves/<session id>`)؛
+- رموز كل ساعة التي يعرضها [تبويب Tokens](/features/dashboard#the-tokens-tab) في لوحة التحكم (`token-hours.json`)؛
 - ملخصات `--brief`، وتُحفظ 7 أيام (`brief/<session>.md`)؛
 - المحادثات التي شغّلها `ccam agent`، وتُحفظ 30 يومًا (`agent/<session id>.json`).
 

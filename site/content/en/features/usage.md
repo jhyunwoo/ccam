@@ -1,7 +1,7 @@
 ---
 title: Usage of every account
 description: "ccam usage shows the 5-hour, weekly and model limits of every Claude Code account at once, and ccam statusline puts the account and its usage in Claude Code."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 3
 translation: source
 ---
@@ -152,12 +152,12 @@ ccam ccusage -a work,side weekly
 
 `-a` (`--account`) limits the report to the accounts you name, by name or number, comma-separated or repeated. `blocks --active` shows the current 5-hour block, and each account has its own, so name one account for it.
 
-ccam runs `ccusage` if it is installed, otherwise `bun x ccusage`, and failing that `npx ccusage@latest`; the last two fetch it from npm. They start in ccam's own folder (`~/.local/state/ccam/ccusage`), not in the folder you are in, so a project there cannot choose what they run with its `node_modules/.bin`, a `bin` in its `package.json` or a registry in its `.npmrc`. `ccam --dry-run ccusage` prints the command it would run, with the `cd` into that folder, instead of running it. When none of them is available, it tells you to install Node.js, Bun or ccusage. On Linux and macOS ccusage takes ccam's place; on Windows ccam waits for it and ends with its exit code. Under WSL, ccam skips a `ccusage`, `bun` or `npx` on a Windows drive, which would run as a Windows program without the account folders.
+With Bun on the `PATH`, ccam runs `bun x --bun ccusage`: Bun runs the `ccusage` you installed, or fetches it from npm, without starting Node.js. Without Bun, ccam runs `ccusage` if it is installed, otherwise `npx ccusage@latest`, which fetches it. Bun and `npx` start in ccam's own folder (`~/.local/state/ccam/ccusage`), not in the folder you are in, so a project there cannot choose what they run with its `node_modules/.bin`, a `bin` in its `package.json` or a registry in its `.npmrc`. `ccam --dry-run ccusage` prints the command it would run, with the `cd` into that folder, instead of running it. When none of them is available, it tells you to install Node.js, Bun or ccusage. On Linux and macOS ccusage takes ccam's place; on Windows ccam waits for it and ends with its exit code. Under WSL, ccam skips a `ccusage`, `bun` or `npx` on a Windows drive, which would run as a Windows program without the account folders; when a Windows `ccusage` comes first there, ccam starts the one installed in Linux, or lets Bun fetch one.
 
 - The report covers the accounts whose folders have conversations (a `projects` folder). A conversation that accounts share through a group counts once.
 - With `-a`, an account that shares its history through a group brings the whole group's conversations, and ccam says whose: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
 - ccusage also reports the other coding tools it finds, such as Codex, unless you name one: `ccam ccusage claude daily` is Claude Code alone.
-- While ccam runs it, ccusage reads its settings (`ccusage.json`) only from `./.ccusage` and the account folders. `--config` names another file: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. As `bun x` and `npx` start in ccam's own folder, ccam passes them `./.ccusage/ccusage.json` with `--config` when that file exists and you name none, and gives a relative `--config` as a full path. ccusage then reads other relative paths, such as `--pi-path`, from ccam's folder, so give those in full.
+- While ccam runs it, ccusage reads its settings (`ccusage.json`) only from `./.ccusage` and the account folders. `--config` names another file: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. As Bun and `npx` start in ccam's own folder, ccam passes them `./.ccusage/ccusage.json` with `--config` when that file exists and you name none, and gives a relative `--config` as a full path. ccusage then reads other relative paths, such as `--pi-path`, from ccam's folder, so give those in full.
 - ccusage would read a folder whose path has a comma as two folders, so ccam refuses it and names the account; leave that account out with `-a`.
 - `ccusage` is a ccam command, so an account named ccusage starts with `ccam run ccusage`; `ccam doctor` says so.
 
@@ -169,7 +169,7 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens` counts the tokens sent and received in the last 24 hours, first per account and then for each of the latest 25 prompts, from the conversations on this computer. `--hours` looks back further, `--limit` sets how many prompts it lists (0 for the totals only), and `-a` keeps to one account. It shows numbers, times, models and the names of project folders, never the text of a prompt or a reply. It needs no other program; for costs, use `ccam ccusage`.
+`ccam tokens` counts the tokens sent and received in the last 24 hours, first per account and then for each of the latest 25 prompts, from the conversations on this computer. `--hours` looks back further, `--limit` sets how many prompts it lists (0 for the totals only), and `-a` keeps to one account. It shows numbers, times, models and the names of project folders, never the text of a prompt or a reply. It needs no other program; for costs, use `ccam ccusage`. The dashboard's [Tokens tab](/features/dashboard#the-tokens-tab) shows the tokens per hour and per day, for the trend over time.
 
 When accounts share their history, ccam goes by the account Claude Code wrote into the conversation and by its own note of each conversation it moved. Requests whose account neither of them tells are listed as `?`. A conversation you resume by hand as another account still counts for the account it started as.
 

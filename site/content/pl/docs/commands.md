@@ -2,10 +2,10 @@
 title: "Opis poleceń"
 metaTitle: "Opis poleceń ccam"
 description: "Wszystkie polecenia i opcje ccam, od ccam add i ccam <name> po ccam usage, ccam next i ccam doctor."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 Żeby zobaczyć, co polecenie by zrobiło, ale go nie wykonywać, dodaj przed nim `--dry-run`, na przykład `ccam --dry-run work`. Opcja działa przy uruchamianiu Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) oraz z `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` i `doctor --fix`. Polecenia, które tylko odczytują dane, takie jak `list`, `usage`, `share` i `ext`, przyjmują ją, ale i tak niczego nie zmieniają. Pozostałe, w tym `group rename`, odrzucają ją, zamiast się wykonać.
@@ -180,6 +180,7 @@ Folder stanu zawiera:
 - notatki zostawiane przez `/ccam:switch` i hook limitu (`handoff/<account>/<session>.json`);
 - informację, kiedy `ccam pick`, `ccam agent` lub `auto_switch` ostatnio wybrał każde konto (`picks/<name>`; wybór liczy się przez 2 minuty);
 - informację, kiedy rozmowa przeszła na inne konto i na które, przechowywaną przez 180 dni (`moves/<session id>`);
+- tokeny z każdej godziny, które pokazuje [karta Tokens](/features/dashboard#the-tokens-tab) w panelu (`token-hours.json`);
 - podsumowania `--brief`, przechowywane przez 7 dni (`brief/<session>.md`);
 - rozmowy prowadzone przez `ccam agent`, przechowywane przez 30 dni (`agent/<session id>.json`).
 

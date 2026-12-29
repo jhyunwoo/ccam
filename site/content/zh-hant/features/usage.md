@@ -1,10 +1,10 @@
 ---
 title: "所有帳號的用量"
 description: "ccam usage 一次顯示所有 Claude Code 帳號的 5 小時限制、每週限制和各模型的限制，ccam statusline 則在 Claude Code 中顯示帳號和用量。"
-updated: 2026-12-27
+updated: 2026-12-29
 order: 3
 translation: machine
-sourceHash: "964d690e841c"
+sourceHash: "c3865388b679"
 ---
 
 `ccam usage` 會一次列出所有帳號在每項限制中各用了多少：5 小時限制、每週限制，以及各模型自己的每週限制（例如 Fable）。在開始長時間的任務之前，或 Claude Code 提醒你快到限制時，可以用它查看哪個帳號還有剩餘額度。`ccam statusline` 則會在你工作時，把帳號名稱和用量顯示在 Claude Code 的狀態列。如果想看用量背後的 token 數和預估費用，可以用 `ccam ccusage`，它會對每個帳號的對話執行 [ccusage](https://ccusage.com)（[見下文](#tokens-and-costs-ccam-ccusage)）。
@@ -153,12 +153,12 @@ ccam ccusage -a work,side weekly
 
 `-a`（`--account`）會把報告限制在你指定的帳號，可以用名稱或編號指定，以逗號分隔或重複指定選項都行。`blocks --active` 會顯示目前的 5 小時區塊，而每個帳號都有自己的區塊，所以使用時請只指定一個帳號。
 
-如果已安裝 `ccusage`，ccam 會直接執行它，否則執行 `bun x ccusage`，再不行就執行 `npx ccusage@latest`；後兩者會從 npm 下載 ccusage。它們會在 ccam 自己的資料夾（`~/.local/state/ccam/ccusage`）中啟動，而不是你目前所在的資料夾，所以那裡的專案無法透過它的 `node_modules/.bin`、`package.json` 中的 `bin` 或 `.npmrc` 中的 registry 決定要執行什麼。`ccam --dry-run ccusage` 會印出要執行的指令（包括進入該資料夾的 `cd`），但不會實際執行。三者都無法使用時，ccam 會請你安裝 Node.js、Bun 或 ccusage。在 Linux 和 macOS 上，ccusage 會取代 ccam 的行程；在 Windows 上，ccam 會等它結束，並以它的結束代碼結束。在 WSL 中，ccam 會略過位於 Windows 磁碟機上的 `ccusage`、`bun` 或 `npx`，因為它們會以 Windows 程式執行，看不到帳號資料夾。
+`PATH` 中有 Bun 時，ccam 會執行 `bun x --bun ccusage`：由 Bun 執行你安裝的 `ccusage`，或從 npm 下載，過程中不會啟動 Node.js。沒有 Bun 時，如果已安裝 `ccusage`，ccam 就執行它，否則執行 `npx ccusage@latest`，由它下載 ccusage。Bun 和 `npx` 會在 ccam 自己的資料夾（`~/.local/state/ccam/ccusage`）中啟動，而不是你目前所在的資料夾，所以那裡的專案無法透過它的 `node_modules/.bin`、`package.json` 中的 `bin` 或 `.npmrc` 中的 registry 決定要執行什麼。`ccam --dry-run ccusage` 會印出要執行的指令（包括進入該資料夾的 `cd`），但不會實際執行。三者都無法使用時，ccam 會請你安裝 Node.js、Bun 或 ccusage。在 Linux 和 macOS 上，ccusage 會取代 ccam 的行程；在 Windows 上，ccam 會等它結束，並以它的結束代碼結束。在 WSL 中，ccam 會略過位於 Windows 磁碟機上的 `ccusage`、`bun` 或 `npx`，因為它們會以 Windows 程式執行，看不到帳號資料夾；如果 WSL 中先找到的是 Windows 的 `ccusage`，ccam 會啟動安裝在 Linux 中的那一個，或讓 Bun 下載。
 
 - 報告涵蓋資料夾中有對話（也就是有 `projects` 資料夾）的帳號。多個帳號透過群組共用的對話只會計算一次。
 - 使用 `-a` 時，透過群組共用對話記錄的帳號會帶入整個群組的對話，ccam 也會說明是哪些帳號的對話：`ccam: work shares its conversation history with personal, so the report counts their conversations too`。
 - 除非你指定其中一個，否則 ccusage 也會回報它找到的其他程式設計工具（例如 Codex）：`ccam ccusage claude daily` 只統計 Claude Code。
-- 由 ccam 執行時，ccusage 只會從 `./.ccusage` 和各帳號資料夾讀取它的設定（`ccusage.json`）。`--config` 可以指定其他檔案：`ccam ccusage daily --config ~/.config/claude/ccusage.json`。由於 `bun x` 和 `npx` 會在 ccam 自己的資料夾中啟動，如果 `./.ccusage/ccusage.json` 存在，而你又沒有指定檔案，ccam 會用 `--config` 把這個檔案傳給它們；相對路徑的 `--config` 也會改成完整路徑再傳入。這時 ccusage 會以 ccam 的資料夾為基準解讀其他相對路徑（例如 `--pi-path`），所以這些路徑請寫成完整路徑。
+- 由 ccam 執行時，ccusage 只會從 `./.ccusage` 和各帳號資料夾讀取它的設定（`ccusage.json`）。`--config` 可以指定其他檔案：`ccam ccusage daily --config ~/.config/claude/ccusage.json`。由於 Bun 和 `npx` 會在 ccam 自己的資料夾中啟動，如果 `./.ccusage/ccusage.json` 存在，而你又沒有指定檔案，ccam 會用 `--config` 把這個檔案傳給它們；相對路徑的 `--config` 也會改成完整路徑再傳入。這時 ccusage 會以 ccam 的資料夾為基準解讀其他相對路徑（例如 `--pi-path`），所以這些路徑請寫成完整路徑。
 - ccusage 會把路徑中含有逗號的資料夾當成兩個資料夾，所以 ccam 會拒絕這樣的資料夾並指出是哪個帳號；請用 `-a` 把這個帳號排除在外。
 - `ccusage` 是 ccam 的指令，所以名為 ccusage 的帳號要用 `ccam run ccusage` 啟動；`ccam doctor` 也會提醒這一點。
 
@@ -170,7 +170,7 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens` 會根據這台電腦上的對話，計算過去 24 小時內送出和收到的 token 數，先依帳號統計，再列出最近 25 個提示詞各自的數字。`--hours` 可以往回看更久，`--limit` 設定列出多少個提示詞（0 表示只顯示總計），`-a` 則只看一個帳號。它只顯示數字、時間、模型和專案資料夾的名稱，絕不顯示提示詞或回覆的內容。它不需要其他程式；想看費用的話，請用 `ccam ccusage`。
+`ccam tokens` 會根據這台電腦上的對話，計算過去 24 小時內送出和收到的 token 數，先依帳號統計，再列出最近 25 個提示詞各自的數字。`--hours` 可以往回看更久，`--limit` 設定列出多少個提示詞（0 表示只顯示總計），`-a` 則只看一個帳號。它只顯示數字、時間、模型和專案資料夾的名稱，絕不顯示提示詞或回覆的內容。它不需要其他程式；想看費用的話，請用 `ccam ccusage`。儀表板的 [Tokens 分頁](/features/dashboard#the-tokens-tab)會顯示每小時和每天的 token 數，方便觀察長期趨勢。
 
 帳號共用對話記錄時，ccam 依據 Claude Code 寫入對話的帳號，以及它自己為每段移轉的對話所做的記錄來判斷。如果兩者都無法判斷某些請求屬於哪個帳號，這些請求會列為 `?`。你自己用另一個帳號接續的對話，仍然算在它原本開始的帳號上。
 

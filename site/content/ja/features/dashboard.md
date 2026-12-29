@@ -1,10 +1,10 @@
 ---
 title: "ダッシュボード"
 description: "ターミナルでccamを実行すると、アカウント、グループ、フォルダーのルール、拡張機能、点検結果の全画面ダッシュボードが開きます。変更はどれも先に計画を表示します。"
-updated: 2026-12-22
+updated: 2026-12-29
 order: 10
 translation: machine
-sourceHash: "0d72b4ad7953"
+sourceHash: "32de8eb6ee09"
 ---
 
 引数なしの`ccam`は、標準入力と標準出力がターミナルなら全画面のダッシュボードを開き、そうでなければ`ccam list`と同じ一覧を出力します。ダッシュボードにはすべてのアカウントが使用量やグループとともに並び、コマンドと同じ操作をここで行えます。起動、追加、ログイン、グループの変更、フォルダーのルールの設定、バックグラウンドセッションの一覧表示、点検と修復です。アカウントを起動するか、バックグラウンドセッションにアタッチするとダッシュボードは閉じます。アカウントの追加やログインでは少しの間ターミナルを明け渡し、終わるとダッシュボードに戻ります。
@@ -12,7 +12,7 @@ sourceHash: "0d72b4ad7953"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "0d72b4ad7953"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-タブ名の下の行は、今のタブの役割を1文で説明します。幅の広いターミナルでは、Accountsタブに各アカウントのメールアドレスも表示されます。幅がおよそ100列以上のターミナルでは、どのタブでも、タブの行の末尾に[`auto_switch`](/features/auto-switch)が有効かどうかが表示されます（LinuxとmacOSのみ。Windowsでは無視されます）。[Settingsタブ](#the-settings-tab)で、有効と無効を切り替えられます。有効にしている場合は、動作に足りないものをHealthタブが挙げます。必要なのは、Claude Code 2.1.214以降と、Claudeのサブスクリプションでログインするすべてのアカウントで有効になっているccamプラグインです。[優先順位](/docs/account-selection#priority)が有効なあいだは、タブの行に余裕があれば`priority on`とも表示され、Accountsタブには`Prio`列が加わります（優先順位がないアカウントは`-`）。アカウントをデフォルト以外の[戦略](/docs/account-selection#choosing-by-usage)で選ぶときは、余裕があればタブの行に戦略名も表示されます：`by weekly reset`、`by 5-hour reset`、`by balance`。幅の狭いターミナルでは、先に`priority on`が、次に戦略名が省かれます。
+タブ名の下の行は、今のタブの役割を1文で説明します。幅の広いターミナルでは、Accountsタブに各アカウントのメールアドレスも表示されます。幅がおよそ92列以上のターミナルでは、どのタブでも、タブの行の末尾に[`auto_switch`](/features/auto-switch)が有効かどうかが表示されます（LinuxとmacOSのみ。Windowsでは無視されます）。[Settingsタブ](#the-settings-tab)で、有効と無効を切り替えられます。有効にしている場合は、動作に足りないものをHealthタブが挙げます。必要なのは、Claude Code 2.1.214以降と、Claudeのサブスクリプションでログインするすべてのアカウントで有効になっているccamプラグインです。[優先順位](/docs/account-selection#priority)が有効なあいだは、タブの行に余裕があれば`priority on`とも表示され、Accountsタブには`Prio`列が加わります（優先順位がないアカウントは`-`）。アカウントをデフォルト以外の[戦略](/docs/account-selection#choosing-by-usage)で選ぶときは、余裕があればタブの行に戦略名も表示されます：`by weekly reset`、`by 5-hour reset`、`by balance`。幅の狭いターミナルでは、先に`priority on`が、次に戦略名が省かれます。
 
 ダッシュボードは開くたびに、ccamの新しいリリースが出ていないかをバックグラウンドでGitHubに問い合わせます。最初の画面がこの問い合わせを待つことはなく、オフラインのときは何も表示しません。新しいリリースがあれば、タイトルの下の行で知らせます。
 
@@ -46,6 +46,7 @@ sourceHash: "0d72b4ad7953"
 | --- | --- | --- |
 | Accounts | 番号、名前、メールアドレス、5時間・週間・Fableの使用量と各リセットまでの時間、最終使用、グループ。`✔`はデフォルト、`▸`はこのフォルダーのアカウント、`•`は実行中（ccamを通さずに起動したClaude Code、つまり素の`claude`、IDE、バックグラウンドセッションとそのデーモンも含む）、`↻`は未使用の上限リセットあり | 後述 |
 | Agents | [`ccam agents`](/features/agents)の一覧と同じ内容。すべてのアカウントのバックグラウンドセッションと開いているセッションを、状態、フォルダー、開始時刻とともに表示（後述） | `enter`でアタッチ（`ccam attach`と同じ）、`x`で停止、`r`で再読み込み |
+| Tokens | 全アカウントまたは1つのアカウントが送受信したトークン数を、時間ごとまたは日ごとにグラフと表で表示（後述） | `d`で時間・日の切り替え、`a`で次のアカウント、`↑`/`↓`で移動、`r`で数え直し |
 | Groups | 各グループの共有項目と所属アカウント、どのグループにも入っていないアカウント | `enter`で編集、`n`で新規作成、`e`で名前の変更、`x`で削除 |
 | Folders | [`ccam folder`](/features/folder)のルールと、ここで適用されるルール。シンボリックリンクを通ってたどり着いたフォルダーでも正しく判定（新しいルールはリンクを解決したパスで保存） | `n`でここで使うアカウントを設定、`enter`で変更、`x`で削除 |
 | Extensions | [`ccam ext`](/features/ext)の表示内容。各拡張機能を提供元のグループとともに一度ずつ表示し、`off:`にはプラグインが有効になっていないアカウントを表示。このフォルダーだけに適用されるアカウント独自のサーバー、`This folder's project`、どのアカウントにも属さない問題も表示 | `r`で再読み込み |
@@ -53,7 +54,7 @@ sourceHash: "0d72b4ad7953"
 | Health | [`ccam doctor`](/features/doctor)の報告内容を、アカウントごとのボックスで表示（後述） | `f`で選択中のボックスを修復、`F`ですべて修復（`doctor --fix`）、`↑`/`↓`でボックス間を移動 |
 | Settings | [優先順位](/docs/account-selection#priority)が有効かどうか、アカウントを[使用量で選ぶ](/docs/account-selection#choosing-by-usage)方法、[`auto_switch`](/features/auto-switch)が有効かどうか（後述） | `↑`/`↓`で移動、`enter`でオン・オフの切り替え、または選択 |
 
-`←`/`→`か`Tab`でタブを切り替え、`?`で今のタブのキーを一覧できます。`r`は短時間のキャッシュを使わずに使用量を取り直し、期限切れのアクセストークンも更新したうえで、Agents、Extensions、Sign-ins、Healthの各タブを読み込み直します。`q`か`Esc`で終了します。送信済みのトークン更新がある場合、終了とアカウントの起動は、その応答を待ってからになります。サーバーがリフレッシュトークンを入れ替えている可能性があり、新しいログインはその応答の中にしかないからです。
+`←`/`→`か`Tab`でタブを切り替え、`?`で今のタブのキーを一覧できます。`r`は短時間のキャッシュを使わずに使用量を取り直し、期限切れのアクセストークンも更新したうえで、Agents、Tokens、Extensions、Sign-ins、Healthの各タブを読み込み直します。`q`か`Esc`で終了します。送信済みのトークン更新がある場合、終了とアカウントの起動は、その応答を待ってからになります。サーバーがリフレッシュトークンを入れ替えている可能性があり、新しいログインはその応答の中にしかないからです。
 
 ## Accountsタブのキー
 
@@ -108,7 +109,7 @@ Healthタブは、開いたときに[`ccam doctor`](/features/doctor)と同じ�
 Agentsタブには、[`ccam agents`](/features/agents)が出力する内容、つまりすべてのアカウントのバックグラウンドセッションと開いているセッションが、それぞれが属するアカウントとともに表示されます。タブを初めて開いたとき、`r`を押したとき、セッションを停止したあと、設定が変わったあとに、すべてのアカウントのClaude Codeへ同時に問い合わせ（`claude agents --json`、タイムアウトはそれぞれ15秒）、すべてが応答するまで`Asking every account's Claude Code for its sessions…`と表示します。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -125,6 +126,37 @@ Agentsタブには、[`ccam agents`](/features/agents)が出力する内容、�
 
 バックグラウンドセッションで`Enter`を押すと、ダッシュボードを閉じ、`ccam attach <id>`と同じように、そのセッションを起動したアカウントでこのターミナルに開きます。ダッシュボードには戻りません（Claude Codeでは、`←`でエージェントビューに、`Ctrl+Z`でシェルに移れます）。開いているセッションにはIDがないので、`Enter`や`x`を押しても、バックグラウンドセッションでないと操作できないと表示されるだけです。`x`は、`No, keep it`を選んだ状態で確認を求めます（``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.``）。Yesを選ぶと、ccamはそのアカウントで`claude stop <id>`を実行し、``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again``と表示するか停止できなかった理由を示して、一覧を読み込み直します。
 
+## Tokensタブ
+
+Tokensタブは、各アカウントが1時間ごとに使ったトークン数を表示するので、作業した時間帯と、日を追った変化がわかります。数えるのは[`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)と同じリクエストで、このコンピューター上の会話が対象です。claude.aiでの利用や、ほかのコンピューターで使った同じアカウントの分は含まれません。
+
+```console
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
+ Tokens sent and received per hour, from the conversations on this computer.
+
+ Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+
+ 246.5M │          █
+        │          █▂                 ▂     ▆                                             ▁
+        │    ▁▆    ██                 █▂  ▁ █                  ▄ ▁▅▅ ▂                   ▄█
+        │    ███ ▄▅██▆   ▇            ██ ▇████               ▁▂█ ███▄█   ▁           ▃▅▁ ██
+        │   ▂███▅█████▄ ▅█▇         ▃▇██▅█████▅ ▆▇█         ▃███▆█████▅ ▇█▅         ▄███▇██
+      0 └─────────────────────────────────────────────────────────────────────────────────▲
+                12:00       12-27       12:00       12-28       12:00       12-29
+
+    Hour          Tokens     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+   ↓ 141 more
+
+ d for days · a for one account · r to count again · ? for shortcuts
+```
+
+グラフでは右端、表では一番上が最新の時間で、`▲`は選択中の時間を示します。`Tokens`は`Sent`と`Received`の合計です。`Sent`はリクエストが運ぶすべて、つまり新しい入力、プロンプトキャッシュから読み込んだ分、キャッシュに書き込んだ分です。`From cache`は、そのうちキャッシュから読み込んだ割合です。`d`で時間ごと（直近30日間）と日ごとを切り替え、`a`で全アカウントから、トークンのある各アカウントへ順に移ります。`?`は、どのアカウントかを特定できないリクエストと、削除したアカウントを表します。22行未満のターミナルでは、グラフを省いて表だけを表示します。
+
+Claude Codeは古い会話を削除します（`cleanupPeriodDays`で指定しなければ30日後）。そのためccamは、時間ごとの数値を`~/.local/state/ccam/token-hours.json`に保存します。保存するのは時刻、アカウント名、数だけで、プロンプトや応答の本文は含みません。初めてタブを開くと、ccamは直近30日分を読み込むため、数秒かかることがあります。その後は、前回以降に増えた分だけを読みます。数えるのはタブを開いたときと`r`を押したときだけで、バックグラウンドでは何も動きません。抜けが出ないように、少なくとも30日に一度はタブを開いてください。
+
 ## Sign-insタブ
 
 MCPサーバーへのサインインはアカウントごとに別々なので、5つのアカウントが読み込むサーバーなら5回サインインが必要です。Sign-insタブはそれらを1つの画面にまとめて表示し、サインインを代わりに始めます。タブを開いたときと`r`を押したとき、ccamは今のフォルダーで、すべてのアカウントとして同時に`claude mcp list`を実行し（タイムアウトはそれぞれ60秒）、`Needs authentication`と報告されたサーバーを残します。対象は、アカウント自身のサーバー、このフォルダーで承認済みのプロジェクトのサーバー、プラグインのサーバー、claude.aiのコネクターです。デフォルトの`mcp_strategy = "flag"`のグループからしか受け取っていないサーバーは一覧に出ません。ccamはそれらをセッションの起動時にしかClaude Codeに渡さないため、`claude mcp list`や`claude mcp login`からは見えないからです。`mcp_strategy = "sync"`の場合やRemote Controlのためにアカウントの`.claude.json`へコピーされたグループのサーバーは、一覧に出ます（[MCPの共有](/features/mcp#how-it-works)）。
@@ -132,7 +164,7 @@ MCPサーバーへのサインインはアカウントごとに別々なので�
 行は、`Checking 3 accounts…`の下に、アカウントが応答した順に現れます。すべてのアカウントが応答すると、ccamは行ごとにそのアカウントとして`claude mcp login <server> --no-browser`を実行します。同時に実行するのは6つまでで、残りの行は空きが出るまで`queued`と表示されます。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -162,7 +194,7 @@ SSHで接続したマシンでは、ブラウザーは別のコンピュータ�
 Settingsタブには、1つのアカウントではなく、すべてのアカウントに共通する設定が並びます。`↑`/`↓`で6つの行の間を移動し、`Enter`でカーソルのある行を変更します。変更はそのつど`config.toml`に保存され、ステータスラインに何が変わったかが表示されます。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  How ccam chooses accounts and what it does at a usage limit.
 
  Priority

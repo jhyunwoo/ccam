@@ -2,10 +2,10 @@
 title: 명령어 레퍼런스
 metaTitle: ccam 명령어 레퍼런스
 description: "ccam add와 ccam <name>부터 ccam usage, ccam next, ccam doctor까지 ccam의 모든 명령과 옵션을 정리했습니다."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 명령이 실제로 무엇을 할지 실행하지 않고 보려면 명령 앞에 `--dry-run`을 붙이세요. 예를 들면 `ccam --dry-run work`입니다. Claude Code를 시작하는 명령(`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`)과 `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall`, `doctor --fix`에서 동작합니다. `list`, `usage`, `share`, `ext`처럼 읽기만 하는 명령은 받아들이지만 어차피 아무것도 바꾸지 않습니다. 나머지 명령은 `group rename`을 포함해 실행하지 않고 거부합니다.
@@ -180,6 +180,7 @@ MCP 로그인은 복사하지 않습니다. 복사한 로그인은 다른 보유
 - `/ccam:switch`와 한도 훅이 남긴 메모(`handoff/<account>/<session>.json`)
 - `ccam pick`, `ccam agent`, `auto_switch`가 각 계정을 마지막으로 고른 시각(`picks/<name>`. 고른 시각은 2분 동안 유효)
 - 대화가 다른 계정으로 옮겨 간 시각과 옮겨 간 계정, 180일 동안 보관(`moves/<session id>`)
+- 대시보드의 [Tokens 탭](/features/dashboard#the-tokens-tab)이 보여 주는 시간별 토큰 수(`token-hours.json`)
 - 7일 동안 보관하는 `--brief`의 요약(`brief/<session>.md`)
 - 30일 동안 보관하는 `ccam agent`의 대화 기록(`agent/<session id>.json`)
 

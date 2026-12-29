@@ -2,10 +2,10 @@
 title: "コマンドリファレンス"
 metaTitle: "ccamコマンドリファレンス"
 description: "ccam addやccam <name>から、ccam usage、ccam next、ccam doctorまで、ccamのすべてのコマンドとオプションをまとめています。"
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 コマンドの前に`--dry-run`を付けると、実際には実行せずに、何をするかだけを確認できます（例：`ccam --dry-run work`）。使えるのは、Claude Codeを起動するとき（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）と、`group`、`migrate`、`folder`、`shortcut`、`pick`、`config`、`update`、`uninstall`、`doctor --fix`です。`list`、`usage`、`share`、`ext`のように読み取るだけのコマンドは、このオプションを受け付けますが、もともと何も変更しません。それ以外のコマンドは、`group rename`も含めてこのオプションを受け付けず、実行しません。
@@ -180,6 +180,7 @@ MCPのサインインはコピーしません。コピーしたサインイン�
 - `/ccam:switch`と上限のフックが残すメモ（`handoff/<account>/<session>.json`）
 - `ccam pick`、`ccam agent`、`auto_switch`が各アカウントを最後に選んだ日時（`picks/<name>`。選択は2分間有効）
 - 会話を別のアカウントに移した日時と移した先（`moves/<session id>`、180日間保存）
+- ダッシュボードの[Tokensタブ](/features/dashboard#the-tokens-tab)が表示する、時間ごとのトークン数（`token-hours.json`）
 - `--brief`の要約（`brief/<session>.md`、7日間保存）
 - `ccam agent`が実行した会話（`agent/<session id>.json`、30日間保存）
 

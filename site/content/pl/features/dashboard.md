@@ -1,10 +1,10 @@
 ---
 title: "Panel"
 description: "ccam w terminalu otwiera pełnoekranowy panel z kontami, grupami, regułami folderów, rozszerzeniami i sprawdzeniami; każda zmiana najpierw pokazuje plan."
-updated: 2026-12-22
+updated: 2026-12-29
 order: 10
 translation: machine
-sourceHash: "0d72b4ad7953"
+sourceHash: "32de8eb6ee09"
 ---
 
 Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe wejście i wyjście są podłączone do terminala; w przeciwnym razie wypisuje to samo co `ccam list`. Panel pokazuje użycie i grupy każdego konta, a przy tym robi to samo co polecenia: uruchamia konta, dodaje je i loguje, zmienia grupy, ustawia reguły folderów, wyświetla sesje w tle, sprawdza i naprawia. Uruchomienie konta albo podłączenie się do sesji w tle zamyka panel. Przy dodawaniu konta lub logowaniu panel na chwilę oddaje terminal, a potem do niego wraca.
@@ -12,7 +12,7 @@ Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ Polecenie `ccam` bez argumentów otwiera pełnoekranowy panel, o ile standardowe
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-Wiersz pod nazwami kart jednym zdaniem wyjaśnia, do czego służy bieżąca karta. W szerszym terminalu karta Accounts pokazuje też adres e-mail każdego konta. W terminalu o szerokości około 100 kolumn lub większej koniec wiersza z kartami pokazuje na każdej karcie, czy włączone jest [`auto_switch`](/features/auto-switch) (Linux i macOS; Windows je ignoruje); włącza je lub wyłącza [karta Settings](#the-settings-tab). Gdy jest włączone, karta Health wymienia, czego mu jeszcze brakuje: Claude Code 2.1.214 lub nowszego oraz pluginu ccam włączonego na każdym koncie, które loguje się subskrypcją Claude. Gdy [priorytety](/docs/account-selection#priority) są włączone, wiersz z kartami mówi też `priority on`, jeśli jest na to miejsce, a karta Accounts dodaje kolumnę `Prio` (`-` oznacza brak). Gdy konta wybiera [strategia](/docs/account-selection#choosing-by-usage) inna niż domyślna, wiersz z kartami podaje jej nazwę, jeśli jest na to miejsce: `by weekly reset`, `by 5-hour reset` lub `by balance`. W wąskim terminalu znika najpierw `priority on`, potem strategia.
+Wiersz pod nazwami kart jednym zdaniem wyjaśnia, do czego służy bieżąca karta. W szerszym terminalu karta Accounts pokazuje też adres e-mail każdego konta. W terminalu o szerokości około 92 kolumn lub większej koniec wiersza z kartami pokazuje na każdej karcie, czy włączone jest [`auto_switch`](/features/auto-switch) (Linux i macOS; Windows je ignoruje); włącza je lub wyłącza [karta Settings](#the-settings-tab). Gdy jest włączone, karta Health wymienia, czego mu jeszcze brakuje: Claude Code 2.1.214 lub nowszego oraz pluginu ccam włączonego na każdym koncie, które loguje się subskrypcją Claude. Gdy [priorytety](/docs/account-selection#priority) są włączone, wiersz z kartami mówi też `priority on`, jeśli jest na to miejsce, a karta Accounts dodaje kolumnę `Prio` (`-` oznacza brak). Gdy konta wybiera [strategia](/docs/account-selection#choosing-by-usage) inna niż domyślna, wiersz z kartami podaje jej nazwę, jeśli jest na to miejsce: `by weekly reset`, `by 5-hour reset` lub `by balance`. W wąskim terminalu znika najpierw `priority on`, potem strategia.
 
 Przy każdym otwarciu panel sprawdza w tle na GitHub, czy jest nowsze wydanie ccam. Pierwszy ekran nigdy na to nie czeka, a bez dostępu do sieci nic się nie pojawia. Gdy nowsze wydanie jest dostępne, poleca je wiersz pod tytułem:
 
@@ -46,6 +46,7 @@ Przy dwóch lub więcej kontach wiersz nad tabelą pokazuje, jaka część limit
 | --- | --- | --- |
 | Accounts | numer, nazwa, adres e-mail, użycie 5-godzinne, tygodniowe i Fable z czasem do każdego resetu, ostatnie użycie, grupy; `✔` konto domyślne, `▸` konto tego folderu, `•` działa (także Claude Code uruchomiony bez ccam: zwykłe `claude`, IDE, sesje w tle i ich demon), `↻` ma niewykorzystany reset limitu | poniżej |
 | Agents | to, co wyświetla [`ccam agents`](/features/agents): sesje w tle i otwarte sesje wszystkich kont, z ich stanem, folderem i czasem startu (poniżej) | `enter` podłączenie (jak `ccam attach`), `x` zatrzymanie, `r` ponowne wczytanie |
+| Tokens | tokeny wysłane i odebrane w każdej godzinie lub każdego dnia, dla wszystkich kont albo dla jednego, na wykresie i w tabeli (poniżej) | `d` godziny lub dni, `a` następne konto, `↑`/`↓` ruch, `r` ponowne liczenie |
 | Groups | każda grupa, co współdzieli i jakie ma konta, a także konta spoza grup | `enter` edycja, `n` nowa grupa, `e` zmiana nazwy, `x` usunięcie |
 | Folders | reguły [`ccam folder`](/features/folder) i reguła, która obowiązuje tutaj, także po wejściu do folderu przez dowiązanie symboliczne (nowe reguły ccam zapisuje z rozwiązanymi dowiązaniami) | `n` użycie konta w tym folderze, `enter` zmiana, `x` usunięcie |
 | Extensions | to, co pokazuje [`ccam ext`](/features/ext): każde rozszerzenie raz, z grupami, z których pochodzi, `off:` z kontami, na których plugin nie jest włączony, własne serwery konta obowiązujące tylko w tym folderze, `This folder's project` oraz problemy, które nie dotyczą żadnego konta | `r` ponowne wczytanie |
@@ -53,7 +54,7 @@ Przy dwóch lub więcej kontach wiersz nad tabelą pokazuje, jaka część limit
 | Health | wyniki [`ccam doctor`](/features/doctor), w osobnej ramce dla każdego konta (poniżej) | `f` naprawa zaznaczonej ramki, `F` naprawa wszystkiego (`doctor --fix`), `↑`/`↓` przejście między ramkami |
 | Settings | czy [priorytety](/docs/account-selection#priority) są włączone, jak konta są [wybierane według użycia](/docs/account-selection#choosing-by-usage) i czy [`auto_switch`](/features/auto-switch) jest włączone (poniżej) | `↑`/`↓` przejście, `enter` włączenie lub wyłączenie albo wybór |
 
-`←`/`→` lub `Tab` przełączają karty, a `?` wyświetla klawisze bieżącej karty. `r` odświeża użycie z pominięciem krótkotrwałej pamięci podręcznej, odnawia wygasłe tokeny dostępu i ponownie wczytuje karty Agents, Extensions, Sign-ins i Health. `q` lub `Esc` zamyka panel. Przed zamknięciem panelu lub uruchomieniem konta panel czeka na odpowiedź na wysłane już odnowienie: serwer mógł wymienić token odświeżania, a ważny login jest tylko w tej odpowiedzi.
+`←`/`→` lub `Tab` przełączają karty, a `?` wyświetla klawisze bieżącej karty. `r` odświeża użycie z pominięciem krótkotrwałej pamięci podręcznej, odnawia wygasłe tokeny dostępu i ponownie wczytuje karty Agents, Tokens, Extensions, Sign-ins i Health. `q` lub `Esc` zamyka panel. Przed zamknięciem panelu lub uruchomieniem konta panel czeka na odpowiedź na wysłane już odnowienie: serwer mógł wymienić token odświeżania, a ważny login jest tylko w tej odpowiedzi.
 
 ## Klawisze na karcie Accounts
 
@@ -108,7 +109,7 @@ Po otwarciu karta Health wykonuje sprawdzenia [`ccam doctor`](/features/doctor) 
 Karta Agents pokazuje to, co wypisuje [`ccam agents`](/features/agents): sesje w tle i otwarte sesje wszystkich kont, każdą z kontem, do którego należy. Panel odpytuje naraz Claude Code wszystkich kont (`claude agents --json`, z limitem czasu 15 sekund dla każdego konta) przy pierwszym otwarciu karty, po `r`, po zatrzymaniu sesji i po zmianie konfiguracji. Dopóki nie odpowiedzą wszystkie konta, karta wyświetla `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -125,6 +126,37 @@ Karta Agents pokazuje to, co wypisuje [`ccam agents`](/features/agents): sesje w
 
 `Enter` na sesji w tle zamyka panel i otwiera tę sesję w bieżącym terminalu jako jej konto, tak jak `ccam attach <id>`. Panel już nie wraca (w Claude Code `←` przechodzi do widoku agentów, a `Ctrl+Z` do powłoki). Otwarta sesja nie ma identyfikatora, więc `Enter` i `x` informują tylko, że potrzebna jest sesja w tle. `x` najpierw pyta, z zaznaczonym `No, keep it`: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Po potwierdzeniu ccam uruchamia `claude stop <id>` jako to konto, wyświetla ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` albo powód niepowodzenia i wczytuje listę od nowa.
 
+## Karta Tokens
+
+Karta Tokens pokazuje, ile tokenów konta zużyły w każdej godzinie, dzięki czemu widzisz, kiedy toczyła się praca i jak zmienia się ona z dnia na dzień. Liczy te same żądania co [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), na podstawie rozmów zapisanych na tym komputerze: bez claude.ai i bez tych samych kont na innym komputerze.
+
+```console
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
+ Tokens sent and received per hour, from the conversations on this computer.
+
+ Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+
+ 246.5M │          █
+        │          █▂                 ▂     ▆                                             ▁
+        │    ▁▆    ██                 █▂  ▁ █                  ▄ ▁▅▅ ▂                   ▄█
+        │    ███ ▄▅██▆   ▇            ██ ▇████               ▁▂█ ███▄█   ▁           ▃▅▁ ██
+        │   ▂███▅█████▄ ▅█▇         ▃▇██▅█████▅ ▆▇█         ▃███▆█████▅ ▇█▅         ▄███▇██
+      0 └─────────────────────────────────────────────────────────────────────────────────▲
+                12:00       12-27       12:00       12-28       12:00       12-29
+
+    Hour          Tokens     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+   ↓ 141 more
+
+ d for days · a for one account · r to count again · ? for shortcuts
+```
+
+Najnowsza godzina jest po prawej stronie wykresu i na górze tabeli, a `▲` wskazuje zaznaczoną. `Tokens` to `Sent` plus `Received`. `Sent` to wszystko, co niesie żądanie: nowe dane wejściowe, to, co odczytano z pamięci podręcznej promptów, i to, co do niej zapisano; `From cache` to część, która została z niej odczytana. `d` przełącza między godzinami (ostatnie 30 dni) a dniami, a `a` przechodzi od wszystkich kont do kolejnych kont, które mają tokeny. `?` oznacza żądania, których konta nic nie wskazuje, oraz usunięte konta. W terminalu mającym mniej niż 22 wiersze tabela wyświetla się bez wykresu.
+
+Claude Code usuwa stare rozmowy – po 30 dniach, chyba że `cleanupPeriodDays` stanowi inaczej – dlatego ccam przechowuje liczby z każdej godziny w `~/.local/state/ccam/token-hours.json`: czasy, nazwy kont i liczniki, nigdy treść promptu ani odpowiedzi. Przy pierwszym otwarciu karty ccam odczytuje ostatnie 30 dni, co może potrwać kilka sekund; później tylko to, co przybyło od ostatniego razu. Liczy, gdy otwierasz kartę i po naciśnięciu `r`, a w tle nic nie działa, więc otwieraj kartę co najmniej raz na 30 dni, żeby nie powstała luka.
+
 ## Karta Sign-ins
 
 Każde konto ma własne logowania do serwerów MCP, więc serwer, który wczytuje pięć kont, wymaga pięciu logowań. Karta Sign-ins zbiera je wszystkie na jednym ekranie i sama je uruchamia. Gdy otworzysz kartę lub naciśniesz `r`, ccam uruchamia `claude mcp list` jednocześnie jako każde konto w bieżącym folderze, z limitem czasu 60 sekund dla każdego konta, i zostawia serwery, które polecenie oznacza jako `Needs authentication`: własne serwery konta, zatwierdzone serwery projektu z tego folderu, serwery pluginów i konektory claude.ai. Serwery, które konto dostaje wyłącznie od grupy z domyślną strategią `mcp_strategy = "flag"`, nie trafiają na listę, bo ccam przekazuje je Claude Code dopiero przy uruchamianiu sesji, a ani `claude mcp list`, ani `claude mcp login` ich nie widzą. Serwery grupy skopiowane do pliku `.claude.json` konta, przy `mcp_strategy = "sync"` albo na potrzeby Remote Control, są na liście ([współdzielenie MCP](/features/mcp#how-it-works)).
@@ -132,7 +164,7 @@ Każde konto ma własne logowania do serwerów MCP, więc serwer, który wczytuj
 Wiersze pojawiają się w miarę, jak konta odpowiadają, pod napisem `Checking 3 accounts…`. Gdy odpowiedzą wszystkie, ccam uruchamia dla każdego wiersza `claude mcp login <server> --no-browser` jako jego konto, najwyżej sześć naraz; pozostałe wiersze pokazują `queued`, dopóki nie zwolni się miejsce.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -162,7 +194,7 @@ Logowania trwają, gdy przeglądasz inne karty. Zatrzymują się, gdy panel się
 Karta Settings zawiera wybory, które dotyczą wszystkich kont, a nie jednego. `↑`/`↓` przechodzą między jej sześcioma wierszami, a `Enter` zmienia wiersz pod kursorem. Każda zmiana jest od razu zapisywana w `config.toml`, a pasek stanu mówi, co się zmieniło.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  How ccam chooses accounts and what it does at a usage limit.
 
  Priority

@@ -2,10 +2,10 @@
 title: "Befehlsreferenz"
 metaTitle: "ccam-Befehlsreferenz"
 description: "Alle Befehle und Optionen von ccam, von ccam add und ccam <name> bis zu ccam usage, ccam next und ccam doctor."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 Setze `--dry-run` vor einen Befehl, um zu sehen, was er tun würde, ohne dass er es tut, zum Beispiel `ccam --dry-run work`. Das geht beim Starten von Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) und bei `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` und `doctor --fix`. Befehle, die nur lesen, etwa `list`, `usage`, `share` und `ext`, nehmen die Option an und ändern ohnehin nichts. Alle übrigen lehnen sie ab und laufen dann gar nicht, auch `group rename`.
@@ -180,6 +180,7 @@ Im Zustandsordner liegen:
 - die Notizen, die `/ccam:switch` und der Limit-Hook hinterlassen (`handoff/<account>/<session>.json`);
 - wann `ccam pick`, `ccam agent` oder `auto_switch` jedes Konto zuletzt gewählt haben (`picks/<name>`; eine Wahl zählt 2 Minuten lang);
 - wann ein Gespräch zu einem anderen Konto gewechselt ist und zu welchem, 180 Tage lang aufbewahrt (`moves/<session id>`);
+- die Tokens jeder Stunde, die der [Tab Tokens](/features/dashboard#the-tokens-tab) des Dashboards zeigt (`token-hours.json`);
 - die Zusammenfassungen von `--brief`, 7 Tage lang aufbewahrt (`brief/<session>.md`);
 - die Gespräche, die `ccam agent` geführt hat, 30 Tage lang aufbewahrt (`agent/<session id>.json`).
 

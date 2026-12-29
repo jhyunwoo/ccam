@@ -1,10 +1,10 @@
 ---
 title: "لوحة التحكم"
 description: "يفتح ccam في الطرفية لوحة تحكم بملء الشاشة تضم الحسابات والمجموعات وقواعد المجلدات والإضافات والفحوص، ويعرض خطة كل تغيير قبل تنفيذه."
-updated: 2026-12-22
+updated: 2026-12-29
 order: 10
 translation: machine
-sourceHash: "0d72b4ad7953"
+sourceHash: "32de8eb6ee09"
 ---
 
 إذا شغّلت `ccam` دون وسائط وكان الإدخال القياسي والمخرج القياسي متصلين بطرفية، فتح لوحة تحكم بملء الشاشة؛ وإلا طبع ما يطبعه `ccam list`. تعرض اللوحة كل حساب مع استخدامه ومجموعاته، وتؤدي عمل الأوامر نفسها: التشغيل، والإضافة، وتسجيل الدخول، وتغيير المجموعات، وضبط قواعد المجلدات، وعرض الجلسات الخلفية، والفحص والإصلاح. وتُغلق اللوحة حين تشغّل حسابًا أو تتصل بجلسة خلفية، أما إضافة حساب أو تسجيل الدخول فيستعيران الطرفية لحظةً ثم تعود اللوحة.
@@ -12,7 +12,7 @@ sourceHash: "0d72b4ad7953"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "0d72b4ad7953"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-يشرح السطر الذي تحت أسماء التبويبات، في جملة واحدة، الغرض من التبويب الحالي. وفي الطرفية الأعرض يعرض تبويب Accounts البريد الإلكتروني لكل حساب أيضًا. وإذا بلغ عرض الطرفية نحو 100 عمود أو أكثر، ترى في آخر سطر التبويبات، أيًّا كان التبويب، هل [`auto_switch`](/features/auto-switch) مفعّل (على Linux وmacOS؛ أما Windows فيتجاهله)؛ ويفعّله [تبويب Settings](#the-settings-tab) أو يوقفه. وحين يكون مفعّلًا، يسرد تبويب Health ما ينقصه بعد: Claude Code 2.1.214 أو أحدث، والمكوّن الإضافي لـ ccam مفعّلًا في كل حساب يسجّل الدخول باشتراك Claude. وما دامت [الأولويات](/docs/account-selection#priority) مفعّلة، يعرض سطر التبويبات أيضًا `priority on` حيث يتسع المكان، ويضيف تبويب Accounts عمودًا اسمه `Prio` (والرمز `-` لمن لا أولوية له). وحين تُختار الحسابات وفق [استراتيجية](/docs/account-selection#choosing-by-usage) غير الافتراضية، يذكرها سطر التبويبات حيث يتسع المكان: `by weekly reset` أو `by 5-hour reset` أو `by balance`. وإذا ضاقت الطرفية، يسقط `priority on` أولًا ثم الاستراتيجية.
+يشرح السطر الذي تحت أسماء التبويبات، في جملة واحدة، الغرض من التبويب الحالي. وفي الطرفية الأعرض يعرض تبويب Accounts البريد الإلكتروني لكل حساب أيضًا. وإذا بلغ عرض الطرفية نحو 92 عمودًا أو أكثر، ترى في آخر سطر التبويبات، أيًّا كان التبويب، هل [`auto_switch`](/features/auto-switch) مفعّل (على Linux وmacOS؛ أما Windows فيتجاهله)؛ ويفعّله [تبويب Settings](#the-settings-tab) أو يوقفه. وحين يكون مفعّلًا، يسرد تبويب Health ما ينقصه بعد: Claude Code 2.1.214 أو أحدث، والمكوّن الإضافي لـ ccam مفعّلًا في كل حساب يسجّل الدخول باشتراك Claude. وما دامت [الأولويات](/docs/account-selection#priority) مفعّلة، يعرض سطر التبويبات أيضًا `priority on` حيث يتسع المكان، ويضيف تبويب Accounts عمودًا اسمه `Prio` (والرمز `-` لمن لا أولوية له). وحين تُختار الحسابات وفق [استراتيجية](/docs/account-selection#choosing-by-usage) غير الافتراضية، يذكرها سطر التبويبات حيث يتسع المكان: `by weekly reset` أو `by 5-hour reset` أو `by balance`. وإذا ضاقت الطرفية، يسقط `priority on` أولًا ثم الاستراتيجية.
 
 وفي كل مرة تُفتح فيها اللوحة، تسأل GitHub في الخلفية هل يوجد إصدار أحدث من ccam. ولا ينتظر الإطار الأول الجواب أبدًا، وإن لم تكن متصلًا بالإنترنت فلا يظهر شيء. وإذا وُجد إصدار أحدث، أوصى به سطر تحت العنوان:
 
@@ -46,6 +46,7 @@ sourceHash: "0d72b4ad7953"
 | --- | --- | --- |
 | Accounts | الرقم والاسم والبريد الإلكتروني، واستخدام الخمس ساعات والاستخدام الأسبوعي واستخدام Fable مع الوقت الباقي حتى كل إعادة ضبط، وآخر استخدام، والمجموعات؛ `✔` الحساب الافتراضي، و`▸` حساب هذا المجلد، و`•` قيد التشغيل (ويشمل Claude Code الذي بدأ دون ccam: `claude` العادي، وبيئات التطوير، والجلسات الخلفية والعملية التي تديرها)، و`↻` يملك إعادة ضبط للحد لم يستخدمها | في الأسفل |
 | Agents | ما يسرده [`ccam agents`](/features/agents): الجلسات الخلفية والجلسات المفتوحة لكل الحسابات، مع حالتها ومجلدها ووقت بدئها (انظر أدناه) | `enter` للاتصال بالجلسة (مثل `ccam attach`)، و`x` لإيقافها، و`r` لإعادة التحميل |
+| Tokens | الرموز المرسلة والمستقبَلة في كل ساعة أو كل يوم، لكل الحسابات أو لحساب واحد، في رسم بياني وجدول (انظر أدناه) | `d` للساعات أو الأيام، و`a` للحساب التالي، و`↑`/`↓` للتنقل، و`r` لإعادة العدّ |
 | Groups | كل مجموعة وما تشاركه وحساباتها، والحسابات التي لا تنتمي إلى أي مجموعة | `enter` للتعديل، و`n` لمجموعة جديدة، و`e` لإعادة التسمية، و`x` للإزالة |
 | Folders | قواعد [`ccam folder`](/features/folder) والقاعدة السارية هنا، حتى لو وصلت إلى المجلد عبر رابط رمزي (تُحفظ القواعد الجديدة بمساراتها الحقيقية بعد حلّ الروابط) | `n` لاستخدام حساب هنا، و`enter` للتغيير، و`x` للإزالة |
 | Extensions | ما يعرضه [`ccam ext`](/features/ext): كل إضافة مرة واحدة مع المجموعات التي تأتي منها، و`off:` للحسابات التي لم يُفعَّل فيها مكوّن إضافي ما، وخوادم الحساب الخاصة التي تسري على هذا المجلد وحده، و`This folder's project`، والمشكلات التي لا تخص أي حساب | `r` لإعادة التحميل |
@@ -53,7 +54,7 @@ sourceHash: "0d72b4ad7953"
 | Health | ما يُبلغ عنه [`ccam doctor`](/features/doctor)، في مربع لكل حساب (انظر أدناه) | `f` لإصلاح المربع المحدد، و`F` لإصلاح الكل (`doctor --fix`)، و`↑`/`↓` للتنقل بين المربعات |
 | Settings | هل [الأولويات](/docs/account-selection#priority) مفعّلة، وكيف [تُختار الحسابات حسب الاستخدام](/docs/account-selection#choosing-by-usage)، وهل [`auto_switch`](/features/auto-switch) مفعّل (انظر أدناه) | `↑`/`↓` للتنقل، و`enter` للتفعيل أو الإيقاف أو الاختيار |
 
-تنتقل بين التبويبات بـ `←`/`→` أو `Tab`، ويسرد `?` مفاتيح التبويب الحالي. ويحدّث `r` أرقام الاستخدام متجاوزًا الذاكرة المؤقتة القصيرة ومجدّدًا رموز الوصول المنتهية، ويعيد تحميل تبويبات Agents وExtensions وSign-ins وHealth. ويُخرجك `q` أو `Esc` من اللوحة، لكن الخروج أو تشغيل حساب ينتظر أي تجديد أُرسل بالفعل: فربما استبدل الخادم رمز التحديث، ولا يحمل تسجيل الدخول الجديد إلا ردّه.
+تنتقل بين التبويبات بـ `←`/`→` أو `Tab`، ويسرد `?` مفاتيح التبويب الحالي. ويحدّث `r` أرقام الاستخدام متجاوزًا الذاكرة المؤقتة القصيرة ومجدّدًا رموز الوصول المنتهية، ويعيد تحميل تبويبات Agents وTokens وExtensions وSign-ins وHealth. ويُخرجك `q` أو `Esc` من اللوحة، لكن الخروج أو تشغيل حساب ينتظر أي تجديد أُرسل بالفعل: فربما استبدل الخادم رمز التحديث، ولا يحمل تسجيل الدخول الجديد إلا ردّه.
 
 ## مفاتيح تبويب Accounts
 
@@ -108,7 +109,7 @@ sourceHash: "0d72b4ad7953"
 يعرض تبويب Agents ما يطبعه [`ccam agents`](/features/agents): الجلسات الخلفية والجلسات المفتوحة لكل الحسابات، مع الحساب الذي تتبعه كل جلسة. ويسأل Claude Code في كل الحسابات دفعة واحدة (`claude agents --json`، بمهلة 15 ثانية لكل حساب) عند أول فتح للتبويب، وعند الضغط على `r`، وبعد إيقاف جلسة، وبعد أي تغيير في الإعدادات، ويعرض `Asking every account's Claude Code for its sessions…` حتى تردّ كلها.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -125,6 +126,37 @@ sourceHash: "0d72b4ad7953"
 
 إذا ضغطت `Enter` على جلسة خلفية، أُغلقت لوحة التحكم وفُتحت الجلسة في هذه الطرفية بحسابها، كما يفعل `ccam attach <id>`، ولا تعود اللوحة بعدها (في Claude Code ينقلك `←` إلى عرض الوكلاء، و`Ctrl+Z` إلى الصدفة). أما الجلسة المفتوحة فليس لها معرّف، لذا يكتفي `Enter` و`x` معها بالتنبيه إلى أن المطلوب جلسة خلفية. ويسألك `x` أولًا، والخيار `No, keep it` محدد: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` فإن وافقت، شغّل ccam الأمر `claude stop <id>` بذلك الحساب، وعرض ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` أو سبب تعذّر الإيقاف، ثم قرأ القائمة من جديد.
 
+## تبويب Tokens
+
+يعرض تبويب Tokens عدد الرموز (tokens) التي استخدمتها الحسابات في كل ساعة، فترى متى جرى العمل وكيف يتغير على مدى الأيام. وهو يحسب الطلبات نفسها التي يحسبها [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)، من المحادثات الموجودة على هذا الحاسوب: فلا يشمل claude.ai، ولا الحسابات نفسها على حاسوب آخر.
+
+```console
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
+ Tokens sent and received per hour, from the conversations on this computer.
+
+ Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+
+ 246.5M │          █
+        │          █▂                 ▂     ▆                                             ▁
+        │    ▁▆    ██                 █▂  ▁ █                  ▄ ▁▅▅ ▂                   ▄█
+        │    ███ ▄▅██▆   ▇            ██ ▇████               ▁▂█ ███▄█   ▁           ▃▅▁ ██
+        │   ▂███▅█████▄ ▅█▇         ▃▇██▅█████▅ ▆▇█         ▃███▆█████▅ ▇█▅         ▄███▇██
+      0 └─────────────────────────────────────────────────────────────────────────────────▲
+                12:00       12-27       12:00       12-28       12:00       12-29
+
+    Hour          Tokens     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+   ↓ 141 more
+
+ d for days · a for one account · r to count again · ? for shortcuts
+```
+
+تقع أحدث ساعة على يمين الرسم البياني وفي أعلى الجدول، وتميّز `▲` الساعة المحددة. و`Tokens` هو مجموع `Sent` و`Received`. أما `Sent` فهو كل ما يحمله الطلب: المدخلات الجديدة، وما يُقرأ من الذاكرة المؤقتة للمطالبات وما يُكتب فيها؛ و`From cache` هو النسبة التي قُرئت منها. ويبدّل `d` بين الساعات (آخر 30 يومًا) والأيام، وينتقل `a` من كل الحسابات إلى كل حساب له رموز. وتمثل `?` الطلبات التي لا يدل شيء على حسابها، والحسابات المُزالة. وفي طرفية تقل صفوفها عن 22 صفًا يظهر الجدول دون الرسم البياني.
+
+يحذف Claude Code المحادثات القديمة، بعد 30 يومًا ما لم يحدد `cleanupPeriodDays` غير ذلك، لذا يحتفظ ccam بأرقام كل ساعة في `~/.local/state/ccam/token-hours.json`: الأوقات وأسماء الحسابات والأعداد، ولا يحتفظ أبدًا بنص مطالبة أو رد. وفي أول مرة تفتح فيها التبويب، يقرأ ccam آخر 30 يومًا، وقد يستغرق ذلك بضع ثوانٍ؛ وبعدها لا يقرأ إلا ما استجد منذ ذلك الحين. وهو يعدّ حين تفتح التبويب وعند الضغط على `r`، ولا يعمل شيء في الخلفية، فافتح التبويب مرة كل 30 يومًا على الأقل حتى لا تبقى فجوة.
+
 ## تبويب Sign-ins
 
 لكل حساب تسجيلات دخوله الخاصة إلى خوادم MCP، فالخادم الذي تحمّله خمسة حسابات يحتاج إلى خمسة تسجيلات دخول. ويجمعها تبويب Sign-ins كلها في شاشة واحدة ويبدؤها نيابةً عنك. فحين تفتح التبويب، وعند الضغط على `r`، يشغّل ccam الأمر `claude mcp list` بكل الحسابات دفعة واحدة في المجلد الحالي، بمهلة 60 ثانية لكل حساب، ويحتفظ بالخوادم التي يُبلغ عنها بالحالة `Needs authentication`: خوادم الحساب الخاصة، وخوادم المشروع المعتمدة في المجلد، وخوادم المكوّنات الإضافية، وموصلات claude.ai. أما الخوادم التي لا يحصل عليها الحساب إلا من مجموعة بالإعداد الافتراضي `mcp_strategy = "flag"` فلا تظهر في القائمة، لأن ccam لا يسلّمها إلى Claude Code إلا عند تشغيل جلسة، فلا يراها `claude mcp list` ولا `claude mcp login`. وفي المقابل تظهر في القائمة خوادم المجموعة المنسوخة إلى ملف `.claude.json` الخاص بالحساب، مع `mcp_strategy = "sync"` أو من أجل Remote Control ([مشاركة MCP](/features/mcp#how-it-works)).
@@ -132,7 +164,7 @@ sourceHash: "0d72b4ad7953"
 تظهر الصفوف كلما ردّ حساب، تحت `Checking 3 accounts…`. وحين تردّ كل الحسابات، يشغّل ccam الأمر `claude mcp login <server> --no-browser` بحساب كل صف، ستة في وقت واحد؛ ويظهر على البقية `queued` حتى يفرغ مكان.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -162,7 +194,7 @@ sourceHash: "0d72b4ad7953"
 يضم تبويب Settings الخيارات التي تسري على كل الحسابات لا على حساب واحد. وتنتقل بين صفوفه الستة بـ `↑`/`↓`، ويغيّر `Enter` الصف الذي عليه المؤشر. ويُحفظ كل تغيير في `config.toml` فورًا، ويذكر سطر الحالة ما تغيّر.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  How ccam chooses accounts and what it does at a usage limit.
 
  Priority

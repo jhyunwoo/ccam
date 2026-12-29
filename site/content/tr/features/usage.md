@@ -1,10 +1,10 @@
 ---
 title: "Tüm hesapların kullanımı"
 description: "ccam usage tüm Claude Code hesaplarının 5 saatlik, haftalık ve model limitlerini aynı anda gösterir; ccam statusline hesabı ve kullanımını Claude Code'a ekler."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 3
 translation: machine
-sourceHash: "964d690e841c"
+sourceHash: "c3865388b679"
 ---
 
 `ccam usage`, tüm hesaplarda her limitin ne kadarının kullanıldığını tek seferde gösterir: 5 saatlik limit, haftalık limit ve her modelin kendi haftalık limiti (Fable gibi). Uzun bir işe başlamadan önce ya da Claude Code bir limitin yaklaştığını söylediğinde hangi hesapta pay kaldığını görmek için kullanın. `ccam statusline` ise siz çalışırken hesap adını ve kullanımını Claude Code'un durum satırında gösterir. Kullanımın ardındaki tokenları ve tahmini maliyetleri görmek isterseniz `ccam ccusage`, [ccusage](https://ccusage.com) aracını tüm hesapların konuşmaları üzerinde çalıştırır ([aşağıda](#tokens-and-costs-ccam-ccusage)).
@@ -153,12 +153,12 @@ ccam ccusage -a work,side weekly
 
 `-a` (`--account`), raporu belirttiğiniz hesaplarla sınırlar; hesapları ad ya da numarayla, virgülle ayırarak veya seçeneği tekrarlayarak verebilirsiniz. `blocks --active` geçerli 5 saatlik bloğu gösterir; her hesabın kendi bloğu olduğu için bu raporda tek bir hesap belirtin.
 
-ccam, kuruluysa `ccusage` komutunu, değilse `bun x ccusage`, o da olmazsa `npx ccusage@latest` komutunu çalıştırır; son ikisi ccusage'ı npm'den indirir. Bu ikisi bulunduğunuz klasörde değil, ccam'in kendi klasöründe (`~/.local/state/ccam/ccusage`) başlar; böylece bulunduğunuz klasördeki bir proje, `node_modules/.bin` klasörüyle, `package.json` dosyasındaki bir `bin` ile ya da `.npmrc` dosyasındaki bir kayıt deposuyla ne çalıştırılacağını belirleyemez. `ccam --dry-run ccusage`, komutu çalıştırmak yerine o klasöre geçen `cd` ile birlikte yazdırır. Hiçbiri yoksa Node.js, Bun veya ccusage kurmanızı söyler. Linux ve macOS'ta ccusage, ccam'in yerini alır; Windows'ta ccam onu bekler ve onun çıkış koduyla çıkar. WSL'de ccam bir Windows sürücüsündeki `ccusage`, `bun` veya `npx` programını atlar; bu program hesap klasörlerini göremeyen bir Windows programı olarak çalışırdı.
+Bun `PATH` üzerindeyse ccam `bun x --bun ccusage` komutunu çalıştırır: Bun, kurduğunuz `ccusage` programını çalıştırır ya da Node.js başlatmadan npm'den indirir. Bun yoksa ccam, kuruluysa `ccusage` komutunu, değilse onu indiren `npx ccusage@latest` komutunu çalıştırır. Bun ve `npx` bulunduğunuz klasörde değil, ccam'in kendi klasöründe (`~/.local/state/ccam/ccusage`) başlar; böylece bulunduğunuz klasördeki bir proje, `node_modules/.bin` klasörüyle, `package.json` dosyasındaki bir `bin` ile ya da `.npmrc` dosyasındaki bir kayıt deposuyla ne çalıştırılacağını belirleyemez. `ccam --dry-run ccusage`, komutu çalıştırmak yerine o klasöre geçen `cd` ile birlikte yazdırır. Hiçbiri yoksa Node.js, Bun veya ccusage kurmanızı söyler. Linux ve macOS'ta ccusage, ccam'in yerini alır; Windows'ta ccam onu bekler ve onun çıkış koduyla çıkar. WSL'de ccam bir Windows sürücüsündeki `ccusage`, `bun` veya `npx` programını atlar; bu program hesap klasörlerini göremeyen bir Windows programı olarak çalışırdı; orada önce bir Windows `ccusage` programı geliyorsa ccam, Linux'ta kurulu olanı başlatır ya da Bun'ın indirmesini sağlar.
 
 - Rapor, klasöründe konuşma (bir `projects` klasörü) bulunan hesapları kapsar. Hesapların bir grup üzerinden paylaştığı bir konuşma bir kez sayılır.
 - `-a` verildiğinde, geçmişini bir grup üzerinden paylaşan bir hesap tüm grubun konuşmalarını da getirir ve ccam bunların kime ait olduğunu söyler: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
 - Bir araç belirtmezseniz ccusage, bulduğu Codex gibi diğer kodlama araçlarını da raporlar: `ccam ccusage claude daily` yalnızca Claude Code'u kapsar.
-- ccam'in çalıştırdığı ccusage, ayarlarını (`ccusage.json`) yalnızca `./.ccusage` konumundan ve hesap klasörlerinden okur. Başka bir dosya için `--config` verin: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. `bun x` ve `npx` ccam'in kendi klasöründe başladığından, siz bir dosya belirtmediyseniz ve `./.ccusage/ccusage.json` varsa ccam bu dosyayı onlara `--config` ile verir; göreli bir `--config` yolunu da tam yola çevirir. Bu durumda ccusage, `--pi-path` gibi diğer göreli yolları ccam'in klasörüne göre okur; bu yüzden bunları tam yol olarak verin.
+- ccam'in çalıştırdığı ccusage, ayarlarını (`ccusage.json`) yalnızca `./.ccusage` konumundan ve hesap klasörlerinden okur. Başka bir dosya için `--config` verin: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Bun ve `npx` ccam'in kendi klasöründe başladığından, siz bir dosya belirtmediyseniz ve `./.ccusage/ccusage.json` varsa ccam bu dosyayı onlara `--config` ile verir; göreli bir `--config` yolunu da tam yola çevirir. Bu durumda ccusage, `--pi-path` gibi diğer göreli yolları ccam'in klasörüne göre okur; bu yüzden bunları tam yol olarak verin.
 - ccusage, yolunda virgül bulunan bir klasörü iki ayrı klasör olarak okurdu; bu yüzden ccam böyle bir klasörü reddeder ve hesabın adını verir. O hesabı `-a` ile dışarıda bırakın.
 - `ccusage` bir ccam komutu olduğundan ccusage adlı bir hesap `ccam run ccusage` ile başlatılır; `ccam doctor` da bunu hatırlatır.
 
@@ -170,7 +170,7 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens`, bu bilgisayardaki konuşmalardan son 24 saatte gönderilen ve alınan tokenları önce hesap başına, ardından son 25 istemin her biri için sayar. `--hours` daha geriye bakar, `--limit` kaç istemin listeleneceğini belirler (yalnızca toplamlar için 0) ve `-a` tek bir hesapla sınırlar. Sayıları, zamanları, modelleri ve proje klasörlerinin adlarını gösterir; bir istemin ya da yanıtın metnini asla göstermez. Başka bir programa gerek duymaz; maliyetler için `ccam ccusage` kullanın.
+`ccam tokens`, bu bilgisayardaki konuşmalardan son 24 saatte gönderilen ve alınan tokenları önce hesap başına, ardından son 25 istemin her biri için sayar. `--hours` daha geriye bakar, `--limit` kaç istemin listeleneceğini belirler (yalnızca toplamlar için 0) ve `-a` tek bir hesapla sınırlar. Sayıları, zamanları, modelleri ve proje klasörlerinin adlarını gösterir; bir istemin ya da yanıtın metnini asla göstermez. Başka bir programa gerek duymaz; maliyetler için `ccam ccusage` kullanın. Zaman içindeki eğilim için kontrol panelinin [Tokens sekmesi](/features/dashboard#the-tokens-tab), saat ve gün başına tokenları gösterir.
 
 Hesaplar geçmişlerini paylaşıyorsa ccam, Claude Code'un konuşmaya yazdığı hesaba ve taşıdığı her konuşma için kendi tuttuğu nota bakar. İkisinin de hangi hesaba ait olduğunu söylemediği istekler `?` olarak listelenir. Başka bir hesap olarak elle sürdürdüğünüz bir konuşma, yine başladığı hesap adına sayılır.
 

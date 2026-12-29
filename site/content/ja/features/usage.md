@@ -1,10 +1,10 @@
 ---
 title: "すべてのアカウントの使用量"
 description: "ccam usageは、すべてのClaude Codeアカウントの5時間、週間、モデルごとの上限を一度に表示します。ccam statuslineは、アカウントと使用量をClaude Codeに表示します。"
-updated: 2026-12-27
+updated: 2026-12-29
 order: 3
 translation: machine
-sourceHash: "964d690e841c"
+sourceHash: "c3865388b679"
 ---
 
 `ccam usage`は、すべてのアカウントについて、それぞれの上限をどれだけ使ったかを一度に表示します。対象は5時間の上限、週間の上限、そしてFableのようなモデルごとの週間の上限です。長いタスクを始める前や、上限が近いとClaude Codeが知らせてきたときに使えば、どのアカウントに余裕が残っているかがわかります。`ccam statusline`は、作業中のClaude Codeのステータスラインにアカウント名と使用量を表示します。使用量のもとになったトークンと推定コストを知りたいときは、`ccam ccusage`ですべてのアカウントの会話を対象に[ccusage](https://ccusage.com)を実行できます（[後述](#tokens-and-costs-ccam-ccusage)）。
@@ -153,12 +153,12 @@ ccam ccusage -a work,side weekly
 
 `-a`（`--account`）を付けると、指定したアカウントだけをレポートの対象にします。名前でも番号でも指定でき、カンマで区切っても、オプションを繰り返してもかまいません。`blocks --active`は現在の5時間のブロックを表示します。ブロックはアカウントごとに別々なので、アカウントを1つだけ指定してください。
 
-ccamは、`ccusage`がインストールされていればそれを実行し、なければ`bun x ccusage`、それも使えなければ`npx ccusage@latest`を実行します。あとの2つは、npmからccusageを取得します。この2つは今いるフォルダーではなくccam自身のフォルダー（`~/.local/state/ccam/ccusage`）で起動するので、今いるフォルダーのプロジェクトが、`node_modules/.bin`、`package.json`の`bin`、`.npmrc`のレジストリを使って、実行されるものを差し替えることはできません。`ccam --dry-run ccusage`は、実行する代わりに、そのフォルダーへの`cd`を含めて実行するはずのコマンドを表示します。どれも使えない場合は、Node.js、Bun、ccusageのいずれかをインストールするよう案内します。LinuxとmacOSではccamがccusageに置き換わり、Windowsではccamがccusageの終了を待って、その終了コードで終了します。WSLでは、Windowsのドライブ上にある`ccusage`、`bun`、`npx`は使いません。それらはアカウントのフォルダーが見えないWindowsのプログラムとして動いてしまうからです。
+`PATH`にBunがある場合、ccamは`bun x --bun ccusage`を実行します。Bunは、インストール済みの`ccusage`を実行するか、npmから取得して実行し、Node.jsは起動しません。Bunがない場合、ccamは`ccusage`がインストールされていればそれを実行し、なければ`npx ccusage@latest`を実行して取得します。Bunと`npx`は今いるフォルダーではなくccam自身のフォルダー（`~/.local/state/ccam/ccusage`）で起動するので、今いるフォルダーのプロジェクトが、`node_modules/.bin`、`package.json`の`bin`、`.npmrc`のレジストリを使って、実行されるものを差し替えることはできません。`ccam --dry-run ccusage`は、実行する代わりに、そのフォルダーへの`cd`を含めて実行するはずのコマンドを表示します。どれも使えない場合は、Node.js、Bun、ccusageのいずれかをインストールするよう案内します。LinuxとmacOSではccamがccusageに置き換わり、Windowsではccamがccusageの終了を待って、その終了コードで終了します。WSLでは、Windowsのドライブ上にある`ccusage`、`bun`、`npx`は使いません。それらはアカウントのフォルダーが見えないWindowsのプログラムとして動いてしまうからです。WSLでWindowsの`ccusage`のほうが先に見つかる場合、ccamはLinuxにインストールされたものを起動するか、Bunに取得させます。
 
 - レポートの対象は、フォルダーに会話がある（`projects`フォルダーがある）アカウントです。複数のアカウントがグループで共有している会話は、1回だけ数えます。
 - `-a`で、グループで履歴を共有しているアカウントを指定すると、グループ全体の会話が対象になり、ccamは誰の会話が含まれるかを表示します（`ccam: work shares its conversation history with personal, so the report counts their conversations too`）。
 - ツールを1つ指定しない限り、ccusageは見つけたほかのコーディングツール（Codexなど）も報告します。`ccam ccusage claude daily`なら、Claude Codeだけになります。
-- ccamから実行したccusageは、設定（`ccusage.json`）を`./.ccusage`とアカウントのフォルダーからしか読みません。別のファイルを使うには`--config`で指定します（`ccam ccusage daily --config ~/.config/claude/ccusage.json`）。`bun x`と`npx`はccam自身のフォルダーで起動するので、`./.ccusage/ccusage.json`があってファイルを指定していない場合は、ccamがそれを`--config`で渡します。相対パスで指定した`--config`は、フルパスに直して渡します。このときccusageは、`--pi-path`などほかの相対パスをccamのフォルダーから読むので、それらはフルパスで指定してください。
+- ccamから実行したccusageは、設定（`ccusage.json`）を`./.ccusage`とアカウントのフォルダーからしか読みません。別のファイルを使うには`--config`で指定します（`ccam ccusage daily --config ~/.config/claude/ccusage.json`）。Bunと`npx`はccam自身のフォルダーで起動するので、`./.ccusage/ccusage.json`があってファイルを指定していない場合は、ccamがそれを`--config`で渡します。相対パスで指定した`--config`は、フルパスに直して渡します。このときccusageは、`--pi-path`などほかの相対パスをccamのフォルダーから読むので、それらはフルパスで指定してください。
 - ccusageはパスにカンマを含むフォルダーを2つのフォルダーとして読んでしまうため、ccamはそのフォルダーを拒否してアカウント名を示します。そのアカウントは`-a`で対象から外してください。
 - `ccusage`はccamのコマンドなので、ccusageという名前のアカウントは`ccam run ccusage`で起動します。`ccam doctor`もそのことを知らせます。
 
@@ -170,7 +170,7 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens`は、このコンピューター上の会話から、直近24時間に送受信したトークン数を、まずアカウントごとに、続いて直近25件のプロンプトごとに数えます。`--hours`でさらに前までさかのぼり、`--limit`で一覧に出すプロンプトの数を指定し（0なら合計だけ）、`-a`で1つのアカウントに絞ります。表示するのは数値、時刻、モデル、プロジェクトのフォルダー名だけで、プロンプトや応答の本文は表示しません。ほかのプログラムは必要ありません。コストを見るには`ccam ccusage`を使ってください。
+`ccam tokens`は、このコンピューター上の会話から、直近24時間に送受信したトークン数を、まずアカウントごとに、続いて直近25件のプロンプトごとに数えます。`--hours`でさらに前までさかのぼり、`--limit`で一覧に出すプロンプトの数を指定し（0なら合計だけ）、`-a`で1つのアカウントに絞ります。表示するのは数値、時刻、モデル、プロジェクトのフォルダー名だけで、プロンプトや応答の本文は表示しません。ほかのプログラムは必要ありません。コストを見るには`ccam ccusage`を使ってください。時間の経過に伴う傾向は、ダッシュボードの[Tokensタブ](/features/dashboard#the-tokens-tab)で、時間ごと・日ごとのトークン数として確認できます。
 
 アカウント間で履歴を共有している場合、ccamはClaude Codeが会話に書き込んだアカウントと、ccamが自分で移した会話の記録をもとにします。どちらでもアカウントがわからないリクエストは、`?`として一覧に出ます。別のアカウントで手動で再開した会話は、最初のアカウントの分として数えます。
 

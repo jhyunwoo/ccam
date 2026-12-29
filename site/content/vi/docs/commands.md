@@ -2,10 +2,10 @@
 title: "Tham chiếu lệnh"
 metaTitle: "Tham chiếu lệnh ccam"
 description: "Mọi lệnh và tùy chọn của ccam, từ ccam add và ccam <name> đến ccam usage, ccam next và ccam doctor."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
@@ -180,6 +180,7 @@ Thư mục trạng thái chứa:
 - các ghi chú mà `/ccam:switch` và hook giới hạn để lại (`handoff/<account>/<session>.json`);
 - thời điểm `ccam pick`, `ccam agent` hoặc `auto_switch` chọn mỗi tài khoản gần nhất (`picks/<name>`; mỗi lượt chọn có hiệu lực trong 2 phút);
 - thời điểm một cuộc hội thoại chuyển sang tài khoản khác và sang tài khoản nào, giữ trong 180 ngày (`moves/<session id>`);
+- số token của từng giờ mà [thẻ Tokens](/features/dashboard#the-tokens-tab) của bảng điều khiển hiển thị (`token-hours.json`);
 - các bản tóm tắt của `--brief`, giữ trong 7 ngày (`brief/<session>.md`);
 - các cuộc hội thoại mà `ccam agent` đã chạy, giữ trong 30 ngày (`agent/<session id>.json`).
 

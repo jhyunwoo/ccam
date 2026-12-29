@@ -1,7 +1,7 @@
 ---
 title: The dashboard
 description: ccam on a terminal opens a full-screen dashboard of accounts, groups, folder rules, extensions and checks; every change shows its plan first.
-updated: 2026-12-22
+updated: 2026-12-29
 order: 10
 translation: source
 ---
@@ -11,7 +11,7 @@ translation: source
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -23,7 +23,7 @@ translation: source
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On a terminal about 100 columns or wider, the end of the tab line shows on every tab whether [`auto_switch`](/features/auto-switch) is on (Linux and macOS; Windows ignores it); the [Settings tab](#the-settings-tab) turns it on or off. When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription. While [priorities](/docs/account-selection#priority) are on, the tab line also says `priority on` where there is room, and the Accounts tab adds a `Prio` column (`-` for none). When accounts are chosen by a [strategy](/docs/account-selection#choosing-by-usage) other than the default, the tab line names it where there is room: `by weekly reset`, `by 5-hour reset` or `by balance`. A narrow terminal drops `priority on` first, then the strategy.
+The line under the tab names says in one sentence what the current tab is for. On a wider terminal the Accounts tab also shows each account's email. On a terminal about 92 columns or wider, the end of the tab line shows on every tab whether [`auto_switch`](/features/auto-switch) is on (Linux and macOS; Windows ignores it); the [Settings tab](#the-settings-tab) turns it on or off. When it is on, the Health tab lists what it still needs: Claude Code 2.1.214 or later, and the ccam plugin turned on in every account that signs in with a Claude subscription. While [priorities](/docs/account-selection#priority) are on, the tab line also says `priority on` where there is room, and the Accounts tab adds a `Prio` column (`-` for none). When accounts are chosen by a [strategy](/docs/account-selection#choosing-by-usage) other than the default, the tab line names it where there is room: `by weekly reset`, `by 5-hour reset` or `by balance`. A narrow terminal drops `priority on` first, then the strategy.
 
 Each time it opens, the dashboard asks GitHub in the background whether a newer ccam release exists; the first frame never waits for it, and when you are offline, nothing is shown. When there is one, a line under the title recommends it:
 
@@ -45,6 +45,7 @@ With two or more accounts, the line above the table shows how much of all accoun
 | --- | --- | --- |
 | Accounts | number, name, email, 5-hour, weekly and Fable usage with the time to each reset, last use, groups; `✔` the default, `▸` this folder's account, `•` running (also Claude Code started without ccam: plain `claude`, an IDE, background sessions and their daemon), `↻` holds an unused limit reset | below |
 | Agents | what [`ccam agents`](/features/agents) lists: the background sessions and open sessions of every account, with their state, folder and start time (below) | `enter` attach (as `ccam attach`), `x` stop, `r` reload |
+| Tokens | the tokens sent and received per hour or per day, of every account or of one, as a chart and a table (below) | `d` hours or days, `a` the next account, `↑`/`↓` move, `r` count again |
 | Groups | each group, what it shares and its accounts, and the accounts in no group | `enter` edit, `n` new, `e` rename, `x` remove |
 | Folders | the [`ccam folder`](/features/folder) rules and the one that applies here, even when you reached the folder through a symbolic link (new rules are stored with links resolved) | `n` use an account here, `enter` change, `x` remove |
 | Extensions | what [`ccam ext`](/features/ext) shows, each extension once with the groups it comes from, `off:` the accounts where a plugin is not turned on, the account's own servers that apply to this folder only, `This folder's project`, and problems that belong to no account | `r` reload |
@@ -52,7 +53,7 @@ With two or more accounts, the line above the table shows how much of all accoun
 | Health | what [`ccam doctor`](/features/doctor) reports, as a box per account (below) | `f` repair the selected box, `F` repair all (`doctor --fix`), `↑`/`↓` move between boxes |
 | Settings | whether [priorities](/docs/account-selection#priority) are on, how accounts are [chosen by usage](/docs/account-selection#choosing-by-usage) and whether [`auto_switch`](/features/auto-switch) is on (below) | `↑`/`↓` move, `enter` turn on or off, or choose |
 
-`←`/`→` or `Tab` switch tabs, `?` lists the keys of the current tab, `r` refreshes usage, bypassing the short cache and renewing expired access tokens, and loads the Agents, Extensions, Sign-ins and Health tabs again, and `q` or `Esc` quits. Quitting, or starting an account, waits for a renewal already sent: the server may have replaced the refresh token, and only its answer holds the login.
+`←`/`→` or `Tab` switch tabs, `?` lists the keys of the current tab, `r` refreshes usage, bypassing the short cache and renewing expired access tokens, and loads the Agents, Tokens, Extensions, Sign-ins and Health tabs again, and `q` or `Esc` quits. Quitting, or starting an account, waits for a renewal already sent: the server may have replaced the refresh token, and only its answer holds the login.
 
 ## Keys on the Accounts tab
 
@@ -107,7 +108,7 @@ The Health tab runs the checks of [`ccam doctor`](/features/doctor) when you ope
 The Agents tab shows what [`ccam agents`](/features/agents) prints: the background sessions and open sessions of every account, with the account each belongs to. It asks every account's Claude Code at once (`claude agents --json`, each with a 15-second timeout) when you first open the tab, on `r`, after a stop, and after a change to the config, and says `Asking every account's Claude Code for its sessions…` until all have answered.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -124,6 +125,37 @@ The Agents tab shows what [`ccam agents`](/features/agents) prints: the backgrou
 
 `Enter` on a background session closes the dashboard and opens the session in this terminal as its account, the way `ccam attach <id>` does; the dashboard does not come back (in Claude Code, `←` goes to its agent view and `Ctrl+Z` to the shell). An open session has no ID, so `Enter` and `x` only say that a background session is needed. `x` asks first, with `No, keep it` selected: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` On yes, ccam runs `claude stop <id>` as that account, says ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` or why it could not, and reads the list again.
 
+## The Tokens tab
+
+The Tokens tab shows how many tokens the accounts used in each hour, so you see when the work happened and how it changes over the days. It counts the same requests as [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), from the conversations on this computer: not claude.ai, and not the same accounts on another computer.
+
+```console
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
+ Tokens sent and received per hour, from the conversations on this computer.
+
+ Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+
+ 246.5M │          █
+        │          █▂                 ▂     ▆                                             ▁
+        │    ▁▆    ██                 █▂  ▁ █                  ▄ ▁▅▅ ▂                   ▄█
+        │    ███ ▄▅██▆   ▇            ██ ▇████               ▁▂█ ███▄█   ▁           ▃▅▁ ██
+        │   ▂███▅█████▄ ▅█▇         ▃▇██▅█████▅ ▆▇█         ▃███▆█████▅ ▇█▅         ▄███▇██
+      0 └─────────────────────────────────────────────────────────────────────────────────▲
+                12:00       12-27       12:00       12-28       12:00       12-29
+
+    Hour          Tokens     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+   ↓ 141 more
+
+ d for days · a for one account · r to count again · ? for shortcuts
+```
+
+The newest hour is on the right of the chart and at the top of the table, and `▲` marks the selected one. `Tokens` is `Sent` plus `Received`. `Sent` is everything a request carries: new input, what is read from the prompt cache and what is written to it; `From cache` is the share that was read from it. `d` switches between hours (the last 30 days) and days, and `a` goes from all accounts to each account that has tokens. `?` stands for requests whose account nothing tells, and for removed accounts. On a terminal with fewer than 22 rows the table shows without the chart.
+
+Claude Code deletes old conversations, after 30 days unless `cleanupPeriodDays` says otherwise, so ccam keeps the numbers of each hour in `~/.local/state/ccam/token-hours.json`: times, account names and counts, never the text of a prompt or a reply. The first time you open the tab, ccam reads the last 30 days, which can take some seconds; after that, only what came since. It counts when you open the tab and on `r`, and nothing runs in the background, so open the tab at least once every 30 days to leave no gap.
+
 ## The Sign-ins tab
 
 Each account keeps its own sign-ins to MCP servers, so a server that five accounts load needs five sign-ins. The Sign-ins tab lists them all on one screen and starts them for you. When you open the tab, and on `r`, ccam runs `claude mcp list` as every account at once in the current folder, each with a 60-second timeout, and keeps the servers it reports as `Needs authentication`: the account's own servers, the folder's approved project servers, plugin servers and claude.ai connectors. Servers an account gets only from a group with the default `mcp_strategy = "flag"` are not listed, because ccam hands them to Claude Code only when it launches a session, and `claude mcp list` and `claude mcp login` do not see them. Group servers copied into the account's `.claude.json`, with `mcp_strategy = "sync"` or for Remote Control, are listed ([MCP sharing](/features/mcp#how-it-works)).
@@ -131,7 +163,7 @@ Each account keeps its own sign-ins to MCP servers, so a server that five accoun
 Rows appear as each account answers, under `Checking 3 accounts…`. Once every account has answered, ccam runs `claude mcp login <server> --no-browser` as the account for each row, six at a time; the others show `queued` until a place frees up.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -161,7 +193,7 @@ The sign-ins keep running while you look at other tabs. They stop when the dashb
 The Settings tab holds the choices that apply to every account, not to one. `↑`/`↓` move between its six rows and `Enter` changes the row under the cursor. Each change is saved to `config.toml` at once, and the status line says what changed.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  How ccam chooses accounts and what it does at a usage limit.
 
  Priority

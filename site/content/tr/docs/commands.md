@@ -2,10 +2,10 @@
 title: "Komut başvurusu"
 metaTitle: "ccam komut başvurusu"
 description: "ccam'in bütün komutları ve seçenekleri bir arada: ccam add ve ccam <name> ile başlayıp ccam usage, ccam next ve ccam doctor'a kadar."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 5
 translation: machine
-sourceHash: "f980f020b5f4"
+sourceHash: "573e0da7a64f"
 ---
 
 Bir komutun ne yapacağını, o işi gerçekten yapmadan görmek için önüne `--dry-run` yazın; örneğin `ccam --dry-run work`. Bu seçenek Claude Code'u başlatan komutlarda (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) ve `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` ile `doctor --fix` komutlarında çalışır. `list`, `usage`, `share` ve `ext` gibi yalnızca okuyan komutlar seçeneği kabul eder; zaten hiçbir şeyi değiştirmezler. Geri kalan komutlar ise çalışmak yerine seçeneği reddeder; `group rename` de bunlardan biridir.
@@ -180,6 +180,7 @@ Durum klasöründe şunlar bulunur:
 - `/ccam:switch` komutunun ve limit hook'unun bıraktığı notlar (`handoff/<account>/<session>.json`);
 - `ccam pick`, `ccam agent` ve `auto_switch` için her hesabın en son seçildiği zaman (`picks/<name>`; bir seçim 2 dakika boyunca sayılır);
 - bir konuşmanın başka bir hesaba ne zaman ve hangisine taşındığı, 180 gün saklanır (`moves/<session id>`);
+- kontrol panelinin [Tokens sekmesinde](/features/dashboard#the-tokens-tab) gösterilen, her saatin tokenları (`token-hours.json`);
 - 7 gün saklanan `--brief` özetleri (`brief/<session>.md`);
 - `ccam agent` komutunun yürüttüğü ve 30 gün saklanan konuşmalar (`agent/<session id>.json`).
 

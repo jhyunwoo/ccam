@@ -1,10 +1,10 @@
 ---
 title: "El panel"
 description: "En una terminal, ccam abre un panel a pantalla completa con cuentas, grupos, reglas de carpeta, extensiones y comprobaciones; cada cambio muestra antes su plan."
-updated: 2026-12-22
+updated: 2026-12-29
 order: 10
 translation: machine
-sourceHash: "0d72b4ad7953"
+sourceHash: "32de8eb6ee09"
 ---
 
 Si la entrada y la salida estándar son una terminal, `ccam` sin argumentos abre un panel a pantalla completa; si no, imprime `ccam list`. El panel muestra todas las cuentas con su uso y sus grupos, y hace lo mismo que los comandos: iniciar Claude Code, agregar cuentas, iniciar sesión, cambiar grupos, definir reglas de carpeta, listar sesiones en segundo plano, comprobar y reparar. Al iniciar una cuenta o abrir una sesión en segundo plano, el panel se cierra; al agregar una cuenta o iniciar sesión, te cede la terminal un momento y después vuelve.
@@ -12,7 +12,7 @@ Si la entrada y la salida estándar son una terminal, `ccam` sin argumentos abre
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ Si la entrada y la salida estándar son una terminal, `ccam` sin argumentos abre
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-La línea que hay debajo de los nombres de las pestañas explica en una frase para qué sirve la pestaña actual. En una terminal más ancha, la pestaña Accounts muestra también el correo electrónico de cada cuenta. En una terminal de unas 100 columnas o más, el final de la línea de pestañas indica en todas las pestañas si [`auto_switch`](/features/auto-switch) está activado (Linux y macOS; Windows lo ignora); la [pestaña Settings](#the-settings-tab) lo activa o desactiva. Cuando lo está, la pestaña Health indica lo que todavía le falta: Claude Code 2.1.214 o posterior, y el plugin de ccam activado en todas las cuentas que inician sesión con una suscripción de Claude. Mientras las [prioridades](/docs/account-selection#priority) están activadas, la línea de pestañas también muestra `priority on` donde hay espacio, y la pestaña Accounts añade una columna `Prio` (`-` si no hay ninguna). Cuando las cuentas se eligen con una [estrategia](/docs/account-selection#choosing-by-usage) distinta de la predeterminada, la línea de pestañas la nombra donde hay espacio: `by weekly reset`, `by 5-hour reset` o `by balance`. Una terminal estrecha quita primero `priority on` y después la estrategia.
+La línea que hay debajo de los nombres de las pestañas explica en una frase para qué sirve la pestaña actual. En una terminal más ancha, la pestaña Accounts muestra también el correo electrónico de cada cuenta. En una terminal de unas 92 columnas o más, el final de la línea de pestañas indica en todas las pestañas si [`auto_switch`](/features/auto-switch) está activado (Linux y macOS; Windows lo ignora); la [pestaña Settings](#the-settings-tab) lo activa o desactiva. Cuando lo está, la pestaña Health indica lo que todavía le falta: Claude Code 2.1.214 o posterior, y el plugin de ccam activado en todas las cuentas que inician sesión con una suscripción de Claude. Mientras las [prioridades](/docs/account-selection#priority) están activadas, la línea de pestañas también muestra `priority on` donde hay espacio, y la pestaña Accounts añade una columna `Prio` (`-` si no hay ninguna). Cuando las cuentas se eligen con una [estrategia](/docs/account-selection#choosing-by-usage) distinta de la predeterminada, la línea de pestañas la nombra donde hay espacio: `by weekly reset`, `by 5-hour reset` o `by balance`. Una terminal estrecha quita primero `priority on` y después la estrategia.
 
 Cada vez que se abre, el panel le pregunta a GitHub en segundo plano si hay una versión más reciente de ccam. La primera pantalla nunca espera esa respuesta y, si no tienes conexión, no se muestra nada. Si hay una versión nueva, una línea bajo el título la recomienda:
 
@@ -46,6 +46,7 @@ Con dos o más cuentas, la línea que hay sobre la tabla muestra cuánto se ha u
 | --- | --- | --- |
 | Accounts | número, nombre, correo electrónico, uso de 5 horas, semanal y de Fable con el tiempo hasta cada restablecimiento, último uso y grupos; `✔` la cuenta predeterminada, `▸` la cuenta de esta carpeta, `•` en ejecución (también cuando Claude Code se inició sin ccam: `claude` a secas, un IDE, las sesiones en segundo plano y su daemon), `↻` tiene un restablecimiento de límite sin usar | más abajo |
 | Agents | lo que lista [`ccam agents`](/features/agents): las sesiones en segundo plano y las sesiones abiertas de todas las cuentas, con su estado, su carpeta y la hora de inicio (más abajo) | `enter` abrir (como `ccam attach`), `x` detener, `r` recargar |
+| Tokens | los tokens enviados y recibidos por hora o por día, de todas las cuentas o de una, en un gráfico y una tabla (más abajo) | `d` horas o días, `a` la cuenta siguiente, `↑`/`↓` mover, `r` contar de nuevo |
 | Groups | cada grupo, lo que comparte y sus cuentas, y las cuentas que no están en ningún grupo | `enter` editar, `n` nuevo, `e` renombrar, `x` quitar |
 | Folders | las reglas de [`ccam folder`](/features/folder) y la que rige aquí, aunque hayas llegado a la carpeta por un enlace simbólico (las reglas nuevas se guardan con los enlaces resueltos) | `n` usar una cuenta aquí, `enter` cambiar, `x` quitar |
 | Extensions | lo que muestra [`ccam ext`](/features/ext): cada extensión una sola vez con los grupos de los que viene, `off:` con las cuentas en las que un plugin no está activado, los servidores propios de la cuenta que solo valen para esta carpeta, `This folder's project` y los problemas que no son de ninguna cuenta | `r` recargar |
@@ -53,7 +54,7 @@ Con dos o más cuentas, la línea que hay sobre la tabla muestra cuánto se ha u
 | Health | lo que informa [`ccam doctor`](/features/doctor), en un recuadro por cuenta (más abajo) | `f` reparar el recuadro seleccionado, `F` reparar todo (`doctor --fix`), `↑`/`↓` pasar de un recuadro a otro |
 | Settings | si las [prioridades](/docs/account-selection#priority) están activadas, cómo se [eligen las cuentas por uso](/docs/account-selection#choosing-by-usage) y si [`auto_switch`](/features/auto-switch) está activado (más abajo) | `↑`/`↓` mover, `enter` activar o desactivar, o elegir |
 
-Con `←`/`→` o `Tab` cambias de pestaña, y `?` muestra las teclas de la pestaña actual. `r` actualiza el uso sin pasar por la caché corta, renueva los tokens de acceso vencidos y vuelve a cargar las pestañas Agents, Extensions, Sign-ins y Health. `q` o `Esc` cierran el panel. Si ya se envió una renovación, el panel espera a que termine antes de cerrarse o de iniciar una cuenta: puede que el servidor ya haya reemplazado el token de actualización, y solo su respuesta trae el inicio de sesión vigente.
+Con `←`/`→` o `Tab` cambias de pestaña, y `?` muestra las teclas de la pestaña actual. `r` actualiza el uso sin pasar por la caché corta, renueva los tokens de acceso vencidos y vuelve a cargar las pestañas Agents, Tokens, Extensions, Sign-ins y Health. `q` o `Esc` cierran el panel. Si ya se envió una renovación, el panel espera a que termine antes de cerrarse o de iniciar una cuenta: puede que el servidor ya haya reemplazado el token de actualización, y solo su respuesta trae el inicio de sesión vigente.
 
 ## Teclas de la pestaña Accounts
 
@@ -108,7 +109,7 @@ Con `↑`/`↓` pasas de un recuadro a otro, y el seleccionado tiene el borde de
 La pestaña Agents muestra lo mismo que imprime [`ccam agents`](/features/agents): las sesiones en segundo plano y las sesiones abiertas de todas las cuentas, cada una con la cuenta a la que pertenece. Consulta a la vez el Claude Code de cada cuenta (`claude agents --json`, con un tiempo de espera de 15 segundos cada uno) la primera vez que abres la pestaña, al pulsar `r`, después de detener una sesión y después de un cambio en la configuración. Hasta que todas responden, muestra `Asking every account's Claude Code for its sessions…`.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -125,6 +126,37 @@ La pestaña Agents muestra lo mismo que imprime [`ccam agents`](/features/agents
 
 `Enter` sobre una sesión en segundo plano cierra el panel y abre la sesión en esta terminal con su cuenta, como hace `ccam attach <id>`. El panel ya no vuelve (en Claude Code, `←` lleva a su vista de agentes y `Ctrl+Z` al shell). Una sesión abierta no tiene ID, así que `Enter` y `x` solo te avisan de que hace falta una sesión en segundo plano. `x` pregunta antes, con `No, keep it` seleccionado: ``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.`` Si respondes que sí, ccam ejecuta `claude stop <id>` con esa cuenta, muestra ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` o el motivo por el que no pudo, y vuelve a leer la lista.
 
+## La pestaña Tokens
+
+La pestaña Tokens muestra cuántos tokens usaron las cuentas en cada hora, para que veas cuándo se trabajó y cómo cambia a lo largo de los días. Cuenta las mismas solicitudes que [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), a partir de las conversaciones de esta computadora: ni claude.ai ni las mismas cuentas en otra computadora.
+
+```console
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
+ Tokens sent and received per hour, from the conversations on this computer.
+
+ Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+
+ 246.5M │          █
+        │          █▂                 ▂     ▆                                             ▁
+        │    ▁▆    ██                 █▂  ▁ █                  ▄ ▁▅▅ ▂                   ▄█
+        │    ███ ▄▅██▆   ▇            ██ ▇████               ▁▂█ ███▄█   ▁           ▃▅▁ ██
+        │   ▂███▅█████▄ ▅█▇         ▃▇██▅█████▅ ▆▇█         ▃███▆█████▅ ▇█▅         ▄███▇██
+      0 └─────────────────────────────────────────────────────────────────────────────────▲
+                12:00       12-27       12:00       12-28       12:00       12-29
+
+    Hour          Tokens     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+   ↓ 141 more
+
+ d for days · a for one account · r to count again · ? for shortcuts
+```
+
+La hora más reciente está a la derecha del gráfico y arriba de la tabla, y `▲` marca la seleccionada. `Tokens` es `Sent` más `Received`. `Sent` es todo lo que lleva una solicitud: la entrada nueva, lo que se lee de la caché de prompts y lo que se escribe en ella; `From cache` es la parte que se leyó de la caché. `d` alterna entre horas (los últimos 30 días) y días, y `a` pasa de todas las cuentas a cada cuenta que tiene tokens. `?` representa las solicitudes cuya cuenta no se puede saber y las cuentas quitadas. En una terminal de menos de 22 filas, la tabla se muestra sin el gráfico.
+
+Claude Code borra las conversaciones antiguas, a los 30 días salvo que `cleanupPeriodDays` indique otra cosa, así que ccam guarda las cifras de cada hora en `~/.local/state/ccam/token-hours.json`: horas, nombres de cuentas y recuentos, nunca el texto de un prompt ni de una respuesta. La primera vez que abres la pestaña, ccam lee los últimos 30 días, lo que puede tardar unos segundos; después, solo lo que llegó desde entonces. Cuenta cuando abres la pestaña y con `r`, y no se ejecuta nada en segundo plano, así que abre la pestaña al menos una vez cada 30 días para no dejar huecos.
+
 ## La pestaña Sign-ins
 
 Cada cuenta guarda sus propios inicios de sesión en servidores MCP, así que un servidor que cargan cinco cuentas necesita cinco inicios de sesión. La pestaña Sign-ins los reúne todos en una sola pantalla y los inicia por ti. Al abrir la pestaña y al pulsar `r`, ccam ejecuta `claude mcp list` con todas las cuentas a la vez en la carpeta actual, con un tiempo de espera de 60 segundos cada una, y se queda con los servidores que aparecen como `Needs authentication`: los servidores propios de la cuenta, los servidores de proyecto aprobados de la carpeta, los servidores de plugins y los conectores de claude.ai. Los servidores que una cuenta recibe solo de un grupo con el valor predeterminado `mcp_strategy = "flag"` no aparecen, porque ccam se los pasa a Claude Code solo al iniciar una sesión, y `claude mcp list` y `claude mcp login` no los ven. Los servidores de grupo copiados en el `.claude.json` de la cuenta, con `mcp_strategy = "sync"` o para Remote Control, sí aparecen ([el uso compartido de MCP](/features/mcp#how-it-works)).
@@ -132,7 +164,7 @@ Cada cuenta guarda sus propios inicios de sesión en servidores MCP, así que un
 Las filas aparecen bajo `Checking 3 accounts…` a medida que responde cada cuenta. Cuando todas han respondido, ccam ejecuta `claude mcp login <server> --no-browser` con la cuenta de cada fila, seis a la vez; las demás muestran `queued` hasta que se libera un hueco.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -162,7 +194,7 @@ Los inicios de sesión siguen en marcha mientras miras otras pestañas. Se detie
 La pestaña Settings reúne las decisiones que valen para todas las cuentas, no para una sola. Con `↑`/`↓` pasas de una fila a otra (son seis) y `Enter` cambia la fila que está bajo el cursor. Cada cambio se guarda de inmediato en `config.toml`, y la línea de estado dice qué cambió.
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  How ccam chooses accounts and what it does at a usage limit.
 
  Priority

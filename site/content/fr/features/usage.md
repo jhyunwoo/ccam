@@ -1,10 +1,10 @@
 ---
 title: "Utilisation de tous les comptes"
 description: "ccam usage affiche les limites sur 5 heures, hebdomadaires et par modèle de tous vos comptes Claude Code ; ccam statusline montre le compte et son utilisation."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 3
 translation: machine
-sourceHash: "964d690e841c"
+sourceHash: "c3865388b679"
 ---
 
 `ccam usage` indique, pour tous les comptes à la fois, quelle part de chaque limite est consommée : la limite sur 5 heures, la limite hebdomadaire et la limite hebdomadaire propre à chaque modèle (comme Fable). Consultez-le avant de lancer une longue tâche, ou quand Claude Code annonce qu'une limite approche, pour voir quel compte a encore de la marge. Pendant que vous travaillez, `ccam statusline` affiche le nom du compte et son utilisation dans la ligne d'état de Claude Code. Pour connaître les jetons et les coûts estimés derrière cette utilisation, `ccam ccusage` exécute [ccusage](https://ccusage.com) sur les conversations de tous les comptes ([voir plus bas](#tokens-and-costs-ccam-ccusage)).
@@ -153,12 +153,12 @@ ccam ccusage -a work,side weekly
 
 `-a` (`--account`) limite le rapport aux comptes que vous indiquez, par nom ou par numéro, séparés par des virgules ou en répétant l'option. `blocks --active` affiche le bloc de 5 heures en cours ; comme chaque compte a le sien, nommez un seul compte pour ce rapport.
 
-ccam exécute `ccusage` s'il est installé, sinon `bun x ccusage`, et à défaut `npx ccusage@latest` ; ces deux derniers le récupèrent depuis npm. Ils démarrent dans le dossier propre à ccam (`~/.local/state/ccam/ccusage`), et non dans le dossier où vous êtes : un projet qui s'y trouve ne peut donc pas choisir ce qu'ils exécutent au moyen de son `node_modules/.bin`, d'un `bin` dans son `package.json` ou d'un registre dans son `.npmrc`. `ccam --dry-run ccusage` affiche la commande qu'il exécuterait, avec le `cd` vers ce dossier, au lieu de l'exécuter. Si aucun des trois n'est disponible, ccam vous invite à installer Node.js, Bun ou ccusage. Sous Linux et macOS, ccusage prend la place de ccam ; sous Windows, ccam l'attend et se termine avec son code de sortie. Sous WSL, ccam ignore un `ccusage`, `bun` ou `npx` situé sur un lecteur Windows, qui s'exécuterait comme un programme Windows, sans accès aux dossiers des comptes.
+Quand Bun est dans le `PATH`, ccam exécute `bun x --bun ccusage` : Bun lance le `ccusage` que vous avez installé, ou le récupère depuis npm, sans démarrer Node.js. Sans Bun, ccam exécute `ccusage` s'il est installé, sinon `npx ccusage@latest`, qui le récupère. Bun et `npx` démarrent dans le dossier propre à ccam (`~/.local/state/ccam/ccusage`), et non dans le dossier où vous êtes : un projet qui s'y trouve ne peut donc pas choisir ce qu'ils exécutent au moyen de son `node_modules/.bin`, d'un `bin` dans son `package.json` ou d'un registre dans son `.npmrc`. `ccam --dry-run ccusage` affiche la commande qu'il exécuterait, avec le `cd` vers ce dossier, au lieu de l'exécuter. Si aucun des trois n'est disponible, ccam vous invite à installer Node.js, Bun ou ccusage. Sous Linux et macOS, ccusage prend la place de ccam ; sous Windows, ccam l'attend et se termine avec son code de sortie. Sous WSL, ccam ignore un `ccusage`, `bun` ou `npx` situé sur un lecteur Windows, qui s'exécuterait comme un programme Windows, sans accès aux dossiers des comptes ; quand un `ccusage` de Windows y vient en premier, ccam démarre celui qui est installé sous Linux, ou laisse Bun en récupérer un.
 
 - Le rapport couvre les comptes dont le dossier contient des conversations (un dossier `projects`). Une conversation que des comptes partagent par un groupe n'est comptée qu'une fois.
 - Avec `-a`, un compte qui partage son historique par un groupe apporte les conversations de tout le groupe, et ccam précise de quels comptes elles viennent : `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
 - ccusage inclut aussi les autres outils de code qu'il trouve, comme Codex, sauf si vous en nommez un : `ccam ccusage claude daily` ne porte que sur Claude Code.
-- Lancé par ccam, ccusage ne lit ses paramètres (`ccusage.json`) que dans `./.ccusage` et dans les dossiers des comptes. `--config` désigne un autre fichier : `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Comme `bun x` et `npx` démarrent dans le dossier propre à ccam, ccam leur passe `./.ccusage/ccusage.json` avec `--config` quand ce fichier existe et que vous n'en désignez aucun, et transforme un `--config` relatif en chemin complet. ccusage lit alors les autres chemins relatifs, comme `--pi-path`, depuis le dossier de ccam : indiquez-les donc en entier.
+- Lancé par ccam, ccusage ne lit ses paramètres (`ccusage.json`) que dans `./.ccusage` et dans les dossiers des comptes. `--config` désigne un autre fichier : `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Comme Bun et `npx` démarrent dans le dossier propre à ccam, ccam leur passe `./.ccusage/ccusage.json` avec `--config` quand ce fichier existe et que vous n'en désignez aucun, et transforme un `--config` relatif en chemin complet. ccusage lit alors les autres chemins relatifs, comme `--pi-path`, depuis le dossier de ccam : indiquez-les donc en entier.
 - ccusage lirait un dossier dont le chemin contient une virgule comme deux dossiers : ccam le refuse donc et nomme le compte en cause ; laissez ce compte de côté avec `-a`.
 - `ccusage` est une commande de ccam : un compte nommé ccusage se lance donc avec `ccam run ccusage`, ce que `ccam doctor` rappelle.
 
@@ -170,7 +170,7 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens` compte les jetons envoyés et reçus au cours des dernières 24 heures, d'abord par compte, puis pour chacun des 25 derniers prompts, d'après les conversations présentes sur cet ordinateur. `--hours` remonte plus loin, `--limit` fixe le nombre de prompts listés (0 pour les totaux seulement), et `-a` se limite à un compte. La commande affiche des nombres, des heures, des modèles et des noms de dossiers de projet, jamais le texte d'un prompt ni d'une réponse. Elle n'a besoin d'aucun autre programme ; pour les coûts, utilisez `ccam ccusage`.
+`ccam tokens` compte les jetons envoyés et reçus au cours des dernières 24 heures, d'abord par compte, puis pour chacun des 25 derniers prompts, d'après les conversations présentes sur cet ordinateur. `--hours` remonte plus loin, `--limit` fixe le nombre de prompts listés (0 pour les totaux seulement), et `-a` se limite à un compte. La commande affiche des nombres, des heures, des modèles et des noms de dossiers de projet, jamais le texte d'un prompt ni d'une réponse. Elle n'a besoin d'aucun autre programme ; pour les coûts, utilisez `ccam ccusage`. L'[onglet Tokens](/features/dashboard#the-tokens-tab) du tableau de bord montre les jetons par heure et par jour, pour suivre l'évolution dans le temps.
 
 Quand des comptes partagent leur historique, ccam se fie au compte que Claude Code a inscrit dans la conversation et à sa propre note de chaque conversation qu'il a déplacée. Les requêtes dont aucun des deux n'indique le compte sont listées avec `?`. Une conversation que vous reprenez à la main avec un autre compte compte toujours pour le compte avec lequel elle a commencé.
 

@@ -1,10 +1,10 @@
 ---
 title: "儀表板"
 description: "在終端機執行 ccam 會開啟全螢幕儀表板，集中顯示帳號、群組、資料夾規則、擴充功能和檢查結果；每項變更都會先顯示計畫。"
-updated: 2026-12-22
+updated: 2026-12-29
 order: 10
 translation: machine
-sourceHash: "0d72b4ad7953"
+sourceHash: "32de8eb6ee09"
 ---
 
 標準輸入和輸出都是終端機時，不帶參數執行 `ccam` 會開啟全螢幕儀表板；否則會印出和 `ccam list` 相同的內容。儀表板列出每個帳號的用量和群組，指令能做的事它也都能做：啟動、新增帳號、登入、變更群組、設定資料夾規則、列出背景工作階段、檢查和修復。啟動帳號或連接背景工作階段時，儀表板會關閉；新增帳號或登入時，則會暫時把終端機交出去，完成後再回到儀表板。
@@ -12,7 +12,7 @@ sourceHash: "0d72b4ad7953"
 ```console
  ccam v0.14.0 · 3 accounts · 2 groups               ✔ default · ▸ this folder · • running
 
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Your Claude accounts and their usage limits; enter launches the selected one.
 
  All accounts (2 of 3)  5-hour ████░░░░  48%   Weekly ██████░░  70%   Fable ████░░░░  49%
@@ -24,7 +24,7 @@ sourceHash: "0d72b4ad7953"
  enter to launch · n for most room · r to refresh · a to add · ? for shortcuts
 ```
 
-分頁名稱下方那一行，用一句話說明目前分頁的用途。終端機夠寬時，Accounts 分頁還會顯示每個帳號的電子郵件。終端機寬度約 100 欄以上時，每個分頁的分頁列尾端都會顯示 [`auto_switch`](/features/auto-switch) 是否開啟（僅限 Linux 和 macOS，Windows 會忽略這項設定），在 [Settings 分頁](#the-settings-tab)可以開啟或關閉它。開啟時，Health 分頁會列出還缺少的條件：Claude Code 2.1.214 以上版本，以及每個用 Claude 訂閱登入的帳號都要開啟 ccam 外掛。[優先順序](/docs/account-selection#priority)開啟期間，分頁列在有空間時還會顯示 `priority on`，Accounts 分頁會多出一欄 `Prio`（沒有優先順序則顯示 `-`）。帳號是依預設以外的[策略](/docs/account-selection#choosing-by-usage)選擇時，分頁列在有空間時會顯示策略名稱：`by weekly reset`、`by 5-hour reset` 或 `by balance`。終端機太窄時，會先去掉 `priority on`，再去掉策略。
+分頁名稱下方那一行，用一句話說明目前分頁的用途。終端機夠寬時，Accounts 分頁還會顯示每個帳號的電子郵件。終端機寬度約 92 欄以上時，每個分頁的分頁列尾端都會顯示 [`auto_switch`](/features/auto-switch) 是否開啟（僅限 Linux 和 macOS，Windows 會忽略這項設定），在 [Settings 分頁](#the-settings-tab)可以開啟或關閉它。開啟時，Health 分頁會列出還缺少的條件：Claude Code 2.1.214 以上版本，以及每個用 Claude 訂閱登入的帳號都要開啟 ccam 外掛。[優先順序](/docs/account-selection#priority)開啟期間，分頁列在有空間時還會顯示 `priority on`，Accounts 分頁會多出一欄 `Prio`（沒有優先順序則顯示 `-`）。帳號是依預設以外的[策略](/docs/account-selection#choosing-by-usage)選擇時，分頁列在有空間時會顯示策略名稱：`by weekly reset`、`by 5-hour reset` 或 `by balance`。終端機太窄時，會先去掉 `priority on`，再去掉策略。
 
 儀表板每次開啟時，都會在背景向 GitHub 查詢有沒有較新的 ccam 發行版本。第一個畫面不會等查詢結果，離線時也不會顯示任何東西。有新版本時，標題下方會多一行建議你更新：
 
@@ -46,6 +46,7 @@ sourceHash: "0d72b4ad7953"
 | --- | --- | --- |
 | Accounts | 編號、名稱、電子郵件，5 小時、每週和 Fable 的用量及各自距離重設的時間，上次使用時間，群組；`✔` 是預設帳號，`▸` 是這個資料夾的帳號，`•` 表示執行中（不經 ccam 啟動的 Claude Code 也算：直接執行的 `claude`、IDE、背景工作階段及其常駐程式），`↻` 表示有還沒用掉的限制重設 | 見下文 |
 | Agents | [`ccam agents`](/features/agents) 列出的內容：每個帳號的背景工作階段和開啟中的工作階段，以及它們的狀態、資料夾和啟動時間（見下文） | `enter` 連接（同 `ccam attach`），`x` 停止，`r` 重新載入 |
+| Tokens | 所有帳號或單一帳號每小時或每天送出和收到的 token 數，以圖表和表格呈現（見下文） | `d` 切換小時或天，`a` 下一個帳號，`↑`/`↓` 移動，`r` 重新計算 |
 | Groups | 每個群組共用的項目和成員帳號，以及不屬於任何群組的帳號 | `enter` 編輯，`n` 新增，`e` 重新命名，`x` 移除 |
 | Folders | [`ccam folder`](/features/folder) 的規則，以及適用於目前位置的那一條；即使你是經由符號連結進入這個資料夾也一樣（新規則會以解析連結後的路徑儲存） | `n` 在這裡使用某個帳號，`enter` 變更，`x` 移除 |
 | Extensions | [`ccam ext`](/features/ext) 顯示的內容：每個擴充功能只列一次，並附上來源群組；`off:` 後面是沒有開啟該外掛的帳號；另外還有帳號自己設定、只在這個資料夾生效的伺服器、`This folder's project`，以及不屬於任何帳號的問題 | `r` 重新載入 |
@@ -53,7 +54,7 @@ sourceHash: "0d72b4ad7953"
 | Health | [`ccam doctor`](/features/doctor) 回報的內容，每個帳號一個方框（見下文） | `f` 修復選取的方框，`F` 全部修復（`doctor --fix`），`↑`/`↓` 在方框之間移動 |
 | Settings | [優先順序](/docs/account-selection#priority)是否開啟、帳號[依用量選擇](/docs/account-selection#choosing-by-usage)的方式，以及 [`auto_switch`](/features/auto-switch) 是否開啟（見下文） | `↑`/`↓` 移動，`enter` 開啟或關閉，或選擇 |
 
-`←`/`→` 或 `Tab` 切換分頁，`?` 列出目前分頁的按鍵。`r` 會略過短暫的快取重新查詢用量、更新過期的存取權杖，並重新載入 Agents、Extensions、Sign-ins 和 Health 分頁。`q` 或 `Esc` 結束儀表板。如果已經送出權杖更新請求，結束儀表板或啟動帳號時會等它完成：伺服器可能已經換掉更新權杖，只有它的回應裡才有新的登入資訊。
+`←`/`→` 或 `Tab` 切換分頁，`?` 列出目前分頁的按鍵。`r` 會略過短暫的快取重新查詢用量、更新過期的存取權杖，並重新載入 Agents、Tokens、Extensions、Sign-ins 和 Health 分頁。`q` 或 `Esc` 結束儀表板。如果已經送出權杖更新請求，結束儀表板或啟動帳號時會等它完成：伺服器可能已經換掉更新權杖，只有它的回應裡才有新的登入資訊。
 
 ## Accounts 分頁的按鍵
 
@@ -108,7 +109,7 @@ sourceHash: "0d72b4ad7953"
 Agents 分頁顯示 [`ccam agents`](/features/agents) 印出的內容：每個帳號的背景工作階段和開啟中的工作階段，以及各自所屬的帳號。第一次開啟這個分頁、按下 `r`、停止工作階段之後，以及設定變更之後，它都會同時詢問每個帳號的 Claude Code（`claude agents --json`，每個帳號的逾時為 15 秒），所有帳號回應之前會顯示 `Asking every account's Claude Code for its sessions…`。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  Background agents and open sessions of every account; enter attaches to one.
 
     Account   ID        Name   State          Folder      Started
@@ -125,6 +126,37 @@ Agents 分頁顯示 [`ccam agents`](/features/agents) 印出的內容：每個�
 
 在背景工作階段上按 `Enter`，儀表板會關閉，並在這個終端機以該工作階段的帳號開啟它，和 `ccam attach <id>` 的做法相同；儀表板不會再回來（在 Claude Code 裡，`←` 會進入它的 agent view，`Ctrl+Z` 則回到 shell）。開啟中的工作階段沒有 ID，所以對它按 `Enter` 或 `x`，只會提示需要選擇背景工作階段。`x` 會先詢問，預設選取 `No, keep it`：``It runs as personal. Like `ccam personal stop 49ec0028`, Claude Code stops it and keeps its conversation, which `ccam attach 49ec0028` opens again.``。確認停止後，ccam 會以該帳號執行 `claude stop <id>`，顯示 ``49ec0028 (personal) stopped; `ccam attach 49ec0028` opens it again`` 或無法停止的原因，再重新讀取清單。
 
+## Tokens 分頁
+
+Tokens 分頁顯示各帳號每小時用了多少 token，讓你看出工作發生在什麼時候，以及這幾天下來的變化。它計算的請求和 [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens) 相同，來自這台電腦上的對話：不包含 claude.ai，也不包含同一個帳號在其他電腦上的用量。
+
+```console
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
+ Tokens sent and received per hour, from the conversations on this computer.
+
+ Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+
+ 246.5M │          █
+        │          █▂                 ▂     ▆                                             ▁
+        │    ▁▆    ██                 █▂  ▁ █                  ▄ ▁▅▅ ▂                   ▄█
+        │    ███ ▄▅██▆   ▇            ██ ▇████               ▁▂█ ███▄█   ▁           ▃▅▁ ██
+        │   ▂███▅█████▄ ▅█▇         ▃▇██▅█████▅ ▆▇█         ▃███▆█████▅ ▇█▅         ▄███▇██
+      0 └─────────────────────────────────────────────────────────────────────────────────▲
+                12:00       12-27       12:00       12-28       12:00       12-29
+
+    Hour          Tokens     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+   ↓ 141 more
+
+ d for days · a for one account · r to count again · ? for shortcuts
+```
+
+圖表中最新的一小時在最右邊，表格中則在最上面，`▲` 標示選取的項目。`Tokens` 是 `Sent` 加上 `Received`。`Sent` 是請求帶出的所有內容：新的輸入、從提示詞快取讀取的部分，以及寫入快取的部分；`From cache` 是其中從快取讀取的比例。`d` 在小時（最近 30 天）和天之間切換，`a` 從所有帳號依序切換到每個有 token 的帳號。`?` 代表無法判斷帳號的請求，以及已移除的帳號。終端機少於 22 列時，只顯示表格，不顯示圖表。
+
+Claude Code 會刪除舊對話，除非 `cleanupPeriodDays` 另有設定，否則是 30 天後刪除，所以 ccam 把每小時的數字保存在 `~/.local/state/ccam/token-hours.json`：只有時間、帳號名稱和數量，絕不保存提示詞或回覆的內容。第一次開啟這個分頁時，ccam 會讀取最近 30 天的資料，可能需要幾秒鐘；之後只讀取新增的部分。它只在你開啟分頁和按 `r` 時計算，背景中不會執行任何東西，所以請至少每 30 天開啟一次這個分頁，才不會出現缺漏。
+
 ## Sign-ins 分頁
 
 每個帳號各自保有 MCP 伺服器的登入，所以五個帳號都載入的伺服器需要登入五次。Sign-ins 分頁把這些登入集中列在同一個畫面上，並替你啟動。開啟這個分頁時，以及按下 `r` 時，ccam 會在目前的資料夾中以每個帳號同時執行 `claude mcp list`（每個帳號的逾時為 60 秒），留下回報為 `Needs authentication` 的伺服器：帳號自己的伺服器、這個資料夾中已核准的專案伺服器、外掛伺服器和 claude.ai 連接器。帳號只從使用預設 `mcp_strategy = "flag"` 的群組取得的伺服器不會列出，因為 ccam 只在啟動工作階段時才把這些伺服器交給 Claude Code，`claude mcp list` 和 `claude mcp login` 都看不到它們。因為 `mcp_strategy = "sync"` 或為了 Remote Control 而複製到帳號 `.claude.json` 中的群組伺服器則會列出（[MCP 共用](/features/mcp#how-it-works)）。
@@ -132,7 +164,7 @@ Agents 分頁顯示 [`ccam agents`](/features/agents) 印出的內容：每個�
 每個帳號回應之後，它的列就會出現在 `Checking 3 accounts…` 下方。所有帳號都回應之後，ccam 會為每一列以該帳號執行 `claude mcp login <server> --no-browser`，一次最多六個；其他列在有空位之前會顯示 `queued`。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  MCP servers each account still has to sign in to; open the links to sign in.
 
  ❯  personal  linear                                                          ✓ signed in
@@ -162,7 +194,7 @@ claude.ai 連接器屬於 Claude 帳號，所以屬於同一個 Claude 帳號的
 Settings 分頁放的是適用於所有帳號、而不是單一帳號的選擇。`↑`/`↓` 在它的六列之間移動，`Enter` 會變更游標所在的那一列。每項變更都會立刻儲存到 `config.toml`，狀態列會說明改了什麼。
 
 ```console
-  Accounts   Agents   Groups   Folders   Extensions   Sign-ins   Health   Settings   auto_switch off
+ Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
  How ccam chooses accounts and what it does at a usage limit.
 
  Priority

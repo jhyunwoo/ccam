@@ -1,10 +1,10 @@
 ---
 title: "Mức sử dụng của mọi tài khoản"
 description: "ccam usage hiện cùng lúc giới hạn 5 giờ, hàng tuần và theo mô hình của mọi tài khoản Claude Code. ccam statusline đưa tài khoản và mức sử dụng vào Claude Code."
-updated: 2026-12-27
+updated: 2026-12-29
 order: 3
 translation: machine
-sourceHash: "964d690e841c"
+sourceHash: "c3865388b679"
 ---
 
 `ccam usage` cho bạn thấy cùng lúc mọi tài khoản đã dùng bao nhiêu trong từng giới hạn: giới hạn 5 giờ, giới hạn hàng tuần và giới hạn hàng tuần riêng của từng mô hình (như Fable). Hãy xem trước khi bắt đầu một tác vụ dài, hoặc khi Claude Code báo sắp chạm giới hạn, để biết tài khoản nào còn hạn mức. `ccam statusline` đưa tên tài khoản và mức sử dụng của tài khoản đó lên dòng trạng thái của Claude Code trong lúc bạn làm việc. Muốn xem số token và chi phí ước tính đằng sau mức sử dụng, hãy dùng `ccam ccusage`: lệnh này chạy [ccusage](https://ccusage.com) trên các cuộc hội thoại của mọi tài khoản ([xem bên dưới](#tokens-and-costs-ccam-ccusage)).
@@ -153,12 +153,12 @@ ccam ccusage -a work,side weekly
 
 `-a` (`--account`) giới hạn báo cáo ở các tài khoản bạn chỉ định, theo tên hoặc số, phân tách bằng dấu phẩy hoặc lặp lại tùy chọn. `blocks --active` hiện khối 5 giờ hiện tại, và mỗi tài khoản có khối riêng, nên hãy chỉ định một tài khoản khi dùng báo cáo này.
 
-ccam chạy `ccusage` nếu đã cài, nếu không thì `bun x ccusage`, và nếu vẫn không được thì `npx ccusage@latest`; hai cách sau tải ccusage từ npm. Hai cách này khởi động trong thư mục riêng của ccam (`~/.local/state/ccam/ccusage`) chứ không phải thư mục bạn đang ở, nên dự án ở đó không thể quyết định chúng chạy gì qua `node_modules/.bin`, một `bin` trong `package.json` hay một registry trong `.npmrc` của dự án. `ccam --dry-run ccusage` in ra lệnh sẽ chạy, kèm lệnh `cd` vào thư mục đó, thay vì chạy thật. Khi không có cách nào dùng được, ccam nhắc bạn cài Node.js, Bun hoặc ccusage. Trên Linux và macOS, ccusage thế chỗ ccam; trên Windows, ccam chờ ccusage chạy xong rồi thoát với mã thoát của ccusage. Trong WSL, ccam bỏ qua `ccusage`, `bun` hoặc `npx` nằm trên ổ đĩa Windows, vì chúng sẽ chạy như chương trình Windows mà không thấy các thư mục tài khoản.
+Khi có Bun trên `PATH`, ccam chạy `bun x --bun ccusage`: Bun chạy `ccusage` bạn đã cài, hoặc tải từ npm, mà không khởi động Node.js. Khi không có Bun, ccam chạy `ccusage` nếu đã cài, nếu không thì `npx ccusage@latest`, lệnh này sẽ tải ccusage về. Bun và `npx` khởi động trong thư mục riêng của ccam (`~/.local/state/ccam/ccusage`) chứ không phải thư mục bạn đang ở, nên dự án ở đó không thể quyết định chúng chạy gì qua `node_modules/.bin`, một `bin` trong `package.json` hay một registry trong `.npmrc` của dự án. `ccam --dry-run ccusage` in ra lệnh sẽ chạy, kèm lệnh `cd` vào thư mục đó, thay vì chạy thật. Khi không có cách nào dùng được, ccam nhắc bạn cài Node.js, Bun hoặc ccusage. Trên Linux và macOS, ccusage thế chỗ ccam; trên Windows, ccam chờ ccusage chạy xong rồi thoát với mã thoát của ccusage. Trong WSL, ccam bỏ qua `ccusage`, `bun` hoặc `npx` nằm trên ổ đĩa Windows, vì chúng sẽ chạy như chương trình Windows mà không thấy các thư mục tài khoản; khi một `ccusage` của Windows đứng trước ở đó, ccam khởi động bản đã cài trong Linux, hoặc để Bun tải một bản về.
 
 - Báo cáo bao gồm các tài khoản có hội thoại trong thư mục của mình (có thư mục `projects`). Cuộc hội thoại mà các tài khoản dùng chung qua nhóm chỉ được tính một lần.
 - Với `-a`, tài khoản dùng chung lịch sử qua nhóm sẽ kéo theo hội thoại của cả nhóm, và ccam cho biết đó là của những tài khoản nào: `ccam: work shares its conversation history with personal, so the report counts their conversations too`.
 - ccusage còn báo cáo các công cụ lập trình khác mà ccusage tìm thấy, như Codex, trừ khi bạn chỉ định một công cụ: `ccam ccusage claude daily` chỉ tính Claude Code.
-- Khi chạy qua ccam, ccusage chỉ đọc cài đặt (`ccusage.json`) từ `./.ccusage` và các thư mục tài khoản. `--config` chỉ định một tệp khác: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Vì `bun x` và `npx` khởi động trong thư mục riêng của ccam, ccam truyền cho chúng `./.ccusage/ccusage.json` qua `--config` khi tệp đó tồn tại và bạn không chỉ định tệp nào, đồng thời đổi `--config` dạng tương đối thành đường dẫn đầy đủ. Khi đó, ccusage đọc các đường dẫn tương đối khác, như `--pi-path`, tính từ thư mục của ccam, nên hãy ghi chúng bằng đường dẫn đầy đủ.
+- Khi chạy qua ccam, ccusage chỉ đọc cài đặt (`ccusage.json`) từ `./.ccusage` và các thư mục tài khoản. `--config` chỉ định một tệp khác: `ccam ccusage daily --config ~/.config/claude/ccusage.json`. Vì Bun và `npx` khởi động trong thư mục riêng của ccam, ccam truyền cho chúng `./.ccusage/ccusage.json` qua `--config` khi tệp đó tồn tại và bạn không chỉ định tệp nào, đồng thời đổi `--config` dạng tương đối thành đường dẫn đầy đủ. Khi đó, ccusage đọc các đường dẫn tương đối khác, như `--pi-path`, tính từ thư mục của ccam, nên hãy ghi chúng bằng đường dẫn đầy đủ.
 - ccusage sẽ hiểu thư mục có dấu phẩy trong đường dẫn thành hai thư mục, nên ccam từ chối thư mục đó và nêu tên tài khoản; hãy dùng `-a` để loại tài khoản đó ra.
 - `ccusage` là một lệnh của ccam, nên tài khoản tên ccusage phải khởi động bằng `ccam run ccusage`; `ccam doctor` cũng nhắc bạn như vậy.
 
@@ -170,7 +170,7 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens` đếm số token đã gửi và nhận trong 24 giờ qua, trước hết theo từng tài khoản, rồi theo từng prompt trong 25 prompt gần nhất, dựa trên các cuộc hội thoại có trên máy tính này. `--hours` nhìn ngược xa hơn, `--limit` đặt số prompt được liệt kê (0 để chỉ lấy tổng), và `-a` giới hạn ở một tài khoản. Lệnh này hiển thị số liệu, thời điểm, mô hình và tên thư mục dự án, không bao giờ hiển thị nội dung của prompt hay câu trả lời. Lệnh không cần chương trình nào khác; muốn xem chi phí, hãy dùng `ccam ccusage`.
+`ccam tokens` đếm số token đã gửi và nhận trong 24 giờ qua, trước hết theo từng tài khoản, rồi theo từng prompt trong 25 prompt gần nhất, dựa trên các cuộc hội thoại có trên máy tính này. `--hours` nhìn ngược xa hơn, `--limit` đặt số prompt được liệt kê (0 để chỉ lấy tổng), và `-a` giới hạn ở một tài khoản. Lệnh này hiển thị số liệu, thời điểm, mô hình và tên thư mục dự án, không bao giờ hiển thị nội dung của prompt hay câu trả lời. Lệnh không cần chương trình nào khác; muốn xem chi phí, hãy dùng `ccam ccusage`. [Thẻ Tokens](/features/dashboard#the-tokens-tab) của bảng điều khiển hiển thị số token theo giờ và theo ngày, để thấy xu hướng theo thời gian.
 
 Khi các tài khoản dùng chung lịch sử, ccam dựa vào tài khoản mà Claude Code đã ghi vào cuộc hội thoại và vào ghi chú riêng của ccam về từng cuộc hội thoại mà ccam đã chuyển. Những yêu cầu mà cả hai nguồn đều không cho biết tài khoản được liệt kê là `?`. Cuộc hội thoại bạn tự làm tiếp bằng một tài khoản khác vẫn được tính cho tài khoản mà nó bắt đầu.
 
