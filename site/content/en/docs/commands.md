@@ -2,7 +2,7 @@
 title: Command reference
 metaTitle: ccam command reference
 description: Every ccam command and option, from ccam add and ccam <name> to ccam usage, ccam next and ccam doctor.
-updated: 2026-12-29
+updated: 2026-12-30
 published: 2026-10-19
 order: 5
 translation: source
@@ -67,7 +67,7 @@ Names use the characters a-z, 0-9, `.`, `-` and `_`. A name cannot be a ccam com
 
 - `ccam usage` (or `ccam u`) shows the 5-hour and weekly usage of every account. `--watch` redraws it every 60 seconds, `--json` prints it for scripts, and `--source claude` lets Claude Code look it up, so ccam sends no token. `--usable-first` puts the accounts with room first.
 - `ccam usage import` takes over the usage another computer measured ([Usage from another computer](/features/usage#usage-from-another-computer)).
-- `ccam tokens` counts the tokens each account and each prompt sent and received in the last 24 hours ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
+- `ccam tokens` counts the tokens each account and each prompt sent and received in the last 24 hours, and what they cost at API prices ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` continues this folder's last conversation as the next account; with `--brief`, as a new conversation from a summary of the last one.
 - `ccam next --auto` starts the account with the most room. `--max-usage 80` prefers accounts below 80%, and `--wait` waits for a reset when no account has room.
 - `ccam next -c --auto --dsp` does both and starts Claude Code with `--dangerously-skip-permissions`.

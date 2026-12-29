@@ -2,10 +2,10 @@
 title: "コマンドリファレンス"
 metaTitle: "ccamコマンドリファレンス"
 description: "ccam addやccam <name>から、ccam usage、ccam next、ccam doctorまで、ccamのすべてのコマンドとオプションをまとめています。"
-updated: 2026-12-29
+updated: 2026-12-30
 order: 5
 translation: machine
-sourceHash: "573e0da7a64f"
+sourceHash: "ca733840b25d"
 ---
 
 コマンドの前に`--dry-run`を付けると、実際には実行せずに、何をするかだけを確認できます（例：`ccam --dry-run work`）。使えるのは、Claude Codeを起動するとき（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）と、`group`、`migrate`、`folder`、`shortcut`、`pick`、`config`、`update`、`uninstall`、`doctor --fix`です。`list`、`usage`、`share`、`ext`のように読み取るだけのコマンドは、このオプションを受け付けますが、もともと何も変更しません。それ以外のコマンドは、`group rename`も含めてこのオプションを受け付けず、実行しません。
@@ -67,7 +67,7 @@ sourceHash: "573e0da7a64f"
 
 - `ccam usage`（または`ccam u`）は、すべてのアカウントの5時間と週間の使用量を表示します。`--watch`を付けると60秒ごとに表示を更新し、`--json`はスクリプト向けに出力します。`--source claude`は問い合わせをClaude Codeに任せるので、ccamはトークンを送りません。`--usable-first`を付けると、余裕のあるアカウントを先に並べます。
 - `ccam usage import`は、別のコンピューターで測った使用量を取り込みます（[別のコンピューターの使用量](/features/usage#usage-from-another-computer)）。
-- `ccam tokens`は、直近24時間に各アカウントと各プロンプトが送受信したトークン数を数えます（[`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)）。
+- `ccam tokens`は、直近24時間に各アカウントと各プロンプトが送受信したトークン数を数え、API価格でのコストも示します（[`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)）。
 - `ccam next --continue`は、このフォルダーの最後の会話を次のアカウントで続けます。`--brief`を付けると、最後の会話の要約から新しい会話として始めます。
 - `ccam next --auto`は、最も余裕があるアカウントを起動します。`--max-usage 80`を付けると使用量が80%未満のアカウントを優先し、`--wait`を付けると、余裕のあるアカウントがないときにリセットを待ちます。
 - `ccam next -c --auto --dsp`は両方を組み合わせ、Claude Codeを`--dangerously-skip-permissions`付きで起動します。

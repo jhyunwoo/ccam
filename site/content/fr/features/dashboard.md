@@ -1,10 +1,10 @@
 ---
 title: "Le tableau de bord"
 description: "Dans un terminal, ccam ouvre un tableau de bord plein écran : comptes, groupes, règles de dossier, extensions et vérifications. Un plan précède tout changement."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 10
 translation: machine
-sourceHash: "32de8eb6ee09"
+sourceHash: "a910039104e5"
 ---
 
 Sans argument, `ccam` ouvre un tableau de bord plein écran lorsque l'entrée et la sortie standard sont un terminal ; sinon, il affiche la même chose que `ccam list`. Le tableau de bord présente chaque compte avec son utilisation et ses groupes, et fait tout ce que font les commandes : lancer un compte, en ajouter un, se connecter, modifier les groupes, définir des règles de dossier, lister les sessions en arrière-plan, vérifier et réparer. Il se ferme quand vous lancez un compte ou que vous vous rattachez à une session en arrière-plan. Pour ajouter un compte ou vous connecter, il vous cède le terminal un instant, puis revient.
@@ -128,13 +128,13 @@ Sur une session en arrière-plan, `Enter` ferme le tableau de bord et ouvre la s
 
 ## L'onglet Tokens
 
-L'onglet Tokens montre combien de jetons les comptes ont utilisés à chaque heure : vous voyez ainsi quand le travail a eu lieu et comment il évolue au fil des jours. Il compte les mêmes requêtes que [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), d'après les conversations présentes sur cet ordinateur : ni claude.ai, ni les mêmes comptes sur un autre ordinateur.
+L'onglet Tokens montre combien de jetons les comptes ont utilisés à chaque heure et ce que cela coûte aux prix de l'API : vous voyez ainsi quand le travail a eu lieu et comment il évolue au fil des jours. Il compte les mêmes requêtes que [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), d'après les conversations présentes sur cet ordinateur : ni claude.ai, ni les mêmes comptes sur un autre ordinateur.
 
 ```console
  Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
- Tokens sent and received per hour, from the conversations on this computer.
+ Tokens sent and received per hour on this computer; cost at API list prices.
 
- Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+ Tokens per hour · all accounts · 24h 1.0B ($1,046) · 7d 6.7B ($5,180) · counted at 14:30
 
  246.5M │          █
         │          █▂                 ▂     ▆                                             ▁
@@ -144,18 +144,18 @@ L'onglet Tokens montre combien de jetons les comptes ont utilisés à chaque heu
       0 └─────────────────────────────────────────────────────────────────────────────────▲
                 12:00       12-27       12:00       12-28       12:00       12-29
 
-    Hour          Tokens     Sent  Received  From cache  Requests
- ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
-    12-29 13:00   122.3M   121.6M    683.2k         87%       362
-    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+    Hour          Tokens       Cost     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M    $181.06   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M    $161.37   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M     $94.98    40.9M    195.2k         74%       120
    ↓ 141 more
 
  d for days · a for one account · r to count again · ? for shortcuts
 ```
 
-L'heure la plus récente se trouve à droite du graphique et en haut du tableau, et `▲` marque celle qui est sélectionnée. `Tokens` est la somme de `Sent` et de `Received`. `Sent` correspond à tout ce que transporte une requête : la nouvelle entrée, ce qui est lu dans le cache de prompts et ce qui y est écrit ; `From cache` est la part qui y a été lue. `d` bascule entre les heures (les 30 derniers jours) et les jours, et `a` passe de l'ensemble des comptes à chacun des comptes qui ont des jetons. `?` désigne les requêtes dont rien n'indique le compte, ainsi que les comptes supprimés. Dans un terminal de moins de 22 lignes, le tableau s'affiche sans le graphique.
+L'heure la plus récente se trouve à droite du graphique et en haut du tableau, et `▲` marque celle qui est sélectionnée. `Tokens` est la somme de `Sent` et de `Received`. `Cost` est ce que cela coûte en dollars américains aux prix catalogue de l'API Claude, une estimation pour comparer : un abonnement n'est pas facturé selon ce montant. `Sent` correspond à tout ce que transporte une requête : la nouvelle entrée, ce qui est lu dans le cache de prompts et ce qui y est écrit ; `From cache` est la part qui y a été lue. `d` bascule entre les heures (les 30 derniers jours) et les jours, et `a` passe de l'ensemble des comptes à chacun des comptes qui ont des jetons. `?` désigne les requêtes dont rien n'indique le compte, ainsi que les comptes supprimés. Dans un terminal de moins de 22 lignes, le tableau s'affiche sans le graphique.
 
-Claude Code supprime les anciennes conversations, au bout de 30 jours sauf si `cleanupPeriodDays` en décide autrement ; ccam conserve donc les chiffres de chaque heure dans `~/.local/state/ccam/token-hours.json` : des heures, des noms de comptes et des totaux, jamais le texte d'un prompt ni d'une réponse. La première fois que vous ouvrez l'onglet, ccam lit les 30 derniers jours, ce qui peut prendre quelques secondes ; ensuite, seulement ce qui est arrivé depuis. Le comptage a lieu à l'ouverture de l'onglet et avec `r`, et rien ne tourne en arrière-plan : ouvrez donc l'onglet au moins une fois tous les 30 jours pour ne pas laisser de trou.
+Claude Code supprime les anciennes conversations, au bout de 30 jours sauf si `cleanupPeriodDays` en décide autrement ; ccam conserve donc les chiffres de chaque heure dans `~/.local/state/ccam/token-hours.json` : des heures, des noms de comptes, des totaux et des coûts, jamais le texte d'un prompt ni d'une réponse. La première fois que vous ouvrez l'onglet, ccam lit les 30 derniers jours, ce qui peut prendre quelques secondes ; ensuite, seulement ce qui est arrivé depuis. Le comptage a lieu à l'ouverture de l'onglet et avec `r`, et rien ne tourne en arrière-plan : ouvrez donc l'onglet au moins une fois tous les 30 jours pour ne pas laisser de trou.
 
 ## L'onglet Sign-ins
 

@@ -1,10 +1,10 @@
 ---
 title: "L'utilizzo di ogni account"
 description: "ccam usage mostra insieme i limiti di 5 ore, settimanali e per modello di ogni account Claude Code, e ccam statusline porta account e utilizzo in Claude Code."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 3
 translation: machine
-sourceHash: "c3865388b679"
+sourceHash: "2df40c687862"
 ---
 
 `ccam usage` mostra, per tutti gli account insieme, quanto hanno già usato di ciascun limite: il limite di 5 ore, il limite settimanale e il limite settimanale proprio di ogni modello (come Fable). Usalo prima di iniziare un'attività lunga, o quando Claude Code avvisa che un limite è vicino, per vedere quale account ha ancora margine. `ccam statusline` mostra il nome dell'account e il suo utilizzo nella riga di stato di Claude Code mentre lavori. Per i token e i costi stimati che stanno dietro all'utilizzo, `ccam ccusage` esegue [ccusage](https://ccusage.com) sulle conversazioni di tutti gli account ([sotto](#tokens-and-costs-ccam-ccusage)).
@@ -170,7 +170,9 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens` conta i token inviati e ricevuti nelle ultime 24 ore, prima per account e poi per ciascuno degli ultimi 25 prompt, a partire dalle conversazioni presenti su questo computer. `--hours` guarda più indietro, `--limit` imposta quanti prompt elencare (0 per i soli totali) e `-a` si limita a un account. Mostra numeri, orari, modelli e nomi delle cartelle dei progetti, mai il testo di un prompt o di una risposta. Non richiede nessun altro programma; per i costi usa `ccam ccusage`. La [scheda Tokens](/features/dashboard#the-tokens-tab) della dashboard mostra i token per ora e per giorno, per seguire l'andamento nel tempo.
+`ccam tokens` conta i token inviati e ricevuti nelle ultime 24 ore, prima per account e poi per ciascuno degli ultimi 25 prompt, a partire dalle conversazioni presenti su questo computer. `--hours` guarda più indietro, `--limit` imposta quanti prompt elencare (0 per i soli totali) e `-a` si limita a un account. Mostra numeri, orari, modelli e nomi delle cartelle dei progetti, mai il testo di un prompt o di una risposta. Non richiede nessun altro programma; per i report per giorno, settimana o mese usa `ccam ccusage`. La [scheda Tokens](/features/dashboard#the-tokens-tab) della dashboard mostra i token per ora e per giorno, per seguire l'andamento nel tempo.
+
+`COST` è quanto sono costati i token in dollari statunitensi ai prezzi di listino dell'API di Claude, richiesta per richiesta: input, letture dalla cache, scritture nella cache e output al prezzo del modello che ha risposto. È una stima da usare per confronto; un abbonamento non viene fatturato in base a essa. Un `+` dopo l'importo significa che sono escluse le richieste a un modello di cui ccam non conosce il prezzo, e `-` che lo sono tutte. I prezzi arrivano con ccam, quindi `ccam update` porta quelli dei modelli nuovi.
 
 Quando gli account condividono la cronologia, ccam si basa sull'account che Claude Code ha scritto nella conversazione e sulla propria nota di ogni conversazione che ha spostato. Le richieste il cui account non risulta da nessuna delle due vengono elencate come `?`. Una conversazione che riprendi a mano con un altro account conta comunque per l'account con cui era iniziata.
 

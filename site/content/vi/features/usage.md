@@ -1,10 +1,10 @@
 ---
 title: "Mức sử dụng của mọi tài khoản"
 description: "ccam usage hiện cùng lúc giới hạn 5 giờ, hàng tuần và theo mô hình của mọi tài khoản Claude Code. ccam statusline đưa tài khoản và mức sử dụng vào Claude Code."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 3
 translation: machine
-sourceHash: "c3865388b679"
+sourceHash: "2df40c687862"
 ---
 
 `ccam usage` cho bạn thấy cùng lúc mọi tài khoản đã dùng bao nhiêu trong từng giới hạn: giới hạn 5 giờ, giới hạn hàng tuần và giới hạn hàng tuần riêng của từng mô hình (như Fable). Hãy xem trước khi bắt đầu một tác vụ dài, hoặc khi Claude Code báo sắp chạm giới hạn, để biết tài khoản nào còn hạn mức. `ccam statusline` đưa tên tài khoản và mức sử dụng của tài khoản đó lên dòng trạng thái của Claude Code trong lúc bạn làm việc. Muốn xem số token và chi phí ước tính đằng sau mức sử dụng, hãy dùng `ccam ccusage`: lệnh này chạy [ccusage](https://ccusage.com) trên các cuộc hội thoại của mọi tài khoản ([xem bên dưới](#tokens-and-costs-ccam-ccusage)).
@@ -170,7 +170,9 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens` đếm số token đã gửi và nhận trong 24 giờ qua, trước hết theo từng tài khoản, rồi theo từng prompt trong 25 prompt gần nhất, dựa trên các cuộc hội thoại có trên máy tính này. `--hours` nhìn ngược xa hơn, `--limit` đặt số prompt được liệt kê (0 để chỉ lấy tổng), và `-a` giới hạn ở một tài khoản. Lệnh này hiển thị số liệu, thời điểm, mô hình và tên thư mục dự án, không bao giờ hiển thị nội dung của prompt hay câu trả lời. Lệnh không cần chương trình nào khác; muốn xem chi phí, hãy dùng `ccam ccusage`. [Thẻ Tokens](/features/dashboard#the-tokens-tab) của bảng điều khiển hiển thị số token theo giờ và theo ngày, để thấy xu hướng theo thời gian.
+`ccam tokens` đếm số token đã gửi và nhận trong 24 giờ qua, trước hết theo từng tài khoản, rồi theo từng prompt trong 25 prompt gần nhất, dựa trên các cuộc hội thoại có trên máy tính này. `--hours` nhìn ngược xa hơn, `--limit` đặt số prompt được liệt kê (0 để chỉ lấy tổng), và `-a` giới hạn ở một tài khoản. Lệnh này hiển thị số liệu, thời điểm, mô hình và tên thư mục dự án, không bao giờ hiển thị nội dung của prompt hay câu trả lời. Lệnh không cần chương trình nào khác; muốn xem báo cáo theo ngày, tuần hoặc tháng, hãy dùng `ccam ccusage`. [Thẻ Tokens](/features/dashboard#the-tokens-tab) của bảng điều khiển hiển thị số token theo giờ và theo ngày, để thấy xu hướng theo thời gian.
+
+`COST` là chi phí của số token tính bằng đô la Mỹ theo bảng giá niêm yết của Claude API, tính từng yêu cầu một: đầu vào, phần đọc từ bộ nhớ đệm, phần ghi vào bộ nhớ đệm và đầu ra, theo giá của mô hình đã trả lời. Đây là con số ước tính để so sánh; gói đăng ký không bị tính tiền theo con số này. Dấu `+` sau số tiền nghĩa là con số bỏ qua những yêu cầu gửi đến mô hình mà ccam chưa biết giá, còn `-` nghĩa là toàn bộ yêu cầu đều như vậy. Bảng giá đi kèm ccam, nên `ccam update` sẽ mang về giá của các mô hình mới.
 
 Khi các tài khoản dùng chung lịch sử, ccam dựa vào tài khoản mà Claude Code đã ghi vào cuộc hội thoại và vào ghi chú riêng của ccam về từng cuộc hội thoại mà ccam đã chuyển. Những yêu cầu mà cả hai nguồn đều không cho biết tài khoản được liệt kê là `?`. Cuộc hội thoại bạn tự làm tiếp bằng một tài khoản khác vẫn được tính cho tài khoản mà nó bắt đầu.
 

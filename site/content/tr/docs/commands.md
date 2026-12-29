@@ -2,10 +2,10 @@
 title: "Komut başvurusu"
 metaTitle: "ccam komut başvurusu"
 description: "ccam'in bütün komutları ve seçenekleri bir arada: ccam add ve ccam <name> ile başlayıp ccam usage, ccam next ve ccam doctor'a kadar."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 5
 translation: machine
-sourceHash: "573e0da7a64f"
+sourceHash: "ca733840b25d"
 ---
 
 Bir komutun ne yapacağını, o işi gerçekten yapmadan görmek için önüne `--dry-run` yazın; örneğin `ccam --dry-run work`. Bu seçenek Claude Code'u başlatan komutlarda (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) ve `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` ile `doctor --fix` komutlarında çalışır. `list`, `usage`, `share` ve `ext` gibi yalnızca okuyan komutlar seçeneği kabul eder; zaten hiçbir şeyi değiştirmezler. Geri kalan komutlar ise çalışmak yerine seçeneği reddeder; `group rename` de bunlardan biridir.
@@ -67,7 +67,7 @@ Kısayol adlarında a-z, 0-9, `.`, `-` ve `_` karakterleri kullanılabilir. Ad b
 
 - `ccam usage` (kısaca `ccam u`) tüm hesapların 5 saatlik ve haftalık kullanımını gösterir. `--watch` görünümü 60 saniyede bir yeniden çizer, `--json` sonucu betiklere uygun biçimde yazdırır, `--source claude` ise sorguyu Claude Code'a bırakır; böylece ccam hiç token göndermez. `--usable-first` payı kalan hesapları başa alır.
 - `ccam usage import`, başka bir bilgisayarın ölçtüğü kullanımı devralır ([Başka bir bilgisayardan kullanım](/features/usage#usage-from-another-computer)).
-- `ccam tokens`, son 24 saatte her hesabın ve her istemin gönderdiği ve aldığı tokenları sayar ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
+- `ccam tokens`, son 24 saatte her hesabın ve her istemin gönderdiği ve aldığı tokenları sayar ve bunların API fiyatlarıyla maliyetini gösterir ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` bu klasördeki son konuşmaya sıradaki hesapla devam eder; `--brief` ile son konuşmanın özetinden yeni bir konuşma başlatır.
 - `ccam next --auto` en çok payı kalan hesabı başlatır. `--max-usage 80` kullanımı %80'in altındaki hesapları öne alır; `--wait` ise hiçbir hesapta pay yoksa bir sıfırlanmayı bekler.
 - `ccam next -c --auto --dsp` ikisini birden yapar ve Claude Code'u `--dangerously-skip-permissions` seçeneğiyle başlatır.

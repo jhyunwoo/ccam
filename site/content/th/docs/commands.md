@@ -2,10 +2,10 @@
 title: "ข้อมูลอ้างอิงคำสั่ง"
 metaTitle: "ข้อมูลอ้างอิงคำสั่ง ccam"
 description: "คำสั่งและตัวเลือกทั้งหมดของ ccam ตั้งแต่ ccam add และ ccam <name> ไปจนถึง ccam usage, ccam next และ ccam doctor"
-updated: 2026-12-29
+updated: 2026-12-30
 order: 5
 translation: machine
-sourceHash: "573e0da7a64f"
+sourceHash: "ca733840b25d"
 ---
 
 ใส่ `--dry-run` ไว้หน้าคำสั่งเพื่อดูว่าคำสั่งจะทำอะไรโดยไม่ลงมือทำจริง เช่น `ccam --dry-run work` ใช้ได้ตอนเริ่ม Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) และใช้กับ `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` และ `doctor --fix` ได้ คำสั่งที่อ่านอย่างเดียว เช่น `list`, `usage`, `share` และ `ext` รับตัวเลือกนี้ได้ และไม่เปลี่ยนอะไรอยู่แล้ว ส่วนคำสั่งที่เหลือจะปฏิเสธแทนที่จะรัน รวมถึง `group rename` ด้วย
@@ -67,7 +67,7 @@ sourceHash: "573e0da7a64f"
 
 - `ccam usage` (หรือ `ccam u`) แสดงการใช้งานช่วง 5 ชั่วโมงและรายสัปดาห์ของทุกบัญชี `--watch` แสดงผลใหม่ทุก 60 วินาที `--json` พิมพ์ออกมาให้สคริปต์ใช้ และ `--source claude` ให้ Claude Code เป็นฝ่ายดึงข้อมูล ccam จึงไม่ส่งโทเค็นใด ๆ `--usable-first` เรียงบัญชีที่เหลือโควตาไว้ก่อน
 - `ccam usage import` รับการใช้งานที่เครื่องอื่นวัดไว้มาใช้ ([การใช้งานจากเครื่องอื่น](/features/usage#usage-from-another-computer))
-- `ccam tokens` นับโทเค็นที่แต่ละบัญชีและแต่ละพรอมต์ส่งและรับในช่วง 24 ชั่วโมงที่ผ่านมา ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens))
+- `ccam tokens` นับโทเค็นที่แต่ละบัญชีและแต่ละพรอมต์ส่งและรับในช่วง 24 ชั่วโมงที่ผ่านมา พร้อมค่าใช้จ่ายตามราคา API ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens))
 - `ccam next --continue` ไปต่อในการสนทนาล่าสุดของโฟลเดอร์นี้ด้วยบัญชีถัดไป ถ้าใส่ `--brief` จะเริ่มเป็นการสนทนาใหม่จากสรุปของการสนทนาล่าสุด
 - `ccam next --auto` เริ่มบัญชีที่เหลือโควตามากที่สุด `--max-usage 80` เลือกบัญชีที่ใช้ไปไม่ถึง 80% ก่อน และ `--wait` จะรอให้รีเซ็ตเมื่อไม่มีบัญชีไหนเหลือโควตา
 - `ccam next -c --auto --dsp` ทำทั้งสองอย่าง และเริ่ม Claude Code ด้วย `--dangerously-skip-permissions`

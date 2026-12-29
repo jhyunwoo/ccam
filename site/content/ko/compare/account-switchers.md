@@ -1,10 +1,10 @@
 ---
 title: ccam과 다른 Claude Code 계정 전환 도구 비교
 description: "ccam을 Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux 등 Claude Code 계정 전환 도구와 기능, 가격, 속도, 쓰임새로 비교합니다."
-updated: 2026-12-27
+updated: 2026-12-30
 order: 2
 translation: machine
-sourceHash: "3ca94f6b28a7"
+sourceHash: "a24864697a55"
 ---
 
 Claude Code 계정 전환 도구는 두 방식 중 하나를 씁니다. 대부분은 `~/.claude` 폴더 하나 안에서 로그인을 바꿔 끼우므로 한 번에 한 계정만 활성 상태입니다. ccam을 포함한 나머지는 `CLAUDE_CONFIG_DIR`로 계정마다 폴더를 따로 주므로, 모든 계정이 로그인된 상태를 유지하고 여러 계정을 동시에 실행할 수 있습니다. ccam은 여기에 설정과 MCP 서버 공유를 더하고, 다른 계정의 폴더에서 대화를 이어 갈 수 있게 합니다. Paradev는 여러 코딩 에이전트를 실행하는 데스크톱 앱이며, 계정 전환은 그 기능 중 하나입니다.
@@ -66,7 +66,7 @@ Claude 구독료는 어느 경우든 Anthropic에 냅니다. 이 페이지의 �
 | 계정끼리 공유할 항목 선택 | 항목별, 그룹마다 | 고정 목록 | 설정과 대화 기록 | 설정과 대화 기록 | 대화 기록 | 전부 아니면 전무 | 확장 기능, 항목별 | 폴더 하나 | 폴더 하나 | 폴더 하나 |
 | 프로젝트 폴더별 계정 | 예 | – | 예 | – | 예 | – | 예 | 예 | – | – |
 | API 키 | 예 | 예 | 예, `cswap run`에서는 아니요 | 예 | 예 | 예 | 예 | – | – | – |
-| 토큰 수나 비용 | 토큰, 비용은 ccusage로 | 둘 다 | 토큰 | 둘 다 | 둘 다 | 둘 다 | 둘 다 | 토큰 | 둘 다 | – |
+| 토큰 수나 비용 | 둘 다 | 둘 다 | 토큰 | 둘 다 | 둘 다 | 둘 다 | 둘 다 | 토큰 | 둘 다 | – |
 | 다른 코딩 에이전트 | 아니요 | Codex 외 다수 | 아니요 | Codex, Droid | Codex | Codex | Codex, Gemini 외 | – | 아니요 | Codex |
 | 명령 외 인터페이스 | 터미널 대시보드, SwiftBar를 통한 메뉴 막대 | 데스크톱 앱 | 터미널 대시보드, 메뉴 막대 | 웹 대시보드, 메뉴 막대 | 터미널 대시보드 | 터미널 대시보드 | 터미널·웹 대시보드 | – | 메뉴 막대, 위젯 | 메뉴 막대 |
 | 에이전트마다 git worktree 생성 | Remote Control 세션만 | 예 | Remote Control 세션만 | – | 자체 플러그인으로 | – | – | – | – | – |
@@ -188,7 +188,7 @@ ccam은 따로 설치할 런타임이 없는 약 12 MB짜리 정적 바이너리
 - 개발자 모드가 꺼진 Windows에서 ccam은 폴더는 공유하지만 `settings.json` 같은 파일 하나짜리 항목은 공유할 수 없습니다(이때 첫 `ccam add`는 MCP 서버와 확장 기능만 공유합니다). claude-swap과 CCS는 그런 환경에서 파일을 대신 복사합니다.
 - CCSwitcher, Claude Switcher, claude-swap, CCS에는 자체 macOS 메뉴 막대 앱이 있습니다. ccam의 메뉴 막대에는 SwiftBar가 필요합니다.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap, Claude Switcher는 Codex 같은 다른 코딩 에이전트도 관리합니다.
-- clausona는 계정마다 MCP 서버를 켜고 끌 수 있고(ccam은 그룹으로 정합니다), 로컬 토큰 비용을 직접 집계하며(ccam은 `ccam tokens`로 토큰 수를 세고 비용은 [ccusage](https://ccusage.com)에 맡깁니다: `ccam ccusage`), tmux 등의 터미널에서 작업자 여럿을 돌리는 Claude Code 플러그인도 제공합니다.
+- clausona는 계정마다 MCP 서버를 켜고 끌 수 있고(ccam은 그룹으로 정합니다), tmux 등의 터미널에서 작업자 여럿을 돌리는 Claude Code 플러그인도 제공합니다.
 - CAAM, CCSwitcher, Claude Switcher는 Homebrew로 설치할 수 있고, clauth와 CAAM은 릴리스 체크섬에 서명합니다. ccam도 Homebrew로 설치할 수 있으며, 체크섬은 확인하지만 서명은 없습니다.
 
 ## 어떤 도구가 맞을까요?

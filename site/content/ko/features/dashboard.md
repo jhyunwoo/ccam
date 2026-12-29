@@ -1,10 +1,10 @@
 ---
 title: 대시보드
 description: "터미널에서 ccam을 실행하면 계정, 그룹, 폴더 규칙, 확장 기능, 점검 결과를 보여 주는 전체 화면 대시보드가 열립니다. 모든 변경은 계획을 먼저 보여 줍니다."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 10
 translation: machine
-sourceHash: "32de8eb6ee09"
+sourceHash: "a910039104e5"
 ---
 
 표준 입력과 출력이 터미널이면 인자 없는 `ccam`은 전체 화면 대시보드를 열고, 아니면 `ccam list`를 출력합니다. 대시보드는 모든 계정의 사용량과 그룹을 보여 주고, 명령으로 하는 일을 그대로 할 수 있습니다. 실행, 계정 추가, 로그인, 그룹 변경, 폴더 규칙 설정, 백그라운드 세션 목록, 점검과 복구까지 됩니다. 계정을 실행하거나 백그라운드 세션에 붙으면 대시보드가 닫히고, 계정을 추가하거나 로그인할 때는 잠시 터미널을 넘겼다가 대시보드로 돌아옵니다.
@@ -128,13 +128,13 @@ Agents 탭은 [`ccam agents`](/features/agents)가 출력하는 것, 즉 모든 
 
 ## Tokens 탭
 
-Tokens 탭은 계정들이 시간마다 토큰을 얼마나 썼는지 보여 주므로, 언제 작업했는지와 날이 지나며 어떻게 달라지는지 알 수 있습니다. [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)와 같은 요청을 이 컴퓨터의 대화에서 셉니다. claude.ai에서 쓴 것이나 같은 계정을 다른 컴퓨터에서 쓴 것은 포함하지 않습니다.
+Tokens 탭은 계정들이 시간마다 토큰을 얼마나 썼는지, 그리고 API 가격으로 얼마인지 보여 주므로, 언제 작업했는지와 날이 지나며 어떻게 달라지는지 알 수 있습니다. [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)와 같은 요청을 이 컴퓨터의 대화에서 셉니다. claude.ai에서 쓴 것이나 같은 계정을 다른 컴퓨터에서 쓴 것은 포함하지 않습니다.
 
 ```console
  Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
- Tokens sent and received per hour, from the conversations on this computer.
+ Tokens sent and received per hour on this computer; cost at API list prices.
 
- Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+ Tokens per hour · all accounts · 24h 1.0B ($1,046) · 7d 6.7B ($5,180) · counted at 14:30
 
  246.5M │          █
         │          █▂                 ▂     ▆                                             ▁
@@ -144,18 +144,18 @@ Tokens 탭은 계정들이 시간마다 토큰을 얼마나 썼는지 보여 주
       0 └─────────────────────────────────────────────────────────────────────────────────▲
                 12:00       12-27       12:00       12-28       12:00       12-29
 
-    Hour          Tokens     Sent  Received  From cache  Requests
- ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
-    12-29 13:00   122.3M   121.6M    683.2k         87%       362
-    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+    Hour          Tokens       Cost     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M    $181.06   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M    $161.37   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M     $94.98    40.9M    195.2k         74%       120
    ↓ 141 more
 
  d for days · a for one account · r to count again · ? for shortcuts
 ```
 
-차트에서는 가장 최근 시간이 오른쪽에, 표에서는 맨 위에 있고, `▲`는 선택한 시간을 가리킵니다. `Tokens`는 `Sent`와 `Received`를 더한 값입니다. `Sent`는 요청에 담기는 모든 것으로, 새 입력, 프롬프트 캐시에서 읽은 것, 캐시에 쓴 것을 합칩니다. `From cache`는 그중 캐시에서 읽은 비율입니다. `d`는 시간별(최근 30일)과 일별을 전환하고, `a`는 전체 계정에서 토큰이 있는 계정 하나하나로 차례로 넘어갑니다. `?`는 어느 계정인지 알 수 없는 요청과 삭제한 계정을 나타냅니다. 터미널이 22행보다 작으면 차트 없이 표만 나옵니다.
+차트에서는 가장 최근 시간이 오른쪽에, 표에서는 맨 위에 있고, `▲`는 선택한 시간을 가리킵니다. `Tokens`는 `Sent`와 `Received`를 더한 값입니다. `Cost`는 그 토큰을 Claude API 정가로 계산한 미국 달러 금액으로, 비교용 추정치입니다. 구독은 이 금액으로 청구되지 않습니다. `Sent`는 요청에 담기는 모든 것으로, 새 입력, 프롬프트 캐시에서 읽은 것, 캐시에 쓴 것을 합칩니다. `From cache`는 그중 캐시에서 읽은 비율입니다. `d`는 시간별(최근 30일)과 일별을 전환하고, `a`는 전체 계정에서 토큰이 있는 계정 하나하나로 차례로 넘어갑니다. `?`는 어느 계정인지 알 수 없는 요청과 삭제한 계정을 나타냅니다. 터미널이 22행보다 작으면 차트 없이 표만 나옵니다.
 
-Claude Code는 오래된 대화를 지웁니다. `cleanupPeriodDays`로 따로 정하지 않으면 30일이 지난 대화입니다. 그래서 ccam은 시간별 수치를 `~/.local/state/ccam/token-hours.json`에 보관합니다. 여기에는 시각, 계정 이름, 개수만 담기며 프롬프트나 답의 내용은 담기지 않습니다. 탭을 처음 열면 ccam이 최근 30일을 읽는데 몇 초가 걸릴 수 있고, 그다음부터는 그 뒤에 새로 생긴 것만 읽습니다. 탭을 열 때와 `r`을 누를 때 세고 백그라운드에서는 아무것도 실행되지 않으므로, 빠지는 구간이 없게 하려면 30일에 한 번 이상 탭을 여세요.
+Claude Code는 오래된 대화를 지웁니다. `cleanupPeriodDays`로 따로 정하지 않으면 30일이 지난 대화입니다. 그래서 ccam은 시간별 수치를 `~/.local/state/ccam/token-hours.json`에 보관합니다. 여기에는 시각, 계정 이름, 개수, 비용만 담기며 프롬프트나 답의 내용은 담기지 않습니다. 탭을 처음 열면 ccam이 최근 30일을 읽는데 몇 초가 걸릴 수 있고, 그다음부터는 그 뒤에 새로 생긴 것만 읽습니다. 탭을 열 때와 `r`을 누를 때 세고 백그라운드에서는 아무것도 실행되지 않으므로, 빠지는 구간이 없게 하려면 30일에 한 번 이상 탭을 여세요.
 
 ## Sign-ins 탭
 

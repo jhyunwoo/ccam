@@ -2,10 +2,10 @@
 title: "Référence des commandes"
 metaTitle: "Référence des commandes ccam"
 description: "Toutes les commandes et options de ccam, de ccam add et ccam <name> à ccam usage, ccam next et ccam doctor."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 5
 translation: machine
-sourceHash: "573e0da7a64f"
+sourceHash: "ca733840b25d"
 ---
 
 Placez `--dry-run` avant une commande pour voir ce qu'elle ferait sans rien exécuter, par exemple `ccam --dry-run work`. L'option fonctionne au lancement de Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) et avec `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` et `doctor --fix`. Les commandes qui ne font que lire, comme `list`, `usage`, `share` et `ext`, l'acceptent et ne modifient rien de toute façon. Les autres la refusent plutôt que de s'exécuter, `group rename` compris.
@@ -67,7 +67,7 @@ Les noms utilisent les caractères a-z, 0-9, `.`, `-` et `_`. Un nom ne peut êt
 
 - `ccam usage` (ou `ccam u`) affiche l'utilisation sur 5 heures et sur la semaine de tous les comptes. `--watch` la redessine toutes les 60 secondes, `--json` la fournit aux scripts, et `--source claude` laisse Claude Code la consulter, si bien que ccam n'envoie aucun jeton. `--usable-first` place en tête les comptes qui ont de la marge.
 - `ccam usage import` reprend l'utilisation mesurée par un autre ordinateur ([Utilisation depuis un autre ordinateur](/features/usage#usage-from-another-computer)).
-- `ccam tokens` compte les jetons que chaque compte et chaque prompt ont envoyés et reçus au cours des dernières 24 heures ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
+- `ccam tokens` compte les jetons que chaque compte et chaque prompt ont envoyés et reçus au cours des dernières 24 heures, et ce que cela coûte aux prix de l'API ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` poursuit la dernière conversation de ce dossier avec le compte suivant ; avec `--brief`, elle repart sous la forme d'une nouvelle conversation, à partir d'un résumé de la précédente.
 - `ccam next --auto` lance le compte qui a le plus de marge. `--max-usage 80` privilégie les comptes sous 80 %, et `--wait` attend une réinitialisation quand aucun compte n'a de marge.
 - `ccam next -c --auto --dsp` fait les deux et démarre Claude Code avec `--dangerously-skip-permissions`.

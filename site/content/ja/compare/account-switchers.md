@@ -1,10 +1,10 @@
 ---
 title: "ccamとほかのClaude Codeアカウント切り替えツール"
 description: "ccamをParadev、claude-swap、CCS、clausona、clauth、CAAM、cuxなどと比べます。機能、価格、速度、向いている用途の違いがわかります。"
-updated: 2026-12-27
+updated: 2026-12-30
 order: 2
 translation: machine
-sourceHash: "3ca94f6b28a7"
+sourceHash: "a24864697a55"
 ---
 
 Claude Codeのアカウントを切り替えるツールの方式は、大きく2つに分かれます。多くは1つの`~/.claude`フォルダーの中でログインを入れ替えるので、使えるアカウントは一度に1つです。ccamを含むほかのツールは、`CLAUDE_CONFIG_DIR`でアカウントごとに専用のフォルダーを割り当てるので、どのアカウントもログインしたままで、複数を同時に実行できます。ccamはさらに設定とMCPサーバーを共有し、別のアカウントのフォルダーで会話を続けられるようにします。Paradevは、多数のコーディングエージェントを動かすデスクトップアプリで、アカウントの切り替えはその機能の1つです。
@@ -66,7 +66,7 @@ Claudeのサブスクリプションは、どのツールを使う場合もAnthr
 | アカウントが共有する項目を選ぶ | 項目ごと、グループごと | 固定の一覧 | 設定と履歴 | 設定と履歴 | 履歴 | すべてか、何もなしか | 拡張機能を項目ごと | フォルダー1つ | フォルダー1つ | フォルダー1つ |
 | プロジェクトのフォルダーごとにアカウントを割り当てる | 可 | – | 可 | – | 可 | – | 可 | 可 | – | – |
 | APIキー | 可 | 可 | 可（`cswap run`では不可） | 可 | 可 | 可 | 可 | – | – | – |
-| トークン数やコスト | トークン数、コストはccusage経由 | 両方 | トークン数 | 両方 | 両方 | 両方 | 両方 | トークン数 | 両方 | – |
+| トークン数やコスト | 両方 | 両方 | トークン数 | 両方 | 両方 | 両方 | 両方 | トークン数 | 両方 | – |
 | ほかのコーディングエージェント | 不可 | Codexなど多数 | 不可 | Codex、Droid | Codex | Codex | Codex、Geminiなど | – | 不可 | Codex |
 | コマンド以外のインターフェース | ターミナルのダッシュボード、SwiftBar経由のメニューバー | デスクトップアプリ | ターミナルのダッシュボード、メニューバー | Webダッシュボード、メニューバー | ターミナルのダッシュボード | ターミナルのダッシュボード | ターミナルとWebのダッシュボード | – | メニューバー、ウィジェット | メニューバー |
 | エージェントごとにgit worktreeを作る | Remote Controlのセッションのみ | 可 | Remote Controlのセッションのみ | – | プラグインを使う場合 | – | – | – | – | – |
@@ -188,7 +188,7 @@ ccamは約12MBの静的バイナリで、ランタイムをインストールす
 - 開発者モードでないWindowsでは、ccamはフォルダーを共有できますが、`settings.json`のような単独のファイルは共有できません（その場合、最初の`ccam add`はMCPサーバーと拡張機能だけを共有します）。claude-swapとCCSは、この環境ではファイルをコピーして対応します。
 - CCSwitcher、Claude Switcher、claude-swap、CCSには、それぞれ専用のmacOSメニューバーアプリがあります。ccamのメニューにはSwiftBarが必要です。
 - Paradev、CCS、clausona、CAAM、clauth、ccswap、Claude Switcherは、Codexなどほかのコーディングエージェントも管理できます。
-- clausonaは、アカウントごとにMCPサーバーを有効・無効にでき（ccamではグループで決めます）、ローカルのトークンコストも自前で記録します（ccamは`ccam tokens`でトークン数を数え、コストは[ccusage](https://ccusage.com)に任せています。`ccam ccusage`を参照）。さらに、tmuxなどのターミナルで多数のワーカーを動かすClaude Codeプラグインも提供しています。
+- clausonaは、アカウントごとにMCPサーバーを有効・無効にでき（ccamではグループで決めます）、tmuxなどのターミナルで多数のワーカーを動かすClaude Codeプラグインも提供しています。
 - CAAM、CCSwitcher、Claude SwitcherはHomebrewでインストールでき、clauthとCAAMはリリースのチェックサムに署名しています。ccamもHomebrewでインストールでき、チェックサムは署名なしで確認します。
 
 ## どれを選ぶべきか

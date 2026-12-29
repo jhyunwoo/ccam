@@ -2,10 +2,10 @@
 title: "Befehlsreferenz"
 metaTitle: "ccam-Befehlsreferenz"
 description: "Alle Befehle und Optionen von ccam, von ccam add und ccam <name> bis zu ccam usage, ccam next und ccam doctor."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 5
 translation: machine
-sourceHash: "573e0da7a64f"
+sourceHash: "ca733840b25d"
 ---
 
 Setze `--dry-run` vor einen Befehl, um zu sehen, was er tun würde, ohne dass er es tut, zum Beispiel `ccam --dry-run work`. Das geht beim Starten von Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) und bei `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` und `doctor --fix`. Befehle, die nur lesen, etwa `list`, `usage`, `share` und `ext`, nehmen die Option an und ändern ohnehin nichts. Alle übrigen lehnen sie ab und laufen dann gar nicht, auch `group rename`.
@@ -67,7 +67,7 @@ Namen bestehen aus den Zeichen a-z, 0-9, `.`, `-` und `_`. Ein Name darf weder e
 
 - `ccam usage` (oder `ccam u`) zeigt die 5-Stunden- und die Wochennutzung aller Konten. `--watch` aktualisiert die Anzeige alle 60 Sekunden, `--json` gibt sie für Skripte aus, und mit `--source claude` fragt Claude Code die Nutzung ab, sodass ccam kein Token sendet. `--usable-first` stellt die Konten mit Spielraum an den Anfang.
 - `ccam usage import` übernimmt die Nutzung, die ein anderer Computer gemessen hat ([Nutzung von einem anderen Computer](/features/usage#usage-from-another-computer)).
-- `ccam tokens` zählt die Tokens, die jedes Konto und jeder Prompt in den letzten 24 Stunden gesendet und empfangen haben ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
+- `ccam tokens` zählt die Tokens, die jedes Konto und jeder Prompt in den letzten 24 Stunden gesendet und empfangen haben, und was sie zu API-Preisen kosten ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` setzt das letzte Gespräch dieses Ordners mit dem nächsten Konto fort, mit `--brief` als neues Gespräch, das mit einer Zusammenfassung des letzten beginnt.
 - `ccam next --auto` startet das Konto mit dem meisten Spielraum. `--max-usage 80` bevorzugt Konten unter 80 %, und `--wait` wartet auf einen Reset, wenn kein Konto mehr Spielraum hat.
 - `ccam next -c --auto --dsp` macht beides und startet Claude Code mit `--dangerously-skip-permissions`.

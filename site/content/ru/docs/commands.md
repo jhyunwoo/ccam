@@ -2,10 +2,10 @@
 title: "Справочник команд"
 metaTitle: "Справочник команд ccam"
 description: "Все команды и параметры ccam: от ccam add и ccam <name> до ccam usage, ccam next и ccam doctor."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 5
 translation: machine
-sourceHash: "573e0da7a64f"
+sourceHash: "ca733840b25d"
 ---
 
 Чтобы посмотреть, что сделает команда, не выполняя её, поставьте перед ней `--dry-run`, например `ccam --dry-run work`. Это работает при запуске Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) и с командами `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` и `doctor --fix`. Команды, которые только читают, например `list`, `usage`, `share` и `ext`, этот параметр принимают, но они и так ничего не меняют. Остальные команды, в том числе `group rename`, с ним отказываются выполняться.
@@ -67,7 +67,7 @@ sourceHash: "573e0da7a64f"
 
 - `ccam usage` (или `ccam u`) показывает использование за 5 часов и за неделю для всех аккаунтов. `--watch` обновляет вывод каждые 60 секунд, `--json` выводит данные для скриптов, а с `--source claude` их запрашивает сам Claude Code, и ccam не отправляет никаких токенов. `--usable-first` ставит вперёд аккаунты с запасом.
 - `ccam usage import` берёт данные об использовании, которые измерил другой компьютер ([«Использование с другого компьютера»](/features/usage#usage-from-another-computer)).
-- `ccam tokens` считает токены, которые каждый аккаунт и каждый запрос отправили и получили за последние 24 часа ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
+- `ccam tokens` считает токены, которые каждый аккаунт и каждый запрос отправили и получили за последние 24 часа, и во сколько это обошлось бы по ценам API ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` продолжает последний разговор этой папки от имени следующего аккаунта, а с `--brief` начинает новый разговор со сводки последнего.
 - `ccam next --auto` запускает аккаунт с наибольшим запасом. `--max-usage 80` отдаёт предпочтение аккаунтам ниже 80%, а `--wait` ждёт сброса, если запаса нет ни у одного аккаунта.
 - `ccam next -c --auto --dsp` делает и то и другое и запускает Claude Code с `--dangerously-skip-permissions`.

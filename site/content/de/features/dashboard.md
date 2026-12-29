@@ -1,10 +1,10 @@
 ---
 title: "Das Dashboard"
 description: "ccam öffnet im Terminal ein Dashboard im Vollbild mit Konten, Gruppen, Ordnerregeln, Erweiterungen und Prüfungen. Jede Änderung zeigt zuerst ihren Plan."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 10
 translation: machine
-sourceHash: "32de8eb6ee09"
+sourceHash: "a910039104e5"
 ---
 
 Rufst du `ccam` ohne Argumente auf und sind Standardein- und -ausgabe ein Terminal, öffnet sich ein Dashboard im Vollbild. Andernfalls gibt ccam die Liste von `ccam list` aus. Das Dashboard zeigt alle Konten mit ihrer Nutzung und ihren Gruppen und kann, was auch die Befehle können: Claude Code starten, Konten hinzufügen, anmelden, Gruppen ändern, Ordnerregeln festlegen, Hintergrundsitzungen auflisten, prüfen und reparieren. Startest du ein Konto oder verbindest du dich mit einer Hintergrundsitzung, schließt sich das Dashboard. Beim Hinzufügen eines Kontos und bei der Anmeldung gibt es das Terminal kurz ab und kehrt danach zurück.
@@ -128,13 +128,13 @@ Der Tab Agents zeigt dasselbe wie [`ccam agents`](/features/agents): die Hinterg
 
 ## Der Tab Tokens
 
-Der Tab Tokens zeigt, wie viele Tokens die Konten in jeder Stunde verbraucht haben. So siehst du, wann gearbeitet wurde und wie sich das über die Tage verändert. Er zählt dieselben Anfragen wie [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), aus den Gesprächen auf diesem Computer: nicht claude.ai und auch nicht dieselben Konten auf einem anderen Computer.
+Der Tab Tokens zeigt, wie viele Tokens die Konten in jeder Stunde verbraucht haben und was sie zu API-Preisen kosten. So siehst du, wann gearbeitet wurde und wie sich das über die Tage verändert. Er zählt dieselben Anfragen wie [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), aus den Gesprächen auf diesem Computer: nicht claude.ai und auch nicht dieselben Konten auf einem anderen Computer.
 
 ```console
  Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
- Tokens sent and received per hour, from the conversations on this computer.
+ Tokens sent and received per hour on this computer; cost at API list prices.
 
- Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+ Tokens per hour · all accounts · 24h 1.0B ($1,046) · 7d 6.7B ($5,180) · counted at 14:30
 
  246.5M │          █
         │          █▂                 ▂     ▆                                             ▁
@@ -144,18 +144,18 @@ Der Tab Tokens zeigt, wie viele Tokens die Konten in jeder Stunde verbraucht hab
       0 └─────────────────────────────────────────────────────────────────────────────────▲
                 12:00       12-27       12:00       12-28       12:00       12-29
 
-    Hour          Tokens     Sent  Received  From cache  Requests
- ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
-    12-29 13:00   122.3M   121.6M    683.2k         87%       362
-    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+    Hour          Tokens       Cost     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M    $181.06   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M    $161.37   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M     $94.98    40.9M    195.2k         74%       120
    ↓ 141 more
 
  d for days · a for one account · r to count again · ? for shortcuts
 ```
 
-Die neueste Stunde steht im Diagramm rechts und in der Tabelle oben, und `▲` markiert die ausgewählte. `Tokens` ist `Sent` plus `Received`. `Sent` ist alles, was eine Anfrage mitschickt: neue Eingabe, was aus dem Prompt-Cache gelesen und was in ihn geschrieben wird. `From cache` ist der Anteil, der aus ihm gelesen wurde. `d` wechselt zwischen Stunden (die letzten 30 Tage) und Tagen, und `a` wechselt von allen Konten der Reihe nach zu jedem Konto, das Tokens hat. `?` steht für Anfragen, deren Konto sich nirgends ablesen lässt, und für entfernte Konten. In einem Terminal mit weniger als 22 Zeilen erscheint die Tabelle ohne das Diagramm.
+Die neueste Stunde steht im Diagramm rechts und in der Tabelle oben, und `▲` markiert die ausgewählte. `Tokens` ist `Sent` plus `Received`. `Cost` ist, was sie in US-Dollar zu den Listenpreisen der Claude API kosten, eine Schätzung zum Vergleichen: Ein Abo wird danach nicht abgerechnet. `Sent` ist alles, was eine Anfrage mitschickt: neue Eingabe, was aus dem Prompt-Cache gelesen und was in ihn geschrieben wird. `From cache` ist der Anteil, der aus ihm gelesen wurde. `d` wechselt zwischen Stunden (die letzten 30 Tage) und Tagen, und `a` wechselt von allen Konten der Reihe nach zu jedem Konto, das Tokens hat. `?` steht für Anfragen, deren Konto sich nirgends ablesen lässt, und für entfernte Konten. In einem Terminal mit weniger als 22 Zeilen erscheint die Tabelle ohne das Diagramm.
 
-Claude Code löscht alte Gespräche, nach 30 Tagen, sofern `cleanupPeriodDays` nichts anderes festlegt. Deshalb bewahrt ccam die Zahlen jeder Stunde in `~/.local/state/ccam/token-hours.json` auf: Zeiten, Kontonamen und Zählwerte, nie den Text eines Prompts oder einer Antwort. Beim ersten Öffnen des Tabs liest ccam die letzten 30 Tage, was einige Sekunden dauern kann; danach nur noch, was seitdem dazugekommen ist. Gezählt wird beim Öffnen des Tabs und bei `r`, und nichts läuft im Hintergrund. Öffne den Tab also mindestens alle 30 Tage einmal, damit keine Lücke entsteht.
+Claude Code löscht alte Gespräche, nach 30 Tagen, sofern `cleanupPeriodDays` nichts anderes festlegt. Deshalb bewahrt ccam die Zahlen jeder Stunde in `~/.local/state/ccam/token-hours.json` auf: Zeiten, Kontonamen, Zählwerte und Kosten, nie den Text eines Prompts oder einer Antwort. Beim ersten Öffnen des Tabs liest ccam die letzten 30 Tage, was einige Sekunden dauern kann; danach nur noch, was seitdem dazugekommen ist. Gezählt wird beim Öffnen des Tabs und bei `r`, und nichts läuft im Hintergrund. Öffne den Tab also mindestens alle 30 Tage einmal, damit keine Lücke entsteht.
 
 ## Der Tab Sign-ins
 

@@ -1,10 +1,10 @@
 ---
 title: "所有帳號的用量"
 description: "ccam usage 一次顯示所有 Claude Code 帳號的 5 小時限制、每週限制和各模型的限制，ccam statusline 則在 Claude Code 中顯示帳號和用量。"
-updated: 2026-12-29
+updated: 2026-12-30
 order: 3
 translation: machine
-sourceHash: "c3865388b679"
+sourceHash: "2df40c687862"
 ---
 
 `ccam usage` 會一次列出所有帳號在每項限制中各用了多少：5 小時限制、每週限制，以及各模型自己的每週限制（例如 Fable）。在開始長時間的任務之前，或 Claude Code 提醒你快到限制時，可以用它查看哪個帳號還有剩餘額度。`ccam statusline` 則會在你工作時，把帳號名稱和用量顯示在 Claude Code 的狀態列。如果想看用量背後的 token 數和預估費用，可以用 `ccam ccusage`，它會對每個帳號的對話執行 [ccusage](https://ccusage.com)（[見下文](#tokens-and-costs-ccam-ccusage)）。
@@ -170,7 +170,9 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens` 會根據這台電腦上的對話，計算過去 24 小時內送出和收到的 token 數，先依帳號統計，再列出最近 25 個提示詞各自的數字。`--hours` 可以往回看更久，`--limit` 設定列出多少個提示詞（0 表示只顯示總計），`-a` 則只看一個帳號。它只顯示數字、時間、模型和專案資料夾的名稱，絕不顯示提示詞或回覆的內容。它不需要其他程式；想看費用的話，請用 `ccam ccusage`。儀表板的 [Tokens 分頁](/features/dashboard#the-tokens-tab)會顯示每小時和每天的 token 數，方便觀察長期趨勢。
+`ccam tokens` 會根據這台電腦上的對話，計算過去 24 小時內送出和收到的 token 數，先依帳號統計，再列出最近 25 個提示詞各自的數字。`--hours` 可以往回看更久，`--limit` 設定列出多少個提示詞（0 表示只顯示總計），`-a` 則只看一個帳號。它只顯示數字、時間、模型和專案資料夾的名稱，絕不顯示提示詞或回覆的內容。它不需要其他程式；想看每日、每週或每月的報告，請用 `ccam ccusage`。儀表板的 [Tokens 分頁](/features/dashboard#the-tokens-tab)會顯示每小時和每天的 token 數，方便觀察長期趨勢。
+
+`COST` 是 token 依 Claude API 的公開定價換算成美元的費用，逐筆請求計算：輸入、快取讀取、快取寫入和輸出，各自依回答該請求的模型價格計算。這是供比較用的預估值，訂閱方案並不是依此計費。金額後面的 `+` 表示不含 ccam 不知道價格的模型所收到的請求，`-` 表示全部請求都是如此。價格隨 ccam 一起提供，所以 `ccam update` 會帶來新模型的價格。
 
 帳號共用對話記錄時，ccam 依據 Claude Code 寫入對話的帳號，以及它自己為每段移轉的對話所做的記錄來判斷。如果兩者都無法判斷某些請求屬於哪個帳號，這些請求會列為 `?`。你自己用另一個帳號接續的對話，仍然算在它原本開始的帳號上。
 

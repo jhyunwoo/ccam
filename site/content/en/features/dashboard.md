@@ -1,7 +1,7 @@
 ---
 title: The dashboard
 description: ccam on a terminal opens a full-screen dashboard of accounts, groups, folder rules, extensions and checks; every change shows its plan first.
-updated: 2026-12-29
+updated: 2026-12-30
 order: 10
 translation: source
 ---
@@ -127,13 +127,13 @@ The Agents tab shows what [`ccam agents`](/features/agents) prints: the backgrou
 
 ## The Tokens tab
 
-The Tokens tab shows how many tokens the accounts used in each hour, so you see when the work happened and how it changes over the days. It counts the same requests as [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), from the conversations on this computer: not claude.ai, and not the same accounts on another computer.
+The Tokens tab shows how many tokens the accounts used in each hour and what they cost at API prices, so you see when the work happened and how it changes over the days. It counts the same requests as [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), from the conversations on this computer: not claude.ai, and not the same accounts on another computer.
 
 ```console
  Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
- Tokens sent and received per hour, from the conversations on this computer.
+ Tokens sent and received per hour on this computer; cost at API list prices.
 
- Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+ Tokens per hour · all accounts · 24h 1.0B ($1,046) · 7d 6.7B ($5,180) · counted at 14:30
 
  246.5M │          █
         │          █▂                 ▂     ▆                                             ▁
@@ -143,18 +143,18 @@ The Tokens tab shows how many tokens the accounts used in each hour, so you see 
       0 └─────────────────────────────────────────────────────────────────────────────────▲
                 12:00       12-27       12:00       12-28       12:00       12-29
 
-    Hour          Tokens     Sent  Received  From cache  Requests
- ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
-    12-29 13:00   122.3M   121.6M    683.2k         87%       362
-    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+    Hour          Tokens       Cost     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M    $181.06   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M    $161.37   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M     $94.98    40.9M    195.2k         74%       120
    ↓ 141 more
 
  d for days · a for one account · r to count again · ? for shortcuts
 ```
 
-The newest hour is on the right of the chart and at the top of the table, and `▲` marks the selected one. `Tokens` is `Sent` plus `Received`. `Sent` is everything a request carries: new input, what is read from the prompt cache and what is written to it; `From cache` is the share that was read from it. `d` switches between hours (the last 30 days) and days, and `a` goes from all accounts to each account that has tokens. `?` stands for requests whose account nothing tells, and for removed accounts. On a terminal with fewer than 22 rows the table shows without the chart.
+The newest hour is on the right of the chart and at the top of the table, and `▲` marks the selected one. `Tokens` is `Sent` plus `Received`. `Cost` is what they cost in US dollars at the Claude API's list prices, an estimate to compare by: a subscription is not billed by it. `Sent` is everything a request carries: new input, what is read from the prompt cache and what is written to it; `From cache` is the share that was read from it. `d` switches between hours (the last 30 days) and days, and `a` goes from all accounts to each account that has tokens. `?` stands for requests whose account nothing tells, and for removed accounts. On a terminal with fewer than 22 rows the table shows without the chart.
 
-Claude Code deletes old conversations, after 30 days unless `cleanupPeriodDays` says otherwise, so ccam keeps the numbers of each hour in `~/.local/state/ccam/token-hours.json`: times, account names and counts, never the text of a prompt or a reply. The first time you open the tab, ccam reads the last 30 days, which can take some seconds; after that, only what came since. It counts when you open the tab and on `r`, and nothing runs in the background, so open the tab at least once every 30 days to leave no gap.
+Claude Code deletes old conversations, after 30 days unless `cleanupPeriodDays` says otherwise, so ccam keeps the numbers of each hour in `~/.local/state/ccam/token-hours.json`: times, account names, counts and costs, never the text of a prompt or a reply. The first time you open the tab, ccam reads the last 30 days, which can take some seconds; after that, only what came since. It counts when you open the tab and on `r`, and nothing runs in the background, so open the tab at least once every 30 days to leave no gap.
 
 ## The Sign-ins tab
 

@@ -1,7 +1,7 @@
 ---
 title: Usage of every account
 description: "ccam usage shows the 5-hour, weekly and model limits of every Claude Code account at once, and ccam statusline puts the account and its usage in Claude Code."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 3
 translation: source
 ---
@@ -169,7 +169,9 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens` counts the tokens sent and received in the last 24 hours, first per account and then for each of the latest 25 prompts, from the conversations on this computer. `--hours` looks back further, `--limit` sets how many prompts it lists (0 for the totals only), and `-a` keeps to one account. It shows numbers, times, models and the names of project folders, never the text of a prompt or a reply. It needs no other program; for costs, use `ccam ccusage`. The dashboard's [Tokens tab](/features/dashboard#the-tokens-tab) shows the tokens per hour and per day, for the trend over time.
+`ccam tokens` counts the tokens sent and received in the last 24 hours, first per account and then for each of the latest 25 prompts, from the conversations on this computer. `--hours` looks back further, `--limit` sets how many prompts it lists (0 for the totals only), and `-a` keeps to one account. It shows numbers, times, models and the names of project folders, never the text of a prompt or a reply. It needs no other program; for reports by day, week or month, use `ccam ccusage`. The dashboard's [Tokens tab](/features/dashboard#the-tokens-tab) shows the tokens per hour and per day, for the trend over time.
+
+`COST` is what the tokens cost in US dollars at the Claude API's list prices, request by request: input, cache reads, cache writes and output at the price of the model that answered. It is an estimate to compare by; a subscription is not billed by it. A `+` after the amount means that it leaves out requests to a model whose price ccam does not know, and `-` that this is all of them. The prices come with ccam, so `ccam update` brings those of new models.
 
 When accounts share their history, ccam goes by the account Claude Code wrote into the conversation and by its own note of each conversation it moved. Requests whose account neither of them tells are listed as `?`. A conversation you resume by hand as another account still counts for the account it started as.
 

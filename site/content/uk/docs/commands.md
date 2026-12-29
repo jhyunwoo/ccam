@@ -2,10 +2,10 @@
 title: "Довідник команд"
 metaTitle: "Довідник команд ccam"
 description: "Усі команди й параметри ccam: від ccam add і ccam <name> до ccam usage, ccam next і ccam doctor."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 5
 translation: machine
-sourceHash: "573e0da7a64f"
+sourceHash: "ca733840b25d"
 ---
 
 Щоб побачити, що зробить команда, не виконуючи її, поставте перед нею `--dry-run`, наприклад `ccam --dry-run work`. Так можна перевірити запуск Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`), а також `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` і `doctor --fix`. Команди, які лише читають (`list`, `usage`, `share`, `ext` тощо), цей параметр приймають, але й так нічого не змінюють. Решта команд, зокрема `group rename`, його відхиляють і не виконуються.
@@ -67,7 +67,7 @@ sourceHash: "573e0da7a64f"
 
 - `ccam usage` (або `ccam u`) показує 5-годинне й тижневе використання всіх облікових записів. `--watch` оновлює екран кожні 60 секунд, `--json` виводить дані для скриптів, а з `--source claude` їх запитує сам Claude Code, тож ccam не надсилає жодного токена. `--usable-first` ставить угору облікові записи із запасом.
 - `ccam usage import` бере використання, яке виміряв інший комп'ютер ([Використання з іншого комп'ютера](/features/usage#usage-from-another-computer)).
-- `ccam tokens` рахує токени, які кожен обліковий запис і кожен запит надіслав і отримав за останні 24 години ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
+- `ccam tokens` рахує токени, які кожен обліковий запис і кожен запит надіслав і отримав за останні 24 години, і скільки вони коштували за цінами API ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` продовжує останню розмову цієї теки в наступному обліковому записі, а з `--brief` — як нову розмову з підсумком попередньої.
 - `ccam next --auto` запускає обліковий запис із найбільшим запасом. `--max-usage 80` віддає перевагу обліковим записам, використаним менше ніж на 80%, а `--wait` чекає на скидання, коли запасу немає ні в кого.
 - `ccam next -c --auto --dsp` робить і те, і інше та запускає Claude Code з `--dangerously-skip-permissions`.

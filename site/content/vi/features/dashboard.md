@@ -1,10 +1,10 @@
 ---
 title: "Bảng điều khiển"
 description: "ccam trên terminal mở bảng điều khiển toàn màn hình gồm tài khoản, nhóm, quy tắc thư mục, tiện ích mở rộng và kiểm tra; mọi thay đổi đều hiện kế hoạch trước."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 10
 translation: machine
-sourceHash: "32de8eb6ee09"
+sourceHash: "a910039104e5"
 ---
 
 Khi đầu vào và đầu ra chuẩn là terminal, `ccam` không kèm đối số sẽ mở bảng điều khiển toàn màn hình; nếu không, lệnh in ra kết quả của `ccam list`. Bảng điều khiển hiển thị mọi tài khoản cùng mức sử dụng và nhóm của từng tài khoản, và làm được những việc các lệnh làm: khởi động, thêm tài khoản, đăng nhập, thay đổi nhóm, đặt quy tắc thư mục, liệt kê phiên chạy nền, kiểm tra và sửa lỗi. Khi bạn khởi động một tài khoản hoặc gắn vào một phiên chạy nền, bảng điều khiển đóng lại; khi bạn thêm tài khoản hoặc đăng nhập, bảng điều khiển tạm nhường terminal trong chốc lát rồi quay lại.
@@ -128,13 +128,13 @@ Nhấn `Enter` trên một phiên chạy nền sẽ đóng bảng điều khiể
 
 ## Thẻ Tokens
 
-Thẻ Tokens cho biết các tài khoản đã dùng bao nhiêu token trong mỗi giờ, để bạn thấy công việc diễn ra lúc nào và thay đổi ra sao qua các ngày. Thẻ này đếm cùng những yêu cầu như [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), từ các cuộc hội thoại có trên máy tính này: không tính claude.ai, cũng không tính chính những tài khoản đó trên máy tính khác.
+Thẻ Tokens cho biết các tài khoản đã dùng bao nhiêu token trong mỗi giờ và chi phí tính theo giá API, để bạn thấy công việc diễn ra lúc nào và thay đổi ra sao qua các ngày. Thẻ này đếm cùng những yêu cầu như [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), từ các cuộc hội thoại có trên máy tính này: không tính claude.ai, cũng không tính chính những tài khoản đó trên máy tính khác.
 
 ```console
  Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
- Tokens sent and received per hour, from the conversations on this computer.
+ Tokens sent and received per hour on this computer; cost at API list prices.
 
- Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+ Tokens per hour · all accounts · 24h 1.0B ($1,046) · 7d 6.7B ($5,180) · counted at 14:30
 
  246.5M │          █
         │          █▂                 ▂     ▆                                             ▁
@@ -144,18 +144,18 @@ Thẻ Tokens cho biết các tài khoản đã dùng bao nhiêu token trong mỗ
       0 └─────────────────────────────────────────────────────────────────────────────────▲
                 12:00       12-27       12:00       12-28       12:00       12-29
 
-    Hour          Tokens     Sent  Received  From cache  Requests
- ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
-    12-29 13:00   122.3M   121.6M    683.2k         87%       362
-    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+    Hour          Tokens       Cost     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M    $181.06   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M    $161.37   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M     $94.98    40.9M    195.2k         74%       120
    ↓ 141 more
 
  d for days · a for one account · r to count again · ? for shortcuts
 ```
 
-Giờ mới nhất nằm bên phải biểu đồ và ở đầu bảng, còn `▲` đánh dấu giờ đang chọn. `Tokens` bằng `Sent` cộng `Received`. `Sent` là mọi thứ một yêu cầu mang theo: đầu vào mới, phần đọc từ bộ nhớ đệm prompt và phần ghi vào đó; `From cache` là tỷ lệ được đọc từ bộ nhớ đệm này. `d` chuyển giữa xem theo giờ (30 ngày gần nhất) và theo ngày, còn `a` chuyển từ tất cả tài khoản sang từng tài khoản có token. `?` đại diện cho những yêu cầu không có gì cho biết thuộc tài khoản nào, và cho các tài khoản đã xóa. Trên terminal có ít hơn 22 dòng, bảng hiển thị mà không có biểu đồ.
+Giờ mới nhất nằm bên phải biểu đồ và ở đầu bảng, còn `▲` đánh dấu giờ đang chọn. `Tokens` bằng `Sent` cộng `Received`. `Cost` là chi phí tính bằng đô la Mỹ theo bảng giá niêm yết của Claude API, một con số ước tính để so sánh: gói đăng ký không bị tính tiền theo con số này. `Sent` là mọi thứ một yêu cầu mang theo: đầu vào mới, phần đọc từ bộ nhớ đệm prompt và phần ghi vào đó; `From cache` là tỷ lệ được đọc từ bộ nhớ đệm này. `d` chuyển giữa xem theo giờ (30 ngày gần nhất) và theo ngày, còn `a` chuyển từ tất cả tài khoản sang từng tài khoản có token. `?` đại diện cho những yêu cầu không có gì cho biết thuộc tài khoản nào, và cho các tài khoản đã xóa. Trên terminal có ít hơn 22 dòng, bảng hiển thị mà không có biểu đồ.
 
-Claude Code xóa các cuộc hội thoại cũ, sau 30 ngày trừ khi `cleanupPeriodDays` quy định khác, nên ccam giữ số liệu của từng giờ trong `~/.local/state/ccam/token-hours.json`: thời điểm, tên tài khoản và số đếm, không bao giờ có nội dung của prompt hay câu trả lời. Lần đầu bạn mở thẻ, ccam đọc 30 ngày gần nhất, việc này có thể mất vài giây; sau đó, ccam chỉ đọc những gì mới có từ lần trước. ccam đếm khi bạn mở thẻ và khi bấm `r`, không có gì chạy nền, nên hãy mở thẻ ít nhất 30 ngày một lần để không bị hổng số liệu.
+Claude Code xóa các cuộc hội thoại cũ, sau 30 ngày trừ khi `cleanupPeriodDays` quy định khác, nên ccam giữ số liệu của từng giờ trong `~/.local/state/ccam/token-hours.json`: thời điểm, tên tài khoản, số đếm và chi phí, không bao giờ có nội dung của prompt hay câu trả lời. Lần đầu bạn mở thẻ, ccam đọc 30 ngày gần nhất, việc này có thể mất vài giây; sau đó, ccam chỉ đọc những gì mới có từ lần trước. ccam đếm khi bạn mở thẻ và khi bấm `r`, không có gì chạy nền, nên hãy mở thẻ ít nhất 30 ngày một lần để không bị hổng số liệu.
 
 ## Thẻ Sign-ins
 

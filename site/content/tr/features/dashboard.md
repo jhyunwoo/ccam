@@ -1,10 +1,10 @@
 ---
 title: "Kontrol paneli"
 description: "ccam terminalde hesaplar, gruplar, klasör kuralları, uzantılar ve denetimler için tam ekran bir kontrol paneli açar; her değişiklikten önce planı görürsünüz."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 10
 translation: machine
-sourceHash: "32de8eb6ee09"
+sourceHash: "a910039104e5"
 ---
 
 `ccam` komutunu argümansız çalıştırdığınızda, standart girdi ve çıktı bir terminale bağlıysa tam ekran bir kontrol paneli açılır; değilse `ccam list` çıktısı yazdırılır. Panel her hesabı kullanımı ve gruplarıyla birlikte gösterir; komutların yaptığı işleri de yapar: başlatma, hesap ekleme, giriş yapma, grupları değiştirme, klasör kuralı belirleme, arka plan oturumlarını listeleme, denetleme ve onarma. Bir hesabı başlattığınızda ya da bir arka plan oturumuna bağlandığınızda panel kapanır. Hesap ekleme ve giriş ise terminali kısa bir süreliğine devralır, ardından kontrol paneli geri gelir.
@@ -128,13 +128,13 @@ Bir arka plan oturumunda `Enter`, kontrol panelini kapatır ve oturumu `ccam att
 
 ## Tokens sekmesi
 
-Tokens sekmesi, hesapların her saatte kaç token kullandığını gösterir; böylece işin ne zaman yapıldığını ve günler içinde nasıl değiştiğini görürsünüz. [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens) komutuyla aynı istekleri, bu bilgisayardaki konuşmalardan sayar: claude.ai kullanımı ve aynı hesapların başka bir bilgisayardaki kullanımı sayıya girmez.
+Tokens sekmesi, hesapların her saatte kaç token kullandığını ve bunların API fiyatlarıyla maliyetini gösterir; böylece işin ne zaman yapıldığını ve günler içinde nasıl değiştiğini görürsünüz. [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens) komutuyla aynı istekleri, bu bilgisayardaki konuşmalardan sayar: claude.ai kullanımı ve aynı hesapların başka bir bilgisayardaki kullanımı sayıya girmez.
 
 ```console
  Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
- Tokens sent and received per hour, from the conversations on this computer.
+ Tokens sent and received per hour on this computer; cost at API list prices.
 
- Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+ Tokens per hour · all accounts · 24h 1.0B ($1,046) · 7d 6.7B ($5,180) · counted at 14:30
 
  246.5M │          █
         │          █▂                 ▂     ▆                                             ▁
@@ -144,18 +144,18 @@ Tokens sekmesi, hesapların her saatte kaç token kullandığını gösterir; b�
       0 └─────────────────────────────────────────────────────────────────────────────────▲
                 12:00       12-27       12:00       12-28       12:00       12-29
 
-    Hour          Tokens     Sent  Received  From cache  Requests
- ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
-    12-29 13:00   122.3M   121.6M    683.2k         87%       362
-    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+    Hour          Tokens       Cost     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M    $181.06   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M    $161.37   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M     $94.98    40.9M    195.2k         74%       120
    ↓ 141 more
 
  d for days · a for one account · r to count again · ? for shortcuts
 ```
 
-Grafikte en yeni saat sağda, tabloda ise en üsttedir; `▲` seçili saati işaretler. `Tokens`, `Sent` ile `Received` değerlerinin toplamıdır. `Sent`, bir isteğin taşıdığı her şeydir: yeni girdi, istem önbelleğinden okunanlar ve önbelleğe yazılanlar. `From cache`, bunun önbellekten okunan payıdır. `d` saatler (son 30 gün) ile günler arasında geçiş yapar, `a` ise bütün hesaplardan tokenı olan her bir hesaba sırayla geçer. `?`, hesabı hiçbir kaynaktan anlaşılamayan istekleri ve kaldırılmış hesapları gösterir. 22 satırdan kısa bir terminalde tablo grafik olmadan gösterilir.
+Grafikte en yeni saat sağda, tabloda ise en üsttedir; `▲` seçili saati işaretler. `Tokens`, `Sent` ile `Received` değerlerinin toplamıdır. `Cost`, bunların Claude API'sinin liste fiyatlarıyla ABD doları cinsinden maliyetidir; karşılaştırmak için bir tahmindir, abonelik bununla faturalandırılmaz. `Sent`, bir isteğin taşıdığı her şeydir: yeni girdi, istem önbelleğinden okunanlar ve önbelleğe yazılanlar. `From cache`, bunun önbellekten okunan payıdır. `d` saatler (son 30 gün) ile günler arasında geçiş yapar, `a` ise bütün hesaplardan tokenı olan her bir hesaba sırayla geçer. `?`, hesabı hiçbir kaynaktan anlaşılamayan istekleri ve kaldırılmış hesapları gösterir. 22 satırdan kısa bir terminalde tablo grafik olmadan gösterilir.
 
-Claude Code eski konuşmaları siler; `cleanupPeriodDays` başka bir şey söylemedikçe bunu 30 gün sonra yapar. Bu yüzden ccam her saatin sayılarını `~/.local/state/ccam/token-hours.json` dosyasında saklar: zamanlar, hesap adları ve sayılar tutulur, bir istemin ya da yanıtın metni asla tutulmaz. Sekmeyi ilk açtığınızda ccam son 30 günü okur, bu birkaç saniye sürebilir; sonrasında yalnızca o zamandan beri gelenleri okur. Sayım, sekmeyi açtığınızda ve `r` tuşuna bastığınızda yapılır; arka planda hiçbir şey çalışmaz. Bu yüzden boşluk kalmaması için sekmeyi en az 30 günde bir açın.
+Claude Code eski konuşmaları siler; `cleanupPeriodDays` başka bir şey söylemedikçe bunu 30 gün sonra yapar. Bu yüzden ccam her saatin sayılarını `~/.local/state/ccam/token-hours.json` dosyasında saklar: zamanlar, hesap adları, sayılar ve maliyetler tutulur, bir istemin ya da yanıtın metni asla tutulmaz. Sekmeyi ilk açtığınızda ccam son 30 günü okur, bu birkaç saniye sürebilir; sonrasında yalnızca o zamandan beri gelenleri okur. Sayım, sekmeyi açtığınızda ve `r` tuşuna bastığınızda yapılır; arka planda hiçbir şey çalışmaz. Bu yüzden boşluk kalmaması için sekmeyi en az 30 günde bir açın.
 
 ## Sign-ins sekmesi
 

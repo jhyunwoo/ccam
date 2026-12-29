@@ -1,10 +1,10 @@
 ---
 title: "La dashboard"
 description: "In un terminale, ccam apre una dashboard a schermo intero con account, gruppi, regole per cartella, estensioni e controlli; ogni modifica mostra prima il piano."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 10
 translation: machine
-sourceHash: "32de8eb6ee09"
+sourceHash: "a910039104e5"
 ---
 
 `ccam` senza argomenti apre una dashboard a schermo intero quando standard input e standard output sono un terminale; altrimenti stampa l'elenco di `ccam list`. La dashboard mostra tutti gli account, con utilizzo e gruppi, e da lì fai quello che fanno i comandi: avviare, aggiungere, fare il login, cambiare i gruppi, impostare le regole per cartella, elencare le sessioni in background, controllare e riparare. Quando avvii un account o ti colleghi a una sessione in background, la dashboard si chiude; quando aggiungi un account o fai il login, ti lascia il terminale per un momento e poi ricompare.
@@ -128,13 +128,13 @@ La scheda Agents mostra quello che stampa [`ccam agents`](/features/agents): le 
 
 ## La scheda Tokens
 
-La scheda Tokens mostra quanti token hanno usato gli account in ogni ora, così vedi quando si è lavorato e come cambia nel corso dei giorni. Conta le stesse richieste di [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), a partire dalle conversazioni presenti su questo computer: non claude.ai, e nemmeno gli stessi account su un altro computer.
+La scheda Tokens mostra quanti token hanno usato gli account in ogni ora e quanto sono costati ai prezzi dell'API, così vedi quando si è lavorato e come cambia nel corso dei giorni. Conta le stesse richieste di [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), a partire dalle conversazioni presenti su questo computer: non claude.ai, e nemmeno gli stessi account su un altro computer.
 
 ```console
  Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
- Tokens sent and received per hour, from the conversations on this computer.
+ Tokens sent and received per hour on this computer; cost at API list prices.
 
- Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+ Tokens per hour · all accounts · 24h 1.0B ($1,046) · 7d 6.7B ($5,180) · counted at 14:30
 
  246.5M │          █
         │          █▂                 ▂     ▆                                             ▁
@@ -144,18 +144,18 @@ La scheda Tokens mostra quanti token hanno usato gli account in ogni ora, così 
       0 └─────────────────────────────────────────────────────────────────────────────────▲
                 12:00       12-27       12:00       12-28       12:00       12-29
 
-    Hour          Tokens     Sent  Received  From cache  Requests
- ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
-    12-29 13:00   122.3M   121.6M    683.2k         87%       362
-    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+    Hour          Tokens       Cost     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M    $181.06   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M    $161.37   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M     $94.98    40.9M    195.2k         74%       120
    ↓ 141 more
 
  d for days · a for one account · r to count again · ? for shortcuts
 ```
 
-L'ora più recente è a destra nel grafico e in cima alla tabella, e `▲` segna quella selezionata. `Tokens` è `Sent` più `Received`. `Sent` è tutto ciò che una richiesta porta con sé: il nuovo input, quello che viene letto dalla cache dei prompt e quello che vi viene scritto; `From cache` è la quota letta dalla cache. `d` passa dalle ore (gli ultimi 30 giorni) ai giorni e viceversa, e `a` passa da tutti gli account a ciascun account che ha dei token. `?` indica le richieste di cui nulla dice l'account, e gli account rimossi. In un terminale con meno di 22 righe la tabella compare senza il grafico.
+L'ora più recente è a destra nel grafico e in cima alla tabella, e `▲` segna quella selezionata. `Tokens` è `Sent` più `Received`. `Cost` è quanto sono costati in dollari statunitensi ai prezzi di listino dell'API di Claude, una stima da usare per confronto: un abbonamento non viene fatturato in base a essa. `Sent` è tutto ciò che una richiesta porta con sé: il nuovo input, quello che viene letto dalla cache dei prompt e quello che vi viene scritto; `From cache` è la quota letta dalla cache. `d` passa dalle ore (gli ultimi 30 giorni) ai giorni e viceversa, e `a` passa da tutti gli account a ciascun account che ha dei token. `?` indica le richieste di cui nulla dice l'account, e gli account rimossi. In un terminale con meno di 22 righe la tabella compare senza il grafico.
 
-Claude Code elimina le conversazioni vecchie, dopo 30 giorni se `cleanupPeriodDays` non dice altrimenti, perciò ccam conserva i numeri di ogni ora in `~/.local/state/ccam/token-hours.json`: orari, nomi degli account e conteggi, mai il testo di un prompt o di una risposta. La prima volta che apri la scheda, ccam legge gli ultimi 30 giorni, e può volerci qualche secondo; dopo, solo ciò che è arrivato nel frattempo. Conta quando apri la scheda e con `r`, e nulla viene eseguito in background, quindi apri la scheda almeno una volta ogni 30 giorni per non lasciare buchi.
+Claude Code elimina le conversazioni vecchie, dopo 30 giorni se `cleanupPeriodDays` non dice altrimenti, perciò ccam conserva i numeri di ogni ora in `~/.local/state/ccam/token-hours.json`: orari, nomi degli account, conteggi e costi, mai il testo di un prompt o di una risposta. La prima volta che apri la scheda, ccam legge gli ultimi 30 giorni, e può volerci qualche secondo; dopo, solo ciò che è arrivato nel frattempo. Conta quando apri la scheda e con `r`, e nulla viene eseguito in background, quindi apri la scheda almeno una volta ogni 30 giorni per non lasciare buchi.
 
 ## La scheda Sign-ins
 

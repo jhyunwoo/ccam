@@ -1,10 +1,10 @@
 ---
 title: "Utilisation de tous les comptes"
 description: "ccam usage affiche les limites sur 5 heures, hebdomadaires et par modèle de tous vos comptes Claude Code ; ccam statusline montre le compte et son utilisation."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 3
 translation: machine
-sourceHash: "c3865388b679"
+sourceHash: "2df40c687862"
 ---
 
 `ccam usage` indique, pour tous les comptes à la fois, quelle part de chaque limite est consommée : la limite sur 5 heures, la limite hebdomadaire et la limite hebdomadaire propre à chaque modèle (comme Fable). Consultez-le avant de lancer une longue tâche, ou quand Claude Code annonce qu'une limite approche, pour voir quel compte a encore de la marge. Pendant que vous travaillez, `ccam statusline` affiche le nom du compte et son utilisation dans la ligne d'état de Claude Code. Pour connaître les jetons et les coûts estimés derrière cette utilisation, `ccam ccusage` exécute [ccusage](https://ccusage.com) sur les conversations de tous les comptes ([voir plus bas](#tokens-and-costs-ccam-ccusage)).
@@ -170,7 +170,9 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens` compte les jetons envoyés et reçus au cours des dernières 24 heures, d'abord par compte, puis pour chacun des 25 derniers prompts, d'après les conversations présentes sur cet ordinateur. `--hours` remonte plus loin, `--limit` fixe le nombre de prompts listés (0 pour les totaux seulement), et `-a` se limite à un compte. La commande affiche des nombres, des heures, des modèles et des noms de dossiers de projet, jamais le texte d'un prompt ni d'une réponse. Elle n'a besoin d'aucun autre programme ; pour les coûts, utilisez `ccam ccusage`. L'[onglet Tokens](/features/dashboard#the-tokens-tab) du tableau de bord montre les jetons par heure et par jour, pour suivre l'évolution dans le temps.
+`ccam tokens` compte les jetons envoyés et reçus au cours des dernières 24 heures, d'abord par compte, puis pour chacun des 25 derniers prompts, d'après les conversations présentes sur cet ordinateur. `--hours` remonte plus loin, `--limit` fixe le nombre de prompts listés (0 pour les totaux seulement), et `-a` se limite à un compte. La commande affiche des nombres, des heures, des modèles et des noms de dossiers de projet, jamais le texte d'un prompt ni d'une réponse. Elle n'a besoin d'aucun autre programme ; pour des rapports par jour, par semaine ou par mois, utilisez `ccam ccusage`. L'[onglet Tokens](/features/dashboard#the-tokens-tab) du tableau de bord montre les jetons par heure et par jour, pour suivre l'évolution dans le temps.
+
+`COST` est ce que les jetons coûtent en dollars américains aux prix catalogue de l'API Claude, requête par requête : l'entrée, les lectures du cache, les écritures dans le cache et la sortie, au prix du modèle qui a répondu. C'est une estimation pour comparer ; un abonnement n'est pas facturé selon ce montant. Un `+` après le montant signale qu'il omet des requêtes adressées à un modèle dont ccam ne connaît pas le prix, et un `-` que c'est le cas de toutes. Les prix sont fournis avec ccam : `ccam update` apporte donc ceux des nouveaux modèles.
 
 Quand des comptes partagent leur historique, ccam se fie au compte que Claude Code a inscrit dans la conversation et à sa propre note de chaque conversation qu'il a déplacée. Les requêtes dont aucun des deux n'indique le compte sont listées avec `?`. Une conversation que vous reprenez à la main avec un autre compte compte toujours pour le compte avec lequel elle a commencé.
 

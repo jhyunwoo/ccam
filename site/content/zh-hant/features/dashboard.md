@@ -1,10 +1,10 @@
 ---
 title: "儀表板"
 description: "在終端機執行 ccam 會開啟全螢幕儀表板，集中顯示帳號、群組、資料夾規則、擴充功能和檢查結果；每項變更都會先顯示計畫。"
-updated: 2026-12-29
+updated: 2026-12-30
 order: 10
 translation: machine
-sourceHash: "32de8eb6ee09"
+sourceHash: "a910039104e5"
 ---
 
 標準輸入和輸出都是終端機時，不帶參數執行 `ccam` 會開啟全螢幕儀表板；否則會印出和 `ccam list` 相同的內容。儀表板列出每個帳號的用量和群組，指令能做的事它也都能做：啟動、新增帳號、登入、變更群組、設定資料夾規則、列出背景工作階段、檢查和修復。啟動帳號或連接背景工作階段時，儀表板會關閉；新增帳號或登入時，則會暫時把終端機交出去，完成後再回到儀表板。
@@ -128,13 +128,13 @@ Agents 分頁顯示 [`ccam agents`](/features/agents) 印出的內容：每個�
 
 ## Tokens 分頁
 
-Tokens 分頁顯示各帳號每小時用了多少 token，讓你看出工作發生在什麼時候，以及這幾天下來的變化。它計算的請求和 [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens) 相同，來自這台電腦上的對話：不包含 claude.ai，也不包含同一個帳號在其他電腦上的用量。
+Tokens 分頁顯示各帳號每小時用了多少 token，以及依 API 價格計算的費用，讓你看出工作發生在什麼時候，以及這幾天下來的變化。它計算的請求和 [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens) 相同，來自這台電腦上的對話：不包含 claude.ai，也不包含同一個帳號在其他電腦上的用量。
 
 ```console
  Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
- Tokens sent and received per hour, from the conversations on this computer.
+ Tokens sent and received per hour on this computer; cost at API list prices.
 
- Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+ Tokens per hour · all accounts · 24h 1.0B ($1,046) · 7d 6.7B ($5,180) · counted at 14:30
 
  246.5M │          █
         │          █▂                 ▂     ▆                                             ▁
@@ -144,18 +144,18 @@ Tokens 分頁顯示各帳號每小時用了多少 token，讓你看出工作發�
       0 └─────────────────────────────────────────────────────────────────────────────────▲
                 12:00       12-27       12:00       12-28       12:00       12-29
 
-    Hour          Tokens     Sent  Received  From cache  Requests
- ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
-    12-29 13:00   122.3M   121.6M    683.2k         87%       362
-    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+    Hour          Tokens       Cost     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M    $181.06   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M    $161.37   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M     $94.98    40.9M    195.2k         74%       120
    ↓ 141 more
 
  d for days · a for one account · r to count again · ? for shortcuts
 ```
 
-圖表中最新的一小時在最右邊，表格中則在最上面，`▲` 標示選取的項目。`Tokens` 是 `Sent` 加上 `Received`。`Sent` 是請求帶出的所有內容：新的輸入、從提示詞快取讀取的部分，以及寫入快取的部分；`From cache` 是其中從快取讀取的比例。`d` 在小時（最近 30 天）和天之間切換，`a` 從所有帳號依序切換到每個有 token 的帳號。`?` 代表無法判斷帳號的請求，以及已移除的帳號。終端機少於 22 列時，只顯示表格，不顯示圖表。
+圖表中最新的一小時在最右邊，表格中則在最上面，`▲` 標示選取的項目。`Tokens` 是 `Sent` 加上 `Received`。`Cost` 是依 Claude API 的公開定價換算成美元的費用，只是供比較用的預估值：訂閱方案並不是依此計費。`Sent` 是請求帶出的所有內容：新的輸入、從提示詞快取讀取的部分，以及寫入快取的部分；`From cache` 是其中從快取讀取的比例。`d` 在小時（最近 30 天）和天之間切換，`a` 從所有帳號依序切換到每個有 token 的帳號。`?` 代表無法判斷帳號的請求，以及已移除的帳號。終端機少於 22 列時，只顯示表格，不顯示圖表。
 
-Claude Code 會刪除舊對話，除非 `cleanupPeriodDays` 另有設定，否則是 30 天後刪除，所以 ccam 把每小時的數字保存在 `~/.local/state/ccam/token-hours.json`：只有時間、帳號名稱和數量，絕不保存提示詞或回覆的內容。第一次開啟這個分頁時，ccam 會讀取最近 30 天的資料，可能需要幾秒鐘；之後只讀取新增的部分。它只在你開啟分頁和按 `r` 時計算，背景中不會執行任何東西，所以請至少每 30 天開啟一次這個分頁，才不會出現缺漏。
+Claude Code 會刪除舊對話，除非 `cleanupPeriodDays` 另有設定，否則是 30 天後刪除，所以 ccam 把每小時的數字保存在 `~/.local/state/ccam/token-hours.json`：只有時間、帳號名稱、數量和費用，絕不保存提示詞或回覆的內容。第一次開啟這個分頁時，ccam 會讀取最近 30 天的資料，可能需要幾秒鐘；之後只讀取新增的部分。它只在你開啟分頁和按 `r` 時計算，背景中不會執行任何東西，所以請至少每 30 天開啟一次這個分頁，才不會出現缺漏。
 
 ## Sign-ins 分頁
 

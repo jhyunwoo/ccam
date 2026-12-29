@@ -1,10 +1,10 @@
 ---
 title: "仪表盘"
 description: "在终端中运行 ccam 会打开全屏仪表盘，显示账号、组、文件夹规则、扩展和检查结果；每次更改都会先显示计划。"
-updated: 2026-12-29
+updated: 2026-12-30
 order: 10
 translation: machine
-sourceHash: "32de8eb6ee09"
+sourceHash: "a910039104e5"
 ---
 
 不带参数运行 `ccam` 时，如果标准输入和标准输出都是终端，就会打开全屏仪表盘；否则输出 `ccam list` 的内容。仪表盘列出每个账号及其用量和所在的组，命令能做的事它也都能做：启动、添加账号、登录、更改组、设置文件夹规则、列出后台会话、检查和修复。启动账号或连接后台会话时，仪表盘会关闭；添加账号或登录时，它会把终端暂时交出去，完成后再回到仪表盘。
@@ -128,13 +128,13 @@ Agents 选项卡显示 [`ccam agents`](/features/agents) 输出的内容：每�
 
 ## Tokens 选项卡
 
-Tokens 选项卡显示各账号每小时用了多少 token，让你看出工作是什么时候做的，以及几天下来有什么变化。它统计的请求和 [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens) 一样，来自这台计算机上的对话：不包括 claude.ai，也不包括同一账号在其他计算机上的用量。
+Tokens 选项卡显示各账号每小时用了多少 token，以及按 API 价格折合的费用，让你看出工作是什么时候做的，以及几天下来有什么变化。它统计的请求和 [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens) 一样，来自这台计算机上的对话：不包括 claude.ai，也不包括同一账号在其他计算机上的用量。
 
 ```console
  Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
- Tokens sent and received per hour, from the conversations on this computer.
+ Tokens sent and received per hour on this computer; cost at API list prices.
 
- Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+ Tokens per hour · all accounts · 24h 1.0B ($1,046) · 7d 6.7B ($5,180) · counted at 14:30
 
  246.5M │          █
         │          █▂                 ▂     ▆                                             ▁
@@ -144,18 +144,18 @@ Tokens 选项卡显示各账号每小时用了多少 token，让你看出工作�
       0 └─────────────────────────────────────────────────────────────────────────────────▲
                 12:00       12-27       12:00       12-28       12:00       12-29
 
-    Hour          Tokens     Sent  Received  From cache  Requests
- ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
-    12-29 13:00   122.3M   121.6M    683.2k         87%       362
-    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+    Hour          Tokens       Cost     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M    $181.06   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M    $161.37   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M     $94.98    40.9M    195.2k         74%       120
    ↓ 141 more
 
  d for days · a for one account · r to count again · ? for shortcuts
 ```
 
-图表中最新的一小时在最右边，表格中则在最上面，`▲` 标出选中的那一项。`Tokens` 是 `Sent` 加 `Received`。`Sent` 是请求携带的全部内容：新输入、从提示词缓存读取的内容和写入缓存的内容；`From cache` 是其中从缓存读取的占比。`d` 在小时（最近 30 天）和天之间切换，`a` 从所有账号依次切换到每个有 token 记录的账号。`?` 代表无法确定账号的请求，以及已删除的账号。终端不足 22 行时，只显示表格，不显示图表。
+图表中最新的一小时在最右边，表格中则在最上面，`▲` 标出选中的那一项。`Tokens` 是 `Sent` 加 `Received`。`Cost` 是这些 token 按 Claude API 标价折合的美元费用，只是用来比较的估算值，订阅并不按它计费。`Sent` 是请求携带的全部内容：新输入、从提示词缓存读取的内容和写入缓存的内容；`From cache` 是其中从缓存读取的占比。`d` 在小时（最近 30 天）和天之间切换，`a` 从所有账号依次切换到每个有 token 记录的账号。`?` 代表无法确定账号的请求，以及已删除的账号。终端不足 22 行时，只显示表格，不显示图表。
 
-Claude Code 会删除旧对话（除非 `cleanupPeriodDays` 另有设置，否则是 30 天后），所以 ccam 把每小时的数字保存在 `~/.local/state/ccam/token-hours.json` 中：只有时间、账号名称和计数，从不保存提示词或回复的文本。第一次打开这个选项卡时，ccam 会读取最近 30 天的记录，可能需要几秒钟；之后只读取新增的部分。它只在打开选项卡和按 `r` 时统计，后台不会运行任何东西，所以请至少每 30 天打开一次这个选项卡，以免出现缺口。
+Claude Code 会删除旧对话（除非 `cleanupPeriodDays` 另有设置，否则是 30 天后），所以 ccam 把每小时的数字保存在 `~/.local/state/ccam/token-hours.json` 中：只有时间、账号名称、计数和费用，从不保存提示词或回复的文本。第一次打开这个选项卡时，ccam 会读取最近 30 天的记录，可能需要几秒钟；之后只读取新增的部分。它只在打开选项卡和按 `r` 时统计，后台不会运行任何东西，所以请至少每 30 天打开一次这个选项卡，以免出现缺口。
 
 ## Sign-ins 选项卡
 

@@ -2,10 +2,10 @@
 title: "Tham chiếu lệnh"
 metaTitle: "Tham chiếu lệnh ccam"
 description: "Mọi lệnh và tùy chọn của ccam, từ ccam add và ccam <name> đến ccam usage, ccam next và ccam doctor."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 5
 translation: machine
-sourceHash: "573e0da7a64f"
+sourceHash: "ca733840b25d"
 ---
 
 Đặt `--dry-run` trước một lệnh để xem lệnh đó sẽ làm gì mà không thực sự làm, ví dụ `ccam --dry-run work`. Tùy chọn này dùng được khi khởi động Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) và với `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` và `doctor --fix`. Các lệnh chỉ đọc, như `list`, `usage`, `share` và `ext`, vẫn nhận tùy chọn này và vốn dĩ không thay đổi gì. Các lệnh còn lại, kể cả `group rename`, từ chối chạy khi có tùy chọn này.
@@ -67,7 +67,7 @@ Tên chỉ dùng các ký tự a-z, 0-9, `.`, `-` và `_`. Tên không được 
 
 - `ccam usage` (hoặc `ccam u`) hiển thị mức sử dụng 5 giờ và hàng tuần của mọi tài khoản. `--watch` vẽ lại sau mỗi 60 giây, `--json` in kết quả cho script, còn `--source claude` để Claude Code tự tra cứu, nên ccam không gửi token nào. `--usable-first` xếp các tài khoản còn hạn mức lên đầu.
 - `ccam usage import` nhận mức sử dụng do một máy tính khác đã đo ([Mức sử dụng từ máy tính khác](/features/usage#usage-from-another-computer)).
-- `ccam tokens` đếm số token mà từng tài khoản và từng prompt đã gửi và nhận trong 24 giờ qua ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
+- `ccam tokens` đếm số token mà từng tài khoản và từng prompt đã gửi và nhận trong 24 giờ qua, cùng chi phí tính theo giá API ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` làm tiếp cuộc hội thoại gần nhất của thư mục này bằng tài khoản kế tiếp; với `--brief`, tài khoản kế tiếp bắt đầu một cuộc hội thoại mới từ bản tóm tắt của cuộc hội thoại trước.
 - `ccam next --auto` khởi động tài khoản còn nhiều hạn mức nhất. `--max-usage 80` ưu tiên các tài khoản dưới 80%, còn `--wait` chờ đến lần đặt lại khi không tài khoản nào còn hạn mức.
 - `ccam next -c --auto --dsp` làm cả hai việc và khởi động Claude Code với `--dangerously-skip-permissions`.

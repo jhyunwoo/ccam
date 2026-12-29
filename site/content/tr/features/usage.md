@@ -1,10 +1,10 @@
 ---
 title: "Tüm hesapların kullanımı"
 description: "ccam usage tüm Claude Code hesaplarının 5 saatlik, haftalık ve model limitlerini aynı anda gösterir; ccam statusline hesabı ve kullanımını Claude Code'a ekler."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 3
 translation: machine
-sourceHash: "c3865388b679"
+sourceHash: "2df40c687862"
 ---
 
 `ccam usage`, tüm hesaplarda her limitin ne kadarının kullanıldığını tek seferde gösterir: 5 saatlik limit, haftalık limit ve her modelin kendi haftalık limiti (Fable gibi). Uzun bir işe başlamadan önce ya da Claude Code bir limitin yaklaştığını söylediğinde hangi hesapta pay kaldığını görmek için kullanın. `ccam statusline` ise siz çalışırken hesap adını ve kullanımını Claude Code'un durum satırında gösterir. Kullanımın ardındaki tokenları ve tahmini maliyetleri görmek isterseniz `ccam ccusage`, [ccusage](https://ccusage.com) aracını tüm hesapların konuşmaları üzerinde çalıştırır ([aşağıda](#tokens-and-costs-ccam-ccusage)).
@@ -170,7 +170,9 @@ ccam tokens --hours 72 --limit 0
 ccam tokens -a work --json
 ```
 
-`ccam tokens`, bu bilgisayardaki konuşmalardan son 24 saatte gönderilen ve alınan tokenları önce hesap başına, ardından son 25 istemin her biri için sayar. `--hours` daha geriye bakar, `--limit` kaç istemin listeleneceğini belirler (yalnızca toplamlar için 0) ve `-a` tek bir hesapla sınırlar. Sayıları, zamanları, modelleri ve proje klasörlerinin adlarını gösterir; bir istemin ya da yanıtın metnini asla göstermez. Başka bir programa gerek duymaz; maliyetler için `ccam ccusage` kullanın. Zaman içindeki eğilim için kontrol panelinin [Tokens sekmesi](/features/dashboard#the-tokens-tab), saat ve gün başına tokenları gösterir.
+`ccam tokens`, bu bilgisayardaki konuşmalardan son 24 saatte gönderilen ve alınan tokenları önce hesap başına, ardından son 25 istemin her biri için sayar. `--hours` daha geriye bakar, `--limit` kaç istemin listeleneceğini belirler (yalnızca toplamlar için 0) ve `-a` tek bir hesapla sınırlar. Sayıları, zamanları, modelleri ve proje klasörlerinin adlarını gösterir; bir istemin ya da yanıtın metnini asla göstermez. Başka bir programa gerek duymaz; günlük, haftalık veya aylık raporlar için `ccam ccusage` kullanın. Zaman içindeki eğilim için kontrol panelinin [Tokens sekmesi](/features/dashboard#the-tokens-tab), saat ve gün başına tokenları gösterir.
+
+`COST`, tokenların Claude API'sinin liste fiyatlarıyla ABD doları cinsinden maliyetidir. İstek istek hesaplanır: girdi, önbellek okumaları, önbellek yazmaları ve çıktı, yanıtı veren modelin fiyatıyla çarpılır. Karşılaştırmak için bir tahmindir; abonelik bununla faturalandırılmaz. Tutarın yanındaki `+`, fiyatını ccam'in bilmediği bir modele yapılan isteklerin dışarıda bırakıldığını, `-` ise bunların hepsinin böyle olduğunu gösterir. Fiyatlar ccam ile birlikte gelir; bu yüzden `ccam update` yeni modellerin fiyatlarını getirir.
 
 Hesaplar geçmişlerini paylaşıyorsa ccam, Claude Code'un konuşmaya yazdığı hesaba ve taşıdığı her konuşma için kendi tuttuğu nota bakar. İkisinin de hangi hesaba ait olduğunu söylemediği istekler `?` olarak listelenir. Başka bir hesap olarak elle sürdürdüğünüz bir konuşma, yine başladığı hesap adına sayılır.
 

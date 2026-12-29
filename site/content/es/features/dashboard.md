@@ -1,10 +1,10 @@
 ---
 title: "El panel"
 description: "En una terminal, ccam abre un panel a pantalla completa con cuentas, grupos, reglas de carpeta, extensiones y comprobaciones; cada cambio muestra antes su plan."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 10
 translation: machine
-sourceHash: "32de8eb6ee09"
+sourceHash: "a910039104e5"
 ---
 
 Si la entrada y la salida estándar son una terminal, `ccam` sin argumentos abre un panel a pantalla completa; si no, imprime `ccam list`. El panel muestra todas las cuentas con su uso y sus grupos, y hace lo mismo que los comandos: iniciar Claude Code, agregar cuentas, iniciar sesión, cambiar grupos, definir reglas de carpeta, listar sesiones en segundo plano, comprobar y reparar. Al iniciar una cuenta o abrir una sesión en segundo plano, el panel se cierra; al agregar una cuenta o iniciar sesión, te cede la terminal un momento y después vuelve.
@@ -128,13 +128,13 @@ La pestaña Agents muestra lo mismo que imprime [`ccam agents`](/features/agents
 
 ## La pestaña Tokens
 
-La pestaña Tokens muestra cuántos tokens usaron las cuentas en cada hora, para que veas cuándo se trabajó y cómo cambia a lo largo de los días. Cuenta las mismas solicitudes que [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), a partir de las conversaciones de esta computadora: ni claude.ai ni las mismas cuentas en otra computadora.
+La pestaña Tokens muestra cuántos tokens usaron las cuentas en cada hora y cuánto costaron a precios de la API, para que veas cuándo se trabajó y cómo cambia a lo largo de los días. Cuenta las mismas solicitudes que [`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens), a partir de las conversaciones de esta computadora: ni claude.ai ni las mismas cuentas en otra computadora.
 
 ```console
  Accounts Agents Tokens Groups Folders Extensions Sign-ins Health Settings  auto_switch off
- Tokens sent and received per hour, from the conversations on this computer.
+ Tokens sent and received per hour on this computer; cost at API list prices.
 
- Tokens per hour · all accounts · counted at 14:30 · 24 hours 1.0B · 7 days 6.7B
+ Tokens per hour · all accounts · 24h 1.0B ($1,046) · 7d 6.7B ($5,180) · counted at 14:30
 
  246.5M │          █
         │          █▂                 ▂     ▆                                             ▁
@@ -144,18 +144,18 @@ La pestaña Tokens muestra cuántos tokens usaron las cuentas en cada hora, para
       0 └─────────────────────────────────────────────────────────────────────────────────▲
                 12:00       12-27       12:00       12-28       12:00       12-29
 
-    Hour          Tokens     Sent  Received  From cache  Requests
- ❯  12-29 14:00   155.2M   154.4M    878.4k         89%       460
-    12-29 13:00   122.3M   121.6M    683.2k         87%       362
-    12-29 12:00    41.1M    40.9M    195.2k         74%       120
+    Hour          Tokens       Cost     Sent  Received  From cache  Requests
+ ❯  12-29 14:00   155.2M    $181.06   154.4M    878.4k         89%       460
+    12-29 13:00   122.3M    $161.37   121.6M    683.2k         87%       362
+    12-29 12:00    41.1M     $94.98    40.9M    195.2k         74%       120
    ↓ 141 more
 
  d for days · a for one account · r to count again · ? for shortcuts
 ```
 
-La hora más reciente está a la derecha del gráfico y arriba de la tabla, y `▲` marca la seleccionada. `Tokens` es `Sent` más `Received`. `Sent` es todo lo que lleva una solicitud: la entrada nueva, lo que se lee de la caché de prompts y lo que se escribe en ella; `From cache` es la parte que se leyó de la caché. `d` alterna entre horas (los últimos 30 días) y días, y `a` pasa de todas las cuentas a cada cuenta que tiene tokens. `?` representa las solicitudes cuya cuenta no se puede saber y las cuentas quitadas. En una terminal de menos de 22 filas, la tabla se muestra sin el gráfico.
+La hora más reciente está a la derecha del gráfico y arriba de la tabla, y `▲` marca la seleccionada. `Tokens` es `Sent` más `Received`. `Cost` es lo que cuestan en dólares estadounidenses a los precios de lista de la API de Claude, una estimación para comparar: una suscripción no se factura según ese importe. `Sent` es todo lo que lleva una solicitud: la entrada nueva, lo que se lee de la caché de prompts y lo que se escribe en ella; `From cache` es la parte que se leyó de la caché. `d` alterna entre horas (los últimos 30 días) y días, y `a` pasa de todas las cuentas a cada cuenta que tiene tokens. `?` representa las solicitudes cuya cuenta no se puede saber y las cuentas quitadas. En una terminal de menos de 22 filas, la tabla se muestra sin el gráfico.
 
-Claude Code borra las conversaciones antiguas, a los 30 días salvo que `cleanupPeriodDays` indique otra cosa, así que ccam guarda las cifras de cada hora en `~/.local/state/ccam/token-hours.json`: horas, nombres de cuentas y recuentos, nunca el texto de un prompt ni de una respuesta. La primera vez que abres la pestaña, ccam lee los últimos 30 días, lo que puede tardar unos segundos; después, solo lo que llegó desde entonces. Cuenta cuando abres la pestaña y con `r`, y no se ejecuta nada en segundo plano, así que abre la pestaña al menos una vez cada 30 días para no dejar huecos.
+Claude Code borra las conversaciones antiguas, a los 30 días salvo que `cleanupPeriodDays` indique otra cosa, así que ccam guarda las cifras de cada hora en `~/.local/state/ccam/token-hours.json`: horas, nombres de cuentas, recuentos y costes, nunca el texto de un prompt ni de una respuesta. La primera vez que abres la pestaña, ccam lee los últimos 30 días, lo que puede tardar unos segundos; después, solo lo que llegó desde entonces. Cuenta cuando abres la pestaña y con `r`, y no se ejecuta nada en segundo plano, así que abre la pestaña al menos una vez cada 30 días para no dejar huecos.
 
 ## La pestaña Sign-ins
 

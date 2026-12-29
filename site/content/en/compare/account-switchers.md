@@ -1,7 +1,7 @@
 ---
 title: ccam and other Claude Code account switchers
 description: "ccam compared with Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux and other Claude Code account switchers: features, price, speed and best use."
-updated: 2026-12-27
+updated: 2026-12-30
 published: 2026-10-19
 order: 2
 translation: source
@@ -66,7 +66,7 @@ Your Claude subscriptions are paid to Anthropic in every case. No tool on this p
 | Choose which items accounts share | Each item, per group | Fixed list | Settings and history | Settings and history | History | All or nothing | Extensions, item by item | One folder | One folder | One folder |
 | Account per project folder | Yes | – | Yes | – | Yes | – | Yes | Yes | – | – |
 | API keys | Yes | Yes | Yes, not with `cswap run` | Yes | Yes | Yes | Yes | – | – | – |
-| Token counts or costs | Tokens; costs through ccusage | Both | Tokens | Both | Both | Both | Both | Tokens | Both | – |
+| Token counts or costs | Both | Both | Tokens | Both | Both | Both | Both | Tokens | Both | – |
 | Other coding agents | No | Codex and many more | No | Codex, Droid | Codex | Codex | Codex, Gemini and more | – | No | Codex |
 | Interface besides commands | Terminal dashboard, menu bar through SwiftBar | Desktop app | Terminal dashboard, menu bar | Web dashboard, menu bar | Terminal dashboard | Terminal dashboard | Terminal and web dashboards | – | Menu bar, widgets | Menu bar |
 | Creates a git worktree per agent | Only Remote Control sessions | Yes | Only Remote Control sessions | – | With its plugins | – | – | – | – | – |
@@ -188,7 +188,7 @@ ccam is a static binary of about 12 MB with no runtime to install, for Linux, ma
 - On Windows without Developer Mode, ccam shares folders but cannot share single files such as `settings.json` (the first `ccam add` then shares only MCP servers and extensions); claude-swap and CCS copy them there instead.
 - CCSwitcher, Claude Switcher, claude-swap and CCS have a macOS menu bar app of their own; ccam's menu needs SwiftBar.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap and Claude Switcher also manage Codex and other coding agents.
-- clausona also turns MCP servers on and off per account (ccam decides that by group), tracks local token cost itself (ccam counts tokens with `ccam tokens` and leaves costs to [ccusage](https://ccusage.com): `ccam ccusage`), and ships Claude Code plugins that run fleets of workers in tmux and other terminals.
+- clausona also turns MCP servers on and off per account (ccam decides that by group), and ships Claude Code plugins that run fleets of workers in tmux and other terminals.
 - CAAM, CCSwitcher and Claude Switcher install with Homebrew, and clauth and CAAM sign their release checksums. ccam installs with Homebrew too, and checks checksums without a signature.
 
 ## Which one fits?

@@ -1,10 +1,10 @@
 ---
 title: "ccam ve diğer Claude Code hesap değiştirme araçları"
 description: "ccam'i Paradev, claude-swap, CCS, clausona, clauth, CAAM, cux ve diğer Claude Code hesap değiştirme araçlarıyla özellik, fiyat ve hız açısından karşılaştırın."
-updated: 2026-12-27
+updated: 2026-12-30
 order: 2
 translation: machine
-sourceHash: "3ca94f6b28a7"
+sourceHash: "a24864697a55"
 ---
 
 Claude Code hesaplarını değiştiren araçlar iki yoldan birini izler. Çoğu, tek `~/.claude` klasörünün içindeki girişi değiştirir; bu yüzden aynı anda yalnızca bir hesap etkin olur. ccam'in de aralarında bulunduğu diğerleri ise `CLAUDE_CONFIG_DIR` ile her hesaba kendi klasörünü verir. Böylece her hesapta giriş açık kalır ve birkaç hesap aynı anda çalışabilir. ccam buna paylaşılan ayarları ve MCP sunucularını ekler, bir konuşmayı da başka bir hesabın klasöründe sürdürür. Paradev, birçok kodlama ajanını çalıştırmak için bir masaüstü uygulamasıdır; hesap değiştirme de özellikleri arasındadır.
@@ -66,7 +66,7 @@ Claude abonelikleri her durumda Anthropic'e ödenir. Bu sayfadaki hiçbir araç 
 | Hesapların neyi paylaşacağını seçme | Her öğe, grup başına | Sabit liste | Ayarlar ve geçmiş | Ayarlar ve geçmiş | Geçmiş | Hepsi ya da hiçbiri | Uzantılar, öğe öğe | Tek klasör | Tek klasör | Tek klasör |
 | Proje klasörü başına hesap | Evet | – | Evet | – | Evet | – | Evet | Evet | – | – |
 | API anahtarları | Evet | Evet | Evet, `cswap run` ile değil | Evet | Evet | Evet | Evet | – | – | – |
-| Token sayıları veya maliyetler | Tokenlar; maliyetler ccusage üzerinden | İkisi de | Tokenlar | İkisi de | İkisi de | İkisi de | İkisi de | Tokenlar | İkisi de | – |
+| Token sayıları veya maliyetler | İkisi de | İkisi de | Tokenlar | İkisi de | İkisi de | İkisi de | İkisi de | Tokenlar | İkisi de | – |
 | Diğer kodlama ajanları | Hayır | Codex ve çok daha fazlası | Hayır | Codex, Droid | Codex | Codex | Codex, Gemini ve daha fazlası | – | Hayır | Codex |
 | Komutların dışındaki arayüz | Terminal kontrol paneli, SwiftBar üzerinden menü çubuğu | Masaüstü uygulaması | Terminal kontrol paneli, menü çubuğu | Web kontrol paneli, menü çubuğu | Terminal kontrol paneli | Terminal kontrol paneli | Terminal ve web kontrol panelleri | – | Menü çubuğu, widget'lar | Menü çubuğu |
 | Ajan başına bir git worktree oluşturur | Yalnızca Remote Control oturumları | Evet | Yalnızca Remote Control oturumları | – | Eklentileriyle | – | – | – | – | – |
@@ -188,7 +188,7 @@ ccam, Linux, macOS ve Windows'ta çalışan, yaklaşık 12 MB'lık statik bir ik
 - Geliştirici Modu kapalı bir Windows'ta ccam klasörleri paylaşabilir ama `settings.json` gibi tek tek dosyaları paylaşamaz (ilk `ccam add` bu durumda yalnızca MCP sunucularını ve uzantıları paylaşır); claude-swap ve CCS ise orada bu dosyaları kopyalar.
 - CCSwitcher, Claude Switcher, claude-swap ve CCS'nin kendi macOS menü çubuğu uygulaması vardır; ccam'in menüsü SwiftBar gerektirir.
 - Paradev, CCS, clausona, CAAM, clauth, ccswap ve Claude Switcher, Codex'i ve başka kodlama ajanlarını da yönetir.
-- clausona ayrıca MCP sunucularını hesap başına açıp kapatır (ccam bunu grup üzerinden belirler), yerel token maliyetini kendisi izler (ccam tokenları `ccam tokens` ile sayar, maliyetleri [ccusage](https://ccusage.com) aracına bırakır: `ccam ccusage`) ve tmux ile diğer terminallerde çok sayıda paralel iş yürüten Claude Code eklentileri sunar.
+- clausona ayrıca MCP sunucularını hesap başına açıp kapatır (ccam bunu grup üzerinden belirler) ve tmux ile diğer terminallerde çok sayıda paralel iş yürüten Claude Code eklentileri sunar.
 - CAAM, CCSwitcher ve Claude Switcher Homebrew ile kurulabilir; clauth ve CAAM ise sürüm sağlama toplamlarını imzalar. ccam da Homebrew ile kurulur ve sağlama toplamlarını imza olmadan denetler.
 
 ## Hangisi size uyar?

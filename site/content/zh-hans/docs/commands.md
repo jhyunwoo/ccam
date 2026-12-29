@@ -2,10 +2,10 @@
 title: "命令参考"
 metaTitle: "ccam 命令参考"
 description: "ccam 的全部命令和选项，从 ccam add、ccam <name> 到 ccam usage、ccam next 和 ccam doctor，都在这里。"
-updated: 2026-12-29
+updated: 2026-12-30
 order: 5
 translation: machine
-sourceHash: "573e0da7a64f"
+sourceHash: "ca733840b25d"
 ---
 
 想知道一条命令会做什么而又不真正执行，就在命令前面加上 `--dry-run`，例如 `ccam --dry-run work`。启动 Claude Code 的命令（`ccam <name>`、`ccam run`、`ccam next`、`ccam agent`、`ccam attach`、`ccam ccusage`）以及 `group`、`migrate`、`folder`、`shortcut`、`pick`、`config`、`update`、`uninstall` 和 `doctor --fix` 都支持这个选项。`list`、`usage`、`share`、`ext` 这类只读命令也接受它，反正它们本来就不会改动任何东西。其余命令遇到它会直接拒绝，不会运行，`group rename` 也是如此。
@@ -67,7 +67,7 @@ sourceHash: "573e0da7a64f"
 
 - `ccam usage`（或 `ccam u`）显示所有账号的 5 小时用量和每周用量。`--watch` 每 60 秒重绘一次，`--json` 输出供脚本使用的格式，`--source claude` 让 Claude Code 去查询，这样 ccam 不会发送任何令牌。`--usable-first` 把还有余量的账号排在前面。
 - `ccam usage import` 接收另一台计算机查到的用量（[来自另一台计算机的用量](/features/usage#usage-from-another-computer)）。
-- `ccam tokens` 统计每个账号和每条提示词在最近 24 小时内发送和接收的 token 数（[`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)）。
+- `ccam tokens` 统计每个账号和每条提示词在最近 24 小时内发送和接收的 token 数，以及按 API 价格折合的费用（[`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)）。
 - `ccam next --continue` 以下一个账号继续当前文件夹中的上一段对话；加上 `--brief` 时，则从上一段对话的摘要开始一段新对话。
 - `ccam next --auto` 启动余量最多的账号。`--max-usage 80` 优先选择用量低于 80% 的账号，`--wait` 在没有账号还有余量时等待重置。
 - `ccam next -c --auto --dsp` 同时做到这两点，并以 `--dangerously-skip-permissions` 启动 Claude Code。

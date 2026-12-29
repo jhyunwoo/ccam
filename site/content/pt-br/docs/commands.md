@@ -2,10 +2,10 @@
 title: "Referência de comandos"
 metaTitle: "Referência de comandos do ccam"
 description: "Todos os comandos e opções do ccam, de ccam add e ccam <name> até ccam usage, ccam next e ccam doctor."
-updated: 2026-12-29
+updated: 2026-12-30
 order: 5
 translation: machine
-sourceHash: "573e0da7a64f"
+sourceHash: "ca733840b25d"
 ---
 
 Coloque `--dry-run` antes de um comando para ver o que ele faria, sem executá-lo, por exemplo `ccam --dry-run work`. A opção funciona ao iniciar o Claude Code (`ccam <name>`, `ccam run`, `ccam next`, `ccam agent`, `ccam attach`, `ccam ccusage`) e com `group`, `migrate`, `folder`, `shortcut`, `pick`, `config`, `update`, `uninstall` e `doctor --fix`. Os comandos que só leem, como `list`, `usage`, `share` e `ext`, aceitam a opção e, de todo modo, não alteram nada. Os demais a recusam em vez de executar, inclusive o `group rename`.
@@ -67,7 +67,7 @@ O `ccam rename` mantém o nome do atalho, e o `ccam remove` exclui o atalho junt
 
 - `ccam usage` (ou `ccam u`) mostra o uso de 5 horas e o uso semanal de todas as contas. `--watch` redesenha a tela a cada 60 segundos, `--json` imprime os dados para scripts e `--source claude` deixa a consulta com o Claude Code, para que o ccam não envie nenhum token. `--usable-first` coloca primeiro as contas com espaço.
 - `ccam usage import` assume o uso que outro computador mediu ([Uso de outro computador](/features/usage#usage-from-another-computer)).
-- `ccam tokens` conta os tokens que cada conta e cada prompt enviaram e receberam nas últimas 24 horas ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
+- `ccam tokens` conta os tokens que cada conta e cada prompt enviaram e receberam nas últimas 24 horas, e quanto custaram a preços de API ([`ccam tokens`](/features/usage#tokens-per-prompt-ccam-tokens)).
 - `ccam next --continue` continua a última conversa desta pasta como a próxima conta; com `--brief`, começa uma conversa nova a partir de um resumo da última.
 - `ccam next --auto` inicia a conta com mais espaço. `--max-usage 80` dá preferência às contas abaixo de 80%, e `--wait` espera um reinício quando nenhuma conta tem espaço.
 - `ccam next -c --auto --dsp` faz as duas coisas e inicia o Claude Code com `--dangerously-skip-permissions`.

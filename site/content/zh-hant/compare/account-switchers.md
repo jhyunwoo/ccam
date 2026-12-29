@@ -1,10 +1,10 @@
 ---
 title: "ccam 與其他 Claude Code 帳號切換工具"
 description: "ccam 與 Paradev、claude-swap、CCS、clausona、clauth、CAAM、cux 等 Claude Code 帳號切換工具的比較：功能、價格、速度和適用情境。"
-updated: 2026-12-27
+updated: 2026-12-30
 order: 2
 translation: machine
-sourceHash: "3ca94f6b28a7"
+sourceHash: "a24864697a55"
 ---
 
 切換 Claude Code 帳號的工具，大致分成兩種做法。多數工具在唯一的 `~/.claude` 資料夾裡替換登入資訊，所以同一時間只有一個帳號在使用。另一些工具（ccam 也是其中之一）則用 `CLAUDE_CONFIG_DIR` 給每個帳號一個獨立的資料夾，所以每個帳號都保持登入，也能同時執行好幾個。ccam 還提供共用的設定和 MCP 伺服器，並能在另一個帳號的資料夾接續對話。Paradev 是用來執行多個程式設計代理的桌面 App，帳號切換只是它的功能之一。
@@ -66,7 +66,7 @@ ccswap 是 claude-swap 的分支，還能管理 Codex 的登入。[claude-accoun
 | 選擇帳號之間共用的項目 | 每個項目，依群組 | 固定清單 | 設定和對話記錄 | 設定和對話記錄 | 對話記錄 | 全部或完全不共用 | 擴充功能，逐項 | 一個資料夾 | 一個資料夾 | 一個資料夾 |
 | 每個專案資料夾使用一個帳號 | 是 | – | 是 | – | 是 | – | 是 | 是 | – | – |
 | API 金鑰 | 是 | 是 | 是，但 `cswap run` 不支援 | 是 | 是 | 是 | 是 | – | – | – |
-| token 數或費用 | token 數；費用透過 ccusage | 兩者 | token 數 | 兩者 | 兩者 | 兩者 | 兩者 | token 數 | 兩者 | – |
+| token 數或費用 | 兩者 | 兩者 | token 數 | 兩者 | 兩者 | 兩者 | 兩者 | token 數 | 兩者 | – |
 | 其他程式設計代理 | 否 | Codex 和更多其他代理 | 否 | Codex、Droid | Codex | Codex | Codex、Gemini 等 | – | 否 | Codex |
 | 指令以外的介面 | 終端機儀表板、透過 SwiftBar 的選單列 | 桌面 App | 終端機儀表板、選單列 | 網頁儀表板、選單列 | 終端機儀表板 | 終端機儀表板 | 終端機和網頁儀表板 | – | 選單列、小工具 | 選單列 |
 | 為每個代理建立 git worktree | 只限 Remote Control 工作階段 | 是 | 只限 Remote Control 工作階段 | – | 透過它的外掛 | – | – | – | – | – |
@@ -188,7 +188,7 @@ ccam 是一個約 12 MB 的靜態執行檔，不需要另外安裝執行環境�
 - 在沒有開啟開發人員模式的 Windows 上，ccam 可以共用資料夾，但無法共用 `settings.json` 這類單一檔案（這時第一次 `ccam add` 只會共用 MCP 伺服器和擴充功能）；claude-swap 和 CCS 在 Windows 上則改用複製。
 - CCSwitcher、Claude Switcher、claude-swap 和 CCS 都有自己的 macOS 選單列 App；ccam 的選單需要 SwiftBar。
 - Paradev、CCS、clausona、CAAM、clauth、ccswap 和 Claude Switcher 也能管理 Codex 和其他程式設計代理。
-- clausona 還能依帳號開關 MCP 伺服器（ccam 由群組決定），自己追蹤本機的 token 費用（ccam 用 `ccam tokens` 計算 token 數，費用則交給 [ccusage](https://ccusage.com)：`ccam ccusage`），並提供能在 tmux 和其他終端機中執行大批工作程序的 Claude Code 外掛。
+- clausona 還能依帳號開關 MCP 伺服器（ccam 由群組決定），並提供能在 tmux 和其他終端機中執行大批工作程序的 Claude Code 外掛。
 - CAAM、CCSwitcher 和 Claude Switcher 可以用 Homebrew 安裝，clauth 和 CAAM 會為發行版本的總和檢查碼簽章。ccam 也可以用 Homebrew 安裝，會檢查總和檢查碼，但沒有簽章。
 
 ## 哪一種適合你？
