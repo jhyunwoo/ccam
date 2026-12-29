@@ -34,14 +34,15 @@ func TestTokensTabHoursDaysAndAccounts(t *testing.T) {
 	f.hours = []tokens.Hour{
 		ago(30, "work", 50e6, 0, 0, 7), ago(2, "personal", 2e6, 1000, 1e6, 3), ago(2, "work", 2e6, 0, 2e6, 1), ago(0, "work", 900e3, 100e3, 0, 2),
 	}
-	_, m := tokensDash(t, f, 90, 40)
+	f.hours[0].Unpriced, f.hours[1].Cost, f.hours[2].Cost, f.hours[3].Cost = 7, 1234.5, 0.25, 5.6
+	_, m := tokensDash(t, f, 100, 40)
 	s := screen(m)
 	for _, want := range []string{
-		"Tokens per hour · all accounts · counted at 14:30 · 24 hours 5.0M · 7 days 55.0M",
-		"Hour          Tokens     Sent  Received  From cache  Requests",
-		"❯  12-02 14:00     1.0M   900.0k    100.0k          0%         2",
-		"   12-02 13:00        -        -         -           -         -",
-		"   12-02 12:00     4.0M     4.0M      1.0k         75%         4",
+		"Tokens per hour · all accounts · 24h 5.0M ($1,240) · 7d 55.0M ($1,240+) · counted at 14:30",
+		"Hour          Tokens       Cost     Sent  Received  From cache  Requests",
+		"❯  12-02 14:00     1.0M      $5.60   900.0k    100.0k          0%         2",
+		"   12-02 13:00        -          -        -         -           -         -",
+		"   12-02 12:00     4.0M     $1,235     4.0M      1.0k         75%         4",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("no %q in\n%s", want, s)
@@ -135,6 +136,7 @@ func TestTokensTabWaitsAndFails(t *testing.T) {
 func TestTokensTabFitsTheScreen(t *testing.T) {
 	f := newFake(t)
 	f.hours = []tokens.Hour{ago(200, "work", 999_900_000, 999_900, 0, 12345)}
+	f.hours[0].Cost, f.hours[0].Unpriced = 123_456, 1
 	for _, size := range [][2]int{{40, 12}, {60, 20}, {80, 24}, {100, 30}, {200, 60}} {
 		w, h := size[0], size[1]
 		d, m := tokensDash(t, f, w, h)

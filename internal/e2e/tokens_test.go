@@ -3,6 +3,7 @@ package e2e
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -49,6 +50,7 @@ func TestTokens(t *testing.T) {
 		Accounts []struct {
 			Account                        string
 			Sent, Received, Calls, Prompts int
+			Cost                           float64 `json:"cost_usd"`
 		}
 		Prompts []struct {
 			Accounts []string
@@ -79,6 +81,10 @@ func TestTokens(t *testing.T) {
 		r.Accounts[0].Calls != 2 || r.Accounts[0].Prompts != 2 || len(r.Prompts) != 2 || r.Prompts[0].Project != "app" || r.Prompts[0].Sent != 1200 {
 		t.Fatalf("%+v", r)
 	}
+	// 500 of input, 1000 read from the cache and 35 of output, of Opus 5.5.
+	if want := (500*4 + 1000*0.20 + 35*20) / 1e6; math.Abs(r.Accounts[0].Cost-want) > 1e-9 {
+		t.Fatalf("cost %v, want %v", r.Accounts[0].Cost, want)
+	}
 	if r := read("--hours", "48", "--limit", "1"); len(r.Accounts) != 2 || r.Accounts[0].Account != "personal" || len(r.Prompts) != 1 || r.Prompts[0].Sent != 300 {
 		t.Fatalf("48 hours, the last prompt: %+v", r)
 	}
@@ -89,7 +95,7 @@ func TestTokens(t *testing.T) {
 		t.Fatalf("-a personal: %+v", r)
 	}
 	out := h.ok("ccam", "tokens")
-	for _, s := range []string{"last 24 hours", "ACCOUNT", "work", "1.5k", "67%", "PROJECT", "app", "opus-5-5", "1.2k"} {
+	for _, s := range []string{"last 24 hours", "ACCOUNT", "work", "1.5k", "67%", "COST", "<$0.01", "Cost at the Claude API's list prices", "PROJECT", "app", "opus-5-5", "1.2k"} {
 		if !strings.Contains(out, s) {
 			t.Errorf("the table lacks %q:\n%s", s, out)
 		}

@@ -9,8 +9,9 @@ import (
 	"time"
 )
 
+// hour is an hour of requests to claude-x, whose price is not known.
 func hour(sec int, account string, sent, received, cached int64, calls int) Hour {
-	return Hour{At: base.Add(time.Duration(sec) * time.Second), Account: account, Count: Count{sent, received, cached, calls}}
+	return Hour{At: base.Add(time.Duration(sec) * time.Second), Account: account, Count: Count{Sent: sent, Received: received, CacheRead: cached, Calls: calls, Unpriced: calls}}
 }
 
 func at(sec int) time.Time { return base.Add(time.Duration(sec) * time.Second) }
@@ -218,15 +219,19 @@ func TestUpdateHoursKeepsAFileItCannotRead(t *testing.T) {
 // those already there.
 func TestRenameHours(t *testing.T) {
 	saved := filepath.Join(t.TempDir(), "token-hours.json")
-	if err := saveHours(saved, hoursFile{ReadTo: map[string]time.Time{"/work": at(5000)}, Hours: []Hour{
-		hour(0, Unknown, 1, 1, 1, 1), hour(0, "side", 2, 2, 2, 2), hour(0, "work", 3, 3, 3, 3), hour(3600, "work", 4, 4, 4, 4)}}); err != nil {
+	priced := func(h Hour, usd float64) Hour {
+		h.Cost, h.Unpriced = usd, 0
+		return h
+	}
+	if err := saveHours(saved, hoursFile{ReadTo: map[string]time.Time{"/work": at(5000)}, Prices: map[string]string{"/work": PricesAsOf}, Hours: []Hour{
+		priced(hour(0, Unknown, 1, 1, 1, 1), 0.5), hour(0, "side", 2, 2, 2, 2), priced(hour(0, "work", 3, 3, 3, 3), 0.25), priced(hour(3600, "work", 4, 4, 4, 4), 2)}}); err != nil {
 		t.Fatal(err)
 	}
 	RenameHours(saved, "side", "lab")
 	RenameHours(saved, "work", Unknown)
 	got, err := loadHours(saved)
-	want := []Hour{hour(0, Unknown, 4, 4, 4, 4), hour(0, "lab", 2, 2, 2, 2), hour(3600, Unknown, 4, 4, 4, 4)}
-	if err != nil || !got.ReadTo["/work"].Equal(at(5000)) || !reflect.DeepEqual(got.Hours, want) {
+	want := []Hour{priced(hour(0, Unknown, 4, 4, 4, 4), 0.75), hour(0, "lab", 2, 2, 2, 2), priced(hour(3600, Unknown, 4, 4, 4, 4), 2)}
+	if err != nil || !got.ReadTo["/work"].Equal(at(5000)) || got.Prices["/work"] != PricesAsOf || !reflect.DeepEqual(got.Hours, want) {
 		t.Fatalf("%v %+v", err, got)
 	}
 }

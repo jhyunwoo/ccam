@@ -3,6 +3,7 @@ package tokens
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -76,6 +77,17 @@ func TestReadCountsRequestsPerPrompt(t *testing.T) {
 	o := since(0)
 	o.Home = home
 	got := Read([]Folder{{Path: dir, Accounts: []Account{{Name: "work"}}}}, o)
+	// The costs are the sums over the prompts' requests, m1 with the output
+	// of its later row.
+	first := (10*4+100*0.20+20*5+5*20)/1e6 + (1*0.10+2*0.01+3*0.125+4*0.50)/1e6 + (5*0.10+5*0.01+5*0.50)/1e6
+	second := (1000*4+10*20)/1e6 + (7*0.10+7*0.50)/1e6
+	costs := []*float64{&got.Totals[0].Cost, &got.Prompts[0].Cost, &got.Prompts[1].Cost}
+	for i, want := range []float64{first + second, first, second} {
+		if math.Abs(*costs[i]-want) > 1e-12 {
+			t.Errorf("cost %d: %v, want %v", i, *costs[i], want)
+		}
+		*costs[i] = 0
+	}
 	want := Report{
 		Totals: []Total{{Account: "work", Count: Count{Sent: 130 + 6 + 1000 + 10 + 7, Received: 5 + 4 + 10 + 5 + 7, CacheRead: 100 + 2 + 5, Calls: 5}, Prompts: 2}},
 		Prompts: []Prompt{
@@ -119,12 +131,12 @@ func TestReadCountsRequestsPerPrompt(t *testing.T) {
 func TestReadCountsACopiedResponseOnce(t *testing.T) {
 	root := t.TempDir()
 	a, b := filepath.Join(root, "a", "projects"), filepath.Join(root, "b", "projects")
-	write(t, filepath.Join(a, "-p", "s1.jsonl"), 20, user(0, "/p"), reply(1, "m1", "claude-opus-5-5", 10, 0, 0, 1))
-	write(t, filepath.Join(b, "-p", "s2.jsonl"), 40, user(0, "/p"), reply(1, "m1", "claude-opus-5-5", 10, 0, 0, 1),
-		user(30, "/p"), reply(31, "m2", "claude-opus-5-5", 20, 0, 0, 2))
+	write(t, filepath.Join(a, "-p", "s1.jsonl"), 20, user(0, "/p"), reply(1, "m1", "claude-x", 10, 0, 0, 1))
+	write(t, filepath.Join(b, "-p", "s2.jsonl"), 40, user(0, "/p"), reply(1, "m1", "claude-x", 10, 0, 0, 1),
+		user(30, "/p"), reply(31, "m2", "claude-x", 20, 0, 0, 2))
 	folders := []Folder{{Path: b, Accounts: []Account{{Name: "b"}}}, {Path: a, Accounts: []Account{{Name: "a"}}}}
 	got := Read(folders, since(0))
-	want := []Total{{Account: "a", Count: Count{Sent: 10, Received: 1, Calls: 1}, Prompts: 1}, {Account: "b", Count: Count{Sent: 20, Received: 2, Calls: 1}, Prompts: 1}}
+	want := []Total{{Account: "a", Count: Count{Sent: 10, Received: 1, Calls: 1, Unpriced: 1}, Prompts: 1}, {Account: "b", Count: Count{Sent: 20, Received: 2, Calls: 1, Unpriced: 1}, Prompts: 1}}
 	if !reflect.DeepEqual(got.Totals, want) || len(got.Prompts) != 2 {
 		t.Fatalf("%+v", got)
 	}

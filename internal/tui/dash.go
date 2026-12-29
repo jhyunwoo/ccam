@@ -193,7 +193,7 @@ var tabNames = []string{"Accounts", "Agents", "Tokens", "Groups", "Folders", "Ex
 var tabAbout = []string{
 	"Your Claude accounts and their usage limits; enter launches the selected one.",
 	"Background agents and open sessions of every account; enter attaches to one.",
-	"Tokens sent and received per hour, from the conversations on this computer.",
+	"Tokens sent and received per hour on this computer; cost at API list prices.",
 	"Groups share settings, memory, extensions, MCP or history between accounts.",
 	"A folder rule picks the account that plain `ccam` starts in that folder.",
 	"Skills, commands, agents, plugins, MCP and hooks, and which accounts see them.",

@@ -68,7 +68,7 @@ func (d *Dashboard) tokenRows() []tokenRow {
 			c = &tokens.Count{}
 			sums[at.Unix()] = c
 		}
-		c.Sent, c.Received, c.CacheRead, c.Calls = c.Sent+h.Sent, c.Received+h.Received, c.CacheRead+h.CacheRead, c.Calls+h.Calls
+		c.Merge(h.Count)
 		if at.Before(oldest) {
 			oldest = at
 		}
@@ -171,9 +171,11 @@ func (d *Dashboard) tokensView(w int) ([]string, int) {
 		who = d.tokens.account
 	}
 	head := " " + t.bold().Render("Tokens per "+unit) + symDot + who
-	about := []string{"counted at " + d.tokens.at.Local().Format("15:04"), "24 hours " + tokenCount(d.tokensSince(24)), "7 days " + tokenCount(d.tokensSince(7*24))}
+	about := []string{"24h " + d.tokensSince(24), "7d " + d.tokensSince(7*24)}
 	if d.tokens.counting {
-		about[0] = "counting"
+		about = slices.Insert(about, 0, "counting")
+	} else {
+		about = append(about, "counted at "+d.tokens.at.Local().Format("15:04"))
 	}
 	for _, s := range about {
 		if ansi.StringWidth(head)+ansi.StringWidth(symDot+s) > w-1 {
@@ -188,25 +190,27 @@ func (d *Dashboard) tokensView(w int) ([]string, int) {
 
 	// The columns that fit, the first ones first.
 	type column struct {
-		head string
-		cell func(tokenRow) string
+		head  string
+		width int
+		cell  func(tokenRow) string
 	}
 	cols := []column{
-		{"Tokens", func(r tokenRow) string { return tokenCount(r.total()) }},
-		{"Sent", func(r tokenRow) string { return tokenCount(r.Sent) }},
-		{"Received", func(r tokenRow) string { return tokenCount(r.Received) }},
-		{"From cache", func(r tokenRow) string {
+		{"Tokens", 7, func(r tokenRow) string { return tokenCount(r.total()) }},
+		{"Cost", 9, func(r tokenRow) string { return r.CostText() }},
+		{"Sent", 7, func(r tokenRow) string { return tokenCount(r.Sent) }},
+		{"Received", 8, func(r tokenRow) string { return tokenCount(r.Received) }},
+		{"From cache", 10, func(r tokenRow) string {
 			return fmt.Sprintf("%.0f%%", float64(r.CacheRead)/float64(max(r.Sent, 1))*100)
 		}},
-		{"Requests", func(r tokenRow) string { return fmt.Sprint(r.Calls) }},
+		{"Requests", 8, func(r tokenRow) string { return fmt.Sprint(r.Calls) }},
 	}
 	line := func(first string, cell func(column) string) string {
 		s := padRight(first, len(layout))
 		for _, c := range cols {
-			if 4+ansi.StringWidth(s)+2+max(7, len(c.head)) > w-1 {
+			if 4+ansi.StringWidth(s)+2+c.width > w-1 {
 				break
 			}
-			s += "  " + padLeft(cell(c), max(7, len(c.head)))
+			s += "  " + padLeft(cell(c), c.width)
 		}
 		return s
 	}
@@ -227,16 +231,17 @@ func (d *Dashboard) tokensView(w int) ([]string, int) {
 	return out, first + cur
 }
 
-// tokensSince is the tokens of the last n hours, the current one included.
-func (d *Dashboard) tokensSince(n int) int64 {
+// tokensSince is the tokens of the last n hours, the current one included,
+// and their cost.
+func (d *Dashboard) tokensSince(n int) string {
 	from := tokens.HourOf(d.now()).Add(-time.Duration(n-1) * time.Hour)
-	var sum int64
+	var sum tokenRow
 	for _, h := range d.tokens.hours {
 		if !h.At.Before(from) && (d.tokens.account == "" || h.Account == d.tokens.account) {
-			sum += h.Sent + h.Received
+			sum.Merge(h.Count)
 		}
 	}
-	return sum
+	return tokenCount(sum.total()) + " (" + sum.CostText() + ")"
 }
 
 // tokenChart draws rows (newest first) as columns, the newest on the right,

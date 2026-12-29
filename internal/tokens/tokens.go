@@ -77,6 +77,11 @@ type Count struct {
 	Received  int64 `json:"received"`
 	CacheRead int64 `json:"cache_read"`
 	Calls     int   `json:"calls"`
+	// Cost is what the tokens cost at the Claude API's list prices, in US
+	// dollars, without those of the Unpriced calls, whose price ccam does
+	// not know. A subscription is not billed by it.
+	Cost     float64 `json:"cost_usd"`
+	Unpriced int     `json:"unpriced_calls"`
 }
 
 func (c *Count) add(r *request) {
@@ -84,6 +89,21 @@ func (c *Count) add(r *request) {
 	c.Received += r.output
 	c.CacheRead += r.cacheRead
 	c.Calls++
+	if usd, ok := r.cost(); ok {
+		c.Cost += usd
+	} else {
+		c.Unpriced++
+	}
+}
+
+// Merge adds the requests of o to c.
+func (c *Count) Merge(o Count) {
+	c.Sent += o.Sent
+	c.Received += o.Received
+	c.CacheRead += o.CacheRead
+	c.Calls += o.Calls
+	c.Cost += o.Cost
+	c.Unpriced += o.Unpriced
 }
 
 // Total is what one account sent and received.
@@ -116,6 +136,8 @@ type request struct {
 	prompt                               *prompt // nil: before the first prompt of what was read
 	model                                string
 	input, cacheRead, cacheWrite, output int64
+	cacheWrite1h                         int64 // of cacheWrite
+	fast, us                             bool
 }
 
 type prompt struct {
@@ -212,7 +234,8 @@ func read(folders []Folder, o Options) []*request {
 					continue
 				}
 				r := &request{folder: f.folder, at: row.At, account: accountOf(accounts, owner), model: row.Model,
-					input: row.Input, cacheRead: row.CacheRead, cacheWrite: row.CacheWrite, output: row.Output}
+					input: row.Input, cacheRead: row.CacheRead, cacheWrite: row.CacheWrite, output: row.Output,
+					cacheWrite1h: row.CacheWrite1h, fast: row.Fast, us: row.US}
 				// The latest move at or before the request.
 				var moved time.Time
 				for _, m := range ran[k] {

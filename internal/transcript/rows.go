@@ -45,6 +45,10 @@ type Row struct {
 	CacheRead  int64
 	CacheWrite int64
 	Output     int64
+	// What else its price goes by.
+	CacheWrite1h int64 // the part of CacheWrite kept for an hour, not 5 minutes
+	Fast         bool  // fast mode
+	US           bool  // run in the US only
 
 	// Owner
 	Account string // accountUuid
@@ -62,9 +66,10 @@ var rowMarks = [][]byte{[]byte(`"output_tokens"`), []byte(`"user"`), []byte(`"se
 //
 // The rows are as Claude Code 2.1.331-2.1.358 writes them: an assistant row
 // has message.id, message.model and message.usage (input_tokens,
-// cache_read_input_tokens, cache_creation_input_tokens, output_tokens), and a
-// session-owner row has accountUuid and organizationUuid. A reply Claude Code
-// made itself (model "<synthetic>") is no request and is left out.
+// cache_read_input_tokens, cache_creation_input_tokens and its split in
+// cache_creation, output_tokens, speed, inference_geo), and a session-owner
+// row has accountUuid and organizationUuid. A reply Claude Code made itself
+// (model "<synthetic>") is no request and is left out.
 func Rows(path string, marks []string, fn func(Row)) error {
 	f, err := os.Open(path)
 	if err != nil {
@@ -122,6 +127,11 @@ func parseRow(line []byte, marks []string) (Row, bool) {
 				CacheRead  *int64 `json:"cache_read_input_tokens"`
 				CacheWrite *int64 `json:"cache_creation_input_tokens"`
 				Output     *int64 `json:"output_tokens"`
+				Created    struct {
+					Hour int64 `json:"ephemeral_1h_input_tokens"`
+				} `json:"cache_creation"`
+				Speed string `json:"speed"`
+				Geo   string `json:"inference_geo"`
 			} `json:"usage"`
 		} `json:"message"`
 	}
@@ -144,7 +154,8 @@ func parseRow(line []byte, marks []string) (Row, bool) {
 		if u == nil || e.Message.Model == "" || e.Message.Model == synthetic || e.At.IsZero() {
 			return Row{}, false
 		}
-		row := Row{Kind: Reply, At: e.At, Cwd: e.Cwd, MessageID: e.Message.ID, Model: e.Message.Model}
+		row := Row{Kind: Reply, At: e.At, Cwd: e.Cwd, MessageID: e.Message.ID, Model: e.Message.Model,
+			Fast: u.Speed == "fast", US: u.Geo == "us"}
 		for _, c := range []struct {
 			to   *int64
 			from *int64
@@ -157,6 +168,7 @@ func parseRow(line []byte, marks []string) (Row, bool) {
 			}
 			*c.to = *c.from
 		}
+		row.CacheWrite1h = max(0, min(u.Created.Hour, row.CacheWrite))
 		return row, true
 	}
 	return Row{}, false

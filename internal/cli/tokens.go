@@ -28,6 +28,10 @@ func tokensCmd(e *env) *cobra.Command {
 			"account and each prompt, the tokens sent (input, cache read and cache write) and received\n" +
 			"(output), the requests and the models. It shows numbers, times, models and the name of the\n" +
 			"session's folder, never the text of a prompt or a reply, and saves nothing.\n\n" +
+			"The cost is what the tokens cost at the Claude API's list prices (as of " + tokencount.PricesAsOf + "),\n" +
+			"in US dollars: an estimate to compare by, not what a subscription is billed. A `+` after\n" +
+			"it says that it leaves out requests to a model whose price ccam does not know; it is `-`\n" +
+			"when that is all of them.\n\n" +
 			"A response that several files repeat (a resumed or forked conversation) counts once.\n" +
 			"In a history that a group shares, Claude Code writes into a conversation which account\n" +
 			"started it, and keeps writing that account after another one resumes the conversation.\n" +
@@ -146,31 +150,36 @@ func printTokens(e *env, rep tokencount.Report, hours float64) {
 		e.printf("No requests in the last %s.\n", hoursText(hours))
 		return
 	}
-	e.printf("Tokens in the last %s (sent = input + cache read + cache write, received = output)\n\n", hoursText(hours))
+	e.printf("Tokens in the last %s (sent = input + cache read + cache write, received = output)\n", hoursText(hours))
+	e.printf("Cost at the Claude API's list prices (%s), not what a subscription is billed\n\n", tokencount.PricesAsOf)
 	tw := tabwriter.NewWriter(e.stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(tw, "ACCOUNT\tSENT\tRECEIVED\tPROMPTS\tCALLS\tFROM CACHE")
-	unknown := false
+	fmt.Fprintln(tw, "ACCOUNT\tSENT\tRECEIVED\tCOST\tPROMPTS\tCALLS\tFROM CACHE")
+	unknown, unpriced := false, false
 	for _, t := range rep.Totals {
 		cached := "-"
 		if t.Sent > 0 {
 			cached = fmt.Sprintf("%.0f%%", float64(t.CacheRead)/float64(t.Sent)*100)
 		}
-		fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%s\n", t.Account, tokenCount(t.Sent), tokenCount(t.Received), t.Prompts, t.Calls, cached)
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%d\t%s\n", t.Account, tokenCount(t.Sent), tokenCount(t.Received), t.CostText(), t.Prompts, t.Calls, cached)
 		unknown = unknown || t.Account == tokencount.Unknown
+		unpriced = unpriced || t.Unpriced > 0
 	}
 	_ = tw.Flush()
 	if len(rep.Prompts) > 0 {
 		e.printf("\n")
-		fmt.Fprintln(tw, "TIME\tACCOUNT\tPROJECT\tMODEL\tCALLS\tSENT\tRECEIVED")
+		fmt.Fprintln(tw, "TIME\tACCOUNT\tPROJECT\tMODEL\tCALLS\tSENT\tRECEIVED\tCOST")
 		for _, p := range rep.Prompts {
 			models := make([]string, len(p.Models))
 			for i, m := range p.Models {
 				models[i] = strings.TrimPrefix(clean.Text(m), "claude-")
 			}
-			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%s\t%s\n", p.At.Local().Format("01-02 15:04"), strings.Join(p.Accounts, ">"),
-				clean.Text(p.Project), strings.Join(models, ","), p.Calls, tokenCount(p.Sent), tokenCount(p.Received))
+			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%s\t%s\t%s\n", p.At.Local().Format("01-02 15:04"), strings.Join(p.Accounts, ">"),
+				clean.Text(p.Project), strings.Join(models, ","), p.Calls, tokenCount(p.Sent), tokenCount(p.Received), p.CostText())
 		}
 		_ = tw.Flush()
+	}
+	if unpriced {
+		e.printf("\nCost with + or -: ccam does not know the price of a model some or all of these requests went to.\n")
 	}
 	if unknown {
 		e.printf("\n?: in a history several accounts share, nothing tells which of them made the request (see ccam tokens --help).\n")

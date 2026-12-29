@@ -15,12 +15,12 @@ func TestRows(t *testing.T) {
 	lines := []string{
 		`{"type":"session-owner","accountUuid":"acct-1","organizationUuid":"org-1","via":"login","sessionId":"s"}`,
 		`{"type":"user","timestamp":"2026-12-27T10:00:00Z","cwd":"/home/u/code/app","message":{"role":"user","content":"secret words"}}`,
-		`{"type":"assistant","timestamp":"2026-12-27T10:00:05Z","cwd":"/home/u/code/app","message":{"id":"msg_1","model":"claude-opus-5-5","content":[{"type":"text","text":"reply words"}],"usage":{"input_tokens":10,"cache_read_input_tokens":200,"cache_creation_input_tokens":30,"output_tokens":4}}}`,
+		`{"type":"assistant","timestamp":"2026-12-27T10:00:05Z","cwd":"/home/u/code/app","message":{"id":"msg_1","model":"claude-opus-5-5","content":[{"type":"text","text":"reply words"}],"usage":{"input_tokens":10,"cache_read_input_tokens":200,"cache_creation_input_tokens":30,"cache_creation":{"ephemeral_1h_input_tokens":20,"ephemeral_5m_input_tokens":10},"output_tokens":4,"speed":"standard","inference_geo":"global"}}}`,
 		`{"type":"user","timestamp":"2026-12-27T10:00:06Z","message":{"role":"user","content":[{"type":"tool_result","content":"` + long + `"}]}}`,
 		`{"type":"user","isMeta":true,"timestamp":"2026-12-27T10:00:07Z","message":{"role":"user","content":"a reminder"}}`,
 		`{"type":"user","timestamp":"2026-12-27T10:00:08Z","message":{"role":"user","content":"<local-command-stdout>x</local-command-stdout>"}}`,
 		`{"type":"assistant","timestamp":"2026-12-27T10:00:09Z","message":{"id":"msg_2","model":"<synthetic>","usage":{"input_tokens":0,"output_tokens":0}}}`,
-		`{"type":"assistant","timestamp":"2026-12-27T10:00:10Z","message":{"id":"msg_3","model":"claude-haiku-5-5","usage":{"input_tokens":1,"cache_read_input_tokens":null,"output_tokens":2}}}`,
+		`{"type":"assistant","timestamp":"2026-12-27T10:00:10Z","message":{"id":"msg_3","model":"claude-haiku-5-5","usage":{"input_tokens":1,"cache_read_input_tokens":null,"cache_creation":null,"output_tokens":2,"speed":"fast","inference_geo":"us"}}}`,
 		`{"type":"assistant","timestamp":"2026-12-27T10:00:11Z","message":{"id":"msg_4","model":"claude-haiku-5-5","usage":{"input_tokens":-1,"output_tokens":2}}}`,
 		`{"type":"assistant","timestamp":"2026-12-27T10:00:12Z","message":{"id":"msg_5","model":"claude-haiku-5-5"}}`,
 		`{"type":"session-owner","organizationUuid":"org-1"}`,
@@ -47,8 +47,8 @@ func TestRows(t *testing.T) {
 	want := []Row{
 		{Kind: Owner, Account: "acct-1", Org: "org-1"},
 		{Kind: Prompt, At: at("2026-12-27T10:00:00Z"), Cwd: "/home/u/code/app"},
-		{Kind: Reply, At: at("2026-12-27T10:00:05Z"), Cwd: "/home/u/code/app", MessageID: "msg_1", Model: "claude-opus-5-5", Input: 10, CacheRead: 200, CacheWrite: 30, Output: 4},
-		{Kind: Reply, At: at("2026-12-27T10:00:10Z"), MessageID: "msg_3", Model: "claude-haiku-5-5", Input: 1, Output: 2},
+		{Kind: Reply, At: at("2026-12-27T10:00:05Z"), Cwd: "/home/u/code/app", MessageID: "msg_1", Model: "claude-opus-5-5", Input: 10, CacheRead: 200, CacheWrite: 30, Output: 4, CacheWrite1h: 20},
+		{Kind: Reply, At: at("2026-12-27T10:00:10Z"), MessageID: "msg_3", Model: "claude-haiku-5-5", Input: 1, Output: 2, Fast: true, US: true},
 		{Kind: Prompt, At: at("2026-12-27T10:00:30Z"), Marked: true},
 		{Kind: Prompt, At: at("2026-12-27T10:01:00Z")},
 	}
