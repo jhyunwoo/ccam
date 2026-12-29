@@ -1,5 +1,11 @@
 [
   {
+    "tag": "v0.31.0",
+    "date": "2026-12-29",
+    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.31.0",
+    "notes": "<p>Tokens per hour in the dashboard, and ccusage through Bun. Update with <code>ccam update</code>.</p>\n<ul>\n<li><strong>Tokens tab.</strong> The dashboard charts the tokens sent and received per hour, with a table below it: sent, received, how much came from the cache, and the requests. <code>d</code> switches between hours and days, <code>a</code> goes from all accounts to each one, <code>r</code> counts again. The first time, ccam reads the last 30 days of conversations on this computer, which can take some seconds; after that only what is new.</li>\n<li><strong>The hours are kept.</strong> Claude Code deletes old conversations (after 30 days by default), so ccam saves the numbers per hour in its state folder: times, account names and counts, never text. ccam counts when you open the tab, so open it at least once in that time to leave no gap.</li>\n<li><strong><code>ccam ccusage</code> runs through Bun when you have it.</strong> It used <code>bun x ccusage</code>, which still started Node.js; now it is <code>bun x --bun ccusage</code>, and Bun also comes before an installed ccusage, which it then runs. Such a ccusage now starts in ccam&#39;s own folder, so give relative paths such as <code>--pi-path</code> in full. Without Bun nothing changes.</li>\n</ul>\n<h3>New</h3>\n<ul>\n<li>A Tokens tab with the tokens of each hour</li>\n<li>Ccusage runs through Bun when there is one</li>\n</ul>\n"
+  },
+  {
     "tag": "v0.30.0",
     "date": "2026-12-27",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.30.0",
@@ -292,11 +298,5 @@
     "date": "2026-10-19",
     "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.4.0",
     "notes": "<h3>Fixed</h3>\n<ul>\n<li>Verify every command and fix review findings</li>\n</ul>\n"
-  },
-  {
-    "tag": "v0.3.0",
-    "date": "2026-10-19",
-    "url": "https://github.com/jhyunwoo/ccam/releases/tag/v0.3.0",
-    "notes": "<h3>New</h3>\n<ul>\n<li>ccam update replaces the binary with the latest release</li>\n</ul>\n"
   }
 ]
