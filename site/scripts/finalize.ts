@@ -192,7 +192,11 @@ ${FOLDERS.map((d) => cache(`${d}/*`, "no-store")).join("")}${kept.map((f) => cac
   }
   for (const [alias, code] of aliases) lines.push(`/${alias}/ ${code === "en" ? "/" : `/${code}`} 301`, `/${alias} ${code === "en" ? "/" : `/${code}`} 301`);
   for (const [alias, code] of aliases) lines.push(`/${alias}/* /${code}/:splat 301`);
-  for (const code of removedLocales) lines.push(`/${code}/:section/:slug/ /en/:section/:slug 301`, `/${code}/:section/ /en/:section 301`, `/${code}/* /en/:splat 301`);
+  // No two of these match the same address: on Cloudflare a splat won over the
+  // placeholder rules written before it, which "wrangler dev" does not show.
+  for (const code of removedLocales) {
+    for (const page of [":section/:slug", ":section"]) lines.push(`/${code}/${page}/ /en/${page} 301`, `/${code}/${page} /en/${page} 301`);
+  }
   await writeFile(join(OUT, "_redirects"), lines.join("\n") + "\n");
 
   // IndexNow proves site ownership with a key file at the root.

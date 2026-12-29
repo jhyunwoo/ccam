@@ -125,8 +125,10 @@ for (const code of removedLocales) {
   for (const rule of [`/${code}/ / 301`, `/${code} / 301`, `/${code}/index.md /index.md 301`, `/${code}/llms.txt /llms.txt 301`, ...merged]) {
     if (!staticRules.has(rule)) errors.push(`_redirects lacks ${rule}`);
   }
-  const at = [`/${code}/:section/:slug/ /en/:section/:slug 301`, `/${code}/:section/ /en/:section 301`, `/${code}/* /en/:splat 301`].map((rule) => lines.indexOf(rule));
-  if (at.includes(-1) || at[2] < Math.max(at[0], at[1])) errors.push(`_redirects lacks the rules that send /${code}/* to English, or has them in the wrong order`);
+  for (const page of [":section/:slug", ":section"]) {
+    for (const rule of [`/${code}/${page}/ /en/${page} 301`, `/${code}/${page} /en/${page} 301`]) if (!lines.includes(rule)) errors.push(`_redirects lacks ${rule}`);
+  }
+  if (lines.some((rule) => rule.startsWith(`/${code}/* `))) errors.push(`_redirects has a splat for /${code}/, which Cloudflare prefers to the one-step rules`);
 }
 // The site writes its root address as https://ccam.dev, without the slash
 // (canonical, hreflang, og:url, JSON-LD, sitemaps, llms.txt).
