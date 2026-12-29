@@ -263,3 +263,54 @@ func TestBackendHomeChangesWithoutAccounts(t *testing.T) {
 		t.Fatal("ccam noted ~/.claude while there were no accounts")
 	}
 }
+
+// The Tokens tab's hours are saved in the state folder and follow a renamed
+// or removed account; a dry run counts them and saves nothing.
+func TestBackendTokenHours(t *testing.T) {
+	c := newTestCLI(t, nil)
+	cfg := c.cfg()
+	cfg.Groups = nil // each account keeps its own conversations
+	if err := cfg.Resolve(); err != nil {
+		t.Fatal(err)
+	}
+	if err := cfg.Save(c.p.ConfigFile()); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	conversation := filepath.Join(c.p.ProfileDir("work"), "projects", "-p", "s1.jsonl")
+	os.MkdirAll(filepath.Dir(conversation), 0o700)
+	row := fmt.Sprintf(`{"type":"assistant","timestamp":%q,"message":{"id":"m1","model":"claude-x","usage":{"input_tokens":7,"output_tokens":3}}}`+"\n", now.UTC().Format(time.RFC3339Nano))
+	if err := os.WriteFile(conversation, []byte(row), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	e, _ := c.env()
+	b := backend{e: e}
+	dry := *e
+	dry.dryRun = true
+	hours, err := (backend{e: &dry}).TokenHours()
+	if err != nil || len(hours) != 1 || hours[0].Account != "work" || hours[0].Sent != 7 || hours[0].Received != 3 {
+		t.Fatalf("%v %+v", err, hours)
+	}
+	if _, err := os.Stat(hoursPath(e)); err == nil {
+		t.Fatal("a dry run saved the hours")
+	}
+	if _, err := b.TokenHours(); err != nil {
+		t.Fatal(err)
+	}
+	account := func() string {
+		t.Helper()
+		data, err := os.ReadFile(hoursPath(e))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, name, _ := strings.Cut(string(data), `"account":"`)
+		name, _, _ = strings.Cut(name, `"`)
+		return name
+	}
+	if _, err := b.Rename("work", "office"); err != nil || account() != "office" {
+		t.Fatalf("%v %s", err, account())
+	}
+	if _, _, err := b.Remove("office"); err != nil || account() != "?" {
+		t.Fatalf("%v %s", err, account())
+	}
+}

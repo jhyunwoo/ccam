@@ -19,6 +19,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/group"
 	"github.com/jhyunwoo/ccam/internal/homesync"
 	"github.com/jhyunwoo/ccam/internal/signin"
+	"github.com/jhyunwoo/ccam/internal/tokens"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
 
@@ -77,6 +78,10 @@ type Backend interface {
 	// Agents lists every account's Claude Code sessions as `ccam agents`
 	// does: each account asked at once, each within its time limit.
 	Agents() AgentList
+	// TokenHours counts the tokens of the requests made since it last did,
+	// notes them, and returns every hour noted, oldest first. With hours and
+	// an error, the hours could not be saved.
+	TokenHours() ([]tokens.Hour, error)
 	// StopSession stops account's background session id (claude stop).
 	StopSession(account, id string) error
 	// Doctor runs the checks; with fix it repairs what is safe, only the
@@ -172,20 +177,23 @@ type Result struct {
 const (
 	tabAccounts = iota
 	tabAgents
+	tabTokens
 	tabGroups
 	tabFolders
 	tabExtensions
 	tabSignIns
 	tabHealth
 	tabSettings
+	tabCount
 )
 
-var tabNames = []string{"Accounts", "Agents", "Groups", "Folders", "Extensions", "Sign-ins", "Health", "Settings"}
+var tabNames = []string{"Accounts", "Agents", "Tokens", "Groups", "Folders", "Extensions", "Sign-ins", "Health", "Settings"}
 
 // tabAbout says in one line what each tab is for; it shows under the tabs.
 var tabAbout = []string{
 	"Your Claude accounts and their usage limits; enter launches the selected one.",
 	"Background agents and open sessions of every account; enter attaches to one.",
+	"Tokens sent and received per hour, from the conversations on this computer.",
 	"Groups share settings, memory, extensions, MCP or history between accounts.",
 	"A folder rule picks the account that plain `ccam` starts in that folder.",
 	"Skills, commands, agents, plugins, MCP and hooks, and which accounts see them.",
@@ -223,6 +231,10 @@ type (
 		gen  int // the load it answers (Dashboard.agentsGen)
 		list AgentList
 	}
+	tokensMsg struct {
+		hours []tokens.Hour
+		err   error
+	}
 	newerMsg   struct{ tag string }
 	updatedMsg struct{ err error }
 )
@@ -257,7 +269,7 @@ type Dashboard struct {
 	width     int
 	height    int
 	tab       int
-	cursor    [8]int
+	cursor    [tabCount]int
 
 	usage     map[string]*usage.Report
 	info      map[string]accInfo
@@ -268,12 +280,13 @@ type Dashboard struct {
 	digitAt   time.Time
 
 	groups groupsTab
+	tokens tokensTab
 	agents *AgentList // the Agents tab's list; nil while it loads
 	ext    *ExtView
 	extErr error
 	health []doctor.Finding
 	hErr   error
-	loaded [8]bool
+	loaded [tabCount]bool
 	newer  string // a newer ccam release, offered with U
 	// agentsGen numbers the loads of agents: only the newest one's answer
 	// counts, as an account may answer an older one late.
@@ -370,7 +383,7 @@ func (d *Dashboard) setConfig(cfg *config.Config) {
 	d.groups.sync(cfg)
 	d.dropSignIns()
 	// Tabs that read the disk load again when opened next.
-	d.loaded[tabAgents], d.loaded[tabExtensions], d.loaded[tabHealth] = false, false, false
+	d.loaded[tabAgents], d.loaded[tabTokens], d.loaded[tabExtensions], d.loaded[tabHealth] = false, false, false, false
 }
 
 func (d *Dashboard) rowCount(tab int) int {
@@ -381,6 +394,8 @@ func (d *Dashboard) rowCount(tab int) int {
 		if d.agents != nil {
 			return len(d.agents.Sessions)
 		}
+	case tabTokens:
+		return len(d.tokenRows())
 	case tabGroups:
 		return len(d.cfg.Groups)
 	case tabFolders:
@@ -439,6 +454,7 @@ func (d *Dashboard) loading() bool {
 		}
 	}
 	return d.tab == tabAgents && d.agents == nil ||
+		d.tab == tabTokens && d.tokens.counting ||
 		d.tab == tabExtensions && d.ext == nil && d.extErr == nil ||
 		d.tab == tabSignIns && d.signins.checking() ||
 		d.tab == tabHealth && d.health == nil && d.hErr == nil
@@ -505,6 +521,8 @@ func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// The list may be shorter than when the cursor last moved.
 		d.cursor[tabAgents] = max(0, min(d.cursor[tabAgents], d.rowCount(tabAgents)-1))
 		return d, nil
+	case tokensMsg:
+		return d, d.gotTokens(msg)
 	case extMsg:
 		d.ext, d.extErr = &msg.view, msg.err
 		return d, nil
@@ -619,7 +637,7 @@ func (d *Dashboard) key(k tea.KeyPressMsg) tea.Cmd {
 		d.tab = (d.tab + len(tabNames) - 1) % len(tabNames)
 		return d.openTab()
 	case "r":
-		d.loaded[tabAgents], d.loaded[tabExtensions], d.loaded[tabSignIns], d.loaded[tabHealth] = false, false, false, false
+		d.loaded[tabAgents], d.loaded[tabTokens], d.loaded[tabExtensions], d.loaded[tabSignIns], d.loaded[tabHealth] = false, false, false, false, false
 		d.info = map[string]accInfo{}
 		for _, p := range d.cfg.Profiles {
 			d.info[p.Name] = accInfo{last: d.be.LastUsed(p.Name), running: d.be.Running(p.Name)}
@@ -631,6 +649,8 @@ func (d *Dashboard) key(k tea.KeyPressMsg) tea.Cmd {
 		return d.accountsKey(k)
 	case tabAgents:
 		return d.agentsKey(k)
+	case tabTokens:
+		return d.tokensKey(k)
 	case tabGroups:
 		return d.groupsKey(k)
 	case tabFolders:
@@ -663,6 +683,9 @@ func (d *Dashboard) moveCursor(k tea.KeyPressMsg) tea.Cmd {
 
 // openTab loads what the current tab needs from disk the first time.
 func (d *Dashboard) openTab() tea.Cmd {
+	if d.tab == tabTokens && d.tokens.counting {
+		return d.tick() // gotTokens counts again when it has to
+	}
 	if d.loaded[d.tab] {
 		return nil
 	}
@@ -673,6 +696,9 @@ func (d *Dashboard) openTab() tea.Cmd {
 		d.agentsGen++
 		gen := d.agentsGen
 		return tea.Batch(func() tea.Msg { return agentsMsg{gen, d.be.Agents()} }, d.tick())
+	case tabTokens:
+		d.tokens.counting = true
+		return tea.Batch(func() tea.Msg { h, err := d.be.TokenHours(); return tokensMsg{h, err} }, d.tick())
 	case tabExtensions:
 		d.ext, d.extErr = nil, nil
 		return tea.Batch(func() tea.Msg { v, err := d.be.Extensions(); return extMsg{v, err} }, d.tick())
@@ -729,20 +755,6 @@ func (d *Dashboard) render() string {
 	}
 	spare = append(spare, len(top))
 	top = append(top, "")
-	var tabs []string
-	for i, n := range tabNames {
-		if i == d.tab {
-			tabs = append(tabs, t.badge().Render(n))
-		} else {
-			tabs = append(tabs, t.dim().Render(" "+n+" "))
-		}
-	}
-	tabLine := " " + strings.Join(tabs, " ")
-	if ansi.StringWidth(tabLine) > w-1 {
-		// Eight names need 83 columns; each tab has its own padding, so
-		// without the space between them they fit in 80.
-		tabLine = " " + strings.Join(tabs, "")
-	}
 	// The labels go where there is room, the first dropped first: "priority
 	// on" with use_priority on, the strategy unless it is headroom, then
 	// auto_switch.
@@ -755,6 +767,13 @@ func (d *Dashboard) render() string {
 	}
 	if l := d.autoSwitchLabel(); l != "" {
 		labels = append(labels, l)
+	}
+	tabLine, space := d.tabLine(false), w-1
+	if len(labels) > 0 {
+		space -= 2 + ansi.StringWidth(strings.Join(labels, symDot))
+	}
+	if ansi.StringWidth(tabLine) > space {
+		tabLine = d.tabLine(true)
 	}
 	for i := range labels {
 		label := strings.Join(labels[i:], symDot)
@@ -814,6 +833,9 @@ func (d *Dashboard) render() string {
 	if d.tab == tabAccounts && len(d.cfg.Profiles) > 0 {
 		keep = len(lines) - len(d.cfg.Profiles)
 	}
+	if d.tab == tabTokens && cur >= 0 { // so are the Tokens tab's, the chart among them
+		keep = cur - d.cursor[tabTokens]
+	}
 	if d.help {
 		lines, cur, keep = d.helpView(w), -1, 0
 	}
@@ -825,6 +847,26 @@ func (d *Dashboard) render() string {
 		}
 	}
 	return strings.Join(all, "\n")
+}
+
+// tabLine is the names of the tabs, the current one marked: 92 columns, or
+// 75 when close, where one space separates two names and the mark takes the
+// spaces beside its name.
+func (d *Dashboard) tabLine(close bool) string {
+	line := " "
+	for i, n := range tabNames {
+		switch {
+		case i == d.tab && close:
+			line = strings.TrimSuffix(line, " ") + d.theme.badge().Render(n)
+		case i == d.tab:
+			line += d.theme.badge().Render(n) + " "
+		case close:
+			line += d.theme.dim().Render(n) + " "
+		default:
+			line += d.theme.dim().Render(" "+n+" ") + " "
+		}
+	}
+	return strings.TrimSuffix(line, " ")
 }
 
 // autoSwitchLabel is what the end of the tab line says of auto_switch:
@@ -847,6 +889,8 @@ func (d *Dashboard) body(w int) ([]string, int) {
 		return d.accountsView(w)
 	case tabAgents:
 		return d.agentsView(w)
+	case tabTokens:
+		return d.tokensView(w)
 	case tabGroups:
 		return d.groupsView(w)
 	case tabFolders:
@@ -921,6 +965,11 @@ func (d *Dashboard) keysLine(w int) string {
 		keys = []string{"enter to launch", "n for most room", "r to refresh", "a to add", "s for groups"}
 	case tabAgents:
 		keys = []string{"enter to attach", "x to stop", "r to reload"}
+	case tabTokens:
+		keys = []string{"d for days", "a for one account", "r to count again"}
+		if d.tokens.days {
+			keys[0] = "d for hours"
+		}
 	case tabGroups:
 		if d.groups.editing {
 			keys = []string{"space to toggle", "tab to switch lists", "enter for the plan", "esc to close"}
@@ -972,6 +1021,8 @@ func (d *Dashboard) helpView(w int) []string {
 		}...)
 	case tabAgents:
 		rows = append(rows, [][2]string{{"enter", "attach the background session"}, {"x", "stop the background session"}}...)
+	case tabTokens:
+		rows = append(rows, [][2]string{{"d", "per hour or per day"}, {"a", "all accounts or the next one"}}...)
 	case tabGroups:
 		rows = append(rows, [][2]string{
 			{"enter", "edit items and accounts"}, {"space", "toggle while editing"},

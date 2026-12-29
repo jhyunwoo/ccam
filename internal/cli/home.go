@@ -28,6 +28,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/session"
 	"github.com/jhyunwoo/ccam/internal/shim"
 	"github.com/jhyunwoo/ccam/internal/signin"
+	tokencount "github.com/jhyunwoo/ccam/internal/tokens"
 	"github.com/jhyunwoo/ccam/internal/tui"
 	"github.com/jhyunwoo/ccam/internal/update"
 	"github.com/jhyunwoo/ccam/internal/usage"
@@ -526,6 +527,17 @@ func (b backend) Agents() tui.AgentList {
 			State: a.stateText(), Folder: tildeDir(a.Cwd, home), StartedAt: started})
 	}
 	return out
+}
+
+func (b backend) TokenHours() ([]tokencount.Hour, error) {
+	folders := func() ([]tokencount.Folder, error) {
+		cfg, err := b.e.load()
+		if err != nil {
+			return nil, err
+		}
+		return tokenFolders(b.e, cfg), nil
+	}
+	return tokencount.UpdateHours(hoursPath(b.e), folders, movesDir(b.e), clock(), !b.e.dryRun)
 }
 
 func (b backend) StopSession(account, id string) error {

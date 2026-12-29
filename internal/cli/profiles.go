@@ -802,7 +802,7 @@ func removeAccount(e *env, name string) (string, error) {
 		}
 		os.RemoveAll(path) // a later account of this name must not inherit it
 	}
-	renameMoves(e, prof.Name, "") // nor the conversations it took over
+	renameTokens(e, prof.Name, "") // nor the conversations it took over
 	if self, err := ccamPath(); err == nil {
 		shim.Remove(e.paths, self, prof.Shortcut)
 	}
@@ -939,7 +939,7 @@ func renameAccount(e *env, sel, newName string) (string, string, error) {
 	for i, path := range nameState(e, oldName) {
 		_ = os.Rename(path, newState[i]) // best effort: last use and cached usage
 	}
-	renameMoves(e, oldName, newName)
+	renameTokens(e, oldName, newName)
 	// Notes name the account and run through its folder.
 	if p, ok := cfg.Find(newName); ok {
 		handoff.Rename(e.paths.State, oldName, newName, oldDir, profile.Dir(e.paths, p))

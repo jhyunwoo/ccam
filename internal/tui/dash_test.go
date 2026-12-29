@@ -26,6 +26,7 @@ import (
 	"github.com/jhyunwoo/ccam/internal/homesync"
 	"github.com/jhyunwoo/ccam/internal/paths"
 	"github.com/jhyunwoo/ccam/internal/signin"
+	"github.com/jhyunwoo/ccam/internal/tokens"
 	"github.com/jhyunwoo/ccam/internal/usage"
 )
 
@@ -46,7 +47,9 @@ type fake struct {
 	updErr  error
 	same    map[string]string // what SameLogin answers
 	agents  AgentList         // what Agents answers
-	stopErr error             // what StopSession answers
+	hours   []tokens.Hour     // what TokenHours answers
+	hourErr error
+	stopErr error // what StopSession answers
 
 	found    map[string]SignInFound // what SignInCheck answers; no servers when missing
 	events   chan signin.Event      // what SignInEvents returns
@@ -135,6 +138,10 @@ func (f *fake) Extensions() (ExtView, error)        { return ExtView{}, nil }
 func (f *fake) Agents() AgentList {
 	f.calls = append(f.calls, "agents")
 	return f.agents
+}
+func (f *fake) TokenHours() ([]tokens.Hour, error) {
+	f.calls = append(f.calls, "tokens")
+	return f.hours, f.hourErr
 }
 func (f *fake) StopSession(account, id string) error {
 	f.calls = append(f.calls, "stop "+account+" "+id)
@@ -428,7 +435,7 @@ func TestAccountGroupsGoThroughThePlan(t *testing.T) {
 
 func TestGroupsTabCreatesAndEdits(t *testing.T) {
 	f := newFake(t)
-	m := press(t, dash(f), "right", "right")
+	m := press(t, dash(f), "right", "right", "right")
 	if s := screen(m); !strings.Contains(s, "default") || !strings.Contains(s, "no group") || !strings.Contains(s, "side") {
 		t.Fatal(s)
 	}
@@ -450,7 +457,7 @@ func TestGroupsTabCreatesAndEdits(t *testing.T) {
 		t.Fatalf("%+v", g)
 	}
 	// Editing team: adding settings is blocked while work gets it from default.
-	m = press(t, dash(f), "right", "right", "down", "enter", "down", "space")
+	m = press(t, dash(f), "right", "right", "right", "down", "enter", "down", "space")
 	if !strings.Contains(screen(m), "settings (work: from default)") {
 		t.Fatal(screen(m))
 	}
@@ -483,7 +490,7 @@ func TestRemoveStartsOnNo(t *testing.T) {
 		t.Fatal(s)
 	}
 	// A group with accounts: they leave it first.
-	m = press(t, dash(f), "right", "right", "down", "x")
+	m = press(t, dash(f), "right", "right", "right", "down", "x")
 	if s := screen(m); !strings.Contains(s, "Remove group team?") || !strings.Contains(s, "work leave") {
 		t.Fatal(s)
 	}
@@ -569,11 +576,13 @@ func TestScreensFit(t *testing.T) {
 	f.cfg.SetFolder("/home/me/code/clients/a-long-client-name/services/billing-and-invoicing/api", "work")
 	f.usage["work"] = usage.Report{Status: usage.StatusOK, Limits: &usage.Limits{FiveHour: usage.Window{Percent: 100, Known: true}}}
 	f.agents = AgentList{Sessions: longAgents(), Failed: []string{"side: could not list its sessions: " + strings.Repeat("a long reason ", 10)}}
+	f.hours = []tokens.Hour{{At: time.Now().Add(-50 * time.Hour).Truncate(time.Hour), Account: "work", Count: tokens.Count{Sent: 999_900_000, Received: 999_900, CacheRead: 999_900_000, Calls: 12345}}}
 	screens := [][]string{
 		{}, {"?"}, {"u"}, {"o"}, {"s"}, {"x"}, {"a"}, {"e"},
 		{"right"}, {"right", "?"}, {"right", "x"}, {"right", "down", "x"},
-		{"right", "right"}, {"right", "right", "enter"}, {"right", "right", "n"}, {"right", "right", "down", "x"},
-		{"right", "right", "right"}, {"right", "right", "right", "n"}, {"left", "left", "left", "left"}, {"left", "left", "left"}, {"left", "left"},
+		{"right", "right"}, {"right", "right", "?"}, {"right", "right", "d"},
+		{"right", "right", "right"}, {"right", "right", "right", "enter"}, {"right", "right", "right", "n"}, {"right", "right", "right", "down", "x"},
+		{"right", "right", "right", "right"}, {"right", "right", "right", "right", "n"}, {"left", "left", "left", "left"}, {"left", "left", "left"}, {"left", "left"},
 		{"left", "left", "f"}, {"left"}, {"left", "end", "enter"}, // Settings, and the confirm dialog of its last row
 	}
 	for _, width := range []int{80, 60} {
@@ -618,7 +627,7 @@ func TestFolderColumnsLineUp(t *testing.T) {
 	for _, width := range []int{60, 61} {
 		d := dash(f)
 		d.Update(tea.WindowSizeMsg{Width: width, Height: 24})
-		m := press(t, drain(d, d.Init()), "right", "right", "right")
+		m := press(t, drain(d, d.Init()), "right", "right", "right", "right")
 		col := -1
 		for _, line := range strings.Split(screen(m), "\n") {
 			switch i := strings.Index(line, "Account"); {
@@ -944,13 +953,13 @@ func TestFolderRulesThroughASymlink(t *testing.T) {
 	if r := press(t, at(f), "enter").(*Dashboard).Result(); r.Profile != "side" {
 		t.Fatalf("Enter in the linked folder starts %q, want side", r.Profile)
 	}
-	if s := screen(press(t, at(f), "right", "right", "right")); !strings.Contains(s, "uses side") {
+	if s := screen(press(t, at(f), "right", "right", "right", "right")); !strings.Contains(s, "uses side") {
 		t.Fatalf("the Folders tab does not see the rule:\n%s", s)
 	}
 
 	// A rule set here is the resolved folder's.
 	f = newFake(t)
-	press(t, at(f), "right", "right", "right", "n", "down", "enter")
+	press(t, at(f), "right", "right", "right", "right", "n", "down", "enter")
 	if len(f.cfg.Folders) != 1 || f.cfg.Folders[0].Path != resolved || f.cfg.Folders[0].Account != "work" {
 		t.Fatalf("stored %+v, want work for %s", f.cfg.Folders, resolved)
 	}
@@ -1141,7 +1150,7 @@ func TestTabLineSaysWhetherAutoSwitchIsOn(t *testing.T) {
 		f.cfg.AutoSwitch = tc.on
 		d := dash(f)
 		d.goos = tc.goos
-		d.width = 101 // with the Settings tab, the label needs 100 or 101 columns
+		d.width = 101
 		for tab := range tabNames {
 			d.tab = tab
 			plain, raw := tabLine(d)
@@ -1162,12 +1171,12 @@ func TestTabLineSaysWhetherAutoSwitchIsOn(t *testing.T) {
 		}
 	}
 	// Narrower than the label needs, it is left out, not cut: "on" needs
-	// 100 columns and "off" 101.
+	// 91 columns and "off" 92.
 	for _, tc := range []struct {
 		on    bool
 		label string
 		least int
-	}{{true, "auto_switch on", 100}, {false, "auto_switch off", 101}} {
+	}{{true, "auto_switch on", 91}, {false, "auto_switch off", 92}} {
 		f.cfg.AutoSwitch = tc.on
 		d := dash(f)
 		d.goos = "linux"
@@ -1909,8 +1918,8 @@ func TestAccountsKeysMoved(t *testing.T) {
 	}
 }
 
-// At 80 columns the eight tab names are joined without a space between them
-// (each keeps its own padding) so that none is cut.
+// At 80 columns the nine tab names have one space between them instead of
+// their own padding, so that none is cut.
 func TestTabNamesFit80(t *testing.T) {
 	f := newFake(t)
 	d := dash(f)

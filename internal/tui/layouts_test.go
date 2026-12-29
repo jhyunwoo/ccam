@@ -11,6 +11,7 @@ import (
 
 	"github.com/jhyunwoo/ccam/internal/config"
 	"github.com/jhyunwoo/ccam/internal/signin"
+	"github.com/jhyunwoo/ccam/internal/tokens"
 )
 
 // The Korean 2-set layout from its chart: the jamo each key types, then
@@ -88,6 +89,7 @@ func dashRun(t *testing.T) (tea.Model, func(tea.Model) string) {
 	f := newFake(t)
 	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
 	f.agents = sampleAgents(now)
+	f.hours = []tokens.Hour{{At: now, Account: "work", Count: tokens.Count{Sent: 5, Calls: 1}}}
 	f.cfg.Folders = []config.Folder{{Path: "/home/me", Account: "side"}}
 	d := dash(f)
 	d.now = func() time.Time { return now }
@@ -140,11 +142,12 @@ func TestKoreanKeysMatchEnglish(t *testing.T) {
 		{dashRun, []string{"e"}}, {dashRun, []string{"c"}}, {dashRun, []string{"x"}}, {dashRun, []string{"x", "j"}},
 		{dashRun, []string{"x", "q"}}, {dashRun, []string{"b"}}, {dashRun, []string{"w"}},
 		{dashRun, right(1, "x")}, {dashRun, right(1, "j", "enter")},
-		{dashRun, right(2, "n")}, {dashRun, right(2, "e")}, {dashRun, right(2, "x")},
-		{dashRun, right(2, "enter", "x")}, {dashRun, right(2, "enter", "j", "x")},
-		{dashRun, right(3, "n")}, {dashRun, right(3, "x")},
+		{dashRun, right(2, "d")}, {dashRun, right(2, "a")},
+		{dashRun, right(3, "n")}, {dashRun, right(3, "e")}, {dashRun, right(3, "x")},
+		{dashRun, right(3, "enter", "x")}, {dashRun, right(3, "enter", "j", "x")},
+		{dashRun, right(4, "n")}, {dashRun, right(4, "x")},
 		{dashRun, []string{"left", "left", "f"}},
-		{dashRun, right(7, "j", "j", "enter")}, {dashRun, right(7, "j", "k")},
+		{dashRun, right(8, "j", "j", "enter")}, {dashRun, right(8, "j", "k")},
 		{signInsRun, []string{"o"}}, {signInsRun, []string{"p"}}, {signInsRun, []string{"j", "x"}}, {signInsRun, []string{"r"}},
 		{newAccount, []string{"j", "enter"}},
 		{wizardRun(shortcutWizard), []string{"3", "enter", "y"}}, {wizardRun(shortcutWizard), []string{"3", "enter", "n"}},

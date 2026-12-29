@@ -73,7 +73,7 @@ func count(calls []string, call string) int {
 }
 
 func TestSignInsTabPlace(t *testing.T) {
-	want := []string{"Accounts", "Agents", "Groups", "Folders", "Extensions", "Sign-ins", "Health", "Settings"}
+	want := []string{"Accounts", "Agents", "Tokens", "Groups", "Folders", "Extensions", "Sign-ins", "Health", "Settings"}
 	if !slices.Equal(tabNames, want) || tabNames[tabSignIns] != "Sign-ins" || tabNames[tabHealth] != "Health" || tabNames[tabSettings] != "Settings" {
 		t.Fatal(tabNames)
 	}

@@ -67,7 +67,7 @@ ccam add work --shortcut ccwork    # second account with the shortcut command cc
 
 ccwork               # Claude Code as account work (via its shortcut)
 ccam work --resume   # by name; everything after the name goes to claude unchanged
-ccam                 # dashboard: accounts, agents, groups, folders, extensions, sign-ins, health
+ccam                 # dashboard: accounts, agents, tokens per hour, groups, folders, extensions, sign-ins, health
 ccam folder work ~/code/company   # name-less launches in that folder use work
 ccam usage           # 5-hour, weekly and per-model (Fable) usage of every account
 ccam next --continue # out of quota? continue the same conversation on the next account
@@ -86,7 +86,7 @@ Signing in on a remote machine over SSH: the browser on your computer ends on a 
 
 | Command | What it does |
 | --- | --- |
-| `ccam` | Full-screen dashboard (prints the list when not on a terminal) |
+| `ccam` | Full-screen dashboard (prints the list when not on a terminal). Its Tokens tab charts the tokens per hour or per day, of all accounts or one, and keeps them in ccam's state folder; Claude Code deletes old conversations (after 30 days by default), so open the tab at least that often to leave no gap |
 | `ccam <name\|number> [claude args]` | Run `claude` as that account; args are passed through verbatim |
 | `<shortcut> [claude args]` | Launch through the account's shortcut command, if it has one |
 | `ccam add [name]` | Add an account (wizard on a terminal; `--no-login`, `--group <group>`, `--no-group`, `--shortcut <cmd>`; `--api --key-from env:NAME\|command:CMD` for an API key account, with `--base-url`, `--auth bearer` and `--model` for another endpoint; `--token-from env:NAME\|command:CMD` for a token from `claude setup-token`) |

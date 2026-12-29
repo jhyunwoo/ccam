@@ -110,6 +110,8 @@ type Report struct {
 }
 
 type request struct {
+	folder                               int // its place in the folders read
+	at                                   time.Time
 	account                              string
 	prompt                               *prompt // nil: before the first prompt of what was read
 	model                                string
@@ -134,7 +136,9 @@ type file struct {
 // folders. A response that several rows or files repeat (a row per content
 // block, the copies in a resumed or forked conversation) counts once, for
 // the file that was written to least recently: the original, as a rule.
-func Read(folders []Folder, o Options) Report {
+func Read(folders []Folder, o Options) Report { return report(read(folders, o), o.Only) }
+
+func read(folders []Folder, o Options) []*request {
 	var files []file
 	for i, f := range folders {
 		files = append(files, list(f.Path, i, o.Since)...)
@@ -207,7 +211,7 @@ func Read(folders []Folder, o Options) Report {
 					r.output = max(r.output, row.Output)
 					continue
 				}
-				r := &request{account: accountOf(accounts, owner), model: row.Model,
+				r := &request{folder: f.folder, at: row.At, account: accountOf(accounts, owner), model: row.Model,
 					input: row.Input, cacheRead: row.CacheRead, cacheWrite: row.CacheWrite, output: row.Output}
 				// The latest move at or before the request.
 				var moved time.Time
@@ -232,7 +236,7 @@ func Read(folders []Folder, o Options) Report {
 		}
 		rows[i] = nil
 	}
-	return report(requests, o.Only)
+	return requests
 }
 
 // readAll reads the rows of files, several at once: a day of several

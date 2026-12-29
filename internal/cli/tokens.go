@@ -89,14 +89,20 @@ func tokensCmd(e *env) *cobra.Command {
 // account (tokens.RecordMove), which Claude Code's rows do not show.
 func movesDir(e *env) string { return filepath.Join(e.paths.State, "moves") }
 
-// renameMoves makes the conversations noted as taken over by the account
-// from those of the account to, its new name; or, with "", nobody's: the
-// account is removed, and a later one of its name did not run them.
-func renameMoves(e *env, from, to string) {
+// hoursPath is where the dashboard keeps the tokens per hour
+// (tokens.UpdateHours).
+func hoursPath(e *env) string { return filepath.Join(e.paths.State, "token-hours.json") }
+
+// renameTokens makes the conversations noted as taken over by the account
+// from, and its tokens per hour, those of the account to, its new name; or,
+// with "", nobody's: the account is removed, and a later one of its name did
+// not run them.
+func renameTokens(e *env, from, to string) {
 	if to == "" {
 		to = tokencount.Unknown
 	}
 	tokencount.RenameAccount(movesDir(e), from, to)
+	tokencount.RenameHours(hoursPath(e), from, to)
 }
 
 // tokenFolders are the projects folders of the accounts: one for each

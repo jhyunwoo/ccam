@@ -71,8 +71,8 @@ func startSignIns(t *testing.T, extraEnv ...string) (*signInsHarness, *terminal)
 	env := append([]string{"TERM=xterm-256color", "FAKE_MCP_DIR=" + mcpDir}, extraEnv...)
 	term := h.startTerminal(h.home, "stty rows 24 cols 80; exec "+ccamBin, env...)
 	waitShown(t, term, "the dashboard did not show the accounts", func(out string) bool { return strings.Contains(out, "personal") })
-	// Accounts, Agents, Groups, Folders, Extensions, then Sign-ins.
-	for range 5 {
+	// Accounts, Agents, Tokens, Groups, Folders, Extensions, then Sign-ins.
+	for range 6 {
 		term.in.Write([]byte("\x1b[C"))
 		time.Sleep(50 * time.Millisecond)
 	}

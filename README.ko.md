@@ -66,7 +66,7 @@ ccam add work --shortcut ccwork    # 두 번째 계정, 단축 명령 ccwork
 
 ccwork               # 단축 명령으로 work 계정의 Claude Code
 ccam work --resume   # 이름으로 열기, 뒤의 인자는 그대로 claude에 전달
-ccam                 # 대시보드: 계정·에이전트·그룹·폴더·확장 기능·MCP 서버 로그인·점검
+ccam                 # 대시보드: 계정·에이전트·시간별 토큰·그룹·폴더·확장 기능·MCP 서버 로그인·점검
 ccam folder work ~/code/company   # 그 폴더에서 이름 없이 실행하면 work
 ccam usage           # 모든 계정의 5시간·주간·모델별(Fable) 사용률
 ccam next --continue # 한도에 걸리면 다음 계정에서 같은 대화 이어가기
@@ -85,7 +85,7 @@ SSH로 접속한 원격 서버에서 로그인할 때는 내 컴퓨터의 브라
 
 | 명령 | 하는 일 |
 | --- | --- |
-| `ccam` | 전체 화면 대시보드 (터미널이 아니면 목록 출력) |
+| `ccam` | 전체 화면 대시보드 (터미널이 아니면 목록 출력). Tokens 탭은 모든 계정이나 한 계정의 시간별·날짜별 토큰을 차트로 보여 주고, ccam의 상태 폴더에 기록해 둠. Claude Code가 오래된 대화를 지우므로(기본 30일) 빈 곳이 없게 하려면 그보다 자주 이 탭을 열 것 |
 | `ccam <이름\|번호> [claude 인자]` | 그 계정으로 `claude` 실행. 인자는 해석하지 않고 그대로 전달 |
 | `<단축 명령> [claude 인자]` | 계정에 단축 명령이 있으면 그 이름으로 바로 실행 |
 | `ccam add [이름]` | 계정 추가. 터미널에서는 마법사, `--no-login`·`--group <그룹>`·`--no-group`·`--shortcut <명령>`도 가능. `--api --key-from env:NAME\|command:CMD`는 API 키 계정이고, 다른 엔드포인트는 `--base-url`·`--auth bearer`·`--model`로 지정. `--token-from env:NAME\|command:CMD`는 `claude setup-token`의 토큰을 쓰는 계정 |
