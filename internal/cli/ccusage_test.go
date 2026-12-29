@@ -57,7 +57,7 @@ func configDirOf(out string) string {
 
 func TestCcusageReadsEveryAccountWithConversations(t *testing.T) {
 	c := newTestCLI(t, nil)
-	bin := filepath.Join(fakeRunners(t, "ccusage", "bun", "npx"), "ccusage"+exeSuffix)
+	bin := filepath.Join(fakeRunners(t, "ccusage", "npx"), "ccusage"+exeSuffix)
 	c.withConversations("side", "work")
 	t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(t.TempDir(), "inherited"))
 	out, errOut, code := c.run("", "--dry-run", "ccusage", "daily", "--json")
@@ -179,6 +179,24 @@ func TestCcusageSkipsWindowsRunnersUnderWSL(t *testing.T) {
 			t.Fatalf("PATH=%s: %d %q %q", tc.path, code, out, errOut)
 		}
 	}
+	// bun x would take the first ccusage on PATH, here the Windows one: the
+	// Linux one starts by itself, or bun fetches one.
+	if err := os.WriteFile(filepath.Join(lin, "bun"), nil, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	starts := func(path, want string) {
+		t.Helper()
+		t.Setenv("PATH", path)
+		if out, errOut, code := c.run("", "--dry-run", "ccusage", "daily"); code != 0 || !strings.Contains(out, want) {
+			t.Fatalf("PATH=%s: %d %q %q, want %q", path, code, out, errOut, want)
+		}
+	}
+	starts(win+sep+lin, filepath.Join(lin, "bun")+" x --bun ccusage@latest daily")
+	if err := os.WriteFile(filepath.Join(lin, "ccusage"), nil, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	starts(win+sep+lin, filepath.Join(lin, "ccusage")+" daily")
+	starts(lin+sep+win, filepath.Join(lin, "bun")+" x --bun ccusage daily")
 	// Only Windows programs: ccam names the first instead of running it.
 	for _, tc := range []struct{ path, want string }{
 		{win, filepath.Join(win, "ccusage")},
@@ -257,7 +275,8 @@ func TestCcusageFolderWithAComma(t *testing.T) {
 	}
 }
 
-// An installed ccusage first, then bun, then npm, as ccusage's guide runs it.
+// bun first, which runs an installed ccusage itself; without bun that
+// ccusage, then npm.
 func TestCcusageRunner(t *testing.T) {
 	c := newTestCLI(t, nil)
 	c.withConversations("work")
@@ -266,7 +285,9 @@ func TestCcusageRunner(t *testing.T) {
 		bin  string
 		args string
 	}{
-		{[]string{"bun", "npx"}, "bun", "x ccusage daily"},
+		{[]string{"bun", "ccusage", "npx"}, "bun", "x --bun ccusage daily"},
+		{[]string{"bun"}, "bun", "x --bun ccusage daily"},
+		{[]string{"ccusage", "npx"}, "ccusage", "daily"},
 		{[]string{"npx"}, "npx", "ccusage@latest daily"},
 	} {
 		dir := fakeRunners(t, tc.have...)
@@ -383,7 +404,7 @@ func TestCcusageDryRunNamesTheSettingsHere(t *testing.T) {
 		have []string
 		args string
 	}{
-		{[]string{"bun", "npx"}, "x ccusage daily --config " + settings},
+		{[]string{"bun", "npx"}, "x --bun ccusage daily --config " + settings},
 		{[]string{"npx"}, "ccusage@latest daily --config " + settings},
 	} {
 		fakeRunners(t, tc.have...)

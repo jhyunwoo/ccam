@@ -34,11 +34,12 @@ func ccusageCmd(e *env) *cobra.Command {
 			"ccusage also reports the other coding tools it finds (Codex and others) unless you\n" +
 			"name one, as in `ccam ccusage claude daily`, and reads its settings (ccusage.json)\n" +
 			"only from ./.ccusage and the account folders: `--config <file>` names another.\n" +
-			"ccam runs an installed ccusage, else `bun x ccusage`, else `npx ccusage@latest`.\n" +
-			"Those two start in ccam's own folder, so the folder you are in cannot choose what\n" +
-			"they run. ./.ccusage/ccusage.json still applies: ccam passes it to them, and a\n" +
-			"relative --config, by its full path. ccusage then reads other relative paths,\n" +
-			"such as a --pi-path, from ccam's folder, so give those in full.",
+			"With Bun on PATH, ccam runs `bun x --bun ccusage`: an installed ccusage, or else one\n" +
+			"Bun fetches, run by Bun and not by Node.js. Without Bun it runs an installed ccusage,\n" +
+			"else `npx ccusage@latest`. Bun and npx start in ccam's own folder, so the folder you\n" +
+			"are in cannot choose what they run. ./.ccusage/ccusage.json still applies: ccam passes\n" +
+			"it to them, and a relative --config, by its full path. ccusage then reads other\n" +
+			"relative paths, such as a --pi-path, from ccam's folder, so give those in full.",
 		Example: "  ccam ccusage\n  ccam ccusage daily --breakdown\n  ccam ccusage claude monthly --json\n" +
 			"  ccam ccusage -a work blocks --active\n  ccam ccusage -a work,side weekly",
 		// The options are ccusage's, so cobra parses none: ccam reads its
@@ -204,16 +205,24 @@ func sharers(e *env, cfg *config.Config, chosen []*config.Profile, fi os.FileInf
 	return names
 }
 
-// ccusageCommand is how ccusage starts: an installed ccusage, else through
-// bun or npm, as ccusage's guide runs it. bin is the program's path, argv
-// its arguments from its name on.
+// ccusageCommand is how ccusage starts: through bun when there is one, else
+// an installed ccusage, else through npm. bun x takes a ccusage installed on
+// PATH before it fetches one, and with --bun runs it itself: ccusage's own
+// first line asks for node. bin is the program's path, argv its arguments
+// from its name on.
 func ccusageCommand() (bin string, argv []string, err error) {
 	var drives []string
 	if runtime.GOOS == "linux" {
 		drives = windowsDrives()
 	}
+	tries := [][]string{{"bun", "x", "--bun", "ccusage"}, {"ccusage"}, {"npx", "ccusage@latest"}}
+	if found := lookPaths("ccusage", len(drives) > 0); len(found) > 0 && onDrive(found[0], drives) {
+		// bun x would take this Windows ccusage; with a version it takes
+		// none from PATH.
+		tries = [][]string{{"ccusage"}, {"bun", "x", "--bun", "ccusage@latest"}, {"npx", "ccusage@latest"}}
+	}
 	windows := ""
-	for _, try := range [][]string{{"ccusage"}, {"bun", "x", "ccusage"}, {"npx", "ccusage@latest"}} {
+	for _, try := range tries {
 		for _, bin := range lookPaths(try[0], len(drives) > 0) {
 			if onDrive(bin, drives) {
 				if windows == "" {
