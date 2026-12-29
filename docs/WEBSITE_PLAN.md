@@ -116,6 +116,8 @@ ccam.dev는 ccam(Claude Code Account Manager)을 소개하고 설치·사용법�
 
 1차 출시에 18개, 2차에 12개를 더해 총 30개 언어를 지원합니다.
 
+> 2026-12-29: 읽는 사람이 거의 없는 13개 언어(`hi`, `bn`, `id`, `ur`, `mr`, `te`, `ta`, `gu`, `kn`, `fa`, `sw`, `fil`, `ha`)를 없애 17개 언어만 지원합니다. 아래 표와 80% 기준은 처음 계획입니다. 이유는 site-decisions.md의 "Seventeen languages"에 있습니다.
+
 | 단계 | 언어 (URL 코드) |
 | --- | --- |
 | 1차 (출시) | English (`en`), 简体中文 (`zh-hans`), 繁體中文 (`zh-hant`), हिन्दी (`hi`), Español (`es`), العربية (`ar`), Français (`fr`), বাংলা (`bn`), Português (`pt-br`), Русский (`ru`), Bahasa Indonesia (`id`), اردو (`ur`), Deutsch (`de`), 日本語 (`ja`), 한국어 (`ko`), Tiếng Việt (`vi`), Türkçe (`tr`), Italiano (`it`) |

@@ -3,7 +3,7 @@
 // (stands in for Next.js's ensureStatic until vinext supports it).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, relative } from "node:path";
-import { localeAliases } from "../i18n/locales.ts";
+import { localeAliases, removedLocales } from "../i18n/locales.ts";
 import { moved } from "../lib/moved.ts";
 import { homePath, REPO, SITE } from "../lib/paths.ts";
 import { builtLocales, fail, htmlFile, OUT, routes, walk } from "./lib.ts";
@@ -116,6 +116,17 @@ for (const [alias, code] of aliases) {
   for (const from of [`/${alias}/`, `/${alias}`]) {
     if (!staticRules.has(`${from} ${homePath(code)} 301`)) errors.push(`_redirects lacks ${from} ${homePath(code)} 301`);
   }
+}
+// A removed language leaves nothing behind but redirects to English: one step
+// for its pages with and without the slash, static ones before the splats.
+for (const code of removedLocales) {
+  if (built.has(code) || existsSync(`content/${code}`) || existsSync(`${OUT}/${code}`)) errors.push(`${code} is a removed language but still has pages`);
+  const merged = moved.flatMap(({ from, to }) => [`/${code}/${from}/ /en/${to} 301`, `/${code}/${from} /en/${to} 301`, `/${code}/${from}.md /en/${to}.md 301`]);
+  for (const rule of [`/${code}/ / 301`, `/${code} / 301`, `/${code}/index.md /index.md 301`, `/${code}/llms.txt /llms.txt 301`, ...merged]) {
+    if (!staticRules.has(rule)) errors.push(`_redirects lacks ${rule}`);
+  }
+  const at = [`/${code}/:section/:slug/ /en/:section/:slug 301`, `/${code}/:section/ /en/:section 301`, `/${code}/* /en/:splat 301`].map((rule) => lines.indexOf(rule));
+  if (at.includes(-1) || at[2] < Math.max(at[0], at[1])) errors.push(`_redirects lacks the rules that send /${code}/* to English, or has them in the wrong order`);
 }
 // The site writes its root address as https://ccam.dev, without the slash
 // (canonical, hreflang, og:url, JSON-LD, sitemaps, llms.txt).

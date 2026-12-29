@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile, rm, writeFile, mkdir, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
-import { locales, localeAliases } from "../i18n/locales.ts";
+import { locales, localeAliases, removedLocales } from "../i18n/locales.ts";
 import { moved } from "../lib/moved.ts";
 import { SITE } from "../lib/paths.ts";
 import { SPECULATION, THEME_INIT } from "../lib/trusted.ts";
@@ -164,6 +164,14 @@ ${FOLDERS.map((d) => cache(`${d}/*`, "no-store")).join("")}${kept.map((f) => cac
       lines.push(`/${code}/${from}/ /${code}/${to} 301`, `/${code}/${from} /${code}/${to} 301`, `/${code}/${from}.md /${code}/${to}.md 301`);
     }
   }
+  // Languages the site no longer has move to the same page in English, in one
+  // step with or without the slash; the rest follows with the splats below.
+  for (const code of removedLocales) {
+    lines.push(`/${code}/ / 301`, `/${code} / 301`, `/${code}/index.md /index.md 301`, `/${code}/llms.txt /llms.txt 301`);
+    for (const { from, to } of moved) {
+      lines.push(`/${code}/${from}/ /en/${to} 301`, `/${code}/${from} /en/${to} 301`, `/${code}/${from}.md /en/${to}.md 301`);
+    }
+  }
   // Page addresses have no trailing slash. html_handling drops one with a
   // 307; search engines should see a permanent redirect from the old
   // address instead. Static rules go before the splats: any rule after a
@@ -184,6 +192,7 @@ ${FOLDERS.map((d) => cache(`${d}/*`, "no-store")).join("")}${kept.map((f) => cac
   }
   for (const [alias, code] of aliases) lines.push(`/${alias}/ ${code === "en" ? "/" : `/${code}`} 301`, `/${alias} ${code === "en" ? "/" : `/${code}`} 301`);
   for (const [alias, code] of aliases) lines.push(`/${alias}/* /${code}/:splat 301`);
+  for (const code of removedLocales) lines.push(`/${code}/:section/:slug/ /en/:section/:slug 301`, `/${code}/:section/ /en/:section 301`, `/${code}/* /en/:splat 301`);
   await writeFile(join(OUT, "_redirects"), lines.join("\n") + "\n");
 
   // IndexNow proves site ownership with a key file at the root.

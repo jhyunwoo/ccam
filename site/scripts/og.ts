@@ -1,5 +1,5 @@
 // OG images per page and locale, rendered with resvg because satori cannot
-// shape Arabic, Urdu or Indic text. Noto fonts are cached in node_modules/.cache.
+// shape Arabic text. Noto fonts are cached in node_modules/.cache.
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -19,16 +19,8 @@ const fontFiles: Record<string, string> = {
   "zh-hans": "notosanssc/NotoSansSC%5Bwght%5D.ttf",
   "zh-hant": "notosanstc/NotoSansTC%5Bwght%5D.ttf",
   arabic: "notosansarabic/NotoSansArabic%5Bwdth,wght%5D.ttf",
-  urdu: "notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf",
-  devanagari: "notosansdevanagari/NotoSansDevanagari%5Bwdth,wght%5D.ttf",
-  bengali: "notosansbengali/NotoSansBengali%5Bwdth,wght%5D.ttf",
-  tamil: "notosanstamil/NotoSansTamil%5Bwdth,wght%5D.ttf",
-  telugu: "notosanstelugu/NotoSansTelugu%5Bwdth,wght%5D.ttf",
-  gujarati: "notosansgujarati/NotoSansGujarati%5Bwdth,wght%5D.ttf",
-  kannada: "notosanskannada/NotoSansKannada%5Bwdth,wght%5D.ttf",
   thai: "notosansthai/NotoSansThai%5Bwdth,wght%5D.ttf",
 };
-const indicScript: Record<string, string> = { hi: "devanagari", mr: "devanagari", bn: "bengali", ta: "tamil", te: "telugu", gu: "gujarati", kn: "kannada" };
 
 async function font(key: string): Promise<string> {
   const file = join(FONT_DIR, `${key}.ttf`);
@@ -41,10 +33,9 @@ async function font(key: string): Promise<string> {
   return file;
 }
 
-function scriptFont(code: string, f: Font): string {
+function scriptFont(f: Font): string {
   if (f === "brand") return "display";
   if (f === "latin-ext" || f === "cyrillic") return "latin";
-  if (f === "indic") return indicScript[code];
   return f;
 }
 
@@ -84,16 +75,14 @@ function svg(opts: { title: string; kicker: string; family: string; rtl: boolean
 
 const familyName: Record<string, string> = {
   display: "Newsreader", latin: "Noto Sans", ko: "Noto Sans KR", ja: "Noto Sans JP", "zh-hans": "Noto Sans SC",
-  "zh-hant": "Noto Sans TC", arabic: "Noto Sans Arabic", urdu: "Noto Nastaliq Urdu", devanagari: "Noto Sans Devanagari",
-  bengali: "Noto Sans Bengali", tamil: "Noto Sans Tamil", telugu: "Noto Sans Telugu", gujarati: "Noto Sans Gujarati",
-  kannada: "Noto Sans Kannada", thai: "Noto Sans Thai",
+  "zh-hant": "Noto Sans TC", arabic: "Noto Sans Arabic", thai: "Noto Sans Thai",
 };
 
 const pages = sourcePages();
 let count = 0;
 for (const l of builtLocales()) {
   const m = messages(l.code);
-  const key = scriptFont(l.code, l.font);
+  const key = scriptFont(l.font);
   const fonts = [await font("display"), await font(key)];
   const wide = ["ko", "ja", "zh-hans", "zh-hant"].includes(key);
   const titles: Record<string, string> = { home: m.landing.headline, changelog: m.changelog.title, languages: m.languages.title };

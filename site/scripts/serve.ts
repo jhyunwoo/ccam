@@ -26,7 +26,8 @@ const redirects: [RegExp, string][] = [];
 try {
   for (const line of (await readFile(join(root, "_redirects"), "utf8")).split("\n").filter(Boolean)) {
     const [from, to] = line.split(" ");
-    redirects.push([new RegExp("^" + from.replace("*", "(.*)") + "$"), to]);
+    // As on Cloudflare: "*" is :splat, and ":name" is one part of the path.
+    redirects.push([new RegExp("^" + from.replace("*", "(?<splat>.*)").replace(/:(\w+)/g, "(?<$1>[^/]+)") + "$"), to]);
   }
 } catch {}
 
@@ -51,7 +52,7 @@ createServer(async (req, res) => {
   for (const [re, to] of redirects) {
     const m = re.exec(p);
     if (m) {
-      res.writeHead(301, { Location: to.replace(":splat", m[1] ?? "") }).end();
+      res.writeHead(301, { Location: to.replace(/:(\w+)/g, (_, name: string) => m.groups?.[name] ?? "") }).end();
       return;
     }
   }

@@ -38,9 +38,17 @@ for (const path of sample) {
   });
 }
 
+test("a removed language's addresses reach the English page in one step", async ({ request }) => {
+  for (const [from, to] of [["/hi", "/"], ["/hi/docs/faq/", "/en/docs/faq"], ["/hi/docs/faq", "/en/docs/faq"], ["/hi/features/", "/en/features"], ["/hi/docs/sharing/", "/en/features/share"], ["/hi/docs/faq.md", "/en/docs/faq.md"]]) {
+    const res = await request.get(from, { maxRedirects: 0 });
+    expect([res.status(), res.headers().location], from).toEqual([301, to]);
+    expect((await request.get(to, { maxRedirects: 0 })).status(), to).toBe(200);
+  }
+});
+
 test("no sideways scroll at 320 px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const path of ["/", "/en/docs/commands", "/en/docs/sharing", "/en/features/launch", "/ko/features/share", "/en/features/usage", "/en/changelog", "/en/guides/claude-config-dir", "/bn/features/share"]) {
+  for (const path of ["/", "/en/docs/commands", "/en/docs/sharing", "/en/features/launch", "/ko/features/share", "/en/features/usage", "/en/changelog", "/en/guides/claude-config-dir", "/th/features/share"]) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
   }
@@ -179,7 +187,7 @@ test("copying never changes the install box's height, however long the word for 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/ta", "/ja", "/ru", "/ko"]) {
+    for (const path of ["/vi", "/ja", "/ru", "/ko"]) {
       await page.goto(path);
       const box = page.locator(".install .cmd:visible").first();
       const height = () => box.evaluate((el) => el.getBoundingClientRect().height);
@@ -353,7 +361,7 @@ test("the field comes to rest within five seconds, and moves again only for the 
 
 test("the headline's letters are whole in every script", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const code of ["", "ur", "te", "bn", "hi", "ta", "ar", "th", "sw"]) {
+  for (const code of ["", "ar", "th", "vi"]) {
     await page.goto(`/${code}`);
     await page.evaluate(() => document.fonts.ready);
     // The field and the texts below stay out of the picture; the CSSOM is open to scripts under the CSP.

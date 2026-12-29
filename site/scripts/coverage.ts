@@ -44,7 +44,7 @@ const built = coverage(builtLocales());
 const phase1 = coverage(locales.filter((l) => l.phase === 1));
 const all = coverage(locales);
 writeFileSync("data/coverage.json", JSON.stringify({ low: +built.low.toFixed(4), high: +built.high.toFixed(4), locales: builtLocales().map((l) => l.code) }, null, 2) + "\n");
-console.log(`coverage: built ${pct(built.low)}–${pct(built.high)}, phase 1 ${pct(phase1.low)}–${pct(phase1.high)}, all 30 ${pct(all.low)}–${pct(all.high)}`);
+console.log(`coverage: built ${pct(built.low)}–${pct(built.high)}, phase 1 ${pct(phase1.low)}–${pct(phase1.high)}, all ${locales.length} ${pct(all.low)}–${pct(all.high)}`);
 if (process.argv.includes("--strict") && all.low < 0.8) {
   console.error("coverage: the conservative estimate for all locales is below 80%");
   process.exitCode = 1;
